@@ -507,10 +507,10 @@ internal fun MuiSportsScreen(
                     val ufcEvents = remember(events, known) { (known + events).distinctBy { it.id } }
                     val open = ufcEvent
                     if (open == null) MuiUfcPage(vm, ufcEvents, now, use24h, onOpen = { ufcEvent = it }, onWatch = { ev, m -> watch(ev, m) },
-                        onPlayClip = { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo())) { onOpenLive() } })
+                        onPlayClip = { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo()), eventId = null) { onOpenLive() } })
                     else MuiUfcEventPage(vm, open, use24h, onBack = { ufcEvent = null },
                         onWatch = { m -> watch(open, m) },
-                        onWatchHighlight = { m -> SportsLaunch.openedFromSports(open.id); vm.playReplay(m) { onOpenLive() } })
+                        onWatchHighlight = { m -> SportsLaunch.openedFromSports(open.id); vm.playReplay(m, open.id) { onOpenLive() } })
                 }
                 "leagues" -> MuiLeagues(vm, settings, follows, sportPick, onMenu = { moveLeague = it },
                     onOpen = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id; view = "home" })
@@ -533,7 +533,7 @@ internal fun MuiSportsScreen(
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
                         else -> Sections(d, matches, now, use24h, settings.hideScores, problem, homeAnimation,
-                            highlights = { l -> HighlightsRow(l) { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo())) { onOpenLive() } } },
+                            highlights = { l -> HighlightsRow(l) { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo()), eventId = null) { onOpenLive() } } },
                             reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } },
                             allEvents = events, dayRange = dayRange,
                             onOpen = { event, opener ->
@@ -672,7 +672,7 @@ internal fun MuiSportsScreen(
         MuiGamePage(vm, ev, now, use24h, settings.hideScores,
             onClose = { drawer = null },
             onWatch = { m -> watch(ev, m) },
-            onWatchHighlight = { m -> SportsLaunch.openedFromSports(ev.id); SportsLaunch.watchedReplay(m.channel.key); vm.playReplay(m) { onOpenLive() } },
+            onWatchHighlight = { m -> SportsLaunch.openedFromSports(ev.id); SportsLaunch.watchedReplay(m.channel.key); vm.playReplay(m, ev.id) { onOpenLive() } },
             onPlayRecording = { id -> SportsLaunch.openedFromSports(ev.id); onPlayRecording(id) },
             onOpenAddons = onOpenAddons,
             backReplay = returnReplay?.takeIf { ev.id == returnEvent },

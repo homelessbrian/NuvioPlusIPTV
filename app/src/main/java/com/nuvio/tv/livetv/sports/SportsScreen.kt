@@ -705,7 +705,7 @@ fun SportsScreen(
                 onWatch = ::watchNow,
                 suspendChecks = watchRequest != null,
                 onWatchLiveChannel = { overtimeFor = opened },
-                onPlayReplay = { m -> viewModel.playReplay(m) { SportsLaunch.openedFromSports(opened.id); SportsLaunch.watchedReplay(m.channel.key); onOpenLive() } },
+                onPlayReplay = { m -> viewModel.playReplay(m, opened.id) { SportsLaunch.openedFromSports(opened.id); SportsLaunch.watchedReplay(m.channel.key); onOpenLive() } },
                 onFromStart = { m -> fromStart(opened, m) },
                 onFix = { fixFor = opened },
                 onTable = { tableReq = TableRequest(opened.leagueId, opened.sides.map { it.team.id }.toSet()) },

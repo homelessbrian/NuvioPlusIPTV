@@ -236,10 +236,12 @@ class SportsViewModel @Inject constructor(
         videoJob?.cancel()
     }
 
-    private fun playAfterChecks(m: ChannelMatch, rememberWatched: Boolean, replay: Boolean = false, onStarted: () -> Unit = {}) {
+    private fun playAfterChecks(
+        m: ChannelMatch, rememberWatched: Boolean, onStarted: () -> Unit = {},
+        stillAllowed: () -> Boolean = channelProbeHost.playbackGuard(m.channel),
+    ) {
         cancelPendingPlayback()
         val request = playbackRequest
-        val stillAllowed = channelProbeHost.playbackGuard(m.channel, replay)
         playbackJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             channelProbeHost.stopAndJoin()
             if (request != playbackRequest || !stillAllowed()) return@launch
@@ -256,17 +258,17 @@ class SportsViewModel @Inject constructor(
      * A replay or highlights video picked on a finished game: played full screen ([onReady] opens
      * Live TV). NHL's and YouTube's videos are worked out first (a moment).
      */
-    fun playReplay(m: ChannelMatch, onReady: () -> Unit) {
+    fun playReplay(m: ChannelMatch, eventId: String?, onReady: () -> Unit) {
         cancelPendingPlayback()
         channelProbeHost.stop()
         previewReturn.cancel()
         videoJob?.cancel()
+        val stillAllowed = channelProbeHost.playbackGuard(m.channel, replay = true, replayGameId = eventId)
         if (!SportsVideos.needsResolving(m.channel)) {
-            playAfterChecks(m, rememberWatched = false, replay = true, onStarted = onReady)
+            playAfterChecks(m, rememberWatched = false, onStarted = onReady, stillAllowed = stillAllowed)
             return
         }
         val request = playbackRequest
-        val stillAllowed = channelProbeHost.playbackGuard(m.channel, replay = true)
         videoJob = viewModelScope.launch {
             channelProbeHost.stopAndJoin()
             if (request != playbackRequest || !stillAllowed()) return@launch
