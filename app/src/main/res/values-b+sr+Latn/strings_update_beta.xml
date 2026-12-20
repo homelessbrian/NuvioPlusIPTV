@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Preći na Beta?</string>
+    <string name="update_channel_confirm_message">Možete dobijati nekoliko test verzija dnevno. Mogu biti nestabilne, rušiti se ili pokvariti funkcije. Povratak nudi poslednju Stabilnu verziju ako je kompatibilna. U suprotnom ćete dobiti sledeće Stabilno izdanje.</string>
+    <string name="update_channel_confirm_action">Pređi na Beta</string>
+    <string name="update_return_stable">Vrati se na Stabilnu %1$s</string>
+</resources>

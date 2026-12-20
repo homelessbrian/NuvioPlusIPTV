@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Перейти на бету?</string>
+    <string name="update_channel_confirm_message">Вы можете получать несколько тестовых сборок в день. Они могут работать нестабильно, вылетать или ломать функции. При возврате предлагается последняя стабильная версия, если она совместима. Иначе вы получите следующий стабильный выпуск.</string>
+    <string name="update_channel_confirm_action">Перейти на бету</string>
+    <string name="update_return_stable">Вернуться к стабильной %1$s</string>
+</resources>

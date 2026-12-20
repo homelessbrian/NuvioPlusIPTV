@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">التبديل إلى الإصدار التجريبي؟</string>
+    <string name="update_channel_confirm_message">قد تصلك عدة إصدارات تجريبية في اليوم. قد تكون غير مستقرة أو تتعطل أو تُفسد بعض الميزات. عند الرجوع، يُعرض عليك آخر إصدار مستقر إن كان متوافقًا. وإلا فستحصل على الإصدار المستقر التالي.</string>
+    <string name="update_channel_confirm_action">التبديل إلى التجريبي</string>
+    <string name="update_return_stable">العودة إلى الإصدار المستقر %1$s</string>
+</resources>

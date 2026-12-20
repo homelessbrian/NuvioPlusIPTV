@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Pereiti į Beta?</string>
+    <string name="update_channel_confirm_message">Per dieną galite gauti kelias bandomąsias versijas. Jos gali būti nestabilios, strigti arba sugadinti funkcijas. Grįžus atgal siūloma naujausia stabili versija, jei ji suderinama. Kitu atveju gausite kitą stabilią versiją.</string>
+    <string name="update_channel_confirm_action">Pereiti į Beta</string>
+    <string name="update_return_stable">Grįžti į stabilią %1$s</string>
+</resources>
