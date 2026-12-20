@@ -419,6 +419,14 @@ fun YouTubeScreen(
                           // The tabs (and a channel's name) get all the room up to Search. A separate spacer
                           // used to share that room with them, so the tabs stopped halfway and were cut off.
                           Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            // NuTube logo at the start of the bar (not focusable). The extra end room covers the
+                            // tab row's shift to the left for its highlight ring.
+                            Image(
+                                painterResource(R.drawable.nutube_logo), contentDescription = "NuTube",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.height(36.dp).width(124.dp)
+                            )
+                            Spacer(Modifier.width(MuiTopBarGap + 8.dp + TabRingRoom))
                             // With every tab switched on the row can be wider than the TV, so it scrolls. The
                             // padding inside keeps the highlight ring of the first and last tab from being trimmed.
                             CompositionLocalProvider(LocalBringIntoViewSpec provides tabBringIntoViewSpec) {
