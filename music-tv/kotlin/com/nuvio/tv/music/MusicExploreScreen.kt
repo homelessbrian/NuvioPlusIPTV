@@ -22,12 +22,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -65,6 +63,9 @@ import kotlinx.coroutines.withContext
 
 /** Mood tiles fetch their cover two at a time; the repository caches the shelves. */
 private val moodCoverGate = Semaphore(2)
+
+/** Tile is 109 dp tall with 15 dp padding, so the cover fills the inner height. */
+private val MoodCoverSize = 79.dp
 
 @Composable
 internal fun MusicExploreScreen(
@@ -283,35 +284,16 @@ private fun MoodTile(
             .clickable(onClick = onClick)
             .padding(15.dp)
     ) {
-        coverUrl?.let { url ->
-            MusicArtwork(
-                url = url,
-                modifier = Modifier
-                    .matchParentSize()
-                    .graphicsLayer { alpha = 0.42f },
-                cornerRadius = 15.dp
-            )
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.Black.copy(alpha = 0.08f),
-                                Color.Black.copy(alpha = 0.5f)
-                            )
-                        )
-                    )
-            )
-        }
-        // The oversized ring is the mockup's quiet visual signature for a mood tile.
-        Box(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 34.dp, y = 40.dp)
-                .size(124.dp)
-                .clip(CircleShape)
-                .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+        // YouTube's covers are square and often carry their own printed title, so show the
+        // whole cover as a square on the right instead of stretching it across the tile.
+        MusicArtwork(
+            url = coverUrl,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .size(MoodCoverSize),
+            cornerRadius = 10.dp,
+            iconSize = 26.dp,
+            artworkPx = 240
         )
         Text(
             text = mood.title,
@@ -322,7 +304,9 @@ private fun MoodTile(
             fontWeight = FontWeight.Bold,
             maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.TopStart)
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(end = MoodCoverSize + 12.dp)
         )
         Text(
             text = stringResource(R.string.music_p2_browse),
