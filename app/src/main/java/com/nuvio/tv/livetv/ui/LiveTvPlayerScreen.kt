@@ -560,7 +560,7 @@ fun LiveTvPlayerScreen(
     LaunchedEffect(toast) { toast?.let { t -> delay(if (t.length > 40) 4_000 else 2_000); toast = null } }
     LaunchedEffect(Unit) {
         delay(100)
-        if (!sportsGamesOpen && channelOverlay == ChannelOverlay.NONE) runCatching { rootFocus.requestFocus() }
+        if (!sportsGamesOpen && !gamePanelOpen && channelOverlay == ChannelOverlay.NONE) runCatching { rootFocus.requestFocus() }
     }
     LaunchedEffect(numberBuffer) {
         if (numberBuffer.isEmpty()) return@LaunchedEffect
@@ -569,8 +569,8 @@ fun LiveTvPlayerScreen(
         numberBuffer = ""
         n?.let { viewModel.channelByNumber(it) }?.let { viewModel.preview(it) } ?: run { if (n != null) toast = context.getString(R.string.iptv_player_no_channel, n) }
     }
-    LaunchedEffect(channelOverlay, sportsGamesOpen) {
-        if (channelOverlay == ChannelOverlay.NONE && !sportsGamesOpen) {
+    LaunchedEffect(channelOverlay, sportsGamesOpen, gamePanelOpen) {
+        if (channelOverlay == ChannelOverlay.NONE && !sportsGamesOpen && !gamePanelOpen) {
             // Overlay mode took the focus with it when it closed: take it back, trying a few
             // times (once isn't always enough), or the remote does nothing until you press OK.
             for (wait in longArrayOf(60, 150, 300, 600, 1000)) {
@@ -660,15 +660,6 @@ fun LiveTvPlayerScreen(
         gamePanelTab = tab
         gamePanelOpen = true
     }
-    LaunchedEffect(gamePanelOpen) {
-        if (gamePanelOpen) return@LaunchedEffect
-        for (wait in longArrayOf(60, 200)) {
-            delay(wait)
-            if (dialog != PlayerDialog.NONE || sportsGamesOpen || channelOverlay != ChannelOverlay.NONE) break
-            runCatching { rootFocus.requestFocus() }
-        }
-    }
-
     // A followed game's updates don't need a second view over the match you're watching.
     val follows by sports.follows.collectAsStateWithLifecycle()
     val showGoalPopup = com.nuvio.tv.livetv.sports.SportsPlaybackPolicy.showGoalPopup(sportsSettings, follows, liveGameHere)
@@ -898,6 +889,12 @@ fun LiveTvPlayerScreen(
             .background(if (embedded) Color.Transparent else Color.Black)
             .focusRequester(rootFocus)
             .onPreviewKeyEvent { e ->
+                // Own the entire press, even while focus is moving between the player
+                // and the Game panel. Repeats must never reach full-screen Back.
+                if (gamePanelOpen && (e.key == Key.Back || e.key == Key.Escape)) {
+                    if (e.type == KeyEventType.KeyUp && !e.nativeKeyEvent.isCanceled) gamePanelOpen = false
+                    return@onPreviewKeyEvent true
+                }
                 if (sportsGamesOpen || gamePanelOpen || overlayOpen || dialog != PlayerDialog.NONE) return@onPreviewKeyEvent false
                 val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 // ---- "Up next" at the end of a recording: OK plays it now, Back goes back.
