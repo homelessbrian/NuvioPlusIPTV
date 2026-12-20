@@ -8,7 +8,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:focusable="false"
-    android:descendantFocusability="blockDescendants"
+    android:descendantFocusability="blocksDescendants"
     android:theme="@style/NuvioVideoControls"
     android:keepScreenOn="true"
     app:bar_gravity="center"
