@@ -54,6 +54,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -518,7 +519,7 @@ internal object MuiRowBack {
  * Marks a row of cards for [MuiRowBack]. [start], when given, takes the highlight to the row's own starting
  * card instead of the first one (My Sports rows open on the game on now) and returns false when it's already there.
  */
-internal fun Modifier.muiBackRow(start: (() -> Boolean)? = null): Modifier = androidx.compose.ui.composed {
+internal fun Modifier.muiBackRow(start: (() -> Boolean)? = null): Modifier = this.composed {
     val token = remember { Any() }
     val startState = rememberUpdatedState(start)
     androidx.compose.runtime.DisposableEffect(token) { onDispose { MuiRowBack.left(token) } }
