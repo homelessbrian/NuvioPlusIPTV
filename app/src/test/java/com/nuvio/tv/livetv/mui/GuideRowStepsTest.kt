@@ -16,10 +16,38 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GuideRowStepsTest {
+    @Test fun extendedGridDoesNotExposeOlderCellsWhenMovingToALiveOnlyChannel() {
+        val hour = 3_600_000L
+        val now = 80 * hour + 20 * 60_000L
+        val shows = (0L..84).map { EpgProgram(it * hour, (it + 1) * hour, "Show $it") }
+        fun row(days: Int?, kept: Int = 72) = guideRowShows(shows, guideHistoryStart(now, days, kept), 84 * hour)
+        assertEquals(listOf("Show 80", "Show 81", "Show 82", "Show 83"), row(null).map { it.title })
+        assertEquals("Show 56", row(1).first().title)
+        assertEquals("Show 8", row(3).first().title)
+        assertEquals("Show 74", row(3, 6).first().title)
+        assertTrue(guideRowShows(shows, guideHistoryStart(now, null, 72), 50 * hour).isEmpty())
+    }
+
+    @Test fun rewindUsesTheCurrentChannelsHistoryEvenOnALongerSharedPage() {
+        val hour = 3_600_000L
+        val shows = (0L..9).map { EpgProgram(it * hour, (it + 1) * hour, "Show $it") }
+        val now = 6 * hour + 1
+        fun back(from: Int, earliest: Long, rewind: Boolean = true) =
+            adjacentGuideShow(shows, from * hour, false, earliest, 10 * hour, rewind)?.title
+        assertNull(back(6, now))
+        assertNull(back(5, now))
+        assertEquals("Show 6", back(7, now))
+        assertEquals("Show 4", back(6, 0))
+        assertEquals("Show 5", back(6, 0, rewind = false))
+        assertEquals("Show 5", back(6, 5 * hour))
+        assertNull(back(5, 5 * hour))
+    }
+
     @Test fun onlyRapidTapsInTheSameDirectionWaitForTheTitle() {
         val pace = GuideTitlePace()
         fun tap(direction: Int, time: Long): Long {
@@ -83,6 +111,34 @@ class GuideRowStepsTest {
             assertEquals(false, canStepLeft(past, now, catchup = false, held = held))
             assertEquals(true, canStepLeft(future, now, catchup = false, held = held))
         }
+    }
+
+    @Test fun horizontalStepsSkipGapsAndNeverJumpToPinnedShowsOffThePage() {
+        val clipped = EpgProgram(15, 35, "Long show")
+        val current = EpgProgram(40, 50, "Current")
+        val next = EpgProgram(65, 72, "After gap")
+        val row = listOf(EpgProgram(80, 90, "Later"), next, current, EpgProgram(10, 20, "Pinned"),
+            clipped, EpgProgram(40, 52, "Duplicate start"), EpgProgram(73, 78, "Last"))
+        assertEquals(clipped, adjacentGuideShow(row, 40, false, 20, 80))
+        assertEquals(next, adjacentGuideShow(row, 40, true, 20, 80))
+        assertNull(adjacentGuideShow(row, 15, false, 20, 80))
+        assertNull(adjacentGuideShow(row, 73, true, 20, 80))
+    }
+
+    @Test fun mediaKeysAlwaysLeaveTheCurrentShowEvenWhenItLastsSixHours() {
+        val hour = 3_600_000L
+        val row = listOf(
+            EpgProgram(11 * hour, 12 * hour, "Earlier"),
+            EpgProgram(12 * hour, 13 * hour, "Before"),
+            EpgProgram(13 * hour, 19 * hour + hour / 2, "Football"),
+            EpgProgram(19 * hour + hour / 2, 20 * hour, "After"),
+        )
+        fun jump(index: Int, forward: Boolean) =
+            adjacentGuideShow(row, row[index].startMs, forward, 0, 24 * hour, jump = true)
+        assertEquals(row[2], jump(0, true))
+        assertEquals(row[3], jump(2, true))
+        assertEquals(row[0], jump(2, false))
+        assertNull(jump(3, true))
     }
 
     @Test fun anEmptyCellCanOnlyRequestEarlierListingsOnACatchupHold() {
@@ -196,5 +252,20 @@ class GuideRowStepsTest {
             assertEquals(72, selected)
             assertNull(steps.pending)
         }
+    }
+
+    @Test fun rewindFromLiveLoadsTheTwoHourTargetBeforeFallingBackToAnAdjacentCell() {
+        val hour = 3_600_000L
+        val live = 16 * hour
+        val page = GuideTimeline(15 * hour, 24 * hour, 48 * hour)
+        val shows = (0L..48).map { EpgProgram(it * hour / 2, (it + 1) * hour / 2, "Show $it") }
+        assertTrue(page.needsJumpPage(live, false, 0, live + hour / 2))
+        assertEquals(false, page.needsJumpPage(live, false, live, live + hour / 2))
+        val earlier = page.earlier(0)
+        fun back(jump: Boolean) = adjacentGuideShow(shows, live, false, earlier.start, earlier.end, jump)?.startMs
+        assertEquals(14 * hour, back(true))
+        assertEquals(live - hour / 2, back(false))
+        assertTrue(page.needsJumpPage(23 * hour, true, live, 24 * hour))
+        assertEquals(false, page.copy(limit = page.end).needsJumpPage(23 * hour, true, live, 24 * hour))
     }
 }

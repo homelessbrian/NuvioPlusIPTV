@@ -1615,6 +1615,11 @@ class LiveTvViewModel @Inject constructor(
     /** Past listings from the Xtream catch-up archive for these channels (browsing back). */
     fun loadCatchupArchive(channels: List<LiveChannel>) = repository.loadXtreamArchive(channels)
 
+    internal suspend fun fillGuideHistory(channel: LiveChannel, from: Long, before: Long) {
+        val shift = settings.value.epgOffsetMinutes * 60_000L
+        repository.fillGuideHistory(channel, from - shift, before - shift)
+    }
+
     /** Listings from the Xtream API for channels the guide file has nothing for. */
     fun loadMissingListings(channels: List<LiveChannel>) = repository.loadXtreamArchive(channels, missingOnly = true)
 

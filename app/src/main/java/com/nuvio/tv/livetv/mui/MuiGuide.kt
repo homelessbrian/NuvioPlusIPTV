@@ -268,21 +268,11 @@ internal fun MuiGuide(
     fun englishOf(ch: LiveChannel) = ch.key in presentation.eventLabels ||
         com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in presentation.eventLabels
     fun listings(ch: LiveChannel) = (overrideOf(ch) ?: vm.programs.value[ch.key] ?: programs[ch.key]).orEmpty()
-    fun inWindow(ch: LiveChannel) = listings(ch).filter { it.stopMs > windowStart && it.startMs < windowEnd }
-    fun previousShow(ch: LiveChannel, before: Long): EpgProgram? {
-        var last: EpgProgram? = null
-        for (p in listings(ch)) {
-            if (p.stopMs > windowStart && p.startMs < minOf(before, windowEnd) &&
-                (last == null || p.startMs > last.startMs)) last = p
-        }
-        return last
-    }
-    /** The earliest time this channel's catch-up reaches (or the window's own start without catch-up). */
-    fun earliestFor(ch: LiveChannel): Long {
-        val c = ch.catchup ?: return baseStart
-        val back = minOf(c.days.coerceIn(1, 14) * 24L * 3_600_000L, settings.epgPastHours.coerceAtLeast(1) * 3_600_000L)
-        return minOf(baseStart, (now - back) / HALF_HOUR * HALF_HOUR)
-    }
+    fun earliestFor(ch: LiveChannel) = guideHistoryStart(now, ch.catchup?.days, settings.epgPastHours)
+    fun rowStart(ch: LiveChannel) = maxOf(windowStart, earliestFor(ch))
+    fun inWindow(ch: LiveChannel) = guideRowShows(listings(ch), rowStart(ch), windowEnd)
+    fun neighbor(ch: LiveChannel, at: Long, forward: Boolean, jump: Boolean = false) =
+        adjacentGuideShow(listings(ch), at, forward, rowStart(ch), windowEnd, jump)
     fun replayable(ch: LiveChannel, p: EpgProgram) =
         p.stopMs <= now && ch.catchup != null && com.nuvio.tv.livetv.data.CatchupUrlBuilder.isAvailable(ch, p, now)
 
@@ -437,9 +427,11 @@ internal fun MuiGuide(
     val leftRepeats = remember(day, groupId) { GuideLeftRepeats() }
     val titlePace = remember(day, groupId) { GuideTitlePace() }
     var holdingLeft by remember(day, groupId) { mutableStateOf(false) }
-    // Only act on a tap at key-up. A repeat turns it into a catch-up step.
+    // Only open groups at key-up. A repeat turns the tap into a history step.
     var leftTap by remember(day, groupId) { mutableStateOf(false) }
-    var pendingEarlier by remember(day, groupId) { mutableStateOf<Pair<String, Long>?>(null) }
+    var pendingStep by remember(day, groupId, guideGeneration, settings.epgOffsetMinutes, settings.epgPastHours) {
+        mutableStateOf<GuidePageStep?>(null)
+    }
 
     // The current row can be too short for the new offset. In that case start
     // at the right slot on the new page instead of displaying a clamped frame.
@@ -455,6 +447,10 @@ internal fun MuiGuide(
         }
     }
 
+    // A media jump may span the first page even while its adjacent cell is already visible.
+    var loadedPage by remember(opening, groupId, guideGeneration, settings.epgOffsetMinutes) {
+        mutableStateOf<GuideTimeline?>(null)
+    }
     // Read the new edge before moving the grid under a held key. Moving first
     // lays out every row twice, once without the incoming programmes.
     LaunchedEffect(listState, channels, opening, groupId, guideGeneration, settings.epgOffsetMinutes) {
@@ -462,18 +458,25 @@ internal fun MuiGuide(
             val first = (block * 8 - 8).coerceIn(0, channels.size)
             val last = (first + 40).coerceAtMost(channels.size)
             val read = vm.requestGuidePage(page.start, page.end, channels.subList(first, last).map { it.key })
-            if (preparing == page) {
-                read?.join()
-                if (preparing == page && read?.isCancelled != true) moveWindow(page)
+            read?.join()
+            if (read?.isCancelled != true) {
+                loadedPage = page
+                if (preparing == page) moveWindow(page)
             }
         }
     }
 
-    fun goBackEarlier(ch: LiveChannel, from: EpgProgram?) {
-        if (pendingEarlier != null) return
-        val next = timeline.earlier(earliestFor(ch))
-        if (next == timeline) return
-        pendingEarlier = ch.key to (from?.startMs ?: now)
+    fun stepAcrossPage(ch: LiveChannel, from: EpgProgram?, forward: Boolean, jump: Boolean = false) {
+        if (pendingStep != null) return
+        val at = from?.startMs ?: now
+        val earliest = earliestFor(ch)
+        if (!forward && at <= earliest) return
+        // Live-only rows may return from a future page to live. They never request history.
+        val next = if (forward) timeline.later(from?.stopMs ?: return)
+            else timeline.earlier(earliest / HALF_HOUR * HALF_HOUR)
+        if (next == timeline && (forward || ch.catchup == null)) return
+        if (from != null && from.startMs >= next.end) return
+        pendingStep = GuidePageStep(ch.key, at, forward, jump)
         moveWindow(next)
     }
 
@@ -501,7 +504,7 @@ internal fun MuiGuide(
 
         val edgeChannel = selection?.first
         val edgeShow = selection?.second
-        val pending = pendingEarlier
+        val pending = pendingStep
         // Catch-up preparation contributed by ghbarker (2026) for Nuvio + IPTV.
         // A tap opens groups. While the remote is waiting to send its first repeat,
         // prepare the older shows without moving focus or waiting on input.
@@ -518,42 +521,49 @@ internal fun MuiGuide(
                 } finally {
                     if (preparing == prior) preparing = null
                     // Release before the first repeat is still a tap.
-                    if (!holdingLeft && pendingEarlier == null && selected == selection && timeline == prior) moveWindow(opening)
+                    if (!holdingLeft && pendingStep == null && selected == selection && timeline == prior) moveWindow(opening)
                 }
             }
         }
-        // The first held Left can arrive before the archive has been read. Wait
-        // for the actual row to arrive. A new selection cancels this request.
+        // A held key can outrun a page read. Keep one step, never a backlog of
+        // repeats. Changing direction or leaving this cell cancels the request.
         LaunchedEffect(pending, edgeChannel?.key, edgeShow?.startMs, onName, groupsOpen) {
             if (pending == null) return@LaunchedEffect
-            val (key, before) = pending
+            val (key, at, forward) = pending
             val ch = edgeChannel
-            if (ch != null && ch.key == key && (edgeShow == null || edgeShow.startMs == before) && !onName && !groupsOpen) {
-                val prev = kotlinx.coroutines.withTimeoutOrNull(2_000) {
-                    vm.programs.first { previousShow(ch, before) != null }
-                    previousShow(ch, before)
+            if (ch != null && ch.key == key && (edgeShow == null || edgeShow.startMs == at) && !onName && !groupsOpen) {
+                if (pending.jump) {
+                    val requested = timeline
+                    kotlinx.coroutines.withTimeoutOrNull(2_000) { snapshotFlow { loadedPage }.first { it == requested } }
                 }
-                if (prev != null) {
-                    withFrameNanos { }
-                    if (pendingEarlier == pending && selected == selection) {
-                        revealStart(prev)
-                        runCatching { reqFor(cellKey(ch, prev)).requestFocus() }
+                if (!forward && ch.catchup != null && neighbor(ch, at, false) == null) {
+                    vm.fillGuideHistory(ch, rowStart(ch), minOf(at, now))
+                }
+                val target = kotlinx.coroutines.withTimeoutOrNull(2_000) {
+                    vm.programs.first { neighbor(ch, at, forward, pending.jump) != null }
+                    neighbor(ch, at, forward, pending.jump)
+                }
+                if (target != null) {
+                    for (attempt in 1..3) {
+                        withFrameNanos { }
+                        if (pendingStep != pending || selected != selection || onName || groupsOpen) break
+                        if (!forward) revealStart(target)
+                        if (runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false)) break
                     }
                 }
             }
-            pendingEarlier = null
+            if (pendingStep == pending) pendingStep = null
         }
         LaunchedEffect(edgeChannel?.key, edgeShow?.startMs, edgeShow?.stopMs, windowStart, windowEnd, pending) {
-            val ch = edgeChannel ?: return@LaunchedEffect
             val p = edgeShow ?: return@LaunchedEffect
             if (pending != null || onName || groupsOpen) return@LaunchedEffect
-            val earliest = if (p.stopMs <= now) earliestFor(ch) else baseStart
+            val earliest = if (p.stopMs <= now && edgeChannel != null) earliestFor(edgeChannel) else baseStart
             val page = timeline
             val next = page.around(p.startMs, p.stopMs, earliest)
             if (next == page) return@LaunchedEffect
             // Start the read immediately. A delay here gets cancelled on every fast
             // repeat and leaves the cursor waiting at the end of the loaded page.
-            if (selected == selection && timeline == page && pendingEarlier == null && !onName && !groupsOpen) {
+            if (selected == selection && timeline == page && pendingStep == null && !onName && !groupsOpen) {
                 if (!holdingLeft) {
                     moveWindow(next)
                 } else {
@@ -594,6 +604,21 @@ internal fun MuiGuide(
 
     // ---- the group list, as in the classic guide: hidden off the left edge, it slides in and pushes the guide over.
     var rowsFocused by remember { mutableStateOf(false) }
+
+    // Both media keys and D-pad repeats can arrive just before a newly read
+    // cell is attached. Never let a delayed focus request follow a new selection.
+    fun focusNeighbor(from: Pair<LiveChannel, EpgProgram?>, target: EpgProgram) {
+        val requester = reqFor(cellKey(from.first, target))
+        if (runCatching { requester.requestFocus() }.getOrDefault(false)) return
+        scope.launch {
+            repeat(3) {
+                withFrameNanos { }
+                if (selected != from || onName || groupsOpen || !rowsFocused || pendingStep != null) return@launch
+                if (runCatching { requester.requestFocus() }.getOrDefault(false)) return@launch
+            }
+        }
+    }
+
     val startup = com.nuvio.tv.ui.components.LocalStartupLoadingState.current
     if (startup != null && !startup.guideReady && rowsFocused && selected != null) {
         androidx.compose.runtime.SideEffect { startup.guideReady = true }
@@ -707,7 +732,7 @@ internal fun MuiGuide(
         val (ch, p) = selected ?: return false
         val row = channels.indexOfFirst { it.key == ch.key }
         if (row < 0) return false
-        pendingEarlier = null
+        pendingStep = null
         if (day != today || timeline.start > baseStart || timeline.end <= now) {
             pendingNowRow = row
             timeline = opening
@@ -849,7 +874,8 @@ internal fun MuiGuide(
                 val down = e.key == Key.DirectionDown
                 if (!up && !down && e.type == KeyEventType.KeyDown) steps.cancel()
                 val left = e.key == Key.DirectionLeft
-                if (left || up || down || e.key == Key.DirectionRight) {
+                val right = e.key == Key.DirectionRight
+                if (left || up || down || right) {
                     val event = e.nativeKeyEvent
                     if (e.type == KeyEventType.KeyDown) {
                         titlePace.press(event.keyCode, event.eventTime, event.repeatCount > 0)
@@ -858,7 +884,11 @@ internal fun MuiGuide(
                     }
                 } else if (e.type == KeyEventType.KeyDown) titlePace.reset()
                 holdingLeft = left && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0
-                if (e.type == KeyEventType.KeyDown && !left && e.key != Key.MediaRewind) pendingEarlier = null
+                if (e.type == KeyEventType.KeyDown) {
+                    if (!left) leftTap = false
+                    val pending = pendingStep
+                    if (pending != null && !pending.matches(e.key)) pendingStep = null
+                }
                 if (left && e.type == KeyEventType.KeyUp) {
                     if (!leftTap) return@onPreviewKeyEvent false
                     leftTap = false
@@ -900,59 +930,43 @@ internal fun MuiGuide(
                         if (at < 0) return@onPreviewKeyEvent true
                         val to = (at + if (pageUp) -8 else 8).coerceIn(0, channels.lastIndex)
                         if (to != at) { nav.anchor = on.second?.startMs ?: nav.anchor; scope.launch { jumpRow(to) } }
-                    } else if (!onName) {
+                    } else if (!onName && pendingStep == null) {
                         val ch = on.first
                         val from = on.second?.startMs ?: now
-                        val target = from + if (forward) 2 * 3_600_000L else -2 * 3_600_000L
-                        val list = inWindow(ch)
-                        val to = list.firstOrNull { target >= it.startMs && target < it.stopMs }
-                            ?: if (forward) list.lastOrNull() else list.firstOrNull()
-                        if (to != null && to.startMs != on.second?.startMs) scope.launch { runCatching { reqFor(cellKey(ch, to)).requestFocus() } }
-                        else if (rewind && ch.catchup != null) goBackEarlier(ch, on.second)
+                        val to = neighbor(ch, from, forward, jump = true)
+                        if (to != null && !timeline.needsJumpPage(from, forward, earliestFor(ch), on.second?.stopMs)) {
+                            focusNeighbor(on, to)
+                        } else stepAcrossPage(ch, on.second, forward, jump = true)
                     }
                     return@onPreviewKeyEvent true
                 }
-                if (e.type != KeyEventType.KeyDown || (!up && !down && !left)) return@onPreviewKeyEvent false
+                if (e.type != KeyEventType.KeyDown || (!up && !down && !left && !right)) return@onPreviewKeyEvent false
                 val held = e.nativeKeyEvent.repeatCount > 0
                 val sel = selected
-                if (left) {
+                if (left || right) {
+                    // Let the channel name's own focus properties enter the programme grid.
+                    if (right && (sel?.second == null || onName)) return@onPreviewKeyEvent false
                     // A hold that starts on the show on now goes back at the old steady pace, so it doesn't fly
                     // far into catch-up. A hold that starts on an earlier show follows the remote, like Right.
-                    if (!held) leftRepeats.start(fromLive = sel?.second?.isLive(now) == true && !onName)
-                    // Nothing on this row to the left of the show you are on: the group list (or, held on a
-                    // channel with catch-up, earlier shows).
+                    if (left && !held) leftRepeats.start(fromLive = sel?.second?.isLive(now) == true && !onName)
                     if (sel == null || onName) { leftTap = !held; return@onPreviewKeyEvent true }
                     val (ch, p) = sel
-                    // As in the classic guide: a tap on the show on now (or on an aired show of a channel without
-                    // catch-up) opens the groups (or the channel's name with Browse by channel name). Only holding Left
-                    // on a catch-up channel goes back into earlier shows; once you are on an aired show, each tap steps
-                    // back one more. Shows after now step back as usual.
-                    if (!canStepLeft(p, now, ch.catchup != null, held)) {
-                        // A tap opens the groups once the key comes back up; holding just stays put.
+                    if (pendingStep != null) return@onPreviewKeyEvent true
+                    if (left && held && !leftRepeats.accept(e.nativeKeyEvent.eventTime)) return@onPreviewKeyEvent true
+                    if (left && !canStepLeft(p, now, ch.catchup != null, held)) {
                         leftTap = !held
                         return@onPreviewKeyEvent true
                     }
                     leftTap = false
-                    // Like Right, take one step for every repeat. Only wait for a missing page.
-                    if (pendingEarlier != null) return@onPreviewKeyEvent true
-                    if (held && !leftRepeats.accept(e.nativeKeyEvent.eventTime)) return@onPreviewKeyEvent true
-                    val prev = p?.let { cur -> previousShow(ch, cur.startMs) }
-                    if (prev != null) {
-                        // Straight to the show before (skipping any stretch with no listings). The key is always used
-                        // here: left to the focus search, a show whose listings had only just arrived wasn't drawn yet,
-                        // so nothing took the highlight and Left fell through to the side menu.
-                        revealStart(prev)
-                        if (!runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) scope.launch {
-                            repeat(3) {
-                                withFrameNanos { }
-                                if (runCatching { reqFor(cellKey(ch, prev)).requestFocus() }.getOrDefault(false)) return@launch
-                            }
-                        }
+                    val target = p?.let { cur -> neighbor(ch, cur.startMs, right) }
+                    if (target != null) {
+                        // Navigate by programme. Layout-based focus search can stall as a page joins.
+                        if (left) revealStart(target)
+                        focusNeighbor(sel, target)
                         return@onPreviewKeyEvent true
                     }
-                    // Nothing earlier in the window yet: read more catch-up. At the end of the channel's
-                    // catch-up a tap opens the groups, as in the classic guide.
-                    if (ch.catchup != null && windowStart > earliestFor(ch)) goBackEarlier(ch, p)
+                    // A sparse row can run out of cells even on a future page.
+                    if (right || (p?.startMs ?: now) > earliestFor(ch)) stepAcrossPage(ch, p, right)
                     else leftTap = !held
                     return@onPreviewKeyEvent true
                 }
@@ -1056,14 +1070,22 @@ internal fun MuiGuide(
                             Box(Modifier.width(totalW).fillMaxHeight()) {
                                 // The render margin moves every half hour. Reuse the page's
                                 // listings and gap order until the data or the page changes.
-                                val inWindow = remember(list, windowStart, windowEnd) {
-                                    list.filter { it.stopMs > windowStart && it.startMs < windowEnd }
+                                // Up/Down, focus retries and the cells drawn here must agree on the row's history.
+                                val start = rowStart(ch)
+                                val inWindow = remember(list, start, windowEnd) {
+                                    guideRowShows(list, start, windowEnd)
                                 }
                                 // Remember focus on the temporary cell itself. A new listing
                                 // removes its focus node, so transfer to the same row in this
                                 // composition, before Android picks a toolbar button instead.
                                 var emptyCellFocused by remember(ch.key) { mutableStateOf(false) }
-                                if (inWindow.isNotEmpty() && emptyCellFocused && rowSel && !groupsOpen && !onName) {
+                                // A live-only row can lose its focused cell when the clock ticks over.
+                                val expired by remember(ch.key, start) {
+                                    androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+                                        selected?.let { (row, show) -> row.key == ch.key && show != null && show.stopMs <= start } == true
+                                    }
+                                }
+                                if ((expired || (inWindow.isNotEmpty() && emptyCellFocused)) && rowSel && !groupsOpen && !onName) {
                                     val target = inWindow.firstOrNull { it.isLive(nav.anchor) } ?: nearestShown(inWindow)
                                     val requester = reqFor(cellKey(ch, target))
                                     androidx.compose.runtime.SideEffect {
@@ -1081,7 +1103,15 @@ internal fun MuiGuide(
                                         past = !com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch), progress = 0f,
                                         requester = reqFor(cellKey(ch, null)), scrollPx = { hScroll.value },
                                         onFocusChange = { emptyCellFocused = it },
-                                        onFocus = { onName = false; onChannelFocus(ch.key); selected = ch to null; nav.focused(now, null, 0L) },
+                                        onFocus = {
+                                            onName = false
+                                            onChannelFocus(ch.key)
+                                            selected = ch to null
+                                            nav.focused(now, null, 0L)
+                                            // On a deep archive page the new row may have no eligible
+                                            // time at all. Return to live as Back does on this page.
+                                            if (start >= windowEnd && windowEnd <= now) backToNow()
+                                        },
                                         onOk = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
                                     )
                                 } else {
@@ -1389,6 +1419,40 @@ internal fun archiveRenderWindow(
 
 // Give a tap time to open groups before preparing the archive. Never pace navigation with this delay.
 private const val ARCHIVE_PREFETCH_DELAY_MS = 250L
+
+/** A shared page can extend much further back for a neighbouring channel than for this one. */
+internal fun guideHistoryStart(now: Long, catchupDays: Int?, keptHours: Int): Long {
+    if (catchupDays == null) return now
+    val hours = minOf(catchupDays.coerceIn(1, 14) * 24, keptHours.coerceAtLeast(1))
+    return (now - hours * 3_600_000L) / HALF_HOUR * HALF_HOUR
+}
+
+internal fun guideRowShows(shows: List<EpgProgram>, start: Long, end: Long) =
+    if (start >= end) emptyList() else shows.filter { it.stopMs > start && it.startMs < end }
+
+private data class GuidePageStep(val channel: String, val start: Long, val forward: Boolean, val jump: Boolean) {
+    fun matches(key: Key): Boolean = if (forward) key == Key.DirectionRight || key == Key.MediaFastForward
+        else key == Key.DirectionLeft || key == Key.MediaRewind
+}
+
+/** A media key aims two hours away. If that is still the same show or a gap, step one cell. */
+internal fun adjacentGuideShow(
+    shows: List<EpgProgram>, at: Long, forward: Boolean, start: Long, end: Long, jump: Boolean = false,
+): EpgProgram? {
+    if (start >= end || (!forward && at <= start)) return null
+    val seek = maxOf(start, guideJumpTime(at, forward))
+    var nearest: EpgProgram? = null
+    for (p in shows) {
+        if (p.stopMs <= start || p.startMs >= end) continue
+        val inDirection = if (forward) p.startMs > at else p.startMs < at
+        if (!inDirection) continue
+        if (jump && p.isLive(seek)) return p
+        if (forward) {
+            if (nearest == null || p.startMs < nearest.startMs) nearest = p
+        } else if (nearest == null || p.startMs > nearest.startMs) nearest = p
+    }
+    return nearest
+}
 
 /** A tap at live opens groups. Once in catch-up, taps and repeats both step one show. */
 internal fun canStepLeft(show: EpgProgram?, now: Long, catchup: Boolean, held: Boolean): Boolean =
