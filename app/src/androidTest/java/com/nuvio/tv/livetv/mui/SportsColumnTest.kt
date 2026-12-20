@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.key.Key
@@ -89,6 +90,33 @@ class SportsColumnTest {
             move("$i-0", Key.DirectionDown, if (i == 3) "follow" else "${i + 1}-0", i + 1)
         }
         move("follow", Key.DirectionUp, "3-0", 3)
+    }
+
+    @Test fun closingGamePageReturnsToTheCardThatOpenedIt() {
+        val first = FocusRequester()
+        val opener = FocusRequester()
+        val panel = FocusRequester()
+        compose.setContent {
+            Column {
+                LazyRow(Modifier.sportsGameRowFocus(first)) {
+                    items(2) { index ->
+                        Box(
+                            Modifier.size(100.dp, 60.dp).testTag("game-$index")
+                                .focusRequester(if (index == 0) first else opener).focusable()
+                        )
+                    }
+                }
+                Box(Modifier.size(100.dp).testTag("panel").focusRequester(panel).focusable())
+            }
+        }
+        compose.runOnIdle { first.requestFocus() }
+        compose.onNodeWithTag("game-0").performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onNodeWithTag("game-1").assertIsFocused()
+        compose.runOnIdle { panel.requestFocus() }
+        compose.onNodeWithTag("panel").assertIsFocused()
+        // The request can succeed even when a parent redirects it to the first card.
+        compose.runOnIdle { opener.requestFocus() }
+        compose.onNodeWithTag("game-1").assertIsFocused()
     }
 
     @Test fun downFromFullScreenStartsOnFirstGameAndRemembersHorizontalMoves() {
