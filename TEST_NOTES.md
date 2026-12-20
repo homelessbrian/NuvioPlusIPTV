@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Modern TV Guide: holding Left on a past show now moves back as fast as holding Right moves forward. Holding Left on the show playing now still goes back slowly, so it doesn't fly far into past shows (thanks bArKEr)
 
 
 ## Rewind Anytime

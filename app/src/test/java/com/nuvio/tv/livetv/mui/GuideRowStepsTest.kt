@@ -53,6 +53,22 @@ class GuideRowStepsTest {
         assertEquals(0L, pace.waitMs)
     }
 
+    @Test fun aHoldFromLiveKeepsTheSteadyPace() {
+        val repeats = GuideLeftRepeats()
+        repeats.start(fromLive = true)
+        val events = listOf(1000L, 1050L, 1100L, 1249L, 1250L, 1250L, 1499L, 1500L, 1808L)
+        assertEquals(listOf(1000L, 1250L, 1500L, 1808L), events.filter(repeats::accept))
+    }
+
+    @Test fun aHoldFromAnEarlierShowTakesEveryRepeat() {
+        val repeats = GuideLeftRepeats()
+        repeats.start(fromLive = true)
+        repeats.accept(1000L)
+        repeats.start(fromLive = false)
+        val events = listOf(2000L, 2050L, 2100L, 2150L)
+        assertEquals(events, events.filter(repeats::accept))
+    }
+
     @Test fun leftAtLiveNeedsAHoldButEarlierShowsAllowTapsAndRepeats() {
         val now = 100L
         val live = EpgProgram(now, now + 1, "Live")

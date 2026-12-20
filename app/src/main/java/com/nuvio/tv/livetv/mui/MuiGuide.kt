@@ -434,6 +434,7 @@ internal fun MuiGuide(
         if (hScroll.value > target) hScroll.dispatchRawDelta((target - hScroll.value).toFloat())
     }
 
+    val leftRepeats = remember(day, groupId) { GuideLeftRepeats() }
     val titlePace = remember(day, groupId) { GuideTitlePace() }
     var holdingLeft by remember(day, groupId) { mutableStateOf(false) }
     // Only act on a tap at key-up. A repeat turns it into a catch-up step.
@@ -915,6 +916,9 @@ internal fun MuiGuide(
                 val held = e.nativeKeyEvent.repeatCount > 0
                 val sel = selected
                 if (left) {
+                    // A hold that starts on the show on now goes back at the old steady pace, so it doesn't fly
+                    // far into catch-up. A hold that starts on an earlier show follows the remote, like Right.
+                    if (!held) leftRepeats.start(fromLive = sel?.second?.isLive(now) == true && !onName)
                     // Nothing on this row to the left of the show you are on: the group list (or, held on a
                     // channel with catch-up, earlier shows).
                     if (sel == null || onName) { leftTap = !held; return@onPreviewKeyEvent true }
@@ -931,6 +935,7 @@ internal fun MuiGuide(
                     leftTap = false
                     // Like Right, take one step for every repeat. Only wait for a missing page.
                     if (pendingEarlier != null) return@onPreviewKeyEvent true
+                    if (held && !leftRepeats.accept(e.nativeKeyEvent.eventTime)) return@onPreviewKeyEvent true
                     val prev = p?.let { cur -> previousShow(ch, cur.startMs) }
                     if (prev != null) {
                         // Straight to the show before (skipping any stretch with no listings). The key is always used
@@ -1423,6 +1428,28 @@ internal class GuideTitlePace {
         direction = -1
         holding = false
         waitMs = 0L
+    }
+}
+
+/** Holding Left from the show on now: the time between steps (about four a second, the classic guide's pace). */
+private const val HELD_LEFT_FROM_LIVE_STEP_MS = 250L
+
+/** Paces a Left hold that started on the show on now. Other holds take every repeat. */
+internal class GuideLeftRepeats {
+    private var paced = false
+    private var lastAccepted = -HELD_LEFT_FROM_LIVE_STEP_MS
+
+    fun start(fromLive: Boolean) {
+        paced = fromLive
+        lastAccepted = -HELD_LEFT_FROM_LIVE_STEP_MS
+    }
+
+    /** A slow frame can deliver two well-spaced repeats together. Pace the input, not its dispatch. */
+    fun accept(eventTime: Long): Boolean {
+        if (!paced) return true
+        if (eventTime - lastAccepted < HELD_LEFT_FROM_LIVE_STEP_MS) return false
+        lastAccepted = eventTime
+        return true
     }
 }
 
