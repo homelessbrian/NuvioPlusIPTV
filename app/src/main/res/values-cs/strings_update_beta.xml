@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">Přepnout na Beta?</string>
-    <string name="update_channel_confirm_message">Můžete dostávat několik testovacích verzí denně. Mohou být nestabilní, padat nebo rozbít některé funkce. Při návratu se nabídne poslední stabilní verze, pokud je kompatibilní. Jinak dostanete příští stabilní vydání.</string>
-    <string name="update_channel_confirm_action">Přepnout na Beta</string>
-    <string name="update_return_stable">Zpět na stabilní %1$s</string>
-</resources>

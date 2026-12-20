@@ -110,8 +110,8 @@ class UpdateJobService : JobService() {
         val update = entryPoint.updateRepository().getLatestUpdate(channel).getOrThrow()
         playbackPolicy.checkpoint()
         preferences.setLastCheckAtMs(System.currentTimeMillis())
-        if (!downloadStore.isNewer(update.tag)) return
-        if (update.tag == preferences.ignoredTag.first() || preferences.updateChannel.first() != channel) return
+        if (!VersionUtils.isRemoteNewer(update.tag, BuildConfig.VERSION_NAME)) return
+        if (update.tag == preferences.ignoredTag.first()) return
 
         playbackPolicy.checkpoint()
         val downloadContext = currentCoroutineContext()
@@ -134,10 +134,6 @@ class UpdateJobService : JobService() {
         val (tag, apkFile) = entryPoint.updateDownloadStore().pendingInstall() ?: return
         if (tag == preferences.ignoredTag.first()) return
         playbackPolicy.checkpoint()
-        // A background download may have completed after the user left Beta.
-        if (BuildConfig.NUVIO_CHANNEL != "test" && preferences.updateChannel.first() == UpdateChannel.STABLE &&
-            VersionUtils.isPrerelease(tag)
-        ) return
         Log.d(TAG, "Installing $tag while the device is idle")
         preferences.setAutoInstalledTag(tag)
         ApkInstaller.install(applicationContext, apkFile, background = true)

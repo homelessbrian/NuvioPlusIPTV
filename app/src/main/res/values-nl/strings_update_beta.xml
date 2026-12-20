@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">Overstappen naar Bèta?</string>
-    <string name="update_channel_confirm_message">Je kunt meerdere testversies per dag ontvangen. Ze kunnen instabiel zijn, crashen of functies kapotmaken. Bij terugschakelen wordt de laatste stabiele versie aangeboden als die compatibel is. Anders krijg je de volgende stabiele versie.</string>
-    <string name="update_channel_confirm_action">Overstappen naar Bèta</string>
-    <string name="update_return_stable">Terug naar Stabiel %1$s</string>
-</resources>

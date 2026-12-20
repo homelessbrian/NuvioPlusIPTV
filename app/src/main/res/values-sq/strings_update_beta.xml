@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">Të kalohet në Beta?</string>
-    <string name="update_channel_confirm_message">Mund të merrni disa versione testimi në ditë. Ato mund të jenë të paqëndrueshme, të bllokohen ose të prishin veçori. Kur ktheheni, ofrohet versioni i fundit i Qëndrueshëm nëse është i përputhshëm. Përndryshe do të merrni versionin e ardhshëm të Qëndrueshëm.</string>
-    <string name="update_channel_confirm_action">Kalo në Beta</string>
-    <string name="update_return_stable">Kthehu te i Qëndrueshmi %1$s</string>
-</resources>

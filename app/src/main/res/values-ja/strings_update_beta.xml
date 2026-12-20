@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">ベータに切り替えますか？</string>
-    <string name="update_channel_confirm_message">1日に複数のテストビルドが届くことがあります。不安定だったり、クラッシュしたり、機能が使えなくなったりする場合があります。元に戻すと、互換性があれば最新の安定版が提供されます。そうでない場合は、次の安定版リリースを受け取ります。</string>
-    <string name="update_channel_confirm_action">ベータに切り替える</string>
-    <string name="update_return_stable">安定版 %1$s に戻す</string>
-</resources>

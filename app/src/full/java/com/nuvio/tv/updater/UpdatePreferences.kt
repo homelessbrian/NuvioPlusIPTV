@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
+import com.nuvio.tv.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -36,8 +37,6 @@ class UpdatePreferences @Inject constructor(
     private val lastCheckAtKey = longPreferencesKey("last_check_at_ms")
     private val updateBannerEnabledKey = booleanPreferencesKey("update_banner_enabled")
     private val updateChannelKey = stringPreferencesKey("update_channel")
-    // Local consent is deliberately outside the backup and profile sharing allowlists.
-    private val betaConfirmedKey = booleanPreferencesKey("beta_test_builds_confirmed")
     private val autoInstallEnabledKey = booleanPreferencesKey("auto_install_enabled")
     private val downloadedTagKey = stringPreferencesKey("downloaded_release_tag")
     private val downloadedApkPathKey = stringPreferencesKey("downloaded_apk_path")
@@ -59,7 +58,8 @@ class UpdatePreferences @Inject constructor(
     }
 
     val updateChannel: Flow<UpdateChannel> = dataStore.data.map { prefs ->
-        UpdateChannel.resolve(prefs[updateChannelKey], prefs[betaConfirmedKey] == true)
+        UpdateChannel.fromStoredValue(prefs[updateChannelKey])
+            ?: UpdateChannel.defaultForVersion(BuildConfig.VERSION_NAME)
     }
 
     val autoInstallEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -110,9 +110,11 @@ class UpdatePreferences @Inject constructor(
     }
 
     suspend fun getOrInitializeUpdateChannel(): UpdateChannel {
-        var resolvedChannel = UpdateChannel.STABLE
+        val defaultChannel = UpdateChannel.defaultForVersion(BuildConfig.VERSION_NAME)
+        var resolvedChannel = defaultChannel
         dataStore.edit { prefs ->
-            resolvedChannel = UpdateChannel.resolve(prefs[updateChannelKey], prefs[betaConfirmedKey] == true)
+            resolvedChannel = UpdateChannel.fromStoredValue(prefs[updateChannelKey])
+                ?: defaultChannel
             prefs[updateChannelKey] = resolvedChannel.storedValue
         }
         return resolvedChannel
@@ -169,7 +171,6 @@ class UpdatePreferences @Inject constructor(
     suspend fun setUpdateChannel(channel: UpdateChannel) {
         dataStore.edit { prefs ->
             prefs[updateChannelKey] = channel.storedValue
-            prefs[betaConfirmedKey] = channel == UpdateChannel.BETA
             prefs.remove(ignoredTagKey)
         }
     }

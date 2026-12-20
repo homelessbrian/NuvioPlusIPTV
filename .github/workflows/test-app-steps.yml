@@ -2,13 +2,14 @@ name: Build Test App (steps)
 
 # Builds "Nuvio + IPTV Test" from the dev branch and sends the APK to the private test repo
 # (homelessbrian/Nuvio_Testing) as a release, where the test app finds it through the tester-only
-# service. Nothing is kept here. Retained for the separate legacy tester package.
+# service. Nothing is kept here. Started by "Build Test App".
 #
 # Secrets needed in this repo:
 #   LIVETV_TESTER_KEY           the tester key (same as in the Cloudflare Worker)
 #   TEST_BUILDS_PUBLISH_TOKEN   a GitHub token that can write to Nuvio_Testing (Contents: Read and write)
 # Test builds older than a week are deleted (the newest one is always kept).
-# Public Beta uses release-to-users.yml instead.
+# The steps behind "Build Test App". They always run from the dev branch, whichever branch the
+# Run workflow button is on, so a change here takes effect as soon as it is on dev.
 on:
   workflow_call:
     inputs:

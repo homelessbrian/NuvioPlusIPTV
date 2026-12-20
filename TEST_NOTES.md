@@ -28,8 +28,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
-- Updates: everyone now starts on Stable. Picking Beta in Settings › About › Update channel shows a warning first (several test builds a day, may crash). Going back to Stable offers the last Stable version when it’s safe to. bArKEr’s change. Test: switch to Beta, Cancel once, then confirm; switch back to Stable.
-- The Beta warning and the Return to Stable button are translated into every app language.
 - Music settings no longer crash when opened before visiting Music for the first time. Your Music settings are kept.
 - The Home Live TV preview keeps playing when you open a collection folder.
 - Music and NuTube settings are now saved in backups and listed under Profiles & Sync, where each can be shared across profiles or synced.

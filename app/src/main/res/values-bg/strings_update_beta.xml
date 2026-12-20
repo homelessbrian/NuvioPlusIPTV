@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">Превключване към Beta?</string>
-    <string name="update_channel_confirm_message">Може да получавате по няколко тестови версии на ден. Те може да са нестабилни, да се сриват или да развалят функции. При връщане обратно се предлага последната стабилна версия, ако е съвместима. Иначе ще получите следващата стабилна версия.</string>
-    <string name="update_channel_confirm_action">Превключване към Beta</string>
-    <string name="update_return_stable">Връщане към стабилна %1$s</string>
-</resources>

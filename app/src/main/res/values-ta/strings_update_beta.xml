@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">பீட்டாவிற்கு மாற்றவா?</string>
-    <string name="update_channel_confirm_message">ஒரு நாளில் பல சோதனை பதிப்புகள் வரலாம். அவை நிலையற்றதாக இருக்கலாம், செயலிழக்கலாம் அல்லது அம்சங்களை உடைக்கலாம். திரும்பும்போது, இணக்கமாக இருந்தால் கடைசி நிலையான பதிப்பு வழங்கப்படும். இல்லையெனில் அடுத்த நிலையான வெளியீட்டைப் பெறுவீர்கள்.</string>
-    <string name="update_channel_confirm_action">பீட்டாவிற்கு மாற்று</string>
-    <string name="update_return_stable">நிலையானதற்குத் திரும்பு %1$s</string>
-</resources>

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">Zu Beta wechseln?</string>
-    <string name="update_channel_confirm_message">Sie können mehrere Testversionen am Tag erhalten. Diese können instabil sein, abstürzen oder Funktionen beeinträchtigen. Beim Zurückwechseln wird die letzte stabile Version angeboten, sofern kompatibel. Andernfalls erhalten Sie die nächste stabile Version.</string>
-    <string name="update_channel_confirm_action">Zu Beta wechseln</string>
-    <string name="update_return_stable">Zurück zu Stabil %1$s</string>
-</resources>

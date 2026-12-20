@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">Chuyển sang Beta?</string>
-    <string name="update_channel_confirm_message">Bạn có thể nhận nhiều bản thử nghiệm mỗi ngày. Chúng có thể không ổn định, bị lỗi hoặc làm hỏng tính năng. Khi chuyển lại, phiên bản Ổn định gần nhất sẽ được đề xuất nếu tương thích. Nếu không, bạn sẽ nhận bản Ổn định tiếp theo.</string>
-    <string name="update_channel_confirm_action">Chuyển sang Beta</string>
-    <string name="update_return_stable">Quay lại bản Ổn định %1$s</string>
-</resources>

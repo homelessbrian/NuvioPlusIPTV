@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">切換到測試版？</string>
-    <string name="update_channel_confirm_message">您每天可能會收到多個測試版本。它們可能不穩定、當機或導致功能失效。切換回來時，若相容，會提供最新的穩定版。否則，您將收到下一個穩定版。</string>
-    <string name="update_channel_confirm_action">切換到測試版</string>
-    <string name="update_return_stable">返回穩定版 %1$s</string>
-</resources>

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">לעבור לבטא?</string>
-    <string name="update_channel_confirm_message">ייתכן שתקבלו כמה גרסאות בדיקה ביום. הן עלולות להיות לא יציבות, לקרוס או לשבש תכונות. במעבר חזרה תוצע הגרסה היציבה האחרונה אם היא תואמת. אחרת תקבלו את הגרסה היציבה הבאה.</string>
-    <string name="update_channel_confirm_action">מעבר לבטא</string>
-    <string name="update_return_stable">חזרה לגרסה היציבה %1$s</string>
-</resources>

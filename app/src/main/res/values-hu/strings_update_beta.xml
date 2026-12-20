@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">Átvált Bétára?</string>
-    <string name="update_channel_confirm_message">Naponta több tesztverziót is kaphat. Ezek instabilak lehetnek, összeomolhatnak vagy elronthatnak funkciókat. Visszaváltáskor a legutóbbi stabil verziót kínáljuk, ha kompatibilis. Ellenkező esetben a következő stabil kiadást kapja meg.</string>
-    <string name="update_channel_confirm_action">Átváltás Bétára</string>
-    <string name="update_return_stable">Vissza a stabilra: %1$s</string>
-</resources>

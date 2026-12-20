@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="update_channel_confirm_title">Skift til Beta?</string>
-    <string name="update_channel_confirm_message">Du kan få flere testversioner om dagen. De kan være ustabile, gå ned eller ødelægge funktioner. Når du skifter tilbage, tilbydes den seneste stabile version, hvis den er kompatibel. Ellers får du den næste stabile udgivelse.</string>
-    <string name="update_channel_confirm_action">Skift til Beta</string>
-    <string name="update_return_stable">Tilbage til Stabil %1$s</string>
-</resources>
