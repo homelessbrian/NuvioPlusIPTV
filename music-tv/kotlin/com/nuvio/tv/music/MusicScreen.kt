@@ -575,14 +575,6 @@ fun MusicScreen(
                         accountPlaylists = state.accountLibrary.playlists,
                         accountLoading = state.accountLibrary.loading,
                         onRefreshAccount = viewModel::refreshAccountLibrary,
-                        onSignIn = {
-                            showAccount = true
-                            accountViewModel.startSignIn()
-                        },
-                        onManageAccount = { showAccount = true },
-                        onPlayAccountLiked = { index ->
-                            play(state.accountLibrary.liked, index)
-                        },
                         onOpenAccountPlaylist = { playlist ->
                             viewModel.openDetail(
                                 browseId = "account:playlist:${playlist.id}",
@@ -596,15 +588,11 @@ fun MusicScreen(
                             val created = MusicLibrary.createPlaylist()
                             openPlaylistId = created.id
                         },
-                        onPlayLiked = { index ->
-                            play(liked.map { it.toSong() }, index)
-                        },
-                        onPlayRecents = { index ->
-                            play(recents.map { it.toSong() }, index)
-                        },
                         onOpenPlaylist = { playlist -> openPlaylistId = playlist.id },
-                        onOpenDownloads = { showDownloads = true },
-                        onPlayDownloaded = { songs, index -> play(songs, index) }
+                        onOpenAlbum = { song -> viewModel.openAlbum(song) },
+                        onOpenArtist = { song -> viewModel.openArtist(song) },
+                        onOpenLocal = { selectTab(MusicTab.LOCAL) },
+                        onPlay = { songs, index -> play(songs, index) },
                     )
                     state.tab == MusicTab.LOCAL -> MusicLocalScreen(
                         onPersonalLibrary = onPersonalLibrary,

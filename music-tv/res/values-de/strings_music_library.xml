@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Songs</string>
+    <string name="music_lib_albums">Alben</string>
+    <string name="music_lib_artists">Künstler</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Letzte Aktivität</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Meist gespielt</string>
+    <string name="music_lib_show_list">Als Liste</string>
+    <string name="music_lib_show_grid">Als Raster</string>
+    <string name="music_lib_liked_where">YouTube Music + dieser TV</string>
+    <string name="music_lib_offline">läuft ohne Internet</string>
+    <string name="music_lib_history">Verlauf</string>
+    <string name="music_lib_history_sub">Alles, was du zuletzt gehört hast</string>
+    <string name="music_lib_empty">Noch nichts hier. Like Songs, erstelle Playlists oder spiel Musik ab, dann erscheint sie hier.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Alle</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Dieser TV</string>
+    <string name="music_lib_download_all">Alle herunterladen</string>
+    <string name="music_lib_search">In dieser Liste suchen</string>
+    <string name="music_lib_sort">Sortieren</string>
+    <string name="music_lib_sort_added">Zuletzt hinzugefügt</string>
+    <string name="music_lib_sort_title">Titel A–Z</string>
+    <string name="music_lib_sort_artist">Künstler A–Z</string>
+    <string name="music_lib_sorted_by">Sortiert nach %s</string>
+    <string name="music_lib_no_match">Keine passenden Songs</string>
+    <string name="music_lib_open">Öffnen</string>
+    <string name="music_lib_finding">Songs werden gesucht…</string>
+    <string name="music_lib_downloading_n">%d Songs werden geladen</string>
+    <string name="music_lib_none_found">Keine Songs gefunden</string>
+</resources>

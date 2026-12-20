@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Songs</string>
+    <string name="music_lib_albums">Albums</string>
+    <string name="music_lib_artists">Artists</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Recent activity</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Most played</string>
+    <string name="music_lib_show_list">Show as list</string>
+    <string name="music_lib_show_grid">Show as grid</string>
+    <string name="music_lib_liked_where">YouTube Music + this TV</string>
+    <string name="music_lib_offline">plays without internet</string>
+    <string name="music_lib_history">History</string>
+    <string name="music_lib_history_sub">Everything you played lately</string>
+    <string name="music_lib_empty">Nothing here yet. Like songs, make playlists or play some music and they show up here.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">All</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">This TV</string>
+    <string name="music_lib_download_all">Download all</string>
+    <string name="music_lib_search">Search in this list</string>
+    <string name="music_lib_sort">Sort</string>
+    <string name="music_lib_sort_added">Recently added</string>
+    <string name="music_lib_sort_title">Title A–Z</string>
+    <string name="music_lib_sort_artist">Artist A–Z</string>
+    <string name="music_lib_sorted_by">Sorted by %s</string>
+    <string name="music_lib_no_match">No songs match</string>
+    <string name="music_lib_open">Open</string>
+    <string name="music_lib_finding">Finding songs…</string>
+    <string name="music_lib_downloading_n">Downloading %d songs</string>
+    <string name="music_lib_none_found">No songs found</string>
+</resources>

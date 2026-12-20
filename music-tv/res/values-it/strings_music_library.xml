@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Brani</string>
+    <string name="music_lib_albums">Album</string>
+    <string name="music_lib_artists">Artisti</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Attività recente</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Più ascoltati</string>
+    <string name="music_lib_show_list">Mostra come elenco</string>
+    <string name="music_lib_show_grid">Mostra come griglia</string>
+    <string name="music_lib_liked_where">YouTube Music + questa TV</string>
+    <string name="music_lib_offline">si ascoltano senza internet</string>
+    <string name="music_lib_history">Cronologia</string>
+    <string name="music_lib_history_sub">Tutto ciò che hai ascoltato di recente</string>
+    <string name="music_lib_empty">Ancora niente. Metti mi piace ai brani, crea playlist o ascolta musica e compariranno qui.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Tutti</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Questa TV</string>
+    <string name="music_lib_download_all">Scarica tutto</string>
+    <string name="music_lib_search">Cerca in questo elenco</string>
+    <string name="music_lib_sort">Ordina</string>
+    <string name="music_lib_sort_added">Aggiunti di recente</string>
+    <string name="music_lib_sort_title">Titolo A–Z</string>
+    <string name="music_lib_sort_artist">Artista A–Z</string>
+    <string name="music_lib_sorted_by">Ordinati per %s</string>
+    <string name="music_lib_no_match">Nessun brano corrisponde</string>
+    <string name="music_lib_open">Apri</string>
+    <string name="music_lib_finding">Ricerca dei brani…</string>
+    <string name="music_lib_downloading_n">Download di %d brani</string>
+    <string name="music_lib_none_found">Nessun brano trovato</string>
+</resources>

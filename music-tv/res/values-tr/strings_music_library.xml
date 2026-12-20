@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Şarkılar</string>
+    <string name="music_lib_albums">Albümler</string>
+    <string name="music_lib_artists">Sanatçılar</string>
+    <string name="music_lib_playlist">Çalma listesi</string>
+    <string name="music_lib_recent">Son etkinlik</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">En çok çalınan</string>
+    <string name="music_lib_show_list">Liste olarak göster</string>
+    <string name="music_lib_show_grid">Izgara olarak göster</string>
+    <string name="music_lib_liked_where">YouTube Music + bu TV</string>
+    <string name="music_lib_offline">internetsiz çalar</string>
+    <string name="music_lib_history">Geçmiş</string>
+    <string name="music_lib_history_sub">Son zamanlarda çaldığınız her şey</string>
+    <string name="music_lib_empty">Henüz bir şey yok. Şarkı beğenin, çalma listesi oluşturun veya müzik çalın; burada görünürler.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Tümü</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Bu TV</string>
+    <string name="music_lib_download_all">Tümünü indir</string>
+    <string name="music_lib_search">Bu listede ara</string>
+    <string name="music_lib_sort">Sırala</string>
+    <string name="music_lib_sort_added">Son eklenenler</string>
+    <string name="music_lib_sort_title">Başlık A–Z</string>
+    <string name="music_lib_sort_artist">Sanatçı A–Z</string>
+    <string name="music_lib_sorted_by">Sıralama: %s</string>
+    <string name="music_lib_no_match">Eşleşen şarkı yok</string>
+    <string name="music_lib_open">Aç</string>
+    <string name="music_lib_finding">Şarkılar aranıyor…</string>
+    <string name="music_lib_downloading_n">%d şarkı indiriliyor</string>
+    <string name="music_lib_none_found">Şarkı bulunamadı</string>
+</resources>

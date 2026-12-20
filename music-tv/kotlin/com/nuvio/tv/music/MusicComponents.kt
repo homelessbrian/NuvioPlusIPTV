@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -498,7 +499,9 @@ internal fun MusicTrackRow(
     isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showArtwork: Boolean = true
+    showArtwork: Boolean = true,
+    /** Small marks before the length (Library's song list: downloaded tick, YT/TV badge). */
+    trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     // Hold OK: the song's menu (Play, Download, Save songs to).
@@ -580,6 +583,7 @@ internal fun MusicTrackRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
+        trailing?.invoke(this)
         song.durationText?.takeIf { it.isNotBlank() }?.let { duration ->
             Text(
                 text = duration,

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Nummers</string>
+    <string name="music_lib_albums">Albums</string>
+    <string name="music_lib_artists">Artiesten</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Recente activiteit</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Meest afgespeeld</string>
+    <string name="music_lib_show_list">Als lijst tonen</string>
+    <string name="music_lib_show_grid">Als raster tonen</string>
+    <string name="music_lib_liked_where">YouTube Music + deze tv</string>
+    <string name="music_lib_offline">speelt zonder internet</string>
+    <string name="music_lib_history">Geschiedenis</string>
+    <string name="music_lib_history_sub">Alles wat je onlangs hebt afgespeeld</string>
+    <string name="music_lib_empty">Nog niets. Like nummers, maak playlists of speel muziek af en ze verschijnen hier.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Alles</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Deze tv</string>
+    <string name="music_lib_download_all">Alles downloaden</string>
+    <string name="music_lib_search">Zoeken in deze lijst</string>
+    <string name="music_lib_sort">Sorteren</string>
+    <string name="music_lib_sort_added">Onlangs toegevoegd</string>
+    <string name="music_lib_sort_title">Titel A–Z</string>
+    <string name="music_lib_sort_artist">Artiest A–Z</string>
+    <string name="music_lib_sorted_by">Gesorteerd op %s</string>
+    <string name="music_lib_no_match">Geen nummers gevonden die passen</string>
+    <string name="music_lib_open">Openen</string>
+    <string name="music_lib_finding">Nummers zoeken…</string>
+    <string name="music_lib_downloading_n">%d nummers downloaden</string>
+    <string name="music_lib_none_found">Geen nummers gevonden</string>
+</resources>

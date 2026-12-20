@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Песни</string>
+    <string name="music_lib_albums">Альбомы</string>
+    <string name="music_lib_artists">Исполнители</string>
+    <string name="music_lib_playlist">Плейлист</string>
+    <string name="music_lib_recent">Недавние</string>
+    <string name="music_lib_az">А–Я</string>
+    <string name="music_lib_most">Чаще всего</string>
+    <string name="music_lib_show_list">Показать списком</string>
+    <string name="music_lib_show_grid">Показать сеткой</string>
+    <string name="music_lib_liked_where">YouTube Music + этот телевизор</string>
+    <string name="music_lib_offline">играют без интернета</string>
+    <string name="music_lib_history">История</string>
+    <string name="music_lib_history_sub">Всё, что вы недавно слушали</string>
+    <string name="music_lib_empty">Здесь пока пусто. Лайкайте песни, создавайте плейлисты или слушайте музыку — они появятся здесь.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Все</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Этот телевизор</string>
+    <string name="music_lib_download_all">Скачать все</string>
+    <string name="music_lib_search">Поиск в этом списке</string>
+    <string name="music_lib_sort">Сортировка</string>
+    <string name="music_lib_sort_added">Недавно добавленные</string>
+    <string name="music_lib_sort_title">Название А–Я</string>
+    <string name="music_lib_sort_artist">Исполнитель А–Я</string>
+    <string name="music_lib_sorted_by">Сортировка: %s</string>
+    <string name="music_lib_no_match">Нет подходящих песен</string>
+    <string name="music_lib_open">Открыть</string>
+    <string name="music_lib_finding">Поиск песен…</string>
+    <string name="music_lib_downloading_n">Скачивание песен: %d</string>
+    <string name="music_lib_none_found">Песни не найдены</string>
+</resources>
