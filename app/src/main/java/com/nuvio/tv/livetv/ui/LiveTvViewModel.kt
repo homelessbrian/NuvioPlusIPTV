@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.livetv.data.CatchupUrlBuilder
+import com.nuvio.tv.livetv.data.archiveCovers
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.LiveTvStatus
@@ -1551,17 +1552,33 @@ class LiveTvViewModel @Inject constructor(
      * A channel's past shows that catch-up can still replay, read from the stored guide for its catch-up days (the
      * guide keeps only now/next and browsed hours in memory), with the guide's time shift; newest first.
      */
-    suspend fun pastShows(channel: LiveChannel): List<EpgProgram> {
-        val c = channel.catchup ?: return emptyList()
+    internal fun pastShows(channel: LiveChannel) = kotlinx.coroutines.flow.flow<List<EpgProgram>> {
+        val c = channel.catchup ?: return@flow emit(emptyList<EpgProgram>())
         val now = System.currentTimeMillis()
-        val shift = settings.value.epgOffsetMinutes * 60_000L
-        val from = now - c.days.coerceIn(1, 14) * 24L * 3_600_000L
-        return repository.listingsBetween(channel.key, from - shift, now - shift)
+        val config = settings.value
+        val shift = config.epgOffsetMinutes * 60_000L
+        val hours = minOf(config.epgPastHours.coerceAtLeast(1), c.days.coerceIn(1, 14) * 24)
+        val from = now - hours * 3_600_000L
+        val profile = activeProfileId.value
+        suspend fun read() = repository.listingsBetween(channel.key, from - shift, now - shift)
             .map { if (shift == 0L) it else it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
-            .filter { it.stopMs <= now && CatchupUrlBuilder.isAvailable(channel, it, now) }
+        fun playable(rows: List<EpgProgram>) = rows
+            .filter { it.startMs >= from && it.stopMs <= now && CatchupUrlBuilder.isAvailable(channel, it, now) }
             .distinctBy { it.startMs }
             .sortedByDescending { it.startMs }
-    }
+
+        val stored = read()
+        if (activeProfileId.value != profile) return@flow
+        val saved = playable(stored)
+        // Check coverage before trimming the shows that cross either edge of the requested hours.
+        if (archiveCovers(stored, channel, from, now)) return@flow emit(saved)
+        if (saved.isNotEmpty()) emit(saved)
+        repository.fillPastShows(channel)
+        if (activeProfileId.value == profile) {
+            val updated = playable(read())
+            if (activeProfileId.value == profile) emit(updated)
+        }
+    }.flowOn(Dispatchers.IO)
 
     /** Guide scrolled ahead or back: load those hours from the guide database if needed. */
     internal val guideIsPartial get() = repository.guideIsPartial
