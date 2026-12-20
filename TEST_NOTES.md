@@ -8,11 +8,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
-- Switching to a backup stream keeps the guide on the channel and group you picked it from, instead of jumping to wherever the backup lives.
-- Opening Live TV while the guide is refreshing keeps the listings already on screen instead of blanking them.
-- Guide filter menus: the highlight outline is no longer cut off and the names are centered.
-- Channels that only say "No scheduled event" now count as having no listings in the Has listings filter.
-- Modern Guide keeps going past midnight into tomorrow's shows, and holding Left through catch-up stays quicker. Days other than today show their weekday on the time bar.
 
 
 ## Rewind Anytime
@@ -20,21 +15,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Recordings
 
 ## Sports
-- Each team on a game card gets its own color again (both teams were sometimes the same).
-- Down from full screen lands on the first Live Today game.
-- Smoother scrolling through Sports, with less background work on low-memory boxes.
-- The small video on Sports only shows when it's playing a game or something you started from Sports. A regular show from the Guide shows the game spotlight instead, and the PLAYING tag only marks live games.
-- Right on the last card of a Sports row stays put instead of jumping to a button above. The big picture and standings update once you stop on a game.
 
 
 ## Other
-- Music settings no longer crash when opened before visiting Music for the first time. Your Music settings are kept.
-- The Home Live TV preview keeps playing when you open a collection folder.
-- Music and NuTube settings are now saved in backups and listed under Profiles & Sync, where each can be shared across profiles or synced.
-- NuTube: Back on a paused video hides the controls first, then goes back to NuTube Home.
-- Settings > Remote buttons: the boxes now use the same colors as every other settings section instead of brighter ones, and follow your theme.
-- On Demand Tidy View: opening the page now puts the highlight on the first title of the first row. Coming back from a title, folder or See all still lands on the card you were on.
-- On Demand Tidy View: moving back up through the rows (or coming back from a title) now stops with the row's name showing and the same gap under the top bar as when the page opens, instead of the cards sliding up right under the top buttons.
 
 
 
