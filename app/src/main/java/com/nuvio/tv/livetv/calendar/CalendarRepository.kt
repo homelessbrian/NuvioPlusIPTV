@@ -275,8 +275,18 @@ class CalendarRepository @Inject constructor(
         val reasons: MutableSet<CalendarReason>,
         val year: Int?,
         /** When you last watched it (for which shows come first). */
-        val lastWatched: Long = 0L
+        val lastWatched: Long = 0L,
+        /** Every id this show came in under (e.g. "tt…" and "tmdb:…"), for what you've watched. */
+        val ids: MutableSet<String> = mutableSetOf(id)
     )
+
+    /** What you've watched of [c], under any of its ids. */
+    private fun seenOf(c: Candidate, seen: Map<String, Seen>): Seen? {
+        val all = (c.ids + listOfNotNull(c.id, c.imdb)).mapNotNull { seen[it] }
+        if (all.size <= 1) return all.firstOrNull()
+        val furthest = all.mapNotNull { it.furthest }.maxWithOrNull { a, b -> compare(a, b) }
+        return Seen(furthest, all.flatMap { it.watched }.toSet())
+    }
 
     private fun dropped(id: String): Boolean = runCatching { progress.isDroppedShow(id) }.getOrDefault(false)
 
@@ -286,13 +296,22 @@ class CalendarRepository @Inject constructor(
     private suspend fun candidates(): List<Candidate> {
         val out = LinkedHashMap<String, Candidate>()
         fun keyOf(id: String, imdb: String?) = imdb?.takeIf { it.startsWith("tt") } ?: id
-        fun add(c: Candidate) {
+        fun add(c0: Candidate) {
+            // A show known only by its TMDB id (watch history, list sync) joins its IMDb copy once
+            // TMDB has told us the IMDb id, so it isn't on the Calendar twice.
+            val c = if (c0.imdb == null && c0.tmdb != null) c0.copy(imdb = sources.knownImdbForTmdb(c0.tmdb)) else c0
             val k = keyOf(c.id, c.imdb)
             val old = out[k]
             if (old == null) out[k] = c
             else {
                 old.reasons += c.reasons
-                if (old.poster == null && c.poster != null) out[k] = old.copy(poster = c.poster, reasons = old.reasons)
+                old.ids += c.ids
+                var merged = old
+                if (old.poster == null && c.poster != null) merged = merged.copy(poster = c.poster)
+                if (idLike(old.name, old.id) && !idLike(c.name, c.id)) merged = merged.copy(name = c.name)
+                if (merged.tmdb == null && c.tmdb != null) merged = merged.copy(tmdb = c.tmdb)
+                if (merged.lastWatched < c.lastWatched) merged = merged.copy(lastWatched = c.lastWatched)
+                if (merged !== old) out[k] = merged
             }
         }
         follows.value.filter { !it.isAiring }.forEach { f ->
@@ -334,7 +353,7 @@ class CalendarRepository @Inject constructor(
                 null, mutableSetOf(CalendarReason.LISTS), null))
         }
         val hidden = hiddenShows.value.map { it.id }.toSet()
-        return out.values.filter { it.id !in hidden && (it.imdb == null || it.imdb !in hidden) }
+        return out.values.filter { it.id !in hidden && (it.imdb == null || it.imdb !in hidden) && it.ids.none { id -> id in hidden } }
     }
 
     private suspend fun seenEpisodes(): Map<String, Seen> {
@@ -390,8 +409,23 @@ class CalendarRepository @Inject constructor(
             CalendarHomeFeed.publish(context, emptyList(), emptyList())
             return
         }
-        val all = candidates()
+        var all = candidates()
         buildCheckpoint(force)
+        // Shows known only by their TMDB id: ask TMDB for the IMDb id (once, kept), then gather
+        // again so they join their IMDb copy.
+        if (fetch) {
+            val due = all.filter { it.type == "series" && it.imdb == null && it.tmdb != null && sources.imdbForTmdbDue(it.tmdb) }
+                .mapNotNull { it.tmdb }.distinct().take(40)
+            if (due.isNotEmpty()) {
+                var found = false
+                for (id in due) {
+                    buildCheckpoint(force)
+                    try { if (sources.imdbForTmdb(id) != null) found = true } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
+                }
+                sources.saveImdbForTmdb()
+                if (found) all = candidates()
+            }
+        }
         // Bells first, then what you're watching, then your Library (newest first). A Library of
         // hundreds of titles doesn't mean hundreds of look-ups every time.
         val shows = all.filter { it.type == "series" }
@@ -436,7 +470,7 @@ class CalendarRepository @Inject constructor(
             if (data == null) continue
             covered += c.id
             c.imdb?.let { covered += it }
-            entries += episodesOf(c, data, seen[c.id] ?: c.imdb?.let { seen[it] }, s, from, to)
+            entries += episodesOf(c, data, seenOf(c, seen), s, from, to)
         }
         // Shows TVmaze doesn't know (anime, many shows from outside the US, add-on-only ids): the
         // episode dates Nuvio's Calendar got from your add-ons (synced with your Nuvio account).
@@ -447,7 +481,7 @@ class CalendarRepository @Inject constructor(
             for (c in uncovered) {
                 val series = nuvioSeries[c.id] ?: c.imdb?.let { nuvioSeries[it] }
                 if (series == null) { asked += c.id; continue }
-                entries += nuvioEpisodesOf(c, series, seen[c.id] ?: c.imdb?.let { seen[it] }, s, from, to)
+                entries += nuvioEpisodesOf(c, series, seenOf(c, seen), s, from, to)
             }
             // Nuvio looks those up itself (only ones due again; it keeps its own schedule).
             if (fetch && asked.isNotEmpty()) nuvioCalendar.refresh(asked)
@@ -475,7 +509,7 @@ class CalendarRepository @Inject constructor(
             } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
             done++
             if (dates == null) continue
-            entries += moviesOf(m, dates, seen[m.id] ?: m.imdb?.let { seen[it] }, from, to)
+            entries += moviesOf(m, dates, seenOf(m, seen), from, to)
         }
         buildCheckpoint(force)
         sources.saveMovies()
@@ -753,7 +787,7 @@ class CalendarRepository @Inject constructor(
                 kind = CalendarKind.EPISODE,
                 contentId = contentId,
                 type = "series",
-                title = c.name.ifBlank { d.show.name },
+                title = c.name.takeUnless { idLike(it, c.id) } ?: d.show.name,
                 poster = c.poster ?: d.show.image,
                 background = c.background ?: d.show.backdrop ?: sources.knownBackdrop(contentId),
                 addonBaseUrl = c.addonBaseUrl,
@@ -811,7 +845,7 @@ class CalendarRepository @Inject constructor(
                 kind = CalendarKind.EPISODE,
                 contentId = contentId,
                 type = "series",
-                title = c.name.ifBlank { series.name },
+                title = c.name.takeUnless { idLike(it, c.id) } ?: series.name.takeUnless { idLike(it, series.contentId) } ?: c.name,
                 poster = c.poster ?: series.poster,
                 background = c.background ?: series.background ?: sources.knownBackdrop(contentId),
                 addonBaseUrl = c.addonBaseUrl,
@@ -1671,6 +1705,12 @@ class CalendarRepository @Inject constructor(
         fun tvmazeKey(id: Int): String = "tvmaze:$id"
 
         fun tvmazeOf(id: String): Int? = if (id.startsWith("tvmaze:")) id.removePrefix("tvmaze:").toIntOrNull() else null
+
+        /** A "name" that is really an id ("tmdb:259909", "tt1234567") or blank: not something to show. */
+        fun idLike(name: String?, id: String? = null): Boolean {
+            val n = name?.trim().orEmpty()
+            return n.isEmpty() || n == id || n.startsWith("tmdb:") || n.startsWith("tvmaze:") || Regex("tt\\d+").matches(n)
+        }
 
         fun tmdbOf(id: String): Int? = if (id.startsWith("tmdb:")) id.removePrefix("tmdb:").substringBefore(':').toIntOrNull() else null
 

@@ -19,6 +19,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- Calendar: a show no longer appears twice on different days (e.g. Dexter: Resurrection on Friday and again on Sunday as "tmdb:259909") when it came in under two different ids; it also never shows a raw id like "tmdb:…" as the name.
 
 
 

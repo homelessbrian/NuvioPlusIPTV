@@ -386,6 +386,33 @@ internal class CalendarSources(context: Context) {
         synchronized(backdrops) { runCatching { backdropFile.writeText(backdrops.toString()) } }
     }
 
+    // A show's IMDb id from its TMDB id, so a show that came in by its TMDB id only (watch history,
+    // list sync) is recognised as the same show as its IMDb copy. Kept on the TV: "" means TMDB had
+    // none (asked again after a week).
+    private val tmdbImdbFile = File(dir, "tmdb_imdb.json")
+    private val tmdbImdb: JSONObject by lazy { runCatching { JSONObject(tmdbImdbFile.readText()) }.getOrDefault(JSONObject()) }
+
+    /** The IMDb id already looked up for TMDB show [tmdbId] (no network). */
+    fun knownImdbForTmdb(tmdbId: Int): String? =
+        synchronized(tmdbImdb) { tmdbImdb.optJSONObject(tmdbId.toString())?.optString("imdb")?.takeIf { it.startsWith("tt") } }
+
+    /** Whether TMDB show [tmdbId] needs looking up (never asked, or asked over a week ago with no answer). */
+    fun imdbForTmdbDue(tmdbId: Int): Boolean = synchronized(tmdbImdb) {
+        val o = tmdbImdb.optJSONObject(tmdbId.toString()) ?: return@synchronized true
+        !o.optString("imdb").startsWith("tt") && System.currentTimeMillis() - o.optLong("at") > 7 * DAY
+    }
+
+    /** Looks up TMDB show [tmdbId]'s IMDb id and keeps it ([saveImdbForTmdb] writes the file). */
+    suspend fun imdbForTmdb(tmdbId: Int): String? {
+        knownImdbForTmdb(tmdbId)?.let { return it }
+        val ext = tmdb("/tv/$tmdbId/external_ids") ?: return null
+        val imdb = ext.optString("imdb_id").takeIf { it.startsWith("tt") }
+        synchronized(tmdbImdb) { tmdbImdb.put(tmdbId.toString(), JSONObject().put("imdb", imdb ?: "").put("at", System.currentTimeMillis())) }
+        return imdb
+    }
+
+    fun saveImdbForTmdb() = synchronized(tmdbImdb) { runCatching { tmdbImdbFile.writeText(tmdbImdb.toString()) } }
+
     /** TheTVDB's id for a show, from TMDB (TVmaze knows shows by it too). */
     private suspend fun tmdbTvdbId(imdb: String?, tmdbId: Int?): Int? {
         val id = tmdbId ?: imdb?.let { tmdb("/find/$it?external_source=imdb_id")?.optJSONArray("tv_results")?.optJSONObject(0)?.optInt("id") }
