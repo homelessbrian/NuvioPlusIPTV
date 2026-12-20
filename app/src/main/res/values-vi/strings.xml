@@ -2864,7 +2864,7 @@
     <string name="collections_editor_back">Quay lại</string>
     <string name="collections_editor_edit_collection">Chỉnh sửa bộ sưu tập</string>
     <string name="collections_editor_catalog_count">%1$d danh mục</string>
-    <string name="collections_editor_source_count">%1$d nguồn · %2$s</string>
+    <string name="collections_editor_source_count">%1$d nguồn</string>
     <string name="collections_editor_sources">Nguồn</string>
     <string name="collections_editor_source">Nguồn</string>
     <string name="collections_editor_view_mode_tabs">Thẻ</string>
