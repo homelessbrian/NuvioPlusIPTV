@@ -1238,7 +1238,7 @@ private fun Sections(
                     val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
                     LaunchedEffect(Unit) { val i = list.indexOfFirst { it.id == ReturnCard.id }; if (i >= 0) rowState.scrollToItem(i) }
                     GameRowScroll { pad ->
-                    LazyRow(Modifier.glowRoom().muiRememberFocus().keepFocusIn(right = true).muiBackRow(), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
+                    LazyRow(Modifier.glowRoom().sportsGameRowFocus().muiBackRow(), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                         itemsIndexed(list, key = { _, ev -> ev.id }) { i, ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
@@ -1293,6 +1293,11 @@ private fun isMidnight(ms: Long): Boolean {
 }
 
 private object SportsGameRow
+
+// keepFocusIn adds a focus group. Remember the card inside the LazyRow, not
+// the row as the only child of that outer group, when a game page closes.
+internal fun Modifier.sportsGameRowFocus(fallback: FocusRequester? = null): Modifier =
+    keepFocusIn(right = true).muiRememberFocus(fallback)
 
 /** Stop before Compose can pick a diagonal target outside the last card. */
 internal fun Modifier.stopAtSportsRowEnd(last: Boolean): Modifier =
@@ -1366,7 +1371,7 @@ internal fun LiveTodayRow(
     val first = remember { FocusRequester() }
     GameRowScroll { pad ->
         LazyRow(
-            Modifier.glowRoom().keepFocusIn(right = true).muiRememberFocus(first).muiBackRow(),
+            Modifier.glowRoom().sportsGameRowFocus(first).muiBackRow(),
             state = state,
             horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
             contentPadding = pad,
@@ -1520,7 +1525,7 @@ private fun MyRows(
                         true
                     }
                 }
-                LazyRow(Modifier.glowRoom().muiRememberFocus(startReq).keepFocusIn(right = true).muiBackRow(backToStart).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
+                LazyRow(Modifier.glowRoom().sportsGameRowFocus(startReq).muiBackRow(backToStart).onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) browsed = true }, state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
