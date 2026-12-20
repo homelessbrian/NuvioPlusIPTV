@@ -23,4 +23,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Other
 - NuTube and Music: a video that stops partway (expired link) now picks up again at the same spot once, and NuTube retries once when a video comes back empty instead of showing an internal error.
-- NuTube: Home rows fill in right away (no more stopping after 5 cards until you press Right), browsing stays smooth when more cards load, and cards are bigger so two rows fit on the screen. The NuTube and Music top bars now sit at the same height as the other pages.
+- NuTube: Home rows fill in right away (no more stopping after 5 cards until you press Right), browsing stays smooth when more cards load, and cards are bigger so two rows fit on the screen, and the grey panel under each card is gone (the title and channel sit on the page, and the highlight goes around the picture). The NuTube and Music top bars now sit at the same height as the other pages.

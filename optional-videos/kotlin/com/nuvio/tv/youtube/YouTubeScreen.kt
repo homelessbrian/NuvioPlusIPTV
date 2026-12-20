@@ -1769,8 +1769,6 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
         modifier
             .focusRequester(focusRequester)
             .focusProperties { if (upFocusRequester != null) up = upFocusRequester }
-            .clip(RoundedCornerShape(14.dp))
-            .border(3.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(14.dp))
             .onFocusChanged {
                 focused = it.isFocused
                 if (!it.isFocused) {
@@ -1811,12 +1809,18 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                 }
                 true
             }
-            .clickable { opened = true; onClick() }
-            .background(if (focused) Mui.Focus else CardBg)
+            .clickable(interactionSource = null, indication = null) { opened = true; onClick() }
     ) {
         // Shorts keep the regular 16:9 card shape: the vertical thumbnail is letterboxed
         // instead of making the whole row taller.
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+        // No panel behind the text: the title and channel sit on the page, and the highlight goes
+        // around the picture.
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.Black)
+                .border(3.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(14.dp))
+        ) {
             AsyncImage(
                 model = item.thumbnail,
                 contentDescription = null,
@@ -1890,7 +1894,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                 YouTubeLoadingGlow(Modifier.fillMaxSize())
             }
         }
-        Column(Modifier.padding(horizontal = 11.dp, vertical = 7.dp)) {
+        Column(Modifier.padding(horizontal = 4.dp, vertical = 7.dp)) {
             // One title line (a second line never fit on a TV and only left a gap); a long title
             // scrolls while the card has focus, like the TV YouTube app.
             Text(
