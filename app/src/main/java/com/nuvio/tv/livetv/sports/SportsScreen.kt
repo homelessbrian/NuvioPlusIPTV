@@ -2100,7 +2100,7 @@ private fun GamePage(
     }
     // BEST: the working channel with the biggest, smoothest picture, when the list's channels differ.
     val bestKey = remember(displayRows, channelChecks, showChecks) {
-        bestChannelKey(displayRows.map { it[0] }, channelChecks.takeIf { showChecks })
+        bestChannelKey(displayRows.map { it[0] }, channelChecks, showChecks)
     }
     val probeChannels = remember(shownRows) { shownRows.flatten().map { it.channel }.distinctBy { it.key } }
     val latestProbeChannels = androidx.compose.runtime.rememberUpdatedState(probeChannels)
