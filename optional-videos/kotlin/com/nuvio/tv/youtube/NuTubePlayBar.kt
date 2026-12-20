@@ -56,6 +56,11 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -503,10 +508,22 @@ internal fun NuTubeSheet(
     content: @Composable ColumnScope.(first: FocusRequester) -> Unit,
 ) {
     val first = remember { FocusRequester() }
+    // A hold of OK that opened this pop-up (hold OK on a song or video) lets go in here: until OK is pressed
+    // afresh inside, its repeats and release are ignored so they don't press the first line.
+    val okReady = remember { booleanArrayOf(false) }
     LaunchedEffect(Unit) { muiTakeFocus(first) }
     MuiTheme {
         LiveInterfaceSize {
-            Box(Modifier.fillMaxSize().muiOwnsRemote(onClose)) {
+            Box(
+                Modifier.fillMaxSize()
+                    .onPreviewKeyEvent { e ->
+                        val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+                        if (!ok) return@onPreviewKeyEvent false
+                        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) okReady[0] = true
+                        !okReady[0]
+                    }
+                    .muiOwnsRemote(onClose)
+            ) {
                 Column(
                     Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(360.dp)
                         .background(muiSheetColor(ModernPrefs.barGlass))

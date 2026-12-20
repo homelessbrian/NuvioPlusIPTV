@@ -2185,7 +2185,12 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                     }
                     KeyEventType.KeyUp -> {
                         // A plain press plays the video; a long press already did its own action.
-                        if (held && !longFired) {
+                        // Remotes that don't mark a held OK: judge it by how long OK was down.
+                        val heldLong = e.nativeKeyEvent.eventTime - e.nativeKeyEvent.downTime >=
+                            android.view.ViewConfiguration.getLongPressTimeout()
+                        if (held && !longFired && heldLong) {
+                            onLongClick?.invoke()
+                        } else if (held && !longFired) {
                             opened = true
                             onClick()
                         }

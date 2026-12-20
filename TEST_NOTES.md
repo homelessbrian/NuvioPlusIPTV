@@ -18,3 +18,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- Music and NuTube: holding OK on a song or video now opens its menu and keeps it open, instead of the menu flashing and the song starting to play.
