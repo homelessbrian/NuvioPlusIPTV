@@ -34,8 +34,13 @@ import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 import java.text.DateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 
+
+internal fun archiveDay(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
 
 /**
  * Past shows (boards 42–43): every show the channel can still replay, read from the stored guide for its catch-up
@@ -56,15 +61,16 @@ internal fun MuiArchiveSheet(
         value = runCatching { vm.pastShows(channel) }.getOrDefault(emptyList())
     }
     val cannot = stringResource(R.string.mui7_cannot_replay)
-    val dayKey = remember { java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US) }
+    val now by vm.now.collectAsState()
+    val zone = ZoneId.systemDefault()
     val dayLong = remember { java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()) }
     val dayShort = remember { java.text.SimpleDateFormat("EEE d", java.util.Locale.getDefault()) }
-    val todayKey = remember { dayKey.format(java.util.Date()) }
-    val yesterdayKey = remember { dayKey.format(java.util.Date(System.currentTimeMillis() - 24 * 3_600_000L)) }
+    val todayKey = archiveDay(now, zone)
+    val yesterdayKey = todayKey.minusDays(1)
     val today = stringResource(R.string.mui_today)
     val yesterday = stringResource(R.string.mui_yesterday)
     fun dayName(ms: Long, long: Boolean): String {
-        val k = dayKey.format(java.util.Date(ms))
+        val k = archiveDay(ms, zone)
         return when (k) {
             todayKey -> if (long) "$today · ${dayLong.format(java.util.Date(ms))}" else today
             yesterdayKey -> if (long) "$yesterday · ${dayLong.format(java.util.Date(ms))}" else yesterday
@@ -72,7 +78,7 @@ internal fun MuiArchiveSheet(
         }
     }
     val list = shows.orEmpty()
-    val days = remember(list) { list.groupBy { dayKey.format(java.util.Date(it.startMs)) }.toList() }
+    val days = remember(list, zone) { list.groupBy { archiveDay(it.startMs, zone) }.toList() }
     // Rows of the list: a heading per day, then its shows (index of each day's heading, for the day pills).
     val headingAt = remember(days) {
         var i = 0
@@ -80,7 +86,7 @@ internal fun MuiArchiveSheet(
     }
     val state = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var pickedDay by remember { mutableStateOf<String?>(null) }
+    var pickedDay by remember { mutableStateOf<LocalDate?>(null) }
     var menuFor by remember { mutableStateOf<com.nuvio.tv.livetv.model.EpgProgram?>(null) }
     val firstReq = remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(list.isNotEmpty()) {
