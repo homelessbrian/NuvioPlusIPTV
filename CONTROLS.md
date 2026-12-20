@@ -366,6 +366,7 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Down** from the top bar | Goes to the first row of the page |
 | **Back** in a row | Like Home: first back to the row's first card, then the side menu, then Home. The top bar stays on screen while you scroll |
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
+| NuTube **Channels** tab | Opens on the first channel with its videos beside the list. **OK** on a channel shows its videos on the same screen and moves onto them (hold **OK**: channel menu) · **Left** from the videos and **Down** from the top bar go back to the channel you picked |
 
 ### NuTube videos
 | Button | Action |

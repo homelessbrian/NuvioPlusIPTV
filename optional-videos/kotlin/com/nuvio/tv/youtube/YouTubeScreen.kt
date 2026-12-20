@@ -1045,38 +1045,70 @@ internal fun NuTubeCardRow(
     }
 }
 
-/** Your subscribed channels as a list; the highlighted one's videos show beside it, like SmartTube. */
+/**
+ * Your subscribed channels as a list on the left, with the picked channel's videos beside it on the same screen. The
+ * first channel is picked when the tab opens; OK on another channel loads its videos there and moves the highlight
+ * onto them. Down from the top bar and Left from the videos land on the picked channel.
+ */
 @Composable
 private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay: (YtPlayable) -> Unit, needsInitialFocus: Boolean, firstFocus: FocusRequester? = null, scrollToTopTick: Int = 0, onInitialFocus: () -> Unit) {
     val preview by viewModel.preview.collectAsState()
-    // Only OK loads a channel's videos; moving the focus just highlights the name.
-    var selectedChannel by remember { mutableStateOf<String?>(null) }
-    // Picking a channel gives its videos the full width. Back brings the list back.
-    var showChannelList by remember { mutableStateOf(true) }
+    // The channel whose videos are showing (kept when you come back from a video).
+    var selectedChannel by remember { mutableStateOf(preview.title?.takeIf { t -> state.grid.any { it.title == t } }) }
+    // Set by OK on a channel: once its videos arrive, the highlight moves onto the first one.
+    var focusVideosOnLoad by remember { mutableStateOf(false) }
     val firstVideoFocus = remember { FocusRequester() }
+    val selectedFocus = remember { FocusRequester() }
     val channelListState = rememberLazyListState()
-    BackHandler(enabled = !showChannelList) { showChannelList = true }
-    LaunchedEffect(scrollToTopTick) {
-        if (scrollToTopTick > 0 && showChannelList) {
-            channelListState.scrollToItem(0)
-            delay(80)
-            firstFocus?.let { runCatching { it.requestFocus() } }
+    val selectedIndex = state.grid.indexOfFirst { it.title == selectedChannel }.coerceAtLeast(0)
+    val pick = { channel: YtItem, moveToVideos: Boolean ->
+        selectedChannel = channel.title
+        focusVideosOnLoad = moveToVideos
+        viewModel.previewChannel(channel)
+    }
+    // Opening the tab: pick the first channel and show its videos, with the highlight on that channel (unless
+    // you're coming back from one of the videos, which takes the highlight itself).
+    LaunchedEffect(state.grid.isNotEmpty()) {
+        val first = state.grid.firstOrNull() ?: return@LaunchedEffect
+        if (selectedChannel == null) pick(first, false)
+        val returningToVideo = preview.title == selectedChannel &&
+            preview.items.any { it.kind == YtKind.VIDEO && it.videoId == viewModel.lastPlayedVideoId }
+        if (needsInitialFocus && !returningToVideo) {
+            channelListState.scrollToItem(selectedIndex)
+            selectedFocus.requestFocusSoon()
+            onInitialFocus()
         }
     }
-    LaunchedEffect(showChannelList, preview.items) {
-        if (showChannelList) {
-            if (firstFocus != null) {
-                delay(80)
-                runCatching { firstFocus.requestFocus() }
+    // Down from the top bar: back onto the picked channel.
+    var handledTick by remember { mutableIntStateOf(scrollToTopTick) }
+    LaunchedEffect(scrollToTopTick) {
+        if (scrollToTopTick > handledTick) {
+            handledTick = scrollToTopTick
+            if (channelListState.layoutInfo.visibleItemsInfo.none { it.index == selectedIndex }) {
+                channelListState.scrollToItem(selectedIndex)
             }
-        } else if (preview.items.isNotEmpty()) {
-            delay(80)
-            runCatching { firstVideoFocus.requestFocus() }
+            selectedFocus.requestFocusSoon()
+        }
+    }
+    LaunchedEffect(focusVideosOnLoad, preview.title, preview.items.isNotEmpty()) {
+        if (focusVideosOnLoad && preview.title == selectedChannel && preview.items.isNotEmpty()) {
+            focusVideosOnLoad = false
+            firstVideoFocus.requestFocusSoon()
         }
     }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (showChannelList) {
-        LazyColumn(state = channelListState, modifier = Modifier.width(300.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LazyColumn(
+            state = channelListState,
+            modifier = Modifier.width(300.dp).fillMaxHeight().focusProperties {
+                // Coming into the list from the videos (Left) or the top bar lands on the picked channel.
+                onEnter = {
+                    if (channelListState.layoutInfo.visibleItemsInfo.any { it.index == selectedIndex }) {
+                        selectedFocus.requestFocus(FocusDirection.Enter)
+                    }
+                }
+            },
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             itemsIndexed(state.grid) { i, channel ->
                 var focused by remember { mutableStateOf(false) }
                 var held by remember(channel.channelId) { mutableStateOf(false) }
@@ -1093,7 +1125,8 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .then(if (i == 0 && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier)
+                        .then(if (i == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier)
+                        .then(if (i == selectedIndex && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier)
                         .clip(RoundedCornerShape(10.dp))
                         .border(3.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
                         .onFocusChanged {
@@ -1116,22 +1149,14 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
                                     }
                                 }
                                 KeyEventType.KeyUp -> {
-                                    if (held && !longFired) {
-                                        selectedChannel = channel.title
-                                        showChannelList = false
-                                        viewModel.previewChannel(channel)
-                                    }
+                                    if (held && !longFired) pick(channel, true)
                                     held = false
                                     longFired = false
                                 }
                             }
                             true
                         }
-                        .clickable {
-                            selectedChannel = channel.title
-                            showChannelList = false
-                            viewModel.previewChannel(channel)
-                        }
+                        .clickable { pick(channel, true) }
                         .background(if (selectedChannel == channel.title) Mui.Raised else CardBg)
                         .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -1153,28 +1178,16 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
                 }
             }
         }
-        }
         Column(Modifier.weight(1f).fillMaxHeight()) {
-            if (!showChannelList) {
-                Row(
-                    modifier = Modifier
-                        .padding(bottom = 10.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(CardBg)
-                        .clickable { showChannelList = true }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(stringResource(R.string.nutube_channels_back), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
             Box(Modifier.weight(1f).fillMaxWidth()) {
             val gridState = rememberLazyGridState()
             val restoredIndex = preview.items.indexOfFirst { it.kind == YtKind.VIDEO && it.videoId == viewModel.lastPlayedVideoId }
             val initialIndex = if (restoredIndex >= 0) restoredIndex else preview.items.indexOfFirst { it.kind == YtKind.VIDEO }
-            LaunchedEffect(needsInitialFocus, initialIndex) {
-                if (needsInitialFocus && initialIndex >= 0) gridState.scrollToItem(initialIndex)
+            LaunchedEffect(needsInitialFocus, restoredIndex) {
+                if (needsInitialFocus && restoredIndex >= 0) gridState.scrollToItem(restoredIndex)
             }
+            // A newly picked channel starts at the top of its videos.
+            LaunchedEffect(preview.title) { if (restoredIndex < 0) gridState.scrollToItem(0) }
             LaunchedEffect(gridState, preview.canLoadMore, preview.title) {
                 snapshotFlow {
                     val info = gridState.layoutInfo
@@ -1191,7 +1204,7 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 gridItemsIndexed(preview.items) { index, v ->
-                    ItemCard(v, viewModel, Modifier, requestInitialFocus = needsInitialFocus && index == initialIndex, externalFocusRequester = if (index == initialIndex) firstVideoFocus else null, onInitialFocus = onInitialFocus, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, preview.items, onPlay) }
+                    ItemCard(v, viewModel, Modifier, requestInitialFocus = needsInitialFocus && restoredIndex >= 0 && index == restoredIndex, externalFocusRequester = if (index == initialIndex) firstVideoFocus else null, onInitialFocus = onInitialFocus, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, preview.items, onPlay) }
                 }
             }
             if (preview.loading && preview.items.isEmpty()) {

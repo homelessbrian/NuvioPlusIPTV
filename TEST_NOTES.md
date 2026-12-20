@@ -18,4 +18,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- NuTube Channels tab: opens on your first channel with its videos already showing; picking a channel shows its videos on the same screen instead of a separate page; Down from the top bar gets you back into the channel list again.
 - NuTube Shorts: the background behind a playing Short is now your theme's background instead of a blurry picture from the video.
