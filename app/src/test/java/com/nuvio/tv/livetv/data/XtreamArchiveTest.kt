@@ -114,4 +114,38 @@ class XtreamArchiveTest {
             compact.value = previous
         }
     }
+
+    @Test fun pastShowsFillsShortHistoryAndExpandsOnceWhenTheLimitChanges() = runBlocking {
+        val ch = channel.copy(catchup = CatchupInfo("xtream", null, 3))
+        every { call.execute() } answers {
+            val now = System.currentTimeMillis() / 1000
+            val rows = """{"epg_listings":[
+                {"start_timestamp":${now - 600},"stop_timestamp":${now - 10},"title":"TmV3cw=="},
+                {"start_timestamp":${now - 43200},"stop_timestamp":${now - 39600},"title":"R2FtZQ=="}]}"""
+            answer().newBuilder().body(rows.toResponseBody()).build()
+        }
+        repository.fillPastShows(channel)
+        verify(exactly = 0) { call.execute() }
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(epgPastHours = 6)
+        repository.fillPastShows(ch)
+        assertEquals(listOf("News"), repository.programs.value[ch.key]?.map { it.title })
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(epgPastHours = 72)
+        repository.fillPastShows(ch)
+        repository.fillPastShows(ch)
+        assertEquals(listOf("Game", "News"), repository.programs.value[ch.key]?.map { it.title })
+        verify(exactly = 2) { call.execute() }
+    }
+
+    @Test fun emptyArchiveIsThrottledThenRetriedWithoutRestart() = runBlocking {
+        val ch = channel.copy(catchup = CatchupInfo("xtream", null, 3))
+        val empty = answer().newBuilder().body("""{"epg_listings":[]}""".toResponseBody()).build()
+        every { call.execute() } returns empty andThen answer()
+        repository.fillPastShows(ch)
+        repository.fillPastShows(ch)
+        verify(exactly = 1) { call.execute() }
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(31))
+        repository.fillPastShows(ch)
+        assertEquals("News", repository.programs.value[ch.key]?.single()?.title)
+        verify(exactly = 2) { call.execute() }
+    }
 }

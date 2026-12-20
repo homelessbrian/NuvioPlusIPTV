@@ -53,7 +53,13 @@ internal fun MuiArchiveSheet(
 ) {
     val use24h = vm.settings.collectAsState().value.use24HourClock
     val shows by androidx.compose.runtime.produceState<List<com.nuvio.tv.livetv.model.EpgProgram>?>(null, channel.key) {
-        value = runCatching { vm.pastShows(channel) }.getOrDefault(emptyList())
+        try {
+            vm.pastShows(channel).collect { value = it }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (value == null) value = emptyList()
+        }
     }
     val cannot = stringResource(R.string.mui7_cannot_replay)
     val dayKey = remember { java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US) }
