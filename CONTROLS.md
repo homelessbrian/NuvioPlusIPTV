@@ -357,6 +357,14 @@ With the Modern Interface the picker and the top bar have the new look (the Live
 
 With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game puts it in the pane and the picker stays open; **OK** on what's already in the pane or **Back** closes it.
 
+### NuTube and Music pages
+| Button | Action |
+|---|---|
+| **Left / Right** on the top bar | Move between the tab buttons, then Search, your account, ⚙ (and Now playing / Party on Music) |
+| **Left** on the first tab | Opens Nuvio's side menu |
+| **Down** from the top bar | Goes to the first row of the page |
+| **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
+
 ### NuTube videos
 | Button | Action |
 |---|---|

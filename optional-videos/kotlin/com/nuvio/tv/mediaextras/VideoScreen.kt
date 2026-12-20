@@ -82,6 +82,7 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
     }
     val account = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
     var settings by remember { mutableStateOf(false) }
+    var report by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf<YtPlayable?>(null) }
     val currentPause by rememberUpdatedState(pauseMusic)
 
@@ -116,6 +117,14 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
                 onClose = { settings = false },
             ) {
                 YouTubeSettingsContent(account, initialFocusRequester = first, drawer = true)
+                // The problem report used to be a bug button in the top bar.
+                com.nuvio.tv.livetv.mui.MuiSettingsGroup {
+                    com.nuvio.tv.livetv.mui.MuiActionRow(
+                        title = stringResource(R.string.nutube_send_debug_report),
+                        subtitle = null,
+                        onClick = { settings = false; report = true },
+                    )
+                }
             }
             LaunchedEffect(first) { kotlinx.coroutines.delay(120); runCatching { first.requestFocus() } }
         }
@@ -123,6 +132,7 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
             YouTubeScreen(onPlay = ::play, onOpenSettings = { settings = true }, viewModel = feed, accountViewModel = account)
         }
     }
+    if (report) com.nuvio.tv.livetv.ui.LoadReportDialog(onDismiss = { report = false })
 }
 
 

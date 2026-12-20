@@ -7,6 +7,29 @@
 package com.nuvio.tv.youtube
 
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.LocalMuiK
+import com.nuvio.tv.livetv.mui.LocalMuiScaled
+import com.nuvio.tv.livetv.mui.MuiText
+import com.nuvio.tv.livetv.mui.MuiTheme
+import com.nuvio.tv.livetv.mui.MuiTopBarClockGap
+import com.nuvio.tv.livetv.mui.MuiTopBarGap
+import com.nuvio.tv.livetv.mui.MuiTopClock
+import com.nuvio.tv.livetv.mui.MuiTopRound
+import com.nuvio.tv.livetv.mui.muiTopBarRow
+import com.nuvio.tv.livetv.modern.ModernPrefs
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.filled.Subscriptions
+import androidx.compose.ui.platform.LocalConfiguration
 
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
@@ -133,8 +156,10 @@ import kotlinx.coroutines.launch
 import coil3.compose.AsyncImage
 import com.nuvio.tv.core.qr.QrCodeGenerator
 
-private val YtRed = Color(0xFFFF0033)
-private val CardBg = Color(0xFF1C1C1E)
+/** Live badges, errors and the signed-in mark: the new look's red. */
+private val YtRed: Color get() = Mui.Live
+/** Cards and buttons: the new look's card colour, so NuTube follows the theme like the other pages. */
+private val CardBg: Color get() = Mui.Card
 /** The page is laid out at 90% density, so the same number of dp covers more of the screen. */
 private const val YouTubeContentScale = 0.90f
 /** Small edge margin for the page. The side menu's own room comes from LocalForkPageInset. */
@@ -345,52 +370,58 @@ fun YouTubeScreen(
             exit = shrinkVertically(tween(200)) + fadeOut(tween(120))
         ) {
             Column {
-                Box(Modifier.fillMaxWidth().height(64.dp)) {
-                    // Keep the provider link separate from the name of the section.
+                // The same top bar as the other new-look pages (Calendar, Recordings, Downloads): the tabs as round
+                // buttons on the left (the one you're on shows its name), then Search, the account, a plain round ⚙
+                // and the clock on the right. Drawn at the new look's scale, so it matches those pages.
+                NuTubeMuiScale {
+                    val downToFeed = Modifier
+                        .focusProperties { if (tabsDownFocus != null) down = tabsDownFocus }
+                        .onPreviewKeyEvent { event ->
+                            if (tabsDownFocus != null && event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                                focusFeedFromTabs(); true
+                            } else false
+                        }
                     Row(
-                        Modifier.align(Alignment.CenterStart),
+                        Modifier.muiTopBarRow().padding(bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        if (!searchExpanded && YouTubeSettings.showClock(appContext)) HeaderClock()
-                        var sourceFocused by remember { mutableStateOf(false) }
-                        Image(
-                            painter = painterResource(R.drawable.media_video_source),
-                            contentDescription = "YouTube",
-                            modifier = Modifier
-                                .border(2.dp, if (sourceFocused) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
-                                .focusProperties { if (headerDownFocus != null) down = headerDownFocus }
-                                .onFocusChanged { sourceFocused = it.isFocused }
-                                .clickable {
-                                    collapseSearch()
-                                    viewModel.selectTab(tabs.firstOrNull { it == YtTab.HOME } ?: tabs.first())
-                                    focusHeaderAfterBack = true
-                                }
-                                .padding(6.dp)
-                                .size(103.dp, 35.dp)
-                        )
-                    }
-                    if (!searchExpanded) Text(
-                        state.subTitle ?: stringResource(R.string.media_videos_enabled),
-                        modifier = Modifier.align(Alignment.Center).widthIn(max = 320.dp),
-                        color = Color.White,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    // Search, settings and the account, together at the end.
-                    Row(
-                        Modifier.align(Alignment.CenterEnd),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)
                     ) {
                         if (!searchExpanded) {
-                            IconChip(
-                                Icons.Default.Search,
-                                stringResource(R.string.nutube_search),
-                                searchIconFocus,
-                                downFocusRequester = headerDownFocus
+                            // With every tab switched on the row can be wider than the TV, so it scrolls.
+                            Row(
+                                Modifier.weight(1f, fill = false).horizontalScroll(tabScrollState),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(MuiTopBarGap)
+                            ) {
+                                tabs.forEachIndexed { index, tab ->
+                                    val current = state.tab == tab && state.subTitle == null
+                                    val leftEdge = if (index == 0) Modifier.onPreviewKeyEvent { event ->
+                                        if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionLeft) {
+                                            openNuvioSidebar(); true
+                                        } else false
+                                    } else Modifier
+                                    MuiTopRound(
+                                        tab.icon, stringResource(tab.titleRes),
+                                        selected = current, showName = current,
+                                        modifier = leftEdge.then(downToFeed),
+                                        requester = if (state.tab == tab) selectedTabFocus else null,
+                                    ) {
+                                        query = ""
+                                        collapseSearch()
+                                        viewModel.selectTab(tab)
+                                    }
+                                }
+                            }
+                            // A channel or playlist you opened: its name, after the tabs.
+                            state.subTitle?.let {
+                                MuiText(it, size = 20, weight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp).widthIn(max = 360.dp))
+                            }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        if (!searchExpanded) {
+                            MuiTopRound(
+                                Icons.Default.Search, stringResource(R.string.nutube_search),
+                                modifier = downToFeed, requester = searchIconFocus,
                             ) {
                                 searchExpanded = true
                                 // Open straight into typing: the field takes focus and the
@@ -555,85 +586,30 @@ fun YouTubeScreen(
                                 }
                             }
                         }
-                        IconChip(
-                            Icons.Default.Settings,
-                            stringResource(R.string.nutube_settings_title),
-                            downFocusRequester = headerDownFocus
+                        val accountLabel = when {
+                            account.signedIn -> account.accountName ?: stringResource(R.string.nutube_account)
+                            !account.checked -> stringResource(R.string.nutube_account)
+                            else -> stringResource(R.string.nutube_sign_in)
+                        }
+                        // Filled in the theme colour while signed in.
+                        MuiTopRound(
+                            Icons.Default.AccountCircle, accountLabel,
+                            selected = account.signedIn, modifier = downToFeed,
                         ) {
+                            if (account.signedIn) showAccounts = !showAccounts
+                            else {
+                                signInStarted = true
+                                accountViewModel.startSignIn()
+                            }
+                        }
+                        MuiTopRound(Icons.Default.Settings, stringResource(R.string.nutube_settings_title), modifier = downToFeed) {
                             collapseSearch()
                             onOpenSettings()
                         }
-                        IconChip(
-                            Icons.Default.BugReport,
-                            stringResource(R.string.nutube_send_debug_report),
-                            downFocusRequester = headerDownFocus
-                        ) {
-                            collapseSearch()
-                            showDebugReport = true
-                        }
-                        // While the search box is open it takes the room the account chip would
-                        // use, so the centred title never collides with the controls.
-                        if (!searchExpanded) {
-                            AccountChip(
-                                label = when {
-                                    account.signedIn -> account.accountName ?: stringResource(R.string.nutube_account)
-                                    !account.checked -> stringResource(R.string.nutube_account)
-                                    else -> stringResource(R.string.nutube_sign_in)
-                                },
-                                signedIn = account.signedIn,
-                                downFocusRequester = headerDownFocus
-                            ) {
-                                if (account.signedIn) showAccounts = !showAccounts
-                                else {
-                                    signInStarted = true
-                                    accountViewModel.startSignIn()
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // The tabs stay centred under the header. If the enabled tabs are wider than the
-                // screen the row still scrolls normally instead of clipping the first tab.
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val tabsMaxWidth = maxWidth
-                    CompositionLocalProvider(LocalBringIntoViewSpec provides tabBringIntoViewSpec) {
-                    Box(Modifier.fillMaxWidth()) {
-                        Row(
-                            Modifier
-                                .horizontalScroll(tabScrollState)
-                                .widthIn(min = tabsMaxWidth)
-                                .wrapContentWidth(Alignment.CenterHorizontally)
-                                .padding(top = 8.dp, bottom = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            tabs.forEach { tab ->
-                                TabChip(
-                                    stringResource(tab.titleRes),
-                                    selected = state.tab == tab && state.subTitle == null,
-                                    focusRequester = if (state.tab == tab) selectedTabFocus else null,
-                                    downFocusRequester = tabsDownFocus,
-                                    onDownKey = focusFeedFromTabs
-                                ) {
-                                    query = ""
-                                    collapseSearch()
-                                    viewModel.selectTab(tab)
-                                }
-                            }
-                        }
-                        // With every tab switched on the strip can be wider than the TV; the
-                        // chevrons say there are more tabs that way instead of leaving them hidden.
-                        if (tabScrollState.value > 0) {
-                            RowScrollCue(Alignment.CenterStart, Icons.AutoMirrored.Filled.KeyboardArrowLeft)
-                        }
-                        if (tabScrollState.value < tabScrollState.maxValue) {
-                            RowScrollCue(Alignment.CenterEnd, Icons.AutoMirrored.Filled.KeyboardArrowRight)
-                        }
+                        if (YouTubeSettings.showClock(appContext)) MuiTopClock(Modifier.padding(start = MuiTopBarClockGap - MuiTopBarGap))
                     }
                 }
             }
-        }
         }
 
         // Playlists pinned from their card menu, so they're one press away from the top of the page.
@@ -832,10 +808,10 @@ private fun Content(
 
         showAccounts -> AccountsPanel(account, onSelectAccount, onAddAccount, onSignOut)
 
-        state.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = YtRed) }
+        state.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = Mui.accent) }
 
         state.error == null && !account.checked && !state.signedIn && state.subTitle == null && (state.tab.needsSignIn || state.tab == YtTab.HOME) ->
-            Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = YtRed) }
+            Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = Mui.accent) }
 
         state.tab.needsSignIn && !state.signedIn && state.subTitle == null -> Message(
             stringResource(R.string.nutube_sign_in_to_see, stringResource(state.tab.titleRes)),
@@ -1077,7 +1053,7 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
                             showChannelList = false
                             viewModel.previewChannel(channel)
                         }
-                        .background(if (selectedChannel == channel.title) Color(0xFF2A2A2E) else CardBg)
+                        .background(if (selectedChannel == channel.title) Mui.Raised else CardBg)
                         .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1140,7 +1116,7 @@ private fun ChannelsSplit(state: YtUiState, viewModel: YouTubeViewModel, onPlay:
                 }
             }
             if (preview.loading && preview.items.isEmpty()) {
-                CircularProgressIndicator(color = YtRed, modifier = Modifier.align(Alignment.Center))
+                CircularProgressIndicator(color = Mui.accent, modifier = Modifier.align(Alignment.Center))
             }
             if (!preview.loading && preview.items.isEmpty()) {
                 Text(
@@ -1306,7 +1282,7 @@ private fun TabChip(
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) YtRed else CardBg)
+            .background(if (selected) Mui.accent else CardBg)
             .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(20.dp))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties {
@@ -1369,7 +1345,7 @@ private fun HeaderClock(modifier: Modifier = Modifier) {
     }
     Text(
         time,
-        color = Color(0xFF9A9AA5),
+        color = Color(0xFFA8A8A8),
         fontSize = 15.sp,
         fontWeight = FontWeight.Medium,
         modifier = modifier
@@ -1389,7 +1365,7 @@ private fun AccountChip(
     Row(
         Modifier
             .clip(RoundedCornerShape(24.dp))
-            .background(if (focused) Color(0xFF303036) else CardBg)
+            .background(if (focused) Mui.Focus else CardBg)
             .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(24.dp))
             .focusProperties { if (downFocusRequester != null) down = downFocusRequester }
             .onFocusChanged { focused = it.isFocused }
@@ -1402,7 +1378,7 @@ private fun AccountChip(
             Modifier
                 .size(28.dp)
                 .clip(CircleShape)
-                .background(if (signedIn) YtRed else Color(0xFF34343A)),
+                .background(if (signedIn) YtRed else Mui.Focus),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -1612,7 +1588,7 @@ private fun MenuRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(if (focused) Color(0xFF34343A) else Color.Transparent)
+            .background(if (focused) Mui.Focus else Color.Transparent)
             .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(8.dp))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged {
@@ -1783,7 +1759,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                 true
             }
             .clickable { opened = true; onClick() }
-            .background(if (focused) Color(0xFF2E2E34) else CardBg)
+            .background(if (focused) Mui.Focus else CardBg)
     ) {
         // Shorts keep the regular 16:9 card shape: the vertical thumbnail is letterboxed
         // instead of making the whole row taller.
@@ -1836,7 +1812,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                         .height(4.dp)
                         .background(Color(0x99000000))
                 ) {
-                    Box(Modifier.fillMaxWidth(if (watched >= 95) 1f else watched / 100f).height(4.dp).background(YtRed))
+                    Box(Modifier.fillMaxWidth(if (watched >= 95) 1f else watched / 100f).height(4.dp).background(Mui.accent))
                 }
             }
             val badge = when {
@@ -1903,16 +1879,51 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                 .distinctBy { youtubeInfoKey(it) }
                 .joinToString("  ·  ")
             if (!channelText.isNullOrBlank()) {
-                Text(channelText, color = Color(0xFF9A9AA5), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(channelText, color = Color(0xFFA8A8A8), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
                 // Keep the two-line info block even when the feed has no channel line.
                 Spacer(Modifier.height(16.dp))
             }
             if (detailText.isNotBlank()) {
-                Text(detailText, color = Color(0xFF7E7E8A), fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detailText, color = Mui.Dim, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+}
+
+/** Each tab's icon on the round top-bar buttons. */
+private val YtTab.icon: ImageVector get() = when (this) {
+    YtTab.HOME -> Icons.Default.Home
+    YtTab.SUBSCRIPTIONS -> Icons.Default.Subscriptions
+    YtTab.HISTORY -> Icons.Default.History
+    YtTab.PLAYLISTS -> Icons.Default.PlaylistPlay
+    YtTab.LIVE -> Icons.Default.LiveTv
+    YtTab.MUSIC -> Icons.Default.MusicNote
+    YtTab.GAMING -> Icons.Default.SportsEsports
+    YtTab.NEWS -> Icons.Default.Newspaper
+    YtTab.SPORTS -> Icons.Default.SportsSoccer
+    YtTab.SHORTS -> Icons.Default.Smartphone
+    YtTab.CHANNELS -> Icons.Default.Groups
+}
+
+/**
+ * Lays the top bar out at the new look's scale ([com.nuvio.tv.livetv.mui.MuiScale]'s 1280-wide design, following
+ * Interface size), although the rest of the NuTube page is drawn at its own size.
+ */
+@Composable
+private fun NuTubeMuiScale(content: @Composable () -> Unit) {
+    val configuration = LocalConfiguration.current
+    val screenDensity = LocalContext.current.resources.displayMetrics.density
+    val k = (minOf(configuration.screenWidthDp / 1280f, configuration.screenHeightDp / 720f) * ModernPrefs.sizeFactor)
+        .coerceIn(0.5f, 2.4f)
+    val fontScale = LocalDensity.current.fontScale
+    MuiTheme {
+        CompositionLocalProvider(
+            LocalDensity provides Density(screenDensity * k, fontScale),
+            LocalMuiK provides k,
+            LocalMuiScaled provides true,
+        ) { content() }
     }
 }
