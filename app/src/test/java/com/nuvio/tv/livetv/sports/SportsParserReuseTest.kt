@@ -169,7 +169,7 @@ class SportsParserReuseTest {
             hasTime = true, state = GameState.POST, title = "Café Wolves at 東京 Owls", subtitle = "Conference game · Week 9 · Example Field",
             status = "8:34 - 3rd", away = Side(awayTeam, "14", "6-2", false, false, listOf("7", "7")),
             home = Side(homeTeam, "21", "8-1", true, true, listOf("14", "7")),
-            broadcasts = listOf("National TV", "Geo Sports", "TV+", "Home TV", "Away TV", "Stream.com"), espnId = "content"
+            broadcasts = listOf("National TV", "Geo Sports", "TV+", "Home TV", "Away TV", "Stream.com"), espnId = "content", week = 9
         )
         assertEquals(listOf(expected), parsed)
         assertEquals(parsed, SportsEventCodec.decode(SportsEventCodec.encode(parsed)))
@@ -229,7 +229,7 @@ class SportsParserReuseTest {
             .put(JSONObject().put("market", "home").put("names", JSONArray().put("Home TV").put("National TV")))
             .put(JSONObject().put("market", "other").put("names", JSONArray().put("Stream.com")))
         val competition = JSONObject().put("competitors", JSONArray().put(competitor(false)).put(competitor(true)))
-            .put("status", JSONObject().put("type", JSONObject().put("name", name).put("state", state).put("shortDetail", "8:34 - 3rd").put("description", "Stopped event"))
+            .put("status", JSONObject().put("type", JSONObject().put("name", name).put("state", state).put("shortDetail", "8:34 - 3rd").put("description", if (name == "STATUS_IN_PROGRESS") "In Progress" else "Stopped event"))
                 .put("period", 3).put("clock", 514).put("displayClock", "8:34"))
             .put("broadcasts", broadcasts).put("geoBroadcasts", JSONArray().put(JSONObject()
                 .put("market", JSONObject().put("type", "national")).put("media", JSONObject().put("shortName", "Geo Sports"))))
