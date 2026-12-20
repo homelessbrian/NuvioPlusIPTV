@@ -90,7 +90,7 @@ internal fun VideoPlayer(
     var chat by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
     var active by remember { mutableStateOf(true) }
-    var waiting by remember { mutableStateOf(false) }
+    val navigation = rememberVideoNavigation(video.videoId)
     val scope = rememberCoroutineScope()
     val recovery = remember { HttpStreamRecovery("NuTube") }
     var refreshing by remember { mutableStateOf(false) }
@@ -134,19 +134,19 @@ internal fun VideoPlayer(
         if (active && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onPlay(next)
     }
     fun advance(previous: Boolean = false) {
-        if (waiting) return
+        if (navigation.waiting || !active || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         if (refreshing) {
             recovery.cancel()
             refreshing = false
             failure = player.playerError?.errorCodeName
         }
-        waiting = true
         val unavailable = {
-            waiting = false
             if (active && player.playbackState == Player.STATE_ENDED) onClose()
         }
-        if (previous) feed.playPrevious(video.videoId, ::switch, unavailable)
-        else feed.playNext(video.videoId, ::switch, unavailable)
+        navigation.start {
+            if (previous) feed.playPrevious(video.videoId, ::switch, unavailable)
+            else feed.playNext(video.videoId, ::switch, unavailable)
+        }
     }
     fun prepare() {
         val item = MediaItem.Builder().setUri(video.url)
@@ -184,9 +184,9 @@ internal fun VideoPlayer(
                 }
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
-                    eligible = active && !waiting && !video.isLive && player.playWhenReady,
+                    eligible = active && !navigation.waiting && !video.isLive && player.playWhenReady,
                     refresh = { feed.refreshPlayback(video) },
-                    current = { active && !waiting },
+                    current = { active && !navigation.waiting },
                     resume = { fresh, position ->
                         val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                             .createMediaSource(MediaItem.fromUri(fresh.url))
@@ -471,7 +471,7 @@ internal fun VideoPlayer(
                 sheet != PlayerSheet.NONE -> sheet = PlayerSheet.NONE
                 pending != null -> pending = null
                 bar -> hideBar()
-                waiting || refreshing || failure != null -> onClose()
+                navigation.waiting || refreshing || failure != null -> onClose()
                 else -> handleVideoBack(player, onHome = {
                     val page = feed.state.value
                     if (page.tab != YtTab.HOME || page.subTitle != null || feed.canGoBack) {
@@ -543,7 +543,7 @@ internal fun VideoPlayer(
                 } else if (jumpShown) {
                     NuTubeJumpTag(jumpTotal, time)
                 }
-                if (failure != null || waiting || refreshing) Text(
+                if (failure != null || navigation.waiting || refreshing) Text(
                     if (failure != null) "Playback stopped ($failure). Press OK to retry or Back to return." else "Loading…",
                     color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color.Black).padding(16.dp)
                 )

@@ -243,7 +243,7 @@ internal fun ShortsPlayer(
     // This Short's own state, fresh for each one.
     val current = video.videoId to video.lookedUpAt
     val recovery = remember(current) { HttpStreamRecovery("NuTube") }
-    var waiting by remember(current) { mutableStateOf(false) }
+    val navigation = rememberVideoNavigation(current)
     var refreshing by remember(current) { mutableStateOf(false) }
     var failure by remember(current) { mutableStateOf<String?>(null) }
     var sheet by remember(current) { mutableStateOf(ShortsSheet.NONE) }
@@ -259,16 +259,16 @@ internal fun ShortsPlayer(
     }
     /** Down: the next Short. Up: the one before. Nothing there: stay on this one. */
     fun advance(previous: Boolean) {
-        if (waiting) return
+        if (navigation.waiting || !active || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         if (refreshing) {
             recovery.cancel()
             refreshing = false
         }
-        waiting = true
         ShortsMotion.fromBelow = !previous
-        val none: () -> Unit = { waiting = false }
-        if (previous) feed.playPrevious(video.videoId, ::switch, none)
-        else feed.playNext(video.videoId, ::switch, none)
+        navigation.start {
+            if (previous) feed.playPrevious(video.videoId, ::switch, {})
+            else feed.playNext(video.videoId, ::switch, {})
+        }
     }
     fun togglePlay() {
         if (player.playWhenReady) player.pause() else player.play()
@@ -309,9 +309,9 @@ internal fun ShortsPlayer(
                 }
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
-                    eligible = active && !waiting && player.playWhenReady,
+                    eligible = active && !navigation.waiting && player.playWhenReady,
                     refresh = { feed.refreshPlayback(video) },
-                    current = { active && !waiting },
+                    current = { active && !navigation.waiting },
                     resume = { fresh, position ->
                         val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                             .createMediaSource(MediaItem.fromUri(fresh.url))
@@ -471,7 +471,7 @@ internal fun ShortsPlayer(
                 )
                 // Covers the picture until the new Short's first frame is up, then fades away.
                 if (enter.value > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = enter.value }.background(Color.Black))
-                if (paused && failure == null && !waiting && !refreshing) {
+                if (paused && failure == null && !navigation.waiting && !refreshing) {
                     Box(
                         Modifier.align(Alignment.Center).size(72.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape),
                         contentAlignment = Alignment.Center
@@ -479,7 +479,7 @@ internal fun ShortsPlayer(
                         Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(44.dp))
                     }
                 }
-                if (waiting || refreshing || (!firstFrame && failure == null)) {
+                if (navigation.waiting || refreshing || (!firstFrame && failure == null)) {
                     androidx.compose.material3.CircularProgressIndicator(
                         color = Color.White, modifier = Modifier.align(Alignment.Center).size(40.dp)
                     )

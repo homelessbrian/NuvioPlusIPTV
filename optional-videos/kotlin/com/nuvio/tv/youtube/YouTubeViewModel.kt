@@ -1535,9 +1535,9 @@ class YouTubeViewModel(
      * Plays the video after [currentVideoId], and calls [onReady] with it on the main thread, or
      * [onNone] if there isn't one. Used when a video ends and autoplay is on.
      */
-    fun playNext(currentVideoId: String, onReady: (YtPlayable) -> Unit, onNone: () -> Unit) {
+    fun playNext(currentVideoId: String, onReady: (YtPlayable) -> Unit, onNone: () -> Unit): Job {
         Log.i(TAG, "playNext requested after=$currentVideoId")
-        viewModelScope.launch {
+        return viewModelScope.launch {
             // The one the card showed, if it was picked in time.
             val next = _upNext.value?.takeIf { upNextFor == currentVideoId } ?: pickNext(currentVideoId)
             if (next == null) {
@@ -1615,28 +1615,20 @@ class YouTubeViewModel(
      * Plays the video before [currentVideoId] in this session. Going back drops the current video
      * from the history, so repeated presses keep walking back instead of bouncing between two.
      */
-    fun playPrevious(currentVideoId: String, onReady: (YtPlayable) -> Unit, onNone: () -> Unit) {
-        history.removeAll { it.videoId == currentVideoId }
-        var previous: YtItem? = null
-        while (history.isNotEmpty()) {
-            val candidate = history.removeLast()
-            if (candidate.kind == YtKind.VIDEO && !candidate.isLive && candidate.videoId != null) {
-                previous = candidate
-                break
-            }
-        }
-        val target = previous
-        if (target == null) {
-            onNone()
-            return
-        }
+    fun playPrevious(currentVideoId: String, onReady: (YtPlayable) -> Unit, onNone: () -> Unit): Job =
         viewModelScope.launch {
+            // Do not consume history while resolving. Home can interrupt this lookup.
+            val target = history.lastOrNull {
+                it.kind == YtKind.VIDEO && !it.isLive && it.videoId != null && it.videoId != currentVideoId
+            } ?: return@launch onNone()
             lookup(target).await().fold(
-                onSuccess = { onReady(it) },
+                onSuccess = {
+                    history.removeAll { it.videoId == currentVideoId }
+                    onReady(it)
+                },
                 onFailure = { onNone() }
             )
         }
-    }
 
     /** YouTube's own "up next", or the first suggestion that hasn't played yet. */
     private fun upNext(currentVideoId: String): YtItem? {
