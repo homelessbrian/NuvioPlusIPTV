@@ -45,14 +45,27 @@ class GuideStations private constructor(
         private val ambiguousName = Regex("""(?:(?:abc|cbs|nbc|fox|pbs|cw|the cw|my network tv|univision|telemundo|channel)(?:\s*\d+)?|\d+)""")
         private val eventSlot = Regex("""(?:stream|event|match|ppv|live)(?:\s*\d+)?""")
 
-        internal fun build(channels: List<LiveChannel>, settings: LiveTvSettings, playlists: List<String>): GuideStations {
+        private const val CACHE_MIN_CHANNELS = 1_000
+
+        internal fun prime(channels: List<LiveChannel>, cache: java.io.File, active: () -> Boolean) {
+            if (channels.size < CACHE_MIN_CHANNELS || cache.isFile || !active()) return
+            GuideStationCache.groups(cache, channels) { rows ->
+                matchStations(rows) { if (!active()) return }.also { if (!active()) return }
+            }
+        }
+
+        private inline fun matchStations(
+            channels: List<LiveChannel>, checkpoint: () -> Unit = {},
+        ): List<MutableList<LiveChannel>> {
             val matchers = ChannelNameMatchers()
             val identities = GuideStationIdentities(matchers)
             // A unique name needs only a pointer to its first feed. Parse that feed's region
             // again on collision instead of keeping thousands of singleton buckets alive.
             val first = LinkedHashMap<String, LiveChannel>()
             val duplicates = HashMap<String, MutableList<Pair<LiveChannel, GuideStationIdentity>>>()
+            var visited = 0
             for (ch in channels) {
+                if (visited++ % 512 == 0) checkpoint()
                 val identity = identities.from(ch) ?: continue
                 val name = identity.name
                 val original = first.putIfAbsent(name, ch) ?: continue
@@ -60,9 +73,9 @@ class GuideStations private constructor(
                 duplicates.getOrPut(name) { arrayListOf(original to checkNotNull(identities.from(original))) }
                     .add(ch to identity)
             }
-            val index = HashMap<String, Feed>()
-            val siblings = HashMap<String, MutableList<LiveChannel>>()
+            val matches = ArrayList<MutableList<LiveChannel>>()
             for (name in first.keys) {
+                if (visited++ % 512 == 0) checkpoint()
                 val candidates = duplicates.remove(name) ?: continue
                 val needsGuideId = matchers.forText(ambiguousName, name).matches()
                 // Most duplicates are pairs. Check the same three discriminators directly,
@@ -73,9 +86,7 @@ class GuideStations private constructor(
                     if (a.key == b.key || left.timeFeed != right.timeFeed) continue
                     if (left.region != null && right.region != null && left.region != right.region) continue
                     if (needsGuideId && left.guideId.ifBlank { a.key } != right.guideId.ifBlank { b.key }) continue
-                    siblings[a.key] = arrayListOf(a, b)
-                    index[a.key] = Feed(a.key)
-                    index[b.key] = Feed(a.key)
+                    matches.add(arrayListOf(a, b))
                     continue
                 }
                 val country = candidates.firstNotNullOfOrNull { it.second.region }
@@ -92,10 +103,26 @@ class GuideStations private constructor(
                     val seen = HashSet<String>()
                     val distinct = feeds.filterTo(ArrayList(feeds.size)) { seen.add(it.key) }
                     if (distinct.size < 2) continue
-                    val station = distinct.first().key
-                    siblings[station] = distinct
-                    for (feed in distinct) index[feed.key] = Feed(station)
+                    matches.add(distinct)
                 }
+            }
+            return matches
+        }
+
+        internal fun build(
+            channels: List<LiveChannel>, settings: LiveTvSettings, playlists: List<String>,
+            cache: java.io.File? = null,
+        ): GuideStations {
+            // Cache only the raw relationships. Filtered rows and backup priority belong to this visit.
+            val matches = if (cache != null && channels.size >= CACHE_MIN_CHANNELS) {
+                GuideStationCache.groups(cache, channels) { matchStations(it) }
+            } else matchStations(channels)
+            val index = HashMap<String, Feed>()
+            val siblings = HashMap<String, MutableList<LiveChannel>>()
+            for (group in matches) {
+                val station = group.first().key
+                siblings[station] = group
+                for (feed in group) index[feed.key] = Feed(station)
             }
             // The same order as the Backups menu, established once per catalog or preference change.
             val sources = playlists.associateWith { it }

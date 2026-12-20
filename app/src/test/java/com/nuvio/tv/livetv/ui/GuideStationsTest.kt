@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.livetv.data.BackgroundWork
+import com.nuvio.tv.livetv.data.PlaybackMemory
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveChannel
@@ -9,6 +11,7 @@ import com.nuvio.tv.livetv.player.BackupIndex
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatus
 import com.nuvio.tv.livetv.sports.probe.selectCheckedFeed
+import com.nuvio.tv.livetv.startup.LiveTvPreload
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -32,6 +35,96 @@ class GuideStationsTest {
         assertEquals(listOf(espn[3], other), group.channels)
         assertEquals(listOf(espn[3], espn[2], espn[0]), group.alternatives[index.station(espn[0].key)])
         assertEquals(espn.reversed(), index.backups(espn[0].key))
+    }
+
+    @get:org.junit.Rule val temp = org.junit.rules.TemporaryFolder()
+
+    @Test fun optionalPreparationCannotPublishPartialResultsOrRepeatWork() {
+        val catalog = espn + (1..1000).map { feed(1, "Local station $it") }
+        val file = GuideStationCache.fileIn(temp.root)
+        GuideStations.prime(espn, file) { error("small list") }
+        var checks = 0
+        GuideStations.prime(catalog, file) { ++checks < 3 }
+        assertEquals(3, checks)
+        assertFalse(file.exists())
+        GuideStations.prime(catalog, file) { true }
+        GuideStations.prime(catalog, file) { error("already prepared") }
+        assertEquals(espn, GuideStationCache.groups(file, catalog) { error("no saved groups") }.single())
+    }
+
+    @Test fun startingPlaybackInterruptsHomePreparation() {
+        val file = GuideStationCache.fileIn(temp.root)
+        val catalog = espn + (1..1000).map { feed(1, "Local station $it") }
+        val previous = PlaybackMemory.destination.value
+        val resumed = BackgroundWork.appResumed.value
+        val playing = BackgroundWork.nuvioPlaying.value
+        val onDemand = BackgroundWork.onDemandPlaying.value
+        try {
+            PlaybackMemory.destination.value = PlaybackMemory.Destination.HOME
+            BackgroundWork.appResumed.value = true
+            BackgroundWork.updatePlaybackRoute("home")
+            var checks = 0
+            GuideStations.prime(catalog, file) {
+                if (++checks == 3) BackgroundWork.updatePlaybackRoute("player/movie")
+                LiveTvPreload.canPrepareGuideStations()
+            }
+            assertEquals(3, checks)
+            assertFalse(file.exists())
+        } finally {
+            PlaybackMemory.destination.value = previous
+            BackgroundWork.appResumed.value = resumed
+            BackgroundWork.nuvioPlaying.value = playing
+            BackgroundWork.onDemandPlaying.value = onDemand
+        }
+    }
+
+    @Test fun cachedMembershipUsesCurrentFeedsAndRanking() {
+        val file = temp.newFile()
+        val catalog = espn + (1..1000).map { feed(1, "Local station $it") }
+        val original = GuideStations.build(catalog, options, sources, file)
+        assertTrue(file.length() in 48..(6L * catalog.size + 48L))
+        val newFeeds = catalog.map { it.copy(url = it.url + "?new") }
+        val ranked = options.copy(backupSourceOrder = sources.joinToString("\n"))
+        val fresh = GuideStations.build(newFeeds, ranked, sources)
+        val cached = GuideStations.build(newFeeds, ranked, sources, file)
+        assertEquals(fresh.rows(newFeeds).channels, cached.rows(newFeeds).channels)
+        assertEquals(fresh.backups(espn.first().key), cached.backups(espn.first().key))
+        assertNotEquals(original.backups(espn.first().key), cached.backups(espn.first().key))
+    }
+
+    @Test fun onlyTheExactOrderedIdentityInputsCanReuseMembership() {
+        val file = temp.newFile()
+        val list = espn.take(2)
+        fun fill(rows: List<LiveChannel>) = GuideStationCache.groups(file, rows) { listOf(it.toMutableList()) }
+        fill(list)
+        val changedStreams = list.map { it.copy(url = "new stream") }
+        assertSame(changedStreams.first(), GuideStationCache.groups(file, changedStreams) { error("cache miss") }.single().first())
+        for (changed in listOf(list.reversed(), listOf(list[0].copy(name = "Other"), list[1]),
+            listOf(list[0].copy(group = "Other"), list[1]), listOf(list[0].copy(tvgId = "Other"), list[1]),
+            listOf(list[0].copy(key = "Other"), list[1]))) {
+            fill(list)
+            var rebuilt = false
+            GuideStationCache.groups(file, changed) { rebuilt = true; emptyList() }
+            assertTrue(rebuilt)
+        }
+        fill(list)
+        val bytes = file.readBytes()
+        bytes[bytes.lastIndex] = (bytes.last().toInt() xor 1).toByte()
+        file.writeBytes(bytes)
+        assertTrue(GuideStationCache.groups(file, list) { emptyList() }.isEmpty())
+    }
+
+    @Test fun cacheMissOrLostStorageCannotBlockAGroupedGuide() {
+        val feeds = espn + (1..1000).map { feed(1, "Local station $it") }
+        val expected = GuideStations.build(feeds, options, sources).rows(feeds)
+        val file = temp.newFile()
+        for (target in listOf(file, java.io.File(file, "unwritable"))) {
+            val rows = GuideStations.build(feeds, options, sources, target).rows(feeds)
+            assertEquals(expected.channels, rows.channels)
+            assertEquals(expected.alternatives, rows.alternatives)
+        }
+        file.writeBytes(file.readBytes().copyOf(50))
+        assertEquals(expected.channels, GuideStations.build(feeds, options, sources, file).rows(feeds).channels)
     }
 
     @Test fun fiveProvidersShareOneRowAndKeepOriginalFeeds() {

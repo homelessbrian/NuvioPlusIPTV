@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -406,8 +407,13 @@ class LiveTvViewModel @Inject constructor(
             a.backupGroupBy == b.backupGroupBy && a.backupSourceOrder == b.backupSourceOrder &&
             a.backupQualityOrder == b.backupQualityOrder && a.backupGroupOrder == b.backupGroupOrder }
     ) { channels, sources, options ->
-        channels.size to if (options.groupDuplicateChannels) GuideStations.build(channels, options, sources) else null
+        channels.size to if (options.groupDuplicateChannels) {
+            GuideStations.build(channels, options, sources, GuideStationCache.fileIn(recorder.appContext.cacheDir))
+        } else null
     }.flowOn(BackgroundWork.channelIndexing)
+        // uiState already collects this for the ViewModel's lifetime. Start matching alongside
+        // the other Guide inputs, without queuing older catalogues while the UI attaches.
+        .buffer(0).shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
 
     private val guideLists = combine(
         guideFilteredChannels,

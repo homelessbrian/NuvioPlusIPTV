@@ -1,14 +1,22 @@
 package com.nuvio.tv.livetv.startup
 
 import android.content.Context
+import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.data.LiveTvPreferences
+import com.nuvio.tv.livetv.data.PlaybackMemory
+import com.nuvio.tv.livetv.ui.GuideStationCache
+import com.nuvio.tv.livetv.ui.GuideStations
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import com.nuvio.tv.ui.navigation.Screen
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -65,8 +73,32 @@ object LiveTvPreload {
         val settings = prefs.settings.first()
         val playlists = prefs.playlists.first()
         if (!settings.showInSidebar || playlists.none { it.liveEnabled }) return
-        entry.liveTvRepository().ensureLoaded(updateCheckDelayMs = 20_000)
+        val repository = entry.liveTvRepository()
+        repository.ensureLoaded(updateCheckDelayMs = 20_000)
+
+        // Only prime a missing index on the existing delayed Home preload. On small boxes
+        // channelIndexing is serial, so an opening Guide can reuse this work without a race.
+        if (!settings.groupDuplicateChannels || !MemoryBudget.isLowRamTier) return
+        // ensureLoaded can have just started the local read. Never wait on the Guide itself.
+        withTimeoutOrNull(5_000) { repository.status.first { it.loadedOnce && !it.loading } } ?: return
+        withContext(BackgroundWork.channelIndexing) {
+            if (PlaybackMemory.destination.value != PlaybackMemory.Destination.HOME ||
+                BackgroundWork.remoteInputActive()) return@withContext
+            val channels = repository.guideChannels.value
+            GuideStations.prime(channels, GuideStationCache.fileIn(context.cacheDir)) {
+                isActive && canPrepareGuideStations() && repository.guideChannels.value === channels &&
+                    repository.status.value.let { it.loadedOnce && !it.loading }
+            }
+        }
     }
+
+    internal fun canPrepareGuideStations(): Boolean =
+        BackgroundWork.appResumed.value && !BackgroundWork.nuvioPlaying.value &&
+            !BackgroundWork.liveHold.value && !BackgroundWork.guideBuilding.value &&
+            !PlaybackMemory.compact.value && when (PlaybackMemory.destination.value) {
+                PlaybackMemory.Destination.HOME, PlaybackMemory.Destination.GUIDE -> true
+                else -> false
+            }
 }
 
 /**
