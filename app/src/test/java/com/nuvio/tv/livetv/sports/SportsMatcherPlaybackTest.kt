@@ -79,6 +79,29 @@ class SportsMatcherPlaybackTest {
         assertTrue("The actual guide and matching batches must exercise the callback", checkpoints > 10)
     }
 
+    @Test fun `Stalker replay needs the exact shifted guide airing and portal on cache hits too`() {
+        val ref = com.nuvio.stalker.StalkerStreamRef(com.nuvio.stalker.StalkerContentKind.LIVE,
+            "10", "fixture", sourceIdentity = "portal")
+        val ch = channels.first().copy(stalkerRef = ref, catchup = com.nuvio.tv.livetv.model.CatchupInfo("stalker", null, 3))
+        database.writableDatabase.execSQL(
+            "UPDATE listings SET provider_id = 'airing', provider_source = 'portal' WHERE gid = 1")
+        val shift = 15 * 60_000L
+        val game = input().events.single().copy(startMs = now + shift)
+        val at = now + shift + 60_000L
+        val data = SportsMatcher.Input(listOf(game), listOf(ch), emptyMap(), shift, SportsSettings(), at)
+        val matcher = SportsMatcher(database)
+        repeat(2) {
+            val match = matcher.match(data).matches.getValue(game.id).single()
+            assertTrue(match.catchup)
+            assertEquals("airing", match.program?.providerProgramId)
+            assertEquals(game.startMs, match.program?.startMs)
+        }
+        val stop = now + 3 * 3_600_000L
+        assertEquals(null, stalkerReplay(database, ch, now, stop, "Another show", shift, at))
+        val other = ch.copy(stalkerRef = ref.copy(sourceIdentity = "another"))
+        assertEquals(null, stalkerReplay(database, other, now, stop, game.title, shift, at))
+    }
+
     @Test fun `dropping playback indexes keeps channel rankings and guide hits`() {
         val matcher = SportsMatcher(database, lowRam = true)
         val expected = matcher.match(input()).matches

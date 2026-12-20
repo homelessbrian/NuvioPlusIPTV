@@ -413,7 +413,17 @@ internal class SportsMatcher(
             // game page, other regions under "+ N from other regions"), so nothing the guide shows
             // is left out. 40 is only a guard against a runaway list; it costs no extra searching.
             val ranked = orderedMatches(list, input.settings.bestChannelFirst, ::rank) { quality(it.channel) }
-            return capMatches(ranked, input.channelSort) { quality(it.channel).height }
+            val capped = capMatches(ranked, input.channelSort) { quality(it.channel).height }
+            // Slot and day caches share compact listings across channels. Resolve a portal ID
+            // only for a surviving replay candidate, never for every programme scanned.
+            if (capped.none { it.channel.stalkerRef != null }) return capped
+            return capped.map { match ->
+                val p = match.program
+                if (match.channel.stalkerRef == null || p == null || match.catchup) return@map match
+                val replay = stalkerReplay(db, match.channel, p.startMs - input.shiftMs,
+                    p.stopMs - input.shiftMs, p.title, input.shiftMs, input.now) ?: return@map match
+                match.copy(program = replay, catchup = true)
+            }
         }
         fun urgent(ev: SportsEvent) = ev.state == GameState.LIVE ||
             (ev.state == GameState.PRE && ev.startMs in (input.now - 15 * MINUTE)..(input.now + 15 * MINUTE))
@@ -2155,6 +2165,18 @@ private fun hasAnySportsGuideWordIn(text: String, nt: String, nd: String, byFirs
         start = end + 1
     }
     return false
+}
+
+/** Exact airing only. A stale sports cache must never borrow a different portal's archive ID. */
+internal fun stalkerReplay(
+    db: EpgDatabase, channel: LiveChannel, start: Long, stop: Long, title: String, shift: Long, now: Long,
+): EpgProgram? {
+    if (channel.stalkerRef == null || !CatchupUrlBuilder.isAvailable(channel.catchup, start + shift, now)) return null
+    val row = sportsCatching { db.program(channel.key, start) }.getOrNull() ?: return null
+    if (row.stopMs != stop || row.title != title) return null
+    val program = EpgProgram(start + shift, stop + shift, title,
+        providerProgramId = row.providerProgramId, providerSourceIdentity = row.providerSourceIdentity)
+    return program.takeIf { CatchupUrlBuilder.isAvailable(channel, it, now) }
 }
 
 /** The key a team's own channel is saved under: the same club or country in every competition. */

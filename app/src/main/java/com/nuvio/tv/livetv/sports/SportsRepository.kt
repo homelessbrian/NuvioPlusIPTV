@@ -2946,7 +2946,14 @@ class SportsRepository @Inject constructor(
             list.forEach { m ->
                 items.put(org.json.JSONObject().put("k", m.channel.key).put("s", m.score).put("h", m.how.englishText()).put("hr", m.how.encode())
                     .put("q", m.quality ?: org.json.JSONObject.NULL).put("c", m.catchup)
-                    .put("gt", m.program?.title ?: m.cachedGuideTitle))
+                    .put("gt", m.program?.title ?: m.cachedGuideTitle).apply {
+                        val program = m.program
+                        if (m.channel.stalkerRef != null && program != null && m.catchup) {
+                            val shift = guideShiftMs.value
+                            put("gs", program.startMs - shift)
+                            put("ge", program.stopMs - shift)
+                        }
+                    })
             }
             arr.put(o.put("m", items))
         }
@@ -2971,9 +2978,13 @@ class SportsRepository @Inject constructor(
             for (j in 0 until items.length()) {
                 val it = items.getJSONObject(j)
                 val ch = chans[it.getString("k")] ?: continue
+                val title = it.optString("gt").takeIf(String::isNotEmpty)
+                val replay = if (ch.stalkerRef != null && title != null && it.has("gs") && it.has("ge"))
+                    stalkerReplay(guideDb, ch, it.optLong("gs"), it.optLong("ge"), title,
+                        guideShiftMs.value, System.currentTimeMillis()) else null
                 list += ChannelMatch(ch, it.getInt("s"), it.optString("hr").takeIf { hr -> hr.isNotEmpty() }?.let(MatchReason::decode)
-                    ?: MatchReason.fromEnglish(it.optString("h")), null, if (it.isNull("q")) null else it.getString("q"),
-                    it.optBoolean("c"), it.optString("gt").takeIf(String::isNotEmpty))
+                    ?: MatchReason.fromEnglish(it.optString("h")), replay, if (it.isNull("q")) null else it.getString("q"),
+                    if (ch.stalkerRef != null) replay != null else it.optBoolean("c"), title)
             }
             if (list.isNotEmpty()) out[o.getString("id")] = list
         }
