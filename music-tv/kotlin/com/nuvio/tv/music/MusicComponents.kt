@@ -123,6 +123,7 @@ internal fun MusicCardRow(
         if (!focused && rowState.firstVisibleItemIndex + rowState.firstVisibleItemScrollOffset > 0) rowState.scrollToItem(0)
     }
     com.nuvio.tv.livetv.mui.MuiRowScroll(27.dp) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalMusicEvenRow provides true) {
         LazyRow(
             state = rowState,
             modifier = Modifier
@@ -135,8 +136,16 @@ internal fun MusicCardRow(
             contentPadding = PaddingValues(horizontal = 27.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) { content(Modifier.focusRequester(first)) }
+      }
     }
 }
+
+/**
+ * True inside a [MusicCardRow]: every card there takes the height of a square card, with a video's wider picture
+ * sitting at the bottom of that space. A row of mixed square and video cards otherwise changed height as you moved
+ * along it, and the whole page jumped up and down.
+ */
+internal val LocalMusicEvenRow = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /**
  * Music's colours are the new look's (Settings > Appearance: theme colour, AMOLED, background tint), so the section
@@ -367,6 +376,11 @@ internal fun MusicCard(
             .clickable(onClick = onClick)
             .padding(6.dp)
     ) {
+        val evenRow = LocalMusicEvenRow.current
+        Box(
+            if (evenRow) Modifier.fillMaxWidth().aspectRatio(1f) else Modifier,
+            contentAlignment = Alignment.BottomCenter,
+        ) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -407,6 +421,7 @@ internal fun MusicCard(
                 }
             }
         }
+        }
         Spacer(Modifier.height(8.dp))
         Text(
             text = item.title,
@@ -417,10 +432,11 @@ internal fun MusicCard(
             overflow = TextOverflow.Ellipsis
         )
         val subtitle = item.subtitle.withoutMusicServiceBrand()
-        if (subtitle.isNotBlank()) {
+        // In a row, a card without a second line keeps its room, so every card is the same height.
+        if (subtitle.isNotBlank() || evenRow) {
             Spacer(Modifier.height(3.dp))
             Text(
-                text = subtitle,
+                text = subtitle.ifBlank { " " },
                 color = MusicPalette.textSecondary,
                 fontSize = 10.5.sp,
                 maxLines = 1,
