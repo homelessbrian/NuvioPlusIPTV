@@ -48,8 +48,7 @@ internal fun sportsProbeChannelRows(
     val quality = if (bestChannelFirst || advanced != null) candidates.associate { match ->
         match.channel.key to sportsRowQuality(match, if (automatic) checks[match.channel.key] else null)
     } else emptyMap()
-    val byQuality = compareByDescending<ChannelMatch> { quality[it.channel.key]?.height ?: 0 }
-        .thenByDescending { quality[it.channel.key]?.frameRate ?: 0f }
+    val byQuality = compareBy<ChannelMatch, SportsRowQuality?>(sportsQualityOrder) { quality[it.channel.key] }
     val byHealth = compareBy<ChannelMatch> {
         probeHealthRank(checks[it.channel.key])
     }

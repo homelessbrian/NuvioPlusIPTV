@@ -278,7 +278,7 @@ internal fun MuiGamePage(
     val displayRows = remember(shownRows, showChecks, settings.bestChannelFirst, channelChecks, channelSort) {
         sportsGameChannelRows(shownRows, channelChecks, showChecks, settings.bestChannelFirst, channelSort)
     }
-    val bestKey = remember(displayRows, channelChecks, showChecks) { bestChannelKey(displayRows.map { it[0] }, channelChecks.takeIf { showChecks }) }
+    val bestKey = remember(displayRows, channelChecks, showChecks) { bestChannelKey(displayRows.map { it[0] }, channelChecks, showChecks) }
     val probeChannels = remember(shownRows) { shownRows.flatten().map { it.channel }.distinctBy { it.key } }
     val latestProbe = androidx.compose.runtime.rememberUpdatedState(probeChannels)
     // The stream checks run while the page is open and on screen (as on the classic page).
@@ -535,7 +535,7 @@ internal fun MuiGamePage(
             when (tabKey) {
                 TAB_CHANNELS -> channelsTab(
                     ev = ev, rows = displayRows, bestKey = bestKey, checks = channelChecks, showChecks = showChecks, playingKey = playingKey.takeIf { window?.eventId == ev.id },
-                    guideNow = guideNow, now = now, use24h = use24h, matching = matching, sortedBest = settings.bestChannelFirst,
+                    guideNow = guideNow, now = now, use24h = use24h, matching = matching, sortedBest = settings.bestChannelFirst && !channelSort.enabled,
                     summary = { if (showChecks && displayRows.isNotEmpty()) {
                         if (manuallyChecked && checksPaused) stringResource(R.string.iptv_sports_recheck_paused) to Mui.Dim
                         else checkSummary((if (manuallyChecked) probeChannels.map { it.key } else displayRows.map { it.first().channel.key }).map { channelChecks[it] }, now)
@@ -895,21 +895,19 @@ private fun LazyListScope.channelsTab(
         }
         return
     }
-    // Under the playlist (or add-on) each comes from, the best first within the order above.
-    val bySource = LinkedHashMap<String, MutableList<List<ChannelMatch>>>()
-    rows.forEach { g -> bySource.getOrPut(g[0].channel.sourceName.ifBlank { "" }) { ArrayList() } += g }
-    val headed = bySource.size > 1
-    var first = true
-    bySource.forEach { (source, groups) ->
-        if (headed && source.isNotBlank()) item(key = "ch:src:$source") { SectionHead(source, Modifier.padding(top = 4.dp)) }
-        groups.forEach { g ->
-            val m = g[0]
-            val req = if (first) entry else null
-            first = false
-            item(key = "ch:${m.channel.key}") {
-                ChannelRow(ev, m, g.drop(1), checks[m.channel.key].takeIf { showChecks || it?.failedOver == true }, m.channel.key == bestKey,
-                    playingKey == m.channel.key, guideNow[m.channel.key], now, use24h, req) { onWatch(m) }
-            }
+    // The rows are already ranked. Label consecutive runs without moving a weaker feed
+    // above a better one just because they came from different playlists.
+    val headed = rows.any { it.first().channel.sourceName != rows.first().first().channel.sourceName }
+    rows.forEachIndexed { index, group ->
+        val match = group.first()
+        val key = match.channel.key
+        val source = match.channel.sourceName
+        if (headed && source.isNotBlank() && source != rows.getOrNull(index - 1)?.first()?.channel?.sourceName) {
+            item(key = "ch:src:$key") { SectionHead(source, Modifier.padding(top = 4.dp)) }
+        }
+        item(key = "ch:$key") {
+            ChannelRow(ev, match, group.drop(1), checks[key].takeIf { showChecks || it?.failedOver == true }, key == bestKey,
+                playingKey == key, guideNow[key], now, use24h, entry.takeIf { index == 0 }) { onWatch(match) }
         }
     }
     if (regionChoice.isNotBlank() && !noneInRegion && elsewhere > 0) item(key = "ch:regions") {

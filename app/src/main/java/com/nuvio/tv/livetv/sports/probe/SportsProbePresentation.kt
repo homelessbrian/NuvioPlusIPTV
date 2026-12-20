@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.sports.ChannelMatch
 import com.nuvio.tv.livetv.sports.SportsLook
 import com.nuvio.tv.livetv.ui.LiveText
 
@@ -118,20 +119,28 @@ internal fun checkSummary(results: List<SportsProbeResult?>, now: Long): Pair<St
     return if (count == null && unchecked == null) null else parts.joinToString(" · ") to color
 }
 
-/**
- * The channel to tag BEST: of the ones not found broken, the biggest picture, then the smoothest.
- * Null when there's only one channel, nothing says its quality, or the top ones are all the same
- * (a BEST that doesn't pick anything out would only add noise).
- */
-internal fun bestChannelKey(rows: List<com.nuvio.tv.livetv.sports.ChannelMatch>, checks: Map<String, SportsProbeResult>?): String? {
+/** Only compare picture quality within the healthiest tier. A backup switch is still
+ * evidence of failure when the user has turned automatic checks off. */
+internal fun bestChannelKey(
+    rows: List<ChannelMatch>,
+    checks: Map<String, SportsProbeResult>,
+    showChecks: Boolean = true,
+): String? {
     if (rows.size < 2) return null
-    val ranked = rows.mapNotNull { m ->
-        val check = checks?.get(m.channel.key)
-        if (check?.status == SportsProbeStatus.UNAVAILABLE) return@mapNotNull null
-        val q = sportsRowQuality(m, check) ?: return@mapNotNull null
-        q.rank.takeIf { it > 0 }?.let { m.channel.key to it }
+    val active = checks.takeIf { showChecks }
+    val eligible = rows.filterNot {
+        val key = it.channel.key
+        checks[key]?.failedOver == true || active?.get(key)?.status == SportsProbeStatus.UNAVAILABLE
     }
-    val top = ranked.maxOfOrNull { it.second } ?: return null
-    if (ranked.size == rows.size && ranked.all { it.second == top }) return null
-    return ranked.first { it.second == top }.first
+    val health = eligible.minOfOrNull { probeHealthRank(active?.get(it.channel.key)) } ?: return null
+    val ranked = eligible.mapNotNull { match ->
+        val key = match.channel.key
+        val check = active?.get(key)
+        if (probeHealthRank(check) != health) return@mapNotNull null
+        sportsRowQuality(match, check)?.let { key to it }
+    }
+    val best = ranked.minWithOrNull(compareBy(sportsQualityOrder) { it.second }) ?: return null
+    // Do not add a badge if all the choices are equivalent.
+    if (ranked.size == rows.size && ranked.all { sportsQualityOrder.compare(it.second, best.second) == 0 }) return null
+    return best.first
 }
