@@ -364,7 +364,7 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Left / Right** on the top bar | Move between the tab buttons, then Search, your account, ⚙ (and Now playing / Party on Music) |
 | **Left** on the first tab | Opens Nuvio's side menu |
 | **Down** from the top bar | Goes to the first row of the page |
-| **Back** in a row | Like Home: first back to the row's first card (NuTube brings the top bar back with it), then the side menu, then Home |
+| **Back** in a row | Like Home: first back to the row's first card, then the side menu, then Home. The top bar stays on screen while you scroll |
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
 
 ### NuTube videos
