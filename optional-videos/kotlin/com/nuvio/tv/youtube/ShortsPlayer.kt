@@ -1,0 +1,499 @@
+/*
+ * Copyright (C) 2026 homelessbrian
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package com.nuvio.tv.youtube
+
+import android.view.KeyEvent
+import android.view.WindowManager
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Comment
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.tv.material3.Icon
+import coil3.compose.AsyncImage
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.muiTakeFocus
+import com.nuvio.tv.livetv.ui.LiveText
+import com.nuvio.tv.ui.theme.NuvioTheme
+import kotlinx.coroutines.delay
+import kotlin.math.pow
+
+/*
+ * The Shorts screen, drawn like YouTube's own Shorts on TV: the Short in a portrait frame over a blurred colour taken
+ * from its picture, with the title, channel, Subscribe and the Like / Comments / More buttons beside it.
+ * Up and Down move to the previous and next Short, OK pauses, and each Short loops until you move on.
+ * See CONTROLS.md, "NuTube Shorts".
+ */
+
+/** Which way the next Short slides in: from below (Down / next) or from above (Up / previous). */
+internal object ShortsMotion {
+    @Volatile var fromBelow: Boolean = true
+}
+
+/** What the remote is on. VIDEO: the Short itself (nothing highlighted). */
+private enum class ShortsSpot { VIDEO, SUBSCRIBE, LIKE, COMMENTS, MORE }
+
+/** The panel open over the Short. */
+private enum class ShortsSheet { NONE, COMMENTS, MORE }
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+internal fun ShortsPlayer(
+    video: YtPlayable,
+    feed: YouTubeViewModel,
+    details: YouTubePlayerViewModel,
+    onPlay: (YtPlayable) -> Unit,
+    onClose: () -> Unit
+) = key(video.videoId, video.lookedUpAt) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
+    val recovery = remember { HttpStreamRecovery("NuTube") }
+    val info by details.state.collectAsState()
+    var active by remember { mutableStateOf(true) }
+    var waiting by remember { mutableStateOf(false) }
+    var refreshing by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    var paused by remember { mutableStateOf(false) }
+    var spot by remember { mutableStateOf(ShortsSpot.VIDEO) }
+    var sheet by remember { mutableStateOf(ShortsSheet.NONE) }
+    var progress by remember { mutableFloatStateOf(0f) }
+    // Width / height of the frame. Shorts are 9:16; a squarer one gets a squarer frame (never wider than square).
+    var ratio by remember { mutableFloatStateOf(9f / 16f) }
+    val rootFocus = remember { FocusRequester() }
+    val fromBelow = remember { ShortsMotion.fromBelow }
+    val enter = remember { Animatable(1f) }
+    val player = remember {
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
+            .setAudioAttributes(AudioAttributes.DEFAULT, true)
+            .build()
+    }
+
+    fun switch(next: YtPlayable) {
+        if (active && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onPlay(next)
+    }
+    /** Down: the next Short. Up: the one before. Nothing there: stay on this one. */
+    fun advance(previous: Boolean) {
+        if (waiting) return
+        if (refreshing) {
+            recovery.cancel()
+            refreshing = false
+        }
+        waiting = true
+        ShortsMotion.fromBelow = !previous
+        val none: () -> Unit = { waiting = false }
+        if (previous) feed.playPrevious(video.videoId, ::switch, none)
+        else feed.playNext(video.videoId, ::switch, none)
+    }
+    fun togglePlay() {
+        if (player.playWhenReady) player.pause() else player.play()
+    }
+    fun prepare() {
+        player.setMediaItem(MediaItem.fromUri(video.url), 0L)
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                paused = !playWhenReady
+            }
+            override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                if (videoSize.width > 0 && videoSize.height > 0) {
+                    ratio = (videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height).coerceIn(9f / 16f, 1f)
+                }
+            }
+            override fun onPlayerError(error: PlaybackException) {
+                fun showFailure() {
+                    refreshing = false
+                    failure = error.errorCodeName
+                }
+                val started = recovery.attempt(
+                    scope, error, player.currentPosition,
+                    eligible = active && !waiting && player.playWhenReady,
+                    refresh = { feed.refreshPlayback(video) },
+                    current = { active && !waiting },
+                    resume = { fresh, position ->
+                        val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
+                            .createMediaSource(MediaItem.fromUri(fresh.url))
+                        player.setMediaSource(source, position)
+                        player.prepare()
+                        refreshing = false
+                    },
+                    failed = ::showFailure
+                )
+                if (started) refreshing = true else showFailure()
+            }
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) player.pause()
+        }
+        lifecycle.addObserver(observer)
+        player.addListener(listener)
+        val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setPreferredVideoMimeTypes(*YouTubeSettings.codecMimeOrder(context).toTypedArray())
+            .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            .build()
+        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
+        // A Short plays round and round until you move on, like on YouTube.
+        player.repeatMode = Player.REPEAT_MODE_ONE
+        details.load(video.videoId)
+        // Look up the next Short now, so Down is quick.
+        feed.prepareNext(video.videoId)
+        prepare()
+        onDispose {
+            active = false
+            recovery.cancel()
+            lifecycle.removeObserver(observer)
+            player.removeListener(listener)
+            player.release()
+            // Opening a Short from a card slides it in from below.
+            ShortsMotion.fromBelow = true
+        }
+    }
+    LaunchedEffect(Unit) { enter.animateTo(0f, tween(280, easing = FastOutSlowInEasing)) }
+    // The thin line along the bottom of the frame.
+    LaunchedEffect(player) {
+        while (true) {
+            val duration = player.duration
+            progress = if (duration != C.TIME_UNSET && duration > 0L)
+                (player.currentPosition.toFloat() / duration).coerceIn(0f, 1f) else 0f
+            delay(200L)
+        }
+    }
+    // A like or subscribe answer shows for a few seconds under the buttons.
+    LaunchedEffect(info.message, sheet) {
+        if (info.message == null || sheet != ShortsSheet.NONE) return@LaunchedEffect
+        delay(3_000L)
+        details.clearMessage()
+    }
+
+    fun press(at: ShortsSpot) {
+        when (at) {
+            ShortsSpot.VIDEO -> togglePlay()
+            ShortsSpot.SUBSCRIBE -> details.toggleSubscribe()
+            ShortsSpot.LIKE -> details.toggleLike()
+            ShortsSpot.COMMENTS -> sheet = ShortsSheet.COMMENTS
+            ShortsSpot.MORE -> sheet = ShortsSheet.MORE
+        }
+    }
+
+    /** The remote while no panel is open (see CONTROLS.md, "NuTube Shorts"). */
+    fun onRemote(k: KeyEvent): Boolean {
+        val down = k.action == KeyEvent.ACTION_DOWN
+        val fresh = down && k.repeatCount == 0
+        when (k.keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> { if (fresh) togglePlay(); return true }
+            KeyEvent.KEYCODE_MEDIA_PLAY -> { if (fresh) player.play(); return true }
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> { if (fresh) player.pause(); return true }
+            KeyEvent.KEYCODE_MEDIA_NEXT -> { if (fresh) advance(previous = false); return true }
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { if (fresh) advance(previous = true); return true }
+            KeyEvent.KEYCODE_INFO, KeyEvent.KEYCODE_MENU -> { if (fresh) sheet = ShortsSheet.MORE; return true }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                if (!fresh) return true
+                if (failure != null) {
+                    failure = null
+                    player.prepare()
+                    player.play()
+                } else press(spot)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                if (fresh) when (spot) {
+                    ShortsSpot.LIKE, ShortsSpot.COMMENTS, ShortsSpot.MORE -> { spot = ShortsSpot.SUBSCRIBE }
+                    else -> advance(previous = true)
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_DOWN -> {
+                if (fresh) when (spot) {
+                    ShortsSpot.SUBSCRIBE -> { spot = ShortsSpot.LIKE }
+                    else -> advance(previous = false)
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (fresh) spot = when (spot) {
+                    ShortsSpot.VIDEO -> ShortsSpot.SUBSCRIBE
+                    ShortsSpot.LIKE -> ShortsSpot.COMMENTS
+                    ShortsSpot.COMMENTS -> ShortsSpot.MORE
+                    else -> spot
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                if (fresh) spot = when (spot) {
+                    ShortsSpot.SUBSCRIBE, ShortsSpot.LIKE -> ShortsSpot.VIDEO
+                    ShortsSpot.COMMENTS -> ShortsSpot.LIKE
+                    ShortsSpot.MORE -> ShortsSpot.COMMENTS
+                    ShortsSpot.VIDEO -> ShortsSpot.VIDEO
+                }
+                return true
+            }
+        }
+        return false
+    }
+
+    Dialog(
+        onDismissRequest = {
+            when {
+                sheet != ShortsSheet.NONE -> sheet = ShortsSheet.NONE
+                spot != ShortsSpot.VIDEO -> spot = ShortsSpot.VIDEO
+                else -> onClose()
+            }
+        },
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
+    ) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        LaunchedEffect(window) {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        }
+        LaunchedEffect(sheet) { if (sheet == ShortsSheet.NONE) muiTakeFocus(rootFocus, 30L) }
+        BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+            // The background: the Short's own picture at a tiny size, stretched over the screen, so it reads as a
+            // soft blur of its colours on every Android version (no blur effect needed).
+            val backdrop = remember(video.poster) {
+                coil3.request.ImageRequest.Builder(context).data(video.poster).size(16, 16).build()
+            }
+            AsyncImage(
+                model = backdrop, contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.horizontalGradient(
+                        listOf(Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.65f))
+                    )
+                )
+            )
+
+            val frameHeight = maxHeight * 0.92f
+            val frameWidth = frameHeight * ratio
+            val frameCentre = maxWidth * 0.46f
+            val frameStart = frameCentre - frameWidth / 2
+            val infoStart = frameStart + frameWidth + 36.dp
+            val infoWidth = (maxWidth - infoStart - 48.dp).coerceAtLeast(180.dp)
+
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = frameStart)
+                    .size(frameWidth, frameHeight)
+                    .graphicsLayer {
+                        val shift = enter.value * size.height * 0.3f
+                        translationY = if (fromBelow) shift else -shift
+                        alpha = 1f - enter.value * 0.7f
+                    }
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.Black)
+                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(12.dp))
+            ) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { ctx ->
+                        createVideoPlayerView(ctx).apply {
+                            this.player = player
+                            onResume()
+                        }
+                    },
+                    onRelease = { it.onPause(); it.player = null }
+                )
+                if (paused && failure == null && !waiting && !refreshing) {
+                    Box(
+                        Modifier.align(Alignment.Center).size(72.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(44.dp))
+                    }
+                }
+                if (waiting || refreshing) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        color = Color.White, modifier = Modifier.align(Alignment.Center).size(40.dp)
+                    )
+                }
+                failure?.let {
+                    LiveText(
+                        "Playback stopped ($it). Press OK to retry, Down for the next Short.",
+                        size = 13.sp, color = Color.White, maxLines = 4,
+                        modifier = Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = 0.8f)).padding(14.dp)
+                    )
+                }
+                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(Color.White))
+                }
+            }
+
+            // Title, channel, Subscribe and the buttons, beside the Short (lower half, like YouTube).
+            val about = info.info
+            Column(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = infoStart, bottom = maxHeight * 0.1f)
+                    .width(infoWidth),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                LiveText(
+                    about?.title?.takeIf { it.isNotBlank() } ?: video.title,
+                    size = 22.sp, weight = FontWeight.Bold, color = Mui.Text, maxLines = 3
+                )
+                val channel = about?.author?.takeIf { it.isNotBlank() }
+                if (channel != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (about?.authorImage != null) {
+                        AsyncImage(
+                            model = about?.authorImage, contentDescription = null, contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f))
+                        )
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    LiveText(channel, size = 15.sp, weight = FontWeight.SemiBold, color = Mui.Text)
+                }
+                val subscribed = about?.subscribed == true
+                ShortsButton(
+                    icon = if (subscribed) null else Icons.Default.Add,
+                    label = stringResource(if (subscribed) R.string.nutube_subscribed else R.string.nutube_subscribe),
+                    focused = spot == ShortsSpot.SUBSCRIBE
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val liked = about?.liked == true
+                    ShortsButton(
+                        icon = if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        label = about?.likeCount?.takeIf { it.isNotBlank() } ?: stringResource(R.string.nutube_like),
+                        focused = spot == ShortsSpot.LIKE,
+                        on = liked,
+                        iconOnly = about?.likeCount.isNullOrBlank()
+                    )
+                    ShortsButton(
+                        icon = Icons.AutoMirrored.Filled.Comment,
+                        label = stringResource(R.string.nutube_comments),
+                        focused = spot == ShortsSpot.COMMENTS,
+                        iconOnly = true
+                    )
+                    ShortsButton(
+                        icon = Icons.Default.MoreVert,
+                        label = stringResource(R.string.nutube_video_actions),
+                        focused = spot == ShortsSpot.MORE,
+                        iconOnly = true
+                    )
+                }
+                info.message?.takeIf { sheet == ShortsSheet.NONE }?.let {
+                    LiveText(it, size = 13.sp, color = Color.White.copy(alpha = 0.8f), maxLines = 2)
+                }
+            }
+
+            // The remote's one spot while no panel is open.
+            Box(
+                Modifier.fillMaxSize()
+                    .focusRequester(rootFocus)
+                    .onKeyEvent { onRemote(it.nativeKeyEvent) }
+                    .focusable()
+            )
+
+            when (sheet) {
+                ShortsSheet.NONE -> Unit
+                ShortsSheet.COMMENTS, ShortsSheet.MORE -> YouTubePlayerPanel(
+                    video.videoId, details,
+                    onClose = { sheet = ShortsSheet.NONE },
+                    onOpenChannel = { id, name -> feed.openChannel(id, name); onClose() },
+                    onPlayVideo = { item -> feed.activate(item, info.related, ::switch) },
+                    onSeekTo = { position -> player.seekTo(position); sheet = ShortsSheet.NONE },
+                    startInComments = sheet == ShortsSheet.COMMENTS
+                )
+            }
+        }
+    }
+}
+
+/** A Shorts button: a round pill with an icon, and a label unless [iconOnly]. */
+@Composable
+private fun ShortsButton(icon: ImageVector?, label: String, focused: Boolean, on: Boolean = false, iconOnly: Boolean = false) {
+    val colors = NuvioTheme.colors
+    val shape = RoundedCornerShape(22.dp)
+    val bg = if (focused) colors.FocusBackground else Color.White.copy(alpha = 0.12f)
+    val tint = if (on) Mui.Live else colors.TextPrimary
+    Row(
+        Modifier.height(44.dp)
+            .background(bg, shape)
+            .border(if (focused) 2.dp else 0.dp, if (focused) colors.FocusRing else Color.Transparent, shape)
+            .padding(horizontal = if (iconOnly) 11.dp else 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (icon != null) Icon(icon, contentDescription = if (iconOnly) label else null, tint = tint, modifier = Modifier.size(22.dp))
+        if (!iconOnly) LiveText(label, size = 14.sp, weight = if (focused) FontWeight.Bold else FontWeight.SemiBold, color = colors.TextPrimary)
+    }
+}

@@ -137,6 +137,8 @@ data class YtPlayable(
     val headers: Map<String, String> = emptyMap(),
     /** Whether this is a live stream; live uses VLC when it is the selected engine. */
     val isLive: Boolean = false,
+    /** A vertical Short: it opens in the Shorts screen instead of the regular player. */
+    val isShorts: Boolean = false,
     /** When this was looked up. YouTube's stream links stop working after a few hours. */
     val lookedUpAt: Long = android.os.SystemClock.elapsedRealtime()
 ) {
@@ -1045,10 +1047,21 @@ class YouTubeViewModel(
         }
     }
 
-    private fun toItems(g: MediaGroup): List<YtItem> = g.mediaItems.orEmpty().filter(::allowed).mapNotNull(::toItem)
-        // The engine can list a playlist twice (for example, once from the account and once from a
-        // local group); keep the first card for each id.
-        .distinctBy { it.uniqueKey() }
+    private fun toItems(g: MediaGroup): List<YtItem> {
+        val allShorts = isShortsGroup(g)
+        return g.mediaItems.orEmpty().filter(::allowed).mapNotNull(::toItem)
+            // Everything on the Shorts tab and on a "Shorts" shelf is a Short, even when YouTube leaves the mark off.
+            .map { if (allShorts && it.kind == YtKind.VIDEO && !it.isLive && !it.isShorts) it.copy(isShorts = true) else it }
+            // The engine can list a playlist twice (for example, once from the account and once from a
+            // local group); keep the first card for each id.
+            .distinctBy { it.uniqueKey() }
+    }
+
+    private fun isShortsGroup(g: MediaGroup): Boolean {
+        val s = _state.value
+        if (s.tab == YtTab.SHORTS && s.subTitle == null) return true
+        return g.title?.trim()?.equals("Shorts", ignoreCase = true) == true
+    }
 
     /** A card's identity for de-duplication. Playlists go by title: the engine's two copies can differ in id. */
     private fun YtItem.uniqueKey(): String = when (kind) {
@@ -1200,11 +1213,16 @@ class YouTubeViewModel(
     /** One lookup per video at a time: hovering a card and then pressing OK share the same request. */
     private fun lookup(video: YtItem): Deferred<Result<YtPlayable>> {
         val id = video.videoId ?: return CompletableDeferred(Result.failure(IllegalStateException("Not a video")))
-        resolved[id]?.takeIf { it.isFresh }?.let { return CompletableDeferred(Result.success(it)) }
+        resolved[id]?.takeIf { it.isFresh }?.let {
+            return CompletableDeferred(Result.success(if (video.isShorts && !it.isShorts) it.copy(isShorts = true) else it))
+        }
         // Register before starting. A fast failed request must not stay cached, and a
         // cancelled preview finishing late must not remove a newer request for the same card.
         val request = viewModelScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
-            runCatching { resolveBlocking(id, video.title, video.thumbnail) { ensureActive() } }.also { result ->
+            runCatching {
+                resolveBlocking(id, video.title, video.thumbnail) { ensureActive() }
+                    .let { if (video.isShorts) it.copy(isShorts = true) else it }
+            }.also { result ->
                 ensureActive()
                 result.getOrNull()?.let {
                     if (resolved.size >= MAX_CACHED) resolved.clear()
@@ -1290,6 +1308,12 @@ class YouTubeViewModel(
     /** The video after [currentVideoId]: on the feeds YouTube's related pick, else the list's next. */
     private suspend fun pickNext(currentVideoId: String): YtItem? {
         played += currentVideoId
+        // From a Short, the next Short in the list it was picked from comes first (Shorts scroll on through Shorts).
+        if (resolved[currentVideoId]?.isShorts == true) {
+            queue.dropWhile { it.videoId != currentVideoId }.drop(1)
+                .firstOrNull { it.kind == YtKind.VIDEO && it.isShorts && !it.isLive && it.videoId !in played }
+                ?.let { return it }
+        }
         val fromList = queue.dropWhile { it.videoId != currentVideoId }.drop(1)
             .firstOrNull { it.kind == YtKind.VIDEO && !it.isLive && it.videoId !in played }
         // On the feeds, follow YouTube's related video (SmartTube's behaviour) rather than whatever

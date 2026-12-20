@@ -390,4 +390,24 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Captions** | Live: chat on/off. Videos: the captions list |
 | **Back** in a pop-up | Closes it; the remote goes back to the player |
 
+### NuTube Shorts
+Shorts (the Shorts tab, Shorts shelves, and any card YouTube marks as a Short) open in their own screen: the Short in a portrait frame with its title, channel and buttons beside it. Each Short loops.
+
+| Button | Action |
+|---|---|
+| **OK** on the Short | Pause / play |
+| **Down** / **Up** on the Short | Next / previous Short (the next Short in the list you opened it from comes first) |
+| **Right** on the Short | Highlights Subscribe |
+| **Down** from Subscribe | The Like / Comments / More row |
+| **Up** from the row | Back to Subscribe |
+| **Up** from Subscribe, **Down** from the row | Previous / next Short (the highlight stays) |
+| **Left / Right** on the row | Move between Like, Comments and More |
+| **Left** from Subscribe or Like | Back to the Short |
+| **OK** on a button | Subscribe / unsubscribe, like / unlike, open the comments, open More (dislike, save to playlist, hide channel, related) |
+| **Info** or **Menu** | Opens More |
+| **Back** on a button | Back to the Short |
+| **Back** on the Short | Closes Shorts |
+| **Play/Pause, Play, Pause** | Play / pause |
+| **Next / Previous** | Next / previous Short |
+
 The bar hides 5 seconds after the last press while the video plays (it stays while paused or while the marker is moved).

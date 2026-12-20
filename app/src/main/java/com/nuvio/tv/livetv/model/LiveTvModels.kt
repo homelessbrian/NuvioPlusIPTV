@@ -1210,7 +1210,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-20 14:55"
+    const val KIT_STAMP = "2026-12-20 15:00"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

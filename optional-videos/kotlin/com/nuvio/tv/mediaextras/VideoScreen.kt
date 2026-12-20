@@ -107,7 +107,8 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
     when {
         video != null -> {
             val details = viewModel<YouTubePlayerViewModel>(viewModelStoreOwner = owner) { YouTubePlayerViewModel(app) }
-            VideoPlayer(video, feed, details, onPlay = ::play, onClose = { playing = null })
+            if (video.isShorts && !video.isLive) ShortsPlayer(video, feed, details, onPlay = ::play, onClose = { playing = null })
+            else VideoPlayer(video, feed, details, onPlay = ::play, onClose = { playing = null })
         }
         else -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
           // The NuTube page stays drawn behind its settings panel (it used to go black).
