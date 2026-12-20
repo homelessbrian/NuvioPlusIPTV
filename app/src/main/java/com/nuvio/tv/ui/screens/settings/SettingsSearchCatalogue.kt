@@ -242,6 +242,7 @@ internal fun settingsSearchCatalogue(
         row("Audio quality", "Playback quality for streamed music")
         row("Sleep timer", "Pauses music after a set time")
         row("Equalizer", "Sound preset for music")
+        row(R.string.music_integrations_title, R.string.music_integrations_subtitle)
     }
     if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) group(SettingsCategory.NUTUBE) {
         row(R.string.media_videos_enabled, R.string.media_videos_hint)

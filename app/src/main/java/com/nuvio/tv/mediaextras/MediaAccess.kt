@@ -23,7 +23,9 @@ import kotlinx.coroutines.flow.map
 internal val LocalMediaAccess = compositionLocalOf<MediaAccess?> { null }
 
 internal class MediaAccess(
-    val profile: Int, val videos: Boolean, val music: MusicSession?, val openVideos: () -> Unit
+    val profile: Int, val videos: Boolean, val music: MusicSession?, val openVideos: () -> Unit,
+    /** Opens the Music page; Settings › Music uses it for Integrations, which live on the page. */
+    val openMusic: () -> Unit = {},
 ) {
     var resumeVideo: com.nuvio.tv.youtube.YouTubeHistoryItem? = null
 }
@@ -48,9 +50,11 @@ internal fun rememberMediaAccess(profile: Int, settings: LiveTvSettings, route: 
         }
     }
     return remember(profile, settings.videosEnabled, music, nav) {
-        MediaAccess(profile, VIDEOS_AVAILABLE && settings.videosEnabled, music) {
-            nav.navigate(Screen.Videos.route) { launchSingleTop = true }
-        }
+        MediaAccess(
+            profile, VIDEOS_AVAILABLE && settings.videosEnabled, music,
+            openVideos = { nav.navigate(Screen.Videos.route) { launchSingleTop = true } },
+            openMusic = { nav.navigate(Screen.Music.route) { launchSingleTop = true } },
+        )
     }
 }
 

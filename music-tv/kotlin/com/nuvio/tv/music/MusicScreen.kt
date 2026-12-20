@@ -150,7 +150,7 @@ fun MusicScreen(
     var showDownloads by remember { mutableStateOf(false) }
     var showParty by remember { mutableStateOf(false) }
     var showWebDav by remember { mutableStateOf(false) }
-    var showIntegrations by remember { mutableStateOf(false) }
+    var showIntegrations by remember { mutableStateOf(MusicLaunch.takeIntegrations()) }
     var showSources by remember { mutableStateOf(false) }
     var showNavidrome by remember { mutableStateOf(false) }
     var showAccount by remember { mutableStateOf(false) }
