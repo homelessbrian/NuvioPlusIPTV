@@ -296,19 +296,19 @@ class LiveTvDriveSync @Inject constructor(
             // Decided by what's in the copy, not by the TVs' clocks: a TV whose clock ran ahead
             // took the other TVs' newer copy for an older one, skipped it, and then saved over it
             // without the playlists they had added (which then vanished from every TV).
-            remoteCopy(token)?.let { remote ->
-                val remoteData = remote.optJSONObject("data")?.let { projectXtreamBackupHosts(it) }
-                if (remoteData != null) {
-                    if (!force || (!explicitBackup && remoteData.has(DeviceSettingsBackup.KEY))) {
-                        DeviceSettingsBackup.keepSaved(data, remoteData)
-                    }
-                    remoteData.keys().forEach { key ->
-                        if (TvSharedSettingsSync.isFamily(key) && !data.has(key)) data.put(key, remoteData.get(key))
-                    }
+            // Resolve once. A failed read must abort the upload, never authorize a blind replacement.
+            val fileId = fileId(token)
+            remoteCopy(token, fileId)?.let { remote ->
+                val remoteData = projectXtreamBackupHosts(checkNotNull(remote.optJSONObject("data")))
+                if (!force || (!explicitBackup && remoteData.has(DeviceSettingsBackup.KEY))) {
+                    DeviceSettingsBackup.keepSaved(data, remoteData)
+                }
+                remoteData.keys().forEach { key ->
+                    if (TvSharedSettingsSync.isFamily(key) && !data.has(key)) data.put(key, remoteData.get(key))
                 }
                 // An unreadable comparison cache uses the same merge as a first sync.
                 val base = readBase()
-                if (remoteData != null && remoteData.toString() != base?.toString()) {
+                if (remoteData.toString() != base?.toString()) {
                     val merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
                     // Back up now means this TV's device choices, even when another TV saved
                     // different choices since our last agreed copy.
@@ -333,7 +333,6 @@ class LiveTvDriveSync @Inject constructor(
                 .put("device", Build.MODEL ?: "TV")
                 .put("data", data)
                 .toString()
-            val fileId = fileId(token)
             if (fileId == null) {
                 val meta = JSONObject().put("name", FILE_NAME)
                 if (isAppDataMode) meta.put("parents", org.json.JSONArray().put("appDataFolder"))
@@ -469,22 +468,19 @@ class LiveTvDriveSync @Inject constructor(
     /** The Live TV setup saved in Google Drive, or null if there isn't one or it can't be read. Changes nothing. */
     suspend fun backupData(): JSONObject? = withContext(Dispatchers.IO) {
         val token = token() ?: return@withContext null
-        remoteCopy(token)?.optJSONObject("data")
+        runCatching { remoteCopy(token, fileId(token))?.optJSONObject("data") }.getOrNull()
     }
 
-    /** The Drive copy, or null if there isn't one or it can't be read. */
-    private suspend fun remoteCopy(token: String): JSONObject? = runCatching {
-        val fileId = fileId(token) ?: return null
-        JSONObject(
+    private suspend fun remoteCopy(token: String, fileId: String?): JSONObject? =
+        DriveBackupRead.read(fileId) { id ->
             execute(
                 Request.Builder()
-                    .url("https://www.googleapis.com/drive/v3/files/$fileId?alt=media")
+                    .url("https://www.googleapis.com/drive/v3/files/$id?alt=media")
                     .header("Authorization", "Bearer $token")
                     .get()
                     .build()
             )
-        )
-    }.getOrNull()
+        }
 
     /**
      * Combines two setups setting by setting: whatever this TV changed since the last sync
@@ -847,7 +843,7 @@ class LiveTvDriveSync @Inject constructor(
 
     /** The backup file's id in the app data folder, or null if there isn't one yet. */
     private suspend fun fileId(token: String): String? {
-        store.getString(KEY_FILE_ID, null)?.let { return it }
+        store.getString(KEY_FILE_ID, null)?.takeIf { it.isNotBlank() }?.let { return it }
         val text = execute(
             Request.Builder()
                 .url(
@@ -859,8 +855,7 @@ class LiveTvDriveSync @Inject constructor(
                 .get()
                 .build()
         )
-        val files = JSONObject(text).optJSONArray("files")
-        val id = files?.optJSONObject(0)?.optString("id")?.takeIf { it.isNotBlank() } ?: return null
+        val id = DriveBackupRead.fileId(text) ?: return null
         store.edit().putString(KEY_FILE_ID, id).apply()
         return id
     }

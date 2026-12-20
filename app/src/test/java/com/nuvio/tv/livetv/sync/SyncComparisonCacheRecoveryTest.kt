@@ -219,6 +219,26 @@ class SyncComparisonCacheRecoveryTest {
         assertNull(read(newCloud(drive), "previous-account"))
     }
 
+    @Test fun `a failed remote read never authorizes an automatic Drive upload`() {
+        for (malformed in listOf(false, true)) {
+            val drive = newDrive()
+            prepareDrive(drive)
+            val methods = mutableListOf<String>()
+            transport(drive) { request ->
+                methods.add(request.method)
+                if (!malformed) throw IOException("Interrupted read")
+                JSONObject().put("data", "wrong type")
+            }
+            suspendInvoke<Unit>(drive, "push", false, false)
+            assertEquals(listOf("GET"), methods)
+            assertFalse(driveStore().contains("last_sync"))
+            assertFalse(driveStore().contains("last_hash"))
+            assertFalse(drive.state.value.busy)
+            assertNotNull(drive.state.value.message)
+        }
+        coVerify(exactly = 0) { prefs.forgetRemovedSources(any()) }
+    }
+
     @Test fun `automatic Drive push merges and completes despite unreadable and unwritable cache`() {
         val drive = newDrive()
         prepareDrive(drive)
