@@ -100,6 +100,70 @@ class SyncComparisonCacheRecoveryTest {
         resetCrypto()
     }
 
+    @Test fun `a confirmed empty Drive after account change creates the first backup once`() {
+        val drive = newDrive()
+        prepareDrive(drive)
+        driveStore().edit().putLong("last_sync", 42L).putString("last_hash", "previous").commit()
+        every { prefs.canRestoreBackup(any()) } returns true
+        coEvery { prefs.exportForBackup(includeNetworkFolder = false) } answers { copy(local) }
+        val writes = mutableListOf<String>()
+        transport(drive) { request ->
+            if (request.method == "GET") {
+                check(request.url.encodedPath.endsWith("/files"))
+                JSONObject("""{"files":[]}""")
+            } else {
+                writes.add(request.method)
+                JSONObject().put("id", "new-file")
+            }
+        }
+        suspendInvoke<Unit>(drive, "onSignedIn", JSONObject()
+            .put("refresh_token", "replacement").put("access_token", "offline"))
+        assertEquals(listOf("POST"), writes)
+        assertEquals("new-file", driveStore().getString("file_id", null))
+        assertTrue(driveStore().getLong("last_sync", 0L) > 42L)
+    }
+
+
+    @Test fun `a failed first Drive restore never falls through to an upload`() {
+        val drive = newDrive()
+        val attempts = mutableListOf<String>()
+        every { prefs.canRestoreBackup(any()) } returns true
+        coEvery { prefs.exportForBackup(includeNetworkFolder = false) } answers { copy(local) }
+        transport(drive) { request ->
+            when {
+                request.method != "GET" -> { attempts.add(request.method); JSONObject() }
+                request.url.encodedPath.endsWith("/files") -> JSONObject("""{"files":[{"id":"new-file"}]}""")
+                else -> {
+                    attempts.add("GET")
+                    if (attempts.size == 1) throw IOException("Interrupted restore")
+                    envelope(copy(local))
+                }
+            }
+        }
+        suspendInvoke<Unit>(drive, "onSignedIn", JSONObject()
+            .put("refresh_token", "fixture").put("access_token", "offline"))
+        assertEquals(listOf("GET"), attempts)
+        assertFalse(driveStore().contains("last_sync"))
+        assertFalse(drive.state.value.busy)
+    }
+
+    @Test fun `disconnect during a Drive restore discards the delayed result`() {
+        val drive = newDrive()
+        prepareDrive(drive)
+        transport(drive) { request ->
+            if (request.method == "GET") {
+                drive.disconnect()
+                envelope(remote())
+            } else JSONObject()
+        }
+        suspendInvoke<Boolean>(drive, "pull", true, true)
+        assertTrue(applied.isEmpty())
+        assertFalse(driveStore().contains("last_sync"))
+        assertFalse(drive.state.value.connected)
+        assertFalse(drive.state.value.busy)
+    }
+
+
     @Test fun `missing and valid legacy caches retain existing account boundaries`() {
         val drive = newDrive()
         val cloud = newCloud(drive)
