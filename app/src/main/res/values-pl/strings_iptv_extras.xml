@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Przypięte tablice wyników</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Przypnij do 3 meczów na żywo (z paska informacji albo ze strony meczu), a ich wyniki zostają w lewym górnym rogu podczas oglądania. Wyłączone: przycisk przypinania jest ukryty</string>
     <string name="iptv_sports_goal_popups">Wyskakujące okienka o golach podczas oglądania</string>
-    <string name="iptv_sports_goal_popups_hint">Gdy mecz oglądany na pełnym ekranie przyniesie gola, karta pokaże nowy wynik i miejsce drużyny w tabeli na żywo. OK na niej otwiera panel meczu</string>
+    <string name="iptv_sports_goal_popups_hint">Pokazuj zmiany wyników innych meczów podczas oglądania telewizji na żywo na pełnym ekranie. Bez powiadomień o oglądanym meczu.</string>
     <string name="iptv_sports_video_window">Okno wideo w Sport</string>
     <string name="iptv_sports_video_window_hint">Mecze odtwarzają się w oknie na stronie Sport podczas przeglądania. Wyłączone: mecze otwierają się na pełnym ekranie, a strona używa całej szerokości</string>
     <string name="iptv_sports_only_my_channels">Tylko mecze na moich kanałach</string>

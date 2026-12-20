@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Placares fixados</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fixe até 3 jogos em direto (a partir da barra de informações ou da página de um jogo) e os resultados ficam no canto superior esquerdo enquanto vê. Desligado: o botão de fixar fica oculto</string>
     <string name="iptv_sports_goal_popups">Janelas de golo enquanto vê</string>
-    <string name="iptv_sports_goal_popups_hint">Quando o jogo que está a ver em ecrã inteiro marca, um cartão mostra o novo resultado e a posição da equipa na tabela em direto. OK abre o painel do jogo</string>
+    <string name="iptv_sports_goal_popups_hint">Mostrar alterações nos resultados de outros jogos ao ver TV em direto em ecrã inteiro. Sem avisos sobre o jogo que está a ver.</string>
     <string name="iptv_sports_video_window">Janela de vídeo em Desporto</string>
     <string name="iptv_sports_video_window_hint">Os jogos passam numa janela na página de Desporto enquanto navega. Desligado: os jogos abrem em ecrã inteiro e a página usa toda a largura</string>
     <string name="iptv_sports_only_my_channels">Só jogos nos meus canais</string>

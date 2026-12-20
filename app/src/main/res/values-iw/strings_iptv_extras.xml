@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">תוצאות מוצמדות</string>
     <string name="iptv_sports_pinned_scoreboards_hint">הצמידו עד 3 משחקים חיים (מסרגל המידע או מדף של משחק) והתוצאות שלהן נשארות בפינה השמאלית העליונה בזמן הצפייה. כבוי: כפתור ההצמדה מוסתר</string>
     <string name="iptv_sports_goal_popups">חלוניות שער בזמן הצפייה</string>
-    <string name="iptv_sports_goal_popups_hint">כשהמשחק שאתם צופים בו במסך מלא מבקיע, כרטיס מציג את התוצאה החדשה ואיפה הקבוצה נמצאת עכשיו בטבלה החיה. OK עליו פותח את לוח המשחק</string>
+    <string name="iptv_sports_goal_popups_hint">הצגת שינויים בתוצאות של משחקים אחרים בזמן צפייה בטלוויזיה בשידור חי במסך מלא. לא יופיעו התראות על המשחק הנצפה.</string>
     <string name="iptv_sports_video_window">חלון וידאו בספורט</string>
     <string name="iptv_sports_video_window_hint">משחקים מתנגנים בחלון בדף הספורט בזמן שאתם גוללים. כבוי: משחקים נפתחים במסך מלא, והדף משתמש בכל הרוחב</string>
     <string name="iptv_sports_only_my_channels">רק משחקים בערוצים שלי</string>

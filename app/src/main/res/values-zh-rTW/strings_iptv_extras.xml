@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">固定比分牌</string>
     <string name="iptv_sports_pinned_scoreboards_hint">最多固定 3 場直播比賽（從資訊條或比賽頁面），觀看時比分會留在左上角。關閉後：隱藏固定按鈕</string>
     <string name="iptv_sports_goal_popups">觀看時進球彈窗</string>
-    <string name="iptv_sports_goal_popups_hint">當你全屏觀看的比賽進球時，會彈出卡片顯示新比分和該隊在實時積分榜上的位置。按 OK 開啟比賽面板</string>
+    <string name="iptv_sports_goal_popups_hint">全螢幕觀看電視直播時，顯示其他比賽的比分變化。正在觀看的比賽不會顯示通知。</string>
     <string name="iptv_sports_video_window">體育中的影片視窗</string>
     <string name="iptv_sports_video_window_hint">瀏覽體育頁面時，比賽會在視窗中播放。關閉後：比賽全屏開啟，頁面使用整個寬度</string>
     <string name="iptv_sports_only_my_channels">僅我頻道上的比賽</string>

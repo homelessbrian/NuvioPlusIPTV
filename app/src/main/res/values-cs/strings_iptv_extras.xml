@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Připnuté výsledkové tabule</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Připněte až 3 živé zápasy (z informační lišty nebo ze stránky zápasu) a jejich skóre zůstane v levém horním rohu, zatímco sledujete. Vypnuto: tlačítko připnutí je skryté</string>
     <string name="iptv_sports_goal_popups">Vyskakovací okna při gólu během sledování</string>
-    <string name="iptv_sports_goal_popups_hint">Když tým ve hře, kterou sledujete na celou obrazovku, dá gól, karta ukáže nové skóre a kde je tým teď v živé tabulce. OK na ní otevře panel zápasu</string>
+    <string name="iptv_sports_goal_popups_hint">Při sledování živého vysílání na celé obrazovce zobrazovat změny skóre ostatních zápasů. U sledovaného zápasu se upozornění nezobrazí.</string>
     <string name="iptv_sports_video_window">Video okno ve Sportu</string>
     <string name="iptv_sports_video_window_hint">Zápasy se na stránce Sport přehrávají v okně, zatímco procházíte. Vypnuto: zápasy se otevírají na celou obrazovku a stránka využije celou šířku</string>
     <string name="iptv_sports_only_my_channels">Jen zápasy na mých kanálech</string>

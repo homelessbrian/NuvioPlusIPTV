@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Tablouri de scor fixate</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fixează până la 3 meciuri live (din bara de informații sau din pagina unui meci) și scorurile lor rămân în colțul din stânga sus în timp ce urmărești. Dezactivat: butonul de fixare este ascuns</string>
     <string name="iptv_sports_goal_popups">Ferestre pop-up la goluri în timpul vizionării</string>
-    <string name="iptv_sports_goal_popups_hint">Când echipa din meciul pe care îl urmărești pe tot ecranul marchează, apare un cartonaș cu noul scor și locul echipei în clasamentul live. OK pe el deschide panoul meciului</string>
+    <string name="iptv_sports_goal_popups_hint">Arată schimbările de scor din alte meciuri când urmărești TV în direct pe tot ecranul. Nu primești notificări pentru meciul urmărit.</string>
     <string name="iptv_sports_video_window">Fereastra video în Sport</string>
     <string name="iptv_sports_video_window_hint">Meciurile se redau într-o fereastră pe pagina Sport în timp ce navighezi. Dezactivat: meciurile se deschid pe tot ecranul, iar pagina folosește toată lățimea</string>
     <string name="iptv_sports_only_my_channels">Doar meciuri pe canalele mele</string>

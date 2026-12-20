@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">पिन किए गए स्कोरबोर्ड</string>
     <string name="iptv_sports_pinned_scoreboards_hint">3 तक लाइव गेम पिन करें (जानकारी बार या किसी गेम के पेज से) और देखते हुए उनके स्कोर ऊपर-बाएँ कोने में रहते हैं। बंद: पिन बटन छिप जाता है</string>
     <string name="iptv_sports_goal_popups">देखते हुए गोल पॉप-अप</string>
-    <string name="iptv_sports_goal_popups_hint">जब आप जिस गेम को पूरे स्क्रीन पर देख रहे हैं उसमें गोल होता है, तो एक कार्ड नया स्कोर और लाइव तालिका में टीम की मौजूदा जगह दिखाता है। उस पर OK से गेम पैनल खुलता है</string>
+    <string name="iptv_sports_goal_popups_hint">फ़ुल स्क्रीन में लाइव टीवी देखते समय दूसरे मैचों के स्कोर में बदलाव दिखाएँ। आप जो मैच देख रहे हैं उसके लिए कोई सूचना नहीं मिलेगी।</string>
     <string name="iptv_sports_video_window">स्पोर्ट्स में वीडियो विंडो</string>
     <string name="iptv_sports_video_window_hint">ब्राउज़ करते हुए गेम स्पोर्ट्स पेज पर विंडो में चलते हैं। बंद: गेम पूरे स्क्रीन पर खुलते हैं, और पेज पूरी चौड़ाई इस्तेमाल करता है</string>
     <string name="iptv_sports_only_my_channels">सिर्फ़ मेरे चैनलों वाले गेम</string>

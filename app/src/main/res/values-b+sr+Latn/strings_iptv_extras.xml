@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Zakačeni semafori</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Zakačite do 3 utakmice uživo (sa info trake ili stranice utakmice) i njihovi rezultati ostaju u gornjem levom uglu dok gledate. Isključeno: dugme za kačenje je sakriveno</string>
     <string name="iptv_sports_goal_popups">Iskačući prozori za golove tokom gledanja</string>
-    <string name="iptv_sports_goal_popups_hint">Kada utakmica koju gledate preko celog ekrana dobije poen, kartica prikazuje novi rezultat i gde se tim sada nalazi u tabeli uživo. OK na njoj otvara panel utakmice</string>
+    <string name="iptv_sports_goal_popups_hint">Prikazuj promene rezultata drugih utakmica tokom gledanja TV programa uživo preko celog ekrana. Nema obaveštenja za utakmicu koju gledaš.</string>
     <string name="iptv_sports_video_window">Video prozor u Sportu</string>
     <string name="iptv_sports_video_window_hint">Utakmice se puštaju u prozoru na stranici Sport dok pretražujete. Isključeno: utakmice se otvaraju preko celog ekrana, a stranica koristi celu širinu</string>
     <string name="iptv_sports_only_my_channels">Samo utakmice na mojim kanalima</string>

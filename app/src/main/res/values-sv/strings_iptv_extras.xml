@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Fästa resultattavlor</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fäst upp till 3 livematcher (från infofältet eller en matchs sida) så stannar deras resultat i det övre vänstra hörnet medan du tittar. Av: fästknappen döljs</string>
     <string name="iptv_sports_goal_popups">Målpopups medan du tittar</string>
-    <string name="iptv_sports_goal_popups_hint">När matchen du tittar på i fullskärm gör mål visar ett kort det nya resultatet och var laget nu ligger i livtabellen. OK på det öppnar matchpanelen</string>
+    <string name="iptv_sports_goal_popups_hint">Visa resultatändringar i andra matcher när du tittar på direktsänd tv i helskärm. Du får inga aviseringar om matchen du tittar på.</string>
     <string name="iptv_sports_video_window">Videofönster i Sport</string>
     <string name="iptv_sports_video_window_hint">Matcher spelas i ett fönster på sportsidan medan du bläddrar. Av: matcher öppnas i fullskärm och sidan använder hela bredden</string>
     <string name="iptv_sports_only_my_channels">Endast matcher på mina kanaler</string>

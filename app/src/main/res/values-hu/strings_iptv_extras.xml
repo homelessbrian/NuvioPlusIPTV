@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Kitűzött eredményjelzők</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Legfeljebb 3 élő meccs kitűzése (az infósávról vagy egy meccs oldaláról), és az eredményük a bal felső sarokban marad nézés közben. Ki: a kitűzés gomb el van rejtve</string>
     <string name="iptv_sports_goal_popups">Gólfelugrók nézés közben</string>
-    <string name="iptv_sports_goal_popups_hint">Amikor a teljes képernyőn nézett meccsen gól születik, egy kártya mutatja az új eredményt és hogy a csapat hol áll az élő tabellán. Az OK rajta megnyitja a meccspanelt</string>
+    <string name="iptv_sports_goal_popups_hint">Más mérkőzések eredményváltozásainak megjelenítése teljes képernyős élő tévézés közben. Az éppen nézett meccsről nem kapsz értesítést.</string>
     <string name="iptv_sports_video_window">Videóablak a Sportban</string>
     <string name="iptv_sports_video_window_hint">A meccsek egy ablakban játszanak a Sport oldalon, miközben böngészel. Ki: a meccsek teljes képernyőn nyílnak meg, és az oldal a teljes szélességet használja</string>
     <string name="iptv_sports_only_my_channels">Csak meccsek a saját csatornáimon</string>

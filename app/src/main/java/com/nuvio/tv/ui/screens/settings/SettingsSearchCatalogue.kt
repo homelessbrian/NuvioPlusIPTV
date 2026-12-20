@@ -220,7 +220,7 @@ internal fun settingsSearchCatalogue(
         row("Hide Scores", "For when you're watching on catch-up or later. Games show who's playing and when, but not the score")
         row("Score on the Info Bar", "Shows the live score on Live TV's info bar while you watch a game")
         row("Pinned Scoreboards", "Pin up to 3 live games (from the info bar or a game's page) and their scores stay in the top-left corner while you watch. Off: the pin button is hidden")
-        row("Goal Pop-ups While Watching", "When the game you're watching full screen scores, a card shows the new score and where the team now sits in the live table. OK on it opens the game panel")
+        row("Goal Pop-ups While Watching", "Show score changes from other games during full-screen Live TV. The game you are watching stays silent.")
         row("Video Window in Sports", "Games play in a window on the Sports page while you browse. Off: games open full screen, and the page uses the whole width")
         row("Only Games on My Channels", "Leaves out games none of your channels show. Games of teams you follow always show")
         row("Best Channel First", "Sorts by resolution, then FPS. With checks on, working feeds come first.")

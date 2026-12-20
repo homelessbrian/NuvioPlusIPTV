@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Sabitlenmiş Skor Tabloları</string>
     <string name="iptv_sports_pinned_scoreboards_hint">En fazla 3 canlı maçı sabitle (bilgi çubuğundan veya maç sayfasından); skorları izlerken sol üst köşede kalır. Kapalıysa: sabitleme düğmesi gizlenir</string>
     <string name="iptv_sports_goal_popups">İzlerken Gol Bildirimleri</string>
-    <string name="iptv_sports_goal_popups_hint">Tam ekran izlediğin maçta gol olunca, bir kart yeni skoru ve takımın canlı tablodaki yerini gösterir. Üzerinde OK maç panelini açar</string>
+    <string name="iptv_sports_goal_popups_hint">Tam ekranda canlı TV izlerken diğer maçlardaki skor değişikliklerini göster. İzlediğiniz maç için bildirim almazsınız.</string>
     <string name="iptv_sports_video_window">Spor\'da Video Penceresi</string>
     <string name="iptv_sports_video_window_hint">Gezinirken maçlar Spor sayfasında bir pencerede oynar. Kapalıysa: maçlar tam ekran açılır ve sayfa tüm genişliği kullanır</string>
     <string name="iptv_sports_only_my_channels">Yalnızca Kanallarımda Olan Maçlar</string>

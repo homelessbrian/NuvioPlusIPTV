@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Marcadores fijados</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fija hasta 3 partidos en directo (desde la barra de info o la página de un partido) y sus marcadores se quedan en la esquina superior izquierda mientras ves. Desactivado: se oculta el botón de fijar</string>
     <string name="iptv_sports_goal_popups">Avisos de gol mientras ves</string>
-    <string name="iptv_sports_goal_popups_hint">Cuando el partido que ves a pantalla completa marca, una tarjeta muestra el nuevo marcador y dónde queda el equipo en la tabla en directo. OK en ella abre el panel del partido</string>
+    <string name="iptv_sports_goal_popups_hint">Mostrar cambios de marcador de otros partidos al ver TV en directo a pantalla completa. No recibirás avisos del partido que estás viendo.</string>
     <string name="iptv_sports_video_window">Ventana de vídeo en Deportes</string>
     <string name="iptv_sports_video_window_hint">Los partidos se ven en una ventana en la página de Deportes mientras navegas. Desactivado: los partidos se abren a pantalla completa y la página usa todo el ancho</string>
     <string name="iptv_sports_only_my_channels">Solo partidos en mis canales</string>

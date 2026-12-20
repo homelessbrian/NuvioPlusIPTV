@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Prisegtos rezultatų lentelės</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Prisegkite iki 3 tiesioginių rungtynių (iš informacijos juostos arba rungtynių puslapio), ir jų rezultatai liks viršutiniame kairiajame kampe, kol žiūrite. Išjungta: prisegimo mygtukas paslėptas</string>
     <string name="iptv_sports_goal_popups">Įvarčių iššokantys langai žiūrint</string>
-    <string name="iptv_sports_goal_popups_hint">Kai pilname ekrane žiūrimose rungtynėse įmušamas įvartis, kortelėje rodomas naujas rezultatas ir komandos vieta tiesioginėje lentelėje. OK ant jos atidaro rungtynių skydelį</string>
+    <string name="iptv_sports_goal_popups_hint">Žiūrint tiesioginę televiziją visame ekrane rodyti kitų rungtynių rezultato pokyčius. Apie žiūrimas rungtynes nepranešama.</string>
     <string name="iptv_sports_video_window">Vaizdo langas Sporte</string>
     <string name="iptv_sports_video_window_hint">Rungtynės rodomos lange Sporto puslapyje, kol naršote. Išjungta: rungtynės atsidaro pilname ekrane, o puslapis naudoja visą plotį</string>
     <string name="iptv_sports_only_my_channels">Tik rungtynės mano kanaluose</string>

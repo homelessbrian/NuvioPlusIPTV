@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">ピン留めスコアボード</string>
     <string name="iptv_sports_pinned_scoreboards_hint">ライブの試合を最大3件ピン留めできます（情報バーまたは試合ページから）。視聴中、スコアが左上に表示され続けます。オフ：ピンボタンが非表示になります</string>
     <string name="iptv_sports_goal_popups">視聴中のゴールポップアップ</string>
-    <string name="iptv_sports_goal_popups_hint">フルスクリーンで観ている試合が得点すると、新しいスコアと、チームのライブ順位表での位置を示すカードが表示されます。そのカードでOKを押すと試合パネルが開きます</string>
+    <string name="iptv_sports_goal_popups_hint">ライブ TV を全画面で視聴中に、他の試合の得点の変化を表示します。視聴中の試合の通知は表示されません。</string>
     <string name="iptv_sports_video_window">スポーツのビデオウィンドウ</string>
     <string name="iptv_sports_video_window_hint">スポーツページで、見ながら試合がウィンドウで再生されます。オフ：試合はフルスクリーンで開き、ページは幅いっぱいに使われます</string>
     <string name="iptv_sports_only_my_channels">自分のチャンネルの試合のみ</string>

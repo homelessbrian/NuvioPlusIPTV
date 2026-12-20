@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Fastgjorte resultattavler</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fastgør op til 3 livekampe (fra infobjælken eller en kamps side), så deres resultater bliver i øverste venstre hjørne, mens du ser. Fra: knappen til fastgørelse er skjult</string>
     <string name="iptv_sports_goal_popups">Mål-popups under visning</string>
-    <string name="iptv_sports_goal_popups_hint">Når kampen, du ser i fuld skærm, scorer, viser et kort det nye resultat og hvor holdet nu ligger i den live tabel. OK på det åbner kamppanelet</string>
+    <string name="iptv_sports_goal_popups_hint">Vis ændringer i stillingen i andre kampe, når du ser live-tv i fuld skærm. Du får ingen beskeder om den kamp, du ser.</string>
     <string name="iptv_sports_video_window">Videovindue i Sport</string>
     <string name="iptv_sports_video_window_hint">Kampe afspilles i et vindue på sportsiden, mens du browser. Fra: kampe åbnes i fuld skærm, og siden bruger hele bredden</string>
     <string name="iptv_sports_only_my_channels">Kun kampe på mine kanaler</string>

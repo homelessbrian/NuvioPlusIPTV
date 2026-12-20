@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Закреплённые табло</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Закрепите до 3 живых игр (с панели информации или со страницы игры), и их счёт останется в левом верхнем углу, пока вы смотрите. Выкл.: кнопка закрепления скрыта</string>
     <string name="iptv_sports_goal_popups">Всплывающие окна голов во время просмотра</string>
-    <string name="iptv_sports_goal_popups_hint">Когда в игре, которую вы смотрите на весь экран, забивают гол, карточка показывает новый счёт и место команды в живой таблице. OK на ней открывает панель игры</string>
+    <string name="iptv_sports_goal_popups_hint">Показывать изменения счёта в других матчах при просмотре прямого эфира на весь экран. Уведомления о текущем матче не появятся.</string>
     <string name="iptv_sports_video_window">Окно видео в «Спорте»</string>
     <string name="iptv_sports_video_window_hint">Игры идут в окне на странице «Спорт», пока вы листаете. Выкл.: игры открываются на весь экран, а страница занимает всю ширину</string>
     <string name="iptv_sports_only_my_channels">Только игры на моих каналах</string>
