@@ -114,6 +114,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -938,29 +939,25 @@ private fun Content(
                         )
                     }
                     Box(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                        // Like the rows on the other pages: the highlight stays on the left and the cards slide
-                        // under it, instead of the row nudging a little on each press.
-                        com.nuvio.tv.livetv.mui.MuiRowScroll(0.dp) {
-                        LazyRow(
-                            modifier = Modifier.muiBackRow(),
-                            state = rowState,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            itemsIndexed(row.items) { i, v ->
-                                ItemCard(v, viewModel, Modifier.width(cardWidth), requestInitialFocus = canRequestInitialFocus && rowIndex == targetRow && i == targetRowVideo, upFocusRequester = if (rowIndex == 0) tabsFocus else null, externalFocusRequester = if (rowIndex == firstRowIndex && i == firstRowCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = {
+                        NuTubeCardRow(rowState, row.items.size) { i, modifier ->
+                            val v = row.items[i]
+                            ItemCard(
+                                v, viewModel, modifier.width(cardWidth),
+                                requestInitialFocus = canRequestInitialFocus && rowIndex == targetRow && i == targetRowVideo,
+                                upFocusRequester = if (rowIndex == 0) tabsFocus else null,
+                                externalFocusRequester = if (rowIndex == firstRowIndex && i == firstRowCardIndex) firstCardFocus else null,
+                                onInitialFocus = { needsInitialFocus = false },
+                                onFocused = {
                                     viewModel.prefetch(v)
-                                    // Bring the row the user just entered to the top once, not on
-                                    // every horizontal focus change within it.
+                                    // Bring the row to the top only when focus enters it.
                                     if (lastFocusedRow != rowIndex) {
                                         lastFocusedRow = rowIndex
                                         rowsScope.launch { rowsState.animateScrollToItem(rowIndex) }
                                     }
                                     if (row.canLoadMore && i >= row.items.size - 6) viewModel.loadMoreRow(rowIndex)
-                                }, onLongClick = { viewModel.openMenu(v) }) {
-                                    viewModel.activate(v, row.items, onPlay)
-                                }
-                            }
-                        }
+                                },
+                                onLongClick = { viewModel.openMenu(v) },
+                            ) { viewModel.activate(v, row.items, onPlay) }
                         }
                         RowScrollCues(rowState)
                     }
@@ -1011,6 +1008,38 @@ private fun Content(
                 gridItemsIndexed(state.grid) { index, v ->
                     ItemCard(v, viewModel, Modifier, requestInitialFocus = canRequestInitialFocus && index == targetGridIndex, upFocusRequester = if (index < gridColumnCount) tabsFocus else null, externalFocusRequester = if (index == firstGridCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, state.grid, onPlay) }
                 }
+            }
+        }
+    }
+}
+
+// A row sliding into view can otherwise land on the partly visible card at its far edge.
+// Remember only an index so scrolling a row off screen need not keep its cards alive.
+@Composable
+internal fun NuTubeCardRow(
+    state: LazyListState,
+    count: Int,
+    card: @Composable (Int, Modifier) -> Unit,
+) {
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val entry = remember { FocusRequester() }
+    com.nuvio.tv.livetv.mui.MuiRowScroll(0.dp) {
+        LazyRow(
+            modifier = Modifier.muiBackRow().focusProperties {
+                onEnter = {
+                    if (requestedFocusDirection == FocusDirection.Up || requestedFocusDirection == FocusDirection.Down) {
+                        if (state.layoutInfo.visibleItemsInfo.any { it.index == selected }) {
+                            entry.requestFocus(FocusDirection.Enter)
+                        }
+                    }
+                }
+            },
+            state = state,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            items(count) { index ->
+                val target = if (index == selected) Modifier.focusRequester(entry) else Modifier
+                card(index, target.onFocusChanged { if (it.isFocused) selected = index })
             }
         }
     }
