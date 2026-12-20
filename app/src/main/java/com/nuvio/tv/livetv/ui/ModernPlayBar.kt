@@ -167,7 +167,13 @@ internal fun ModernPlayBar(
             Column(
                 Modifier.fillMaxWidth()
                     .then(
-                        if (fade) Modifier.background(Brush.verticalGradient(listOf(glass.copy(alpha = 0f), glass.copy(alpha = (glass.alpha + 0.12f).coerceAtMost(1f)))))
+                        // Fade style: clear at the top, darkening faster than an even ramp so the text sits on a darker
+                        // middle, and darker at the bottom; every Bar darkness level keeps its own step.
+                        if (fade) Modifier.background(Brush.verticalGradient(
+                            0f to glass.copy(alpha = 0f),
+                            0.5f to glass.copy(alpha = (glass.alpha - 0.14f).coerceIn(0f, 1f)),
+                            1f to glass.copy(alpha = (glass.alpha + 0.18f).coerceAtMost(1f))
+                        ))
                         else Modifier.background(glass, barShape).border(1.dp, Color.White.copy(alpha = 0.10f), barShape)
                     )
                     .padding(start = if (fade) 40.dp else 18.dp, end = if (fade) 40.dp else 18.dp, top = barTopPad, bottom = 14.dp),

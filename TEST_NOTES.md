@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Full-screen play bar (fade style): the dark fade behind it is a little darker at every Bar darkness level, so the text stands out more.
 
 
 ## Rewind Anytime
