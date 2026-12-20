@@ -7,6 +7,7 @@ import com.nuvio.tv.domain.model.UserProfile
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
+import com.nuvio.tv.settings.sharing.SharingPolicy
 import com.nuvio.vpn.android.VpnBackup
 import io.mockk.Runs
 import io.mockk.every
@@ -174,6 +175,8 @@ class BackupSyncCompatibilityTest {
         mockkStatic(VpnBackup::class)
         every { VpnBackup.prepareExport(any<Context>(), null) } returns "{\"version\":1,\"profiles\":[]}"
         every { VpnBackup.restoreSetup(any<Context>(), any<String>()) } just Runs
+        // The mocked SharingNative does not install its normal settings writer.
+        SharingPolicy.install(null) { true }
         try {
             // Keep portable choices stable so this restore changes compression alone.
             preferences.updateSettings { it }

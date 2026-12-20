@@ -73,6 +73,15 @@ class LiveTvPreferences @Inject internal constructor(
     // Unrelated playback/display preferences do not wait for a catalogue import.
     private val sourceMutations = Mutex()
 
+    // An Xtream response can arrive after an edit, removal or restore using the same id.
+    // Hold the same lock as updatePlaylists/importFromSync only for local publication.
+    internal suspend fun publishXtreamArchive(source: PlaylistSource, publish: () -> Unit): Boolean =
+        sourceMutations.withLock {
+            if (!source.isXtream || !source.liveEnabled || source !in currentPlaylists()) return@withLock false
+            publish()
+            true
+        }
+
     suspend fun <T> withCurrentPlaylist(source: PlaylistSource, publish: () -> T): T = sourceMutations.withLock {
         val latest = currentPlaylists().firstOrNull { it.id == source.id }
         if (latest == null || !latest.isStalker || latest.stalkerConfig != source.stalkerConfig ||
