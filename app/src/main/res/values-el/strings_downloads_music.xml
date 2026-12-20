@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Μουσική</string>
+    <string name="dl_music_singles">Μεμονωμένα τραγούδια</string>
+    <string name="dl_music_album">Άλμπουμ</string>
+    <string name="dl_music_songs_label">Τραγούδια</string>
+    <string name="dl_music_saved_of">Αποθηκεύτηκαν %1$d από %2$d τραγούδια</string>
+    <string name="dl_music_download_rest">Λήψη των υπόλοιπων (%d)</string>
+    <string name="dl_music_shuffle">Τυχαία σειρά</string>
+    <string name="dl_music_downloading">Λήψη τραγουδιών · %d</string>
+    <string name="dl_music_hint">Τα γκρι τραγούδια δεν έχουν αποθηκευτεί ακόμα · OK σε γκρι το κατεβάζει · Κρατήστε OK σε τραγούδι για περισσότερα</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d τραγούδι</item>
+        <item quantity="other">%d τραγούδια</item>
+    </plurals>
+</resources>

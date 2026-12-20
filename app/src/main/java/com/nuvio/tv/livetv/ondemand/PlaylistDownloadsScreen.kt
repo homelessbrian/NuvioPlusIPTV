@@ -100,9 +100,10 @@ internal fun PlaylistDownloadsScreen(
         // Posters from your poster provider (as on On Demand cards), filled in once they're worked out.
         val posters by remember(downloads, profile) { downloads.posters(profile) }.collectAsStateWithLifecycle(emptyMap())
         val entries = remember(saved, posters) {
-            // Music songs live in Music › Local, not here.
+            // Music songs have their own Music tab (songEntries).
             saved.filterNot { it.song }.map { e -> e.withPoster(posters[e.id]) }
         }
+        val songEntries = remember(saved) { saved.filter { it.song } }
         val folder by remember(downloads, profile) { downloads.folder(profile) }.collectAsStateWithLifecycle()
         val playlistNames by remember(downloads) { downloads.playlistNames }.collectAsStateWithLifecycle(emptyMap())
         val scope = rememberCoroutineScope()
@@ -136,7 +137,7 @@ internal fun PlaylistDownloadsScreen(
         var modernTab by rememberSaveable { mutableStateOf(if (launch?.showKey != null) MUI_DL_SERIES else MUI_DL_ALL) }
         var returnDownloadId by rememberSaveable { mutableStateOf<String?>(null) }
         val folderButton = remember { FocusRequester() }
-        val tabReqs = remember { List(4) { FocusRequester() } }
+        val tabReqs = remember { List(5) { FocusRequester() } }
         fun notify(message: String) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 
         val free by produceState<Long?>(null, folder, entries.count { it.status == VodDownloadStatus.COMPLETE }) {
@@ -167,6 +168,11 @@ internal fun PlaylistDownloadsScreen(
         val media = com.nuvio.tv.mediaextras.LocalMediaAccess.current
         val hasVideos = entries.any { it.video }
         LaunchedEffect(hasVideos) { if (!hasVideos && modernTab == MUI_DL_VIDEOS) modernTab = MUI_DL_ALL }
+        // Songs play in Music, so their tab shows only while Music is on.
+        val hasMusic = modern && songEntries.isNotEmpty() && media?.music != null
+        LaunchedEffect(hasMusic) { if (!hasMusic && modernTab == MUI_DL_MUSIC) modernTab = MUI_DL_ALL }
+        // Only songs saved: open on the Music tab.
+        LaunchedEffect(Unit) { if (hasMusic && entries.isEmpty()) modernTab = MUI_DL_MUSIC }
         fun playVideo(entry: VodDownload, fromStart: Boolean) {
             scope.launch {
                 val play = downloads.playback(profile, entry.id)
@@ -224,6 +230,7 @@ internal fun PlaylistDownloadsScreen(
                 },
                 folderChosen = folder != null,
                 showVideos = hasVideos,
+                showMusic = hasMusic,
                 canMoveAll = entries.any { it.status == VodDownloadStatus.COMPLETE },
                 tabReqs = tabReqs,
                 folderRequester = folderButton,
@@ -251,7 +258,7 @@ internal fun PlaylistDownloadsScreen(
             }
             Spacer(Modifier.height(if (modern) 18.dp else 20.dp))
 
-            if (entries.isEmpty()) {
+            if (entries.isEmpty() && !hasMusic) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         LiveText(stringResource(R.string.iptv_od_no_downloads), size = 20.sp, weight = FontWeight.SemiBold)
@@ -267,7 +274,7 @@ internal fun PlaylistDownloadsScreen(
             }
 
             // ---- Downloading now: a strip each, above the tabs.
-            if (now.isNotEmpty()) {
+            if (now.isNotEmpty() && modernTab != MUI_DL_MUSIC) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     now.take(2).forEach { entry ->
                         if (modern) MuiDownloadingNow(entry, onCancel = { selectedId = entry.id; confirmRemoval = true }, onMenu = { showOptions(entry) })
@@ -293,7 +300,17 @@ internal fun PlaylistDownloadsScreen(
             if (!modern) Spacer(Modifier.height(18.dp))
 
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                if (modern) MuiDownloadsTab(
+                if (modern && modernTab == MUI_DL_MUSIC) com.nuvio.tv.music.MuiDownloadsMusic(
+                    songs = songEntries,
+                    profile = profile,
+                    offline = offline,
+                    firstRequester = modernFirst,
+                    onPlay = { list, index ->
+                        com.nuvio.tv.music.MusicLaunch.playOnOpen(list, index)
+                        media?.openMusic?.invoke()
+                    },
+                    onMove = { moveOrStop(it) },
+                ) else if (modern) MuiDownloadsTab(
                     entries = entries,
                     tab = modernTab,
                     offline = offline,

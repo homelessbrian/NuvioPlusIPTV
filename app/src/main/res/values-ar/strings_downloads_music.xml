@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">الموسيقى</string>
+    <string name="dl_music_singles">أغانٍ منفردة</string>
+    <string name="dl_music_album">ألبوم</string>
+    <string name="dl_music_songs_label">أغانٍ</string>
+    <string name="dl_music_saved_of">تم حفظ %1$d من %2$d أغنية</string>
+    <string name="dl_music_download_rest">تنزيل الباقي (%d)</string>
+    <string name="dl_music_shuffle">ترتيب عشوائي</string>
+    <string name="dl_music_downloading">جارٍ تنزيل الأغاني · %d</string>
+    <string name="dl_music_hint">الأغاني الرمادية غير محفوظة بعد · OK على أغنية رمادية ينزّلها · اضغط مطولاً على OK لمزيد من الخيارات</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="zero">%d أغنية</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%d أغانٍ</item>
+        <item quantity="many">%d أغنية</item>
+        <item quantity="other">%d أغنية</item>
+    </plurals>
+</resources>

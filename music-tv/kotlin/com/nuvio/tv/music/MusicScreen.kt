@@ -225,6 +225,14 @@ fun MusicScreen(
         showNowPlaying = true
     }
 
+    // Sent here to play something (the Downloads page's Music tab): play it and show Now playing.
+    LaunchedEffect(Unit) {
+        MusicLaunch.takePlay()?.let { (songs, index) ->
+            MusicPlayer.init(context)
+            play(songs, index)
+        }
+    }
+
     fun openShelfItem(shelf: HomeShelf, index: Int) {
         val item = shelf.items.getOrNull(index) ?: return
         // Playlist/mix cards can carry a preview track. Open the playlist itself rather than

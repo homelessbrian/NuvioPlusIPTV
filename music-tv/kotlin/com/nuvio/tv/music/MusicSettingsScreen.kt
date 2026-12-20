@@ -83,6 +83,10 @@ internal object MusicLaunch {
     @Volatile private var integrations = false
     fun openIntegrations() { integrations = true }
     fun takeIntegrations(): Boolean = integrations.also { integrations = false }
+    /** Songs to play (and Now playing to show) when the Music page opens, e.g. from the Downloads page's Music tab. */
+    @Volatile private var play: Pair<List<com.music.bitchord.data.model.Song>, Int>? = null
+    fun playOnOpen(songs: List<com.music.bitchord.data.model.Song>, index: Int) { play = songs to index }
+    fun takePlay(): Pair<List<com.music.bitchord.data.model.Song>, Int>? = play.also { play = null }
 }
 
 /** "Keep playing while browsing" and "Background play", the same saved values as Settings › Music. */

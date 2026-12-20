@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.SmartDisplay
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
@@ -94,6 +95,8 @@ internal const val MUI_DL_MOVIES = 1
 internal const val MUI_DL_SERIES = 2
 /** NuTube (YouTube) videos; the tab shows once one has been downloaded. */
 internal const val MUI_DL_VIDEOS = 3
+/** Music songs (board T1); the tab shows once a song has been downloaded and Music is on. */
+internal const val MUI_DL_MUSIC = 4
 
 /** Title, the All / Movies / Series tabs, where downloads are saved, Move All and the settings button. */
 @Composable
@@ -103,6 +106,8 @@ internal fun MuiDownloadsHeader(
     folderChosen: Boolean,
     /** Some NuTube videos are downloaded: the Videos tab shows. */
     showVideos: Boolean = false,
+    /** Some songs are downloaded: the Music tab shows. */
+    showMusic: Boolean = false,
     canMoveAll: Boolean,
     tabReqs: List<FocusRequester>,
     folderRequester: FocusRequester,
@@ -122,6 +127,7 @@ internal fun MuiDownloadsHeader(
                 Triple(stringResource(R.string.iptv_od_movies), Icons.Filled.Movie, MUI_DL_MOVIES),
                 Triple(stringResource(R.string.iptv_od_series), Icons.Filled.VideoLibrary, MUI_DL_SERIES),
             ).let { if (showVideos) it + Triple(stringResource(R.string.nutube_dl_videos), Icons.Filled.SmartDisplay, MUI_DL_VIDEOS) else it }
+            .let { if (showMusic) it + Triple(stringResource(R.string.dl_music_tab), Icons.Filled.MusicNote, MUI_DL_MUSIC) else it }
             .forEach { (text, icon, index) ->
                 MuiTopRound(
                     icon, text,

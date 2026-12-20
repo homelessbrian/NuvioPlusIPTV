@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Hudba</string>
+    <string name="dl_music_singles">Samostatné skladby</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Skladby</string>
+    <string name="dl_music_saved_of">Uložených %1$d z %2$d skladieb</string>
+    <string name="dl_music_download_rest">Stiahnuť zvyšok (%d)</string>
+    <string name="dl_music_shuffle">Náhodne</string>
+    <string name="dl_music_downloading">Sťahovanie skladieb · %d</string>
+    <string name="dl_music_hint">Sivé skladby ešte nie sú uložené · OK na sivej ju stiahne · Podržte OK na skladbe pre ďalšie možnosti</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d skladba</item>
+        <item quantity="few">%d skladby</item>
+        <item quantity="many">%d skladby</item>
+        <item quantity="other">%d skladieb</item>
+    </plurals>
+</resources>

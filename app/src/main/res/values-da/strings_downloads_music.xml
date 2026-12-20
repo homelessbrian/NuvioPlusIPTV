@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Musik</string>
+    <string name="dl_music_singles">Enkelte sange</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Sange</string>
+    <string name="dl_music_saved_of">%1$d af %2$d sange gemt</string>
+    <string name="dl_music_download_rest">Download resten (%d)</string>
+    <string name="dl_music_shuffle">Bland</string>
+    <string name="dl_music_downloading">Downloader sange · %d</string>
+    <string name="dl_music_hint">Grå sange er ikke gemt endnu · OK på en grå sang downloader den · Hold OK på en sang for mere</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d sang</item>
+        <item quantity="other">%d sange</item>
+    </plurals>
+</resources>

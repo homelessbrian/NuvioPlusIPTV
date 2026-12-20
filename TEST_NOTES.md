@@ -24,3 +24,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Other
 - Music and NuTube: holding OK on a song or video now opens its menu and keeps it open, instead of the menu flashing and the song starting to play.
+- Downloads page: new Music tab (shows once a song is downloaded and Music is on). Albums on the left, the album on the right with Play, Shuffle, Download the rest, Move To and Remove, and its songs (grey = not saved yet; OK on a grey song downloads it; hold OK on a song for its menu). Play opens Music on Now playing. The full album list and Download the rest need Music to have been opened once.

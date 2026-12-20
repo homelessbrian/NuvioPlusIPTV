@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">音楽</string>
+    <string name="dl_music_singles">単曲</string>
+    <string name="dl_music_album">アルバム</string>
+    <string name="dl_music_songs_label">曲</string>
+    <string name="dl_music_saved_of">%2$d曲中%1$d曲を保存済み</string>
+    <string name="dl_music_download_rest">残りをダウンロード（%d）</string>
+    <string name="dl_music_shuffle">シャッフル</string>
+    <string name="dl_music_downloading">曲をダウンロード中 · %d</string>
+    <string name="dl_music_hint">グレーの曲はまだ保存されていません · グレーの曲でOKを押すとダウンロード · 曲でOKを長押しすると他の操作</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="other">%d曲</item>
+    </plurals>
+</resources>

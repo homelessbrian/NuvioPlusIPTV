@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Musik</string>
+    <string name="dl_music_singles">Lagu tunggal</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Lagu</string>
+    <string name="dl_music_saved_of">%1$d dari %2$d lagu tersimpan</string>
+    <string name="dl_music_download_rest">Unduh sisanya (%d)</string>
+    <string name="dl_music_shuffle">Acak</string>
+    <string name="dl_music_downloading">Mengunduh lagu · %d</string>
+    <string name="dl_music_hint">Lagu abu-abu belum tersimpan · OK pada lagu abu-abu mengunduhnya · Tahan OK pada lagu untuk opsi lain</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="other">%d lagu</item>
+    </plurals>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Музыка</string>
+    <string name="dl_music_singles">Отдельные песни</string>
+    <string name="dl_music_album">Альбом</string>
+    <string name="dl_music_songs_label">Песни</string>
+    <string name="dl_music_saved_of">Сохранено %1$d из %2$d песен</string>
+    <string name="dl_music_download_rest">Скачать остальные (%d)</string>
+    <string name="dl_music_shuffle">Перемешать</string>
+    <string name="dl_music_downloading">Скачивание песен · %d</string>
+    <string name="dl_music_hint">Серые песни ещё не сохранены · OK на серой скачивает её · Удерживайте OK на песне для других действий</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d песня</item>
+        <item quantity="few">%d песни</item>
+        <item quantity="many">%d песен</item>
+        <item quantity="other">%d песни</item>
+    </plurals>
+</resources>

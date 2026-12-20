@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">இசை</string>
+    <string name="dl_music_singles">தனிப் பாடல்கள்</string>
+    <string name="dl_music_album">ஆல்பம்</string>
+    <string name="dl_music_songs_label">பாடல்கள்</string>
+    <string name="dl_music_saved_of">%2$d இல் %1$d பாடல்கள் சேமிக்கப்பட்டன</string>
+    <string name="dl_music_download_rest">மீதியைப் பதிவிறக்கு (%d)</string>
+    <string name="dl_music_shuffle">கலக்கு</string>
+    <string name="dl_music_downloading">பாடல்கள் பதிவிறங்குகின்றன · %d</string>
+    <string name="dl_music_hint">சாம்பல் பாடல்கள் இன்னும் சேமிக்கப்படவில்லை · சாம்பல் பாடலில் OK அழுத்தினால் பதிவிறங்கும் · மேலும் விருப்பங்களுக்கு பாடலில் OK ஐ அழுத்திப் பிடிக்கவும்</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d பாடல்</item>
+        <item quantity="other">%d பாடல்கள்</item>
+    </plurals>
+</resources>

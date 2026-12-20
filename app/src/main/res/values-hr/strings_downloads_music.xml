@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Glazba</string>
+    <string name="dl_music_singles">Pojedinačne pjesme</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Pjesme</string>
+    <string name="dl_music_saved_of">Spremljeno %1$d od %2$d pjesama</string>
+    <string name="dl_music_download_rest">Preuzmi ostatak (%d)</string>
+    <string name="dl_music_shuffle">Nasumično</string>
+    <string name="dl_music_downloading">Preuzimanje pjesama · %d</string>
+    <string name="dl_music_hint">Sive pjesme još nisu spremljene · OK na sivoj je preuzima · Držite OK na pjesmi za više</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d pjesma</item>
+        <item quantity="few">%d pjesme</item>
+        <item quantity="other">%d pjesama</item>
+    </plurals>
+</resources>

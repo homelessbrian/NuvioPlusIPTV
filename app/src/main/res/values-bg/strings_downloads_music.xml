@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Музика</string>
+    <string name="dl_music_singles">Отделни песни</string>
+    <string name="dl_music_album">Албум</string>
+    <string name="dl_music_songs_label">Песни</string>
+    <string name="dl_music_saved_of">Запазени %1$d от %2$d песни</string>
+    <string name="dl_music_download_rest">Изтегли останалите (%d)</string>
+    <string name="dl_music_shuffle">Разбъркано</string>
+    <string name="dl_music_downloading">Изтегляне на песни · %d</string>
+    <string name="dl_music_hint">Сивите песни още не са запазени · OK на сива я изтегля · Задръжте OK върху песен за още</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d песен</item>
+        <item quantity="other">%d песни</item>
+    </plurals>
+</resources>

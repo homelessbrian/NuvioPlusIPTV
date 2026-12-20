@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Muzika</string>
+    <string name="dl_music_singles">Pavienės dainos</string>
+    <string name="dl_music_album">Albumas</string>
+    <string name="dl_music_songs_label">Dainos</string>
+    <string name="dl_music_saved_of">Išsaugota %1$d iš %2$d dainų</string>
+    <string name="dl_music_download_rest">Atsisiųsti likusias (%d)</string>
+    <string name="dl_music_shuffle">Maišyti</string>
+    <string name="dl_music_downloading">Siunčiamos dainos · %d</string>
+    <string name="dl_music_hint">Pilkos dainos dar neišsaugotos · OK ant pilkos ją atsisiunčia · Laikykite OK ant dainos – daugiau parinkčių</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d daina</item>
+        <item quantity="few">%d dainos</item>
+        <item quantity="many">%d dainos</item>
+        <item quantity="other">%d dainų</item>
+    </plurals>
+</resources>

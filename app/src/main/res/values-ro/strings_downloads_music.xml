@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Muzică</string>
+    <string name="dl_music_singles">Melodii individuale</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Melodii</string>
+    <string name="dl_music_saved_of">%1$d din %2$d melodii salvate</string>
+    <string name="dl_music_download_rest">Descarcă restul (%d)</string>
+    <string name="dl_music_shuffle">Amestecare</string>
+    <string name="dl_music_downloading">Se descarcă melodii · %d</string>
+    <string name="dl_music_hint">Melodiile gri nu sunt încă salvate · OK pe una gri o descarcă · Țineți apăsat OK pe o melodie pentru mai mult</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d melodie</item>
+        <item quantity="few">%d melodii</item>
+        <item quantity="other">%d de melodii</item>
+    </plurals>
+</resources>

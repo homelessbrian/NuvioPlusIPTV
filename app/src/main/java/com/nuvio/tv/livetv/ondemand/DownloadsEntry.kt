@@ -13,8 +13,8 @@ fun rememberHasDownloads(): Boolean {
     val context = LocalContext.current
     val downloads = remember(context) { vodDownloads(context) }
     val list by remember(downloads, profile) { downloads.entries(profile) }.collectAsStateWithLifecycle()
-    // Music songs show in Music › Local, so they don't bring up the Downloads page on their own.
-    return list.any { !it.song }
+    // Songs count too: they have their own Music tab on the Downloads page.
+    return list.isNotEmpty()
 }
 
 /**
