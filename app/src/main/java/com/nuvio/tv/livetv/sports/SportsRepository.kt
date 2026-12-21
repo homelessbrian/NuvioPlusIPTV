@@ -2746,6 +2746,12 @@ class SportsRepository @Inject constructor(
         var lastFullKick = -1
         var lastFullAt = 0L
         var lastQuickAt = 0L
+        // The stored guide the last full search read: a guide read back from storage at start
+        // (or any reload with the same listings) isn't a new guide.
+        var lastFullRev: Long? = null
+        // The last full search from before the app was closed, if its results were kept: when
+        // nothing it depends on has changed since, the app's opening doesn't search again.
+        var startStamp = withContext(Dispatchers.IO) { readMatchStamp() }
         combine(trigger, matchKick, matchRetry) { t, k, _ -> t to k }.debounce { if (_matches.value.isEmpty()) 0L else 1_500L }.collect { (key, kick) ->
             // Put off (not lost): it runs when the app is back in front / the update is done.
             if (!foreground.value && viewers.value == 0) { matchMissed = true; return@collect }
@@ -2799,6 +2805,32 @@ class SportsRepository @Inject constructor(
             // Not while video is playing full screen (unless you're on the Sports page).
             awaitNotWatching()
             matchMissed = false
+            val rev = withContext(Dispatchers.IO) { runCatching { guideDb.revision() }.getOrNull() }
+            // Opening the app: last time's search (shown already) still fits when the games, your
+            // channels, Sports settings, follows, the stored guide and the app are all the same,
+            // and it ran today, within the last few hours. Then only the quick top-up runs; any
+            // real change still brings the full search, as does the usual round every few hours.
+            val stamp = startStamp
+            startStamp = null
+            if (stamp != null && lastFullKey == null && !firstSearch && !picked && rev != null) {
+                val now = System.currentTimeMillis()
+                if (stamp.inputs == matchInputs(key) && stamp.guide == rev &&
+                    stamp.build == com.nuvio.tv.BuildConfig.VERSION_CODE.toLong() &&
+                    now - stamp.at in 0 until SAFETY_ROUND && stamp.at >= dayStart(0)) {
+                    lastFullKey = key
+                    lastFullKick = kick
+                    lastFullAt = stamp.at
+                    lastFullRev = rev
+                    lastRun = stamp.at
+                    lastMatchAt = stamp.at
+                    LiveTvLoadReport.add("Sports matching: last search (${(now - stamp.at) / MINUTE} min ago) still fits, no new search at start")
+                    if (now - lastQuickAt >= QUICK_MATCH_GAP) {
+                        if (!matchOrDefer(quickOnly = true)) return@collect
+                        lastQuickAt = System.currentTimeMillis()
+                    }
+                    return@collect
+                }
+            }
             // Only the details of games already listed moved (a score update brought a network or
             // a nudged start time): the quick match (no guide read), at most every 2 minutes. The
             // next full search picks the details up. A full search for every such wiggle ran one
@@ -2806,7 +2838,9 @@ class SportsRepository @Inject constructor(
             val games = key.firstOrNull() as? GamesKey
             val lastGames = lastFullKey?.firstOrNull() as? GamesKey
             val sameAsLastFull = lastFullKey != null && kick == lastFullKick &&
-                key.drop(1) == lastFullKey?.drop(1) && games?.count == lastGames?.count && games?.games == lastGames?.games
+                key.subList(1, 4) == lastFullKey?.subList(1, 4) &&
+                (key.getOrNull(4) == lastFullKey?.getOrNull(4) || (rev != null && rev == lastFullRev)) &&
+                games?.count == lastGames?.count && games?.games == lastGames?.games
             if (!firstSearch && !picked && sameAsLastFull) {
                 if (System.currentTimeMillis() - lastQuickAt >= QUICK_MATCH_GAP) {
                     if (!matchOrDefer(quickOnly = true)) return@collect
@@ -2853,11 +2887,40 @@ class SportsRepository @Inject constructor(
             lastFullKick = kick
             lastFullAt = t0
             lastQuickAt = t0
+            lastFullRev = rev
             lastMatchAt = System.currentTimeMillis()
             val took = lastMatchAt - t0
             if (took > 2_000) LiveTvLoadReport.add("Sports matching took ${took / 1000.0} s (page open: ${viewers.value > 0}; for: $why)")
             runCatching { saveMatches() }
+            if (rev != null) withContext(Dispatchers.IO) {
+                runCatching { writeMatchStamp(MatchStamp(t0, matchInputs(key), rev, com.nuvio.tv.BuildConfig.VERSION_CODE.toLong())) }
+            }
         }
+    }
+
+    /** What a full search was run for, kept so the next app start can tell if anything changed. */
+    private class MatchStamp(val at: Long, val inputs: Int, val guide: Long, val build: Long)
+
+    /**
+     * The search's inputs as one number that reads the same after a restart: the games (not
+     * their details), your channels, Sports settings and follows. Written out as text because
+     * some settings' own hash numbers change from one app start to the next.
+     */
+    private fun matchInputs(key: List<Any?>): Int {
+        val games = key.firstOrNull() as? GamesKey
+        return "${games?.count}/${games?.games}|${key.subList(1, 4)}".hashCode()
+    }
+
+    private fun readMatchStamp(): MatchStamp? = runCatching {
+        val f = File(dir, "match_stamp.json")
+        if (!f.exists() || !File(dir, "matches.json").exists()) return@runCatching null
+        val o = org.json.JSONObject(f.readText())
+        MatchStamp(o.getLong("at"), o.getInt("in"), o.getLong("rev"), o.getLong("build"))
+    }.getOrNull()
+
+    private fun writeMatchStamp(stamp: MatchStamp) {
+        File(dir, "match_stamp.json").writeText(org.json.JSONObject()
+            .put("at", stamp.at).put("in", stamp.inputs).put("rev", stamp.guide).put("build", stamp.build).toString())
     }
 
     /** The games, for telling a new or removed game from details moving (see [matchLoop]). */
