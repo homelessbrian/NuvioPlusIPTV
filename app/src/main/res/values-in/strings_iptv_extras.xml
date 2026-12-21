@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Papan Skor yang Disematkan</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Sematkan hingga 3 pertandingan live (dari bar info atau halaman pertandingan) dan skornya tetap di pojok kiri atas saat kamu menonton. Mati: tombol sematkan disembunyikan</string>
     <string name="iptv_sports_goal_popups">Pop-up Gol Saat Menonton</string>
-    <string name="iptv_sports_goal_popups_hint">Saat pertandingan yang kamu tonton layar penuh mencetak gol, kartu menampilkan skor baru dan posisi tim di klasemen live. OK pada kartu membuka panel pertandingan</string>
+    <string name="iptv_sports_goal_popups_hint">Tampilkan perubahan skor pertandingan lain saat menonton TV langsung dalam layar penuh. Tidak ada notifikasi untuk pertandingan yang sedang Anda tonton.</string>
     <string name="iptv_sports_video_window">Jendela Video di Olahraga</string>
     <string name="iptv_sports_video_window_hint">Pertandingan diputar di jendela pada halaman Olahraga saat kamu menjelajah. Mati: pertandingan terbuka layar penuh, dan halaman memakai lebar penuh</string>
     <string name="iptv_sports_only_my_channels">Hanya Pertandingan di Channel-ku</string>

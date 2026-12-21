@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Tabelloni fissati</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fissa fino a 3 partite in diretta (dalla barra info o dalla pagina di una partita) e i loro punteggi restano in alto a sinistra mentre guardi. Disattivato: il pulsante di fissaggio è nascosto</string>
     <string name="iptv_sports_goal_popups">Pop-up dei gol mentre guardi</string>
-    <string name="iptv_sports_goal_popups_hint">Quando la partita che stai guardando a tutto schermo segna, una scheda mostra il nuovo punteggio e la posizione della squadra nella classifica in diretta. OK su di essa apre il pannello della partita</string>
+    <string name="iptv_sports_goal_popups_hint">Mostra i cambi di punteggio delle altre partite mentre guardi la TV in diretta a schermo intero. Nessun avviso per la partita che stai guardando.</string>
     <string name="iptv_sports_video_window">Finestra video in Sport</string>
     <string name="iptv_sports_video_window_hint">Le partite si vedono in una finestra sulla pagina Sport mentre navighi. Disattivato: le partite si aprono a tutto schermo e la pagina usa tutta la larghezza</string>
     <string name="iptv_sports_only_my_channels">Solo partite sui miei canali</string>

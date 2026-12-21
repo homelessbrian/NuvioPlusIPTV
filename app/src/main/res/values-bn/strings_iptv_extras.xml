@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">পিন করা স্কোরবোর্ড</string>
     <string name="iptv_sports_pinned_scoreboards_hint">সর্বোচ্চ ৩টি লাইভ খেলা পিন করুন (ইনফো বার বা খেলার পাতা থেকে), দেখার সময় তাদের স্কোর উপরে বাম কোণায় থাকবে। বন্ধ থাকলে: পিন বোতাম লুকানো থাকে</string>
     <string name="iptv_sports_goal_popups">দেখার সময় গোল পপ-আপ</string>
-    <string name="iptv_sports_goal_popups_hint">আপনি ফুল স্ক্রিনে যে খেলা দেখছেন সেটিতে গোল হলে, একটি কার্ড নতুন স্কোর আর লাইভ টেবিলে টিম এখন কোথায় আছে তা দেখায়। সেটিতে OK চাপলে খেলার প্যানেল খোলে</string>
+    <string name="iptv_sports_goal_popups_hint">পূর্ণ স্ক্রিনে লাইভ টিভি দেখার সময় অন্য খেলার স্কোরের পরিবর্তন দেখান। যে খেলা দেখছেন তার জন্য কোনো বিজ্ঞপ্তি আসবে না।</string>
     <string name="iptv_sports_video_window">স্পোর্টসে ভিডিও উইন্ডো</string>
     <string name="iptv_sports_video_window_hint">ব্রাউজ করার সময় স্পোর্টস পাতায় খেলা একটি উইন্ডোতে চলে। বন্ধ থাকলে: খেলা ফুল স্ক্রিনে খোলে, আর পাতাটি পুরো চওড়া হয়</string>
     <string name="iptv_sports_only_my_channels">শুধু আমার চ্যানেলের খেলা</string>

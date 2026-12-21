@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Tableaux de score épinglés</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Épingler jusqu\'à 3 matchs en direct (depuis la barre d\'infos ou la page d\'un match) et leurs scores restent dans le coin supérieur gauche pendant que vous regardez. Désactivé : le bouton d\'épingle est masqué</string>
     <string name="iptv_sports_goal_popups">Pop-ups de but pendant le visionnage</string>
-    <string name="iptv_sports_goal_popups_hint">Quand le match que vous regardez en plein écran marque, une carte affiche le nouveau score et la place de l\'équipe dans le classement en direct. OK dessus ouvre le panneau du match</string>
+    <string name="iptv_sports_goal_popups_hint">Afficher les changements de score des autres matchs en regardant la TV en direct en plein écran. Aucune alerte pour le match en cours de visionnage.</string>
     <string name="iptv_sports_video_window">Fenêtre vidéo dans Sports</string>
     <string name="iptv_sports_video_window_hint">Les matchs se jouent dans une fenêtre sur la page Sports pendant que vous parcourez. Désactivé : les matchs s\'ouvrent en plein écran, et la page utilise toute la largeur</string>
     <string name="iptv_sports_only_my_channels">Seulement les matchs sur mes chaînes</string>

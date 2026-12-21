@@ -4,10 +4,16 @@ import java.util.concurrent.CancellationException
 
 /** Sports updates and score overlays during playback. */
 internal object SportsPlaybackPolicy {
-    fun showGoalPopup(settings: SportsSettings, follows: SportsFollows, game: SportsEvent?): Boolean =
-        settings.goalPopups && !settings.hideScores && game?.let { event ->
-            event.state == GameState.LIVE && event.sides.none { follows.followsTeam(event.leagueId, it.team.id) }
-        } == true
+    /** A Sports selection only applies to the station that was actually tuned. */
+    fun watchedEventId(
+        channelKey: String?,
+        liveGameId: String?,
+        selected: SportsWatchLaunch.SingleSelection?,
+        lastGameOnThisTune: String? = null,
+    ): String? {
+        if (channelKey == null) return null
+        return liveGameId ?: lastGameOnThisTune ?: selected?.takeIf { it.channelKey == channelKey }?.eventId
+    }
 
     fun requiredLeagues(
         settings: SportsSettings,

@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Vastgepinde scoreborden</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Pin tot 3 livewedstrijden vast (via de infobalk of de pagina van een wedstrijd) en hun scores blijven linksboven staan terwijl je kijkt. Uit: de vastpin-knop is verborgen</string>
     <string name="iptv_sports_goal_popups">Doelpuntpop-ups tijdens het kijken</string>
-    <string name="iptv_sports_goal_popups_hint">Als er wordt gescoord in de wedstrijd die je op volledig scherm kijkt, toont een kaart de nieuwe score en waar het team nu staat in de livetabel. OK erop opent het wedstrijdpaneel</string>
+    <string name="iptv_sports_goal_popups_hint">Toon scorewijzigingen van andere wedstrijden tijdens live-tv op volledig scherm. Je krijgt geen meldingen voor de wedstrijd die je kijkt.</string>
     <string name="iptv_sports_video_window">Videovenster in Sport</string>
     <string name="iptv_sports_video_window_hint">Wedstrijden spelen in een venster op de Sportpagina terwijl je bladert. Uit: wedstrijden openen op volledig scherm en de pagina gebruikt de hele breedte</string>
     <string name="iptv_sports_only_my_channels">Alleen wedstrijden op mijn zenders</string>

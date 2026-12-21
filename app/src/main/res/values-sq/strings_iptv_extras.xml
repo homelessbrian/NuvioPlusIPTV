@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Tabelat e rezultateve të fiksuara</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fiksoni deri në 3 ndeshje direkte (nga shiriti i infos ose nga faqja e një ndeshjeje) dhe rezultatet e tyre qëndrojnë në cepin e sipërm majtas ndërsa shikoni. Fikur: butoni i fiksimit fshihet</string>
     <string name="iptv_sports_goal_popups">Dritaret e golave ndërsa shikoni</string>
-    <string name="iptv_sports_goal_popups_hint">Kur ndeshja që po shikoni në ekran të plotë shënon gol, një kartë tregon rezultatin e ri dhe ku qëndron tani skuadra në tabelën direkte. OK te ajo hap panelin e ndeshjes</string>
+    <string name="iptv_sports_goal_popups_hint">Shfaq ndryshimet e rezultatit të ndeshjeve të tjera kur shikon TV drejtpërdrejt me ekran të plotë. Nuk do të marrësh njoftime për ndeshjen që po shikon.</string>
     <string name="iptv_sports_video_window">Dritarja e videos te Sportet</string>
     <string name="iptv_sports_video_window_hint">Ndeshjet luhen në një dritare në faqen e Sporteve ndërsa shfletoni. Fikur: ndeshjet hapen në ekran të plotë, dhe faqja përdor gjithë gjerësinë</string>
     <string name="iptv_sports_only_my_channels">Vetëm ndeshjet në kanalet e mia</string>

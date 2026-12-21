@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
  * The game panel over the video: while a live game plays full screen, its live table, events
  * (goals, cards, substitutions), stats, line-ups and top players, without leaving the game. It
  * slides over the right of the picture; the video keeps playing. Opened from the play bar's Game
- * button, the goal pop-up or the Games list in Quick Channels (see LiveTvPlayerScreen).
+ * button or the Games list in Quick Channels (see LiveTvPlayerScreen).
  *
  * Remote: ◀ ▶ between the tabs, ▼ ▲ through the tab (and down to "Open full game page"), OK on
  * that button opens the game's page, Back closes.
@@ -88,7 +88,6 @@ private class PanelTab(
 internal fun LiveGamePanel(
     game: SportsEvent,
     vm: SportsWatchViewModel,
-    startTab: String?,
     background: Color,
     onOpenGamePage: () -> Unit,
     onClose: () -> Unit,
@@ -158,20 +157,9 @@ internal fun LiveGamePanel(
         }
     }
 
-    var tabIndex by remember(game.id) { mutableIntStateOf(-1) }
-    // Open on the tab asked for, once it's there (the details arrive a moment after opening);
-    // the first tab when it doesn't come.
-    val tabCount = rememberUpdatedState(tabs.size)
-    LaunchedEffect(tabs.map { it.key }) {
-        if (tabIndex < 0 || tabIndex > tabs.lastIndex) {
-            val want = tabs.indexOfFirst { it.key == startTab }
-            if (want >= 0) tabIndex = want
-            else if (tabs.isNotEmpty() && (startTab == null || extras != null)) tabIndex = 0
-        }
-    }
-    LaunchedEffect(game.id) {
-        delay(5_000)
-        if (tabIndex < 0 && tabCount.value > 0) tabIndex = 0
+    var tabIndex by remember(game.id) { mutableIntStateOf(0) }
+    LaunchedEffect(tabs.size) {
+        if (tabIndex > tabs.lastIndex) tabIndex = 0
     }
     val shown = tabs.getOrNull(tabIndex)
 
@@ -594,47 +582,3 @@ private fun IncidentRow(i: MatchIncident, team: TeamInfo?) {
 
 // Basketball feeds list every basket; the panel shows the latest ones.
 private const val MAX_EVENT_ROWS = 60
-
-// ------------------------------------------------------------------ goal pop-up
-
-/**
- * The game being watched just scored: a card in the top right for a few seconds with the new
- * score and, for league games, where the team now sits in the live table. OK opens the panel.
- */
-@Composable
-internal fun GoalPopup(ev: SportsEvent, team: TeamInfo, table: LiveTable?, modifier: Modifier = Modifier) {
-    val league = SportsCatalog.league(ev.leagueId)
-    val sport = league?.sport
-    // The team's place in the live table ("up to 3rd") in the language on screen.
-    val popupContext = androidx.compose.ui.platform.LocalContext.current
-    val ordinalFormat = remember(popupContext) { Standings.ordinalFormat(popupContext) }
-    val sides = if (sport != null) ev.ordered(sport) else ev.sides
-    Column(modifier.padding(top = 28.dp, end = 32.dp).width(320.dp).sportsFrame(focused = false, playing = true, accent = SportsLook.Flash)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            val goal = sport == Sport.FOOTBALL || sport == Sport.HOCKEY || sport == Sport.HANDBALL
-            SportsBadge(if (goal) stringResource(R.string.iptv_sports_goal_team, team.name.uppercase()) else stringResource(R.string.iptv_sports_team_scores, team.name.uppercase()), SportsLook.Flash, SportsLook.Ink)
-            Spacer(Modifier.weight(1f))
-            displayStatus(popupContext, ev)?.let { LiveText(it, color = Color.White, size = 11.sp, weight = FontWeight.Black) }
-        }
-        if (sides.size == 2) {
-            val lead = sides.maxByOrNull { it.score?.toDoubleOrNull() ?: 0.0 }
-            val tied = sides[0].score == sides[1].score
-            sides.forEach { s ->
-                TeamBand(ev.id, s, showScore = true, dim = !tied && s != lead, followed = false, modifier = Modifier.height(40.dp), logo = 28.dp, name = 13.sp, score = 20.sp)
-            }
-        }
-        val row = table?.rows?.firstOrNull { it.mine && (it.id == team.id || it.name.equals(team.name, true)) }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            if (row != null && table != null && table.liveGames > 0) {
-                val move = when {
-                    row.move > 0 -> stringResource(R.string.iptv_sports_table_up_to, Standings.ordinal(row.pos, ordinalFormat))
-                    row.move < 0 -> stringResource(R.string.iptv_sports_table_down_to, Standings.ordinal(row.pos, ordinalFormat))
-                    else -> stringResource(R.string.iptv_sports_table_stays, Standings.ordinal(row.pos, ordinalFormat))
-                }
-                LiveText(stringResource(R.string.iptv_sports_live_table_line, row.name, move), color = Color.White, size = 12.sp, weight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-            }
-            LiveText(if (table != null) stringResource(R.string.iptv_sports_ok_live_table) else stringResource(R.string.iptv_sports_ok_game_info), color = NuvioTheme.colors.Secondary, size = 11.sp, weight = FontWeight.Black)
-        }
-    }
-}

@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Festede resultattavler</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fest opptil 3 direktesendte kamper (fra infolinjen eller en kamps side), så blir resultatene deres øverst til venstre mens du ser på. Av: festeknappen skjules</string>
     <string name="iptv_sports_goal_popups">Målvarsler mens du ser på</string>
-    <string name="iptv_sports_goal_popups_hint">Når kampen du ser på fullskjerm scorer, vises et kort med det nye resultatet og hvor laget nå ligger på den direkte tabellen. OK på det åpner kamppanelet</string>
+    <string name="iptv_sports_goal_popups_hint">Vis mål i andre kamper når du ser direkte-TV i fullskjerm. Du får ingen varsler om kampen du ser på.</string>
     <string name="iptv_sports_video_window">Videovindu i Sports</string>
     <string name="iptv_sports_video_window_hint">Kamper spilles i et vindu på Sports-siden mens du blar. Av: kamper åpnes i fullskjerm, og siden bruker hele bredden</string>
     <string name="iptv_sports_only_my_channels">Bare kamper på mine kanaler</string>

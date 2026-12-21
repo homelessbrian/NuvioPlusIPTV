@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Закачени резултати</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Закачете до 3 мача на живо (от лентата с информация или от страницата на мача) и резултатите им остават в горния ляв ъгъл, докато гледате. Изключено: бутонът за закачване е скрит</string>
     <string name="iptv_sports_goal_popups">Изскачащи прозорци за голове, докато гледате</string>
-    <string name="iptv_sports_goal_popups_hint">Когато отборът, който гледате на цял екран, отбележи гол, се показва карта с новия резултат и мястото на отбора в таблицата на живо. OK върху нея отваря панела на мача</string>
+    <string name="iptv_sports_goal_popups_hint">Показвай промените в резултатите от други мачове при гледане на телевизия на живо на цял екран. Без известия за мача, който гледате.</string>
     <string name="iptv_sports_video_window">Видео прозорец в Спорт</string>
     <string name="iptv_sports_video_window_hint">Мачовете се възпроизвеждат в прозорец на страницата Спорт, докато разглеждате. Изключено: мачовете се отварят на цял екран, а страницата използва цялата ширина</string>
     <string name="iptv_sports_only_my_channels">Само мачове по моите канали</string>

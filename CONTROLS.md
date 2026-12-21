@@ -239,7 +239,6 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | Button | Action |
 |---|---|
 | **OK**, then **Game** on the play bar | The game panel over the video: Live table, Events, Stats, Line-ups, Top Players (the video keeps playing) |
-| **OK** on the goal pop-up | The game panel on the live table (Events for games with no table) · any other button puts the pop-up away |
 | **OK** on the game you're watching in the Quick Channels Games list | The game panel |
 | **◀ / ▶** in the game panel | The tabs |
 | **▼ / ▲** in the game panel | Down through the tab, then **Open full game page** (**OK**) |

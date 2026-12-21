@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Bảng tỉ số đã ghim</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Ghim tối đa 3 trận đang diễn ra (từ thanh thông tin hoặc trang trận đấu) và tỉ số của chúng luôn ở góc trên bên trái trong lúc bạn xem. Tắt: nút ghim sẽ bị ẩn</string>
     <string name="iptv_sports_goal_popups">Cửa sổ bật khi có bàn thắng</string>
-    <string name="iptv_sports_goal_popups_hint">Khi trận bạn đang xem toàn màn hình có bàn thắng, một thẻ hiển thị tỉ số mới và vị trí hiện tại của đội trên bảng xếp hạng trực tiếp. Nhấn OK trên thẻ để mở bảng trận đấu</string>
+    <string name="iptv_sports_goal_popups_hint">Hiển thị thay đổi tỉ số của các trận khác khi xem TV trực tiếp toàn màn hình. Không thông báo về trận đang xem.</string>
     <string name="iptv_sports_video_window">Cửa sổ video trong Thể thao</string>
     <string name="iptv_sports_video_window_hint">Các trận phát trong một cửa sổ trên trang Thể thao trong lúc bạn duyệt. Tắt: trận đấu mở toàn màn hình, và trang dùng toàn bộ chiều rộng</string>
     <string name="iptv_sports_only_my_channels">Chỉ trận trên kênh của tôi</string>

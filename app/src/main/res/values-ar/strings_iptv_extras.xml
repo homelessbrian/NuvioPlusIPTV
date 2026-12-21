@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">لوحات النتائج المثبّتة</string>
     <string name="iptv_sports_pinned_scoreboards_hint">ثبّت حتى 3 مباريات مباشرة (من شريط المعلومات أو صفحة المباراة) وتبقى نتائجها في الزاوية العلوية اليسرى أثناء المشاهدة. عند الإيقاف: يُخفى زر التثبيت</string>
     <string name="iptv_sports_goal_popups">نوافذ الأهداف المنبثقة أثناء المشاهدة</string>
-    <string name="iptv_sports_goal_popups_hint">عندما يسجّل هدف في المباراة التي تشاهدها بملء الشاشة، تعرض بطاقة النتيجة الجديدة ومركز الفريق الحالي في الجدول المباشر. زر OK عليها يفتح لوحة المباراة</string>
+    <string name="iptv_sports_goal_popups_hint">اعرض تغييرات نتائج المباريات الأخرى أثناء مشاهدة البث المباشر بملء الشاشة. لن تظهر تنبيهات للمباراة التي تشاهدها.</string>
     <string name="iptv_sports_video_window">نافذة الفيديو في الرياضة</string>
     <string name="iptv_sports_video_window_hint">تُشغَّل المباريات في نافذة على صفحة الرياضة أثناء التصفح. عند الإيقاف: تُفتح المباريات بملء الشاشة، وتستخدم الصفحة العرض الكامل</string>
     <string name="iptv_sports_only_my_channels">المباريات على قنواتي فقط</string>

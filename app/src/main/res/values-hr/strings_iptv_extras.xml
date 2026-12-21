@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Prikvačene tablice rezultata</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Prikvači do 3 utakmice uživo (s info trake ili stranice utakmice) i njihovi rezultati ostaju u gornjem lijevom kutu dok gledaš. Isključeno: gumb za prikvačivanje je skriven</string>
     <string name="iptv_sports_goal_popups">Skočni prozori za golove tijekom gledanja</string>
-    <string name="iptv_sports_goal_popups_hint">Kad momčad u utakmici koju gledaš na cijelom zaslonu zabije, kartica pokazuje novi rezultat i gdje se momčad sada nalazi na tablici uživo. OK na njoj otvara ploču utakmice</string>
+    <string name="iptv_sports_goal_popups_hint">Prikaži promjene rezultata drugih utakmica dok gledate TV uživo preko cijelog zaslona. Nema obavijesti za utakmicu koju gledate.</string>
     <string name="iptv_sports_video_window">Video prozor u Sportu</string>
     <string name="iptv_sports_video_window_hint">Utakmice se reproduciraju u prozoru na stranici Sport dok pregledavaš. Isključeno: utakmice se otvaraju na cijelom zaslonu, a stranica koristi cijelu širinu</string>
     <string name="iptv_sports_only_my_channels">Samo utakmice na mojim kanalima</string>

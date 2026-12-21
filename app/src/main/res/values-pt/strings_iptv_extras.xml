@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Placares fixados</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Fixe até 3 jogos ao vivo (na barra de informações ou na página de um jogo) e os placares ficam no canto superior esquerdo enquanto você assiste. Desligado: o botão de fixar fica oculto</string>
     <string name="iptv_sports_goal_popups">Pop-ups de gol enquanto assiste</string>
-    <string name="iptv_sports_goal_popups_hint">Quando o jogo que você está assistindo em tela cheia marca um gol, um cartão mostra o novo placar e a posição do time na tabela ao vivo. OK nele abre o painel do jogo</string>
+    <string name="iptv_sports_goal_popups_hint">Mostrar mudanças no placar de outros jogos ao assistir à TV ao vivo em tela cheia. Sem avisos sobre o jogo que você está assistindo.</string>
     <string name="iptv_sports_video_window">Janela de vídeo em Esportes</string>
     <string name="iptv_sports_video_window_hint">Os jogos tocam em uma janela na página de Esportes enquanto você navega. Desligado: os jogos abrem em tela cheia e a página usa toda a largura</string>
     <string name="iptv_sports_only_my_channels">Só jogos nos meus canais</string>

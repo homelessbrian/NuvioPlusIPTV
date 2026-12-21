@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Angeheftete Spielstände</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Hefte bis zu 3 Live-Spiele an (über die Infobar oder die Seite eines Spiels) und ihre Spielstände bleiben oben links in der Ecke, während du schaust. Aus: Die Anheften-Schaltfläche ist ausgeblendet</string>
     <string name="iptv_sports_goal_popups">Tor-Pop-ups beim Ansehen</string>
-    <string name="iptv_sports_goal_popups_hint">Wenn das Spiel, das du im Vollbild siehst, ein Tor erzielt, zeigt eine Karte den neuen Spielstand und wo das Team jetzt in der Live-Tabelle steht. OK darauf öffnet das Spielpanel</string>
+    <string name="iptv_sports_goal_popups_hint">Bei Live-TV im Vollbild Spielstände anderer Spiele bei Änderungen einblenden. Für das laufende Spiel auf dem Bildschirm gibt es keine Meldungen.</string>
     <string name="iptv_sports_video_window">Videofenster in Sports</string>
     <string name="iptv_sports_video_window_hint">Spiele laufen in einem Fenster auf der Sports-Seite, während du stöberst. Aus: Spiele öffnen im Vollbild und die Seite nutzt die ganze Breite</string>
     <string name="iptv_sports_only_my_channels">Nur Spiele auf meinen Sendern</string>

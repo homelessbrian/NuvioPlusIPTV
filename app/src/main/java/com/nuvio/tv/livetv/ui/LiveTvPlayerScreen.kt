@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -168,7 +169,6 @@ fun LiveTvPlayerScreen(
     var sportsGamesOpen by remember { mutableStateOf(false) }
     // The game panel over the video (live table, events, stats) and the tab it opens on.
     var gamePanelOpen by remember { mutableStateOf(false) }
-    var gamePanelTab by remember { mutableStateOf<String?>(null) }
     var selectedSportsSelection by remember {
         mutableStateOf(viewModel.playbackState.value.channelKey?.let { channelKey ->
             com.nuvio.tv.livetv.sports.SportsLaunch.watchingEventId?.let { eventId ->
@@ -651,45 +651,30 @@ fun LiveTvPlayerScreen(
     // with Hide Scores, which would give the game away).
     val gameButton = liveGameHere != null && !sportsSettings.hideScores
     LaunchedEffect(gameButton) { if (!gameButton) gamePanelOpen = false }
-    fun openGamePanel(tab: String?) {
+    fun openGamePanel() {
         closeFull()
         bannerVisible = false
         browseKey = null
         channelOverlay = ChannelOverlay.NONE
         dialog = PlayerDialog.NONE
-        gamePanelTab = tab
         gamePanelOpen = true
     }
-    // A followed game's updates don't need a second view over the match you're watching.
-    val follows by sports.follows.collectAsStateWithLifecycle()
-    val showGoalPopup = com.nuvio.tv.livetv.sports.SportsPlaybackPolicy.showGoalPopup(sportsSettings, follows, liveGameHere)
-    var goalNote by remember(liveGameHere?.id, showGoalPopup) { mutableStateOf<GoalNote?>(null) }
-    var lastScores by remember { mutableStateOf<Pair<String, Map<String, Double>>?>(null) }
-    LaunchedEffect(liveGameHere?.id, liveGameHere?.away?.score, liveGameHere?.home?.score, showGoalPopup) {
-        goalNote = null
-        val g = liveGameHere ?: return@LaunchedEffect
-        val scores = g.sides.mapNotNull { s -> s.score?.toDoubleOrNull()?.let { s.team.id to it } }.toMap()
-        val before = lastScores
-        lastScores = g.id to scores
-        // The first look at a game (just tuned in) is no goal.
-        if (before == null || before.first != g.id || scores.size != 2) return@LaunchedEffect
-        if (!showGoalPopup) return@LaunchedEffect
-        val scorer = g.sides.firstOrNull { (scores[it.team.id] ?: 0.0) > (before.second[it.team.id] ?: Double.MAX_VALUE) } ?: return@LaunchedEffect
-        // Only sports where a score is an event: in basketball it would pop up every few seconds.
-        if (com.nuvio.tv.livetv.sports.SportsCatalog.league(g.leagueId)?.sport?.fewScores != true) return@LaunchedEffect
-        if (dialog != PlayerDialog.NONE || overlayOpen || sportsGamesOpen || gamePanelOpen || upNext != null) return@LaunchedEffect
-        val league = com.nuvio.tv.livetv.sports.SportsCatalog.league(g.leagueId)
-        val table = runCatching {
-            sports.table(g.leagueId)?.takeIf { com.nuvio.tv.livetv.sports.SportsLiveTable.supports(league?.sport, it.kind) }
-                ?.let { com.nuvio.tv.livetv.sports.SportsLiveTable.build(it, sports.events.value, g, context) }
-        }.getOrNull()
-        goalNote = GoalNote(g, scorer.team, table)
-        delay(8_000)
-        goalNote = null
+
+    // Keep a Sports pick quiet while its channel card is loading, including after a backup switch.
+    val liveKey = playback.channelKey?.takeIf {
+        playback.catchupTitle == null && !playingRecording && !isVideoPlaying && sportsSettings.showInSidebar
     }
-    // No Scoring Alerts for the game on screen (alerts for other games still come).
-    DisposableEffect(liveGameHere?.id) {
-        val watch = liveGameHere?.id?.let(com.nuvio.tv.livetv.sports.SportsLive::watchGame)
+    // The live card can disappear just before the final score arrives. Keep its identity
+    // for this tune only, until a new game is identified or the viewer changes channel.
+    var lastGameId by remember(liveKey, selectedSportsSelection) { mutableStateOf<String?>(null) }
+    val watchedEventId = com.nuvio.tv.livetv.sports.SportsPlaybackPolicy.watchedEventId(
+        liveKey, liveGameHere?.id, selectedSportsSelection, lastGameId
+    )
+    if (watchedEventId != lastGameId) SideEffect { lastGameId = watchedEventId }
+    DisposableEffect(liveKey, watchedEventId, sportsSettings.goalPopups) {
+        val watch = liveKey?.let {
+            com.nuvio.tv.livetv.sports.SportsLive.watchGame(watchedEventId, sportsSettings.goalPopups)
+        }
         onDispose { watch?.close() }
     }
 
@@ -848,7 +833,7 @@ fun LiveTvPlayerScreen(
             RemoteAction.AUDIO -> { openGear("audio"); true }
             RemoteAction.SUBTITLES -> { openGear("subs"); true }
             RemoteAction.MULTIVIEW -> { if (multiviewEligible) openMultiview() else unavailable(); true }
-            RemoteAction.GAME_PANEL -> { if (gameButton) openGamePanel(null) else unavailable(); true }
+            RemoteAction.GAME_PANEL -> { if (gameButton) openGamePanel() else unavailable(); true }
             RemoteAction.SEEK_BACK, RemoteAction.SEEK_FORWARD -> {
                 val forward = action == RemoteAction.SEEK_FORWARD
                 when {
@@ -909,19 +894,6 @@ fun LiveTvPlayerScreen(
                 if (skipPopup != null && controlFocus == null && browseKey == null && !bannerVisible && isOk) {
                     if (e.type == KeyEventType.KeyUp && !e.nativeKeyEvent.isCanceled) skipCommercial()
                     return@onPreviewKeyEvent true
-                }
-                // ---- the goal pop-up: OK opens the game panel on the live table (or the events);
-                // any other button puts it away and does what it always does.
-                val note = goalNote
-                if (note != null && !panelFull && controlFocus == null && browseKey == null) {
-                    if (isOk) {
-                        if (e.type == KeyEventType.KeyUp) {
-                            goalNote = null
-                            if (gameButton) openGamePanel(if (note.table != null) com.nuvio.tv.livetv.sports.GamePanelTab.TABLE else com.nuvio.tv.livetv.sports.GamePanelTab.EVENTS)
-                        }
-                        return@onPreviewKeyEvent true
-                    }
-                    if (e.type == KeyEventType.KeyDown) goalNote = null
                 }
                 // ---- channel surfing: OK watches the channel on the bar, Back stays put
                 if (swallowOkUp && isOk) {
@@ -1038,7 +1010,7 @@ fun LiveTvPlayerScreen(
                             rowIsGames -> rowGames.getOrNull(rf - 1)?.let { g ->
                                 if (g.watching) {
                                     // The game panel over the video (its full page is a button in it).
-                                    if (gameButton) openGamePanel(null)
+                                    if (gameButton) openGamePanel()
                                     else { closeFull(); bannerVisible = false; onOpenSportsGame(g.event.id) }
                                 } else {
                                     val pick = gamesNow.firstOrNull { it.event.id == g.event.id }
@@ -1178,7 +1150,7 @@ fun LiveTvPlayerScreen(
                                 PanelControl.SIZE -> openGear("size")
                                 PanelControl.SLEEP -> openGear("sleep")
                                 PanelControl.BELL -> liveBell?.toggle?.invoke()
-                                PanelControl.GAME -> openGamePanel(null)
+                                PanelControl.GAME -> openGamePanel()
                                 PanelControl.PIN -> pinGame?.let { g ->
                                     val pinned = com.nuvio.tv.livetv.sports.SportsLive.togglePin(g.id)
                                     com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(if (pinned) R.string.iptv_player_score_pinned else R.string.iptv_sports_score_unpinned))
@@ -1924,7 +1896,7 @@ fun LiveTvPlayerScreen(
                 panelBackground = settings.panelBackground,
             )
         }
-        // The game panel over the video (play bar's Game button, the goal pop-up, the Games list).
+        // The game panel over the video (play bar's Game button or the Games list).
         val panelGame = liveGameHere
         if (gamePanelOpen && panelGame != null) {
             DisposableEffect(sports) {
@@ -1934,16 +1906,12 @@ fun LiveTvPlayerScreen(
             com.nuvio.tv.livetv.sports.LiveGamePanel(
                 game = panelGame,
                 vm = sports,
-                startTab = gamePanelTab,
                 background = glassColor(settings.panelBackground),
                 onOpenGamePage = { gamePanelOpen = false; onOpenSportsGame(panelGame.id) },
                 onClose = { gamePanelOpen = false },
                 modifier = Modifier.align(Alignment.CenterEnd),
                 channelName = current?.name.orEmpty()
             )
-        }
-        goalNote?.let { n ->
-            com.nuvio.tv.livetv.sports.GoalPopup(n.event, n.team, n.table, modifier = Modifier.align(Alignment.TopEnd))
         }
         // REC mark: shows when you land on a channel that's recording, then fades away.
         val recordingThisChannel = playback.channelKey != null &&
@@ -2684,10 +2652,3 @@ private fun MatchFrameRate(
 
 /** The Channel Row's Games list (only while the channel is showing a game). */
 private const val GAMES_ROW = "sports:games"
-
-/** The goal pop-up's contents: the game, who scored, and the live table then (null: no table). */
-private class GoalNote(
-    val event: com.nuvio.tv.livetv.sports.SportsEvent,
-    val team: com.nuvio.tv.livetv.sports.TeamInfo,
-    val table: com.nuvio.tv.livetv.sports.LiveTable?
-)

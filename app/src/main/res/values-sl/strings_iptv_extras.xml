@@ -517,7 +517,7 @@
     <string name="iptv_sports_pinned_scoreboards">Pripete lestvice rezultatov</string>
     <string name="iptv_sports_pinned_scoreboards_hint">Pripnite do 3 tekme v živo (z vrstice z informacijami ali s strani tekme) in njihovi rezultati ostanejo v zgornjem levem kotu, medtem ko gledate. Izklopljeno: gumb za pripenjanje je skrit</string>
     <string name="iptv_sports_goal_popups">Pojavna okna ob zadetkih med gledanjem</string>
-    <string name="iptv_sports_goal_popups_hint">Ko ekipa v tekmi, ki jo gledate na celotnem zaslonu, zadene, se prikaže kartica z novim rezultatom in mestom ekipe v lestvici v živo. OK na njej odpre ploščo tekme</string>
+    <string name="iptv_sports_goal_popups_hint">Med celozaslonskim gledanjem televizije v živo prikaži spremembe izidov drugih tekem. Za tekmo, ki jo gledate, ne bo obvestil.</string>
     <string name="iptv_sports_video_window">Video okno v Športu</string>
     <string name="iptv_sports_video_window_hint">Tekme se predvajajo v oknu na strani Šport, medtem ko brskate. Izklopljeno: tekme se odprejo na celotnem zaslonu, stran pa uporabi celotno širino</string>
     <string name="iptv_sports_only_my_channels">Samo tekme na mojih kanalih</string>
