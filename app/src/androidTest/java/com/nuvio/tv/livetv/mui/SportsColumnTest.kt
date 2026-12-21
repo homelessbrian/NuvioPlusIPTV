@@ -48,10 +48,9 @@ class SportsColumnTest {
         lateinit var state: LazyListState
         compose.setContent {
             state = rememberLazyListState()
-            @Suppress("DEPRECATION")
-            val homeAnimation = NuvioScrollDefaults.smoothScrollSpec.scrollAnimationSpec
+            val verticalAnimation = sportsVerticalAnimation(NuvioScrollDefaults.smoothScrollSpec)
             MuiScrollSpec {
-                SportsColumn(Modifier.size(240.dp, 200.dp), state, PaddingValues(0.dp), homeAnimation) {
+                SportsColumn(Modifier.size(240.dp, 200.dp), state, PaddingValues(0.dp), verticalAnimation) {
                     items(4) { row ->
                         Column(Modifier.fillParentMaxHeight(0.5f).focusGroup()) {
                             // The last-result pill makes some headings taller.

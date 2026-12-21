@@ -5,16 +5,17 @@ package com.nuvio.tv.livetv.mui
 import com.nuvio.tv.livetv.calendar.keepFocusIn
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -402,10 +403,8 @@ internal fun MuiSportsScreen(
         if (!showAll && chipSaved == CHIP_ALL && sportPick == null) { chipSaved = CHIP_MINE; leaguePick = null }
     }
 
-    // Capture the same app-level animation Home uses before Sports installs its
-    // short glide for chip bars, horizontal rows and other controls.
-    @Suppress("DEPRECATION")
-    val homeAnimation = LocalBringIntoViewSpec.current.scrollAnimationSpec
+    // Read the app setting before the shorter horizontal animation is installed.
+    val verticalAnimation = sportsVerticalAnimation(LocalBringIntoViewSpec.current)
     MuiTheme {
     MuiScrollSpec {
         MuiScale {
@@ -539,7 +538,7 @@ internal fun MuiSportsScreen(
                     val d = data
                     when {
                         d == null -> Note(if (loading) stringResource(R.string.mui_loading_scores) else (problem ?: stringResource(R.string.mui_loading)))
-                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, homeAnimation, onOpen = { event, opener ->
+                        chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, verticalAnimation, onOpen = { event, opener ->
                                 gameOpener = opener
                                 openGame(event)
                             }, onFollow = { followTab = MuiFollowTab.TEAMS; followOpen = true },
@@ -549,7 +548,7 @@ internal fun MuiSportsScreen(
                             onHold = { ev -> holdPlay(ev) },
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
-                        else -> Sections(d, matches, now, use24h, settings.hideScores, problem, homeAnimation,
+                        else -> Sections(d, matches, now, use24h, settings.hideScores, problem, verticalAnimation,
                             highlights = { l -> HighlightsRow(l) { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo()), eventId = null) { onOpenLive() } } },
                             reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } },
                             allEvents = events, dayRange = dayRange,
@@ -1141,7 +1140,7 @@ private fun Sections(
     use24h: Boolean,
     hideScores: Boolean,
     problem: String?,
-    homeAnimation: AnimationSpec<Float>,
+    verticalAnimation: AnimationSpec<Float>,
     reminders: Set<String>,
     allEvents: List<SportsEvent>,
     dayRange: Pair<Long, Long>,
@@ -1226,7 +1225,7 @@ private fun Sections(
     SportsColumn(
         Modifier.fillMaxSize().glowRoom().gameListFade(right = panel != null, bottom = listState.canScrollForward),
         state = listState,
-        homeAnimation = homeAnimation,
+        verticalAnimation = verticalAnimation,
         gamesOnly = true,
         verticalArrangement = Arrangement.spacedBy(18.dp),
         contentPadding = PaddingValues(start = GLOW_ROOM, bottom = 60.dp),
@@ -1416,7 +1415,15 @@ internal class SportsVerticalRepeat {
     }
 }
 
-/** Home's focus-driven vertical glide, with the measured heading as the anchor.
+// With only two rows on screen, the next Up can arrive while the previous focus
+// target is still above the viewport. Settle to within a pixel without bouncing.
+private val sportsRowSpring = spring<Float>(stiffness = 2250f, visibilityThreshold = 1f)
+
+@Suppress("DEPRECATION")
+internal fun sportsVerticalAnimation(appScroll: BringIntoViewSpec): AnimationSpec<Float> =
+    if (appScroll === NuvioScrollDefaults.smoothScrollSpec) sportsRowSpring else appScroll.scrollAnimationSpec
+
+/** Home's focus-driven vertical scrolling, with the measured heading as the anchor.
  * Card positions vary with the title, result pill and font size. A second scroll
  * from onFocusChanged would race this one and leave the previous row peeking in.
  */
@@ -1425,18 +1432,18 @@ internal fun SportsColumn(
     modifier: Modifier,
     state: LazyListState,
     contentPadding: PaddingValues,
-    homeAnimation: AnimationSpec<Float>,
+    verticalAnimation: AnimationSpec<Float>,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     gamesOnly: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     val fallback = LocalBringIntoViewSpec.current
     val animated = ModernPrefs.animationsOn
-    val spec = remember(state, fallback, homeAnimation, gamesOnly, animated) {
+    val spec = remember(state, fallback, verticalAnimation, gamesOnly, animated) {
         @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
         object : BringIntoViewSpec {
             override val scrollAnimationSpec: AnimationSpec<Float> =
-                if (animated) homeAnimation else snap()
+                if (animated) verticalAnimation else snap()
 
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
                 val center = offset + size / 2f
@@ -1503,7 +1510,7 @@ private fun MyRows(
     now: Long,
     use24h: Boolean,
     hideScores: Boolean,
-    homeAnimation: AnimationSpec<Float>,
+    verticalAnimation: AnimationSpec<Float>,
     onOpen: (SportsEvent, FocusRequester) -> Unit,
     onFollow: () -> Unit,
     onLeague: (League) -> Unit,
@@ -1566,7 +1573,7 @@ private fun MyRows(
     SportsColumn(
         Modifier.fillMaxSize().glowRoom().gameListFade(right = true),
         state = listState,
-        homeAnimation = homeAnimation,
+        verticalAnimation = verticalAnimation,
         contentPadding = PaddingValues(start = GLOW_ROOM),
     ) {
         if (page == null || (page.heroes.isEmpty() && page.rows.isEmpty())) {
@@ -1713,8 +1720,8 @@ internal fun MuiMatchCard(
     val official = officialLeagueColor(league)
     // Tennis players have no crests (the feed gives a flag at best): the card is drawn as the tournament's, with both names.
     val crests = two && sport != Sport.TENNIS
-    val c1 = if (crests) rememberTeamPaint(sides[0].team) else official
-    val c2 = if (crests) rememberTeamPaint(sides[1].team) else companion(official)
+    val c1 = if (crests) rememberTeamPaint(sides[0].team, showArt) else official
+    val c2 = if (crests) rememberTeamPaint(sides[1].team, showArt) else companion(official)
     val caption = if (two) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
     // Games on another day than today say which day ("Sat 6 Dec · 8:00 PM"), so a card is never just a bare time
     // that could belong to any date. Fight cards at midnight have no real time: they show the date alone.

@@ -7,6 +7,10 @@
  */
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.animation.core.TargetBasedAnimation
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import com.nuvio.tv.livetv.sports.GameState
 import com.nuvio.tv.livetv.sports.Side
 import com.nuvio.tv.livetv.sports.Sport
@@ -17,7 +21,28 @@ import java.util.TimeZone
 import org.junit.Assert.*
 import org.junit.Test
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 class MuiSportsNavigationTest {
+    @Test
+    fun smoothScrollKeepsUpWithTheNextHeldKeyWithoutOvershooting() {
+        val animation = TargetBasedAnimation(
+            sportsVerticalAnimation(NuvioScrollDefaults.smoothScrollSpec),
+            Float.VectorConverter, 400f, 0f,
+        )
+        val samples = (0..17).map { animation.getValueFromNanos(it * 10_000_000L) }
+        assertTrue(samples.zipWithNext().all { (a, b) -> b in 0f..a })
+        assertTrue(samples.last() < 4f)
+    }
+
+    @Test
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    fun preservesOtherAppScrollSettings() {
+        val custom = object : BringIntoViewSpec {
+            override val scrollAnimationSpec = androidx.compose.animation.core.snap<Float>()
+        }
+        assertSame(custom.scrollAnimationSpec, sportsVerticalAnimation(custom))
+    }
+
     @Test
     fun heldUpDoesNotReplayQueuedMovesOrDelayTheNextTap() {
         val pace = SportsVerticalRepeat()
