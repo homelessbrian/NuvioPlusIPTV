@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Treceți la Beta?</string>
+    <string name="update_channel_confirm_message">Puteți primi mai multe versiuni de test pe zi. Acestea pot fi instabile, se pot bloca sau pot strica funcții. La revenire se oferă ultima versiune Stabilă, dacă este compatibilă. Altfel, veți primi următoarea versiune Stabilă.</string>
+    <string name="update_channel_confirm_action">Treceți la Beta</string>
+    <string name="update_return_stable">Înapoi la Stabilă %1$s</string>
+</resources>

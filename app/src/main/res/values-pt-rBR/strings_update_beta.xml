@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Mudar para Beta?</string>
+    <string name="update_channel_confirm_message">Você pode receber várias versões de teste por dia. Elas podem ser instáveis, travar ou quebrar recursos. Ao voltar, a última versão Estável é oferecida, se for compatível. Caso contrário, você receberá a próxima versão Estável.</string>
+    <string name="update_channel_confirm_action">Mudar para Beta</string>
+    <string name="update_return_stable">Voltar para a Estável %1$s</string>
+</resources>

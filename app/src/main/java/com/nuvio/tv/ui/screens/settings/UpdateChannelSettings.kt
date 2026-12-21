@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
 import com.nuvio.tv.updater.UpdateChannel
 import com.nuvio.tv.updater.UpdateViewModel
@@ -29,26 +30,28 @@ internal fun UpdateChannelSettings(
     val viewModel: UpdateViewModel = hiltViewModel(context as ComponentActivity)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showChannelDialog by rememberSaveable { mutableStateOf(false) }
+    val privateTester = BuildConfig.NUVIO_CHANNEL == "test"
+    val firstRow = if (initialFocusRequester != null) modifier.focusRequester(initialFocusRequester) else modifier
     val channelName = when (state.updateChannel) {
         UpdateChannel.STABLE -> stringResource(R.string.update_channel_stable)
         UpdateChannel.BETA -> stringResource(R.string.update_channel_beta)
     }
 
-    SettingsActionRow(
-        title = stringResource(R.string.about_update_channel_title),
-        subtitle = stringResource(R.string.about_update_channel_subtitle),
-        value = channelName,
-        onClick = { showChannelDialog = true },
-        modifier = modifier.then(
-            if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester)
-            else Modifier
+    if (!privateTester) {
+        SettingsActionRow(
+            title = stringResource(R.string.about_update_channel_title),
+            subtitle = stringResource(R.string.about_update_channel_subtitle),
+            value = channelName,
+            onClick = { showChannelDialog = true },
+            modifier = firstRow
         )
-    )
+    }
 
     SettingsToggleRow(
         title = stringResource(R.string.about_update_banner_title),
         subtitle = stringResource(R.string.about_update_banner_subtitle),
         checked = state.updateBannerEnabled,
+        modifier = if (privateTester) firstRow else Modifier,
         onToggle = {
             viewModel.setUpdateBannerEnabled(!state.updateBannerEnabled)
         }
@@ -96,6 +99,33 @@ internal fun UpdateChannelSettings(
     )
 
     if (showChannelDialog) {
+        UpdateChannelPicker(
+            selected = state.updateChannel,
+            onSelect = viewModel::setUpdateChannel,
+            onDismiss = { showChannelDialog = false }
+        )
+    }
+}
+
+@Composable
+internal fun UpdateChannelPicker(
+    selected: UpdateChannel,
+    onSelect: (UpdateChannel) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var confirmBeta by rememberSaveable { mutableStateOf(false) }
+    if (confirmBeta) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.update_channel_confirm_title),
+            message = stringResource(R.string.update_channel_confirm_message),
+            confirmLabel = stringResource(R.string.update_channel_confirm_action),
+            onDismiss = onDismiss,
+            onConfirm = {
+                onSelect(UpdateChannel.BETA)
+                onDismiss()
+            }
+        )
+    } else {
         SettingsSingleChoiceDialog(
             title = stringResource(R.string.about_update_channel_title),
             subtitle = stringResource(R.string.update_channel_dialog_subtitle),
@@ -111,12 +141,16 @@ internal fun UpdateChannelSettings(
                     description = stringResource(R.string.update_channel_beta_description)
                 )
             ),
-            selectedValue = state.updateChannel,
+            selectedValue = selected,
             onOptionSelected = { channel ->
-                viewModel.setUpdateChannel(channel)
-                showChannelDialog = false
+                if (channel == UpdateChannel.BETA && selected != channel) {
+                    confirmBeta = true
+                } else {
+                    onSelect(channel)
+                    onDismiss()
+                }
             },
-            onDismiss = { showChannelDialog = false },
+            onDismiss = onDismiss,
             width = 500.dp,
             maxHeight = 320.dp
         )
