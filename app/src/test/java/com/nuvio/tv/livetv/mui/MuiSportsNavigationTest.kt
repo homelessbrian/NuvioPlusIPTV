@@ -16,11 +16,96 @@ import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.TeamInfo
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.launch
 import org.junit.Assert.*
 import org.junit.Test
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 class MuiSportsNavigationTest {
+    @Test
+    fun oneBadgeRequestServesReadAheadAndVisibleGames() = kotlinx.coroutines.runBlocking {
+        val marks = LeagueBadgeWindow<String>()
+        val first = marks.slot("nfl", 32)
+        var requests = 0
+        val readAhead = launch {
+            first.load { requests++; kotlinx.coroutines.yield(); "ready" }
+        }
+        kotlinx.coroutines.yield()
+        val next = marks.slot("nfl", 32)
+        next.load { requests++; "duplicate" }
+        readAhead.join()
+        assertEquals(1, requests)
+        assertEquals("ready", next.image)
+        assertNotSame(first, marks.slot("nhl", 32))
+        assertNotSame(first, marks.slot("nfl", 64))
+        repeat(24) { marks.slot("other$it", 32) }
+        assertNotSame(first, marks.slot("nfl", 32))
+    }
+
+    @Test
+    fun cancelledBadgeCanBeLoadedAndFailedBadgeRetriesWithoutARequestPerGame() = kotlinx.coroutines.runBlocking {
+        val badge = LeagueBadgeWindow<String>().slot("nhl", 32)
+        val prefetch = launch { badge.load { kotlinx.coroutines.awaitCancellation() } }
+        kotlinx.coroutines.yield()
+        prefetch.cancel()
+        prefetch.join()
+        assertFalse(badge.failed)
+        var now = 0L
+        badge.load({ now }) { null }
+        assertTrue(badge.failed)
+        badge.load({ now }) { error("Repeated a failed request") }
+        now += 31_000_000_000L
+        badge.load({ now }) { "recovered" }
+        assertFalse(badge.failed)
+        assertEquals("recovered", badge.image)
+    }
+
+    @Test
+    fun crestHandoffReusesSizedImagesAndDropsDistantOnes() {
+        val cache = SportsCrestWindow<Any>()
+        val images = List(33) { Any() }
+        images.take(32).forEachIndexed { i, image -> cache.put("logo$i", 96, image) }
+        assertNull(cache.get("other", 96))
+        assertNull(cache.get("logo0", 97))
+        assertSame(images[0], cache.get("logo0", 96))
+        cache.put("logo32", 96, images[32])
+        assertNull(cache.get("logo1", 96))
+        assertSame(images[0], cache.get("logo0", 80))
+        cache.put("logo0", 128, images[1])
+        assertSame(images[1], cache.get("logo0", 128))
+    }
+
+    @Test
+    fun repeatedMatchKeepsItsPaletteButChangesOfStyleAndOrderDoNot() {
+        val left = androidx.compose.ui.graphics.Color.Blue
+        val right = androidx.compose.ui.graphics.Color.Red
+        val art = matchPalette(CardStyle.GRADIENT, left, right)
+        assertSame(art, matchPalette(CardStyle.GRADIENT, left, right))
+        assertNotSame(art, matchPalette(CardStyle.GRADIENT, right, left))
+        assertNotSame(art, matchPalette(CardStyle.SPLIT, left, right))
+    }
+
+    @Test
+    fun artworkFollowsTheMovingViewportAndReversesAtOnce() {
+        assertEquals(4, nextSportsArtworkRow(1, 3, backward = false, total = 9))
+        assertEquals(0, nextSportsArtworkRow(1, 3, backward = true, total = 9))
+        assertNull(nextSportsArtworkRow(0, 1, backward = true, total = 9))
+        assertNull(nextSportsArtworkRow(7, 8, backward = false, total = 9))
+        assertNull(nextSportsArtworkRow(-1, -1, backward = false, total = 0))
+    }
+
+    @Test
+    fun artworkCoversOneScreenOfGamesFromTheSavedColumnOrCurrentGame() {
+        val rows = SportsArtworkPositions()
+        val games = List(22) { SportsEvent("g$it", "football/nfl", 0, true, GameState.PRE, "", null, null, null, null) }
+        rows.save("browsed", 14)
+        assertEquals(games.subList(14, 19), rows.window("browsed", games, 2))
+        assertEquals(games.subList(2, 7), rows.window("new", games, 2))
+        assertEquals(games.takeLast(5), rows.window("finished", games, 21))
+        assertEquals(games.take(3), rows.window("browsed", games.take(3), 0))
+        assertTrue(rows.window("browsed", emptyList(), 0).isEmpty())
+    }
+
     @Test
     @Suppress("DEPRECATION")
     fun smoothSportsTapsUseTheHomeAnimation() {
