@@ -32,7 +32,7 @@
 - **📥 One Downloads page:** movies, shows, NuTube videos and songs in one place, with one settings page.
 - **🏆 A new Sports hub:** new game pages, two rows of games on screen, and a **Pick Your Teams** page.
 - **🗓️ A Calendar with pictures:** Agenda, Week and Month.
-- **Built on Nuvio 1.2.0-beta.8.**
+- **Built on Nuvio 1.2.0-beta.9.**
 
 NuTube and Music start switched off. Turn them on in **Settings → Menu & Features**. The full list is in the [release notes](https://github.com/homelessbrian/NuvioPlusIPTV/releases).
 
@@ -255,7 +255,7 @@ Requires **Android 7.0 or newer** (Fire OS 6 or later). It installs **alongside*
 
 **On a phone or tablet?** Get **[Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)** instead. **iPhone or iPad?** Get Corey's iOS version from his **[latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)**.
 
-**Updates** appear inside the app. **Stable** is the default. To try frequent test builds, open **Settings → About → Update channel**, select **Beta** and confirm the warning. Test builds can be unstable. Switching back checks for a newer Stable release first. If you’re ahead, it offers the last Stable version when a compatible build is available for your Beta. Otherwise you’ll receive the next Stable release. Based on Nuvio 1.2.0-beta.8.
+**Updates** appear inside the app. **Stable** is the default. To try frequent test builds, open **Settings → About → Update channel**, select **Beta** and confirm the warning. Test builds can be unstable. Switching back checks for a newer Stable release first. If you’re ahead, it offers the last Stable version when a compatible build is available for your Beta. Otherwise you’ll receive the next Stable release. Based on Nuvio 1.2.0-beta.9.
 
 ---
 
