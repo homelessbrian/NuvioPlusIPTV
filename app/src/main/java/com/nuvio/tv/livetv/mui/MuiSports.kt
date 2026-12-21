@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -105,8 +106,6 @@ import com.nuvio.tv.livetv.sports.SportsLogoImage
 import com.nuvio.tv.livetv.sports.SportsMatchMarks
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.IntState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
@@ -126,6 +125,7 @@ import androidx.compose.runtime.State
 import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -741,29 +741,40 @@ private fun moveLeagueRow(vm: SportsViewModel, id: String, delta: Int) {
     }
 }
 
-/** Both masks need isolation from the background, but can share the same list-sized layer. */
-private fun Modifier.sportsFades(right: Boolean, bottom: Boolean): Modifier {
+/** On a flat Sports page, fading to its colour costs just the edge strips.
+ * A tinted backdrop (or a different host) still needs an isolated alpha mask. */
+private fun Modifier.sportsFades(right: Boolean, bottom: Boolean, background: Color? = null): Modifier {
     if (!right && !bottom) return this
-    return this.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-        .drawWithCache {
-            val h = if (bottom) 44.dp.toPx().coerceAtMost(size.height) else 0f
-            val w = if (right) 56.dp.toPx().coerceAtMost(size.width) else 0f
-            val colors = listOf(Color.Black, Color.Transparent)
-            val below = if (h > 0f) Brush.verticalGradient(colors, startY = size.height - h, endY = size.height) else null
-            val end = if (w > 0f) Brush.horizontalGradient(colors, startX = size.width - w, endX = size.width) else null
-            onDrawWithContent {
-                drawContent()
-                if (end != null) drawRect(
-                    end, topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f),
-                    size = androidx.compose.ui.geometry.Size(w, size.height), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-                )
-                if (below != null) drawRect(
-                    below, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h),
-                    size = androidx.compose.ui.geometry.Size(size.width, h), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-                )
-            }
+    val layer = if (background != null) this else graphicsLayer {
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+    }
+    val blend = if (background == null) BlendMode.DstIn else BlendMode.SrcOver
+    return layer.drawWithCache {
+        val h = if (bottom) 44.dp.toPx().coerceAtMost(size.height) else 0f
+        val w = if (right) 56.dp.toPx().coerceAtMost(size.width) else 0f
+        val colors = if (background == null) {
+            listOf(Color.Black, Color.Transparent)
+        } else {
+            listOf(background.copy(alpha = 0f), background)
         }
+        val below = if (h > 0f) Brush.verticalGradient(colors, startY = size.height - h, endY = size.height) else null
+        val end = if (w > 0f) Brush.horizontalGradient(colors, startX = size.width - w, endX = size.width) else null
+        onDrawWithContent {
+            drawContent()
+            if (end != null) drawRect(
+                end, topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f),
+                size = androidx.compose.ui.geometry.Size(w, size.height), blendMode = blend,
+            )
+            if (below != null) drawRect(
+                below, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h),
+                size = androidx.compose.ui.geometry.Size(size.width, h), blendMode = blend,
+            )
+        }
+    }
 }
+
+private fun Modifier.gameListFade(right: Boolean, bottom: Boolean = false): Modifier =
+    sportsFades(right, bottom, background = if (Mui.backdropOn) null else Mui.Bg)
 
 internal fun Modifier.rightEdgeFade(): Modifier = sportsFades(right = true, bottom = false)
 
@@ -1213,7 +1224,7 @@ private fun Sections(
     Row(Modifier.weight(1f).fillMaxWidth()) {
     Box(Modifier.weight(1f).fillMaxHeight()) {
     SportsColumn(
-        Modifier.fillMaxSize().glowRoom().sportsFades(right = panel != null, bottom = listState.canScrollForward),
+        Modifier.fillMaxSize().glowRoom().gameListFade(right = panel != null, bottom = listState.canScrollForward),
         state = listState,
         homeAnimation = homeAnimation,
         gamesOnly = true,
@@ -1244,14 +1255,15 @@ private fun Sections(
             Note(problem ?: if (leagueObj != null) "No ${leagueObj.name} matches" else stringResource(R.string.mui_nothing_on_this_day))
         }
         groups.forEach { (title, list) ->
-            item(key = "h:$title", contentType = SportsGameRow) {
+            val rowKey = "h:$title"
+            item(key = rowKey, contentType = SportsGameRow) {
                 Column {
                     SectionTitle(title)
                     Spacer(Modifier.height(10.dp))
                     val rowState = rememberLazyListState(
                         prefetchStrategy = remember { LazyListPrefetchStrategy(nestedPrefetchItemCount = VISIBLE_GAME_CARDS) },
                     )
-                    val artwork = rememberRowArtwork(listState, rowState)
+                    val artwork = rememberRowArtwork(listState, rowKey)
                     ReturnCard.id?.let { target ->
                         LaunchedEffect(target) {
                             val i = list.indexOfFirst { it.id == target }
@@ -1264,7 +1276,7 @@ private fun Sections(
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
                             MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev),
-                                showArt = artwork.cardArtReady(i), modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == list.lastIndex).onFocusChanged { if (it.hasFocus) spotId.value = ev.id }, reminded = ev.id in reminders,
+                                showArt = artwork, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == list.lastIndex).onFocusChanged { if (it.hasFocus) spotId.value = ev.id }, reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
                     }
@@ -1343,31 +1355,19 @@ private fun isMidnight(ms: Long): Boolean {
 // At design width the row shows five full cards plus the two edges.
 private const val VISIBLE_GAME_CARDS = 7
 
-/** New rows are immediately focusable. Fill their art one card per frame once vertical
- * movement stops. Never take images back from a row that's already on screen. */
+/** Keep card focus independent of decoding. Start the whole visible row together
+ * once vertical movement stops, and never hide artwork that has already appeared. */
 @Composable
-private fun rememberRowArtwork(column: LazyListState, row: LazyListState): IntState? {
+private fun rememberRowArtwork(column: LazyListState, rowKey: String): State<Boolean>? {
     if (remember(column) { column.layoutInfo.visibleItemsInfo.isEmpty() }) return null
-    val limit = remember(row) { mutableIntStateOf(0) }
-    LaunchedEffect(column, row) {
-        // Focus search can compose a row just before scrolling starts.
+    return produceState(false, column, rowKey) {
+        // Focus search can compose a row a frame before the scroll begins.
         withFrameNanos { }
-        snapshotFlow { column.isScrollInProgress }.first { !it }
-        val start = row.firstVisibleItemIndex
-        repeat(VISIBLE_GAME_CARDS) { i ->
-            if (column.isScrollInProgress) snapshotFlow { column.isScrollInProgress }.first { !it }
-            limit.intValue = start + i + 1
-            withFrameNanos { }
-        }
-        limit.intValue = Int.MAX_VALUE
+        snapshotFlow {
+            !column.isScrollInProgress && column.layoutInfo.visibleItemsInfo.any { it.key == rowKey }
+        }.first { it }
+        value = true
     }
-    return limit
-}
-
-@Composable
-private fun IntState?.cardArtReady(index: Int): State<Boolean>? {
-    val limit = this ?: return null
-    return remember(index, limit) { derivedStateOf { index < limit.intValue } }
 }
 
 private object SportsGameRow
@@ -1564,7 +1564,7 @@ private fun MyRows(
         return height.padding(bottom = 4.dp).focusGroup()
     }
     SportsColumn(
-        Modifier.fillMaxSize().glowRoom().rightEdgeFade(),
+        Modifier.fillMaxSize().glowRoom().gameListFade(right = true),
         state = listState,
         homeAnimation = homeAnimation,
         contentPadding = PaddingValues(start = GLOW_ROOM),
@@ -1582,9 +1582,10 @@ private fun MyRows(
                 Column(rowPlacement()) {
                     SectionTitle(stringResource(R.string.msp_your_teams_live_today), size = 20)
                     Spacer(Modifier.height(4.dp))
+                    val artwork = rememberRowArtwork(listState, "hero")
                     LiveTodayRow(page.heroes) { ev, opener ->
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, showArt = artwork, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
@@ -1612,7 +1613,7 @@ private fun MyRows(
                     initialFirstVisibleItemIndex = start,
                     prefetchStrategy = remember { LazyListPrefetchStrategy(nestedPrefetchItemCount = VISIBLE_GAME_CARDS) },
                 )
-                val artwork = rememberRowArtwork(listState, rowState)
+                val artwork = rememberRowArtwork(listState, row.key)
                 val startReq = remember(row.key) { androidx.compose.ui.focus.FocusRequester() }
                 var rowFocused by remember { mutableStateOf(false) }
                 var browsed by remember(row.key) { mutableStateOf(false) }
@@ -1648,7 +1649,7 @@ private fun MyRows(
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
                         MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair,
-                            showArt = artwork.cardArtReady(i), modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == row.events.lastIndex).spotOn(ev).fadeOffLeft(rowState, i).onFocusChanged { if (it.hasFocus) focusedAt = i }, reminded = ev.id in reminders,
+                            showArt = artwork, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == row.events.lastIndex).spotOn(ev).fadeOffLeft(rowState, i).onFocusChanged { if (it.hasFocus) focusedAt = i }, reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
