@@ -22,6 +22,27 @@ import org.junit.Test
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 class MuiSportsNavigationTest {
     @Test
+    fun artworkFollowsTheMovingViewportAndReversesAtOnce() {
+        assertEquals(4, nextSportsArtworkRow(1, 3, backward = false, total = 9))
+        assertEquals(0, nextSportsArtworkRow(1, 3, backward = true, total = 9))
+        assertNull(nextSportsArtworkRow(0, 1, backward = true, total = 9))
+        assertNull(nextSportsArtworkRow(7, 8, backward = false, total = 9))
+        assertNull(nextSportsArtworkRow(-1, -1, backward = false, total = 0))
+    }
+
+    @Test
+    fun artworkCoversOneScreenOfGamesFromTheSavedColumnOrCurrentGame() {
+        val rows = SportsArtworkPositions()
+        val games = List(22) { SportsEvent("g$it", "football/nfl", 0, true, GameState.PRE, "", null, null, null, null) }
+        rows.save("browsed", 14)
+        assertEquals(games.subList(14, 19), rows.window("browsed", games, 2))
+        assertEquals(games.subList(2, 7), rows.window("new", games, 2))
+        assertEquals(games.takeLast(5), rows.window("finished", games, 21))
+        assertEquals(games.take(3), rows.window("browsed", games.take(3), 0))
+        assertTrue(rows.window("browsed", emptyList(), 0).isEmpty())
+    }
+
+    @Test
     @Suppress("DEPRECATION")
     fun smoothSportsTapsUseTheHomeAnimation() {
         val home = NuvioScrollDefaults.smoothScrollSpec
