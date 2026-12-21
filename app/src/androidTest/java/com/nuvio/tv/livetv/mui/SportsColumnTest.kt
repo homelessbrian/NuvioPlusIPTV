@@ -94,7 +94,7 @@ class SportsColumnTest {
         move("follow", Key.DirectionUp, "3-0", 3)
     }
 
-    @Test fun shortHoldRealignsTheSameCardAndLongerHoldSelectsTheNearestRow() {
+    @Test fun heldUpRealignsMostlyVisibleRowAndHeldDownAdvancesPastIt() {
         lateinit var state: LazyListState
         lateinit var landing: SportsLanding
         val targets = List(4) { FocusRequester() }
@@ -116,12 +116,12 @@ class SportsColumnTest {
         }
         compose.runOnIdle {
             state.dispatchRawDelta(state.layoutInfo.visibleItemsInfo.first().size * 0.2f)
-            assertEquals("row-0", landing.land(state, 1))
+            assertEquals("row-0", landing.land(state, -1))
         }
         compose.onNodeWithTag("game-0").assertIsFocused()
         compose.runOnIdle {
             assertEquals(0, state.firstVisibleItemScrollOffset)
-            state.dispatchRawDelta(state.layoutInfo.visibleItemsInfo.first().size * 0.8f)
+            state.dispatchRawDelta(state.layoutInfo.visibleItemsInfo.first().size * 0.2f)
             assertEquals("row-1", landing.land(state, 1))
         }
         compose.onNodeWithTag("game-1").assertIsFocused()
