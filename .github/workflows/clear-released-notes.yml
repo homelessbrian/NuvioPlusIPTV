@@ -1,0 +1,41 @@
+name: Clear Released Test Notes
+
+# Runs by itself after "Release to Users" finishes. Takes the lines that went out in that Stable release
+# out of TEST_NOTES.md (the public Beta notes) on dev, so the next Beta only lists what's new since.
+# PRIVATE_TEST_NOTES.md is left alone: private test builds clear their own lines.
+on:
+  workflow_run:
+    workflows: ["Release to Users"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-notes
+  cancel-in-progress: false
+
+jobs:
+  clear:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clear released lines from TEST_NOTES.md on dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 -b main "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" released
+          if [ ! -f released/TEST_NOTES.md ]; then echo "No TEST_NOTES.md on main."; exit 0; fi
+          git clone -q --depth 1 -b dev "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" notes-repo
+          cd notes-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            python3 .github/test-notes.py clear TEST_NOTES.md ../released/TEST_NOTES.md
+            if git diff --quiet -- TEST_NOTES.md; then echo "Nothing to clear."; exit 0; fi
+            git commit -q -m "Test notes: cleared what went out in the Stable release" -- TEST_NOTES.md
+            if git push -q origin HEAD:dev; then echo "TEST_NOTES.md cleared."; exit 0; fi
+            git fetch -q --depth 1 origin dev && git reset -q --hard origin/dev
+          done
+          echo "::warning::Couldn't clear TEST_NOTES.md on dev; take out the released lines by hand."
