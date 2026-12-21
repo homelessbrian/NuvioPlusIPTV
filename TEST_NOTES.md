@@ -18,3 +18,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 
 ## Other
+- Downloads from the side menu no longer opens NuTube (or Music) after you played a saved video or song from it; Settings no longer reopens on the Music page after Integrations.

@@ -3219,6 +3219,15 @@ private fun navigateToDrawerRoute(
     if (currentRoute == Screen.Search.route) {
         navController.popBackStack(Screen.Search.route, inclusive = true)
     }
+    // The same for NuTube and Music opened on top of another page (a saved video or song from Downloads, Integrations
+    // from Settings): otherwise that page would come back showing NuTube or Music the next time it's picked. Opened
+    // from the menu (straight above the start page) they keep their saved state as before.
+    if (currentRoute == Screen.Videos.route || currentRoute == Screen.Music.route) {
+        val below = navController.previousBackStackEntry?.destination?.id
+        if (below != null && below != navController.graph.startDestinationId) {
+            navController.popBackStack(currentRoute, inclusive = true)
+        }
+    }
     try {
         navController.navigate(targetRoute) {
             popUpTo(navController.graph.startDestinationId) {
