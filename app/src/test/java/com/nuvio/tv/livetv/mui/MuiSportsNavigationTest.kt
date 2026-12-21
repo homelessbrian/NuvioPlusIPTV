@@ -22,6 +22,31 @@ import org.junit.Test
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 class MuiSportsNavigationTest {
     @Test
+    fun crestHandoffReusesSizedImagesAndDropsDistantOnes() {
+        val cache = SportsCrestWindow<Any>()
+        val images = List(33) { Any() }
+        images.take(32).forEachIndexed { i, image -> cache.put("logo$i", 96, image) }
+        assertNull(cache.get("other", 96))
+        assertNull(cache.get("logo0", 97))
+        assertSame(images[0], cache.get("logo0", 96))
+        cache.put("logo32", 96, images[32])
+        assertNull(cache.get("logo1", 96))
+        assertSame(images[0], cache.get("logo0", 80))
+        cache.put("logo0", 128, images[1])
+        assertSame(images[1], cache.get("logo0", 128))
+    }
+
+    @Test
+    fun repeatedMatchKeepsItsPaletteButChangesOfStyleAndOrderDoNot() {
+        val left = androidx.compose.ui.graphics.Color.Blue
+        val right = androidx.compose.ui.graphics.Color.Red
+        val art = matchPalette(CardStyle.GRADIENT, left, right)
+        assertSame(art, matchPalette(CardStyle.GRADIENT, left, right))
+        assertNotSame(art, matchPalette(CardStyle.GRADIENT, right, left))
+        assertNotSame(art, matchPalette(CardStyle.SPLIT, left, right))
+    }
+
+    @Test
     fun artworkFollowsTheMovingViewportAndReversesAtOnce() {
         assertEquals(4, nextSportsArtworkRow(1, 3, backward = false, total = 9))
         assertEquals(0, nextSportsArtworkRow(1, 3, backward = true, total = 9))

@@ -99,6 +99,7 @@ import androidx.compose.material.icons.filled.Star
 import com.nuvio.tv.livetv.sports.EventArt
 import com.nuvio.tv.livetv.sports.SportsFeeds
 import com.nuvio.tv.livetv.sports.SportsImages
+import java.lang.ref.WeakReference
 import com.nuvio.tv.livetv.sports.SportsLeagueLogos
 import com.nuvio.tv.livetv.sports.SportsLogoResolver
 import com.nuvio.tv.livetv.sports.SportsLookPrefs
@@ -177,6 +178,7 @@ import java.util.TimeZone
 internal val CARD_W = 200.dp
 internal val CARD_H = 110.dp
 private val CARD_R = 15.dp
+private val gameCardShape = RoundedCornerShape(CARD_R)
 private val CARD_GAP = 18.dp
 /** League circle: 158 px at 1920 px wide. */
 private val LEAGUE_D = 99.dp
@@ -1267,7 +1269,7 @@ private fun Sections(
                             val opener = remember { FocusRequester() }
                             RegisterGame(rowKey, rowState, i, opener)
                             ReturnFocusTo(ev.id, opener)
-                            MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev),
+                            MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), crestsWindow = artwork.logos, moreChannels = moreChannelsOf(matches, ev),
                                 showArt = visibleCardArtwork(rowState, i), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == list.lastIndex).onFocusChanged { if (it.hasFocus) spotId.value = ev.id }, reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
@@ -1344,8 +1346,8 @@ private fun isMidnight(ms: Long): Boolean {
     return c.get(java.util.Calendar.HOUR_OF_DAY) == 0 && c.get(java.util.Calendar.MINUTE) == 0
 }
 
-// Match Modern Home. Only precompose two cards while the next row approaches.
-private const val SPORTS_NESTED_PREFETCH = 2
+// Let LazyColumn use idle frame time to prepare the same five games as the logo read-ahead.
+private const val SPORTS_NESTED_PREFETCH = 5
 
 /** Wait for a landing only for expensive decoration. Never take details away mid-scroll. */
 @Composable
@@ -1355,11 +1357,14 @@ private fun SportsArtworkPositions.rowDetails(column: LazyListState, rowKey: Str
     }
     if (remember(column) { column.layoutInfo.visibleItemsInfo.isEmpty() }) return null
     return produceState(false, column, rowKey) {
-        // Focus search can compose a row a frame before the scroll begins.
-        withFrameNanos { }
-        snapshotFlow {
-            !column.isScrollInProgress && column.layoutInfo.visibleItemsInfo.any { it.key == rowKey }
-        }.first { it }
+        // A held scroll briefly reports idle while it hands off to focus alignment.
+        // Confirm the landing across frames, then decorate the top row first.
+        fun slot() = if (column.isScrollInProgress) -1
+            else column.layoutInfo.visibleItemsInfo.indexOfFirst { it.key == rowKey }
+        do {
+            val position = snapshotFlow { slot() }.first { it >= 0 }
+            repeat(2 + position.coerceAtMost(2)) { withFrameNanos { } }
+        } while (slot() < 0)
         value = true
     }
 }
@@ -1725,7 +1730,7 @@ private fun MyRows(
                     LiveTodayRow(page.heroes, heroState) { ev, opener, index ->
                         RegisterGame("hero", heroState, index, opener)
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, showArt = visibleCardArtwork(heroState, index), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), crestsWindow = artwork.logos, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, showArt = visibleCardArtwork(heroState, index), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
@@ -1789,8 +1794,10 @@ private fun MyRows(
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         RegisterGame(row.key, rowState, i, opener)
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair,
-                            showArt = visibleCardArtwork(rowState, i), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == row.events.lastIndex).spotOn(ev).fadeOffLeft(rowState, i).onFocusChanged { if (it.hasFocus) focusedAt = i }, reminded = ev.id in reminders,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), crestsWindow = artwork.logos, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair,
+                            showArt = visibleCardArtwork(rowState, i), rowDetails = details,
+                            faded = remember(rowState, i) { derivedStateOf { i < rowState.firstVisibleItemIndex } },
+                            modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == row.events.lastIndex).spotOn(ev).fadeOffLeft(rowState, i).onFocusChanged { if (it.hasFocus) focusedAt = i }, reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
@@ -1835,6 +1842,7 @@ internal fun MuiMatchCard(
     use24h: Boolean,
     hideScores: Boolean,
     channelName: String?,
+    crestsWindow: SportsCrestWindow<android.graphics.Bitmap>,
     modifier: Modifier = Modifier,
     /** Other channels of yours showing the game ("+2" beside the channel tag). */
     moreChannels: Int = 0,
@@ -1844,6 +1852,7 @@ internal fun MuiMatchCard(
     fitPair: Boolean = false,
     showArt: State<Boolean>? = null,
     rowDetails: State<Boolean>? = null,
+    faded: State<Boolean>? = null,
     requester: FocusRequester? = null,
     onLong: (() -> Unit)? = null,
     onClick: () -> Unit,
@@ -1877,9 +1886,12 @@ internal fun MuiMatchCard(
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // Measure the caption and badges first. Only the artwork gives up space.
         val artwork = if (fitPair) Modifier.weight(1f, fill = false) else Modifier
-        MuiFocusBox(artwork.fillMaxWidth().height(CARD_H), shape = RoundedCornerShape(CARD_R), scale = 1f, glow = true, requester = requester, onLong = onLong, onClick = onClick) { focused ->
+        MuiFocusBox(artwork.fillMaxWidth().height(CARD_H), shape = gameCardShape, scale = 1f, glow = true, requester = requester, onLong = onLong, onClick = onClick) { focused ->
+            // The glow margin retains a completely faded previous game. Keep its
+            // real focus target, dimensions and text so Left still works immediately.
+            if (!focused && faded?.value == true) return@MuiFocusBox
             BoxWithConstraints(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(CARD_R)).background(Mui.Raised)
+                Modifier.fillMaxSize().clip(gameCardShape).background(Mui.Raised)
                     .let { if (!crests) it.sportsGradient(c1, c2) else it }
             ) {
                 // Read the artwork gate here so loading a crest leaves the focus target,
@@ -1939,7 +1951,7 @@ internal fun MuiMatchCard(
                         Box(Modifier.align(Alignment.TopStart).offset(x = cw * (0.5f - spread) - crest / 2f, y = ch * 0.555f - crest / 2f)) { MuiTeamLogo(sides[0].team, crest, halo = true, haloAlpha = shade) }
                         Box(Modifier.align(Alignment.TopStart).offset(x = cw * (0.5f + spread) - crest / 2f, y = ch * 0.555f - crest / 2f)) { MuiTeamLogo(sides[1].team, crest, halo = true, haloAlpha = shade) }
                     } else {
-                        MovingCrests(sides[0].team, sides[1].team, crest, spread, Modifier.matchParentSize())
+                        MovingCrests(crestsWindow, sides[0].team, sides[1].team, crest, spread, Modifier.matchParentSize())
                     }
                 } else {
                     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = 28.dp), verticalArrangement = Arrangement.Center) {
@@ -2243,8 +2255,20 @@ private fun leaguePending(vm: SportsViewModel, d: com.nuvio.tv.livetv.sports.Spo
  *
  * SPDX-License-Identifier: GPL-3.0-only
  */
-// Remember only the horizontal anchors. LazyRow owns scroll and focus state.
+// UI-thread handoff between one row of read-ahead and visible crests. Coil
+// still owns the pixels. Never retain a team's bitmap after its eviction.
+internal class SportsCrestWindow<T : Any> {
+    private class CrestRef<T : Any>(val px: Int, image: T) : WeakReference<T>(image)
+    private val images = object : LinkedHashMap<String, CrestRef<T>>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CrestRef<T>>) = size > 32
+    }
+
+    fun get(url: String, px: Int): T? = images[url]?.takeIf { it.px >= px }?.get()
+    fun put(url: String, px: Int, image: T) { images[url] = CrestRef(px, image) }
+}
+
 internal class SportsArtworkPositions {
+    val logos = SportsCrestWindow<android.graphics.Bitmap>()
     private val positions = mutableMapOf<String, Int>()
 
     fun save(key: String, start: Int) { positions[key] = start }
@@ -2285,7 +2309,7 @@ private fun rememberSportsArtwork(
             if (index == null || PlaybackDecodeGate.playing) return@collectLatest
             val events = row(index, positions)
             if (events.isNotEmpty()) BackgroundWork.prefetchArtworkWhenIdle {
-                readAheadCards(ctx, events, px)
+                readAheadCards(ctx, events, px, positions.logos)
             }
         }
     }
@@ -2297,11 +2321,14 @@ private fun crestRequest(ctx: android.content.Context, url: String, px: Int) =
 
 /** Reuse the card's exact request. Draw a moving badge without laying out an image, mask and shadow. */
 @Composable
-private fun movingCrest(team: TeamInfo, px: Int): State<androidx.compose.ui.graphics.ImageBitmap?> {
+private fun movingCrest(window: SportsCrestWindow<android.graphics.Bitmap>, team: TeamInfo, px: Int): State<androidx.compose.ui.graphics.ImageBitmap?> {
     val ctx = LocalContext.current.applicationContext
-    val url = remember(team, SportsLogoResolver.generation) { SportsLogoResolver.peek(team) ?: team.logo }
-    return androidx.compose.runtime.key(url, px) {
-        produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, url, px) {
+    val url = remember(team, SportsLogoResolver.generation, SportsLookPrefs.logoProvider) { SportsLogoResolver.peek(team) ?: team.logo }
+    return androidx.compose.runtime.key(window, url, px) {
+        val cached = remember { url?.let { window.get(it, px) }?.takeUnless { it.isRecycled } }
+        if (cached != null) {
+            remember { mutableStateOf(cached.asImageBitmap()) }
+        } else produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, url, px) {
             if (url.isNullOrBlank() || px <= 0) return@produceState
             val loader = coil3.SingletonImageLoader.get(ctx)
             val request = crestRequest(ctx, url, px)
@@ -2309,16 +2336,18 @@ private fun movingCrest(team: TeamInfo, px: Int): State<androidx.compose.ui.grap
             val image = if (result is coil3.request.ErrorResult && request.data != SportsImages.secure(url)) {
                 loader.execute(SportsImages.request(ctx, SportsImages.secure(url), px)).image
             } else result.image
-            value = (image as? coil3.BitmapImage)?.bitmap?.asImageBitmap()
+            val bitmap = (image as? coil3.BitmapImage)?.bitmap ?: return@produceState
+            window.put(url, px, bitmap)
+            value = bitmap.asImageBitmap()
         }
     }
 }
 
 @Composable
-private fun MovingCrests(left: TeamInfo, right: TeamInfo, crest: Dp, spread: Float, modifier: Modifier) {
+private fun MovingCrests(window: SportsCrestWindow<android.graphics.Bitmap>, left: TeamInfo, right: TeamInfo, crest: Dp, spread: Float, modifier: Modifier) {
     val px = with(LocalDensity.current) { crest.roundToPx() }
-    val first = movingCrest(left, px)
-    val second = movingCrest(right, px)
+    val first = movingCrest(window, left, px)
+    val second = movingCrest(window, right, px)
     Spacer(modifier.drawBehind {
         fun drawCrest(image: androidx.compose.ui.graphics.ImageBitmap?, center: Float) {
             if (image == null) return
@@ -2336,7 +2365,7 @@ private fun MovingCrests(left: TeamInfo, right: TeamInfo, crest: Dp, spread: Flo
 }
 
 /** One speculative load at a time. Visible cards own provider lookups and fallback. */
-private suspend fun readAheadCards(ctx: android.content.Context, events: List<SportsEvent>, crestPx: Int) {
+private suspend fun readAheadCards(ctx: android.content.Context, events: List<SportsEvent>, crestPx: Int, window: SportsCrestWindow<android.graphics.Bitmap>) {
     if (crestPx <= 0 || PlaybackDecodeGate.playing) return
     val loader = coil3.SingletonImageLoader.get(ctx)
     val seen = HashSet<String>()
@@ -2350,7 +2379,9 @@ private suspend fun readAheadCards(ctx: android.content.Context, events: List<Sp
             if (PlaybackDecodeGate.playing) return
             val url = SportsLogoResolver.peek(side.team) ?: side.team.logo
             if (url.isNullOrBlank() || !seen.add(url)) continue
-            loader.execute(crestRequest(ctx, url, crestPx))
+            if (window.get(url, crestPx)?.isRecycled == false) continue
+            val image = loader.execute(crestRequest(ctx, url, crestPx)).image
+            if (image is coil3.BitmapImage) window.put(url, crestPx, image.bitmap)
         }
     }
 }
