@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">Στο %1$s</string>
     <string name="msp_league_table" formatted="true">Βαθμολογία %1$s</string>
     <string name="msp_your_teams_live_today">Ζωντανά και σήμερα</string>
+    <string name="msp_upcoming">Επερχόμενα</string>
 </resources>

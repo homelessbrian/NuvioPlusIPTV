@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">Per %1$s</string>
     <string name="msp_league_table" formatted="true">Lentelė: %1$s</string>
     <string name="msp_your_teams_live_today">Tiesiogiai ir šiandien</string>
+    <string name="msp_upcoming">Artimiausios</string>
 </resources>

@@ -33,6 +33,7 @@ internal class SportsRowSnapshot(private val directory: File,
         val now = input.now
         DataOutputStream(DigestOutputStream(sink, digest).buffered()).use { out ->
             out.writeInt(input.profile)
+            out.writeLong(SportsRows.endOfDay(now))
             out.writeUTF(input.follows.toJson())
             out.writeUTF(input.settings.toJson())
             for (game in input.known) {

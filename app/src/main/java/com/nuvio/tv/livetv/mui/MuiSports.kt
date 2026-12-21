@@ -1650,7 +1650,9 @@ private fun MyRows(
     onFullScreen: () -> Unit = {},
     onHold: ((SportsEvent) -> Unit)? = null,
 ) {
-    val page = d.rows
+    // Today's games have the top row to themselves; the one under it starts with the next days.
+    val upcomingTitle = stringResource(R.string.msp_upcoming)
+    val page = remember(d.rows, upcomingTitle) { d.rows?.splitToday(upcomingTitle) }
     val dates = rememberCardDates(now)
     val window by vm.sportsWindow.collectAsStateWithLifecycle()
     // Followed leagues in the order of My Sports (move one with a long OK).

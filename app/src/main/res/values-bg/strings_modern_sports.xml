@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">По %1$s</string>
     <string name="msp_league_table" formatted="true">Класиране: %1$s</string>
     <string name="msp_your_teams_live_today">На живо и днес</string>
+    <string name="msp_upcoming">Предстоящи</string>
 </resources>

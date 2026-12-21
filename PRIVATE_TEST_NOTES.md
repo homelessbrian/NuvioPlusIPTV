@@ -16,6 +16,7 @@ uses the box instead and leaves this file alone.
 ## Recordings
 
 ## Sports
+- My Sports: "Live and today" now shows only games that are live or start today, and is hidden when there are none. The row under it is now "Upcoming" and starts with the next days, so a game no longer shows in both rows. Please check both rows on a day with games and on a day without.
 
 ## Other
 - Updated to Nuvio 1.2.0-beta.9: smoother movie and show pages, opening straight on the right episode from the Calendar and after the player, better automatic subtitle sync, right-to-left fixes, and MDBList and Home fixes. Please check Home, movie and show pages, the side menu, subtitles and Continue Watching.

@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">Di %1$s</string>
     <string name="msp_league_table" formatted="true">Klasemen %1$s</string>
     <string name="msp_your_teams_live_today">Langsung dan hari ini</string>
+    <string name="msp_upcoming">Mendatang</string>
 </resources>

@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">Itt: %1$s</string>
     <string name="msp_league_table" formatted="true">Tabella: %1$s</string>
     <string name="msp_your_teams_live_today">Élő és mai</string>
+    <string name="msp_upcoming">Közelgő</string>
 </resources>
