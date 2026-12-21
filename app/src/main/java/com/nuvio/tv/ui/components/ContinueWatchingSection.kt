@@ -96,6 +96,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
 import com.nuvio.tv.domain.model.CardDepthStyle
 import kotlinx.coroutines.delay
+import com.nuvio.tv.ui.util.contentTextDirection
 
 private val BadgeShape = RoundedCornerShape(NuvioTheme.radii.xs)
 private val CwNewEpisodeBadgeColor = Color(0xFF1D4ED8)
@@ -932,7 +933,8 @@ fun ContinueWatchingCard(
                     Box(modifier = Modifier.weight(1f)) {
                         Text(
                             text = titleText,
-                            style = titleStyle,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = titleStyle.copy(textDirection = titleText.contentTextDirection()),
                             color = NuvioTheme.colors.TextPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -1042,7 +1044,8 @@ private fun WideCardContent(
                         FocusMarqueeText(
                             text = titleText,
                             focused = titleMarqueeActive,
-                            style = titleStyle,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = titleStyle.copy(textDirection = titleText.contentTextDirection()),
                             color = NuvioTheme.colors.TextPrimary
                         )
                     }
@@ -1078,7 +1081,10 @@ private fun WideCardContent(
                     FocusMarqueeText(
                         text = episodeTitle.orEmpty(),
                         focused = titleMarqueeActive,
-                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            textDirection = episodeTitle.orEmpty().contentTextDirection()
+                        ),
                         color = NuvioTheme.extendedColors.textSecondary
                     )
                 }
@@ -1138,14 +1144,16 @@ private fun ContinueWatchingCardText(
     FocusMarqueeText(
         text = titleText,
         focused = titleMarqueeActive,
-        style = titleStyle,
+        modifier = Modifier.fillMaxWidth(),
+        style = titleStyle.copy(textDirection = titleText.contentTextDirection()),
         color = NuvioTheme.colors.TextPrimary
     )
 
     episodeTitle?.let { title ->
         Text(
             text = title,
-            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = title.contentTextDirection()),
             color = NuvioTheme.extendedColors.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

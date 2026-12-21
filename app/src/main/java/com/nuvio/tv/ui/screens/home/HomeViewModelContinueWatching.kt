@@ -1076,12 +1076,12 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                                             val nextContentMs = cwBadgeNextSeasonMs[seed.contentId]
                                             val deadline = nextContentMs
                                                 ?: (System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000)
-                                            fullyWatchedSeriesIds.updateWithValidation(
-                                                fullyWatchedSeriesIds.fullyWatchedSeriesIds.value,
-                                                setOf(seed.contentId),
-                                                mapOf(seed.contentId to deadline),
-                                                profileId = pipelineProfileId
-                                            )
+                                            fullyWatchedSeriesIds.updateIdsWithValidation(
+                                                validatedIds = setOf(seed.contentId),
+                                                profileId = pipelineProfileId,
+                                                revalidateAt = mapOf(seed.contentId to deadline),
+                                                forceValidation = true
+                                            ) { ids -> ids }
                                         }
                                     }
                                     kotlinx.coroutines.yield()
@@ -2082,12 +2082,12 @@ private suspend fun HomeViewModel.buildNextUpItem(
             val nextContentMs = cwBadgeNextSeasonMs[progress.contentId]
             val deadline = nextContentMs
                 ?: (System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000)
-            fullyWatchedSeriesIds.updateWithValidation(
-                fullyWatchedSeriesIds.fullyWatchedSeriesIds.value,
-                setOf(progress.contentId),
-                mapOf(progress.contentId to deadline),
-                profileId = pipelineProfileId
-            )
+            fullyWatchedSeriesIds.updateIdsWithValidation(
+                validatedIds = setOf(progress.contentId),
+                profileId = pipelineProfileId,
+                revalidateAt = mapOf(progress.contentId to deadline),
+                forceValidation = true
+            ) { ids -> ids }
         }
         return null
     }
@@ -3097,15 +3097,11 @@ private fun HomeViewModel.clearStaleFullyWatchedForAiredNextUp(
             }
         }
     }
-    val current = fullyWatchedSeriesIds.fullyWatchedSeriesIds.value
-    if (toRemove.any { it in current }) {
-        fullyWatchedSeriesIds.updateWithValidation(
-            ids = current - toRemove,
-            validatedIds = toRemove,
-            revalidateAt = toRemove.associateWith { Long.MAX_VALUE },
-            profileId = pipelineProfileId
-        )
-    }
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = toRemove,
+        profileId = pipelineProfileId,
+        revalidateAt = toRemove.associateWith { Long.MAX_VALUE }
+    ) { ids -> ids - toRemove }
     synchronized(cwBadgeEpisodeCache) {
         listOf("series:$contentId", "tv:$contentId").forEach { key ->
             val existing = cwBadgeEpisodeCache[key] ?: return@forEach
@@ -3181,8 +3177,6 @@ private fun HomeViewModel.publishBadgeUpdate(
             }
         }
     }
-    val current = fullyWatchedSeriesIds.fullyWatchedSeriesIds.value
-    val merged = (current - expandedNotFullyWatched) + expandedFullyWatched
     val allValidatedIds = expandedFullyWatched + expandedNotFullyWatched
     val revalidateAt = buildMap {
         for (contentId in expandedFullyWatched) {
@@ -3193,7 +3187,14 @@ private fun HomeViewModel.publishBadgeUpdate(
             put(contentId, Long.MAX_VALUE)
         }
     }
-    fullyWatchedSeriesIds.updateWithValidation(merged, allValidatedIds, revalidateAt, profileId = pipelineProfileId)
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = allValidatedIds,
+        profileId = pipelineProfileId,
+        revalidateAt = revalidateAt,
+        forceValidation = true
+    ) { ids ->
+        (ids - expandedNotFullyWatched) + expandedFullyWatched
+    }
 }
 
 /**

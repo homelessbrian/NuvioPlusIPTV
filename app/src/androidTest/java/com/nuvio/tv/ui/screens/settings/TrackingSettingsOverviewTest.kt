@@ -213,6 +213,7 @@ class TrackingSettingsOverviewTest {
                     state = TraktUiState(),
                     onStartConnection = {},
                     onRetryPolling = {},
+                    onSync = {},
                     onDisconnect = {},
                     onSync = {},
                     onDismiss = {}
@@ -236,6 +237,7 @@ class TrackingSettingsOverviewTest {
                     ),
                     onStartConnection = {},
                     onRetryPolling = {},
+                    onSync = {},
                     onDisconnect = {},
                     onSync = {},
                     onDismiss = {}
