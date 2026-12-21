@@ -11,7 +11,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -407,7 +406,7 @@ internal fun MuiSportsScreen(
     }
 
     // Read the app setting before the shorter horizontal animation is installed.
-    val verticalAnimation = sportsVerticalAnimation(LocalBringIntoViewSpec.current)
+    val verticalAnimation = sportsVerticalAnimation(LocalBringIntoViewSpec.current, ModernPrefs.animationsOn)
     MuiTheme {
     MuiScrollSpec {
         MuiScale {
@@ -1447,13 +1446,16 @@ internal class SportsVerticalRepeat {
     }
 }
 
-// With only two rows on screen, the next Up can arrive while the previous focus
-// target is still above the viewport. Settle to within a pixel without bouncing.
-private val sportsRowSpring = spring<Float>(stiffness = 2250f, visibilityThreshold = 1f)
+// Taps use the same motion as Home. A held key moves continuously through
+// shorter game rows, about three per second at the standard TV scale.
+internal const val SPORTS_HOLD_DP_PER_SECOND = 720f
 
 @Suppress("DEPRECATION")
-internal fun sportsVerticalAnimation(appScroll: BringIntoViewSpec): AnimationSpec<Float> =
-    if (appScroll === NuvioScrollDefaults.smoothScrollSpec) sportsRowSpring else appScroll.scrollAnimationSpec
+private val sportsRowSpring = NuvioScrollDefaults.smoothScrollSpec.scrollAnimationSpec
+
+@Suppress("DEPRECATION")
+internal fun sportsVerticalAnimation(appScroll: BringIntoViewSpec, animated: Boolean = true): AnimationSpec<Float> =
+    if (animated) appScroll.scrollAnimationSpec else snap()
 
 // A drag skips whole game rows. Only the leading card in each composed row
 // is a landing target. Earlier games can still be reached with Left.
@@ -1538,12 +1540,11 @@ internal fun SportsColumn(
     content: LazyListScope.() -> Unit,
 ) {
     val fallback = LocalBringIntoViewSpec.current
-    val animated = ModernPrefs.animationsOn
-    val spec = remember(state, fallback, verticalAnimation, gamesOnly, animated) {
+    val spec = remember(state, fallback, verticalAnimation, gamesOnly) {
         @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
         object : BringIntoViewSpec {
             override val scrollAnimationSpec: AnimationSpec<Float> =
-                if (animated) verticalAnimation else snap()
+                verticalAnimation
 
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
                 val center = offset + size / 2f
@@ -1561,7 +1562,7 @@ internal fun SportsColumn(
     }
     val scope = rememberCoroutineScope()
     val landing = remember(state, scope) { SportsLanding(scope) }
-    val drag = animated && verticalAnimation === sportsRowSpring
+    val drag = verticalAnimation === sportsRowSpring
     CompositionLocalProvider(
         LocalBringIntoViewSpec provides spec,
         LocalSportsLanding provides if (drag) landing else null,
@@ -1577,7 +1578,7 @@ internal fun SportsColumn(
             else repeats.consume(key.keyCode, key.repeatCount > 0, key.eventTime, now)
         }.then(if (drag) Modifier.dpadVerticalFastScroll(
             scrollableState = state,
-            verticalVelocityDpPerSec = 1080f,
+            verticalVelocityDpPerSec = SPORTS_HOLD_DP_PER_SECOND,
             throttleHorizontalRepeats = false,
             onFastScrollingChanged = { landing.dragging.value = it },
             resolveVerticalLanding = { landing.land(state, it) },

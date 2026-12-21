@@ -7,8 +7,6 @@
  */
 package com.nuvio.tv.livetv.mui
 
-import androidx.compose.animation.core.TargetBasedAnimation
-import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import com.nuvio.tv.livetv.sports.GameState
@@ -24,14 +22,16 @@ import org.junit.Test
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 class MuiSportsNavigationTest {
     @Test
-    fun smoothScrollKeepsUpWithTheNextHeldKeyWithoutOvershooting() {
-        val animation = TargetBasedAnimation(
-            sportsVerticalAnimation(NuvioScrollDefaults.smoothScrollSpec),
-            Float.VectorConverter, 400f, 0f,
-        )
-        val samples = (0..17).map { animation.getValueFromNanos(it * 10_000_000L) }
-        assertTrue(samples.zipWithNext().all { (a, b) -> b in 0f..a })
-        assertTrue(samples.last() < 4f)
+    @Suppress("DEPRECATION")
+    fun smoothSportsTapsUseTheHomeAnimation() {
+        val home = NuvioScrollDefaults.smoothScrollSpec
+        assertSame(home.scrollAnimationSpec, sportsVerticalAnimation(home))
+    }
+
+    @Test
+    fun animationsOffKeepsSportsInstant() {
+        val spec = sportsVerticalAnimation(NuvioScrollDefaults.smoothScrollSpec, animated = false)
+        assertTrue(spec is androidx.compose.animation.core.SnapSpec<*>)
     }
 
     @Test
