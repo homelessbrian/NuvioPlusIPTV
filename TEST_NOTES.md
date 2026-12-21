@@ -17,3 +17,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- Music Library opens much faster: your YouTube Music likes and playlists show straight away from the last visit and update quietly in the background, the first songs appear while a big library is still loading, and leaving and coming back no longer starts the load over.

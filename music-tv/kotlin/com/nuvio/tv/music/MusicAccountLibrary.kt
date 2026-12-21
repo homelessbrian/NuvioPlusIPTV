@@ -8,6 +8,7 @@
 package com.nuvio.tv.music
 
 import com.music.bitchord.data.model.Song
+import java.util.concurrent.FutureTask
 
 // MediaServiceCore adds VL to a playlist ID when it builds a browse request.
 internal const val LIKED_MUSIC_ID = "LM"
@@ -58,12 +59,15 @@ internal fun readAccountLibrary(
         return recover()
     }
 
-    val listed = runCatching(playlists).recoverCatching {
+    // The playlist list is read on its own thread while the likes load, instead of after them.
+    val listTask = FutureTask { runCatching(playlists) }
+    Thread(listTask, "MusicLibraryPlaylists").apply { isDaemon = true }.start()
+    fun directLikes() = runCatching { playlist(LIKED_MUSIC_ID) }.getOrNull()
+    val direct = directLikes()
+    val listed = runCatching { listTask.get() }.getOrElse { Result.failure(it) }.recoverCatching {
         if (!renew()) throw it
         playlists()
     }
-    fun directLikes() = runCatching { playlist(LIKED_MUSIC_ID) }.getOrNull()
-    val direct = directLikes()
     val liked = direct?.takeIf { it.isNotEmpty() }
         ?: runCatching(card).getOrNull()?.takeIf { it.isNotEmpty() }
         ?: runCatching(shelf).getOrNull()?.takeIf { it.isNotEmpty() }

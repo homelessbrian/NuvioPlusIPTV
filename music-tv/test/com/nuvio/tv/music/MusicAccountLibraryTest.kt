@@ -19,7 +19,7 @@ class MusicAccountLibraryTest {
     private val mixes = listOf(MusicAccountPlaylist("PL1", "Liked road trips", null))
 
     @Test fun loadsMusicLikesWithoutHomeOrAnEnglishLabel() {
-        val calls = mutableListOf<String>()
+        val calls = java.util.Collections.synchronizedList(mutableListOf<String>())
         val result = readAccountLibrary(
             playlists = { calls.add("list"); mixes },
             playlist = { calls.add(it); tracks },
@@ -27,7 +27,9 @@ class MusicAccountLibraryTest {
             shelf = { calls.add("home"); null },
             recover = { calls.add("recover"); false }
         )
-        assertEquals(listOf("list", "LM"), calls)
+        // The playlist list loads alongside the likes, so only the set of calls is fixed.
+        assertEquals(setOf("list", "LM"), calls.toSet())
+        assertEquals(2, calls.size)
         assertEquals(tracks, result.liked)
         assertEquals(mixes, result.playlists)
     }

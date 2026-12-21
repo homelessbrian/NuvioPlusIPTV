@@ -135,7 +135,8 @@ internal fun MusicLibraryScreen(
     var menuFor by remember { mutableStateOf<LibItem?>(null) }
     var songMenu by remember { mutableStateOf<Song?>(null) }
 
-    // The account's likes and playlists are read again each time the page opens (no Refresh button).
+    // Opening the page shows the saved library and reads the account again when it's a few minutes old
+    // (no Refresh button). A read that is already running carries on.
     LaunchedEffect(accountName) { if (accountName != null && !accountLoading) onRefreshAccount() }
 
     val downloaded = remember(downloads.items) { downloads.completed.map { it.song } }

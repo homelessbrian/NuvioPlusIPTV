@@ -574,7 +574,7 @@ fun MusicScreen(
                         accountLiked = state.accountLibrary.liked,
                         accountPlaylists = state.accountLibrary.playlists,
                         accountLoading = state.accountLibrary.loading,
-                        onRefreshAccount = viewModel::refreshAccountLibrary,
+                        onRefreshAccount = { viewModel.loadAccountLibrary() },
                         onOpenAccountPlaylist = { playlist ->
                             viewModel.openDetail(
                                 browseId = "account:playlist:${playlist.id}",

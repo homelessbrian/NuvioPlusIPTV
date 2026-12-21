@@ -22,6 +22,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
@@ -62,6 +66,85 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
         val playlists: List<MusicAccountPlaylist>
     )
 
+    // The last library read from the account, kept on the device so Library opens at once.
+    @Serializable
+    private data class SavedSong(
+        val videoId: String,
+        val title: String,
+        val artist: String,
+        val thumbnailUrl: String? = null,
+        val durationText: String? = null,
+        val artistId: String? = null,
+        val isVideo: Boolean = false
+    )
+
+    @Serializable
+    private data class SavedPlaylist(val id: String, val title: String, val thumbnailUrl: String? = null)
+
+    @Serializable
+    private data class SavedLibrary(
+        val liked: List<SavedSong> = emptyList(),
+        val playlists: List<SavedPlaylist> = emptyList()
+    )
+
+    private val SAVED_FILE = "music_account_library.json"
+    private val FRESH_MS = 10 * 60_000L
+    private val savedJson = Json { ignoreUnknownKeys = true }
+
+    /** When the library was last read from the account in this run (0 = needs reading). */
+    @Volatile
+    private var libraryAt = 0L
+
+    /** True when the account's library was read a short while ago and nothing changed since. */
+    fun isLibraryFresh(): Boolean =
+        libraryAt != 0L && System.currentTimeMillis() - libraryAt < FRESH_MS
+
+    private fun savedFile(): File? = appContext?.let { File(it.filesDir, library.name(SAVED_FILE)) }
+
+    /** The copy saved by the last successful read, or null. */
+    fun savedLibrary(): Library? = runCatching {
+        val file = savedFile()?.takeIf { it.exists() } ?: return null
+        val saved = savedJson.decodeFromString(SavedLibrary.serializer(), file.readText())
+        Library(
+            liked = saved.liked.map {
+                Song(
+                    videoId = it.videoId,
+                    title = it.title,
+                    artist = it.artist,
+                    thumbnailUrl = it.thumbnailUrl,
+                    durationText = it.durationText,
+                    artistId = it.artistId,
+                    isVideo = it.isVideo
+                )
+            },
+            playlists = saved.playlists.map { MusicAccountPlaylist(it.id, it.title, it.thumbnailUrl) }
+        )
+    }.getOrNull()
+
+    private fun saveLibrary(data: Library) {
+        val file = savedFile() ?: return
+        runCatching {
+            val saved = SavedLibrary(
+                liked = data.liked.map {
+                    SavedSong(it.videoId, it.title, it.artist, it.thumbnailUrl, it.durationText, it.artistId, it.isVideo)
+                },
+                playlists = data.playlists.map { SavedPlaylist(it.id, it.title, it.thumbnailUrl) }
+            )
+            val temp = File(file.parentFile, file.name + ".tmp")
+            temp.writeText(savedJson.encodeToString(saved))
+            if (!temp.renameTo(file)) {
+                file.delete()
+                temp.renameTo(file)
+            }
+        }.onFailure { Log.w(TAG, "Could not save the music library", it) }
+    }
+
+    /** Drops the saved copy, after a sign-in, sign-out or account switch. */
+    fun forgetSavedLibrary() {
+        libraryAt = 0L
+        savedFile()?.let { runCatching { it.delete() } }
+    }
+
     @Volatile
     private var appContext: Context? = null
 
@@ -99,7 +182,7 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
         .filter { it.items.isNotEmpty() }
 
     /** The playlist listing checks the selected account's auth before the raw LM request. */
-    fun library(): Result<Library> = runCatching {
+    fun library(onFirstLikes: (List<Song>) -> Unit = {}): Result<Library> = runCatching {
         check(isSignedIn()) { "Not signed in to Music" }
         var likedCard: MediaItem? = null
         val result = readAccountLibrary(
@@ -108,20 +191,36 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
                 likedCard = all.firstOrNull { it.id == LIKED_MUSIC_ID }?.let { playlistItems[it.id] }
                 all
             },
-            playlist = { id -> service().contentService.getPlaylist(id)?.songs() },
+            playlist = { id -> service().contentService.getPlaylist(id)?.songs(onFirstLikes) },
             card = {
                 likedCard?.takeIf { !it.reloadPageKey.isNullOrBlank() || it.channelId == "VLLM" }
-                    ?.let { service().contentService.getGroup(it)?.songs() }
+                    ?.let { service().contentService.getGroup(it)?.songs(onFirstLikes) }
             },
-            shelf = { loadGroups().firstOrNull { it.isLikedGroup() }?.songs() },
+            shelf = { loadGroups().firstOrNull { it.isLikedGroup() }?.songs(onFirstLikes) },
             recover = ::recoverSession
         )
         persistSession()
+        libraryAt = System.currentTimeMillis()
+        saveLibrary(result)
         result
     }
 
-    private fun MediaGroup.songs(): List<Song> =
-        loadAllGroupItems(this).mapNotNull { it.toSong() }.distinctBy { it.videoId }
+    /** Every song in the group. [onFirst] gets the first page early when more pages follow. */
+    private fun MediaGroup.songs(onFirst: ((List<Song>) -> Unit)? = null): List<Song> {
+        var told = onFirst == null
+        val pages: ((List<MediaItem>) -> Unit)? = onFirst?.let { tell ->
+            { items ->
+                if (!told) {
+                    val first = items.mapNotNull { it.toSong() }.distinctBy { it.videoId }
+                    if (first.isNotEmpty()) {
+                        told = true
+                        runCatching { tell(first) }
+                    }
+                }
+            }
+        }
+        return loadAllGroupItems(this, pages).mapNotNull { it.toSong() }.distinctBy { it.videoId }
+    }
 
     fun playlistSongs(playlistId: String): Result<List<Song>> {
         val first = loadPlaylistSongs(playlistId)
@@ -168,7 +267,10 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
     }
 
     /** Every item in [first], following the service's continuation pages. */
-    private fun loadAllGroupItems(first: MediaGroup?): List<MediaItem> {
+    private fun loadAllGroupItems(
+        first: MediaGroup?,
+        onMorePages: ((List<MediaItem>) -> Unit)? = null
+    ): List<MediaItem> {
         if (first == null) return emptyList()
         val items = mutableListOf<MediaItem>()
         var group: MediaGroup? = first
@@ -178,6 +280,7 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
             items += current.mediaItems.orEmpty()
             val cursor = current.nextPageKey
             if (cursor.isNullOrBlank() || seen.size >= MAX_PAGES || !seen.add(cursor)) break
+            onMorePages?.invoke(items)
             group = runCatching { service().contentService.continueGroup(current) }.getOrNull()
         }
         return items
@@ -206,6 +309,7 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
     fun invalidate() {
         cachedGroups = emptyList()
         cachedAt = 0L
+        libraryAt = 0L
         // The shelf map stays: its keys are still valid for this screen session, and clearing
         // them here would break an account detail page opened after the next like.
         runCatching { service().invalidateCache() }
