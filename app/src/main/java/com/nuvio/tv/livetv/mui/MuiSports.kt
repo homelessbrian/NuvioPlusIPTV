@@ -1269,7 +1269,7 @@ private fun Sections(
                             val opener = remember { FocusRequester() }
                             RegisterGame(rowKey, rowState, i, opener)
                             ReturnFocusTo(ev.id, opener)
-                            MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), crestsWindow = artwork.logos, moreChannels = moreChannelsOf(matches, ev),
+                            MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev),
                                 showArt = visibleCardArtwork(rowState, i), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == list.lastIndex).onFocusChanged { if (it.hasFocus) spotId.value = ev.id }, reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
@@ -1730,7 +1730,7 @@ private fun MyRows(
                     LiveTodayRow(page.heroes, heroState) { ev, opener, index ->
                         RegisterGame("hero", heroState, index, opener)
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), crestsWindow = artwork.logos, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, showArt = visibleCardArtwork(heroState, index), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, showArt = visibleCardArtwork(heroState, index), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
@@ -1794,7 +1794,7 @@ private fun MyRows(
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         RegisterGame(row.key, rowState, i, opener)
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), crestsWindow = artwork.logos, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair,
                             showArt = visibleCardArtwork(rowState, i), rowDetails = details,
                             faded = remember(rowState, i) { derivedStateOf { i < rowState.firstVisibleItemIndex } },
                             modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == row.events.lastIndex).spotOn(ev).fadeOffLeft(rowState, i).onFocusChanged { if (it.hasFocus) focusedAt = i }, reminded = ev.id in reminders,
@@ -1842,7 +1842,7 @@ internal fun MuiMatchCard(
     use24h: Boolean,
     hideScores: Boolean,
     channelName: String?,
-    crestsWindow: SportsCrestWindow<android.graphics.Bitmap>,
+    rowArtwork: SportsArtworkPositions,
     modifier: Modifier = Modifier,
     /** Other channels of yours showing the game ("+2" beside the channel tag). */
     moreChannels: Int = 0,
@@ -1898,7 +1898,7 @@ internal fun MuiMatchCard(
                 // caption, channel badges and click handlers untouched.
                 val imagesReady = showArt?.value != false
                 val fullArt = details?.value != false
-                val logo = if (fullArt) rememberLeagueLogo(league) else null
+
                 val art = if (fullArt) rememberEventArt(ev, league) else if (imagesReady && !crests) SportsPosters.peek(ev) else null
                 val cardImage = art?.cardImage
                 var imageOk by remember(cardImage) { mutableStateOf(true) }
@@ -1931,15 +1931,7 @@ internal fun MuiMatchCard(
                 else if (badge != null) MuiText(badge, size = 12, weight = FontWeight.Bold, color = Color.White, maxLines = 1,
                     modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 8.dp, vertical = 2.dp))
                 if (reminded) Icon(Icons.Filled.NotificationsActive, null, tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(ch * 0.07f).size(ch * 0.14f))
-                // The league mark: symbol-only match-card PNG, centred 17% down, 19% of the card's height.
-                val markSize = ch * 0.19f
-                val markMod = Modifier.align(Alignment.TopCenter).offset(y = ch * 0.17f - markSize / 2f)
-                // The league's own logo in its real colours (the white cut-out marks turned some logos into shapeless blobs).
-                if (logo != null) {
-                    SportsLogoImage(logo, markSize, null, markMod.size(markSize))
-                } else if (league != null) {
-                    MuiText(league.short, size = 13, weight = FontWeight.Black, modifier = Modifier.align(Alignment.TopCenter).offset(y = ch * 0.17f - 9.dp))
-                }
+                if (league != null && imagesReady) GameLeagueBadge(league, rowArtwork.badges, ch, fullArt)
                 if (showImage || (crests && !imagesReady)) Unit
                 else if (crests) {
                     // Both crests: centres at 25% and 75% of the width, 54% down, 52% of the height (over the darker half).
@@ -1951,7 +1943,7 @@ internal fun MuiMatchCard(
                         Box(Modifier.align(Alignment.TopStart).offset(x = cw * (0.5f - spread) - crest / 2f, y = ch * 0.555f - crest / 2f)) { MuiTeamLogo(sides[0].team, crest, halo = true, haloAlpha = shade) }
                         Box(Modifier.align(Alignment.TopStart).offset(x = cw * (0.5f + spread) - crest / 2f, y = ch * 0.555f - crest / 2f)) { MuiTeamLogo(sides[1].team, crest, halo = true, haloAlpha = shade) }
                     } else {
-                        MovingCrests(crestsWindow, sides[0].team, sides[1].team, crest, spread, Modifier.matchParentSize())
+                        MovingCrests(rowArtwork.logos, sides[0].team, sides[1].team, crest, spread, Modifier.matchParentSize())
                     }
                 } else {
                     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp).padding(top = 28.dp), verticalArrangement = Arrangement.Center) {
@@ -2269,6 +2261,7 @@ internal class SportsCrestWindow<T : Any> {
 
 internal class SportsArtworkPositions {
     val logos = SportsCrestWindow<android.graphics.Bitmap>()
+    val badges = LeagueBadgeWindow<coil3.Image>()
     private val positions = mutableMapOf<String, Int>()
 
     fun save(key: String, start: Int) { positions[key] = start }
@@ -2297,8 +2290,9 @@ private fun rememberSportsArtwork(
     val ctx = LocalContext.current.applicationContext
     val style = CardStyles.current
     val px = with(LocalDensity.current) { (CARD_H * CardLook.cfg(style).crest.toFloat()).roundToPx() }
+    val markPx = with(LocalDensity.current) { (CARD_H * LEAGUE_MARK_FRACTION).roundToPx().coerceAtLeast(1) }
     val generation = SportsLogoResolver.generation
-    LaunchedEffect(column, data, revision, px, generation) {
+    LaunchedEffect(column, data, revision, px, markPx, generation) {
         snapshotFlow {
             val layout = column.layoutInfo
             val items = layout.visibleItemsInfo
@@ -2309,7 +2303,19 @@ private fun rememberSportsArtwork(
             if (index == null || PlaybackDecodeGate.playing) return@collectLatest
             val events = row(index, positions)
             if (events.isNotEmpty()) BackgroundWork.prefetchArtworkWhenIdle {
-                readAheadCards(ctx, events, px, positions.logos)
+                // A slow league badge must never hold up either team's crest.
+                kotlinx.coroutines.coroutineScope {
+                    launch {
+                        val seen = HashSet<String>()
+                        for (event in events) {
+                            if (PlaybackDecodeGate.playing) break
+                            if (!seen.add(event.leagueId)) continue
+                            val url = knownLeagueBadge(event.leagueId) ?: continue
+                            positions.badges.slot(url, markPx).loadBadge(ctx, url, markPx)
+                        }
+                    }
+                    readAheadCards(ctx, events, px, positions.logos)
+                }
             }
         }
     }

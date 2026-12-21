@@ -16,11 +16,50 @@ import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.TeamInfo
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.launch
 import org.junit.Assert.*
 import org.junit.Test
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 class MuiSportsNavigationTest {
+    @Test
+    fun oneBadgeRequestServesReadAheadAndVisibleGames() = kotlinx.coroutines.runBlocking {
+        val marks = LeagueBadgeWindow<String>()
+        val first = marks.slot("nfl", 32)
+        var requests = 0
+        val readAhead = launch {
+            first.load { requests++; kotlinx.coroutines.yield(); "ready" }
+        }
+        kotlinx.coroutines.yield()
+        val next = marks.slot("nfl", 32)
+        next.load { requests++; "duplicate" }
+        readAhead.join()
+        assertEquals(1, requests)
+        assertEquals("ready", next.image)
+        assertNotSame(first, marks.slot("nhl", 32))
+        assertNotSame(first, marks.slot("nfl", 64))
+        repeat(24) { marks.slot("other$it", 32) }
+        assertNotSame(first, marks.slot("nfl", 32))
+    }
+
+    @Test
+    fun cancelledBadgeCanBeLoadedAndFailedBadgeRetriesWithoutARequestPerGame() = kotlinx.coroutines.runBlocking {
+        val badge = LeagueBadgeWindow<String>().slot("nhl", 32)
+        val prefetch = launch { badge.load { kotlinx.coroutines.awaitCancellation() } }
+        kotlinx.coroutines.yield()
+        prefetch.cancel()
+        prefetch.join()
+        assertFalse(badge.failed)
+        var now = 0L
+        badge.load({ now }) { null }
+        assertTrue(badge.failed)
+        badge.load({ now }) { error("Repeated a failed request") }
+        now += 31_000_000_000L
+        badge.load({ now }) { "recovered" }
+        assertFalse(badge.failed)
+        assertEquals("recovered", badge.image)
+    }
+
     @Test
     fun crestHandoffReusesSizedImagesAndDropsDistantOnes() {
         val cache = SportsCrestWindow<Any>()
