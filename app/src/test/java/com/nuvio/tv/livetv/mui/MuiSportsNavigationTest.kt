@@ -1,0 +1,79 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package com.nuvio.tv.livetv.mui
+
+import com.nuvio.tv.livetv.sports.GameState
+import com.nuvio.tv.livetv.sports.Side
+import com.nuvio.tv.livetv.sports.Sport
+import com.nuvio.tv.livetv.sports.SportsEvent
+import com.nuvio.tv.livetv.sports.TeamInfo
+import java.util.Locale
+import java.util.TimeZone
+import org.junit.Assert.*
+import org.junit.Test
+
+class MuiSportsNavigationTest {
+    @Test
+    fun heldUpDoesNotReplayQueuedMovesOrDelayTheNextTap() {
+        val pace = SportsVerticalRepeat()
+        assertFalse(pace.consume(19, false, 1000, 1000))
+        assertFalse(pace.consume(19, true, 1300, 1300))
+        assertTrue(pace.consume(19, true, 1330, 1330))
+        assertTrue(pace.consume(19, true, 1360, 1600))
+        assertFalse(pace.consume(19, true, 1590, 1600))
+        assertFalse(pace.consume(19, false, 1610, 1610))
+        assertFalse(pace.consume(20, false, 1620, 1620))
+    }
+
+    @Test
+    fun repeatingDownIsBoundedEvenWithBurstsAndChangesOfDirection() {
+        val pace = SportsVerticalRepeat()
+        assertFalse(pace.consume(20, false, 1000, 1000))
+        assertTrue(pace.consume(20, true, 1080, 1220))
+        assertFalse(pace.consume(20, true, 1210, 1220))
+        assertTrue(pace.consume(20, true, 1215, 1221))
+        assertFalse(pace.consume(19, true, 1240, 1240))
+    }
+
+    @Test
+    fun cardDayFollowsLocalMidnightEvenWhenClocksChange() {
+        val zone = TimeZone.getTimeZone("America/New_York")
+        fun ms(instant: String) = java.time.Instant.parse(instant).toEpochMilli()
+        val dates = SportsCardDates(ms("2026-03-08T07:30:00Z"), zone, Locale.US)
+        assertNull(dates.label(ms("2026-03-08T05:00:00Z"), false))
+        assertEquals("Sun 8 Mar", dates.label(ms("2026-03-08T05:00:00Z"), true))
+        assertNull(dates.label(ms("2026-03-09T03:59:00Z"), false))
+        assertEquals("Mon 9 Mar", dates.label(ms("2026-03-09T04:00:00Z"), false))
+    }
+
+    private fun side(home: Boolean, score: String?) = Side(
+        TeamInfo("basketball/nba", "team", "team", "team", "T", null, null, null, null),
+        score, null, false, home
+    )
+
+    @Test
+    fun finishedScoresFollowTheCrestsAndKeepZeroes() {
+        val game = SportsEvent("id", "basketball/nba", 0L, true, GameState.POST, "game", null, null,
+            side(false, "98"), side(true, "105"))
+        assertEquals("98 – 105", finishedCardScore(game.state, game.ordered(Sport.BASKETBALL), false))
+        assertEquals("105 – 98", finishedCardScore(game.state, game.ordered(Sport.FOOTBALL), false))
+        assertEquals("0 – 0", finishedCardScore(game.state, listOf(side(true, "0"), side(false, "0")), false))
+    }
+
+    @Test
+    fun noSpoilersOrInventedResults() {
+        val sides = listOf(side(false, "1"), side(true, "2"))
+        for (state in GameState.values()) {
+            assertNull(finishedCardScore(state, sides, true))
+            if (state != GameState.POST) assertNull(finishedCardScore(state, sides, false))
+        }
+        assertNull(finishedCardScore(GameState.POST, sides.take(1), false))
+        assertNull(finishedCardScore(GameState.POST, listOf(side(false, null), sides.last()), false))
+        assertNull(finishedCardScore(GameState.POST, listOf(sides.first(), side(true, " ")), false))
+    }
+}

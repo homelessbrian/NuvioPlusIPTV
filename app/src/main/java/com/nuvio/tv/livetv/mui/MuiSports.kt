@@ -146,6 +146,7 @@ import com.nuvio.tv.livetv.sports.CHIP_MINE
 import com.nuvio.tv.livetv.sports.ChannelMatch
 import com.nuvio.tv.livetv.sports.GameState
 import com.nuvio.tv.livetv.sports.League
+import com.nuvio.tv.livetv.sports.Side
 import com.nuvio.tv.livetv.sports.Sport
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsEvent
@@ -161,8 +162,10 @@ import com.nuvio.tv.livetv.sports.startLabel
 import com.nuvio.tv.livetv.sports.teamColor
 import com.nuvio.tv.livetv.ui.formatClock
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 // The card in design dp (the 1200 dp design width), so the screen scale (MuiScale) carries it to any TV or monitor with the
 // same proportions. Sized so five cards sit across and two rows of games fit under My Sports' top section (was 248 x 137).
@@ -446,7 +449,12 @@ internal fun MuiSportsScreen(
           Box(Modifier.fillMaxSize()) {
           Column(Modifier.fillMaxSize()) {
             // ---- top bar: it starts after the navigation pill's measured edge and runs to the right edge
-            Row(Modifier.fillMaxWidth().height(50.dp).muiNavPillInset(reserveNavPill, MuiMargin), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(50.dp).muiNavPillInset(reserveNavPill, MuiMargin)
+                .onPreviewKeyEvent { e ->
+                    e.key == Key.DirectionUp && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 val barState = androidx.compose.foundation.lazy.rememberLazyListState()
                 // The pills fade out where they run past either edge, on the side that has more (no hard cut).
                 val barBefore by remember(barState) { androidx.compose.runtime.derivedStateOf { barState.canScrollBackward } }
@@ -1199,7 +1207,7 @@ private fun Sections(
         if (gi >= 0) listState.scrollToItem(gi + (if (leagueObj != null) 1 else 0) + (if (leagueObj == null && circles && d.sportLeagues.isNotEmpty()) 1 else 0))
     }
     val dateFmt = remember { SimpleDateFormat("EEEE d MMMM", Locale.getDefault()) }
-    val cardDate = remember { SimpleDateFormat("EEE d MMM", Locale.getDefault()) }
+    val dates = rememberCardDates(now)
     // Board 35: the games on the left, the panel for the highlighted game on the right, and the hint line under both.
     Column(Modifier.fillMaxSize()) {
     Row(Modifier.weight(1f).fillMaxWidth()) {
@@ -1255,7 +1263,7 @@ private fun Sections(
                         itemsIndexed(list, key = { _, ev -> ev.id }) { i, ev ->
                             val opener = remember { FocusRequester() }
                             ReturnFocusTo(ev.id, opener)
-                            MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev),
+                            MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev),
                                 showArt = artwork.cardArtReady(i), modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == list.lastIndex).onFocusChanged { if (it.hasFocus) spotId.value = ev.id }, reminded = ev.id in reminders,
                                 requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                         }
@@ -1298,6 +1306,33 @@ private fun Sections(
     }
     if (panel != null) MuiText(stringResource(R.string.msp_sections_hint), size = 13, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
     }
+}
+
+// Share one local day and date formatter across a page instead of creating
+// calendars during focus search each time a row scrolls back into view.
+@Composable
+private fun rememberCardDates(now: Long): SportsCardDates {
+    val zone = TimeZone.getDefault()
+    val locale = Locale.getDefault()
+    val localDay = (now + zone.getOffset(now)) / 86_400_000L
+    return remember(localDay, zone.id, locale) { SportsCardDates(now, zone, locale) }
+}
+
+internal class SportsCardDates(now: Long, zone: TimeZone, locale: Locale) {
+    private val today = Calendar.getInstance(zone, locale).run {
+        timeInMillis = now
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+        val start = timeInMillis
+        add(Calendar.DAY_OF_MONTH, 1)
+        start until timeInMillis
+    }
+    private val format = SimpleDateFormat("EEE d MMM", locale).apply { timeZone = zone }
+
+    fun label(start: Long, always: Boolean): String? =
+        if (always || start !in today) format.format(Date(start)) else null
 }
 
 private fun isMidnight(ms: Long): Boolean {
@@ -1361,6 +1396,26 @@ internal fun SportsHighlight(selection: State<String?>, content: @Composable (St
     content(displayed)
 }
 
+/** A held key can outrun layout and send focus to the header with several rows
+ * still above the viewport. Drop excess repeats instead of scheduling moves. */
+internal class SportsVerticalRepeat {
+    private companion object {
+        const val MAX_REPEAT_AGE_MS = 90L
+        const val MOVE_INTERVAL_MS = 170L
+    }
+
+    private var lastMove = 0L
+    private var direction = 0
+
+    fun consume(code: Int, repeat: Boolean, eventTime: Long, now: Long): Boolean {
+        if (repeat && now - eventTime > MAX_REPEAT_AGE_MS) return true
+        if (repeat && direction == code && now - lastMove < MOVE_INTERVAL_MS) return true
+        direction = code
+        lastMove = now
+        return false
+    }
+}
+
 /** Home's focus-driven vertical glide, with the measured heading as the anchor.
  * Card positions vary with the title, result pill and font size. A second scroll
  * from onFocusChanged would race this one and leave the previous row peeking in.
@@ -1398,7 +1453,15 @@ internal fun SportsColumn(
         }
     }
     CompositionLocalProvider(LocalBringIntoViewSpec provides spec) {
-        LazyColumn(modifier, state, contentPadding, verticalArrangement = verticalArrangement, content = content)
+        val repeats = remember(state) { SportsVerticalRepeat() }
+        val paced = modifier.onPreviewKeyEvent { e ->
+            if (e.type != KeyEventType.KeyDown || (e.key != Key.DirectionUp && e.key != Key.DirectionDown)) {
+                return@onPreviewKeyEvent false
+            }
+            val key = e.nativeKeyEvent
+            repeats.consume(key.keyCode, key.repeatCount > 0, key.eventTime, android.os.SystemClock.uptimeMillis())
+        }
+        LazyColumn(paced, state, contentPadding, verticalArrangement = verticalArrangement, content = content)
     }
 }
 
@@ -1452,6 +1515,7 @@ private fun MyRows(
     onHold: ((SportsEvent) -> Unit)? = null,
 ) {
     val page = d.rows
+    val dates = rememberCardDates(now)
     val window by vm.sportsWindow.collectAsStateWithLifecycle()
     // Followed leagues in the order of My Sports (move one with a long OK).
     val followed = remember(follows) {
@@ -1471,7 +1535,6 @@ private fun MyRows(
     // Board 19: the game the highlight is on, big, with its table beside it. Starts on the first live or next game.
     val firstGame = remember(page) { page?.heroes?.firstOrNull() ?: page?.rows?.firstNotNullOfOrNull { r -> r.events.getOrNull(r.startAt(now)) } }
     val spotId = remember { mutableStateOf<String?>(null) }
-    val all = remember(page) { (page?.heroes.orEmpty() + page?.rows.orEmpty().flatMap { it.events }) }
     fun Modifier.spotOn(ev: SportsEvent): Modifier = this.onFocusChanged { if (it.hasFocus) spotId.value = ev.id }
     // The game playing in the video window says so on its card.
     val current = window.takeIf { videoOn }
@@ -1484,7 +1547,7 @@ private fun MyRows(
         Spacer(Modifier.height(12.dp))
     } else {
         SportsHighlight(spotId) { id ->
-            val spot = id?.let { all.firstOrNull { it.id == id } } ?: firstGame
+            val spot = id?.let { page?.heroes?.firstOrNull { it.id == id } ?: page?.byId?.get(id) } ?: firstGame
             if (spot != null) {
                 MuiMySpotlight(vm, spot, follows, matches, now, use24h, hideScores, Modifier.padding(end = 48.dp))
                 Spacer(Modifier.height(12.dp))
@@ -1521,7 +1584,7 @@ private fun MyRows(
                     Spacer(Modifier.height(4.dp))
                     LiveTodayRow(page.heroes) { ev, opener ->
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
@@ -1584,7 +1647,7 @@ private fun MyRows(
                     itemsIndexed(row.events, key = { _, e -> e.id }) { i, ev ->
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, now, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair,
                             showArt = artwork.cardArtReady(i), modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == row.events.lastIndex).spotOn(ev).fadeOffLeft(rowState, i).onFocusChanged { if (it.hasFocus) focusedAt = i }, reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
@@ -1609,6 +1672,15 @@ private fun MyRows(
     }
 }
 
+/** Use the same order as the two crests, including home-first sports. */
+internal fun finishedCardScore(state: GameState, sides: List<Side>, hideScores: Boolean): String? {
+    if (hideScores || state != GameState.POST || sides.size != 2) return null
+    val left = sides[0].score
+    val right = sides[1].score
+    if (left.isNullOrBlank() || right.isNullOrBlank()) return null
+    return "$left – $right"
+}
+
 /**
  * A game as the design's card: both team colours blended across (taken from the crests), the white
  * league mark on top, both crests, a LIVE tag while it is on; the name and the time and channel sit
@@ -1617,7 +1689,7 @@ private fun MyRows(
 @Composable
 internal fun MuiMatchCard(
     ev: SportsEvent,
-    now: Long,
+    dates: SportsCardDates,
     use24h: Boolean,
     hideScores: Boolean,
     channelName: String?,
@@ -1627,7 +1699,6 @@ internal fun MuiMatchCard(
     /** This game plays in the Sports video window: the card says PLAYING (theme colour) where the time or LIVE goes. */
     playing: Boolean = false,
     reminded: Boolean = false,
-    dateLabel: String? = null,
     fitPair: Boolean = false,
     showArt: State<Boolean>? = null,
     requester: FocusRequester? = null,
@@ -1646,18 +1717,12 @@ internal fun MuiMatchCard(
     val caption = if (two) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
     // Games on another day than today say which day ("Sat 6 Dec · 8:00 PM"), so a card is never just a bare time
     // that could belong to any date. Fight cards at midnight have no real time: they show the date alone.
-    val sameDay = remember(now / 3_600_000L, ev.startMs) {
-        val c = java.util.Calendar.getInstance().apply { timeInMillis = now; set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }
-        ev.startMs >= c.timeInMillis && ev.startMs < c.timeInMillis + 24 * 3_600_000L
-    }
     // The start time sits on the card (top left, where LIVE goes while the game is on); under the card only the day
     // (games on another day) and a short channel tag with how many more of your channels show it.
     val midnightFight = ev.hasTime && sport == Sport.FIGHTING && isMidnight(ev.startMs)
-    val badge = if (ev.state != GameState.LIVE && !midnightFight) startLabel(LocalContext.current, ev, use24h) else null
-    val day = dateLabel ?: if (midnightFight || !sameDay) {
-        val locale = Locale.getDefault()
-        remember(ev.startMs, locale) { SimpleDateFormat("EEE d MMM", locale).format(Date(ev.startMs)) }
-    } else null
+    val badge = finishedCardScore(ev.state, sides, hideScores)
+        ?: if (ev.state != GameState.LIVE && !midnightFight) startLabel(LocalContext.current, ev, use24h) else null
+    val day = remember(ev.startMs, midnightFight, dates) { dates.label(ev.startMs, midnightFight) }
     val tag = remember(channelName) { channelName?.let { shortChannelName(it) } }
     // The design picked in Sports settings. Gradient (the default) is the original card; the others draw their own
     // background and place the crests by their own values (MuiCardMath.kt). Games without two crests keep the gradient.
@@ -1680,7 +1745,11 @@ internal fun MuiMatchCard(
                 val cardImage = art?.cardImage
                 var imageOk by remember(cardImage) { mutableStateOf(true) }
                 val showImage = cardImage != null && imageOk
-                if (crests && !showImage) MatchCardArt(style, c1, c2, sides[0].team, sides[1].team, Modifier.fillMaxSize())
+                if (crests && !showImage) {
+                    // Ghost backgrounds also decode team images. Wait for the same gate as the foreground crests.
+                    MatchCardArt(style, c1, c2, if (imagesReady) sides[0].team else null,
+                        if (imagesReady) sides[1].team else null, Modifier.fillMaxSize())
+                }
                 // Every size and position below is a fraction of the card, so it looks the same at any size.
                 val cw = maxWidth
                 val ch = maxHeight
