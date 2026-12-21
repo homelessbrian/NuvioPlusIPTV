@@ -16,10 +16,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -91,6 +94,39 @@ class SportsColumnTest {
         move("follow", Key.DirectionUp, "3-0", 3)
     }
 
+    @Test fun shortHoldRealignsTheSameCardAndLongerHoldSelectsTheNearestRow() {
+        lateinit var state: LazyListState
+        lateinit var landing: SportsLanding
+        val targets = List(4) { FocusRequester() }
+        compose.setContent {
+            state = rememberLazyListState()
+            val scope = rememberCoroutineScope()
+            landing = remember { SportsLanding(scope) }
+            LazyColumn(Modifier.size(240.dp, 180.dp), state) {
+                items(4, key = { "row-$it" }) { row ->
+                    Box(Modifier.size(200.dp, 100.dp).testTag("game-$row")
+                        .focusRequester(targets[row]).focusable())
+                }
+            }
+        }
+        compose.runOnIdle {
+            targets.forEachIndexed { i, target -> landing.targets["row-$i"] = target }
+            targets.first().requestFocus()
+            landing.focusedRow = "row-0"
+        }
+        compose.runOnIdle {
+            state.dispatchRawDelta(state.layoutInfo.visibleItemsInfo.first().size * 0.2f)
+            assertEquals("row-0", landing.land(state, 1))
+        }
+        compose.onNodeWithTag("game-0").assertIsFocused()
+        compose.runOnIdle {
+            assertEquals(0, state.firstVisibleItemScrollOffset)
+            state.dispatchRawDelta(state.layoutInfo.visibleItemsInfo.first().size * 0.8f)
+            assertEquals("row-1", landing.land(state, 1))
+        }
+        compose.onNodeWithTag("game-1").assertIsFocused()
+    }
+
     @Test fun closingGamePageReturnsToTheCardThatOpenedIt() {
         val first = FocusRequester()
         val opener = FocusRequester()
@@ -127,7 +163,7 @@ class SportsColumnTest {
             state = rememberLazyListState()
             Column {
                 Box(Modifier.offset(x = 324.dp).size(110.dp, 36.dp).testTag("full").focusable())
-                LiveTodayRow(games.value, state) { event, requester ->
+                LiveTodayRow(games.value, state) { event, requester, _ ->
                     Box(Modifier.size(200.dp, 110.dp).testTag(event.id).focusRequester(requester).focusable())
                 }
             }

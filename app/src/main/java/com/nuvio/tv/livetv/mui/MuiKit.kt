@@ -700,6 +700,7 @@ internal fun MuiFocusBox(
     ringGap: Dp? = null,
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
+    val drag = if (glow) LocalSportsLanding.current?.dragging else null
     val gap = ringGap ?: if (glow) 1.dp else 0.dp
     var focused by remember { mutableStateOf(false) }
     val view = androidx.compose.ui.platform.LocalView.current
@@ -740,7 +741,7 @@ internal fun MuiFocusBox(
                 if (fill != null && fillAlpha > 0f) {
                     drawOutline(shape.createOutline(size, layoutDirection, this), fill, alpha = fillAlpha)
                 }
-                if (focused && glow) {
+                if (focused && glow && drag?.value != true) {
                     // A soft white glow just outside the crisp stroke: concentric rings (same corner radius, growing),
                     // fading outwards. Only on the focused card.
                     val w = 3.dp.toPx() + gap.toPx()
@@ -753,7 +754,7 @@ internal fun MuiFocusBox(
                 drawContent()
                 // The ring sits ON the outside edge of the box: its inner edge is the box edge and its corners are
                 // concentric with the box's own (never inset into the pill, never a different radius). In the accent colour. Raised above neighbours by the zIndex above.
-                if (focused && ring) {
+                if (focused && ring && drag?.value != true) {
                     val w = if (glow) 2.5.dp.toPx() else 2.5.dp.toPx()
                     val g = gap.toPx()
                     // The dark gap first (#0D0D0D, the page colour), then the accent ring outside it.

@@ -56,6 +56,15 @@ class MuiSportsNavigationTest {
     }
 
     @Test
+    fun slowFrameDoesNotPostponeTheNextRepeat() {
+        val pace = SportsVerticalRepeat()
+        assertFalse(pace.consume(19, false, 1000, 1000))
+        assertFalse(pace.consume(19, true, 1300, 1345))
+        assertFalse(pace.consume(19, true, 1473, 1475))
+        assertTrue(pace.consume(19, true, 1500, 1503))
+    }
+
+    @Test
     fun repeatingDownIsBoundedEvenWithBurstsAndChangesOfDirection() {
         val pace = SportsVerticalRepeat()
         assertFalse(pace.consume(20, false, 1000, 1000))
