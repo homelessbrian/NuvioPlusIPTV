@@ -17,4 +17,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- New "Build Private Test App" button in Actions: keeps sending test builds to the private test app, even after Build Test App switches to public Beta releases.
 - Music Library opens much faster: your YouTube Music likes and playlists show straight away from the last visit and update quietly in the background, the first songs appear while a big library is still loading, and leaving and coming back no longer starts the load over.
