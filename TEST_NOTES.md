@@ -16,6 +16,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Sports
 - Opening the app no longer redoes the whole Sports channel search when nothing has changed since the last one (same games, channels, guide and settings, earlier today): the app is less busy for the first minute after opening.
+- Sports: tapping Up/Down moves one row like Home, holding scrolls quickly and stops cleanly at the ends or when you let go; logos in view load together, and past games show their final score on the card (thanks bArKEr).
 
 ## Other
 - Downloads from the side menu no longer opens NuTube (or Music) after you played a saved video or song from it; Settings no longer reopens on the Music page after Integrations.

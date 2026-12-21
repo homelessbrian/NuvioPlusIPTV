@@ -264,6 +264,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **OK** on a league network | Play it in the video window · again for full screen (with the video window off in Sports settings: full screen straight away) · a network not found in your playlists: pick its channel |
 | **Hold OK** on a league network | **Watch full screen**, its **other copies**, **Pick a different channel…**, **Back to automatic** |
 | **Hold OK** on **All Events** | **Edit League List**, or take it out of the bar |
+| **▲ / ▼** between rows of games | A tap moves one row, like Home · hold to scroll quickly; it stops at the top or bottom, and letting go lands on the row in view |
 | **◀** in a My Sports row | Back into the games already played (the row opens on the game on now or next) |
 | **OK** on a team in **Tables** | Its card, as in the classic Tables (its games open their game page) |
 | **Hold OK** on a game card | Plays it (its best channel) in the video window: on All Events, a sport's or a league's page the window is at the top of the panel on the right; on My Sports at the top of the page, with **Full screen**, **Game page** and **Stop** (with the video window off in Sports settings: full screen) |
