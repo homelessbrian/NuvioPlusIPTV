@@ -31,7 +31,7 @@ enum class CardStyle(val id: String) {
     companion object {
         /** Any saved value that is not a current design (a removed gradient, "blend", "Gradient 2") becomes the default. */
         /** Ghost and Studio are no longer offered (Ghost needed a fan logo site): a saved choice of either shows Gradient. */
-        fun of(id: String?) = values().firstOrNull { it.id == id && it != GHOST && it != STUDIO } ?: GRADIENT
+        fun of(id: String?) = entries.firstOrNull { it.id == id && it != GHOST && it != STUDIO } ?: GRADIENT
     }
 }
 
@@ -98,15 +98,13 @@ internal fun rgbToLab(r: Double, g: Double, b: Double): DoubleArray {
 }
 
 /** OKLab to linear sRGB, unclamped. */
-private fun labToLinear(L: Double, a: Double, b: Double): DoubleArray {
+private fun labToLinear(L: Double, a: Double, b: Double, rgb: DoubleArray) {
     val l = (L + 0.3963377774 * a + 0.2158037573 * b).let { it * it * it }
     val m = (L - 0.1055613458 * a - 0.0638541728 * b).let { it * it * it }
     val s = (L - 0.0894841775 * a - 1.2914855480 * b).let { it * it * it }
-    return doubleArrayOf(
-        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-        -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
-    )
+    rgb[0] = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
+    rgb[1] = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
+    rgb[2] = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
 }
 
 internal fun rgbToLch(r: Double, g: Double, b: Double): Lch {
@@ -123,12 +121,21 @@ private fun inGamut(v: DoubleArray) = v.all { it >= -0.0005 && it <= 1.0005 }
 internal fun lchArgb(l: Double, c: Double, h: Double): Int {
     val L = l.coerceIn(0.0, 1.0)
     val hr = Math.toRadians(h)
-    fun lin(cc: Double) = labToLinear(L, cc * cos(hr), cc * sin(hr))
-    var lin = lin(c)
+    // Only chroma changes during the search. Reuse this stop's hue and RGB scratch space.
+    val cosH = cos(hr)
+    val sinH = sin(hr)
+    val lin = DoubleArray(3)
+    fun convert(chroma: Double) = labToLinear(L, chroma * cosH, chroma * sinH, lin)
+    convert(c)
     if (!inGamut(lin)) {
-        var lo = 0.0; var hi = c
-        repeat(13) { val mid = (lo + hi) / 2; if (inGamut(lin(mid))) lo = mid else hi = mid }
-        lin = lin(lo)
+        var lo = 0.0
+        var hi = c
+        repeat(13) {
+            val mid = (lo + hi) / 2
+            convert(mid)
+            if (inGamut(lin)) lo = mid else hi = mid
+        }
+        convert(lo)
     }
     fun ch(v: Double) = (linearToSrgb(v.coerceIn(0.0, 1.0)) * 255.0 + 0.5).toInt().coerceIn(0, 255)
     return (0xFF shl 24) or (ch(lin[0]) shl 16) or (ch(lin[1]) shl 8) or ch(lin[2])
@@ -193,10 +200,11 @@ private fun gradientArt(a: Lch, b: Lch, k: CardCfg): CardArt {
     val q = lerp(2.2, 1.32, bw)
     // The curve is a quadratic Bezier through the bridge, sampled at 15 stops.
     val c1 = doubleArrayOf(2 * lm - 0.5 * (la[0] + lb[0]), 2 * ma - 0.5 * (la[1] + lb[1]), 2 * mb - 0.5 * (la[2] + lb[2]))
-    val stops = ArrayList<Stop>()
+    val stops = ArrayList<Stop>(15)
+    val normalizer = Math.tanh(steep)
     for (i in 0..14) {
         val t = i / 14.0
-        var s = 0.5 + 0.5 * Math.tanh(steep * (2 * t - 1)) / Math.tanh(steep)
+        var s = 0.5 + 0.5 * Math.tanh(steep * (2 * t - 1)) / normalizer
         s = if (s < 0.5) 0.5 * (2 * s).pow(q / 1.6) else 1 - 0.5 * (2 * (1 - s)).pow(q / 1.6)
         val u = 1 - s
         val L = u * u * la[0] + 2 * u * s * c1[0] + s * s * lb[0]
