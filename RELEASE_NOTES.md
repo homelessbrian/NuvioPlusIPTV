@@ -8,7 +8,7 @@ This is the biggest update yet: a complete redesign, two brand new sections (NuT
 - **Music:** a full music player with your library, mixes, lyrics, music videos, downloads and your own files
 - **Faster and more stable:** the app and big playlists open faster, channels tune quicker, scrolling is smoother, and it uses less memory
 - **One Downloads page:** movies, shows, NuTube videos and songs together
-- **Updated to Nuvio 1.2.0-beta.8**
+- **Updated to Nuvio 1.2.0-beta.9**
 
 NuTube and Music start switched off. Turn them on in **Settings › Menu & Features**.
 
@@ -81,11 +81,13 @@ NuTube and Music start switched off. Turn them on in **Settings › Menu & Featu
 - **Profiles & Sync:** the list of choices is in a sensible order, and you can change a whole group at once
 - Much more of the app is translated
 
-## From Nuvio 1.2.0-beta.8
+## From Nuvio 1.2.0-beta.9
 - New animated launch screen
 - Library statuses like Watching, Completed and Dropped, with a filter
 - Better automatic subtitle sync, with a new sync panel in the player
+- Movie and show pages open faster and scroll more smoothly, and go straight to the right episode when you come back from the player or open one from the Calendar
 - Catalog order and Collections moved to Settings › Content & Discovery
+- Better right-to-left layout and subtitles
 - Many Trakt, Simkl, MDBList, Usenet, subtitle and player fixes from the Nuvio team
 
 ## Fixed
