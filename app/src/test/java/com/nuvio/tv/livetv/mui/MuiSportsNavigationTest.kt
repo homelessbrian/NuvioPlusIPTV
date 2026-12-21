@@ -44,6 +44,21 @@ class MuiSportsNavigationTest {
     }
 
     @Test
+    fun heldDirectionSelectsTheSameRowAsHome() {
+        assertEquals(1, sportsHoldTarget(1, false, -20, 300, 1, 2))
+        assertEquals(0, sportsHoldTarget(-1, false, -20, 300, 1, 2))
+        assertEquals(1, sportsHoldTarget(-1, false, -150, 300, 1, 2))
+        assertEquals(0, sportsHoldTarget(1, false, 0, 300, 0, 1))
+    }
+
+    @Test
+    fun heldKeysStopAtTheEdgeAndCanReverse() {
+        assertEquals(1, sportsHoldTarget(1, true, 0, 300, 0, 1))
+        assertEquals(0, sportsHoldTarget(-1, true, 0, 300, 0, 1))
+        assertEquals(0, sportsHoldTarget(-1, false, -420, 800, -1, 0))
+    }
+
+    @Test
     fun heldUpDoesNotReplayQueuedMovesOrDelayTheNextTap() {
         val pace = SportsVerticalRepeat()
         assertFalse(pace.consume(19, false, 1000, 1000))

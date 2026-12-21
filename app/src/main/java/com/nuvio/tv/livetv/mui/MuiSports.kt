@@ -1446,9 +1446,21 @@ internal class SportsVerticalRepeat {
     }
 }
 
-// Taps use the same motion as Home. A held key moves continuously through
-// shorter game rows, about three per second at the standard TV scale.
-internal const val SPORTS_HOLD_DP_PER_SECOND = 720f
+// Like Modern Home, Down advances past a cropped row. Up may land on it
+// while more than half of it is still visible.
+internal fun sportsHoldTarget(
+    direction: Int,
+    atBottom: Boolean,
+    topOffset: Int,
+    topSize: Int,
+    firstUnclipped: Int,
+    lastVisible: Int,
+): Int = when {
+    direction > 0 && atBottom -> lastVisible
+    direction < 0 && topOffset > -topSize / 2 -> 0
+    firstUnclipped >= 0 -> firstUnclipped
+    else -> 0
+}
 
 @Suppress("DEPRECATION")
 private val sportsRowSpring = NuvioScrollDefaults.smoothScrollSpec.scrollAnimationSpec
@@ -1470,8 +1482,11 @@ internal class SportsLanding(private val scope: kotlinx.coroutines.CoroutineScop
             it.offset + it.size > 0 && it.offset < info.viewportEndOffset && it.key in targets
         }
         if (visible.isEmpty()) return null
-        val target = if (direction > 0 && !state.canScrollForward) visible.last()
-            else visible.minBy { kotlin.math.abs(it.offset) }
+        val top = visible.first()
+        val target = visible[sportsHoldTarget(
+            direction, !state.canScrollForward, top.offset, top.size,
+            visible.indexOfFirst { it.offset >= 0 }, visible.lastIndex,
+        )]
         for (row in listOf(target) + visible.filterNot { it.index == target.index }) {
             val sameRow = focusedRow == row.key
             if (targets[row.key]?.requestFocus() != true) continue
@@ -1578,7 +1593,13 @@ internal fun SportsColumn(
             else repeats.consume(key.keyCode, key.repeatCount > 0, key.eventTime, now)
         }.then(if (drag) Modifier.dpadVerticalFastScroll(
             scrollableState = state,
-            verticalVelocityDpPerSec = SPORTS_HOLD_DP_PER_SECOND,
+            // Inherit Home's fast-scroll speed and stop as soon as the last row fits.
+            shouldHaltForward = {
+                val info = state.layoutInfo
+                val last = info.visibleItemsInfo.lastOrNull()
+                last != null && last.index == info.totalItemsCount - 1 &&
+                    last.offset + last.size <= info.viewportEndOffset
+            },
             throttleHorizontalRepeats = false,
             onFastScrollingChanged = { landing.dragging.value = it },
             resolveVerticalLanding = { landing.land(state, it) },
