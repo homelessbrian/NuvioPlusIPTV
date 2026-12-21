@@ -98,38 +98,30 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
         .mapNotNull { it.toHomeShelf() }
         .filter { it.items.isNotEmpty() }
 
-    /** The account's Liked Music and playlists. */
-    fun library(): Result<Library> {
-        val first = runCatching { loadLibraryData() }
-        if (first.isSuccess) {
-            persistSession()
-            return first
-        }
-        if (recoverSession()) {
-            val retry = runCatching { loadLibraryData() }
-            if (retry.isSuccess) {
-                persistSession()
-                return retry
-            }
-        }
-        return first
+    /** The playlist listing checks the selected account's auth before the raw LM request. */
+    fun library(): Result<Library> = runCatching {
+        check(isSignedIn()) { "Not signed in to Music" }
+        var likedCard: MediaItem? = null
+        val result = readAccountLibrary(
+            playlists = {
+                val all = loadPlaylists()
+                likedCard = all.firstOrNull { it.id == LIKED_MUSIC_ID }?.let { playlistItems[it.id] }
+                all
+            },
+            playlist = { id -> service().contentService.getPlaylist(id)?.songs() },
+            card = {
+                likedCard?.takeIf { !it.reloadPageKey.isNullOrBlank() || it.channelId == "VLLM" }
+                    ?.let { service().contentService.getGroup(it)?.songs() }
+            },
+            shelf = { loadGroups().firstOrNull { it.isLikedGroup() }?.songs() },
+            recover = ::recoverSession
+        )
+        persistSession()
+        result
     }
 
-    private fun loadLibraryData(): Library {
-        val groups = loadGroups()
-        val likedGroup = groups.firstOrNull { it.isLikedGroup() }
-        // The first Music row only carries the first page of liked songs. Read the rest too,
-        // otherwise likes added on another device never appear after the first connection.
-        val liked = loadAllGroupItems(likedGroup)
-            .mapNotNull { it.toSong() }
-        // A playlist-list failure shouldn't hide the liked songs that did load, but it can be
-        // a stale token: try one renewal before giving up on the list.
-        val playlists = runCatching { loadPlaylists() }.getOrElse {
-            if (recoverSession()) runCatching { loadPlaylists() }.getOrDefault(emptyList())
-            else emptyList()
-        }
-        return Library(liked = liked, playlists = playlists)
-    }
+    private fun MediaGroup.songs(): List<Song> =
+        loadAllGroupItems(this).mapNotNull { it.toSong() }.distinctBy { it.videoId }
 
     fun playlistSongs(playlistId: String): Result<List<Song>> {
         val first = loadPlaylistSongs(playlistId)
@@ -180,11 +172,12 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
         if (first == null) return emptyList()
         val items = mutableListOf<MediaItem>()
         var group: MediaGroup? = first
-        var pages = 0
-        while (true) {
-            val current = group ?: break
+        val seen = HashSet<String>()
+        while (group != null) {
+            val current = group
             items += current.mediaItems.orEmpty()
-            if (current.nextPageKey.isNullOrBlank() || pages++ >= MAX_PAGES) break
+            val cursor = current.nextPageKey
+            if (cursor.isNullOrBlank() || seen.size >= MAX_PAGES || !seen.add(cursor)) break
             group = runCatching { service().contentService.continueGroup(current) }.getOrNull()
         }
         return items
@@ -251,22 +244,12 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
     }
 
     private fun loadPlaylists(): List<MusicAccountPlaylist> {
-        var group = service().contentService.getPlaylistsObserve()
+        val first = service().contentService.getPlaylistsObserve()
             .timeout(20, TimeUnit.SECONDS)
             .blockingFirst()
-        val items = mutableListOf<MediaItem>()
-        var pages = 0
-        while (group != null) {
-            items += group.mediaItems.orEmpty()
-            if (group.nextPageKey.isNullOrBlank() || pages++ >= MAX_PAGES) break
-            group = runCatching { service().contentService.continueGroup(group) }.getOrNull()
-        }
-        return items
+        return loadAllGroupItems(first)
             .mapNotNull { item ->
                 val id = item.accountPlaylistId() ?: return@mapNotNull null
-                if (item.title.orEmpty().contains("liked", ignoreCase = true)) {
-                    return@mapNotNull null
-                }
                 playlistItems[id] = item
                 MusicAccountPlaylist(
                     id = id,
@@ -281,18 +264,11 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
      * A playlist's plain id (`PL…`, `OLAK5uy_…`), however the card carries it: some Music
      * playlist tiles only expose the `VL…` browse id, which must not be fed back in.
      */
-    private fun MediaItem.accountPlaylistId(): String? {
-        val direct = playlistId?.takeIf { it.isNotBlank() }
-        if (direct != null) return normalizePlaylistId(direct)
-        val browse = reloadPageKey?.takeIf { it.isNotBlank() } ?: channelId?.takeIf { it.isNotBlank() }
-        return browse?.takeIf { it.startsWith("VL") }?.removePrefix("VL")?.takeIf { it.isNotBlank() }
-    }
-
-    private fun normalizePlaylistId(id: String): String =
-        if (id.startsWith("VL") && id.length > 2) id.removePrefix("VL") else id
+    private fun MediaItem.accountPlaylistId(): String? =
+        musicPlaylistId(playlistId, reloadPageKey, channelId)
 
     private fun MediaGroup.isLikedGroup(): Boolean =
-        title.orEmpty().contains("liked", ignoreCase = true)
+        isLikedMusicShelf(channelId, reloadPageKey, title, mediaItems?.firstOrNull()?.playlistId)
 
     private fun MediaGroup.toHomeShelf(): HomeShelf? {
         val items = mediaItems.orEmpty().mapNotNull { it.toShelfItem() }
