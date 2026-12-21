@@ -30,6 +30,15 @@ class TeamCardColorTest {
         assertEquals(0xFF4F2683L, teamCardColor(team("Minnesota Vikings", "4f2683", "ffc62f")))
     }
 
+    @Test fun cardGradientKeepsNeutralAndGamutMappedColours() {
+        // Reference colours from the original 13-step chroma search.
+        assertEquals(0xFF636363.toInt(), lchArgb(0.5, 0.0, 0.0))
+        assertEquals(0xFFCB2E00.toInt(), lchArgb(0.55, 0.45, 34.0))
+        assertEquals(0xFFACB8FF.toInt(), lchArgb(0.8, 0.50, 276.0))
+        assertEquals(0xFF000000.toInt(), lchArgb(0.0, 0.0, 0.0))
+        assertEquals(0xFFFFFFFF.toInt(), lchArgb(1.0, 0.0, 0.0))
+    }
+
     @Test fun missingAndNeutralColoursStillAllowLogoSampling() {
         assertNull(teamCardColor(team("No feed colours", null, null)))
         assertNull(teamCardColor(team("Neutral", "fefefd", "202020")))

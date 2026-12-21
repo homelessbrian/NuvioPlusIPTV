@@ -7,6 +7,7 @@ import android.view.SoundEffectConstants
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.LaunchedEffect
@@ -784,11 +785,17 @@ internal fun teamCardColor(team: TeamInfo): Long? {
 }
 
 @Composable
-internal fun rememberTeamPaint(team: TeamInfo): Color {
+internal fun rememberTeamPaint(team: TeamInfo): Color = rememberTeamPaint(team, null)
+
+@Composable
+internal fun rememberTeamPaint(team: TeamInfo, showArt: State<Boolean>?): Color {
     measuredTeamColor(team.name)?.let { return it }
     val known = TeamColors.paint(team)
     teamCardColor(known)?.let { return Color(it) }
     val url = team.logo?.takeIf { it.isNotBlank() } ?: return teamColor(known)
+    // A colour miss can download and decode the crest. Wait for the same
+    // signal as the artwork, but keep saved colours while scrolling.
+    if (showArt != null && !showArt.value) return MuiLogoColors.peek(url) ?: teamColor(known)
     return androidx.compose.runtime.key(url) {
         val logo by produceState(MuiLogoColors.peek(url)) { value = MuiLogoColors.dominant(url) }
         logo ?: teamColor(known)

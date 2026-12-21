@@ -1,0 +1,128 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package com.nuvio.tv.livetv.mui
+
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import com.nuvio.tv.ui.components.NuvioScrollDefaults
+import com.nuvio.tv.livetv.sports.GameState
+import com.nuvio.tv.livetv.sports.Side
+import com.nuvio.tv.livetv.sports.Sport
+import com.nuvio.tv.livetv.sports.SportsEvent
+import com.nuvio.tv.livetv.sports.TeamInfo
+import java.util.Locale
+import java.util.TimeZone
+import org.junit.Assert.*
+import org.junit.Test
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+class MuiSportsNavigationTest {
+    @Test
+    @Suppress("DEPRECATION")
+    fun smoothSportsTapsUseTheHomeAnimation() {
+        val home = NuvioScrollDefaults.smoothScrollSpec
+        assertSame(home.scrollAnimationSpec, sportsVerticalAnimation(home))
+    }
+
+    @Test
+    fun animationsOffKeepsSportsInstant() {
+        val spec = sportsVerticalAnimation(NuvioScrollDefaults.smoothScrollSpec, animated = false)
+        assertTrue(spec is androidx.compose.animation.core.SnapSpec<*>)
+    }
+
+    @Test
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    fun preservesOtherAppScrollSettings() {
+        val custom = object : BringIntoViewSpec {
+            override val scrollAnimationSpec = androidx.compose.animation.core.snap<Float>()
+        }
+        assertSame(custom.scrollAnimationSpec, sportsVerticalAnimation(custom))
+    }
+
+    @Test
+    fun heldDirectionSelectsTheSameRowAsHome() {
+        assertEquals(1, sportsHoldTarget(1, false, -20, 300, 1, 2))
+        assertEquals(0, sportsHoldTarget(-1, false, -20, 300, 1, 2))
+        assertEquals(1, sportsHoldTarget(-1, false, -150, 300, 1, 2))
+        assertEquals(0, sportsHoldTarget(1, false, 0, 300, 0, 1))
+    }
+
+    @Test
+    fun heldKeysStopAtTheEdgeAndCanReverse() {
+        assertEquals(1, sportsHoldTarget(1, true, 0, 300, 0, 1))
+        assertEquals(0, sportsHoldTarget(-1, true, 0, 300, 0, 1))
+        assertEquals(0, sportsHoldTarget(-1, false, -420, 800, -1, 0))
+    }
+
+    @Test
+    fun heldUpDoesNotReplayQueuedMovesOrDelayTheNextTap() {
+        val pace = SportsVerticalRepeat()
+        assertFalse(pace.consume(19, false, 1000, 1000))
+        assertFalse(pace.consume(19, true, 1300, 1300))
+        assertTrue(pace.consume(19, true, 1330, 1330))
+        assertTrue(pace.consume(19, true, 1360, 1600))
+        assertFalse(pace.consume(19, true, 1590, 1600))
+        assertFalse(pace.consume(19, false, 1610, 1610))
+        assertFalse(pace.consume(20, false, 1620, 1620))
+    }
+
+    @Test
+    fun slowFrameDoesNotPostponeTheNextRepeat() {
+        val pace = SportsVerticalRepeat()
+        assertFalse(pace.consume(19, false, 1000, 1000))
+        assertFalse(pace.consume(19, true, 1300, 1345))
+        assertFalse(pace.consume(19, true, 1473, 1475))
+        assertTrue(pace.consume(19, true, 1500, 1503))
+    }
+
+    @Test
+    fun repeatingDownIsBoundedEvenWithBurstsAndChangesOfDirection() {
+        val pace = SportsVerticalRepeat()
+        assertFalse(pace.consume(20, false, 1000, 1000))
+        assertTrue(pace.consume(20, true, 1080, 1220))
+        assertFalse(pace.consume(20, true, 1210, 1220))
+        assertTrue(pace.consume(20, true, 1215, 1221))
+        assertFalse(pace.consume(19, true, 1240, 1240))
+    }
+
+    @Test
+    fun cardDayFollowsLocalMidnightEvenWhenClocksChange() {
+        val zone = TimeZone.getTimeZone("America/New_York")
+        fun ms(instant: String) = java.time.Instant.parse(instant).toEpochMilli()
+        val dates = SportsCardDates(ms("2026-03-08T07:30:00Z"), zone, Locale.US)
+        assertNull(dates.label(ms("2026-03-08T05:00:00Z"), false))
+        assertEquals("Sun 8 Mar", dates.label(ms("2026-03-08T05:00:00Z"), true))
+        assertNull(dates.label(ms("2026-03-09T03:59:00Z"), false))
+        assertEquals("Mon 9 Mar", dates.label(ms("2026-03-09T04:00:00Z"), false))
+    }
+
+    private fun side(home: Boolean, score: String?) = Side(
+        TeamInfo("basketball/nba", "team", "team", "team", "T", null, null, null, null),
+        score, null, false, home
+    )
+
+    @Test
+    fun finishedScoresFollowTheCrestsAndKeepZeroes() {
+        val game = SportsEvent("id", "basketball/nba", 0L, true, GameState.POST, "game", null, null,
+            side(false, "98"), side(true, "105"))
+        assertEquals("98 – 105", finishedCardScore(game.state, game.ordered(Sport.BASKETBALL), false))
+        assertEquals("105 – 98", finishedCardScore(game.state, game.ordered(Sport.FOOTBALL), false))
+        assertEquals("0 – 0", finishedCardScore(game.state, listOf(side(true, "0"), side(false, "0")), false))
+    }
+
+    @Test
+    fun noSpoilersOrInventedResults() {
+        val sides = listOf(side(false, "1"), side(true, "2"))
+        for (state in GameState.values()) {
+            assertNull(finishedCardScore(state, sides, true))
+            if (state != GameState.POST) assertNull(finishedCardScore(state, sides, false))
+        }
+        assertNull(finishedCardScore(GameState.POST, sides.take(1), false))
+        assertNull(finishedCardScore(GameState.POST, listOf(side(false, null), sides.last()), false))
+        assertNull(finishedCardScore(GameState.POST, listOf(sides.first(), side(true, " ")), false))
+    }
+}

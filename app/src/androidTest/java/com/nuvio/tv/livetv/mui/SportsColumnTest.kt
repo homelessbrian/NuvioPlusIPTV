@@ -16,10 +16,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -48,10 +51,9 @@ class SportsColumnTest {
         lateinit var state: LazyListState
         compose.setContent {
             state = rememberLazyListState()
-            @Suppress("DEPRECATION")
-            val homeAnimation = NuvioScrollDefaults.smoothScrollSpec.scrollAnimationSpec
+            val verticalAnimation = sportsVerticalAnimation(NuvioScrollDefaults.smoothScrollSpec)
             MuiScrollSpec {
-                SportsColumn(Modifier.size(240.dp, 200.dp), state, PaddingValues(0.dp), homeAnimation) {
+                SportsColumn(Modifier.size(240.dp, 200.dp), state, PaddingValues(0.dp), verticalAnimation) {
                     items(4) { row ->
                         Column(Modifier.fillParentMaxHeight(0.5f).focusGroup()) {
                             // The last-result pill makes some headings taller.
@@ -92,6 +94,39 @@ class SportsColumnTest {
         move("follow", Key.DirectionUp, "3-0", 3)
     }
 
+    @Test fun heldUpRealignsMostlyVisibleRowAndHeldDownAdvancesPastIt() {
+        lateinit var state: LazyListState
+        lateinit var landing: SportsLanding
+        val targets = List(4) { FocusRequester() }
+        compose.setContent {
+            state = rememberLazyListState()
+            val scope = rememberCoroutineScope()
+            landing = remember { SportsLanding(scope) }
+            LazyColumn(Modifier.size(240.dp, 180.dp), state) {
+                items(4, key = { "row-$it" }) { row ->
+                    Box(Modifier.size(200.dp, 100.dp).testTag("game-$row")
+                        .focusRequester(targets[row]).focusable())
+                }
+            }
+        }
+        compose.runOnIdle {
+            targets.forEachIndexed { i, target -> landing.targets["row-$i"] = target }
+            targets.first().requestFocus()
+            landing.focusedRow = "row-0"
+        }
+        compose.runOnIdle {
+            state.dispatchRawDelta(state.layoutInfo.visibleItemsInfo.first().size * 0.2f)
+            assertEquals("row-0", landing.land(state, -1))
+        }
+        compose.onNodeWithTag("game-0").assertIsFocused()
+        compose.runOnIdle {
+            assertEquals(0, state.firstVisibleItemScrollOffset)
+            state.dispatchRawDelta(state.layoutInfo.visibleItemsInfo.first().size * 0.2f)
+            assertEquals("row-1", landing.land(state, 1))
+        }
+        compose.onNodeWithTag("game-1").assertIsFocused()
+    }
+
     @Test fun closingGamePageReturnsToTheCardThatOpenedIt() {
         val first = FocusRequester()
         val opener = FocusRequester()
@@ -128,7 +163,7 @@ class SportsColumnTest {
             state = rememberLazyListState()
             Column {
                 Box(Modifier.offset(x = 324.dp).size(110.dp, 36.dp).testTag("full").focusable())
-                LiveTodayRow(games.value, state) { event, requester ->
+                LiveTodayRow(games.value, state) { event, requester, _ ->
                     Box(Modifier.size(200.dp, 110.dp).testTag(event.id).focusRequester(requester).focusable())
                 }
             }
