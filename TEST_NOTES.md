@@ -30,3 +30,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Music › Library redesigned (like the phone): chips Playlists · Songs · Albums · Artists, sort and grid/list on the right, + for a new playlist; Liked songs, Downloaded and History cards at the top; everything you keep as covers with a YT/TV badge. Liked songs and History open one song list with Play, Shuffle, Download all, Search, Sort and All / YouTube Music / This TV / Downloaded. Hold OK on a playlist or album: Open, Play, Download all. Hold OK on a song: its menu.
 - Hold OK now gives a Download option everywhere in Music: on song cards (Home, Explore, Search), album and playlist cards (Open / Download all), search result rows, the top search result and Now playing's Up next. Check the menu stays open after the hold.
 - NuTube Shorts: new Download button between Comments and More.
+- Fixed the failed test build (Downloads page Music tab).

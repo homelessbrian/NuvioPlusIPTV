@@ -5,6 +5,8 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  */
+@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+
 package com.nuvio.tv.music
 
 import androidx.compose.foundation.background
