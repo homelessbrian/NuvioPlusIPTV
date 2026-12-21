@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.calendar
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +39,7 @@ import com.nuvio.tv.livetv.ui.LiveFocusRow
 import com.nuvio.tv.livetv.ui.LiveTag
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.focusedTextColor
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
@@ -71,6 +74,7 @@ internal class LiveMenuHandlers(
  * an episode further ahead than your guide goes, "when it's in my guide" plans.
  */
 internal fun liveActions(
+    context: Context,
     e: CalendarEntry,
     st: CalendarLiveStatus,
     channels: List<CalendarGuideHit>,
@@ -85,34 +89,34 @@ internal fun liveActions(
     // Already aired: nothing about this airing can be recorded or picked any more; only the
     // show-wide things (every new episode, the show's channel) still mean something.
     val over = e.airMs?.let { it + (e.runtimeMin ?: 30) * 60_000L <= now } ?: e.day.isBefore(java.time.LocalDate.now())
-    if (onNow != null) add(MenuAction("Watch live on ${onNow.channelName}", if (channels.size > 1) "Or choose the channel below" else null, h.watch))
-    if (replay != null) add(MenuAction("Watch from the start", "Through ${replay.channelName}'s catch-up", h.fromStart))
-    if (st.recordedId != null && h.playRecording != null) add(MenuAction("Play the recording", null, h.playRecording))
+    if (onNow != null) add(MenuAction(context.getString(R.string.iptv_calendar_watch_live_on, onNow.channelName), if (channels.size > 1) context.getString(R.string.iptv_calendar_or_choose_channel_below) else null, h.watch))
+    if (replay != null) add(MenuAction(context.getString(R.string.iptv_calendar_watch_from_start), context.getString(R.string.iptv_calendar_through_catchup, replay.channelName), h.fromStart))
+    if (st.recordedId != null && h.playRecording != null) add(MenuAction(context.getString(R.string.iptv_calendar_play_recording), null, h.playRecording))
     if (best != null && best.stopMs > now) {
         add(
-            if (st.recording) MenuAction("Cancel the recording", null, h.record)
-            else MenuAction("Record this ${when (e.kind) { CalendarKind.MOVIE -> "movie"; CalendarKind.GAME -> "game"; else -> "episode" }}",
-                "On ${best.channelName} · ${whenLabel(best.startMs, now, use24h)}", h.record)
+            if (st.recording) MenuAction(context.getString(R.string.iptv_calendar_cancel_recording), null, h.record)
+            else MenuAction(context.getString(when (e.kind) { CalendarKind.MOVIE -> R.string.iptv_calendar_record_this_movie; CalendarKind.GAME -> R.string.iptv_calendar_record_this_game; else -> R.string.iptv_calendar_record_this_episode }),
+                context.getString(R.string.iptv_calendar_on_channel_at, best.channelName, whenLabel(context, best.startMs, now, use24h)), h.record)
         )
     }
     if (e.kind == CalendarKind.EPISODE) {
         add(
-            if (st.series) MenuAction("Stop recording new episodes", "Recordings already made are kept", h.series)
-            else MenuAction("Record every new episode",
-                if (over) "From now on: each new one, as it shows up in your guide (not repeats)" else "Each new one, as it shows up in your guide (not repeats)", h.series)
+            if (st.series) MenuAction(context.getString(R.string.iptv_calendar_stop_recording_new), context.getString(R.string.iptv_calendar_recordings_kept), h.series)
+            else MenuAction(context.getString(R.string.iptv_calendar_record_every_new),
+                context.getString(if (over) R.string.iptv_calendar_record_every_new_from_now else R.string.iptv_calendar_record_every_new_hint), h.series)
         )
     }
     if (best != null && best.startMs > now) {
-        add(if (st.reminder) MenuAction("Cancel the reminder", null, h.remind) else MenuAction("Remind me when it starts", "A message a minute before, with Watch", h.remind))
+        add(if (st.reminder) MenuAction(context.getString(R.string.iptv_calendar_cancel_reminder), null, h.remind) else MenuAction(context.getString(R.string.iptv_calendar_remind_me_when_starts), context.getString(R.string.iptv_calendar_remind_me_hint), h.remind))
     }
     if (!over && (e.kind != CalendarKind.GAME || channels.size > 1) && (channels.isEmpty() || channels.any { it.stopMs > now })) {
         add(
             MenuAction(
-                "Choose the channel",
+                context.getString(R.string.iptv_calendar_choose_channel),
                 when (channels.size) {
-                    0 -> "Not found in your guide: search all your channels"
-                    1 -> "Found on 1 of your channels · or search all of them"
-                    else -> "Found on ${channels.size} of your channels · or search all of them"
+                    0 -> context.getString(R.string.iptv_calendar_choose_channel_none)
+                    1 -> context.getString(R.string.iptv_calendar_choose_channel_one)
+                    else -> context.getString(R.string.iptv_calendar_choose_channel_many, channels.size)
                 },
                 h.choose
             )
@@ -121,34 +125,34 @@ internal fun liveActions(
     if (h.setChannel != null && e.kind == CalendarKind.EPISODE && !e.streaming) {
         add(
             MenuAction(
-                if (h.myChannel != null) "Change the channel for this show" else "Set the channel for this show",
-                if (h.myChannel != null) "Now: ${h.myChannel} (pick \"Use the guide's channels\" to undo)"
-                else "When it isn't found in your guide, or on the wrong channel",
+                context.getString(if (h.myChannel != null) R.string.iptv_calendar_change_channel_for_show else R.string.iptv_calendar_set_channel_for_show),
+                if (h.myChannel != null) context.getString(R.string.iptv_calendar_now_channel_undo, h.myChannel)
+                else context.getString(R.string.iptv_calendar_set_channel_hint),
                 h.setChannel
             )
         )
     }
     if (canWait || st.waitRecord || st.waitRemind) {
         add(
-            if (st.waitRecord) MenuAction("Don't record it when it's in my guide", null, h.waitRecord)
-            else MenuAction("Record it when it's in my guide", "Your guide doesn't go that far ahead yet: it's set the moment it does", h.waitRecord)
+            if (st.waitRecord) MenuAction(context.getString(R.string.iptv_calendar_dont_record_when_in_guide), null, h.waitRecord)
+            else MenuAction(context.getString(R.string.iptv_calendar_record_when_in_guide), context.getString(R.string.iptv_calendar_record_when_in_guide_hint), h.waitRecord)
         )
         add(
-            if (st.waitRemind) MenuAction("Don't remind me when it's in my guide", null, h.waitRemind)
-            else MenuAction("Remind me when it's in my guide", null, h.waitRemind)
+            if (st.waitRemind) MenuAction(context.getString(R.string.iptv_calendar_dont_remind_when_in_guide), null, h.waitRemind)
+            else MenuAction(context.getString(R.string.iptv_calendar_remind_when_in_guide), null, h.waitRemind)
         )
     }
 }
 
 /** "Tonight 10:00 PM", "Tomorrow 9:00 PM", "Fri 8:00 PM", "Now". */
-internal fun whenLabel(ms: Long, now: Long, use24h: Boolean): String {
-    if (ms <= now) return "now"
+internal fun whenLabel(context: Context, ms: Long, now: Long, use24h: Boolean): String {
+    if (ms <= now) return context.getString(R.string.iptv_calendar_now)
     val day = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
     val d = ChronoUnit.DAYS.between(LocalDate.now(), day)
     val clock = formatClock(ms, use24h)
     return when (d) {
-        0L -> "today $clock"
-        1L -> "tomorrow $clock"
+        0L -> context.getString(R.string.iptv_calendar_today_at, clock)
+        1L -> context.getString(R.string.iptv_calendar_tomorrow_at, clock)
         in 2L..6L -> day.format(java.time.format.DateTimeFormatter.ofPattern("EEE")) + " " + clock
         else -> day.format(java.time.format.DateTimeFormatter.ofPattern("EEE MMM d")) + " " + clock
     }
@@ -159,11 +163,11 @@ internal fun whenLabel(ms: Long, now: Long, use24h: Boolean): String {
 internal fun LiveBadges(st: CalendarLiveStatus, compact: Boolean = false) {
     val dim = Color.Black.copy(alpha = 0.78f)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (st.recording) LiveTag("● REC", LIVE_RED, Color.White)
-        if (st.series) LiveTag(if (compact) "SERIES" else "● SERIES", if (st.recording) dim else LIVE_RED.copy(alpha = 0.85f), Color.White)
-        if (st.reminder) LiveTag(if (compact) "⏰" else "⏰ REMINDER", dim, Color.White)
-        if (st.waitRecord || st.waitRemind) LiveTag(if (compact) "WAITING" else "WAITING FOR GUIDE", dim, Color(0xFFFFD27A))
-        if (st.recordedId != null) LiveTag("▶ RECORDED", Color(0xFF1C6B45), Color.White)
+        if (st.recording) LiveTag(stringResource(R.string.iptv_calendar_badge_rec), LIVE_RED, Color.White)
+        if (st.series) LiveTag(stringResource(if (compact) R.string.iptv_calendar_badge_series else R.string.iptv_calendar_badge_series_dot), if (st.recording) dim else LIVE_RED.copy(alpha = 0.85f), Color.White)
+        if (st.reminder) LiveTag(if (compact) "⏰" else stringResource(R.string.iptv_calendar_badge_reminder), dim, Color.White)
+        if (st.waitRecord || st.waitRemind) LiveTag(stringResource(if (compact) R.string.iptv_calendar_badge_waiting else R.string.iptv_calendar_badge_waiting_for_guide), dim, Color(0xFFFFD27A))
+        if (st.recordedId != null) LiveTag(stringResource(R.string.iptv_calendar_badge_recorded), Color(0xFF1C6B45), Color.White)
     }
 }
 
@@ -232,16 +236,17 @@ internal fun ChannelPicker(
     onSearchAll: (() -> Unit)? = null
 ) {
     var always by remember { mutableStateOf(pickedKey != null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(80); runCatching { first.requestFocus() } }
     LiveDialog(onDismiss = onDismiss, width = 600.dp) {
-        LiveText(if (record) "RECORD · CHOOSE THE CHANNEL" else "WATCH · CHOOSE THE CHANNEL", size = 11.sp, weight = FontWeight.Bold, color = NuvioTheme.colors.TextSecondary)
+        LiveText(stringResource(if (record) R.string.iptv_calendar_picker_record_title else R.string.iptv_calendar_picker_watch_title), size = 11.sp, weight = FontWeight.Bold, color = NuvioTheme.colors.TextSecondary)
         LiveText(entry.title, size = 21.sp, weight = FontWeight.Bold, maxLines = 2)
         LiveText(
             listOfNotNull(
                 entry.episodeCode,
-                entry.airMs?.let { whenLabel(it, now, use24h).replaceFirstChar { c -> c.uppercase() } },
-                if (options.isEmpty()) "not found in your guide" else "found on ${options.size} of your channels"
+                entry.airMs?.let { whenLabel(context, it, now, use24h).replaceFirstChar { c -> c.uppercase() } },
+                if (options.isEmpty()) stringResource(R.string.iptv_calendar_not_found_in_guide) else stringResource(R.string.iptv_calendar_found_on_channels, options.size)
             ).joinToString(" · "),
             size = 13.sp, color = NuvioTheme.colors.TextSecondary
         )
@@ -253,13 +258,13 @@ internal fun ChannelPicker(
                 LiveFocusRow(modifier = Modifier.fillMaxWidth().focusRequester(first), onClick = { onForget?.invoke() }) { focused ->
                     Column(Modifier.weight(1f)) {
                         LiveText(savedText, size = 13.sp, weight = FontWeight.SemiBold, color = focusedTextColor(focused), maxLines = 2)
-                        LiveText("OK: forget it (the Calendar picks the channel itself again)", size = 11.sp, color = focusedTextColor(focused).copy(alpha = 0.65f))
+                        LiveText(stringResource(R.string.iptv_calendar_forget_hint), size = 11.sp, color = focusedTextColor(focused).copy(alpha = 0.65f))
                     }
                 }
             }
             if (options.isEmpty()) item {
                 LiveText(
-                    "None of your channels were found showing it in your guide. Search for the channel below: it's used for this show from now on.",
+                    stringResource(R.string.iptv_calendar_none_found_note),
                     size = 13.sp, color = NuvioTheme.colors.TextSecondary, maxLines = 3, modifier = Modifier.padding(12.dp)
                 )
             }
@@ -278,27 +283,27 @@ internal fun ChannelPicker(
                         LiveText(
                             listOfNotNull(
                                 h.group ?: h.playlist,
-                                if (h.favorite) "Favorite" else null,
-                                if (h.catchup) "catch-up" else null,
+                                if (h.favorite) stringResource(R.string.iptv_gear_favorite) else null,
+                                if (h.catchup) stringResource(R.string.iptv_calendar_catchup_lower) else null,
                                 when {
-                                    onNow -> "on now"
-                                    h.later -> "airs ${formatClock(h.startMs, use24h)} (later)"
-                                    else -> "starts ${formatClock(h.startMs, use24h)}"
+                                    onNow -> stringResource(R.string.iptv_calendar_on_now_lower)
+                                    h.later -> stringResource(R.string.iptv_calendar_airs_later, formatClock(h.startMs, use24h))
+                                    else -> stringResource(R.string.iptv_calendar_starts_at, formatClock(h.startMs, use24h))
                                 }
                             ).joinToString(" · "),
                             size = 12.sp, color = focusedTextColor(focused).copy(alpha = 0.7f), maxLines = 2
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (isRecording(h)) LiveTag("● REC", LIVE_RED, Color.White)
+                        if (isRecording(h)) LiveTag(stringResource(R.string.iptv_calendar_badge_rec), LIVE_RED, Color.White)
                         when {
-                            h.mine -> LiveTag("YOUR CHANNEL", Color.White.copy(alpha = 0.16f), focusedTextColor(focused))
-                            h.channelKey == pickedKey -> LiveTag("YOUR CHANNEL", Color.White.copy(alpha = 0.16f), focusedTextColor(focused))
-                            i == 0 && !h.later -> LiveTag("BEST MATCH", Color.White.copy(alpha = 0.16f), focusedTextColor(focused))
-                            h.later -> LiveTag("LATER", Color.White.copy(alpha = 0.16f), focusedTextColor(focused))
+                            h.mine -> LiveTag(stringResource(R.string.iptv_calendar_tag_your_channel), Color.White.copy(alpha = 0.16f), focusedTextColor(focused))
+                            h.channelKey == pickedKey -> LiveTag(stringResource(R.string.iptv_calendar_tag_your_channel), Color.White.copy(alpha = 0.16f), focusedTextColor(focused))
+                            i == 0 && !h.later -> LiveTag(stringResource(R.string.iptv_calendar_tag_best_match), Color.White.copy(alpha = 0.16f), focusedTextColor(focused))
+                            h.later -> LiveTag(stringResource(R.string.iptv_calendar_tag_later), Color.White.copy(alpha = 0.16f), focusedTextColor(focused))
                             else -> Unit
                         }
-                        if (h.confirmed) LiveTag("THIS EPISODE", Color(0xFF1C6B45), Color.White)
+                        if (h.confirmed) LiveTag(stringResource(R.string.iptv_calendar_tag_this_episode), Color(0xFF1C6B45), Color.White)
                     }
                 }
             }
@@ -306,21 +311,20 @@ internal fun ChannelPicker(
                 LiveFocusRow(modifier = Modifier.fillMaxWidth().padding(top = 6.dp), onClick = { always = !always }) { focused ->
                     SwitchMark(always)
                     Spacer(Modifier.width(4.dp))
-                    LiveText("Always use this channel for ${entry.title}", size = 14.sp, color = focusedTextColor(focused))
+                    LiveText(stringResource(R.string.iptv_calendar_always_use_channel_for, entry.title), size = 14.sp, color = focusedTextColor(focused))
                 }
             }
             if (onSearchAll != null) item {
                 LiveFocusRow(modifier = Modifier.fillMaxWidth().then(if (options.isEmpty() && !savedRow) Modifier.focusRequester(first) else Modifier), onClick = onSearchAll) { focused ->
                     Column {
-                        LiveText("Search all my channels…", size = 15.sp, weight = FontWeight.SemiBold, color = focusedTextColor(focused))
-                        LiveText("For a channel that wasn't found: it's used for this show from now on", size = 11.sp, color = focusedTextColor(focused).copy(alpha = 0.65f))
+                        LiveText(stringResource(R.string.iptv_calendar_search_all_channels), size = 15.sp, weight = FontWeight.SemiBold, color = focusedTextColor(focused))
+                        LiveText(stringResource(R.string.iptv_calendar_search_all_hint), size = 11.sp, color = focusedTextColor(focused).copy(alpha = 0.65f))
                     }
                 }
             }
             if (options.isNotEmpty()) item {
                 LiveText(
-                    if (record) "OK records it on that channel"
-                    else "OK watches it (or records it, if it hasn't started there) · Hold OK to record",
+                    stringResource(if (record) R.string.iptv_calendar_ok_records else R.string.iptv_calendar_ok_watches),
                     size = 12.sp, color = NuvioTheme.colors.TextSecondary, maxLines = 2,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
@@ -363,13 +367,13 @@ internal fun ShowChannelPicker(
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { delay(80); runCatching { if (initial.isBlank()) field.requestFocus() else firstResult.requestFocus() } }
     LiveDialog(onDismiss = onDismiss, width = 620.dp) {
-        LiveText("THE CHANNEL FOR THIS SHOW", size = 11.sp, weight = FontWeight.Bold, color = NuvioTheme.colors.TextSecondary)
+        LiveText(stringResource(R.string.iptv_calendar_channel_for_show_title), size = 11.sp, weight = FontWeight.Bold, color = NuvioTheme.colors.TextSecondary)
         LiveText(title, size = 20.sp, weight = FontWeight.Bold, maxLines = 2)
-        LiveText("Its episodes are watched and recorded on the channel you pick, whatever your guide calls them.",
+        LiveText(stringResource(R.string.iptv_calendar_channel_for_show_note),
             size = 12.sp, color = NuvioTheme.colors.TextSecondary, maxLines = 2)
         Spacer(Modifier.height(10.dp))
         com.nuvio.tv.livetv.ui.LiveTextField(
-            value = q, onValueChange = { q = it }, hint = "Type part of the channel's name", focusRequester = field,
+            value = q, onValueChange = { q = it }, hint = stringResource(R.string.iptv_sports_type_channel_name), focusRequester = field,
             onDone = {
                 keyboard?.hide()
                 if (list.isNotEmpty()) runCatching { firstResult.requestFocus() }
@@ -379,11 +383,11 @@ internal fun ShowChannelPicker(
         LazyColumn(Modifier.heightIn(max = 360.dp)) {
             if (hasPick) item {
                 LiveFocusRow(modifier = Modifier.fillMaxWidth(), onClick = { onPick(null) }) { focused ->
-                    LiveText("Use the guide's channels again", size = 15.sp, weight = FontWeight.SemiBold, color = focusedTextColor(focused))
+                    LiveText(stringResource(R.string.iptv_calendar_use_guide_channels_again), size = 15.sp, weight = FontWeight.SemiBold, color = focusedTextColor(focused))
                 }
             }
             if (q.trim().length >= 2 && list.isEmpty()) item {
-                LiveText("No channel names match.", size = 13.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(12.dp))
+                LiveText(stringResource(R.string.iptv_calendar_no_channel_names_match), size = 13.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(12.dp))
             }
             itemsIndexed(list) { i, ch ->
                 LiveFocusRow(
@@ -453,9 +457,9 @@ internal fun liveAct(
 }
 
 /** "S2 · E5 · Tonight 10:00 PM · Comedy Central". */
-internal fun liveSubtitle(e: CalendarEntry, now: Long, use24h: Boolean): String = listOfNotNull(
+internal fun liveSubtitle(context: Context, e: CalendarEntry, now: Long, use24h: Boolean): String = listOfNotNull(
     e.episodeCode,
-    e.airMs?.takeIf { !e.streaming }?.let { whenLabel(it, now, use24h).replaceFirstChar { c -> c.uppercase() } },
+    e.airMs?.takeIf { !e.streaming }?.let { whenLabel(context, it, now, use24h).replaceFirstChar { c -> c.uppercase() } },
     e.guide?.channelName ?: e.network
 ).joinToString(" · ")
 
@@ -490,7 +494,7 @@ internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
                         )
                     )
                     CalendarNav.openLiveTv()
-                } else LiveTvNotice.show("This channel can't replay it from the start")
+                } else LiveTvNotice.show(context.getString(R.string.iptv_calendar_no_replay_from_start))
             },
             record = { close(); liveAct(repo, entryPoint, state, scope, e, record = true) },
             series = { close(); scope.launch { LiveTvNotice.show(repo.toggleSeries(e)) } },
@@ -504,9 +508,9 @@ internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
         CalendarMenu(
             kicker = kicker,
             title = e.title,
-            subtitle = liveSubtitle(e, now, use24h),
+            subtitle = liveSubtitle(context, e, now, use24h),
             status = st,
-            actions = liveActions(e, st, repo.channelsOf(e), repo.bestHit(e), now, use24h, repo.canWaitForGuide(e), h),
+            actions = liveActions(context, e, st, repo.channelsOf(e), repo.bestHit(e), now, use24h, repo.canWaitForGuide(e), h),
             onDismiss = close
         )
     }
@@ -538,7 +542,7 @@ internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
                 scope.launch {
                     repo.forgetSaved(saved.second)
                     state.entry = repo.rematch(e)
-                    LiveTvNotice.show("Forgotten: the Calendar picks the channel itself again")
+                    LiveTvNotice.show(context.getString(R.string.iptv_calendar_forgotten_notice))
                 }
             }),
             onSearchAll = { state.picker = null; state.search = true }
@@ -555,7 +559,7 @@ internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
                 scope.launch {
                     repo.setShowChannel(e.contentId, ch?.key)
                     state.entry = repo.rematch(e)
-                    LiveTvNotice.show(if (ch != null) "${e.title} uses ${ch.name} from now on" else "${e.title} uses the channels found in your guide again")
+                    LiveTvNotice.show(if (ch != null) context.getString(R.string.iptv_calendar_uses_channel_now_on, e.title, ch.name) else context.getString(R.string.iptv_calendar_uses_guide_channels_again, e.title))
                 }
             },
             onDismiss = { state.search = false }
@@ -574,13 +578,13 @@ fun CalendarSavedChannelsDialog(onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(list.size) { delay(80); runCatching { first.requestFocus() } }
     LiveDialog(onDismiss = onDismiss, width = 620.dp) {
-        LiveText("Saved Channels", size = 21.sp, weight = FontWeight.Bold)
-        LiveText("Channels you told the Calendar to use, for a network or for one show. OK forgets one: the Calendar picks the channel itself again.",
+        LiveText(stringResource(R.string.iptv_calendar_saved_channels), size = 21.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.iptv_calendar_saved_channels_note),
             size = 12.sp, color = NuvioTheme.colors.TextSecondary, maxLines = 3)
         Spacer(Modifier.height(10.dp))
         if (list.isEmpty()) {
-            LiveText("Nothing saved.", size = 14.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(12.dp))
-            com.nuvio.tv.livetv.ui.MenuItem("Close", Modifier.focusRequester(first)) { onDismiss() }
+            LiveText(stringResource(R.string.iptv_calendar_nothing_saved), size = 14.sp, color = NuvioTheme.colors.TextSecondary, modifier = Modifier.padding(12.dp))
+            com.nuvio.tv.livetv.ui.MenuItem(stringResource(R.string.action_close), Modifier.focusRequester(first)) { onDismiss() }
         } else {
             LazyColumn(Modifier.heightIn(max = 440.dp)) {
                 itemsIndexed(list, key = { _, c -> c.pickKey }) { i, c ->
@@ -589,10 +593,10 @@ fun CalendarSavedChannelsDialog(onDismiss: () -> Unit) {
                         onClick = { scope.launch { repo.forgetSaved(c.pickKey) } }
                     ) { focused ->
                         Column(Modifier.weight(1f)) {
-                            LiveText(if (c.forShow) c.label else "${c.label} (network)", size = 15.sp, weight = FontWeight.SemiBold, color = focusedTextColor(focused))
+                            LiveText(if (c.forShow) c.label else stringResource(R.string.iptv_calendar_label_network, c.label), size = 15.sp, weight = FontWeight.SemiBold, color = focusedTextColor(focused))
                             LiveText(c.channel, size = 12.sp, color = focusedTextColor(focused).copy(alpha = 0.7f))
                         }
-                        LiveText(if (focused) "OK: forget" else "", size = 11.sp, color = focusedTextColor(focused).copy(alpha = 0.7f))
+                        LiveText(if (focused) stringResource(R.string.iptv_calendar_ok_forget) else "", size = 11.sp, color = focusedTextColor(focused).copy(alpha = 0.7f))
                     }
                 }
             }

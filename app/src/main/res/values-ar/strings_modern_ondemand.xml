@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">إعدادات المحتوى عند الطلب</string>
+    <plurals name="mui_od_titles">
+        <item quantity="zero">%1$s عنوان</item>
+        <item quantity="one">عنوان واحد</item>
+        <item quantity="two">عنوانان</item>
+        <item quantity="few">%1$s عناوين</item>
+        <item quantity="many">%1$s عنوانًا</item>
+        <item quantity="other">%1$s عنوان</item>
+    </plurals>
+    <string name="mui_od_playing_from">التشغيل من</string>
+    <string name="mui_od_copies">النسخ: %1$d</string>
+    <string name="mui_od_hold_download">اضغط مطولًا على OK على حلقة لتنزيلها</string>
+</resources>

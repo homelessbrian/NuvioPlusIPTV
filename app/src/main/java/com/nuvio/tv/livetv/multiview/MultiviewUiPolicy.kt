@@ -24,9 +24,9 @@ fun multiviewPaneBounds(layout: MultiviewLayout): List<MultiviewPaneBounds> = wh
         MultiviewPaneBounds(1, .5f, 0f, 1f, 1f)
     )
     MultiviewLayout.THREE -> listOf(
-        MultiviewPaneBounds(0, 0f, 0f, .5f, .5f),
-        MultiviewPaneBounds(1, .5f, 0f, 1f, .5f),
-        MultiviewPaneBounds(2, 0f, .5f, 1f, 1f)
+        MultiviewPaneBounds(0, 0f, .5f, 1f, 1f),
+        MultiviewPaneBounds(1, 0f, 0f, .5f, .5f),
+        MultiviewPaneBounds(2, .5f, 0f, 1f, .5f)
     )
     MultiviewLayout.FOUR -> listOf(
         MultiviewPaneBounds(0, 0f, 0f, .5f, .5f),
@@ -74,10 +74,10 @@ fun multiviewNextPane(layout: MultiviewLayout, fromPane: Int, direction: Multivi
             else -> pane
         }
         MultiviewLayout.THREE -> when (direction) {
-            MultiviewDirection.LEFT -> if (pane == 1) 0 else pane
-            MultiviewDirection.RIGHT -> if (pane == 0) 1 else pane
-            MultiviewDirection.UP -> if (pane == 2) 0 else pane
-            MultiviewDirection.DOWN -> 2
+            MultiviewDirection.LEFT -> if (pane == 2) 1 else pane
+            MultiviewDirection.RIGHT -> if (pane == 1) 2 else pane
+            MultiviewDirection.UP -> if (pane == 0) 1 else pane
+            MultiviewDirection.DOWN -> 0
         }
         MultiviewLayout.FOUR -> when (direction) {
             MultiviewDirection.LEFT -> if (pane % 2 == 1) pane - 1 else pane

@@ -43,4 +43,27 @@
         <item quantity="other">\\\"%1$s\\\" %2$d நாட்களில் காலாவதியாகிறது</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"இந்த சாதனத்தில் போதுமான சேமிப்பு இடம் இல்லை. முந்தைய வழிகாட்டி வைத்திருக்கப்படுகிறது.\"</string>
+    <string name="iptv_repository_default_guide_name">%1$s வழிகாட்டி</string>
+    <string name="iptv_repository_default_addon_name">ஆட்-ஆன் சேனல்கள்</string>
+    <string name="iptv_repository_default_stalker_name">Stalker போர்ட்டல்</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (உள்ளமைக்கப்பட்டது)</string>
+    <string name="iptv_repository_uncategorized">வகைப்படுத்தப்படாதது</string>
+    <string name="iptv_repository_unnamed_channel">சேனல் %1$s</string>
+    <string name="iptv_repository_not_a_playlist">இணைப்பு சேனல் பட்டியலுக்குப் பதிலாக %1$s-ஐ அனுப்பியது. வழங்குநர் குறிப்பிட்ட user agent-ஐக் கேட்டால், இந்தப் பிளேலிஸ்ட்டின் அமைப்புகளில் அதை உள்ளிடவும்.</string>
+    <string name="iptv_repository_not_a_playlist_video">வீடியோ அல்லது வேறு கோப்பு</string>
+    <string name="iptv_repository_not_a_playlist_web_page">இணையப் பக்கம்</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: வழங்குநர் கோரிக்கையை மறுத்தார் (தவறான உள்நுழைவு, அல்லது இந்தச் செயலியைத் தடுக்கிறது; user agent அமைக்க முயற்சிக்கவும்)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: அந்த முகவரியில் எதுவும் இல்லை (சர்வர், போர்ட் மற்றும் இணைப்பைச் சரிபார்க்கவும்)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: அதிகமான கோரிக்கைகள், சில நிமிடங்களில் மீண்டும் முயற்சிக்கவும்</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: வழங்குநர் இப்போதைக்கு இந்த உள்நுழைவை மறுத்தார் (அதிக இணைப்புகள், காலாவதி, அல்லது தடுக்கப்பட்டது). அதைப் பயன்படுத்தும் மற்ற செயலிகளை மூடிவிட்டு பிறகு மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: வழங்குநரின் சர்வர் பதிலளிக்கவில்லை, பிறகு மீண்டும் முயற்சிக்கவும்</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: வழங்குநர் இந்தச் செயலியைத் தடுத்தார் (user agent அமைக்க முயற்சிக்கவும்)</string>
+    <string name="iptv_repository_guide_user_agent_hint">இந்த வழிகாட்டியின் வழங்குநர் குறிப்பிட்ட user agent-ஐக் கேட்டால், வழிகாட்டியின் அமைப்புகளில் அதை உள்ளிடவும்.</string>
+    <string name="iptv_repository_empty_response">காலியான பதில்</string>
+    <string name="iptv_repository_addon_list_removed">இந்த ஆட்-ஆன் பட்டியல் அகற்றப்பட்டது.</string>
+    <string name="iptv_repository_xtream_login_failed">உள்நுழைவு தோல்வியடைந்தது: பயனர்பெயர் மற்றும் கடவுச்சொல்லைச் சரிபார்க்கவும்</string>
+    <string name="iptv_repository_xtream_account_status">கணக்கு %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">கணக்கு %1$s-இல் காலாவதியானது</string>
+    <string name="iptv_repository_not_xtream_response">Xtream API பதில் அல்ல</string>
+    <string name="iptv_repository_no_live_channels">வழங்குநர் நேரலை சேனல்கள் எதையும் அளிக்கவில்லை</string>
 </resources>

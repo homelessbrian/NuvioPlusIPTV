@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">التالي</string>
+    <string name="mpb_go_live">العودة للبث المباشر</string>
+    <string name="mpb_play">تشغيل</string>
+    <string name="mpb_pause">إيقاف مؤقت</string>
+    <string name="mpb_game">المباراة</string>
+    <string name="mpb_pin">تثبيت النتيجة</string>
+    <string name="mpb_remind">ذكّرني</string>
+    <string name="mpb_backups">البدائل</string>
+    <string name="mpb_multiview">عرض متعدد</string>
+    <string name="mpb_more">المزيد</string>
+    <string name="mpb_down_for_quick_channels">للأسفل للقنوات السريعة</string>
+    <string name="mpb_behind_live" formatted="true">متأخر %1$s عن البث المباشر</string>
+    <string name="mpb_seek_hint">يسار / يمين للتحريك · موافق للانتقال · رجوع للبقاء</string>
+    <string name="mpb_live">مباشر</string>
+    <string name="mpb_up_to_seek">للأعلى للتنقل</string>
+    <string name="mpb_paused">متوقف مؤقتًا</string>
+    <string name="mpb_channels">القنوات</string>
+    <string name="mpb_tv_guide">دليل التلفزيون</string>
+    <string name="mpb_favorite">المفضلة</string>
+    <string name="mpb_audio">الصوت</string>
+    <string name="mpb_record">تسجيل</string>
+    <string name="mpb_recording">جارٍ التسجيل</string>
+    <string name="mpb_audio_sync">مزامنة الصوت</string>
+    <string name="mpb_auto">تلقائي</string>
+    <string name="mpb_bar_darkness">تعتيم الشريط</string>
+    <string name="mpb_clear">مسح</string>
+    <string name="mpb_earlier">سابقًا</string>
+    <string name="mpb_favorite_saved">في المفضلة</string>
+    <string name="mpb_find_in_nuvio">البحث في Nuvio</string>
+    <string name="mpb_hide_channel">إخفاء القناة</string>
+    <string name="mpb_info_bar_stays">مدة ظهور شريط المعلومات</string>
+    <string name="mpb_later">لاحقًا</string>
+    <string name="mpb_min_left" formatted="true">متبقٍ %1$d دقيقة</string>
+    <string name="mpb_no_channels">لا توجد قنوات هنا بعد</string>
+    <string name="mpb_off">إيقاف</string>
+    <string name="mpb_on">تشغيل</string>
+    <string name="mpb_on_now">يُعرض الآن</string>
+    <string name="mpb_play_bar">شريط التشغيل</string>
+    <string name="mpb_play_bar_layout">تخطيط شريط التشغيل</string>
+    <string name="mpb_playing">قيد التشغيل</string>
+    <string name="mpb_previous">السابقة</string>
+    <string name="mpb_quality">الجودة</string>
+    <string name="mpb_quick_channels">القنوات السريعة</string>
+    <string name="mpb_record_until">تسجيل حتى</string>
+    <string name="mpb_reload">إعادة التحميل</string>
+    <string name="mpb_screen_size">حجم الشاشة</string>
+    <string name="mpb_settings">الإعدادات</string>
+    <string name="mpb_sleep_timer">مؤقت النوم</string>
+    <string name="mpb_stop_recording">إيقاف التسجيل</string>
+    <string name="mpb_stream_info">معلومات البث</string>
+    <string name="mpb_subtitle_style">نمط الترجمة</string>
+    <string name="mpb_subtitles">الترجمة</string>
+    <string name="mpb_this_channel">هذه القناة</string>
+</resources>

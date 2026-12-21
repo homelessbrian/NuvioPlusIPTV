@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Mover al principio</string>
+    <string name="mui_move_to_bottom">Mover al final</string>
+    <string name="mui_checklist_keys">Izquierda: ninguno · Derecha: todos · Atrás: guardar</string>
+    <string name="mui_cups">Copas</string>
+    <string name="mui_highlights_recaps">Resúmenes y mejores momentos</string>
+    <string name="mui_league_hold_ok">Mantén OK en una liga para ver sus opciones</string>
+    <string name="mui_where_to_watch">Dónde verlo</string>
+    <string name="mui_trailers_highlights">Tráileres y mejores momentos</string>
+    <string name="mui_no_ufc_events">Aún no hay eventos de UFC.</string>
+    <string name="mui_no_video_event">Aún no hay vídeo de este evento</string>
+    <string name="mui_none_of_channels">Ninguno de tus canales lo emite todavía</string>
+    <string name="mui_top_bar">Barra superior</string>
+    <string name="mui_top_bar_hint">OK pone o quita un botón de la barra. Mantén OK en un deporte de la barra para moverlo.</string>
+    <string name="mui_remove_sport">Quitar deporte</string>
+    <string name="mui_remove_sport_hint">Quítalo de la barra superior. Recupéralo con el botón Deportes.</string>
+    <string name="mui_remove_from_top_bar">Quitar de la barra superior</string>
+    <string name="mui_unpin_league">Desfijar %1$s</string>
+    <string name="mui_stop_following_league">Dejar de seguir %1$s</string>
+    <string name="mui_pin_league">Fijar %1$s</string>
+    <string name="mui_league_off_hint">La quita de Mis deportes y Tablas</string>
+    <string name="mui_league_on_hint">La muestra en Mis deportes y Tablas</string>
+    <string name="mui_league_from_team">%1$s viene de un equipo que sigues</string>
+    <string name="mui_unfollow_team_hint">Deja de seguir al equipo para quitarla</string>
+    <string name="mui_no_league_matches">No hay partidos de %1$s</string>
+    <string name="mui_league_unpinned">%1$s desfijada</string>
+    <string name="mui_league_pinned">%1$s fijada</string>
+    <string name="mui_league_removed">%1$s quitada</string>
+</resources>

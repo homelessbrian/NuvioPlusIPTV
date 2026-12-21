@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Možnosti seriálu</string>
+    <string name="mui_rec_hold_hint">Podržte OK na epizodě pro další možnosti</string>
+    <string name="mui_play_next">Přehrát další</string>
+    <string name="mui_rec_recorded_from">Nahráno z %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Nahrané díly (%1$d)</string>
+    <string name="mui_rec_coming_up">Brzy</string>
+    <string name="mui_rec_tile_channel">Kanál</string>
+    <string name="mui_rec_tile_extra">Čas navíc</string>
+    <string name="mui_rec_nothing_coming">Zatím není nic nastaveno k nahrávání. Nová vysílání se přidají, jakmile je program získá.</string>
+</resources>

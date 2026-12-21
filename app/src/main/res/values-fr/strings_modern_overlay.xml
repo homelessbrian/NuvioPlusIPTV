@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Gauche : groupes · Droite : détails et programme</string>
+    <string name="mov_hint_hold">Maintenir OK : plus</string>
+    <string name="mov_hint_details">Bas : programme complet · Haut : chaînes</string>
+</resources>

@@ -2,6 +2,7 @@ package com.nuvio.tv.livetv.data
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -90,5 +91,25 @@ class BackgroundWorkPlaybackTest {
         BackgroundWork.updatePlaybackRoute("sports")
         assertTrue(reading.isCancelled)
         assertFalse(attempted)
+    }
+
+    @Test fun `artwork prefetch yields to playback and releases its slot on cancellation`() = runBlocking {
+        BackgroundWork.updatePlaybackRoute("player/movie")
+        var loaded = false
+        BackgroundWork.prefetchArtworkWhenIdle { loaded = true }
+        assertFalse(loaded)
+
+        BackgroundWork.updatePlaybackRoute("home")
+        val active = async(start = CoroutineStart.UNDISPATCHED) {
+            BackgroundWork.prefetchArtworkWhenIdle { awaitCancellation() }
+        }
+        try {
+            BackgroundWork.prefetchArtworkWhenIdle { loaded = true }
+            assertFalse(loaded)
+        } finally {
+            active.cancelAndJoin()
+        }
+        BackgroundWork.prefetchArtworkWhenIdle { loaded = true }
+        assertTrue(loaded)
     }
 }

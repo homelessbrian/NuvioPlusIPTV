@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">番組表ツール</string>
+    <string name="mui_guide_previous_day">番組表の前日</string>
+    <string name="mui_guide_next_day">番組表の翌日</string>
+    <string name="mui_guide_replay_unavailable">このチャンネルではその番組を再生できません</string>
+    <string name="mui_shorter_recording">録画を短く</string>
+    <string name="mui_longer_recording">録画を長く</string>
+</resources>

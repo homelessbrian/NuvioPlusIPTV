@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">一番上へ移動</string>
+    <string name="mui_move_to_bottom">一番下へ移動</string>
+    <string name="mui_checklist_keys">左: なし · 右: すべて · 戻る: 保存</string>
+    <string name="mui_cups">カップ戦</string>
+    <string name="mui_highlights_recaps">ハイライトとまとめ</string>
+    <string name="mui_league_hold_ok">リーグでOKを長押しするとオプション</string>
+    <string name="mui_where_to_watch">視聴できる場所</string>
+    <string name="mui_trailers_highlights">予告編とハイライト</string>
+    <string name="mui_no_ufc_events">UFCのイベントはまだありません。</string>
+    <string name="mui_no_video_event">このイベントの動画はまだありません</string>
+    <string name="mui_none_of_channels">まだこれを放送しているチャンネルはありません</string>
+    <string name="mui_top_bar">上部バー</string>
+    <string name="mui_top_bar_hint">OKでバーにボタンを追加・削除。バーのスポーツでOKを長押しすると移動できます。</string>
+    <string name="mui_remove_sport">スポーツを削除</string>
+    <string name="mui_remove_sport_hint">上部バーから外します。スポーツボタンで戻せます。</string>
+    <string name="mui_remove_from_top_bar">上部バーから削除</string>
+    <string name="mui_unpin_league">%1$sの固定を解除</string>
+    <string name="mui_stop_following_league">%1$sのフォローをやめる</string>
+    <string name="mui_pin_league">%1$sを固定</string>
+    <string name="mui_league_off_hint">マイスポーツと順位表から外します</string>
+    <string name="mui_league_on_hint">マイスポーツと順位表に表示します</string>
+    <string name="mui_league_from_team">%1$sはフォロー中のチームによるものです</string>
+    <string name="mui_unfollow_team_hint">削除するにはチームのフォローをやめてください</string>
+    <string name="mui_no_league_matches">%1$sの試合はありません</string>
+    <string name="mui_league_unpinned">%1$sの固定を解除しました</string>
+    <string name="mui_league_pinned">%1$sを固定しました</string>
+    <string name="mui_league_removed">%1$sを削除しました</string>
+</resources>

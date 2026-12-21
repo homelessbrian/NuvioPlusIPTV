@@ -1,12 +1,14 @@
 package com.nuvio.tv.livetv.data
 
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.ui.ChannelKeyLookup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -31,8 +33,8 @@ class LiveTvChannelStore @Inject constructor(
     // Set up before [displayChannels]: that list starts being worked out on another thread as
     // soon as it is created, and used these while they were still unset (the app closed on
     // opening, now and then: "Null reference used for synchronization").
-    @Volatile private var cleanedFor: Pair<List<LiveChannel>, String>? = null
-    @Volatile private var cleanedCache: Map<String, String> = emptyMap()
+    private class Cleaned(val channels: List<LiveChannel>, val raw: String, val names: Map<String, String>)
+    @Volatile private var cleaned: Cleaned? = null
     // Channel name editor results by original name, for the current list of terms.
     private val memoLock = Any()
     @Volatile private var memoFor: String? = null
@@ -40,8 +42,8 @@ class LiveTvChannelStore @Inject constructor(
     private val memoFile by lazy { java.io.File(java.io.File(context.filesDir, "livetv"), "name_editor_cache.txt") }
     private var saveJob: kotlinx.coroutines.Job? = null
 
-    /** Channels with the user's renames and renumbering applied. */
-    val displayChannels: StateFlow<List<LiveChannel>> = combine(
+    /** Full list with renames and logos. Sports applies its own profile and parental checks. */
+    val allDisplayChannels: StateFlow<List<LiveChannel>> = combine(
         repository.channels,
         prefs.userState.displayChannelUserChanges(),
         prefs.settings.displayChannelSettingsChanges(),
@@ -51,7 +53,31 @@ class LiveTvChannelStore @Inject constructor(
             .distinctUntilChanged()
     ) { channels, user, s, epgLogos, preferEpg ->
         withPickedLogos(withLogos(named(channels, user, s), epgLogos, preferEpg), user.channelLogos)
-    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(BackgroundWork.channelIndexing).stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    val displayChannels = allDisplayChannels.forLiveTv(prefs.playlists)
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    private val channelKeys = ChannelKeyLookup<LiveChannel> { it.key }
+
+    init {
+        scope.launch {
+            PlaybackMemory.compact.collect { compact ->
+                if (compact) synchronized(memoLock) {
+                    cleaned = null
+                    memoFor = null
+                    memo = java.util.concurrent.ConcurrentHashMap()
+                }
+            }
+        }
+        scope.launch { displayChannels.collectLatest { channelKeys.update(it, BackgroundWork.channelIndexing) } }
+    }
+
+    internal fun displayedChannel(key: String, last: Boolean = false): LiveChannel? =
+        displayedChannel(key, displayChannels.value, last)
+
+    internal fun displayedChannel(key: String, channels: List<LiveChannel>, last: Boolean = false): LiveChannel? =
+        channelKeys.find(channels, key, last)
 
     /**
      * Each playlist's logo choice: "Prefer logos from playlist" keeps the playlist's own (the
@@ -82,7 +108,8 @@ class LiveTvChannelStore @Inject constructor(
         // Channel name editor: prefixes/suffixes removed from names you haven't renamed yourself.
         val terms = com.nuvio.tv.livetv.model.ChannelNameEditor.terms(s.nameRemovals)
         val cleaned = cleanedNames(channels, s.nameRemovals, terms)
-        if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty() && user.groupNames.isEmpty() && terms.isEmpty()) channels
+        val auto = s.cleanChannelNames
+        if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty() && user.groupNames.isEmpty() && terms.isEmpty() && !auto) channels
         else {
             // Renames and numbers are saved against the channel's key (playlist + tvg-id + name).
             // Providers often change channel names (event titles, "HD"/"ᴴᴰ" tags, status
@@ -90,7 +117,8 @@ class LiveTvChannelStore @Inject constructor(
             // channel has one, which stays the same when the name changes.
             // Only saved entries whose exact channel no longer exists are carried over, so two
             // channels sharing a tvg-id (ESPN and ESPN HD) never pick up each other's rename.
-            val currentKeys = channels.mapTo(HashSet()) { it.key }
+            val currentKeys = if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty()) emptySet()
+                else channels.mapTo(HashSet()) { it.key }
             // A copy's own rename/number (saved under its spot tag) must never leak onto the
             // original through this carry-over: copies get theirs when their group is built.
             val namesById = stableIndex(user.channelNames.filterKeys {
@@ -108,9 +136,10 @@ class LiveTvChannelStore @Inject constructor(
                     }
                 } else emptyMap()
             channels.map { c ->
-                val id = stableId(c.key)
+                val id = if (namesById.isEmpty() && numbersById.isEmpty()) null else stableId(c.key)
                 val name = user.channelNames[c.key] ?: id?.let { namesById[it] }
-                    ?: cleaned[c.key] ?: c.name
+                    ?: cleaned[c.key]?.let { if (auto) com.nuvio.tv.livetv.model.ChannelNameEditor.autoClean(it) else it }
+                    ?: (if (auto) com.nuvio.tv.livetv.model.ChannelNameEditor.autoClean(c.name) else c.name)
                 val number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number
                 val group = user.groupNames[c.groupId] ?: cleanedGroups[c.group] ?: c.group
                 // Only channels that actually change are copied: the rest stay the same objects as
@@ -126,30 +155,40 @@ class LiveTvChannelStore @Inject constructor(
 
     private fun cleanedNames(channels: List<LiveChannel>, raw: String, terms: List<String>): Map<String, String> {
         if (terms.isEmpty()) return emptyMap()
-        val key = cleanedFor
-        if (key != null && key.first === channels && key.second == raw) return cleanedCache
+        cleaned?.let { if (it.channels === channels && it.raw == raw) return it.names }
         // Each name is only worked out once: the results are kept by name (in memory and on
         // disk), so starting the app or a playlist update only cleans names it hasn't seen.
         // Prefixes the playlist puts on with only a space ("USA ESPN"): worked out per playlist.
         val spaced = channels.groupBy { it.key.substringBefore('|') }.mapValues { (_, list) ->
             com.nuvio.tv.livetv.model.ChannelNameEditor.spacePrefixes(list.map { it.name }, terms)
         }
+        val memoPrefixes = spaced.mapValues { (_, terms) ->
+            if (terms.isEmpty()) "" else terms.sorted().joinToString(",") + "\u0001"
+        }
         val memoKey = raw + "|spaced:" + spaced.values.flatten().toSortedSet().joinToString(",")
         val memo = nameMemo(memoKey)
         var added = false
         val out = HashMap<String, String>(channels.size)
         channels.forEach { c ->
-            val sp = spaced[c.key.substringBefore('|')].orEmpty()
-            val memoName = if (sp.isEmpty()) c.name else sp.sorted().joinToString(",") + "\u0001" + c.name
+            val playlist = c.key.substringBefore('|')
+            val sp = spaced.getValue(playlist)
+            val prefix = memoPrefixes.getValue(playlist)
+            val memoName = if (prefix.isEmpty()) c.name else prefix + c.name
             val n = memo[memoName] ?: com.nuvio.tv.livetv.model.ChannelNameEditor.clean(c.name, terms, sp).also {
                 memo[memoName] = it
                 added = true
             }
             if (n != c.name) out[c.key] = n
         }
-        cleanedCache = out
-        cleanedFor = channels to raw
-        if (added) saveMemo(memoKey, channels)
+        synchronized(memoLock) {
+            if (!PlaybackMemory.compact.value) {
+                cleaned = Cleaned(channels, raw, out)
+                if (added) saveMemo(memoKey, channels)
+            } else if (this.memo === memo) {
+                memoFor = null
+                this.memo = java.util.concurrent.ConcurrentHashMap()
+            }
+        }
         return out
     }
 
@@ -172,8 +211,10 @@ class LiveTvChannelStore @Inject constructor(
                 }
             }
         }
-        memo = fresh
-        memoFor = raw
+        if (!PlaybackMemory.compact.value) {
+            memo = fresh
+            memoFor = raw
+        }
         fresh
     }
 

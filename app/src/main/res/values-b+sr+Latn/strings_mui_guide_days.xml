@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Alatke vodiča</string>
+    <string name="mui_guide_previous_day">Prethodni dan vodiča</string>
+    <string name="mui_guide_next_day">Sledeći dan vodiča</string>
+    <string name="mui_guide_replay_unavailable">Ovaj kanal ne može ponovo da pusti to</string>
+    <string name="mui_shorter_recording">Kraće snimanje</string>
+    <string name="mui_longer_recording">Duže snimanje</string>
+</resources>

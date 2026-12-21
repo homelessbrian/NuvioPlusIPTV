@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Rekam performa layar selama 5 menit</string>
     <string name="iptv_settings_support_capture_stop">Hentikan perekaman performa</string>
     <string name="iptv_settings_support_capture_hint">Tutup laporan ini dan gunakan Panduan, Olahraga, atau Multiview. Buka lagi untuk melihat pengukuran frame dan macet. Perekaman berhenti saat aplikasi di latar belakang.</string>
+    <string name="iptv_poster_diag_no_addons">Tidak ada add-on yang terpasang dan aktif, jadi tidak ada yang bisa dicari.</string>
+    <string name="iptv_poster_diag_no_searchable">Tidak satu pun dari %1$d add-on-mu yang punya katalog film atau serial yang bisa dicari. Poster berasal dari pencarian add-on (Cinemeta, TMDB, AIOMetadata, dan sejenisnya).</string>
+    <string name="iptv_poster_diag_searching">Mencari \"%1$s\" di %2$d katalog (menampilkan hingga %3$d per jenis):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">waktu habis</string>
+    <string name="iptv_poster_diag_error">kesalahan: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">tidak ada jawaban</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d hasil, tidak ada judul yang cocok persis</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d hasil, cocok dengan \"%2$s\" tapi tidak ada posternya</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d hasil, cocok dengan \"%2$s\" dan ada posternya ✓</string>
 </resources>

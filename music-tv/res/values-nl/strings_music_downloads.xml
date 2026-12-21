@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music downloads saved as files (Music › Local, Save songs to). -->
+<resources>
+    <string name="music_dl_save_songs_to">Nummers opslaan in</string>
+    <string name="music_dl_save_songs_hint">Waar gedownloade nummers heen gaan. Zonder eigen map gaan ze bij je andere downloads.</string>
+    <string name="music_dl_downloaded">Gedownload</string>
+    <string name="music_dl_downloading_pct">Downloaden %1$d%%</string>
+    <string name="music_dl_on_this_tv">Op deze tv</string>
+    <string name="music_dl_remove_album">Verwijdert de %1$d gedownloade nummers van %2$s.</string>
+    <string name="music_dl_local_subtitle">Nummers die je hebt gedownload en muziek op deze tv en USB-sticks</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d nummer</item>
+        <item quantity="other">%d nummers</item>
+    </plurals>
+</resources>

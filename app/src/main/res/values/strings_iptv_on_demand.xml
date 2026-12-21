@@ -120,6 +120,9 @@
     <string name="iptv_od_err_switch_profile">Switch back to the original profile.</string>
     <string name="iptv_od_err_restart">Could not restart the download.</string>
     <string name="iptv_od_err_canceled">Download canceled.</string>
+    <string name="iptv_od_err_link">The source returned HTTP %1$d. Choose the source again to get a new link.</string>
+    <string name="iptv_od_err_transfer">The connection was interrupted. Retry the download or choose another source.</string>
+    <string name="iptv_od_err_write">Could not save the download. Check free space and reconnect the drive or network folder.</string>
     <string name="iptv_od_err_interrupted">Transfer interrupted. Check the connection, free space, and drive, then retry.</string>
     <string name="iptv_od_err_changed">The profile or download changed. Retry from the original profile.</string>
     <string name="iptv_od_err_file_changed">The saved file has changed on the drive.</string>
@@ -197,4 +200,15 @@
     <string name="iptv_od_not_connected">Not connected · plug in %1$s</string>
     <string name="stream_notice_addons_retrying">Add-ons didn\'t answer, so only On Demand is listed. Trying them again…</string>
     <string name="stream_notice_addons_failed">Add-ons didn\'t answer, so only On Demand is listed. Press Refresh to try again.</string>
+    <string name="iptv_ondemand_adding_genres">Adding genres… %1$,d to go</string>
+    <string name="iptv_ondemand_other_category">Other</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standard</string>
+    <string name="iptv_ondemand_episode_number">Episode %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Your provider has this title more than once.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+<string name="iptv_od_dl_cant_open_folder">Couldn\'t open the download folder.</string>
 </resources>

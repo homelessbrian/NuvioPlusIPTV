@@ -55,6 +55,18 @@ internal class GuideDayLabels(private val locale: Locale, private val zone: Zone
 
     fun twoLineDate(ms: Long): String = "${weekday.format(Date(ms))}\n${monthDay.format(Date(ms))}"
 
+    /** True when [ms] is yesterday, today or tomorrow, which [label] gives as a word. */
+    fun isNearDay(ms: Long, now: Long): Boolean = kotlin.math.abs(localDay(ms) - localDay(now)) <= 1L
+
+    /** The date without its day name (e.g. "Dec 16"). */
+    fun monthDayOnly(ms: Long): String = monthDay.format(Date(ms))
+
+    /** The tag at midnight: "TODAY" / "YESTERDAY" for those days, otherwise as [midnightBadge]. */
+    fun midnightTag(ms: Long, now: Long): String = when (localDay(ms) - localDay(now)) {
+        0L, -1L -> label(ms, now).uppercase(locale)
+        else -> midnightBadge(ms, now)
+    }
+
     fun dayClock(ms: Long, now: Long, use24h: Boolean): String {
         val time = formatClock(ms, use24h)
         return if (localDay(ms) == localDay(now)) time else "${weekday.format(Date(ms))} $time"

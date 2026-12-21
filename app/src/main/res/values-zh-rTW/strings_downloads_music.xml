@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">音樂</string>
+    <string name="dl_music_singles">單曲</string>
+    <string name="dl_music_album">專輯</string>
+    <string name="dl_music_songs_label">歌曲</string>
+    <string name="dl_music_saved_of">已儲存 %1$d / %2$d 首</string>
+    <string name="dl_music_download_rest">下載其餘歌曲（%d）</string>
+    <string name="dl_music_shuffle">隨機播放</string>
+    <string name="dl_music_downloading">正在下載歌曲 · %d</string>
+    <string name="dl_music_hint">灰色歌曲尚未儲存 · 在灰色歌曲上按 OK 即可下載 · 在歌曲上長按 OK 查看更多</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="other">%d 首歌曲</item>
+    </plurals>
+</resources>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">রিপ্লে</string>
+    <string name="msp_tab_info">তথ্য</string>
+    <string name="msp_in_the_table" formatted="true">টেবিলে %1$s · %2$s</string>
+    <string name="msp_auto_switch">স্বয়ংক্রিয় বদল</string>
+    <string name="msp_auto_switch_on">স্বয়ংক্রিয় বদল চালু</string>
+    <string name="msp_recording_set">রেকর্ডিং ঠিক করা হয়েছে</string>
+    <string name="msp_score_alerts">স্কোর সতর্কতা</string>
+    <string name="msp_score_alerts_on">স্কোর সতর্কতা চালু</string>
+    <string name="msp_pinned">পিন করা</string>
+    <string name="msp_follow_team" formatted="true">%1$s ফলো করুন</string>
+    <string name="msp_following_team" formatted="true">%1$s ফলো করছেন</string>
+    <string name="msp_sort_title">এই ম্যাচের চ্যানেল</string>
+    <string name="msp_sort_hint">নিজের ক্রমে সাজান বা আবার যাচাই করুন</string>
+    <string name="msp_channel_order">চ্যানেলের ক্রম</string>
+    <string name="msp_channel_order_hint">কোন প্লেলিস্ট, অ্যাড-অন ও মান আগে আসবে</string>
+    <string name="msp_recheck_hint">প্রতিটি চ্যানেল চলছে কিনা আবার যাচাই করে</string>
+    <string name="msp_best_first">সেরাগুলো আগে</string>
+    <string name="msp_your_order">আপনার ক্রম</string>
+    <string name="msp_sort_recheck">সাজান · আবার যাচাই</string>
+    <string name="msp_watch_it_again">আবার দেখুন</string>
+    <string name="msp_full_replay">পুরো ম্যাচ</string>
+    <string name="msp_catchup_from" formatted="true">%1$s ক্যাচ-আপ</string>
+    <string name="msp_condensed">সংক্ষিপ্ত ম্যাচ</string>
+    <string name="msp_recap">সারাংশ</string>
+    <string name="msp_highlights">হাইলাইটস</string>
+    <string name="msp_your_recording">আপনার রেকর্ডিং</string>
+    <string name="msp_recorded_on" formatted="true">রেকর্ড %1$s</string>
+    <string name="msp_tag_full">পুরো</string>
+    <string name="msp_tag_condensed">সংক্ষিপ্ত</string>
+    <string name="msp_tag_recap">সারাংশ</string>
+    <string name="msp_tag_highlights">হাইলাইটস</string>
+    <string name="msp_tag_play">ক্লিপ</string>
+    <string name="msp_tag_recorded">রেকর্ডেড</string>
+    <string name="msp_no_replays">আপনার প্লেলিস্টে আবার দেখার কিছু নেই। Nuvio Live Sports অ্যাড-অনে অনেক ম্যাচের রিপ্লে আছে।</string>
+    <string name="msp_get_nuvio_sports">Nuvio Live Sports নিন</string>
+    <string name="msp_whats_happened">কী ঘটেছে</string>
+    <string name="msp_goal">গোল</string>
+    <string name="msp_stats">পরিসংখ্যান</string>
+    <string name="msp_last_meeting" formatted="true">শেষ সাক্ষাৎ: %1$s</string>
+    <string name="msp_full_table">পুরো টেবিল</string>
+    <string name="msp_table_shaded">এই ম্যাচের দুই দল হাইলাইট করা</string>
+    <string name="msp_table_hint">পুরো টেবিলের জন্য নিচে · দুই দল হাইলাইট করা</string>
+    <string name="msp_kickoff">কিক-অফ</string>
+    <string name="msp_starts">শুরু</string>
+    <string name="msp_stadium">স্টেডিয়াম</string>
+    <string name="msp_referee">রেফারি</string>
+    <string name="msp_attendance">দর্শক</string>
+    <string name="msp_weather">আবহাওয়া</string>
+    <string name="msp_on_tv">টিভিতে</string>
+    <string name="msp_round">রাউন্ড</string>
+    <string name="msp_sports_settings">খেলার সেটিংস</string>
+    <string name="msp_now" formatted="true">এখন %1$s</string>
+    <string name="msp_next_at" formatted="true">পরে: %1$s, %2$s-এ</string>
+    <string name="msp_not_in_playlists">আপনার প্লেলিস্টে নেই · চ্যানেল বেছে নিতে OK</string>
+    <string name="msp_no_guide">এই চ্যানেলের গাইড নেই</string>
+    <string name="msp_ok_play_here">OK এখানে চালায় · আবার OK পুরো স্ক্রিন</string>
+    <string name="msp_ok_full_screen">OK পুরো স্ক্রিন</string>
+    <string name="msp_hold_ok_networks">OK ধরে রাখুন: অন্য কপি · চ্যানেল বাছুন · স্বয়ংক্রিয়</string>
+    <string name="msp_other_copies">অন্য কপি</string>
+    <string name="msp_back_to_automatic">আবার স্বয়ংক্রিয়</string>
+    <string name="msp_on_channel" formatted="true">%1$s-এ</string>
+    <string name="msp_league_table" formatted="true">%1$s টেবিল</string>
+    <string name="msp_your_teams_live_today">লাইভ ও আজ</string>
+</resources>

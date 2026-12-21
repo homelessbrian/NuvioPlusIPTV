@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mmv_playing_in_pane">पैन %1$d में चल रहा है</string>
+    <string name="mmv_game_playing_in_pane">पैन %1$d में चल रहा है</string>
+    <string name="mmv_best_stream">सबसे अच्छा: %1$s</string>
+    <string name="mmv_best_streams">सबसे अच्छा: %1$s · स्ट्रीम: %2$d</string>
+    <string name="mmv_no_channel">कोई मिलान वाला चैनल नहीं</string>
+</resources>

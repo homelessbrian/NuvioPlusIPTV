@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Posledný kanál</string>
+    <string name="mpb_all_live_settings">Všetky nastavenia živej TV</string>
+    <string name="mpb_hide_confirm_title">Skryť %1$s?</string>
+    <string name="mpb_hide_confirm_body">Zmizne zo sprievodcu a zo zoznamov kanálov a začne hrať ďalší kanál. Ak ho chcete vrátiť, podržte OK na ľubovoľnom kanáli a vyberte Spravovať viditeľnosť.</string>
+    <string name="mpb_keep_it">Ponechať</string>
+    <string name="mui_new_group_first_channel">„%1$s“ bude jej prvým kanálom.</string>
+    <string name="mui_schedule_hint">Vyberte čas, raz alebo opakovane</string>
+    <string name="mui_copy_several_hint">Vyberte skupinu a potom označte kanály</string>
+</resources>

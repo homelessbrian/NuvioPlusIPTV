@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Herunterladen</string>
+    <string name="nutube_downloaded">Heruntergeladen</string>
+    <string name="nutube_dl_where_shown">Gespeichert unter Downloads › Videos</string>
+    <string name="nutube_dl_saved">In Downloads gespeichert</string>
+    <string name="nutube_dl_in_progress">Wird heruntergeladen…</string>
+    <string name="nutube_dl_finding">Qualitäten werden gesucht…</string>
+    <string name="nutube_dl_save_to">Speichern unter</string>
+    <string name="nutube_dl_save_videos_to">YouTube-Videos speichern unter</string>
+    <string name="nutube_dl_save_videos_hint">Wohin NuTube-Downloads gehen. Ohne eigenen Ordner landen sie bei deinen anderen Downloads.</string>
+    <string name="nutube_dl_same_as_downloads">Wie andere Downloads</string>
+    <string name="nutube_dl_same_as_downloads_in">Wie andere Downloads (%1$s)</string>
+    <string name="nutube_dl_own_folder">Ein eigener Ordner</string>
+    <string name="nutube_dl_downloads">Downloads</string>
+    <string name="nutube_dl_not_chosen">Noch nicht gewählt</string>
+    <string name="nutube_dl_save_downloads_to">Downloads speichern unter</string>
+    <string name="nutube_dl_videos">Videos</string>
+    <string name="nutube_dl_none_saved">Noch keine Videos heruntergeladen. Nutze „Herunterladen“ im NuTube-Player.</string>
+    <string name="nutube_dl_watched">%1$d%% angesehen</string>
+    <string name="nutube_dl_resume">Fortsetzen</string>
+    <string name="nutube_dl_play_from_start">Von vorne abspielen</string>
+    <string name="nutube_dl_open_channel">Kanal öffnen</string>
+    <string name="nutube_dl_err_expired">Der Download-Link dieses Videos ist abgelaufen. Öffne es in NuTube und wähle erneut „Herunterladen“.</string>
+    <string name="nutube_dl_err_sound">Dieses Video hat keine Tonspur zum Speichern.</string>
+    <string name="nutube_dl_err_live">Livestreams können nicht heruntergeladen werden.</string>
+    <string name="nutube_dl_err_none">Dieses Video kann nicht heruntergeladen werden.</string>
+</resources>

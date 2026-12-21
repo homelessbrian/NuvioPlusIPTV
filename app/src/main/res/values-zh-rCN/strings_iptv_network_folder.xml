@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">为同一共享文件夹切换地址。</string>
     <string name="iptv_network_location_home">首页</string>
     <string name="iptv_network_location_away">外出</string>
+    <string name="iptv_network_auth_failed">%1$s 的用户名或密码错误</string>
+    <string name="iptv_network_account_disabled">该账号在 %1$s 上已关闭</string>
+    <string name="iptv_network_password_expired">该账号的密码在 %1$s 上已过期</string>
+    <string name="iptv_network_no_share">%2$s 上没有名为“%1$s”的共享文件夹</string>
+    <string name="iptv_network_access_denied">无法保存到该文件夹。请为此用户以“读取 / 写入”共享它</string>
+    <string name="iptv_network_folder_not_found">该文件夹不存在，也无法创建</string>
+    <string name="iptv_network_disk_full">网络文件夹已满</string>
+    <string name="iptv_network_smb_unsupported">%1$s 不允许此操作。请确保已开启 SMB 2 或 3 文件共享</string>
+    <string name="iptv_network_said_no">%1$s 拒绝了（%2$s）</string>
+    <string name="iptv_network_host_not_found">找不到“%1$s”。请改用电脑的 IP 地址（例如 192.168.1.20）</string>
+    <string name="iptv_network_unreachable">无法连接 %1$s。请检查它是否已开机、是否在同一网络上，以及文件共享是否已开启</string>
+    <string name="iptv_network_timeout">%1$s 没有及时回应。请检查它是否已唤醒并在同一网络上</string>
+    <string name="iptv_network_smb1_only">%1$s 只提供旧版文件共享（SMB 1）。请在它上面开启 SMB 2 或 3</string>
+    <string name="iptv_network_failed">网络文件夹无法使用（%1$s）</string>
+    <string name="iptv_network_failed_no_detail">网络文件夹无法使用</string>
+    <string name="iptv_network_share_not_found">%2$s 上的“%1$s”不是共享文件夹</string>
+    <string name="iptv_network_test_save_failed">无法在那里完整保存测试文件</string>
 </resources>

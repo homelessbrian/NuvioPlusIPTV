@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">नेटवर्क फ़ोल्डर हटाएँ</string>
     <string name="iptv_place_network_remove_note">सेटअप से पहले जैसा था वैसा वापस</string>
     <string name="iptv_place_network_remove_message">यह टीवी %1$s का उपयोग बंद कर देगा। वहाँ पहले से सहेजी गई रिकॉर्डिंग उस पर रहती हैं और हटाई नहीं जातीं।</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio डाउनलोड</string>
+    <string name="iptv_drive_folder_save_downloads_here">डाउनलोड यहाँ सहेजें</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">डाउनलोड के लिए ड्राइव और फ़ोल्डर चुनें।</string>
 </resources>

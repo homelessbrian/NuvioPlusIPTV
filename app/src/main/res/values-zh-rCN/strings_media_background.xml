@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_music_background_play">后台播放</string>
+    <string name="media_music_background_play_hint">返回主屏幕后继续播放音乐。</string>
+</resources>

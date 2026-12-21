@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Kjo video nuk u hap dot për miniaturat</string>
     <string name="iptv_thumbs_msg_catchup_stream">S\'ka miniatura për këtë transmetim catch-up</string>
     <string name="iptv_thumbs_msg_one_decoder">S\'ka miniatura: këtij televizori i duhet dekoderi i tij i vetëm i videos për videon</string>
+    <string name="iptv_thumbs_msg_4k_off">Miniaturat 4K fikur te cilësimet</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Miniaturat e kërkimit u ndalën për ta mbajtur luajtjen të qetë (memorie e ulët)</string>
+    <string name="iptv_thumbs_msg_youtube">Nuk ka miniatura për videot e YouTube</string>
 </resources>

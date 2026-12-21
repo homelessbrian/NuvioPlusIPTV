@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">সবকিছু</string>
+    <string name="muisearch_settings_title">অনুসন্ধান সেটিংস</string>
+    <string name="muisearch_opens_guide">গাইড থেকে অনুসন্ধান খোলে</string>
+    <string name="muisearch_opens_on_demand">অন ডিমান্ড থেকে অনুসন্ধান খোলে</string>
+    <string name="muisearch_include_catalog">সিনেমা ও শো অন্তর্ভুক্ত করুন</string>
+    <string name="muisearch_results_look">লাইভ টিভি ফলাফলের চেহারা</string>
+    <string name="muisearch_results">ফলাফল</string>
+</resources>

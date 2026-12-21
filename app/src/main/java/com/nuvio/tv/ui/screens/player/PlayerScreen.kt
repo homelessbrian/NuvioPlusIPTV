@@ -255,6 +255,7 @@ fun PlayerScreen(
     val progressBarFocusRequester = remember { FocusRequester() }
     val episodesFocusRequester = remember { FocusRequester() }
     val chaptersFocusRequester = remember { FocusRequester() }
+    val subtitleSyncFocusRequester = remember { FocusRequester() }
     val streamsFocusRequester = remember { FocusRequester() }
     val sourceStreamsFocusRequester = remember { FocusRequester() }
     val skipIntroFocusRequester = remember { FocusRequester() }
@@ -263,7 +264,8 @@ fun PlayerScreen(
     val postPlayRecommendationPlayerWindowFocusRequester = remember { FocusRequester() }
     var skipButtonActuallyVisible by remember { mutableStateOf(false) }
     var restoreStreamInfoFocus by remember { mutableStateOf(false) }
-    var focusPlayAfterMoreBack by remember { mutableStateOf(false) }
+    val controlFocus = remember { PlayerControlFocus() }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var hideControlsAfterStreamInfo by remember { mutableStateOf(false) }
     val nextEpisodeFocusRequester = remember { FocusRequester() }
     var subtitleDelayFocusTarget by remember { mutableStateOf(SubtitleDelayFocusTarget.SLIDER) }
@@ -368,6 +370,19 @@ fun PlayerScreen(
         }
     }
 
+    fun closeMoreFromBack() {
+        // Android can dispatch its Back callback between the remote down and up.
+        // The outstanding release still belongs to More, not the player underneath.
+        controlFocus.reset(preserveMenuBack = true)
+        // Both buttons are still attached. Move before the closing animation
+        // so a rapid Right starts at Play and cannot reach the seek bar.
+        if (runCatching { playPauseFocusRequester.requestFocus() }.getOrDefault(false)) {
+            controlFocus.awaitingFocus = false
+            controlFocus.keepToggle = true
+        }
+        viewModel.onEvent(PlayerEvent.OnDismissMoreDialog)
+    }
+
     val handleBackPress = handleBackPress@{
         if (externalHandoffInProgress) return@handleBackPress
         if (postPlayRecommendationState.canReturnToPlayer && !uiState.playbackEnded) {
@@ -379,6 +394,8 @@ fun PlayerScreen(
             returnToDetailsFromEndPrompt()
         } else if (uiState.error != null) {
             exitPlayerFromError()
+        } else if (uiState.subtitleSyncPanel != null && uiState.showSubtitleOverlay) {
+            viewModel.onEvent(PlayerEvent.OnDismissSubtitleSyncPanel)
         } else if (uiState.showAudioOverlay || uiState.showSubtitleOverlay) {
             viewModel.onEvent(PlayerEvent.OnDismissTransientOverlay)
         } else if (uiState.showStreamInfoOverlay) {
@@ -393,8 +410,7 @@ fun PlayerScreen(
         } else if (uiState.showPauseOverlay) {
             viewModel.onEvent(PlayerEvent.OnDismissPauseOverlay)
         } else if (uiState.showMoreDialog) {
-            focusPlayAfterMoreBack = true
-            viewModel.onEvent(PlayerEvent.OnDismissMoreDialog)
+            closeMoreFromBack()
         } else if (uiState.showSubtitleTimingDialog) {
             viewModel.onEvent(PlayerEvent.OnDismissSubtitleTimingDialog)
         } else if (uiState.showSubtitleDelayOverlay) {
@@ -451,7 +467,7 @@ fun PlayerScreen(
         defaults = { RemoteHostDefaults.movie(hasChapters = uiState.chapters.isNotEmpty(), isLive = uiState.isLive) },
         onNativeCancel = viewModel::cancelRemoteNativeGesture,
         canRemapButton = {
-            RemoteHostDefaults.canRemapMovieButton(it, controlsOwnNavigation = uiState.showControls || skipButtonActuallyVisible)
+            RemoteHostDefaults.canRemapMovieButton(it, controlsOwnNavigation = viewModel.uiState.value.showControls || skipButtonActuallyVisible)
         }
     ) { action ->
         fun unavailable() = android.widget.Toast.makeText(
@@ -650,20 +666,8 @@ fun PlayerScreen(
         if (shouldConfirmNextEpisodeOnEnd || postPlayRecommendationState.isVisible) return@LaunchedEffect
         if (uiState.error != null) return@LaunchedEffect
         if (uiState.showPartyPanel) return@LaunchedEffect
-        if (uiState.showControls && !uiState.showEpisodesPanel && !uiState.showSourcesPanel && !uiState.showChaptersPanel &&
-            !uiState.showAudioOverlay && !uiState.showSubtitleOverlay &&
-            !uiState.showSubtitleStylePanel && !uiState.showSubtitleDelayOverlay &&
-            !uiState.showSubtitleTimingDialog &&
-            !(uiState.showSpeedDialog || uiState.showDiscTitlesDialog)
-        ) {
-            // Wait for AnimatedVisibility animation to complete before focusing play/pause button
-            kotlinx.coroutines.delay(250)
-            try {
-                playPauseFocusRequester.requestFocus()
-            } catch (e: Exception) {
-                // Focus requester may not be ready yet
-            }
-        } else if (!uiState.showControls) {
+        if (!uiState.showControls) {
+            controlFocus.reset()
             // When controls are hidden, let skip intro button take focus if visible
             val skipVisible = uiState.activeSkipInterval != null && !uiState.skipIntervalDismissed
             val nextEpisodeVisible = uiState.postPlayMode is PostPlayMode.AutoPlay
@@ -678,10 +682,10 @@ fun PlayerScreen(
         }
     }
 
-    // Initial focus on container - the LaunchedEffect above will handle focusing controls
+    // Keep native remote and Escape events routed while loading has no buttons.
     LaunchedEffect(Unit) {
-        if (uiState.error == null) {
-            containerFocusRequester.requestFocus()
+        if (uiState.error == null && uiState.showLoadingOverlay && uiState.showControls) {
+            runCatching { containerFocusRequester.requestFocus() }
         }
     }
     LaunchedEffect(uiState.showSubtitleDelayOverlay) {
@@ -692,26 +696,6 @@ fun PlayerScreen(
             subtitleTimingConsumeNextConfirmKeyUp = false
         }
     }
-    LaunchedEffect(uiState.showStreamInfoOverlay, uiState.showControls, uiState.showMoreDialog) {
-        if (!uiState.showStreamInfoOverlay && uiState.showControls && uiState.showMoreDialog && restoreStreamInfoFocus) {
-            delay(250)
-            runCatching { streamInfoFocusRequester.requestFocus() }
-            restoreStreamInfoFocus = false
-        }
-    }
-    val moreDialogOpen by rememberUpdatedState(uiState.showMoreDialog)
-    val controlsVisibleForMoreBack by rememberUpdatedState(uiState.showControls)
-    val playerHasError by rememberUpdatedState(uiState.error != null)
-    LaunchedEffect(focusPlayAfterMoreBack) {
-        if (!focusPlayAfterMoreBack) return@LaunchedEffect
-        runCatching { playPauseFocusRequester.requestFocus() }
-        delay(200)
-        if (!moreDialogOpen && controlsVisibleForMoreBack && !playerHasError) {
-            playPauseFocusRequester.requestFocusAfterFrames(frames = 0)
-        }
-        focusPlayAfterMoreBack = false
-    }
-
     val transparentLetterbox = uiState.transparentLetterbox &&
         uiState.internalPlayerEngine != InternalPlayerEngine.MVP_PLAYER
     DisposableEffect(transparentLetterbox) {
@@ -733,6 +717,23 @@ fun PlayerScreen(
             .focusRequester(containerFocusRequester)
             .focusable(enabled = uiState.error == null)
             .onPreviewKeyEvent { keyEvent ->
+                // Pause and More/Back update the controller before Compose can
+                // attach the buttons. An outgoing seek bar must not see this press.
+                val arrow = keyEvent.nativeKeyEvent
+                if (arrow.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || arrow.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    if (arrow.action == KeyEvent.ACTION_UP && controlFocus.releaseArrow(arrow.keyCode)) {
+                        return@onPreviewKeyEvent true
+                    }
+                    if (arrow.action == KeyEvent.ACTION_DOWN && controlFocus.awaitingFocus) {
+                        val current = viewModel.uiState.value
+                        if (current.controlsVisible(postPlayRecommendationState.isVisible) &&
+                            !current.showMoreDialog && !current.showSubtitleTimingDialog && !shouldConfirmNextEpisodeOnEnd &&
+                            !(skipButtonActuallyVisible && current.postPlayMode is PostPlayMode.AutoPlay)) {
+                            controlFocus.queue(arrow.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT, arrow.keyCode)
+                            return@onPreviewKeyEvent true
+                        }
+                    }
+                }
                 // Consume the confirm KEY_UP that opened the subtitle timing dialog before
                 // the newly focused "Sync" button can treat it as a second click. Preview
                 // is required: after open, focus moves into the dialog so onKeyEvent on
@@ -754,9 +755,20 @@ fun PlayerScreen(
                     (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK && !postPlayHandlesBack)
                 ) {
                     return@onPreviewKeyEvent when (keyEvent.nativeKeyEvent.action) {
-                        KeyEvent.ACTION_DOWN -> true
+                        KeyEvent.ACTION_DOWN -> {
+                            val current = viewModel.uiState.value
+                            if (current.showMoreDialog && current.controlsVisible(postPlayRecommendationState.isVisible) &&
+                                !current.showSubtitleTimingDialog && !shouldConfirmNextEpisodeOnEnd) {
+                                controlFocus.beginMenuBack(keyEvent.nativeKeyEvent.keyCode)
+                            }
+                            true
+                        }
                         KeyEvent.ACTION_UP -> {
-                            handleBackPress()
+                            if (controlFocus.finishMenuBack(keyEvent.nativeKeyEvent.keyCode)) {
+                                if (viewModel.uiState.value.showMoreDialog) closeMoreFromBack()
+                            } else {
+                                handleBackPress()
+                            }
                             true
                         }
                         else -> true
@@ -933,7 +945,7 @@ fun PlayerScreen(
                     when (keyEvent.nativeKeyEvent.keyCode) {
                         KeyEvent.KEYCODE_DPAD_LEFT,
                         KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                            if (!uiState.showControls) {
+                            if (!uiState.showControls && !viewModel.uiState.value.showControls) {
                                 viewModel.onEvent(PlayerEvent.OnCommitPreviewSeek)
                                 return@onKeyEvent true
                             }
@@ -1152,19 +1164,7 @@ fun PlayerScreen(
             !uiState.showSubtitleDelayOverlay && !uiState.showSubtitleTimingDialog &&
             !uiState.showMoreDialog &&
             !uiState.isLive
-        val playerControlsVisible = uiState.showControls && uiState.error == null &&
-            !uiState.showLoadingOverlay && !uiState.showPauseOverlay &&
-            !uiState.showStreamInfoOverlay &&
-            !uiState.showSubtitleStylePanel &&
-            !uiState.showSubtitleDelayOverlay &&
-            !uiState.showEpisodesPanel &&
-            !uiState.showSourcesPanel && !uiState.showChaptersPanel &&
-            !uiState.showPartyPanel &&
-            !uiState.showAudioOverlay &&
-            !uiState.showSubtitleOverlay &&
-            !(uiState.showSpeedDialog || uiState.showDiscTitlesDialog) &&
-            !postPlayRecommendationState.isVisible &&
-            uiState.postPlayMode !is PostPlayMode.StillWatching
+        val playerControlsVisible = uiState.controlsVisible(postPlayRecommendationState.isVisible)
         val latestPlayerControlsVisible by rememberUpdatedState(playerControlsVisible)
         LaunchedEffect(playerControlsVisible) {
             if (!playerControlsVisible) {
@@ -1701,6 +1701,39 @@ fun PlayerScreen(
             exit = fadeOut(animationSpec = tween(PLAYER_CONTROLS_FADE_DURATION_MS)),
             modifier = playerControlsDim
         ) {
+            // Inside AnimatedVisibility the buttons are attached. The visual fade
+            // continues independently of D-pad readiness, including on panel return.
+            val ready = playerControlsVisible && !uiState.showSubtitleTimingDialog && !shouldConfirmNextEpisodeOnEnd
+            LaunchedEffect(ready, uiState.showMoreDialog) {
+                if (!ready) return@LaunchedEffect
+                val target = when {
+                    uiState.showMoreDialog && restoreStreamInfoFocus -> streamInfoFocusRequester
+                    uiState.showMoreDialog && !controlFocus.awaitingFocus -> return@LaunchedEffect
+                    controlFocus.consumeToggle() -> return@LaunchedEffect
+                    else -> playPauseFocusRequester
+                }
+                restoreStreamInfoFocus = false
+                val before = controlFocus.moves
+                repeat(4) { attempt ->
+                    if (controlFocus.moves != before) return@LaunchedEffect
+                    if (runCatching { target.requestFocus() }.getOrDefault(false)) {
+                        controlFocus.awaitingFocus = false
+                        val pending = controlFocus.takeDirection()
+                        if (pending != null && target === playPauseFocusRequester) {
+                            val direction = if (pending) androidx.compose.ui.focus.FocusDirection.Right
+                                else androidx.compose.ui.focus.FocusDirection.Left
+                            val atPlay = controlFocus.moves
+                            if (!focusManager.moveFocus(direction)) {
+                                androidx.compose.runtime.withFrameNanos { }
+                                if (atPlay == controlFocus.moves) focusManager.moveFocus(direction)
+                            }
+                        }
+                        return@LaunchedEffect
+                    }
+                    if (attempt < 3) androidx.compose.runtime.withFrameNanos { }
+                }
+                controlFocus.stopWaiting()
+            }
             val context = LocalContext.current
             PlayerControlsOverlay(
                 uiState = uiState,
@@ -1741,6 +1774,7 @@ fun PlayerScreen(
                 partyActive = partyState.party != null,
                 onShowAudioDialog = { viewModel.onEvent(PlayerEvent.OnShowAudioOverlay) },
                 onShowSubtitleDialog = { viewModel.onEvent(PlayerEvent.OnShowSubtitleOverlay) },
+                onToggleSubtitles = { viewModel.onEvent(PlayerEvent.OnToggleSubtitles) },
                 onShowSpeedDialog = { viewModel.onEvent(PlayerEvent.OnShowSpeedDialog) },
                 onShowDiscTitles = { viewModel.onEvent(PlayerEvent.OnShowDiscTitles) },
                 onToggleAspectRatio = {
@@ -1751,6 +1785,8 @@ fun PlayerScreen(
                 onReportPlaybackIssue = { viewModel.onEvent(PlayerEvent.OnReportPlaybackIssue) },
                 onToggleMoreActions = {
                     if (uiState.showMoreDialog) {
+                        // Closing via the toggle leaves focus there. Back returns to Play.
+                        controlFocus.keepToggle = true
                         viewModel.onEvent(PlayerEvent.OnDismissMoreDialog)
                     } else {
                         viewModel.onEvent(PlayerEvent.OnShowMoreDialog)
@@ -1784,6 +1820,8 @@ fun PlayerScreen(
                     viewModel.onEvent(PlayerEvent.OnShowStreamInfo)
                 },
                 onResetHideTimer = {
+                    controlFocus.awaitingFocus = false
+                    controlFocus.moves++
                     viewModel.scheduleHideControls()
                     viewModel.onUserInteraction()
                 },
@@ -2216,6 +2254,8 @@ fun PlayerScreen(
             onInternalTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(it)) },
             onAddonSubtitleSelected = { viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(it)) },
             onDisableSubtitles = { viewModel.onEvent(PlayerEvent.OnDisableSubtitles) },
+            isSyncPanelOpen = uiState.subtitleSyncPanel != null,
+            onOpenSyncPanel = { viewModel.onEvent(PlayerEvent.OnOpenSubtitleSyncPanel) },
             onEvent = { viewModel.onEvent(it) },
             onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissTransientOverlay) },
             modifier = Modifier
@@ -2223,6 +2263,33 @@ fun PlayerScreen(
                 .zIndex(2.6f)
                 .then(playerControlsDim)
         )
+
+        var lastSubtitleSyncPanel by remember { mutableStateOf<SubtitleSyncPanelState?>(null) }
+        uiState.subtitleSyncPanel?.let { lastSubtitleSyncPanel = it }
+        AnimatedVisibility(
+            visible = uiState.subtitleSyncPanel != null && uiState.showSubtitleOverlay && uiState.error == null,
+            enter = slideInHorizontally(animationSpec = tween(220), initialOffsetX = { it.towardEnd(isRtl) }),
+            exit = slideOutHorizontally(animationSpec = tween(220), targetOffsetX = { it.towardEnd(isRtl) }),
+            modifier = Modifier
+                .zIndex(2.7f)
+                .then(playerControlsDim)
+        ) {
+            val subtitleSyncTimeline by viewModel.playbackTimeline.collectAsState()
+            Box(modifier = Modifier.fillMaxSize()) {
+                lastSubtitleSyncPanel?.let { panel ->
+                    SubtitleSyncSidePanel(
+                        panel = panel,
+                        positionMs = subtitleSyncTimeline.currentPosition,
+                        userDelayMs = uiState.subtitleDelayMs,
+                        isOpen = uiState.subtitleSyncPanel != null,
+                        focusRequester = subtitleSyncFocusRequester,
+                        onAction = { viewModel.onEvent(PlayerEvent.OnApplySubtitleSyncAction(it)) },
+                        onClose = { viewModel.onEvent(PlayerEvent.OnDismissSubtitleSyncPanel) },
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
+                }
+            }
+        }
 
         PlayerOverlayScaffold(
             visible = uiState.showSubtitleTimingDialog &&
@@ -2891,6 +2958,7 @@ private fun PlayerControlsOverlay(
     partyActive: Boolean,
     onShowAudioDialog: () -> Unit,
     onShowSubtitleDialog: () -> Unit,
+    onToggleSubtitles: () -> Unit,
     onShowSpeedDialog: () -> Unit,
     onShowDiscTitles: () -> Unit,
     onToggleAspectRatio: () -> Unit,
@@ -3140,6 +3208,7 @@ private fun PlayerControlsOverlay(
                             iconPainter = customSubtitlePainter,
                             contentDescription = stringResource(R.string.cd_subtitles),
                             onClick = onShowSubtitleDialog,
+                            onLongClick = onToggleSubtitles,
                             upFocusRequester = progressUpTarget,
                             onDownKey = onHideControls,
                             onFocused = onResetHideTimer
@@ -3218,6 +3287,7 @@ private fun PlayerControlsOverlay(
                     val moreDialogRtl = isRtlLayout()
                     AnimatedVisibility(
                         visible = uiState.showMoreDialog,
+                        modifier = Modifier.focusProperties { if (!uiState.showMoreDialog) canFocus = false },
                         enter = slideInHorizontally(
                             animationSpec = tween(NuvioMotion.tokens.durations.fast),
                             initialOffsetX = { (it / 2).towardEnd(moreDialogRtl) }
@@ -3476,6 +3546,7 @@ private fun ControlButton(
     iconPainter: Painter? = null,
     contentDescription: String,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
     upFocusRequester: FocusRequester? = null,
     enabled: Boolean = true,
@@ -3487,6 +3558,7 @@ private fun ControlButton(
 
     IconButton(
         onClick = onClick,
+        onLongClick = onLongClick,
         enabled = enabled,
         modifier = Modifier
             .size(NuvioTheme.spacing.xxxl)

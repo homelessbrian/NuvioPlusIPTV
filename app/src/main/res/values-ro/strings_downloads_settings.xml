@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Descărcări</string>
+    <string name="dls_subtitle">Unde se salvează fiecare descărcare și la ce calitate</string>
+    <string name="dls_where">Unde se salvează</string>
+    <string name="dls_movies">Filme și seriale</string>
+    <string name="dls_movies_hint">La cerere, suplimente și debrid</string>
+    <string name="dls_videos">Videoclipuri NuTube</string>
+    <string name="dls_videos_hint">La fel ca Filme și seriale, dacă nu alegeți un dosar</string>
+    <string name="dls_music_hint">Fiecare album are dosarul său: Artist - Album</string>
+    <string name="dls_not_chosen">Încă neales</string>
+    <string name="dls_quality">Calitate</string>
+    <string name="dls_video_quality">Calitatea video NuTube</string>
+    <string name="dls_video_quality_hint">Întreabă de fiecare dată arată dimensiunile înainte de salvare</string>
+    <string name="dls_ask">Întreabă de fiecare dată</string>
+    <string name="dls_up_to">Până la %dp</string>
+    <string name="dls_song_quality">Calitatea melodiilor</string>
+    <string name="dls_song_quality_hint">Mai mare ocupă mai mult spațiu · pentru descărcări noi</string>
+    <string name="dls_song_low">Scăzută · circa 96 kbps</string>
+    <string name="dls_song_medium">Medie · circa 192 kbps</string>
+    <string name="dls_song_high">Ridicată · cea mai bună disponibilă</string>
+    <string name="dls_backup">Copie de rezervă</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Încarcă melodiile descărcate din Muzică › Local</string>
+</resources>

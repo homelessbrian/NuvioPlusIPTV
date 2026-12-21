@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">On-Demand-Einstellungen</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s Titel</item>
+        <item quantity="other">%1$s Titel</item>
+    </plurals>
+    <string name="mui_od_playing_from">Wiedergabe von</string>
+    <string name="mui_od_copies">Kopien: %1$d</string>
+    <string name="mui_od_hold_download">OK auf einer Folge gedrückt halten zum Herunterladen</string>
+</resources>

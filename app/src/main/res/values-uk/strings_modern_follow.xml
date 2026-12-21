@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Оберіть свої команди</string>
+    <string name="mfo_follow_hint">Відстежувані команди та ліги наповнюють «Мій спорт» і Календар.</string>
+    <string name="mfo_list_hint">Увімкнені ліги показуються в Спорті. Утримуйте OK, щоб перемістити лігу.</string>
+    <string name="mfo_follow_every_game">Стежити за кожною грою</string>
+    <string name="mfo_following_every_game">Ви стежите за кожною грою</string>
+    <string name="mfo_loading_teams">Завантаження команд…</string>
+    <string name="mfo_no_teams">Тут немає команд для вибору. Краще стежте за кожною грою.</string>
+    <string name="mfo_nothing_yet">Ви поки ні за чим не стежите. Оберіть спорт ліворуч, потім лігу та її команди.</string>
+    <string name="mfo_teams_n" formatted="true">Команди · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ліги · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Імена · %1$d</string>
+    <string name="mfo_ok_unfollows">OK — припинити стежити</string>
+    <string name="mfo_suggested">Пропозиції з ваших ліг</string>
+    <string name="mfo_order_in_sports">Порядок у Спорті</string>
+    <string name="mfo_move_up">Перемістити вгору</string>
+    <string name="mfo_move_down">Перемістити вниз</string>
+    <string name="mfo_edit_league_list">Редагувати список ліг</string>
+    <string name="mfo_following">Стежите</string>
+    <string name="mfo_on_of" formatted="true">Увімкнено: %1$d з %2$d</string>
+    <string name="mfo_turn_all_on">Увімкнути всі</string>
+    <string name="mfo_turn_all_off">Вимкнути всі</string>
+    <string name="mfo_from_your_guide">З вашого гіда</string>
+</resources>

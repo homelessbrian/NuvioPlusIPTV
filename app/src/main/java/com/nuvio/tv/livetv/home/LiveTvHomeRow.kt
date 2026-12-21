@@ -46,11 +46,13 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.ui.ChannelLogo
 import com.nuvio.tv.livetv.ui.LiveText
@@ -144,7 +146,7 @@ fun LiveTvHomeHint(modifier: Modifier = Modifier) {
         ) {
             Box(Modifier.size(7.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFE24B4A)))
             Spacer(Modifier.width(6.dp))
-            LiveText("Live TV", size = 12.sp, weight = FontWeight.Medium, color = NuvioTheme.colors.TextPrimary)
+            LiveText(stringResource(R.string.home_rows_section_live), size = 12.sp, weight = FontWeight.Medium, color = NuvioTheme.colors.TextPrimary)
             Spacer(Modifier.width(4.dp))
             androidx.tv.material3.Icon(
                 androidx.compose.material.icons.Icons.Default.KeyboardArrowUp, contentDescription = null,
@@ -253,6 +255,8 @@ private fun LiveTvHomeRowContent(
     val actions = LocalLiveTvHomeActions.current
     val entries by viewModel.homeRow.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
+    val preview = LocalHomePreview.current
+    HomeGuideWindow(listState, entries, now, viewModel::requestCards)
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     // The hint by the top row's title shows only while there's a row to open.
     androidx.compose.runtime.DisposableEffect(entries.isNotEmpty()) {
@@ -266,6 +270,14 @@ private fun LiveTvHomeRowContent(
     // first channel, so the page doesn't lurch while the row is still growing.
     var catcherFocused by remember { mutableStateOf(false) }
     var rowHasFocus by remember { mutableStateOf(false) }
+    if (preview?.active == true && rowHasFocus) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val focused = entries.firstOrNull { it.channel.key == lastFocusedKey }
+        androidx.compose.runtime.DisposableEffect(preview, focused, now, settings.use24HourClock) {
+            preview.rowHero = focused?.let { channelHero(context, "home-channel", it, settings.use24HourClock, now) }
+            onDispose { preview.rowHero = null }
+        }
+    }
     // With an update banner above the page, Up from the Live TV row goes on to the banner: the
     // spot is skipped while the row has the highlight (it used to catch Up, so the banner could
     // never be reached while the row was there).
@@ -334,7 +346,7 @@ private fun LiveTvHomeRowContent(
                 .padding(vertical = 6.dp)
         ) {
             Row(modifier = Modifier.padding(start = startPadding, end = startPadding, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val title = settings.homeRowTitle.ifBlank { "Live TV" }
+                val title = settings.homeRowTitle.ifBlank { stringResource(R.string.home_rows_section_live) }
                 if (titleStyle != null) {
                     androidx.tv.material3.Text(text = title, style = titleStyle, color = NuvioTheme.colors.TextPrimary)
                 } else {
@@ -376,6 +388,13 @@ private fun LiveTvHomeRowContent(
                         showNext = settings.homeRowShowNext,
                         use24h = settings.use24HourClock,
                         onClick = {
+                            if (preview?.settings?.previewHomeChannels == true) {
+                                if (preview.select(e.channel) { viewModel.playFromHome(e.channel) }) {
+                                    viewModel.markFullscreenOpened()
+                                    actions.openFullscreen()
+                                }
+                                return@HomeCard
+                            }
                             viewModel.playFromHome(e.channel)
                             if (settings.homeRowOpensGuide) actions.openGuide() else {
                                 viewModel.markFullscreenOpened()
@@ -458,9 +477,9 @@ private fun HomeCard(
                     Spacer(Modifier.height(3.dp))
                 }
                 val sub = if (showNext && entry.next != null) {
-                    "Next: ${formatClock(entry.next.startMs, use24h)} ${entry.next.title}"
+                    stringResource(R.string.home_rows_next, formatClock(entry.next.startMs, use24h), entry.next.title)
                 } else {
-                    listOfNotNull("${entry.channel.number}  ${entry.channel.name}", p?.let { minutesLeftLabel(it.stopMs, now) })
+                    listOfNotNull("${entry.channel.number}  ${entry.channel.name}", p?.let { minutesLeftLabel(androidx.compose.ui.platform.LocalContext.current, it.stopMs, now) })
                         .joinToString(" · ")
                 }
                 LiveText(sub, color = if (focused) colors.text else NuvioTheme.colors.TextSecondary, size = 10.sp, marquee = focused)

@@ -360,6 +360,16 @@ private fun appLicenseItem() = LicenseAttributionItem(
 @Composable
 private fun dataAttributionItems() = listOf(
     LicenseAttributionItem(
+        title = "SponsorBlock",
+        body = stringResource(R.string.media_sponsorblock_credit),
+        url = "https://sponsor.ajay.app/"
+    ),
+    LicenseAttributionItem(
+        title = "DeArrow",
+        body = stringResource(R.string.media_dearrow_credit),
+        url = "https://dearrow.ajay.app/"
+    ),
+    LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_tmdb_title),
         body = stringResource(R.string.licenses_attributions_tmdb_body),
         url = TmdbUrl,
@@ -410,6 +420,26 @@ private fun dataAttributionItems() = listOf(
 
 @Composable
 private fun playbackLicenseItems() = listOf(
+    LicenseAttributionItem(
+        title = "Nuvio One",
+        body = stringResource(R.string.media_one_credit),
+        url = "https://github.com/zoga2o3-ops/Nuvio-One"
+    ),
+    LicenseAttributionItem(
+        title = "BitChord",
+        body = stringResource(R.string.media_bitchord_credit),
+        url = "https://github.com/kushagrasinghx/BitChord"
+    ),
+    LicenseAttributionItem(
+        title = "SmartTube / MediaServiceCore",
+        body = stringResource(R.string.media_smarttube_credit),
+        url = "https://github.com/yuliskov/MediaServiceCore"
+    ),
+    LicenseAttributionItem(
+        title = "Schibsted Grotesk",
+        body = stringResource(R.string.media_music_font_credit),
+        url = "https://github.com/schibsted/schibsted-grotesk"
+    ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_exoplayer_title),
         body = stringResource(R.string.licenses_attributions_exoplayer_body),

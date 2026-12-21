@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Ultimul canal</string>
+    <string name="mpb_all_live_settings">Toate setările TV live</string>
+    <string name="mpb_hide_confirm_title">Ascunzi %1$s?</string>
+    <string name="mpb_hide_confirm_body">Dispare din ghid și din listele de canale, iar canalul următor începe. Ca să-l readuci, ține apăsat OK pe orice canal și alege Gestionează vizibilitatea.</string>
+    <string name="mpb_keep_it">Păstrează</string>
+    <string name="mui_new_group_first_channel">„%1$s” va fi primul canal din el.</string>
+    <string name="mui_schedule_hint">Alege o oră, o dată sau repetat</string>
+    <string name="mui_copy_several_hint">Alege grupul, apoi bifează canalele</string>
+</resources>

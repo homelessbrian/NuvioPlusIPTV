@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Nhạc</string>
+    <string name="dl_music_singles">Bài hát lẻ</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Bài hát</string>
+    <string name="dl_music_saved_of">Đã lưu %1$d trên %2$d bài hát</string>
+    <string name="dl_music_download_rest">Tải phần còn lại (%d)</string>
+    <string name="dl_music_shuffle">Phát ngẫu nhiên</string>
+    <string name="dl_music_downloading">Đang tải bài hát · %d</string>
+    <string name="dl_music_hint">Bài hát màu xám chưa được lưu · OK trên bài màu xám sẽ tải nó · Giữ OK trên bài hát để xem thêm</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="other">%d bài hát</item>
+    </plurals>
+</resources>

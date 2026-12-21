@@ -156,18 +156,22 @@ class LiveTvSettingsViewModel @Inject constructor(
         }
     }
 
-    fun addPlaylist(name: String, url: String, userAgent: String, epgUrl: String = "", importVod: Boolean = true) =
-        viewModelScope.launch { repository.addPlaylist(name, url, userAgent, epgUrl, importVod) }
+    fun setXtreamLineup(id: String, url: String) {
+        viewModelScope.launch { repository.setXtreamLineup(id, url) }
+    }
 
-    fun addXtream(name: String, server: String, user: String, pass: String, importVod: Boolean = true, importLive: Boolean = true, epgUrl: String = "") =
+    fun addPlaylist(name: String, url: String, userAgent: String, epgUrl: String = "", importVod: Boolean = true, sportsOnly: Boolean = false) =
+        viewModelScope.launch { repository.addPlaylist(name, url, userAgent, epgUrl, importVod, sportsOnly) }
+
+    fun addXtream(name: String, server: String, user: String, pass: String, importVod: Boolean = true, importLive: Boolean = true, epgUrl: String = "", backupHosts: List<String> = emptyList(), sportsOnly: Boolean = false) =
         viewModelScope.launch {
-            repository.addXtream(name, server, user, pass, importVod, importLive, epgUrl)
+            repository.addXtream(name, server, user, pass, importVod, importLive, epgUrl, backupHosts, sportsOnly)
             onDemand.refreshSoon()
         }
 
-    fun addStalker(name: String, config: com.nuvio.stalker.StalkerConfig, importVod: Boolean = true, importLive: Boolean = true, useEmbeddedEpg: Boolean = true, epgUrl: String = "") =
+    fun addStalker(name: String, config: com.nuvio.stalker.StalkerConfig, importVod: Boolean = true, importLive: Boolean = true, useEmbeddedEpg: Boolean = true, epgUrl: String = "", sportsOnly: Boolean = false) =
         viewModelScope.launch {
-            repository.addStalker(name, config, importVod, importLive, useEmbeddedEpg, epgUrl)
+            repository.addStalker(name, config, importVod, importLive, useEmbeddedEpg, epgUrl, sportsOnly)
             onDemand.refreshSoon()
         }
 
@@ -209,6 +213,10 @@ class LiveTvSettingsViewModel @Inject constructor(
     fun setCatchupPreferHls(on: Boolean) = viewModelScope.launch {
         prefs.updateSettings { it.copy(catchupPreferHls = on) }
         if (on) repository.forgetLearnedCatchupHls()
+    }
+
+    fun setSportsOnly(id: String, enabled: Boolean) = viewModelScope.launch {
+        repository.setSportsOnly(id, enabled)
     }
 
     fun setPlaylistLogoSource(id: String, logoSource: String) =
@@ -298,12 +306,14 @@ internal fun buildRowGroupOptions(
     user: LiveUserState,
     lists: List<PlaylistSource>,
     channels: List<com.nuvio.tv.livetv.model.LiveChannel>,
-    fallbackPlaylistName: String = "Playlist"
+    fallbackPlaylistName: String
 ): List<RowGroupOption> {
     val names = lists.associate { it.id to it.name }
     val order = lists.withIndex().associate { (i, p) -> p.id to i }
     val found = LinkedHashMap<String, Triple<String, String, Int>>()
+    val sportsOnly = lists.filter { it.sportsOnly }.mapTo(HashSet()) { it.id }
     channels.forEach { c ->
+        if (c.sourceId in sportsOnly) return@forEach
         val cur = found[c.groupId]
         found[c.groupId] = Triple(cur?.first ?: c.group, cur?.second ?: c.sourceId, (cur?.third ?: 0) + 1)
     }

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Wähle deine Teams</string>
+    <string name="mfo_follow_hint">Gefolgte Teams und Ligen füllen Mein Sport und den Kalender.</string>
+    <string name="mfo_list_hint">Eingeschaltete Ligen erscheinen in Sport. Halte OK, um eine zu verschieben.</string>
+    <string name="mfo_follow_every_game">Jedem Spiel folgen</string>
+    <string name="mfo_following_every_game">Du folgst jedem Spiel</string>
+    <string name="mfo_loading_teams">Teams werden geladen…</string>
+    <string name="mfo_no_teams">Hier gibt es keine Teams zur Auswahl. Folge stattdessen jedem Spiel.</string>
+    <string name="mfo_nothing_yet">Du folgst noch nichts. Wähle links eine Sportart, dann eine Liga und ihre Teams.</string>
+    <string name="mfo_teams_n" formatted="true">Teams · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ligen · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Namen · %1$d</string>
+    <string name="mfo_ok_unfollows">OK beendet das Folgen</string>
+    <string name="mfo_suggested">Vorschläge aus deinen Ligen</string>
+    <string name="mfo_order_in_sports">Reihenfolge in Sport</string>
+    <string name="mfo_move_up">Nach oben</string>
+    <string name="mfo_move_down">Nach unten</string>
+    <string name="mfo_edit_league_list">Liga-Liste bearbeiten</string>
+    <string name="mfo_following">Gefolgt</string>
+    <string name="mfo_on_of" formatted="true">%1$d von %2$d an</string>
+    <string name="mfo_turn_all_on">Alle einschalten</string>
+    <string name="mfo_turn_all_off">Alle ausschalten</string>
+    <string name="mfo_from_your_guide">Aus deinem Guide</string>
+</resources>

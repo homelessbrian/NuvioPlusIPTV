@@ -39,6 +39,70 @@ class EpgSourceWriterTest {
 
     @After fun closeDatabase() { database.close() }
 
+    @Test fun `only effective guide and alias changes invalidate the listing revision`() {
+        val old = seedLive()
+        val alias = "$channel alias"
+        val link = EpgDatabase.GuideLink(source, xid)
+        val links = linkedMapOf(channel to link, alias to link)
+        database.applyGuide("first", links, emptyMap(), null, listOf(source))
+        val original = database.revision()
+
+        database.applyGuide("metadata", links, mapOf(channel to EpgAssignment(source, xid)), "parts", listOf(source))
+        assertEquals(original, database.revision())
+        assertEquals("metadata", database.fingerprint())
+        assertEquals("parts", database.parts())
+        assertEquals(EpgAssignment(source, xid), database.autoMatches()[channel])
+        assertEquals(old, database.channelRange(alias, -1, Long.MAX_VALUE))
+
+        database.applyGuide("reordered", linkedMapOf(alias to link, channel to link), emptyMap(), null, listOf(source))
+        assertNotEquals(original, database.revision())
+        val reordered = database.revision()
+        assertTrue(database.autoMatches().isEmpty())
+
+        val changed = old.map { it.copy(title = "Updated ${it.title}") }
+        val writer = database.startSource(source)
+        writer.add(xid, changed, { false })
+        writer.finish("changed guide", channels(), setOf(xid))
+        val published = database.revision()
+        assertNotEquals(reordered, published)
+        database.applyGuide("new listing metadata", linkedMapOf(alias to link, channel to link), emptyMap(), null, listOf(source))
+        assertEquals(published, database.revision())
+        assertEquals(changed, database.channelRange(channel, -1, Long.MAX_VALUE))
+    }
+
+    @Test fun `reused emptied guide links conservatively invalidate the listing revision`() {
+        seedLive()
+        database.applyGuide("without links", emptyMap(), emptyMap(), null, listOf(source))
+        val links = mapOf(channel to EpgDatabase.GuideLink(source, xid))
+        database.applyGuide("link to the emptied guide", links, emptyMap(), null, listOf(source))
+        val emptied = database.revision()
+
+        database.applyGuide("metadata of the emptied guide", links, emptyMap(), null, listOf(source))
+
+        assertNotEquals(emptied, database.revision())
+    }
+
+    @Test fun `source refresh tracks old and new start windows including alias shifts`() {
+        val old = seedLive()
+        val link = EpgDatabase.GuideLink(source, xid, -100)
+        val alias = EpgDatabase.GuideLink(source, xid, 200)
+        database.applyGuide("first", linkedMapOf(channel to link, "alias" to alias), emptyMap(), null, listOf(source))
+        val before = database.revision()
+        val new = old.map { it.copy(startMs = it.startMs + 1_000_000, stopMs = it.stopMs + 1_000_000) }
+        database.startSource(source).apply {
+            add(xid, new, { false })
+            finish("replacement", channels(), setOf(xid))
+        }
+        val after = database.revision()
+        assertEquals(
+            listOf(old.minOf { it.startMs } - 100..old.maxOf { it.startMs } + 200,
+                new.minOf { it.startMs } - 100..new.maxOf { it.startMs } + 200),
+            database.changedSourceStarts(before, after),
+        )
+        database.deleteChannels(listOf("alias"))
+        assertNull(database.changedSourceStarts(before, database.revision()))
+    }
+
     @Test fun `batch boundaries and changing tails preserve every field including null resets`() {
         for (size in listOf(0, 1, 70, 71, 72, 83, 100, 142, 177, 1)) {
             val expected = List(size) { program(it) }
@@ -53,6 +117,16 @@ class EpgSourceWriterTest {
             assertEquals(expected, database.channelRange(channel, -1, Long.MAX_VALUE))
             assertClean()
         }
+    }
+
+    @Test fun `one insert batch can contain many different guide channels`() {
+        val expected = (0 until 75).associate { "station-$it" to program(it) }
+        database.startSource(source).apply {
+            expected.forEach { (station, listing) -> add(station, listOf(listing), { false }) }
+            finish("many short schedules", emptyList(), expected.keys)
+        }
+        expected.forEach { (station, listing) -> assertEquals(listOf(listing), stored(station)) }
+        assertClean()
     }
 
     @Test fun `split runs keep the first listing in a repeated slot while count-only channels keep metadata`() {

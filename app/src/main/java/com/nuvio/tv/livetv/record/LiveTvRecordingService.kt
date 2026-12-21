@@ -14,6 +14,7 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.model.LiveTvLoadReport
 
 /**
  * Keeps recordings going while the app is in the background: a foreground service (Android
@@ -35,29 +36,53 @@ class LiveTvRecordingService : Service() {
         @Volatile private var running = false
 
         @Volatile private var scanNotification = false
+        @Volatile private var wakeLock: PowerManager.WakeLock? = null
+
+        // The alarm requests protection before the first segment arrives. The recorder releases
+        // it after the last local recording and any outstanding network copy have finished.
+        @Volatile private var recordingRequested = false
+
+        internal fun canTerminateOnExit(): Boolean =
+            !recordingRequested && RecordingFiles.current?.hasNetworkWork() != true
+
+        /** Retry a refused start or missing CPU lock while the activity is still visible. */
+        internal fun onAppLeaving(context: Context) {
+            if (!recordingRequested || (running && !scanNotification && wakeLock?.isHeld == true)) return
+            synchronized(this) {
+                // An idle stop during the handoff must not resurrect the service.
+                if (recordingRequested) start(context)
+            }
+        }
+
+        @Synchronized
         fun start(context: Context, scanning: Boolean = false) {
-            if (running && scanNotification == scanning) return
+            recordingRequested = !scanning
+            if (running && scanNotification == scanning && wakeLock?.isHeld == true) return
             val intent = Intent(context, LiveTvRecordingService::class.java).putExtra("commercialScan", scanning)
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
                 else context.startService(intent)
-            }.onFailure { Log.w(TAG, "Couldn't start the recording service", it) }
+            }.onFailure {
+                LiveTvLoadReport.add("Recording service: start refused (${it.javaClass.simpleName})")
+                Log.w(TAG, "Couldn't start the recording service", it)
+            }
         }
 
+        @Synchronized
         fun stop(context: Context) {
+            recordingRequested = false
             running = false
             runCatching { context.stopService(Intent(context, LiveTvRecordingService::class.java)) }
         }
     }
 
-    private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
     override fun onCreate() {
         super.onCreate()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "Recordings", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while Live TV is recording"
+            val channel = NotificationChannel(CHANNEL_ID, getString(R.string.home_rows_recordings_title), NotificationManager.IMPORTANCE_LOW).apply {
+                description = getString(R.string.iptv_rec_channel_description)
                 setShowBadge(false)
                 setSound(null, null)
             }
@@ -69,7 +94,7 @@ class LiveTvRecordingService : Service() {
         scanNotification = intent?.getBooleanExtra("commercialScan", false) == true
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(if (scanNotification) getString(R.string.iptv_dvr_scanning) else "Recording Live TV")
+            .setContentText(if (scanNotification) getString(R.string.iptv_dvr_scanning) else getString(R.string.iptv_rec_notification_recording))
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -95,9 +120,10 @@ class LiveTvRecordingService : Service() {
         } catch (e: Exception) {
             // Not allowed right now (Android 12+ from the background): recording still runs while
             // the app is open.
+            running = false
             Log.w(TAG, "startForeground not allowed: ${e.message}")
         }
-        if (wakeLock == null) {
+        if (wakeLock?.isHeld != true) {
             wakeLock = runCatching {
                 (getSystemService(Context.POWER_SERVICE) as PowerManager)
                     .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Nuvio:LiveTvRecording")
@@ -112,10 +138,14 @@ class LiveTvRecordingService : Service() {
                     .apply { setReferenceCounted(false); acquire() }
             }.getOrNull()
         }
+        if (!scanNotification) {
+            LiveTvLoadReport.add("Recording service: foreground=$running, CPU lock=${wakeLock?.isHeld == true}")
+        }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        if (recordingRequested) LiveTvLoadReport.add("Recording service stopped while recording was still requested")
         running = false
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
         runCatching { wifiLock?.takeIf { it.isHeld }?.release() }

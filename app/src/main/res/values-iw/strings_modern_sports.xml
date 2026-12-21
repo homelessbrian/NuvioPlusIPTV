@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">שידורים חוזרים</string>
+    <string name="msp_tab_info">מידע</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s בטבלה</string>
+    <string name="msp_auto_switch">מעבר אוטומטי</string>
+    <string name="msp_auto_switch_on">מעבר אוטומטי פעיל</string>
+    <string name="msp_recording_set">ההקלטה נקבעה</string>
+    <string name="msp_score_alerts">התראות תוצאה</string>
+    <string name="msp_score_alerts_on">התראות תוצאה פעילות</string>
+    <string name="msp_pinned">מוצמד</string>
+    <string name="msp_follow_team" formatted="true">לעקוב אחר %1$s</string>
+    <string name="msp_following_team" formatted="true">עוקב אחר %1$s</string>
+    <string name="msp_sort_title">ערוצים למשחק הזה</string>
+    <string name="msp_sort_hint">סדר אותם לפי בחירתך או בדוק שוב</string>
+    <string name="msp_channel_order">סדר הערוצים</string>
+    <string name="msp_channel_order_hint">אילו רשימות, תוספים ואיכויות קודמים</string>
+    <string name="msp_recheck_hint">בודק שוב שכל ערוץ עובד</string>
+    <string name="msp_best_first">הטובים קודם</string>
+    <string name="msp_your_order">הסדר שלך</string>
+    <string name="msp_sort_recheck">מיון · בדיקה חוזרת</string>
+    <string name="msp_watch_it_again">צפה שוב</string>
+    <string name="msp_full_replay">המשחק המלא</string>
+    <string name="msp_catchup_from" formatted="true">צפייה חוזרת ב־%1$s</string>
+    <string name="msp_condensed">משחק מקוצר</string>
+    <string name="msp_recap">סיכום</string>
+    <string name="msp_highlights">רגעים נבחרים</string>
+    <string name="msp_your_recording">ההקלטה שלך</string>
+    <string name="msp_recorded_on" formatted="true">הוקלט %1$s</string>
+    <string name="msp_tag_full">מלא</string>
+    <string name="msp_tag_condensed">מקוצר</string>
+    <string name="msp_tag_recap">סיכום</string>
+    <string name="msp_tag_highlights">תקצירים</string>
+    <string name="msp_tag_play">קליפ</string>
+    <string name="msp_tag_recorded">מוקלט</string>
+    <string name="msp_no_replays">אין מה לצפות שוב ברשימות שלך. בתוסף Nuvio Live Sports יש שידורים חוזרים של משחקים רבים.</string>
+    <string name="msp_get_nuvio_sports">להשיג את Nuvio Live Sports</string>
+    <string name="msp_whats_happened">מה קרה</string>
+    <string name="msp_goal">שער</string>
+    <string name="msp_stats">סטטיסטיקה</string>
+    <string name="msp_last_meeting" formatted="true">המפגש האחרון: %1$s</string>
+    <string name="msp_full_table">הטבלה המלאה</string>
+    <string name="msp_table_shaded">שתי הקבוצות במשחק מודגשות</string>
+    <string name="msp_table_hint">למטה לטבלה המלאה · שתי הקבוצות מודגשות</string>
+    <string name="msp_kickoff">שריקת פתיחה</string>
+    <string name="msp_starts">התחלה</string>
+    <string name="msp_stadium">אצטדיון</string>
+    <string name="msp_referee">שופט</string>
+    <string name="msp_attendance">קהל</string>
+    <string name="msp_weather">מזג אוויר</string>
+    <string name="msp_on_tv">בטלוויזיה</string>
+    <string name="msp_round">מחזור</string>
+    <string name="msp_sports_settings">הגדרות ספורט</string>
+    <string name="msp_now" formatted="true">עכשיו %1$s</string>
+    <string name="msp_next_at" formatted="true">אחר כך: %1$s ב־%2$s</string>
+    <string name="msp_not_in_playlists">לא נמצא ברשימות שלך · OK לבחירת ערוץ</string>
+    <string name="msp_no_guide">אין מדריך לערוץ הזה</string>
+    <string name="msp_ok_play_here">OK מנגן כאן · OK שוב למסך מלא</string>
+    <string name="msp_ok_full_screen">OK מסך מלא</string>
+    <string name="msp_hold_ok_networks">החזק OK: עותקים אחרים · בחירת ערוץ · אוטומטי</string>
+    <string name="msp_other_copies">עותקים אחרים</string>
+    <string name="msp_back_to_automatic">חזרה לאוטומטי</string>
+    <string name="msp_on_channel" formatted="true">ב־%1$s</string>
+    <string name="msp_league_table" formatted="true">טבלת %1$s</string>
+    <string name="msp_your_teams_live_today">בשידור חי והיום</string>
+</resources>

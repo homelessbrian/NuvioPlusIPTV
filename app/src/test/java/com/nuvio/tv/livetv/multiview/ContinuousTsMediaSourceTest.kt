@@ -18,6 +18,7 @@ import androidx.media3.exoplayer.source.MediaPeriod
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaExtractor
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.exoplayer.source.WrappingMediaSource
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.extractor.DummyTrackOutput
 import androidx.media3.extractor.Extractor
@@ -207,6 +208,8 @@ class ContinuousTsMediaSourceTest {
             every { cacheDir } returns temporary.root
             every { getSharedPreferences("livetv_start_guard", Context.MODE_PRIVATE) } returns preferences
         }
+        every { context.applicationContext } returns context
+        every { context.getSharedPreferences("livetv_audio_sync", Context.MODE_PRIVATE) } returns preferences
         val controller = LiveTvPlaybackController(context, mockk(relaxed = true))
         try {
             val url = server.url("/live/synthetic.ts").toString()
@@ -217,7 +220,11 @@ class ContinuousTsMediaSourceTest {
                 @Suppress("UNCHECKED_CAST") val state = field(controller, "_state") as MutableStateFlow<LivePlaybackState>
                 for (catchup in listOf(false, true)) {
                     state.value = state.value.copy(catchupTitle = if (catchup) "Earlier programme" else null)
-                    val source = build.invoke(controller, url, emptyMap<String, String>(), !catchup) as ProgressiveMediaSource
+                    // The controller wraps transport in per-channel audio delay. Inspect the actual
+                    // child used for playback so the test still exercises the controller's TS policy.
+                    val wrapped = build.invoke(controller, url, emptyMap<String, String>(), !catchup) as WrappingMediaSource
+                    val source = WrappingMediaSource::class.java.getDeclaredField("mediaSource")
+                        .apply { isAccessible = true }.get(wrapped) as ProgressiveMediaSource
                     val transport = dataSourceFactory(source).createDataSource()
                     try {
                         val length = transport.open(DataSpec(source.mediaItem.localConfiguration!!.uri))

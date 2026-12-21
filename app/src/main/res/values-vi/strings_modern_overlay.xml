@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Trái: nhóm · Phải: chi tiết và lịch phát</string>
+    <string name="mov_hint_hold">Giữ OK: thêm</string>
+    <string name="mov_hint_details">Xuống: toàn bộ lịch · Lên: kênh</string>
+</resources>

@@ -46,6 +46,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -80,6 +81,8 @@ import com.nuvio.tv.remote.host.RemoteHostDefaults
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
 import com.nuvio.tv.ui.screens.settings.SettingsDetailHeader
 import com.nuvio.tv.ui.screens.settings.SettingsGroupCard
+import com.nuvio.tv.ui.screens.settings.isFlatSettingsStyle
+import com.nuvio.tv.ui.screens.settings.settingsFocusFillColor
 import com.nuvio.tv.ui.screens.settings.settingsRowShape
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.CancellationException
@@ -433,16 +436,18 @@ fun RemoteButtonsSettingsContent(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GuideRow(stringResource(R.string.remote_guide_find_button), { startCapture(GuideCapturePurpose.FIND) },
                         Modifier.weight(1f).focusRequester(findFocus).testTag("remote_find_button"),
-                        enabled = !state.loading && !busy && capture == null, leadingIcon = Icons.Default.Search)
+                        enabled = !state.loading && !busy && capture == null, leadingIcon = Icons.Default.Search,
+                        boxColor = remoteBoxColor(), focusColor = remoteFocusColor())
                     GuideRow(stringResource(R.string.remote_buttons_add_title), { startCapture(GuideCapturePurpose.ADD) },
                         Modifier.weight(1f).focusRequester(addFocus).testTag("remote_add_button"),
-                        enabled = !state.loading && !busy && capture == null, leadingIcon = Icons.Default.Add)
+                        enabled = !state.loading && !busy && capture == null, leadingIcon = Icons.Default.Add,
+                        boxColor = remoteBoxColor(), focusColor = remoteFocusColor())
                 }
             }
             item(key = "status") {
                 val message = visibleError ?: status ?: if (state.loading) stringResource(R.string.remote_guide_wait) else null
                 if (message != null || state.canUndo) Row(
-                    Modifier.fillMaxWidth().background(NuvioTheme.colors.BackgroundCard, NuvioTheme.shapes.badge)
+                    Modifier.fillMaxWidth().background(remoteBoxColor(), NuvioTheme.shapes.badge)
                         .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.xs),
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
                     verticalAlignment = Alignment.CenterVertically
@@ -453,7 +458,7 @@ fun RemoteButtonsSettingsContent(
                     if (state.canUndo) GuideRow(stringResource(R.string.remote_guide_undo), {
                         perform(context.getString(R.string.remote_guide_undone)) { store.undo() }
                     }, Modifier.widthIn(max = 230.dp).testTag("remote_undo"), enabled = !busy && capture == null,
-                        style = GuideRowStyle.QUIET, leadingIcon = Icons.Default.Undo)
+                        style = GuideRowStyle.QUIET, leadingIcon = Icons.Default.Undo, focusColor = remoteCellFocusColor())
                 }
             }
             item(key = "columns") {
@@ -599,8 +604,8 @@ private fun RemoteScreenTab(label: String, selected: Boolean, onSelect: () -> Un
         onClick = onSelect,
         modifier = modifier.onFocusChanged { if (it.isFocused) onSelect() },
         colors = CardDefaults.colors(
-            containerColor = if (selected) NuvioTheme.colors.SurfaceVariant else NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            containerColor = if (selected) remoteFocusColor() else remoteBoxColor(),
+            focusedContainerColor = remoteFocusColor()
         ),
         shape = CardDefaults.shape(shape),
         border = CardDefaults.border(
@@ -616,10 +621,25 @@ private fun RemoteScreenTab(label: String, selected: Boolean, onSelect: () -> Un
     }
 }
 
+/** The same tones as the other settings sections: the group card colour and the settings focus fill. */
+@Composable
+private fun remoteBoxColor(): Color =
+    if (isFlatSettingsStyle()) NuvioTheme.colors.BackgroundCard.copy(alpha = 0.55f) else NuvioTheme.colors.BackgroundCard
+
+/** A highlighted box on its own (tabs, Find, Add). Classic settings show focus with the ring only. */
+@Composable
+private fun remoteFocusColor(): Color =
+    if (isFlatSettingsStyle()) settingsFocusFillColor().compositeOver(remoteBoxColor()) else remoteBoxColor()
+
+/** A highlighted spot inside a box that is already drawn (a button's cells, Undo). */
+@Composable
+private fun remoteCellFocusColor(): Color =
+    if (isFlatSettingsStyle()) settingsFocusFillColor() else Color.Transparent
+
 @Composable
 private fun ButtonRow(name: String, detail: String?, cells: @Composable RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(NuvioTheme.colors.BackgroundCard, settingsRowShape())
+        Modifier.fillMaxWidth().background(remoteBoxColor(), settingsRowShape())
             .padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -651,7 +671,7 @@ private fun PressCell(text: String, changed: Boolean, fixed: Boolean, onClick: (
         modifier = modifier,
         colors = CardDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            focusedContainerColor = remoteCellFocusColor()
         ),
         shape = CardDefaults.shape(shape),
         border = CardDefaults.border(

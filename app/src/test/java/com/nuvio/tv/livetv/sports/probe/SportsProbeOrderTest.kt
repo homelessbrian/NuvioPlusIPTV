@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.sports.probe
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.sports.ChannelMatch
+import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.SportsChannelSort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -133,8 +134,52 @@ class SportsProbeOrderTest {
         assertEquals(null, sportsRowQuality(match("Unknown"), null))
     }
 
+    @Test
+    fun `best follows working feeds across providers even with an unchecked 4K feed`() {
+        val unknown = match("Provider A 4K")
+        val broken = match("Provider A FHD")
+        val working = match("Provider B HD")
+        val checks = mapOf(
+            broken.channel.key to SportsProbeResult(SportsProbeStatus.UNAVAILABLE),
+            working.channel.key to SportsProbeResult(SportsProbeStatus.WORKING, 1280, 720),
+        )
+        val rows = sportsGameChannelRows(listOf(listOf(unknown, broken), listOf(working)), checks, true, true).flatten()
+        assertEquals(listOf(working, unknown, broken), rows)
+        assertEquals(working.channel.key, bestChannelKey(rows, checks))
+    }
+
+    @Test
+    fun `best respects measured frame rates without rounding and omits equal feeds`() {
+        val a = match("A 4K")
+        val b = match("B 720p")
+        val measured = SportsProbeResult(SportsProbeStatus.WORKING, 1920, 1080, frameRate = 59.94f)
+        val checks = mapOf(a.channel.key to measured, b.channel.key to measured.copy(frameRate = 60f))
+        val rows = sportsGameChannelRows(listOf(listOf(a), listOf(b)), checks, true, true).flatten()
+        assertEquals(listOf(b, a), rows)
+        assertEquals(b.channel.key, bestChannelKey(rows, checks))
+        assertEquals(null, bestChannelKey(rows, checks + (b.channel.key to measured)))
+    }
+
+    @Test
+    fun `unknown quality on a working feed cannot give an unchecked feed the best badge`() {
+        val working = match("Channel")
+        val checks = mapOf(working.channel.key to SportsProbeResult(SportsProbeStatus.WORKING))
+        assertEquals(null, bestChannelKey(listOf(working, match("Advertised 4K")), checks))
+    }
+
+    @Test
+    fun `checks off ignores stale health but never recommends a failed backup source`() {
+        val high = match("A 4K")
+        val low = match("B 720p")
+        val rows = listOf(high, low)
+        val unavailable = SportsProbeResult(SportsProbeStatus.UNAVAILABLE)
+        assertEquals(high.channel.key, bestChannelKey(rows, mapOf(high.channel.key to unavailable), false))
+        assertEquals(low.channel.key, bestChannelKey(rows, mapOf(high.channel.key to unavailable.copy(failedOver = true)), false))
+        assertEquals(null, bestChannelKey(rows, rows.associate { it.channel.key to unavailable }))
+    }
+
     private fun match(key: String) = ChannelMatch(
         LiveChannel(key, key, key, key, null, null, null, key, "Sports", 1, "https://fixture.invalid/$key.ts"),
-        score = 100, how = "Guide", program = null, quality = null, catchup = false,
+        score = 100, how = MatchReason.Legacy("Guide"), program = null, quality = null, catchup = false,
     )
 }

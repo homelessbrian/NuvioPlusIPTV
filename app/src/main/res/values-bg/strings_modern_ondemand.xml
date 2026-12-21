@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Настройки на „При поискване“</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s заглавие</item>
+        <item quantity="other">%1$s заглавия</item>
+    </plurals>
+    <string name="mui_od_playing_from">Възпроизвеждане от</string>
+    <string name="mui_od_copies">Копия: %1$d</string>
+    <string name="mui_od_hold_download">Задръжте OK върху епизод, за да го изтеглите</string>
+</resources>

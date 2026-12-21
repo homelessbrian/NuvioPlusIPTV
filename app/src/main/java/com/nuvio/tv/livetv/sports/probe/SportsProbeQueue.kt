@@ -58,6 +58,7 @@ internal class SportsProbeQueue(
     private var active: Deferred<SportsProbeResult>? = null
     private var activeWork: Work? = null
     private var cancelledForPriority = false
+    val isProbeRunning: Boolean get() = activeWork != null
 
     // This actor never gets replaced. A cancelled child must finish before its next iteration.
     private val worker: Job = scope.launch {
@@ -128,8 +129,9 @@ internal class SportsProbeQueue(
                     }
                     continue
                 }
-                // A playback or account change can race a probe that has just finished.
-                if (cancelledForPriority || accountHoldReason(channel) != null) continue
+                // Capacity admission applies before opening a stream. Once it closes, a
+                // fresh status request must not discard the evidence the stream returned.
+                if (cancelledForPriority) continue
                 val observed = result.copy(checkedAtMs = result.checkedAtMs.takeIf { it > 0 } ?: now())
                 val rechecked = pendingRecheck.remove(channel.key) != null
                 // A shortened autoplay check is not a full probe result for future pages.
@@ -180,8 +182,8 @@ internal class SportsProbeQueue(
                     previous?.status == SportsProbeStatus.UNVERIFIED && previous.detail == SPORTS_PROBE_TIMED_OUT
                 if (newlyQueued) {
                     completed.remove(Key(channel, pageEpoch))
-                    added = true
                 }
+                if (newlyQueued || previous?.waitingForAccount == true) added = true
             }
         }
         if (!added) return false

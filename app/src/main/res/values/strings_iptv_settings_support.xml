@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Send the whole report</string>
     <string name="iptv_settings_support_report_no_network">Connect this TV to Wi-Fi to send the report from your phone.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Put your phone on the same Wi-Fi as this TV.\n2. Scan this code with your phone\'s camera, or type the address below.\n3. Tap Copy short report (it fits in one Discord message), then paste it in your message.</string>
+<string name="iptv_poster_diag_no_addons">No addons are installed and enabled, so there\'s nothing to search.</string>
+<string name="iptv_poster_diag_no_searchable">None of your %1$d addons has a searchable movie or series catalog. Posters come from addon search (Cinemeta, TMDB, AIOMetadata and similar).</string>
+<string name="iptv_poster_diag_searching">Searching \"%1$s\" in %2$d catalogs (showing up to %3$d per type):</string>
+<string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+<string name="iptv_poster_diag_timed_out">timed out</string>
+<string name="iptv_poster_diag_error">error: %1$s</string>
+<string name="iptv_poster_diag_no_answer">no answer</string>
+<string name="iptv_poster_diag_results_no_match">%1$d results, no exact title match</string>
+<string name="iptv_poster_diag_results_no_poster">%1$d results, match \"%2$s\" but it has no poster</string>
+<string name="iptv_poster_diag_results_with_poster">%1$d results, match \"%2$s\" with a poster ✓</string>
 </resources>

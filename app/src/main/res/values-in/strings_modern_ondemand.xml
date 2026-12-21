@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Pengaturan On Demand</string>
+    <plurals name="mui_od_titles">
+        <item quantity="other">%1$s judul</item>
+    </plurals>
+    <string name="mui_od_playing_from">Diputar dari</string>
+    <string name="mui_od_copies">Salinan: %1$d</string>
+    <string name="mui_od_hold_download">Tahan OK pada episode untuk mengunduhnya</string>
+</resources>

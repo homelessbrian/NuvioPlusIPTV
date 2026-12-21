@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Move to the top</string>
+    <string name="mui_move_to_bottom">Move to the bottom</string>
+    <string name="mui_checklist_keys">Left: none · Right: all · Back: save</string>
+    <string name="mui_cups">Cups</string>
+    <string name="mui_highlights_recaps">Highlights &amp; Recaps</string>
+    <string name="mui_league_hold_ok">Hold OK on a league for its options</string>
+    <string name="mui_where_to_watch">Where to watch</string>
+    <string name="mui_trailers_highlights">Trailers and highlights</string>
+    <string name="mui_no_ufc_events">No UFC events in the feed yet.</string>
+    <string name="mui_no_video_event">No video for this event yet</string>
+    <string name="mui_none_of_channels">None of your channels show this yet</string>
+    <string name="mui_top_bar">Top bar</string>
+    <string name="mui_top_bar_hint">OK puts a button in the bar or takes it out. Hold OK on a sport in the bar to move it.</string>
+    <string name="mui_remove_sport">Remove sport</string>
+    <string name="mui_remove_sport_hint">Take it out of the top bar. Bring it back with the Sports button.</string>
+    <string name="mui_remove_from_top_bar">Remove from the top bar</string>
+    <string name="mui_unpin_league">Unpin %1$s</string>
+    <string name="mui_stop_following_league">Stop following %1$s</string>
+    <string name="mui_pin_league">Pin %1$s</string>
+    <string name="mui_league_off_hint">Takes it out of My Sports and Tables</string>
+    <string name="mui_league_on_hint">Shows it in My Sports and Tables</string>
+    <string name="mui_league_from_team">%1$s comes from a team you follow</string>
+    <string name="mui_unfollow_team_hint">Unfollow the team to remove it</string>
+    <string name="mui_no_league_matches">No %1$s matches</string>
+    <string name="mui_league_unpinned">%1$s unpinned</string>
+    <string name="mui_league_pinned">%1$s pinned</string>
+    <string name="mui_league_removed">%1$s removed</string>
+</resources>

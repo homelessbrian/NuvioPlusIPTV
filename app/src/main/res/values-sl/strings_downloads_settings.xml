@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Prenosi</string>
+    <string name="dls_subtitle">Kam se shrani vsak prenos in v kakšni kakovosti</string>
+    <string name="dls_where">Kam se shranijo</string>
+    <string name="dls_movies">Filmi in serije</string>
+    <string name="dls_movies_hint">Na zahtevo, dodatki in debrid</string>
+    <string name="dls_videos">Videoposnetki NuTube</string>
+    <string name="dls_videos_hint">Enako kot Filmi in serije, razen če izberete mapo</string>
+    <string name="dls_music_hint">Vsak album ima svojo mapo: Izvajalec - Album</string>
+    <string name="dls_not_chosen">Še ni izbrano</string>
+    <string name="dls_quality">Kakovost</string>
+    <string name="dls_video_quality">Kakovost videa NuTube</string>
+    <string name="dls_video_quality_hint">Vprašaj vsakič prikaže velikosti pred shranjevanjem</string>
+    <string name="dls_ask">Vprašaj vsakič</string>
+    <string name="dls_up_to">Do %dp</string>
+    <string name="dls_song_quality">Kakovost skladb</string>
+    <string name="dls_song_quality_hint">Višja zasede več prostora · za nove prenose</string>
+    <string name="dls_song_low">Nizka · okoli 96 kb/s</string>
+    <string name="dls_song_medium">Srednja · okoli 192 kb/s</string>
+    <string name="dls_song_high">Visoka · najboljša na voljo</string>
+    <string name="dls_backup">Varnostna kopija</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Naloži prenesene skladbe iz Glasba › Lokalno</string>
+</resources>

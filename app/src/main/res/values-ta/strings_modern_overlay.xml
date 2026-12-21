@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">இடது: குழுக்கள் · வலது: விவரங்கள், அட்டவணை</string>
+    <string name="mov_hint_hold">OK-ஐ அழுத்திப் பிடி: மேலும்</string>
+    <string name="mov_hint_details">கீழே: முழு அட்டவணை · மேலே: சேனல்கள்</string>
+</resources>

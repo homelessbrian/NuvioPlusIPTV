@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">"Không mở được video này để tạo ảnh thu nhỏ"</string>
     <string name="iptv_thumbs_msg_catchup_stream">"Không có ảnh thu nhỏ cho luồng xem lại này"</string>
     <string name="iptv_thumbs_msg_one_decoder">"Không có hình thu nhỏ: TV này cần bộ giải mã video duy nhất cho video"</string>
+    <string name="iptv_thumbs_msg_4k_off">Đã tắt hình thu nhỏ 4K trong cài đặt</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Đã tạm dừng hình thu nhỏ khi tua để phát lại mượt mà (bộ nhớ thấp)</string>
+    <string name="iptv_thumbs_msg_youtube">Không có hình thu nhỏ cho video YouTube</string>
 </resources>

@@ -41,4 +41,27 @@
         <item quantity="other">"\"%1$s\" kedaluwarsa dalam %2$d hari"</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">"Ruang penyimpanan di perangkat ini tidak cukup. Panduan sebelumnya tetap disimpan."</string>
+    <string name="iptv_repository_default_guide_name">Panduan %1$s</string>
+    <string name="iptv_repository_default_addon_name">Channel add-on</string>
+    <string name="iptv_repository_default_stalker_name">Portal Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (bawaan)</string>
+    <string name="iptv_repository_uncategorized">Tanpa kategori</string>
+    <string name="iptv_repository_unnamed_channel">Channel %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Tautan mengirim %1$s, bukan daftar channel. Jika penyedia meminta user agent tertentu, masukkan di pengaturan playlist ini.</string>
+    <string name="iptv_repository_not_a_playlist_video">video atau file lain</string>
+    <string name="iptv_repository_not_a_playlist_web_page">halaman web</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: penyedia menolak permintaan (login salah, atau memblokir aplikasi ini; coba atur user agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: tidak ada apa-apa di alamat itu (periksa server, port, dan tautan)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: terlalu banyak permintaan, coba lagi beberapa menit lagi</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: penyedia menolak login ini untuk sementara (terlalu banyak koneksi, kedaluwarsa, atau diblokir). Tutup aplikasi lain yang memakainya lalu coba lagi nanti.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: server penyedia tidak merespons, coba lagi nanti</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: penyedia memblokir aplikasi ini (coba atur user agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Jika penyedia panduan ini meminta user agent tertentu, masukkan di pengaturan panduan.</string>
+    <string name="iptv_repository_empty_response">Respons kosong</string>
+    <string name="iptv_repository_addon_list_removed">Daftar add-on ini telah dihapus.</string>
+    <string name="iptv_repository_xtream_login_failed">Login gagal: periksa nama pengguna dan kata sandi</string>
+    <string name="iptv_repository_xtream_account_status">Akun %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Akun kedaluwarsa pada %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Bukan respons API Xtream</string>
+    <string name="iptv_repository_no_live_channels">Penyedia tidak memberikan channel live</string>
 </resources>

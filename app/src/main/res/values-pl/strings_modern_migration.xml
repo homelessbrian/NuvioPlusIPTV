@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Przenieś na górę</string>
+    <string name="mui_move_to_bottom">Przenieś na dół</string>
+    <string name="mui_checklist_keys">W lewo: żaden · W prawo: wszystkie · Wstecz: zapisz</string>
+    <string name="mui_cups">Puchary</string>
+    <string name="mui_highlights_recaps">Skróty i podsumowania</string>
+    <string name="mui_league_hold_ok">Przytrzymaj OK na lidze, by zobaczyć opcje</string>
+    <string name="mui_where_to_watch">Gdzie oglądać</string>
+    <string name="mui_trailers_highlights">Zwiastuny i skróty</string>
+    <string name="mui_no_ufc_events">Brak jeszcze wydarzeń UFC.</string>
+    <string name="mui_no_video_event">Brak jeszcze wideo z tego wydarzenia</string>
+    <string name="mui_none_of_channels">Żaden z twoich kanałów jeszcze tego nie pokazuje</string>
+    <string name="mui_top_bar">Górny pasek</string>
+    <string name="mui_top_bar_hint">OK dodaje przycisk do paska lub go usuwa. Przytrzymaj OK na sporcie w pasku, by go przenieść.</string>
+    <string name="mui_remove_sport">Usuń sport</string>
+    <string name="mui_remove_sport_hint">Usuń z górnego paska. Przywróć przyciskiem Sport.</string>
+    <string name="mui_remove_from_top_bar">Usuń z górnego paska</string>
+    <string name="mui_unpin_league">Odepnij %1$s</string>
+    <string name="mui_stop_following_league">Przestań obserwować %1$s</string>
+    <string name="mui_pin_league">Przypnij %1$s</string>
+    <string name="mui_league_off_hint">Usuwa ją z Moich sportów i Tabel</string>
+    <string name="mui_league_on_hint">Pokazuje ją w Moich sportach i Tabelach</string>
+    <string name="mui_league_from_team">%1$s pochodzi z drużyny, którą obserwujesz</string>
+    <string name="mui_unfollow_team_hint">Przestań obserwować drużynę, by ją usunąć</string>
+    <string name="mui_no_league_matches">Brak meczów: %1$s</string>
+    <string name="mui_league_unpinned">%1$s odpięta</string>
+    <string name="mui_league_pinned">%1$s przypięta</string>
+    <string name="mui_league_removed">%1$s usunięta</string>
+</resources>

@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.util.LruCache
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,27 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.roundToLong
+
+/** Check the small software bitmap off the UI thread. Keep even very dark pictures with detail. */
+private fun Bitmap.isBlackThumbnail(): Boolean {
+    if (getPixel(width / 2, height / 2) and 0xffffff != 0) return false
+    val row = IntArray(width)
+    for (y in 0 until height) {
+        getPixels(row, 0, width, 0, y, width, 1)
+        if (row.any { it and 0xffffff != 0 }) return false
+    }
+    return true
+}
+
+/** Takes ownership of a newly decoded thumbnail. Only a fresh read gets one more attempt. */
+internal fun Bitmap.usableThumbnail(retry: (() -> Bitmap?)? = null): Bitmap? {
+    if (!isBlackThumbnail()) return this
+    recycle()
+    val next = retry?.invoke() ?: return null
+    if (!next.isBlackThumbnail()) return next
+    next.recycle()
+    return null
+}
 
 /**
  * Seek thumbnails: small pictures of the video along the seek bar, made on this device from the
@@ -42,6 +64,8 @@ object SeekThumbs {
         abstract val key: String
         /** A one-file video over HTTP. */
         data class Remote(val url: String, val headers: Map<String, String>, override val key: String) : Source()
+        /** A one-file video on this device: a downloaded movie or episode (a file:// or content:// link). */
+        data class Local(val uri: String, override val key: String) : Source()
         /** A saved recording (or a catch-up saved while it plays): its playlist of pieces on this device. */
         data class Recording(val playlist: File, override val key: String) : Source()
         /**
@@ -80,13 +104,13 @@ object SeekThumbs {
 
     const val MSG_MAKING = "Making thumbnails…"
     const val MSG_LOW_MEMORY = "Thumbnails paused: low memory"
-    const val MSG_4K_OFF = "4K thumbnails off in settings"
     const val MSG_LIVE = "No thumbnails for Live TV"
     const val MSG_STREAMED = "No thumbnails for DASH links"
     const val MSG_CATCHUP_SAVE = "Turn on Faster Catch-Up Skipping for thumbnails"
     const val MSG_PROTECTED = "This stream is protected: no thumbnails"
     const val MSG_TORRENT = "No thumbnails for torrents"
     const val MSG_ONE_DECODER = "No thumbnails: this TV needs its only video decoder for the video"
+    const val MSG_YOUTUBE = "No thumbnails for YouTube videos"
 
     /** What each player is showing now (mime type and size), for [SeekThumbDecoders]. */
     private val playingFormats = java.util.concurrent.ConcurrentHashMap<Owner, Triple<String, Int, Int>>()
@@ -158,7 +182,7 @@ object SeekThumbs {
             // Streamed links are read from their smallest version: checked once that's known.
             if (!settings.include4k && source !is Source.Hls && (videoHeight > 1088 || hdr)) {
                 sessions.remove(owner)?.stop()
-                setMessage(owner, MSG_4K_OFF)
+                setMessage(owner, app.getString(R.string.iptv_thumbs_msg_4k_off))
                 return
             }
             // The fast reader decodes on the CPU, so it never takes the playing video's decoder.
@@ -315,6 +339,8 @@ object SeekThumbs {
         private var lowMemoryNoted = false
         private var pieceList: PieceList? = null
         private var hls: SeekThumbsHls? = null
+        /** A downloaded file kept open while this video's pictures are made (content:// links). */
+        private var localFd: android.os.ParcelFileDescriptor? = null
         private val thread = Thread({ run() }, "SeekThumbs-$owner").apply { isDaemon = true; priority = Thread.MIN_PRIORITY + 1 }
 
         fun start() = thread.start()
@@ -365,9 +391,17 @@ object SeekThumbs {
                 try {
                     val f = File(dir, "$i.jpg")
                     val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 }
-                    BitmapFactory.decodeFile(f.path, opts)?.let {
-                        memory.put(memKey(i), it)
+                    val decoded = BitmapFactory.decodeFile(f.path, opts)
+                    val remote = source is Source.Remote || source is Source.Local
+                    val cached = if (remote) decoded?.usableThumbnail() else decoded
+                    if (cached != null) {
+                        memory.put(memKey(i), cached)
                         _version.value++
+                    } else if (remote && alive && state[i] == 1.toByte()) {
+                        // Older versions saved black keyframes as finished pictures. Repair on demand.
+                        f.delete()
+                        state[i] = 0
+                        synchronized(lock) { lock.notifyAll() }
                     }
                 } catch (_: Throwable) {
                 } finally {
@@ -392,12 +426,17 @@ object SeekThumbs {
                 val kind = when (source) {
                     is Source.Recording -> "recording"
                     is Source.Remote -> "video file"
+                    is Source.Local -> "downloaded file"
                     is Source.Hls -> "streamed link"
                     is Source.Buffer -> "rewind buffer"
                 }
                 val reader = if (NativeThumbs.available) "fast reader" else "Android's reader (${NativeThumbs.problem})"
                 LiveTvLoadReport.add("Seek thumbnails: on for this $kind (one every ${intervalMs / 1000} s, $saved of $count already saved, ${mode.label.lowercase()}, $reader)")
-                if (saved > 0) setMessage(owner, MSG_MAKING)
+                if (saved > 0) {
+                    setMessage(owner, MSG_MAKING)
+                    // A preview requested before the directory scan can now load and check its JPEG.
+                    _version.value++
+                }
                 while (alive) {
                     val next = pick()
                     if (next < 0) { waitFor(1_000); continue }
@@ -409,7 +448,7 @@ object SeekThumbs {
                         when {
                             playback.isLoading() -> 1_000
                             // A saved recording or replay is read from the same drive as the video: gently.
-                            playback.isPlaying() -> if (source is Source.Recording) 2_000 else 1_000
+                            playback.isPlaying() -> if (source is Source.Recording || source is Source.Local) 2_000 else 1_000
                             else -> 250
                         }
                     )
@@ -424,6 +463,9 @@ object SeekThumbs {
                 val n = native
                 native = null
                 runCatching { n?.close() }
+                val fd = localFd
+                localFd = null
+                runCatching { fd?.close() }
                 if (made > 0) runCatching { trim(context, dir) }
             }
         }
@@ -489,7 +531,7 @@ object SeekThumbs {
             if (lowMemoryNoted) return
             lowMemoryNoted = true
             LiveTvLoadReport.add("Seek thumbnails: paused to keep playback smooth ($why)")
-            LiveTvNotice.show("Seek thumbnails paused to keep playback smooth (low memory)")
+            LiveTvNotice.show(context.getString(R.string.iptv_thumbs_notice_paused_low_memory))
             SeekThumbSettings.update(context) { it.copy(lastLowMemoryAt = System.currentTimeMillis()) }
         }
 
@@ -512,9 +554,11 @@ object SeekThumbs {
                 b.anchorWallMs + srcMs - first
             }
             if (bufferMs != null && bufferMs < 0L) { state[i] = 2; return true }
+            val s = source
             val bmp = try {
-                when (val s = source) {
+                when (s) {
                     is Source.Remote -> remoteFrame(s, srcMs)
+                    is Source.Local -> localFrame(s, srcMs)
                     is Source.Recording -> recordingFrame(s.playlist, srcMs)
                     is Source.Buffer -> recordingFrame(s.playlist, bufferMs ?: return true)
                     is Source.Hls -> hlsFrame(s, srcMs)
@@ -543,7 +587,28 @@ object SeekThumbs {
                 return true
             }
             failures = 0
-            val small = fit(bmp)
+            val small = if (s is Source.Remote || s is Source.Local) {
+                fit(bmp).usableThumbnail {
+                    // Another keyframe seek can land on the same black frame. Try a nearby
+                    // picture between keyframes, stepping back instead at the end of the file.
+                    val offset = if (atMs + 1_000L < durationMs) 1_000L else -1_000L
+                    val near = (srcMs + offset).coerceAtLeast(0L)
+                    try {
+                        if (!alive) null
+                        else if (s is Source.Local) localFrame(s, near, precise = true)?.let(::fit)
+                        else remoteFrame(s as Source.Remote, near, precise = true)?.let(::fit)
+                    } catch (_: RuntimeException) {
+                        null
+                    }
+                }
+            } else fit(bmp)
+            if (!alive) { small?.recycle(); return false }
+            if (small == null) {
+                // A fade to black isn't a decoder failure. Leave room for a neighbouring picture.
+                state[i] = 2
+                if (made == 0 && state.all { it == 2.toByte() }) setMessage(owner, null)
+                return true
+            }
             try {
                 File(dir, "$i.jpg.tmp").let { tmp ->
                     tmp.outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 78, it) }
@@ -571,24 +636,52 @@ object SeekThumbs {
             return out
         }
 
-        private fun grab(r: MediaMetadataRetriever, atUs: Long): Bitmap? =
+        private fun grab(r: MediaMetadataRetriever, atUs: Long, option: Int = MediaMetadataRetriever.OPTION_CLOSEST_SYNC): Bitmap? =
             if (Build.VERSION.SDK_INT >= 27) {
                 if (Build.VERSION.SDK_INT >= 30) {
                     val params = MediaMetadataRetriever.BitmapParams().apply { preferredConfig = Bitmap.Config.RGB_565 }
-                    r.getScaledFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, THUMB_W, THUMB_H, params)
+                    r.getScaledFrameAtTime(atUs, option, THUMB_W, THUMB_H, params)
                 } else {
-                    r.getScaledFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, THUMB_W, THUMB_H)
+                    r.getScaledFrameAtTime(atUs, option, THUMB_W, THUMB_H)
                 }
             } else {
-                r.getFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                r.getFrameAtTime(atUs, option)
             }
 
-        private fun remoteFrame(s: Source.Remote, atMs: Long): Bitmap? {
+        private fun remoteFrame(s: Source.Remote, atMs: Long, precise: Boolean = false): Bitmap? =
+            fileFrame(s.url, s.headers, atMs, precise) { it.setDataSource(s.url, s.headers) }
+
+        /**
+         * A downloaded file on this box (internal storage or a USB drive). A content:// link is
+         * opened once and read through its file descriptor, by both readers.
+         */
+        private fun localFrame(s: Source.Local, atMs: Long, precise: Boolean = false): Bitmap? {
+            val uri = android.net.Uri.parse(s.uri)
+            if (uri.scheme.equals("content", true)) {
+                val fd = localFd ?: runCatching { context.contentResolver.openFileDescriptor(uri, "r") }.getOrNull()
+                if (fd == null) {
+                    fail("This video couldn't be opened for thumbnails")
+                    return null
+                }
+                localFd = fd
+                return fileFrame("/proc/self/fd/${fd.fd}", emptyMap(), atMs, precise) { it.setDataSource(fd.fileDescriptor) }
+            }
+            val path = uri.path?.takeIf { it.isNotBlank() } ?: s.uri.removePrefix("file://")
+            return fileFrame(path, emptyMap(), atMs, precise) { it.setDataSource(path) }
+        }
+
+        private fun fileFrame(
+            url: String,
+            headers: Map<String, String>,
+            atMs: Long,
+            precise: Boolean,
+            openAndroid: (MediaMetadataRetriever) -> Unit,
+        ): Bitmap? {
             if (!nativeOff) {
-                val reader = native ?: NativeThumbs.Reader.open(s.url, s.headers)?.also { r ->
+                val reader = native ?: NativeThumbs.Reader.open(url, headers)?.also { r ->
                     native = r
                     if (!include4k && (r.height > 1088 || r.width > 1920)) {
-                        fail(MSG_4K_OFF, FOUR_K + source.key)
+                        fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
                     }
                 }
@@ -597,7 +690,8 @@ object SeekThumbs {
                     nativeOff = true
                     LiveTvLoadReport.add("Seek thumbnails: the fast reader couldn't open this video, using Android's")
                 } else {
-                    val bmp = reader.frameAt(atMs, THUMB_W, THUMB_H)
+                    val bmp = reader.frameAt(atMs, THUMB_W, THUMB_H, precise)
+                    if (precise) return bmp
                     if (bmp != null) { nativeMade++; return bmp }
                     if (!alive) return null
                     nativeMisses++
@@ -619,12 +713,13 @@ object SeekThumbs {
                 }
             }
             val r = retriever ?: try {
-                MediaMetadataRetriever().also { it.setDataSource(s.url, s.headers) }.also { retriever = it }
+                MediaMetadataRetriever().also(openAndroid).also { retriever = it }
             } catch (e: Exception) {
                 fail("This video couldn't be opened for thumbnails")
                 return null
             }
-            return grab(r, atMs * 1000L)
+            val option = if (precise) MediaMetadataRetriever.OPTION_CLOSEST else MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+            return grab(r, atMs * 1000L, option)
         }
 
         // -------------------------------------------------------------- streamed links
@@ -637,7 +732,7 @@ object SeekThumbs {
                         return null
                     }
                     if (!include4k && (r.height > 1088 || r.hdr)) {
-                        fail(MSG_4K_OFF, FOUR_K + source.key)
+                        fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
                     }
                     hls = r

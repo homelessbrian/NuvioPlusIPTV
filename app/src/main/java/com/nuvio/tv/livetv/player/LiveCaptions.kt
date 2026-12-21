@@ -94,17 +94,26 @@ internal object LiveCaptions {
         else -> null
     }
 
-    fun label(kind: String): String = when (kind) {
-        CC1 -> "Closed captions"
-        CC2 -> "Closed captions (CC2)"
-        CC3 -> "Closed captions (CC3)"
-        CC4 -> "Closed captions (CC4)"
-        else -> "Closed captions (digital)"
+    /** The caption track's name in the CC menu, as a string resource for the caller to resolve. */
+    @androidx.annotation.StringRes
+    fun labelRes(kind: String): Int = when (kind) {
+        CC1 -> com.nuvio.tv.R.string.iptv_captions_cc1
+        CC2 -> com.nuvio.tv.R.string.iptv_captions_cc2
+        CC3 -> com.nuvio.tv.R.string.iptv_captions_cc3
+        CC4 -> com.nuvio.tv.R.string.iptv_captions_cc4
+        else -> com.nuvio.tv.R.string.iptv_captions_digital
     }
 
-    /** Short names for Stream Info: "CC1, Digital". */
-    fun summary(kinds: Set<String>): String = kinds.sortedBy { ORDER.indexOf(it) }.joinToString(", ") {
-        if (it == DIGITAL) "Digital (708)" else it.uppercase()
+    /** Short names for Stream Info ("CC1, Digital"), as string resources for the caller to resolve. */
+    @androidx.annotation.StringRes
+    fun summaryRes(kinds: Set<String>): List<Int> = kinds.sortedBy { ORDER.indexOf(it) }.map {
+        when (it) {
+            CC1 -> com.nuvio.tv.R.string.iptv_captions_short_cc1
+            CC2 -> com.nuvio.tv.R.string.iptv_captions_short_cc2
+            CC3 -> com.nuvio.tv.R.string.iptv_captions_short_cc3
+            CC4 -> com.nuvio.tv.R.string.iptv_captions_short_cc4
+            else -> com.nuvio.tv.R.string.iptv_captions_short_digital
+        }
     }
 
     private fun mark(gen: Int, kind: String) {

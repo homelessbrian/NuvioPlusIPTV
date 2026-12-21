@@ -99,7 +99,8 @@ class VodHomeGroupNamesTest {
         coEvery { repository.categories(any()) } coAnswers { categories.filter { it.kind == firstArg<VodKind>() } }
         val scope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
         try {
-            val groups = HomeRowChoices(prefs, channels, sports, repository).vodGroups.stateIn(scope)
+            val groups = HomeRowChoices(mockk(relaxed = true), prefs, channels, sports, repository)
+                .vodGroups.stateIn(scope)
             val choices = withTimeout(5_000) { groups.first { it.size == 2 } }
             assertEquals(listOf("Action", "Action"), choices.map { it.name })
             assertEquals(listOf(raw, raw), choices.map { it.rawName })

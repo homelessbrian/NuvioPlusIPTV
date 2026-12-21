@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">选择你的球队</string>
+    <string name="mfo_follow_hint">关注的球队和联赛会显示在我的体育和日历中。</string>
+    <string name="mfo_list_hint">开启的联赛会显示在体育中。长按 OK 可移动联赛。</string>
+    <string name="mfo_follow_every_game">关注每场比赛</string>
+    <string name="mfo_following_every_game">正在关注每场比赛</string>
+    <string name="mfo_loading_teams">正在加载球队…</string>
+    <string name="mfo_no_teams">这里没有可选的球队。请改为关注每场比赛。</string>
+    <string name="mfo_nothing_yet">你还没有关注任何内容。在左侧选择一项运动，然后选择联赛及其球队。</string>
+    <string name="mfo_teams_n" formatted="true">球队 · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">联赛 · %1$d</string>
+    <string name="mfo_names_n" formatted="true">名称 · %1$d</string>
+    <string name="mfo_ok_unfollows">按 OK 取消关注</string>
+    <string name="mfo_suggested">来自你关注联赛的推荐</string>
+    <string name="mfo_order_in_sports">在体育中的顺序</string>
+    <string name="mfo_move_up">上移</string>
+    <string name="mfo_move_down">下移</string>
+    <string name="mfo_edit_league_list">编辑联赛列表</string>
+    <string name="mfo_following">正在关注</string>
+    <string name="mfo_on_of" formatted="true">%2$d 项中已开启 %1$d 项</string>
+    <string name="mfo_turn_all_on">全部开启</string>
+    <string name="mfo_turn_all_off">全部关闭</string>
+    <string name="mfo_from_your_guide">来自你的节目单</string>
+</resources>

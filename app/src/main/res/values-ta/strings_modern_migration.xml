@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">மேலே நகர்த்து</string>
+    <string name="mui_move_to_bottom">கீழே நகர்த்து</string>
+    <string name="mui_checklist_keys">இடது: எதுவுமில்லை · வலது: அனைத்தும் · பின்: சேமி</string>
+    <string name="mui_cups">கோப்பைகள்</string>
+    <string name="mui_highlights_recaps">சிறப்புக் காட்சிகள் &amp; சுருக்கங்கள்</string>
+    <string name="mui_league_hold_ok">விருப்பங்களுக்கு ஒரு லீக்கில் OK-ஐ அழுத்திப் பிடிக்கவும்</string>
+    <string name="mui_where_to_watch">எங்கே பார்ப்பது</string>
+    <string name="mui_trailers_highlights">டிரெய்லர்கள் &amp; சிறப்புக் காட்சிகள்</string>
+    <string name="mui_no_ufc_events">இன்னும் UFC நிகழ்வுகள் இல்லை.</string>
+    <string name="mui_no_video_event">இந்த நிகழ்வுக்கு இன்னும் வீடியோ இல்லை</string>
+    <string name="mui_none_of_channels">உங்கள் எந்த சேனலிலும் இது இன்னும் இல்லை</string>
+    <string name="mui_top_bar">மேல் பட்டி</string>
+    <string name="mui_top_bar_hint">OK பட்டியில் பொத்தானைச் சேர்க்கும் அல்லது நீக்கும். நகர்த்த, பட்டியில் ஒரு விளையாட்டில் OK-ஐ அழுத்திப் பிடிக்கவும்.</string>
+    <string name="mui_remove_sport">விளையாட்டை நீக்கு</string>
+    <string name="mui_remove_sport_hint">மேல் பட்டியிலிருந்து நீக்கும். விளையாட்டு பொத்தானால் திரும்பக் கொண்டுவரலாம்.</string>
+    <string name="mui_remove_from_top_bar">மேல் பட்டியிலிருந்து நீக்கு</string>
+    <string name="mui_unpin_league">%1$s-ஐ பின் நீக்கு</string>
+    <string name="mui_stop_following_league">%1$s-ஐப் பின்தொடர்வதை நிறுத்து</string>
+    <string name="mui_pin_league">%1$s-ஐப் பின் செய்</string>
+    <string name="mui_league_off_hint">என் விளையாட்டு மற்றும் அட்டவணைகளிலிருந்து நீக்கும்</string>
+    <string name="mui_league_on_hint">என் விளையாட்டு மற்றும் அட்டவணைகளில் காட்டும்</string>
+    <string name="mui_league_from_team">%1$s நீங்கள் பின்தொடரும் அணியிலிருந்து வருகிறது</string>
+    <string name="mui_unfollow_team_hint">நீக்க, அணியைப் பின்தொடர்வதை நிறுத்தவும்</string>
+    <string name="mui_no_league_matches">%1$s போட்டிகள் இல்லை</string>
+    <string name="mui_league_unpinned">%1$s பின் நீக்கப்பட்டது</string>
+    <string name="mui_league_pinned">%1$s பின் செய்யப்பட்டது</string>
+    <string name="mui_league_removed">%1$s நீக்கப்பட்டது</string>
+</resources>

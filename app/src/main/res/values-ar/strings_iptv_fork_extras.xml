@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">أدخل اسم إعداد أو كلمة مفتاحية</string>
     <string name="main_settings_search_submit">بحث</string>
     <string name="main_settings_search_empty">لم يتم العثور على إعدادات.</string>
+    <string name="search_placeholder_live">البحث في القنوات والعروض</string>
+    <string name="search_placeholder_on_demand">البحث في On Demand</string>
+    <string name="search_placeholder_live_on_demand">البحث في القنوات والعروض وOn Demand</string>
+    <string name="search_start_subtitle_live">اكتب اسم قناة أو رقمًا أو عرضًا</string>
+    <string name="search_start_subtitle_on_demand">اكتب اسم فيلم أو مسلسل</string>
+    <string name="search_no_results_live">لم يتم العثور على قنوات أو عروض</string>
+    <string name="search_no_results_on_demand">لم يتم العثور على شيء في On Demand</string>
+    <string name="search_no_results_live_on_demand">لم يتم العثور على قنوات أو عروض أو On Demand</string>
 </resources>

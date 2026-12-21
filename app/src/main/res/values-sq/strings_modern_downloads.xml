@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Të gjitha</string>
+    <string name="mui_dl_settings">Cilësimet e shkarkimeve</string>
+    <string name="mui_dl_shared_hint">Të përbashkëta për të gjitha profilet · listat e fshehura ose të kyçura me PIN mbeten të fshehura</string>
+    <string name="mui_dl_downloading">Duke shkarkuar</string>
+</resources>

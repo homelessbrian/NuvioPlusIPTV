@@ -19,19 +19,34 @@ private val singleByteContentRange = Regex("bytes\\s+0-0/([0-9]+)", RegexOption.
  * A signed CDN redirect receives the default user agent and no original provider headers. */
 internal fun openVodFile(
     calls: Call.Factory, url: String, userAgent: String, defaultAgent: String, observe: (Call) -> Unit,
-): Response = openVodFile(calls, url, userAgent, defaultAgent, emptyMap(), observe)
+): Response = openVodFile(calls, url, userAgent, defaultAgent, emptyMap(), observe = observe)
 
 internal fun openVodFile(
     calls: Call.Factory, url: String, userAgent: String, defaultAgent: String,
-    requestHeaders: Map<String, String>, observe: (Call) -> Unit,
+    requestHeaders: Map<String, String>, resume: VodResume? = null, observe: (Call) -> Unit,
 ): Response {
     var target = url.toHttpUrlOrNull() ?: throw VodDownloadError(R.string.iptv_od_err_not_http)
     val origin = target
     val headers = safeCatalogDownloadHeaders(requestHeaders)
+    var partial = resume
     repeat(11) {
-        val call = calls.newCall(vodRequest(target, origin, userAgent, defaultAgent, headers).build())
+        val builder = vodRequest(target, origin, userAgent, defaultAgent, headers)
+        val requested = partial?.takeIf { it.applyTo(target, builder) }
+        val call = calls.newCall(builder.build())
         observe(call)
-        val response = call.execute()
+        val response = vodRead { call.execute() }
+        // A server may reject Range or send an inconsistent slice. Try a plain GET once.
+        if (requested != null && (response.code in setOf(400, 412, 416) ||
+                response.code == 206 && !requested.accepts(response))) {
+            response.close()
+            partial = null
+            return@repeat
+        }
+        if ((response.code == 206 && requested == null) ||
+            (response.code == 200 && response.header("Content-Range") != null)) {
+            response.close()
+            throw VodDownloadError(R.string.iptv_od_err_direct_only)
+        }
         if (response.code !in redirectCodes) return response
         target = response.use { vodRedirectTarget(target, it) }
     }

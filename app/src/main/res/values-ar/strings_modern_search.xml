@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">الكل</string>
+    <string name="muisearch_settings_title">إعدادات البحث</string>
+    <string name="muisearch_opens_guide">البحث من الدليل يفتح على</string>
+    <string name="muisearch_opens_on_demand">البحث من عند الطلب يفتح على</string>
+    <string name="muisearch_include_catalog">تضمين الأفلام والمسلسلات</string>
+    <string name="muisearch_results_look">شكل نتائج البث المباشر</string>
+    <string name="muisearch_results">النتائج</string>
+</resources>

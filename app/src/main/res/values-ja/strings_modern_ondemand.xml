@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">オンデマンドの設定</string>
+    <plurals name="mui_od_titles">
+        <item quantity="other">%1$s タイトル</item>
+    </plurals>
+    <string name="mui_od_playing_from">再生元</string>
+    <string name="mui_od_copies">コピー: %1$d</string>
+    <string name="mui_od_hold_download">エピソードでOKを長押しするとダウンロードします</string>
+</resources>

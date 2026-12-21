@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Следва</string>
+    <string name="mpb_go_live">Към живо</string>
+    <string name="mpb_play">Пусни</string>
+    <string name="mpb_pause">Пауза</string>
+    <string name="mpb_game">Мач</string>
+    <string name="mpb_pin">Закачи резултата</string>
+    <string name="mpb_remind">Напомни ми</string>
+    <string name="mpb_backups">Резервни</string>
+    <string name="mpb_multiview">Мултиизглед</string>
+    <string name="mpb_more">Още</string>
+    <string name="mpb_down_for_quick_channels">Надолу за Бързи канали</string>
+    <string name="mpb_behind_live" formatted="true">%1$s зад живо</string>
+    <string name="mpb_seek_hint">Ляво / Дясно за местене · OK за прескачане · Назад за оставане</string>
+    <string name="mpb_live">На живо</string>
+    <string name="mpb_up_to_seek">Нагоре за превъртане</string>
+    <string name="mpb_paused">На пауза</string>
+    <string name="mpb_channels">Канали</string>
+    <string name="mpb_tv_guide">ТВ програма</string>
+    <string name="mpb_favorite">Любим</string>
+    <string name="mpb_audio">Звук</string>
+    <string name="mpb_record">Запис</string>
+    <string name="mpb_recording">Записва се</string>
+    <string name="mpb_audio_sync">Синхрон на звука</string>
+    <string name="mpb_auto">Автоматично</string>
+    <string name="mpb_bar_darkness">Тъмнина на лентата</string>
+    <string name="mpb_clear">Изчисти</string>
+    <string name="mpb_earlier">По-рано</string>
+    <string name="mpb_favorite_saved">В любими</string>
+    <string name="mpb_find_in_nuvio">Търси в Nuvio</string>
+    <string name="mpb_hide_channel">Скрий канала</string>
+    <string name="mpb_info_bar_stays">Инфо лентата остава</string>
+    <string name="mpb_later">По-късно</string>
+    <string name="mpb_min_left" formatted="true">Остават %1$d мин</string>
+    <string name="mpb_no_channels">Тук още няма канали</string>
+    <string name="mpb_off">Изкл.</string>
+    <string name="mpb_on">Вкл.</string>
+    <string name="mpb_on_now">Сега</string>
+    <string name="mpb_play_bar">Лента за плейъра</string>
+    <string name="mpb_play_bar_layout">Оформление на лентата</string>
+    <string name="mpb_playing">Пуска се</string>
+    <string name="mpb_previous">Предишен</string>
+    <string name="mpb_quality">Качество</string>
+    <string name="mpb_quick_channels">Бързи канали</string>
+    <string name="mpb_record_until">Запис до</string>
+    <string name="mpb_reload">Презареди</string>
+    <string name="mpb_screen_size">Размер на екрана</string>
+    <string name="mpb_settings">Настройки</string>
+    <string name="mpb_sleep_timer">Таймер за заспиване</string>
+    <string name="mpb_stop_recording">Спри записа</string>
+    <string name="mpb_stream_info">Инфо за потока</string>
+    <string name="mpb_subtitle_style">Стил на субтитрите</string>
+    <string name="mpb_subtitles">Субтитри</string>
+    <string name="mpb_this_channel">Този канал</string>
+</resources>

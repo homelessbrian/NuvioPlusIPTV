@@ -294,6 +294,7 @@ func TestProbeSerializesConcurrentCallsWithinTheirOwnDeadline(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 	var callers sync.WaitGroup
+	start := time.Now()
 	for i := 0; i < 8; i++ {
 		callers.Add(1)
 		go func() {
@@ -304,6 +305,15 @@ func TestProbeSerializesConcurrentCallsWithinTheirOwnDeadline(t *testing.T) {
 		}()
 	}
 	callers.Wait()
+	if elapsed := time.Since(start); elapsed > 750*time.Millisecond {
+		t.Fatalf("probe callers exceeded their shared deadline: %s", elapsed)
+	}
+	// net/http may return from a cancelled request just before its dialer exits.
+	// Like the stalled-body check, bound cleanup separately from the caller deadline.
+	deadline := time.Now().Add(time.Second)
+	for active.Load() != 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
 	if active.Load() != 0 || peak.Load() > int32(len(tunnelProbeChecks)) {
 		t.Fatalf("concurrent calls created unbounded work: active=%d peak=%d", active.Load(), peak.Load())
 	}

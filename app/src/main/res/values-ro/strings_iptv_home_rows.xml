@@ -123,4 +123,6 @@
     <string name="home_rows_recordings_title">Înregistrări</string>
     <string name="home_rows_pick_recordings_hint">Emisiuni înregistrate de tine din Live TV, cele mai noi primele</string>
     <string name="home_rows_options_saved_subtitle">Rând salvat</string>
+    <string name="home_rows_sports_live_title">Acum în direct în Sport</string>
+    <string name="home_rows_started_at">A început %1$s</string>
 </resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Scegli le tue squadre</string>
+    <string name="mfo_follow_hint">Squadre e campionati che segui riempiono I miei sport e il Calendario.</string>
+    <string name="mfo_list_hint">I campionati attivi compaiono in Sport. Tieni premuto OK per spostarne uno.</string>
+    <string name="mfo_follow_every_game">Segui ogni partita</string>
+    <string name="mfo_following_every_game">Segui ogni partita</string>
+    <string name="mfo_loading_teams">Caricamento squadre…</string>
+    <string name="mfo_no_teams">Nessuna squadra da scegliere qui. Segui invece ogni partita.</string>
+    <string name="mfo_nothing_yet">Non segui ancora nulla. Scegli uno sport a sinistra, poi un campionato e le sue squadre.</string>
+    <string name="mfo_teams_n" formatted="true">Squadre · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Campionati · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Nomi · %1$d</string>
+    <string name="mfo_ok_unfollows">OK smette di seguire</string>
+    <string name="mfo_suggested">Suggerite dai tuoi campionati</string>
+    <string name="mfo_order_in_sports">Ordine in Sport</string>
+    <string name="mfo_move_up">Sposta su</string>
+    <string name="mfo_move_down">Sposta giù</string>
+    <string name="mfo_edit_league_list">Modifica elenco leghe</string>
+    <string name="mfo_following">Seguiti</string>
+    <string name="mfo_on_of" formatted="true">%1$d di %2$d attivi</string>
+    <string name="mfo_turn_all_on">Attiva tutte</string>
+    <string name="mfo_turn_all_off">Disattiva tutte</string>
+    <string name="mfo_from_your_guide">Dalla tua guida</string>
+</resources>

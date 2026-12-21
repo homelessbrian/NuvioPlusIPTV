@@ -69,6 +69,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -112,6 +113,7 @@ import com.nuvio.tv.LocalContentFocusRequester
 import com.nuvio.tv.livetv.data.CatchupUrlBuilder
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.ChannelNameSchedule
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.guide.GuideEventTitles
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.descriptionText
@@ -144,13 +146,16 @@ private data class MenuTarget(val channel: LiveChannel, val block: GuideBlock?)
 private fun EpgProgram.titleForGuide(englishEvent: Boolean): String =
     if (englishEvent) preferredEnglishEventTitle() ?: title else title
 
-private fun EpgProgram.infoTitleForGuide(englishEvent: Boolean): String {
+private fun EpgProgram.infoTitleForGuide(englishEvent: Boolean, noInfoText: String? = null): String {
     val displayTitle = titleForGuide(englishEvent)
     val text = titleMarks(displayTitle).title
+    // A listing with no real show shows the translated placeholder; the stored title
+    // stays English so the placeholder checks keep matching it.
+    val shown = if (noInfoText != null && LiveTvRepository.isPlaceholderTitle(text)) noInfoText else text
     val subtitle = subTitle?.takeUnless {
         englishEvent && (displayTitle != title || GuideEventTitles.isClearlyNonEnglish(it))
     }
-    return guideTitleWithSub(text, subtitle)
+    return guideTitleWithSub(shown, subtitle)
 }
 
 private fun floorSlot(ms: Long) = ms - Math.floorMod(ms, SLOT_MS)
@@ -159,10 +164,12 @@ private const val HOUR_BLOCK_MS = 60L * 60L * 1000L
 
 /** Reuse prepared listings while the channel's guide inputs stay unchanged. */
 @Composable
-private fun rememberGuidePrograms(ch: LiveChannel?, list: List<EpgProgram>, nowMs: Long, pastHours: Int): List<EpgProgram> =
-    remember(ch?.key, ch?.catchup?.days, list, Math.floorDiv(nowMs, HOUR_BLOCK_MS), pastHours) {
-        if (ch == null) emptyList() else prepareGuidePrograms(ch, list, nowMs, pastHours)
+private fun rememberGuidePrograms(ch: LiveChannel?, list: List<EpgProgram>, nowMs: Long, pastHours: Int): List<EpgProgram> {
+    val noGuideTitle = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_program_guide)
+    return remember(ch?.key, ch?.catchup?.days, list, Math.floorDiv(nowMs, HOUR_BLOCK_MS), pastHours, noGuideTitle) {
+        if (ch == null) emptyList() else prepareGuidePrograms(ch, list, nowMs, pastHours, noGuideTitle)
     }
+}
 
 /** The first midnight (device time) after [ms]. */
 private fun nextMidnight(ms: Long): Long = java.util.Calendar.getInstance().apply {
@@ -190,35 +197,66 @@ fun LiveTvGuideScreen(
     /** Full screen, the Channel Row's Games list: the game you're watching, on the Sports page. */
     onOpenSportsGame: (String) -> Unit = {},
     /** Asked when this screen goes away: false when it's only a Live TV screen on top (full screen, settings…) that Back returns from. */
-    leftLiveTv: () -> Boolean = { true }
+    leftLiveTv: () -> Boolean = { true },
+    isCurrentDestination: Boolean = true,
 ) {
     // Left Live TV for somewhere else: Recently Watched shows its real order when you come back.
     val leftCheck = androidx.compose.runtime.rememberUpdatedState(leftLiveTv)
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        onDispose { if (leftCheck.value()) viewModel.releaseRecentOrder() }
+    androidx.compose.runtime.DisposableEffect(viewModel) {
+        val profile = viewModel.activeProfileId.value
+        onDispose { if (leftCheck.value()) viewModel.leaveLiveTv(profile) }
     }
     // Hold the first draw until the saved settings and menu look are read. Before that the guide
     // only has the built-in defaults, and it drew one frame of the old look, then redrew.
     val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
     val menuLoaded by viewModel.menuStyleLoaded.collectAsStateWithLifecycle()
-    if (!settingsLoaded || !menuLoaded) {
+    var startupChecked by remember(viewModel) { mutableStateOf(false) }
+    var startFullscreen by remember(viewModel) { mutableStateOf(false) }
+    DisposableEffect(viewModel) {
+        onDispose { if (startFullscreen) LiveTvFullscreen.active.value = false }
+    }
+    LaunchedEffect(settingsLoaded, viewModel) {
+        if (!settingsLoaded || startupChecked) return@LaunchedEffect
+        fun mayStartLastChannel() = !LiveTvFullscreen.pending &&
+            com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.value == null &&
+            viewModel.playbackState.value.channelKey == null
+
+        if (mayStartLastChannel()) {
+            // The guide's normal path still handles a missing cache or a first import. Give
+            // an existing channel list a short head start while reading the menu preferences.
+            viewModel.autoPlayCandidate(waitForChannelsMs = 550, consumeOnMiss = false)?.let { channel ->
+                if (mayStartLastChannel()) {
+                    startFullscreen = true
+                    LiveTvFullscreen.active.value = true
+                    viewModel.preview(channel)
+                }
+            }
+        }
+        startupChecked = true
+    }
+    if (!settingsLoaded || !startupChecked || (!menuLoaded && !startFullscreen)) {
         Box(Modifier.fillMaxSize().background(NuvioTheme.colors.Background))
         return
     }
-    LiveTvGuideScreenBody(
-        onOpenFullscreen = onOpenFullscreen,
-        onOpenSettings = onOpenSettings,
-        onOpenRecordings = onOpenRecordings,
-        onOpenMultiview = onOpenMultiview,
-        onOpenSportsMultiview = onOpenSportsMultiview,
-        onFindInNuvio = onFindInNuvio,
-        onOpenNuvioSearch = onOpenNuvioSearch,
-        onOpenNuvioTitle = onOpenNuvioTitle,
-        onReturnToSports = onReturnToSports,
-        onReturnTo = onReturnTo,
-        onOpenSportsGame = onOpenSportsGame,
-        viewModel = viewModel
-    )
+    // Modern Interface: the guide reads its grays through NuvioTheme.colors, so one wrapper restyles it.
+    ModernGuideTheme {
+        LiveTvGuideScreenBody(
+            onOpenFullscreen = onOpenFullscreen,
+            onOpenSettings = onOpenSettings,
+            onOpenRecordings = onOpenRecordings,
+            onOpenMultiview = onOpenMultiview,
+            onOpenSportsMultiview = onOpenSportsMultiview,
+            onFindInNuvio = onFindInNuvio,
+            onOpenNuvioSearch = onOpenNuvioSearch,
+            onOpenNuvioTitle = onOpenNuvioTitle,
+            onReturnToSports = onReturnToSports,
+            onReturnTo = onReturnTo,
+            onOpenSportsGame = onOpenSportsGame,
+            isCurrentDestination = isCurrentDestination,
+            viewModel = viewModel,
+            initialFullscreen = startFullscreen,
+        )
+    }
 }
 
 @Composable
@@ -236,7 +274,9 @@ private fun LiveTvGuideScreenBody(
     onReturnToSports: () -> Unit = {},
     onReturnTo: (String) -> Unit = {},
     onOpenSportsGame: (String) -> Unit = {},
-    viewModel: LiveTvViewModel = hiltViewModel()
+    isCurrentDestination: Boolean = true,
+    viewModel: LiveTvViewModel = hiltViewModel(),
+    initialFullscreen: Boolean = false,
 ) {
     // Full screen happens right here, TiviMate style: the same video view grows from the
     // preview window to the whole screen and back. The picture never moves to a different
@@ -247,7 +287,7 @@ private fun LiveTvGuideScreenBody(
     // guide does less work in the background there (see legacyGuide below).
     val legacyGuide = android.os.Build.VERSION.SDK_INT == android.os.Build.VERSION_CODES.O
     val queuedSportsHandoff by com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.collectAsStateWithLifecycle()
-    var fullscreenShown by remember { mutableStateOf(false) }
+    var fullscreenShown by remember { mutableStateOf(initialFullscreen) }
     val fullscreen by remember {
         derivedStateOf {
             fullscreenShown || (LiveTvFullscreen.pending && queuedSportsHandoff == null &&
@@ -285,6 +325,12 @@ private fun LiveTvGuideScreenBody(
     fun goFullscreen() {
         fullscreenShown = true
     }
+    fun openMultiview(channelKey: String?) {
+        com.nuvio.tv.livetv.multiview.MultiviewQueue.preparePrimary(
+            viewModel.activeProfileId.value, channelKey?.let(ChannelPlacement::baseKeyOf)
+        )
+        onOpenMultiview()
+    }
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val channelFilters by viewModel.guideFilters.collectAsStateWithLifecycle()
     val filterCoverage by viewModel.guideFilterCoverage.collectAsStateWithLifecycle()
@@ -293,12 +339,15 @@ private fun LiveTvGuideScreenBody(
     // Channels being recorded, and the show being recorded (for the REC dot). Uses the show's own
     // times when known, so extra time after it doesn't also put a dot on the next show.
     val recordingsList by viewModel.recordings.collectAsStateWithLifecycle()
-    val recordingUntil = remember(recordingsList) {
-        recordingsList.filter { it.isRecording }.associate {
-            it.channelKey to if (it.programStopMs > it.programStartMs && it.programStartMs > 0L) {
-                it.programStartMs to it.programStopMs
-            } else {
-                it.startedAtMs to it.stopAtMs
+    // Recording progress changes frequently. Only invalidate the guide when a REC span changes.
+    val recordingUntil by remember(viewModel) {
+        derivedStateOf {
+            recordingsList.asSequence().filter { it.isRecording }.associate {
+                it.channelKey to if (it.programStopMs > it.programStartMs && it.programStartMs > 0L) {
+                    it.programStartMs to it.programStopMs
+                } else {
+                    it.startedAtMs to it.stopAtMs
+                }
             }
         }
     }
@@ -316,25 +365,27 @@ private fun LiveTvGuideScreenBody(
     var gridHeightPx by remember { mutableIntStateOf(0) }
 
     /** The Record item for a show, or null when it can't be recorded (already over, no catch-up). */
-    fun recordLabel(ch: LiveChannel, p: EpgProgram?): String? {
+    @androidx.annotation.StringRes
+    fun recordLabel(ch: LiveChannel, p: EpgProgram?): Int? {
         p ?: return null
         if (p.channelNameSchedule != null) return null
         val nowMs = System.currentTimeMillis()
         val onNow = nowMs >= p.startMs && nowMs < p.stopMs
         return when {
             onNow && (recordingUntil.containsKey(ch.key) ||
-                recordingUntil.containsKey(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key))) -> "Stop recording"
-            p.startMs in (scheduledStarts[ch.key] ?: scheduledStarts[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)]).orEmpty() -> "Cancel recording"
-            p.stopMs <= nowMs -> if (CatchupUrlBuilder.isAvailable(ch, p, nowMs)) "Save to Recordings" else null
-            else -> "Record"
+                recordingUntil.containsKey(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key))) -> com.nuvio.tv.R.string.livetv_backups_stop_recording
+            p.startMs in (scheduledStarts[ch.key] ?: scheduledStarts[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)]).orEmpty() -> com.nuvio.tv.R.string.livetv_backups_cancel_recording
+            p.stopMs <= nowMs -> if (CatchupUrlBuilder.isAvailable(ch, p, nowMs)) com.nuvio.tv.R.string.iptv_guide_save_to_recordings else null
+            else -> com.nuvio.tv.R.string.livetv_backups_record
         }
     }
-    fun seriesLabel(ch: LiveChannel, p: EpgProgram?): String? {
+    @androidx.annotation.StringRes
+    fun seriesLabel(ch: LiveChannel, p: EpgProgram?): Int? {
         p ?: return null
         if (p.channelNameSchedule != null) return null
         if (p.stopMs <= System.currentTimeMillis()) return null
         val n = com.nuvio.tv.livetv.data.LiveTvRepository.normalize(titleMarks(p.title).title)
-        return if (seriesList.any { !it.matchKeyword && it.channel.key == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) && it.norm == n }) "Stop recording series" else "Record series"
+        return if (seriesList.any { !it.matchKeyword && it.channel.key == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) && it.norm == n }) com.nuvio.tv.R.string.livetv_backups_stop_recording_series else com.nuvio.tv.R.string.livetv_backups_record_series
     }
     fun doRecord(ch: LiveChannel, p: EpgProgram) {
         val nowMs = System.currentTimeMillis()
@@ -362,6 +413,8 @@ private fun LiveTvGuideScreenBody(
     KeepScreenAwake(previewPlaying)
     val now by viewModel.now.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    // For notices shown from effects and click handlers (where stringResource can't be called).
+    val noticeContext = androidx.compose.ui.platform.LocalContext.current
 
     PauseLiveTvInBackground(viewModel.playback)
 
@@ -370,16 +423,18 @@ private fun LiveTvGuideScreenBody(
         viewModel.playback.attach()
         onDispose { viewModel.playback.detach() }
     }
-    // Sports Multiview releases its owners before sending this key. Wait until this guide is
-    // the resumed destination, then resolve the source again under the current profile rules.
+    // Multiview releases the panes before sending this key. The current guide can receive
+    // it as soon as it starts, even if the navigation transition delays RESUMED.
     val sportsHandoff = queuedSportsHandoff
-    if (sportsHandoff != null) {
-        val source: com.nuvio.tv.livetv.sports.SportsWatchViewModel = hiltViewModel()
+    if (sportsHandoff != null && isCurrentDestination) {
+        val source = if (sportsHandoff.sportsSource) {
+            hiltViewModel<com.nuvio.tv.livetv.sports.SportsWatchViewModel>()
+        } else null
         val owner = LocalLifecycleOwner.current
         DisposableEffect(source, sportsHandoff) {
-            val lease = source.acquireViewing()
+            val lease = source?.acquireViewing()
             onDispose {
-                lease.close()
+                lease?.close()
                 // Leaving before resolution abandons this request, without clearing a newer one.
                 com.nuvio.tv.livetv.sports.SportsWatchLaunch.cancelSingleHandoff(sportsHandoff)
             }
@@ -387,30 +442,30 @@ private fun LiveTvGuideScreenBody(
         LaunchedEffect(sportsHandoff, owner) {
             val handoff = sportsHandoff
             fullscreenComing = true
-            owner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+            owner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
             val channel = withTimeoutOrNull(15_000L) {
-                combine(source.currentProfile, source.allowedChannels) { profile, allowed ->
+                if (source == null) viewModel.awaitMultiviewPlaylistChannel(handoff.profileId, handoff.channelKey)
+                else combine(source.currentProfile, source.allowedChannels) { profile, allowed ->
                     profile to allowed.firstOrNull { it.key == handoff.channelKey && source.mayPlay(it) }
                 }.first { (profile, channel) -> profile != handoff.profileId || channel != null }.second
             }
-            // Loading a fresh source may have outlasted this destination's resumed state.
-            owner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+            owner.lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
             if (com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.value != handoff) return@LaunchedEffect
             LiveTvFullscreen.pending = false
-            if (channel == null || source.currentProfile.value != handoff.profileId || !source.mayPlay(channel)) {
+            val profile = viewModel.activeProfileId.value
+            if (channel == null || profile != handoff.profileId ||
+                !(source?.mayPlay(channel) ?: viewModel.mayResumeMultiviewPlaylistChannel(profile, channel))) {
                 viewModel.playback.stop()
                 fullscreenShown = false
                 fullscreenComing = false
                 com.nuvio.tv.livetv.sports.SportsWatchLaunch.cancelSingleHandoff(handoff)
-                com.nuvio.tv.livetv.record.LiveTvNotice.show("This stream is no longer available for this profile.")
+                com.nuvio.tv.livetv.record.LiveTvNotice.show(noticeContext.getString(com.nuvio.tv.R.string.iptv_guide_stream_unavailable))
                 return@LaunchedEffect
             }
             viewModel.preview(channel)
-            handoff.eventId?.let(com.nuvio.tv.livetv.sports.SportsLaunch::openedFromSports)
-            com.nuvio.tv.livetv.sports.SportsLaunch.pickGame(handoff.eventId, channel.key)
             fullscreenShown = true
             fullscreenComing = false
-            com.nuvio.tv.livetv.sports.SportsWatchLaunch.finishSingleHandoff(handoff, source.currentProfile.value)
+            com.nuvio.tv.livetv.sports.SportsWatchLaunch.finishSingleHandoff(handoff, profile)
         }
     }
     // Preview window off: nothing plays behind the guide. Not when the guide is only on its way
@@ -506,6 +561,8 @@ private fun LiveTvGuideScreenBody(
     var highlightKey by remember { mutableStateOf<String?>(null) }
     val groupsListState = rememberLazyListState()
     var menuTarget by remember { mutableStateOf<MenuTarget?>(null) }
+    /** Fix match open for this show (hold OK on it → Fix match). */
+    var fixMatchFor by remember { mutableStateOf<Pair<EpgProgram, LiveChannel>?>(null) }
     var guideGearOpen by remember { mutableStateOf(false) }
     var guideFiltersOpen by remember { mutableStateOf(false) }
     val guideGearFocus = remember { FocusRequester() }
@@ -546,13 +603,34 @@ private fun LiveTvGuideScreenBody(
 
     // "Unassigned channels" (from the Assign EPG panel): only channels with no guide data.
     var epgUnassignedOnly by remember { mutableStateOf(false) }
+    val partialGuide by viewModel.guideIsPartial.collectAsStateWithLifecycle()
+    val guideGeneration by viewModel.guideGeneration.collectAsStateWithLifecycle()
+    if (playback.channelKey != null && com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) {
+        LaunchedEffect(playback.channelKey, guideGeneration, now, settings.epgOffsetMinutes) {
+            viewModel.loadChannelWindow(listOfNotNull(playback.channelKey))
+        }
+    }
+    val unassigned = if (epgUnassignedOnly && partialGuide) {
+        val profile by viewModel.activeProfileId.collectAsStateWithLifecycle()
+        var found by remember(ui.channels, profile, guideGeneration, settings.epgOffsetMinutes) {
+            mutableStateOf<List<LiveChannel>?>(null)
+        }
+        LaunchedEffect(ui.channels, profile, guideGeneration, settings.epgOffsetMinutes, now / 60_000L) {
+            viewModel.unassignedChannels(ui.channels)?.let { found = it }
+        }
+        found
+    } else null
     val channels = when {
         visibilityMode -> visibilityChannels
         favoritesMode -> favoritesChannels
         copyPickMode -> copyPickChannels
         reorderActive -> reorderList
         savedOrder != null -> savedOrder!!
-        epgUnassignedOnly -> ui.channels.filter { programs[it.key].isNullOrEmpty() }
+        // Keep the original list stable while checking the selected group in SQLite.
+        unassigned != null -> unassigned
+        epgUnassignedOnly && !partialGuide -> remember(ui.channels, programs) {
+            ui.channels.filter { programs[it.key].isNullOrEmpty() }
+        }
         else -> ui.channels
     }
     fun finishChannelVisibility() {
@@ -607,35 +685,35 @@ private fun LiveTvGuideScreenBody(
                 groupVisibilityFocus = null
                 jumpToGroup(keep?.id ?: savedGroups.defaultGroupId)
             } catch (_: java.io.IOException) {
-                com.nuvio.tv.livetv.record.LiveTvNotice.show("Could not save group visibility. Try again.")
+                com.nuvio.tv.livetv.record.LiveTvNotice.show(noticeContext.getString(com.nuvio.tv.R.string.iptv_guide_save_visibility_failed))
             } finally {
                 savingGroupVisibility = false
             }
         }
     }
-    val selectedGroupTitle = ui.groups.firstOrNull { it.id == ui.selectedGroupId }?.title ?: "All channels"
+    val selectedGroupTitle = ui.groups.firstOrNull { it.id == ui.selectedGroupId }?.title
+        ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_all_channels)
     // The group on screen gets its listings for every day ahead (Guide Days Ahead), in the
     // background, so scrolling ahead in it doesn't run out after half a day.
     // Also after a guide update, which keeps only the hours around now in memory.
-    val guideGeneration by viewModel.guideGeneration.collectAsStateWithLifecycle()
-    // Read extra hours only for the displayed rows and a small scroll margin. This also
-    // covers rows beyond the group's first 400 without keeping every channel's future days.
-    // In steps of 8 rows (a window of 40 that always covers 8 above and 24 below): asked again
-    // every 8 rows instead of at every press, without copying the whole group each time.
+    // A new block starts every eight rows, so moving one row rarely schedules more I/O.
     val rangeStep = row / 8
     val rangeKeys = remember(channels, rangeStep) {
         val from = (rangeStep * 8 - 8).coerceIn(0, channels.size)
         channels.subList(from, minOf(from + 40, channels.size)).map { it.key }
     }
-    LaunchedEffect(windowStart, rangeKeys, guideGeneration, settings.epgOffsetMinutes) {
+    val windowDuration = guideWindowMs(settings)
+    if (!fullscreen) StalkerGuideRows(viewModel, listState, channels,
+        if (now in windowStart until windowStart + windowDuration) floorSlot(now) else windowStart)
+    LaunchedEffect(windowStart, windowDuration, rangeKeys, guideGeneration, settings.epgOffsetMinutes) {
         viewModel.ensureGuideRange(windowStart - 2 * 3_600_000L,
-            windowStart + guideWindowMs(settings) + 6 * 3_600_000L, rangeKeys)
+            windowStart + windowDuration + 6 * 3_600_000L, rangeKeys)
     }
-    LaunchedEffect(ui.selectedGroupId, ui.channels.size, guideGeneration, settings.epgOffsetMinutes) {
-        // Android 8.0: only the rows on screen are read (as you scroll), not the whole group ahead.
-        if (legacyGuide) return@LaunchedEffect
-        delay(400) // flicking through groups: only the one you stop on
-        viewModel.ensureGroupFullRange(ui.channels.map { it.key })
+    if (!legacyGuide && !fullscreen && rangeKeys.isNotEmpty()) {
+        LaunchedEffect(rangeKeys, guideGeneration, settings.epgOffsetMinutes, settings.epgFutureDays) {
+            delay(400)
+            viewModel.ensureGroupFullRange(rangeKeys)
+        }
     }
 
     // A different group opens at its top. (It used to jump to the playing channel when that
@@ -657,11 +735,12 @@ private fun LiveTvGuideScreenBody(
             row = 0
             listState.scrollToItem(0)
         } else if (first) {
-            val playingIdx = channels.indexOfFirst { it.key == ui.rowKey(playback.channelKey) }
+            val playingKey = ui.rowKey(playback.channelKey)
+            val playingIdx = if (playingKey == null) -1 else channels.indexOfFirst { it.key == playingKey }
             row = if (playingIdx >= 0) playingIdx else row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
             listState.scrollToItem((row - 2).coerceAtLeast(0))
         } else {
-            val at = keep?.let { key -> channels.indexOfFirst { it.key == ui.rowKey(key) } } ?: -1
+            val at = ui.rowKey(keep)?.let { key -> channels.indexOfFirst { it.key == key } } ?: -1
             row = if (at >= 0) at else row.coerceIn(0, (channels.size - 1).coerceAtLeast(0))
         }
     }
@@ -768,8 +847,8 @@ private fun LiveTvGuideScreenBody(
         viewModel.loadCatchupArchive(channels.subList(from, to))
     }
     // Channels on screen with nothing from the guide file: ask the provider's API for them.
-    LaunchedEffect(row / 6, channels.size) {
-        if (channels.isEmpty()) return@LaunchedEffect
+    LaunchedEffect(row / 6, channels, guideGeneration, status.loadedOnce) {
+        if (channels.isEmpty() || (!status.loadedOnce && guideGeneration == 0)) return@LaunchedEffect
         delay(600)
         val from = (row - 6).coerceAtLeast(0)
         val to = (row + 14).coerceAtMost(channels.size)
@@ -790,14 +869,17 @@ private fun LiveTvGuideScreenBody(
             val u = viewModel.userState.value
             val watchedIn = u.lastGroupId
             val playingCh = viewModel.channelByKey(playing)
-            if (watchedIn != null && watchedIn != ui.selectedGroupId && playingCh != null &&
+            val origin = viewModel.backupReturn(playing, ui)
+            if (origin != null) {
+                if (origin.group != ui.selectedGroupId) viewModel.selectGroup(origin.group)
+            } else if (watchedIn != null && watchedIn != ui.selectedGroupId && playingCh != null &&
                 ui.groups.any { it.id == watchedIn } && channelInGroup(playingCh, watchedIn, u)
             ) {
                 viewModel.selectGroup(watchedIn)
             } else if (channels.none { it.key == ui.rowKey(playing) }) {
                 viewModel.displayChannels.value.firstOrNull { it.key == playing }?.groupId?.let { viewModel.selectGroup(it) }
             }
-            highlightKey = playing
+            highlightKey = origin?.row ?: playing
             windowStart = floorSlot(System.currentTimeMillis())
         } else if (spot != null) {
             viewModel.selectGroup(spot.first)
@@ -826,8 +908,10 @@ private fun LiveTvGuideScreenBody(
         com.nuvio.tv.livetv.record.RecordingLaunch.take()?.let { r ->
             if (!viewModel.playRecording(r.recordingId, r.fromStart, r.poster)) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.show(
-                    if (viewModel.recordingStillStarting(r.recordingId)) "That recording is still starting — try again in a few seconds"
-                    else "That recording can't be played"
+                    noticeContext.getString(
+                        if (viewModel.recordingStillStarting(r.recordingId)) com.nuvio.tv.R.string.iptv_guide_recording_still_starting
+                        else com.nuvio.tv.R.string.iptv_guide_recording_cant_play
+                    )
                 )
                 fullscreenShown = false
                 com.nuvio.tv.livetv.record.RecordingLaunch.takeReturn()?.let { onReturnTo(it) }
@@ -837,7 +921,7 @@ private fun LiveTvGuideScreenBody(
         }
         // Sports: a replay asked for while the guide was already open.
         com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
-            viewModel.channelByKey(c.channelKey)?.let { ch -> viewModel.playCatchup(ch, c.program) }
+            viewModel.sportsChannelByKey(c.channelKey)?.let { ch -> viewModel.playCatchup(ch, c.program) }
         }
     }
     LaunchedEffect(focusGroupsOnOpen) {
@@ -868,14 +952,14 @@ private fun LiveTvGuideScreenBody(
         if (sportsHandoffOnOpen || com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.value != null) return@LaunchedEffect
         // Sports: "Watch from the start" on a game (a replay through the channel's catch-up).
         com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
-            val ch = viewModel.channelByKey(c.channelKey)
+            val ch = viewModel.sportsChannelByKey(c.channelKey)
             if (ch != null && viewModel.playCatchup(ch, c.program)) {
                 goFullscreen()
                 return@LaunchedEffect
             }
         }
         if (viewModel.playbackState.value.channelKey == null) viewModel.autoPlayCandidate()?.let { ch ->
-            viewModel.preview(ch)
+            viewModel.preview(ch, startFullscreen = true)
             goFullscreen()
             return@LaunchedEffect
         }
@@ -886,17 +970,19 @@ private fun LiveTvGuideScreenBody(
         // Then it's the group you watched in (a custom group stays a custom group), not the
         // channel's original playlist group. With Favorites / Default group the channel is only
         // highlighted when it's in the group Live TV opened on.
-        val mayChangeGroup = viewModel.isReturningFromFullscreen() || viewModel.settings.value.openGroup == OpenGroup.LAST
-        val group = viewModel.groupToShow(target)
+        val fromFullscreen = viewModel.isReturningFromFullscreen()
+        val mayChangeGroup = fromFullscreen || viewModel.settings.value.openGroup == OpenGroup.LAST
+        val group = viewModel.groupToShow(target, fromMenu = !fromFullscreen)
         if (group != null) {
             if (!mayChangeGroup) return@LaunchedEffect
             viewModel.selectGroup(group)
         }
-        highlightKey = target.key
+        highlightKey = viewModel.backupReturn(target.key)?.row ?: target.key
     }
     LaunchedEffect(highlightKey, channels) {
         val key = highlightKey ?: return@LaunchedEffect
-        val idx = channels.indexOfFirst { it.key == ui.rowKey(key) }
+        val targetKey = ui.rowKey(key)
+        val idx = channels.indexOfFirst { it.key == targetKey }
         if (idx < 0) return@LaunchedEffect
         row = idx
         column = GuideColumn.CHANNEL
@@ -981,8 +1067,9 @@ private fun LiveTvGuideScreenBody(
         return GuideBlock(s, e, null)
     }
 
-    val focusedBlock: GuideBlock? = focusedChannel?.let {
-        if (column == GuideColumn.PROGRAM) blockAt(focusedPrograms, cursorMs) else blockAt(focusedPrograms, now)
+    val focusTime = if (column == GuideColumn.PROGRAM) cursorMs else now
+    val focusedBlock = remember(focusedChannel, focusedPrograms, focusTime, now) {
+        focusedChannel?.let { blockAt(focusedPrograms, focusTime) }
     }
 
     // A future portal listing may gain its archive id only after it airs. Refresh the
@@ -1003,15 +1090,20 @@ private fun LiveTvGuideScreenBody(
     // While browsing the group list, the info panel stays on what's playing in the preview;
     // it only follows the highlight when you're moving through the channels themselves.
     val browsingGroups = groupsOpen && !gridFocused
-    val playingChannel = viewModel.shownChannel(playback.channelKey)
+    val playingChannel = if (browsingGroups) viewModel.shownChannel(playback.channelKey) else null
+    val playingRowKey = remember(playback.channelKey, ui, viewModel.activeProfileId.value) {
+        viewModel.backupReturn(playback.channelKey, ui)?.takeIf { it.group == ui.selectedGroupId }?.row
+    }
+        ?: ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null)
     val headerChannel = if (browsingGroups && playingChannel != null) playingChannel else focusedChannel
     val headerBlock = if (browsingGroups && playingChannel != null) {
         val headerPrograms = if (playingChannel.key == focusedChannel?.key) focusedPrograms
         else rememberGuidePrograms(playingChannel, (displayPrograms[playingChannel.key] ?: programs[playingChannel.key]).orEmpty(), now, settings.epgPastHours)
         blockAt(headerPrograms, now)
     } else focusedBlock
+    val rowFocusedBlock by androidx.compose.runtime.rememberUpdatedState(focusedBlock)
     val headerProgramKey = headerChannel?.key to headerBlock?.program?.startMs
-    val headerPoster by androidx.compose.runtime.produceState<String?>(initialValue = null, headerProgramKey, headerBlock?.program?.channelNameSchedule) {
+    val headerPoster by androidx.compose.runtime.produceState<String?>(initialValue = null, headerProgramKey, headerBlock?.program?.channelNameSchedule, viewModel.matchFixes.collectAsState().value) {
         value = null
         if (!settings.showProgramDetails || headerBlock?.program?.channelNameSchedule != null) return@produceState
         // 24/7 channels with no real listings (no guide, or one long block named after the
@@ -1023,12 +1115,11 @@ private fun LiveTvGuideScreenBody(
             return@produceState
         }
         val p = headerBlock?.program ?: return@produceState
-        // The guide's own image for the show (if it has one) straight away; your addon's
-        // poster replaces it when found.
+        // Your poster service's poster; the guide's own image for the show only if it has none.
+        // (The channel logo shows meanwhile, so one picture doesn't flash into another.)
         if (LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState // channel logo
-        value = p.icon
         delay(if (legacyGuide) 800L else 250L) // don't look up every show while scrolling quickly (slower on Android 8.0)
-        viewModel.posterFor(p.title, p, headerChannel)?.let { value = it }
+        value = viewModel.posterFor(p.title, p, headerChannel) ?: p.icon?.takeIf { it.isNotBlank() }
     }
 
     fun ensureRowVisible(target: Int) {
@@ -1056,22 +1147,24 @@ private fun LiveTvGuideScreenBody(
         val moved = savedMovedKey
         savedOrder = null
         savedMovedKey = null
-        val idx = ui.channels.indexOfFirst { it.key == ui.rowKey(moved) }
+        val movedKey = ui.rowKey(moved)
+        val idx = ui.channels.indexOfFirst { it.key == movedKey }
         if (idx >= 0) {
             row = idx
             ensureRowVisible(idx)
         }
     }
 
-    fun playChannel(ch: LiveChannel, exactFeed: Boolean = false) {
-        val selectedRow = if (exactFeed) ui.rowKey(ch.key) else ch.key
-        val alreadyPreviewing = ui.rowKey(playback.channelKey) == selectedRow && playback.catchupTitle == null
-        if (exactFeed) {
-            if (playback.channelKey != ch.key || playback.catchupTitle != null) viewModel.preview(ch)
+    fun playChannel(ch: LiveChannel, station: LiveChannel? = null) {
+        val selectedRow = station?.key ?: ch.key
+        val alreadyPreviewing = playback.channelKey != null && playingRowKey == selectedRow && playback.catchupTitle == null
+        val startFullscreen = !settings.showPreview || settings.openFullscreenOnSelect || alreadyPreviewing
+        if (station != null) {
+            if (playback.channelKey != ch.key || playback.catchupTitle != null) viewModel.previewBackup(ch, station, startFullscreen)
         } else if (!alreadyPreviewing || playback.channelKey == ch.key) {
-            viewModel.previewGuideChannel(ch)
+            viewModel.previewGuideChannel(ch, startFullscreen = startFullscreen)
         }
-        if (!settings.showPreview || settings.openFullscreenOnSelect || alreadyPreviewing) goFullscreen()
+        if (startFullscreen) goFullscreen()
     }
 
     fun activate() {
@@ -1284,7 +1377,9 @@ private fun LiveTvGuideScreenBody(
     FrameMeter("Guide")
     androidx.compose.runtime.CompositionLocalProvider(
         LocalShowDetails provides { key, p -> viewModel.details(key, p) },
-        LocalChannelAbout provides { ch, title -> viewModel.channelAbout(ch, title) }
+        LocalGuideDetailsVersion provides GuideDetailsVersion(guideGeneration, settings.epgOffsetMinutes),
+        LocalChannelAbout provides { ch, title -> viewModel.channelAbout(ch, title) },
+        LocalRepeatLiveTextMarquee provides false
     ) {
     Box(
         modifier = Modifier
@@ -1346,7 +1441,7 @@ private fun LiveTvGuideScreenBody(
             }
     ) {
         // A soft glow in the theme color behind the info panel and preview (fades into the guide).
-        if (settings.showProgramDetails || settings.showPreview) {
+        if (!ModernLook.on && (settings.showProgramDetails || settings.showPreview)) {
             // Stops before the channel rows, so the guide itself keeps the theme's own colors.
             ThemeGlow(settings.guideBackdrop, Modifier.fillMaxWidth().height(if (settings.smallHeader) 150.dp else 220.dp))
         }
@@ -1380,7 +1475,12 @@ private fun LiveTvGuideScreenBody(
                     if (!toSearch) runCatching { gridFocus.requestFocus() }
                 },
                 onRecordings = onOpenRecordings,
-                onMultiview = onOpenMultiview,
+                onMultiview = {
+                    val playback = viewModel.playback.state.value
+                    openMultiview(playback.channelKey.takeIf {
+                        playback.catchupTitle == null && viewModel.playback.recordingPlayback.value == null
+                    })
+                },
                 playlistName = if (settings.showPlaylistInInfo) headerChannel?.sourceId?.let { playlistNames[it] } else null,
                 settings = settings,
                 now = now,
@@ -1406,23 +1506,30 @@ private fun LiveTvGuideScreenBody(
                 val groupsFullWidth = 190.dp * guideScale(settings).coerceAtLeast(1f)
                 val groupsTextMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
                 val groupsDensity = androidx.compose.ui.platform.LocalDensity.current
-                val groupsFitWidth = remember(ui.groups, groupsFullWidth, settings.showGroupCounts, playlistNames) {
-                    val fontSize = (14f * guideScale(settings)).sp
-                    val longest = ui.groups.map { it.title }.plus("Search").maxOfOrNull { t ->
-                        groupsTextMeasurer.measure(
-                            text = t,
-                            style = androidx.compose.ui.text.TextStyle(fontSize = fontSize, fontWeight = FontWeight.SemiBold),
-                            maxLines = 1
-                        ).size.width
-                    } ?: 0
+                val groupsFontSize = (14f * guideScale(settings)).sp
+                val searchLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.nav_search)
+                val groupsFitWidth = remember(ui.groups, groupsFullWidth, groupsFontSize, groupsTextMeasurer, groupsDensity, searchLabel) {
                     // Left gap 12 + right gap 10 + the list's own right gap 8, room for a count or
                     // icon (about 40), and a little slack.
                     val extra = 12.dp + 10.dp + 8.dp + 40.dp + 8.dp
+                    val maxTextWidth = with(groupsDensity) { (groupsFullWidth - extra).toPx() }
+                    val style = androidx.compose.ui.text.TextStyle(
+                        fontSize = groupsFontSize,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    fun widthOf(title: String) =
+                        groupsTextMeasurer.measure(title, style, maxLines = 1).size.width
+
+                    var longest = widthOf(searchLabel)
+                    for (group in ui.groups) {
+                        if (longest >= maxTextWidth) break
+                        longest = maxOf(longest, widthOf(group.title))
+                    }
                     with(groupsDensity) { longest.toDp() } + extra
                 }.coerceIn(minOf(130.dp, groupsFullWidth), groupsFullWidth)
                 val groupsWidth by androidx.compose.animation.core.animateDpAsState(
                     targetValue = if (groupsOpen) groupsFitWidth else 0.dp,
-                    animationSpec = androidx.compose.animation.core.tween(if (legacyGuide) 0 else 220),
+                    animationSpec = if (legacyGuide) androidx.compose.animation.core.tween(0) else com.nuvio.tv.livetv.modern.modernMove(220),
                     label = "groupsWidth"
                 )
                 if (groupsWidth > 1.dp) androidx.compose.runtime.CompositionLocalProvider(LocalGuideScale provides guideScale(settings)) { GroupColumn(
@@ -1516,8 +1623,8 @@ private fun LiveTvGuideScreenBody(
                             pinGroup = g
                             pinWrong = false
                         } else if (g.id == ChannelGroup.SEARCH) {
-                            LiveTvSearchBridge.origin.value = LiveTvSearchBridge.GUIDE
-                            onOpenNuvioSearch()
+                            // Filters the guide to the channels that match (like the phone app).
+                            searchOpen = true
                         } else {
                             if (g.id != ui.selectedGroupId) {
                                 viewModel.selectGroup(g.id)
@@ -1542,9 +1649,9 @@ private fun LiveTvGuideScreenBody(
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     // ---------------------------------------------------------------- time ruler
                     val dayLabels = rememberGuideDayLabels()
-                    val channelColWidth = channelColumnWidth(settings)
-                    val programAreaWidth: Dp? = if (gridWidthPx <= 0) null
-                        else with(androidx.compose.ui.platform.LocalDensity.current) { gridWidthPx.toDp() } - channelColWidth
+                    val gridWidth = with(androidx.compose.ui.platform.LocalDensity.current) { gridWidthPx.toDp() }
+                    val channelColWidth = channelColumnWidth(settings, gridWidth)
+                    val programAreaWidth: Dp? = if (gridWidthPx <= 0) null else gridWidth - channelColWidth
                     // Tight rows so at least 8 channels fit even with the info panel and preview on.
                     val rowHeight = guideRowHeight(settings)
                     Row(
@@ -1557,7 +1664,7 @@ private fun LiveTvGuideScreenBody(
                         // Date and time above the channels (like TiviMate), or the Unassigned filter.
                         Row(Modifier.width(channelColWidth).padding(start = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             LiveText(
-                                if (epgUnassignedOnly) "Unassigned channels" else dayLabels.label(windowStart, now),
+                                if (epgUnassignedOnly) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_unassigned_channels) else dayLabels.label(windowStart, now),
                                 color = NuvioTheme.colors.TextPrimary,
                                 size = (13f * guideScale(settings)).sp,
                                 weight = FontWeight.Bold,
@@ -1566,7 +1673,7 @@ private fun LiveTvGuideScreenBody(
                             // Channel filters on: a small reminder, so filtered-out channels don't look missing.
                             if (!epgUnassignedOnly && channelFilters.active) {
                                 Spacer(Modifier.width(6.dp))
-                                GuideFilteredTag(channelFilters, guideScale(settings), Modifier.weight(1f, fill = false))
+                                GuideFilteredTag(channelFilters, filterCoverage, guideScale(settings), Modifier.weight(1f, fill = false))
                             }
                         }
                         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -1734,9 +1841,11 @@ private fun LiveTvGuideScreenBody(
                                             favoritesMode = false
                                             com.nuvio.tv.livetv.record.LiveTvNotice.show(
                                                 when {
-                                                    after == before -> "$after ${if (after == 1) "favorite" else "favorites"} in this group"
-                                                    after > before -> "Added ${after - before} to Favorites"
-                                                    else -> "Removed ${before - after} from Favorites"
+                                                    after == before -> noticeContext.getString(
+                                                        if (after == 1) com.nuvio.tv.R.string.iptv_guide_favorites_in_group_one
+                                                        else com.nuvio.tv.R.string.iptv_guide_favorites_in_group_other, after)
+                                                    after > before -> noticeContext.getString(com.nuvio.tv.R.string.iptv_guide_added_to_favorites, after - before)
+                                                    else -> noticeContext.getString(com.nuvio.tv.R.string.iptv_guide_removed_from_favorites, before - after)
                                                 }
                                             )
                                         }
@@ -1900,32 +2009,42 @@ private fun LiveTvGuideScreenBody(
                     ) {
                         when {
                             !ui.hasSources -> EmptyGuideMessage(
-                                title = "No playlists yet",
-                                body = "Add an M3U playlist, Xtream login or XMLTV guide in Settings › Live TV.",
-                                action = "Press OK to open Live TV settings"
+                                title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_playlists_title),
+                                body = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_playlists_body),
+                                action = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_playlists_action)
                             )
                             channels.isEmpty() && status.loading -> EmptyGuideMessage(
-                                title = status.message ?: "Loading…",
-                                body = "Large playlists and guides can take several minutes the first time. It keeps going if you leave this screen, and next time it opens straight away.",
+                                title = status.message ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_backup_order_loading),
+                                body = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_loading_body),
                                 action = null
                             )
                             channels.isEmpty() && channelFilters.active -> EmptyGuideMessage(
                                 title = guideFilterMessage(channelFilters, filterCoverage),
-                                body = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_guide_filter_empty_help),
+                                body = androidx.compose.ui.res.stringResource(
+                                    if (channelFilters.language.isNotEmpty() &&
+                                        channelFilters.language != com.nuvio.tv.livetv.model.GuideChannelLanguages.UNKNOWN &&
+                                        !channelFilters.includeUnknown
+                                    ) com.nuvio.tv.R.string.livetv_guide_filter_unknown_help
+                                    else com.nuvio.tv.R.string.livetv_guide_filter_empty_help
+                                ),
                                 action = null
                             )
+                            // Still looking for matching shows: no "no matches" message yet.
+                            channels.isEmpty() && ui.selectedGroupId == ChannelGroup.SEARCH && ui.searchingShows -> {}
                             channels.isEmpty() && ui.selectedGroupId == ChannelGroup.SEARCH -> EmptyGuideMessage(
-                                title = if (ui.searchQuery.isBlank()) "Search channels" else "No channels match \"${ui.searchQuery}\"",
-                                body = "Press OK on Search in the group list, or the search key on your remote.",
+                                title = if (ui.searchQuery.isBlank()) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_search_channels)
+                                    else androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_channels_match, ui.searchQuery),
+                                body = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_search_empty_body),
                                 action = null
                             )
                             channels.isEmpty() -> EmptyGuideMessage(
-                                title = "No channels in this group",
-                                body = "Press left to pick another group.",
+                                title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_channels_in_group),
+                                body = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_pick_another_group),
                                 action = null
                             )
                             else -> {
                                 val numberDigits = remember(channels) { channels.maxOfOrNull { it.number.toString().length }?.coerceAtLeast(1) ?: 1 }
+                                val programTextMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 128)
                                 // The channel list can only ever rest on a whole row, like the group list:
                                 // the part of the screen that is left over after the last whole row
                                 // is added as empty space at the end, so at the bottom of a group the
@@ -1947,12 +2066,17 @@ private fun LiveTvGuideScreenBody(
                                     userScrollEnabled = false
                                 ) {
                                     itemsIndexed(channels, key = { _, c -> c.key }) { index, ch ->
+                                        // Moving the cursor should invalidate the old and new rows only.
+                                        val selectedRow by remember(index) {
+                                            derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) { index == row }
+                                        }
                                         androidx.compose.runtime.CompositionLocalProvider(LocalGuideScale provides guideScale(settings)) { GuideRow(
                                             channel = ch,
                                             channelName = guideChannelName(ch),
                                             englishEvent = ch.key in presentation.eventLabels ||
                                                 com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) in presentation.eventLabels,
                                             programs = rememberGuidePrograms(ch, (displayPrograms[ch.key] ?: programs[ch.key]).orEmpty(), now, settings.epgPastHours),
+                                            programTextMeasurer = programTextMeasurer,
                                             settings = settings,
                                             rowHeight = rowHeight,
                                             channelColWidth = channelColWidth,
@@ -1961,9 +2085,9 @@ private fun LiveTvGuideScreenBody(
                                             now = now,
                                             isFavorite = if (favoritesMode) ch.key in pendingFavorites else ch.key in user.favorites,
                                             // Preview window off: nothing plays behind the guide, so mark the channel last watched.
-                                            isPlaying = ch.key == ui.rowKey(playback.channelKey ?: if (!settings.showPreview) user.lastChannelKey else null),
-                                            focusColumn = if (index == row && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
-                                            focusedBlock = if (index == row) focusedBlock else null,
+                                            isPlaying = ch.key == playingRowKey,
+                                            focusColumn = if (selectedRow && (gridFocused || epgPickerFor != null || logoPickerFor != null) && !nameFocus && !reorderActive) column else null,
+                                            focusedBlock = if (selectedRow) rowFocusedBlock else null,
                                             visible = if (visibilityMode) ch.key !in pendingHidden else null,
                                             picked = if (copyPickMode) ch.key in copyPicked else null,
                                             onToggleVisibility = if (visibilityMode) ({
@@ -1973,8 +2097,8 @@ private fun LiveTvGuideScreenBody(
                                             }) else null,
                                             moving = reorderKey == ch.key,
                                             reorderMode = reorderActive,
-                                            nameFocused = (index == row && gridFocused && nameFocus) ||
-                                                (reorderActive && reorderKey == null && index == row),
+                                            nameFocused = (selectedRow && gridFocused && nameFocus) ||
+                                                (reorderActive && reorderKey == null && selectedRow),
                                             quality = if (settings.showQualityBadges) user.channelQuality[ch.key]
                                                 ?: user.channelQuality[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)] else null,
                                             reminderStarts = (reminderStartsByChannel[ch.key]
@@ -2063,7 +2187,7 @@ private fun LiveTvGuideScreenBody(
             val backdropResolved = resolveBackdrop(settings.guideBackdrop)
             val accent = NuvioTheme.colors.Secondary
             val glowTop = NuvioTheme.colors.BackgroundElevated
-            val showGlow = settings.showProgramDetails || settings.showPreview
+            val showGlow = !ModernLook.on && (settings.showProgramDetails || settings.showPreview)
             val glowH = with(density) { (if (settings.smallHeader) 150.dp else 220.dp).toPx() }
             val gc = guideInfoGlass(settings.guideInfoBackground)
             val corner = with(density) { liveCorner().toPx() }
@@ -2112,10 +2236,10 @@ private fun LiveTvGuideScreenBody(
             val showLoading = rememberDelayedTrue(playback.isBuffering && playback.error == null, 1_200)
             val recStarting by viewModel.playback.recordingStarting.collectAsStateWithLifecycle()
             val text = when {
-                playback.channelKey == null -> "Press OK on a channel to preview"
+                playback.channelKey == null -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_press_ok_preview)
                 playback.error != null -> null // shown with its reason below
-                recStarting -> "Starting the recording…"
-                showLoading -> "Loading…"
+                recStarting -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_starting_recording)
+                showLoading -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_backup_order_loading)
                 else -> null
             }
             with(density) {
@@ -2126,10 +2250,10 @@ private fun LiveTvGuideScreenBody(
                     contentAlignment = Alignment.Center
                 ) {
                     text?.let { LiveText(it, color = NuvioTheme.colors.TextSecondary, size = 14.sp) }
-                    playback.error?.let { PlayerStatusMessage("Reconnecting…", it, compact = true) }
+                    playback.error?.let { PlayerStatusMessage(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reconnecting), it, compact = true) }
                     playback.catchupTitle?.let {
                         LiveText(
-                            "ARCHIVE · $it",
+                            androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_archive_label, it),
                             modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
                                 .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
@@ -2160,12 +2284,12 @@ private fun LiveTvGuideScreenBody(
                     .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                LiveText("Manage group visibility", size = 15.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_manage_group_visibility), size = 15.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                LiveText("OK: show or hide group", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Left: hide all", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Right: show all", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Back: save and return", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ok_show_hide_group), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_left_hide_all), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_right_show_all), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_back_save_return), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
             }
         }
         if (groupReorderMode) {
@@ -2176,28 +2300,28 @@ private fun LiveTvGuideScreenBody(
                     .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                LiveText("Reorder groups", size = 15.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reorder_groups), size = 15.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 val hint: @Composable (String) -> Unit = { LiveText(it, color = NuvioTheme.colors.TextSecondary, size = 13.sp) }
                 when {
                     groupTicked.isNotEmpty() -> {
-                        hint("${groupTicked.size} selected")
-                        hint("Left / Right: move them to the top / bottom")
-                        hint("Hold OK: select or unselect another")
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_selected_count, groupTicked.size))
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_move_ends))
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_hold_ok_select))
                     }
                     groupReorderId != null -> {
-                        hint("Up / Down: move the group")
-                        hint("Left / Right: straight to the top / bottom")
-                        hint("OK: put it down")
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_up_down_move_group))
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_left_right_ends))
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ok_put_down))
                     }
                     else -> {
-                        hint("Up / Down: choose a group")
-                        hint("OK: pick it up to move")
-                        hint("Left / Right: send it to the top / bottom")
-                        hint("Hold OK: select several to move together")
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_up_down_choose_group))
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ok_pick_up))
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_left_right_send_ends))
+                        hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_hold_ok_select_several))
                     }
                 }
-                hint("Back: save")
+                hint(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_back_save))
             }
         }
         if (reorderActive) {
@@ -2208,17 +2332,17 @@ private fun LiveTvGuideScreenBody(
                     .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                LiveText("Reorder channels", size = 15.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reorder_channels), size = 15.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 if (reorderKey != null) {
-                    LiveText("Up / Down: move the channel", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                    LiveText("CH+ / CH−: move 8 places", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                    LiveText("OK: place it here", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                    LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_up_down_move_channel), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                    LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ch_move_8), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                    LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ok_place_here), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                 } else {
-                    LiveText("Up / Down: choose a channel", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                    LiveText("OK: select it to move", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                    LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_up_down_choose_channel), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                    LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ok_select_move), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                 }
-                LiveText("Back: save and finish", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_back_save_finish), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
             }
         }
         if (copyPickMode) {
@@ -2229,13 +2353,13 @@ private fun LiveTvGuideScreenBody(
                     .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                LiveText("Copy channels to a group", size = 15.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_copy_channels_to_group), size = 15.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                LiveText("${copyPicked.size} of ${copyPickChannels.size} picked", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("OK: pick or unpick", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Left: pick none", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Right: pick all", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText(if (copyPicked.isEmpty()) "Back: cancel" else "Back: choose the group", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_picked_count, copyPicked.size, copyPickChannels.size), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ok_pick_unpick), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_left_pick_none), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_right_pick_all), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(if (copyPicked.isEmpty()) com.nuvio.tv.R.string.iptv_guide_hint_back_cancel else com.nuvio.tv.R.string.iptv_guide_hint_back_choose_group), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
             }
         }
         if (favoritesMode) {
@@ -2246,13 +2370,13 @@ private fun LiveTvGuideScreenBody(
                     .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                LiveText("Pick favorites", size = 15.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_pick_favorites), size = 15.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                LiveText("${favoritesChannels.count { it.key in pendingFavorites }} of ${favoritesChannels.size} picked", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("OK: add or remove ★", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Left: remove all", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Right: add all", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Back: save and return", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_picked_count, favoritesChannels.count { it.key in pendingFavorites }, favoritesChannels.size), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ok_add_remove_star), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_left_remove_all), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_right_add_all), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_back_save_return), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
             }
         }
         if (visibilityMode) {
@@ -2263,12 +2387,12 @@ private fun LiveTvGuideScreenBody(
                     .glass(guideInfoGlass(settings.guideInfoBackground), RoundedCornerShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                LiveText("Manage visibility", size = 15.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_manage_visibility), size = 15.sp, weight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                LiveText("OK: show or hide channel", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Left: hide all", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Right: show all", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-                LiveText("Back: save and return", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_ok_show_hide_channel), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_left_hide_all), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_right_show_all), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hint_back_save_return), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
             }
         }
 
@@ -2302,7 +2426,7 @@ private fun LiveTvGuideScreenBody(
                     ?: epgAutoMatches[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)],
                 loading = status.loading || epgListsLoading,
                 statusMessage = status.message.takeIf { status.loading && !status.silent }
-                    ?: "Reading the guides' channel lists…".takeIf { epgListsLoading },
+                    ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reading_guide_lists).takeIf { epgListsLoading },
                 unassignedOnly = epgUnassignedOnly,
                 onToggleUnassigned = { epgUnassignedOnly = !epgUnassignedOnly },
                 onFullScan = { viewModel.fullEpgScan() },
@@ -2377,10 +2501,16 @@ private fun LiveTvGuideScreenBody(
                 viewModel, station, ui.alternatives(station.key), programs, playback.channelKey, now,
                 use24h = settings.use24HourClock,
                 onDismiss = { stationPicker = null; lastKeyAt = System.currentTimeMillis() },
-                onPick = { stationPicker = null; playChannel(it, exactFeed = true) },
+                onPick = { stationPicker = null; playChannel(it, station) },
             )
         }
         menuTarget?.let { target ->
+            // Resolved here for the click handlers below (stringResource can't run inside them).
+            val removedRecentText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_removed_recent)
+            val renameChannelText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_channel)
+            val renameHintText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_hint)
+            val channelNumberText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_channel_number)
+            val numberHintText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_number_hint)
             ChannelContextMenu(
                 target = target,
                 streamCount = ui.alternatives(target.channel.key).size,
@@ -2397,7 +2527,7 @@ private fun LiveTvGuideScreenBody(
                 onSeriesNew = { p -> menuTarget = null; doSeries(target.channel, p, newOnly = true) },
                 onScheduleRecording = { menuTarget = null; manualRecordingFor = target.channel },
                 canRestart = viewModel.canWatchFromStart(target.channel),
-                restartLabel = viewModel.restartLabel(target.channel),
+                restartLabel = androidx.compose.ui.res.stringResource(viewModel.restartLabel(target.channel)),
                 onRestart = {
                     menuTarget = null
                     if (viewModel.watchFromStart(target.channel)) goFullscreen()
@@ -2408,11 +2538,11 @@ private fun LiveTvGuideScreenBody(
                 onRemoveRecent = {
                     viewModel.removeFromRecent(target.channel.key)
                     menuTarget = null
-                    com.nuvio.tv.livetv.record.LiveTvNotice.show("Removed from recently watched")
+                    com.nuvio.tv.livetv.record.LiveTvNotice.show(removedRecentText)
                 },
                 now = now,
                 onDismiss = { menuTarget = null },
-                onWatch = { menuTarget = null; viewModel.preview(target.channel); goFullscreen() },
+                onWatch = { menuTarget = null; viewModel.preview(target.channel, startFullscreen = true); goFullscreen() },
                 onCatchup = { program ->
                     menuTarget = null
                     if (viewModel.playCatchup(target.channel, program)) goFullscreen()
@@ -2431,9 +2561,9 @@ private fun LiveTvGuideScreenBody(
                 onRename = {
                     menuTarget = null
                     textPrompt = TextPrompt(
-                        title = "Rename channel",
+                        title = renameChannelText,
                         initial = target.channel.name,
-                        hint = "Leave empty to use the playlist name",
+                        hint = renameHintText,
                         onConfirm = { viewModel.renameChannel(target.channel, it) }
                     )
                 },
@@ -2442,9 +2572,9 @@ private fun LiveTvGuideScreenBody(
                 onRenumber = {
                     menuTarget = null
                     textPrompt = TextPrompt(
-                        title = "Channel number",
+                        title = channelNumberText,
                         initial = target.channel.number.toString(),
-                        hint = "Leave empty to use the playlist number",
+                        hint = numberHintText,
                         numeric = true,
                         onConfirm = { viewModel.setChannelNumber(target.channel, it.trim().toIntOrNull()) }
                     )
@@ -2511,11 +2641,19 @@ private fun LiveTvGuideScreenBody(
                 streamProgram = if (target.block?.program?.channelNameSchedule != null) null
                     else target.block?.program ?: viewModel.currentProgram(target.channel.key),
                 onFindInNuvio = { p -> menuTarget = null; findInNuvio(p, target.channel) },
+                onFixMatch = if (viewModel.canFixMatch(target.block?.program ?: viewModel.currentProgram(target.channel.key), target.channel))
+                    { p -> menuTarget = null; fixMatchFor = p to target.channel } else null,
                 onSearch = { menuTarget = null; LiveTvSearchBridge.origin.value = LiveTvSearchBridge.GUIDE; onOpenNuvioSearch() },
                 onRefresh = { menuTarget = null; viewModel.refresh() },
                 onGuideDisplay = { menuTarget = null; guideGearOpen = true },
                 onSettings = { menuTarget = null; onOpenSettings() }
             )
+        }
+        fixMatchFor?.let { (p, ch) ->
+            GuideFixMatch(viewModel, p, ch, onDone = {
+                fixMatchFor = null
+                scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
+            })
         }
         if (guideGearOpen && guideFiltersOpen) {
             GuideFiltersPanel(
@@ -2571,7 +2709,7 @@ private fun LiveTvGuideScreenBody(
                 title = prompt.title,
                 initial = prompt.initial,
                 hint = prompt.hint,
-                confirmLabel = "Save",
+                confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_save),
                 numeric = prompt.numeric,
                 onDismiss = { textPrompt = null },
                 onConfirm = { value -> prompt.onConfirm(value); textPrompt = null }
@@ -2579,10 +2717,14 @@ private fun LiveTvGuideScreenBody(
         }
         pinGroup?.let { g ->
             TextInputDialog(
-                title = if (pinWrong) "Wrong PIN, try again" else if (pinRemovesLock) "Enter your PIN to remove the lock" else "\"${g.title}\" is locked. Enter your PIN",
+                title = when {
+                    pinWrong -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_wrong_pin_try_again)
+                    pinRemovesLock -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_pin_enter_remove_lock)
+                    else -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_pin_locked_title, g.title)
+                },
                 initial = "",
-                hint = "PIN",
-                confirmLabel = if (pinRemovesLock) "Remove lock" else "Unlock",
+                hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_od_pin),
+                confirmLabel = androidx.compose.ui.res.stringResource(if (pinRemovesLock) com.nuvio.tv.R.string.iptv_guide_remove_lock else com.nuvio.tv.R.string.iptv_od_unlock),
                 numeric = true,
                 onDismiss = { pinGroup = null; pinRemovesLock = false },
                 onConfirm = { pin ->
@@ -2598,18 +2740,20 @@ private fun LiveTvGuideScreenBody(
             )
         }
         copyPickerFor?.let { ch ->
+            val newGroupTitleText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_new_group)
+            val groupNameHintText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_group_name_hint)
             GroupPickerDialog(
                 channel = ch,
                 groups = viewModel.copyTargets(ch),
-                title = "Copy \"${ch.name}\" to…",
+                title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_copy_to_title, ch.name),
                 onDismiss = { copyPickerFor = null },
                 onPick = { g -> viewModel.copyToGroup(g.id, ch); copyPickerFor = null },
                 onNewGroup = {
                     copyPickerFor = null
                     textPrompt = TextPrompt(
-                        title = "New group",
+                        title = newGroupTitleText,
                         initial = "",
-                        hint = "Group name",
+                        hint = groupNameHintText,
                         onConfirm = { name -> viewModel.createGroupWith(name, ch) }
                     )
                 }
@@ -2617,30 +2761,40 @@ private fun LiveTvGuideScreenBody(
         }
         if (copyTargetPicker) {
             val picks = copyPickChannels.filter { it.key in copyPicked }
+            val newGroupTitleText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_new_group)
+            val groupNameHintText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_group_name_hint)
             GroupPickerDialog(
                 channel = null,
                 groups = viewModel.bulkCopyTargets(),
-                title = "Copy ${picks.size} ${if (picks.size == 1) "channel" else "channels"} to…",
+                title = androidx.compose.ui.res.stringResource(
+                    if (picks.size == 1) com.nuvio.tv.R.string.iptv_guide_copy_channels_title_one
+                    else com.nuvio.tv.R.string.iptv_guide_copy_channels_title_other, picks.size),
                 onDismiss = { copyTargetPicker = false },
                 onPick = { g ->
                     val added = viewModel.copyChannelsToGroup(g.id, picks)
                     copyTargetPicker = false
                     copyPickMode = false
                     com.nuvio.tv.livetv.record.LiveTvNotice.show(
-                        if (added == 0) "Already in ${g.title}" else "Copied $added ${if (added == 1) "channel" else "channels"} to ${g.title}"
+                        if (added == 0) noticeContext.getString(com.nuvio.tv.R.string.iptv_guide_already_in_group, g.title)
+                        else noticeContext.getString(
+                            if (added == 1) com.nuvio.tv.R.string.iptv_guide_copied_channels_one
+                            else com.nuvio.tv.R.string.iptv_guide_copied_channels_other, added, g.title)
                     )
                 },
                 onNewGroup = {
                     copyTargetPicker = false
                     textPrompt = TextPrompt(
-                        title = "New group",
+                        title = newGroupTitleText,
                         initial = "",
-                        hint = "Group name",
+                        hint = groupNameHintText,
                         onConfirm = { name ->
                             viewModel.createGroupWithChannels(name, picks)
                             copyPickMode = false
                             com.nuvio.tv.livetv.record.LiveTvNotice.show(
-                                "Copied ${picks.size} ${if (picks.size == 1) "channel" else "channels"} to ${name.trim().ifBlank { "My group" }}"
+                                noticeContext.getString(
+                                    if (picks.size == 1) com.nuvio.tv.R.string.iptv_guide_copied_channels_one
+                                    else com.nuvio.tv.R.string.iptv_guide_copied_channels_other,
+                                    picks.size, name.trim().ifBlank { noticeContext.getString(com.nuvio.tv.R.string.iptv_guide_my_group) })
                             )
                         }
                     )
@@ -2694,16 +2848,16 @@ private fun LiveTvGuideScreenBody(
                 else scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
             }
             ActionMenuDialog(
-                title = when (bulk) {
-                    BulkVisibility.HIDE_GROUPS -> "Hide all groups?"
-                    BulkVisibility.SHOW_GROUPS -> "Show all groups?"
-                    BulkVisibility.HIDE_CHANNELS -> "Hide all channels?"
-                    BulkVisibility.SHOW_CHANNELS -> "Show all channels?"
-                },
+                title = androidx.compose.ui.res.stringResource(when (bulk) {
+                    BulkVisibility.HIDE_GROUPS -> com.nuvio.tv.R.string.iptv_guide_hide_all_groups
+                    BulkVisibility.SHOW_GROUPS -> com.nuvio.tv.R.string.iptv_guide_show_all_groups
+                    BulkVisibility.HIDE_CHANNELS -> com.nuvio.tv.R.string.iptv_guide_hide_all_channels
+                    BulkVisibility.SHOW_CHANNELS -> com.nuvio.tv.R.string.iptv_guide_show_all_channels
+                }),
                 // Cancel first, so a stray OK changes nothing.
                 actions = listOf(
-                    "Cancel" to { close() },
-                    (if (hide) "Hide all" else "Show all") to {
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel) to { close() },
+                    androidx.compose.ui.res.stringResource(if (hide) com.nuvio.tv.R.string.iptv_guide_hide_all else com.nuvio.tv.R.string.iptv_settings_show_all) to {
                         when (bulk) {
                             BulkVisibility.HIDE_GROUPS -> groupHiddenPending = groupVisibilityList.orEmpty().map { it.id }.toSet()
                             BulkVisibility.SHOW_GROUPS -> groupHiddenPending = emptySet()
@@ -2720,24 +2874,43 @@ private fun LiveTvGuideScreenBody(
             val isCustom = g.id.startsWith(ChannelGroup.CUSTOM_PREFIX)
             val favAddText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_add_favorite_group)
             val favRemoveText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_remove_favorite_group)
+            // Resolved here: buildList below isn't a composable scope.
+            val clearRecentText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_clear_recent)
+            val recentClearedText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_recent_cleared)
+            val renameGroupMenuText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_rename_group_menu)
+            val renameGroupText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_od_rename_group)
+            val groupNameHintText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_group_name_hint)
+            val renameHintText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_hint)
+            val removeLockMenuText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_remove_parental_lock)
+            val lockWithPinText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_lock_with_pin)
+            val pickFavoritesMenuText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_pick_favorites_menu)
+            val copyChannelsMenuText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_copy_channels_menu)
+            val manageVisibilityMenuText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_manage_visibility_menu)
+            val reorderGroupsMenuText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reorder_groups_menu)
+            val moveUpText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_move_up)
+            val moveDownText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_move_down)
+            val newGroupMenuText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_new_group_menu)
+            val newGroupText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_new_group)
+            val hideGroupText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hide_group)
+            val deleteGroupText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_delete_group)
             val sortAzText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_sort_a_z)
             ActionMenuDialog(
                 title = g.title,
                 actions = buildList {
                     if (g.id == ChannelGroup.RECENT) {
-                        add("Clear recently watched" to {
+                        add(clearRecentText to {
                             groupMenu = null
                             viewModel.clearRecent()
-                            com.nuvio.tv.livetv.record.LiveTvNotice.show("Recently watched cleared")
+                            com.nuvio.tv.livetv.record.LiveTvNotice.show(recentClearedText)
                         })
                         return@buildList
                     }
-                    add("Rename group…" to {
+                    add(renameGroupMenuText to {
                         groupMenu = null
                         textPrompt = TextPrompt(
-                            title = "Rename group",
+                            title = renameGroupText,
                             initial = g.title,
-                            hint = if (isCustom) "Group name" else "Leave empty to use the playlist name",
+                            hint = if (isCustom) groupNameHintText else renameHintText,
                             onConfirm = { viewModel.renameGroup(g.id, it) }
                         )
                     })
@@ -2752,22 +2925,22 @@ private fun LiveTvGuideScreenBody(
                         viewModel.sortListByName(g.id)
                     })
                     if (viewModel.parentalEnabled()) {
-                        if (viewModel.isGroupLockSet(g.id)) add("Remove parental lock…" to {
+                        if (viewModel.isGroupLockSet(g.id)) add(removeLockMenuText to {
                             groupMenu = null
                             pinRemovesLock = true
                             pinWrong = false
                             pinGroup = g
-                        }) else add("Lock with PIN" to {
+                        }) else add(lockWithPinText to {
                             groupMenu = null
                             viewModel.setGroupLocked(g.id, true)
                             if (ui.selectedGroupId == g.id) viewModel.selectGroup(ui.defaultGroupId)
                         })
                     }
-                    if (g.id != ChannelGroup.FAVORITES && g.id != ChannelGroup.RECENT && g.id != ChannelGroup.SEARCH) add("Pick favorites…" to {
+                    if (g.id != ChannelGroup.FAVORITES && g.id != ChannelGroup.RECENT && g.id != ChannelGroup.SEARCH) add(pickFavoritesMenuText to {
                         groupMenu = null
                         val list = viewModel.channelsInGroup(g.id)
                         if (list.isEmpty()) {
-                            com.nuvio.tv.livetv.record.LiveTvNotice.show("No channels in ${g.title}")
+                            com.nuvio.tv.livetv.record.LiveTvNotice.show(noticeContext.getString(com.nuvio.tv.R.string.iptv_guide_no_channels_in, g.title))
                         } else {
                             if (ui.selectedGroupId != g.id) viewModel.selectGroup(g.id)
                             favoritesChannels = list
@@ -2779,11 +2952,11 @@ private fun LiveTvGuideScreenBody(
                             scope.launch { delay(80); listState.scrollToItem(0); runCatching { gridFocus.requestFocus() } }
                         }
                     })
-                    if (g.id != ChannelGroup.RECENT && g.id != ChannelGroup.SEARCH) add("Copy channels to group…" to {
+                    if (g.id != ChannelGroup.RECENT && g.id != ChannelGroup.SEARCH) add(copyChannelsMenuText to {
                         groupMenu = null
                         val list = viewModel.channelsInGroup(g.id)
                         if (list.isEmpty()) {
-                            com.nuvio.tv.livetv.record.LiveTvNotice.show("No channels in ${g.title}")
+                            com.nuvio.tv.livetv.record.LiveTvNotice.show(noticeContext.getString(com.nuvio.tv.R.string.iptv_guide_no_channels_in, g.title))
                         } else {
                             if (ui.selectedGroupId != g.id) viewModel.selectGroup(g.id)
                             copyPickChannels = list
@@ -2795,7 +2968,7 @@ private fun LiveTvGuideScreenBody(
                             scope.launch { delay(80); listState.scrollToItem(0); runCatching { gridFocus.requestFocus() } }
                         }
                     })
-                    add("Manage visibility…" to {
+                    add(manageVisibilityMenuText to {
                         groupMenu = null
                         val all = viewModel.groupsWithHidden()
                         groupVisibilityList = all
@@ -2804,7 +2977,7 @@ private fun LiveTvGuideScreenBody(
                         if (all.any { it.id == g.id }) { groupVisibilityFocus = g.id; jumpToGroup(g.id) }
                         else scope.launch { delay(80); runCatching { groupsFocus.requestFocus() } }
                     })
-                    add("Reorder groups…" to {
+                    add(reorderGroupsMenuText to {
                         groupMenu = null
                         groupWorking = ui.groups.filter { !it.special }
                         groupReorderId = g.id
@@ -2813,17 +2986,17 @@ private fun LiveTvGuideScreenBody(
                         groupReorderFocus = g.id
                         scope.launch { delay(80); runCatching { groupsFocus.requestFocus() } }
                     })
-                    add("Move up" to { viewModel.moveGroup(g.id, -1) })
-                    add("Move down" to { viewModel.moveGroup(g.id, 1) })
-                    add("New group…" to {
+                    add(moveUpText to { viewModel.moveGroup(g.id, -1) })
+                    add(moveDownText to { viewModel.moveGroup(g.id, 1) })
+                    add(newGroupMenuText to {
                         groupMenu = null
                         textPrompt = TextPrompt(
-                            title = "New group", initial = "", hint = "Group name",
+                            title = newGroupText, initial = "", hint = groupNameHintText,
                             onConfirm = { name -> viewModel.createGroupWith(name, null) }
                         )
                     })
-                    add("Hide group" to { viewModel.hideGroup(g.id); groupMenu = null })
-                    if (isCustom) add("Delete group" to { viewModel.deleteGroup(g.id); groupMenu = null })
+                    add(hideGroupText to { viewModel.hideGroup(g.id); groupMenu = null })
+                    if (isCustom) add(deleteGroupText to { viewModel.deleteGroup(g.id); groupMenu = null })
                 },
                 onDismiss = { groupMenu = null }
             )
@@ -2854,6 +3027,8 @@ private fun LiveTvGuideScreenBody(
                 onSearch = { q ->
                     searchOpen = false
                     viewModel.setSearchQuery(q)
+                    groupsOpen = false
+                    column = GuideColumn.CHANNEL
                     row = 0
                     resetToNow()
                     scope.launch { delay(80); runCatching { gridFocus.requestFocus() } }
@@ -2914,7 +3089,7 @@ private fun LiveTvGuideScreenBody(
                 embedded = true,
                 onOpenSettings = onOpenSettings,
                 onOpenSportsMultiview = { panes -> onOpenSportsMultiview(panes, playback.channelKey) },
-                onOpenMultiview = onOpenMultiview,
+                onOpenMultiview = ::openMultiview,
                 onOpenSportsGame = { id ->
                     // Leaving full screen for the Sports page: Back there comes back to full screen.
                     com.nuvio.tv.livetv.record.RecordingLaunch.clearReturn()
@@ -2931,9 +3106,28 @@ private fun LiveTvGuideScreenBody(
     }
 }
 
-private fun channelColumnWidth(s: LiveTvSettings): Dp {
+// Only split numbered feeds. Keep ordinary channel names, times and punctuation intact.
+private val numberedFeed = Regex("""^(.{1,48}?\s#?\d{1,5})\s*(?::(?!\d{2}\b)|[-–]\s+)\s*(.+)$""")
+private val feedSuffix = Regex("""^(.+?)\s+\(([^()]{1,40})\)$""")
+
+internal fun guideFeedLabel(name: String): Pair<String, String?> {
+    val feed = numberedFeed.matchEntire(name.trim()) ?: return name to null
+    val (label, title) = feed.destructured
+    val suffix = feedSuffix.matchEntire(title) ?: return title to label
+    val (game, station) = suffix.destructured
+    return game to "$station  ·  $label"
+}
+
+private val LiveTvSettings.detailedNames get() = showChannelNames && detailedGuideRows
+
+private fun channelColumnWidth(s: LiveTvSettings, gridWidth: Dp): Dp {
     // Wider with a bigger Guide Size, so longer names still fit at the bigger text.
     val k = guideScale(s).coerceAtLeast(1f)
+    if (s.detailedNames) {
+        // The channel number shares the feed line. Reserve room for the program grid.
+        val target = (if (s.showChannelLogos) 370.dp else 318.dp) * k
+        return if (gridWidth > 0.dp) minOf(target, gridWidth * 0.56f) else target
+    }
     var w = 16.dp
     if (s.showChannelNumbers) w += 52.dp * k
     if (s.showChannelLogos) w += 72.dp * k
@@ -2988,7 +3182,7 @@ private fun GuideHeader(
             modifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 24.dp, top = 8.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            LiveText("Live TV", size = 16.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_live_tv), size = 16.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
             status?.let { LiveText(it, color = NuvioTheme.colors.TextSecondary, size = 13.sp) }
             Spacer(Modifier.width(16.dp))
             GuideMultiviewButton(onOpen = onMultiview, onDown = onGearDown)
@@ -3070,17 +3264,17 @@ private fun GuideHeader(
                             append(channelName)
                             playlistName?.let { append("  ·  $it") }
                         }
-                        LiveText(label, color = NuvioTheme.colors.TextSecondary, size = 14.sp, weight = FontWeight.Medium)
+                        LiveText(label, color = NuvioTheme.colors.TextSecondary, size = 14.sp, weight = FontWeight.Medium, marquee = settings.detailedNames)
                         }
                         // On now (red LIVE tag) and catch-up, as tags beside the channel.
                         if (GuideInfoPart.TAGS !in hid && block != null && block.program?.channelNameSchedule == null &&
                             now in block.startMs until block.stopMs) {
                             Spacer(Modifier.width(10.dp))
-                            LiveTag("LIVE", LIVE_RED, Color.White)
+                            LiveTag(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_hero_live), LIVE_RED, Color.White)
                         }
                         if (GuideInfoPart.TAGS !in hid && channel.catchup != null && block?.program?.channelNameSchedule == null) {
                             Spacer(Modifier.width(6.dp))
-                            LiveTag("CATCH-UP", Color.Transparent, NuvioTheme.colors.TextSecondary,
+                            LiveTag(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_panel_catch_up), Color.Transparent, NuvioTheme.colors.TextSecondary,
                                 Modifier.border(1.dp, NuvioTheme.colors.Border, RoundedCornerShape(5.dp)))
                         }
                     }
@@ -3090,7 +3284,7 @@ private fun GuideHeader(
                 val p = if (schedule == null) rememberShowDetails(channel.key, block?.program) else block?.program
                 if (GuideInfoPart.TITLE !in hid) {
                     LiveText(
-                        text = p?.infoTitleForGuide(englishEvent) ?: channelName,
+                        text = p?.infoTitleForGuide(englishEvent, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_information)) ?: channelName,
                         modifier = Modifier.fillMaxWidth(),
                         size = if (small) 22.sp else 28.sp,
                         weight = FontWeight.ExtraBold,
@@ -3102,14 +3296,16 @@ private fun GuideHeader(
                 if (block != null) {
                     val dayLabels = rememberGuideDayLabels()
                     val sourceLabel = schedule?.let { channelNameScheduleLabel(it) }
+                    val catchUpText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up)
+                    val headerContext = androidx.compose.ui.platform.LocalContext.current
                     val meta = buildList {
                         if (GuideInfoPart.TIME !in hid) add(dayLabels.dayClock(block.startMs, now, settings.use24HourClock) + " – " + formatClock(block.stopMs, settings.use24HourClock))
-                        if (schedule == null && GuideInfoPart.LEFT !in hid && now in block.startMs until block.stopMs) add(minutesLeftLabel(block.stopMs, now))
+                        if (schedule == null && GuideInfoPart.LEFT !in hid && now in block.startMs until block.stopMs) add(minutesLeftLabel(headerContext, block.stopMs, now))
                         sourceLabel?.let { add(it) }
                         p?.episode?.takeIf { settings.showEpisodeNumbers }?.let { add(it) }
                         if (GuideInfoPart.CATEGORY !in hid) p?.category?.let { add(it) }
                         // The standard panel shows catch-up as a tag; the small one has no room for it.
-                        if (small && channel.catchup != null && schedule == null) add("Catch-up")
+                        if (small && channel.catchup != null && schedule == null) add(catchUpText)
                         // The small info panel has no channel line, so the playlist goes here.
                         if (small) playlistName?.let { add(it) }
                     }.joinToString("  ·  ")
@@ -3137,7 +3333,7 @@ private fun GuideHeader(
                     val lines = (maxHeight / lineHeight).toInt().coerceIn(1, 8)
                     ScrollingDescription(
                         text = about?.description?.takeIf { it.isNotBlank() }
-                            ?: p?.descriptionText ?: if (p == null) "No program information" else "",
+                            ?: p?.descriptionText ?: if (p == null) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_program_info) else "",
                         color = NuvioTheme.colors.TextSecondary,
                         size = textSize,
                         maxLines = lines
@@ -3169,20 +3365,20 @@ private fun GuideHeader(
                 Box(Modifier.fillMaxSize().onGloballyPositioned { onPreviewBounds(it.boundsInRoot()) })
                 androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onPreviewBounds(null) } }
                 val overlay = when {
-                    playingKey == null -> "Press OK on a channel to preview"
+                    playingKey == null -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_press_ok_preview)
                     playbackError != null -> null // shown with its reason below
-                    playbackBuffering -> "Loading…"
+                    playbackBuffering -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_backup_order_loading)
                     else -> null
                 }
                 overlay?.let {
                     LiveText(it, modifier = Modifier.align(Alignment.Center), color = NuvioTheme.colors.TextSecondary, size = 14.sp)
                 }
                 playbackError?.let {
-                    PlayerStatusMessage("Reconnecting…", it, modifier = Modifier.align(Alignment.Center), compact = true)
+                    PlayerStatusMessage(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reconnecting), it, modifier = Modifier.align(Alignment.Center), compact = true)
                 }
                 catchupTitle?.let {
                     LiveText(
-                        "ARCHIVE · $it",
+                        androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_archive_label, it),
                         modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
                             .background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 6.dp, vertical = 2.dp),
                         size = 12.sp
@@ -3225,6 +3421,7 @@ private fun GuideRow(
     channelName: String,
     englishEvent: Boolean,
     programs: List<EpgProgram>,
+    programTextMeasurer: androidx.compose.ui.text.TextMeasurer,
     settings: LiveTvSettings,
     rowHeight: Dp,
     channelColWidth: Dp,
@@ -3260,6 +3457,7 @@ private fun GuideRow(
 ) {
     val windowEnd = windowStart + guideWindowMs(settings)
     val cellShape = RoundedCornerShape(liveCorner())
+    val modern = ModernLook.on
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -3277,6 +3475,7 @@ private fun GuideRow(
         val playingMark = isPlaying && settings.markPlayingChannel && !reorderMode && !moving && !nameFocused
         // The channel picked up to move: its own color (gold), apart from the highlight.
         val cell = if (moving) LiveCellColors(NuvioTheme.colors.Rating, NuvioTheme.colors.Rating, Color.Black)
+            else if (modern) com.nuvio.tv.livetv.modern.modernRowColors(nameFocused, isPlaying)
             else liveCellColors(focused = nameFocused, idle = guideSurface())
         Row(
             modifier = Modifier
@@ -3285,51 +3484,74 @@ private fun GuideRow(
                 .padding(end = 6.dp)
                 .glassTile(
                     cell.background,
-                    if (playingMark) NuvioTheme.colors.Error else if (cell.border == Color.Transparent) GuideGlassEdge else cell.border,
+                    // Modern: the playing channel is the grey row with a LIVE tag, not a red outline.
+                    if (playingMark && !modern) NuvioTheme.colors.Error
+                    else if (cell.border == Color.Transparent) (if (modern) Color.Transparent else GuideGlassEdge) else cell.border,
                     cellShape,
                     // Same as the group tiles: thin, and thicker only when highlighted (the red
                     // playing outline stays thick so it can still be seen).
-                    edgeWidth = if (channelFocused || playingMark) 2.dp else 1.dp
+                    edgeWidth = if (channelFocused || (playingMark && !modern)) 2.dp else 1.dp
                 )
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (settings.showChannelNumbers) {
-                LiveText(
-                    channel.number.toString(),
-                    // Wide enough for this list's longest number, right-aligned so every number
-                    // sits the same short distance from the logo regardless of digit count
-                    // (previously left-aligned, which pushed short numbers like "7" away from
-                    // the logo by the width of the group's longest number, e.g. "1205").
-                    modifier = Modifier.width(gdp(9f * numberDigits + 4f)),
-                    align = TextAlign.End,
-                    color = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
-                    size = gsp(14f),
-                    weight = FontWeight.Medium
-                )
-                Spacer(Modifier.width(6.dp))
-            }
-            if (settings.showChannelLogos) {
-                ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 12.dp).coerceAtLeast(18.dp))
-                Spacer(Modifier.width(8.dp))
-            }
-            if (settings.showChannelNames) {
-                val twoLines = settings.twoLineChannelNames
-                LiveText(
-                    channelName,
-                    modifier = Modifier.weight(1f),
-                    color = cell.text,
-                    size = gsp(14f),
-                    weight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
-                    // "Two-line channel names": a long name wraps onto a second line instead of
-                    // being cut off (no scrolling then, both lines already show).
-                    maxLines = if (twoLines) 2 else 1,
-                    lineHeight = if (twoLines) gsp(16f) else androidx.compose.ui.unit.TextUnit.Unspecified,
-                    // The row you're on scrolls a long name (also when the name itself has the highlight).
-                    marquee = !twoLines && (focusColumn != null || nameFocused || moving)
-                )
+            if (settings.detailedNames) {
+                if (settings.showChannelLogos) {
+                    ChannelLogo(channel.logo, backup = channel.logoBackup, size = gdp(26f))
+                    Spacer(Modifier.width(10.dp))
+                }
+                val label = remember(channelName) { guideFeedLabel(channelName) }
+                val subtitle = remember(label, settings.showChannelNumbers, channel.number) {
+                    listOfNotNull(label.second, channel.number.takeIf { settings.showChannelNumbers }?.toString())
+                        .joinToString("  ·  ")
+                }
+                Column(Modifier.weight(1f)) {
+                    LiveText(label.first, color = cell.text, size = gsp(14f), weight = FontWeight.SemiBold,
+                        lineHeight = gsp(17f), marquee = focusColumn != null || nameFocused || moving)
+                    if (subtitle.isNotBlank()) {
+                        LiveText(subtitle, color = cell.text.copy(alpha = 0.78f), size = gsp(12f),
+                            lineHeight = gsp(15f))
+                    }
+                }
             } else {
-                Spacer(Modifier.weight(1f))
+                if (settings.showChannelNumbers) {
+                    LiveText(
+                        channel.number.toString(),
+                        // Wide enough for this list's longest number, right-aligned so every number
+                        // sits the same short distance from the logo regardless of digit count
+                        // (previously left-aligned, which pushed short numbers like "7" away from
+                        // the logo by the width of the group's longest number, e.g. "1205").
+                        modifier = Modifier.width(gdp(9f * numberDigits + 4f)),
+                        align = TextAlign.End,
+                        color = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
+                        size = gsp(14f),
+                        weight = FontWeight.Medium
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                if (settings.showChannelLogos) {
+                    ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 12.dp).coerceAtLeast(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                }
+                if (settings.showChannelNames) {
+                    val lines = if (settings.twoLineChannelNames) 2 else 1
+                    LiveText(
+                        channelName,
+                        modifier = Modifier.weight(1f),
+                        color = cell.text,
+                        size = gsp(14f),
+                        weight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = lines,
+                        lineHeight = if (lines > 1) gsp(16f) else androidx.compose.ui.unit.TextUnit.Unspecified,
+                        marquee = lines == 1 && (focusColumn != null || nameFocused || moving)
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+            if (modern && playingMark) {
+                com.nuvio.tv.livetv.modern.ModernLiveTag()
+                Spacer(Modifier.width(6.dp))
             }
             // Quality badge, from the last time this channel played. (Not while managing
             // visibility, so the eye at the end always has room.)
@@ -3349,7 +3571,7 @@ private fun GuideRow(
             if (channel.catchup != null && !reorderMode && !moving && visible == null) {
                 Icon(
                     imageVector = Icons.Default.History,
-                    contentDescription = "Catch-up",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up),
                     tint = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
                     modifier = Modifier.size(gdp(14f))
                 )
@@ -3368,7 +3590,7 @@ private fun GuideRow(
                 Spacer(Modifier.width(6.dp))
                 Icon(
                     imageVector = Icons.Default.SwapVert,
-                    contentDescription = if (moving) "Moving" else "Can be moved",
+                    contentDescription = androidx.compose.ui.res.stringResource(if (moving) com.nuvio.tv.R.string.iptv_settings_moving else com.nuvio.tv.R.string.iptv_guide_can_be_moved),
                     tint = if (moving || nameFocused) cell.text else NuvioTheme.colors.TextSecondary,
                     modifier = Modifier.size(gdp(18f))
                 )
@@ -3378,7 +3600,7 @@ private fun GuideRow(
                 Spacer(Modifier.width(6.dp))
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Picked",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_picked),
                     tint = if (channelFocused || nameFocused) cell.text else NuvioTheme.colors.Secondary,
                     modifier = Modifier.size(gdp(16f))
                 )
@@ -3388,7 +3610,7 @@ private fun GuideRow(
                 Spacer(Modifier.width(6.dp))
                 Icon(
                     imageVector = if (visible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                    contentDescription = if (visible) "Shown" else "Hidden",
+                    contentDescription = androidx.compose.ui.res.stringResource(if (visible) com.nuvio.tv.R.string.iptv_guide_shown else com.nuvio.tv.R.string.iptv_guide_hidden),
                     // On the highlight, the highlight's text color (the accent color vanished on it).
                     tint = when {
                         channelFocused || nameFocused -> cell.text.copy(alpha = if (visible) 1f else 0.6f)
@@ -3444,6 +3666,7 @@ private fun GuideRow(
             val gapFill = guideSurface().copy(alpha = 0.55f)
             val idleFill = guideSurface()
             val strip = ArrayList<StripItem>()
+            val noInfoText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_information)
             if (visible.isNotEmpty()) {
                 // Gaps in a channel's listings (nothing listed for a while, then shows again).
                 laid.gaps.forEach { (from, to) ->
@@ -3452,7 +3675,7 @@ private fun GuideRow(
                     if (gw > 4.dp) strip += StripItem(
                         x = gx, width = gw,
                         // Something is on; the guide just doesn't say what.
-                        title = if (gw > 90.dp) "No information" else "",
+                        title = if (gw > 90.dp) noInfoText else "",
                         subtitle = null,
                         fill = gapFill, edge = Color.White.copy(alpha = 0.09f),
                         text = NuvioTheme.colors.TextTertiary, italic = true
@@ -3468,6 +3691,10 @@ private fun GuideRow(
                 val past = p.stopMs <= now
                 val isFocused = focusColumn != null && focusedBlock?.program == p
                 val marks = titleMarks(p.titleForGuide(englishEvent))
+                // A listing with no real show ("No information", "Programming", …) shows the
+                // translated placeholder; the stored title stays English so the
+                // placeholder checks keep matching it.
+                val shownTitle = if (LiveTvRepository.isPlaceholderTitle(marks.title)) noInfoText else marks.title
                 val subtitle = when {
                     schedule != null -> channelNameScheduleLabel(schedule)
                     settings.showProgramTimes && w > 64.dp -> formatRange(p.startMs, p.stopMs, settings.use24HourClock)
@@ -3486,7 +3713,7 @@ private fun GuideRow(
                     )
                     focusedShow = {
                         ProgramBlock(
-                            title = marks.title,
+                            title = shownTitle,
                             // "Show times in the guide": start and end under the title.
                             subtitle = subtitle,
                             x = x, width = w,
@@ -3505,7 +3732,7 @@ private fun GuideRow(
                 } else {
                     strip += StripItem(
                         x = x, width = w,
-                        title = (if (p.startMs < windowStart) "‹ " else "") + marks.title,
+                        title = (if (p.startMs < windowStart) "‹ " else "") + shownTitle,
                         subtitle = subtitle,
                         // One color for every show (the progress bar already marks what's on now).
                         fill = idleFill, edge = GuideGlassEdge,
@@ -3520,14 +3747,17 @@ private fun GuideRow(
                     )
                 }
             }
-            if (strip.isNotEmpty()) GuideRowStrip(strip, titleSize = gsp(14f), smallSize = gsp(12f), dotSize = gdp(9f), iconSize = gdp(13f))
+            if (strip.isNotEmpty()) GuideRowStrip(
+                strip, programTextMeasurer, titleSize = gsp(14f), smallSize = gsp(12f),
+                dotSize = gdp(9f), iconSize = gdp(13f)
+            )
             focusedShow?.invoke()
             // Highlight for an empty slot under the cursor.
             if (focusColumn != null && focusedBlock != null && focusedBlock.program == null && !emptyRowFocused) {
                 val x = xOf(focusedBlock.startMs)
                 val w = (xOf(focusedBlock.stopMs) - x).coerceAtLeast(2.dp)
                 ProgramBlock(
-                    title = "No information", subtitle = null, x = x, width = w,
+                    title = noInfoText, subtitle = null, x = x, width = w,
                     colors = liveCellColors(focused = true, idle = guideSurface()),
                     focused = true, progress = null, continuesLeft = false
                 )
@@ -3606,7 +3836,7 @@ private fun ProgramBlock(
                     Spacer(Modifier.width(6.dp))
                 }
                 if (liveTag && width > 90.dp) {
-                    LiveTag("LIVE", LIVE_RED, Color.White)
+                    LiveTag(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_hero_live), LIVE_RED, Color.White)
                     Spacer(Modifier.width(6.dp))
                 }
                 // The focused program scrolls when its title doesn't fit, like TiviMate.
@@ -3625,16 +3855,16 @@ private fun ProgramBlock(
                     }
                     if (newTag) {
                         Spacer(Modifier.width(6.dp))
-                        LiveTag("NEW", NuvioTheme.colors.Secondary, NuvioTheme.colors.OnSecondary)
+                        LiveTag(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_panel_new), NuvioTheme.colors.Secondary, NuvioTheme.colors.OnSecondary)
                     }
                 }
                 if (reminder && width > 60.dp) {
                     Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Default.Notifications, contentDescription = "Reminder set", tint = colors.text, modifier = Modifier.size(gdp(13f)))
+                    Icon(Icons.Default.Notifications, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reminder_set), tint = colors.text, modifier = Modifier.size(gdp(13f)))
                 }
                 if (catchup && width > 60.dp) {
                     Spacer(Modifier.width(6.dp))
-                    Icon(Icons.Default.History, contentDescription = "Catch-up", tint = colors.text.copy(alpha = 0.8f), modifier = Modifier.size(gdp(13f)))
+                    Icon(Icons.Default.History, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up), tint = colors.text.copy(alpha = 0.8f), modifier = Modifier.size(gdp(13f)))
                 }
             }
             subtitle?.let {
@@ -3966,7 +4196,7 @@ private fun GroupColumn(
                     val isCollapsed = src in collapsed
                     item(key = "header:$src") {
                         PlaylistHeader(
-                            name = playlistNames[src] ?: "Playlist",
+                            name = playlistNames[src] ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_playlist),
                             groupCount = inSource.size,
                             collapsed = isCollapsed,
                             // Folded, but its group is the one showing: keep a way back to it.
@@ -4086,7 +4316,7 @@ private fun GroupSearchButton(modifier: Modifier, onFocusChange: (Boolean) -> Un
     ) {
         Icon(Icons.Default.Search, contentDescription = null, tint = colors.text, modifier = Modifier.size(gdp(16f)))
         Spacer(Modifier.width(8.dp))
-        LiveText("Search", color = colors.text, size = gsp(13f), weight = FontWeight.Medium)
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.nav_search), color = colors.text, size = gsp(13f), weight = FontWeight.Medium)
     }
 }
 
@@ -4105,27 +4335,35 @@ private fun GroupItem(
     onLongClick: (() -> Unit)?
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(liveCorner())
+    val modern = ModernLook.on
+    // Modern Interface: a pill; the group on screen is a plain grey (no outline), the focused one
+    // uses the theme's focus look.
+    val shape = if (modern) RoundedCornerShape(50) else RoundedCornerShape(liveCorner())
     // Tiles like the channel rows; the group on screen is tinted, with a thin accent outline.
-    val colors = liveCellColors(
+    val colors = if (modern) com.nuvio.tv.livetv.modern.modernRowColors(focused, selected) else liveCellColors(
         focused = focused,
         idle = if (selected) NuvioTheme.colors.FocusBackground else guideSurface(),
         idleText = if (selected) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary
     )
+    val flagCode = com.nuvio.tv.livetv.modern.modernGroupFlag(group.title, group.special)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(tileHeight)
             .clip(shape)
             .background(colors.background)
-            .border(
-                if (focused) 2.dp else 1.dp,
-                when {
-                    focused -> colors.border
-                    selected -> NuvioTheme.colors.Secondary.copy(alpha = 0.8f)
-                    else -> GuideGlassEdge
-                },
-                shape
+            .then(
+                if (modern) {
+                    if (focused) Modifier.border(2.dp, colors.border, shape) else Modifier
+                } else Modifier.border(
+                    if (focused) 2.dp else 1.dp,
+                    when {
+                        focused -> colors.border
+                        selected -> NuvioTheme.colors.Secondary.copy(alpha = 0.8f)
+                        else -> GuideGlassEdge
+                    },
+                    shape
+                )
             )
             .onFocusChanged {
                 focused = it.isFocused
@@ -4137,22 +4375,26 @@ private fun GroupItem(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
-            .padding(end = 10.dp),
+            .padding(end = if (modern) 12.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(if (modern) 10.dp else 12.dp))
+        if (flagCode != null) {
+            com.nuvio.tv.livetv.modern.ModernFlag(flagCode, gdp(18f))
+            Spacer(Modifier.width(8.dp))
+        }
         LiveText(
             group.title,
             modifier = Modifier.weight(1f),
             color = colors.text,
-            size = gsp(14f),
+            size = gsp(if (modern) 13f else 14f),
             weight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             marquee = focused
         )
         if (visible != null) {
             Icon(
                 imageVector = if (visible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                contentDescription = if (visible) "Shown" else "Hidden",
+                contentDescription = androidx.compose.ui.res.stringResource(if (visible) com.nuvio.tv.R.string.iptv_guide_shown else com.nuvio.tv.R.string.iptv_guide_hidden),
                 tint = when {
                     focused -> colors.text.copy(alpha = if (visible) 1f else 0.6f)
                     visible -> NuvioTheme.colors.Secondary
@@ -4161,7 +4403,7 @@ private fun GroupItem(
                 modifier = Modifier.size(gdp(16f))
             )
         } else if (group.locked) {
-            Icon(Icons.Default.Lock, contentDescription = "Locked", tint = focusedSecondaryTextColor(focused), modifier = Modifier.size(gdp(14f)))
+            Icon(Icons.Default.Lock, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_locked), tint = focusedSecondaryTextColor(focused), modifier = Modifier.size(gdp(14f)))
         } else if (moving) {
             LiveText("⇅", color = colors.text, size = gsp(16f), weight = FontWeight.Bold)
         } else {
@@ -4225,19 +4467,21 @@ private fun ChannelContextMenu(
     focusProgramInfo: Boolean = false,
     streamProgram: EpgProgram?,
     onFindInNuvio: (EpgProgram) -> Unit,
+    /** Fix match for the show (wrong poster or title); null when it isn't offered (sports). */
+    onFixMatch: ((EpgProgram) -> Unit)? = null,
     reminderSet: Boolean = false,
     onRemind: (EpgProgram) -> Unit = {},
     /** "Record" / "Cancel recording" / "Stop recording" / "Save to Recordings", or null. */
-    recordLabel: String? = null,
+    @androidx.annotation.StringRes recordLabel: Int? = null,
     onRecord: (EpgProgram) -> Unit = {},
     /** "Record series" / "Stop recording series", or null. */
-    seriesLabel: String? = null,
+    @androidx.annotation.StringRes seriesLabel: Int? = null,
     onSeries: (EpgProgram) -> Unit = {},
     /** "Record new episodes only" (offered next to "Record series"). */
     onSeriesNew: (EpgProgram) -> Unit = {},
     /** The show on now can be restarted (catch-up channel). */
     canRestart: Boolean = false,
-    restartLabel: String = "Watch from the beginning",
+    restartLabel: String? = null,
     onRestart: () -> Unit = {},
     /** Record a time you pick (channels with no listings: PPV events…). */
     onScheduleRecording: () -> Unit = {},
@@ -4248,6 +4492,7 @@ private fun ChannelContextMenu(
 ) {
     val first = remember { FocusRequester() }
     val infoItem = remember { FocusRequester() }
+    val menuContext = androidx.compose.ui.platform.LocalContext.current
     val ch = target.channel
     val program = target.block?.program
     val generated = program?.channelNameSchedule != null
@@ -4255,12 +4500,12 @@ private fun ChannelContextMenu(
     // The Calendar's bell: follow this show, or put this movie's airing on the Calendar.
     val bell = if (generated) null else com.nuvio.tv.livetv.calendar.rememberLiveBell(program ?: streamProgram, ch)
     LiveDialog(onDismiss = onDismiss, width = 460.dp) {
-        LiveText("${ch.number}  $channelName", size = 20.sp, weight = FontWeight.Bold)
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_channel_title, ch.number, channelName), size = 20.sp, weight = FontWeight.Bold)
         LiveText(ch.group, color = NuvioTheme.colors.TextSecondary, size = 13.sp)
         Spacer(Modifier.height(14.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            item { MenuHeader("Watch", first = true) }
-            item { MenuItem("Watch full screen", Modifier.focusRequester(first), onWatch) }
+            item { MenuHeader(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_watch), first = true) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_watch_full_screen), Modifier.focusRequester(first), onWatch) }
             if (streamCount > 1) item {
                 MenuItem(
                     androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_choose_stream) + " · " +
@@ -4268,59 +4513,61 @@ private fun ChannelContextMenu(
                     onClick = onChooseStream
                 )
             }
-            item { MenuItem("Add to Multiview", onClick = { com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(ch.key); onDismiss() }) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_gear_add_to_multiview), onClick = { com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(menuContext, ch.key); onDismiss() }) }
             // On now, with catch-up or a recording running: start it over (right under Watch).
             if (!generated && canRestart && (program == null || (now >= program.startMs && now < program.stopMs))) item {
-                MenuItem(restartLabel, onClick = onRestart)
+                MenuItem(restartLabel ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_watch_from_beginning), onClick = onRestart)
             }
-            if (canCatchup) item { MenuItem("Play from archive: ${titleMarks(program!!.titleForGuide(englishEvent)).title}", onClick = { onCatchup(program!!) }) }
+            if (canCatchup) item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_play_from_archive_title, titleMarks(program!!.titleForGuide(englishEvent)).title), onClick = { onCatchup(program!!) }) }
             if (program != null || streamProgram != null) {
-                item { MenuHeader("This show") }
-                if (program != null) item { MenuItem("Program info", Modifier.focusRequester(infoItem), onClick = onProgramInfo) }
+                item { MenuHeader(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_this_show)) }
+                if (program != null) item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_program_info), Modifier.focusRequester(infoItem), onClick = onProgramInfo) }
                 if (bell != null) item { MenuItem(bell.label, onClick = { bell.toggle(); onDismiss() }) }
                 if (streamProgram != null) {
-                    item { MenuItem("Find & stream \"${titleMarks(streamProgram.titleForGuide(englishEvent)).title}\" in Nuvio", onClick = { onFindInNuvio(streamProgram) }) }
+                    item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_find_stream_title, titleMarks(streamProgram.titleForGuide(englishEvent)).title), onClick = { onFindInNuvio(streamProgram) }) }
+                    // Wrong poster, or Find & stream opens a different title with the same name: pick the right one.
+                    if (onFixMatch != null) item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_od_fix_match), onClick = { onFixMatch(streamProgram) }) }
                 }
                 // Upcoming show: Remind me (or Cancel reminder), right in the long-press menu.
                 if (!generated && program != null && program.startMs > now) item {
-                    MenuItem(if (reminderSet) "Cancel reminder" else "Remind me", onClick = { onRemind(program) })
+                    MenuItem(androidx.compose.ui.res.stringResource(if (reminderSet) com.nuvio.tv.R.string.iptv_guide_cancel_reminder else com.nuvio.tv.R.string.iptv_guide_remind_me), onClick = { onRemind(program) })
                 }
             }
-            item { MenuHeader("Record") }
-            if (program != null && recordLabel != null) item { MenuItem(recordLabel, onClick = { onRecord(program) }) }
-            if (program != null && seriesLabel != null) item { MenuItem(seriesLabel, onClick = { onSeries(program) }) }
-            if (program != null && seriesLabel == "Record series") item { MenuItem("Record new episodes only", onClick = { onSeriesNew(program) }) }
-            item { MenuItem("Schedule a recording…", onClick = onScheduleRecording) }
-            item { MenuHeader("Favorites & groups") }
-            if (inRecentGroup) item { MenuItem("Remove from recently watched", onClick = onRemoveRecent) }
-            item { MenuItem(if (isFavorite) "Remove from favorites" else "Add to favorites", onClick = onToggleFavorite) }
-            if (!inFavoritesGroup) item { MenuItem("Pick favorites in this group…", onClick = onPickFavorites) }
+            item { MenuHeader(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_record)) }
+            if (program != null && recordLabel != null) item { MenuItem(androidx.compose.ui.res.stringResource(recordLabel), onClick = { onRecord(program) }) }
+            if (program != null && seriesLabel != null) item { MenuItem(androidx.compose.ui.res.stringResource(seriesLabel), onClick = { onSeries(program) }) }
+            if (program != null && seriesLabel == com.nuvio.tv.R.string.livetv_backups_record_series) item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_record_new_episodes), onClick = { onSeriesNew(program) }) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_schedule_recording), onClick = onScheduleRecording) }
+            item { MenuHeader(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_favorites_groups)) }
+            if (inRecentGroup) item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_remove_from_recent), onClick = onRemoveRecent) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(if (isFavorite) com.nuvio.tv.R.string.livetv_backups_remove_favorite else com.nuvio.tv.R.string.livetv_backups_add_favorite), onClick = onToggleFavorite) }
+            if (!inFavoritesGroup) item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_pick_favorites_in_group), onClick = onPickFavorites) }
             if (isFavorite && inFavoritesGroup) {
-                item { MenuItem("Move up in favorites", onClick = { onMoveFavorite(-1) }) }
-                item { MenuItem("Move down in favorites", onClick = { onMoveFavorite(1) }) }
+                item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_move_up_favorites), onClick = { onMoveFavorite(-1) }) }
+                item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_move_down_favorites), onClick = { onMoveFavorite(1) }) }
             }
             if (customGroupId != null) {
-                item { MenuItem("Move up in this group", onClick = { onMoveInGroup(customGroupId, -1) }) }
-                item { MenuItem("Move down in this group", onClick = { onMoveInGroup(customGroupId, 1) }) }
-                item { MenuItem("Remove from this group", onClick = { onRemoveFromGroup(customGroupId) }) }
+                item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_move_up_group), onClick = { onMoveInGroup(customGroupId, -1) }) }
+                item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_move_down_group), onClick = { onMoveInGroup(customGroupId, 1) }) }
+                item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_remove_from_group), onClick = { onRemoveFromGroup(customGroupId) }) }
             }
-            item { MenuItem("Copy to group…", onClick = onCopy) }
-            item { MenuItem("Copy several to group…", onClick = onCopyMany) }
-            if (isCopyHere) item { MenuItem("Remove copy from this group", onClick = onRemoveCopy) }
-            item { MenuHeader("Edit channel") }
-            item { MenuItem("Rename channel…", onClick = onRename) }
-            item { MenuItem("Change channel number…", onClick = onRenumber) }
-            item { MenuItem("Assign EPG…", onClick = onChangeEpg) }
-            item { MenuItem("Change logo…", onClick = onChangeLogo) }
-            item { MenuHeader("Hide & arrange") }
-            item { MenuItem("Hide channel", onClick = onHide) }
-            item { MenuItem("Hide group \"${ch.group}\"", onClick = onHideGroup) }
-            item { MenuItem("Manage visibility…", onClick = onManageVisibility) }
-            if (canReorder) item { MenuItem("Reorder channels…", onClick = onReorder) }
-            item { MenuHeader("Guide") }
-            item { MenuItem("Update playlists & EPG", onClick = onRefresh) }
-            item { MenuItem("Guide display (info panel, preview)…", onClick = onGuideDisplay) }
-            item { MenuItem("Live TV settings…", onClick = onSettings) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_copy_to_group), onClick = onCopy) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_copy_several_to_group), onClick = onCopyMany) }
+            if (isCopyHere) item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_remove_copy), onClick = onRemoveCopy) }
+            item { MenuHeader(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_edit_channel)) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_channel_menu), onClick = onRename) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_change_number), onClick = onRenumber) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_assign_epg_menu), onClick = onChangeEpg) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_change_logo_menu), onClick = onChangeLogo) }
+            item { MenuHeader(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hide_arrange)) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_hide_channel), onClick = onHide) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hide_group_title, ch.group), onClick = onHideGroup) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_manage_visibility_menu), onClick = onManageVisibility) }
+            if (canReorder) item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reorder_channels_menu), onClick = onReorder) }
+            item { MenuHeader(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide)) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_update_playlists_epg), onClick = onRefresh) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_guide_display), onClick = onGuideDisplay) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_live_tv_settings), onClick = onSettings) }
         }
     }
     LaunchedEffect(Unit) {
@@ -4522,21 +4769,26 @@ private fun EpgSidePanel(
             )
     ) {
         // Header
-        LiveText("Assign EPG", modifier = Modifier.padding(start = 12.dp), size = 24.sp, weight = FontWeight.ExtraBold)
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_assign_epg), modifier = Modifier.padding(start = 12.dp), size = 24.sp, weight = FontWeight.ExtraBold)
         val filterName = sources.firstOrNull { it.sourceId == sourceFilter }?.name
         // What the channel uses now: your pick, or the automatic match (handy when a channel shows
         // the wrong listings, e.g. a guide's "Programming" placeholder).
-        val using = if (current?.isNone == true) "Unassigned: no guide (Automatic puts it back)" else (current ?: automatic)?.let { a ->
+        val using = if (current?.isNone == true) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_epg_unassigned_none) else (current ?: automatic)?.let { a ->
             val src = sources.firstOrNull { it.sourceId == a.sourceId }
             val name = src?.channels?.firstOrNull { it.id == a.xmltvId }?.displayName
-            (if (current != null) "Assigned: " else "Automatic: ") +
-                (if (name != null && name != a.xmltvId) "$name · ${a.xmltvId}" else a.xmltvId) +
-                (src?.let { " · ${it.label}" } ?: "")
-        } ?: "Automatic: no guide found"
+            val shown = if (name != null && name != a.xmltvId) "$name · ${a.xmltvId}" else a.xmltvId
+            if (current != null) {
+                if (src != null) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_epg_assigned_source, shown, src.label)
+                else androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_epg_assigned, shown)
+            } else {
+                if (src != null) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_epg_automatic_source, shown, src.label)
+                else androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_epg_automatic, shown)
+            }
+        } ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_epg_automatic_none)
         val sub = statusMessage ?: listOfNotNull(
             channel.name,
             using,
-            if (unassignedOnly) "Unassigned channels" else null,
+            if (unassignedOnly) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_unassigned_channels) else null,
             filterName,
             query.takeIf { it.isNotBlank() }?.let { "\"$it\"" }
         ).joinToString("  ·  ")
@@ -4545,11 +4797,11 @@ private fun EpgSidePanel(
 
         // Buttons, as pills like Nuvio's menu items
         val buttons = listOf<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>>(
-            Triple(Icons.Default.Search, "Search") { searchOpen = true },
+            Triple(Icons.Default.Search, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.nav_search)) { searchOpen = true },
             // Toggles the guide's channel list and this list between everything and unassigned only.
-            Triple(Icons.Default.FilterAlt, if (unassignedOnly) "All channels" else "Unassigned") { onToggleUnassigned() },
-            Triple(Icons.Default.Refresh, "Full scan") { onFullScan() },
-            Triple(Icons.Default.LinkOff, if (current?.isNone == true) "Automatic" else "Unassign") { onUnassign() }
+            Triple(Icons.Default.FilterAlt, androidx.compose.ui.res.stringResource(if (unassignedOnly) com.nuvio.tv.R.string.iptv_settings_all_channels else com.nuvio.tv.R.string.iptv_guide_unassigned)) { onToggleUnassigned() },
+            Triple(Icons.Default.Refresh, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_full_scan)) { onFullScan() },
+            Triple(Icons.Default.LinkOff, androidx.compose.ui.res.stringResource(if (current?.isNone == true) com.nuvio.tv.R.string.iptv_settings_automatic else com.nuvio.tv.R.string.iptv_guide_unassign)) { onUnassign() }
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -4586,7 +4838,7 @@ private fun EpgSidePanel(
         // Which guide to pick from: one tap per guide (with how many channels each has).
         if (sources.size > 1) {
             Spacer(Modifier.height(8.dp))
-            val chips = listOf<Pair<String?, String>>(null to "All guides") +
+            val chips = listOf<Pair<String?, String>>(null to androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_all_guides)) +
                 sources.map { it.sourceId to "${it.name} (${it.channels.size})" }
             androidx.compose.foundation.lazy.LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -4626,12 +4878,12 @@ private fun EpgSidePanel(
 
         if (rows.isEmpty()) {
             LiveText(
-                when {
-                    loading && sources.isEmpty() -> "Guides are still loading…"
-                    rowsReady == null && sources.isNotEmpty() -> "Loading guide channels…"
-                    sources.isEmpty() -> "No guides loaded. Add an EPG source in Live TV settings."
-                    else -> "No guide channels match."
-                },
+                androidx.compose.ui.res.stringResource(when {
+                    loading && sources.isEmpty() -> com.nuvio.tv.R.string.iptv_guide_guides_loading
+                    rowsReady == null && sources.isNotEmpty() -> com.nuvio.tv.R.string.iptv_guide_loading_guide_channels
+                    sources.isEmpty() -> com.nuvio.tv.R.string.iptv_guide_no_guides_loaded
+                    else -> com.nuvio.tv.R.string.iptv_guide_no_guide_channels_match
+                }),
                 modifier = Modifier.padding(12.dp),
                 color = NuvioTheme.colors.TextSecondary,
                 maxLines = 3
@@ -4681,19 +4933,20 @@ private fun EpgSidePanel(
 
     if (searchOpen) {
         TextInputDialog(
-            title = "Search guide channels",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_search_guide_channels),
             initial = query.ifBlank { seed },
-            hint = "Channel name or ID",
-            confirmLabel = "Search",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_channel_name_or_id),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.nav_search),
             onDismiss = { searchOpen = false },
             onConfirm = { q -> query = q.trim(); searchOpen = false }
         )
     }
     if (filterOpen) {
+        val allGuidesText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_all_guides)
         ActionMenuDialog(
-            title = "Show channels from",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_show_channels_from),
             actions = buildList<Pair<String, () -> Unit>> {
-                add(("All guides" + if (sourceFilter == null) "  ✓" else "") to { sourceFilter = null; filterOpen = false })
+                add((allGuidesText + if (sourceFilter == null) "  ✓" else "") to { sourceFilter = null; filterOpen = false })
                 sources.forEach { src ->
                     add(("${src.name} · ${src.label} (${src.channels.size})" + if (sourceFilter == src.sourceId) "  ✓" else "") to {
                         sourceFilter = src.sourceId
@@ -4737,8 +4990,8 @@ private fun menuItemColors(style: LiveMenuStyle, focused: Boolean, selected: Boo
             secondary = colors.TextSecondary
         )
     }
-    val bg by androidx.compose.animation.animateColorAsState(target.background, androidx.compose.animation.core.tween(150), label = "menuItemBg")
-    val fg by androidx.compose.animation.animateColorAsState(target.content, androidx.compose.animation.core.tween(150), label = "menuItemFg")
+    val bg by androidx.compose.animation.animateColorAsState(target.background, com.nuvio.tv.livetv.modern.modernFade(150), label = "menuItemBg")
+    val fg by androidx.compose.animation.animateColorAsState(target.content, com.nuvio.tv.livetv.modern.modernFade(150), label = "menuItemFg")
     return MenuItemColors(bg, fg, target.secondary)
 }
 
@@ -4889,7 +5142,7 @@ internal fun epgClosestRow(entries: List<com.nuvio.tv.livetv.model.EpgChannelEnt
     return best.takeIf { it >= 0 }
 }
 
-private fun epgSearchSeed(name: String): String = com.nuvio.tv.livetv.data.ChannelNameCleaner.clean(name)
+internal fun epgSearchSeed(name: String): String = com.nuvio.tv.livetv.data.ChannelNameCleaner.clean(name)
 
 /** Every word of the query must appear in one of the channel's names or its id. */
 private fun filterEpgChannels(
@@ -4923,14 +5176,14 @@ internal fun GroupPickerDialog(
     onDismiss: () -> Unit,
     onPick: (ChannelGroup) -> Unit,
     onNewGroup: () -> Unit,
-    title: String = "Add \"${channel?.name.orEmpty()}\" to…"
+    title: String? = null
 ) {
     val first = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss, width = 460.dp) {
-        LiveText(title, size = 20.sp, weight = FontWeight.Bold)
+        LiveText(title ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_add_to_group_title, channel?.name.orEmpty()), size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            item { MenuItem("+ New group", Modifier.focusRequester(first), onNewGroup) }
+            item { MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_new_group_button), Modifier.focusRequester(first), onNewGroup) }
             items(groups, key = { it.id }) { g -> MenuItem(g.title, onClick = { onPick(g) }) }
         }
     }
@@ -4943,8 +5196,8 @@ private fun ActionMenuDialog(title: String, actions: List<Pair<String, () -> Uni
     LiveDialog(onDismiss = onDismiss, width = 420.dp) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            actions.forEachIndexed { i, (label, action) ->
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            itemsIndexed(actions) { i, (label, action) ->
                 MenuItem(label, if (i == 0) Modifier.focusRequester(first) else Modifier, action)
             }
         }
@@ -4997,7 +5250,7 @@ private fun ProgramInfoDialog(
     onCatchup: (EpgProgram) -> Unit,
     reminderSet: Boolean = false,
     onRemind: (EpgProgram) -> Unit = {},
-    recordLabel: String? = null,
+    @androidx.annotation.StringRes recordLabel: Int? = null,
     onRecord: (EpgProgram) -> Unit = {},
     canRestart: Boolean = false,
     onRestart: () -> Unit = {}
@@ -5012,11 +5265,11 @@ private fun ProgramInfoDialog(
     val stepPx = with(androidx.compose.ui.platform.LocalDensity.current) { (16.sp * 1.3f).toPx() } * 3
     LiveDialog(onDismiss = onDismiss, width = 640.dp) {
       Column(Modifier.dpadScrollsText(scroll, scope, stepPx)) {
-        LiveText(p?.infoTitleForGuide(englishEvent) ?: channelName, size = 24.sp, weight = FontWeight.Bold, maxLines = 2)
+        LiveText(p?.infoTitleForGuide(englishEvent, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_information)) ?: channelName, size = 24.sp, weight = FontWeight.Bold, maxLines = 2)
         Spacer(Modifier.height(6.dp))
         if (block != null) {
             val meta = listOfNotNull(
-                "${target.channel.number}  $channelName",
+                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_channel_title, target.channel.number, channelName),
                 rememberGuideDayLabels().dayClock(block.startMs, now, use24h) + " – " + formatClock(block.stopMs, use24h),
                 p?.episode?.takeIf { showEpisode }, p?.category, schedule?.let { channelNameScheduleLabel(it) }
             ).joinToString("  ·  ")
@@ -5024,7 +5277,7 @@ private fun ProgramInfoDialog(
         }
         Spacer(Modifier.height(12.dp))
         // The whole description, read with Up/Down (Left/Right still move between the buttons).
-        ReadableDescription(p?.descriptionText?.takeIf { it.isNotBlank() } ?: "No description available.", scroll, size = 16.sp, maxLines = 12)
+        ReadableDescription(p?.descriptionText?.takeIf { it.isNotBlank() } ?: androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_description), scroll, size = 16.sp, maxLines = 12)
         Spacer(Modifier.height(18.dp))
         // Scrolls sideways if the buttons don't all fit.
         Row(
@@ -5037,30 +5290,30 @@ private fun ProgramInfoDialog(
             // For a show that hasn't started, streaming it through Nuvio is the main action.
             if (upcoming) {
                 LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = { onFind(p!!) }) { f ->
-                    LiveText("Find & stream in Nuvio", color = focusedTextColor(f))
+                    LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_find_stream), color = focusedTextColor(f))
                 }
             }
             when {
-                live -> LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = onWatch) { f -> LiveText("Watch", color = focusedTextColor(f)) }
-                archive -> LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = { onCatchup(p!!) }) { f -> LiveText("Play from archive", color = focusedTextColor(f)) }
-                upcoming -> LiveFocusRow(onClick = onWatch) { f -> LiveText("Watch channel now", color = focusedTextColor(f)) }
-                else -> LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = onWatch) { f -> LiveText("Watch channel now", color = focusedTextColor(f)) }
+                live -> LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = onWatch) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_watch), color = focusedTextColor(f)) }
+                archive -> LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = { onCatchup(p!!) }) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_play_from_archive), color = focusedTextColor(f)) }
+                upcoming -> LiveFocusRow(onClick = onWatch) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_watch_channel_now), color = focusedTextColor(f)) }
+                else -> LiveFocusRow(modifier = Modifier.focusRequester(first), onClick = onWatch) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_watch_channel_now), color = focusedTextColor(f)) }
             }
             if (schedule == null && p != null && !upcoming) {
-                LiveFocusRow(onClick = { onFind(p) }) { f -> LiveText("Find & stream in Nuvio", color = focusedTextColor(f)) }
+                LiveFocusRow(onClick = { onFind(p) }) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_find_stream), color = focusedTextColor(f)) }
             }
             // On now, on a catch-up channel: start it over.
             if (schedule == null && p != null && now >= p.startMs && now < p.stopMs && canRestart) {
-                LiveFocusRow(onClick = onRestart) { f -> LiveText("Watch from the beginning", color = focusedTextColor(f)) }
+                LiveFocusRow(onClick = onRestart) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_watch_from_beginning), color = focusedTextColor(f)) }
             }
             // Reminders: a message a minute before it starts, wherever you are in Nuvio.
             if (p != null && upcoming) {
                 LiveFocusRow(onClick = { onRemind(p) }) { f ->
-                    LiveText(if (reminderSet) "Cancel reminder" else "Remind me", color = focusedTextColor(f))
+                    LiveText(androidx.compose.ui.res.stringResource(if (reminderSet) com.nuvio.tv.R.string.iptv_guide_cancel_reminder else com.nuvio.tv.R.string.iptv_guide_remind_me), color = focusedTextColor(f))
                 }
             }
             if (p != null && recordLabel != null) {
-                LiveFocusRow(onClick = { onRecord(p) }) { f -> LiveText(recordLabel, color = focusedTextColor(f)) }
+                LiveFocusRow(onClick = { onRecord(p) }) { f -> LiveText(androidx.compose.ui.res.stringResource(recordLabel), color = focusedTextColor(f)) }
             }
             // The Calendar's bell (follow this show / put this movie on the Calendar).
             infoBell?.let { b ->
@@ -5069,10 +5322,10 @@ private fun ProgramInfoDialog(
                         if (b.on) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone,
                         contentDescription = null, tint = focusedTextColor(f), modifier = Modifier.size(16.dp)
                     )
-                    LiveText(if (b.on) (if (b.isMovie) "On your Calendar" else "Bell on") else "Bell", color = focusedTextColor(f))
+                    LiveText(androidx.compose.ui.res.stringResource(if (b.on) (if (b.isMovie) com.nuvio.tv.R.string.iptv_guide_on_calendar else com.nuvio.tv.R.string.iptv_guide_bell_on) else com.nuvio.tv.R.string.iptv_settings_bar_bell), color = focusedTextColor(f))
                 }
             }
-            LiveFocusRow(onClick = onDismiss) { f -> LiveText("Close", color = focusedTextColor(f)) }
+            LiveFocusRow(onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_close), color = focusedTextColor(f)) }
         }
       }
     }
@@ -5083,10 +5336,10 @@ private fun ProgramInfoDialog(
 internal fun SearchDialog(initial: String, onDismiss: () -> Unit, onSearch: (String) -> Unit, onShows: ((String) -> Unit)? = null) {
     if (onShows == null) {
         TextInputDialog(
-            title = "Search channels",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_search_channels),
             initial = initial,
-            hint = "Channel name or number",
-            confirmLabel = "Search",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_channel_name_or_number),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.nav_search),
             onDismiss = onDismiss,
             onConfirm = onSearch
         )
@@ -5095,13 +5348,13 @@ internal fun SearchDialog(initial: String, onDismiss: () -> Unit, onSearch: (Str
     var text by remember { mutableStateOf(initial) }
     val fieldFocus = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss) {
-        LiveText("Search", size = 20.sp, weight = FontWeight.Bold)
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.nav_search), size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
-        LiveTextField(value = text, onValueChange = { text = it }, hint = "Channel, number or show", focusRequester = fieldFocus, onDone = { onSearch(text) })
+        LiveTextField(value = text, onValueChange = { text = it }, hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_search_hint), focusRequester = fieldFocus, onDone = { onSearch(text) })
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LiveFocusRow(onClick = { onSearch(text) }) { f -> LiveText("Channels", color = focusedTextColor(f)) }
-            LiveFocusRow(onClick = { if (text.trim().length >= 2) onShows(text.trim()) }) { f -> LiveText("Shows in the guide", color = focusedTextColor(f)) }
+            LiveFocusRow(onClick = { onSearch(text) }) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_channels), color = focusedTextColor(f)) }
+            LiveFocusRow(onClick = { if (text.trim().length >= 2) onShows(text.trim()) }) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_shows_in_guide), color = focusedTextColor(f)) }
             LiveFocusRow(onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
         }
     }
@@ -5129,12 +5382,12 @@ private fun GuideShowResults(
     }
     val firstFocus = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss, width = 680.dp) {
-        LiveText("Shows matching \u201C$query\u201D", size = 20.sp, weight = FontWeight.Bold, maxLines = 2)
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_shows_matching, query), size = 20.sp, weight = FontWeight.Bold, maxLines = 2)
         Spacer(Modifier.height(10.dp))
         val list = results
         when {
-            list == null -> LiveText("Searching the guide\u2026", color = NuvioTheme.colors.TextSecondary)
-            list.isEmpty() -> LiveText("Nothing in the guide by that name", color = NuvioTheme.colors.TextSecondary)
+            list == null -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_searching_guide), color = NuvioTheme.colors.TextSecondary)
+            list.isEmpty() -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_nothing_by_name), color = NuvioTheme.colors.TextSecondary)
             else -> androidx.compose.foundation.lazy.LazyColumn(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -5142,8 +5395,8 @@ private fun GuideShowResults(
                 items(list.size) { i ->
                     val (ch, p) = list[i]
                     val tag = when {
-                        now >= p.startMs && now < p.stopMs -> "ON NOW"
-                        p.stopMs <= now && CatchupUrlBuilder.isAvailable(ch, p, now) -> "REPLAY"
+                        now >= p.startMs && now < p.stopMs -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_on_now)
+                        p.stopMs <= now && CatchupUrlBuilder.isAvailable(ch, p, now) -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_replay)
                         else -> null
                     }
                     LiveFocusRow(
@@ -5151,7 +5404,12 @@ private fun GuideShowResults(
                         onClick = { onPick(ch, p) }
                     ) { f ->
                         Column(Modifier.weight(1f)) {
-                            LiveText(p.title, color = focusedTextColor(f), weight = FontWeight.SemiBold)
+                            // The NEW mark comes off the title (it shows as a tag elsewhere),
+                            // and a listing with no real show shows the translated placeholder.
+                            val shownTitle = titleMarks(p.title).title.let {
+                                if (LiveTvRepository.isPlaceholderTitle(it)) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_information) else it
+                            }
+                            LiveText(shownTitle, color = focusedTextColor(f), weight = FontWeight.SemiBold)
                             LiveText(
                                 ch.name + " \u00B7 " + dayLabels.dayClock(p.startMs, now, use24h) + " \u2013 " + formatClock(p.stopMs, use24h),
                                 color = focusedSecondaryTextColor(f), size = 13.sp
@@ -5164,7 +5422,7 @@ private fun GuideShowResults(
         }
         if (list != null && list.size >= 150) {
             Spacer(Modifier.height(6.dp))
-            LiveText("Showing the first 150: type more of the name to narrow it down", color = NuvioTheme.colors.TextTertiary, size = 12.sp)
+            LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_showing_first_150), color = NuvioTheme.colors.TextTertiary, size = 12.sp)
         }
     }
     LaunchedEffect(results) { if (!results.isNullOrEmpty()) { delay(80); runCatching { firstFocus.requestFocus() } } }
@@ -5266,6 +5524,7 @@ private fun guideRowHeight(s: LiveTvSettings): Dp {
         "XLARGE" -> if (s.showProgramTimes) 76.dp else 56.dp
         else -> if (s.showProgramTimes) 52.dp else 38.dp
     }
+    if (s.detailedNames) return maxOf(h, 14.dp + 32.dp * guideScale(s))
     // Two-line channel names need room for two lines of the name.
     if (!s.twoLineChannelNames || !s.showChannelNames) return h
     val twoLineMin = when (s.effectiveGuideSize) {
@@ -5470,10 +5729,10 @@ private fun LogoSidePanel(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp)) {
             Column(Modifier.weight(1f)) {
-                LiveText("Change Logo", size = 24.sp, weight = FontWeight.ExtraBold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_change_logo), size = 24.sp, weight = FontWeight.ExtraBold)
                 val sub = listOfNotNull(
                     channel.name,
-                    if (picked) "Using your pick" else "Using its own logo",
+                    androidx.compose.ui.res.stringResource(if (picked) com.nuvio.tv.R.string.iptv_guide_using_your_pick else com.nuvio.tv.R.string.iptv_guide_using_own_logo),
                     query.takeIf { it.isNotBlank() }?.let { "\"$it\"" }
                 ).joinToString("  ·  ")
                 LiveText(sub, color = NuvioTheme.colors.TextSecondary, size = 13.sp, marquee = true)
@@ -5486,10 +5745,10 @@ private fun LogoSidePanel(
         }
         Spacer(Modifier.height(14.dp))
         val buttons = listOf<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>>(
-            Triple(Icons.Default.Search, "Search") { searchOpen = true },
-            Triple(Icons.Default.PhoneAndroid, "From phone") { phoneOpen = true },
-            Triple(Icons.Default.Refresh, "Its own") { viewModel.setChannelLogo(channel, null) },
-            Triple(Icons.Default.Tune, "Sources") { sourcesOpen = true }
+            Triple(Icons.Default.Search, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.nav_search)) { searchOpen = true },
+            Triple(Icons.Default.PhoneAndroid, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_from_phone)) { phoneOpen = true },
+            Triple(Icons.Default.Refresh, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_its_own)) { viewModel.setChannelLogo(channel, null) },
+            Triple(Icons.Default.Tune, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_sources)) { sourcesOpen = true }
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             buttons.forEachIndexed { i, (icon, label, action) ->
@@ -5520,13 +5779,19 @@ private fun LogoSidePanel(
 
         val list = choices.orEmpty()
         if (choices == null) {
-            LiveText("Finding logos…", modifier = Modifier.padding(12.dp), color = NuvioTheme.colors.TextSecondary)
+            LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_finding_logos), modifier = Modifier.padding(12.dp), color = NuvioTheme.colors.TextSecondary)
         } else if (list.isEmpty() && !libraryLoading) {
             LiveText(
-                if (query.isBlank()) "No logos found for this channel. Try Search with another name." else "No logos match \"$query\".",
+                if (query.isBlank()) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_logos_found)
+                else androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_no_logos_match, query),
                 modifier = Modifier.padding(12.dp), color = NuvioTheme.colors.TextSecondary, maxLines = 3
             )
         }
+        // Group headings, resolved here (the list's own scope below isn't composable).
+        val fromPlaylistsText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_from_playlists)
+        val fromGuidesText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_from_guides)
+        val tmdbLogosText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_tmdb_logos)
+        val logoLibrariesText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_logo_libraries)
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -5552,10 +5817,10 @@ private fun LogoSidePanel(
                 if (choice.group != lastGroup) {
                     lastGroup = choice.group
                     val heading = when (choice.group) {
-                        com.nuvio.tv.livetv.data.LogoChoice.PLAYLISTS -> "From your playlists"
-                        com.nuvio.tv.livetv.data.LogoChoice.GUIDES -> "From your guides"
-                        com.nuvio.tv.livetv.data.LogoChoice.TMDB -> "Show & movie logos (TMDB)"
-                        else -> "Logo libraries"
+                        com.nuvio.tv.livetv.data.LogoChoice.PLAYLISTS -> fromPlaylistsText
+                        com.nuvio.tv.livetv.data.LogoChoice.GUIDES -> fromGuidesText
+                        com.nuvio.tv.livetv.data.LogoChoice.TMDB -> tmdbLogosText
+                        else -> logoLibrariesText
                     }
                     item(key = "h$heading") {
                         LiveText(heading, modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 2.dp),
@@ -5573,17 +5838,17 @@ private fun LogoSidePanel(
                 }
             }
             if (libraryLoading) item(key = "loading") {
-                LiveText("Looking in the logo libraries and TMDB…", modifier = Modifier.padding(12.dp), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_looking_in_libraries), modifier = Modifier.padding(12.dp), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
             }
         }
     }
 
     if (searchOpen) {
         TextInputDialog(
-            title = "Search logos",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_search_logos),
             initial = query.ifBlank { epgSearchSeed(channel.name) },
-            hint = "Channel name",
-            confirmLabel = "Search",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_channel_name),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.nav_search),
             onDismiss = { searchOpen = false },
             onConfirm = { q -> query = q.trim(); searchOpen = false }
         )
@@ -5612,18 +5877,18 @@ private fun LogoSidePanel(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 /** Where Change Logo looks: each source on or off (saved, and synced like other settings). */
 @Composable
-private fun LogoSourcesDialog(off: Set<String>, onToggle: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun LogoSourcesDialog(off: Set<String>, onToggle: (String) -> Unit, onDismiss: () -> Unit) {
     val sources = listOf(
-        "tv-logos" to "tv-logos library",
-        "iptv-org" to "iptv-org library",
-        "tmdb" to "Show & movie logos (TMDB)",
-        "playlists" to "Your playlists",
-        "guides" to "Your guides"
+        "tv-logos" to androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_tv_logos_library),
+        "iptv-org" to androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_iptv_org_library),
+        "tmdb" to androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_tmdb_logos),
+        "playlists" to androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_your_playlists),
+        "guides" to androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_your_guides)
     )
     val first = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss, width = 520.dp) {
-        LiveText("Logo Sources", size = 20.sp, weight = FontWeight.Bold)
-        LiveText("Where Change Logo looks. Turn off the ones you don't want in the list.", color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 2)
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_logo_sources), size = 20.sp, weight = FontWeight.Bold)
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_logo_sources_hint), color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 2)
         Spacer(Modifier.height(10.dp))
         sources.forEachIndexed { i, (key, label) ->
             val on = key !in off
@@ -5632,11 +5897,11 @@ private fun LogoSourcesDialog(off: Set<String>, onToggle: (String) -> Unit, onDi
                 onClick = { onToggle(key) }
             ) { f ->
                 LiveText(label, color = focusedTextColor(f), size = 16.sp, modifier = Modifier.weight(1f))
-                LiveText(if (on) "On" else "Off", color = if (on) NuvioTheme.colors.Secondary else focusedSecondaryTextColor(f), size = 15.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(if (on) com.nuvio.tv.R.string.tv_setup_on else com.nuvio.tv.R.string.tv_setup_off), color = if (on) NuvioTheme.colors.Secondary else focusedSecondaryTextColor(f), size = 15.sp, weight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(6.dp))
-        MenuItem("Done", onClick = onDismiss)
+        MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_done), onClick = onDismiss)
     }
     LaunchedEffect(Unit) { delay(80); runCatching { first.requestFocus() } }
 }
@@ -5688,16 +5953,21 @@ private fun LogoChoiceRow(choice: com.nuvio.tv.livetv.data.LogoChoice, inUse: Bo
 
 /** A logo's address typed on a phone: a QR code opens a small page on the home network. */
 @Composable
-private fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUrl: (String) -> Unit) {
+internal fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUrl: (String) -> Unit) {
     var received by remember { mutableStateOf<String?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
     var handle by remember { mutableStateOf<com.nuvio.tv.livetv.crash.PhoneInputServer.Handle?>(null) }
     var noNetwork by remember { mutableStateOf(false) }
+    // For the phone page's text and the problem message (set from effects below).
+    val context = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.DisposableEffect(Unit) {
         val h = com.nuvio.tv.livetv.crash.PhoneInputServer.start(
-            title = "Logo for $channelName",
-            prompt = "Paste the web address of the logo (a picture link ending in .png, .jpg, .svg…), then tap Send to TV.",
-            placeholder = "https://…/logo.png"
+            title = context.getString(com.nuvio.tv.R.string.iptv_guide_logo_for, channelName),
+            prompt = context.getString(com.nuvio.tv.R.string.iptv_guide_logo_phone_prompt),
+            placeholder = "https://…/logo.png",
+            sendLabel = context.getString(com.nuvio.tv.R.string.iptv_phone_send),
+            sentMessage = context.getString(com.nuvio.tv.R.string.iptv_phone_sent),
+            nothingMessage = context.getString(com.nuvio.tv.R.string.iptv_phone_nothing_to_send)
         ) { v -> received = v }
         handle = h
         noNetwork = h == null
@@ -5706,16 +5976,16 @@ private fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUr
     LaunchedEffect(received) {
         val v = received ?: return@LaunchedEffect
         if (v.startsWith("http://", true) || v.startsWith("https://", true)) onUrl(v)
-        else problem = "That isn't a web address (it should start with http:// or https://). Try again from your phone."
+        else problem = context.getString(com.nuvio.tv.R.string.iptv_guide_logo_bad_url)
     }
     val qr = remember(handle?.url) {
         handle?.url?.let { runCatching { com.nuvio.tv.core.qr.QrCodeGenerator.generate(it, 360) }.getOrNull() }
     }
     LiveDialog(onDismiss = onDismiss, width = 620.dp) {
-        LiveText("Logo from your phone", size = 20.sp, weight = FontWeight.Bold)
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_logo_from_phone), size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         if (noNetwork) {
-            LiveText("Connect this TV to Wi-Fi to send a logo from your phone.", color = NuvioTheme.colors.TextSecondary, size = 14.sp, maxLines = 3)
+            LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_logo_connect_wifi), color = NuvioTheme.colors.TextSecondary, size = 14.sp, maxLines = 3)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 qr?.let {
@@ -5727,7 +5997,7 @@ private fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUr
                 }
                 Column(Modifier.weight(1f)) {
                     LiveText(
-                        "1. Put your phone on the same Wi-Fi as this TV.\n2. Scan the code with your phone's camera.\n3. Paste the logo's web address and tap Send to TV.",
+                        androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_logo_phone_steps),
                         color = NuvioTheme.colors.TextSecondary, size = 14.sp, maxLines = 6
                     )
                     handle?.url?.let { LiveText(it.removePrefix("http://"), size = 13.sp, modifier = Modifier.padding(top = 8.dp)) }
@@ -5736,7 +6006,7 @@ private fun LogoFromPhoneDialog(channelName: String, onDismiss: () -> Unit, onUr
             }
         }
         Spacer(Modifier.height(12.dp))
-        MenuItem("Close", onClick = onDismiss)
+        MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_close), onClick = onDismiss)
     }
 }
 
@@ -5766,3 +6036,29 @@ private fun androidx.compose.foundation.layout.RowScope.RowPart(
 
 /** Hide all / show all while managing visibility: asked first. */
 private enum class BulkVisibility { HIDE_GROUPS, SHOW_GROUPS, HIDE_CHANNELS, SHOW_CHANNELS }
+
+/**
+ * Fix match for a guide listing: pick the right show or movie when the poster (or what Find &
+ * stream opens) is a different title with the same name. The pick is kept per name, so every
+ * airing of it on any channel, and its recordings, use it.
+ */
+@Composable
+internal fun GuideFixMatch(viewModel: LiveTvViewModel, program: EpgProgram, channel: LiveChannel, onDone: () -> Unit) {
+    val fix = viewModel.fixFor(program.title)
+    val hint = com.nuvio.tv.livetv.data.LiveTvPosterResolver.typeHint(program, channel)
+    val series = hint?.takeIf { it.strong }?.let { it.kind == com.nuvio.tv.livetv.data.LiveTvPosterResolver.Kind.SERIES }
+    val query = if (series == true) com.nuvio.tv.livetv.data.LiveTvPosterResolver.searchTitleFor(program, channel) else program.title
+    FixMatchDialog(
+        title = program.title,
+        initialQuery = fix?.meta?.name ?: LiveTvSearchBridge.cleanTitle(query).ifBlank { query },
+        initialSeries = series,
+        initialYear = if (series == true) null else program.year,
+        scopeNote = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_fix_match_scope),
+        hasFix = fix != null,
+        current = com.nuvio.tv.livetv.data.TitleMatchFixes.currentOf(fix),
+        search = { q, kind, year -> viewModel.searchMatches(q, kind, year) },
+        onPick = { c -> viewModel.setMatch(program.title, c); onDone() },
+        onReset = { viewModel.setMatch(program.title, null); onDone() },
+        onDismiss = onDone
+    )
+}

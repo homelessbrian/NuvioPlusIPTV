@@ -1,12 +1,17 @@
 package com.nuvio.tv
 
+import android.app.Activity
 import android.app.ActivityManager
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import android.os.Bundle
 import android.os.StrictMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.network.NetworkFetcher
@@ -29,7 +34,6 @@ import okio.Path.Companion.toOkioPath
 import com.nuvio.tv.core.diagnostics.SentryInitializer
 import com.nuvio.tv.core.image.StaleWhileRevalidateCacheStrategy
 import com.nuvio.tv.core.runtime.PluginRuntimeHooks
-import com.nuvio.tv.core.sync.StartupSyncService
 import com.nuvio.tv.core.sync.androidtv.AndroidTvChannelSyncService
 import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.NoDelaySocketFactory
@@ -42,9 +46,14 @@ import com.nuvio.tv.data.mediaserver.plex.PlexArtworkInterceptor
 import com.nuvio.tv.data.mediaserver.plex.PlexArtworkSigner
 import com.nuvio.tv.data.mediaserver.silo.SiloArtworkInterceptor
 import com.nuvio.tv.data.mediaserver.silo.SiloArtworkRefresher
+import com.nuvio.tv.data.repository.LibraryStatusAutomation
 import com.nuvio.tv.data.simkl.SimklAnimeIdPreferenceHolder
+import com.nuvio.tv.ui.screens.home.HomeCatalogPrefetcher
 import com.nuvio.tv.ui.screens.settings.MemoryBudget
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
+import dagger.hilt.android.migration.CustomInject
+import dagger.hilt.android.migration.CustomInjection
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -54,18 +63,33 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltAndroidApp
+@CustomInject
 class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
     @Inject lateinit var sharingAuth: com.nuvio.tv.core.auth.AuthManager
-    @Inject lateinit var startupSyncService: StartupSyncService
-    @Inject lateinit var androidTvChannelSyncService: AndroidTvChannelSyncService
+    @Inject lateinit var androidTvChannelSyncService: Lazy<AndroidTvChannelSyncService>
     @Inject lateinit var sentrySettingsDataStore: SentrySettingsDataStore
     @Inject lateinit var imagePerformancePreferences: ImagePerformancePreferences
     @Inject lateinit var simklAnimeIdPreferenceHolder: SimklAnimeIdPreferenceHolder
-    @Inject lateinit var serverUserStateProjection: ServerUserStateProjection
+    @Inject lateinit var serverUserStateProjection: Lazy<ServerUserStateProjection>
+    @Inject lateinit var libraryStatusAutomation: Lazy<LibraryStatusAutomation>
     @Inject lateinit var onDemandAdultGuard: com.nuvio.tv.livetv.ondemand.OnDemandAdultGuard
-    @Inject lateinit var plexArtworkSigner: PlexArtworkSigner
-    @Inject lateinit var siloArtworkRefresher: SiloArtworkRefresher
+    @Inject lateinit var plexArtworkSigner: Lazy<PlexArtworkSigner>
+    @Inject lateinit var siloArtworkRefresher: Lazy<SiloArtworkRefresher>
+    @Inject lateinit var homeCatalogPrefetcher: Lazy<HomeCatalogPrefetcher>
+
+    private val appStartupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val deferredServicesStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    fun startDeferredServices() {
+        if (!deferredServicesStarted.compareAndSet(false, true)) return
+        appStartupScope.launch {
+            androidTvChannelSyncService.get().start()
+        }
+        appStartupScope.launch {
+            libraryStatusAutomation.get().start()
+        }
+    }
 
     companion object {
         /**
@@ -109,26 +133,43 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             manager?.runningAppProcesses?.firstOrNull { it.pid == android.os.Process.myPid() }?.processName
         }
         if (process == "$packageName:wireguard_sdk") {
-            // Only the WireGuard service belongs in this process.
+            // Skip app dependency injection in the WireGuard-only process.
             super.onCreate()
             return
         }
-        // Before super.onCreate(): Hilt creates injected services there, and the budget is read once.
+        // Set the sharing policy and device defaults before Hilt creates app services.
         val sharingPrefs=getSharedPreferences("settings_sharing",MODE_PRIVATE)
         com.nuvio.tv.settings.sharing.SharingPolicy.install(sharingPrefs.getString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,null)) {
             sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,it).commit()
         }
         MemoryBudget.init(this)
+        com.nuvio.tv.livetv.sports.SportsLeagueLogos.install(this)
         com.nuvio.tv.core.player.PlaybackDeviceSupport.init(this)
         super.onCreate()
+        CustomInjection.inject(this)
         com.nuvio.tv.settings.sharing.SharingPolicy.bindAccount(
             { sharingAuth.currentUserId.orEmpty() },
             { account -> sharingPrefs.getString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY+"_"+account,null) },
             { account,value -> sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY+"_"+account,value).commit() })
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO).launch {
+            com.nuvio.tv.core.webhook.PlaybackHooks.load(this@NuvioApplication)
             sharingAuth.authState.collect { com.nuvio.tv.settings.sharing.SharingPolicy.ensureAccount() }
         }
         registerActivityLifecycleCallbacks(com.nuvio.tv.core.usenet.UsenetAppLifecycle())
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+                if (activity is MainActivity) {
+                    appStartupScope.launch { homeCatalogPrefetcher.get().startIfNeeded() }
+                    appStartupScope.launch { serverUserStateProjection.get().start() }
+                }
+            }
+            override fun onActivityStarted(activity: Activity) = Unit
+            override fun onActivityResumed(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
         SentryInitializer.start(this, sentrySettingsDataStore)
         PluginRuntimeHooks.onApplicationCreate(this)
         // Live TV fork: VPN progress lines go into the start-up report.
@@ -142,8 +183,6 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         com.nuvio.tv.livetv.data.MemoryPressure.start(this)
         // The DNS setting (Live TV settings), before any Live TV or player request.
         com.nuvio.tv.livetv.data.ForkDns.init(this)
-        androidTvChannelSyncService.start()
-        serverUserStateProjection.start()
         // Live TV fork: adult On Demand titles never stay in Continue watching.
         onDemandAdultGuard.start()
         // Load locale synchronously so it's available before Activity.attachBaseContext.
@@ -155,10 +194,11 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     override fun newImageLoader(context: android.content.Context): ImageLoader {
+        val lowRam = MemoryBudget.isLowRamTier
         val imageOkHttpClient by lazy {
             val imageDispatcher = okhttp3.Dispatcher().apply {
-                maxRequests = 32
-                maxRequestsPerHost = 16
+                maxRequests = if (lowRam) 2 else 32
+                maxRequestsPerHost = if (lowRam) 2 else 16
             }
             OkHttpClient.Builder()
                 .dispatcher(imageDispatcher)
@@ -167,9 +207,9 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 .connectTimeout(4, TimeUnit.SECONDS)
                 .readTimeout(5, TimeUnit.SECONDS)
                 .callTimeout(8, TimeUnit.SECONDS)
-                .addInterceptor(PlexArtworkInterceptor { if (::plexArtworkSigner.isInitialized) plexArtworkSigner else null })
-                .addNetworkInterceptor(PlexArtworkInterceptor.Token { if (::plexArtworkSigner.isInitialized) plexArtworkSigner else null })
-                .addInterceptor(SiloArtworkInterceptor({ if (::siloArtworkRefresher.isInitialized) siloArtworkRefresher else null }))
+                .addInterceptor(PlexArtworkInterceptor { if (::plexArtworkSigner.isInitialized) plexArtworkSigner.get() else null })
+                .addNetworkInterceptor(PlexArtworkInterceptor.Token { if (::plexArtworkSigner.isInitialized) plexArtworkSigner.get() else null })
+                .addInterceptor(SiloArtworkInterceptor({ if (::siloArtworkRefresher.isInitialized) siloArtworkRefresher.get() else null }))
                 // Live TV fork: pictures asked for in the app's name. Some sites (Wikimedia, where many
                 // playlists and guides take channel logos) answer 403 to OkHttp's own user agent.
                 .addInterceptor { chain ->
@@ -194,8 +234,13 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         val imageLoaderRef: () -> ImageLoader = { SingletonImageLoader.get(this) }
 
         return ImageLoader.Builder(this)
+            .apply {
+                // Cache hits still bypass the decoder. Keep only two decodes active on small TVs.
+                if (lowRam) decoderCoroutineContext(kotlinx.coroutines.Dispatchers.Default.limitedParallelism(2))
+            }
             .components {
                 add(HardwareBitmapSettingInterceptor { imagePerformancePreferences.hardwareBitmapsEnabled })
+                add(com.nuvio.tv.core.image.PlaybackDecodeGate())
                 add(CustomPosterFallbackInterceptor())
                 if (Build.VERSION.SDK_INT >= 28) {
                     add(AnimatedImageDecoder.Factory())
@@ -210,6 +255,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                             StaleWhileRevalidateCacheStrategy(
                                 revalidationClient = { imageOkHttpClient },
                                 imageLoaderProvider = imageLoaderRef,
+                                lowRam = lowRam,
                             )
                         },
                         connectivityChecker = ::imageConnectivityChecker,
@@ -217,6 +263,10 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 )
             }
             .memoryCache {
+                if (lowRam) {
+                    val bytes = (MemoryBudget.heapMb * 1024L * 1024L / 16).coerceAtMost(18L * 1024 * 1024)
+                    return@memoryCache MemoryCache.Builder().maxSizeBytes(bytes).build().also(PlaybackImageCache::attach)
+                }
                 val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
                 val memoryInfo = ActivityManager.MemoryInfo()
                 activityManager.getMemoryInfo(memoryInfo)

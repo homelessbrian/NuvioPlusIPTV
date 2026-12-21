@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Επιλογές σειράς</string>
+    <string name="mui_rec_hold_hint">Κρατήστε πατημένο το OK σε ένα επεισόδιο για περισσότερες επιλογές</string>
+    <string name="mui_play_next">Αναπαραγωγή επόμενου</string>
+    <string name="mui_rec_recorded_from">Εγγραφή από %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Εγγεγραμμένα επεισόδια (%1$d)</string>
+    <string name="mui_rec_coming_up">Έρχονται</string>
+    <string name="mui_rec_tile_channel">Κανάλι</string>
+    <string name="mui_rec_tile_extra">Επιπλέον χρόνος</string>
+    <string name="mui_rec_nothing_coming">Δεν έχει οριστεί ακόμα κάτι για εγγραφή. Οι νέες προβολές προστίθενται όταν τις λάβει ο οδηγός.</string>
+</resources>

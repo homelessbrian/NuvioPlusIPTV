@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Nedladdningar</string>
+    <string name="dls_subtitle">Var varje nedladdning sparas och i vilken kvalitet</string>
+    <string name="dls_where">Var de sparas</string>
+    <string name="dls_movies">Filmer och serier</string>
+    <string name="dls_movies_hint">On Demand, tillägg och debrid</string>
+    <string name="dls_videos">NuTube-videor</string>
+    <string name="dls_videos_hint">Samma som Filmer och serier om du inte väljer en mapp</string>
+    <string name="dls_music_hint">Album får en egen mapp: Artist - Album</string>
+    <string name="dls_not_chosen">Inte valt än</string>
+    <string name="dls_quality">Kvalitet</string>
+    <string name="dls_video_quality">NuTube-videokvalitet</string>
+    <string name="dls_video_quality_hint">Fråga varje gång visar storlekarna innan det sparas</string>
+    <string name="dls_ask">Fråga varje gång</string>
+    <string name="dls_up_to">Upp till %dp</string>
+    <string name="dls_song_quality">Låtkvalitet</string>
+    <string name="dls_song_quality_hint">Högre tar mer plats · för nya nedladdningar</string>
+    <string name="dls_song_low">Låg · cirka 96 kbit/s</string>
+    <string name="dls_song_medium">Medel · cirka 192 kbit/s</string>
+    <string name="dls_song_high">Hög · bästa tillgängliga</string>
+    <string name="dls_backup">Säkerhetskopia</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Ladda upp nedladdade låtar från Musik › Lokalt</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Guideverktyg</string>
+    <string name="mui_guide_previous_day">Föregående dag i guiden</string>
+    <string name="mui_guide_next_day">Nästa dag i guiden</string>
+    <string name="mui_guide_replay_unavailable">Den här kanalen kan inte spela upp det igen</string>
+    <string name="mui_shorter_recording">Kortare inspelning</string>
+    <string name="mui_longer_recording">Längre inspelning</string>
+</resources>

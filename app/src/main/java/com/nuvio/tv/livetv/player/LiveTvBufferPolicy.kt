@@ -1,6 +1,11 @@
 package com.nuvio.tv.livetv.player
 
-/** IPTV download-ahead shares memory with guide models, artwork and native codec surfaces. */
+/**
+ * IPTV download-ahead shares memory with guide models, artwork and native codec surfaces.
+ *
+ * Thanks to hackerslash and the [NuvioTV-Lite contributors](https://github.com/hackerslash/NuvioTV-Lite)
+ * for their work on using physical RAM to limit playback buffers on low-memory TVs.
+ */
 internal object LiveTvBufferPolicy {
     data class Budget(val targetBytes: Int, val prioritizeTime: Boolean)
 

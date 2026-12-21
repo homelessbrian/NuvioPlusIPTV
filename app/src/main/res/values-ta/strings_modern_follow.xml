@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">உங்கள் அணிகளைத் தேர்ந்தெடுங்கள்</string>
+    <string name="mfo_follow_hint">நீங்கள் பின்தொடரும் அணிகளும் லீக்குகளும் என் விளையாட்டு மற்றும் நாட்காட்டியை நிரப்புகின்றன.</string>
+    <string name="mfo_list_hint">இயக்கத்தில் உள்ள லீக்குகள் விளையாட்டில் தெரியும். ஒன்றை நகர்த்த OK-ஐ அழுத்திப் பிடிக்கவும்.</string>
+    <string name="mfo_follow_every_game">ஒவ்வொரு போட்டியையும் பின்தொடர்</string>
+    <string name="mfo_following_every_game">ஒவ்வொரு போட்டியையும் பின்தொடர்கிறீர்கள்</string>
+    <string name="mfo_loading_teams">அணிகள் ஏற்றப்படுகின்றன…</string>
+    <string name="mfo_no_teams">இங்கே தேர்ந்தெடுக்க அணிகள் இல்லை. பதிலாக ஒவ்வொரு போட்டியையும் பின்தொடருங்கள்.</string>
+    <string name="mfo_nothing_yet">நீங்கள் இன்னும் எதையும் பின்தொடரவில்லை. இடதுபுறம் ஒரு விளையாட்டு, பின் ஒரு லீக் மற்றும் அதன் அணிகளைத் தேர்ந்தெடுங்கள்.</string>
+    <string name="mfo_teams_n" formatted="true">அணிகள் · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">லீக்குகள் · %1$d</string>
+    <string name="mfo_names_n" formatted="true">பெயர்கள் · %1$d</string>
+    <string name="mfo_ok_unfollows">OK பின்தொடர்வதை நிறுத்தும்</string>
+    <string name="mfo_suggested">உங்கள் லீக்குகளிலிருந்து பரிந்துரைகள்</string>
+    <string name="mfo_order_in_sports">விளையாட்டில் வரிசை</string>
+    <string name="mfo_move_up">மேலே நகர்த்து</string>
+    <string name="mfo_move_down">கீழே நகர்த்து</string>
+    <string name="mfo_edit_league_list">லீக் பட்டியலைத் திருத்து</string>
+    <string name="mfo_following">பின்தொடர்கிறது</string>
+    <string name="mfo_on_of" formatted="true">%2$d இல் %1$d இயக்கத்தில்</string>
+    <string name="mfo_turn_all_on">அனைத்தையும் இயக்கவும்</string>
+    <string name="mfo_turn_all_off">அனைத்தையும் முடக்கவும்</string>
+    <string name="mfo_from_your_guide">உங்கள் வழிகாட்டியிலிருந்து</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Grupperat som du ställt in i %1$s</string>
+    <string name="mbk_edit_order">Redigera ordning</string>
+    <string name="mbk_playing_now">Spelas nu</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Igény szerinti beállítások</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s cím</item>
+        <item quantity="other">%1$s cím</item>
+    </plurals>
+    <string name="mui_od_playing_from">Lejátszás innen</string>
+    <string name="mui_od_copies">Másolatok: %1$d</string>
+    <string name="mui_od_hold_download">Tartsa nyomva az OK-t egy epizódon a letöltéshez</string>
+</resources>

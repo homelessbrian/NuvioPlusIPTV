@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Acest videoclip nu a putut fi deschis pentru miniaturi</string>
     <string name="iptv_thumbs_msg_catchup_stream">Fără miniaturi pentru acest flux de reluare</string>
     <string name="iptv_thumbs_msg_one_decoder">Fără miniaturi: acest TV are nevoie de singurul său decodor video pentru videoclip</string>
+    <string name="iptv_thumbs_msg_4k_off">Miniaturi 4K dezactivate în setări</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Miniaturile de căutare sunt întrerupte pentru a menține redarea fluidă (memorie redusă)</string>
+    <string name="iptv_thumbs_msg_youtube">Nicio miniatură pentru videoclipuri YouTube</string>
 </resources>

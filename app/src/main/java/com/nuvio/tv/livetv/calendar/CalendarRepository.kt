@@ -1,7 +1,10 @@
 package com.nuvio.tv.livetv.calendar
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.nuvio.tv.R
 import com.nuvio.tv.core.calendar.isPausedOrDropped
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.domain.model.LibraryEntry
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.WatchedItem
@@ -67,6 +70,8 @@ class CalendarRepository @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val sources = CalendarSources(context)
+
+    private fun text(@StringRes id: Int, vararg args: Any): String = context.withAppLocale().getString(id, *args)
     private val mutex = Mutex()
 
     val follows: StateFlow<List<CalendarFollow>> = prefs.calendarFollows
@@ -164,7 +169,7 @@ class CalendarRepository @Inject constructor(
                     autoShows.value = emptyList()
                     baseEntries = emptyList()
                     _state.value = CalendarState()
-                    CalendarHomeFeed.publish(emptyList(), emptyList())
+                    CalendarHomeFeed.publish(context, emptyList(), emptyList())
                 }
                 // Let this profile's bells and hidden shows load first.
                 delay(500)
@@ -270,8 +275,18 @@ class CalendarRepository @Inject constructor(
         val reasons: MutableSet<CalendarReason>,
         val year: Int?,
         /** When you last watched it (for which shows come first). */
-        val lastWatched: Long = 0L
+        val lastWatched: Long = 0L,
+        /** Every id this show came in under (e.g. "tt…" and "tmdb:…"), for what you've watched. */
+        val ids: MutableSet<String> = mutableSetOf(id)
     )
+
+    /** What you've watched of [c], under any of its ids. */
+    private fun seenOf(c: Candidate, seen: Map<String, Seen>): Seen? {
+        val all = (c.ids + listOfNotNull(c.id, c.imdb)).mapNotNull { seen[it] }
+        if (all.size <= 1) return all.firstOrNull()
+        val furthest = all.mapNotNull { it.furthest }.maxWithOrNull { a, b -> compare(a, b) }
+        return Seen(furthest, all.flatMap { it.watched }.toSet())
+    }
 
     private fun dropped(id: String): Boolean = runCatching { progress.isDroppedShow(id) }.getOrDefault(false)
 
@@ -281,13 +296,22 @@ class CalendarRepository @Inject constructor(
     private suspend fun candidates(): List<Candidate> {
         val out = LinkedHashMap<String, Candidate>()
         fun keyOf(id: String, imdb: String?) = imdb?.takeIf { it.startsWith("tt") } ?: id
-        fun add(c: Candidate) {
+        fun add(c0: Candidate) {
+            // A show known only by its TMDB id (watch history, list sync) joins its IMDb copy once
+            // TMDB has told us the IMDb id, so it isn't on the Calendar twice.
+            val c = if (c0.imdb == null && c0.tmdb != null) c0.copy(imdb = sources.knownImdbForTmdb(c0.tmdb)) else c0
             val k = keyOf(c.id, c.imdb)
             val old = out[k]
             if (old == null) out[k] = c
             else {
                 old.reasons += c.reasons
-                if (old.poster == null && c.poster != null) out[k] = old.copy(poster = c.poster, reasons = old.reasons)
+                old.ids += c.ids
+                var merged = old
+                if (old.poster == null && c.poster != null) merged = merged.copy(poster = c.poster)
+                if (idLike(old.name, old.id) && !idLike(c.name, c.id)) merged = merged.copy(name = c.name)
+                if (merged.tmdb == null && c.tmdb != null) merged = merged.copy(tmdb = c.tmdb)
+                if (merged.lastWatched < c.lastWatched) merged = merged.copy(lastWatched = c.lastWatched)
+                if (merged !== old) out[k] = merged
             }
         }
         follows.value.filter { !it.isAiring }.forEach { f ->
@@ -329,7 +353,7 @@ class CalendarRepository @Inject constructor(
                 null, mutableSetOf(CalendarReason.LISTS), null))
         }
         val hidden = hiddenShows.value.map { it.id }.toSet()
-        return out.values.filter { it.id !in hidden && (it.imdb == null || it.imdb !in hidden) }
+        return out.values.filter { it.id !in hidden && (it.imdb == null || it.imdb !in hidden) && it.ids.none { id -> id in hidden } }
     }
 
     private suspend fun seenEpisodes(): Map<String, Seen> {
@@ -382,11 +406,26 @@ class CalendarRepository @Inject constructor(
             autoShows.value = emptyList()
             baseEntries = emptyList()
             _state.value = CalendarState()
-            CalendarHomeFeed.publish(emptyList(), emptyList())
+            CalendarHomeFeed.publish(context, emptyList(), emptyList())
             return
         }
-        val all = candidates()
+        var all = candidates()
         buildCheckpoint(force)
+        // Shows known only by their TMDB id: ask TMDB for the IMDb id (once, kept), then gather
+        // again so they join their IMDb copy.
+        if (fetch) {
+            val due = all.filter { it.type == "series" && it.imdb == null && it.tmdb != null && sources.imdbForTmdbDue(it.tmdb) }
+                .mapNotNull { it.tmdb }.distinct().take(40)
+            if (due.isNotEmpty()) {
+                var found = false
+                for (id in due) {
+                    buildCheckpoint(force)
+                    try { if (sources.imdbForTmdb(id) != null) found = true } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
+                }
+                sources.saveImdbForTmdb()
+                if (found) all = candidates()
+            }
+        }
         // Bells first, then what you're watching, then your Library (newest first). A Library of
         // hundreds of titles doesn't mean hundreds of look-ups every time.
         val shows = all.filter { it.type == "series" }
@@ -431,7 +470,7 @@ class CalendarRepository @Inject constructor(
             if (data == null) continue
             covered += c.id
             c.imdb?.let { covered += it }
-            entries += episodesOf(c, data, seen[c.id] ?: c.imdb?.let { seen[it] }, s, from, to)
+            entries += episodesOf(c, data, seenOf(c, seen), s, from, to)
         }
         // Shows TVmaze doesn't know (anime, many shows from outside the US, add-on-only ids): the
         // episode dates Nuvio's Calendar got from your add-ons (synced with your Nuvio account).
@@ -442,7 +481,7 @@ class CalendarRepository @Inject constructor(
             for (c in uncovered) {
                 val series = nuvioSeries[c.id] ?: c.imdb?.let { nuvioSeries[it] }
                 if (series == null) { asked += c.id; continue }
-                entries += nuvioEpisodesOf(c, series, seen[c.id] ?: c.imdb?.let { seen[it] }, s, from, to)
+                entries += nuvioEpisodesOf(c, series, seenOf(c, seen), s, from, to)
             }
             // Nuvio looks those up itself (only ones due again; it keeps its own schedule).
             if (fetch && asked.isNotEmpty()) nuvioCalendar.refresh(asked)
@@ -470,7 +509,7 @@ class CalendarRepository @Inject constructor(
             } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
             done++
             if (dates == null) continue
-            entries += moviesOf(m, dates, seen[m.id] ?: m.imdb?.let { seen[it] }, from, to)
+            entries += moviesOf(m, dates, seenOf(m, seen), from, to)
         }
         buildCheckpoint(force)
         sources.saveMovies()
@@ -595,9 +634,9 @@ class CalendarRepository @Inject constructor(
             } else ev.title
             val score = when (ev.state) {
                 com.nuvio.tv.livetv.sports.GameState.POST ->
-                    if (ss.hideScores || !ev.hasScore) "Final" else "Final · " + sides.joinToString("–") { it.score.orEmpty() }
+                    if (ss.hideScores || !ev.hasScore) text(R.string.iptv_calendar_score_final) else text(R.string.iptv_calendar_score_final_with, sides.joinToString("–") { it.score.orEmpty() })
                 com.nuvio.tv.livetv.sports.GameState.LIVE ->
-                    if (ss.hideScores || !ev.hasScore) "Live" else "Live · " + sides.joinToString("–") { it.score.orEmpty() } + (ev.status?.let { " · $it" } ?: "")
+                    if (ss.hideScores || !ev.hasScore) text(R.string.iptv_calendar_score_live) else text(R.string.iptv_calendar_score_live_with, sides.joinToString("–") { it.score.orEmpty() }) + (com.nuvio.tv.livetv.sports.displayStatus(context.withAppLocale(), ev)?.let { " · $it" } ?: "")
                 else -> null
             }
             val end = com.nuvio.tv.livetv.sports.endEstimate(ev)
@@ -628,8 +667,8 @@ class CalendarRepository @Inject constructor(
                         eventId = ev.id,
                         league = league?.name,
                         score = when {
-                            on -> "Live"
-                            s.race && ev.state == com.nuvio.tv.livetv.sports.GameState.POST -> "Final"
+                            on -> text(R.string.iptv_calendar_score_live)
+                            s.race && ev.state == com.nuvio.tv.livetv.sports.GameState.POST -> text(R.string.iptv_calendar_score_final)
                             else -> null
                         },
                         live = on
@@ -650,7 +689,7 @@ class CalendarRepository @Inject constructor(
                     background = null,
                     airMs = ev.startMs.takeIf { ev.hasTime },
                     day = d,
-                    note = if (multi) "Day ${days.indexOf(d) + 1} of ${days.size}" else null,
+                    note = if (multi) text(R.string.iptv_calendar_day_of, days.indexOf(d) + 1, days.size) else null,
                     network = ev.broadcasts.firstOrNull() ?: league?.short,
                     reasons = setOf(CalendarReason.TEAM),
                     runtimeMin = ((end - ev.startMs) / 60_000L).toInt().takeIf { it > 0 },
@@ -748,7 +787,7 @@ class CalendarRepository @Inject constructor(
                 kind = CalendarKind.EPISODE,
                 contentId = contentId,
                 type = "series",
-                title = c.name.ifBlank { d.show.name },
+                title = c.name.takeUnless { idLike(it, c.id) } ?: d.show.name,
                 poster = c.poster ?: d.show.image,
                 background = c.background ?: d.show.backdrop ?: sources.knownBackdrop(contentId),
                 addonBaseUrl = c.addonBaseUrl,
@@ -806,7 +845,7 @@ class CalendarRepository @Inject constructor(
                 kind = CalendarKind.EPISODE,
                 contentId = contentId,
                 type = "series",
-                title = c.name.ifBlank { series.name },
+                title = c.name.takeUnless { idLike(it, c.id) } ?: series.name.takeUnless { idLike(it, series.contentId) } ?: c.name,
                 poster = c.poster ?: series.poster,
                 background = c.background ?: series.background ?: sources.knownBackdrop(contentId),
                 addonBaseUrl = c.addonBaseUrl,
@@ -847,13 +886,13 @@ class CalendarRepository @Inject constructor(
         )
         val home = dates.digital
         dates.theater?.takeIf { !it.isBefore(from) && !it.isAfter(to) }?.let { t ->
-            out += entry(t, CalendarTag.IN_THEATERS, home?.let { "At home ${fmt(it)}" } ?: "Not out to watch at home yet")
+            out += entry(t, CalendarTag.IN_THEATERS, home?.let { text(R.string.iptv_calendar_at_home_date, fmt(it)) } ?: text(R.string.iptv_calendar_not_out_yet))
         }
         home?.takeIf { !it.isBefore(from) && !it.isAfter(to) }?.let { h ->
-            out += entry(h, CalendarTag.AT_HOME, dates.theater?.let { "In theaters ${fmt(it)}" })
+            out += entry(h, CalendarTag.AT_HOME, dates.theater?.let { text(R.string.iptv_calendar_in_theaters_date, fmt(it)) })
         }
         if (home == null) dates.disc?.takeIf { !it.isBefore(from) && !it.isAfter(to) }?.let { b ->
-            out += entry(b, CalendarTag.ON_DISC, dates.theater?.let { "In theaters ${fmt(it)}" })
+            out += entry(b, CalendarTag.ON_DISC, dates.theater?.let { text(R.string.iptv_calendar_in_theaters_date, fmt(it)) })
         }
         return out
     }
@@ -875,7 +914,7 @@ class CalendarRepository @Inject constructor(
             val s = settings.value
             val list = runCatching { sources.airingOn(day, s.calendarCountry.ifBlank { "US" }) }.getOrNull()
             if (list == null) {
-                _airing.value = AiringToday(day, emptyList(), false, "Couldn't get today's shows. Check your connection.")
+                _airing.value = AiringToday(day, emptyList(), false, text(R.string.iptv_calendar_today_failed))
                 return@launch
             }
             val followed = follows.value.flatMap { listOfNotNull(it.id, it.imdbId) }.toSet()
@@ -1039,11 +1078,12 @@ class CalendarRepository @Inject constructor(
     fun savedChoice(e: CalendarEntry): Pair<String, String>? {
         val chans = liveRepo.channels.value
         fun name(key: String) = chans.firstOrNull { it.key == key }?.let { c -> c.name + (c.group.takeIf { g -> g.isNotBlank() }?.let { g -> " · $g" } ?: "") }
-            ?: "a channel no longer in your playlist"
-        showChannel(e.contentId)?.let { return "Using ${name(it)} for ${e.title} (you set it)" to showPickKey(e.contentId) }
-        val k = pickKey(e.network) ?: return null
+            ?: text(R.string.iptv_calendar_channel_gone)
+        showChannel(e.contentId)?.let { return text(R.string.iptv_calendar_using_channel_for, name(it), e.title) to showPickKey(e.contentId) }
+        val network = e.network ?: return null
+        val k = pickKey(network) ?: return null
         val v = channelPicks.value[k] ?: return null
-        return "Always using ${name(v)} for ${e.network}" to k
+        return text(R.string.iptv_calendar_always_using_channel_for, name(v), network) to k
     }
 
     /** A channel you told the Calendar to use: for a network ("Comedy Central"), or for one show. */
@@ -1056,7 +1096,7 @@ class CalendarRepository @Inject constructor(
             follows.value.associate { (it.imdbId ?: it.id) to it.name }
         return channelPicks.value.map { (k, v) ->
             val ch = chans[v]
-            val chText = ch?.let { c -> c.name + (c.group.takeIf { g -> g.isNotBlank() }?.let { g -> " ($g)" } ?: "") } ?: "a channel no longer in your playlist"
+            val chText = ch?.let { c -> c.name + (c.group.takeIf { g -> g.isNotBlank() }?.let { g -> " ($g)" } ?: "") } ?: text(R.string.iptv_calendar_channel_gone)
             if (k.startsWith("show|")) {
                 val id = k.removePrefix("show|")
                 SavedChannel(k, names[id] ?: id, true, chText)
@@ -1299,10 +1339,10 @@ class CalendarRepository @Inject constructor(
 
     /** Sets the episode to record on [hit]'s channel (or cancels it). Returns a message to show. */
     fun record(entry: CalendarEntry, hit: CalendarGuideHit): String {
-        val ch = liveRepo.channels.value.firstOrNull { it.key == hit.channelKey } ?: return "That channel is no longer in your playlist"
+        val ch = liveRepo.channels.value.firstOrNull { it.key == hit.channelKey } ?: return text(R.string.iptv_calendar_channel_no_longer)
         if (isRecording(hit)) {
             scheduler.cancel(hit.channelKey, hit.startMs)
-            return "Recording cancelled"
+            return text(R.string.iptv_sports_recording_cancelled)
         }
         // Moving it to another channel: the same episode isn't recorded twice.
         channelsOf(entry).filter { it.channelKey != hit.channelKey && isRecording(it) }
@@ -1315,11 +1355,11 @@ class CalendarRepository @Inject constructor(
 
     /** Sets the episode to record from your guide. Returns a message to show. */
     fun record(entry: CalendarEntry): String {
-        val g = entry.guide ?: return "This episode isn't in your guide"
-        val ch = liveRepo.channels.value.firstOrNull { it.key == g.channelKey } ?: return "That channel is no longer in your playlist"
+        val g = entry.guide ?: return text(R.string.iptv_calendar_not_in_guide)
+        val ch = liveRepo.channels.value.firstOrNull { it.key == g.channelKey } ?: return text(R.string.iptv_calendar_channel_no_longer)
         if (isRecording(entry)) {
             scheduler.cancel(g.channelKey, g.startMs)
-            return "Recording cancelled"
+            return text(R.string.iptv_sports_recording_cancelled)
         }
         return scheduler.add(ch, EpgProgram(startMs = g.startMs, stopMs = g.stopMs, title = g.title))
     }
@@ -1392,10 +1432,10 @@ class CalendarRepository @Inject constructor(
         val exists = reminders.value.any { it.channelKey == hit.channelKey && it.startMs == hit.startMs }
         return if (exists) {
             prefs.removeReminder(hit.channelKey, hit.startMs)
-            "Reminder cancelled"
+            text(R.string.iptv_sports_reminder_cancelled)
         } else {
             prefs.addReminder(com.nuvio.tv.livetv.model.Reminder(hit.channelKey, hit.channelName, hit.title.ifBlank { e.title }, hit.startMs))
-            "You'll be reminded when ${e.title} starts on ${hit.channelName}"
+            text(R.string.iptv_calendar_reminder_set, e.title, hit.channelName)
         }
     }
 
@@ -1413,8 +1453,10 @@ class CalendarRepository @Inject constructor(
             )
         }
         if (on) ensureOnCalendar(e)
-        val what = if (kind == CalendarPlan.RECORD) "record it" else "remind you"
-        return if (on) "${e.title}: set to $what as soon as it's in your guide" else "Cancelled"
+        return if (on) {
+            if (kind == CalendarPlan.RECORD) text(R.string.iptv_calendar_wait_record_set, e.title)
+            else text(R.string.iptv_calendar_wait_remind_set, e.title)
+        } else text(R.string.iptv_calendar_wait_cancelled)
     }
 
     /**
@@ -1439,11 +1481,11 @@ class CalendarRepository @Inject constructor(
                 val start = tag.substringAfterLast('|').toLongOrNull() ?: return@forEach
                 if (start > now) scheduler.cancel(ch, start)
             }
-            return "Stopped recording new episodes of ${e.title}"
+            return text(R.string.iptv_calendar_series_stopped, e.title)
         }
         ensureOnCalendar(e)
         applyPlans()
-        return "Recording every new episode of ${e.title} as it shows up in your guide"
+        return text(R.string.iptv_calendar_series_recording, e.title)
     }
 
     /** A plan needs the show on the Calendar (to know its episodes): its bell is rung if it isn't. */
@@ -1565,20 +1607,20 @@ class CalendarRepository @Inject constructor(
     /** Rings or un-rings the bell from Live TV. Returns a message to show. */
     suspend fun toggleLiveBell(t: LiveTitle, p: EpgProgram, ch: com.nuvio.tv.livetv.model.LiveChannel?): String {
         if (t.kind == "series") {
-            val id = t.followId ?: return "Couldn't find \"${t.name}\" to follow"
+            val id = t.followId ?: return text(R.string.iptv_calendar_cant_find_to_follow, t.name)
             val existing = follows.value.firstOrNull { it.id == id || (t.imdb != null && (it.id == t.imdb || it.imdbId == t.imdb)) }
             val on = toggleFollow(existing ?: CalendarFollow(id = id, type = "series", name = t.name, poster = t.poster, imdbId = t.imdb))
-            return if (on) "Bell on: new episodes of ${t.name} will show on Home and in your Calendar" else "Bell turned off for ${t.name}"
+            return if (on) text(R.string.iptv_calendar_bell_on_notice, t.name) else text(R.string.iptv_calendar_bell_off_notice, t.name)
         }
-        if (ch == null) return "Couldn't tell which channel this is on"
-        if (p.stopMs <= System.currentTimeMillis()) return "This movie has already aired"
+        if (ch == null) return text(R.string.iptv_calendar_cant_tell_channel)
+        if (p.stopMs <= System.currentTimeMillis()) return text(R.string.iptv_calendar_movie_aired)
         val id = CalendarFollow.airingId(ch.key, p.startMs)
         val existing = follows.value.firstOrNull { it.id == id }
         val on = toggleFollow(existing ?: CalendarFollow(
             id = id, type = CalendarFollow.TYPE_AIRING, name = t.name, poster = t.poster, imdbId = t.imdb,
             channelKey = ch.key, channelName = ch.name, startMs = p.startMs, stopMs = p.stopMs
         ))
-        return if (on) "${t.name} is on your Calendar (${ch.name})" else "${t.name} taken off your Calendar"
+        return if (on) text(R.string.iptv_calendar_on_calendar, t.name, ch.name) else text(R.string.iptv_calendar_off_calendar, t.name)
     }
 
     // ------------------------------------------------------------------ show pages
@@ -1612,10 +1654,10 @@ class CalendarRepository @Inject constructor(
             }?.let { withGuide(listOf(it), settings.value).first() }
             val status = when {
                 next != null -> null
-                data.show.status.equals("Ended", true) -> "Ended"
-                data.show.status.equals("To Be Determined", true) -> "Waiting for news of another season"
-                data.show.status.equals("Running", true) -> "No new episodes announced yet"
-                data.show.status.equals("In Development", true) -> "In development"
+                data.show.status.equals("Ended", true) -> text(R.string.iptv_calendar_status_ended)
+                data.show.status.equals("To Be Determined", true) -> text(R.string.iptv_calendar_status_waiting)
+                data.show.status.equals("Running", true) -> text(R.string.iptv_calendar_status_running)
+                data.show.status.equals("In Development", true) -> text(R.string.iptv_calendar_status_in_development)
                 else -> null
             }
             CalendarShowInfo(nextEntry, status, upcoming.mapNotNull { e -> whenOf(e)?.let { (e.season to e.number) to it } }.toMap())
@@ -1649,7 +1691,7 @@ class CalendarRepository @Inject constructor(
             .filter { it.kind == CalendarKind.MOVIE && it.followed && CalendarTag.AT_HOME in it.tags && !it.watched &&
                 !it.day.isAfter(today) && !it.day.isBefore(today.minusDays(14)) }
             .distinctBy { it.contentId }
-        CalendarHomeFeed.publish(released, upcoming, movies)
+        CalendarHomeFeed.publish(context, released, upcoming, movies)
     }
 
     companion object {
@@ -1663,6 +1705,12 @@ class CalendarRepository @Inject constructor(
         fun tvmazeKey(id: Int): String = "tvmaze:$id"
 
         fun tvmazeOf(id: String): Int? = if (id.startsWith("tvmaze:")) id.removePrefix("tvmaze:").toIntOrNull() else null
+
+        /** A "name" that is really an id ("tmdb:259909", "tt1234567") or blank: not something to show. */
+        fun idLike(name: String?, id: String? = null): Boolean {
+            val n = name?.trim().orEmpty()
+            return n.isEmpty() || n == id || n.startsWith("tmdb:") || n.startsWith("tvmaze:") || Regex("tt\\d+").matches(n)
+        }
 
         fun tmdbOf(id: String): Int? = if (id.startsWith("tmdb:")) id.removePrefix("tmdb:").substringBefore(':').toIntOrNull() else null
 

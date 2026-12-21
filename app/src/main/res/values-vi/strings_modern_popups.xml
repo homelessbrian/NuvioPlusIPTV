@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Kênh trước</string>
+    <string name="mpb_all_live_settings">Tất cả cài đặt TV trực tiếp</string>
+    <string name="mpb_hide_confirm_title">Ẩn %1$s?</string>
+    <string name="mpb_hide_confirm_body">Kênh sẽ biến mất khỏi lịch phát sóng và danh sách kênh, và kênh tiếp theo bắt đầu phát. Để hiện lại, giữ OK trên bất kỳ kênh nào và chọn Quản lý hiển thị.</string>
+    <string name="mpb_keep_it">Giữ lại</string>
+    <string name="mui_new_group_first_channel">“%1$s” sẽ là kênh đầu tiên trong nhóm.</string>
+    <string name="mui_schedule_hint">Chọn giờ, một lần hoặc lặp lại</string>
+    <string name="mui_copy_several_hint">Chọn nhóm, rồi đánh dấu các kênh</string>
+</resources>

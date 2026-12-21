@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Stânga: grupuri · Dreapta: detalii și program</string>
+    <string name="mov_hint_hold">Ține apăsat OK: mai multe</string>
+    <string name="mov_hint_details">Jos: programul complet · Sus: canale</string>
+</resources>

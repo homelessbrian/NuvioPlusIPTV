@@ -20,9 +20,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -58,6 +61,32 @@ internal object ChannelRegions {
 
     fun name(code: String): String = all.firstOrNull { it.first == code }?.second ?: code
 
+    /** [name] as a resource; null for a code with no known name (the caller keeps the code). */
+    @androidx.annotation.StringRes
+    fun nameRes(code: String): Int? = when {
+        code.isBlank() -> R.string.iptv_sports_region_all
+        code == ENGLISH -> R.string.iptv_sports_region_english_long
+        code == "UK" -> R.string.iptv_sports_region_uk
+        code == "US" -> R.string.iptv_sports_region_us
+        code == "IE" -> R.string.iptv_sports_region_ie
+        code == "CA" -> R.string.iptv_sports_region_ca
+        code == "AU" -> R.string.iptv_sports_region_au
+        code.startsWith("lang:") -> when (code.removePrefix("lang:")) {
+            "es" -> R.string.iptv_sports_lang_es
+            "fr" -> R.string.iptv_sports_lang_fr
+            "de" -> R.string.iptv_sports_lang_de
+            "it" -> R.string.iptv_sports_lang_it
+            "pt" -> R.string.iptv_sports_lang_pt
+            "nl" -> R.string.iptv_sports_lang_nl
+            "pl" -> R.string.iptv_sports_lang_pl
+            "tr" -> R.string.iptv_sports_lang_tr
+            "ar" -> R.string.iptv_sports_lang_ar
+            "ru" -> R.string.iptv_sports_lang_ru
+            else -> null
+        }
+        else -> null
+    }
+
     /** The short form, for the button on the game page. */
     fun shortName(code: String): String = when (code) {
         "" -> "All regions"
@@ -66,6 +95,17 @@ internal object ChannelRegions {
         "US" -> "USA"
         "AU" -> "Australia"
         else -> name(code)
+    }
+
+    /** [shortName] as a resource; null for a code with no known short name. */
+    @androidx.annotation.StringRes
+    fun shortNameRes(code: String): Int? = when (code) {
+        "" -> R.string.iptv_sports_region_all
+        ENGLISH -> R.string.iptv_sports_region_english_short
+        "UK" -> R.string.iptv_sports_region_uk_short
+        "US" -> R.string.iptv_sports_region_us_short
+        "AU" -> R.string.iptv_sports_region_au_short
+        else -> nameRes(code)
     }
 
     /** Does a channel from [channelCode] (see [SportsMatcher.channelRegionCode]) belong to [choice]? */
@@ -145,7 +185,7 @@ internal fun RegionButton(choice: String, modifier: Modifier = Modifier, onClick
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(50)
     LiveText(
-        ChannelRegions.shortName(choice) + "  ▾",
+        (ChannelRegions.shortNameRes(choice)?.let { stringResource(it) } ?: ChannelRegions.shortName(choice)) + "  ▾",
         modifier = modifier
             .clip(shape)
             .background(if (choice.isNotBlank()) Color.White.copy(alpha = 0.14f) else SportsLook.Card)
@@ -172,25 +212,24 @@ internal fun RegionDialog(
 ) {
     val choices = remember(codes, current) { ChannelRegions.choicesFor(codes, current) }
     val selected = remember { FocusRequester() }
-    fun count(n: Int) = if (n == 1) "1 channel" else "$n channels"
+    @Composable fun count(n: Int) = pluralStringResource(R.plurals.iptv_quick_channels_count, n, n)
     SportsDialog(onDismiss = onDismiss, width = 520.dp) {
-        LiveText("Channels from", color = Color.White, size = 20.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.iptv_sports_channels_from), color = Color.White, size = 20.sp, weight = FontWeight.Bold)
         LiveText(
-            "Shows only that region's channels for every game (handy for commentary in your language). " +
-                "Reminders and Watch now use them first too. The others are one click away.",
+            stringResource(R.string.iptv_sports_channels_from_desc),
             color = SportsLook.Dim, size = 12.sp, maxLines = 3
         )
         Spacer(Modifier.height(10.dp))
         SportsMenuRow(
-            (if (current.isBlank()) "✓  " else "     ") + "All regions",
+            (if (current.isBlank()) "✓  " else "     ") + stringResource(R.string.iptv_sports_region_all),
             if (current.isBlank()) Modifier.focusRequester(selected) else Modifier,
             detail = count(codes.size)
         ) { onPick("") }
         choices.forEach { (code, n) ->
             SportsMenuRow(
-                (if (code == current) "✓  " else "     ") + ChannelRegions.name(code),
+                (if (code == current) "✓  " else "     ") + (ChannelRegions.nameRes(code)?.let { stringResource(it) } ?: ChannelRegions.name(code)),
                 if (code == current) Modifier.focusRequester(selected) else Modifier,
-                detail = if (n == 0) "None for this game" else count(n)
+                detail = if (n == 0) stringResource(R.string.iptv_sports_none_for_game) else count(n)
             ) { onPick(code) }
         }
     }

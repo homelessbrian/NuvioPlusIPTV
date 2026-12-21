@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Sledi</string>
+    <string name="mpb_go_live">V živo</string>
+    <string name="mpb_play">Predvajaj</string>
+    <string name="mpb_pause">Premor</string>
+    <string name="mpb_game">Tekma</string>
+    <string name="mpb_pin">Pripni rezultat</string>
+    <string name="mpb_remind">Opomni me</string>
+    <string name="mpb_backups">Rezervni</string>
+    <string name="mpb_multiview">Večkratni pogled</string>
+    <string name="mpb_more">Več</string>
+    <string name="mpb_down_for_quick_channels">Dol za Hitre kanale</string>
+    <string name="mpb_behind_live" formatted="true">%1$s za živim prenosom</string>
+    <string name="mpb_seek_hint">Levo / Desno za premik · OK za skok · Nazaj za ostati</string>
+    <string name="mpb_live">V živo</string>
+    <string name="mpb_up_to_seek">Gor za previjanje</string>
+    <string name="mpb_paused">Zaustavljeno</string>
+    <string name="mpb_channels">Kanali</string>
+    <string name="mpb_tv_guide">TV vodnik</string>
+    <string name="mpb_favorite">Priljubljeno</string>
+    <string name="mpb_audio">Zvok</string>
+    <string name="mpb_record">Snemaj</string>
+    <string name="mpb_recording">Snemanje</string>
+    <string name="mpb_audio_sync">Sinhronizacija zvoka</string>
+    <string name="mpb_auto">Samodejno</string>
+    <string name="mpb_bar_darkness">Temnost vrstice</string>
+    <string name="mpb_clear">Počisti</string>
+    <string name="mpb_earlier">Prej</string>
+    <string name="mpb_favorite_saved">Med priljubljenimi</string>
+    <string name="mpb_find_in_nuvio">Poišči v Nuvio</string>
+    <string name="mpb_hide_channel">Skrij kanal</string>
+    <string name="mpb_info_bar_stays">Informacijska vrstica ostane</string>
+    <string name="mpb_later">Pozneje</string>
+    <string name="mpb_min_left" formatted="true">Še %1$d min</string>
+    <string name="mpb_no_channels">Tu še ni kanalov</string>
+    <string name="mpb_off">Izklop</string>
+    <string name="mpb_on">Vklop</string>
+    <string name="mpb_on_now">Zdaj</string>
+    <string name="mpb_play_bar">Vrstica predvajanja</string>
+    <string name="mpb_play_bar_layout">Postavitev vrstice</string>
+    <string name="mpb_playing">Predvaja se</string>
+    <string name="mpb_previous">Prejšnji</string>
+    <string name="mpb_quality">Kakovost</string>
+    <string name="mpb_quick_channels">Hitri kanali</string>
+    <string name="mpb_record_until">Snemaj do</string>
+    <string name="mpb_reload">Znova naloži</string>
+    <string name="mpb_screen_size">Velikost slike</string>
+    <string name="mpb_settings">Nastavitve</string>
+    <string name="mpb_sleep_timer">Časovnik spanja</string>
+    <string name="mpb_stop_recording">Ustavi snemanje</string>
+    <string name="mpb_stream_info">Podatki o toku</string>
+    <string name="mpb_subtitle_style">Slog podnapisov</string>
+    <string name="mpb_subtitles">Podnapisi</string>
+    <string name="mpb_this_channel">Ta kanal</string>
+</resources>

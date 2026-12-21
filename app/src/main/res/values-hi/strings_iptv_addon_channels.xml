@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"जोड़ा गया"</string>
     <string name="iptv_addon_guide_matching_on">"गाइड मिलान: चालू"</string>
     <string name="iptv_addon_guide_matching_off">"गाइड मिलान: बंद"</string>
+    <string name="iptv_addon_link_damaged">इस चैनल के ऐड-ऑन विवरण खराब हैं। प्लेलिस्ट अपडेट करें।</string>
+    <string name="iptv_addon_link_no_link">%1$s का अभी कोई लिंक नहीं है। बाद में फिर कोशिश करें या दूसरा चैनल चुनें।</string>
+    <string name="iptv_addon_link_no_longer_offers">ऐड-ऑन अब \"%1$s\" नहीं देता। इसे बदला या हटाया गया हो सकता है।</string>
+    <string name="iptv_addon_link_unreachable_local">%1$s के लिए ऐड-ऑन तक नहीं पहुँच सके। अगर यह इस टीवी का कोई ऐप है (जैसे CNCVerse Bridge), तो उसे खोलें और फिर कोशिश करें।</string>
+    <string name="iptv_addon_link_unreachable_remote">%1$s का ऐड-ऑन जवाब नहीं दे रहा। अगर यह इस टीवी का कोई ऐप है (जैसे CNCVerse Bridge), तो पक्का करें कि वह चल रहा है, फिर कोशिश करें।</string>
 </resources>

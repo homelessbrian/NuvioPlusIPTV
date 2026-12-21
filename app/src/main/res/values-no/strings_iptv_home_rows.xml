@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">Opptak</string>
     <string name="home_rows_pick_recordings_hint">Serier du har tatt opp fra Live TV, nyeste først</string>
     <string name="home_rows_options_saved_subtitle">Lagret rad</string>
+    <string name="home_rows_sports_live_title">Direkte nå i Sports</string>
+    <string name="home_rows_started_at">Startet %1$s</string>
 </resources>

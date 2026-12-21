@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">输入设置名称或关键词</string>
     <string name="main_settings_search_submit">搜索</string>
     <string name="main_settings_search_empty">未找到相关设置。</string>
+    <string name="search_placeholder_live">搜索频道与节目</string>
+    <string name="search_placeholder_on_demand">搜索 On Demand</string>
+    <string name="search_placeholder_live_on_demand">搜索频道、节目与 On Demand</string>
+    <string name="search_start_subtitle_live">输入频道名称、号码或节目</string>
+    <string name="search_start_subtitle_on_demand">输入电影或剧集名称</string>
+    <string name="search_no_results_live">没有找到频道或节目</string>
+    <string name="search_no_results_on_demand">在 On Demand 中没有找到内容</string>
+    <string name="search_no_results_live_on_demand">没有找到频道、节目或 On Demand 内容</string>
 </resources>

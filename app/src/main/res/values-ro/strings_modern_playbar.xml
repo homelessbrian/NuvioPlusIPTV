@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Urmează</string>
+    <string name="mpb_go_live">Treci la live</string>
+    <string name="mpb_play">Redă</string>
+    <string name="mpb_pause">Pauză</string>
+    <string name="mpb_game">Meci</string>
+    <string name="mpb_pin">Fixează scorul</string>
+    <string name="mpb_remind">Amintește-mi</string>
+    <string name="mpb_backups">Rezerve</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">Mai mult</string>
+    <string name="mpb_down_for_quick_channels">Jos pentru Canale rapide</string>
+    <string name="mpb_behind_live" formatted="true">%1$s în urma transmisiei live</string>
+    <string name="mpb_seek_hint">Stânga / Dreapta pentru mutare · OK pentru salt · Înapoi pentru a rămâne</string>
+    <string name="mpb_live">Live</string>
+    <string name="mpb_up_to_seek">Sus pentru derulare</string>
+    <string name="mpb_paused">În pauză</string>
+    <string name="mpb_channels">Canale</string>
+    <string name="mpb_tv_guide">Ghid TV</string>
+    <string name="mpb_favorite">Favorit</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Înregistrează</string>
+    <string name="mpb_recording">Se înregistrează</string>
+    <string name="mpb_audio_sync">Sincronizare audio</string>
+    <string name="mpb_auto">Automat</string>
+    <string name="mpb_bar_darkness">Întunecimea barei</string>
+    <string name="mpb_clear">Șterge</string>
+    <string name="mpb_earlier">Mai devreme</string>
+    <string name="mpb_favorite_saved">La favorite</string>
+    <string name="mpb_find_in_nuvio">Caută în Nuvio</string>
+    <string name="mpb_hide_channel">Ascunde canalul</string>
+    <string name="mpb_info_bar_stays">Bara de info rămâne</string>
+    <string name="mpb_later">Mai târziu</string>
+    <string name="mpb_min_left" formatted="true">Mai sunt %1$d min</string>
+    <string name="mpb_no_channels">Încă nu sunt canale aici</string>
+    <string name="mpb_off">Oprit</string>
+    <string name="mpb_on">Pornit</string>
+    <string name="mpb_on_now">Acum</string>
+    <string name="mpb_play_bar">Bara de redare</string>
+    <string name="mpb_play_bar_layout">Aspectul barei</string>
+    <string name="mpb_playing">Se redă</string>
+    <string name="mpb_previous">Anterior</string>
+    <string name="mpb_quality">Calitate</string>
+    <string name="mpb_quick_channels">Canale rapide</string>
+    <string name="mpb_record_until">Înregistrează până la</string>
+    <string name="mpb_reload">Reîncarcă</string>
+    <string name="mpb_screen_size">Dimensiunea ecranului</string>
+    <string name="mpb_settings">Setări</string>
+    <string name="mpb_sleep_timer">Temporizator oprire</string>
+    <string name="mpb_stop_recording">Oprește înregistrarea</string>
+    <string name="mpb_stream_info">Info flux</string>
+    <string name="mpb_subtitle_style">Stilul subtitrărilor</string>
+    <string name="mpb_subtitles">Subtitrări</string>
+    <string name="mpb_this_channel">Acest canal</string>
+</resources>

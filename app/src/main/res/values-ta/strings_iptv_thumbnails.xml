@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">சிறுபடங்களுக்கு இந்த வீடியோவைத் திறக்க முடியவில்லை</string>
     <string name="iptv_thumbs_msg_catchup_stream">இந்த கேட்ச்-அப் ஸ்ட்ரீமிற்கு சிறுபடங்கள் இல்லை</string>
     <string name="iptv_thumbs_msg_one_decoder">சிறுபடங்கள் இல்லை: இந்த TV-க்கு வீடியோவிற்கு அதன் ஒரே வீடியோ டிகோடர் தேவை</string>
+    <string name="iptv_thumbs_msg_4k_off">அமைப்புகளில் 4K சிறுபடங்கள் முடக்கப்பட்டுள்ளன</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">இயக்கம் சீராக இருக்க தேடல் சிறுபடங்கள் இடைநிறுத்தப்பட்டன (குறைந்த நினைவகம்)</string>
+    <string name="iptv_thumbs_msg_youtube">YouTube வீடியோக்களுக்கு சிறுபடங்கள் இல்லை</string>
 </resources>

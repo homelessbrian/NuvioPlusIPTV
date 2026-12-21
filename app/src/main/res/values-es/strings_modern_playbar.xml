@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">A continuación</string>
+    <string name="mpb_go_live">Ir al directo</string>
+    <string name="mpb_play">Reproducir</string>
+    <string name="mpb_pause">Pausa</string>
+    <string name="mpb_game">Partido</string>
+    <string name="mpb_pin">Fijar marcador</string>
+    <string name="mpb_remind">Recordarme</string>
+    <string name="mpb_backups">Alternativas</string>
+    <string name="mpb_multiview">Multivista</string>
+    <string name="mpb_more">Más</string>
+    <string name="mpb_down_for_quick_channels">Abajo para Canales rápidos</string>
+    <string name="mpb_behind_live" formatted="true">%1$s por detrás del directo</string>
+    <string name="mpb_seek_hint">Izquierda / Derecha para mover · OK para ir ahí · Atrás para quedarte</string>
+    <string name="mpb_live">En directo</string>
+    <string name="mpb_up_to_seek">Arriba para avanzar</string>
+    <string name="mpb_paused">En pausa</string>
+    <string name="mpb_channels">Canales</string>
+    <string name="mpb_tv_guide">Guía de TV</string>
+    <string name="mpb_favorite">Favorito</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Grabar</string>
+    <string name="mpb_recording">Grabando</string>
+    <string name="mpb_audio_sync">Sincronizar audio</string>
+    <string name="mpb_auto">Automático</string>
+    <string name="mpb_bar_darkness">Oscuridad de la barra</string>
+    <string name="mpb_clear">Borrar</string>
+    <string name="mpb_earlier">Antes</string>
+    <string name="mpb_favorite_saved">En favoritos</string>
+    <string name="mpb_find_in_nuvio">Buscar en Nuvio</string>
+    <string name="mpb_hide_channel">Ocultar canal</string>
+    <string name="mpb_info_bar_stays">La barra se muestra</string>
+    <string name="mpb_later">Después</string>
+    <string name="mpb_min_left" formatted="true">Quedan %1$d min</string>
+    <string name="mpb_no_channels">Aún no hay canales aquí</string>
+    <string name="mpb_off">No</string>
+    <string name="mpb_on">Sí</string>
+    <string name="mpb_on_now">Ahora</string>
+    <string name="mpb_play_bar">Barra de reproducción</string>
+    <string name="mpb_play_bar_layout">Diseño de la barra</string>
+    <string name="mpb_playing">Reproduciendo</string>
+    <string name="mpb_previous">Anterior</string>
+    <string name="mpb_quality">Calidad</string>
+    <string name="mpb_quick_channels">Canales rápidos</string>
+    <string name="mpb_record_until">Grabar hasta</string>
+    <string name="mpb_reload">Recargar</string>
+    <string name="mpb_screen_size">Tamaño de pantalla</string>
+    <string name="mpb_settings">Ajustes</string>
+    <string name="mpb_sleep_timer">Temporizador</string>
+    <string name="mpb_stop_recording">Detener grabación</string>
+    <string name="mpb_stream_info">Info del stream</string>
+    <string name="mpb_subtitle_style">Estilo de subtítulos</string>
+    <string name="mpb_subtitles">Subtítulos</string>
+    <string name="mpb_this_channel">Este canal</string>
+</resources>

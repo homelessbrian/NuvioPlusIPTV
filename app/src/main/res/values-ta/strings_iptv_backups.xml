@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"%1$s இன் பிற நகல்கள்"</string>
     <string name="livetv_backups_also_showing">"இதிலும் ஒளிபரப்பாகிறது: %1$s"</string>
+    <string name="livetv_backups_rename_channel">சேனலின் பெயரை மாற்று</string>
+    <string name="livetv_backups_rename_hint">பிளேலிஸ்ட் பெயரைப் பயன்படுத்த காலியாக விடவும்</string>
+    <string name="livetv_backups_number_hint">பிளேலிஸ்ட் எண்ணைப் பயன்படுத்த காலியாக விடவும்</string>
+    <string name="livetv_backups_new_group">புதிய குழு</string>
+    <string name="livetv_backups_group_name_hint">குழுவின் பெயர்</string>
+    <string name="livetv_backups_copy_to_title">\"%1$s\"-ஐ நகலெடுக்கவும்…</string>
+    <string name="livetv_backups_stop_recording">பதிவை நிறுத்தவும்</string>
+    <string name="livetv_backups_cancel_recording">பதிவை ரத்து செய்யவும்</string>
+    <string name="livetv_backups_record">பதிவு செய்யவும்</string>
+    <string name="livetv_backups_stop_recording_series">தொடர் பதிவை நிறுத்தவும்</string>
+    <string name="livetv_backups_record_series">தொடரைப் பதிவு செய்யவும்</string>
+    <string name="livetv_backups_watching">பார்த்துக்கொண்டிருக்கிறது</string>
+    <string name="livetv_backups_now">இப்போது: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">இந்த நகலுக்கு மாறவும்</string>
+    <string name="livetv_backups_this_show">இந்த நிகழ்ச்சி</string>
+    <string name="livetv_backups_record_new_episodes">புதிய அத்தியாயங்களை மட்டும் பதிவு செய்யவும்</string>
+    <string name="livetv_backups_schedule_recording">பதிவைத் திட்டமிடவும்…</string>
+    <string name="livetv_backups_favorites_groups">பிடித்தவை &amp; குழுக்கள்</string>
+    <string name="livetv_backups_remove_favorite">விருப்பமானவையிலிருந்து அகற்று</string>
+    <string name="livetv_backups_add_favorite">விருப்பமானவையில் சேர்</string>
+    <string name="livetv_backups_copy_to_group">குழுவிற்கு நகலெடுக்கவும்…</string>
+    <string name="livetv_backups_edit_channel">சேனலைத் திருத்தவும்</string>
+    <string name="livetv_backups_rename_channel_menu">சேனலின் பெயரை மாற்றவும்…</string>
+    <string name="livetv_backups_change_number">சேனல் எண்ணை மாற்றவும்…</string>
+    <string name="livetv_backups_hide_channel">சேனலை மறை</string>
+    <string name="livetv_backups_hidden_notice">%1$s மறைக்கப்பட்டது. அது இன்னும் காப்புப்பிரதிகளில் தெரியும்.</string>
 </resources>

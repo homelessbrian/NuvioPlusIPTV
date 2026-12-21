@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">"Toto video se nepodařilo otevřít pro náhledy"</string>
     <string name="iptv_thumbs_msg_catchup_stream">"Žádné náhledy pro tento stream zpětného sledování"</string>
     <string name="iptv_thumbs_msg_one_decoder">"Žádné náhledy: tato TV potřebuje svůj jediný dekodér videa pro samotné video"</string>
+    <string name="iptv_thumbs_msg_4k_off">4K náhledy vypnuty v nastavení</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Náhledy pro posun pozastaveny pro plynulé přehrávání (málo paměti)</string>
+    <string name="iptv_thumbs_msg_youtube">Žádné náhledy pro videa YouTube</string>
 </resources>

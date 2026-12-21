@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
+import com.nuvio.tv.R
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
@@ -103,7 +104,8 @@ class SportsProbeHost @Inject constructor(
         user = preferences.userState.stateIn(owner, SharingStarted.Eagerly, null)
         live = preferences.settings.stateIn(owner, SharingStarted.Eagerly, null)
         sources = preferences.playlists.stateIn(owner, SharingStarted.Eagerly, null)
-        accountChecks = SportsProbeAccounts(owner, liveRepository::readPlaylistConnectionUsage) { queue.refresh() }
+        accountChecks = SportsProbeAccounts(owner, liveRepository::readPlaylistConnectionUsage,
+            isProbeRunning = { queue.isProbeRunning }) { queue.refresh() }
         enabledAddons = addons.getInstalledAddons().map { list ->
             list.enabledAddons().mapTo(HashSet()) { "addon:${Integer.toHexString(it.baseUrl.hashCode())}:" } as Set<String>
         }.distinctUntilChanged().stateIn(owner, SharingStarted.Eagerly, null)
@@ -139,7 +141,7 @@ class SportsProbeHost @Inject constructor(
             accountChecks.reset()
             invalidate()
         }
-        watch(channels.displayChannels) { if (guideSource == null) rebuildSourceIndex(); invalidate() }
+        watch(channels.allDisplayChannels) { if (guideSource == null) rebuildSourceIndex(); invalidate() }
         watch(user.distinctUntilChanged { a, b ->
             a?.hiddenChannels == b?.hiddenChannels && a?.hiddenGroups == b?.hiddenGroups &&
                 a?.hiddenPlaylists == b?.hiddenPlaylists && a?.lockedGroups == b?.lockedGroups
@@ -152,7 +154,7 @@ class SportsProbeHost @Inject constructor(
         var automatic = repository.settings.value.autoCheckChannels
         watch(repository.settings.distinctUntilChanged { a, b ->
             a.autoCheckChannels == b.autoCheckChannels && a.checkChannelsDuringPlayback == b.checkChannelsDuringPlayback &&
-                a.showInSidebar == b.showInSidebar && a.hiddenLeagues == b.hiddenLeagues && a.blocked == b.blocked &&
+                a.showInSidebar == b.showInSidebar && a.hiddenLeagues == b.hiddenLeagues && a.blocked == b.blocked && a.includeHiddenGroups == b.includeHiddenGroups &&
                 a.eventChannels == b.eventChannels && a.networkChannels == b.networkChannels &&
                 a.teamChannels == b.teamChannels && a.leagueChannels == b.leagueChannels
         }) {
@@ -174,7 +176,12 @@ class SportsProbeHost @Inject constructor(
                 invalidate()
             }
         }
-        val networkLease = VpnPlaybackProtection.observeNetworkRecovery { owner.launch { invalidate() } }
+        val networkLease = VpnPlaybackProtection.observeNetworkRecovery {
+            owner.launch {
+                accountChecks.reset()
+                invalidate()
+            }
+        }
         val manager = context.getSystemService(ConnectivityManager::class.java)
         val callback = object : ConnectivityManager.NetworkCallback() {
             private var lastLink: Pair<Network, List<String>>? = null
@@ -207,7 +214,7 @@ class SportsProbeHost @Inject constructor(
         gameId = id
         if (guideSource == null) lastMatches = matchesByKey(id)
         val keys = candidates.filter { it.sourceId != SportsAddonSource.SOURCE_ID }.mapTo(HashSet()) { it.key }
-        if (keys != sourceKeys || sourceIndex?.input !== channels.displayChannels.value || keys.any { it !in sourceIndex?.values.orEmpty() }) {
+        if (keys != sourceKeys || sourceIndex?.input !== channels.allDisplayChannels.value || keys.any { it !in sourceIndex?.values.orEmpty() }) {
             sourceKeys = keys
             if (guideSource == null) rebuildSourceIndex()
         }
@@ -259,7 +266,9 @@ class SportsProbeHost @Inject constructor(
     internal fun recheck(id: String): Boolean {
         if (guideSource != null || gameId != id) return false
         val state = event(id)?.state
-        return (state == GameState.PRE || state == GameState.LIVE) && queue.recheck(id)
+        if (state != GameState.PRE && state != GameState.LIVE) return false
+        accountChecks.refreshHeld()
+        return queue.recheck(id)
     }
 
     internal fun stop() {
@@ -282,7 +291,11 @@ class SportsProbeHost @Inject constructor(
     }
 
     /** Capture the original selection before waiting for network cleanup. */
-    internal fun playbackGuard(candidate: LiveChannel, replay: Boolean = false): () -> Boolean {
+    internal fun playbackGuard(
+        candidate: LiveChannel,
+        replay: Boolean = false,
+        replayGameId: String? = gameId,
+    ): () -> Boolean {
         val selectedProfile = profiles.activeProfileId.value
         val selectedGame = gameId
         return {
@@ -290,7 +303,7 @@ class SportsProbeHost @Inject constructor(
                 (gameId == null || selectedGame == gameId) &&
                 (when {
                     guideSource != null -> allowed(candidate, selectedGame)
-                    replay -> replayAllowed(candidate)
+                    replay -> replayAllowed(candidate, replayGameId)
                     else -> playbackSourceAllowed(candidate)
                 })
         }
@@ -299,7 +312,7 @@ class SportsProbeHost @Inject constructor(
     /** Keep only this game's sources, and never scan the full playlist on each badge update. */
     private fun rebuildSourceIndex() {
         indexJob?.cancel()
-        val input = channels.displayChannels.value
+        val input = channels.allDisplayChannels.value
         val previous = sourceIndex?.takeIf { it.input === input }?.values.orEmpty()
         if (sourceIndex?.input !== input) sourceIndex = null
         if (gameId == null) return
@@ -315,7 +328,7 @@ class SportsProbeHost @Inject constructor(
                 while (out.size > maxOf(128, wanted.size) && old.hasNext()) out.remove(old.next())
                 out
             }
-            if (channels.displayChannels.value === input && sourceKeys == wanted && gameId != null) {
+            if (channels.allDisplayChannels.value === input && sourceKeys == wanted && gameId != null) {
                 sourceIndex = SourceIndex(input, found)
                 // Index readiness is not an authorization or network change; retain fresh health.
                 queue.refresh()
@@ -363,22 +376,28 @@ class SportsProbeHost @Inject constructor(
                 System.currentTimeMillis(), "Playing on this TV", playbackVerified = true,
                 frameRate = playback.measuredFps.takeIf { it in 1f..240f } ?: 0f)
             state.userPaused -> SportsProbeResult(SportsProbeStatus.UNVERIFIED, state.videoWidth, state.videoHeight,
-                System.currentTimeMillis(), "Playback paused")
+                System.currentTimeMillis(), context.getString(R.string.iptv_sports_probe_playback_paused))
             else -> null
         }
     }
 
-    private fun replayAllowed(candidate: LiveChannel): Boolean {
+    private fun replayAllowed(candidate: LiveChannel, replayGameId: String?): Boolean {
         val sports = repository.settings.value
         if (!sports.showInSidebar) return false
-        val published = (repository.vodMatches.value.keys + repository.videoMatches.value.keys).any { id ->
+        // Standalone Highlights and UFC trailers have no game. A video from a game page
+        // must still be published for that same game when the asynchronous lookup finishes.
+        if (replayGameId == null) {
+            if (candidate.sourceId != SportsVideos.SOURCE_ID) return false
+        } else {
+            val game = event(replayGameId) ?: return false
+            if (game.leagueId in sports.hiddenLeagues) return false
             val matches = SportsVideos.merge(
-                repository.vodMatches.value[id].orEmpty(), repository.videoMatches.value[id].orEmpty(),
+                repository.vodMatches.value[replayGameId].orEmpty(),
+                repository.videoMatches.value[replayGameId].orEmpty(),
                 sports.showHighlights, sports.showCondensed,
             )
-            matches.any { it.channel == candidate } && event(id)?.let { it.leagueId !in sports.hiddenLeagues } == true
+            if (matches.none { it.channel == candidate }) return false
         }
-        if (!published) return false
         val rules = currentRules() ?: return false
         return when (candidate.sourceId) {
             SportsAddonSource.SOURCE_ID -> rules.permitsAddon(candidate)
@@ -397,7 +416,8 @@ class SportsProbeHost @Inject constructor(
             val source = sources.value?.firstOrNull { it.id == candidate.sourceId } ?: return false
             return settings.groupDuplicateChannels && candidate.key in sourceKeys && source.enabled && source.liveEnabled &&
                 resolve(candidate.key)?.let { sameTransport(it, candidate) } == true && candidate.key !in profile.hiddenChannels &&
-                !profile.hidesPlaylistOf(candidate) && candidate.groupId !in profile.hiddenGroups &&
+                !profile.hidesPlaylistOf(candidate) &&
+                (candidate.groupId !in profile.hiddenGroups || repository.settings.value.includeHiddenGroups) &&
                 !ParentalControls.isLocked(candidate.groupId, candidate.group, settings, profile.lockedGroups)
         }
         val event = event(id) ?: return false
@@ -409,7 +429,7 @@ class SportsProbeHost @Inject constructor(
                 ?.takeIf { rules.permitsAddon(it) }
         } else {
             val source = sources.value?.firstOrNull { it.id == candidate.sourceId && it.enabled && it.liveEnabled }
-            if (source == null) null else sourceIndex?.takeIf { it.input === channels.displayChannels.value }?.values?.get(candidate.key)
+            if (source == null) null else sourceIndex?.takeIf { it.input === channels.allDisplayChannels.value }?.values?.get(candidate.key)
                 ?.takeIf { rules.permits(it) }
         }
         return fresh != null && sameTransport(fresh, candidate) && profiles.activeProfileReady.value &&
@@ -426,7 +446,7 @@ class SportsProbeHost @Inject constructor(
             }
         } else {
             val source = sources.value?.firstOrNull { it.id == candidate.sourceId && it.enabled && it.liveEnabled }
-            if (source == null) null else channels.displayChannels.value.firstOrNull { it.key == candidate.key }
+            if (source == null) null else channels.allDisplayChannels.value.firstOrNull { it.key == candidate.key }
                 ?.takeIf { rules.permits(it) }
         }
         return fresh != null && sameTransport(fresh, candidate)

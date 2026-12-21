@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Escolhe as tuas equipas</string>
+    <string name="mfo_follow_hint">Equipas e ligas que segues preenchem Os meus desportos e o Calendário.</string>
+    <string name="mfo_list_hint">As ligas ativadas aparecem em Desporto. Mantém OK premido para mover uma.</string>
+    <string name="mfo_follow_every_game">Seguir todos os jogos</string>
+    <string name="mfo_following_every_game">A seguir todos os jogos</string>
+    <string name="mfo_loading_teams">A carregar equipas…</string>
+    <string name="mfo_no_teams">Não há equipas para escolher aqui. Segue antes todos os jogos.</string>
+    <string name="mfo_nothing_yet">Ainda não segues nada. Escolhe um desporto à esquerda e depois uma liga e as suas equipas.</string>
+    <string name="mfo_teams_n" formatted="true">Equipas · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ligas · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Nomes · %1$d</string>
+    <string name="mfo_ok_unfollows">OK deixa de seguir</string>
+    <string name="mfo_suggested">Sugestões das tuas ligas</string>
+    <string name="mfo_order_in_sports">Ordem em Desporto</string>
+    <string name="mfo_move_up">Mover para cima</string>
+    <string name="mfo_move_down">Mover para baixo</string>
+    <string name="mfo_edit_league_list">Editar lista de ligas</string>
+    <string name="mfo_following">Seguindo</string>
+    <string name="mfo_on_of" formatted="true">%1$d de %2$d ligadas</string>
+    <string name="mfo_turn_all_on">Ligar tudo</string>
+    <string name="mfo_turn_all_off">Desligar tudo</string>
+    <string name="mfo_from_your_guide">Do seu guia</string>
+</resources>

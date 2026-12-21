@@ -43,6 +43,21 @@ data class VodDownload(
     val year: Int? = null,
     val series: Boolean = false,
     val addedMs: Long = 0,
+    /** A NuTube (YouTube) video: shown on the Downloads page's Videos tab, played in NuTube when it's on. */
+    val video: Boolean = false,
+    val videoId: String? = null,
+    val channel: String = "",
+    val channelId: String? = null,
+    val durationSec: Int = 0,
+    /** The picture height it was saved at (1080 for 1080p), 0 when not known. */
+    val height: Int = 0,
+    /** A Music song: shown in Music › Local (grouped by [album]), never on the Downloads page. */
+    val song: Boolean = false,
+    val artist: String = "",
+    val album: String = "",
+    val albumId: String? = null,
+    /** The song as Music knows it (title, artist, ids, length), so it plays and opens like the original. */
+    val songData: String? = null,
 )
 
 // Even a catalogue uid can contain a provider login (M3U movie ids include the original URL).
@@ -59,6 +74,7 @@ internal data class SavedVod(
     val catalog: CatalogDownloadSource? = null,
     /** A catalog download's title id ("tt123"), so playing it saves its place. Older ones have none. */
     val metaId: String? = null,
+    val validator: VodValidator? = null,
 ) {
     fun matches(other: SavedVod) = (catalog == null) == (other.catalog == null) &&
         uid == other.uid && episodeId == other.episodeId && season == other.season && number == other.number
@@ -68,7 +84,16 @@ internal data class SavedVod(
 internal data class DownloadLibrary(
     val folder: VodDownloadFolder? = null,
     val items: List<SavedVod> = emptyList(),
-)
+    /** Where NuTube videos go when it's not the same place as other downloads (null: the same place). */
+    val videoFolder: VodDownloadFolder? = null,
+    /** Where Music songs go when it's not the same place as other downloads (null: the same place). */
+    val songFolder: VodDownloadFolder? = null,
+) {
+    /** Where a new NuTube video is saved: its own folder, else the one every download uses. */
+    val videoDestination: VodDownloadFolder? get() = videoFolder ?: folder
+    /** Where a new Music song is saved: its own folder, else the one every download uses. */
+    val songDestination: VodDownloadFolder? get() = songFolder ?: folder
+}
 
 /**
  * Downloads belong to the TV, not a profile (like recordings): every profile sees one list, each
@@ -82,10 +107,18 @@ class VodDownloadStore @Inject constructor(@ApplicationContext private val conte
     private var library: DownloadLibrary? = null
     private val list = MutableStateFlow<List<VodDownload>>(emptyList())
     private val chosenFolder = MutableStateFlow<VodDownloadFolder?>(null)
+    private val chosenVideoFolder = MutableStateFlow<VodDownloadFolder?>(null)
+    private val chosenSongFolder = MutableStateFlow<VodDownloadFolder?>(null)
 
     internal fun entries(): StateFlow<List<VodDownload>> = list
 
     internal fun folder(): StateFlow<VodDownloadFolder?> = chosenFolder
+
+    /** NuTube videos' own folder (null: they go where every download goes). */
+    internal fun videoFolder(): StateFlow<VodDownloadFolder?> = chosenVideoFolder
+
+    /** Music songs' own folder (null: they go where every download goes). */
+    internal fun songFolder(): StateFlow<VodDownloadFolder?> = chosenSongFolder
 
     /** First load and all durable mutations run on IO. Progress updates only change the observable list. */
     @Synchronized internal fun read(): DownloadLibrary = library ?: run {
@@ -116,6 +149,8 @@ class VodDownloadStore @Inject constructor(@ApplicationContext private val conte
     private fun publish(library: DownloadLibrary) {
         list.value = library.items.map { it.view }
         chosenFolder.value = library.folder
+        chosenVideoFolder.value = library.videoFolder
+        chosenSongFolder.value = library.songFolder
     }
 
     /**
@@ -138,7 +173,7 @@ class VodDownloadStore @Inject constructor(@ApplicationContext private val conte
             if (i < 0) { items += row; continue }
             if (rank(row) > rank(items[i])) { extra += items[i]; items[i] = row } else extra += row
         }
-        val merged = DownloadLibrary(shared.folder ?: lists.firstNotNullOfOrNull { it.folder }, items)
+        val merged = DownloadLibrary(shared.folder ?: lists.firstNotNullOfOrNull { it.folder }, items, shared.videoFolder, shared.songFolder)
         disk.write(SHARED, json.encodeToString(DownloadLibrary.serializer(), merged))
         old.forEach { disk.write(it, null) }
         extra.forEach { row ->

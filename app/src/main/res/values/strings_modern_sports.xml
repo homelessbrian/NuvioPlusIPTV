@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Replays</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s in the table</string>
+    <string name="msp_auto_switch">Auto-switch</string>
+    <string name="msp_auto_switch_on">Auto-switch on</string>
+    <string name="msp_recording_set">Recording set</string>
+    <string name="msp_score_alerts">Score alerts</string>
+    <string name="msp_score_alerts_on">Score alerts on</string>
+    <string name="msp_pinned">Pinned</string>
+    <string name="msp_follow_team" formatted="true">Follow %1$s</string>
+    <string name="msp_following_team" formatted="true">Following %1$s</string>
+    <string name="msp_sort_title">Channels for this game</string>
+    <string name="msp_sort_hint">Put them in your order, or check them again</string>
+    <string name="msp_channel_order">Channel order</string>
+    <string name="msp_channel_order_hint">Which playlists, add-ons and qualities come first</string>
+    <string name="msp_recheck_hint">Checks again that each channel works</string>
+    <string name="msp_best_first">best first</string>
+    <string name="msp_your_order">your order</string>
+    <string name="msp_sort_recheck">Sort · Recheck</string>
+    <string name="msp_watch_it_again">Watch it again</string>
+    <string name="msp_full_replay">Full match replay</string>
+    <string name="msp_catchup_from" formatted="true">%1$s catch-up</string>
+    <string name="msp_condensed">Condensed game</string>
+    <string name="msp_recap">Recap</string>
+    <string name="msp_highlights">Highlights</string>
+    <string name="msp_your_recording">Your recording</string>
+    <string name="msp_recorded_on" formatted="true">Recorded %1$s</string>
+    <string name="msp_tag_full">FULL</string>
+    <string name="msp_tag_condensed">CONDENSED</string>
+    <string name="msp_tag_recap">RECAP</string>
+    <string name="msp_tag_highlights">HIGHLIGHTS</string>
+    <string name="msp_tag_play">CLIP</string>
+    <string name="msp_tag_recorded">RECORDED</string>
+    <string name="msp_no_replays">Nothing to watch again in your playlists. The Nuvio Live Sports add-on has replays for many games.</string>
+    <string name="msp_get_nuvio_sports">Get Nuvio Live Sports</string>
+    <string name="msp_whats_happened">What\'s happened</string>
+    <string name="msp_goal">Goal</string>
+    <string name="msp_stats">Stats</string>
+    <string name="msp_last_meeting" formatted="true">Last meeting: %1$s</string>
+    <string name="msp_full_table">Full table</string>
+    <string name="msp_table_shaded">Both teams in this game are shaded</string>
+    <string name="msp_table_hint">Down for the full table · both teams in this game are shaded</string>
+    <string name="msp_kickoff">Kick-off</string>
+    <string name="msp_starts">Starts</string>
+    <string name="msp_stadium">Stadium</string>
+    <string name="msp_referee">Referee</string>
+    <string name="msp_attendance">Attendance</string>
+    <string name="msp_weather">Weather</string>
+    <string name="msp_on_tv">On TV</string>
+    <string name="msp_round">Round</string>
+    <string name="msp_sports_settings">Sports settings</string>
+    <string name="msp_now" formatted="true">Now %1$s</string>
+    <string name="msp_next_at" formatted="true">Next: %1$s at %2$s</string>
+    <string name="msp_not_in_playlists">Not found in your playlists · OK to pick a channel</string>
+    <string name="msp_no_guide">No guide for this channel</string>
+    <string name="msp_ok_play_here">OK plays it here · OK again for full screen</string>
+    <string name="msp_ok_full_screen">OK full screen</string>
+    <string name="msp_hold_ok_networks">Hold OK: other copies · pick a channel · automatic</string>
+    <string name="msp_other_copies">Other copies</string>
+    <string name="msp_back_to_automatic">Back to automatic</string>
+    <string name="msp_on_channel" formatted="true">On %1$s</string>
+    <string name="msp_league_table" formatted="true">%1$s table</string>
+    <string name="msp_your_teams_live_today">Live and today</string>
+</resources>

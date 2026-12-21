@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Bản khác của %1$s"</string>
     <string name="livetv_backups_also_showing">"Cũng đang chiếu %1$s"</string>
+    <string name="livetv_backups_rename_channel">Đổi tên kênh</string>
+    <string name="livetv_backups_rename_hint">Để trống để dùng tên danh sách phát</string>
+    <string name="livetv_backups_number_hint">Để trống để dùng số danh sách phát</string>
+    <string name="livetv_backups_new_group">Nhóm mới</string>
+    <string name="livetv_backups_group_name_hint">Tên nhóm</string>
+    <string name="livetv_backups_copy_to_title">Sao chép \"%1$s\" tới…</string>
+    <string name="livetv_backups_stop_recording">Dừng ghi</string>
+    <string name="livetv_backups_cancel_recording">Hủy ghi</string>
+    <string name="livetv_backups_record">Ghi</string>
+    <string name="livetv_backups_stop_recording_series">Dừng ghi hình loạt chương trình</string>
+    <string name="livetv_backups_record_series">Ghi cả series</string>
+    <string name="livetv_backups_watching">Đang xem</string>
+    <string name="livetv_backups_now">Đang chiếu: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Chuyển sang bản sao này</string>
+    <string name="livetv_backups_this_show">Chương trình này</string>
+    <string name="livetv_backups_record_new_episodes">Chỉ ghi các tập mới</string>
+    <string name="livetv_backups_schedule_recording">Lên lịch ghi hình…</string>
+    <string name="livetv_backups_favorites_groups">Yêu thích &amp; nhóm</string>
+    <string name="livetv_backups_remove_favorite">Xóa khỏi yêu thích</string>
+    <string name="livetv_backups_add_favorite">Thêm vào yêu thích</string>
+    <string name="livetv_backups_copy_to_group">Sao chép tới nhóm…</string>
+    <string name="livetv_backups_edit_channel">Sửa kênh</string>
+    <string name="livetv_backups_rename_channel_menu">Đổi tên kênh…</string>
+    <string name="livetv_backups_change_number">Đổi số kênh…</string>
+    <string name="livetv_backups_hide_channel">Ẩn kênh</string>
+    <string name="livetv_backups_hidden_notice">Đã ẩn %1$s. Kênh vẫn hiển thị trong Bản sao lưu.</string>
 </resources>

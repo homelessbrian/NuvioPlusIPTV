@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Tekrarlar</string>
+    <string name="msp_tab_info">Bilgi</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s sırada</string>
+    <string name="msp_auto_switch">Otomatik geçiş</string>
+    <string name="msp_auto_switch_on">Otomatik geçiş açık</string>
+    <string name="msp_recording_set">Kayıt ayarlandı</string>
+    <string name="msp_score_alerts">Skor uyarıları</string>
+    <string name="msp_score_alerts_on">Skor uyarıları açık</string>
+    <string name="msp_pinned">Sabitlendi</string>
+    <string name="msp_follow_team" formatted="true">%1$s takip et</string>
+    <string name="msp_following_team" formatted="true">%1$s takip ediliyor</string>
+    <string name="msp_sort_title">Bu maçın kanalları</string>
+    <string name="msp_sort_hint">Kendi sıranıza koyun ya da yeniden kontrol edin</string>
+    <string name="msp_channel_order">Kanal sırası</string>
+    <string name="msp_channel_order_hint">Hangi listeler, eklentiler ve kaliteler önce gelir</string>
+    <string name="msp_recheck_hint">Her kanalın çalıştığını yeniden kontrol eder</string>
+    <string name="msp_best_first">en iyiler önce</string>
+    <string name="msp_your_order">sizin sıranız</string>
+    <string name="msp_sort_recheck">Sırala · Yeniden kontrol</string>
+    <string name="msp_watch_it_again">Yeniden izle</string>
+    <string name="msp_full_replay">Maçın tamamı</string>
+    <string name="msp_catchup_from" formatted="true">%1$s geriye dönük</string>
+    <string name="msp_condensed">Kısaltılmış maç</string>
+    <string name="msp_recap">Özet</string>
+    <string name="msp_highlights">Öne çıkanlar</string>
+    <string name="msp_your_recording">Kaydınız</string>
+    <string name="msp_recorded_on" formatted="true">Kaydedildi: %1$s</string>
+    <string name="msp_tag_full">TAMAMI</string>
+    <string name="msp_tag_condensed">KISA</string>
+    <string name="msp_tag_recap">ÖZET</string>
+    <string name="msp_tag_highlights">ÖNE ÇIKANLAR</string>
+    <string name="msp_tag_play">KLİP</string>
+    <string name="msp_tag_recorded">KAYIT</string>
+    <string name="msp_no_replays">Listelerinizde yeniden izlenecek bir şey yok. Nuvio Live Sports eklentisinde birçok maçın tekrarı var.</string>
+    <string name="msp_get_nuvio_sports">Nuvio Live Sports\'u al</string>
+    <string name="msp_whats_happened">Neler oldu</string>
+    <string name="msp_goal">Gol</string>
+    <string name="msp_stats">İstatistik</string>
+    <string name="msp_last_meeting" formatted="true">Son karşılaşma: %1$s</string>
+    <string name="msp_full_table">Tüm tablo</string>
+    <string name="msp_table_shaded">Bu maçın iki takımı vurgulandı</string>
+    <string name="msp_table_hint">Tüm tablo için aşağı · iki takım vurgulandı</string>
+    <string name="msp_kickoff">Başlama vuruşu</string>
+    <string name="msp_starts">Başlangıç</string>
+    <string name="msp_stadium">Stadyum</string>
+    <string name="msp_referee">Hakem</string>
+    <string name="msp_attendance">Seyirci</string>
+    <string name="msp_weather">Hava</string>
+    <string name="msp_on_tv">TV\'de</string>
+    <string name="msp_round">Hafta</string>
+    <string name="msp_sports_settings">Spor ayarları</string>
+    <string name="msp_now" formatted="true">Şimdi %1$s</string>
+    <string name="msp_next_at" formatted="true">Sonra: %2$s – %1$s</string>
+    <string name="msp_not_in_playlists">Listelerinizde yok · kanal seçmek için OK</string>
+    <string name="msp_no_guide">Bu kanal için rehber yok</string>
+    <string name="msp_ok_play_here">OK burada oynatır · tekrar OK tam ekran</string>
+    <string name="msp_ok_full_screen">OK tam ekran</string>
+    <string name="msp_hold_ok_networks">OK basılı tut: diğer kopyalar · kanal seç · otomatik</string>
+    <string name="msp_other_copies">Diğer kopyalar</string>
+    <string name="msp_back_to_automatic">Otomatiğe dön</string>
+    <string name="msp_on_channel" formatted="true">%1$s kanalında</string>
+    <string name="msp_league_table" formatted="true">%1$s tablosu</string>
+    <string name="msp_your_teams_live_today">Canlı ve bugün</string>
+</resources>

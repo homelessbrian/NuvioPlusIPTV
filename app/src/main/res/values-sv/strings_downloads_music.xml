@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Musik</string>
+    <string name="dl_music_singles">Enskilda låtar</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Låtar</string>
+    <string name="dl_music_saved_of">%1$d av %2$d låtar sparade</string>
+    <string name="dl_music_download_rest">Ladda ner resten (%d)</string>
+    <string name="dl_music_shuffle">Blanda</string>
+    <string name="dl_music_downloading">Laddar ner låtar · %d</string>
+    <string name="dl_music_hint">Grå låtar är inte sparade än · OK på en grå låt laddar ner den · Håll OK på en låt för mer</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d låt</item>
+        <item quantity="other">%d låtar</item>
+    </plurals>
+</resources>

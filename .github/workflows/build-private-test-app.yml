@@ -1,0 +1,28 @@
+name: Build Private Test App
+
+# Run it by hand from the Actions tab. Builds dev as the private "Nuvio + IPTV Test" app and sends the
+# APK to the private test repo (homelessbrian/Nuvio_Testing), the same way Build Test App does today.
+# Nothing is published on this repo and public users never see it. Kept separate so private test
+# builds keep working after Build Test App starts publishing public Beta releases.
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "What changed (shown in the test app's update prompt; blank = PRIVATE_TEST_NOTES.md, or the last commit's title if that's empty)"
+        required: false
+        type: string
+
+# Write lets the build take the lines it used out of PRIVATE_TEST_NOTES.md on dev.
+permissions:
+  contents: write
+
+concurrency:
+  group: test-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: homelessbrian/NuvioPlusIPTV/.github/workflows/test-app-steps.yml@dev
+    with:
+      notes: ${{ inputs.notes }}
+    secrets: inherit

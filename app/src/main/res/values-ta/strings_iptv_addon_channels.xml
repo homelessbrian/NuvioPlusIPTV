@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"சேர்க்கப்பட்டது"</string>
     <string name="iptv_addon_guide_matching_on">"வழிகாட்டி பொருத்தம்: இயக்கம்"</string>
     <string name="iptv_addon_guide_matching_off">"வழிகாட்டி பொருத்தம்: முடக்கம்"</string>
+    <string name="iptv_addon_link_damaged">இந்தச் சேனலின் ஆட்-ஆன் விவரங்கள் சேதமடைந்துள்ளன. பிளேலிஸ்ட்டைப் புதுப்பிக்கவும்.</string>
+    <string name="iptv_addon_link_no_link">%1$s-க்கு இப்போது இணைப்பு எதுவும் இல்லை. பிறகு மீண்டும் முயற்சிக்கவும் அல்லது வேறு சேனலைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_addon_link_no_longer_offers">ஆட்-ஆன் இனி \"%1$s\"-ஐ வழங்கவில்லை. அது மாற்றப்பட்டிருக்கலாம் அல்லது அகற்றப்பட்டிருக்கலாம்.</string>
+    <string name="iptv_addon_link_unreachable_local">%1$s-க்கான ஆட்-ஆனை அணுக முடியவில்லை. இந்த டிவியில் உள்ள ஒரு செயலி என்றால் (CNCVerse Bridge போல), அதைத் திறந்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="iptv_addon_link_unreachable_remote">%1$s-க்கான ஆட்-ஆன் பதிலளிக்கவில்லை. இந்த டிவியில் உள்ள ஒரு செயலி என்றால் (CNCVerse Bridge போல), அது இயங்குகிறதா என்பதை உறுதிசெய்து, பிறகு மீண்டும் முயற்சிக்கவும்.</string>
 </resources>

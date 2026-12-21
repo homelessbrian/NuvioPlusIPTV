@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Усі</string>
+    <string name="mui_dl_settings">Налаштування завантажень</string>
+    <string name="mui_dl_shared_hint">Спільні для всіх профілів · приховані або заблоковані PIN-кодом плейлисти залишаються прихованими</string>
+    <string name="mui_dl_downloading">Завантаження</string>
+</resources>

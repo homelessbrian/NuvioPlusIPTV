@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Premakni na vrh</string>
+    <string name="mui_move_to_bottom">Premakni na dno</string>
+    <string name="mui_checklist_keys">Levo: nič · Desno: vse · Nazaj: shrani</string>
+    <string name="mui_cups">Pokali</string>
+    <string name="mui_highlights_recaps">Vrhunci in povzetki</string>
+    <string name="mui_league_hold_ok">Pridržite OK na ligi za njene možnosti</string>
+    <string name="mui_where_to_watch">Kje gledati</string>
+    <string name="mui_trailers_highlights">Napovedniki in vrhunci</string>
+    <string name="mui_no_ufc_events">Še ni dogodkov UFC.</string>
+    <string name="mui_no_video_event">Za ta dogodek še ni videa</string>
+    <string name="mui_none_of_channels">Noben vaš kanal tega še ne predvaja</string>
+    <string name="mui_top_bar">Zgornja vrstica</string>
+    <string name="mui_top_bar_hint">OK doda ali odstrani gumb. Pridržite OK na športu v vrstici, da ga premaknete.</string>
+    <string name="mui_remove_sport">Odstrani šport</string>
+    <string name="mui_remove_sport_hint">Odstrani ga iz zgornje vrstice. Vrnete ga z gumbom Šport.</string>
+    <string name="mui_remove_from_top_bar">Odstrani iz zgornje vrstice</string>
+    <string name="mui_unpin_league">Odpni %1$s</string>
+    <string name="mui_stop_following_league">Prenehaj slediti %1$s</string>
+    <string name="mui_pin_league">Pripni %1$s</string>
+    <string name="mui_league_off_hint">Odstrani jo iz Mojega športa in Lestvic</string>
+    <string name="mui_league_on_hint">Prikaže jo v Mojem športu in Lestvicah</string>
+    <string name="mui_league_from_team">%1$s je tu zaradi ekipe, ki ji sledite</string>
+    <string name="mui_unfollow_team_hint">Prenehajte slediti ekipi, da jo odstranite</string>
+    <string name="mui_no_league_matches">Ni tekem: %1$s</string>
+    <string name="mui_league_unpinned">%1$s odpeta</string>
+    <string name="mui_league_pinned">%1$s pripeta</string>
+    <string name="mui_league_removed">%1$s odstranjena</string>
+</resources>

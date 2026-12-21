@@ -119,6 +119,9 @@ internal object SharingCatalog {
         SharingField("live","reverse_zap","Reverse channel up/down",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","search_order","Search result order",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","search_results_view","Search results view",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
+        SharingField("live","search_start_guide","Search tab from the guide",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
+        SharingField("live","search_start_ondemand","Search tab from On Demand",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
+        SharingField("live","search_everything_catalog","Everything includes movies & shows",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","search_preview","Search preview",SharingCategory.CHANNELS,"Channels, groups & favorites",true,true,null,emptyList(),true,null,"b",false),
         SharingField("live","sequential_numbers","Number channels in order",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","show_all_group","Show All Channels group",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
@@ -128,6 +131,8 @@ internal object SharingCatalog {
         SharingField("live","show_episode_numbers","Show episode numbers",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","show_favorites_group","Show Favorites group",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","show_group_counts","Show channel counts",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
+        SharingField("live","group_icons","Group icons",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
+        SharingField("live","open_live_tv_tab","Live TV opens on tab",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","show_import_progress","Show import progress",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","show_in_search","Show Live TV in search",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","show_now_line","Show \"now\" line",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,"b",false),
@@ -251,6 +256,10 @@ internal object SharingCatalog {
         SharingField("live","show_in_sidebar","Live TV in the menu",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_fit","Fit side menu to screen",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_hidden","Hidden menu items",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"str",false),
+        SharingField("live","videos_enabled","NuTube",SharingCategory.NUTUBE,"NuTube",true,true,null,emptyList(),false,null,"b",false),
+        SharingField("live","music_enabled","Music",SharingCategory.MUSIC,"Music",true,true,null,emptyList(),false,null,"b",false),
+        SharingField("live","music_while_browsing","Keep playing while browsing",SharingCategory.MUSIC,"Music",true,false,null,emptyList(),false,null,"b",false),
+        SharingField("live","music_background_play","Background play",SharingCategory.MUSIC,"Music",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_line","Line in side menu",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","side_menu_order","Menu order",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),false,null,"str",false),
         SharingField("global:torrent","cache_size","Torrent cache size",SharingCategory.NETWORK,"Peer-to-peer streaming",false,true,null,emptyList(),false,null,"str",false),
@@ -547,6 +556,7 @@ internal object SharingCatalog {
         SharingField("live","sports","Goal pop-ups",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("goalPopups"),true,null,null,false),
         SharingField("live","sports","Hidden leagues",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("hiddenLeagues"),true,null,null,false),
         SharingField("live","sports","Hide Scores",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("hideScores"),true,null,null,false),
+        SharingField("live","sports","Include hidden groups",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("includeHiddenGroups"),true,null,null,false),
         SharingField("live","sports","League network channels",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("leagueNetworkChannels"),true,null,null,false),
         SharingField("live","sports","Network channel choices",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("networkChannels"),true,null,null,false),
         SharingField("live","sports","Only games on my channels",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("onlyOnMyChannels"),true,null,null,false),
@@ -568,7 +578,7 @@ internal object SharingCatalog {
         SharingField("profile:layout_settings","modern_poster_labels_enabled","Poster titles (Modern layout)",SharingCategory.APPEARANCE,"Cards & presentation",true,false,null,emptyList(),false,"layout_settings","b",false),
         SharingField("profile:debrid_settings","debrid_format_server_results","Format media server results",SharingCategory.SERVICES,"Sources & integrations",true,false,null,emptyList(),false,"debrid_settings","b",false),
         SharingField("global:device_player","zero_dovi_level5","Ignore Dolby Vision Level 5",SharingCategory.PLAYBACK,"Buffering & device performance",false,true,null,emptyList(),false,null,"b",false),
-    )
+    ).let { if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) it else it.filterNot { field -> field.id == "live/videos_enabled" } } + MediaSharing.fields
     val byId=fields.associateBy { it.id }
     val byOwner=fields.groupBy { it.owner }
 }

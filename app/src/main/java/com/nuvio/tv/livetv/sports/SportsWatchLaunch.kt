@@ -7,7 +7,15 @@ import kotlinx.coroutines.flow.asStateFlow
 internal object SportsWatchLaunch {
     data class Request(val panes: Int, val channelKey: String?, val eventId: String? = null)
     data class SingleSelection(val channelKey: String, val eventId: String?)
-    data class SingleHandoff(val id: Long, val profileId: Int, val channelKey: String, val eventId: String?)
+    data class SingleHandoff(
+        val id: Long,
+        val profileId: Int,
+        val channelKey: String,
+        val eventId: String?,
+        val sportsSource: Boolean,
+        val reopenSportsStrip: Boolean,
+        val returnToSports: Boolean,
+    )
 
     private var pending: Request? = null
     private var singleSelection: SingleSelection? = null
@@ -30,16 +38,32 @@ internal object SportsWatchLaunch {
     fun take(): Request = (pending ?: Request(2, null)).also { pending = null }
     fun prepareEvent(channelKey: String?, eventId: String?) { preparedEvent = channelKey to eventId }
     /** Called only after releasing the outgoing pane session. The arrived guide owns playback. */
-    fun returnToSingle(profileId: Int, channelKey: String, eventId: String?) {
+    fun returnToSingle(
+        profileId: Int,
+        channelKey: String,
+        eventId: String?,
+        sportsSource: Boolean = true,
+        reopenSportsStrip: Boolean = true,
+        returnToSports: Boolean = false,
+    ) {
         singleStripOpened()
-        _singleHandoff.value = SingleHandoff(++nextHandoffId, profileId, channelKey, eventId)
+        _singleHandoff.value = SingleHandoff(
+            ++nextHandoffId, profileId, channelKey, eventId, sportsSource, reopenSportsStrip, returnToSports
+        )
     }
     fun finishSingleHandoff(handoff: SingleHandoff, currentProfile: Int): Boolean {
         if (_singleHandoff.value != handoff) return false
         _singleHandoff.value = null
         if (handoff.profileId != currentProfile) return false
-        singleSelection = SingleSelection(handoff.channelKey, handoff.eventId)
-        _openSingleStrip.value = true
+        // Both guides host fullscreen. Publish the return only for the accepted handoff,
+        // even when the selected channel has no game or belongs to a regular playlist.
+        if (handoff.returnToSports) SportsLaunch.openedFromSports(handoff.eventId)
+        else SportsLaunch.clearReturn()
+        SportsLaunch.pickGame(handoff.eventId, handoff.channelKey)
+        if (handoff.reopenSportsStrip) {
+            singleSelection = SingleSelection(handoff.channelKey, handoff.eventId)
+            _openSingleStrip.value = true
+        }
         return true
     }
     fun cancelSingleHandoff(handoff: SingleHandoff) {

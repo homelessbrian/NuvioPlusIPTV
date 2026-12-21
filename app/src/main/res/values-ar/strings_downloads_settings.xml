@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">التنزيلات</string>
+    <string name="dls_subtitle">مكان حفظ كل تنزيل وجودته</string>
+    <string name="dls_where">مكان الحفظ</string>
+    <string name="dls_movies">الأفلام والمسلسلات</string>
+    <string name="dls_movies_hint">المحتوى عند الطلب والإضافات وdebrid</string>
+    <string name="dls_videos">فيديوهات NuTube</string>
+    <string name="dls_videos_hint">مثل الأفلام والمسلسلات ما لم تختر مجلدًا</string>
+    <string name="dls_music_hint">لكل ألبوم مجلد خاص: الفنان - الألبوم</string>
+    <string name="dls_not_chosen">لم يُختر بعد</string>
+    <string name="dls_quality">الجودة</string>
+    <string name="dls_video_quality">جودة فيديو NuTube</string>
+    <string name="dls_video_quality_hint">«اسأل كل مرة» يعرض الأحجام قبل الحفظ</string>
+    <string name="dls_ask">اسأل كل مرة</string>
+    <string name="dls_up_to">حتى %dp</string>
+    <string name="dls_song_quality">جودة الأغاني</string>
+    <string name="dls_song_quality_hint">الأعلى يستهلك مساحة أكبر · للتنزيلات الجديدة</string>
+    <string name="dls_song_low">منخفضة · نحو 96 كيلوبت/ث</string>
+    <string name="dls_song_medium">متوسطة · نحو 192 كيلوبت/ث</string>
+    <string name="dls_song_high">عالية · أفضل المتاح</string>
+    <string name="dls_backup">النسخ الاحتياطي</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">رفع الأغاني المنزّلة من الموسيقى › المحلي</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Sve</string>
+    <string name="muisearch_settings_title">Postavke pretrage</string>
+    <string name="muisearch_opens_guide">Pretraga iz vodiča se otvara na</string>
+    <string name="muisearch_opens_on_demand">Pretraga iz Na zahtjev se otvara na</string>
+    <string name="muisearch_include_catalog">Uključi filmove i serije</string>
+    <string name="muisearch_results_look">Izgled rezultata TV uživo</string>
+    <string name="muisearch_results">Rezultati</string>
+</resources>

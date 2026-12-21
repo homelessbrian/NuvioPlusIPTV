@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.livetv.calendar.keepFocusIn
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +68,7 @@ import com.nuvio.tv.livetv.sports.StateBadge
 import com.nuvio.tv.livetv.sports.StripGameCard
 import com.nuvio.tv.livetv.sports.TeamBand
 import com.nuvio.tv.livetv.sports.cornerStatus
+import com.nuvio.tv.livetv.sports.displayStatus
 import com.nuvio.tv.livetv.sports.progressOf
 import com.nuvio.tv.livetv.sports.sportsFrame
 import com.nuvio.tv.livetv.ui.DeadLogos
@@ -206,6 +209,7 @@ private fun ChannelsRow(
     val entries = all[row.id].orEmpty()
     if (entries.isEmpty()) return
     val now by viewModel.now.collectAsStateWithLifecycle()
+    val preview = LocalHomePreview.current
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     val use24h by viewModel.use24h.collectAsStateWithLifecycle()
     val actions = LocalLiveTvHomeActions.current
@@ -213,9 +217,11 @@ private fun ChannelsRow(
     Column(modifier = modifier.focusRestorer().focusGroup().fillMaxWidth()) {
         RowTitle(title, style)
         val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        HomeGuideWindow(listState, entries, now, viewModel::requestCards)
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         HomeRowScroll(style.startPadding) {
         LazyRow(
+            modifier = Modifier.keepFocusIn(right = true),
             state = listState,
             contentPadding = PaddingValues(start = style.startPadding, end = maxOf(style.startPadding, 24.dp), top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(style.cardSpacing)
@@ -241,6 +247,13 @@ private fun ChannelsRow(
                     showNext = row.showNext,
                     use24h = use24h,
                     onClick = {
+                        if (preview?.settings?.previewHomeChannels == true) {
+                            if (preview.select(e.channel) { viewModel.play(e.channel, row.source) }) {
+                                viewModel.markFullscreenOpened()
+                                actions.openFullscreen()
+                            }
+                            return@ChannelCard
+                        }
                         viewModel.play(e.channel, row.source)
                         if (row.opensGuide) actions.openGuide() else {
                             viewModel.markFullscreenOpened()
@@ -376,7 +389,7 @@ private fun ChannelCard(
                     showNext && entry.next != null -> stringResource(
                         R.string.home_rows_next, formatClock(entry.next.startMs, use24h), entry.next.title
                     )
-                    p != null -> minutesLeftLabel(p.stopMs, now)
+                    p != null -> minutesLeftLabel(androidx.compose.ui.platform.LocalContext.current, p.stopMs, now)
                     else -> entry.channel.name
                 }
                 LiveText(sub, color = NuvioTheme.colors.TextSecondary, size = 11.sp, marquee = focused)
@@ -449,11 +462,12 @@ private fun SportsRow(
     val use24h by viewModel.use24h.collectAsStateWithLifecycle()
     val playback by viewModel.playbackState.collectAsStateWithLifecycle()
     val actions = LocalLiveTvHomeActions.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     fun playBest(game: SportsWatchGame) {
         val m = sports.resolve(game.event.id)
         if (m == null) {
             com.nuvio.tv.livetv.record.LiveTvNotice.show(
-                "No channel found for ${game.event.title}. Open it on the Sports page and use Fix Channel to pick one."
+                context.getString(R.string.iptv_sports_no_channel_found, game.event.title)
             )
             return
         }
@@ -469,6 +483,7 @@ private fun SportsRow(
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         HomeRowScroll(style.startPadding) {
         LazyRow(
+            modifier = Modifier.keepFocusIn(right = true),
             state = listState,
             contentPadding = PaddingValues(start = style.startPadding, end = maxOf(style.startPadding, 24.dp), top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(style.cardSpacing)
@@ -530,7 +545,7 @@ private fun DrawnGameCard(
     val channel = game.channels.firstOrNull()?.channel
     val status = listOfNotNull(
         league?.short?.takeIf { it.isNotBlank() } ?: league?.name,
-        upcoming ?: cornerStatus(ev, use24h, hideScores)
+        upcoming ?: cornerStatus(context, ev, use24h, hideScores)
     ).joinToString("  ·  ").ifBlank { null }
     val tags = when (ev.state) {
         GameState.LIVE -> listOf(Tags.LIVE)
@@ -704,6 +719,7 @@ private fun TallGameCard(
     upcoming: String? = null
 ) {
     var focused by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val ev = game.event
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
@@ -729,7 +745,7 @@ private fun TallGameCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             EventMark(ev, league, 17.dp)
-            LiveText(league?.short ?: sport.label, Modifier.weight(1f), color = Color.White.copy(alpha = 0.78f), size = 10.sp, weight = FontWeight.SemiBold)
+            LiveText(league?.short ?: stringResource(sport.labelRes), Modifier.weight(1f), color = Color.White.copy(alpha = 0.78f), size = 10.sp, weight = FontWeight.SemiBold)
             if (upcoming != null) SportsBadge(upcoming, Color.White.copy(alpha = 0.10f), Color.White)
             else StateBadge(ev, playing, use24h)
         }
@@ -760,16 +776,16 @@ private fun TallGameCard(
         ) {
             val clock = when {
                 upcoming != null -> ""
-                ev.state == GameState.LIVE -> cornerStatus(ev, use24h, hideScores)
+                ev.state == GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
                 ev.state == GameState.PRE -> if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
-                else -> ev.status.orEmpty()
+                else -> displayStatus(context, ev).orEmpty()
             }
             if (clock.isNotBlank()) LiveText(clock, color = Color.White, size = 11.sp, weight = FontWeight.Black)
             // No channel yet (a game coming up): the TV networks showing it, when known.
             LiveText(channel?.name ?: ev.broadcasts.take(3).joinToString(" · "), color = NuvioTheme.colors.TextPrimary, size = 11.sp, weight = FontWeight.SemiBold, marquee = focused)
             if (others > 0) {
                 SportsBadge(
-                    if (others == 1) "+1 stream" else "+$others streams",
+                    pluralStringResource(R.plurals.iptv_sports_extra_streams, others, others),
                     Color.White.copy(alpha = 0.12f), NuvioTheme.colors.TextPrimary
                 )
             }

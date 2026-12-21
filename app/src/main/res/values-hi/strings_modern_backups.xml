@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">%1$s में आपके सेट किए अनुसार समूहित</string>
+    <string name="mbk_edit_order">क्रम बदलें</string>
+    <string name="mbk_playing_now">अभी चल रहा है</string>
+</resources>

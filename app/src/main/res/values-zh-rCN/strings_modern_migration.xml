@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">移到顶部</string>
+    <string name="mui_move_to_bottom">移到底部</string>
+    <string name="mui_checklist_keys">左：全不选 · 右：全选 · 返回：保存</string>
+    <string name="mui_cups">杯赛</string>
+    <string name="mui_highlights_recaps">集锦与回顾</string>
+    <string name="mui_league_hold_ok">在联赛上长按 OK 查看选项</string>
+    <string name="mui_where_to_watch">在哪里观看</string>
+    <string name="mui_trailers_highlights">预告片与集锦</string>
+    <string name="mui_no_ufc_events">暂无 UFC 赛事。</string>
+    <string name="mui_no_video_event">该赛事暂无视频</string>
+    <string name="mui_none_of_channels">你的频道都还没有播出</string>
+    <string name="mui_top_bar">顶部栏</string>
+    <string name="mui_top_bar_hint">按 OK 在栏中添加或移除按钮。在栏中的运动上长按 OK 可移动它。</string>
+    <string name="mui_remove_sport">移除运动</string>
+    <string name="mui_remove_sport_hint">从顶部栏移除。可用“体育”按钮加回。</string>
+    <string name="mui_remove_from_top_bar">从顶部栏移除</string>
+    <string name="mui_unpin_league">取消固定 %1$s</string>
+    <string name="mui_stop_following_league">取消关注 %1$s</string>
+    <string name="mui_pin_league">固定 %1$s</string>
+    <string name="mui_league_off_hint">从“我的体育”和积分榜中移除</string>
+    <string name="mui_league_on_hint">在“我的体育”和积分榜中显示</string>
+    <string name="mui_league_from_team">%1$s 来自你关注的球队</string>
+    <string name="mui_unfollow_team_hint">取消关注该球队即可移除</string>
+    <string name="mui_no_league_matches">没有 %1$s 比赛</string>
+    <string name="mui_league_unpinned">已取消固定 %1$s</string>
+    <string name="mui_league_pinned">已固定 %1$s</string>
+    <string name="mui_league_removed">已移除 %1$s</string>
+</resources>

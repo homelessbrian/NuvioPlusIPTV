@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Перемикайте адреси для тієї самої спільної папки.</string>
     <string name="iptv_network_location_home">Головна</string>
     <string name="iptv_network_location_away">Віддалена</string>
+    <string name="iptv_network_auth_failed">Неправильне ім\'я користувача або пароль для %1$s</string>
+    <string name="iptv_network_account_disabled">Цей обліковий запис вимкнено на %1$s</string>
+    <string name="iptv_network_password_expired">Термін дії пароля цього облікового запису минув на %1$s</string>
+    <string name="iptv_network_no_share">На %2$s немає спільної папки під назвою «%1$s»</string>
+    <string name="iptv_network_access_denied">У цю папку не можна зберігати. Надайте до неї доступ «Читання/Запис» для цього користувача</string>
+    <string name="iptv_network_folder_not_found">Цієї папки немає, і її не вдалося створити</string>
+    <string name="iptv_network_disk_full">Мережева папка заповнена</string>
+    <string name="iptv_network_smb_unsupported">%1$s не дозволяє це. Переконайтеся, що спільний доступ до файлів SMB 2 або 3 увімкнено</string>
+    <string name="iptv_network_said_no">%1$s відмовив (%2$s)</string>
+    <string name="iptv_network_host_not_found">Не вдалося знайти «%1$s». Спробуйте IP-адресу комп\'ютера (наприклад, 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Не вдалося дістатися до %1$s. Перевірте, чи він увімкнений, у тій самій мережі та чи ввімкнено спільний доступ до файлів</string>
+    <string name="iptv_network_timeout">%1$s не відповів вчасно. Перевірте, чи він активний і в тій самій мережі</string>
+    <string name="iptv_network_smb1_only">%1$s пропонує лише старий спільний доступ до файлів (SMB 1). Увімкніть на ньому SMB 2 або 3</string>
+    <string name="iptv_network_failed">Мережева папка не спрацювала (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Мережева папка не спрацювала</string>
+    <string name="iptv_network_share_not_found">«%1$s» на %2$s не є спільною папкою</string>
+    <string name="iptv_network_test_save_failed">Тестовий файл не вдалося повністю зберегти там</string>
 </resources>

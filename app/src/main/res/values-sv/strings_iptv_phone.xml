@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">Aktivera TV-kanaler eller filmer &amp; serier.</string>
     <string name="iptv_phone_epg_missing">Klistra in EPG-länken.</string>
     <string name="iptv_phone_kind_missing">Välj vad som ska läggas till.</string>
+    <string name="iptv_phone_sent">Skickat. Titta på din TV.</string>
 </resources>

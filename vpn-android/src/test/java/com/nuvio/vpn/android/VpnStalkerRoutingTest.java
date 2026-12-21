@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public final class VpnStalkerRoutingTest {
+    private static final String PROFILE = "156d897a-7b0f-415d-894f-8f9fa55abe4f";
     private Context context;
 
     @Before public void setUp() throws Exception {
@@ -48,7 +49,7 @@ public final class VpnStalkerRoutingTest {
 
     @Test public void httpOnlyIsRejectedWithoutChangingTheSavedScope() throws Exception {
         AndroidVpnSettings settings = new AndroidVpnSettings(context);
-        settings.save(new VpnPreferences(ProtectionMode.HTTP_ONLY, null));
+        settings.save(new VpnPreferences(ProtectionMode.HTTP_ONLY, PROFILE));
         assertThrows(IOException.class, VpnPlaybackProtection::requireUniformHttpRouting);
         assertEquals(ProtectionMode.HTTP_ONLY, settings.read().getMode());
     }
@@ -56,8 +57,8 @@ public final class VpnStalkerRoutingTest {
     @Test public void uniformModesRemainDistinctWithoutStartingAnyConnection() throws Exception {
         AndroidVpnSettings settings = new AndroidVpnSettings(context);
         for (ProtectionMode mode : new ProtectionMode[] {ProtectionMode.OFF, ProtectionMode.HTTP_HTTPS, ProtectionMode.APP_WIDE}) {
-            settings.save(new VpnPreferences(mode, null));
-            assertTrue(VpnPlaybackProtection.requireUniformHttpRouting().startsWith(mode.name() + ":"));
+            settings.save(new VpnPreferences(mode, PROFILE));
+            assertTrue(VpnPlaybackProtection.requireUniformHttpRouting().startsWith(mode.name() + ":" + PROFILE + ":"));
             assertEquals(mode, settings.read().getMode());
         }
     }

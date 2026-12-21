@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">İndirilenler</string>
+    <string name="dls_subtitle">Her indirmenin nereye ve hangi kalitede kaydedildiği</string>
+    <string name="dls_where">Kaydedildiği yer</string>
+    <string name="dls_movies">Filmler ve diziler</string>
+    <string name="dls_movies_hint">İsteğe bağlı, eklentiler ve debrid</string>
+    <string name="dls_videos">NuTube videoları</string>
+    <string name="dls_videos_hint">Klasör seçmedikçe Filmler ve dizilerle aynı</string>
+    <string name="dls_music_hint">Her albümün kendi klasörü olur: Sanatçı - Albüm</string>
+    <string name="dls_not_chosen">Henüz seçilmedi</string>
+    <string name="dls_quality">Kalite</string>
+    <string name="dls_video_quality">NuTube video kalitesi</string>
+    <string name="dls_video_quality_hint">Her seferinde sor, kaydetmeden önce boyutları gösterir</string>
+    <string name="dls_ask">Her seferinde sor</string>
+    <string name="dls_up_to">%dp\'ye kadar</string>
+    <string name="dls_song_quality">Şarkı kalitesi</string>
+    <string name="dls_song_quality_hint">Yüksek olan daha çok yer kaplar · yeni indirmeler için</string>
+    <string name="dls_song_low">Düşük · yaklaşık 96 kbps</string>
+    <string name="dls_song_medium">Orta · yaklaşık 192 kbps</string>
+    <string name="dls_song_high">Yüksek · mevcut en iyisi</string>
+    <string name="dls_backup">Yedekleme</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">İndirilen şarkıları Müzik › Yerel\'den yükle</string>
+</resources>

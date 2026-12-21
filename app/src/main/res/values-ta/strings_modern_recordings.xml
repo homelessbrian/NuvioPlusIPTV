@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">தொடர் விருப்பங்கள்</string>
+    <string name="mui_rec_hold_hint">கூடுதல் விருப்பங்களுக்கு ஒரு எபிசோடில் OK ஐ அழுத்திப் பிடிக்கவும்</string>
+    <string name="mui_play_next">அடுத்ததை இயக்கு</string>
+    <string name="mui_rec_recorded_from">%1$s இலிருந்து பதிவு · %2$s</string>
+    <string name="mui_rec_recorded_episodes">பதிவான அத்தியாயங்கள் (%1$d)</string>
+    <string name="mui_rec_coming_up">வரவிருப்பவை</string>
+    <string name="mui_rec_tile_channel">சேனல்</string>
+    <string name="mui_rec_tile_extra">கூடுதல் நேரம்</string>
+    <string name="mui_rec_nothing_coming">இன்னும் பதிவுக்கு எதுவும் அமைக்கப்படவில்லை. வழிகாட்டிக்கு கிடைக்கும்போது புதிய ஒளிபரப்புகள் சேர்க்கப்படும்.</string>
+</resources>

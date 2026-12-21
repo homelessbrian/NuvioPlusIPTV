@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">見逃し</string>
+    <string name="msp_tab_info">情報</string>
+    <string name="msp_in_the_table" formatted="true">順位 %1$s · %2$s</string>
+    <string name="msp_auto_switch">自動切替</string>
+    <string name="msp_auto_switch_on">自動切替オン</string>
+    <string name="msp_recording_set">録画予約済み</string>
+    <string name="msp_score_alerts">スコア通知</string>
+    <string name="msp_score_alerts_on">スコア通知オン</string>
+    <string name="msp_pinned">固定中</string>
+    <string name="msp_follow_team" formatted="true">%1$sをフォロー</string>
+    <string name="msp_following_team" formatted="true">%1$sをフォロー中</string>
+    <string name="msp_sort_title">この試合のチャンネル</string>
+    <string name="msp_sort_hint">好きな順に並べるか、もう一度確認</string>
+    <string name="msp_channel_order">チャンネルの順番</string>
+    <string name="msp_channel_order_hint">どのプレイリスト・アドオン・画質を先にするか</string>
+    <string name="msp_recheck_hint">各チャンネルが映るかもう一度確認</string>
+    <string name="msp_best_first">良い順</string>
+    <string name="msp_your_order">自分の順番</string>
+    <string name="msp_sort_recheck">並べ替え · 再確認</string>
+    <string name="msp_watch_it_again">もう一度見る</string>
+    <string name="msp_full_replay">試合全体</string>
+    <string name="msp_catchup_from" formatted="true">%1$sの見逃し</string>
+    <string name="msp_condensed">短縮版</string>
+    <string name="msp_recap">まとめ</string>
+    <string name="msp_highlights">ハイライト</string>
+    <string name="msp_your_recording">あなたの録画</string>
+    <string name="msp_recorded_on" formatted="true">録画 %1$s</string>
+    <string name="msp_tag_full">全編</string>
+    <string name="msp_tag_condensed">短縮</string>
+    <string name="msp_tag_recap">まとめ</string>
+    <string name="msp_tag_highlights">ハイライト</string>
+    <string name="msp_tag_play">クリップ</string>
+    <string name="msp_tag_recorded">録画</string>
+    <string name="msp_no_replays">プレイリストにもう一度見られるものがありません。Nuvio Live Sportsアドオンには多くの試合の見逃しがあります。</string>
+    <string name="msp_get_nuvio_sports">Nuvio Live Sportsを入手</string>
+    <string name="msp_whats_happened">これまでの展開</string>
+    <string name="msp_goal">ゴール</string>
+    <string name="msp_stats">スタッツ</string>
+    <string name="msp_last_meeting" formatted="true">前回の対戦: %1$s</string>
+    <string name="msp_full_table">順位表全体</string>
+    <string name="msp_table_shaded">この試合の2チームを強調表示</string>
+    <string name="msp_table_hint">下で順位表全体 · 2チームを強調表示</string>
+    <string name="msp_kickoff">キックオフ</string>
+    <string name="msp_starts">開始</string>
+    <string name="msp_stadium">スタジアム</string>
+    <string name="msp_referee">主審</string>
+    <string name="msp_attendance">観客数</string>
+    <string name="msp_weather">天気</string>
+    <string name="msp_on_tv">テレビ</string>
+    <string name="msp_round">節</string>
+    <string name="msp_sports_settings">スポーツ設定</string>
+    <string name="msp_now" formatted="true">放送中 %1$s</string>
+    <string name="msp_next_at" formatted="true">次: %2$s %1$s</string>
+    <string name="msp_not_in_playlists">プレイリストにありません · OKでチャンネルを選択</string>
+    <string name="msp_no_guide">このチャンネルの番組表はありません</string>
+    <string name="msp_ok_play_here">OKでここで再生 · もう一度OKで全画面</string>
+    <string name="msp_ok_full_screen">OKで全画面</string>
+    <string name="msp_hold_ok_networks">OK長押し: 他のコピー · チャンネルを選ぶ · 自動</string>
+    <string name="msp_other_copies">他のコピー</string>
+    <string name="msp_back_to_automatic">自動に戻す</string>
+    <string name="msp_on_channel" formatted="true">%1$sで放送</string>
+    <string name="msp_league_table" formatted="true">%1$s 順位表</string>
+    <string name="msp_your_teams_live_today">ライブと今日</string>
+</resources>

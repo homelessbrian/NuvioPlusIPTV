@@ -37,6 +37,7 @@ import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.repository.StreamRepository
 import com.nuvio.tv.livetv.model.SourceLookupReport
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.net.URLEncoder
@@ -78,6 +80,7 @@ class StreamRepositoryImpl @Inject constructor(
 ) : StreamRepository {
     private val streamSearchSessions = StreamSearchSessionCache(networkGeneration = { networkRecovery.generation.value })
     private val addonSearchIds = AtomicInteger()
+    private val addonSlots = if (MemoryBudget.isLowRamTier) Semaphore(2) else null
     override val sourceNetworkRecovery: Flow<Long> get() = networkRecovery.generation
 
     override suspend fun needsSourceRecovery(type: String, videoId: String, season: Int?, episode: Int?, priorityBingeGroup: String?): Boolean =
@@ -307,7 +310,7 @@ class StreamRepositoryImpl @Inject constructor(
 
             coroutineScope {
                 // Channel to receive results as they complete
-                val resultChannel = Channel<StreamSourceUpdate>(Channel.UNLIMITED)
+                val resultChannel = Channel<StreamSourceUpdate>(if (addonSlots == null) Channel.UNLIMITED else 2)
                 
                 // Track number of pending jobs
                 val totalJobs = streamAddons.size + 2 + retryServers.size
@@ -341,10 +344,16 @@ class StreamRepositoryImpl @Inject constructor(
                 // Launch addon jobs
                 streamAddons.forEachIndexed { slot, (sourceIndex, addon) ->
                     launch {
-                        val startedAt = System.nanoTime()
+                        var startedAt = 0L
+                        var hasSlot = false
                         var sourceCount: Int? = null
                         var outcome = "incomplete"
                         try {
+                            addonSlots?.let {
+                                it.acquire()
+                                hasSlot = true
+                            }
+                            startedAt = System.nanoTime()
                             val streamsResult = getStreamsFromAddon(addon, type, videoId)
                             when (streamsResult) {
                                 is NetworkResult.Success -> {
@@ -411,7 +420,8 @@ class StreamRepositoryImpl @Inject constructor(
                                 detail = e.message ?: context.getString(com.nuvio.tv.R.string.stream_error_detail_addon_request_failed)
                             )
                         } finally {
-                            val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+                            if (hasSlot) addonSlots?.release()
+                            val elapsedMs = if (startedAt == 0L) 0L else (System.nanoTime() - startedAt) / 1_000_000
                             reports[slot] = AddonLookupOutcome(sourceIndex + 1, sourceCount, outcome, elapsedMs)
                             // The last decrement observes the writes made by the other add-on jobs.
                             if (remainingAddons.decrementAndGet() == 0) {
@@ -713,7 +723,7 @@ class StreamRepositoryImpl @Inject constructor(
                     val addonName = scraper.pluginAddonName(groupByRepository, repositoriesById)
                     val addonStreams = AddonStreams(
                         addonName = addonName,
-                        addonLogo = null,
+                        addonLogo = if (groupByRepository) null else scraper.logo,
                         streams = results.map { result -> result.toPluginStream(scraper, addonName) }
                     )
                     resultChannel.send(StreamSourceUpdate.Addon(addonStreams))
@@ -754,7 +764,7 @@ class StreamRepositoryImpl @Inject constructor(
             url = url,
             addonName = addonName,
             pluginSourceName = scraper.name,
-            addonLogo = null,
+            addonLogo = scraper.logo,
             description = buildDescription(this),
             behaviorHints = StreamBehaviorHints(
                 notWebReady = null,

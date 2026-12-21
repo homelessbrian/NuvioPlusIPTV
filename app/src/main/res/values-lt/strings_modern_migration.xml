@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Perkelti į viršų</string>
+    <string name="mui_move_to_bottom">Perkelti į apačią</string>
+    <string name="mui_checklist_keys">Kairėn: nė vieno · Dešinėn: visi · Atgal: išsaugoti</string>
+    <string name="mui_cups">Taurės</string>
+    <string name="mui_highlights_recaps">Akimirkos ir apžvalgos</string>
+    <string name="mui_league_hold_ok">Laikykite OK ant lygos jos parinktims</string>
+    <string name="mui_where_to_watch">Kur žiūrėti</string>
+    <string name="mui_trailers_highlights">Anonsai ir akimirkos</string>
+    <string name="mui_no_ufc_events">UFC renginių dar nėra.</string>
+    <string name="mui_no_video_event">Šio renginio vaizdo įrašo dar nėra</string>
+    <string name="mui_none_of_channels">Nė vienas jūsų kanalas to dar nerodo</string>
+    <string name="mui_top_bar">Viršutinė juosta</string>
+    <string name="mui_top_bar_hint">OK prideda arba pašalina mygtuką. Laikykite OK ant sporto juostoje, kad jį perkeltumėte.</string>
+    <string name="mui_remove_sport">Pašalinti sportą</string>
+    <string name="mui_remove_sport_hint">Pašalinkite iš viršutinės juostos. Grąžinkite mygtuku Sportas.</string>
+    <string name="mui_remove_from_top_bar">Pašalinti iš viršutinės juostos</string>
+    <string name="mui_unpin_league">Atsegti %1$s</string>
+    <string name="mui_stop_following_league">Nebesekti %1$s</string>
+    <string name="mui_pin_league">Prisegti %1$s</string>
+    <string name="mui_league_off_hint">Pašalina iš Mano sporto ir Lentelių</string>
+    <string name="mui_league_on_hint">Rodo Mano sporte ir Lentelėse</string>
+    <string name="mui_league_from_team">%1$s yra dėl komandos, kurią sekate</string>
+    <string name="mui_unfollow_team_hint">Nebesekite komandos, kad pašalintumėte</string>
+    <string name="mui_no_league_matches">Nėra rungtynių: %1$s</string>
+    <string name="mui_league_unpinned">%1$s atsegta</string>
+    <string name="mui_league_pinned">%1$s prisegta</string>
+    <string name="mui_league_removed">%1$s pašalinta</string>
+</resources>

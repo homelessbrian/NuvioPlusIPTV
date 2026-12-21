@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">الإعادات</string>
+    <string name="msp_tab_info">معلومات</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s في الترتيب</string>
+    <string name="msp_auto_switch">التبديل التلقائي</string>
+    <string name="msp_auto_switch_on">التبديل التلقائي مفعّل</string>
+    <string name="msp_recording_set">تم ضبط التسجيل</string>
+    <string name="msp_score_alerts">تنبيهات النتيجة</string>
+    <string name="msp_score_alerts_on">تنبيهات النتيجة مفعّلة</string>
+    <string name="msp_pinned">مثبّت</string>
+    <string name="msp_follow_team" formatted="true">متابعة %1$s</string>
+    <string name="msp_following_team" formatted="true">تتابع %1$s</string>
+    <string name="msp_sort_title">قنوات هذه المباراة</string>
+    <string name="msp_sort_hint">رتّبها بطريقتك أو افحصها مجددًا</string>
+    <string name="msp_channel_order">ترتيب القنوات</string>
+    <string name="msp_channel_order_hint">أي القوائم والإضافات والجودات تأتي أولًا</string>
+    <string name="msp_recheck_hint">يفحص مجددًا أن كل قناة تعمل</string>
+    <string name="msp_best_first">الأفضل أولًا</string>
+    <string name="msp_your_order">ترتيبك</string>
+    <string name="msp_sort_recheck">ترتيب · فحص مجددًا</string>
+    <string name="msp_watch_it_again">شاهد مجددًا</string>
+    <string name="msp_full_replay">المباراة كاملة</string>
+    <string name="msp_catchup_from" formatted="true">إعادة من %1$s</string>
+    <string name="msp_condensed">مباراة مختصرة</string>
+    <string name="msp_recap">ملخص</string>
+    <string name="msp_highlights">أبرز اللقطات</string>
+    <string name="msp_your_recording">تسجيلك</string>
+    <string name="msp_recorded_on" formatted="true">سُجّل %1$s</string>
+    <string name="msp_tag_full">كاملة</string>
+    <string name="msp_tag_condensed">مختصرة</string>
+    <string name="msp_tag_recap">ملخص</string>
+    <string name="msp_tag_highlights">لقطات</string>
+    <string name="msp_tag_play">مقطع</string>
+    <string name="msp_tag_recorded">مسجّل</string>
+    <string name="msp_no_replays">لا يوجد ما تعيد مشاهدته في قوائمك. إضافة Nuvio Live Sports فيها إعادات لمباريات كثيرة.</string>
+    <string name="msp_get_nuvio_sports">احصل على Nuvio Live Sports</string>
+    <string name="msp_whats_happened">ما حدث</string>
+    <string name="msp_goal">هدف</string>
+    <string name="msp_stats">إحصائيات</string>
+    <string name="msp_last_meeting" formatted="true">آخر مواجهة: %1$s</string>
+    <string name="msp_full_table">الترتيب كاملًا</string>
+    <string name="msp_table_shaded">فريقا هذه المباراة مظلّلان</string>
+    <string name="msp_table_hint">للأسفل للترتيب كاملًا · الفريقان مظلّلان</string>
+    <string name="msp_kickoff">ضربة البداية</string>
+    <string name="msp_starts">البداية</string>
+    <string name="msp_stadium">الملعب</string>
+    <string name="msp_referee">الحكم</string>
+    <string name="msp_attendance">الحضور</string>
+    <string name="msp_weather">الطقس</string>
+    <string name="msp_on_tv">على التلفاز</string>
+    <string name="msp_round">الجولة</string>
+    <string name="msp_sports_settings">إعدادات الرياضة</string>
+    <string name="msp_now" formatted="true">الآن %1$s</string>
+    <string name="msp_next_at" formatted="true">التالي: %1$s الساعة %2$s</string>
+    <string name="msp_not_in_playlists">غير موجودة في قوائمك · اضغط OK لاختيار قناة</string>
+    <string name="msp_no_guide">لا يوجد دليل لهذه القناة</string>
+    <string name="msp_ok_play_here">OK للتشغيل هنا · OK مرة أخرى لملء الشاشة</string>
+    <string name="msp_ok_full_screen">OK ملء الشاشة</string>
+    <string name="msp_hold_ok_networks">اضغط مطولًا OK: نسخ أخرى · اختر قناة · تلقائي</string>
+    <string name="msp_other_copies">نسخ أخرى</string>
+    <string name="msp_back_to_automatic">العودة إلى التلقائي</string>
+    <string name="msp_on_channel" formatted="true">على %1$s</string>
+    <string name="msp_league_table" formatted="true">ترتيب %1$s</string>
+    <string name="msp_your_teams_live_today">مباشر واليوم</string>
+</resources>

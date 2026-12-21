@@ -1,0 +1,98 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package com.nuvio.tv.youtube
+
+import androidx.media3.datasource.HttpDataSource
+import com.nuvio.tv.livetv.model.LiveTvLoadReport
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+internal fun Throwable.mediaHttpStatus(): Int? =
+    generateSequence(this) { it.cause }.take(16)
+        .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+        .firstOrNull()?.responseCode
+
+/** Main-thread state for one item. Never reset the budget on buffering, seeking or STATE_READY. */
+internal class HttpStreamRecovery(
+    private val section: String,
+    private val timeoutMs: Long = 15_000L,
+    private val report: (String) -> Unit = { LiveTvLoadReport.add(it) }
+) {
+    private var used = false
+    private var job: Job? = null
+
+    fun cancel() {
+        job?.cancel()
+    }
+
+    fun <T : Any> attempt(
+        scope: CoroutineScope,
+        error: Throwable,
+        positionMs: Long,
+        eligible: Boolean,
+        refresh: () -> T?,
+        current: () -> Boolean,
+        resume: (T, Long) -> Unit,
+        failed: () -> Unit
+    ): Boolean {
+        val status = error.mediaHttpStatus() ?: return false
+        val position = positionMs.coerceAtLeast(0L)
+        // HTTP 403/410 can mean stale playback URLs. A new manifest may also fix a stale byte range.
+        // Never retry login errors, throttling, or failures before playback has progressed.
+        val retry = eligible && !used && position > 0 && status in setOf(403, 410, 416)
+        val prefix = "$section: HTTP $status at ${position}ms"
+        report(if (retry) "$prefix, refreshing stream once" else "$prefix, no automatic refresh")
+        if (!retry) return false
+        used = true
+        job = scope.launch {
+            // Leave the Media3 error callback before touching the player, even on a cache hit.
+            yield()
+            // Bound the UI wait even when the underlying network call ignores interruption.
+            val lookup = async(Dispatchers.IO) {
+                try {
+                    runInterruptible { refresh() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    e.mediaHttpStatus()?.let { report("$section: refresh HTTP $it") }
+                    null
+                }
+            }
+            try {
+                val stream = withTimeoutOrNull(timeoutMs) { lookup.await() }
+                if (!isActive || !current()) return@launch
+                if (stream != null) {
+                    resume(stream, position)
+                    report("$prefix, replacement prepared")
+                    return@launch
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Exceptions can contain signed URLs, cookies or credentials.
+                e.mediaHttpStatus()?.let { report("$section: refresh HTTP $it") }
+            } finally {
+                lookup.cancel()
+            }
+            if (isActive && current()) {
+                report("$prefix, refresh failed")
+                failed()
+            }
+        }
+        return true
+    }
+}

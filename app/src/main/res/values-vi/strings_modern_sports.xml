@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Phát lại</string>
+    <string name="msp_tab_info">Thông tin</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s trên BXH</string>
+    <string name="msp_auto_switch">Tự chuyển</string>
+    <string name="msp_auto_switch_on">Tự chuyển đang bật</string>
+    <string name="msp_recording_set">Đã hẹn ghi</string>
+    <string name="msp_score_alerts">Báo tỉ số</string>
+    <string name="msp_score_alerts_on">Báo tỉ số đang bật</string>
+    <string name="msp_pinned">Đã ghim</string>
+    <string name="msp_follow_team" formatted="true">Theo dõi %1$s</string>
+    <string name="msp_following_team" formatted="true">Đang theo dõi %1$s</string>
+    <string name="msp_sort_title">Kênh cho trận này</string>
+    <string name="msp_sort_hint">Sắp theo thứ tự của bạn hoặc kiểm tra lại</string>
+    <string name="msp_channel_order">Thứ tự kênh</string>
+    <string name="msp_channel_order_hint">Danh sách, tiện ích và chất lượng nào đứng trước</string>
+    <string name="msp_recheck_hint">Kiểm tra lại từng kênh có hoạt động không</string>
+    <string name="msp_best_first">tốt nhất trước</string>
+    <string name="msp_your_order">thứ tự của bạn</string>
+    <string name="msp_sort_recheck">Sắp xếp · Kiểm tra lại</string>
+    <string name="msp_watch_it_again">Xem lại</string>
+    <string name="msp_full_replay">Cả trận</string>
+    <string name="msp_catchup_from" formatted="true">Xem lại trên %1$s</string>
+    <string name="msp_condensed">Trận rút gọn</string>
+    <string name="msp_recap">Tóm tắt</string>
+    <string name="msp_highlights">Điểm nổi bật</string>
+    <string name="msp_your_recording">Bản ghi của bạn</string>
+    <string name="msp_recorded_on" formatted="true">Đã ghi %1$s</string>
+    <string name="msp_tag_full">CẢ TRẬN</string>
+    <string name="msp_tag_condensed">RÚT GỌN</string>
+    <string name="msp_tag_recap">TÓM TẮT</string>
+    <string name="msp_tag_highlights">NỔI BẬT</string>
+    <string name="msp_tag_play">CLIP</string>
+    <string name="msp_tag_recorded">ĐÃ GHI</string>
+    <string name="msp_no_replays">Không có gì để xem lại trong danh sách của bạn. Tiện ích Nuvio Live Sports có phát lại của nhiều trận.</string>
+    <string name="msp_get_nuvio_sports">Tải Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Diễn biến</string>
+    <string name="msp_goal">Bàn thắng</string>
+    <string name="msp_stats">Thống kê</string>
+    <string name="msp_last_meeting" formatted="true">Lần gặp gần nhất: %1$s</string>
+    <string name="msp_full_table">Toàn bộ BXH</string>
+    <string name="msp_table_shaded">Hai đội của trận này được tô màu</string>
+    <string name="msp_table_hint">Xuống để xem toàn bộ BXH · hai đội được tô màu</string>
+    <string name="msp_kickoff">Giờ bóng lăn</string>
+    <string name="msp_starts">Bắt đầu</string>
+    <string name="msp_stadium">Sân vận động</string>
+    <string name="msp_referee">Trọng tài</string>
+    <string name="msp_attendance">Khán giả</string>
+    <string name="msp_weather">Thời tiết</string>
+    <string name="msp_on_tv">Trên TV</string>
+    <string name="msp_round">Vòng</string>
+    <string name="msp_sports_settings">Cài đặt thể thao</string>
+    <string name="msp_now" formatted="true">Đang chiếu %1$s</string>
+    <string name="msp_next_at" formatted="true">Tiếp theo: %1$s lúc %2$s</string>
+    <string name="msp_not_in_playlists">Không có trong danh sách của bạn · OK để chọn kênh</string>
+    <string name="msp_no_guide">Kênh này không có lịch phát sóng</string>
+    <string name="msp_ok_play_here">OK phát tại đây · OK lần nữa để toàn màn hình</string>
+    <string name="msp_ok_full_screen">OK toàn màn hình</string>
+    <string name="msp_hold_ok_networks">Giữ OK: bản khác · chọn kênh · tự động</string>
+    <string name="msp_other_copies">Bản khác</string>
+    <string name="msp_back_to_automatic">Về tự động</string>
+    <string name="msp_on_channel" formatted="true">Trên %1$s</string>
+    <string name="msp_league_table" formatted="true">BXH %1$s</string>
+    <string name="msp_your_teams_live_today">Trực tiếp và hôm nay</string>
+</resources>

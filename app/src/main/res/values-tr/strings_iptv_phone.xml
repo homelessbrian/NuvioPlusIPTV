@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"TV kanallarını ya da filmleri ve dizileri aç."</string>
     <string name="iptv_phone_epg_missing">"EPG bağlantısını yapıştır."</string>
     <string name="iptv_phone_kind_missing">"Ne ekleneceğini seç."</string>
+    <string name="iptv_phone_sent">Gönderildi. TV\'ne bak.</string>
 </resources>

@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Ndalo zhvendosjen</string>
     <string name="iptv_od_moving_keep">Vazhdo</string>
     <string name="iptv_od_not_connected">E palidhur · fut %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Po shtohen zhanret… %1$,d për të shkuar</string>
+    <string name="iptv_ondemand_other_category">Të tjera</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standard</string>
+    <string name="iptv_ondemand_episode_number">Episodi %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Ofruesi juaj e ka këtë titull më shumë se një herë.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Dosja e shkarkimeve nuk u hap dot.</string>
 </resources>

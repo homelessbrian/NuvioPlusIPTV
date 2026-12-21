@@ -227,7 +227,9 @@ private fun downloadCards(profile: Int): List<SavedCard> {
     val titles by remember(downloads, profile) { downloads.titles(profile) }.collectAsStateWithLifecycle(emptyMap())
     return remember(entries, posters, titles, context) {
         val ctx = context.withAppLocale()
+        // NuTube videos stay on the Downloads page (they play in NuTube), not in this movie/show row.
         val shown = entries
+            .filterNot { it.video || it.song }
             .map { e -> e.withPoster(posters[e.id]) }
             .map { it to it.shown() }
         val movies = shown

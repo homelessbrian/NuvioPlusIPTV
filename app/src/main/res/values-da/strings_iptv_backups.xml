@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Andre kopier af %1$s"</string>
     <string name="livetv_backups_also_showing">"Viser også %1$s"</string>
+    <string name="livetv_backups_rename_channel">Omdøb kanal</string>
+    <string name="livetv_backups_rename_hint">Lad stå tom for at bruge playlistens navn</string>
+    <string name="livetv_backups_number_hint">Lad stå tom for at bruge playlistens nummer</string>
+    <string name="livetv_backups_new_group">Ny gruppe</string>
+    <string name="livetv_backups_group_name_hint">Gruppenavn</string>
+    <string name="livetv_backups_copy_to_title">Kopiér \"%1$s\" til…</string>
+    <string name="livetv_backups_stop_recording">Stop optagelse</string>
+    <string name="livetv_backups_cancel_recording">Annuller optagelse</string>
+    <string name="livetv_backups_record">Optag</string>
+    <string name="livetv_backups_stop_recording_series">Stop serieoptagelse</string>
+    <string name="livetv_backups_record_series">Optag serie</string>
+    <string name="livetv_backups_watching">Ser</string>
+    <string name="livetv_backups_now">Nu: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Skift til denne kopi</string>
+    <string name="livetv_backups_this_show">Dette program</string>
+    <string name="livetv_backups_record_new_episodes">Optag kun nye afsnit</string>
+    <string name="livetv_backups_schedule_recording">Planlæg en optagelse…</string>
+    <string name="livetv_backups_favorites_groups">Favoritter og grupper</string>
+    <string name="livetv_backups_remove_favorite">Fjern fra favoritter</string>
+    <string name="livetv_backups_add_favorite">Tilføj til favoritter</string>
+    <string name="livetv_backups_copy_to_group">Kopiér til gruppe…</string>
+    <string name="livetv_backups_edit_channel">Rediger kanal</string>
+    <string name="livetv_backups_rename_channel_menu">Omdøb kanal…</string>
+    <string name="livetv_backups_change_number">Skift kanalnummer…</string>
+    <string name="livetv_backups_hide_channel">Skjul kanal</string>
+    <string name="livetv_backups_hidden_notice">%1$s skjult. Den vises stadig under Sikkerhedskopier.</string>
 </resources>

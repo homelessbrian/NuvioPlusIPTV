@@ -14,15 +14,21 @@ object StreamAutoPlaySelector {
     fun orderAddonStreams(
         streams: List<AddonStreams>,
         installedOrder: List<String>,
-        preferredNames: Set<String> = emptySet()
+        preferredNames: Set<String> = emptySet(),
+        firstAddonName: String? = null
     ): List<AddonStreams> {
         if (streams.isEmpty()) return streams
         // Live TV fork: the On Demand tab goes where it's set in Live TV settings (first, after
         // the first addon, or last), not wherever sorting by installed addons would put it.
         val onDemand = streams.firstOrNull { it.addonName == com.nuvio.tv.livetv.ondemand.OnDemandStreams.GROUP_NAME }
         if (onDemand != null) {
-            val rest = orderAddonStreams(streams.filter { it !== onDemand }, installedOrder, preferredNames)
+            val rest = orderAddonStreams(streams.filter { it !== onDemand }, installedOrder, preferredNames, firstAddonName)
             return com.nuvio.tv.livetv.ondemand.OnDemandStreams.placeTab(rest, onDemand)
+        }
+        // The addon being watched goes ahead of every other source, servers and debrid included.
+        if (!firstAddonName.isNullOrBlank()) {
+            val (first, rest) = streams.partition { isFromAddon(it, firstAddonName) }
+            if (first.isNotEmpty()) return first + orderAddonStreams(rest, installedOrder, preferredNames)
         }
         if (preferredNames.isNotEmpty()) {
             val (preferred, rest) = streams.partition { it.addonName in preferredNames }
@@ -48,6 +54,9 @@ object StreamAutoPlaySelector {
         val orderedAddons = addonEntries.sortedBy { addonRankByName.getValue(orderName(it)) }
         return directDebridEntries + orderedAddons + pluginEntries
     }
+
+    fun isFromAddon(group: AddonStreams, name: String): Boolean =
+        group.addonName == name || group.streams.any { it.addonName == name }
 
     private fun isPlayable(stream: Stream): Boolean {
         // External URL streams (e.g. error pages, web links) are not playable,

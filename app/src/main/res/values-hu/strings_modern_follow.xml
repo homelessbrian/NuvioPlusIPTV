@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Válaszd ki a csapataidat</string>
+    <string name="mfo_follow_hint">A követett csapatok és ligák töltik meg a Sportjaim oldalt és a Naptárt.</string>
+    <string name="mfo_list_hint">A bekapcsolt ligák megjelennek a Sportban. Tartsd lenyomva az OK-t egy áthelyezéséhez.</string>
+    <string name="mfo_follow_every_game">Minden meccs követése</string>
+    <string name="mfo_following_every_game">Minden meccset követsz</string>
+    <string name="mfo_loading_teams">Csapatok betöltése…</string>
+    <string name="mfo_no_teams">Itt nincs választható csapat. Kövesd inkább az összes meccset.</string>
+    <string name="mfo_nothing_yet">Még nem követsz semmit. Válassz bal oldalt egy sportot, majd egy ligát és csapatait.</string>
+    <string name="mfo_teams_n" formatted="true">Csapatok · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ligák · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Nevek · %1$d</string>
+    <string name="mfo_ok_unfollows">Az OK leállítja a követést</string>
+    <string name="mfo_suggested">Javaslatok a ligáidból</string>
+    <string name="mfo_order_in_sports">Sorrend a Sportban</string>
+    <string name="mfo_move_up">Mozgatás fel</string>
+    <string name="mfo_move_down">Mozgatás le</string>
+    <string name="mfo_edit_league_list">Ligalista szerkesztése</string>
+    <string name="mfo_following">Követett</string>
+    <string name="mfo_on_of" formatted="true">%1$d / %2$d bekapcsolva</string>
+    <string name="mfo_turn_all_on">Mind bekapcsolása</string>
+    <string name="mfo_turn_all_off">Mind kikapcsolása</string>
+    <string name="mfo_from_your_guide">A műsorújságodból</string>
+</resources>

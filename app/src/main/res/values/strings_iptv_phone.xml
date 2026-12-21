@@ -43,4 +43,5 @@
     <string name="iptv_phone_inclusion_missing">Turn on TV channels or movies &amp; series.</string>
     <string name="iptv_phone_epg_missing">Paste the EPG link.</string>
     <string name="iptv_phone_kind_missing">Pick what to add.</string>
+<string name="iptv_phone_sent">Sent. Look at your TV.</string>
 </resources>

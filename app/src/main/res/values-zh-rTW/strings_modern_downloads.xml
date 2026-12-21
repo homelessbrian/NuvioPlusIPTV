@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">全部</string>
+    <string name="mui_dl_settings">下載設定</string>
+    <string name="mui_dl_shared_hint">所有設定檔共用 · 隱藏或設有 PIN 鎖的播放清單保持隱藏</string>
+    <string name="mui_dl_downloading">正在下載</string>
+</resources>

@@ -17,7 +17,9 @@ import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.ui.allowedLiveTvChannelsFlow
 import com.nuvio.tv.livetv.ui.buildUi
 import com.nuvio.tv.livetv.ui.sameForLiveTvLists
+import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,6 +39,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class MultiviewViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     channelStore: LiveTvChannelStore,
     val playback: LiveTvPlaybackController,
     profileManager: ProfileManager,
@@ -86,7 +89,7 @@ class MultiviewViewModel @Inject constructor(
      * Locked and empty groups are left out.
      */
     val pickerGroups: StateFlow<List<MultiviewGroup>> = pickerInput.filterNotNull().map { input ->
-        val ui = buildUi(input.channels, input.user, input.settings, null, "", true)
+        val ui = buildUi(input.channels, input.user, input.settings, null, "", true, context = context)
         val allowed = allowedKeys(ui.allVisibleChannels)
         val sourceNames = HashMap<String, String>().also { m -> input.channels.forEach { m.putIfAbsent(it.sourceId, it.sourceName) } }
         ui.groups.asSequence()
@@ -133,11 +136,10 @@ class MultiviewViewModel @Inject constructor(
      */
     fun backupFor(failed: LiveChannel, tried: Set<String>): LiveChannel? {
         if (!autoBackup.value) return null
-        val index = hooks.backupIndex ?: return null
-        val name = com.nuvio.tv.livetv.ui.backupName(failed.name)
-        if (name.length < 2) return null
+        val candidates = hooks.backupCandidates(failed.name)
+        if (candidates.isEmpty()) return null
         val note = com.nuvio.tv.livetv.ui.stationNote(failed.name)
-        return index[name].orEmpty().asSequence()
+        return candidates.asSequence()
             .filter { it.key != failed.key && it.key !in tried }
             .filter { c -> val b = com.nuvio.tv.livetv.ui.stationNote(c.name); note == null || b == null || note == b }
             .sortedBy { if (it.sourceId != failed.sourceId) 0 else 1 }

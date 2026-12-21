@@ -18,14 +18,18 @@ object PhoneInputServer {
     }
 
     /** Null when there's no home network. [onValue] is called (on a background thread) with what was sent. */
-    fun start(title: String, prompt: String, placeholder: String, onValue: (String) -> Unit): Handle? {
+    fun start(
+        title: String, prompt: String, placeholder: String,
+        sendLabel: String, sentMessage: String, nothingMessage: String,
+        onValue: (String) -> Unit
+    ): Handle? {
         val ip = localAddress() ?: return null
         val server = bind() ?: return null
         val token = randomToken()
         Thread {
             while (!server.isClosed) {
                 val client = try { server.accept() } catch (e: Exception) { break }
-                Thread { serve(client, token, title, prompt, placeholder, onValue) }.apply { isDaemon = true; start() }
+                Thread { serve(client, token, title, prompt, placeholder, sendLabel, sentMessage, nothingMessage, onValue) }.apply { isDaemon = true; start() }
             }
         }.apply { isDaemon = true; name = "phone-input"; start() }
         return Handle("http://$ip:${server.localPort}/$token", server)
@@ -52,7 +56,10 @@ object PhoneInputServer {
         (found.firstOrNull { it.first.startsWith("wlan") || it.first.startsWith("eth") } ?: found.firstOrNull())?.second
     }.getOrNull()
 
-    private fun serve(client: Socket, token: String, title: String, prompt: String, placeholder: String, onValue: (String) -> Unit) {
+    private fun serve(
+        client: Socket, token: String, title: String, prompt: String, placeholder: String,
+        sendLabel: String, sentMessage: String, nothingMessage: String, onValue: (String) -> Unit
+    ) {
         runCatching {
             client.use { c ->
                 c.soTimeout = 5_000
@@ -64,12 +71,12 @@ object PhoneInputServer {
                 val query = target.substringAfter('?', "")
                 val out = c.getOutputStream()
                 val html: String? = when (path) {
-                    token -> page(title, prompt, placeholder, null)
+                    token -> page(title, prompt, placeholder, sendLabel, null)
                     "$token/send" -> {
                         val v = query.split('&').firstOrNull { it.startsWith("v=") }?.substringAfter("v=")
                             ?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }?.trim().orEmpty()
                         if (v.isNotEmpty()) onValue(v)
-                        page(title, prompt, placeholder, if (v.isNotEmpty()) "Sent. Look at your TV." else "Nothing to send.")
+                        page(title, prompt, placeholder, sendLabel, if (v.isNotEmpty()) sentMessage else nothingMessage)
                     }
                     else -> null
                 }
@@ -92,7 +99,7 @@ object PhoneInputServer {
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
-    private fun page(title: String, prompt: String, placeholder: String, msg: String?): String = """<!doctype html>
+    private fun page(title: String, prompt: String, placeholder: String, sendLabel: String, msg: String?): String = """<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <style>
@@ -107,7 +114,7 @@ button{margin-top:12px;font-size:18px;padding:14px 22px;border:0;border-radius:1
 <p>${esc(prompt)}</p>
 <form action="send" method="get" onsubmit="this.action=location.pathname.replace(/\/send$/,'').replace(/\/$/,'')+'/send'">
 <input name="v" placeholder="${esc(placeholder)}" autocomplete="off" autocapitalize="off" autocorrect="off" inputmode="url">
-<button type="submit">Send to TV</button>
+<button type="submit">${esc(sendLabel)}</button>
 </form>
 <div id="msg">${esc(msg ?: "")}</div>
 </body></html>"""

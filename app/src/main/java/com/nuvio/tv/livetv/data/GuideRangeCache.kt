@@ -20,6 +20,23 @@ internal class GuideRangeCache(
 
     fun covers(channel: String, from: Long, to: Long): Boolean = windows[channel]?.contains(from, to) == true
 
+    /** Reuse the common overlap. Gaps, new channels and two missing sides need a complete read. */
+    fun missingEdge(channels: List<String>, page: Window): Window {
+        var from = page.from
+        var to = page.to
+        for (key in channels) {
+            val cached = windows[key] ?: return page
+            from = maxOf(from, cached.from)
+            to = minOf(to, cached.to)
+            if (from >= to) return page
+        }
+        return when {
+            from > page.from && to == page.to -> Window(page.from, from)
+            to < page.to && from == page.from -> Window(to, page.to)
+            else -> page
+        }
+    }
+
     fun record(channels: Collection<String>, from: Long, to: Long) {
         channels.forEach { windows[it] = Window(from, to) }
     }
@@ -28,6 +45,22 @@ internal class GuideRangeCache(
     fun track(channel: String) {
         val known = windows.remove(channel)
         windows[channel] = known ?: Window(Long.MAX_VALUE, Long.MIN_VALUE)
+    }
+
+    /** A schedule or catch-up window may still have an owner behind the player. */
+    fun releaseForPlayback(
+        current: Map<String, List<EpgProgram>>,
+        pinned: Map<String, List<Window>>
+    ): Map<String, List<EpgProgram>> {
+        windows.clear()
+        return buildMap {
+            pinned.forEach { (key, ranges) ->
+                val kept = current[key].orEmpty().filter { p -> ranges.any { it.includes(p) } }
+                if (kept.isNotEmpty()) put(key, kept)
+                // Track cost, without claiming coverage outside the actual pinned intervals.
+                track(key)
+            }
+        }
     }
 
     fun clear() = windows.clear()
@@ -46,14 +79,24 @@ internal class GuideRangeCache(
         basePrograms: Map<String, List<EpgProgram>>? = null,
         pinnedWindows: Map<String, List<Window>> = emptyMap()
     ): Retained {
-        val merged = HashMap(read)
+        var merged: HashMap<String, List<EpgProgram>>? = null
         val shared = IdentityHashMap<List<EpgProgram>, IdentityHashMap<List<EpgProgram>, List<EpgProgram>>>()
-        keep.forEach { (channel, list) ->
-            val current = merged[channel]
-            merged[channel] = if (current.isNullOrEmpty() || current === list) list else shared.getOrPut(current) { IdentityHashMap() }
+        // A complete now/next read already contains everything an off-screen, uncached
+        // channel will retain. Only merge old lists that can contribute browsed hours.
+        val candidates = if (basePrograms === read) windows.keys + visible + pinnedWindows.keys else keep.keys
+        for (channel in candidates) {
+            val list = keep[channel] ?: continue
+            val current = read[channel]
+            val combined = if (current.isNullOrEmpty() || current === list) list else shared.getOrPut(current) { IdentityHashMap() }
                 .getOrPut(list) { mergeGuideShows(current, list) }
+            if (combined !== current) {
+                val next = merged ?: HashMap(read).also { merged = it }
+                next[channel] = combined
+            }
         }
-        return retain(merged, base, visible, viewport, trimBase = true, basePrograms = basePrograms, pinnedWindows = pinnedWindows)
+        // With an explicit baseline, every unchanged list is already retained as-is.
+        return retain(merged ?: read, base, visible, viewport, trimBase = true, baseProgramsFor = basePrograms?.let { it::get },
+            pinnedWindows = pinnedWindows, trimKeys = candidates.takeIf { basePrograms === read })
     }
 
     /**
@@ -68,11 +111,12 @@ internal class GuideRangeCache(
         visible: Set<String> = emptySet(),
         viewport: Window? = null,
         trimBase: Boolean = false,
-        basePrograms: Map<String, List<EpgProgram>>? = null,
+        baseProgramsFor: ((String) -> List<EpgProgram>?)? = null,
         pinnedWindows: Map<String, List<Window>> = emptyMap(),
         // Lower limits for one call: 0 and 0 let go of every browsed channel that isn't on screen.
         maxChannels: Int = this.maxChannels,
-        maxPrograms: Int = this.maxPrograms
+        maxPrograms: Int = this.maxPrograms,
+        trimKeys: Collection<String>? = null
     ): Retained {
         var next: HashMap<String, List<EpgProgram>>? = null
         val incomplete = HashSet<String>()
@@ -81,15 +125,17 @@ internal class GuideRangeCache(
             val pins = pinnedWindows[channel].orEmpty()
             return viewport?.takeIf { channel in visible }?.let { pins + it } ?: pins
         }
-        fun isBase(channel: String, p: EpgProgram) = if (basePrograms == null) base.includes(p)
-            else basePrograms[channel].orEmpty().any { it.startMs == p.startMs }
+        fun isBase(p: EpgProgram, baseline: List<EpgProgram>?) = if (baseProgramsFor == null) base.includes(p)
+            else baseline.orEmpty().any { it.startMs == p.startMs }
         fun keep(channel: String, extra: Window?) {
             val list = (next ?: programs)[channel] ?: return
+            val baseline = baseProgramsFor?.invoke(channel)
+            if (list === baseline) return
             val shown = shownWindows(channel)
             val byWindow = filtered.getOrPut(list) { HashMap() }
-            val kept = byWindow.getOrPut(Triple(extra, shown, basePrograms?.get(channel))) {
-                if (list.all { p -> isBase(channel, p) || extra?.includes(p) == true || shown.any { it.includes(p) } }) list
-                else list.filter { p -> isBase(channel, p) || extra?.includes(p) == true || shown.any { it.includes(p) } }
+            val kept = byWindow.getOrPut(Triple(extra, shown, baseline)) {
+                fun keepProgram(p: EpgProgram) = isBase(p, baseline) || extra?.includes(p) == true || shown.any { it.includes(p) }
+                if (list.all(::keepProgram)) list else list.filter(::keepProgram)
             }
             if (kept !== list) {
                 val out = next ?: HashMap(programs).also { next = it }
@@ -99,11 +145,12 @@ internal class GuideRangeCache(
 
         if (trimBase) {
             val known = windows.toMap()
-            programs.keys.forEach { keep(it, known[it]) }
+            (trimKeys ?: programs.keys).forEach { keep(it, known[it]) }
         }
         val costs = HashMap<String, Int>()
         windows.keys.forEach { channel ->
-            costs[channel] = (next ?: programs)[channel].orEmpty().count { !isBase(channel, it) }
+            val baseline = baseProgramsFor?.invoke(channel)
+            costs[channel] = (next ?: programs)[channel].orEmpty().count { !isBase(it, baseline) }
         }
         var count = costs.values.sum()
         // Snapshot iteration: access-order lookups above may change recency, removals below do.
@@ -116,6 +163,7 @@ internal class GuideRangeCache(
                     keep(channel, null)
                     incomplete += channel
                     val known = windows[channel]!!
+                    val baseline = baseProgramsFor?.invoke(channel)
                     val covered = shown.mapNotNull { window ->
                         val from = maxOf(known.from, window.from)
                         val to = minOf(known.to, window.to)
@@ -124,7 +172,7 @@ internal class GuideRangeCache(
                     // A prefetch can finish before the new viewport's query. Keeping any rows
                     // already there must not claim that the missing hours were read as well.
                     if (covered.isNotEmpty()) windows[channel] = covered.last()
-                    else if ((next ?: programs)[channel].orEmpty().any { !isBase(channel, it) }) {
+                    else if ((next ?: programs)[channel].orEmpty().any { !isBase(it, baseline) }) {
                         // Visible rows can predate the latest complete read. Keep charging them
                         // to the budget, without claiming any interval is fully covered.
                         windows[channel] = Window(Long.MAX_VALUE, Long.MIN_VALUE)

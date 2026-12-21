@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_report_send">Odoslať celú správu</string>
     <string name="iptv_settings_support_report_no_network">Pripojte tento televízor k Wi-Fi, aby ste mohli správu odoslať z telefónu.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Pripojte telefón k rovnakej sieti Wi-Fi ako tento televízor.\\n2. Naskenujte tento kód fotoaparátom telefónu alebo zadajte adresu nižšie.\\n3. Ťuknite na Copy short report (zmestí sa do jednej správy na Discorde) a potom ju vložte do svojej správy.</string>
+    <string name="iptv_poster_diag_no_addons">Nie sú nainštalované a povolené žiadne doplnky, takže nie je čo hľadať.</string>
+    <string name="iptv_poster_diag_no_searchable">Žiadny z vašich %1$d doplnkov nemá prehľadávateľný katalóg filmov alebo seriálov. Plagáty pochádzajú z vyhľadávania doplnkov (Cinemeta, TMDB, AIOMetadata a podobné).</string>
+    <string name="iptv_poster_diag_searching">Hľadám „%1$s“ v %2$d katalógoch (zobrazuje sa až %3$d na typ):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">čas vypršal</string>
+    <string name="iptv_poster_diag_error">chyba: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">žiadna odpoveď</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d výsledkov, žiadna presná zhoda názvu</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d výsledkov, zhoda „%2$s“, ale nemá plagát</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d výsledkov, zhoda „%2$s“ s plagátom ✓</string>
 </resources>

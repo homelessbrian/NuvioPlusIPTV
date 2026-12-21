@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Zene</string>
+    <string name="dl_music_singles">Különálló dalok</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Dalok</string>
+    <string name="dl_music_saved_of">%2$d dalból %1$d mentve</string>
+    <string name="dl_music_download_rest">A többi letöltése (%d)</string>
+    <string name="dl_music_shuffle">Keverés</string>
+    <string name="dl_music_downloading">Dalok letöltése · %d</string>
+    <string name="dl_music_hint">A szürke dalok még nincsenek mentve · OK egy szürkén letölti · Tartsa lenyomva az OK-t egy dalon a továbbiakért</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d dal</item>
+        <item quantity="other">%d dal</item>
+    </plurals>
+</resources>

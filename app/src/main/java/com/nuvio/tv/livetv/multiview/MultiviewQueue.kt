@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.multiview
 
+import android.content.Context
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.record.LiveTvNotice
 
 /**
@@ -10,13 +13,25 @@ import com.nuvio.tv.livetv.record.LiveTvNotice
 object MultiviewQueue {
     const val MAX = 4
     private val keys = ArrayList<String>()
+    private var primary: Pair<Int, String>? = null
+
+    /** Snapshot the playing channel before navigation can release the single player. */
+    @Synchronized
+    internal fun preparePrimary(profileId: Int, channelKey: String?) {
+        primary = channelKey?.let { profileId to it }
+    }
+
+    @Synchronized
+    internal fun takePrimary(profileId: Int): String? =
+        primary.also { primary = null }?.takeIf { it.first == profileId }?.second
 
     /** Returns how many are set aside now, or -1 when Multiview is already full. */
     @Synchronized
     fun add(key: String): Int {
-        if (key in keys) return keys.size
+        val original = ChannelPlacement.baseKeyOf(key)
+        if (original in keys) return keys.size
         if (keys.size >= MAX) return -1
-        keys.add(key)
+        keys.add(original)
         return keys.size
     }
 
@@ -24,13 +39,13 @@ object MultiviewQueue {
     @Synchronized
     fun take(): List<String> = keys.toList().also { keys.clear() }
 
-    fun addAndAnnounce(key: String) {
-        val before = synchronized(this) { key in keys }
-        val count = add(key)
+    fun addAndAnnounce(context: Context, key: String) {
+        val original = ChannelPlacement.baseKeyOf(key)
+        val (before, count) = synchronized(this) { (original in keys) to add(original) }
         LiveTvNotice.show(when {
-            count < 0 -> "Multiview already has $MAX channels. Open Multiview to change them."
-            before -> "Already in Multiview ($count of $MAX)."
-            else -> "Added to Multiview ($count of $MAX). Open Multiview from the guide's top row."
+            count < 0 -> context.getString(R.string.iptv_multiview_queue_full, MAX)
+            before -> context.getString(R.string.iptv_multiview_queue_already, count, MAX)
+            else -> context.getString(R.string.iptv_multiview_queue_added, count, MAX)
         })
     }
 }

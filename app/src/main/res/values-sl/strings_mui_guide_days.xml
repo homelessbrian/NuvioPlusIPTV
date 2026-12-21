@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Orodja vodnika</string>
+    <string name="mui_guide_previous_day">Prejšnji dan vodnika</string>
+    <string name="mui_guide_next_day">Naslednji dan vodnika</string>
+    <string name="mui_guide_replay_unavailable">Ta kanal tega ne more znova predvajati</string>
+    <string name="mui_shorter_recording">Krajši posnetek</string>
+    <string name="mui_longer_recording">Daljši posnetek</string>
+</resources>

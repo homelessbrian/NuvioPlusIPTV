@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Unduhan</string>
+    <string name="dls_subtitle">Tempat setiap unduhan disimpan dan kualitasnya</string>
+    <string name="dls_where">Tempat penyimpanan</string>
+    <string name="dls_movies">Film &amp; TV</string>
+    <string name="dls_movies_hint">On Demand, add-on, dan debrid</string>
+    <string name="dls_videos">Video NuTube</string>
+    <string name="dls_videos_hint">Sama seperti Film &amp; TV kecuali Anda memilih folder</string>
+    <string name="dls_music_hint">Setiap album punya foldernya sendiri: Artis - Album</string>
+    <string name="dls_not_chosen">Belum dipilih</string>
+    <string name="dls_quality">Kualitas</string>
+    <string name="dls_video_quality">Kualitas video NuTube</string>
+    <string name="dls_video_quality_hint">Selalu tanya menampilkan ukuran sebelum menyimpan</string>
+    <string name="dls_ask">Selalu tanya</string>
+    <string name="dls_up_to">Hingga %dp</string>
+    <string name="dls_song_quality">Kualitas lagu</string>
+    <string name="dls_song_quality_hint">Lebih tinggi memakai lebih banyak ruang · untuk unduhan baru</string>
+    <string name="dls_song_low">Rendah · sekitar 96 kbps</string>
+    <string name="dls_song_medium">Sedang · sekitar 192 kbps</string>
+    <string name="dls_song_high">Tinggi · terbaik yang tersedia</string>
+    <string name="dls_backup">Cadangan</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Unggah lagu yang diunduh dari Musik › Lokal</string>
+</resources>

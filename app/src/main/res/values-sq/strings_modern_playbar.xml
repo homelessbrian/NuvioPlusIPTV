@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Në vijim</string>
+    <string name="mpb_go_live">Kalo te drejtpërdrejt</string>
+    <string name="mpb_play">Luaj</string>
+    <string name="mpb_pause">Pauzë</string>
+    <string name="mpb_game">Ndeshja</string>
+    <string name="mpb_pin">Fiksoni rezultatin</string>
+    <string name="mpb_remind">Më kujto</string>
+    <string name="mpb_backups">Rezervat</string>
+    <string name="mpb_multiview">Shikim i shumëfishtë</string>
+    <string name="mpb_more">Më shumë</string>
+    <string name="mpb_down_for_quick_channels">Poshtë për Kanalet e shpejta</string>
+    <string name="mpb_behind_live" formatted="true">%1$s pas transmetimit të drejtpërdrejtë</string>
+    <string name="mpb_seek_hint">Majtas / Djathtas për të lëvizur · OK për të kaluar · Mbrapa për të qëndruar</string>
+    <string name="mpb_live">Drejtpërdrejt</string>
+    <string name="mpb_up_to_seek">Lart për të lëvizur</string>
+    <string name="mpb_paused">Në pauzë</string>
+    <string name="mpb_channels">Kanalet</string>
+    <string name="mpb_tv_guide">Udhëzuesi TV</string>
+    <string name="mpb_favorite">E preferuar</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Regjistro</string>
+    <string name="mpb_recording">Po regjistrohet</string>
+    <string name="mpb_audio_sync">Sinkronizimi i zërit</string>
+    <string name="mpb_auto">Automatik</string>
+    <string name="mpb_bar_darkness">Errësira e shiritit</string>
+    <string name="mpb_clear">Pastro</string>
+    <string name="mpb_earlier">Më herët</string>
+    <string name="mpb_favorite_saved">Te të preferuarat</string>
+    <string name="mpb_find_in_nuvio">Kërko në Nuvio</string>
+    <string name="mpb_hide_channel">Fshih kanalin</string>
+    <string name="mpb_info_bar_stays">Shiriti i info qëndron</string>
+    <string name="mpb_later">Më vonë</string>
+    <string name="mpb_min_left" formatted="true">Edhe %1$d min</string>
+    <string name="mpb_no_channels">Ende nuk ka kanale këtu</string>
+    <string name="mpb_off">Joaktiv</string>
+    <string name="mpb_on">Aktiv</string>
+    <string name="mpb_on_now">Tani</string>
+    <string name="mpb_play_bar">Shiriti i luajtjes</string>
+    <string name="mpb_play_bar_layout">Pamja e shiritit</string>
+    <string name="mpb_playing">Po luhet</string>
+    <string name="mpb_previous">I mëparshmi</string>
+    <string name="mpb_quality">Cilësia</string>
+    <string name="mpb_quick_channels">Kanalet e shpejta</string>
+    <string name="mpb_record_until">Regjistro deri</string>
+    <string name="mpb_reload">Ringarko</string>
+    <string name="mpb_screen_size">Madhësia e ekranit</string>
+    <string name="mpb_settings">Cilësimet</string>
+    <string name="mpb_sleep_timer">Kohëmatësi i gjumit</string>
+    <string name="mpb_stop_recording">Ndalo regjistrimin</string>
+    <string name="mpb_stream_info">Info e transmetimit</string>
+    <string name="mpb_subtitle_style">Stili i titrave</string>
+    <string name="mpb_subtitles">Titrat</string>
+    <string name="mpb_this_channel">Ky kanal</string>
+</resources>

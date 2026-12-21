@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Címek váltása ugyanahhoz a megosztott mappához.</string>
     <string name="iptv_network_location_home">Kezdőlap</string>
     <string name="iptv_network_location_away">Távoli</string>
+    <string name="iptv_network_auth_failed">Hibás felhasználónév vagy jelszó ehhez: %1$s</string>
+    <string name="iptv_network_account_disabled">Ez a fiók ki van kapcsolva itt: %1$s</string>
+    <string name="iptv_network_password_expired">Ennek a fióknak a jelszava lejárt itt: %1$s</string>
+    <string name="iptv_network_no_share">Nincs „%1$s” nevű megosztott mappa a(z) %2$s helyen</string>
+    <string name="iptv_network_access_denied">Ebbe a mappába nem lehet menteni. Osztasd meg Olvasás/Írás joggal ehhez a felhasználóhoz</string>
+    <string name="iptv_network_folder_not_found">Ez a mappa nincs ott, és nem is hozható létre</string>
+    <string name="iptv_network_disk_full">A hálózati mappa tele van</string>
+    <string name="iptv_network_smb_unsupported">%1$s nem engedélyezi ezt. Győződj meg róla, hogy az SMB 2 vagy 3 fájlmegosztás be van kapcsolva</string>
+    <string name="iptv_network_said_no">%1$s nemet mondott (%2$s)</string>
+    <string name="iptv_network_host_not_found">Nem található „%1$s”. Próbáld inkább a számítógép IP-címét (például 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Nem érhető el %1$s. Ellenőrizd, hogy be van kapcsolva, ugyanazon a hálózaton van, és hogy a fájlmegosztás be van kapcsolva</string>
+    <string name="iptv_network_timeout">%1$s nem válaszolt időben. Ellenőrizd, hogy ébren van, és ugyanazon a hálózaton van</string>
+    <string name="iptv_network_smb1_only">%1$s csak régi fájlmegosztást kínál (SMB 1). Kapcsold be rajta az SMB 2-t vagy 3-at</string>
+    <string name="iptv_network_failed">A hálózati mappa nem működött (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">A hálózati mappa nem működött</string>
+    <string name="iptv_network_share_not_found">„%1$s” a(z) %2$s helyen nem megosztott mappa</string>
+    <string name="iptv_network_test_save_failed">Egy tesztfájlt nem sikerült ott teljes egészében menteni</string>
 </resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Forrige kanal</string>
+    <string name="mpb_all_live_settings">Alle innstillinger for direkte-TV</string>
+    <string name="mpb_hide_confirm_title">Skjule %1$s?</string>
+    <string name="mpb_hide_confirm_body">Den forsvinner fra guiden og kanallistene dine, og neste kanal starter. Hold OK på en kanal og velg Administrer synlighet for å få den tilbake.</string>
+    <string name="mpb_keep_it">Behold den</string>
+    <string name="mui_new_group_first_channel">«%1$s» blir den første kanalen i den.</string>
+    <string name="mui_schedule_hint">Velg et tidspunkt, én gang eller gjentatt</string>
+    <string name="mui_copy_several_hint">Velg gruppen, og huk så av kanalene</string>
+</resources>

@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">החלפת כתובות לאותה תיקייה משותפת.</string>
     <string name="iptv_network_location_home">מסך הבית</string>
     <string name="iptv_network_location_away">מרוחק</string>
+    <string name="iptv_network_auth_failed">שם משתמש או סיסמה שגויים ל-%1$s</string>
+    <string name="iptv_network_account_disabled">החשבון הזה כבוי ב-%1$s</string>
+    <string name="iptv_network_password_expired">הסיסמה של החשבון הזה פגה ב-%1$s</string>
+    <string name="iptv_network_no_share">אין תיקייה משותפת בשם \"%1$s\" ב-%2$s</string>
+    <string name="iptv_network_access_denied">לא ניתן לשמור בתיקייה הזו. שתפו אותה עם קריאה/כתיבה למשתמש הזה</string>
+    <string name="iptv_network_folder_not_found">התיקייה הזו לא קיימת ולא ניתן היה ליצור אותה</string>
+    <string name="iptv_network_disk_full">תיקיית הרשת מלאה</string>
+    <string name="iptv_network_smb_unsupported">%1$s לא מאפשר את זה. ודאו ששיתוף קבצים SMB 2 או 3 מופעל</string>
+    <string name="iptv_network_said_no">%1$s אמר לא (%2$s)</string>
+    <string name="iptv_network_host_not_found">לא ניתן היה למצוא את \"%1$s\". נסו את כתובת ה-IP של המחשב במקום (כמו 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">לא ניתן היה להגיע ל-%1$s. בדקו שהוא דולק, באותה רשת, וששיתוף הקבצים דולק</string>
+    <string name="iptv_network_timeout">%1$s לא ענה בזמן. בדקו שהוא ער ובאותה רשת</string>
+    <string name="iptv_network_smb1_only">%1$s מציע רק שיתוף קבצים ישן (SMB 1). הפעילו בו SMB 2 או 3</string>
+    <string name="iptv_network_failed">תיקיית הרשת לא פעלה (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">תיקיית הרשת לא פעלה</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" ב-%2$s אינה תיקייה משותפת</string>
+    <string name="iptv_network_test_save_failed">לא ניתן היה לשמור שם קובץ בדיקה במלואו</string>
 </resources>

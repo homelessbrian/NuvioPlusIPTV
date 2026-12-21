@@ -124,4 +124,6 @@
     <string name="home_rows_recordings_title">Posnetki</string>
     <string name="home_rows_pick_recordings_hint">Oddaje, ki ste jih posneli iz Live TV, najnovejše najprej</string>
     <string name="home_rows_options_saved_subtitle">Vrstica shranjenih</string>
+    <string name="home_rows_sports_live_title">V živo zdaj v Športu</string>
+    <string name="home_rows_started_at">Začelo se je %1$s</string>
 </resources>

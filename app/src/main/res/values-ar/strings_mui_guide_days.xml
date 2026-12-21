@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">أدوات الدليل</string>
+    <string name="mui_guide_previous_day">يوم الدليل السابق</string>
+    <string name="mui_guide_next_day">يوم الدليل التالي</string>
+    <string name="mui_guide_replay_unavailable">لا يمكن لهذه القناة إعادة تشغيل ذلك</string>
+    <string name="mui_shorter_recording">تسجيل أقصر</string>
+    <string name="mui_longer_recording">تسجيل أطول</string>
+</resources>

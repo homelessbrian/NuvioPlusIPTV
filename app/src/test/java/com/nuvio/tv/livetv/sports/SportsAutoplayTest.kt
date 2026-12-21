@@ -16,11 +16,13 @@ import org.robolectric.annotation.Config
 class SportsAutoplayTest {
     private fun match(key: String, score: Int = 100) = ChannelMatch(
         LiveChannel(key, key, key, key, null, null, null, "sports", "Sports", 1, "https://fixture.invalid/$key.ts"),
-        score, "", null, null, false,
+        score, MatchReason.Legacy(""), null, null, false,
     )
 
-    @Test fun legacySettingsDefaultToOffAndExplicitChoicesRoundTrip() {
+    @Test fun gamesStayOffUntilAModeIsPickedAndExplicitChoicesRoundTrip() {
         assertEquals(SportsAutoplayMode.OFF, SportsSettings.fromJson("{}").gameAutoplay)
+        val now = SportsSettings(gameAutoplayChoice = SportsAutoplayMode.IMMEDIATE)
+        assertEquals(SportsAutoplayMode.IMMEDIATE, SportsSettings.fromJson(now.toJson()).gameAutoplay)
         // Not picked yet: nothing saved, so sync never carries this TV's default to the phone.
         assertEquals(false, org.json.JSONObject(SportsSettings().toJson()).has("gameAutoplay"))
         assertEquals(3, SportsSettings.fromJson("""{"gameAutoplayChecks":100}""").gameAutoplayChecks)

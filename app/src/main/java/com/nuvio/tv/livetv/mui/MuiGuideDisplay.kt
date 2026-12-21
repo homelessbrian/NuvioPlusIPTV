@@ -1,0 +1,331 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+
+package com.nuvio.tv.livetv.mui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.model.GuideChannelFilters
+import com.nuvio.tv.livetv.model.GuideChannelLanguages
+import com.nuvio.tv.livetv.model.GuideListings
+import com.nuvio.tv.livetv.model.OpenGroup
+import com.nuvio.tv.livetv.ui.guideLanguageLabel
+import com.nuvio.tv.livetv.ui.guideListingsLabel
+import com.nuvio.tv.livetv.ui.BarPart
+import com.nuvio.tv.livetv.ui.GuideBackdrops
+import com.nuvio.tv.livetv.ui.GuideInfoPart
+import com.nuvio.tv.livetv.ui.LiveTvViewModel
+import kotlinx.coroutines.delay
+
+/** One switch (board 39–41): its name, an optional note under it, and a small switch in the accent colour when on. */
+@Composable
+private fun SwitchTile(label: String, note: String?, on: Boolean, modifier: Modifier, requester: FocusRequester? = null, onClick: () -> Unit) {
+    MuiFocusBox(modifier, shape = RoundedCornerShape(12.dp), scale = 1f, requester = requester, fill = Mui.Focus, onClick = onClick) { _ ->
+        Row(
+            Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Raised.copy(alpha = 0.7f)).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                MuiText(label, size = 14, weight = FontWeight.SemiBold)
+                if (note != null) MuiText(note, size = 12, color = Mui.Dim)
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.width(40.dp).height(22.dp).clip(RoundedCornerShape(50)).background(if (on) Mui.accent else Mui.Track)) {
+                Box(
+                    Modifier.padding(3.dp).size(16.dp).clip(CircleShape).background(if (on) Mui.onAccent else Mui.Text)
+                        .align(if (on) Alignment.CenterEnd else Alignment.CenterStart)
+                )
+            }
+        }
+    }
+}
+
+/** A tile that shows its current choice ("Guide ›"); OK steps to the next choice or opens what it names. */
+@Composable
+private fun ValueTile(label: String, value: String, modifier: Modifier, requester: FocusRequester? = null, note: String? = null, onClick: () -> Unit) {
+    MuiFocusBox(modifier, shape = RoundedCornerShape(12.dp), scale = 1f, requester = requester, fill = Mui.Focus, onClick = onClick) { _ ->
+        Row(
+            Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Raised.copy(alpha = 0.7f)).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                MuiText(label, size = 14, weight = FontWeight.SemiBold)
+                if (note != null) MuiText(note, size = 12, color = Mui.Dim)
+            }
+            MuiText("$value ›", size = 13, weight = FontWeight.Bold, color = Mui.Text.copy(alpha = 0.85f), modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+// Guide filter dropdown contributed by ghbarker (2026) for Nuvio + IPTV.
+// https://github.com/homelessbrian/NuvioPlusIPTV/pull/379
+@Composable
+private fun <T> FilterDropdown(
+    label: String,
+    selected: T,
+    choices: List<T>,
+    nameOf: @Composable (T) -> String,
+    modifier: Modifier,
+    onSelect: (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var restoreFocus by remember { mutableStateOf(false) }
+    var anchorWidth by remember { mutableIntStateOf(0) }
+    val anchor = remember { FocusRequester() }
+    val selectedItem = remember { FocusRequester() }
+    fun close() {
+        restoreFocus = true
+        expanded = false
+    }
+    LaunchedEffect(expanded) {
+        if (!expanded && restoreFocus) {
+            delay(100)
+            runCatching { anchor.requestFocus() }
+            restoreFocus = false
+        }
+    }
+    Box(modifier.onSizeChanged { anchorWidth = it.width }) {
+        ValueTile(label, nameOf(selected), Modifier.fillMaxWidth(), requester = anchor) { expanded = true }
+        val guideDensity = LocalDensity.current
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = ::close,
+            // Popup content can have a different density from the scaled TV guide.
+            // Keep the anchor width in pixels and use the guide scale for each option.
+            modifier = Modifier.layout { measurable, constraints ->
+                val width = anchorWidth.coerceIn(constraints.minWidth, constraints.maxWidth)
+                val child = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                layout(width, child.height) { child.placeRelative(0, 0) }
+            }.heightIn(max = 300.dp),
+            containerColor = Mui.Card,
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            LaunchedEffect(Unit) {
+                repeat(4) {
+                    withFrameNanos { }
+                    if (runCatching { selectedItem.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+                }
+            }
+            androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides guideDensity) {
+                choices.forEach { choice ->
+                    val checked = choice == selected
+                    MuiFocusBox(
+                        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 3.dp).height(42.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        scale = 1f,
+                        requester = selectedItem.takeIf { checked },
+                        fill = Mui.Focus,
+                        onClick = { onSelect(choice); close() },
+                    ) {
+                        Row(
+                            Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            MuiText(nameOf(choice), size = 15, maxLines = 1, modifier = Modifier.weight(1f))
+                            if (checked) MuiText("✓", size = 15, color = Mui.accent)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Heading(text: String, note: String? = null) {
+    Row(Modifier.padding(start = 2.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        MuiText(text.uppercase(), size = 12, weight = FontWeight.Bold, color = Mui.Dim)
+        if (note != null) MuiText(" · $note", size = 12, color = Mui.Dim.copy(alpha = 0.8f))
+    }
+}
+
+@Composable
+private fun Two(a: @Composable (Modifier) -> Unit, b: (@Composable (Modifier) -> Unit)? = null) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        a(Modifier.weight(1f))
+        if (b != null) b(Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+    }
+}
+
+/** Which page of the Live TV display panel is shown. */
+internal enum class MuiDisplayTab { GROUPS, GUIDE, LOOK }
+
+/**
+ * "Live TV display" (boards 39–41): replaces Guide display, opened from the ⚙ menu on both tabs. Three pages:
+ * Groups & channels, Guide, Look & filters, with "Open Live TV on" and "Open on group" at the top of the first two.
+ * Every switch writes the Live TV setting that already exists (same saved value, synced, shared with the classic
+ * look and Settings › Live TV), so the two looks always agree. Changes show behind the panel straight away.
+ */
+@Composable
+internal fun MuiGuideDisplayPanel(
+    vm: LiveTvViewModel,
+    onClose: () -> Unit,
+    onSettings: () -> Unit = {},
+    startTab: MuiDisplayTab = MuiDisplayTab.GUIDE,
+) {
+    val settings by vm.settings.collectAsState()
+    val hidden = BarPart.parse(settings.guideInfoHidden)
+    var tab by remember { mutableStateOf(startTab) }
+    // A page inside a page: Built-in groups, Info panel parts. Back goes up to the page first.
+    var sub by remember { mutableStateOf<String?>(null) }
+    val first = remember { FocusRequester() }
+    val tabReqs = remember { MuiDisplayTab.entries.associateWith { FocusRequester() } }
+    LaunchedEffect(Unit) { muiTakeFocus(tabReqs[tab]) }
+    LaunchedEffect(sub) { if (sub != null) muiTakeFocus(first) }
+    fun flip(key: String) = vm.updateSettings {
+        val cur = BarPart.parse(it.guideInfoHidden)
+        it.copy(guideInfoHidden = BarPart.join(if (key in cur) cur - key else cur + key))
+    }
+    val on = stringResource(R.string.mui_disp_on)
+    val off = stringResource(R.string.mui_disp_off)
+    MuiSidePanel(
+        title = stringResource(R.string.mui_disp_title), subtitle = stringResource(R.string.mui_disp_subtitle),
+        onClose = { if (sub != null) sub = null else onClose() }, width = 620.dp,
+    ) {
+        when (sub) {
+            "builtin" -> {
+                Heading(stringResource(R.string.mui_disp_builtin))
+                Two({ m -> SwitchTile(stringResource(R.string.iptv_settings_favorites), null, settings.showFavoritesGroup, m, requester = first) { vm.updateSettings { it.copy(showFavoritesGroup = !it.showFavoritesGroup) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_recents), null, settings.showRecentGroup, m) { vm.updateSettings { it.copy(showRecentGroup = !it.showRecentGroup) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_all_channels), null, settings.showAllChannelsGroup, m) { vm.updateSettings { it.copy(showAllChannelsGroup = !it.showAllChannelsGroup) } } })
+                return@MuiSidePanel
+            }
+            "parts" -> {
+                Heading(stringResource(R.string.mui_disp_parts))
+                @Composable
+                fun part(m: Modifier, key: String, title: String, note: String? = null, req: FocusRequester? = null) =
+                    SwitchTile(title, note, key !in hidden, m, requester = req) { flip(key) }
+                Two({ m -> part(m, GuideInfoPart.CHANNEL, stringResource(R.string.mui_disp_part_channel), req = first) }, { m -> part(m, GuideInfoPart.TAGS, stringResource(R.string.mui_disp_part_tags), stringResource(R.string.mui_disp_part_tags_note)) })
+                Two({ m -> part(m, GuideInfoPart.TITLE, stringResource(R.string.mui_disp_part_title)) }, { m -> part(m, GuideInfoPart.TIME, stringResource(R.string.mui_disp_part_time)) })
+                Two({ m -> part(m, GuideInfoPart.LEFT, stringResource(R.string.mui_disp_part_left)) }, { m -> part(m, GuideInfoPart.CATEGORY, stringResource(R.string.mui_disp_part_category)) })
+                Two({ m -> part(m, GuideInfoPart.PROGRESS, stringResource(R.string.mui_disp_part_progress)) }, { m -> part(m, GuideInfoPart.DESCRIPTION, stringResource(R.string.mui_disp_part_description)) })
+                return@MuiSidePanel
+            }
+        }
+        // ---- the three pages
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 10.dp)) {
+            listOf(
+                MuiDisplayTab.GROUPS to stringResource(R.string.mui_disp_tab_groups),
+                MuiDisplayTab.GUIDE to stringResource(R.string.mui_guide),
+                MuiDisplayTab.LOOK to stringResource(R.string.mui_disp_tab_look),
+            ).forEach { (t, label) ->
+                MuiPill(label, selected = tab == t, requester = tabReqs[t], height = 36.dp, off = Mui.Raised, onClick = { tab = t })
+            }
+        }
+        if (tab != MuiDisplayTab.LOOK) {
+            val openTab = when (settings.openLiveTvTab) { "channels" -> stringResource(R.string.mui_channels); "last" -> stringResource(R.string.mui_set_open_tab_last); else -> stringResource(R.string.mui_guide) }
+            val openGroup = when (settings.openGroup) {
+                OpenGroup.LAST -> stringResource(R.string.iptv_settings_open_group_last)
+                OpenGroup.FAVORITES -> stringResource(R.string.iptv_settings_favorites)
+                OpenGroup.DEFAULT -> stringResource(R.string.iptv_settings_open_group_default)
+            }
+            Two({ m -> ValueTile(stringResource(R.string.mui_set_open_tab), openTab, m) {
+                    vm.updateSettings { it.copy(openLiveTvTab = com.nuvio.tv.livetv.modern.modernNext(it.openLiveTvTab, listOf("guide", "channels", "last"))) }
+                } },
+                { m -> ValueTile(stringResource(R.string.mui_disp_open_group), openGroup, m) {
+                    vm.updateSettings {
+                        val all = OpenGroup.entries
+                        val next = all[(all.indexOf(it.openGroup) + 1) % all.size]
+                        it.copy(openGroup = next, rememberLastGroup = next == OpenGroup.LAST)
+                    }
+                } })
+        }
+        when (tab) {
+            MuiDisplayTab.GROUPS -> {
+                Heading(stringResource(R.string.mui_disp_group_list), stringResource(R.string.mui_disp_both_tabs))
+                Two({ m -> SwitchTile(stringResource(R.string.mui_set_group_icons), stringResource(R.string.mui_disp_group_icons_note), settings.groupIcons, m) { vm.updateSettings { it.copy(groupIcons = !it.groupIcons) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_counts), stringResource(R.string.mui_disp_counts_note), settings.showGroupCounts, m) { vm.updateSettings { it.copy(showGroupCounts = !it.showGroupCounts) } } })
+                val builtIns = listOfNotNull(
+                    stringResource(R.string.iptv_settings_favorites).takeIf { settings.showFavoritesGroup },
+                    stringResource(R.string.mui_recents).takeIf { settings.showRecentGroup },
+                    stringResource(R.string.mui_disp_all_short).takeIf { settings.showAllChannelsGroup },
+                ).joinToString(", ").ifEmpty { off }
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_by_playlist), stringResource(R.string.mui_disp_by_playlist_note), settings.groupPlaylistHeadings, m) { vm.updateSettings { it.copy(groupPlaylistHeadings = !it.groupPlaylistHeadings) } } },
+                    { m -> ValueTile(stringResource(R.string.mui_disp_builtin), builtIns, m) { sub = "builtin" } })
+                Heading(stringResource(R.string.mui_disp_channel_rows), stringResource(R.string.mui_disp_both_tabs))
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_numbers), null, settings.showChannelNumbers, m) { vm.updateSettings { it.copy(showChannelNumbers = !it.showChannelNumbers) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_sequential), stringResource(R.string.mui_disp_sequential_note), settings.sequentialNumbers, m) { vm.updateSettings { it.copy(sequentialNumbers = !it.sequentialNumbers) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_logos), null, settings.showChannelLogos, m) { vm.updateSettings { it.copy(showChannelLogos = !it.showChannelLogos) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_names), stringResource(R.string.mui_disp_names_note), settings.showChannelNames, m) { vm.updateSettings { it.copy(showChannelNames = !it.showChannelNames) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_two_line), stringResource(R.string.mui_disp_two_line_note), settings.twoLineChannelNames, m) { vm.updateSettings { it.copy(twoLineChannelNames = !it.twoLineChannelNames) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_quality), stringResource(R.string.mui_disp_quality_note), settings.showQualityBadges, m) { vm.updateSettings { it.copy(showQualityBadges = !it.showQualityBadges) } } })
+            }
+            MuiDisplayTab.GUIDE -> {
+                Heading(stringResource(R.string.mui_disp_info_panel))
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_show_info), stringResource(R.string.mui_disp_show_info_note), settings.showProgramDetails, m) { vm.updateSettings { it.copy(showProgramDetails = !it.showProgramDetails) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_artwork), stringResource(R.string.mui_disp_artwork_note), BarPart.POSTER !in hidden, m) { flip(BarPart.POSTER) } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_24h), null, settings.use24HourClock, m) { vm.updateSettings { it.copy(use24HourClock = !it.use24HourClock) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_poster), stringResource(R.string.mui_disp_poster_note), settings.showPosters, m) { vm.updateSettings { it.copy(showPosters = !it.showPosters) } } })
+                val shownParts = listOf(GuideInfoPart.CHANNEL, GuideInfoPart.TAGS, GuideInfoPart.TITLE, GuideInfoPart.TIME, GuideInfoPart.LEFT,
+                    GuideInfoPart.CATEGORY, GuideInfoPart.PROGRESS, GuideInfoPart.DESCRIPTION).count { it !in hidden }
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_smaller_top), stringResource(R.string.mui_disp_smaller_top_note), settings.smallHeader, m) { vm.updateSettings { it.copy(smallHeader = !it.smallHeader) } } },
+                    { m -> ValueTile(stringResource(R.string.mui_disp_parts), if (shownParts == 8) stringResource(R.string.mui_disp_all_8) else "$shownParts / 8", m) { sub = "parts" } })
+                Heading(stringResource(R.string.mui_disp_layout))
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_preview), stringResource(R.string.mui_disp_preview_note), settings.showPreview, m) { vm.updateSettings { it.copy(showPreview = !it.showPreview) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_detailed), stringResource(R.string.mui_disp_detailed_note), settings.detailedGuideRows, m) { vm.updateSettings { it.copy(detailedGuideRows = !it.detailedGuideRows) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_episodes), "S2 E5", settings.showEpisodeNumbers, m) { vm.updateSettings { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_playlist_name), null, settings.showPlaylistInInfo, m) { vm.updateSettings { it.copy(showPlaylistInInfo = !it.showPlaylistInInfo) } } })
+            }
+            MuiDisplayTab.LOOK -> {
+                Heading(stringResource(R.string.mui_disp_look), stringResource(R.string.mui_disp_both_tabs))
+                // No Darkness tile: the Modern guide always uses the open look.
+                Two({ m -> ValueTile(stringResource(R.string.mui_disp_background), stringResource(GuideBackdrops.label(settings.guideBackdrop)), m) {
+                        vm.updateSettings { it.copy(guideBackdrop = GuideBackdrops.next(it.guideBackdrop)) }
+                    } })
+                // Channel filters: the same choices and saved settings as the classic ⚙ menu.
+                val session = vm.guideFilterSession
+                val filters by session.selection.collectAsState()
+                val languages by session.languages.collectAsState()
+                val choices = listOf("", GuideChannelLanguages.UNKNOWN) + (languages + filters.language)
+                    .filter { it.isNotEmpty() && it != GuideChannelLanguages.UNKNOWN }
+                    .sortedBy { java.util.Locale.forLanguageTag(it).displayLanguage }
+                Heading(stringResource(R.string.livetv_guide_filters), stringResource(R.string.mui_disp_both_tabs))
+                Two({ m -> FilterDropdown(stringResource(R.string.livetv_guide_filter_language), filters.language, choices, { guideLanguageLabel(it) }, m) { choice ->
+                        session.update { it.copy(language = choice) }
+                    } },
+                    { m -> FilterDropdown(stringResource(R.string.livetv_guide_filter_listings), filters.listings, GuideListings.entries, { guideListingsLabel(it) }, m) { choice ->
+                        session.update { it.copy(listings = choice) }
+                    } })
+                Two({ m -> SwitchTile(stringResource(R.string.livetv_guide_filter_include_unknown), stringResource(R.string.mui_disp_unknown_note), filters.includeUnknown, m) {
+                        session.update { it.copy(includeUnknown = !it.includeUnknown) }
+                    } },
+                    { m -> ValueTile(stringResource(R.string.livetv_guide_filter_clear), if (filters.active) on else "", m) { session.update { GuideChannelFilters() } } })
+                Spacer(Modifier.height(6.dp))
+                ValueTile(stringResource(R.string.iptv_settings_guide_display_all_live_tv_settings), "", Modifier.fillMaxWidth()) { onClose(); onSettings() }
+            }
+        }
+    }
+}

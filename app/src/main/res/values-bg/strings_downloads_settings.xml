@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Изтегляния</string>
+    <string name="dls_subtitle">Къде се запазва всяко изтегляне и в какво качество</string>
+    <string name="dls_where">Къде се запазват</string>
+    <string name="dls_movies">Филми и сериали</string>
+    <string name="dls_movies_hint">По заявка, добавки и debrid</string>
+    <string name="dls_videos">Видеа от NuTube</string>
+    <string name="dls_videos_hint">Като Филми и сериали, освен ако не изберете папка</string>
+    <string name="dls_music_hint">Всеки албум има своя папка: Изпълнител - Албум</string>
+    <string name="dls_not_chosen">Още не е избрано</string>
+    <string name="dls_quality">Качество</string>
+    <string name="dls_video_quality">Качество на видеата от NuTube</string>
+    <string name="dls_video_quality_hint">„Питай всеки път“ показва размерите преди запазване</string>
+    <string name="dls_ask">Питай всеки път</string>
+    <string name="dls_up_to">До %dp</string>
+    <string name="dls_song_quality">Качество на песните</string>
+    <string name="dls_song_quality_hint">По-високото заема повече място · за нови изтегляния</string>
+    <string name="dls_song_low">Ниско · около 96 kbps</string>
+    <string name="dls_song_medium">Средно · около 192 kbps</string>
+    <string name="dls_song_high">Високо · най-доброто налично</string>
+    <string name="dls_backup">Резервно копие</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Качване на изтеглените песни от Музика › Локални</string>
+</resources>

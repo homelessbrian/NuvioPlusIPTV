@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Hierna</string>
+    <string name="mpb_go_live">Naar live</string>
+    <string name="mpb_play">Afspelen</string>
+    <string name="mpb_pause">Pauze</string>
+    <string name="mpb_game">Wedstrijd</string>
+    <string name="mpb_pin">Score vastzetten</string>
+    <string name="mpb_remind">Herinner me</string>
+    <string name="mpb_backups">Reserves</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">Meer</string>
+    <string name="mpb_down_for_quick_channels">Omlaag voor Snelle kanalen</string>
+    <string name="mpb_behind_live" formatted="true">%1$s achter op live</string>
+    <string name="mpb_seek_hint">Links / Rechts om te verplaatsen · OK om te springen · Terug om te blijven</string>
+    <string name="mpb_live">Live</string>
+    <string name="mpb_up_to_seek">Omhoog om te spoelen</string>
+    <string name="mpb_paused">Gepauzeerd</string>
+    <string name="mpb_channels">Zenders</string>
+    <string name="mpb_tv_guide">Tv-gids</string>
+    <string name="mpb_favorite">Favoriet</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Opnemen</string>
+    <string name="mpb_recording">Neemt op</string>
+    <string name="mpb_audio_sync">Audiosynchronisatie</string>
+    <string name="mpb_auto">Automatisch</string>
+    <string name="mpb_bar_darkness">Donkerte van de balk</string>
+    <string name="mpb_clear">Wissen</string>
+    <string name="mpb_earlier">Eerder</string>
+    <string name="mpb_favorite_saved">In favorieten</string>
+    <string name="mpb_find_in_nuvio">Zoeken in Nuvio</string>
+    <string name="mpb_hide_channel">Zender verbergen</string>
+    <string name="mpb_info_bar_stays">Infobalk blijft</string>
+    <string name="mpb_later">Later</string>
+    <string name="mpb_min_left" formatted="true">Nog %1$d min</string>
+    <string name="mpb_no_channels">Hier staan nog geen zenders</string>
+    <string name="mpb_off">Uit</string>
+    <string name="mpb_on">Aan</string>
+    <string name="mpb_on_now">Nu</string>
+    <string name="mpb_play_bar">Afspeelbalk</string>
+    <string name="mpb_play_bar_layout">Indeling afspeelbalk</string>
+    <string name="mpb_playing">Speelt af</string>
+    <string name="mpb_previous">Vorige</string>
+    <string name="mpb_quality">Kwaliteit</string>
+    <string name="mpb_quick_channels">Snelle kanalen</string>
+    <string name="mpb_record_until">Opnemen tot</string>
+    <string name="mpb_reload">Opnieuw laden</string>
+    <string name="mpb_screen_size">Beeldformaat</string>
+    <string name="mpb_settings">Instellingen</string>
+    <string name="mpb_sleep_timer">Slaaptimer</string>
+    <string name="mpb_stop_recording">Opname stoppen</string>
+    <string name="mpb_stream_info">Streaminfo</string>
+    <string name="mpb_subtitle_style">Ondertitelstijl</string>
+    <string name="mpb_subtitles">Ondertitels</string>
+    <string name="mpb_this_channel">Deze zender</string>
+</resources>

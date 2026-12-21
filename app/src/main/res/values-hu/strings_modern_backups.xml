@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Úgy csoportosítva, ahogy a(z) %1$s részben beállítottad</string>
+    <string name="mbk_edit_order">Sorrend szerkesztése</string>
+    <string name="mbk_playing_now">Most játszik</string>
+</resources>

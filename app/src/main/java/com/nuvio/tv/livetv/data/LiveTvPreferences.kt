@@ -11,11 +11,16 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.matchFrameRate
 import com.nuvio.tv.livetv.model.CustomGroup
 import com.nuvio.tv.livetv.model.EpgSource
+import com.nuvio.tv.livetv.model.GuideChannelFilters
+import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -43,6 +48,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -66,6 +72,15 @@ class LiveTvPreferences @Inject internal constructor(
     // A provider edit/restore and publication of its staged imports are ordered together.
     // Unrelated playback/display preferences do not wait for a catalogue import.
     private val sourceMutations = Mutex()
+
+    // An Xtream response can arrive after an edit, removal or restore using the same id.
+    // Hold the same lock as updatePlaylists/importFromSync only for local publication.
+    internal suspend fun publishXtreamArchive(source: PlaylistSource, publish: () -> Unit): Boolean =
+        sourceMutations.withLock {
+            if (!source.isXtream || !source.liveEnabled || source !in currentPlaylists()) return@withLock false
+            publish()
+            true
+        }
 
     suspend fun <T> withCurrentPlaylist(source: PlaylistSource, publish: () -> T): T = sourceMutations.withLock {
         val latest = currentPlaylists().firstOrNull { it.id == source.id }
@@ -102,10 +117,15 @@ class LiveTvPreferences @Inject internal constructor(
         val showImportProgress = booleanPreferencesKey("show_import_progress")
         val showNames = booleanPreferencesKey("show_channel_names")
         val twoLineNames = booleanPreferencesKey("two_line_channel_names")
+        val detailedRows = booleanPreferencesKey("detailed_guide_rows")
         val showNumbers = booleanPreferencesKey("show_channel_numbers")
         val markPlaying = booleanPreferencesKey("mark_playing_channel")
         val showLogos = booleanPreferencesKey("show_channel_logos")
         val showPreview = booleanPreferencesKey("show_preview")
+        val keepLiveOnHome = booleanPreferencesKey("keep_live_on_home")
+        val previewHomeChannels = booleanPreferencesKey("preview_home_channels")
+        val muteHomePreview = booleanPreferencesKey("mute_home_preview")
+        val homePreviewMinutes = intPreferencesKey("home_preview_minutes")
         val showDetails = booleanPreferencesKey("show_program_details")
         val showFavGroup = booleanPreferencesKey("show_favorites_group")
         val showRecentGroup = booleanPreferencesKey("show_recent_group")
@@ -142,6 +162,8 @@ class LiveTvPreferences @Inject internal constructor(
         val showAllGroup = booleanPreferencesKey("show_all_group")
         val resumeInPreview = booleanPreferencesKey("resume_in_preview")
         val showGroupCounts = booleanPreferencesKey("show_group_counts")
+        val groupIcons = booleanPreferencesKey("group_icons")
+        val openLiveTvTab = stringPreferencesKey("open_live_tv_tab")
         val smallHeader = booleanPreferencesKey("small_header")
         val aspectMode = stringPreferencesKey("aspect_mode")
         val groupDuplicateChannels = booleanPreferencesKey("group_duplicate_channels")
@@ -174,6 +196,10 @@ class LiveTvPreferences @Inject internal constructor(
         val sideMenuOrder = stringPreferencesKey("side_menu_order")
         val sideMenuHidden = stringPreferencesKey("side_menu_hidden")
         val calendarInMenu = booleanPreferencesKey("calendar_in_menu")
+        val videosEnabled = booleanPreferencesKey("videos_enabled")
+        val musicEnabled = booleanPreferencesKey("music_enabled")
+        val musicWhileBrowsing = booleanPreferencesKey("music_while_browsing")
+        val musicBackgroundPlay = booleanPreferencesKey("music_background_play")
         val sideMenuLine = booleanPreferencesKey("side_menu_line")
         val sideMenuFit = booleanPreferencesKey("side_menu_fit")
         val calendarUpcomingRow = booleanPreferencesKey("calendar_upcoming_row")
@@ -201,6 +227,9 @@ class LiveTvPreferences @Inject internal constructor(
         val searchOrder = stringPreferencesKey("search_order")
         val searchPreview = booleanPreferencesKey("search_preview")
         val searchResultsView = stringPreferencesKey("search_results_view")
+        val searchStartGuide = stringPreferencesKey("search_start_guide")
+        val searchStartOnDemand = stringPreferencesKey("search_start_ondemand")
+        val searchEverythingCatalog = stringPreferencesKey("search_everything_catalog")
         val onDemandAddonPosters = booleanPreferencesKey("on_demand_addon_posters")
         val groupPlaylistHeadings = booleanPreferencesKey("group_playlist_headings")
         /** This TV has had Group by Playlist turned on once (per TV, never synced). */
@@ -211,11 +240,18 @@ class LiveTvPreferences @Inject internal constructor(
         val removedSources = stringSetPreferencesKey("removed_sources")
         val nameRemovals = stringPreferencesKey("name_removals")
         val cleanGroupNames = booleanPreferencesKey("clean_group_names")
+        val cleanChannelNames = booleanPreferencesKey("clean_channel_names")
         val cleanVodGroupNames = booleanPreferencesKey("clean_vod_group_names")
         val developerTools = booleanPreferencesKey("developer_tools")
         val browseByChannelName = booleanPreferencesKey("browse_by_channel_name")
         val showPlaylistInInfo = booleanPreferencesKey("show_playlist_in_info")
         val showNowLine = booleanPreferencesKey("show_now_line")
+        val modernInterface = booleanPreferencesKey("modern_interface")
+        val modernMotion = stringPreferencesKey("modern_motion")
+        val modernCardGradient = booleanPreferencesKey("modern_card_gradient")
+        val modernFullBar = stringPreferencesKey("modern_full_bar")
+        val modernFlags = booleanPreferencesKey("modern_flags")
+        val modernSize = stringPreferencesKey("modern_size")
         val audioPassthrough = booleanPreferencesKey("audio_passthrough")
         val showPosters = booleanPreferencesKey("show_posters")
         val vodMergeDuplicates = booleanPreferencesKey("vod_merge_duplicates")
@@ -341,6 +377,8 @@ class LiveTvPreferences @Inject internal constructor(
     // names with "_p<id>" on the end, the same way Nuvio names its own per-profile files.
 
     internal val currentProfile: Int get() = profileManager.activeProfileId.value
+    internal val activeProfileId get() = profileManager.activeProfileId
+    internal val activeProfileReady get() = profileManager.activeProfileReady
 
     private val personalStringKeys: List<Preferences.Key<String>> = listOf(
         Keys.favorites, Keys.recent, Keys.recentGroups, Keys.lastChannel, Keys.previousChannel, Keys.lastGroup,
@@ -359,8 +397,11 @@ class LiveTvPreferences @Inject internal constructor(
      */
     private val menuBoolKeys: List<Preferences.Key<Boolean>> = listOf(
         Keys.showInSidebar, Keys.onDemandEnabled, Keys.onDemandInSidebar, Keys.recordingsInSidebar,
-        Keys.calendarInMenu, Keys.sideMenuLine, Keys.sideMenuFit
+        Keys.calendarInMenu, Keys.sideMenuLine, Keys.sideMenuFit,
+        Keys.videosEnabled, Keys.musicEnabled, Keys.musicWhileBrowsing, Keys.musicBackgroundPlay
     )
+    // A newly created profile must opt in, even if the first profile uses these pages.
+    private val optInPages = setOf(Keys.videosEnabled, Keys.musicEnabled)
     private val menuStringKeys: List<Preferences.Key<String>> = listOf(
         Keys.sideMenuOrder, Keys.openOn, Keys.sideMenuHidden
     )
@@ -479,7 +520,7 @@ class LiveTvPreferences @Inject internal constructor(
             // Menu & Features choices became per-profile later: profiles set up before that still
             // start from today's shared menu, so nobody's menu changes on update.
             if (p[menuSeededKey(id)] != true) {
-                menuBoolKeys.forEach { k -> if (p[own(k, id)] == null) p[k]?.let { p[own(k, id)] = it } }
+                menuBoolKeys.filterNot { it in optInPages }.forEach { k -> if (p[own(k, id)] == null) p[k]?.let { p[own(k, id)] = it } }
                 menuStringKeys.forEach { k -> if (p[own(k, id)] == null) p[k]?.let { p[own(k, id)] = it } }
                 if (p[own(Keys.sportsInSidebar, id)] == null) p[own(Keys.sportsInSidebar, id)] = sportsFlagFromJson(p[Keys.sports])
                 p[menuSeededKey(id)] = true
@@ -529,6 +570,10 @@ class LiveTvPreferences @Inject internal constructor(
         p[own(Keys.onDemandInSidebar, to)] = menuSrc.onDemandInSidebar
         p[own(Keys.recordingsInSidebar, to)] = menuSrc.recordingsInSidebar
         p[own(Keys.calendarInMenu, to)] = menuSrc.calendarInMenu
+        p[own(Keys.videosEnabled, to)] = menuSrc.videosEnabled
+        p[own(Keys.musicEnabled, to)] = menuSrc.musicEnabled
+        p[own(Keys.musicWhileBrowsing, to)] = menuSrc.musicWhileBrowsing
+        p[own(Keys.musicBackgroundPlay, to)] = menuSrc.musicBackgroundPlay
         p[own(Keys.sideMenuLine, to)] = menuSrc.sideMenuLine
         p[own(Keys.sideMenuFit, to)] = menuSrc.sideMenuFit
         p[own(Keys.sideMenuOrder, to)] = menuSrc.sideMenuOrder
@@ -748,7 +793,11 @@ class LiveTvPreferences @Inject internal constructor(
         val g = groupsOf(p)
         var m: MutablePreferences? = null
         fun mut(): MutablePreferences = m ?: p.toMutablePreferences().also { m = it }
-        menuBoolKeys.forEach { k -> p[my(k, id, g)]?.let { mut()[k] = it } }
+        menuBoolKeys.forEach { k ->
+            val value = p[my(k, id, g)]
+            if (value != null) mut()[k] = value
+            else if (k in optInPages && p[k] == true) mut()[k] = false
+        }
         menuStringKeys.forEach { k -> p[my(k, id, g)]?.let { mut()[k] = it } }
         return m ?: p
     }
@@ -756,6 +805,8 @@ class LiveTvPreferences @Inject internal constructor(
     val settings: Flow<LiveTvSettings> = kotlinx.coroutines.flow.combine(store.data, profileManager.activeProfileId) { p0, id ->
         settingsMemo.get(p0, null, id) { buildSettings(withMyMenu(p0, id)) }
     }.distinctUntilChanged()
+        // The Modern screens paint the picked background colour (Live TV display › Background) without each reading settings.
+        .onEach { com.nuvio.tv.livetv.mui.Mui.backdrop = it.guideBackdrop; com.nuvio.tv.livetv.mui.Mui.use24h = it.use24HourClock }
 
     private fun buildSettings(p: Preferences): LiveTvSettings {
         val d = LiveTvSettings()
@@ -763,10 +814,15 @@ class LiveTvPreferences @Inject internal constructor(
             showInSidebar = p[Keys.showInSidebar] ?: d.showInSidebar,
             showChannelNames = p[Keys.showNames] ?: d.showChannelNames,
             twoLineChannelNames = p[Keys.twoLineNames] ?: d.twoLineChannelNames,
+            detailedGuideRows = p[Keys.detailedRows] ?: d.detailedGuideRows,
             showChannelNumbers = p[Keys.showNumbers] ?: d.showChannelNumbers,
             markPlayingChannel = p[Keys.markPlaying] ?: d.markPlayingChannel,
             showChannelLogos = p[Keys.showLogos] ?: d.showChannelLogos,
             showPreview = p[Keys.showPreview] ?: d.showPreview,
+            keepLiveOnHome = p[Keys.keepLiveOnHome] ?: d.keepLiveOnHome,
+            previewHomeChannels = p[Keys.previewHomeChannels] ?: d.previewHomeChannels,
+            muteHomePreview = p[Keys.muteHomePreview] ?: d.muteHomePreview,
+            homePreviewMinutes = p[Keys.homePreviewMinutes] ?: d.homePreviewMinutes,
             showProgramDetails = p[Keys.showDetails] ?: d.showProgramDetails,
             showFavoritesGroup = p[Keys.showFavGroup] ?: d.showFavoritesGroup,
             showRecentGroup = p[Keys.showRecentGroup] ?: d.showRecentGroup,
@@ -805,6 +861,8 @@ class LiveTvPreferences @Inject internal constructor(
             showAllChannelsGroup = p[Keys.showAllGroup] ?: d.showAllChannelsGroup,
             resumeLastInPreview = p[Keys.resumeInPreview] ?: d.resumeLastInPreview,
             showGroupCounts = p[Keys.showGroupCounts] ?: d.showGroupCounts,
+            groupIcons = p[Keys.groupIcons] ?: d.groupIcons,
+            openLiveTvTab = p[Keys.openLiveTvTab] ?: d.openLiveTvTab,
             smallHeader = p[Keys.smallHeader] ?: d.smallHeader,
             aspectMode = p[Keys.aspectMode] ?: d.aspectMode,
             groupDuplicateChannels = p[Keys.groupDuplicateChannels] ?: d.groupDuplicateChannels,
@@ -836,6 +894,10 @@ class LiveTvPreferences @Inject internal constructor(
             sideMenuOrder = p[Keys.sideMenuOrder] ?: d.sideMenuOrder,
             sideMenuHidden = p[Keys.sideMenuHidden] ?: d.sideMenuHidden,
             calendarInMenu = p[Keys.calendarInMenu] ?: d.calendarInMenu,
+            videosEnabled = p[Keys.videosEnabled] ?: d.videosEnabled,
+            musicEnabled = p[Keys.musicEnabled] ?: d.musicEnabled,
+            musicWhileBrowsing = p[Keys.musicWhileBrowsing] ?: d.musicWhileBrowsing,
+            musicBackgroundPlay = p[Keys.musicBackgroundPlay] ?: d.musicBackgroundPlay,
             sideMenuLine = p[Keys.sideMenuLine] ?: d.sideMenuLine,
             sideMenuFit = p[Keys.sideMenuFit] ?: d.sideMenuFit,
             calendarUpcomingRow = p[Keys.calendarUpcomingRow] ?: d.calendarUpcomingRow,
@@ -854,15 +916,32 @@ class LiveTvPreferences @Inject internal constructor(
             searchOrder = p[Keys.searchOrder] ?: d.searchOrder,
             searchPreview = p[Keys.searchPreview] ?: d.searchPreview,
             searchResultsView = p[Keys.searchResultsView] ?: d.searchResultsView,
+            searchStartGuide = p[Keys.searchStartGuide] ?: d.searchStartGuide,
+            searchStartOnDemand = p[Keys.searchStartOnDemand] ?: d.searchStartOnDemand,
+            searchEverythingCatalog = p[Keys.searchEverythingCatalog] ?: d.searchEverythingCatalog,
             onDemandAddonPosters = p[Keys.onDemandAddonPosters] ?: d.onDemandAddonPosters,
             groupPlaylistHeadings = p[Keys.groupPlaylistHeadings] ?: d.groupPlaylistHeadings,
             nameRemovals = p[Keys.nameRemovals] ?: d.nameRemovals,
             cleanGroupNames = p[Keys.cleanGroupNames] ?: d.cleanGroupNames,
+            cleanChannelNames = p[Keys.cleanChannelNames] ?: d.cleanChannelNames,
             cleanVodGroupNames = p[Keys.cleanVodGroupNames] ?: d.cleanVodGroupNames,
             developerTools = p[Keys.developerTools] ?: d.developerTools,
             browseByChannelName = p[Keys.browseByChannelName] ?: d.browseByChannelName,
             showPlaylistInInfo = p[Keys.showPlaylistInInfo] ?: d.showPlaylistInInfo,
             showNowLine = p[Keys.showNowLine] ?: d.showNowLine,
+            modernInterface = p[Keys.modernInterface] ?: d.modernInterface,
+            modernMotion = p[Keys.modernMotion] ?: d.modernMotion,
+            modernCardGradient = p[Keys.modernCardGradient] ?: d.modernCardGradient,
+            modernFullBar = p[Keys.modernFullBar] ?: d.modernFullBar,
+            modernFlags = p[Keys.modernFlags] ?: d.modernFlags,
+            // Guide Size was replaced by Interface size: a TV that never picked an Interface size
+            // keeps the size it had picked for the guide.
+            modernSize = p[Keys.modernSize] ?: when (p[Keys.guideSize]?.ifBlank { null } ?: if (p[Keys.compactRows] == true) "COMPACT" else "") {
+                "COMPACT" -> "compact"
+                "LARGE" -> "large"
+                "XLARGE" -> "xlarge"
+                else -> d.modernSize
+            },
             audioPassthrough = p[Keys.audioPassthrough] ?: d.audioPassthrough,
             showPosters = p[Keys.showPosters] ?: d.showPosters,
             vodMergeDuplicates = p[Keys.vodMergeDuplicates] ?: d.vodMergeDuplicates,
@@ -990,7 +1069,8 @@ class LiveTvPreferences @Inject internal constructor(
             recentGroups = decodeStringMap(p[Keys.recentGroups]),
             lastChannelKey = p[Keys.lastChannel],
             previousChannelKey = p[Keys.previousChannel],
-            lastGroupId = p[Keys.lastGroup],
+            // Older versions could remember Search without its query. Use the normal opening group instead.
+            lastGroupId = p[Keys.lastGroup]?.takeUnless { it == ChannelGroup.SEARCH },
             channelNames = decodeStringMap(p[Keys.channelNames]),
             channelLogos = decodeStringMap(p[Keys.channelLogos]),
             channelNumbers = decodeStringMap(p[Keys.channelNumbers]).mapNotNull { (k, v) -> v.toIntOrNull()?.let { k to it } }.toMap(),
@@ -1159,10 +1239,28 @@ class LiveTvPreferences @Inject internal constructor(
 
     // ---------- settings ----------
 
+    internal val guideChannelFilters = store.data.map { readGuideChannelFilters(it) }.distinctUntilChanged()
+
+    internal suspend fun editGuideChannelFilters(transform: (GuideChannelFilters) -> GuideChannelFilters) {
+        store.edit { values ->
+            val before = readGuideChannelFilters(values)
+            val after = transform(before)
+            if (after.language != before.language) values[Keys.guideFilterLanguage] = after.language
+            if (after.includeUnknown != before.includeUnknown) values[Keys.guideFilterIncludeUnknown] = after.includeUnknown
+            if (after.listings != before.listings) values[Keys.guideFilterListings] = after.listings.name
+        }
+    }
+
+    private fun readGuideChannelFilters(values: Preferences) = GuideChannelFilters(
+        language = values[Keys.guideFilterLanguage].orEmpty(),
+        includeUnknown = values[Keys.guideFilterIncludeUnknown] ?: true,
+        listings = GuideListings.entries.firstOrNull { it.name == values[Keys.guideFilterListings] } ?: GuideListings.ALL,
+    )
+
     suspend fun updateSettings(transform: (LiveTvSettings) -> LiveTvSettings) {
-        val previous = currentSettings()
-        val next = transform(previous)
         store.edit { p ->
+            val previous = buildSettings(withMyMenu(p, currentProfile))
+            val next = transform(previous)
             // A first compression edit must not materialize portable defaults and trigger sync.
             if (previous.recordingOptimization != next.recordingOptimization &&
                 previous.copy(recordingOptimization = next.recordingOptimization) == next) {
@@ -1187,10 +1285,15 @@ class LiveTvPreferences @Inject internal constructor(
         putMenuBool(Keys.showInSidebar, s.showInSidebar, seenMenu.showInSidebar)
         p[Keys.showNames] = s.showChannelNames
         p[Keys.twoLineNames] = s.twoLineChannelNames
+        p[Keys.detailedRows] = s.detailedGuideRows
         p[Keys.showNumbers] = s.showChannelNumbers
         p[Keys.markPlaying] = s.markPlayingChannel
         p[Keys.showLogos] = s.showChannelLogos
         p[Keys.showPreview] = s.showPreview
+        p[Keys.keepLiveOnHome] = s.keepLiveOnHome
+        p[Keys.previewHomeChannels] = s.previewHomeChannels
+        p[Keys.muteHomePreview] = s.muteHomePreview
+        p[Keys.homePreviewMinutes] = s.homePreviewMinutes
         p[Keys.showDetails] = s.showProgramDetails
         p[Keys.showFavGroup] = s.showFavoritesGroup
         p[Keys.showRecentGroup] = s.showRecentGroup
@@ -1227,6 +1330,8 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.showAllGroup] = s.showAllChannelsGroup
         p[Keys.resumeInPreview] = s.resumeLastInPreview
         p[Keys.showGroupCounts] = s.showGroupCounts
+        p[Keys.groupIcons] = s.groupIcons
+        p[Keys.openLiveTvTab] = s.openLiveTvTab
         p[Keys.smallHeader] = s.smallHeader
         p[Keys.aspectMode] = s.aspectMode
         p[Keys.groupDuplicateChannels] = s.groupDuplicateChannels
@@ -1257,6 +1362,10 @@ class LiveTvPreferences @Inject internal constructor(
         putMenuString(Keys.sideMenuOrder, s.sideMenuOrder, seenMenu.sideMenuOrder)
         putMenuString(Keys.sideMenuHidden, s.sideMenuHidden, seenMenu.sideMenuHidden)
         putMenuBool(Keys.calendarInMenu, s.calendarInMenu, seenMenu.calendarInMenu)
+        putMenuBool(Keys.videosEnabled, s.videosEnabled, seenMenu.videosEnabled)
+        putMenuBool(Keys.musicEnabled, s.musicEnabled, seenMenu.musicEnabled)
+        putMenuBool(Keys.musicWhileBrowsing, s.musicWhileBrowsing, seenMenu.musicWhileBrowsing)
+        putMenuBool(Keys.musicBackgroundPlay, s.musicBackgroundPlay, seenMenu.musicBackgroundPlay)
         putMenuBool(Keys.sideMenuLine, s.sideMenuLine, seenMenu.sideMenuLine)
         putMenuBool(Keys.sideMenuFit, s.sideMenuFit, seenMenu.sideMenuFit)
         p[Keys.calendarUpcomingRow] = s.calendarUpcomingRow
@@ -1275,15 +1384,25 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.searchOrder] = s.searchOrder
         p[Keys.searchPreview] = s.searchPreview
         p[Keys.searchResultsView] = s.searchResultsView
+        p[Keys.searchStartGuide] = s.searchStartGuide
+        p[Keys.searchStartOnDemand] = s.searchStartOnDemand
+        p[Keys.searchEverythingCatalog] = s.searchEverythingCatalog
         p[Keys.onDemandAddonPosters] = s.onDemandAddonPosters
         p[Keys.groupPlaylistHeadings] = s.groupPlaylistHeadings
         p[Keys.nameRemovals] = s.nameRemovals
         p[Keys.cleanGroupNames] = s.cleanGroupNames
+        p[Keys.cleanChannelNames] = s.cleanChannelNames
         p[Keys.cleanVodGroupNames] = s.cleanVodGroupNames
         p[Keys.developerTools] = s.developerTools
         p[Keys.browseByChannelName] = s.browseByChannelName
         p[Keys.showPlaylistInInfo] = s.showPlaylistInInfo
         p[Keys.showNowLine] = s.showNowLine
+        p[Keys.modernInterface] = s.modernInterface
+        p[Keys.modernMotion] = s.modernMotion
+        p[Keys.modernCardGradient] = s.modernCardGradient
+        p[Keys.modernFullBar] = s.modernFullBar
+        p[Keys.modernFlags] = s.modernFlags
+        p[Keys.modernSize] = s.modernSize
         p[Keys.audioPassthrough] = s.audioPassthrough
         p[Keys.showPosters] = s.showPosters
         p[Keys.vodMergeDuplicates] = s.vodMergeDuplicates
@@ -1417,6 +1536,15 @@ class LiveTvPreferences @Inject internal constructor(
         }
     }
 
+    /** Several channel numbers in one write (a channel moved one place swaps numbers with the one it passes). */
+    suspend fun setChannelNumbers(numbers: Map<String, Int?>) {
+        store.edit { p ->
+            val m = decodeStringMap(p[Keys.channelNumbers]).toMutableMap()
+            for ((key, n) in numbers) if (n == null) m.remove(key) else m[key] = n.toString()
+            p[Keys.channelNumbers] = encodeStringMap(m)
+        }
+    }
+
     suspend fun setGroupName(groupId: String, name: String?) {
         if (groupId.startsWith(com.nuvio.tv.livetv.model.ChannelGroup.CUSTOM_PREFIX)) {
             updateCustomGroups { list -> list.map { if (it.id == groupId && !name.isNullOrBlank()) it.copy(name = name.trim()) else it } }
@@ -1441,7 +1569,7 @@ class LiveTvPreferences @Inject internal constructor(
 
     suspend fun createCustomGroup(name: String): String {
         val id = com.nuvio.tv.livetv.model.ChannelGroup.CUSTOM_PREFIX + java.util.UUID.randomUUID().toString().take(8)
-        updateCustomGroups { it + CustomGroup(id, name.trim().ifBlank { "My group" }) }
+        updateCustomGroups { it + CustomGroup(id, name.trim().ifBlank { context.withAppLocale().getString(R.string.iptv_guide_my_group) }) }
         return id
     }
 
@@ -2257,6 +2385,9 @@ class LiveTvPreferences @Inject internal constructor(
     suspend fun recordWatched(key: String, addToRecent: Boolean = true) {
         // Last/previous/recent are kept on the original channel, whichever spot was watched.
         val base = ChannelPlacement.baseKeyOf(key)
+        // A game must not replace the last/previous Live TV channel, even for auto-resume.
+        val sourceId = base.substringBefore('|')
+        if (currentPlaylists().any { it.id == sourceId && it.sportsOnly }) return
         store.edit { p ->
             val last = p[my(Keys.lastChannel)]
             if (last != null && last != base) p[my(Keys.previousChannel)] = last
@@ -2269,6 +2400,8 @@ class LiveTvPreferences @Inject internal constructor(
     }
 
     suspend fun setLastGroup(groupId: String) {
+        // A search is temporary. Keep the last real group even when playback starts in the results.
+        if (groupId == ChannelGroup.SEARCH) return
         store.edit { it[my(Keys.lastGroup)] = groupId }
     }
 
@@ -2391,7 +2524,12 @@ class LiveTvPreferences @Inject internal constructor(
     private suspend fun sharingExport(out: JSONObject,backup:Boolean=false) {
         val rules=com.nuvio.tv.settings.sharing.SharingPolicy.current
         for(profile in sharingNative.profileList().map { it.id }.ifEmpty { listOf(1) }) {
-            val fields=com.nuvio.tv.settings.sharing.SharingCatalog.fields.filter { (it.profiled || profile==1) && (if(backup) !it.ownerManaged && (it.owner!="live" || it.profiled) else it.canBridge) && (backup || rules.canSync(it,profile)) && (backup || rules.isManaged(it,profile) || it.owner in setOf("profile:library_preferences","profile:discover_selection")) }
+            val fields = com.nuvio.tv.settings.sharing.SharingCatalog.fields.filter {
+                (it.profiled || profile == 1) &&
+                    (if (backup) !it.ownerManaged && (it.owner != "live" || it.profiled) else it.canBridge) &&
+                    (backup || rules.canSync(it, profile)) &&
+                    (backup || rules.isManaged(it, profile) || it.directBridge)
+            }
             val values=sharingNative.read(profile,fields.filter { it.owner!="live" })+sharingRead(profile,fields.filter { it.owner=="live" })
             for(field in fields) {
                 val value=if(field.owner=="live" && field.key==RemoteControlCodec.KEY) {
@@ -2532,7 +2670,7 @@ class LiveTvPreferences @Inject internal constructor(
                 if (SyncParts.partOf(name) !in setOf(SyncPart.LOGINS, SyncPart.VPN)) current.put(name, data.get(name))
             }
         } else data
-        val changed = importFromSync(setup)
+        val changed = importFromSync(com.nuvio.tv.livetv.sync.projectXtreamBackupHosts(setup, currentPlaylists()))
         DeviceSettingsBackup.networkFolder(device)?.let { folder ->
             check(kotlinx.coroutines.withContext(Dispatchers.IO) { NetworkFolderStore.restoreFromBackup(context, folder) }) {
                 "Unable to restore the network folder"
@@ -2644,9 +2782,15 @@ class LiveTvPreferences @Inject internal constructor(
                             v = encodePlaylists(decodePlaylists(v).map { r ->
                                 localPlaylists[r.id]?.let { l ->
                                     if (l.url != r.url || l.xtreamServer != r.xtreamServer || l.xtreamUsername != r.xtreamUsername ||
-                                        l.xtreamPassword != r.xtreamPassword || l.sourceType != r.sourceType || l.stalkerConfig != r.stalkerConfig || l.userAgent != r.userAgent || l.streamFormat != r.streamFormat
+                                        l.xtreamPassword != r.xtreamPassword || l.xtreamBackupHosts != r.xtreamBackupHosts || l.sourceType != r.sourceType || l.stalkerConfig != r.stalkerConfig || l.userAgent != r.userAgent || l.streamFormat != r.streamFormat
                                     ) changed += r.id
+                                    val lineupUrl = r.lineupM3uUrl ?: l.lineupM3uUrl.takeIf {
+                                        l.isXtream && r.isXtream && l.xtreamServer == r.xtreamServer &&
+                                            l.xtreamUsername == r.xtreamUsername && l.xtreamPassword == r.xtreamPassword
+                                    }
+                                    if (l.lineupM3uUrl != lineupUrl) changed += r.id
                                     r.copy(
+                                        lineupM3uUrl = lineupUrl,
                                         lastUpdatedMs = l.lastUpdatedMs, lastError = l.lastError, channelCount = l.channelCount,
                                         serverTimezone = l.serverTimezone, catchupNoHlsSince = l.catchupNoHlsSince,
                                         dispatcharr = l.dispatcharr || r.dispatcharr,
@@ -2701,12 +2845,16 @@ class LiveTvPreferences @Inject internal constructor(
                     xtreamServer = o.optString("xtreamServer"),
                     xtreamUsername = o.optString("xtreamUsername"),
                     xtreamPassword = o.optString("xtreamPassword"),
+                    xtreamBackupHosts = o.optJSONArray("xtreamBackupHosts")?.let { hosts ->
+                        (0 until hosts.length()).map { hosts.optString(it) }
+                    }.orEmpty(),
                     lastUpdatedMs = o.optLong("lastUpdatedMs"),
                     lastError = o.optString("lastError").ifBlank { null },
                     channelCount = o.optInt("channelCount"),
                     // Logins from before On Demand existed stay off until you switch them on.
                     importVod = o.optBoolean("importVod", false),
                     importLive = o.optBoolean("importLive", true),
+                    sportsOnly = o.optBoolean("sportsOnly", false),
                     streamFormat = o.optString("streamFormat").ifBlank { "auto" },
                     serverTimezone = o.optString("serverTimezone"),
                     catchupTimezone = o.optString("catchupTimezone"),
@@ -2728,7 +2876,8 @@ class LiveTvPreferences @Inject internal constructor(
                     addonType = o.optString("addonType"),
                     addonCatalog = o.optString("addonCatalog"),
                     guideNameMatch = o.optBoolean("guideNameMatch", true),
-                    dispatcharr = o.optBoolean("dispatcharr", false)
+                    dispatcharr = o.optBoolean("dispatcharr", false),
+                    lineupM3uUrl = if (o.has("lineupM3uUrl")) o.optString("lineupM3uUrl") else null
                 )
             }
         }.getOrDefault(emptyList())
@@ -2745,12 +2894,14 @@ class LiveTvPreferences @Inject internal constructor(
                     .put("useEmbeddedEpg", s.useEmbeddedEpg)
                     .put("xtreamServer", s.xtreamServer).put("xtreamUsername", s.xtreamUsername)
                     .put("xtreamPassword", s.xtreamPassword)
+                    .apply { if (s.xtreamBackupHosts.isNotEmpty()) put("xtreamBackupHosts", org.json.JSONArray(s.xtreamBackupHosts)) }
                     .put("linkServer", s.linkServer).put("linkUsername", s.linkUsername)
                     .put("linkPassword", s.linkPassword).put("vodInPlaylist", s.vodInPlaylist).put("vodSwitchSet", s.vodSwitchSet)
                     .put("lastUpdatedMs", s.lastUpdatedMs).put("lastError", s.lastError ?: "")
                     .put("channelCount", s.channelCount)
                     .put("importVod", s.importVod)
                     .put("importLive", s.importLive)
+                    .apply { if (s.sportsOnly) put("sportsOnly", true) }
                     .put("streamFormat", s.streamFormat)
                     .put("serverTimezone", s.serverTimezone)
                     .put("catchupTimezone", s.catchupTimezone)
@@ -2761,6 +2912,7 @@ class LiveTvPreferences @Inject internal constructor(
                     .put("catchupShiftMinutes", s.catchupShiftMinutes)
                     .apply {
                         if (s.dispatcharr) put("dispatcharr", true)
+                        if (s.isXtream) s.lineupM3uUrl?.let { put("lineupM3uUrl", it) }
                         if (s.addonCatalog.isNotBlank()) put("addonType", s.addonType).put("addonCatalog", s.addonCatalog)
                         if (!s.guideNameMatch) put("guideNameMatch", false)
                         if (s.guidesOff.isNotEmpty()) put("guidesOff", JSONArray(s.guidesOff.sorted()))

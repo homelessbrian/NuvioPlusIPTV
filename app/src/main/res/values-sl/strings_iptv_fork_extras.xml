@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Vnesite ime nastavitve ali ključno besedo</string>
     <string name="main_settings_search_submit">Iskanje</string>
     <string name="main_settings_search_empty">Ni najdenih nastavitev.</string>
+    <string name="search_placeholder_live">Išči kanale in oddaje</string>
+    <string name="search_placeholder_on_demand">Išči On Demand</string>
+    <string name="search_placeholder_live_on_demand">Išči kanale, oddaje in On Demand</string>
+    <string name="search_start_subtitle_live">Vtipkajte ime kanala, številko ali oddajo</string>
+    <string name="search_start_subtitle_on_demand">Vtipkajte ime filma ali serije</string>
+    <string name="search_no_results_live">Ni najdenih kanalov ali oddaj</string>
+    <string name="search_no_results_on_demand">V On Demand ni ničesar najdenega</string>
+    <string name="search_no_results_live_on_demand">Ni najdenih kanalov, oddaj ali On Demand</string>
 </resources>

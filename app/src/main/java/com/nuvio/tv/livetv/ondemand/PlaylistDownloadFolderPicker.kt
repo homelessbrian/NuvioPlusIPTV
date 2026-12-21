@@ -40,6 +40,10 @@ internal fun PlaylistDownloadFolderPicker(
     onDismiss: () -> Unit,
     /** Set to only pick a folder (to move downloads into), leaving where new downloads go as it is. */
     onPicked: ((VodDownloadFolder) -> Unit)? = null,
+    /** The pop-up's title when [onPicked] picks a folder for something other than moving downloads. */
+    @androidx.annotation.StringRes title: Int? = null,
+    /** The line under [title]. */
+    @androidx.annotation.StringRes hint: Int? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -116,8 +120,8 @@ internal fun PlaylistDownloadFolderPicker(
             }
         })
     } else {
-        NuvioDialog(onDismiss = onDismiss, title = stringResource(if (onPicked != null) R.string.iptv_od_move_title else R.string.iptv_od_dl_folder),
-            subtitle = problem ?: stringResource(R.string.iptv_od_dl_folder_hint)) {
+        com.nuvio.tv.livetv.ui.ModernGuideTheme { NuvioDialog(onDismiss = onDismiss, title = stringResource(title ?: if (onPicked != null) R.string.iptv_od_move_title else R.string.iptv_od_dl_folder),
+            subtitle = problem ?: stringResource(hint ?: if (title != null) R.string.nutube_dl_save_videos_hint else R.string.iptv_od_dl_folder_hint)) {
             SettingsActionRow(stringResource(R.string.iptv_od_choose_folder), subtitle = null, enabled = !saving, onClick = {
                 try {
                     tree.launch(null)
@@ -144,13 +148,13 @@ internal fun PlaylistDownloadFolderPicker(
                 SettingsActionRow(
                     title = stringResource(
                         R.string.iptv_drive_folder_drive_row, choice.label,
-                        RecordingStorage.sizeLabel(choice.freeBytes, Locale.getDefault())
+                        RecordingStorage.sizeLabel(context, choice.freeBytes)
                     ),
                     subtitle = stringResource(R.string.iptv_place_app_folder_note),
                     enabled = !saving,
                     onClick = { save(VodDownloadFiles.appId(choice), choice.label) }
                 )
             }
-        }
+        } }
     }
 }

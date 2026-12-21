@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"הפעילו ערוצי טלוויזיה או סרטים וסדרות."</string>
     <string name="iptv_phone_epg_missing">"הדביקו את קישור ה-EPG."</string>
     <string name="iptv_phone_kind_missing">"בחרו מה להוסיף."</string>
+    <string name="iptv_phone_sent">נשלח. הביטו בטלוויזיה.</string>
 </resources>

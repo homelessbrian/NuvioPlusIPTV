@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Ακολουθεί</string>
+    <string name="mpb_go_live">Σε ζωντανό</string>
+    <string name="mpb_play">Αναπαραγωγή</string>
+    <string name="mpb_pause">Παύση</string>
+    <string name="mpb_game">Αγώνας</string>
+    <string name="mpb_pin">Καρφίτσωμα σκορ</string>
+    <string name="mpb_remind">Υπενθύμιση</string>
+    <string name="mpb_backups">Εφεδρικά</string>
+    <string name="mpb_multiview">Πολλαπλή προβολή</string>
+    <string name="mpb_more">Περισσότερα</string>
+    <string name="mpb_down_for_quick_channels">Κάτω για Γρήγορα κανάλια</string>
+    <string name="mpb_behind_live" formatted="true">%1$s πίσω από το ζωντανό</string>
+    <string name="mpb_seek_hint">Αριστερά / Δεξιά για μετακίνηση · OK για μετάβαση · Πίσω για παραμονή</string>
+    <string name="mpb_live">Ζωντανά</string>
+    <string name="mpb_up_to_seek">Πάνω για μετακίνηση</string>
+    <string name="mpb_paused">Σε παύση</string>
+    <string name="mpb_channels">Κανάλια</string>
+    <string name="mpb_tv_guide">Οδηγός TV</string>
+    <string name="mpb_favorite">Αγαπημένο</string>
+    <string name="mpb_audio">Ήχος</string>
+    <string name="mpb_record">Εγγραφή</string>
+    <string name="mpb_recording">Γίνεται εγγραφή</string>
+    <string name="mpb_audio_sync">Συγχρονισμός ήχου</string>
+    <string name="mpb_auto">Αυτόματα</string>
+    <string name="mpb_bar_darkness">Σκουρότητα γραμμής</string>
+    <string name="mpb_clear">Εκκαθάριση</string>
+    <string name="mpb_earlier">Νωρίτερα</string>
+    <string name="mpb_favorite_saved">Στα αγαπημένα</string>
+    <string name="mpb_find_in_nuvio">Εύρεση στο Nuvio</string>
+    <string name="mpb_hide_channel">Απόκρυψη καναλιού</string>
+    <string name="mpb_info_bar_stays">Η γραμμή πληροφοριών μένει</string>
+    <string name="mpb_later">Αργότερα</string>
+    <string name="mpb_min_left" formatted="true">Απομένουν %1$d λεπτά</string>
+    <string name="mpb_no_channels">Δεν υπάρχουν ακόμη κανάλια εδώ</string>
+    <string name="mpb_off">Ανενεργό</string>
+    <string name="mpb_on">Ενεργό</string>
+    <string name="mpb_on_now">Τώρα</string>
+    <string name="mpb_play_bar">Γραμμή αναπαραγωγής</string>
+    <string name="mpb_play_bar_layout">Διάταξη γραμμής</string>
+    <string name="mpb_playing">Παίζει</string>
+    <string name="mpb_previous">Προηγούμενο</string>
+    <string name="mpb_quality">Ποιότητα</string>
+    <string name="mpb_quick_channels">Γρήγορα κανάλια</string>
+    <string name="mpb_record_until">Εγγραφή έως</string>
+    <string name="mpb_reload">Επαναφόρτωση</string>
+    <string name="mpb_screen_size">Μέγεθος οθόνης</string>
+    <string name="mpb_settings">Ρυθμίσεις</string>
+    <string name="mpb_sleep_timer">Χρονοδιακόπτης ύπνου</string>
+    <string name="mpb_stop_recording">Διακοπή εγγραφής</string>
+    <string name="mpb_stream_info">Πληροφορίες ροής</string>
+    <string name="mpb_subtitle_style">Στυλ υποτίτλων</string>
+    <string name="mpb_subtitles">Υπότιτλοι</string>
+    <string name="mpb_this_channel">Αυτό το κανάλι</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Загрузки</string>
+    <string name="dls_subtitle">Куда сохраняется каждая загрузка и в каком качестве</string>
+    <string name="dls_where">Куда сохраняются</string>
+    <string name="dls_movies">Фильмы и сериалы</string>
+    <string name="dls_movies_hint">По запросу, дополнения и debrid</string>
+    <string name="dls_videos">Видео NuTube</string>
+    <string name="dls_videos_hint">Как Фильмы и сериалы, если не выбрать папку</string>
+    <string name="dls_music_hint">У каждого альбома своя папка: Исполнитель - Альбом</string>
+    <string name="dls_not_chosen">Ещё не выбрано</string>
+    <string name="dls_quality">Качество</string>
+    <string name="dls_video_quality">Качество видео NuTube</string>
+    <string name="dls_video_quality_hint">«Спрашивать каждый раз» показывает размеры перед сохранением</string>
+    <string name="dls_ask">Спрашивать каждый раз</string>
+    <string name="dls_up_to">До %dp</string>
+    <string name="dls_song_quality">Качество песен</string>
+    <string name="dls_song_quality_hint">Выше — больше места · для новых загрузок</string>
+    <string name="dls_song_low">Низкое · около 96 кбит/с</string>
+    <string name="dls_song_medium">Среднее · около 192 кбит/с</string>
+    <string name="dls_song_high">Высокое · лучшее доступное</string>
+    <string name="dls_backup">Резервная копия</string>
+    <string name="dls_drive">Google Диск</string>
+    <string name="dls_drive_hint">Загрузить скачанные песни из Музыка › Локальное</string>
+</resources>

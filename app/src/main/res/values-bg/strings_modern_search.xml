@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Всичко</string>
+    <string name="muisearch_settings_title">Настройки за търсене</string>
+    <string name="muisearch_opens_guide">Търсенето от справочника се отваря на</string>
+    <string name="muisearch_opens_on_demand">Търсенето от По поискване се отваря на</string>
+    <string name="muisearch_include_catalog">Включване на филми и сериали</string>
+    <string name="muisearch_results_look">Вид на резултатите от ТВ на живо</string>
+    <string name="muisearch_results">Резултати</string>
+</resources>

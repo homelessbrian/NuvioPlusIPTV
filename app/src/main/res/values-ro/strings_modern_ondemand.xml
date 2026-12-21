@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Setări la cerere</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s titlu</item>
+        <item quantity="few">%1$s titluri</item>
+        <item quantity="other">%1$s de titluri</item>
+    </plurals>
+    <string name="mui_od_playing_from">Se redă din</string>
+    <string name="mui_od_copies">Copii: %1$d</string>
+    <string name="mui_od_hold_download">Țineți apăsat OK pe un episod pentru a-l descărca</string>
+</resources>

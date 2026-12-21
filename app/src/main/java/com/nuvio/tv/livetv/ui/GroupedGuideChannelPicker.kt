@@ -28,6 +28,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.sports.ChannelMatch
+import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.SportsChannelRow
 import com.nuvio.tv.livetv.sports.probe.checkSummary
 import com.nuvio.tv.livetv.sports.probe.sportsGameChannelRows
@@ -61,7 +62,7 @@ internal fun GroupedGuideChannelPicker(
     val matches = remember(feeds, programs, now) {
         feeds.map { feed ->
             val program = programs[feed.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
-            listOf(ChannelMatch(feed, 100, "", program, null, false))
+            listOf(ChannelMatch(feed, 100, MatchReason.Legacy(""), program, null, false))
         }
     }
     val rows = remember(matches, automatic, checks) {
@@ -69,6 +70,9 @@ internal fun GroupedGuideChannelPicker(
         // health group, just as Sports keeps its original order with Best Channel First off.
         sportsGameChannelRows(matches, checks, automatic, bestChannelFirst = false).map { it.first() }
     }
+    val guideSettings by viewModel.settings.collectAsStateWithLifecycle()
+    val block by remember(list) { androidx.compose.runtime.derivedStateOf { list.firstVisibleItemIndex / 8 } }
+    ChannelGuideWindow(viewModel, remember(rows) { rows.map { it.channel } }, block * 8, now, guideSettings.epgOffsetMinutes)
     val focusKey = currentFeed.takeIf { key -> rows.any { it.channel.key == key } } ?: rows.first().channel.key
     val initialIndex by rememberUpdatedState(rows.indexOfFirst { it.channel.key == focusKey })
     LiveDialog(onDismiss = onDismiss, width = 600.dp) {

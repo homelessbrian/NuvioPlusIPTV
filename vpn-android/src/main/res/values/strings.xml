@@ -18,7 +18,7 @@
     <string name="vpn_egress_address">VPN IP: %1$s</string>
     <string name="vpn_import_title">Import configuration</string>
     <string name="vpn_wireguard_title">WireGuard</string>
-    <string name="vpn_wireguard_detail">Import a .conf file</string>
+    <string name="vpn_wireguard_detail">Import a .conf file with a key unique to this device. Using the same WireGuard key on two devices at once can interrupt playback.</string>
     <string name="vpn_openvpn_title">OpenVPN</string>
     <string name="vpn_openvpn_detail">Import an .ovpn file or certificate ZIP bundle</string>
     <string name="vpn_saved_profiles_title">Saved profiles</string>

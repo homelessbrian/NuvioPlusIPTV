@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.record
 
 import android.content.Context
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.record.optimize.AndroidHevcOptimizer
@@ -41,7 +42,11 @@ class RecordingHevcQueueTest {
 
     @Before fun setup() {
         root = Files.createTempDirectory("recording-hevc-queue").toFile()
-        context = mockk(relaxed = true) { every { applicationContext } returns this }
+        context = mockk(relaxed = true) {
+            every { applicationContext } returns this
+            every { getString(R.string.iptv_rec_hevc_waiting) } returns "waiting"
+            every { getString(R.string.iptv_rec_hevc_paused_off) } returns "disabled"
+        }
         engine = mockk { every { unavailableReason() } returns null }
         BackgroundWork.nuvioPlaying.value = false
         BackgroundWork.liveHold.value = false
@@ -60,6 +65,32 @@ class RecordingHevcQueueTest {
     private fun queue(busy: () -> Boolean = { false }): RecordingHevcQueue = RecordingHevcQueue(context, scope, records, enabled = { enabled.get() }, busy = { busy() },
         commit = { _, _, _, _ -> error("The synthetic encoder must not publish media") },
         foreground = foreground, engineFactory = { engine }, settleMs = 20, blockedRetryMs = 20)
+
+    @Test fun `a reader arriving during conversion cannot strand the queue when its grace expires`() = runBlocking {
+        val busy = AtomicBoolean(false)
+        val tries = AtomicInteger(0)
+        coEvery { engine.convert(any(), any(), any()) } coAnswers {
+            if (tries.incrementAndGet() == 1) {
+                busy.set(true)
+                HevcConversionResult.Ready(1024, 2_000, "fixture")
+            } else HevcConversionResult.Skipped("fixture")
+        }
+        val rec = recording("late-reader")
+        records.value = listOf(rec)
+        val queue = queue { busy.get() }
+        queue.request(rec)
+        foreground.value = true
+        withTimeout(5_000) { queue.state.first { busy.get() && it?.message == "waiting" } }
+        assertTrue(File(rec.dir, RecordingHevcQueue.PENDING).isFile)
+        assertFalse(File(rec.dir, ".hevc-work").exists())
+        assertFalse(BackgroundWork.recordingConversionActive.value)
+        busy.set(false)
+        withTimeout(5_000) { queue.state.first { it?.cancellable == false } }
+        assertEquals(2, tries.get())
+        assertTrue(File(rec.dir, "seg0.ts").isFile)
+        assertFalse(File(rec.dir, RecordingHevcQueue.PENDING).exists())
+    }
+
 
     @Test fun `a recorder created after Resume sees the current foreground state`() = runBlocking {
         BackgroundWork.appResumed.value = true
@@ -120,7 +151,7 @@ class RecordingHevcQueueTest {
         withTimeout(5_000) { started.await() }
         assertTrue(BackgroundWork.recordingConversionActive.value)
         foreground.value = false
-        withTimeout(5_000) { stopped.await(); queue.state.first { it?.message == "Waiting until playback and recording stop" } }
+        withTimeout(5_000) { stopped.await(); queue.state.first { it?.message == "waiting" } }
         assertTrue(File(rec.dir, RecordingHevcQueue.PENDING).isFile)
         assertFalse(BackgroundWork.recordingConversionActive.value)
         assertFalse(File(rec.dir, ".hevc-work").exists())
@@ -141,7 +172,7 @@ class RecordingHevcQueueTest {
         foreground.value = true
         withTimeout(5_000) { started.await() }
         enabled.set(false); queue.changed()
-        withTimeout(5_000) { stopped.await(); queue.state.first { it?.message == "Paused: recording optimization is Off" } }
+        withTimeout(5_000) { stopped.await(); queue.state.first { it?.message == "disabled" } }
         assertTrue(File(rec.dir, RecordingHevcQueue.PENDING).isFile)
         queue.cancel(rec.id)
         assertFalse(File(rec.dir, RecordingHevcQueue.PENDING).exists())

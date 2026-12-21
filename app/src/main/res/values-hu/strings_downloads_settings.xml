@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Letöltések</string>
+    <string name="dls_subtitle">Hová kerül minden letöltés, és milyen minőségben</string>
+    <string name="dls_where">Mentés helye</string>
+    <string name="dls_movies">Filmek és sorozatok</string>
+    <string name="dls_movies_hint">On Demand, kiegészítők és debrid</string>
+    <string name="dls_videos">NuTube-videók</string>
+    <string name="dls_videos_hint">Ugyanaz, mint a Filmek és sorozatok, hacsak nem választ mappát</string>
+    <string name="dls_music_hint">Minden album saját mappát kap: Előadó - Album</string>
+    <string name="dls_not_chosen">Még nincs kiválasztva</string>
+    <string name="dls_quality">Minőség</string>
+    <string name="dls_video_quality">NuTube-videóminőség</string>
+    <string name="dls_video_quality_hint">A Mindig kérdezzen mentés előtt mutatja a méreteket</string>
+    <string name="dls_ask">Mindig kérdezzen</string>
+    <string name="dls_up_to">Legfeljebb %dp</string>
+    <string name="dls_song_quality">Dalminőség</string>
+    <string name="dls_song_quality_hint">A jobb több helyet foglal · új letöltésekre</string>
+    <string name="dls_song_low">Alacsony · kb. 96 kbps</string>
+    <string name="dls_song_medium">Közepes · kb. 192 kbps</string>
+    <string name="dls_song_high">Magas · a legjobb elérhető</string>
+    <string name="dls_backup">Biztonsági mentés</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Letöltött dalok feltöltése a Zene › Helyi részből</string>
+</resources>

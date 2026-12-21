@@ -37,4 +37,5 @@
     <string name="iptv_phone_inclusion_missing">"請開啟電影片道或電影和劇集。"</string>
     <string name="iptv_phone_epg_missing">"貼上 EPG 連結。"</string>
     <string name="iptv_phone_kind_missing">"選擇要新增的內容。"</string>
+    <string name="iptv_phone_sent">已傳送。請看電視。</string>
 </resources>

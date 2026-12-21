@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Záznamy</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s v tabulce</string>
+    <string name="msp_auto_switch">Automatické přepnutí</string>
+    <string name="msp_auto_switch_on">Automatické přepnutí zap.</string>
+    <string name="msp_recording_set">Nahrávání nastaveno</string>
+    <string name="msp_score_alerts">Upozornění na skóre</string>
+    <string name="msp_score_alerts_on">Upozornění na skóre zap.</string>
+    <string name="msp_pinned">Připnuto</string>
+    <string name="msp_follow_team" formatted="true">Sledovat %1$s</string>
+    <string name="msp_following_team" formatted="true">Sledujete %1$s</string>
+    <string name="msp_sort_title">Kanály pro tento zápas</string>
+    <string name="msp_sort_hint">Seřaďte je po svém nebo je znovu zkontrolujte</string>
+    <string name="msp_channel_order">Pořadí kanálů</string>
+    <string name="msp_channel_order_hint">Které playlisty, doplňky a kvality jsou první</string>
+    <string name="msp_recheck_hint">Znovu ověří, že každý kanál funguje</string>
+    <string name="msp_best_first">nejlepší první</string>
+    <string name="msp_your_order">vaše pořadí</string>
+    <string name="msp_sort_recheck">Seřadit · Znovu zkontrolovat</string>
+    <string name="msp_watch_it_again">Pustit znovu</string>
+    <string name="msp_full_replay">Celý zápas</string>
+    <string name="msp_catchup_from" formatted="true">Záznam z %1$s</string>
+    <string name="msp_condensed">Zkrácený zápas</string>
+    <string name="msp_recap">Shrnutí</string>
+    <string name="msp_highlights">Sestřih</string>
+    <string name="msp_your_recording">Vaše nahrávka</string>
+    <string name="msp_recorded_on" formatted="true">Nahráno %1$s</string>
+    <string name="msp_tag_full">CELÝ</string>
+    <string name="msp_tag_condensed">ZKRÁCENÝ</string>
+    <string name="msp_tag_recap">SHRNUTÍ</string>
+    <string name="msp_tag_highlights">SESTŘIH</string>
+    <string name="msp_tag_play">KLIP</string>
+    <string name="msp_tag_recorded">NAHRÁNO</string>
+    <string name="msp_no_replays">Ve vašich playlistech není nic k přehrání. Doplněk Nuvio Live Sports má záznamy mnoha zápasů.</string>
+    <string name="msp_get_nuvio_sports">Získat Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Co se stalo</string>
+    <string name="msp_goal">Gól</string>
+    <string name="msp_stats">Statistiky</string>
+    <string name="msp_last_meeting" formatted="true">Poslední zápas: %1$s</string>
+    <string name="msp_full_table">Celá tabulka</string>
+    <string name="msp_table_shaded">Oba týmy tohoto zápasu jsou zvýrazněny</string>
+    <string name="msp_table_hint">Dolů pro celou tabulku · oba týmy jsou zvýrazněny</string>
+    <string name="msp_kickoff">Výkop</string>
+    <string name="msp_starts">Začátek</string>
+    <string name="msp_stadium">Stadion</string>
+    <string name="msp_referee">Rozhodčí</string>
+    <string name="msp_attendance">Návštěva</string>
+    <string name="msp_weather">Počasí</string>
+    <string name="msp_on_tv">V TV</string>
+    <string name="msp_round">Kolo</string>
+    <string name="msp_sports_settings">Nastavení sportu</string>
+    <string name="msp_now" formatted="true">Nyní %1$s</string>
+    <string name="msp_next_at" formatted="true">Potom: %1$s v %2$s</string>
+    <string name="msp_not_in_playlists">Není ve vašich playlistech · OK pro výběr kanálu</string>
+    <string name="msp_no_guide">Pro tento kanál není program</string>
+    <string name="msp_ok_play_here">OK přehraje zde · znovu OK na celou obrazovku</string>
+    <string name="msp_ok_full_screen">OK celá obrazovka</string>
+    <string name="msp_hold_ok_networks">Podržte OK: další kopie · vybrat kanál · automaticky</string>
+    <string name="msp_other_copies">Další kopie</string>
+    <string name="msp_back_to_automatic">Zpět na automatiku</string>
+    <string name="msp_on_channel" formatted="true">Na %1$s</string>
+    <string name="msp_league_table" formatted="true">Tabulka: %1$s</string>
+    <string name="msp_your_teams_live_today">Živě a dnes</string>
+</resources>

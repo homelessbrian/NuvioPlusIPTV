@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Repeticiones</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s en la tabla</string>
+    <string name="msp_auto_switch">Cambio automático</string>
+    <string name="msp_auto_switch_on">Cambio automático activado</string>
+    <string name="msp_recording_set">Grabación programada</string>
+    <string name="msp_score_alerts">Alertas de marcador</string>
+    <string name="msp_score_alerts_on">Alertas de marcador activadas</string>
+    <string name="msp_pinned">Fijado</string>
+    <string name="msp_follow_team" formatted="true">Seguir a %1$s</string>
+    <string name="msp_following_team" formatted="true">Sigues a %1$s</string>
+    <string name="msp_sort_title">Canales de este partido</string>
+    <string name="msp_sort_hint">Ordénalos a tu gusto o vuelve a comprobarlos</string>
+    <string name="msp_channel_order">Orden de canales</string>
+    <string name="msp_channel_order_hint">Qué listas, complementos y calidades van primero</string>
+    <string name="msp_recheck_hint">Vuelve a comprobar que cada canal funciona</string>
+    <string name="msp_best_first">mejores primero</string>
+    <string name="msp_your_order">tu orden</string>
+    <string name="msp_sort_recheck">Ordenar · Volver a comprobar</string>
+    <string name="msp_watch_it_again">Volver a verlo</string>
+    <string name="msp_full_replay">Partido completo</string>
+    <string name="msp_catchup_from" formatted="true">Diferido de %1$s</string>
+    <string name="msp_condensed">Partido resumido</string>
+    <string name="msp_recap">Resumen</string>
+    <string name="msp_highlights">Lo mejor</string>
+    <string name="msp_your_recording">Tu grabación</string>
+    <string name="msp_recorded_on" formatted="true">Grabado %1$s</string>
+    <string name="msp_tag_full">COMPLETO</string>
+    <string name="msp_tag_condensed">RESUMIDO</string>
+    <string name="msp_tag_recap">RESUMEN</string>
+    <string name="msp_tag_highlights">LO MEJOR</string>
+    <string name="msp_tag_play">CLIP</string>
+    <string name="msp_tag_recorded">GRABADO</string>
+    <string name="msp_no_replays">No hay nada para volver a ver en tus listas. El complemento Nuvio Live Sports tiene repeticiones de muchos partidos.</string>
+    <string name="msp_get_nuvio_sports">Obtener Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Lo que ha pasado</string>
+    <string name="msp_goal">Gol</string>
+    <string name="msp_stats">Estadísticas</string>
+    <string name="msp_last_meeting" formatted="true">Último enfrentamiento: %1$s</string>
+    <string name="msp_full_table">Tabla completa</string>
+    <string name="msp_table_shaded">Los dos equipos del partido están resaltados</string>
+    <string name="msp_table_hint">Abajo para la tabla completa · los dos equipos están resaltados</string>
+    <string name="msp_kickoff">Saque inicial</string>
+    <string name="msp_starts">Empieza</string>
+    <string name="msp_stadium">Estadio</string>
+    <string name="msp_referee">Árbitro</string>
+    <string name="msp_attendance">Asistencia</string>
+    <string name="msp_weather">Tiempo</string>
+    <string name="msp_on_tv">En TV</string>
+    <string name="msp_round">Jornada</string>
+    <string name="msp_sports_settings">Ajustes de Deportes</string>
+    <string name="msp_now" formatted="true">Ahora %1$s</string>
+    <string name="msp_next_at" formatted="true">Después: %1$s a las %2$s</string>
+    <string name="msp_not_in_playlists">No está en tus listas · OK para elegir un canal</string>
+    <string name="msp_no_guide">Sin guía para este canal</string>
+    <string name="msp_ok_play_here">OK lo pone aquí · OK otra vez a pantalla completa</string>
+    <string name="msp_ok_full_screen">OK pantalla completa</string>
+    <string name="msp_hold_ok_networks">Mantén OK: otras copias · elegir canal · automático</string>
+    <string name="msp_other_copies">Otras copias</string>
+    <string name="msp_back_to_automatic">Volver a automático</string>
+    <string name="msp_on_channel" formatted="true">En %1$s</string>
+    <string name="msp_league_table" formatted="true">Tabla de %1$s</string>
+    <string name="msp_your_teams_live_today">En directo y hoy</string>
+</resources>

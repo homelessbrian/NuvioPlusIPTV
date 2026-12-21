@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Musikk</string>
+    <string name="dl_music_singles">Enkeltsanger</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Sanger</string>
+    <string name="dl_music_saved_of">%1$d av %2$d sanger lagret</string>
+    <string name="dl_music_download_rest">Last ned resten (%d)</string>
+    <string name="dl_music_shuffle">Tilfeldig</string>
+    <string name="dl_music_downloading">Laster ned sanger · %d</string>
+    <string name="dl_music_hint">Grå sanger er ikke lagret ennå · OK på en grå sang laster den ned · Hold inne OK på en sang for mer</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d sang</item>
+        <item quantity="other">%d sanger</item>
+    </plurals>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Далее</string>
+    <string name="mpb_go_live">В прямой эфир</string>
+    <string name="mpb_play">Воспроизвести</string>
+    <string name="mpb_pause">Пауза</string>
+    <string name="mpb_game">Матч</string>
+    <string name="mpb_pin">Закрепить счёт</string>
+    <string name="mpb_remind">Напомнить</string>
+    <string name="mpb_backups">Резервные</string>
+    <string name="mpb_multiview">Мультиэкран</string>
+    <string name="mpb_more">Ещё</string>
+    <string name="mpb_down_for_quick_channels">Вниз — Быстрые каналы</string>
+    <string name="mpb_behind_live" formatted="true">%1$s от прямого эфира</string>
+    <string name="mpb_seek_hint">Влево / Вправо — сдвинуть · OK — перейти · Назад — остаться</string>
+    <string name="mpb_live">Эфир</string>
+    <string name="mpb_up_to_seek">Вверх — перемотка</string>
+    <string name="mpb_paused">Пауза</string>
+    <string name="mpb_channels">Каналы</string>
+    <string name="mpb_tv_guide">Телегид</string>
+    <string name="mpb_favorite">Избранное</string>
+    <string name="mpb_audio">Звук</string>
+    <string name="mpb_record">Записать</string>
+    <string name="mpb_recording">Идёт запись</string>
+    <string name="mpb_audio_sync">Синхронизация звука</string>
+    <string name="mpb_auto">Авто</string>
+    <string name="mpb_bar_darkness">Затемнение панели</string>
+    <string name="mpb_clear">Очистить</string>
+    <string name="mpb_earlier">Раньше</string>
+    <string name="mpb_favorite_saved">В избранном</string>
+    <string name="mpb_find_in_nuvio">Найти в Nuvio</string>
+    <string name="mpb_hide_channel">Скрыть канал</string>
+    <string name="mpb_info_bar_stays">Панель информации видна</string>
+    <string name="mpb_later">Позже</string>
+    <string name="mpb_min_left" formatted="true">Осталось %1$d мин</string>
+    <string name="mpb_no_channels">Здесь пока нет каналов</string>
+    <string name="mpb_off">Выкл.</string>
+    <string name="mpb_on">Вкл.</string>
+    <string name="mpb_on_now">Сейчас в эфире</string>
+    <string name="mpb_play_bar">Панель плеера</string>
+    <string name="mpb_play_bar_layout">Вид панели</string>
+    <string name="mpb_playing">Играет</string>
+    <string name="mpb_previous">Предыдущий</string>
+    <string name="mpb_quality">Качество</string>
+    <string name="mpb_quick_channels">Быстрые каналы</string>
+    <string name="mpb_record_until">Записывать до</string>
+    <string name="mpb_reload">Перезагрузить</string>
+    <string name="mpb_screen_size">Размер экрана</string>
+    <string name="mpb_settings">Настройки</string>
+    <string name="mpb_sleep_timer">Таймер сна</string>
+    <string name="mpb_stop_recording">Остановить запись</string>
+    <string name="mpb_stream_info">Сведения о потоке</string>
+    <string name="mpb_subtitle_style">Стиль субтитров</string>
+    <string name="mpb_subtitles">Субтитры</string>
+    <string name="mpb_this_channel">Этот канал</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music downloads saved as files (Music › Local, Save songs to). -->
+<resources>
+    <string name="music_dl_save_songs_to">Şarkıları kaydetme yeri</string>
+    <string name="music_dl_save_songs_hint">İndirilen şarkıların gideceği yer. Kendi klasörü seçilmezse diğer indirmelerle birlikte kaydedilir.</string>
+    <string name="music_dl_downloaded">İndirilenler</string>
+    <string name="music_dl_downloading_pct">İndiriliyor %%%1$d</string>
+    <string name="music_dl_on_this_tv">Bu TV\'de</string>
+    <string name="music_dl_remove_album">%2$s albümünün indirilen %1$d şarkısını kaldırır.</string>
+    <string name="music_dl_local_subtitle">İndirdiğin şarkılar ve bu TV ile USB sürücülerdeki müzikler</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d şarkı</item>
+        <item quantity="other">%d şarkı</item>
+    </plurals>
+</resources>

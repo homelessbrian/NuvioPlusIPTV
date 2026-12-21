@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 ghbarker
+     Originally developed for Nuvio + IPTV
+     https://github.com/homelessbrian/NuvioPlusIPTV
+     SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <!-- Media3 uses borderless buttons in the middle and regular ones in the bottom bar and menus. -->
+    <style name="NuvioVideoControls">
+        <item name="android:selectableItemBackground">@drawable/nuvio_video_control</item>
+        <item name="android:selectableItemBackgroundBorderless">@drawable/nuvio_video_control</item>
+    </style>
+</resources>

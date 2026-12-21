@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Nasleduje</string>
+    <string name="mpb_go_live">Na živé vysielanie</string>
+    <string name="mpb_play">Prehrať</string>
+    <string name="mpb_pause">Pozastaviť</string>
+    <string name="mpb_game">Zápas</string>
+    <string name="mpb_pin">Pripnúť skóre</string>
+    <string name="mpb_remind">Pripomenúť</string>
+    <string name="mpb_backups">Záložné</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">Viac</string>
+    <string name="mpb_down_for_quick_channels">Nadol pre Rýchle kanály</string>
+    <string name="mpb_behind_live" formatted="true">%1$s za živým vysielaním</string>
+    <string name="mpb_seek_hint">Vľavo / Vpravo posun · OK skok · Späť zostať</string>
+    <string name="mpb_live">Naživo</string>
+    <string name="mpb_up_to_seek">Nahor pre posun</string>
+    <string name="mpb_paused">Pozastavené</string>
+    <string name="mpb_channels">Kanály</string>
+    <string name="mpb_tv_guide">TV program</string>
+    <string name="mpb_favorite">Obľúbené</string>
+    <string name="mpb_audio">Zvuk</string>
+    <string name="mpb_record">Nahrať</string>
+    <string name="mpb_recording">Nahráva sa</string>
+    <string name="mpb_audio_sync">Synchronizácia zvuku</string>
+    <string name="mpb_auto">Automaticky</string>
+    <string name="mpb_bar_darkness">Tmavosť lišty</string>
+    <string name="mpb_clear">Vymazať</string>
+    <string name="mpb_earlier">Skôr</string>
+    <string name="mpb_favorite_saved">V obľúbených</string>
+    <string name="mpb_find_in_nuvio">Nájsť v Nuvio</string>
+    <string name="mpb_hide_channel">Skryť kanál</string>
+    <string name="mpb_info_bar_stays">Info lišta ostane</string>
+    <string name="mpb_later">Neskôr</string>
+    <string name="mpb_min_left" formatted="true">Zostáva %1$d min</string>
+    <string name="mpb_no_channels">Zatiaľ tu nie sú žiadne kanály</string>
+    <string name="mpb_off">Vyp.</string>
+    <string name="mpb_on">Zap.</string>
+    <string name="mpb_on_now">Práve beží</string>
+    <string name="mpb_play_bar">Lišta prehrávania</string>
+    <string name="mpb_play_bar_layout">Rozloženie lišty</string>
+    <string name="mpb_playing">Prehráva sa</string>
+    <string name="mpb_previous">Predchádzajúci</string>
+    <string name="mpb_quality">Kvalita</string>
+    <string name="mpb_quick_channels">Rýchle kanály</string>
+    <string name="mpb_record_until">Nahrávať do</string>
+    <string name="mpb_reload">Znova načítať</string>
+    <string name="mpb_screen_size">Veľkosť obrazu</string>
+    <string name="mpb_settings">Nastavenia</string>
+    <string name="mpb_sleep_timer">Časovač vypnutia</string>
+    <string name="mpb_stop_recording">Zastaviť nahrávanie</string>
+    <string name="mpb_stream_info">Info o streame</string>
+    <string name="mpb_subtitle_style">Štýl titulkov</string>
+    <string name="mpb_subtitles">Titulky</string>
+    <string name="mpb_this_channel">Tento kanál</string>
+</resources>

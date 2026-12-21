@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Sinistra: gruppi · Destra: dettagli e palinsesto</string>
+    <string name="mov_hint_hold">Tieni premuto OK: altro</string>
+    <string name="mov_hint_details">Giù: palinsesto completo · Su: canali</string>
+</resources>

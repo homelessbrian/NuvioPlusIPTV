@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Letzter Sender</string>
+    <string name="mpb_all_live_settings">Alle Live-TV-Einstellungen</string>
+    <string name="mpb_hide_confirm_title">%1$s ausblenden?</string>
+    <string name="mpb_hide_confirm_body">Der Sender verschwindet aus dem Guide und deinen Senderlisten, und der nächste Sender startet. Zum Zurückholen OK auf einem beliebigen Sender gedrückt halten und Sichtbarkeit verwalten wählen.</string>
+    <string name="mpb_keep_it">Behalten</string>
+    <string name="mui_new_group_first_channel">„%1$s“ wird der erste Sender darin.</string>
+    <string name="mui_schedule_hint">Zeit wählen, einmal oder wiederholt</string>
+    <string name="mui_copy_several_hint">Gruppe wählen, dann die Sender ankreuzen</string>
+</resources>

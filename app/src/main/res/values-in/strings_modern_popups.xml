@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Saluran terakhir</string>
+    <string name="mpb_all_live_settings">Semua setelan TV Langsung</string>
+    <string name="mpb_hide_confirm_title">Sembunyikan %1$s?</string>
+    <string name="mpb_hide_confirm_body">Saluran hilang dari panduan dan daftar saluran Anda, lalu saluran berikutnya diputar. Untuk mengembalikannya, tahan OK di saluran mana pun dan pilih Kelola visibilitas.</string>
+    <string name="mpb_keep_it">Simpan</string>
+    <string name="mui_new_group_first_channel">“%1$s” akan menjadi saluran pertama di dalamnya.</string>
+    <string name="mui_schedule_hint">Pilih waktu, sekali atau berulang</string>
+    <string name="mui_copy_several_hint">Pilih grupnya, lalu centang salurannya</string>
+</resources>

@@ -64,10 +64,12 @@ fun LoadReportDialog(onDismiss: () -> Unit) {
     // only hold the last few lines). Runs only while this screen is open.
     var handle by remember { mutableStateOf<com.nuvio.tv.livetv.crash.ReportServer.Handle?>(null) }
     var noNetwork by remember { mutableStateOf(false) }
+    val reportContext = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.DisposableEffect(reportTitle) {
-        val h = com.nuvio.tv.livetv.crash.ReportServer.start(reportTitle, short = { LiveTvLoadReport.shortText() }) {
-            LiveTvLoadReport.fullText()
-        }
+        val h = com.nuvio.tv.livetv.crash.ReportServer.start(
+            reportTitle, short = { LiveTvLoadReport.shortText() },
+            text = { LiveTvLoadReport.fullText() }, context = reportContext
+        )
         handle = h
         noNetwork = h == null
         onDispose { h?.stop() }

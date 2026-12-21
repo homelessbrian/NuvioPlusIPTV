@@ -156,6 +156,8 @@ object SportsLaunch {
     /** Open a game. [from]: the page it was opened from; Back on the game goes back there. */
     fun openEvent(id: String, from: Origin? = null) { openEvent = id; openFrom = from }
     fun takeOpenEvent(): String? = openEvent.also { openEvent = null }
+    /** The pending game to open, without clearing it: the Sports page only takes it once the game is loaded. */
+    fun peekOpenEvent(): String? = openEvent
     fun takeOpenFrom(): Origin? = openFrom.also { openFrom = null }
 
     /** A replay from the start, for Live TV to start when it opens. */
@@ -167,7 +169,7 @@ object SportsLaunch {
     @Volatile private var returnTo: SportsReturn? = null
     @Volatile private var focusEvent: String? = null
     @Volatile private var returnSetAt = 0L
-    fun openedFromSports(eventId: String? = null) { returnTo = SportsReturn(eventId); focusEvent = eventId; returnSetAt = System.currentTimeMillis() }
+    fun openedFromSports(eventId: String? = null) { returnTo = SportsReturn(eventId); focusEvent = eventId; lastReplay = null; returnSetAt = System.currentTimeMillis() }
     /** Back goes to the game, even when this live channel has already moved on to another show. */
     fun openedLiveChannelFromEndedGame(eventId: String) {
         openedFromSports()
@@ -178,7 +180,7 @@ object SportsLaunch {
     fun takeReturnToSports(): Boolean = (returnTo != null).also { returnTo = null }
     val isWatchingFromSports: Boolean get() = returnTo != null
     val watchingEventId: String? get() = returnTo?.eventId
-    fun clearReturn() { returnTo = null; focusEvent = null }
+    fun clearReturn() { returnTo = null; focusEvent = null; lastReplay = null }
     /** Live TV closed some other way: Back there no longer goes to Sports. */
     fun dropReturn() {
         // Not while Live TV is still opening (its screens are swapped in once on the way).
@@ -208,6 +210,11 @@ object SportsLaunch {
     fun takeCatchup(): Catchup? = catchup.also { catchup = null }
 }
 
+private val gameSelectKeys = setOf(
+    android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER,
+    android.view.KeyEvent.KEYCODE_NUMPAD_ENTER, android.view.KeyEvent.KEYCODE_BUTTON_A,
+)
+
 internal const val CHIP_MINE = "mine"
 internal const val CHIP_LIVE = "live"
 internal const val CHIP_ALL = "all"
@@ -227,8 +234,8 @@ private val LIST_WIDTH = 470.dp
  * window on the right, where games play while you browse. With it off: the same cards, two to a
  * row across the whole width, and games open full screen.
  *
- *  - OK on a game: its game page (channels, score by period, scoring plays, follow, remind).
- *  - Hold OK on a game: watch it straight away (in the window, or full screen when it's off).
+ *  - OK on a live game follows Game Autoplay. Other games open their details.
+ *  - Hold OK opens live game details when autoplay is enabled.
  *  - On the game page, OK on a channel plays it in the window; OK on it again goes full screen.
  *
  * The window is the same video player as Live TV's preview and full screen, so the picture
@@ -244,12 +251,15 @@ fun SportsScreen(
     viewModel: SportsViewModel = hiltViewModel(),
     onOpenMultiview: (String?) -> Unit = {}
 ) {
-    val events by viewModel.events.collectAsStateWithLifecycle()
+    val events = viewModel.events.collectAsStateWithLifecycle()
     val known by viewModel.known.collectAsStateWithLifecycle()
     val matches by viewModel.matches.collectAsStateWithLifecycle()
     val follows by viewModel.follows.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val now by viewModel.now.collectAsStateWithLifecycle()
+    val clock = viewModel.now.collectAsStateWithLifecycle()
+    val now by remember(clock) {
+        derivedStateOf(structuralEqualityPolicy()) { clock.value / 60_000L * 60_000L }
+    }
     val use24h by viewModel.use24h.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val matching by viewModel.matching.collectAsStateWithLifecycle()
@@ -257,13 +267,16 @@ fun SportsScreen(
     val updatedAt by viewModel.updatedAt.collectAsStateWithLifecycle()
     // Scores refresh quietly. Only when they haven't been updated for a while (no connection, or
     // the scores service is down) does the corner say how old they are.
+    val updatedAgo = stringResource(R.string.iptv_sports_scores_updated_ago, SportsStale.ageText(androidx.compose.ui.platform.LocalContext.current, now - updatedAt))
     val updateNote: String? =
-        if (!loading && updatedAt > 0L && now - updatedAt > 10 * 60_000L) "Scores updated " + SportsStale.ageText(now - updatedAt) + " ago"
+        if (!loading && updatedAt > 0L && now - updatedAt > 10 * 60_000L) updatedAgo
         else null
     val hasChannels by viewModel.hasChannels.collectAsStateWithLifecycle()
     val playingKey by viewModel.playingKey.collectAsStateWithLifecycle()
     val backdrop by viewModel.backdrop.collectAsStateWithLifecycle()
 
+    // Keep the selected page current while a game is open. Only the hub reads the value.
+    val preparedPage = viewModel.pageData.collectAsStateWithLifecycle()
     var day by rememberSaveable { mutableIntStateOf(0) }
     var chip by rememberSaveable { mutableStateOf<String?>(null) }
     // All Events' sport row (Football…): kept here with the day and filter, so opening a game and coming back finds it still picked.
@@ -418,6 +431,8 @@ fun SportsScreen(
     // Hold OK can wait for the game's first channel in the background.
     var pendingPlay by remember { mutableStateOf<SportsEvent?>(null) }
     val autoplayPickSource = stringResource(R.string.iptv_sports_autoplay_pick_source)
+    val noticeContext = androidx.compose.ui.platform.LocalContext.current
+    val sportsTitle = stringResource(R.string.remote_screen_sports)
     data class WatchRequest(val event: SportsEvent, val mode: SportsAutoplayMode, val matches: List<ChannelMatch>)
     var watchRequest by remember { mutableStateOf<WatchRequest?>(null) }
 
@@ -426,9 +441,15 @@ fun SportsScreen(
         watchRequest = WatchRequest(event, settings.gameAutoplay, visibleMatches)
     }
 
+    fun showDetails(event: SportsEvent) {
+        watchRequest = null
+        pendingPlay = null
+        openId = event.id
+    }
+
     fun openGame(event: SportsEvent) {
         if (settings.gameAutoplay != SportsAutoplayMode.OFF && event.state == GameState.LIVE) watchNow(event)
-        else openId = event.id
+        else showDetails(event)
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -462,9 +483,9 @@ fun SportsScreen(
             return
         }
         if (m == null) {
-            if (!hasChannels) LiveTvNotice.show("No playlist yet. Go to Settings › Live TV › Playlists & Guides and add an Xtream login or M3U link.")
+            if (!hasChannels) LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_no_playlist_notice))
             else {
-                LiveTvNotice.show("Looking for a channel for ${ev.title}…")
+                LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_looking_for_channel, ev.title))
                 pendingPlay = ev
                 viewModel.repo.findChannelsNow(ev)
             }
@@ -478,7 +499,7 @@ fun SportsScreen(
     fun fromStart(ev: SportsEvent, m: ChannelMatch) {
         SportsLaunch.openedFromSports(ev.id)
         if (viewModel.watchFromStart(ev, m)) onOpenLive()
-        else LiveTvNotice.show("${m.channel.name} can't replay this from the start")
+        else LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_cant_replay_from_start, m.channel.name))
     }
     /** A channel picked on the game page: in the window (again: full screen), or full screen. */
     fun choose(ev: SportsEvent, m: ChannelMatch) {
@@ -501,10 +522,10 @@ fun SportsScreen(
             return
         }
         when {
-            m == null && !hasChannels -> LiveTvNotice.show("No playlist yet. Go to Settings › Live TV › Playlists & Guides and add an Xtream login or M3U link.")
+            m == null && !hasChannels -> LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_no_playlist_notice))
             m == null -> {
                 // Don't just say so: start looking for it now, and play it when it's found.
-                LiveTvNotice.show("Looking for a channel for ${ev.title}…")
+                LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_looking_for_channel, ev.title))
                 pendingPlay = ev
                 viewModel.repo.findChannelsNow(ev)
             }
@@ -517,7 +538,7 @@ fun SportsScreen(
         val ev = pendingPlay ?: return@LaunchedEffect
         val m = matches[ev.id]?.firstOrNull() ?: return@LaunchedEffect
         pendingPlay = null
-        LiveTvNotice.show("Found ${m.channel.name} for ${ev.title}")
+        LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_found_channel, m.channel.name, ev.title))
         if (videoOn && ev.state != GameState.POST) { SportsLaunch.pickGame(ev.id, m.channel.key); viewModel.playHere(m) } else watch(ev, m)
     }
     // Gives up on a request that finds nothing (the search itself stops after about ten minutes).
@@ -544,10 +565,13 @@ fun SportsScreen(
     // Hold Back: full screen on what's playing in the window (like Live TV's guide). Nothing
     // playing: Back works as usual.
     val hostActivity = androidx.compose.ui.platform.LocalContext.current as? com.nuvio.tv.MainActivity
+    // The Watch button gains focus while OK is still down. Drain that gesture
+    // across the page change, but always allow the next fresh press.
+    var drainGameHold by remember { mutableStateOf(false) }
     var backStartedHere by remember { mutableStateOf(false) }
     fun backToFullscreen() {
         val key = playingKey ?: return
-        SportsLaunch.openedFromSports(playingEventId(key, events, matches, System.currentTimeMillis()))
+        SportsLaunch.openedFromSports(playingEventId(key, events.value, matches, System.currentTimeMillis()))
         onOpenLive()
     }
     val remoteContext = androidx.compose.ui.platform.LocalContext.current
@@ -569,7 +593,7 @@ fun SportsScreen(
             }
             RemoteAction.SHOW_INFO -> {
                 if (focusedGame == null) unavailable()
-                else { fromRoute = null; fromLabel = null; openGame(focusedGame) }
+                else { fromRoute = null; fromLabel = null; showDetails(focusedGame) }
                 true
             }
             RemoteAction.ACTIVATE -> {
@@ -585,12 +609,18 @@ fun SportsScreen(
     DisposableEffect(viewModel) {
         val warm: (SportsEvent) -> Unit = { hubFocus.value = it.id; viewModel.repo.warmGame(it) }
         val focus: (Any, SportsEvent, Boolean) -> Unit = { owner, event, focused ->
-            focusedGameId = gameCardFocus.update(owner, event.id, focused)
+            val previous = focusedGameId
+            val current = gameCardFocus.update(owner, event.id, focused)
+            focusedGameId = current
+            if (previous != null && previous != current) viewModel.repo.cancelPendingReplayPrefetch(previous)
         }
         GameFocus.onGame = warm
         GameFocus.onFocusChanged = focus
         onDispose {
-            if (GameFocus.onGame === warm) GameFocus.onGame = null
+            if (GameFocus.onGame === warm) {
+                GameFocus.onGame = null
+                viewModel.repo.cancelPendingReplayPrefetch()
+            }
             if (GameFocus.onFocusChanged === focus) GameFocus.onFocusChanged = null
         }
     }
@@ -600,6 +630,11 @@ fun SportsScreen(
             .guideBackdrop(backdrop)
             .onGloballyPositioned { root = it.boundsInRoot() }
             .onPreviewKeyEvent { e ->
+                if (drainGameHold && e.nativeKeyEvent.keyCode in gameSelectKeys) {
+                    val fresh = e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 && !e.nativeKeyEvent.isLongPress
+                    if (fresh || e.type == KeyEventType.KeyUp) drainGameHold = false
+                    if (!fresh) return@onPreviewKeyEvent true
+                }
                 if (e.key != Key.Back) return@onPreviewKeyEvent false
                 val native = e.nativeKeyEvent
                 val canGo = videoOn && playingKey != null && playingNow
@@ -642,14 +677,14 @@ fun SportsScreen(
                     videoSlot = videoSlot,
                     header = {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 2.dp)) {
-                            LiveText("‹  " + (opened?.title ?: "Sports"), color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
+                            LiveText(stringResource(R.string.iptv_sports_back_label, opened?.title ?: sportsTitle), color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
                             Spacer(Modifier.width(10.dp))
-                            LiveText("Tables", size = 22.sp, weight = FontWeight.Black)
+                            LiveText(stringResource(R.string.iptv_sports_tables), size = 22.sp, weight = FontWeight.Black)
                         }
                     },
                     request = tableReq,
                     focusTable = true,
-                    onOpen = { ev -> tableReq = null; openGame(ev) },
+                    onOpen = { ev -> tableReq = null; showDetails(ev) },
                     onQuickWatch = { ev -> if (ev.state == GameState.POST) quickWatch(ev) else watchNow(ev) }
                 )
             }
@@ -658,7 +693,7 @@ fun SportsScreen(
                 matches = matches[opened.id].orEmpty(),
                 follows = follows,
                 settings = settings,
-                now = now,
+                now = clock.value,
                 use24h = use24h,
                 matching = matching,
                 hasChannels = hasChannels,
@@ -670,13 +705,13 @@ fun SportsScreen(
                 onWatch = ::watchNow,
                 suspendChecks = watchRequest != null,
                 onWatchLiveChannel = { overtimeFor = opened },
-                onPlayReplay = { m -> viewModel.playReplay(m) { SportsLaunch.openedFromSports(opened.id); SportsLaunch.watchedReplay(m.channel.key); onOpenLive() } },
+                onPlayReplay = { m -> viewModel.playReplay(m, opened.id) { SportsLaunch.openedFromSports(opened.id); SportsLaunch.watchedReplay(m.channel.key); onOpenLive() } },
                 onFromStart = { m -> fromStart(opened, m) },
                 onFix = { fixFor = opened },
                 onTable = { tableReq = TableRequest(opened.leagueId, opened.sides.map { it.team.id }.toSet()) },
-                onOpenGame = ::openGame,
+                onOpenGame = ::showDetails,
                 onQuickWatch = { ev -> if (ev.state == GameState.POST) quickWatch(ev) else watchNow(ev) },
-                backLabel = fromLabel ?: "Sports",
+                backLabel = fromLabel ?: sportsTitle,
                 others = remember(known, opened.id, opened.startMs) {
                     val day = java.util.Calendar.getInstance().apply {
                         timeInMillis = opened.startMs
@@ -714,13 +749,13 @@ fun SportsScreen(
                     true
                 }
             ) { SportsHub(
+                preparedPage = preparedPage,
                 firstChip = sportsFirstChip,
                 pageChip = sportsPageChip,
                 topBarFocused = topBarFocused,
                 onBackToTop = { hubToTop(toPage = true) },
                 onTopBarFocus = { topBarFocused = it },
                 events = events,
-                known = known,
                 rowsState = rowsState,
                 rowState = { key, start -> rowStates.getOrPut(key) { androidx.compose.foundation.lazy.LazyListState(start) } },
                 lastRowFocus = rowFocus[0],
@@ -757,6 +792,14 @@ fun SportsScreen(
                 // Opened here: Back comes back here.
                 onOpen = { ev -> fromRoute = null; fromLabel = null; openGame(ev) },
                 onQuickWatch = ::quickWatch,
+                onGameHold = { ev ->
+                    if (ev.state == GameState.LIVE && settings.gameAutoplay != SportsAutoplayMode.OFF) {
+                        drainGameHold = true
+                        fromRoute = null
+                        fromLabel = null
+                        showDetails(ev)
+                    } else quickWatch(ev)
+                },
                 onPick = { picker = true },
                 onOpenMultiview = { onOpenMultiview(viewModel.prepareMultiview()) },
                 onWatchChannel = { ch -> SportsLaunch.openedFromSports(); viewModel.watchChannel(ch); onOpenLive() }
@@ -863,7 +906,7 @@ private fun VideoLayer(
                 val dy = slot.top - root.top
                 translate(-dx, -dy) {
                     drawGuideBackdrop(backdropResolved, root.width, root.height)
-                    drawThemeGlow(accent, glowTop, root.width, SPORTS_GLOW_HEIGHT.toPx(), backdropResolved)
+                    if (!com.nuvio.tv.livetv.ui.ModernLook.on) drawThemeGlow(accent, glowTop, root.width, SPORTS_GLOW_HEIGHT.toPx(), backdropResolved)
                 }
                 drawRoundRect(
                     color = Color.Black,
@@ -877,19 +920,37 @@ private fun VideoLayer(
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(20.dp)) {
                 LiveText("▶", color = SportsLook.Dim, size = 26.sp)
                 Spacer(Modifier.height(6.dp))
-                LiveText("Pick a game to watch here", color = Color.White, size = 14.sp, weight = FontWeight.Bold)
-                LiveText("Hold OK on a game, or open it and pick a channel", color = SportsLook.Dim, size = 11.sp)
+                LiveText(stringResource(R.string.iptv_sports_pick_game_here), color = Color.White, size = 14.sp, weight = FontWeight.Bold)
+                LiveText(stringResource(R.string.iptv_sports_pick_game_hint), color = SportsLook.Dim, size = 11.sp)
             }
         }
     }
+}
+
+// Lazy items can attach a frame after their page. Stop as soon as focus succeeds.
+// The caller's LaunchedEffect cancels retries when the selection changes.
+internal suspend fun requestSportsFocus(vararg targets: FocusRequester?): Boolean {
+    if (targets.all { it == null }) return false
+    repeat(4) {
+        androidx.compose.runtime.withFrameNanos { }
+        for (target in targets) {
+            if (target == null) continue
+            try {
+                if (target.requestFocus(FocusDirection.Enter)) return true
+            } catch (_: IllegalStateException) {
+                // Requester not attached yet.
+            }
+        }
+    }
+    return false
 }
 
 // ------------------------------------------------------------------ the list
 
 @Composable
 private fun SportsHub(
-    events: List<SportsEvent>,
-    known: List<SportsEvent>,
+    preparedPage: androidx.compose.runtime.State<SportsPageSet?>,
+    events: androidx.compose.runtime.State<List<SportsEvent>>,
     rowsState: androidx.compose.foundation.lazy.LazyListState,
     rowState: (String, Int) -> androidx.compose.foundation.lazy.LazyListState,
     lastRowFocus: String?,
@@ -934,6 +995,7 @@ private fun SportsHub(
     viewModel: SportsViewModel,
     onOpen: (SportsEvent) -> Unit,
     onQuickWatch: (SportsEvent) -> Unit,
+    onGameHold: (SportsEvent) -> Unit,
     onPick: () -> Unit,
     onOpenMultiview: () -> Unit,
     onWatchChannel: (LiveChannel) -> Unit
@@ -943,6 +1005,7 @@ private fun SportsHub(
     // pop-ups handle Back themselves first.
     val openSidebar = com.nuvio.tv.LocalOpenSidebar.current
     val sidebarOpen = com.nuvio.tv.LocalSidebarExpanded.current
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     // ---- what this day holds
     // A league from the top bar: that league's whole week (yesterday to a week ahead), by date.
@@ -960,7 +1023,7 @@ private fun SportsHub(
     val tabsScope = androidx.compose.runtime.rememberCoroutineScope()
     fun showPickedDay() {
         val i = (day + SportsRepository.DAYS_BACK - 1).coerceAtLeast(0)
-        tabsScope.launch { runCatching { tabsState.animateScrollToItem(i) } }
+        tabsScope.launch { runCatching { if (com.nuvio.tv.livetv.ui.ModernLook.on) tabsState.scrollToItem(i) else tabsState.animateScrollToItem(i) } }
     }
     LaunchedEffect(day) { showPickedDay() }
     fun dayTabReq(offset: Int) = dayTabReqs.getOrPut(offset) { FocusRequester() }
@@ -1008,9 +1071,22 @@ private fun SportsHub(
     // (they used to be worked out here while the screen drew, every 15 seconds and every score).
     val pageQuery = SportsPageQuery(day, effectiveChip, allSportPick, rowsSport, leaguePick)
     androidx.compose.runtime.SideEffect { viewModel.setPageQuery(pageQuery) }
-    val latestPage by viewModel.pageData.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val latestPage by remember(preparedPage, profile, pageQuery) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            preparedPage.value?.takeIf { it.profile == profile }?.let { it.pages[pageQuery] ?: it.current }
+        }
+    }
     val pageData = sportsPageFor(pageQuery, latestPage)
     val pageReady = pageData != null
+    // A league page: its league is asked for straight away, and until its games have been read the page shows that it is
+    // loading, not that there are no games (20 seconds at most).
+    val readyLeagues by viewModel.repo.readyLeagues.collectAsStateWithLifecycle()
+    LaunchedEffect(leaguePick) { viewModel.repo.focusLeague(leaguePick) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { viewModel.repo.focusLeague(null) } }
+    var leagueWaitOver by remember(leaguePick) { mutableStateOf(false) }
+    LaunchedEffect(leaguePick) { kotlinx.coroutines.delay(20_000); leagueWaitOver = true }
+    val leaguePending = !leagueWaitOver && pageData?.league?.let { !viewModel.repo.leagueSettled(it, readyLeagues) } == true
     val dayEvents = pageData?.dayEvents.orEmpty()
     // Keep the sport buttons attached while picking one of them; only the games wait. Their
     // choices don't depend on allSportPick, and a different day's choices must not carry over.
@@ -1034,43 +1110,32 @@ private fun SportsHub(
         val region = SportsCatalog.regionOf(settings)
         val on = viewModel.repo.activeLeagues(settings, follows).size
         val off = SportsCatalog.all.count { region in it.regions && !SportsCatalog.shown(it, settings) && it.id !in mine }
-        (if (on == 1) "Showing 1 league" else "Showing $on leagues") + (if (off > 0) "  ·  $off hidden" else "")
+        (if (on == 1) context.getString(R.string.iptv_sports_showing_one_league) else context.getString(R.string.iptv_sports_showing_leagues, on)) + (if (off > 0) context.getString(R.string.iptv_sports_leagues_hidden, off) else "")
     }
     LaunchedEffect(leaguesClosed) {
         if (leaguesClosed == 0) return@LaunchedEffect
-        delay(80)
-        runCatching { leaguesBarReq.requestFocus() }
+        requestSportsFocus(leaguesBarReq)
     }
 
     val windowInUse by viewModel.windowInUse.collectAsStateWithLifecycle()
     val firstContent = remember { FocusRequester() }
     var focusedOnce by remember { mutableStateOf(false) }
     val hasContent = sections.live.isNotEmpty() || sections.upcoming.isNotEmpty() || sections.finished.isNotEmpty() || sections.weekLong.isNotEmpty()
-    LaunchedEffect(hasContent, day, effectiveChip, pageReady) {
-        if (!pageReady) return@LaunchedEffect
-        delay(120)
-        // My Teams' rows put the highlight where it belongs themselves.
-        if (rowsPage) return@LaunchedEffect
-        if (!focusedOnce) {
-            focusedOnce = true
-            val back = returnTo?.let { requesterFor(it) }
-            onReturned()
-            runCatching { (back ?: if (hasContent) firstContent else firstChip).requestFocus() }
-                .onFailure { runCatching { if (hasContent) firstContent.requestFocus() else firstChip.requestFocus() }.onFailure { runCatching { firstChip.requestFocus() } } }
-        }
-    }
-
-    // Only a problem is worth a line (scores update quietly in the background), and it sits in
-    // the bottom corner so nothing on the page moves when it comes and goes.
-    // A filter picked on All Events: down to its first game (LIVE NOW comes first).
     var handledContentJump by remember { mutableIntStateOf(0) }
-    LaunchedEffect(contentJump, pageReady, rowsPage) {
-        if (rowsPage) { handledContentJump = contentJump; return@LaunchedEffect }
-        if (contentJump == handledContentJump || !pageReady) return@LaunchedEffect
-        delay(160)
-        handledContentJump = contentJump
-        focusedOnce = true
-        runCatching { firstContent.requestFocus() }
+    LaunchedEffect(contentJump, hasContent, day, effectiveChip, pageReady, rowsPage) {
+        if (rowsPage) {
+            handledContentJump = contentJump
+            return@LaunchedEffect
+        }
+        val jump = contentJump != handledContentJump
+        if (!pageReady || (focusedOnce && !jump)) return@LaunchedEffect
+        val back = if (jump) null else returnTo?.let { requesterFor(it) }
+        val destination = if (hasContent) firstContent else firstChip
+        if (requestSportsFocus(back, destination) || requestSportsFocus(firstChip)) {
+            handledContentJump = contentJump
+            focusedOnce = true
+            if (!jump) onReturned()
+        }
     }
     val status: String? = problem
     val statusLine: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
@@ -1082,7 +1147,7 @@ private fun SportsHub(
             ) {
                 com.nuvio.tv.livetv.ui.LoadingSpinner()
                 Spacer(Modifier.width(8.dp))
-                LiveText("Finding channels for today's games…", color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold)
+                LiveText(stringResource(R.string.iptv_sports_finding_channels_today), color = SportsLook.Dim, size = 11.sp, weight = FontWeight.Bold)
             }
         }
         // Not while channels are being searched for (that line is in the same corner).
@@ -1102,7 +1167,7 @@ private fun SportsHub(
     val dayBar: @Composable (Modifier) -> Unit = { dm ->
         val lv = leagueView?.let { SportsCatalog.league(it) }
         if (lv != null) {
-            LiveText("${lv.name} · the next 7 days", color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold, modifier = dm.padding(start = 4.dp, top = SportsSpace.RowPad, bottom = SportsSpace.RowPad))
+            LiveText(stringResource(R.string.iptv_sports_league_next_days, lv.name), color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold, modifier = dm.padding(start = 4.dp, top = SportsSpace.RowPad, bottom = SportsSpace.RowPad))
         } else {
             // A week back to a week ahead; opens on Yesterday and Today, and scrolls.
             val dayFmt = remember { SimpleDateFormat("EEE d", Locale.getDefault()) }
@@ -1121,9 +1186,9 @@ private fun SportsHub(
             ) {
                 items((-SportsRepository.DAYS_BACK..SportsRepository.DAYS_AHEAD).toList(), key = { it }) { offset ->
                     val label = when (offset) {
-                        -1 -> "Yesterday"
-                        0 -> "Today"
-                        1 -> "Tomorrow"
+                        -1 -> stringResource(R.string.calendar_yesterday)
+                        0 -> stringResource(R.string.calendar_today)
+                        1 -> stringResource(R.string.calendar_tomorrow)
                         else -> dayFmt.format(Date(viewModel.repo.dayStart(offset) + 12 * 3_600_000L))
                     }
                     DisposableEffect(offset) { composedDays += offset; onDispose { composedDays -= offset } }
@@ -1141,9 +1206,9 @@ private fun SportsHub(
                 verticalAlignment = Alignment.CenterVertically,
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = SportsSpace.RowPad)
             ) {
-                item(key = "sport_all") { FilterIcon("▦", "All", allSport == null, withLabel = true) { onAllSportPick(null); contentJump++ } }
+                item(key = "sport_all") { FilterIcon("▦", stringResource(R.string.stream_filter_all), allSport == null, withLabel = true) { onAllSportPick(null); contentJump++ } }
                 items(allSports, key = { "sport_" + it.name }) { sp ->
-                    FilterIcon(sp.icon, sp.label, allSport == sp.name, withLabel = true) { onAllSportPick(sp.name); contentJump++ }
+                    FilterIcon(sp.icon, stringResource(sp.labelRes), allSport == sp.name, withLabel = true) { onAllSportPick(sp.name); contentJump++ }
                 }
             }
         }
@@ -1158,7 +1223,7 @@ private fun SportsHub(
                 verticalAlignment = Alignment.CenterVertically,
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = SportsSpace.RowPad)
             ) {
-                item(key = "league_all") { LeagueChip(null, "All", picked == null) { onLeaguePick(null); contentJump++ } }
+                item(key = "league_all") { LeagueChip(null, stringResource(R.string.stream_filter_all), picked == null) { onLeaguePick(null); contentJump++ } }
                 items(leagueChoices, key = { "league_" + it.id }) { l ->
                     LeagueChip(l, l.name, picked == l.id) { onLeaguePick(l.id); contentJump++ }
                 }
@@ -1181,22 +1246,22 @@ private fun SportsHub(
         // each showing its name only while it has the highlight.
         Row(m.keepFocusWhileHeld(vertical = false).onFocusChanged { onTopBarFocus(it.hasFocus) }, verticalAlignment = Alignment.CenterVertically) {
             LazyRow(Modifier.weight(1f), state = topBarState, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically, contentPadding = PaddingValues(horizontal = 4.dp, vertical = SportsSpace.RowPad)) {
-                item(key = CHIP_MINE) { FilterIcon("", "My Sports", effectiveChip == CHIP_MINE, Modifier.focusRequester(firstChip).then(on(CHIP_MINE)), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.StarOutline) { pickChip(CHIP_MINE) } }
+                item(key = CHIP_MINE) { FilterIcon("", stringResource(R.string.iptv_sports_my_sports), effectiveChip == CHIP_MINE, Modifier.focusRequester(firstChip).then(on(CHIP_MINE)), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.StarOutline) { pickChip(CHIP_MINE) } }
                 // Everything on, day by day (live games first), with how many are on now.
                 item(key = CHIP_ALL) {
                     FilterIcon(
-                        "", "All Events", effectiveChip == CHIP_ALL, on(CHIP_ALL), withLabel = true, labelPadding = labelPadding,
+                        "", stringResource(R.string.iptv_sports_all_events), effectiveChip == CHIP_ALL, on(CHIP_ALL), withLabel = true, labelPadding = labelPadding,
                         vector = Icons.Outlined.Event, badge = sections.liveCount
                     ) { pickChip(CHIP_ALL) }
                 }
                 // Your leagues' tables.
-                item(key = CHIP_TABLES) { FilterIcon("", "Tables", effectiveChip == CHIP_TABLES, on(CHIP_TABLES), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.EmojiEvents) { pickChip(CHIP_TABLES) } }
+                item(key = CHIP_TABLES) { FilterIcon("", stringResource(R.string.iptv_sports_tables), effectiveChip == CHIP_TABLES, on(CHIP_TABLES), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.EmojiEvents) { pickChip(CHIP_TABLES) } }
                 // Each league's own channel (NFL Network, NBA TV…).
-                item(key = CHIP_NETWORKS) { FilterIcon("", "League Networks", effectiveChip == CHIP_NETWORKS, on(CHIP_NETWORKS), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.SettingsInputAntenna) { pickChip(CHIP_NETWORKS) } }
+                item(key = CHIP_NETWORKS) { FilterIcon("", stringResource(R.string.iptv_sports_league_networks), effectiveChip == CHIP_NETWORKS, on(CHIP_NETWORKS), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.SettingsInputAntenna) { pickChip(CHIP_NETWORKS) } }
                 // Sports you follow: My Teams for that sport only.
                 if (followedSports.size > 1) {
                     item(key = "sep1") { ChipGap() }
-                    items(followedSports, key = { CHIP_SPORT + it.name }) { s -> FilterIcon(s.icon, s.label, effectiveChip == CHIP_SPORT + s.name, on(CHIP_SPORT + s.name)) { pickChip(CHIP_SPORT + s.name) } }
+                    items(followedSports, key = { CHIP_SPORT + it.name }) { s -> FilterIcon(s.icon, stringResource(s.labelRes), effectiveChip == CHIP_SPORT + s.name, on(CHIP_SPORT + s.name)) { pickChip(CHIP_SPORT + s.name) } }
                 }
             }
             Spacer(Modifier.width(gap))
@@ -1204,9 +1269,9 @@ private fun SportsHub(
                 SportsScoresToggle(settings.hideScores, labelPadding = labelPadding) {
                     viewModel.repo.updateSettings { it.copy(hideScores = !it.hideScores) }
                 }
-                FilterIcon("", "Multiview", false, labelPadding = labelPadding, vector = Icons.Outlined.GridView, labelOnFocus = true, onClick = onOpenMultiview)
+                FilterIcon("", stringResource(R.string.sharing_sec_multiview), false, labelPadding = labelPadding, vector = Icons.Outlined.GridView, labelOnFocus = true, onClick = onOpenMultiview)
                 if (rowsPage) {
-                    FilterIcon("", "Follow Teams & Leagues", false, labelPadding = labelPadding, vector = Icons.Outlined.Edit, labelOnFocus = true, onClick = onPick)
+                    FilterIcon("", stringResource(R.string.iptv_sports_follow_teams_leagues), false, labelPadding = labelPadding, vector = Icons.Outlined.Edit, labelOnFocus = true, onClick = onPick)
                 }
             }
         }
@@ -1215,16 +1280,18 @@ private fun SportsHub(
     val pickedLeague = pageData?.league?.let { SportsCatalog.league(it) }
     val leagueNotice: Pair<String, String>? = pageData?.nextDay?.let { next ->
         val name = pickedLeague?.name ?: return@let null
-        val whenWord = when (day) {
-            0 -> "today"
-            1 -> "tomorrow"
-            -1 -> "yesterday"
-            else -> "on " + SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(viewModel.repo.dayStart(day) + 12 * 3_600_000L))
+        val whenText = when (day) {
+            0 -> context.getString(R.string.iptv_sports_no_games_today, name)
+            1 -> context.getString(R.string.iptv_sports_no_games_tomorrow, name)
+            -1 -> context.getString(R.string.iptv_sports_no_games_yesterday, name)
+            else -> context.getString(R.string.iptv_sports_no_games_on, name, SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(viewModel.repo.dayStart(day) + 12 * 3_600_000L)))
         }
         val nextWord = SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date(viewModel.repo.dayStart(next) + 12 * 3_600_000L))
-        "No $name games $whenWord" to "Showing the next match day: $nextWord"
+        whenText to context.getString(R.string.iptv_sports_showing_next_match_day, nextWord)
     }
-    val leagueEmpty: String? = pickedLeague?.let { "No ${it.name} games this day or in the week ahead." }
+    val leagueEmpty: String? = pickedLeague?.let { context.getString(R.string.iptv_sports_no_games_this_week, it.name) }
+    // With Game Autoplay on, OK on a live game plays it and hold OK opens its info.
+    val autoplay = settings.gameAutoplay != SportsAutoplayMode.OFF
     val list: @Composable (Modifier) -> Unit = { m ->
         GameList(
             modifier = m,
@@ -1236,7 +1303,7 @@ private fun SportsHub(
             settings = settings,
             now = now,
             use24h = use24h,
-            loading = !pageReady || (loading && events.isEmpty()),
+            loading = !pageReady || ((loading || leaguePending) && events.value.isEmpty()),
             hasChannels = hasChannels,
             playingKey = playingKey,
             listState = listState,
@@ -1250,7 +1317,7 @@ private fun SportsHub(
             onShowAll = { onChip(CHIP_ALL) },
             onPick = onPick,
             onOpen = onOpen,
-            onQuickWatch = onQuickWatch,
+            onQuickWatch = onGameHold,
             leaguesLine = if (effectiveChip == CHIP_ALL && leagueView == null) leaguesLine else null,
             leaguesBarReq = leaguesBarReq,
             onChooseLeagues = { leaguesOpen = true }
@@ -1300,7 +1367,7 @@ private fun SportsHub(
             val tables by viewModel.repo.standings.collectAsStateWithLifecycle()
             LaunchedEffect(follows.teams) { viewModel.repo.loadTeamTables() }
             remember(tables, follows.teams) {
-                follows.teams.mapNotNull { t -> tables[t.leagueId]?.placeText(t.teamId)?.let { t.key to it } }.toMap()
+                follows.teams.mapNotNull { t -> tables[t.leagueId]?.placeText(t.teamId, context)?.let { t.key to it } }.toMap()
             }
         } else emptyMap()
         Box(Modifier.fillMaxSize()) {
@@ -1330,11 +1397,15 @@ private fun SportsHub(
                 onReturned = { focusedOnce = true; onRowsReturned(); onReturned() },
                 jumpToHero = contentJump,
                 onOpen = onOpen,
-                onQuickWatch = onQuickWatch,
+                onQuickWatch = onGameHold,
                 onPick = onPick
             )
             LiveText(
-                if (videoOn) "OK: game info  ·  Hold OK: watch it in the window  ·  ◀ ▶ through a row" else "OK: game info  ·  Hold OK: watch it  ·  ◀ ▶ through a row",
+                when {
+                    autoplay -> stringResource(R.string.iptv_sports_hint_autoplay_rows)
+                    videoOn -> stringResource(R.string.iptv_sports_hint_rows_window)
+                    else -> stringResource(R.string.iptv_sports_hint_rows)
+                },
                 color = NuvioTheme.colors.TextTertiary, size = 10.sp,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 60.dp, bottom = 8.dp)
             )
@@ -1362,11 +1433,12 @@ private fun SportsHub(
                     if (windowInUse) {
                         videoSlot(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                         Spacer(Modifier.height(10.dp))
-                        NowPlayingPanel(events, matches, settings, now, use24h, playingKey, viewModel)
+                        NowPlayingPanel(events.value, matches, settings, now, use24h, playingKey, viewModel)
                     } else {
                         // Nothing in the window: the highlighted game and its league's table.
                         HubIdlePanel(
                             focusedId = hubFocus,
+                            listState = listState,
                             shown = remember(sections) { sections.live + sections.upcoming + sections.weekLong + sections.finished },
                             matches = matches,
                             settings = settings,
@@ -1391,7 +1463,11 @@ private fun SportsHub(
         }
     }
     LiveText(
-        if (videoOn) "OK: game info  ·  Hold OK: watch it in the window" else "OK: game info  ·  Hold OK: watch it",
+        when {
+            autoplay -> stringResource(R.string.iptv_sports_hint_autoplay)
+            videoOn -> stringResource(R.string.iptv_sports_hint_window)
+            else -> stringResource(R.string.iptv_sports_hint)
+        },
         color = NuvioTheme.colors.TextTertiary, size = 10.sp,
         modifier = Modifier.align(Alignment.BottomStart).padding(start = 60.dp, bottom = 8.dp)
     )
@@ -1478,7 +1554,18 @@ private fun GameList(
     leaguesBarReq: FocusRequester? = null,
     onChooseLeagues: () -> Unit = {}
 ) {
-    val playingId = playingEventId(playingKey, sections.live + sections.upcoming + sections.weekLong + sections.finished, matches, now)
+    val playingId = playingKey?.let { key ->
+        val games = remember(sections) { sections.live + sections.upcoming + sections.weekLong + sections.finished }
+        playingEventId(key, games, matches, now)
+    }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val comingUpLabel = stringResource(R.string.iptv_sports_coming_up)
+    val scheduleLabel = stringResource(R.string.iptv_sports_schedule)
+    val didntStartLabel = stringResource(R.string.iptv_sports_didnt_start)
+    val upcomingGroups = remember(sections, byDate, day, now / 60_000L, comingUpLabel) {
+        if (byDate) sections.upcoming.groupBy { dayWord(context, it.startMs, now) }.toList()
+        else listOf((if (day == 0) comingUpLabel else if (day > 0) scheduleLabel else didntStartLabel) to sections.upcoming)
+    }
     fun playing(ev: SportsEvent) = ev.id == playingId
     LazyColumn(
         state = listState,
@@ -1494,55 +1581,55 @@ private fun GameList(
         }
         if (!hasChannels) item(key = "nochannels") {
             LiveText(
-                "No playlist yet: add one in Settings › Live TV › Playlists & Guides to watch games from here. Scores and times still show.",
+                stringResource(R.string.iptv_sports_no_playlist_list),
                 color = SportsLook.Dim, size = 12.sp, modifier = Modifier.padding(vertical = 4.dp)
             )
         }
         if (notice != null && !loading) item(key = "next_day_note") { NextMatchDayNote(notice.first, notice.second) }
         if (loading) {
-            item(key = "ph_label") { SectionHeader("LIVE NOW", live = true, bottom = 0.dp) }
+            item(key = "ph_label") { SectionHeader(stringResource(R.string.iptv_sports_live_now), live = true, bottom = 0.dp) }
             items(3, key = { "ph_$it" }) { PlaceholderCard() }
             return@LazyColumn
         }
         var firstUsed = false
         fun firstMod(): Modifier = if (!firstUsed) { firstUsed = true; Modifier.focusRequester(firstContent) } else Modifier
         fun cardRows(prefix: String, list: List<SportsEvent>) {
-            list.chunked(columns).forEachIndexed { ri, row ->
-                val rowFirst = if (ri == 0) firstMod() else Modifier
-                item(key = prefix + row.first().id) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
-                        row.forEachIndexed { i, ev ->
-                            GameCard(
-                                ev = ev,
-                                follows = follows,
-                                now = now,
-                                use24h = use24h,
-                                hideScores = settings.hideScores,
-                                playing = playing(ev),
-                                modifier = Modifier.weight(1f).then(if (i == 0) rowFirst else Modifier).focusRequester(requesterFor(ev.id)),
-                                onClick = { onOpen(ev) },
-                                onLongClick = { onQuickWatch(ev) }
-                            )
-                        }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            val first = firstMod()
+            items((list.size + columns - 1) / columns, key = { prefix + list[it * columns].id }) { ri ->
+                val start = ri * columns
+                val row = list.subList(start, minOf(start + columns, list.size))
+                val rowFirst = if (ri == 0) first else Modifier
+                Row(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
+                    row.forEachIndexed { i, ev ->
+                        GameCard(
+                            ev = ev,
+                            follows = follows,
+                            now = now,
+                            use24h = use24h,
+                            hideScores = settings.hideScores,
+                            playing = playing(ev),
+                            modifier = Modifier.weight(1f).then(if (i == 0) rowFirst else Modifier).focusRequester(requesterFor(ev.id)),
+                            onClick = { onOpen(ev) },
+                            onLongClick = { onQuickWatch(ev) }
+                        )
                     }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
         if (sections.live.isNotEmpty()) {
-            item(key = "live_label") { SectionHeader("LIVE NOW", live = true, count = sections.live.size, bottom = 0.dp) }
+            item(key = "live_label") { SectionHeader(stringResource(R.string.iptv_sports_live_now), live = true, count = sections.live.size, bottom = 0.dp) }
             cardRows("live_", sections.live)
         }
         if (sections.upcoming.isNotEmpty()) {
             // A league's week: a heading per day ("SATURDAY 24 OCT"); a day: one heading.
-            val groups: List<Pair<String, List<SportsEvent>>> =
-                if (byDate) sections.upcoming.groupBy { dayWord(it.startMs, now) }.toList()
-                else listOf((if (day == 0) "COMING UP" else if (day > 0) "SCHEDULE" else "DIDN'T START") to sections.upcoming)
-            groups.forEach { (label, groupList) ->
-            item(key = "up_label_$label") { SectionHeader(label.uppercase(), count = groupList.size, bottom = 0.dp) }
-            groupList.chunked(columns).forEachIndexed { ri, row ->
-                val rowFirst = if (ri == 0) firstMod() else Modifier
-                item(key = "up_" + row.first().id) {
+            upcomingGroups.forEach { (label, groupList) ->
+                item(key = "up_label_$label") { SectionHeader(label.uppercase(), count = groupList.size, bottom = 0.dp) }
+                val first = firstMod()
+                items((groupList.size + columns - 1) / columns, key = { "up_" + groupList[it * columns].id }) { ri ->
+                    val start = ri * columns
+                    val row = groupList.subList(start, minOf(start + columns, groupList.size))
+                    val rowFirst = if (ri == 0) first else Modifier
                     Row(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
                         row.forEachIndexed { i, ev ->
                             val ms = matches[ev.id].orEmpty()
@@ -1562,14 +1649,13 @@ private fun GameList(
                     }
                 }
             }
-            }
         }
         if (sections.weekLong.isNotEmpty()) {
-            item(key = "week_label") { SectionHeader("THIS WEEK", count = sections.weekLong.size, bottom = 0.dp) }
+            item(key = "week_label") { SectionHeader(stringResource(R.string.iptv_sports_this_week), count = sections.weekLong.size, bottom = 0.dp) }
             cardRows("week_", sections.weekLong)
         }
         if (sections.finished.isNotEmpty()) {
-            item(key = "done_label") { SectionHeader(if (day < 0 || byDate) "RESULTS" else "FINISHED", count = sections.finished.size, bottom = 0.dp) }
+            item(key = "done_label") { SectionHeader(if (day < 0 || byDate) stringResource(R.string.iptv_sports_results) else stringResource(R.string.iptv_sports_finished), count = sections.finished.size, bottom = 0.dp) }
             cardRows("done_", sections.finished)
         }
         val hasContent = sections.live.isNotEmpty() || sections.upcoming.isNotEmpty() || sections.finished.isNotEmpty() || sections.weekLong.isNotEmpty()
@@ -1596,7 +1682,7 @@ private fun LeaguesBar(line: String, modifier: Modifier = Modifier, onClick: () 
         verticalAlignment = Alignment.CenterVertically
     ) {
         LiveText(line, color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        LiveText("Edit League List  ›", color = Color.White, size = 13.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.iptv_sports_edit_league_list_arrow), color = Color.White, size = 13.sp, weight = FontWeight.Bold)
     }
 }
 
@@ -1626,15 +1712,15 @@ private fun LeaguesPicker(
     val q = query.trim().lowercase()
     val searching = q.isNotEmpty()
     val shown = if (!searching) groups else groups.mapNotNull { (s, list) ->
-        val hits = if (s.label.lowercase().contains(q)) list else list.filter { it.name.lowercase().contains(q) || it.short.lowercase().contains(q) }
+        val hits = if (stringResource(s.labelRes).lowercase().contains(q)) list else list.filter { it.name.lowercase().contains(q) || it.short.lowercase().contains(q) }
         if (hits.isEmpty()) null else s to hits
     }
     SportsDialog(onDismiss = onDismiss, width = 620.dp) {
-        LiveText("Edit League List", size = 18.sp, weight = FontWeight.Bold)
-        LiveText("Remove leagues you never want to see. They stay gone until you add them back. Leagues you follow always show. OK turns a league on or off, and opens or closes a sport; Right on a sport: Turn all on / off.", color = SportsLook.Dim, size = 12.sp, maxLines = 3)
+        LiveText(stringResource(R.string.iptv_sports_edit_league_list), size = 18.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.iptv_sports_edit_leagues_hint), color = SportsLook.Dim, size = 12.sp, maxLines = 3)
         Spacer(Modifier.height(8.dp))
         LiveTextField(
-            value = query, onValueChange = { query = it }, hint = "Search leagues", focusRequester = field,
+            value = query, onValueChange = { query = it }, hint = stringResource(R.string.iptv_sports_search_leagues), focusRequester = field,
             onDone = { keyboard?.hide(); runCatching { first.requestFocus() } }
         )
         Spacer(Modifier.height(8.dp))
@@ -1643,12 +1729,12 @@ private fun LeaguesPicker(
         val switchable = scope.count { it.id !in followed }
         val kept = scope.size - switchable
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            SportsAction(if (searching) "Turn these on" else "Turn all on", onClick = { onSetAll(scope, true) })
-            SportsAction(if (searching) "Turn these off" else "Turn all off", onClick = { onSetAll(scope, false) })
-            if (kept > 0) LiveText("$kept you follow stay on", color = SportsLook.Dim, size = 11.sp)
+            SportsAction(if (searching) stringResource(R.string.iptv_sports_turn_these_on) else stringResource(R.string.iptv_sports_turn_all_on), onClick = { onSetAll(scope, true) })
+            SportsAction(if (searching) stringResource(R.string.iptv_sports_turn_these_off) else stringResource(R.string.iptv_sports_turn_all_off), onClick = { onSetAll(scope, false) })
+            if (kept > 0) LiveText(stringResource(R.string.iptv_sports_followed_stay_on, kept), color = SportsLook.Dim, size = 11.sp)
         }
         Spacer(Modifier.height(8.dp))
-        if (searching && shown.isEmpty()) LiveText("No leagues match that search.", color = SportsLook.Dim, size = 12.sp)
+        if (searching && shown.isEmpty()) LiveText(stringResource(R.string.iptv_sports_no_leagues_match), color = SportsLook.Dim, size = 12.sp)
         LazyColumn(Modifier.heightIn(max = 300.dp).keepFocusWhileHeld(horizontal = false), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             shown.forEachIndexed { gi, (sport, list) ->
                 val isOpen = searching || sport in open
@@ -1658,10 +1744,10 @@ private fun LeaguesPicker(
                     // Any league here that can be turned on and isn't: the button turns them on; otherwise it turns them off.
                     val someOff = list.any { it.id !in followed && !SportsCatalog.shown(it, settings) }
                     SportsMenuRow(
-                        label = (if (isOpen) "▾   " else "▸   ") + "${sport.icon}  ${sport.label}",
-                        detail = if (searching) "${list.size} found" else "$on of ${total.size} on",
+                        label = (if (isOpen) "▾   " else "▸   ") + "${sport.icon}  ${stringResource(sport.labelRes)}",
+                        detail = if (searching) stringResource(R.string.iptv_sports_leagues_found, list.size) else stringResource(R.string.iptv_sports_leagues_on_of, on, total.size),
                         modifier = if (gi == 0) Modifier.focusRequester(first) else Modifier,
-                        action = if (someOff) "Turn all on" else "Turn all off",
+                        action = if (someOff) stringResource(R.string.iptv_sports_turn_all_on) else stringResource(R.string.iptv_sports_turn_all_off),
                         onAction = { onSetAll(list, someOff) },
                         onClick = { if (!searching) open = if (sport in open) open - sport else open + sport }
                     )
@@ -1673,8 +1759,8 @@ private fun LeaguesPicker(
                         SportsMenuRow(
                             label = (if (on) "✓   " else "      ") + l.name,
                             detail = when {
-                                mine -> "Following"
-                                l.guideOnly -> "From your guide"
+                                mine -> stringResource(R.string.iptv_sports_following)
+                                l.guideOnly -> stringResource(R.string.iptv_sports_from_your_guide)
                                 else -> null
                             },
                             modifier = Modifier.padding(start = 22.dp),
@@ -1708,8 +1794,8 @@ private fun NowPlayingPanel(
     if (ev == null) {
         Box(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(14.dp)) {
             LiveText(
-                if (playingKey == null) "Hold OK on a game to watch it here while you browse. OK opens the game info."
-                else "Playing a channel that isn't showing a game from this page.",
+                if (playingKey == null) stringResource(R.string.iptv_sports_hold_ok_hint)
+                else stringResource(R.string.iptv_sports_playing_other_channel),
                 color = SportsLook.Dim, size = 12.sp, maxLines = 3
             )
         }
@@ -1721,9 +1807,9 @@ private fun NowPlayingPanel(
     val sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f).sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 11.dp, vertical = 9.dp)) {
-            LiveText("LATEST SCORING", color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
+            LiveText(stringResource(R.string.iptv_sports_latest_scoring), color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
             Spacer(Modifier.height(4.dp))
-            if (plays.isEmpty()) LiveText(if (settings.hideScores) "Scores are hidden" else "No scoring yet", color = SportsLook.Dim, size = 10.sp)
+            if (plays.isEmpty()) LiveText(if (settings.hideScores) stringResource(R.string.iptv_sports_scores_hidden) else stringResource(R.string.iptv_sports_no_scoring_yet), color = SportsLook.Dim, size = 10.sp)
             plays.takeLast(2).reversed().forEach { p ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OneLine(listOfNotNull(p.clock, p.teamAbbr, p.text).joinToString(" · "), Color.White, 10.sp, modifier = Modifier.weight(1f))
@@ -1734,12 +1820,12 @@ private fun NowPlayingPanel(
             }
         }
         Column(Modifier.width(132.dp).sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 11.dp, vertical = 9.dp)) {
-            LiveText("WATCHING ON", color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
+            LiveText(stringResource(R.string.iptv_sports_watching_on), color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
             Spacer(Modifier.height(4.dp))
             OneLine(match?.channel?.name.orEmpty(), Color.White, 11.sp, FontWeight.ExtraBold)
             match?.quality?.let { LiveText(it, color = NuvioTheme.colors.Secondary, size = 9.sp, weight = FontWeight.Black) }
             matches[ev.id]?.firstOrNull { it.channel.key != playingKey }?.let {
-                OneLine("Also on ${it.channel.name}", SportsLook.Dim, 9.sp)
+                OneLine(stringResource(R.string.iptv_sports_also_on, it.channel.name), SportsLook.Dim, 9.sp)
             }
         }
     }
@@ -1784,7 +1870,7 @@ internal fun ScoreboardStrip(
                             .then(if (downTo != null && s == sides.last()) Modifier.focusProperties { down = downTo } else Modifier)
                             .then(if (onTeam != null) Modifier.teamSelectable { onTeam(s) } else Modifier),
                         logo = if (big) 44.dp else 30.dp, name = if (big) 19.sp else 13.sp, score = if (big) 34.sp else 22.sp,
-                        extra = listOfNotNull(s.record, if (s.home) "Home" else "Away").joinToString(" · "),
+                        extra = listOfNotNull(s.record, if (s.home) stringResource(R.string.iptv_sports_home) else stringResource(R.string.iptv_sports_away)).joinToString(" · "),
                         offenseSport = sport.takeIf { ev.state == GameState.LIVE && !hideScores },
                         trailing = preGame?.get(s.team.id)?.takeIf { pre }?.let { t -> @Composable { PreGameTeamStats(t, wide) } }
                     )
@@ -1805,17 +1891,17 @@ private fun EmptyDay(chip: String, loading: Boolean, anyToday: Boolean, followsE
         LiveText(
             when {
                 text != null -> text
-                loading && !anyToday -> "Getting today's games…"
-                chip == CHIP_MINE && followsEmpty -> "You're not following any teams yet."
-                chip == CHIP_MINE -> "Nothing from your teams on this day."
-                chip == CHIP_LIVE -> "Nothing on right now."
-                else -> "Nothing on this day."
+                loading && !anyToday -> stringResource(R.string.iptv_sports_getting_todays_games)
+                chip == CHIP_MINE && followsEmpty -> stringResource(R.string.iptv_sports_not_following_teams)
+                chip == CHIP_MINE -> stringResource(R.string.iptv_sports_nothing_from_teams)
+                chip == CHIP_LIVE -> stringResource(R.string.iptv_sports_nothing_on_now)
+                else -> stringResource(R.string.iptv_sports_nothing_on_day)
             },
             size = 17.sp, weight = FontWeight.Bold, maxLines = 2
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (chip != CHIP_ALL && anyToday) SportsAction("See Everything", onClick = onShowAll)
-            if (chip == CHIP_MINE) SportsAction("✎  Follow Teams & Leagues", onClick = onPick)
+            if (chip != CHIP_ALL && anyToday) SportsAction(stringResource(R.string.iptv_sports_see_everything), onClick = onShowAll)
+            if (chip == CHIP_MINE) SportsAction(stringResource(R.string.iptv_sports_follow_teams_leagues_action), onClick = onPick)
         }
     }
 }
@@ -1859,8 +1945,8 @@ private fun GamePage(
     /** A game picked on a team's card. */
     onOpenGame: (SportsEvent) -> Unit,
     onQuickWatch: (SportsEvent) -> Unit,
-    /** Where Back goes, shown at the top ("‹  Calendar"). */
-    backLabel: String = "Sports",
+    /** Where Back goes, shown at the top ("‹  Calendar"); null: the Sports page. */
+    backLabel: String? = null,
     onClose: () -> Unit,
     /** The day's other games, for the row across the top (the open one too). */
     others: List<SportsEvent> = emptyList(),
@@ -1872,6 +1958,9 @@ private fun GamePage(
     onOpenFromStrip: (SportsEvent) -> Unit = {}
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
+    val sportsFallback = stringResource(R.string.remote_screen_sports)
+    val backText = backLabel ?: sportsFallback
+    val noticeContext = androidx.compose.ui.platform.LocalContext.current
     val playScope = androidx.compose.runtime.rememberCoroutineScope()
     val latestEventId = androidx.compose.runtime.rememberUpdatedState(ev.id)
     val gameIsClosing = remember(ev.id) { mutableStateOf(false) }
@@ -1943,8 +2032,8 @@ private fun GamePage(
     }
     val vodAddons = viewModel.repo.vodAddons.collectAsStateWithLifecycle().value[ev.id]
     val suggestNuvioSports by viewModel.repo.suggestNuvioSports.collectAsStateWithLifecycle()
-    val nuvioSportsTip = if (suggestNuvioSports)
-        " Tip: ${SportsAddonSource.NUVIO_SPORTS_NAME} (${SportsAddonSource.NUVIO_SPORTS_SITE}) has replays of most games: add it in Add-ons." else ""
+    val nuvioSportsTipText = stringResource(R.string.iptv_sports_nuvio_sports_tip, SportsAddonSource.NUVIO_SPORTS_NAME, SportsAddonSource.NUVIO_SPORTS_SITE)
+    val nuvioSportsTip = if (suggestNuvioSports) nuvioSportsTipText else ""
     // A finished game: once replays turn up, put the highlight on the first one (once per visit).
     val firstReplay = remember(ev.id) { FocusRequester() }
     // Back from watching one of them (or it finished): the highlight goes back on that one.
@@ -2011,7 +2100,7 @@ private fun GamePage(
     }
     // BEST: the working channel with the biggest, smoothest picture, when the list's channels differ.
     val bestKey = remember(displayRows, channelChecks, showChecks) {
-        bestChannelKey(displayRows.map { it[0] }, channelChecks.takeIf { showChecks })
+        bestChannelKey(displayRows.map { it[0] }, channelChecks, showChecks)
     }
     val probeChannels = remember(shownRows) { shownRows.flatten().map { it.channel }.distinctBy { it.key } }
     val latestProbeChannels = androidx.compose.runtime.rememberUpdatedState(probeChannels)
@@ -2025,16 +2114,15 @@ private fun GamePage(
     // checks have moved it in the list (not on the top row).
     val playingRow = remember(ev.id) { FocusRequester() }
     LaunchedEffect(ev.id, settings.autoCheckChannels) {
-        delay(120)
+        if (fromStrip) return@LaunchedEffect
         if (matches.isNotEmpty() && ev.state != GameState.POST) {
             val playing = latestPlayingRow.value
             if (playing >= 0) {
                 runCatching { channelListState.scrollToItem(playing) }
-                androidx.compose.runtime.withFrameNanos { }
-                if (runCatching { playingRow.requestFocus() }.isSuccess) return@LaunchedEffect
+                if (requestSportsFocus(playingRow)) return@LaunchedEffect
             }
-            runCatching { if (showWatch) watchFocus.requestFocus() else first.requestFocus() }
-        } else runCatching { if (showWatch) watchFocus.requestFocus() else firstAction.requestFocus() }
+            requestSportsFocus(if (showWatch) watchFocus else first)
+        } else requestSportsFocus(if (showWatch) watchFocus else firstAction)
     }
     DisposableEffect(lifecycleOwner, ev.id, settings.autoCheckChannels, ev.state, suspendChecks) {
         val observer = LifecycleEventObserver { _, event ->
@@ -2122,9 +2210,9 @@ private fun GamePage(
     val stripReq = remember { FocusRequester() }
     val top: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
-            LiveText("‹  $backLabel", color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold)
+            LiveText(stringResource(R.string.iptv_sports_back_label, backText), color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold)
             Spacer(Modifier.width(10.dp))
-            LiveText(listOfNotNull(league?.name, ev.subtitle?.takeIf { sides.size == 2 }).joinToString(" · "), color = SportsLook.Dim, size = 12.sp)
+            LiveText(listOfNotNull(league?.name, displaySubtitle(noticeContext, ev)?.takeIf { sides.size == 2 }).joinToString(" · "), color = SportsLook.Dim, size = 12.sp)
         }
     }
     val scoreboard: @Composable () -> Unit = {
@@ -2143,7 +2231,7 @@ private fun GamePage(
     // Finished games: replays from your sports addons and the leagues' own highlights, so this
     // list goes first and says where they come from when there are none.
     val replaysBlock: @Composable () -> Unit = {
-        SectionHeader("REPLAYS & HIGHLIGHTS")
+        SectionHeader(stringResource(R.string.iptv_sports_replays_highlights))
         when {
             replays.isNotEmpty() -> LazyColumn(
                 Modifier.heightIn(max = 170.dp).keepFocusWhileHeld(horizontal = false),
@@ -2152,7 +2240,7 @@ private fun GamePage(
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
             ) {
                 itemsIndexed(replays, key = { _, m -> m.channel.key }) { i, m ->
-                    ChannelLine(m.channel, m.how, teams = sides.takeIf { it.size == 2 }?.map { bandColor(teamColor(it.team)) }, modifier = when {
+                    ChannelLine(m.channel, m.how.text(), teams = sides.takeIf { it.size == 2 }?.map { bandColor(teamColor(it.team)) }, modifier = when {
                         i == 0 -> Modifier.focusRequester(firstReplay)
                         m.channel.key == backReplayKey -> Modifier.focusRequester(backReplay)
                         else -> Modifier
@@ -2160,17 +2248,16 @@ private fun GamePage(
                         onClick = { playAfterChecks { onPlayReplay(m) } })
                 }
             }
-            vodLooked == null || official == null -> LiveText("Looking for replays and highlights…", color = SportsLook.Dim, size = 12.sp,
+            vodLooked == null || official == null -> LiveText(stringResource(R.string.iptv_sports_looking_for_replays), color = SportsLook.Dim, size = 12.sp,
                 modifier = Modifier.padding(start = 6.dp, bottom = 4.dp))
             vodAddons != null && vodAddons.isEmpty() -> LiveText(
-                "Replays and highlights come from sports add-ons that offer them (HighFly Premium, StremVerse…). " +
-                    "None of your add-ons do yet: install one in Add-ons and they'll show here." + nuvioSportsTip,
+                stringResource(R.string.iptv_sports_replays_from_addons) + nuvioSportsTip,
                 color = SportsLook.Dim, size = 12.sp, maxLines = 4, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)
             )
             else -> LiveText(
-                (vodAddons?.takeIf { it.isNotEmpty() }?.let { "No replay of this game in ${it.joinToString(", ")} yet. " }
-                    ?: "No replay of this game in your sports add-ons yet. ") +
-                    "They're often added a few hours after the game ends." + nuvioSportsTip,
+                (vodAddons?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.iptv_sports_no_replay_in_addons, it.joinToString(", ")) }
+                    ?: stringResource(R.string.iptv_sports_no_replay_yet)) +
+                    stringResource(R.string.iptv_sports_replays_added_later) + nuvioSportsTip,
                 color = SportsLook.Dim, size = 12.sp, maxLines = 4, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)
             )
         }
@@ -2186,7 +2273,7 @@ private fun GamePage(
                 // The heading always shows in full; the buttons take the room that's left (on a
                 // narrow window they slide along as you move through them, instead of squeezing
                 // the heading down to "YOUR CHAN…").
-                LiveText("YOUR CHANNELS", color = Color(0xFFC9CCD6), size = 11.sp, weight = FontWeight.Black, maxLines = 1)
+                LiveText(stringResource(R.string.iptv_sports_your_channels), color = Color(0xFFC9CCD6), size = 11.sp, weight = FontWeight.Black, maxLines = 1)
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     Row(
@@ -2241,7 +2328,7 @@ private fun GamePage(
                 }
             }
             if (noneInRegion) LiveText(
-                "None of your ${ChannelRegions.shortName(regionChoice)} channels list this game, so here are all of them.",
+                stringResource(R.string.iptv_sports_none_in_region, ChannelRegions.shortNameRes(regionChoice)?.let { stringResource(it) } ?: ChannelRegions.shortName(regionChoice)),
                 color = SportsLook.Dim, size = 11.sp, maxLines = 2, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp)
             )
             when {
@@ -2269,7 +2356,7 @@ private fun GamePage(
                             probePosition = i.takeIf { showChecks },
                             best = m.channel.key == bestKey,
                             guide = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
-                                else guideLine(ev, m, guideNow[m.channel.key], now, use24h),
+                                else guideLine(noticeContext, ev, m, guideNow[m.channel.key], now, use24h),
                             modifier = (if (i == 0 && (regionButton || sortButton || canRecheck))
                                 Modifier.focusProperties {
                                     up = when {
@@ -2285,26 +2372,27 @@ private fun GamePage(
                     }
                     if (regionChoice.isNotBlank() && !noneInRegion && elsewhere > 0) item(key = "other-regions") {
                         SportsAction(
-                            if (otherRegions) "Only ${ChannelRegions.shortName(regionChoice)} channels"
-                            else "+ $elsewhere from other regions",
+                            if (otherRegions) stringResource(R.string.iptv_sports_only_region_channels, ChannelRegions.shortNameRes(regionChoice)?.let { stringResource(it) } ?: ChannelRegions.shortName(regionChoice))
+                            else stringResource(R.string.iptv_sports_more_other_regions, elsewhere),
                             onClick = { otherRegions = !otherRegions }
                         )
                     }
                 }
-                matching -> LiveText("Looking through your channels…", color = SportsLook.Dim, size = 12.sp)
-                !hasChannels -> LiveText("No playlist yet. Add one in Settings › Live TV › Playlists & Guides.", color = SportsLook.Dim, size = 12.sp)
+                matching -> LiveText(stringResource(R.string.iptv_sports_looking_through_channels), color = SportsLook.Dim, size = 12.sp)
+                !hasChannels -> LiveText(stringResource(R.string.iptv_sports_no_playlist_add_one), color = SportsLook.Dim, size = 12.sp)
                 // Too far off to have been looked for yet: say when it will be.
                 ev.startMs - System.currentTimeMillis() > SportsMatcher.AHEAD_MS -> LiveText(
-                    "Your channels are checked for this game from " +
+                    stringResource(
+                        R.string.iptv_sports_channels_checked_from,
                         java.text.SimpleDateFormat(if (use24h) "EEE HH:mm" else "EEE h:mm a", java.util.Locale.getDefault())
-                            .format(java.util.Date(ev.startMs - SportsMatcher.AHEAD_MS)) +
-                        ". To search now, open Fix channel and choose Find Channels.",
+                            .format(java.util.Date(ev.startMs - SportsMatcher.AHEAD_MS))
+                    ),
                     color = SportsLook.Dim, size = 12.sp, maxLines = 3
                 )
                 else -> LiveText(
-                    (if (ev.state == GameState.LIVE) "Not found in your channels yet. It's checked again every minute while this page is open. "
-                    else "Not in your channels' guides right now. Guides update during the day, so check back closer to the start. ") +
-                        "Know where it's on? Pick a channel and it's remembered.",
+                    (if (ev.state == GameState.LIVE) stringResource(R.string.iptv_sports_not_found_yet)
+                    else stringResource(R.string.iptv_sports_not_in_guides)) +
+                        stringResource(R.string.iptv_sports_know_where_on),
                     color = SportsLook.Dim, size = 12.sp, maxLines = 3
                 )
             }
@@ -2321,29 +2409,29 @@ private fun GamePage(
             fun f(): Modifier = if (!firstSet) { firstSet = true; Modifier.focusRequester(firstAction) } else Modifier
             if (ev.state == GameState.POST) {
                 val m = f()
-                item { SportsAction("Watch live channel", modifier = m, onClick = onWatchLiveChannel) }
+                item { SportsAction(stringResource(R.string.iptv_sports_watch_live_channel), modifier = m, onClick = onWatchLiveChannel) }
             }
             val replay = matches.firstOrNull { it.catchup }
             if (replay != null && (ev.state == GameState.LIVE || ev.state == GameState.POST)) {
                 val m = f()
-                item { SportsAction("⏮  From start", modifier = m, onClick = { playAfterChecks { onFromStart(replay) } }) }
+                item { SportsAction(stringResource(R.string.iptv_sports_from_start), modifier = m, onClick = { playAfterChecks { onFromStart(replay) } }) }
             }
             if (ev.state == GameState.PRE && ev.hasTime) {
                 val m = f()
                 item {
                     val on = follows.reminders.any { it.eventId == ev.id }
-                    SportsAction(if (on) "🔔  Reminder set" else "🔔  Remind me", modifier = m, selected = on, onClick = {
+                    SportsAction(if (on) stringResource(R.string.iptv_sports_reminder_set) else stringResource(R.string.iptv_sports_remind_me), modifier = m, selected = on, onClick = {
                         viewModel.repo.toggleReminder(ev)
-                        LiveTvNotice.show(if (on) "Reminder cancelled" else "We'll remind you before it starts")
+                        LiveTvNotice.show(noticeContext.getString(if (on) R.string.iptv_sports_reminder_cancelled else R.string.iptv_sports_will_remind))
                     })
                 }
                 // With a reminder: switch to the game by itself just before it starts.
                 if (follows.reminders.any { it.eventId == ev.id }) {
                     item {
                         val auto = follows.reminders.firstOrNull { it.eventId == ev.id }?.autoSwitch ?: settings.autoSwitch
-                        SportsAction(if (auto) "⏩  Auto-switch on" else "⏩  Auto-switch", selected = auto, onClick = {
+                        SportsAction(if (auto) stringResource(R.string.iptv_sports_auto_switch_on) else stringResource(R.string.iptv_sports_auto_switch), selected = auto, onClick = {
                             viewModel.repo.setAutoSwitch(ev, !auto)
-                            LiveTvNotice.show(if (auto) "It'll ask before switching" else "It'll switch to the game a minute before it starts")
+                            LiveTvNotice.show(noticeContext.getString(if (auto) R.string.iptv_sports_will_ask_before_switching else R.string.iptv_sports_will_switch_before_start))
                         })
                     }
                 }
@@ -2355,9 +2443,9 @@ private fun GamePage(
                 val m = f()
                 item {
                     val on = follows.alertGames.any { it.eventId == ev.id }
-                    SportsAction(if (on) "📣  Score alerts on" else "📣  Score alerts", modifier = m, selected = on, onClick = {
+                    SportsAction(if (on) stringResource(R.string.iptv_sports_score_alerts_on) else stringResource(R.string.iptv_sports_score_alerts), modifier = m, selected = on, onClick = {
                         viewModel.repo.toggleGameAlerts(ev)
-                        LiveTvNotice.show(if (on) "Score alerts off for this game" else "You'll see this game's scores and the final result wherever you are")
+                        LiveTvNotice.show(noticeContext.getString(if (on) R.string.iptv_sports_score_alerts_off else R.string.iptv_sports_score_alerts_notice))
                     })
                 }
             }
@@ -2366,8 +2454,8 @@ private fun GamePage(
                 val m = f()
                 item {
                     val rec = isRecording(ev)
-                    SportsAction(if (rec) "Recording set" else "Record", modifier = m, selected = rec, dot = Color(0xFFE53935), onClick = {
-                        if (rec) { viewModel.cancelRecording(ev); LiveTvNotice.show("Recording cancelled") } else askRecord = true
+                    SportsAction(if (rec) stringResource(R.string.iptv_sports_recording_set) else stringResource(R.string.iptv_gear_record), modifier = m, selected = rec, dot = Color(0xFFE53935), onClick = {
+                        if (rec) { viewModel.cancelRecording(ev); LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_recording_cancelled)) } else askRecord = true
                     })
                 }
             }
@@ -2376,9 +2464,9 @@ private fun GamePage(
                 val m = f()
                 item {
                     val pinned = SportsLive.pins.collectAsStateWithLifecycle().value.contains(ev.id)
-                    SportsAction(if (pinned) "📌  Pinned" else "📌  Pin score", modifier = m, selected = pinned, onClick = {
+                    SportsAction(if (pinned) stringResource(R.string.iptv_sports_pinned) else stringResource(R.string.iptv_sports_pin_score), modifier = m, selected = pinned, onClick = {
                         val now = SportsLive.togglePin(ev.id)
-                        LiveTvNotice.show(if (now) "Score pinned to the corner while you watch" else "Score unpinned")
+                        LiveTvNotice.show(noticeContext.getString(if (now) R.string.iptv_sports_score_pinned_notice else R.string.iptv_sports_score_unpinned))
                     })
                 }
             }
@@ -2387,7 +2475,7 @@ private fun GamePage(
                 item {
                     val following = follows.followsTeam(ev.leagueId, side.team.id)
                     SportsAction(
-                        if (following) "★  ${side.team.name}" else "☆  ${side.team.name}",
+                        if (following) stringResource(R.string.iptv_sports_followed_team, side.team.name) else stringResource(R.string.iptv_sports_follow_team, side.team.name),
                         modifier = m, selected = following,
                         tint = bandColor(teamColor(side.team)),
                         onClick = { viewModel.repo.toggleTeam(side.team) }
@@ -2395,14 +2483,14 @@ private fun GamePage(
                 }
             }
             val m = f()
-            item { SportsAction("Fix channel", modifier = m, onClick = onFix) }
+            item { SportsAction(stringResource(R.string.iptv_sports_fix_channel), modifier = m, onClick = onFix) }
         }
     }
     val details: @Composable (Boolean) -> Unit = { detailsFocused ->
         Column(Modifier.fillMaxWidth()) {
             if (sides.size == 2 && showScore && sides.any { it.periods.isNotEmpty() } && (sport != Sport.RUGBY || periodsAddUp(sides))) {
                 Column(Modifier.fillMaxWidth().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(horizontal = 12.dp, vertical = 9.dp)) {
-                    LiveText(periodHeading(sport), color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
+                    LiveText(stringResource(periodHeading(sport)), color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
                     Spacer(Modifier.height(4.dp))
                     PeriodTable(sides)
                 }
@@ -2417,11 +2505,11 @@ private fun GamePage(
                         // A race's finishing order (running order while it's on), a golf leaderboard.
                         LiveText(
                             when {
-                                sport == Sport.TENNIS -> "MATCHES"
-                                sport == Sport.FIGHTING -> if (ev.state == GameState.PRE) "FIGHT CARD" else "RESULTS"
-                                sport == Sport.GOLF -> if (ev.state == GameState.LIVE) "LEADERBOARD" else "FINAL LEADERBOARD"
-                                ev.state == GameState.LIVE -> "RUNNING ORDER"
-                                else -> "RESULTS"
+                                sport == Sport.TENNIS -> stringResource(R.string.iptv_sports_matches)
+                                sport == Sport.FIGHTING -> if (ev.state == GameState.PRE) stringResource(R.string.iptv_sports_fight_card) else stringResource(R.string.iptv_sports_results)
+                                sport == Sport.GOLF -> if (ev.state == GameState.LIVE) stringResource(R.string.iptv_sports_leaderboard) else stringResource(R.string.iptv_sports_final_leaderboard)
+                                ev.state == GameState.LIVE -> stringResource(R.string.iptv_sports_running_order)
+                                else -> stringResource(R.string.iptv_sports_results)
                             },
                             color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black
                         )
@@ -2431,22 +2519,22 @@ private fun GamePage(
                         ev.standings.forEach { st -> StandingRow(st, posWidth) }
                     }
                     plays.isNotEmpty() -> {
-                        LiveText("LATEST SCORING", color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
+                        LiveText(stringResource(R.string.iptv_sports_latest_scoring), color = SportsLook.Dim, size = 9.sp, weight = FontWeight.Black)
                         Spacer(Modifier.height(2.dp))
                         plays.takeLast(4).reversed().forEach { p -> PlayRow(p, sport, sides) }
                     }
                     ev.state == GameState.PRE -> {
                         LiveText(
-                            SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date(ev.startMs)) + " · " + startLabel(ev, use24h),
+                            SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date(ev.startMs)) + " · " + startLabel(noticeContext, ev, use24h),
                             size = 14.sp, weight = FontWeight.Bold
                         )
-                        if (ev.broadcasts.isNotEmpty()) LiveText("On TV: " + ev.broadcasts.joinToString(", "), color = SportsLook.Dim, size = 12.sp)
+                        if (ev.broadcasts.isNotEmpty()) LiveText(stringResource(R.string.iptv_sports_on_tv, ev.broadcasts.joinToString(", ")), color = SportsLook.Dim, size = 12.sp)
                     }
                     ev.state == GameState.LIVE && !ev.hasScore -> LiveText(
-                        "No live score for this event. The time bar runs from the start time.",
+                        stringResource(R.string.iptv_sports_no_live_score),
                         color = SportsLook.Dim, size = 12.sp, maxLines = 2
                     )
-                    else -> LiveText(ev.note ?: ev.subtitle ?: league?.name.orEmpty(), color = SportsLook.Dim, size = 12.sp, maxLines = 3)
+                    else -> LiveText(displayNote(noticeContext, ev) ?: displaySubtitle(noticeContext, ev) ?: league?.name.orEmpty(), color = SportsLook.Dim, size = 12.sp, maxLines = 3)
                 }
                 // What the show or event is (wrestling: from TheSportsDB).
                 ev.about?.let {
@@ -2477,7 +2565,7 @@ private fun GamePage(
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = SportsSpace.RowPad)
             ) {
                 item(key = "overview") {
-                    GameTabButton("Overview", tabKey == "overview", onSelect = { tab = "overview" }, onClick = {
+                    GameTabButton(stringResource(R.string.iptv_sports_overview), tabKey == "overview", onSelect = { tab = "overview" }, onClick = {
                         if (detailsScroll.maxValue > 0) runCatching { detailsReq.requestFocus() }
                     })
                 }
@@ -2499,8 +2587,7 @@ private fun GamePage(
     // Back on this page after OK on a game in the top row: the highlight stays on that row.
     LaunchedEffect(ev.id, fromStrip) {
         if (!fromStrip) return@LaunchedEffect
-        delay(160)
-        runCatching { stripReq.requestFocus() }
+        requestSportsFocus(stripReq)
         onStripFocused()
     }
     // Something playing: the two teams' colours wash across the top of the page and fade into it.
@@ -2620,6 +2707,7 @@ private fun GameScoreColumn(
     modifier: Modifier,
     compact: Boolean = false,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val showScore = ev.hasScore && !hideScores && ev.state != GameState.PRE
     val live = ev.state == GameState.LIVE
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
@@ -2648,7 +2736,7 @@ private fun GameScoreColumn(
                     LiveText(ev.title, color = Color.White, size = 13.sp, weight = FontWeight.ExtraBold, maxLines = 3)
                 }
                 LiveText(
-                    (if (live) "● " else "") + cornerStatus(ev, use24h, hideScores),
+                    (if (live) "● " else "") + cornerStatus(context, ev, use24h, hideScores),
                     color = if (live) SportsLook.Live else SportsLook.Dim, size = 11.sp, weight = FontWeight.Black, maxLines = 2
                 )
                 if (live) GameProgress(progressOf(ev, now))
@@ -2681,7 +2769,7 @@ private fun GameScoreColumn(
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LiveText(
-                    (if (live) "● " else "") + cornerStatus(ev, use24h, hideScores).uppercase(),
+                    (if (live) "● " else "") + cornerStatus(context, ev, use24h, hideScores).uppercase(),
                     color = Color.White, size = 10.sp, weight = FontWeight.Black, maxLines = 1,
                     modifier = Modifier.clip(RoundedCornerShape(5.dp))
                         .background(if (live) SportsLook.Live else Color.Black.copy(alpha = 0.42f))
@@ -2720,18 +2808,19 @@ private fun periodLine(sides: List<Side>, sport: Sport): String {
  * Whether each side's scores by period add up to its score. ESPN's live rugby leaves them at 0
  * all game, which showed 0-0 halves beside a 32-12 score: for rugby such a table is left out.
  */
-private fun periodsAddUp(sides: List<Side>): Boolean = sides.all { s ->
+internal fun periodsAddUp(sides: List<Side>): Boolean = sides.all { s ->
     val total = s.score?.toDoubleOrNull() ?: return@all true
     val parts = s.periods.map { it.toDoubleOrNull() ?: return@all true }
     parts.isEmpty() || kotlin.math.abs(parts.sum() - total) < 0.01
 }
 
-private fun periodHeading(sport: Sport): String = when (sport) {
-    Sport.BASEBALL -> "BY INNING"
-    Sport.HOCKEY -> "BY PERIOD"
-    Sport.FOOTBALL, Sport.RUGBY, Sport.HANDBALL -> "BY HALF"
-    Sport.AMERICAN_FOOTBALL -> "BY QUARTER"
-    else -> "BY PERIOD"
+@androidx.annotation.StringRes
+internal fun periodHeading(sport: Sport): Int = when (sport) {
+    Sport.BASEBALL -> R.string.iptv_sports_by_inning
+    Sport.HOCKEY -> R.string.iptv_sports_by_period
+    Sport.FOOTBALL, Sport.RUGBY, Sport.HANDBALL -> R.string.iptv_sports_by_half
+    Sport.AMERICAN_FOOTBALL -> R.string.iptv_sports_by_quarter
+    else -> R.string.iptv_sports_by_period
 }
 
 @Composable
@@ -2741,7 +2830,7 @@ private fun PeriodTable(sides: List<Side>) {
         Row(Modifier.fillMaxWidth()) {
             Spacer(Modifier.weight(1f))
             (1..n).forEach { LiveText(if (it > 9) "E$it" else "$it", color = SportsLook.Faint, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.width(30.dp)) }
-            LiveText("T", color = SportsLook.Faint, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.width(30.dp))
+            LiveText(stringResource(R.string.iptv_sports_period_total), color = SportsLook.Faint, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.width(30.dp))
         }
         sides.forEach { s ->
             Box(Modifier.fillMaxWidth().height(1.dp).background(SportsLook.Divider))
@@ -2849,7 +2938,8 @@ private fun PlayRow(p: ScoringPlay, sport: Sport, sides: List<Side> = emptyList(
 // ------------------------------------------------------------------ fixing the channel
 
 @Composable
-private fun FixChannelDialog(ev: SportsEvent, matches: List<ChannelMatch>, hideScores: Boolean, viewModel: SportsViewModel, onDismiss: () -> Unit) {
+internal fun FixChannelDialog(ev: SportsEvent, matches: List<ChannelMatch>, hideScores: Boolean, viewModel: SportsViewModel, onDismiss: () -> Unit) {
+    val noticeContext = androidx.compose.ui.platform.LocalContext.current
     var picking by remember(ev.id) { mutableStateOf(false) }
     var chosen by remember { mutableStateOf<LiveChannel?>(null) }
     val pick = chosen
@@ -2860,47 +2950,47 @@ private fun FixChannelDialog(ev: SportsEvent, matches: List<ChannelMatch>, hideS
         if (networks.isEmpty() && teams.isEmpty() && league?.kind != LeagueKind.EVENT) {
             LaunchedEffect(pick.key) {
                 viewModel.repo.pickChannel(ev, pick.key)
-                LiveTvNotice.show("Saved: ${ev.title} on ${pick.name}")
+                LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_saved_game_on_channel, ev.title, pick.name))
                 onDismiss()
             }
             return
         }
         val first = remember { FocusRequester() }
         SportsDialog(onDismiss = onDismiss, width = 520.dp, header = { GameHeaderBands(ev, hideScores) }) {
-            LiveText("Use ${pick.name} for more games?", size = 18.sp, weight = FontWeight.Bold, maxLines = 2)
+            LiveText(stringResource(R.string.iptv_sports_use_channel_for_more, pick.name), size = 18.sp, weight = FontWeight.Bold, maxLines = 2)
             LiveText(
-                (if (networks.isNotEmpty()) "${ev.title} is on ${networks.joinToString(", ")}. " else "") +
-                    "Pick a network or a team, and their games from now on use ${pick.name} too (a team's own channel, say).",
+                (if (networks.isNotEmpty()) stringResource(R.string.iptv_sports_game_is_on, ev.title, networks.joinToString(", ")) else "") +
+                    stringResource(R.string.iptv_sports_pick_network_or_team, pick.name),
                 color = SportsLook.Dim, size = 12.sp, maxLines = 3
             )
             Spacer(Modifier.height(10.dp))
             var firstUsed = false
             fun firstMod(): Modifier = if (!firstUsed) { firstUsed = true; Modifier.focusRequester(first) } else Modifier
             networks.distinctBy { SportsMatcher.networkKey(it) }.take(6).forEach { n ->
-                SportsMenuRow("Yes, every $n game", firstMod()) {
+                SportsMenuRow(stringResource(R.string.iptv_sports_yes_every_game, n), firstMod()) {
                     viewModel.repo.pickChannel(ev, pick.key, forNetwork = n)
-                    LiveTvNotice.show("Saved: $n games use ${pick.name}")
+                    LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_saved_games_use_channel, n, pick.name))
                     onDismiss()
                 }
             }
             // A race series, a golf tour, a fight promotion: every event of it on this channel.
             if (league?.kind == LeagueKind.EVENT) {
-                SportsMenuRow("Yes, every ${league.name} event", firstMod()) {
+                SportsMenuRow(stringResource(R.string.iptv_sports_yes_every_league_event, league.name), firstMod()) {
                     viewModel.repo.pickChannel(ev, pick.key, forLeague = true)
-                    LiveTvNotice.show("Saved: ${league.name} events use ${pick.name}")
+                    LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_saved_league_events, league.name, pick.name))
                     onDismiss()
                 }
             }
             teams.forEach { t ->
-                SportsMenuRow("Yes, every ${t.name} game", firstMod()) {
+                SportsMenuRow(stringResource(R.string.iptv_sports_yes_every_game, t.name), firstMod()) {
                     viewModel.repo.pickChannel(ev, pick.key, forTeam = t)
-                    LiveTvNotice.show("Saved: ${t.name} games use ${pick.name}")
+                    LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_saved_games_use_channel, t.name, pick.name))
                     onDismiss()
                 }
             }
-            SportsMenuRow("Just this game", firstMod()) {
+            SportsMenuRow(stringResource(R.string.iptv_sports_just_this_game), firstMod()) {
                 viewModel.repo.pickChannel(ev, pick.key)
-                LiveTvNotice.show("Saved: ${ev.title} on ${pick.name}")
+                LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_saved_game_on_channel, ev.title, pick.name))
                 onDismiss()
             }
         }
@@ -2909,7 +2999,7 @@ private fun FixChannelDialog(ev: SportsEvent, matches: List<ChannelMatch>, hideS
     }
     if (picking) {
         ChannelPickerDialog(
-            title = "Pick the channel for ${ev.title}",
+            title = stringResource(R.string.iptv_sports_pick_channel_for_game, ev.title),
             initial = "",
             viewModel = viewModel,
             onPick = { chosen = it },
@@ -2924,25 +3014,25 @@ private fun FixChannelDialog(ev: SportsEvent, matches: List<ChannelMatch>, hideS
         if (searching) {
             try {
                 if (viewModel.repo.findChannelsForGame(ev) > 0) {
-                    LiveTvNotice.show("Channel list updated for ${ev.title}")
+                    LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_channel_list_updated, ev.title))
                     onDismiss()
                 } else {
-                    searchMessage = "No channels matched this game. You can still pick one by name."
+                    searchMessage = noticeContext.getString(R.string.iptv_sports_no_channels_matched)
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                searchMessage = "Channel search failed. Try again."
+                searchMessage = noticeContext.getString(R.string.iptv_sports_channel_search_failed)
             } finally {
                 searching = false
             }
         }
     }
     SportsDialog(onDismiss = onDismiss, width = 560.dp, header = { GameHeaderBands(ev, hideScores) }) {
-        LiveText("Fix the channel", size = 18.sp, weight = FontWeight.Bold)
-        LiveText(searchMessage ?: "Search your channels and TV guide for this game, or pick a channel by name.", color = SportsLook.Dim, size = 12.sp, maxLines = 2)
+        LiveText(stringResource(R.string.iptv_sports_fix_the_channel), size = 18.sp, weight = FontWeight.Bold)
+        LiveText(searchMessage ?: stringResource(R.string.iptv_sports_fix_channel_hint), color = SportsLook.Dim, size = 12.sp, maxLines = 2)
         Spacer(Modifier.height(8.dp))
-        SportsMenuRow(if (searching) "Finding channels…" else "Find Channels", Modifier.focusRequester(first)) {
+        SportsMenuRow(if (searching) stringResource(R.string.iptv_sports_finding_channels) else stringResource(R.string.iptv_sports_find_channels), Modifier.focusRequester(first)) {
             searchMessage = null
             searching = true
         }
@@ -2950,17 +3040,17 @@ private fun FixChannelDialog(ev: SportsEvent, matches: List<ChannelMatch>, hideS
             items(matches.filter { it.channel.sourceId != SportsAddonSource.SOURCE_ID }, key = { it.channel.key }) { m ->
                 ChannelLine(
                     channel = m.channel,
-                    detail = "Not this channel",
+                    detail = stringResource(R.string.iptv_sports_not_this_channel),
                     onClick = {
                         viewModel.repo.blockChannel(ev, m.channel.key)
-                        LiveTvNotice.show("${m.channel.name} won't be used for this game")
+                        LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_channel_wont_be_used, m.channel.name))
                     }
                 )
             }
         }
         Spacer(Modifier.height(6.dp))
-        SportsMenuRow("Pick the right channel…") { picking = true }
-        SportsMenuRow("Done") { onDismiss() }
+        SportsMenuRow(stringResource(R.string.iptv_sports_pick_right_channel)) { picking = true }
+        SportsMenuRow(stringResource(R.string.iptv_settings_done)) { onDismiss() }
     }
     LaunchedEffect(Unit) { delay(80); runCatching { first.requestFocus() } }
 }
@@ -3008,13 +3098,14 @@ internal fun ChannelLine(
 
 /** The user can tune a broadcaster after the game clock ends, including a manual one-off selection. */
 @Composable
-private fun EndedGameChannelsDialog(
+internal fun EndedGameChannelsDialog(
     event: SportsEvent,
     matches: List<ChannelMatch>,
     viewModel: SportsViewModel,
     onDismiss: () -> Unit,
     onTune: (LiveChannel) -> Unit,
 ) {
+    val noticeContext = androidx.compose.ui.platform.LocalContext.current
     val access = hiltViewModel<SportsWatchViewModel>()
     val allowed by access.allowedChannels.collectAsStateWithLifecycle()
     var addons by remember(event.id) { mutableStateOf<List<LiveChannel>?>(null) }
@@ -3030,13 +3121,13 @@ private fun EndedGameChannelsDialog(
         }
     }
     val hint = when {
-        sources.suggested.isNotEmpty() -> "Tune the current broadcast. Coverage may have moved on."
-        addons == null -> "Looking for live broadcasts. You can also search your playlist channels."
-        sources.searchable.isEmpty() -> "No live channels available."
-        else -> "No matching broadcast found. Search for a channel to watch it live."
+        sources.suggested.isNotEmpty() -> stringResource(R.string.iptv_sports_tune_current_broadcast)
+        addons == null -> stringResource(R.string.iptv_sports_looking_for_broadcasts)
+        sources.searchable.isEmpty() -> stringResource(R.string.iptv_sports_no_live_channels)
+        else -> stringResource(R.string.iptv_sports_no_matching_broadcast)
     }
     ChannelPickerDialog(
-        title = "Watch live channel",
+        title = stringResource(R.string.iptv_sports_watch_live_channel),
         initial = "",
         viewModel = viewModel,
         channels = sources.searchable,
@@ -3046,7 +3137,7 @@ private fun EndedGameChannelsDialog(
             val playable = if (channel.sourceId == SportsAddonSource.SOURCE_ID) {
                 channel in addons.orEmpty() && access.mayPlayEndedGameAddon(event, channel)
             } else access.mayPlay(channel)
-            if (playable) onTune(channel) else LiveTvNotice.show("That channel is no longer available")
+            if (playable) onTune(channel) else LiveTvNotice.show(noticeContext.getString(R.string.iptv_sports_channel_unavailable))
         },
         onDismiss = onDismiss,
     )
@@ -3082,7 +3173,7 @@ internal fun ChannelPickerDialog(
         Spacer(Modifier.height(10.dp))
         // ✓ on the keyboard: down to the channels found (no need to press Back first).
         LiveTextField(
-            value = q, onValueChange = { q = it; focusResultsFor = null }, hint = "Type part of the channel's name", focusRequester = field,
+            value = q, onValueChange = { q = it; focusResultsFor = null }, hint = stringResource(R.string.iptv_sports_type_channel_name), focusRequester = field,
             onDone = {
                 keyboard?.hide()
                 if (list.isNotEmpty()) runCatching { firstResult.requestFocus() }
@@ -3091,7 +3182,7 @@ internal fun ChannelPickerDialog(
         )
         Spacer(Modifier.height(8.dp))
         if (q.trim().length >= 2 && list.isEmpty() && !searching) {
-            LiveText("No channel names match.", color = SportsLook.Dim, size = 12.sp)
+            LiveText(stringResource(R.string.iptv_sports_no_channel_names_match), color = SportsLook.Dim, size = 12.sp)
         }
         LazyColumn(Modifier.heightIn(max = 330.dp).keepFocusWhileHeld(horizontal = false), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             itemsIndexed(list, key = { _, ch -> ch.key }) { i, ch ->
@@ -3122,7 +3213,7 @@ internal fun clock(ms: Long, use24h: Boolean): String = formatClock(ms, use24h)
  * when the score changed could leave the newest goal out until the next one.)
  */
 @Composable
-private fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean, viewModel: SportsViewModel): List<ScoringPlay> {
+internal fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean, viewModel: SportsViewModel): List<ScoringPlay> {
     var plays by remember(ev.id) { mutableStateOf<List<ScoringPlay>>(emptyList()) }
     val latest = androidx.compose.runtime.rememberUpdatedState(ev)
     LaunchedEffect(ev.id, ev.state, ev.away?.score, ev.home?.score, hideScores) {

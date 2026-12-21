@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">থাম্বনেইলের জন্য এই ভিডিও খোলা যায়নি</string>
     <string name="iptv_thumbs_msg_catchup_stream">এই ক্যাচ আপ স্ট্রিমের জন্য কোনো থাম্বনেইল নেই</string>
     <string name="iptv_thumbs_msg_one_decoder">কোনো থাম্বনেইল নেই: এই টিভির একমাত্র ভিডিও ডিকোডারটি ভিডিওর জন্যই দরকার</string>
+    <string name="iptv_thumbs_msg_4k_off">সেটিংসে 4K থাম্বনেইল বন্ধ</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">প্লেব্যাক মসৃণ রাখতে সিক থাম্বনেইল বিরতিতে আছে (মেমোরি কম)</string>
+    <string name="iptv_thumbs_msg_youtube">YouTube ভিডিওর কোনো থাম্বনেইল নেই</string>
 </resources>

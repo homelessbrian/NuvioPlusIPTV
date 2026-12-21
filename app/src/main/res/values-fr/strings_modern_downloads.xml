@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Tout</string>
+    <string name="mui_dl_settings">Réglages des téléchargements</string>
+    <string name="mui_dl_shared_hint">Partagés par tous les profils · les playlists masquées ou verrouillées par PIN restent masquées</string>
+    <string name="mui_dl_downloading">Téléchargement</string>
+</resources>

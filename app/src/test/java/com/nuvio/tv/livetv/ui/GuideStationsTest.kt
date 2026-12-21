@@ -1,12 +1,17 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.livetv.data.BackgroundWork
+import com.nuvio.tv.livetv.data.PlaybackMemory
 import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
+import com.nuvio.tv.livetv.player.BackupIndex
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatus
 import com.nuvio.tv.livetv.sports.probe.selectCheckedFeed
+import com.nuvio.tv.livetv.startup.LiveTvPreload
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -18,6 +23,109 @@ class GuideStationsTest {
         "p$provider/sports", "Sports", provider, "https://example.invalid/$provider/$name"
     )
     private val espn = listOf("US: ESPN HD", "ESPN (Backup)", "ESPN 4K", "ESPN FHD", "ESPN").mapIndexed { i, name -> feed(i + 1, name, "ESPN.us") }
+
+    @Test fun filteredRowsAllocateAlternativesOnlyForPresentSiblingsAndKeepTheBestAtTheFirstPosition() {
+        val other = feed(2, "Other Channel")
+        val index = GuideStations.build(espn + other, options, sources)
+        val single = index.rows(listOf(espn[1], other))
+        assertEquals(espn[1].key, single.representative[index.station(espn[1].key)])
+        assertTrue(single.alternatives.isEmpty())
+
+        val group = index.rows(listOf(espn[0], other, espn[3], espn[2]))
+        assertEquals(listOf(espn[3], other), group.channels)
+        assertEquals(listOf(espn[3], espn[2], espn[0]), group.alternatives[index.station(espn[0].key)])
+        assertEquals(espn.reversed(), index.backups(espn[0].key))
+    }
+
+    @get:org.junit.Rule val temp = org.junit.rules.TemporaryFolder()
+
+    @Test fun optionalPreparationCannotPublishPartialResultsOrRepeatWork() {
+        val catalog = espn + (1..1000).map { feed(1, "Local station $it") }
+        val file = GuideStationCache.fileIn(temp.root)
+        GuideStations.prime(espn, file) { error("small list") }
+        var checks = 0
+        GuideStations.prime(catalog, file) { ++checks < 3 }
+        assertEquals(3, checks)
+        assertFalse(file.exists())
+        GuideStations.prime(catalog, file) { true }
+        GuideStations.prime(catalog, file) { error("already prepared") }
+        assertEquals(espn, GuideStationCache.groups(file, catalog) { error("no saved groups") }.single())
+    }
+
+    @Test fun startingPlaybackInterruptsHomePreparation() {
+        val file = GuideStationCache.fileIn(temp.root)
+        val catalog = espn + (1..1000).map { feed(1, "Local station $it") }
+        val previous = PlaybackMemory.destination.value
+        val resumed = BackgroundWork.appResumed.value
+        val playing = BackgroundWork.nuvioPlaying.value
+        val onDemand = BackgroundWork.onDemandPlaying.value
+        try {
+            PlaybackMemory.destination.value = PlaybackMemory.Destination.HOME
+            BackgroundWork.appResumed.value = true
+            BackgroundWork.updatePlaybackRoute("home")
+            var checks = 0
+            GuideStations.prime(catalog, file) {
+                if (++checks == 3) BackgroundWork.updatePlaybackRoute("player/movie")
+                LiveTvPreload.canPrepareGuideStations()
+            }
+            assertEquals(3, checks)
+            assertFalse(file.exists())
+        } finally {
+            PlaybackMemory.destination.value = previous
+            BackgroundWork.appResumed.value = resumed
+            BackgroundWork.nuvioPlaying.value = playing
+            BackgroundWork.onDemandPlaying.value = onDemand
+        }
+    }
+
+    @Test fun cachedMembershipUsesCurrentFeedsAndRanking() {
+        val file = temp.newFile()
+        val catalog = espn + (1..1000).map { feed(1, "Local station $it") }
+        val original = GuideStations.build(catalog, options, sources, file)
+        assertTrue(file.length() in 48..(6L * catalog.size + 48L))
+        val newFeeds = catalog.map { it.copy(url = it.url + "?new") }
+        val ranked = options.copy(backupSourceOrder = sources.joinToString("\n"))
+        val fresh = GuideStations.build(newFeeds, ranked, sources)
+        val cached = GuideStations.build(newFeeds, ranked, sources, file)
+        assertEquals(fresh.rows(newFeeds).channels, cached.rows(newFeeds).channels)
+        assertEquals(fresh.backups(espn.first().key), cached.backups(espn.first().key))
+        assertNotEquals(original.backups(espn.first().key), cached.backups(espn.first().key))
+    }
+
+    @Test fun onlyTheExactOrderedIdentityInputsCanReuseMembership() {
+        val file = temp.newFile()
+        val list = espn.take(2)
+        fun fill(rows: List<LiveChannel>) = GuideStationCache.groups(file, rows) { listOf(it.toMutableList()) }
+        fill(list)
+        val changedStreams = list.map { it.copy(url = "new stream") }
+        assertSame(changedStreams.first(), GuideStationCache.groups(file, changedStreams) { error("cache miss") }.single().first())
+        for (changed in listOf(list.reversed(), listOf(list[0].copy(name = "Other"), list[1]),
+            listOf(list[0].copy(group = "Other"), list[1]), listOf(list[0].copy(tvgId = "Other"), list[1]),
+            listOf(list[0].copy(key = "Other"), list[1]))) {
+            fill(list)
+            var rebuilt = false
+            GuideStationCache.groups(file, changed) { rebuilt = true; emptyList() }
+            assertTrue(rebuilt)
+        }
+        fill(list)
+        val bytes = file.readBytes()
+        bytes[bytes.lastIndex] = (bytes.last().toInt() xor 1).toByte()
+        file.writeBytes(bytes)
+        assertTrue(GuideStationCache.groups(file, list) { emptyList() }.isEmpty())
+    }
+
+    @Test fun cacheMissOrLostStorageCannotBlockAGroupedGuide() {
+        val feeds = espn + (1..1000).map { feed(1, "Local station $it") }
+        val expected = GuideStations.build(feeds, options, sources).rows(feeds)
+        val file = temp.newFile()
+        for (target in listOf(file, java.io.File(file, "unwritable"))) {
+            val rows = GuideStations.build(feeds, options, sources, target).rows(feeds)
+            assertEquals(expected.channels, rows.channels)
+            assertEquals(expected.alternatives, rows.alternatives)
+        }
+        file.writeBytes(file.readBytes().copyOf(50))
+        assertEquals(expected.channels, GuideStations.build(feeds, options, sources, file).rows(feeds).channels)
+    }
 
     @Test fun fiveProvidersShareOneRowAndKeepOriginalFeeds() {
         val list = espn + feed(2, "ESPN2")
@@ -177,5 +285,120 @@ class GuideStationsTest {
         assertEquals(3200, rows.channels.size)
         assertTrue(rows.channels.all { it.sourceId == sources.last() })
         assertEquals(5, index.backups(rows.channels.last().key)?.size)
+    }
+
+    @Test fun customGroupCopyCanLookUpTheOriginalStationsBackups() {
+        val index = GuideStations.build(espn, options, sources)
+        val favoriteCopy = ChannelPlacement.keyFor(espn.first().key, "custom:pittsburgh")
+        assertEquals(index.backups(espn.first().key), index.backups(favoriteCopy))
+    }
+
+    @Test fun sameAffiliateMatchesAcrossCityNumberAndProviderLabelFormats() {
+        val pittsburgh = listOf(
+            feed(1, "US| NBC 11 PITTSBURGH PA (WPXI)", "WPXI.us").copy(group = "US| NBC NETWORK"),
+            feed(2, "US: NBC (WPXI) PITTSBURGH, PA (D) RAW", "1820387").copy(group = "US| NBC HD/RAW"),
+            feed(3, "US: PITTSBURGH, PA WPXI NBC 11 (A) RAW", "1820328").copy(group = "US| NBC HD/RAW"),
+            feed(4, "|US| NBC 11 (WPXI) Pittsburgh HD", "76569").copy(group = "|US| * LOCAL - NBC"),
+        )
+        val otherFeeds = listOf(
+            feed(2, "US: NBC (KNBC) LOS ANGELES (A) RAW", "KNBC.us").copy(group = "US| NBC HD/RAW"),
+            feed(2, "US: NBC (WPXI) PITTSBURGH HD", "nbc30wvit.us").copy(group = "US| NBC HD/RAW"),
+            feed(2, "US: NBC 11.2 PITTSBURGH (WPXI) HD", "WPXI-DT2.us").copy(group = "US| NBC HD/RAW"),
+            feed(2, "US: NBC (WPXI) PITTSBURGH WEST HD", "WPXI.us").copy(group = "US| NBC HD/RAW"),
+            feed(2, "US: NBC (WPXI) PITTSBURGH WEATHER HD", "WPXI.us").copy(group = "US| NBC HD/RAW"),
+        )
+        val index = GuideStations.build(pittsburgh + otherFeeds, options, sources)
+        assertEquals(pittsburgh.toSet(), index.backups(pittsburgh.first().key)?.toSet())
+        otherFeeds.forEach { assertNull(it.name, index.backups(it.key)) }
+    }
+
+    @Test fun namedNhlTeamFeedsAreMatchedWithinUsLeaguePackages() {
+        val trex = feed(1, "NHL TEAM| PITTSBURGH PENGUINS", "836383").copy(group = "US| NHL PACKAGE")
+        val dino = feed(2, "NHL PITTSBURGH PENGUINS", "1234").copy(group = "|NA| USA NHL")
+        val other = feed(3, "NHL TEAM| PITTSBURGH PENGUINS", "5555").copy(group = "Other")
+        val index = GuideStations.build(listOf(trex, dino, other), options, sources)
+        assertEquals(setOf(trex, dino), index.backups(trex.key)?.toSet())
+        assertNull(index.backups(other.key))
+    }
+
+    @Test fun primeAndRegionalSportsAliasesKeepAlternateFeedsSeparate() {
+        val main = listOf(
+            feed(1, "US| SPORTSNET PITTSBURGH HD", "ATTSportsNetPittsburgh.us"),
+            feed(2, "US: AT&T SPORTSNET PITTSBURGH HD", "ATTSportsNetPittsburgh.us"),
+            feed(3, "|US| AT&T SPORTSNET [PITTSBURGH]", "277499"),
+        )
+        val prime = feed(3, "US-P| FS1 HD", "1847702").copy(group = "|US| * PRIME SPORTS")
+        val regular = feed(1, "US| FOX SPORTS 1 HD", "FoxSports1.us")
+        val separate = listOf(
+            feed(3, "|US| SPORTSNET PITTSBURGH ALTERNATE", "1932409"),
+            feed(3, "|US| AT&T SPORTSNET [SOUTHWEST]", "42"),
+            feed(3, "US-P| FOX SPORTS 1 HD", "43"),
+        )
+        val index = GuideStations.build(main + prime + regular + separate, options, sources)
+        assertEquals(main.toSet(), index.backups(main.first().key)?.toSet())
+        assertEquals(setOf(prime, regular), index.backups(prime.key)?.toSet())
+        separate.forEach { assertNull(it.name, index.backups(it.key)) }
+    }
+
+    @Test fun collidingBucketsPreserveBackupOrderWithoutUnrelatedFeeds() {
+        // All three normalized names map to the same bucket with a three-feed index.
+        val rows = listOf(feed(1, "AA"), feed(2, "AD"), feed(3, "AA HD"))
+        val index = BackupIndex(rows)
+        for (i in rows.indices.reversed()) index.add(i, ::backupName)
+        assertEquals(listOf(rows[0], rows[2]), index.find("aa"))
+        assertEquals(listOf(rows[1]), index.find("ad"))
+        assertTrue(index.find("ag").isEmpty())
+    }
+
+    @Test fun aFinishedFileReadMustNotRemoveTheOpeningRowsWhileTheCatalogIsBeingSorted() {
+        assertFalse(retireGuideSnapshot(fromCatalog = false, hasSources = true, loadedOnce = true, hasCatalog = true, currentGroup = true))
+        assertFalse(retireGuideSnapshot(false, true, false, false, true))
+        // Filtered to nothing, a real empty lineup, and removed sources must all replace the snapshot.
+        assertTrue(retireGuideSnapshot(true, true, false, true, true))
+        assertTrue(retireGuideSnapshot(false, true, true, false, false))
+        assertTrue(retireGuideSnapshot(false, false, false, false, false))
+    }
+
+    @Test
+    fun restoringThePlayingGroupDoesNotRetireRowsBuiltForAnEarlierSelection() {
+        assertFalse(retireGuideSnapshot(true, true, false, true, currentGroup = false))
+        assertTrue(retireGuideSnapshot(true, true, false, true, currentGroup = true))
+    }
+
+    @Test fun lateSiblingsKeepTheirRegionAndTimeFeedAndOriginalRowPosition() {
+        val first = feed(1, "Metro Channel", "metro.east.ca")
+        val other = feed(2, "Metro Channel", "metro.west.ca")
+        val abroad = feed(3, "Metro Channel", "metro.east.gb")
+        val backup = feed(4, "Metro Channel 60 fps", "metro.east.ca")
+        val singles = (1..200).map { feed(5, "Metro Channel $it") }
+        val list = listOf(first, other, abroad) + singles + backup
+        val index = GuideStations.build(list, options, sources)
+        assertEquals(listOf(backup, other, abroad) + singles, index.rows(list).channels)
+        assertEquals(listOf(backup, first), index.backups(first.key))
+        assertNull(index.backups(other.key))
+    }
+
+    @Test fun groupCountsRespectRepeatedKeysAndDifferentAirings() {
+        val east = feed(1, "Metro", "metro.east.us")
+        val west = feed(2, "Metro HD", "metro.west.us")
+        val repeated = listOf(east, east, west)
+        val index = GuideStations.build(repeated, options, sources)
+        val state = buildUi(repeated, LiveUserState(), options, ChannelGroup.ALL, "", true, stations = index)
+        assertEquals(2, state.groups.single { it.id == ChannelGroup.ALL }.count)
+        assertEquals(1, state.groups.single { it.id == east.groupId }.count)
+        assertEquals(1, state.groups.single { it.id == west.groupId }.count)
+    }
+
+    @Test fun compactBackupIndexNormalizesProviderTagsAndPlainMixedCaseIdentically() {
+        val names = listOf("Metro Channel 1", "METRO channel 1", "Metro Channel 1 FHD", "News 60 FPS",
+            "France 24", "Japan 1080P", "HBO East", "HBO WEST", "Ciné", "4K", "A", "MiXeD123")
+        val feeds = names.mapIndexed { i, name -> feed(i + 1, name) }
+        val index = BackupIndex(feeds)
+        val normalize = backupNameNormalizer()
+        for (i in feeds.indices.reversed()) index.add(i, normalize)
+        for (name in names) {
+            val key = backupName(name)
+            assertEquals(name, feeds.filter { key.length >= 2 && backupName(it.name) == key }, index.find(key))
+        }
     }
 }

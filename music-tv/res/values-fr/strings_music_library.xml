@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Titres</string>
+    <string name="music_lib_albums">Albums</string>
+    <string name="music_lib_artists">Artistes</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Activité récente</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Les plus écoutés</string>
+    <string name="music_lib_show_list">Afficher en liste</string>
+    <string name="music_lib_show_grid">Afficher en grille</string>
+    <string name="music_lib_liked_where">YouTube Music + cette TV</string>
+    <string name="music_lib_offline">lisibles sans Internet</string>
+    <string name="music_lib_history">Historique</string>
+    <string name="music_lib_history_sub">Tout ce que vous avez écouté récemment</string>
+    <string name="music_lib_empty">Rien pour l\'instant. Aimez des titres, créez des playlists ou écoutez de la musique et ils apparaîtront ici.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Tout</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Cette TV</string>
+    <string name="music_lib_download_all">Tout télécharger</string>
+    <string name="music_lib_search">Rechercher dans cette liste</string>
+    <string name="music_lib_sort">Trier</string>
+    <string name="music_lib_sort_added">Ajoutés récemment</string>
+    <string name="music_lib_sort_title">Titre A–Z</string>
+    <string name="music_lib_sort_artist">Artiste A–Z</string>
+    <string name="music_lib_sorted_by">Trié par %s</string>
+    <string name="music_lib_no_match">Aucun titre ne correspond</string>
+    <string name="music_lib_open">Ouvrir</string>
+    <string name="music_lib_finding">Recherche des titres…</string>
+    <string name="music_lib_downloading_n">Téléchargement de %d titres</string>
+    <string name="music_lib_none_found">Aucun titre trouvé</string>
+</resources>

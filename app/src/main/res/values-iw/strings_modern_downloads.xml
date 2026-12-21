@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">הכול</string>
+    <string name="mui_dl_settings">הגדרות הורדות</string>
+    <string name="mui_dl_shared_hint">משותף לכל הפרופילים · פלייליסטים מוסתרים או נעולים ב-PIN נשארים מוסתרים</string>
+    <string name="mui_dl_downloading">מוריד</string>
+</resources>

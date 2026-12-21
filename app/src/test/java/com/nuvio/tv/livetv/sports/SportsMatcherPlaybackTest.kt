@@ -1,7 +1,20 @@
 package com.nuvio.tv.livetv.sports
 
 import com.nuvio.tv.livetv.data.EpgDatabase
+import com.nuvio.tv.livetv.data.LiveTvChannelStore
+import com.nuvio.tv.livetv.data.LiveTvPreferences
+import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.model.LiveUserState
+import com.nuvio.tv.livetv.model.PlaylistSource
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -55,6 +68,22 @@ class SportsMatcherPlaybackTest {
 
     @After fun closeGuide() = database.close()
 
+    @Test fun `regional network aliases keep their market even with generic guide text`() {
+        val names = listOf("NBC Sports California", "NBC Sports CA HD", "NBC Sports Bay Area",
+            "CA | NBC Sports Boston", "NBC Sports Philadelphia", "NBC WWLP")
+        val rows = names.mapIndexed { i, name -> channel("guide-$i", name) }
+        database.writableDatabase.execSQL("UPDATE listings SET title = 'Live NFL Football'")
+        fun matched(network: String): Set<String> {
+            val game = input().events.single().copy(broadcasts = listOf(network))
+            val data = SportsMatcher.Input(listOf(game), rows, emptyMap(), 0, SportsSettings(), now)
+            return SportsMatcher(database).match(data).matches[game.id].orEmpty().map { it.channel.name }.toSet()
+        }
+
+        assertEquals(names.take(2).toSet(), matched("NBC Sports CA"))
+        assertEquals(names.take(2).toSet(), matched("NBC Sports California"))
+        assertEquals(setOf(names[2]), matched("NBC Sports BA"))
+    }
+
     @Test fun `checkpoints preserve guide name and network matches across the entire supplied list`() {
         val baseline = SportsMatcher(database).match(input()).matches
         var checkpoints = 0
@@ -62,7 +91,41 @@ class SportsMatcherPlaybackTest {
 
         assertExpectedChannels(baseline)
         assertEquals(baseline, checked)
+        assertEquals(baseline, SportsMatcher(database, lowRam = true).match(input()).matches)
         assertTrue("The actual guide and matching batches must exercise the callback", checkpoints > 10)
+    }
+
+    @Test fun `Stalker replay needs the exact shifted guide airing and portal on cache hits too`() {
+        val ref = com.nuvio.stalker.StalkerStreamRef(com.nuvio.stalker.StalkerContentKind.LIVE,
+            "10", "fixture", sourceIdentity = "portal")
+        val ch = channels.first().copy(stalkerRef = ref, catchup = com.nuvio.tv.livetv.model.CatchupInfo("stalker", null, 3))
+        database.writableDatabase.execSQL(
+            "UPDATE listings SET provider_id = 'airing', provider_source = 'portal' WHERE gid = 1")
+        val shift = 15 * 60_000L
+        val game = input().events.single().copy(startMs = now + shift)
+        val at = now + shift + 60_000L
+        val data = SportsMatcher.Input(listOf(game), listOf(ch), emptyMap(), shift, SportsSettings(), at)
+        val matcher = SportsMatcher(database)
+        repeat(2) {
+            val match = matcher.match(data).matches.getValue(game.id).single()
+            assertTrue(match.catchup)
+            assertEquals("airing", match.program?.providerProgramId)
+            assertEquals(game.startMs, match.program?.startMs)
+        }
+        val stop = now + 3 * 3_600_000L
+        assertEquals(null, stalkerReplay(database, ch, now, stop, "Another show", shift, at))
+        val other = ch.copy(stalkerRef = ref.copy(sourceIdentity = "another"))
+        assertEquals(null, stalkerReplay(database, other, now, stop, game.title, shift, at))
+    }
+
+    @Test fun `dropping playback indexes keeps channel rankings and guide hits`() {
+        val matcher = SportsMatcher(database, lowRam = true)
+        val expected = matcher.match(input()).matches
+        assertExpectedChannels(expected)
+        repeat(3) {
+            matcher.releaseIndexes()
+            assertEquals(expected, matcher.match(input()).matches)
+        }
     }
 
     @Test fun `deferring midway through a guide scan cannot cache a truncated result and resume finds every match`() {
@@ -103,12 +166,53 @@ class SportsMatcherPlaybackTest {
         val game = matches.getValue("game")
         assertEquals(guideIndices.mapTo(HashSet()) { "guide-$it" } + setOf("name-at-end", "network-at-end"),
             game.mapTo(HashSet()) { it.channel.key })
-        for (index in guideIndices) assertTrue(game.single { it.channel.key == "guide-$index" }.how.startsWith("Guide:"))
-        assertEquals("Channel name", game.single { it.channel.key == "name-at-end" }.how)
-        assertTrue(game.single { it.channel.key == "network-at-end" }.how.contains("listed by ESPN"))
+        for (index in guideIndices) assertTrue(game.single { it.channel.key == "guide-$index" }.how is MatchReason.Guide)
+        assertEquals(MatchReason.ChannelName, game.single { it.channel.key == "name-at-end" }.how)
+        assertTrue(game.single { it.channel.key == "network-at-end" }.how is MatchReason.ListedByEspn)
     }
 
-    private fun input() = SportsMatcher.Input(
+    @Test fun `an events playlist still matches by guide name and network after leaving Live TV`() = runBlocking {
+        val events = PlaylistSource("fixture", "Events", "https://example.invalid/events")
+        val sources = MutableStateFlow(listOf(events))
+        val raw = channels
+        val repo = mockk<LiveTvRepository> {
+            every { channels } returns MutableStateFlow(raw)
+            every { epgLogos } returns MutableStateFlow(emptyMap())
+        }
+        val prefs = mockk<LiveTvPreferences> {
+            every { playlists } returns sources
+            every { userState } returns flowOf(LiveUserState())
+            every { settings } returns flowOf(LiveTvSettings(cleanChannelNames = false))
+        }
+        val store = LiveTvChannelStore(repo, prefs, RuntimeEnvironment.getApplication())
+        withTimeout(5_000) { store.displayChannels.first { it.isNotEmpty() } }
+        sources.value = listOf(events.copy(sportsOnly = true))
+        withTimeout(5_000) { store.displayChannels.first { it.isEmpty() } }
+        assertExpectedChannels(SportsMatcher(database).match(input(store.allDisplayChannels.value)).matches)
+        sources.value = listOf(events)
+        assertEquals(raw.size, withTimeout(5_000) { store.displayChannels.first { it.isNotEmpty() } }.size)
+    }
+
+    @Test fun `an earlier game on another network cannot hide a later kickoff`() {
+        val espn = channel("guide-1", "ESPN HD")
+        val start = now + 25 * 60_000L
+        val db = database.writableDatabase
+        db.execSQL("UPDATE listings SET title = 'Local News', stop = ? WHERE gid = 2", arrayOf<Any>(start))
+        db.execSQL("INSERT INTO listings (gid, start, stop, title) VALUES (2, ?, ?, 'Live NFL Football')",
+            arrayOf<Any>(start, start + 3_600_000L))
+        val late = input().events.single().copy(startMs = start)
+        val early = late.copy(id = "other", startMs = now, broadcasts = listOf("FOX"),
+            title = "Chicago Bears at Minnesota Vikings", away = side("chi", "Chicago Bears", "CHI", false),
+            home = side("min", "Minnesota Vikings", "MIN", true))
+        fun channelsForLateGame(events: List<SportsEvent>) = SportsMatcher(database).match(
+            SportsMatcher.Input(events, listOf(espn), emptyMap(), 0, SportsSettings(), start)
+        ).matches[late.id].orEmpty().map { it.channel.key }
+
+        assertEquals(listOf(espn.key), channelsForLateGame(listOf(late)))
+        assertEquals(listOf(espn.key), channelsForLateGame(listOf(early, late)))
+    }
+
+    private fun input(channels: List<LiveChannel> = this.channels) = SportsMatcher.Input(
         events = listOf(SportsEvent(
             id = "game", leagueId = "football/nfl", startMs = now, hasTime = true, state = GameState.LIVE,
             title = "Detroit Lions at Pittsburgh Steelers", subtitle = null, status = "1st",

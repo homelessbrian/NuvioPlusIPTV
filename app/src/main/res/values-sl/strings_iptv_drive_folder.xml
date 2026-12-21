@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Odstranite omrežno mapo</string>
     <string name="iptv_place_network_remove_note">Nazaj na stanje pred nastavitvijo</string>
     <string name="iptv_place_network_remove_message">Ta televizor preneha uporabljati %1$s. Posnetki, ki so tam že shranjeni, ostanejo in se ne izbrišejo.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio prenosi</string>
+    <string name="iptv_drive_folder_save_downloads_here">Shrani prenose sem</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Izberite pogon in mapo za prenose.</string>
 </resources>

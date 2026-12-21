@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Повторения</string>
+    <string name="msp_tab_info">Инфо</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s в класирането</string>
+    <string name="msp_auto_switch">Автопревключване</string>
+    <string name="msp_auto_switch_on">Автопревключване вкл.</string>
+    <string name="msp_recording_set">Записът е насрочен</string>
+    <string name="msp_score_alerts">Известия за резултат</string>
+    <string name="msp_score_alerts_on">Известия за резултат вкл.</string>
+    <string name="msp_pinned">Закачено</string>
+    <string name="msp_follow_team" formatted="true">Следвай %1$s</string>
+    <string name="msp_following_team" formatted="true">Следваш %1$s</string>
+    <string name="msp_sort_title">Канали за този мач</string>
+    <string name="msp_sort_hint">Подреди ги по свой ред или ги провери отново</string>
+    <string name="msp_channel_order">Ред на каналите</string>
+    <string name="msp_channel_order_hint">Кои плейлисти, добавки и качества са първи</string>
+    <string name="msp_recheck_hint">Проверява отново дали всеки канал работи</string>
+    <string name="msp_best_first">най-добрите първо</string>
+    <string name="msp_your_order">твоят ред</string>
+    <string name="msp_sort_recheck">Подреди · Провери отново</string>
+    <string name="msp_watch_it_again">Гледай пак</string>
+    <string name="msp_full_replay">Целият мач</string>
+    <string name="msp_catchup_from" formatted="true">Архив от %1$s</string>
+    <string name="msp_condensed">Съкратен мач</string>
+    <string name="msp_recap">Обобщение</string>
+    <string name="msp_highlights">Най-интересното</string>
+    <string name="msp_your_recording">Твоят запис</string>
+    <string name="msp_recorded_on" formatted="true">Записан %1$s</string>
+    <string name="msp_tag_full">ЦЯЛ</string>
+    <string name="msp_tag_condensed">СЪКРАТЕН</string>
+    <string name="msp_tag_recap">ОБОБЩЕНИЕ</string>
+    <string name="msp_tag_highlights">МОМЕНТИ</string>
+    <string name="msp_tag_play">КЛИП</string>
+    <string name="msp_tag_recorded">ЗАПИС</string>
+    <string name="msp_no_replays">Няма какво да гледаш пак в плейлистите си. Добавката Nuvio Live Sports има повторения на много мачове.</string>
+    <string name="msp_get_nuvio_sports">Вземи Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Какво се случи</string>
+    <string name="msp_goal">Гол</string>
+    <string name="msp_stats">Статистика</string>
+    <string name="msp_last_meeting" formatted="true">Последна среща: %1$s</string>
+    <string name="msp_full_table">Цялото класиране</string>
+    <string name="msp_table_shaded">Двата отбора от мача са оцветени</string>
+    <string name="msp_table_hint">Надолу за цялото класиране · двата отбора са оцветени</string>
+    <string name="msp_kickoff">Начален удар</string>
+    <string name="msp_starts">Начало</string>
+    <string name="msp_stadium">Стадион</string>
+    <string name="msp_referee">Съдия</string>
+    <string name="msp_attendance">Публика</string>
+    <string name="msp_weather">Време</string>
+    <string name="msp_on_tv">По ТВ</string>
+    <string name="msp_round">Кръг</string>
+    <string name="msp_sports_settings">Настройки за спорт</string>
+    <string name="msp_now" formatted="true">Сега %1$s</string>
+    <string name="msp_next_at" formatted="true">След това: %1$s в %2$s</string>
+    <string name="msp_not_in_playlists">Няма го в плейлистите ти · OK за избор на канал</string>
+    <string name="msp_no_guide">Няма програма за този канал</string>
+    <string name="msp_ok_play_here">OK пуска тук · OK отново за цял екран</string>
+    <string name="msp_ok_full_screen">OK цял екран</string>
+    <string name="msp_hold_ok_networks">Задръж OK: други копия · избор на канал · автоматично</string>
+    <string name="msp_other_copies">Други копия</string>
+    <string name="msp_back_to_automatic">Пак автоматично</string>
+    <string name="msp_on_channel" formatted="true">По %1$s</string>
+    <string name="msp_league_table" formatted="true">Класиране: %1$s</string>
+    <string name="msp_your_teams_live_today">На живо и днес</string>
+</resources>

@@ -3,7 +3,10 @@ package com.nuvio.tv.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -30,6 +33,16 @@ val OpenSansFamily = FontFamily(
     Font(R.font.opensans_variable, FontWeight.Medium),
     Font(R.font.opensans_variable, FontWeight.SemiBold),
     Font(R.font.opensans_variable, FontWeight.Bold)
+)
+
+/**
+ * The ONE place that draws a real bold. The app's families above keep their original look (every weight draws at the
+ * file's regular value, as before). This family asks the variable file for its own bold axis value, and only
+ * MuiText(strong = true) uses it: the selected pill, section headings and match titles. Nothing else turns bold.
+ */
+@OptIn(ExperimentalTextApi::class)
+val MuiStrongFamily = FontFamily(
+    Font(R.font.dm_sans_variable, FontWeight.Bold, variationSettings = FontVariation.Settings(FontWeight.Bold, FontStyle.Normal)),
 )
 
 fun getFontFamily(appFont: AppFont): FontFamily = when (appFont) {

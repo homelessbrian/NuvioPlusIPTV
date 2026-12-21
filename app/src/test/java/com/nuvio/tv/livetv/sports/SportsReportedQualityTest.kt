@@ -8,7 +8,7 @@ import org.junit.Test
 class SportsReportedQualityTest {
     private fun match(name: String, key: String = name, quality: String? = null, score: Int = 80) =
         ChannelMatch(LiveChannel(key, "p", "Playlist", name, null, null, null, "group", "Sport", 1,
-            "https://example.test/stream"), score, "Guide", null, quality, false)
+            "https://example.test/stream"), score, MatchReason.Legacy("Guide"), null, quality, false)
 
     @Test
     fun readsCompactRatesDimensionsAndBroadLabelsWithoutInventingScanMode() {

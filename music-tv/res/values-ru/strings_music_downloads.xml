@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music downloads saved as files (Music › Local, Save songs to). -->
+<resources>
+    <string name="music_dl_save_songs_to">Сохранять песни в</string>
+    <string name="music_dl_save_songs_hint">Куда попадают скачанные песни. Без отдельной папки они сохраняются вместе с другими загрузками.</string>
+    <string name="music_dl_downloaded">Скачанные</string>
+    <string name="music_dl_downloading_pct">Загрузка %1$d%%</string>
+    <string name="music_dl_on_this_tv">На этом телевизоре</string>
+    <string name="music_dl_remove_album">Удаляет скачанные песни (%1$d) из %2$s.</string>
+    <string name="music_dl_local_subtitle">Скачанные песни и музыка на этом телевизоре и USB-накопителях</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d песня</item>
+        <item quantity="few">%d песни</item>
+        <item quantity="other">%d песен</item>
+    </plurals>
+</resources>

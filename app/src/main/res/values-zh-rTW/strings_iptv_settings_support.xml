@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">捕獲 5 分鐘螢幕效能</string>
     <string name="iptv_settings_support_capture_stop">停止效能捕獲</string>
     <string name="iptv_settings_support_capture_hint">關閉此報告並使用節目指南、體育或多畫面。重新開啟即可檢視幀率和卡頓測量。應用程式在後臺時捕獲會停止。</string>
+    <string name="iptv_poster_diag_no_addons">沒有已安裝並啟用的外掛，因此沒有可搜尋的內容。</string>
+    <string name="iptv_poster_diag_no_searchable">你的 %1$d 個外掛中沒有一個有可搜尋的電影或劇集目錄。海報來自外掛搜尋（Cinemeta、TMDB、AIOMetadata 等）。</string>
+    <string name="iptv_poster_diag_searching">正在 %2$d 個目錄中搜尋“%1$s”（每種型別最多顯示 %3$d 個）：</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s（%3$s）：%4$s</string>
+    <string name="iptv_poster_diag_timed_out">已超時</string>
+    <string name="iptv_poster_diag_error">錯誤：%1$s</string>
+    <string name="iptv_poster_diag_no_answer">沒有回應</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d 個結果，沒有完全匹配的標題</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d 個結果，匹配“%2$s”但沒有海報</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d 個結果，匹配“%2$s”且有海報 ✓</string>
 </resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Cilësimet e On Demand</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s titull</item>
+        <item quantity="other">%1$s tituj</item>
+    </plurals>
+    <string name="mui_od_playing_from">Duke luajtur nga</string>
+    <string name="mui_od_copies">Kopje: %1$d</string>
+    <string name="mui_od_hold_download">Mbaj OK te një episod për ta shkarkuar</string>
+</resources>

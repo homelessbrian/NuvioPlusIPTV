@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">節目表工具</string>
+    <string name="mui_guide_previous_day">節目表前一天</string>
+    <string name="mui_guide_next_day">節目表後一天</string>
+    <string name="mui_guide_replay_unavailable">此頻道無法重播該節目</string>
+    <string name="mui_shorter_recording">縮短錄製</string>
+    <string name="mui_longer_recording">延長錄製</string>
+</resources>

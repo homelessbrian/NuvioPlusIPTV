@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">%1$s இல் நீங்கள் அமைத்தபடி குழுவாக்கப்பட்டது</string>
+    <string name="mbk_edit_order">வரிசையைத் திருத்து</string>
+    <string name="mbk_playing_now">இப்போது இயங்குகிறது</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Laatste zender</string>
+    <string name="mpb_all_live_settings">Alle instellingen voor live-tv</string>
+    <string name="mpb_hide_confirm_title">%1$s verbergen?</string>
+    <string name="mpb_hide_confirm_body">De zender verdwijnt uit de gids en je zenderlijsten, en de volgende zender start. Om hem terug te halen: houd OK ingedrukt op een zender en kies Zichtbaarheid beheren.</string>
+    <string name="mpb_keep_it">Behouden</string>
+    <string name="mui_new_group_first_channel">“%1$s” wordt de eerste zender erin.</string>
+    <string name="mui_schedule_hint">Kies een tijd, eenmalig of herhalend</string>
+    <string name="mui_copy_several_hint">Kies de groep en vink dan de zenders aan</string>
+</resources>

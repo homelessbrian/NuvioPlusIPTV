@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">שמאלה: קבוצות · ימינה: פרטים ולוח שידורים</string>
+    <string name="mov_hint_hold">החזק OK: עוד</string>
+    <string name="mov_hint_details">למטה: לוח שידורים מלא · למעלה: ערוצים</string>
+</resources>

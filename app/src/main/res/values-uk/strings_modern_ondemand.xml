@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Налаштування «На вимогу»</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s назва</item>
+        <item quantity="few">%1$s назви</item>
+        <item quantity="many">%1$s назв</item>
+        <item quantity="other">%1$s назви</item>
+    </plurals>
+    <string name="mui_od_playing_from">Відтворення з</string>
+    <string name="mui_od_copies">Копії: %1$d</string>
+    <string name="mui_od_hold_download">Утримуйте OK на серії, щоб завантажити її</string>
+</resources>

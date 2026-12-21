@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Options de la série</string>
+    <string name="mui_rec_hold_hint">Maintenez OK sur un épisode pour plus d\'options</string>
+    <string name="mui_play_next">Lire la suite</string>
+    <string name="mui_rec_recorded_from">Enregistré sur %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Épisodes enregistrés (%1$d)</string>
+    <string name="mui_rec_coming_up">À venir</string>
+    <string name="mui_rec_tile_channel">Chaîne</string>
+    <string name="mui_rec_tile_extra">Temps en plus</string>
+    <string name="mui_rec_nothing_coming">Rien n\'est encore prévu. Les nouvelles diffusions s\'ajoutent quand le guide les reçoit.</string>
+</resources>

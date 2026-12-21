@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">הכול</string>
+    <string name="muisearch_settings_title">הגדרות חיפוש</string>
+    <string name="muisearch_opens_guide">חיפוש מהמדריך נפתח ב</string>
+    <string name="muisearch_opens_on_demand">חיפוש מלפי דרישה נפתח ב</string>
+    <string name="muisearch_include_catalog">כלול סרטים וסדרות</string>
+    <string name="muisearch_results_look">מראה תוצאות טלוויזיה חיה</string>
+    <string name="muisearch_results">תוצאות</string>
+</resources>

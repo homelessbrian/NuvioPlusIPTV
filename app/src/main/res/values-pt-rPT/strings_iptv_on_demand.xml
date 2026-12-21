@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Parar de mover</string>
     <string name="iptv_od_moving_keep">Continuar</string>
     <string name="iptv_od_not_connected">Não ligado · ligue %1$s</string>
+    <string name="iptv_ondemand_adding_genres">A adicionar géneros… faltam %1$,d</string>
+    <string name="iptv_ondemand_other_category">Outros</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Padrão</string>
+    <string name="iptv_ondemand_episode_number">Episódio %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">O seu fornecedor tem este título mais do que uma vez.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Não foi possível abrir a pasta de transferências.</string>
 </resources>

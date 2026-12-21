@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Διάλεξε τις ομάδες σου</string>
+    <string name="mfo_follow_hint">Οι ομάδες και τα πρωταθλήματα που ακολουθείς γεμίζουν τα Αθλήματά μου και το Ημερολόγιο.</string>
+    <string name="mfo_list_hint">Τα ενεργά πρωταθλήματα εμφανίζονται στα Αθλήματα. Κράτα OK για να μετακινήσεις ένα.</string>
+    <string name="mfo_follow_every_game">Ακολούθησε κάθε αγώνα</string>
+    <string name="mfo_following_every_game">Ακολουθείς κάθε αγώνα</string>
+    <string name="mfo_loading_teams">Φόρτωση ομάδων…</string>
+    <string name="mfo_no_teams">Δεν υπάρχουν ομάδες για επιλογή εδώ. Ακολούθησε καλύτερα κάθε αγώνα.</string>
+    <string name="mfo_nothing_yet">Δεν ακολουθείς τίποτα ακόμη. Διάλεξε άθλημα αριστερά, μετά πρωτάθλημα και τις ομάδες του.</string>
+    <string name="mfo_teams_n" formatted="true">Ομάδες · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Πρωταθλήματα · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Ονόματα · %1$d</string>
+    <string name="mfo_ok_unfollows">Το OK σταματά την παρακολούθηση</string>
+    <string name="mfo_suggested">Προτάσεις από τα πρωταθλήματά σου</string>
+    <string name="mfo_order_in_sports">Σειρά στα Αθλήματα</string>
+    <string name="mfo_move_up">Μετακίνηση πάνω</string>
+    <string name="mfo_move_down">Μετακίνηση κάτω</string>
+    <string name="mfo_edit_league_list">Επεξεργασία λίστας λιγκών</string>
+    <string name="mfo_following">Ακολουθείτε</string>
+    <string name="mfo_on_of" formatted="true">%1$d από %2$d ενεργά</string>
+    <string name="mfo_turn_all_on">Ενεργοποίηση όλων</string>
+    <string name="mfo_turn_all_off">Απενεργοποίηση όλων</string>
+    <string name="mfo_from_your_guide">Από τον οδηγό σας</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Flyt til toppen</string>
+    <string name="mui_move_to_bottom">Flyt til bunden</string>
+    <string name="mui_checklist_keys">Venstre: ingen · Højre: alle · Tilbage: gem</string>
+    <string name="mui_cups">Pokaler</string>
+    <string name="mui_highlights_recaps">Højdepunkter og resuméer</string>
+    <string name="mui_league_hold_ok">Hold OK på en liga for dens valg</string>
+    <string name="mui_where_to_watch">Hvor kan man se</string>
+    <string name="mui_trailers_highlights">Trailere og højdepunkter</string>
+    <string name="mui_no_ufc_events">Ingen UFC-begivenheder endnu.</string>
+    <string name="mui_no_video_event">Ingen video til denne begivenhed endnu</string>
+    <string name="mui_none_of_channels">Ingen af dine kanaler viser dette endnu</string>
+    <string name="mui_top_bar">Øverste bjælke</string>
+    <string name="mui_top_bar_hint">OK sætter en knap i bjælken eller fjerner den. Hold OK på en sport i bjælken for at flytte den.</string>
+    <string name="mui_remove_sport">Fjern sport</string>
+    <string name="mui_remove_sport_hint">Fjern den fra øverste bjælke. Hent den tilbage med Sport-knappen.</string>
+    <string name="mui_remove_from_top_bar">Fjern fra øverste bjælke</string>
+    <string name="mui_unpin_league">Frigør %1$s</string>
+    <string name="mui_stop_following_league">Stop med at følge %1$s</string>
+    <string name="mui_pin_league">Fastgør %1$s</string>
+    <string name="mui_league_off_hint">Fjerner den fra Min sport og Tabeller</string>
+    <string name="mui_league_on_hint">Viser den i Min sport og Tabeller</string>
+    <string name="mui_league_from_team">%1$s kommer fra et hold, du følger</string>
+    <string name="mui_unfollow_team_hint">Stop med at følge holdet for at fjerne den</string>
+    <string name="mui_no_league_matches">Ingen kampe i %1$s</string>
+    <string name="mui_league_unpinned">%1$s frigjort</string>
+    <string name="mui_league_pinned">%1$s fastgjort</string>
+    <string name="mui_league_removed">%1$s fjernet</string>
+</resources>

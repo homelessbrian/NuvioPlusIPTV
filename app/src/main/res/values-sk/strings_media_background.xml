@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_music_background_play">Prehrávanie na pozadí</string>
+    <string name="media_music_background_play_hint">Hudba hrá ďalej, keď sa vrátite na domovskú obrazovku.</string>
+</resources>

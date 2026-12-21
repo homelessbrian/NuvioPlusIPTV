@@ -123,4 +123,6 @@
     <string name="home_rows_recordings_title">Gravações</string>
     <string name="home_rows_pick_recordings_hint">Programas que gravou da Live TV, os mais recentes primeiro</string>
     <string name="home_rows_options_saved_subtitle">Guardados</string>
+    <string name="home_rows_sports_live_title">Em direto agora em Desporto</string>
+    <string name="home_rows_started_at">Começou %1$s</string>
 </resources>

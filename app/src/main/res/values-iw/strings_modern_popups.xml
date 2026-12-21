@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">הערוץ הקודם</string>
+    <string name="mpb_all_live_settings">כל הגדרות הטלוויזיה החיה</string>
+    <string name="mpb_hide_confirm_title">להסתיר את %1$s?</string>
+    <string name="mpb_hide_confirm_body">הערוץ ייעלם מהמדריך ומרשימות הערוצים, והערוץ הבא יתחיל לפעול. כדי להחזיר אותו, החזק OK על ערוץ כלשהו ובחר ניהול נראות.</string>
+    <string name="mpb_keep_it">להשאיר</string>
+    <string name="mui_new_group_first_channel">„%1$s” יהיה הערוץ הראשון בה.</string>
+    <string name="mui_schedule_hint">בחר שעה, פעם אחת או בחזרה</string>
+    <string name="mui_copy_several_hint">בחר את הקבוצה ואז סמן את הערוצים</string>
+</resources>

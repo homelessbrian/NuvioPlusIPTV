@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Instrumentele ghidului</string>
+    <string name="mui_guide_previous_day">Ziua anterioară din ghid</string>
+    <string name="mui_guide_next_day">Ziua următoare din ghid</string>
+    <string name="mui_guide_replay_unavailable">Acest canal nu poate reda din nou asta</string>
+    <string name="mui_shorter_recording">Înregistrare mai scurtă</string>
+    <string name="mui_longer_recording">Înregistrare mai lungă</string>
+</resources>

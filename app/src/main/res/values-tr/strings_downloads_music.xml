@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Müzik</string>
+    <string name="dl_music_singles">Tekli şarkılar</string>
+    <string name="dl_music_album">Albüm</string>
+    <string name="dl_music_songs_label">Şarkılar</string>
+    <string name="dl_music_saved_of">%2$d şarkıdan %1$d tanesi kaydedildi</string>
+    <string name="dl_music_download_rest">Kalanını indir (%d)</string>
+    <string name="dl_music_shuffle">Karıştır</string>
+    <string name="dl_music_downloading">Şarkılar indiriliyor · %d</string>
+    <string name="dl_music_hint">Gri şarkılar henüz kaydedilmedi · Gri bir şarkıda OK onu indirir · Daha fazlası için bir şarkıda OK\'yi basılı tutun</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d şarkı</item>
+        <item quantity="other">%d şarkı</item>
+    </plurals>
+</resources>

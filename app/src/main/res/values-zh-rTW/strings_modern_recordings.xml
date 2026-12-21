@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">影集選項</string>
+    <string name="mui_rec_hold_hint">在某一集上長按 OK 鍵可查看更多選項</string>
+    <string name="mui_play_next">播放下一集</string>
+    <string name="mui_rec_recorded_from">錄自 %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">已錄製的集數（%1$d）</string>
+    <string name="mui_rec_coming_up">即將播出</string>
+    <string name="mui_rec_tile_channel">頻道</string>
+    <string name="mui_rec_tile_extra">額外時間</string>
+    <string name="mui_rec_nothing_coming">尚未設定要錄製的節目。節目表有新的播出時會自動加入。</string>
+</resources>

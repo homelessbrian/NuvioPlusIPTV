@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Herhalingen</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s in de stand</string>
+    <string name="msp_auto_switch">Automatisch wisselen</string>
+    <string name="msp_auto_switch_on">Automatisch wisselen aan</string>
+    <string name="msp_recording_set">Opname gepland</string>
+    <string name="msp_score_alerts">Scoremeldingen</string>
+    <string name="msp_score_alerts_on">Scoremeldingen aan</string>
+    <string name="msp_pinned">Vastgezet</string>
+    <string name="msp_follow_team" formatted="true">%1$s volgen</string>
+    <string name="msp_following_team" formatted="true">Je volgt %1$s</string>
+    <string name="msp_sort_title">Zenders voor deze wedstrijd</string>
+    <string name="msp_sort_hint">Zet ze in jouw volgorde of controleer ze opnieuw</string>
+    <string name="msp_channel_order">Zendervolgorde</string>
+    <string name="msp_channel_order_hint">Welke playlists, add-ons en kwaliteiten eerst komen</string>
+    <string name="msp_recheck_hint">Controleert opnieuw of elke zender werkt</string>
+    <string name="msp_best_first">beste eerst</string>
+    <string name="msp_your_order">jouw volgorde</string>
+    <string name="msp_sort_recheck">Sorteren · Opnieuw controleren</string>
+    <string name="msp_watch_it_again">Terugkijken</string>
+    <string name="msp_full_replay">Hele wedstrijd</string>
+    <string name="msp_catchup_from" formatted="true">Terugkijken via %1$s</string>
+    <string name="msp_condensed">Ingekorte wedstrijd</string>
+    <string name="msp_recap">Samenvatting</string>
+    <string name="msp_highlights">Hoogtepunten</string>
+    <string name="msp_your_recording">Jouw opname</string>
+    <string name="msp_recorded_on" formatted="true">Opgenomen %1$s</string>
+    <string name="msp_tag_full">HEEL</string>
+    <string name="msp_tag_condensed">INGEKORT</string>
+    <string name="msp_tag_recap">SAMENVATTING</string>
+    <string name="msp_tag_highlights">HOOGTEPUNTEN</string>
+    <string name="msp_tag_play">CLIP</string>
+    <string name="msp_tag_recorded">OPGENOMEN</string>
+    <string name="msp_no_replays">Niets om terug te kijken in je playlists. De add-on Nuvio Live Sports heeft herhalingen van veel wedstrijden.</string>
+    <string name="msp_get_nuvio_sports">Nuvio Live Sports halen</string>
+    <string name="msp_whats_happened">Wat er gebeurde</string>
+    <string name="msp_goal">Doelpunt</string>
+    <string name="msp_stats">Statistieken</string>
+    <string name="msp_last_meeting" formatted="true">Laatste duel: %1$s</string>
+    <string name="msp_full_table">Hele stand</string>
+    <string name="msp_table_shaded">Beide teams van deze wedstrijd zijn gemarkeerd</string>
+    <string name="msp_table_hint">Omlaag voor de hele stand · beide teams zijn gemarkeerd</string>
+    <string name="msp_kickoff">Aftrap</string>
+    <string name="msp_starts">Begint</string>
+    <string name="msp_stadium">Stadion</string>
+    <string name="msp_referee">Scheidsrechter</string>
+    <string name="msp_attendance">Toeschouwers</string>
+    <string name="msp_weather">Weer</string>
+    <string name="msp_on_tv">Op tv</string>
+    <string name="msp_round">Speelronde</string>
+    <string name="msp_sports_settings">Sportinstellingen</string>
+    <string name="msp_now" formatted="true">Nu %1$s</string>
+    <string name="msp_next_at" formatted="true">Hierna: %1$s om %2$s</string>
+    <string name="msp_not_in_playlists">Niet in je playlists · OK om een zender te kiezen</string>
+    <string name="msp_no_guide">Geen gids voor deze zender</string>
+    <string name="msp_ok_play_here">OK speelt hier · nogmaals OK voor volledig scherm</string>
+    <string name="msp_ok_full_screen">OK volledig scherm</string>
+    <string name="msp_hold_ok_networks">OK ingedrukt: andere kopieën · zender kiezen · automatisch</string>
+    <string name="msp_other_copies">Andere kopieën</string>
+    <string name="msp_back_to_automatic">Weer automatisch</string>
+    <string name="msp_on_channel" formatted="true">Op %1$s</string>
+    <string name="msp_league_table" formatted="true">Stand %1$s</string>
+    <string name="msp_your_teams_live_today">Live en vandaag</string>
+</resources>

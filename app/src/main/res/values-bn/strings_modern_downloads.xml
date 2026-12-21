@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">সব</string>
+    <string name="mui_dl_settings">ডাউনলোড সেটিংস</string>
+    <string name="mui_dl_shared_hint">সব প্রোফাইলে শেয়ার করা · লুকানো বা PIN-লক করা প্লেলিস্ট লুকানোই থাকে</string>
+    <string name="mui_dl_downloading">ডাউনলোড হচ্ছে</string>
+</resources>

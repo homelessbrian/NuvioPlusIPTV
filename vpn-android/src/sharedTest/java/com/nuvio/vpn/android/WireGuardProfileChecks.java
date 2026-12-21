@@ -68,7 +68,10 @@ public final class WireGuardProfileChecks {
         check(WireGuardProfiles.forAppWide(parse(dualRoutes.replace("DNS = 10.0.0.1", "DNS = fd00::1, 10.0.0.1")), "com.example.nuvio").getPeers().size() == 1);
         // Without an IPv6 default route, an IPv6 DNS server is still refused.
         rejects(SAMPLE.replace("DNS = 10.0.0.1", "DNS = 10.0.0.1, fd00::1"));
-        rejects(dualRoutes.replace("Address = 10.0.0.2/32", "Address = fd00::2/128"));
+        // The same rule applies to IPv4 DNS on an IPv6-only interface.
+        String v6Interface = dualRoutes.replace("Address = 10.0.0.2/32", "Address = fd00::2/128");
+        check(WireGuardProfiles.forAppWide(parse(v6Interface), "com.example.nuvio").getPeers().size() == 1);
+        rejects(v6Interface.replace("AllowedIPs = 0.0.0.0/0, ::/0", "AllowedIPs = ::/0"));
         // Revalidate configurations obtained outside the import path, including stored selections.
         rejectsBeforeUse(SAMPLE.replace("0.0.0.0/0", "10.0.0.0/8"));
         Config dual = parse(SAMPLE.replace("Address = 10.0.0.2/32", "Address = 10.0.0.2/32, fd00::2/128")

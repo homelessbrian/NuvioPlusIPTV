@@ -50,6 +50,8 @@ class KeywordRecordingSchedulerTest {
     @Before fun createScheduler() {
         val context = mockk<Context> {
             every { filesDir } returns files.root
+            every { getString(any(), *anyVararg()) } returns "Recording status"
+            every { getString(any()) } returns "Recording status"
             every { getSystemService(Context.ALARM_SERVICE) } returns null
         }
         coEvery { prefs.currentSettings() } returns LiveTvSettings()

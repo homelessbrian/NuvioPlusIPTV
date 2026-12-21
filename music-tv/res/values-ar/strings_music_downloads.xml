@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music downloads saved as files (Music › Local, Save songs to). -->
+<resources>
+    <string name="music_dl_save_songs_to">حفظ الأغاني في</string>
+    <string name="music_dl_save_songs_hint">مكان حفظ الأغاني المنزّلة. ما لم تختر مجلدًا خاصًا بها، تُحفظ مع تنزيلاتك الأخرى.</string>
+    <string name="music_dl_downloaded">المنزّلة</string>
+    <string name="music_dl_downloading_pct">جارٍ التنزيل %1$d%%</string>
+    <string name="music_dl_on_this_tv">على هذا التلفاز</string>
+    <string name="music_dl_remove_album">يزيل %1$d من الأغاني المنزّلة من %2$s.</string>
+    <string name="music_dl_local_subtitle">الأغاني التي نزّلتها والموسيقى على هذا التلفاز ومحركات USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d أغنية</item>
+        <item quantity="other">%d أغنية</item>
+    </plurals>
+</resources>

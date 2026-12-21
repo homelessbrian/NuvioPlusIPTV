@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
-import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -13,7 +12,7 @@ import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.ui.LiveTvSession
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
-import com.nuvio.tv.livetv.ui.buildUi
+import com.nuvio.tv.livetv.ui.prepareGuideLists
 import com.nuvio.tv.livetv.ui.channelInGroup
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -72,26 +71,8 @@ class HomeLiveRowsViewModel @Inject constructor(
         heroJob = viewModelScope.launch {
             val clock24 = use24h.value
             val now = System.currentTimeMillis()
-            val status = if (p != null) listOfNotNull(
-                com.nuvio.tv.livetv.ui.formatClock(p.startMs, clock24) + " – " + com.nuvio.tv.livetv.ui.formatClock(p.stopMs, clock24),
-                ((p.stopMs - now) / 60_000L).toInt().takeIf { it > 0 }?.let { appContext.getString(com.nuvio.tv.R.string.home_hero_min_left, it) }
-            ) else emptyList()
-            val progress = p?.let { ((now - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f) }
-            val next = entry.next?.takeIf { it.title.isNotBlank() }
-            fun hero(backdrop: String, description: String?) = LiveHero(
-                rowKey = rowKey, cardKey = cardKey,
-                title = p?.title?.takeIf { it.isNotBlank() } ?: ch.name,
-                channelLogo = ch.logo?.takeIf { it.isNotBlank() },
-                channelNumber = ch.number.takeIf { it > 0 }?.toString(),
-                channelName = ch.name,
-                live = p != null,
-                status = status,
-                progress = progress,
-                description = (description ?: p?.description)?.takeIf { it.isNotBlank() },
-                nextTime = next?.let { com.nuvio.tv.livetv.ui.formatClock(it.startMs, clock24) },
-                nextTitle = next?.title,
-                backdrop = backdrop
-            )
+            fun hero(backdrop: String, description: String?) =
+                channelHero(appContext, rowKey, entry, clock24, now, backdrop, description)
             // Straight away: the channel's own picture (drawn once, then kept).
             val drawn = LiveHeroArt.channel(appContext, ch.logo, ch.name, null)
             drawn?.let { LiveHomeHero.show(hero(it, null)) }
@@ -130,10 +111,10 @@ class HomeLiveRowsViewModel @Inject constructor(
             val tag = when {
                 live -> null
                 pre && ev.hasTime -> dayAndTime(ev.startMs, now, clock24)
-                else -> com.nuvio.tv.livetv.sports.cornerStatus(ev, clock24, hideScores)
+                else -> com.nuvio.tv.livetv.sports.cornerStatus(appContext, ev, clock24, hideScores)
             }
             val status = when {
-                live -> listOf(com.nuvio.tv.livetv.sports.cornerStatus(ev, clock24, hideScores))
+                live -> listOf(com.nuvio.tv.livetv.sports.cornerStatus(appContext, ev, clock24, hideScores))
                 pre && ev.hasTime -> {
                     val m = ((ev.startMs - now) / 60_000L).toInt()
                     listOfNotNull(when {
@@ -147,11 +128,11 @@ class HomeLiveRowsViewModel @Inject constructor(
             }
             val overline = listOfNotNull(
                 league?.name?.takeIf { it.isNotBlank() } ?: league?.short,
-                ev.note?.takeIf { it.isNotBlank() }
+                com.nuvio.tv.livetv.sports.displayNote(appContext, ev)?.takeIf { it.isNotBlank() }
             ).distinct().joinToString(" · ").takeIf { it.isNotBlank() }
             val watchOn = game.channels.map { it.channel.name }.distinct().take(3)
                 .ifEmpty { ev.broadcasts.distinct().take(3) }
-            val description = listOfNotNull(ev.subtitle, ev.about).firstOrNull { it.isNotBlank() }
+            val description = listOfNotNull(com.nuvio.tv.livetv.sports.displaySubtitle(appContext, ev), ev.about).firstOrNull { it.isNotBlank() }
             val away = ev.away
             val home = ev.home
             val art = if (away != null && home != null) {
@@ -244,8 +225,9 @@ class HomeLiveRowsViewModel @Inject constructor(
         }
         .map { input ->
             if (input.rows.isEmpty() || input.channels.isEmpty()) return@map emptyMap()
+            val guideLists = prepareGuideLists(input.channels, input.user, input.settings)
             input.rows.associate { row ->
-                val list = buildUi(input.channels, input.user, input.settings, row.source, "", true, exactGroup = true).channels
+                val list = guideLists.select(row.source, "", hasSources = true, exactGroup = true, showKeys = emptySet()).channels
                 // Room for channels left out for having no listing.
                 row.id to (if (row.limit == HomeLiveRow.ALL) list else list.take(row.limit * 3))
             }
@@ -258,24 +240,10 @@ class HomeLiveRowsViewModel @Inject constructor(
         selections, rows, repository.programs, now, settings.map { it.epgOffsetMinutes }.distinctUntilChanged()
     ) { picked, rowList, progs, nowMs, offsetMinutes ->
         if (picked.isEmpty()) return@combine emptyMap()
-        val shift = offsetMinutes * 60_000L
-        fun moved(p: EpgProgram?) = if (p == null || shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift)
-        val at = nowMs - shift
         rowList.filter { it.kind == HomeLiveRow.KIND_CHANNELS }.associate { row ->
-            var entries = picked[row.id].orEmpty().map { ch ->
-                val l = progs[ch.key].orEmpty()
-                val cur = l.firstOrNull { at >= it.startMs && at < it.stopMs }
-                val nxt = l.firstOrNull { it.startMs >= (cur?.stopMs ?: at) }
-                LiveTvViewModel.HomeRowEntry(ch, moved(cur), moved(nxt))
-            }
-            if (row.hidePlaceholders) {
-                entries = entries.filter { e -> e.now != null && !LiveTvRepository.isPlaceholderTitle(e.now.title) }
-            }
-            entries = when (row.sort) {
-                "number" -> entries.sortedBy { it.channel.number }
-                "ending" -> entries.sortedBy { it.now?.stopMs ?: Long.MAX_VALUE }
-                else -> entries
-            }
+            val entries = homeRowEntries(
+                picked[row.id].orEmpty(), progs, nowMs, offsetMinutes, row.hidePlaceholders, row.sort, repository::guideKeyFor
+            )
             row.id to row.capped(entries)
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
@@ -297,10 +265,34 @@ class HomeLiveRowsViewModel @Inject constructor(
         list.associate { row -> row.id to homeRowFallbackEvents(events, sportsSettings, row, nowMs) }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    internal fun requestCards(keys: List<String>) = repository.loadChannelsNow(keys)
+
+    private fun selectedKeys(selection: Map<String, List<LiveChannel>>, rows: List<HomeLiveRow>) =
+        rows.flatMap { row -> homeGuideKeys(selection[row.id].orEmpty(), row.hidePlaceholders, row.sort) }.distinct()
+
+    private val restoringGuide = MutableStateFlow(false)
+
     init {
+        viewModelScope.launch(Dispatchers.Default) {
+            repository.needsHomeGuide.distinctUntilChanged().collectLatest { generation ->
+                if (generation == null) {
+                    restoringGuide.value = com.nuvio.tv.livetv.data.PlaybackMemory.compact.value
+                    return@collectLatest
+                }
+                restoringGuide.value = true
+                _now.value = System.currentTimeMillis()
+                try {
+                    repository.loadHomeGuide(selectedKeys(selections.value, rows.value))
+                } finally {
+                    restoringGuide.value = false
+                }
+            }
+        }
         // Rows with nothing to show are left off Home (no empty gap where they'd be).
         viewModelScope.launch {
-            combine(rows, channelEntries, sportsFallback) { list, channels, sports ->
+            combine(rows, channelEntries, sportsFallback, restoringGuide,
+                com.nuvio.tv.livetv.data.PlaybackMemory.compact) { list, channels, sports, restoring, compact ->
+                if (restoring || compact) return@combine null
                 list.filter { r ->
                     when (r.kind) {
                         HomeLiveRow.KIND_CHANNELS -> channels[r.id].isNullOrEmpty()
@@ -308,30 +300,33 @@ class HomeLiveRowsViewModel @Inject constructor(
                         else -> false
                     }
                 }.mapTo(HashSet()) { it.id } as Set<String>
-            }.distinctUntilChanged().collect { homeRows.setEmptyLiveRows(it) }
+            }.distinctUntilChanged().collect {
+                // Releasing listings behind the player is not a Home layout edit.
+                if (it != null) homeRows.setEmptyLiveRows(it)
+            }
         }
         viewModelScope.launch {
             // A Sports row lists games from every league: their saved scores are wanted now.
             rows.first { list -> list.any { it.kind == HomeLiveRow.KIND_SPORTS } }
             sportsRepo.wantAllSavedScores()
         }
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             // Nothing to do until a row is added.
             rows.first { list -> list.any { it.kind == HomeLiveRow.KIND_CHANNELS } }
             repository.ensureLoaded()
             while (true) {
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
                 _now.value = System.currentTimeMillis()
-                repository.loadChannelsNow(selections.value.values.flatten().map { it.key }.distinct())
+                repository.loadHomeGuide(selectedKeys(selections.value, rows.value))
                 repository.ensureRange(_now.value - 3 * 3_600_000L, _now.value + 12 * 3_600_000L)
                 delay(30_000)
             }
         }
         // The rows' channels: their listings straight away, if they aren't loaded yet.
-        viewModelScope.launch {
-            selections.map { m -> m.values.flatten().map { it.key }.distinct() }
+        viewModelScope.launch(Dispatchers.Default) {
+            combine(selections, rows) { selection, list -> selectedKeys(selection, list) }
                 .distinctUntilChanged()
-                .collectLatest { keys -> if (keys.isNotEmpty()) { delay(1_500); repository.loadChannelsNow(keys) } }
+                .collectLatest { keys -> if (keys.isNotEmpty()) { delay(1_500); repository.loadHomeGuide(keys) } }
         }
     }
 
@@ -346,7 +341,7 @@ class HomeLiveRowsViewModel @Inject constructor(
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
-                    "Recording \"${rec.title}\" is using a connection to this provider. If this channel doesn't play, your account may allow only one at a time."
+                    appContext.getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
                 )
             }
         }
@@ -373,4 +368,38 @@ class HomeLiveRowsViewModel @Inject constructor(
             a.showAllChannelsGroup == b.showAllChannelsGroup && a.groupSort == b.groupSort &&
             a.groupPlaylistHeadings == b.groupPlaylistHeadings && a.parentalPin == b.parentalPin &&
             a.lockAdultContent == b.lockAdultContent
+}
+
+internal fun channelHero(
+    appContext: android.content.Context,
+    rowKey: String,
+    entry: LiveTvViewModel.HomeRowEntry,
+    clock24: Boolean,
+    now: Long,
+    backdrop: String = "",
+    description: String? = null,
+): LiveHero {
+    val ch = entry.channel
+    val p = entry.now
+    val cardKey = rowKey + "|" + ch.key
+    val status = if (p != null) listOfNotNull(
+        com.nuvio.tv.livetv.ui.formatClock(p.startMs, clock24) + " – " + com.nuvio.tv.livetv.ui.formatClock(p.stopMs, clock24),
+        ((p.stopMs - now) / 60_000L).toInt().takeIf { it > 0 }?.let { appContext.getString(com.nuvio.tv.R.string.home_hero_min_left, it) }
+    ) else emptyList()
+    val progress = p?.let { ((now - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f) }
+    val next = entry.next?.takeIf { it.title.isNotBlank() }
+    return LiveHero(
+        rowKey = rowKey, cardKey = cardKey,
+        title = p?.title?.takeIf { it.isNotBlank() } ?: ch.name,
+        channelLogo = ch.logo?.takeIf { it.isNotBlank() },
+        channelNumber = ch.number.takeIf { it > 0 }?.toString(),
+        channelName = ch.name,
+        live = p != null,
+        status = status,
+        progress = progress,
+        description = (description ?: p?.description)?.takeIf { it.isNotBlank() },
+        nextTime = next?.let { com.nuvio.tv.livetv.ui.formatClock(it.startMs, clock24) },
+        nextTitle = next?.title,
+        backdrop = backdrop
+    )
 }

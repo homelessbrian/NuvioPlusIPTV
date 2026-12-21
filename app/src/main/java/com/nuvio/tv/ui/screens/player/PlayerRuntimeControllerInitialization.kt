@@ -14,6 +14,7 @@ import android.util.Log
 import android.view.accessibility.CaptioningManager
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Timeline
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -61,6 +62,8 @@ import androidx.media3.extractor.ts.TsExtractor
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.stalker.StalkerGateway
+import com.nuvio.tv.core.player.decodeRawPgs
 import com.nuvio.tv.core.player.DolbyVisionCodecFallback
 import com.nuvio.tv.core.player.DolbyVisionBaseLayerPolicy
 import com.nuvio.tv.core.player.BitrateAwareLoadControl
@@ -233,8 +236,8 @@ internal fun PlayerRuntimeController.initializePlayer(
             throw cancelled
         } catch (failure: Exception) {
             if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
-            _uiState.update { it.copy(error = if (failure is com.nuvio.stalker.StalkerException) failure.message else
-                "Stalker playback could not be prepared. Check the source and VPN settings.", showLoadingOverlay = false) }
+            _uiState.update { it.copy(error = if (failure is com.nuvio.stalker.StalkerException) StalkerGateway.failureMessageRes(failure).resolve(context) else
+                context.getString(R.string.iptv_stalker_err_prepare_failed), showLoadingOverlay = false) }
             return@launch
         }
         if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
@@ -266,7 +269,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
             startupTrace?.mark(MovieStartupStep.ERROR)
             _uiState.update {
-                it.copy(error = if (isStalker) "VPN protection could not be verified for this Stalker stream."
+                it.copy(error = if (isStalker) context.getString(R.string.iptv_stalker_err_vpn_unverified)
                     else failure.message ?: "VPN connection could not be verified.", showLoadingOverlay = false)
             }
             return@launch
@@ -359,7 +362,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                 effectiveInternalPlayerEngine = if (isStalker) InternalPlayerEngine.EXOPLAYER else resolveAutoInternalPlayerEngine()
             }
             require(!isStalker || effectiveInternalPlayerEngine == InternalPlayerEngine.EXOPLAYER) {
-                "Stalker playback requires the internal ExoPlayer. Select ExoPlayer in player settings."
+                context.getString(R.string.iptv_stalker_err_requires_exoplayer)
             }
             runtimeInternalPlayerEngineOverride = overrideInternalPlayerEngine
             if (overrideInternalPlayerEngine == null && playerSettings.internalPlayerEngine == InternalPlayerEngine.AUTO) {
@@ -1387,6 +1390,13 @@ internal fun PlayerRuntimeController.initializePlayer(
                         }
                     }
 
+                    override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+                        if (isReleasingPlayer) return
+                        if (pendingResumeProgress?.isPercentOnlyResume() == true && duration > 0L) {
+                            tryApplyPendingResumeProgress(this@apply)
+                        }
+                    }
+
                     override fun onPlaybackStateChanged(playbackState: Int) {
                         if (isReleasingPlayer) return
                         logScrobbleDiagnostic(
@@ -1615,6 +1625,12 @@ internal fun PlayerRuntimeController.initializePlayer(
                         refreshStableProgressResetGate()
                     }
 
+                    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                        if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST &&
+                            playbackState != Player.STATE_ENDED && playbackState != Player.STATE_IDLE
+                        ) webhookSession.events.pause()
+                    }
+
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         logScrobbleDiagnostic(
                             "exo_is_playing_changed",
@@ -1688,24 +1704,32 @@ internal fun PlayerRuntimeController.initializePlayer(
                             _uiState.update { it.copy(postPlayDismissedForCurrentEpisode = false) }
                         }
                         updateAudioControlAvailability()
-                        // Start playback now that the first video frame is
-                        // visible: audio and video begin in sync.
-                        if (!startPaused && !userPausedManually) {
-                            playWhenReady = true
-                            play()
+                        val revealFirstFrame = {
+                            // Start playback now that the first video frame is
+                            // visible: audio and video begin in sync.
+                            if (!startPaused && !userPausedManually) {
+                                playWhenReady = true
+                                play()
+                            }
+                            _uiState.update {
+                                it.copy(
+                                    showLoadingOverlay = false,
+                                    loadingMessage = null,
+                                    loadingProgress = if (it.loadingProgress != null) 1f else null,
+                                    loadingIssueReportVisible = false,
+                                    loadingIssueElapsedMs = 0L,
+                                    showPlayerEngineSwitchInfo = false
+                                )
+                            }
+                        }
+                        if (pendingResumeProgress?.isPercentOnlyResume() == true) {
+                            heldPercentResumeFrameRelease = revealFirstFrame
+                        } else {
+                            heldPercentResumeFrameRelease = null
+                            revealFirstFrame()
                         }
                         refreshStableProgressResetGate()
                         cancelFirstFrameWatchdog()
-                        _uiState.update {
-                            it.copy(
-                                showLoadingOverlay = false,
-                                loadingMessage = null,
-                                loadingProgress = if (it.loadingProgress != null) 1f else null,
-                                loadingIssueReportVisible = false,
-                                loadingIssueElapsedMs = 0L,
-                                showPlayerEngineSwitchInfo = false
-                            )
-                        }
                         finishLoadingDiagnostics("first_frame_rendered")
 
                         if (isFirstFrame) {
@@ -1721,7 +1745,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                             (_exoPlayer !== this@apply || streamFallbackJob?.isActive == true)) return
                         if (isReleasingPlayer && error.errorCode == PlaybackException.ERROR_CODE_TIMEOUT) return
                         cancelFirstFrameWatchdog()
-                        val detailedError = if (isStalker) "Stalker playback failed (${error.errorCodeName}). Retry playback to refresh the stream link."
+                        val detailedError = if (isStalker) context.getString(R.string.iptv_stalker_err_playback_failed, error.errorCodeName)
                             else error.toDisplayMessage(context)
                         val userFacingError = error.toUserFacingMessage(context, detailedError)
                         val audioDrmFailure = error.isAudioDrmFailure() &&
@@ -2222,7 +2246,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             ) {
                 return@launch
             }
-            val displayError = if (isStalker) "Stalker playback could not start. Use the internal ExoPlayer and check the source and VPN settings."
+            val displayError = if (isStalker) context.getString(R.string.iptv_stalker_err_playback_could_not_start)
                 else e.toDisplayMessage(context, context.getString(com.nuvio.tv.R.string.player_error_initialize_failed))
             if (tryNextStream(displayError)) return@launch
             val diagnostics = LastPlaybackDiagnostics(
@@ -2413,6 +2437,7 @@ internal fun PlayerRuntimeController.resetLoadingOverlayForNewStream() {
         progress = null
     )
     hasRenderedFirstFrame = false
+    heldPercentResumeFrameRelease = null
     tunneledFirstFrameAssumed = false
     endDetectionArmed = false
     mpvEofSeenClear = false
@@ -2645,6 +2670,9 @@ private class SubtitleOffsetRenderersFactory(
         val startIndex = out.size
         super.buildTextRenderers(context, normalizingOutput, outputLooper, extensionRendererMode, out)
         for (index in startIndex until out.size) {
+            // PGS reaches the renderer raw (PgsPassthroughSubtitleParserFactory), so it decodes
+            // only the selected track.
+            out[index].decodeRawPgs()
             out[index] = SubtitleOffsetRenderer(
                 baseRenderer = out[index],
                 subtitleDelayUsProvider = subtitleDelayUsProvider,

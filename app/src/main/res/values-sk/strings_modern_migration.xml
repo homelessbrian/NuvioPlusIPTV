@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Presunúť navrch</string>
+    <string name="mui_move_to_bottom">Presunúť naspodok</string>
+    <string name="mui_checklist_keys">Vľavo: nič · Vpravo: všetko · Späť: uložiť</string>
+    <string name="mui_cups">Poháre</string>
+    <string name="mui_highlights_recaps">Zostrihy a zhrnutia</string>
+    <string name="mui_league_hold_ok">Podržte OK na lige pre jej možnosti</string>
+    <string name="mui_where_to_watch">Kde sledovať</string>
+    <string name="mui_trailers_highlights">Upútavky a zostrihy</string>
+    <string name="mui_no_ufc_events">Zatiaľ žiadne podujatia UFC.</string>
+    <string name="mui_no_video_event">K tomuto podujatiu zatiaľ nie je video</string>
+    <string name="mui_none_of_channels">Žiadny z vašich kanálov to zatiaľ nevysiela</string>
+    <string name="mui_top_bar">Horná lišta</string>
+    <string name="mui_top_bar_hint">OK pridá alebo odoberie tlačidlo. Podržaním OK na športe v lište ho presuniete.</string>
+    <string name="mui_remove_sport">Odobrať šport</string>
+    <string name="mui_remove_sport_hint">Odoberie ho z hornej lišty. Vrátite ho tlačidlom Športy.</string>
+    <string name="mui_remove_from_top_bar">Odobrať z hornej lišty</string>
+    <string name="mui_unpin_league">Odopnúť %1$s</string>
+    <string name="mui_stop_following_league">Prestať sledovať %1$s</string>
+    <string name="mui_pin_league">Pripnúť %1$s</string>
+    <string name="mui_league_off_hint">Odoberie ju z Mojich športov a Tabuliek</string>
+    <string name="mui_league_on_hint">Zobrazí ju v Mojich športoch a Tabuľkách</string>
+    <string name="mui_league_from_team">%1$s je tu vďaka tímu, ktorý sledujete</string>
+    <string name="mui_unfollow_team_hint">Zrušte sledovanie tímu, aby ste ju odobrali</string>
+    <string name="mui_no_league_matches">Žiadne zápasy: %1$s</string>
+    <string name="mui_league_unpinned">%1$s odopnutá</string>
+    <string name="mui_league_pinned">%1$s pripnutá</string>
+    <string name="mui_league_removed">%1$s odobratá</string>
+</resources>

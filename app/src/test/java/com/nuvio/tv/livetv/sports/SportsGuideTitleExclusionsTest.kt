@@ -50,7 +50,7 @@ class SportsGuideTitleExclusionsTest {
             for (cached in listOf(oldCache, newCache)) {
                 assertEquals(setOf("fight", "own"), exclusions.visibleMatches(cached).getValue("fixture").map { it.channel.key }.toSet())
             }
-            val network = unfiltered.getValue("fixture").first().copy(score = 62, how = "ABC listed by ESPN", program = null)
+            val network = unfiltered.getValue("fixture").first().copy(score = 62, how = MatchReason.ListedByEspn("ABC"), program = null)
             val networks = listOf(network, network.copy(score = 45), network.copy(cachedGuideTitle = radio.title), network.copy(cachedGuideTitle = coverage.title))
             assertEquals(listOf(networks[1], networks[3]), exclusions.visibleMatches(mapOf("fixture" to networks)).getValue("fixture"))
             for (result in listOf(results(exclusions), exclusions.visibleMatches(unfiltered))) {

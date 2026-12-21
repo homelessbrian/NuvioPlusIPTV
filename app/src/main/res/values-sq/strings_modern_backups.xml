@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Të grupuara siç i ke vendosur te %1$s</string>
+    <string name="mbk_edit_order">Ndrysho renditjen</string>
+    <string name="mbk_playing_now">Po luhet tani</string>
+</resources>

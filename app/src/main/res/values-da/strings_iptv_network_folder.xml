@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">Skift adresse for den samme delte mappe.</string>
     <string name="iptv_network_location_home">Hjem</string>
     <string name="iptv_network_location_away">Udefra</string>
+    <string name="iptv_network_auth_failed">Forkert brugernavn eller adgangskode til %1$s</string>
+    <string name="iptv_network_account_disabled">Den konto er slået fra på %1$s</string>
+    <string name="iptv_network_password_expired">Den kontos adgangskode er udløbet på %1$s</string>
+    <string name="iptv_network_no_share">Der er ingen delt mappe med navnet \"%1$s\" på %2$s</string>
+    <string name="iptv_network_access_denied">Den mappe kan der ikke gemmes i. Del den med Læs/Skriv for denne bruger</string>
+    <string name="iptv_network_folder_not_found">Den mappe findes ikke og kunne ikke oprettes</string>
+    <string name="iptv_network_disk_full">Netværksmappen er fuld</string>
+    <string name="iptv_network_smb_unsupported">%1$s tillader ikke dette. Sørg for, at SMB 2- eller 3-fildeling er slået til</string>
+    <string name="iptv_network_said_no">%1$s sagde nej (%2$s)</string>
+    <string name="iptv_network_host_not_found">Kunne ikke finde \"%1$s\". Prøv computerens IP-adresse i stedet (f.eks. 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">Kunne ikke nå %1$s. Tjek, at den er tændt, på samme netværk, og at fildeling er slået til</string>
+    <string name="iptv_network_timeout">%1$s svarede ikke i tide. Tjek, at den er vågen og på samme netværk</string>
+    <string name="iptv_network_smb1_only">%1$s tilbyder kun gammel fildeling (SMB 1). Slå SMB 2 eller 3 til på den</string>
+    <string name="iptv_network_failed">Netværksmappen virkede ikke (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">Netværksmappen virkede ikke</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" på %2$s er ikke en delt mappe</string>
+    <string name="iptv_network_test_save_failed">En testfil kunne ikke gemmes der i sin helhed</string>
 </resources>

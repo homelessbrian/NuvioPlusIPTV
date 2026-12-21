@@ -43,4 +43,27 @@
         <item quantity="other">\"%1$s\" λήγει σε %2$d ημέρες</item>
     </plurals>
     <string name="iptv_repository_status_storage_full_short">\"Δεν υπάρχει αρκετός χώρος αποθήκευσης σε αυτή τη συσκευή. Διατηρείται ο προηγούμενος οδηγός.\"</string>
+    <string name="iptv_repository_default_guide_name">Οδηγός %1$s</string>
+    <string name="iptv_repository_default_addon_name">Κανάλια πρόσθετων</string>
+    <string name="iptv_repository_default_stalker_name">Πύλη Stalker</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s (ενσωματωμένο)</string>
+    <string name="iptv_repository_uncategorized">Χωρίς κατηγορία</string>
+    <string name="iptv_repository_unnamed_channel">Κανάλι %1$s</string>
+    <string name="iptv_repository_not_a_playlist">Ο σύνδεσμος έστειλε %1$s αντί για λίστα καναλιών. Αν ο πάροχος ζητά συγκεκριμένο user agent, εισαγάγετέ τον στις ρυθμίσεις αυτής της λίστας αναπαραγωγής.</string>
+    <string name="iptv_repository_not_a_playlist_video">βίντεο ή άλλο αρχείο</string>
+    <string name="iptv_repository_not_a_playlist_web_page">ιστοσελίδα</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d: ο πάροχος απέρριψε το αίτημα (λάθος σύνδεση ή αποκλείει αυτή την εφαρμογή· δοκιμάστε να ορίσετε user agent)</string>
+    <string name="iptv_repository_http_not_found">HTTP 404: τίποτα σε αυτή τη διεύθυνση (ελέγξτε τον διακομιστή, τη θύρα και τον σύνδεσμο)</string>
+    <string name="iptv_repository_http_too_many">HTTP 429: πάρα πολλά αιτήματα, δοκιμάστε ξανά σε λίγα λεπτά</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d: ο πάροχος απέρριψε αυτή τη σύνδεση προς το παρόν (πάρα πολλές συνδέσεις, έληξε ή αποκλείστηκε). Κλείστε άλλες εφαρμογές που τη χρησιμοποιούν και δοκιμάστε ξανά αργότερα.</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d: ο διακομιστής του παρόχου δεν απάντησε, δοκιμάστε ξανά αργότερα</string>
+    <string name="iptv_repository_http_blocked">HTTP 884: ο πάροχος απέκλεισε αυτή την εφαρμογή (δοκιμάστε να ορίσετε user agent)</string>
+    <string name="iptv_repository_guide_user_agent_hint">Αν ο πάροχος αυτού του οδηγού ζητά συγκεκριμένο user agent, εισαγάγετέ τον στις ρυθμίσεις του οδηγού.</string>
+    <string name="iptv_repository_empty_response">Κενή απάντηση</string>
+    <string name="iptv_repository_addon_list_removed">Αυτή η λίστα πρόσθετων καταργήθηκε.</string>
+    <string name="iptv_repository_xtream_login_failed">Η σύνδεση απέτυχε: ελέγξτε το όνομα χρήστη και τον κωδικό</string>
+    <string name="iptv_repository_xtream_account_status">Λογαριασμός %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">Ο λογαριασμός έληξε στις %1$s</string>
+    <string name="iptv_repository_not_xtream_response">Δεν είναι απάντηση Xtream API</string>
+    <string name="iptv_repository_no_live_channels">Ο πάροχος δεν επέστρεψε ζωντανά κανάλια</string>
 </resources>

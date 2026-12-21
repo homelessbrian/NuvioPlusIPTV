@@ -8,6 +8,19 @@ import org.junit.Test
 class StaleRevalidationTest {
 
     @Test
+    fun `low-memory revalidation keeps only eight pending entries and retries a dropped request`() {
+        val budget = BoundedArtworkRevalidation()
+        repeat(8) { assertTrue(budget.enqueue("poster-$it", 0)) }
+        assertFalse(budget.enqueue("extra", 0))
+        budget.complete("poster-0", 1_000)
+        assertFalse(budget.enqueue("poster-0", 2_000))
+        assertFalse(budget.enqueue("poster-1", 2_000))
+        assertTrue(budget.enqueue("extra", 2_000))
+        budget.complete("extra", 3_000)
+        assertTrue(budget.enqueue("poster-0", 601_001))
+    }
+
+    @Test
     fun `poster without validators is not revalidated`() {
         assertFalse(cachedResponseCanRevalidate(etag = null, lastModified = null))
         assertFalse(cachedResponseCanRevalidate(etag = "  ", lastModified = ""))

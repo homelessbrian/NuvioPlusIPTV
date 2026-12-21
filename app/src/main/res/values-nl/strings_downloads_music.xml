@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Muziek</string>
+    <string name="dl_music_singles">Losse nummers</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Nummers</string>
+    <string name="dl_music_saved_of">%1$d van %2$d nummers opgeslagen</string>
+    <string name="dl_music_download_rest">De rest downloaden (%d)</string>
+    <string name="dl_music_shuffle">Shuffle</string>
+    <string name="dl_music_downloading">Nummers downloaden · %d</string>
+    <string name="dl_music_hint">Grijze nummers zijn nog niet opgeslagen · OK op een grijs nummer downloadt het · Houd OK ingedrukt op een nummer voor meer</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d nummer</item>
+        <item quantity="other">%d nummers</item>
+    </plurals>
+</resources>

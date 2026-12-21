@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">ダウンロード</string>
+    <string name="dls_subtitle">各ダウンロードの保存先と画質・音質</string>
+    <string name="dls_where">保存先</string>
+    <string name="dls_movies">映画・テレビ</string>
+    <string name="dls_movies_hint">オンデマンド、アドオン、デブリッド</string>
+    <string name="dls_videos">NuTube 動画</string>
+    <string name="dls_videos_hint">フォルダを選ばない限り映画・テレビと同じ</string>
+    <string name="dls_music_hint">アルバムごとにフォルダ：アーティスト - アルバム</string>
+    <string name="dls_not_chosen">未選択</string>
+    <string name="dls_quality">画質・音質</string>
+    <string name="dls_video_quality">NuTube の画質</string>
+    <string name="dls_video_quality_hint">「毎回確認」は保存前にサイズを表示します</string>
+    <string name="dls_ask">毎回確認</string>
+    <string name="dls_up_to">%dp まで</string>
+    <string name="dls_song_quality">曲の音質</string>
+    <string name="dls_song_quality_hint">高いほど容量を使います · 新しいダウンロードに適用</string>
+    <string name="dls_song_low">低 · 約 96 kbps</string>
+    <string name="dls_song_medium">中 · 約 192 kbps</string>
+    <string name="dls_song_high">高 · 最高品質</string>
+    <string name="dls_backup">バックアップ</string>
+    <string name="dls_drive">Google ドライブ</string>
+    <string name="dls_drive_hint">音楽 › ローカルからダウンロードした曲をアップロード</string>
+</resources>

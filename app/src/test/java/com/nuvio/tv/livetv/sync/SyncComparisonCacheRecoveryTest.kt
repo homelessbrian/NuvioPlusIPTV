@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.sync
 
+import com.nuvio.tv.settings.sharing.AccountSwitches
+import com.nuvio.tv.settings.sharing.SharingPolicy
+import com.nuvio.tv.settings.sharing.SharingRules
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
@@ -91,10 +94,75 @@ class SyncComparisonCacheRecoveryTest {
     }
 
     @After fun tearDown() {
+        SharingPolicy.install(null) { true }
         owners.forEach { (field(it, "scope") as CoroutineScope).cancel() }
         clients.forEach { it.dispatcher.executorService.shutdownNow(); it.connectionPool.evictAll() }
         resetCrypto()
     }
+
+    @Test fun `a confirmed empty Drive after account change creates the first backup once`() {
+        val drive = newDrive()
+        prepareDrive(drive)
+        driveStore().edit().putLong("last_sync", 42L).putString("last_hash", "previous").commit()
+        every { prefs.canRestoreBackup(any()) } returns true
+        coEvery { prefs.exportForBackup(includeNetworkFolder = false) } answers { copy(local) }
+        val writes = mutableListOf<String>()
+        transport(drive) { request ->
+            if (request.method == "GET") {
+                check(request.url.encodedPath.endsWith("/files"))
+                JSONObject("""{"files":[]}""")
+            } else {
+                writes.add(request.method)
+                JSONObject().put("id", "new-file")
+            }
+        }
+        suspendInvoke<Unit>(drive, "onSignedIn", JSONObject()
+            .put("refresh_token", "replacement").put("access_token", "offline"))
+        assertEquals(listOf("POST"), writes)
+        assertEquals("new-file", driveStore().getString("file_id", null))
+        assertTrue(driveStore().getLong("last_sync", 0L) > 42L)
+    }
+
+
+    @Test fun `a failed first Drive restore never falls through to an upload`() {
+        val drive = newDrive()
+        val attempts = mutableListOf<String>()
+        every { prefs.canRestoreBackup(any()) } returns true
+        coEvery { prefs.exportForBackup(includeNetworkFolder = false) } answers { copy(local) }
+        transport(drive) { request ->
+            when {
+                request.method != "GET" -> { attempts.add(request.method); JSONObject() }
+                request.url.encodedPath.endsWith("/files") -> JSONObject("""{"files":[{"id":"new-file"}]}""")
+                else -> {
+                    attempts.add("GET")
+                    if (attempts.size == 1) throw IOException("Interrupted restore")
+                    envelope(copy(local))
+                }
+            }
+        }
+        suspendInvoke<Unit>(drive, "onSignedIn", JSONObject()
+            .put("refresh_token", "fixture").put("access_token", "offline"))
+        assertEquals(listOf("GET"), attempts)
+        assertFalse(driveStore().contains("last_sync"))
+        assertFalse(drive.state.value.busy)
+    }
+
+    @Test fun `disconnect during a Drive restore discards the delayed result`() {
+        val drive = newDrive()
+        prepareDrive(drive)
+        transport(drive) { request ->
+            if (request.method == "GET") {
+                drive.disconnect()
+                envelope(remote())
+            } else JSONObject()
+        }
+        suspendInvoke<Boolean>(drive, "pull", true, true)
+        assertTrue(applied.isEmpty())
+        assertFalse(driveStore().contains("last_sync"))
+        assertFalse(drive.state.value.connected)
+        assertFalse(drive.state.value.busy)
+    }
+
 
     @Test fun `missing and valid legacy caches retain existing account boundaries`() {
         val drive = newDrive()
@@ -215,6 +283,26 @@ class SyncComparisonCacheRecoveryTest {
         assertNull(read(newCloud(drive), "previous-account"))
     }
 
+    @Test fun `a failed remote read never authorizes an automatic Drive upload`() {
+        for (malformed in listOf(false, true)) {
+            val drive = newDrive()
+            prepareDrive(drive)
+            val methods = mutableListOf<String>()
+            transport(drive) { request ->
+                methods.add(request.method)
+                if (!malformed) throw IOException("Interrupted read")
+                JSONObject().put("data", "wrong type")
+            }
+            suspendInvoke<Unit>(drive, "push", false, false)
+            assertEquals(listOf("GET"), methods)
+            assertFalse(driveStore().contains("last_sync"))
+            assertFalse(driveStore().contains("last_hash"))
+            assertFalse(drive.state.value.busy)
+            assertNotNull(drive.state.value.message)
+        }
+        coVerify(exactly = 0) { prefs.forgetRemovedSources(any()) }
+    }
+
     @Test fun `automatic Drive push merges and completes despite unreadable and unwritable cache`() {
         val drive = newDrive()
         prepareDrive(drive)
@@ -258,6 +346,68 @@ class SyncComparisonCacheRecoveryTest {
         assertNull(read(drive))
     }
 
+    @Test fun `account VPN toggle pushes current selection and keeps edits private while off`() {
+        val key = "vpn_profiles_v1"
+        fun profile(id: String) = entry("""{"profiles":[{"protocol":"OPENVPN","id":"$id"}],"selected":"$id"}""")
+        fun select(rules: SharingRules) = SharingPolicy.install(rules.encode()) { true }
+        val prior = SharingPolicy.current
+        var snapshot = copy(local).put(key, profile("old"))
+        var revision = 1
+        fun sync() {
+            val cloud = newCloud(newDrive())
+            transport(cloud) { request ->
+                if (request.method == "PUT") {
+                    val payload = body(request)
+                    assertEquals(revision, payload.getInt("baseRevision"))
+                    snapshot = payload.getJSONObject("data")
+                    revision++
+                }
+                JSONObject().put("revision", revision).put("data", snapshot)
+            }
+            suspendInvoke<Unit>(cloud, "reconcileAndReport", "account-a", null)
+            assertFalse(local.has(AccountSwitches.KEY))
+        }
+        try {
+            select(AccountSwitches.choosePart(SharingRules(), "VPN", true))
+            local.put(key, profile("new"))
+            sync()
+            assertEquals(profile("new").getString("v"), snapshot.getJSONObject(key).getString("v"))
+            val enabled = SharingPolicy.current
+            // Model a second edit after an ordinary successful sync. Seed the agreed copy
+            // explicitly because this host does not have a production Android Keystore.
+            cache(newCloud(newDrive())).writeText(snapshot.toString())
+            cloudStore().edit().putString("base_user", "account-a").commit()
+            local.put(key, profile("updated"))
+            sync()
+            assertEquals(profile("updated").getString("v"), snapshot.getJSONObject(key).getString("v"))
+            select(AccountSwitches.choosePart(enabled, "VPN", false))
+            local.put(key, profile("private"))
+            sync()
+            assertEquals(profile("updated").getString("v"), snapshot.getJSONObject(key).getString("v"))
+            val disabled = SharingPolicy.current
+            select(enabled)
+            local.put(key, profile("offline"))
+            sync()
+            assertEquals(false, AccountSwitches.part(SharingPolicy.current, "VPN"))
+            assertEquals(profile("offline").getString("v"), local.getJSONObject(key).getString("v"))
+            assertEquals(profile("updated").getString("v"), snapshot.getJSONObject(key).getString("v"))
+            local.put(key, profile("private"))
+            select(AccountSwitches.choosePart(disabled, "VPN", true))
+            sync()
+            assertEquals(profile("private").getString("v"), snapshot.getJSONObject(key).getString("v"))
+
+            // A peer that was offline for the off/on cycle must take the newly shared value.
+            select(enabled)
+            local.put(key, profile("old"))
+            cloudStore().edit().clear().commit()
+            sync()
+            assertEquals(profile("private").getString("v"), local.getJSONObject(key).getString("v"))
+            assertEquals(profile("private").getString("v"), snapshot.getJSONObject(key).getString("v"))
+        } finally {
+            select(prior)
+        }
+    }
+
     @Test fun `automatic Cloud reconciliation completes merge and acknowledgments after cache failures`() {
         val drive = newDrive()
         val cloud = newCloud(drive)
@@ -284,6 +434,10 @@ class SyncComparisonCacheRecoveryTest {
     }
 
     @Test fun `account sync saves seek choices without a playlist and restores a fresh installation`() {
+        // This fixture models the old seek keys with sharing explicitly enabled.
+        // A fresh install without an opt-in keeps performance preferences local.
+        val fields = com.nuvio.tv.settings.sharing.SharingCatalog.byOwner.getValue("shared:seek_thumbnails")
+        SharingPolicy.install(SharingRules(sync = fields.associate { it.id to true }).encode()) { true }
         local = JSONObject().put("seek_thumbs_enabled", JSONObject().put("t", "b").put("v", true))
             .put("seek_thumbs_include_4k", JSONObject().put("t", "b").put("v", false))
             .put("seek_thumbs_when", entry("SEEKING"))
@@ -326,7 +480,7 @@ class SyncComparisonCacheRecoveryTest {
         for (explicitBackup in listOf(false, true)) {
             val backup = copy(local).put(DeviceSettingsBackup.KEY, DeviceSettingsBackup.encode(
                 JSONObject().put("recording_optimization", entry("HEVC")).put("aspect_mode", entry("FIT")), JSONObject()))
-            coEvery { prefs.exportForBackup() } answers { copy(backup) }
+            coEvery { prefs.exportForBackup(includeNetworkFolder = explicitBackup) } answers { copy(backup) }
             val drive = newDrive()
             prepareDrive(drive)
             var uploaded: JSONObject? = null

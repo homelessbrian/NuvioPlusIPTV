@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Links: groepen · Rechts: details en programma</string>
+    <string name="mov_hint_hold">OK ingedrukt: meer</string>
+    <string name="mov_hint_details">Omlaag: hele programma · Omhoog: zenders</string>
+</resources>

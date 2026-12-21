@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Cài đặt Theo yêu cầu</string>
+    <plurals name="mui_od_titles">
+        <item quantity="other">%1$s tựa phim</item>
+    </plurals>
+    <string name="mui_od_playing_from">Đang phát từ</string>
+    <string name="mui_od_copies">Bản sao: %1$d</string>
+    <string name="mui_od_hold_download">Giữ OK trên một tập để tải xuống</string>
+</resources>

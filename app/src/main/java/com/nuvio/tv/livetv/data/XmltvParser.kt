@@ -76,6 +76,7 @@ object XmltvParser {
         val unlistedAnswers = HashMap<String, Boolean>()
         var bufId: String? = null
         var buf = ArrayList<EpgProgram>()
+        var tvOpen = false
         fun flush() {
             val id = bufId ?: return
             // A failure while storing (storage full, database error) is not a broken guide file:
@@ -93,6 +94,7 @@ object XmltvParser {
         while (event != XmlPullParser.END_DOCUMENT) {
             if (event == XmlPullParser.START_TAG) {
                 when (parser.name) {
+                    "tv" -> if (parser.depth == 1) tvOpen = true
                     "channel" -> readChannel(parser)?.let { channels[it.id] = it }
                     "programme" -> { // XMLTV's element name: keep this spelling
                         if (!wantedResolved) {
@@ -127,9 +129,13 @@ object XmltvParser {
                         }
                     }
                 }
+            } else if (event == XmlPullParser.END_TAG && tvOpen && parser.depth == 1 && parser.name == "tv") {
+                tvOpen = false
             }
             event = parser.next()
         }
+        // The relaxed parser can report EOF without throwing when a download cuts off mid-document.
+        if (tvOpen) error = "line ${parser.lineNumber}: guide ended before </tv>"
         } catch (e: StoreFailed) {
             throw e.cause ?: e
         } catch (e: Exception) {

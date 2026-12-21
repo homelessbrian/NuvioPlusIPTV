@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">संगीत</string>
+    <string name="dl_music_singles">अकेले गाने</string>
+    <string name="dl_music_album">एल्बम</string>
+    <string name="dl_music_songs_label">गाने</string>
+    <string name="dl_music_saved_of">%2$d में से %1$d गाने सहेजे गए</string>
+    <string name="dl_music_download_rest">बाकी डाउनलोड करें (%d)</string>
+    <string name="dl_music_shuffle">शफ़ल</string>
+    <string name="dl_music_downloading">गाने डाउनलोड हो रहे हैं · %d</string>
+    <string name="dl_music_hint">धूसर गाने अभी सहेजे नहीं गए · धूसर गाने पर OK उसे डाउनलोड करता है · और विकल्पों के लिए गाने पर OK दबाए रखें</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d गाना</item>
+        <item quantity="other">%d गाने</item>
+    </plurals>
+</resources>

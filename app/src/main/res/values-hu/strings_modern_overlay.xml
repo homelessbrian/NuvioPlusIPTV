@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Balra: csoportok · Jobbra: részletek és műsor</string>
+    <string name="mov_hint_hold">OK nyomva tartása: több</string>
+    <string name="mov_hint_details">Le: teljes műsor · Fel: csatornák</string>
+</resources>

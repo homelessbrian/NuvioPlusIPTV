@@ -8,6 +8,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -61,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -80,6 +82,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.ui.util.recompositionHighlighter
 import com.nuvio.tv.ui.util.dpadRepeatThrottle
+import com.nuvio.tv.ui.util.ImeTeardownKeyBypass
+import com.nuvio.tv.ui.util.imeTeardownKeyBypass
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -124,6 +128,7 @@ import com.nuvio.tv.R
 
 /** Skeleton rows shown while a search is pending, matching the two mobile renders. */
 private const val SEARCH_SKELETON_ROW_COUNT = 2
+private const val IME_FOCUS_RESET_WINDOW_MS = 500L
 
 private val NAVIGATION_KEYS = setOf(
     KeyEvent.KEYCODE_DPAD_UP,
@@ -333,7 +338,13 @@ fun SearchScreen(
     val trimmedSubmittedQuery = remember(uiState.submittedQuery) { uiState.submittedQuery.trim() }
     // Live TV fork: what this search shows (by where it was opened from: the guide and On Demand
     // as set in Live TV settings; from anywhere else, everything).
-    val searchScope = com.nuvio.tv.livetv.ui.rememberSearchScope()
+    val baseSearchScope = com.nuvio.tv.livetv.ui.rememberSearchScope()
+    // Modern Interface: the tabs (Everything / Live TV / On Demand / Movies & series) decide what is searched.
+    val muiSearch = com.nuvio.tv.livetv.mui.rememberMuiSearch()
+    val searchScope = muiSearch?.scope ?: baseSearchScope
+    val muiTabsFocus = remember { FocusRequester() }
+    val muiSearchGearFocus = remember { FocusRequester() }
+    var muiSearchSettingsOpen by remember { mutableStateOf(false) }
     // Live TV fork: matching IPTV channels and programmes.
     val liveTvResults = com.nuvio.tv.livetv.ui.rememberLiveTvSearchResults(
         query = trimmedSubmittedQuery,
@@ -440,7 +451,7 @@ fun SearchScreen(
     /** What Up from a section's first row goes to: the section above it, or the search field. */
     fun sectionUp(kind: String): FocusRequester? {
         val i = presentSections.indexOf(kind)
-        if (i <= 0) return lastInputFocusRequester
+        if (i <= 0) return if (muiSearch != null) muiTabsFocus else lastInputFocusRequester
         // Below the addon rows: plain Up reaches their last row.
         return sectionEntry(presentSections[i - 1])
     }
@@ -536,6 +547,14 @@ fun SearchScreen(
         if (selectedSuggestion) {
             submitCurrentQuery(trimmedNextQuery)
         }
+    }
+    val handleQueryCleared: () -> Unit = {
+        backToFieldLatched = false
+        focusResults = false
+        pendingFocusMoveToResultsQuery = null
+        pendingFocusMoveSawSearching = false
+        pendingFocusMoveHadExistingSearchRows = false
+        viewModel.onEvent(SearchEvent.ClearQuery)
     }
     val submitRecentSearch: (String) -> Unit = { recentQuery ->
         val trimmedRecentQuery = recentQuery.trim()
@@ -656,9 +675,12 @@ fun SearchScreen(
         }
     }
 
+    val imeTeardownKeyBypass = remember { ImeTeardownKeyBypass() }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .imeTeardownKeyBypass(imeTeardownKeyBypass)
             .onPreviewKeyEvent { keyEvent ->
                 if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN &&
                     keyEvent.nativeKeyEvent.keyCode in NAVIGATION_KEYS
@@ -740,10 +762,12 @@ fun SearchScreen(
                     searchFocusRequester = searchFocusRequester,
                     onSearchFieldFocusChanged = { focused ->
                         isSearchFieldFocused = focused
+                        imeTeardownKeyBypass.onTextFieldFocusChanged(focused)
                         if (focused) lastInputWasVoice = false
                     },
                     onVoiceFocusChanged = { focused -> if (focused) lastInputWasVoice = true },
                     onQueryChanged = handleQueryChanged,
+                    onQueryCleared = handleQueryCleared,
                     onSubmit = {
                         submitCurrentQuery(uiState.query.trim())
                     },
@@ -758,7 +782,9 @@ fun SearchScreen(
                         // Live TV fork: to the first section in the set order (Live TV or On Demand
                         // when they come first; otherwise the addon rows, as usual).
                         val firstEntry = presentSections.firstOrNull()?.let { sectionEntry(it) }
-                        if (firstEntry != null && runCatching { firstEntry.requestFocus() }.isSuccess) {
+                        if (muiSearch != null && runCatching { muiTabsFocus.requestFocus() }.isSuccess) {
+                            focusResults = false
+                        } else if (firstEntry != null && runCatching { firstEntry.requestFocus() }.isSuccess) {
                             focusResults = false
                         } else {
                             focusResults = true
@@ -777,6 +803,22 @@ fun SearchScreen(
                     clearHistoryFocusRequester = if (showRecentSearches) recentClearHistoryFocusRequester else null,
                     isScreenActive = isScreenActive
                 )
+            }
+
+            // Modern Interface: the tabs under the search box and the gear for the search settings.
+            if (muiSearch != null) {
+                item(key = "mui_search_tabs") {
+                    com.nuvio.tv.livetv.mui.MuiTheme {
+                        com.nuvio.tv.livetv.mui.MuiSearchTabs(
+                            model = muiSearch,
+                            entry = muiTabsFocus,
+                            upTo = lastInputFocusRequester,
+                            downTo = if (!isDiscoverMode) presentSections.firstOrNull()?.let { sectionEntry(it) } else null,
+                            gearFocus = muiSearchGearFocus,
+                            onGear = { muiSearchSettingsOpen = true },
+                        )
+                    }
+                }
             }
 
             if (isDiscoverMode) {
@@ -1101,6 +1143,17 @@ fun SearchScreen(
                 forkAfterCatalog.forEach { forkSection(it) }
             }
         }
+        if (muiSearch != null && muiSearchSettingsOpen) {
+            com.nuvio.tv.livetv.mui.MuiTheme {
+                com.nuvio.tv.livetv.mui.MuiSearchSettingsPanel(muiSearch, onClose = {
+                    muiSearchSettingsOpen = false
+                    coroutineScope.launch {
+                        withFrameNanos { }
+                        muiSearchGearFocus.requestFocus()
+                    }
+                })
+            }
+        }
     }
 
     val posterOptionsState by viewModel.posterOptions.state.collectAsState()
@@ -1339,6 +1392,7 @@ private fun SearchInputField(
     onSearchFieldFocusChanged: (Boolean) -> Unit,
     onVoiceFocusChanged: (Boolean) -> Unit,
     onQueryChanged: (String) -> Unit,
+    onQueryCleared: () -> Unit,
     onSubmit: () -> Unit,
     showVoiceSearch: Boolean,
     isVoiceListening: Boolean,
@@ -1489,6 +1543,11 @@ private fun SearchInputField(
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
         }
 
+        // The Leanback IME restarts its input session when the field regains focus or is selected
+        // again, and within milliseconds reports an empty value that nobody typed. Such an edit
+        // is dropped so the query survives.
+        var focusGainedAtMs by remember { mutableLongStateOf(Long.MIN_VALUE) }
+
         // Hold the TextFieldValue here instead of using the String overload. That overload starts
         // its selection at 0 whenever the field is recreated, which happens each time this
         // LazyColumn item scrolls out and back in, so the cursor landed before the query.
@@ -1503,8 +1562,12 @@ private fun SearchInputField(
         OutlinedTextField(
             value = fieldValue,
             onValueChange = { newValue ->
-                fieldValue = newValue
-                if (newValue.text != query) onQueryChanged(newValue.text)
+                val isImeResetOnFocus = newValue.text.isEmpty() && fieldValue.text.isNotEmpty() &&
+                    SystemClock.uptimeMillis() - focusGainedAtMs < IME_FOCUS_RESET_WINDOW_MS
+                if (!isImeResetOnFocus) {
+                    fieldValue = newValue
+                    if (newValue.text != query) onQueryChanged(newValue.text)
+                }
             },
             modifier = Modifier
                 .weight(1f)
@@ -1513,9 +1576,16 @@ private fun SearchInputField(
                     canFocus = isScreenActive
                 }
                 .onFocusChanged { focusState ->
+                    if (focusState.isFocused) focusGainedAtMs = SystemClock.uptimeMillis()
                     onSearchFieldFocusChanged(focusState.isFocused)
                 }
                 .onPreviewKeyEvent { keyEvent ->
+                    if (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_CENTER &&
+                        keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN
+                    ) {
+                        // Selecting the field reopens the keyboard, which resets the same way.
+                        focusGainedAtMs = SystemClock.uptimeMillis()
+                    }
                     when (keyEvent.nativeKeyEvent.keyCode) {
                         KeyEvent.KEYCODE_ENTER,
                         KeyEvent.KEYCODE_NUMPAD_ENTER -> {
@@ -1591,7 +1661,7 @@ private fun SearchInputField(
                 onClick = {
                     // Clearing drops this button from the row, so hand focus back first.
                     runCatching { searchFocusRequester.requestFocus() }
-                    onQueryChanged("")
+                    onQueryCleared()
                 },
                 modifier = Modifier
                     .onFocusChanged { isClearButtonFocused = it.isFocused }

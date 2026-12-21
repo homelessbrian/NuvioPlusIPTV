@@ -9,10 +9,11 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.NavHostController
@@ -25,6 +26,7 @@ import com.nuvio.tv.MainActivity
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.multiview.MultiviewDecoderReport
 import com.nuvio.tv.livetv.multiview.MultiviewQueue
+import com.nuvio.tv.livetv.ui.LiveTvFullscreen
 import com.nuvio.tv.livetv.ui.LoadingEntryPoint
 import com.nuvio.tv.ui.navigation.NuvioNavHost
 import com.nuvio.tv.ui.navigation.Screen
@@ -49,7 +51,7 @@ import org.junit.runner.RunWith
 class SportsMultiviewReturnEmulatorTest {
     @get:Rule val compose = createEmptyComposeRule()
 
-    @Test fun sportsPreviewResumesAfterMultiview() {
+    @Test fun sportsMultiviewReturnsToPrimaryInFullscreen() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val args = InstrumentationRegistry.getArguments()
@@ -113,12 +115,12 @@ class SportsMultiviewReturnEmulatorTest {
         }
         fun leaveWithProductionBack() {
             repeat(4) {
-                if (route.get() != Screen.SportsMultiview.route) return
+                if (route.get() == Screen.LiveTv.route) return
                 instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 compose.waitForIdle()
                 Thread.sleep(180)
             }
-            awaitMain("returned-to-sports") { route.get() == Screen.Sports.route }
+            awaitMain("returned-to-live-tv") { route.get() == Screen.LiveTv.route }
         }
         fun openWithProductionButton(a: LiveChannel, b: LiveChannel) {
             instrumentation.runOnMainSync {
@@ -127,7 +129,9 @@ class SportsMultiviewReturnEmulatorTest {
                 MultiviewQueue.add(b.key)
             }
             // This executes SportsScreen -> NuvioNavHost's real open callback and request.
-            compose.onNodeWithText("Multiview").performScrollTo().performClick()
+            compose.onNode(
+                hasClickAction() and (hasContentDescription("Multiview") or hasText("Multiview"))
+            ).performClick()
             awaitMain("opened-multiview") { route.get() == Screen.SportsMultiview.route }
         }
 
@@ -182,35 +186,45 @@ class SportsMultiviewReturnEmulatorTest {
                 }
                 picture("two-panes")
                 leaveWithProductionBack()
-                awaitMain("sports-preview-resumed") {
+                awaitMain("primary-resumed-in-fullscreen") {
+                    route.get() == Screen.LiveTv.route && LiveTvFullscreen.active.value &&
                     controller.state.value.channelKey == a.key && controller.player?.isPlaying == true && frames(controller.player) >= 12
                 }
                 val restoredPlayer = controller.player
-                assertNotSame("Sports reused the released outgoing player", originalPlayer, restoredPlayer)
+                assertNotSame("Fullscreen reused the released outgoing player", originalPlayer, restoredPlayer)
                 var beforeFrames = 0
                 instrumentation.runOnMainSync { beforeFrames = frames(restoredPlayer) }
                 Thread.sleep(2_000)
                 instrumentation.runOnMainSync {
-                    assertTrue("Restored preview has no advancing decoded frames", frames(restoredPlayer) > beforeFrames)
-                    assertEquals("Pane players survived return to Sports", 0, MultiviewDecoderReport.openPlayers.size)
+                    assertTrue("Restored fullscreen has no advancing decoded frames", frames(restoredPlayer) > beforeFrames)
+                    assertEquals("Pane players survived return to fullscreen", 0, MultiviewDecoderReport.openPlayers.size)
                 }
-                picture("restored-preview")
+                picture("restored-fullscreen")
                 record("normal-return-passed")
 
                 // Return before Sports' 1.5-second delayed offscreen disposal can run.
+                instrumentation.runOnMainSync {
+                    assertTrue(navigation.get()!!.popBackStack(Screen.Sports.route, false))
+                }
+                awaitMain("sports-visible-again") { route.get() == Screen.Sports.route && sportsModel.get() != null }
+                instrumentation.runOnMainSync { sportsModel.get()!!.playChannelHere(a) }
+                awaitMain("sports-playing-again") {
+                    controller.state.value.channelKey == a.key && controller.player?.isPlaying == true
+                }
                 openWithProductionButton(a, b)
                 leaveWithProductionBack()
-                awaitMain("rapid-return-preview-resumed") {
+                awaitMain("rapid-return-fullscreen-resumed") {
+                    route.get() == Screen.LiveTv.route && LiveTvFullscreen.active.value &&
                     controller.state.value.channelKey == a.key && controller.player?.isPlaying == true && frames(controller.player) >= 12
                 }
                 val rapidPlayer = controller.player
                 instrumentation.runOnMainSync { beforeFrames = frames(rapidPlayer) }
                 Thread.sleep(2_000)
                 instrumentation.runOnMainSync {
-                    assertTrue("Rapid return left the preview on a stale surface", frames(rapidPlayer) > beforeFrames)
+                    assertTrue("Rapid return left fullscreen on a stale surface", frames(rapidPlayer) > beforeFrames)
                     assertEquals(0, MultiviewDecoderReport.openPlayers.size)
                 }
-                picture("rapid-restored-preview")
+                picture("rapid-restored-fullscreen")
                 record("passed")
             }
         } finally {

@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Hozzáadva"</string>
     <string name="iptv_addon_guide_matching_on">"Műsorújság-párosítás: Be"</string>
     <string name="iptv_addon_guide_matching_off">"Műsorújság-párosítás: Ki"</string>
+    <string name="iptv_addon_link_damaged">Ennek a csatornának a bővítményadatai sérültek. Frissítsd a lejátszási listát.</string>
+    <string name="iptv_addon_link_no_link">%1$s jelenleg nem rendelkezik hivatkozással. Próbáld újra később, vagy válassz másik csatornát.</string>
+    <string name="iptv_addon_link_no_longer_offers">A bővítmény már nem kínálja ezt: „%1$s”. Lehet, hogy megváltozott vagy eltávolították.</string>
+    <string name="iptv_addon_link_unreachable_local">Nem sikerült elérni a(z) %1$s bővítményét. Ha ez egy app ezen a tévén (például CNCVerse Bridge), nyisd meg, és próbáld újra.</string>
+    <string name="iptv_addon_link_unreachable_remote">A(z) %1$s bővítménye nem válaszolt. Ha ez egy app ezen a tévén (például CNCVerse Bridge), győződj meg róla, hogy fut, majd próbáld újra.</string>
 </resources>

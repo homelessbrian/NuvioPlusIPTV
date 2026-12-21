@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">تنزيل</string>
+    <string name="nutube_downloaded">تم التنزيل</string>
+    <string name="nutube_dl_where_shown">محفوظ في التنزيلات › الفيديوهات</string>
+    <string name="nutube_dl_saved">محفوظ في التنزيلات</string>
+    <string name="nutube_dl_in_progress">جارٍ التنزيل…</string>
+    <string name="nutube_dl_finding">جارٍ البحث عن الجودات…</string>
+    <string name="nutube_dl_save_to">الحفظ في</string>
+    <string name="nutube_dl_save_videos_to">حفظ فيديوهات YouTube في</string>
+    <string name="nutube_dl_save_videos_hint">مكان حفظ تنزيلات NuTube. ما لم تختر مجلدًا خاصًا بها، تُحفظ مع تنزيلاتك الأخرى.</string>
+    <string name="nutube_dl_same_as_downloads">مثل التنزيلات الأخرى</string>
+    <string name="nutube_dl_same_as_downloads_in">مثل التنزيلات الأخرى (%1$s)</string>
+    <string name="nutube_dl_own_folder">مجلد خاص بها</string>
+    <string name="nutube_dl_downloads">التنزيلات</string>
+    <string name="nutube_dl_not_chosen">لم يُختر بعد</string>
+    <string name="nutube_dl_save_downloads_to">حفظ التنزيلات في</string>
+    <string name="nutube_dl_videos">الفيديوهات</string>
+    <string name="nutube_dl_none_saved">لا توجد فيديوهات منزّلة بعد. استخدم تنزيل في مشغل NuTube.</string>
+    <string name="nutube_dl_watched">تمت مشاهدة %1$d%%</string>
+    <string name="nutube_dl_resume">استئناف</string>
+    <string name="nutube_dl_play_from_start">التشغيل من البداية</string>
+    <string name="nutube_dl_open_channel">فتح القناة</string>
+    <string name="nutube_dl_err_expired">انتهت صلاحية رابط تنزيل هذا الفيديو. افتحه في NuTube واختر تنزيل مرة أخرى.</string>
+    <string name="nutube_dl_err_sound">لا يحتوي هذا الفيديو على ملف صوت لحفظه.</string>
+    <string name="nutube_dl_err_live">لا يمكن تنزيل البث المباشر.</string>
+    <string name="nutube_dl_err_none">لا يمكن تنزيل هذا الفيديو.</string>
+</resources>

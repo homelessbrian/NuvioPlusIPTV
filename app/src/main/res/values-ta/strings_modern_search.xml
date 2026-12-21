@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">அனைத்தும்</string>
+    <string name="muisearch_settings_title">தேடல் அமைப்புகள்</string>
+    <string name="muisearch_opens_guide">வழிகாட்டியிலிருந்து தேடல் திறக்கும் தாவல்</string>
+    <string name="muisearch_opens_on_demand">ஆன் டிமாண்டிலிருந்து தேடல் திறக்கும் தாவல்</string>
+    <string name="muisearch_include_catalog">திரைப்படங்கள் மற்றும் நிகழ்ச்சிகளைச் சேர்</string>
+    <string name="muisearch_results_look">நேரலை டிவி முடிவுகளின் தோற்றம்</string>
+    <string name="muisearch_results">முடிவுகள்</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Всё</string>
+    <string name="muisearch_settings_title">Настройки поиска</string>
+    <string name="muisearch_opens_guide">Поиск из программы передач открывается на вкладке</string>
+    <string name="muisearch_opens_on_demand">Поиск из «По запросу» открывается на вкладке</string>
+    <string name="muisearch_include_catalog">Включать фильмы и сериалы</string>
+    <string name="muisearch_results_look">Вид результатов прямого ТВ</string>
+    <string name="muisearch_results">Результаты</string>
+</resources>

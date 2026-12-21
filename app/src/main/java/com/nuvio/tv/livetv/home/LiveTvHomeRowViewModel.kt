@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
-import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -43,6 +42,7 @@ class LiveTvHomeRowViewModel @Inject constructor(
     channelStore: com.nuvio.tv.livetv.data.LiveTvChannelStore,
     private val recorder: com.nuvio.tv.livetv.record.LiveTvRecorder,
     driveSync: com.nuvio.tv.livetv.sync.LiveTvDriveSync,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     // Created with Home, so the player's settings and memory are in place before anything plays.
     @Suppress("unused") private val hooks: com.nuvio.tv.livetv.player.LiveTvPlayerHooks
 ) : ViewModel() {
@@ -62,54 +62,50 @@ class LiveTvHomeRowViewModel @Inject constructor(
         channelStore.displayChannels, userState, settings, viewModelScope
     )
 
+    internal fun requestCards(keys: List<String>) = repository.loadChannelsNow(keys)
+
     val homeRow: StateFlow<List<LiveTvViewModel.HomeRowEntry>> = combine(
         rowChannels,
         repository.programs,
         now
     ) { (list, s), progs, nowMs ->
-        if (list.isEmpty()) return@combine emptyList()
-        // Guide Time Offset: the row's own shows moved, not the whole guide.
-        val shift = s.epgOffsetMinutes * 60_000L
-        fun moved(p: EpgProgram?) = if (p == null || shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift)
-        val at = nowMs - shift
-        var entries = list.map { ch ->
-            val l = progs[ch.key].orEmpty()
-            val cur = l.firstOrNull { at >= it.startMs && at < it.stopMs }
-            val nxt = l.firstOrNull { it.startMs >= (cur?.stopMs ?: at) }
-            LiveTvViewModel.HomeRowEntry(ch, moved(cur), moved(nxt))
-        }
-        if (s.homeRowHidePlaceholders) {
-            entries = entries.filter { e -> e.now != null && !LiveTvRepository.isPlaceholderTitle(e.now.title) }
-        }
-        entries = when (s.homeRowSort) {
-            "number" -> entries.sortedBy { it.channel.number }
-            "ending" -> entries.sortedBy { it.now?.stopMs ?: Long.MAX_VALUE }
-            else -> entries
-        }
-        entries
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        homeRowEntries(
+            list, progs, nowMs, s.epgOffsetMinutes, s.homeRowHidePlaceholders, s.homeRowSort, repository::guideKeyFor
+        )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), emptyList())
 
     init {
+        viewModelScope.launch(Dispatchers.Default) {
+            repository.needsHomeGuide.distinctUntilChanged().collectLatest { generation ->
+                if (generation == null) return@collectLatest
+                _now.value = System.currentTimeMillis()
+                repository.loadHomeGuide(rowChannels.replayCache.lastOrNull()?.let { (list, s) ->
+                    homeGuideKeys(list, s.homeRowHidePlaceholders, s.homeRowSort)
+                }.orEmpty())
+            }
+        }
         // Google Drive sync (if connected): pick up a newer setup from another TV.
         driveSync.start()
         repository.ensureLoaded(updateCheckDelayMs = 20_000)
         repository.refreshIfStale()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             while (true) {
                 // Nothing to keep up to date while a movie or episode plays in Nuvio's player.
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
                 _now.value = System.currentTimeMillis()
                 // Keep the hours around now loaded from the guide database as time passes.
-                repository.loadChannelsNow(rowChannels.replayCache.lastOrNull()?.first.orEmpty().take(200).map { it.key })
+                repository.loadHomeGuide(rowChannels.replayCache.lastOrNull()?.let { (list, s) ->
+                    homeGuideKeys(list, s.homeRowHidePlaceholders, s.homeRowSort)
+                }.orEmpty())
                 repository.ensureRange(_now.value - 3 * 3_600_000L, _now.value + 12 * 3_600_000L)
                 delay(30_000)
             }
         }
         // The row's channels: their listings straight away, if they aren't loaded yet.
-        viewModelScope.launch {
-            rowChannels.map { (list, s) -> list.take(200).map { it.key } }
+        viewModelScope.launch(Dispatchers.Default) {
+            rowChannels.map { (list, s) -> homeGuideKeys(list, s.homeRowHidePlaceholders, s.homeRowSort) }
                 .distinctUntilChanged()
-                .collectLatest { keys -> if (keys.isNotEmpty()) { delay(1_500); repository.loadChannelsNow(keys) } }
+                .collectLatest { keys -> if (keys.isNotEmpty()) { delay(1_500); repository.loadHomeGuide(keys) } }
         }
     }
 
@@ -125,7 +121,7 @@ class LiveTvHomeRowViewModel @Inject constructor(
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
-                    "Recording \"${rec.title}\" is using a connection to this provider. If this channel doesn't play, your account may allow only one at a time."
+                    appContext.getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
                 )
             }
         }

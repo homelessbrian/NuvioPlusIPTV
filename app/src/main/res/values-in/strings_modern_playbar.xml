@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Berikutnya</string>
+    <string name="mpb_go_live">Ke siaran langsung</string>
+    <string name="mpb_play">Putar</string>
+    <string name="mpb_pause">Jeda</string>
+    <string name="mpb_game">Pertandingan</string>
+    <string name="mpb_pin">Sematkan skor</string>
+    <string name="mpb_remind">Ingatkan saya</string>
+    <string name="mpb_backups">Cadangan</string>
+    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_more">Lainnya</string>
+    <string name="mpb_down_for_quick_channels">Bawah untuk Saluran Cepat</string>
+    <string name="mpb_behind_live" formatted="true">%1$s di belakang siaran langsung</string>
+    <string name="mpb_seek_hint">Kiri / Kanan untuk menggeser · OK untuk melompat · Kembali untuk tetap</string>
+    <string name="mpb_live">Langsung</string>
+    <string name="mpb_up_to_seek">Atas untuk menggeser</string>
+    <string name="mpb_paused">Dijeda</string>
+    <string name="mpb_channels">Saluran</string>
+    <string name="mpb_tv_guide">Panduan TV</string>
+    <string name="mpb_favorite">Favorit</string>
+    <string name="mpb_audio">Audio</string>
+    <string name="mpb_record">Rekam</string>
+    <string name="mpb_recording">Merekam</string>
+    <string name="mpb_audio_sync">Sinkron audio</string>
+    <string name="mpb_auto">Otomatis</string>
+    <string name="mpb_bar_darkness">Kegelapan bilah</string>
+    <string name="mpb_clear">Hapus</string>
+    <string name="mpb_earlier">Sebelumnya</string>
+    <string name="mpb_favorite_saved">Di favorit</string>
+    <string name="mpb_find_in_nuvio">Cari di Nuvio</string>
+    <string name="mpb_hide_channel">Sembunyikan saluran</string>
+    <string name="mpb_info_bar_stays">Bilah info tampil selama</string>
+    <string name="mpb_later">Nanti</string>
+    <string name="mpb_min_left" formatted="true">%1$d mnt lagi</string>
+    <string name="mpb_no_channels">Belum ada saluran di sini</string>
+    <string name="mpb_off">Mati</string>
+    <string name="mpb_on">Hidup</string>
+    <string name="mpb_on_now">Sedang tayang</string>
+    <string name="mpb_play_bar">Bilah putar</string>
+    <string name="mpb_play_bar_layout">Tata letak bilah</string>
+    <string name="mpb_playing">Diputar</string>
+    <string name="mpb_previous">Sebelumnya</string>
+    <string name="mpb_quality">Kualitas</string>
+    <string name="mpb_quick_channels">Saluran Cepat</string>
+    <string name="mpb_record_until">Rekam hingga</string>
+    <string name="mpb_reload">Muat ulang</string>
+    <string name="mpb_screen_size">Ukuran layar</string>
+    <string name="mpb_settings">Setelan</string>
+    <string name="mpb_sleep_timer">Timer tidur</string>
+    <string name="mpb_stop_recording">Hentikan rekaman</string>
+    <string name="mpb_stream_info">Info stream</string>
+    <string name="mpb_subtitle_style">Gaya subtitle</string>
+    <string name="mpb_subtitles">Subtitle</string>
+    <string name="mpb_this_channel">Saluran ini</string>
+</resources>

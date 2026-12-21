@@ -25,6 +25,34 @@ class SportsRowsTest {
             away?.let { side(it, false) }, home?.let { side(it, true) }, word = word)
     }
 
+    @Test
+    fun onlyTwoSidedGamesOutsideEventLeaguesSkipPosterLookups() {
+        val league = SportsCatalog.league("football/nfl")
+        assertFalse(SportsPosters.wants(event("teams"), league))
+        assertTrue(SportsPosters.wants(event("home", away = null), league))
+        assertTrue(SportsPosters.wants(event("away", home = null), league))
+        assertTrue(SportsPosters.wants(event("event", away = null, home = null), null))
+        val eventLeague = SportsCatalog.leagues.first { it.kind == LeagueKind.EVENT }
+        assertTrue(SportsPosters.wants(event("event teams", league = eventLeague.id), eventLeague))
+    }
+
+    @Test
+    fun resultPillKeepsLastTwoSidedFinalBeforeOpeningCard() {
+        val games = listOf(
+            event("first", state = GameState.POST),
+            event("second", state = GameState.POST),
+            event("one side", state = GameState.POST, home = null),
+            event("cancelled", state = GameState.OFF),
+            event("latest", state = GameState.POST),
+        )
+        val row = SportsRow("q", "League", SportsRow.Kind.LEAGUE, events = games)
+        for (start in 0..games.size) {
+            val expected = games.take(start).lastOrNull { it.state == GameState.POST && it.away != null && it.home != null }
+            assertSame(expected, row.lastResultBefore(start))
+        }
+        assertNull(SportsRow("empty", "", SportsRow.Kind.TEAM, events = emptyList()).lastResultBefore(0))
+    }
+
     private fun equivalent(known: List<SportsEvent>, follows: SportsFollows, sport: Sport? = null): MyTeamsPage {
         val expected = ReferenceSportsRows.build(known, follows, now, sport) { isMine(it, follows) }
         val actual = SportsRows.build(known, follows, now, sport) { isMine(it, follows) }

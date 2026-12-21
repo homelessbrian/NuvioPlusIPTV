@@ -23,4 +23,14 @@
     <string name="iptv_settings_support_capture_start">Записывать производительность экрана 5 минут</string>
     <string name="iptv_settings_support_capture_stop">Остановить запись производительности</string>
     <string name="iptv_settings_support_capture_hint">Закройте этот отчёт и используйте телегид, спорт или мультипросмотр. Откройте его снова, чтобы увидеть измерения кадров и зависаний. Запись останавливается, пока приложение в фоне.</string>
+    <string name="iptv_poster_diag_no_addons">Нет установленных и включённых дополнений, поэтому искать нечего.</string>
+    <string name="iptv_poster_diag_no_searchable">Ни у одного из ваших %1$d дополнений нет каталога фильмов или сериалов с поиском. Постеры берутся из поиска дополнений (Cinemeta, TMDB, AIOMetadata и подобные).</string>
+    <string name="iptv_poster_diag_searching">Ищу «%1$s» в %2$d каталогах (показываю до %3$d на тип):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">время вышло</string>
+    <string name="iptv_poster_diag_error">ошибка: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">нет ответа</string>
+    <string name="iptv_poster_diag_results_no_match">Результатов: %1$d, точного совпадения названия нет</string>
+    <string name="iptv_poster_diag_results_no_poster">Результатов: %1$d, совпадает с «%2$s», но без постера</string>
+    <string name="iptv_poster_diag_results_with_poster">Результатов: %1$d, совпадает с «%2$s», с постером ✓</string>
 </resources>

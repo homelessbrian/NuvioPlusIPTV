@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Fjern netværksmappe</string>
     <string name="iptv_place_network_remove_note">Tilbage til, som det var, før den blev sat op</string>
     <string name="iptv_place_network_remove_message">Dette TV stopper med at bruge %1$s. Optagelser, der allerede er gemt der, bliver på den og slettes ikke.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_save_downloads_here">Gem downloads her</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Vælg et drev og en mappe til downloads.</string>
 </resources>

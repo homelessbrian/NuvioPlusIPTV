@@ -44,16 +44,16 @@ class AndroidHevcOptimizer(context: Context) {
     private val context = context.applicationContext
 
     fun unavailableReason(): String? = when {
-        Build.VERSION.SDK_INT < 29 -> "HEVC optimization requires Android 10 or newer."
-        hardwareEncoders().isEmpty() -> "This device has no supported hardware HEVC encoder."
+        Build.VERSION.SDK_INT < 29 -> HevcSkipReason.ANDROID10.name
+        hardwareEncoders().isEmpty() -> HevcSkipReason.NO_ENCODER.name
         else -> null
     }
 
     suspend fun convert(source: File, output: File, onProgress: (Int) -> Unit = {}): HevcConversionResult =
         withContext(Dispatchers.IO) {
-            require(source.canonicalFile != output.canonicalFile) { "The original recording must be kept separate." }
-            require(source.isFile && source.length() > 0) { "The recording is unavailable." }
-            require(!output.exists()) { "The conversion destination already exists." }
+            require(source.canonicalFile != output.canonicalFile) { HevcSkipReason.SEPARATE.name }
+            require(source.isFile && source.length() > 0) { HevcSkipReason.RECORDING_UNAVAILABLE.name }
+            require(!output.exists()) { HevcSkipReason.DEST_EXISTS.name }
             unavailableReason()?.let { return@withContext HevcConversionResult.Skipped(it) }
             val inputBytes = source.length()
             val modified = source.lastModified()
@@ -63,38 +63,38 @@ class AndroidHevcOptimizer(context: Context) {
                 onProgress(0)
                 val input = HevcMediaInspection.inspect(source, source = true)
                 val target = HevcOptimizationPolicy.targetBitrate(input.video.bytes, input.video.durationUs)
-                    ?: return@withContext HevcConversionResult.Skipped("This recording's video bitrate is already low or cannot be measured.")
+                    ?: return@withContext HevcConversionResult.Skipped(HevcSkipReason.LOW_BITRATE.name)
                 val frameRate = input.video.frameRate
                 val encoder = hardwareEncoders().firstOrNull { supports(it, input, frameRate, target) }
-                    ?: return@withContext HevcConversionResult.Skipped("The hardware HEVC encoder cannot preserve this recording's resolution and frame rate.")
+                    ?: return@withContext HevcConversionResult.Skipped(HevcSkipReason.RESOLUTION.name)
                 if (output.parentFile?.usableSpace?.let { it < inputBytes + 64L * 1024 * 1024 } != false) {
-                    return@withContext HevcConversionResult.Skipped("Not enough temporary space to optimize this recording safely.")
+                    return@withContext HevcConversionResult.Skipped(HevcSkipReason.NO_SPACE.name)
                 }
                 currentCoroutineContext().ensureActive()
-                if (!output.createNewFile()) throw IOException("The conversion destination could not be reserved.")
+                if (!output.createNewFile()) throw IOException(HevcSkipReason.DEST_UNRESERVABLE.name)
                 ownedOutput = true
                 val result = export(source, output, input, encoder, target, onProgress)
                 currentCoroutineContext().ensureActive()
                 onProgress(97)
-                if (!HevcMediaInspection.fragmented(output)) return@withContext HevcConversionResult.Skipped("The converted recording's fragmented MP4 could not be verified.")
+                if (!HevcMediaInspection.fragmented(output)) return@withContext HevcConversionResult.Skipped(HevcSkipReason.UNVERIFIED.name)
                 val converted = HevcMediaInspection.inspect(output, source = false)
                 val reason = HevcMediaInspection.verify(input, converted, result, encoder.name)
-                if (reason != null) return@withContext HevcConversionResult.Skipped(reason)
+                if (reason != null) return@withContext HevcConversionResult.Skipped(reason.name)
                 if (source.length() != inputBytes || source.lastModified() != modified) {
-                    return@withContext HevcConversionResult.Skipped("The original recording changed while it was being optimized.")
+                    return@withContext HevcConversionResult.Skipped(HevcSkipReason.CHANGED.name)
                 }
                 if (!HevcOptimizationPolicy.worthwhile(inputBytes, output.length())) {
-                    return@withContext HevcConversionResult.Skipped("HEVC did not make this recording meaningfully smaller.")
+                    return@withContext HevcConversionResult.Skipped(HevcSkipReason.NOT_SMALLER.name)
                 }
                 onProgress(100)
                 ready = true
                 HevcConversionResult.Ready(output.length(), converted.video.durationUs / 1_000, encoder.name)
             } catch (e: HevcMediaInspection.Unsupported) {
-                HevcConversionResult.Skipped(e.message ?: "The recording cannot be optimized without losing features.")
+                HevcConversionResult.Skipped(e.message ?: HevcSkipReason.UNSUPPORTED.name)
             } finally {
                 if (ownedOutput && !ready && output.exists() && !output.delete()) {
                     // Never remove the source to recover from a temporary-output cleanup failure.
-                    throw IOException("The incomplete HEVC output could not be removed; the original recording is unchanged.")
+                    throw IOException(HevcSkipReason.OUTPUT_CLEANUP_FAILED.name)
                 }
             }
         }

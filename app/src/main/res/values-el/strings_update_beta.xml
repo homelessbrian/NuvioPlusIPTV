@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Μετάβαση σε Beta;</string>
+    <string name="update_channel_confirm_message">Μπορεί να λαμβάνετε αρκετές δοκιμαστικές εκδόσεις την ημέρα. Μπορεί να είναι ασταθείς, να κολλάνε ή να χαλάνε λειτουργίες. Η επιστροφή προσφέρει την τελευταία Σταθερή έκδοση, αν είναι συμβατή. Διαφορετικά, θα λάβετε την επόμενη Σταθερή έκδοση.</string>
+    <string name="update_channel_confirm_action">Μετάβαση σε Beta</string>
+    <string name="update_return_stable">Επιστροφή στη Σταθερή %1$s</string>
+</resources>

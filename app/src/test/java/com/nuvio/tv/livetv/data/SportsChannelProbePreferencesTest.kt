@@ -8,12 +8,16 @@ import com.nuvio.tv.livetv.sports.SportsSettings
 import com.nuvio.tv.livetv.sync.PlaybackSettingsBackup
 import com.nuvio.tv.livetv.sync.SyncPart
 import com.nuvio.tv.livetv.sync.SyncParts
+import com.nuvio.tv.settings.sharing.SharingPolicy
 import com.nuvio.vpn.android.VpnBackup
 import io.mockk.Runs
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import java.io.File
 import java.nio.file.Files
@@ -37,6 +41,7 @@ class SportsChannelProbePreferencesTest {
         val context = mockk<Context>(relaxed = true) {
             every { applicationContext } returns this
             every { filesDir } returns directory
+            every { getExternalFilesDir(null) } returns null
         }
         val profileManager = mockk<ProfileManager> {
             every { activeProfileId } returns MutableStateFlow(1)
@@ -52,10 +57,13 @@ class SportsChannelProbePreferencesTest {
         mockkStatic(VpnBackup::class)
         every { VpnBackup.prepareExport(any<Context>(), null) } returns "{\"version\":1,\"profiles\":[]}"
         every { VpnBackup.restoreSetup(any<Context>(), any<String>()) } just Runs
+        mockkObject(SharingPolicy)
+        coEvery { SharingPolicy.save(any(), any()) } just Runs
     }
 
     @After fun tearDown() {
         unmockkStatic(VpnBackup::class)
+        unmockkObject(SharingPolicy)
         directory.deleteRecursively()
     }
 

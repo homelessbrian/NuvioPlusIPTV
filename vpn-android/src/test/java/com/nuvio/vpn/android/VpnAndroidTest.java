@@ -76,13 +76,18 @@ public final class VpnAndroidTest {
         } finally { Arrays.fill(sealed, (byte) 0); }
     }
 
-    @Test public void migratesScopeAndRetainsSelectionAcrossReopen() throws Exception {
+    @Test public void legacyScopeWithoutProfileStaysOffUntilExplicitlyEnabled() throws Exception {
         write("vpn-scope-v1", "HTTP_ONLY");
         AndroidVpnSettings settings = new AndroidVpnSettings(context);
-        assertEquals(ProtectionMode.HTTP_ONLY, settings.read().getMode());
+        assertEquals(VpnPreferences.defaults(), settings.read());
         settings.selectProfile(ID);
-        AndroidVpnSettings reopened = new AndroidVpnSettings(context);
-        assertEquals(new VpnPreferences(ProtectionMode.HTTP_ONLY, ID), reopened.read());
+        assertEquals(new VpnPreferences(ProtectionMode.OFF, ID), new AndroidVpnSettings(context).read());
+    }
+
+    @Test public void retainsSelectedScopeAcrossReopen() throws Exception {
+        VpnPreferences selected = new VpnPreferences(ProtectionMode.HTTP_ONLY, ID);
+        write("vpn-settings-v2", selected.encode());
+        assertEquals(selected, new AndroidVpnSettings(context).read());
     }
 
     @Test public void scopeUpdatesRetainSelectionAndClearingResetsOff() throws Exception {
@@ -112,8 +117,11 @@ public final class VpnAndroidTest {
 
     @Test public void recoversLegacyAtomicBackup() throws Exception {
         write("vpn-scope-v1.bak", "APP_WIDE");
-        assertEquals(new VpnPreferences(ProtectionMode.APP_WIDE, null),
-                new AndroidVpnSettings(context).read());
+        assertEquals(VpnPreferences.defaults(), new AndroidVpnSettings(context).read());
+        // Distinguish a recovered scope with no selected profile from a missing file.
+        File folder = context.getNoBackupFilesDir();
+        assertTrue(new File(folder, "vpn-scope-v1").isFile());
+        assertFalse(new File(folder, "vpn-scope-v1.bak").exists());
     }
 
     @Test public void selectedPreparationRequiresExplicitAppScopeAndProfile() throws Exception {

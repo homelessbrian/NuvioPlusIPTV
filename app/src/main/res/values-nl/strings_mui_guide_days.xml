@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Gidshulpmiddelen</string>
+    <string name="mui_guide_previous_day">Vorige gidsdag</string>
+    <string name="mui_guide_next_day">Volgende gidsdag</string>
+    <string name="mui_guide_replay_unavailable">Dit kanaal kan dat niet opnieuw afspelen</string>
+    <string name="mui_shorter_recording">Kortere opname</string>
+    <string name="mui_longer_recording">Langere opname</string>
+</resources>

@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"Đã thêm"</string>
     <string name="iptv_addon_guide_matching_on">"Khớp lịch phát sóng: Bật"</string>
     <string name="iptv_addon_guide_matching_off">"Khớp lịch phát sóng: Tắt"</string>
+    <string name="iptv_addon_link_damaged">Chi tiết tiện ích bổ sung của kênh này bị hỏng. Hãy cập nhật danh sách phát.</string>
+    <string name="iptv_addon_link_no_link">%1$s hiện chưa có liên kết. Hãy thử lại sau hoặc chọn kênh khác.</string>
+    <string name="iptv_addon_link_no_longer_offers">Tiện ích bổ sung không còn cung cấp \"%1$s\" nữa. Có thể nó đã bị thay đổi hoặc xóa.</string>
+    <string name="iptv_addon_link_unreachable_local">Không thể kết nối tới tiện ích bổ sung cho %1$s. Nếu đó là ứng dụng trên TV này (như CNCVerse Bridge), hãy mở ứng dụng đó rồi thử lại.</string>
+    <string name="iptv_addon_link_unreachable_remote">Tiện ích bổ sung cho %1$s không phản hồi. Nếu đó là ứng dụng trên TV này (như CNCVerse Bridge), hãy chắc chắn ứng dụng đang chạy, rồi thử lại.</string>
 </resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Opcije serije</string>
+    <string name="mui_rec_hold_hint">Dugo pritisni OK na epizodi za više opcija</string>
+    <string name="mui_play_next">Pusti sledeće</string>
+    <string name="mui_rec_recorded_from">Snimljeno sa %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Snimljene epizode (%1$d)</string>
+    <string name="mui_rec_coming_up">Uskoro</string>
+    <string name="mui_rec_tile_channel">Kanal</string>
+    <string name="mui_rec_tile_extra">Dodatno vreme</string>
+    <string name="mui_rec_nothing_coming">Još ništa nije zakazano za snimanje. Nova emitovanja se dodaju kada ih vodič dobije.</string>
+</resources>

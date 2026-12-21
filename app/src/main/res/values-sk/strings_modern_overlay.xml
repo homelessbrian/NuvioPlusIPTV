@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mov_hint_channels">Vľavo: skupiny · Vpravo: podrobnosti a program</string>
+    <string name="mov_hint_hold">Podržte OK: ďalšie</string>
+    <string name="mov_hint_details">Nadol: celý program · Nahor: kanály</string>
+</resources>

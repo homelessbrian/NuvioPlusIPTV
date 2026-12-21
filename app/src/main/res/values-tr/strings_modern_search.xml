@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Her şey</string>
+    <string name="muisearch_settings_title">Arama ayarları</string>
+    <string name="muisearch_opens_guide">Rehberden arama şu sekmede açılır</string>
+    <string name="muisearch_opens_on_demand">İsteğe Bağlı\'dan arama şu sekmede açılır</string>
+    <string name="muisearch_include_catalog">Film ve dizileri dahil et</string>
+    <string name="muisearch_results_look">Canlı TV sonuçlarının görünümü</string>
+    <string name="muisearch_results">Sonuçlar</string>
+</resources>

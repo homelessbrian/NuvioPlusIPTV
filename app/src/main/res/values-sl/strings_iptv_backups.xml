@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Druge kopije %1$s"</string>
     <string name="livetv_backups_also_showing">"Prikazujejo tudi: %1$s"</string>
+    <string name="livetv_backups_rename_channel">Preimenuj kanal</string>
+    <string name="livetv_backups_rename_hint">Pustite prazno za uporabo imena seznama predvajanja</string>
+    <string name="livetv_backups_number_hint">Pustite prazno za uporabo številke seznama predvajanja</string>
+    <string name="livetv_backups_new_group">Nova skupina</string>
+    <string name="livetv_backups_group_name_hint">Ime skupine</string>
+    <string name="livetv_backups_copy_to_title">Kopiraj »%1$s« v …</string>
+    <string name="livetv_backups_stop_recording">Ustavi snemanje</string>
+    <string name="livetv_backups_cancel_recording">Prekliči snemanje</string>
+    <string name="livetv_backups_record">Snemaj</string>
+    <string name="livetv_backups_stop_recording_series">Ustavi snemanje serije</string>
+    <string name="livetv_backups_record_series">Snemaj serijo</string>
+    <string name="livetv_backups_watching">Gledanje</string>
+    <string name="livetv_backups_now">Zdaj: %1$s</string>
+    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_switch_to_copy">Preklopi na to kopijo</string>
+    <string name="livetv_backups_this_show">Ta oddaja</string>
+    <string name="livetv_backups_record_new_episodes">Snemaj samo nove epizode</string>
+    <string name="livetv_backups_schedule_recording">Načrtuj snemanje …</string>
+    <string name="livetv_backups_favorites_groups">Priljubljene in skupine</string>
+    <string name="livetv_backups_remove_favorite">Odstrani iz priljubljenih</string>
+    <string name="livetv_backups_add_favorite">Dodaj med priljubljene</string>
+    <string name="livetv_backups_copy_to_group">Kopiraj v skupino …</string>
+    <string name="livetv_backups_edit_channel">Uredi kanal</string>
+    <string name="livetv_backups_rename_channel_menu">Preimenuj kanal …</string>
+    <string name="livetv_backups_change_number">Spremeni številko kanala …</string>
+    <string name="livetv_backups_hide_channel">Skrij kanal</string>
+    <string name="livetv_backups_hidden_notice">%1$s skrito. Še vedno je prikazano v Varnostnih kopijah.</string>
 </resources>

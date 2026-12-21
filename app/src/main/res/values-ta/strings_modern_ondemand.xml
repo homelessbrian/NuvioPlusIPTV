@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">ஆன் டிமாண்ட் அமைப்புகள்</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s தலைப்பு</item>
+        <item quantity="other">%1$s தலைப்புகள்</item>
+    </plurals>
+    <string name="mui_od_playing_from">இதிலிருந்து இயங்குகிறது</string>
+    <string name="mui_od_copies">நகல்கள்: %1$d</string>
+    <string name="mui_od_hold_download">பதிவிறக்க ஒரு அத்தியாயத்தில் OK-ஐ அழுத்திப் பிடிக்கவும்</string>
+</resources>

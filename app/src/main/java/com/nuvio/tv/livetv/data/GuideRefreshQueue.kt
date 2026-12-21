@@ -17,12 +17,15 @@ internal data class GuideRefreshRequest(
     val forceIds: Set<String> = emptySet(),
     val automatic: Boolean = false,
     val quiet: Boolean = false,
+    // Update now downloads all sources. An explicit Full EPG Scan also reparses every file.
+    val forceGuideRead: Boolean = forceEpg,
 ) {
     fun merge(other: GuideRefreshRequest) = GuideRefreshRequest(
         download || other.download, rebuildChannels || other.rebuildChannels,
         forcePlaylists || other.forcePlaylists, forceEpg || other.forceEpg,
         forceIds + other.forceIds, automatic && other.automatic,
         (quiet || automatic) && (other.quiet || other.automatic),
+        forceGuideRead || other.forceGuideRead,
     )
 }
 

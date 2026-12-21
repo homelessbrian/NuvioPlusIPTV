@@ -48,6 +48,7 @@ internal object SportsStale {
         else ev.copy(
             state = GameState.POST,
             status = "Ended",
+            statusCode = "ended",
             progress = null,
             situation = null,
             away = ev.away?.copy(score = null, winner = false, onOffense = false),
@@ -75,6 +76,16 @@ internal object SportsStale {
             minutes < 60 -> "$minutes min"
             minutes < 48 * 60 -> "${minutes / 60} h"
             else -> "${minutes / (24 * 60)} days"
+        }
+    }
+
+    /** [ageText] in the app's language (the tests assert the English [ageText]). */
+    fun ageText(context: android.content.Context, ms: Long): String {
+        val minutes = ms / 60_000L
+        return when {
+            minutes < 60 -> context.getString(com.nuvio.tv.R.string.iptv_sports_age_min, minutes.toInt())
+            minutes < 48 * 60 -> context.getString(com.nuvio.tv.R.string.iptv_sports_age_hours, (minutes / 60).toInt())
+            else -> context.getString(com.nuvio.tv.R.string.iptv_sports_age_days, (minutes / (24 * 60)).toInt())
         }
     }
 }

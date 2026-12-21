@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Viskas</string>
+    <string name="muisearch_settings_title">Paieškos nustatymai</string>
+    <string name="muisearch_opens_guide">Paieška iš vadovo atsidaro skirtuke</string>
+    <string name="muisearch_opens_on_demand">Paieška iš pagal pageidavimą atsidaro skirtuke</string>
+    <string name="muisearch_include_catalog">Įtraukti filmus ir serialus</string>
+    <string name="muisearch_results_look">Tiesioginės TV rezultatų išvaizda</string>
+    <string name="muisearch_results">Rezultatai</string>
+</resources>

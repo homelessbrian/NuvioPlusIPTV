@@ -11,6 +11,65 @@ class GuideRangeCacheTest {
     private val base = GuideRangeCache.Window(10, 20)
     private fun shows(vararg starts: Long) = starts.map { EpgProgram(it, it + 1, "Show $it") }
 
+    @Test fun `rolling reads reuse only common coverage and fall back if it changes`() {
+        val cache = GuideRangeCache()
+        val keys = listOf("a", "b")
+        val earlier = GuideRangeCache.Window(0, 16)
+        val later = GuideRangeCache.Window(16, 32)
+        cache.record(listOf("a"), 8, 24)
+        assertEquals(earlier, cache.missingEdge(keys, earlier))
+        cache.record(listOf("b"), 9, 22)
+        assertEquals(GuideRangeCache.Window(0, 9), cache.missingEdge(keys, earlier))
+        assertEquals(GuideRangeCache.Window(22, 32), cache.missingEdge(keys, later))
+        val bothSides = GuideRangeCache.Window(0, 30)
+        assertEquals(bothSides, cache.missingEdge(keys, bothSides))
+        cache.removeAll(listOf("b"))
+        assertEquals(later, cache.missingEdge(keys, later))
+        cache.track("b")
+        assertEquals(earlier, cache.missingEdge(keys, earlier))
+    }
+
+    @Test fun `rolling pages release the opposite edge and preserve the live pair and pinned shows`() {
+        val cache = GuideRangeCache()
+        val keys = listOf("a")
+        val live = shows(80, 81)
+        val other = shows(30, 31)
+        val crossing = EpgProgram(7, 10, "Crossing")
+        var current = mapOf("a" to (listOf(crossing) + shows(13, 21, 29, 55) + live), "b" to other)
+        fun shift(from: Long, to: Long, added: List<EpgProgram>): List<Long> {
+            cache.record(keys, from, to)
+            current = cache.retain(
+                current + ("a" to mergeGuideShows(current["a"], added)), base,
+                keys.toSet(), GuideRangeCache.Window(from, to), trimBase = true,
+                baseProgramsFor = { live }, pinnedWindows = mapOf("a" to listOf(GuideRangeCache.Window(55, 56))),
+                trimKeys = keys,
+            ).programs
+            assertSame(other, current["b"])
+            return current.getValue("a").map { it.startMs }
+        }
+        assertEquals(listOf(2L, 7L, 13L, 55L, 80L, 81L), shift(0, 16, shows(2)))
+        assertFalse(cache.covers("a", 16, 24))
+        assertEquals(listOf(7L, 13L, 21L, 55L, 80L, 81L), shift(8, 24, shows(21)))
+        assertFalse(cache.covers("a", 0, 8))
+        assertSame(crossing, current.getValue("a").first())
+    }
+
+    @Test fun `a refresh can publish the visible rows with either an empty or a full baseline`() {
+        val window = GuideRangeCache.Window(40, 43)
+        val visible = setOf("shown", "no-listings")
+        val fresh = mapOf("shown" to shows(40, 41, 42))
+        for (pairs in listOf(emptyMap(), mapOf("shown" to shows(10, 11), "other" to shows(12)))) {
+            val cache = GuideRangeCache()
+            cache.record(visible, window.from, window.to)
+            val result = cache.mergeBase(pairs, fresh, base, visible, window, basePrograms = pairs)
+            assertEquals(pairs["shown"].orEmpty() + fresh.getValue("shown"), result.programs["shown"])
+            assertEquals(pairs["other"], result.programs["other"])
+            assertFalse(result.programs.containsKey("no-listings"))
+            assertTrue(cache.covers("no-listings", 40, 43))
+            assertFalse(cache.covers("other", 40, 43))
+        }
+    }
+
     @Test fun `visiting many groups evicts extra hours and makes a revisit reload`() {
         val cache = GuideRangeCache(maxChannels = 2, maxPrograms = 100)
         val near = shows(10, 11)
@@ -141,7 +200,7 @@ class GuideRangeCacheTest {
         val cache = GuideRangeCache()
         val rows = shows(0, 10, 1_000, 2_000)
         val baseline = mapOf("channel" to listOf(rows[1], rows[2]))
-        val kept = cache.retain(mapOf("channel" to rows), base, trimBase = true, basePrograms = baseline)
+        val kept = cache.retain(mapOf("channel" to rows), base, trimBase = true, baseProgramsFor = baseline::get)
         assertEquals(listOf(10L, 1_000L), kept.programs.getValue("channel").map { it.startMs })
     }
 
@@ -155,6 +214,18 @@ class GuideRangeCacheTest {
         assertSame(kept.programs["channel"], kept.programs["alias"])
     }
 
+    @Test fun `an unchanged now next projection is published without copying the channel map`() {
+        val cache = GuideRangeCache()
+        val near = shows(10, 11)
+        val read = mapOf("channel" to near, "alias" to near)
+        cache.record(listOf("channel"), 10, 20)
+
+        val retained = cache.mergeBase(read, read, base, setOf("channel"), base, read)
+
+        assertSame(read, retained.programs)
+        assertTrue(retained.incomplete.isEmpty())
+    }
+
     @Test fun `adding a baseline to a shared browsed list does not create one list per alias`() {
         val cache = GuideRangeCache()
         val now = shows(10, 20)
@@ -166,12 +237,27 @@ class GuideRangeCacheTest {
         assertSame(kept.programs["channel"], kept.programs["alias"])
     }
 
+    @Test fun `now and next replaces untracked hours but keeps visible and pinned listings`() {
+        val cache = GuideRangeCache()
+        val now = shows(10, 20)
+        val next = mapOf("offscreen" to now, "visible" to now, "pinned" to now)
+        val browsed = shows(0, 10, 40)
+        val previous = next.keys.associateWith { browsed } + ("expired" to browsed)
+        val result = cache.mergeBase(next, previous, base, visible = setOf("visible"),
+            viewport = GuideRangeCache.Window(39, 42), basePrograms = next,
+            pinnedWindows = mapOf("pinned" to listOf(GuideRangeCache.Window(0, 2))))
+        assertSame(now, result.programs["offscreen"])
+        assertEquals(setOf("offscreen", "visible", "pinned"), result.programs.keys)
+        assertEquals(listOf(10L, 20L, 40L), result.programs.getValue("visible").map { it.startMs })
+        assertEquals(listOf(0L, 10L, 20L), result.programs.getValue("pinned").map { it.startMs })
+    }
+
     @Test fun `overlay schedule keeps its own visible hours while unrelated full guides are evicted`() {
         val cache = GuideRangeCache(maxPrograms = 1)
         val baseline = mapOf("old" to shows(10, 20), "overlay" to shows(10, 20))
         cache.record(listOf("old", "overlay"), 0, 1_000)
         val rows = mapOf("old" to shows(10, 20, 400), "overlay" to shows(10, 20, 300, 301, 500))
-        val kept = cache.retain(rows, base, basePrograms = baseline,
+        val kept = cache.retain(rows, base, baseProgramsFor = baseline::get,
             pinnedWindows = mapOf("overlay" to listOf(GuideRangeCache.Window(300, 302))))
         assertEquals(listOf(10L, 20L), kept.programs.getValue("old").map { it.startMs })
         assertEquals(listOf(10L, 20L, 300L, 301L), kept.programs.getValue("overlay").map { it.startMs })
@@ -185,7 +271,7 @@ class GuideRangeCacheTest {
         cache.record(listOf("replay"), 0, 4)
         cache.record(listOf("other"), 300, 400)
         val rows = mapOf("replay" to shows(0, 1, 2, 3, 100, 101), "other" to shows(100, 101, 300, 301))
-        val kept = cache.retain(rows, base, basePrograms = baseline,
+        val kept = cache.retain(rows, base, baseProgramsFor = baseline::get,
             pinnedWindows = mapOf("replay" to listOf(GuideRangeCache.Window(0, 4))))
         val replay = kept.programs.getValue("replay")
         val current = replay.first { 1L >= it.startMs && 1L < it.stopMs }
@@ -199,7 +285,7 @@ class GuideRangeCacheTest {
         val baseline = mapOf("channel" to shows(100, 101))
         cache.record(listOf("channel"), 0, 1_000)
         val kept = cache.retain(mapOf("channel" to shows(0, 1, 100, 101, 400, 500, 501, 900)), base,
-            visible = setOf("channel"), viewport = GuideRangeCache.Window(500, 502), basePrograms = baseline,
+            visible = setOf("channel"), viewport = GuideRangeCache.Window(500, 502), baseProgramsFor = baseline::get,
             pinnedWindows = mapOf("channel" to listOf(GuideRangeCache.Window(0, 2))))
         assertEquals(listOf(0L, 1L, 100L, 101L, 500L, 501L), kept.programs.getValue("channel").map { it.startMs })
         assertTrue(cache.covers("channel", 500, 502))

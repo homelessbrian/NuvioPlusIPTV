@@ -58,4 +58,21 @@
     <string name="iptv_network_location_description">بدّل العناوين للمجلد المشترك نفسه.</string>
     <string name="iptv_network_location_home">الرئيسية</string>
     <string name="iptv_network_location_away">الخارج</string>
+    <string name="iptv_network_auth_failed">اسم المستخدم أو كلمة المرور خاطئة لـ%1$s</string>
+    <string name="iptv_network_account_disabled">هذا الحساب متوقف على %1$s</string>
+    <string name="iptv_network_password_expired">انتهت صلاحية كلمة مرور هذا الحساب على %1$s</string>
+    <string name="iptv_network_no_share">لا يوجد مجلد مشترك باسم \"%1$s\" على %2$s</string>
+    <string name="iptv_network_access_denied">تعذّر الحفظ في ذلك المجلد. شاركه بصلاحية قراءة/كتابة لهذا المستخدم</string>
+    <string name="iptv_network_folder_not_found">ذلك المجلد غير موجود وتعذّر إنشاؤه</string>
+    <string name="iptv_network_disk_full">مجلد الشبكة ممتلئ</string>
+    <string name="iptv_network_smb_unsupported">%1$s لا يسمح بذلك. تأكّد من تشغيل مشاركة الملفات SMB 2 أو 3</string>
+    <string name="iptv_network_said_no">قال %1$s لا (%2$s)</string>
+    <string name="iptv_network_host_not_found">تعذّر العثور على \"%1$s\". جرّب عنوان IP الخاص بالكمبيوتر بدلًا من ذلك (مثل 192.168.1.20)</string>
+    <string name="iptv_network_unreachable">تعذّر الوصول إلى %1$s. تحقّق من تشغيله، وأنه على الشبكة نفسها، وأن مشاركة الملفات مفعّلة</string>
+    <string name="iptv_network_timeout">لم يجب %1$s في الوقت المناسب. تحقّق من أنه مستيقظ وعلى الشبكة نفسها</string>
+    <string name="iptv_network_smb1_only">يقدّم %1$s مشاركة ملفات قديمة فقط (SMB 1). شغّل SMB 2 أو 3 عليه</string>
+    <string name="iptv_network_failed">مجلد الشبكة لم يعمل (%1$s)</string>
+    <string name="iptv_network_failed_no_detail">مجلد الشبكة لم يعمل</string>
+    <string name="iptv_network_share_not_found">\"%1$s\" على %2$s ليس مجلدًا مشتركًا</string>
+    <string name="iptv_network_test_save_failed">تعذّر حفظ ملف اختبار هناك بالكامل</string>
 </resources>

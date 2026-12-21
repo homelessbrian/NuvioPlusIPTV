@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Áthelyezés a tetejére</string>
+    <string name="mui_move_to_bottom">Áthelyezés az aljára</string>
+    <string name="mui_checklist_keys">Balra: egyik sem · Jobbra: mind · Vissza: mentés</string>
+    <string name="mui_cups">Kupák</string>
+    <string name="mui_highlights_recaps">Összefoglalók</string>
+    <string name="mui_league_hold_ok">Tartsa lenyomva az OK-t egy bajnokságon a lehetőségekhez</string>
+    <string name="mui_where_to_watch">Hol nézhető</string>
+    <string name="mui_trailers_highlights">Előzetesek és összefoglalók</string>
+    <string name="mui_no_ufc_events">Még nincs UFC esemény.</string>
+    <string name="mui_no_video_event">Ehhez az eseményhez még nincs videó</string>
+    <string name="mui_none_of_channels">Egyik csatornád sem adja még</string>
+    <string name="mui_top_bar">Felső sáv</string>
+    <string name="mui_top_bar_hint">Az OK hozzáad vagy eltávolít egy gombot. Áthelyezéshez tartsa lenyomva az OK-t egy sportágon.</string>
+    <string name="mui_remove_sport">Sportág eltávolítása</string>
+    <string name="mui_remove_sport_hint">Kivétel a felső sávból. A Sportok gombbal visszahozható.</string>
+    <string name="mui_remove_from_top_bar">Eltávolítás a felső sávból</string>
+    <string name="mui_unpin_league">%1$s rögzítésének feloldása</string>
+    <string name="mui_stop_following_league">%1$s követésének leállítása</string>
+    <string name="mui_pin_league">%1$s rögzítése</string>
+    <string name="mui_league_off_hint">Kiveszi a Saját sportok és a Tabellák közül</string>
+    <string name="mui_league_on_hint">Megjeleníti a Saját sportok és a Tabellák között</string>
+    <string name="mui_league_from_team">%1$s egy követett csapat miatt van itt</string>
+    <string name="mui_unfollow_team_hint">Az eltávolításhoz ne kövesse a csapatot</string>
+    <string name="mui_no_league_matches">Nincs mérkőzés: %1$s</string>
+    <string name="mui_league_unpinned">%1$s rögzítése feloldva</string>
+    <string name="mui_league_pinned">%1$s rögzítve</string>
+    <string name="mui_league_removed">%1$s eltávolítva</string>
+</resources>

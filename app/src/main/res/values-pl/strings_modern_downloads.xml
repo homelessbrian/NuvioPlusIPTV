@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Wszystkie</string>
+    <string name="mui_dl_settings">Ustawienia pobierania</string>
+    <string name="mui_dl_shared_hint">Wspólne dla wszystkich profili · ukryte lub zablokowane PIN-em playlisty pozostają ukryte</string>
+    <string name="mui_dl_downloading">Pobieranie</string>
+</resources>

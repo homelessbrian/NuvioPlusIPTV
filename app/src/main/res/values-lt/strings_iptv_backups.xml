@@ -2,4 +2,31 @@
 <resources>
     <string name="livetv_backups_other_copies">"Kitos %1$s kopijos"</string>
     <string name="livetv_backups_also_showing">"Taip pat rodo: %1$s"</string>
+    <string name="livetv_backups_rename_channel">Pervadinti kanalą</string>
+    <string name="livetv_backups_rename_hint">Palikite tuščią, kad būtų naudojamas grojaraščio pavadinimas</string>
+    <string name="livetv_backups_number_hint">Palikite tuščią, kad būtų naudojamas grojaraščio numeris</string>
+    <string name="livetv_backups_new_group">Nauja grupė</string>
+    <string name="livetv_backups_group_name_hint">Grupės pavadinimas</string>
+    <string name="livetv_backups_copy_to_title">Kopijuoti „%1$s“ į…</string>
+    <string name="livetv_backups_stop_recording">Stabdyti įrašymą</string>
+    <string name="livetv_backups_cancel_recording">Atšaukti įrašymą</string>
+    <string name="livetv_backups_record">Įrašyti</string>
+    <string name="livetv_backups_stop_recording_series">Stabdyti serialo įrašymą</string>
+    <string name="livetv_backups_record_series">Įrašyti serialą</string>
+    <string name="livetv_backups_watching">Žiūrima</string>
+    <string name="livetv_backups_now">Dabar: %1$s</string>
+    <string name="livetv_backups_channel_title">„%1$d  %2$s“</string>
+    <string name="livetv_backups_switch_to_copy">Perjungti į šią kopiją</string>
+    <string name="livetv_backups_this_show">Ši laida</string>
+    <string name="livetv_backups_record_new_episodes">Įrašyti tik naujas serijas</string>
+    <string name="livetv_backups_schedule_recording">Suplanuoti įrašymą…</string>
+    <string name="livetv_backups_favorites_groups">Mėgstami ir grupės</string>
+    <string name="livetv_backups_remove_favorite">Pašalinti iš mėgstamų</string>
+    <string name="livetv_backups_add_favorite">Įtraukti į mėgstamus</string>
+    <string name="livetv_backups_copy_to_group">Kopijuoti į grupę…</string>
+    <string name="livetv_backups_edit_channel">Redaguoti kanalą</string>
+    <string name="livetv_backups_rename_channel_menu">Pervadinti kanalą…</string>
+    <string name="livetv_backups_change_number">Keisti kanalo numerį…</string>
+    <string name="livetv_backups_hide_channel">Slėpti kanalą</string>
+    <string name="livetv_backups_hidden_notice">%1$s paslėptas. Jis vis tiek rodomas atsarginėse kopijose.</string>
 </resources>

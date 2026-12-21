@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Gjithçka</string>
+    <string name="muisearch_settings_title">Cilësimet e kërkimit</string>
+    <string name="muisearch_opens_guide">Kërkimi nga udhëzuesi hapet te</string>
+    <string name="muisearch_opens_on_demand">Kërkimi nga Sipas kërkesës hapet te</string>
+    <string name="muisearch_include_catalog">Përfshi filmat dhe serialet</string>
+    <string name="muisearch_results_look">Pamja e rezultateve të TV live</string>
+    <string name="muisearch_results">Rezultatet</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Stiahnuté</string>
+    <string name="dls_subtitle">Kam sa ukladá každé stiahnutie a v akej kvalite</string>
+    <string name="dls_where">Kam sa ukladajú</string>
+    <string name="dls_movies">Filmy a seriály</string>
+    <string name="dls_movies_hint">Na požiadanie, doplnky a debrid</string>
+    <string name="dls_videos">Videá NuTube</string>
+    <string name="dls_videos_hint">Rovnako ako Filmy a seriály, ak nevyberiete priečinok</string>
+    <string name="dls_music_hint">Každý album má vlastný priečinok: Interpret - Album</string>
+    <string name="dls_not_chosen">Zatiaľ nevybraté</string>
+    <string name="dls_quality">Kvalita</string>
+    <string name="dls_video_quality">Kvalita videí NuTube</string>
+    <string name="dls_video_quality_hint">Vždy sa opýtať ukáže veľkosti pred uložením</string>
+    <string name="dls_ask">Vždy sa opýtať</string>
+    <string name="dls_up_to">Do %dp</string>
+    <string name="dls_song_quality">Kvalita skladieb</string>
+    <string name="dls_song_quality_hint">Vyššia zaberá viac miesta · pre nové stiahnutia</string>
+    <string name="dls_song_low">Nízka · asi 96 kb/s</string>
+    <string name="dls_song_medium">Stredná · asi 192 kb/s</string>
+    <string name="dls_song_high">Vysoká · najlepšia dostupná</string>
+    <string name="dls_backup">Záloha</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Nahrať stiahnuté skladby z Hudba › Miestne</string>
+</resources>

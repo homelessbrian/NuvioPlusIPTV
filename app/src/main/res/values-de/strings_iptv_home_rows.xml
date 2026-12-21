@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">"Aufnahmen"</string>
     <string name="home_rows_pick_recordings_hint">"Aus Live TV aufgenommene Sendungen, neueste zuerst"</string>
     <string name="home_rows_options_saved_subtitle">"Zeile mit Gespeichertem"</string>
+    <string name="home_rows_sports_live_title">Jetzt live in Sports</string>
+    <string name="home_rows_started_at">Begonnen %1$s</string>
 </resources>

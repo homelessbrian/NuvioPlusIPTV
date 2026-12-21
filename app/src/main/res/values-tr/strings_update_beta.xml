@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Beta’ya geçilsin mi?</string>
+    <string name="update_channel_confirm_message">Günde birkaç test sürümü alabilirsiniz. Bunlar kararsız olabilir, çökebilir veya özellikleri bozabilir. Geri döndüğünüzde, uyumluysa son Kararlı sürüm sunulur. Aksi halde bir sonraki Kararlı sürümü alırsınız.</string>
+    <string name="update_channel_confirm_action">Beta’ya geç</string>
+    <string name="update_return_stable">Kararlı sürüme dön %1$s</string>
+</resources>

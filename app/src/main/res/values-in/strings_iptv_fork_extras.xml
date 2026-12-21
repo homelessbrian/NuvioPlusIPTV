@@ -37,4 +37,12 @@
     <string name="main_settings_search_hint">Masukkan nama pengaturan atau kata kunci</string>
     <string name="main_settings_search_submit">Pencarian</string>
     <string name="main_settings_search_empty">Tidak ada pengaturan ditemukan.</string>
+    <string name="search_placeholder_live">Cari channel &amp; acara</string>
+    <string name="search_placeholder_on_demand">Cari On Demand</string>
+    <string name="search_placeholder_live_on_demand">Cari channel, acara &amp; On Demand</string>
+    <string name="search_start_subtitle_live">Ketik nama channel, nomor, atau acara</string>
+    <string name="search_start_subtitle_on_demand">Ketik nama film atau serial</string>
+    <string name="search_no_results_live">Tidak ada channel atau acara yang ditemukan</string>
+    <string name="search_no_results_on_demand">Tidak ada yang ditemukan di On Demand</string>
+    <string name="search_no_results_live_on_demand">Tidak ada channel, acara, atau On Demand yang ditemukan</string>
 </resources>

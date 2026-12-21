@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Mover para o topo</string>
+    <string name="mui_move_to_bottom">Mover para o fim</string>
+    <string name="mui_checklist_keys">Esquerda: nenhum · Direita: todos · Voltar: guardar</string>
+    <string name="mui_cups">Taças</string>
+    <string name="mui_highlights_recaps">Destaques e resumos</string>
+    <string name="mui_league_hold_ok">Mantenha OK numa liga para ver as opções</string>
+    <string name="mui_where_to_watch">Onde ver</string>
+    <string name="mui_trailers_highlights">Trailers e destaques</string>
+    <string name="mui_no_ufc_events">Ainda não há eventos UFC.</string>
+    <string name="mui_no_video_event">Ainda não há vídeo deste evento</string>
+    <string name="mui_none_of_channels">Nenhum dos seus canais mostra isto ainda</string>
+    <string name="mui_top_bar">Barra superior</string>
+    <string name="mui_top_bar_hint">OK põe ou tira um botão da barra. Mantenha OK num desporto da barra para o mover.</string>
+    <string name="mui_remove_sport">Remover desporto</string>
+    <string name="mui_remove_sport_hint">Retira-o da barra superior. Recupera-o com o botão Desportos.</string>
+    <string name="mui_remove_from_top_bar">Remover da barra superior</string>
+    <string name="mui_unpin_league">Desafixar %1$s</string>
+    <string name="mui_stop_following_league">Deixar de seguir %1$s</string>
+    <string name="mui_pin_league">Afixar %1$s</string>
+    <string name="mui_league_off_hint">Retira-a do Meu desporto e Tabelas</string>
+    <string name="mui_league_on_hint">Mostra-a no Meu desporto e Tabelas</string>
+    <string name="mui_league_from_team">%1$s vem de uma equipa que segue</string>
+    <string name="mui_unfollow_team_hint">Deixe de seguir a equipa para a remover</string>
+    <string name="mui_no_league_matches">Sem jogos de %1$s</string>
+    <string name="mui_league_unpinned">%1$s desafixada</string>
+    <string name="mui_league_pinned">%1$s afixada</string>
+    <string name="mui_league_removed">%1$s removida</string>
+</resources>

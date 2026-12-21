@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Sıradaki</string>
+    <string name="mpb_go_live">Canlıya dön</string>
+    <string name="mpb_play">Oynat</string>
+    <string name="mpb_pause">Duraklat</string>
+    <string name="mpb_game">Maç</string>
+    <string name="mpb_pin">Skoru sabitle</string>
+    <string name="mpb_remind">Hatırlat</string>
+    <string name="mpb_backups">Yedekler</string>
+    <string name="mpb_multiview">Çoklu görünüm</string>
+    <string name="mpb_more">Daha fazla</string>
+    <string name="mpb_down_for_quick_channels">Hızlı Kanallar için aşağı</string>
+    <string name="mpb_behind_live" formatted="true">Canlının %1$s gerisinde</string>
+    <string name="mpb_seek_hint">Taşımak için Sol / Sağ · Atlamak için OK · Kalmak için Geri</string>
+    <string name="mpb_live">Canlı</string>
+    <string name="mpb_up_to_seek">Sarmak için yukarı</string>
+    <string name="mpb_paused">Duraklatıldı</string>
+    <string name="mpb_channels">Kanallar</string>
+    <string name="mpb_tv_guide">TV Rehberi</string>
+    <string name="mpb_favorite">Favori</string>
+    <string name="mpb_audio">Ses</string>
+    <string name="mpb_record">Kaydet</string>
+    <string name="mpb_recording">Kaydediliyor</string>
+    <string name="mpb_audio_sync">Ses senkronu</string>
+    <string name="mpb_auto">Otomatik</string>
+    <string name="mpb_bar_darkness">Çubuk koyuluğu</string>
+    <string name="mpb_clear">Temizle</string>
+    <string name="mpb_earlier">Daha önce</string>
+    <string name="mpb_favorite_saved">Favorilerde</string>
+    <string name="mpb_find_in_nuvio">Nuvio\'da bul</string>
+    <string name="mpb_hide_channel">Kanalı gizle</string>
+    <string name="mpb_info_bar_stays">Bilgi çubuğu kalma süresi</string>
+    <string name="mpb_later">Daha sonra</string>
+    <string name="mpb_min_left" formatted="true">%1$d dk kaldı</string>
+    <string name="mpb_no_channels">Burada henüz kanal yok</string>
+    <string name="mpb_off">Kapalı</string>
+    <string name="mpb_on">Açık</string>
+    <string name="mpb_on_now">Şimdi</string>
+    <string name="mpb_play_bar">Oynatma çubuğu</string>
+    <string name="mpb_play_bar_layout">Çubuk düzeni</string>
+    <string name="mpb_playing">Oynatılıyor</string>
+    <string name="mpb_previous">Önceki</string>
+    <string name="mpb_quality">Kalite</string>
+    <string name="mpb_quick_channels">Hızlı Kanallar</string>
+    <string name="mpb_record_until">Şu saate kadar kaydet</string>
+    <string name="mpb_reload">Yeniden yükle</string>
+    <string name="mpb_screen_size">Ekran boyutu</string>
+    <string name="mpb_settings">Ayarlar</string>
+    <string name="mpb_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="mpb_stop_recording">Kaydı durdur</string>
+    <string name="mpb_stream_info">Yayın bilgisi</string>
+    <string name="mpb_subtitle_style">Altyazı stili</string>
+    <string name="mpb_subtitles">Altyazılar</string>
+    <string name="mpb_this_channel">Bu kanal</string>
+</resources>

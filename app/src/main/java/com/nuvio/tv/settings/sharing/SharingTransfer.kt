@@ -27,8 +27,8 @@ internal object SharingTransfer {
         return null
     }
     var profileSlot: (String) -> Int? = { null }
-    private data class Alias(val fields:List<SharingField>,val profile:Int?)
-    private fun alias(key:String):Alias? {
+    internal data class Alias(val fields:List<SharingField>,val profile:Int?)
+    internal fun alias(key:String):Alias? {
         var owner:String?=null; var name:String?=null; var profile:Int?=1
         when {
             key.startsWith("tv_setting_v1_datastore_") -> {
@@ -71,7 +71,8 @@ internal object SharingTransfer {
         val entry=alias(key) ?: return incoming
         val profile=entry.profile ?: return incoming // Kept opaque until its original profile is known.
         val values=entry.fields.mapNotNull { field ->
-            val allowed=field.ownerManaged || (!SharingPolicy.current.isManaged(field,profile) && SharingPolicy.current.canSync(field,profile))
+            val allowed = field.ownerManaged || ((AccountSwitches.sharedSeek(field) ||
+                !SharingPolicy.current.isManaged(field, profile)) && SharingPolicy.current.canSync(field, profile))
             SharingSnapshot.read(if(allowed) incoming else if(strip) null else previous,field)?.let {field.id to it}
         }.toMap()
         return SharingSnapshot.patch(incoming ?: previous,entry.fields,values)
@@ -82,6 +83,7 @@ internal object SharingTransfer {
             val bridge=bridge(key)
             if(bridge!=null) {
                 val (field,profile)=bridge
+                if (AccountSwitches.sharedSeek(field)) continue
                 val allowed=if(isShared(key)) SharingPolicy.current.canSyncShared(field) else SharingPolicy.current.canSync(field,profile)
                 (if(allowed) view[key] else if(strip) null else from[key])?.let { out[key]=it }
                 continue
@@ -165,6 +167,10 @@ internal object SharingTransfer {
         val value=obj["value"].takeUnless { it==JsonNull }
         require(value==null || SharingSnapshot.valid(value))
         if(value!=null && field.valueType!=null && field.path.isEmpty()) require(value.jsonObject["t"]?.jsonPrimitive?.content==field.valueType) { "Invalid settings value type." }
+        if (MediaSharing.owns(field.owner)) {
+            require(isShared(key) == (scope == SharingScope.ALL_PROFILES))
+            if (value != null) MediaSharing.validate(field, value)
+        }
         require(!isShared(key) || field.profiled && scope==SharingScope.ALL_PROFILES)
         return Incoming(field,profile,scope,value,obj["profileIdentity"]?.jsonPrimitive?.content,isShared(key))
     }

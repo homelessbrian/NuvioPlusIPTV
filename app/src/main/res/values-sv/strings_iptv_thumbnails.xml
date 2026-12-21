@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Den här videon kunde inte öppnas för miniatyrer</string>
     <string name="iptv_thumbs_msg_catchup_stream">Inga miniatyrer för den här catch-up-strömmen</string>
     <string name="iptv_thumbs_msg_one_decoder">Inga miniatyrer: den här TV:n behöver sin enda videoavkodare för videon</string>
+    <string name="iptv_thumbs_msg_4k_off">4K-miniatyrer av i inställningarna</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Sökminiatyrer pausade för att hålla uppspelningen smidig (lite minne)</string>
+    <string name="iptv_thumbs_msg_youtube">Inga miniatyrer för YouTube-videor</string>
 </resources>

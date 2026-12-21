@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Ganz nach oben</string>
+    <string name="mui_move_to_bottom">Ganz nach unten</string>
+    <string name="mui_checklist_keys">Links: keine · Rechts: alle · Zurück: speichern</string>
+    <string name="mui_cups">Pokale</string>
+    <string name="mui_highlights_recaps">Highlights &amp; Zusammenfassungen</string>
+    <string name="mui_league_hold_ok">OK auf einer Liga gedrückt halten für ihre Optionen</string>
+    <string name="mui_where_to_watch">Wo ansehen</string>
+    <string name="mui_trailers_highlights">Trailer und Highlights</string>
+    <string name="mui_no_ufc_events">Noch keine UFC-Events.</string>
+    <string name="mui_no_video_event">Noch kein Video zu diesem Event</string>
+    <string name="mui_none_of_channels">Noch keiner deiner Sender zeigt das</string>
+    <string name="mui_top_bar">Obere Leiste</string>
+    <string name="mui_top_bar_hint">OK fügt einen Knopf zur Leiste hinzu oder entfernt ihn. OK auf einer Sportart in der Leiste halten, um sie zu verschieben.</string>
+    <string name="mui_remove_sport">Sportart entfernen</string>
+    <string name="mui_remove_sport_hint">Aus der oberen Leiste nehmen. Mit dem Sport-Knopf zurückholen.</string>
+    <string name="mui_remove_from_top_bar">Aus der oberen Leiste entfernen</string>
+    <string name="mui_unpin_league">%1$s lösen</string>
+    <string name="mui_stop_following_league">%1$s nicht mehr folgen</string>
+    <string name="mui_pin_league">%1$s anheften</string>
+    <string name="mui_league_off_hint">Nimmt sie aus Mein Sport und Tabellen</string>
+    <string name="mui_league_on_hint">Zeigt sie in Mein Sport und Tabellen</string>
+    <string name="mui_league_from_team">%1$s kommt von einem Team, dem du folgst</string>
+    <string name="mui_unfollow_team_hint">Entfolge dem Team, um sie zu entfernen</string>
+    <string name="mui_no_league_matches">Keine Spiele: %1$s</string>
+    <string name="mui_league_unpinned">%1$s gelöst</string>
+    <string name="mui_league_pinned">%1$s angeheftet</string>
+    <string name="mui_league_removed">%1$s entfernt</string>
+</resources>

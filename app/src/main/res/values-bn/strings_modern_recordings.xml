@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">সিরিজের অপশন</string>
+    <string name="mui_rec_hold_hint">আরও অপশনের জন্য একটি পর্বে OK চেপে ধরে রাখুন</string>
+    <string name="mui_play_next">পরেরটি চালান</string>
+    <string name="mui_rec_recorded_from">%1$s থেকে রেকর্ড করা · %2$s</string>
+    <string name="mui_rec_recorded_episodes">রেকর্ড করা পর্ব (%1$d)</string>
+    <string name="mui_rec_coming_up">আসছে</string>
+    <string name="mui_rec_tile_channel">চ্যানেল</string>
+    <string name="mui_rec_tile_extra">অতিরিক্ত সময়</string>
+    <string name="mui_rec_nothing_coming">এখনও কিছু রেকর্ড করার জন্য সেট করা নেই। গাইড পেলে নতুন সম্প্রচার যোগ হবে।</string>
+</resources>

@@ -14,15 +14,22 @@ internal object ChannelNameSort {
 
     fun sort(channels: List<LiveChannel>): List<LiveChannel> {
         if (channels.size < 2) return channels
-        val keyed = channels.map { it to key(it.name) }
-        return keyed.sortedWith { a, b -> compareNatural(a.second, b.second) }.map { it.first }
+        val matchers = ChannelNameMatchers()
+        val keyed = channels.mapTo(ArrayList(channels.size)) { it to key(it.name, matchers) }
+        keyed.sortWith { a, b -> compareNatural(a.second, b.second) }
+        return keyed.map { it.first }
     }
 
     /** The part of [name] that's sorted on: plain lower-case letters and digits, tags in front left out. */
-    fun key(name: String): String {
+    fun key(name: String): String = key(name, null)
+
+    private fun key(name: String, matchers: ChannelNameMatchers?): String {
         KEYS[name]?.let { return it }
         val folded = if (name.all { it.code < 0x80 }) name
-        else Normalizer.normalize(foldFancy(name), Normalizer.Form.NFD).replace(MARKS, "")
+        else {
+            val decomposed = Normalizer.normalize(foldFancy(name), Normalizer.Form.NFD)
+            matchers?.forText(MARKS, decomposed)?.replaceAll("") ?: decomposed.replace(MARKS, "")
+        }
         val plain = folded.lowercase()
         val key = stripLeadingTags(plain).ifEmpty { plain.trim() }
         // Guide rebuilds sort the same names again and again; big playlists stay well under the cap.
@@ -49,6 +56,8 @@ internal object ChannelNameSort {
                 continue
             }
             // Short code followed by ":" or "|" ("us:", "uk |", "4k|", "vip:").
+            // No recognized leading tag has more than four letters or digits.
+            if (s.length >= 5 && (0..4).all { s[it].isLetterOrDigit() }) return s
             val word = s.takeWhile { it.isLetterOrDigit() }
             val rest = s.substring(word.length).trimStart(' ')
             if ((word.length in 1..3 || word in QUALITY) && rest.isNotEmpty() && rest[0] in SEPARATORS) {
@@ -76,16 +85,24 @@ internal object ChannelNameSort {
         while (i < a.length && j < b.length) {
             val ca = a[i]
             val cb = b[j]
+            if (ca == cb && !ca.isDigit()) {
+                i++
+                j++
+                continue
+            }
             if (ca.isDigit() && cb.isDigit()) {
-                val si = i
-                val sj = j
+                var si = i
+                var sj = j
                 while (i < a.length && a[i].isDigit()) i++
                 while (j < b.length && b[j].isDigit()) j++
-                val na = a.substring(si, i).trimStart('0')
-                val nb = b.substring(sj, j).trimStart('0')
-                if (na.length != nb.length) return na.length - nb.length
-                val c = na.compareTo(nb)
-                if (c != 0) return c
+                while (si < i && a[si] == '0') si++
+                while (sj < j && b[sj] == '0') sj++
+                val digits = (i - si) - (j - sj)
+                if (digits != 0) return digits
+                while (si < i) {
+                    val c = a[si++].compareTo(b[sj++])
+                    if (c != 0) return c
+                }
             } else {
                 // Spaces and punctuation sort before letters and digits ("sky one" before "skyone").
                 val ra = rank(ca)

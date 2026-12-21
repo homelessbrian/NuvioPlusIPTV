@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Opțiuni serial</string>
+    <string name="mui_rec_hold_hint">Ține apăsat OK pe un episod pentru mai multe opțiuni</string>
+    <string name="mui_play_next">Redă următorul</string>
+    <string name="mui_rec_recorded_from">Înregistrat de pe %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Episoade înregistrate (%1$d)</string>
+    <string name="mui_rec_coming_up">Urmează</string>
+    <string name="mui_rec_tile_channel">Canal</string>
+    <string name="mui_rec_tile_extra">Timp suplimentar</string>
+    <string name="mui_rec_nothing_coming">Încă nu e nimic programat pentru înregistrare. Difuzările noi se adaugă când ghidul le primește.</string>
+</resources>

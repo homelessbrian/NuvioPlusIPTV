@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">Raggruppati come hai impostato in %1$s</string>
+    <string name="mbk_edit_order">Modifica ordine</string>
+    <string name="mbk_playing_now">In riproduzione</string>
+</resources>

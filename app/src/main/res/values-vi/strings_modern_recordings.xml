@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Tùy chọn loạt phim</string>
+    <string name="mui_rec_hold_hint">Nhấn giữ OK trên một tập để xem thêm tùy chọn</string>
+    <string name="mui_play_next">Phát tiếp theo</string>
+    <string name="mui_rec_recorded_from">Ghi từ %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Tập đã ghi (%1$d)</string>
+    <string name="mui_rec_coming_up">Sắp tới</string>
+    <string name="mui_rec_tile_channel">Kênh</string>
+    <string name="mui_rec_tile_extra">Thời gian thêm</string>
+    <string name="mui_rec_nothing_coming">Chưa có gì được đặt để ghi. Các buổi phát mới sẽ được thêm khi lịch phát sóng có.</string>
+</resources>

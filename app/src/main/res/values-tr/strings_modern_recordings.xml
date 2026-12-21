@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Dizi seçenekleri</string>
+    <string name="mui_rec_hold_hint">Daha fazla seçenek için bir bölümde OK tuşuna basılı tutun</string>
+    <string name="mui_play_next">Sonrakini oynat</string>
+    <string name="mui_rec_recorded_from">%1$s kanalından kaydedildi · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Kaydedilen bölümler (%1$d)</string>
+    <string name="mui_rec_coming_up">Yakında</string>
+    <string name="mui_rec_tile_channel">Kanal</string>
+    <string name="mui_rec_tile_extra">Ek süre</string>
+    <string name="mui_rec_nothing_coming">Henüz kaydedilecek bir şey yok. Yeni yayınlar rehbere geldikçe eklenir.</string>
+</resources>

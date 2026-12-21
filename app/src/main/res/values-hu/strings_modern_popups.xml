@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Előző csatorna</string>
+    <string name="mpb_all_live_settings">Minden élő TV-beállítás</string>
+    <string name="mpb_hide_confirm_title">Elrejted: %1$s?</string>
+    <string name="mpb_hide_confirm_body">Eltűnik a műsorújságból és a csatornalistákból, és elindul a következő csatorna. Visszahozáshoz tartsd lenyomva az OK-t bármelyik csatornán, és válaszd a Láthatóság kezelése lehetőséget.</string>
+    <string name="mpb_keep_it">Megtartás</string>
+    <string name="mui_new_group_first_channel">„%1$s” lesz benne az első csatorna.</string>
+    <string name="mui_schedule_hint">Válassz időpontot, egyszer vagy ismétlődően</string>
+    <string name="mui_copy_several_hint">Válaszd ki a csoportot, majd jelöld be a csatornákat</string>
+</resources>

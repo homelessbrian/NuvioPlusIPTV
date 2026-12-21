@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.data
 
 import android.app.Application
+import com.nuvio.tv.livetv.model.EpgProgram
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -34,9 +35,29 @@ class EpgDatabaseMappedChannelsTest {
             }
 
             assertEquals(keys, guide.mappedChannels())
+            val priority = (1800..2250).map { "channel-$it" }
+            assertEquals(keys.intersect(priority.toSet()), guide.mappedChannels(priority))
             val fullGuideGroups = EpgDatabase::class.java.getDeclaredField("allGroupsCache")
             fullGuideGroups.isAccessible = true
             assertNull("Reading keys must leave the full-guide groups cache empty", fullGuideGroups.get(guide))
+        } finally {
+            guide.close()
+        }
+    }
+
+    @Test fun expiredHitsDoNotCrowdOutLiveShowsOrHideAReplayOnASharedGuide() {
+        val guide = EpgDatabase(RuntimeEnvironment.getApplication())
+        try {
+            val slot = 1_800_000L
+            val now = 160 * slot
+            val shows = (0..161).map { i -> EpgProgram(i * slot, (i + 1) * slot, "News $i") }
+            guide.putChannelRange("live", 0, 162 * slot, shows)
+            guide.writableDatabase.execSQL("INSERT INTO chan (ch, gid, sh) SELECT 'replay', gid, sh FROM chan WHERE ch = 'live'")
+            val hits = guide.titleAirings(0, 162 * slot, "News", listOf("live", "replay"), 150) { key, p ->
+                p.stopMs > now || (key == "replay" && p.startMs >= now - slot)
+            }
+            assertEquals(listOf("replay", "live", "live"), hits.map { it.first })
+            assertEquals(listOf("News 159", "News 160", "News 161"), hits.map { it.second.title })
         } finally {
             guide.close()
         }

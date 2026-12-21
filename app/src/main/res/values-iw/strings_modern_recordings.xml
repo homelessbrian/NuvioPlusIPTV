@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">אפשרויות סדרה</string>
+    <string name="mui_rec_hold_hint">החזק OK על פרק לאפשרויות נוספות</string>
+    <string name="mui_play_next">הפעל את הבא</string>
+    <string name="mui_rec_recorded_from">הוקלט מ-%1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">פרקים מוקלטים (%1$d)</string>
+    <string name="mui_rec_coming_up">בקרוב</string>
+    <string name="mui_rec_tile_channel">ערוץ</string>
+    <string name="mui_rec_tile_extra">זמן נוסף</string>
+    <string name="mui_rec_nothing_coming">עדיין לא הוגדר דבר להקלטה. שידורים חדשים יתווספו כשהמדריך יקבל אותם.</string>
+</resources>

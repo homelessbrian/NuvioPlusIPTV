@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Tất cả</string>
+    <string name="muisearch_settings_title">Cài đặt tìm kiếm</string>
+    <string name="muisearch_opens_guide">Tìm kiếm từ hướng dẫn mở ở tab</string>
+    <string name="muisearch_opens_on_demand">Tìm kiếm từ Theo yêu cầu mở ở tab</string>
+    <string name="muisearch_include_catalog">Bao gồm phim và chương trình</string>
+    <string name="muisearch_results_look">Giao diện kết quả TV trực tiếp</string>
+    <string name="muisearch_results">Kết quả</string>
+</resources>

@@ -122,4 +122,6 @@
     <string name="home_rows_recordings_title">"Opnames"</string>
     <string name="home_rows_pick_recordings_hint">"Programma\'s die je van Live TV hebt opgenomen, nieuwste eerst"</string>
     <string name="home_rows_options_saved_subtitle">"Rij met opgeslagen items"</string>
+    <string name="home_rows_sports_live_title">Nu live in Sport</string>
+    <string name="home_rows_started_at">Begonnen %1$s</string>
 </resources>

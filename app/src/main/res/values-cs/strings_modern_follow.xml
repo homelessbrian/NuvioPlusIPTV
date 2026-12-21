@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">Vyberte své týmy</string>
+    <string name="mfo_follow_hint">Sledované týmy a ligy plní Moje sporty a Kalendář.</string>
+    <string name="mfo_list_hint">Zapnuté ligy se zobrazují ve Sportu. Podržením OK ligu přesunete.</string>
+    <string name="mfo_follow_every_game">Sledovat každý zápas</string>
+    <string name="mfo_following_every_game">Sledujete každý zápas</string>
+    <string name="mfo_loading_teams">Načítání týmů…</string>
+    <string name="mfo_no_teams">Zde nejsou žádné týmy k výběru. Sledujte raději každý zápas.</string>
+    <string name="mfo_nothing_yet">Zatím nic nesledujete. Vlevo vyberte sport, pak ligu a její týmy.</string>
+    <string name="mfo_teams_n" formatted="true">Týmy · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">Ligy · %1$d</string>
+    <string name="mfo_names_n" formatted="true">Jména · %1$d</string>
+    <string name="mfo_ok_unfollows">OK ukončí sledování</string>
+    <string name="mfo_suggested">Návrhy z vašich lig</string>
+    <string name="mfo_order_in_sports">Pořadí ve Sportu</string>
+    <string name="mfo_move_up">Posunout nahoru</string>
+    <string name="mfo_move_down">Posunout dolů</string>
+    <string name="mfo_edit_league_list">Upravit seznam lig</string>
+    <string name="mfo_following">Sledované</string>
+    <string name="mfo_on_of" formatted="true">Zapnuto %1$d z %2$d</string>
+    <string name="mfo_turn_all_on">Zapnout vše</string>
+    <string name="mfo_turn_all_off">Vypnout vše</string>
+    <string name="mfo_from_your_guide">Z vašeho průvodce</string>
+</resources>

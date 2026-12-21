@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Ovaj video nije bilo moguće otvoriti za minijature</string>
     <string name="iptv_thumbs_msg_catchup_stream">Nema minijatura za ovaj Sustigni stream</string>
     <string name="iptv_thumbs_msg_one_decoder">Nema minijatura: ovom TV-u jedini video dekoder treba za video</string>
+    <string name="iptv_thumbs_msg_4k_off">4K sličice isključene u postavkama</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Sličice za premotavanje pauzirane da reprodukcija ostane glatka (malo memorije)</string>
+    <string name="iptv_thumbs_msg_youtube">Nema sličica za YouTube videe</string>
 </resources>

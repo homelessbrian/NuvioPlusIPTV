@@ -189,11 +189,11 @@ internal fun rememberCatalogDownloadAction(): (CatalogDownloadPick) -> Unit {
                         choosingFolder = true
                         return@LaunchedEffect
                     }
-                    notify(downloads.enqueue(profile, pick) ?: "Added to Downloads")
+                    notify(downloads.enqueue(profile, pick) ?: context.getString(R.string.iptv_od_dl_added))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    notify("Couldn't open the download folder.")
+                    notify(context.getString(R.string.iptv_od_dl_cant_open_folder))
                 }
                 clear()
             }
@@ -223,6 +223,7 @@ private fun VodDownloadConfirmation(
 ) {
     var checking by remember { mutableStateOf(true) }
     var size by remember { mutableStateOf<VodDownloadSize?>(null) }
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         size = try {
             sizeLookup()
@@ -237,15 +238,15 @@ private fun VodDownloadConfirmation(
     val sizeText = when (val result = size) {
         null -> stringResource(if (checking) R.string.iptv_od_checking_size else R.string.iptv_od_size_unknown)
         else -> {
-            val amount = RecordingStorage.sizeLabel(result.bytes)
+            val amount = RecordingStorage.sizeLabel(context, result.bytes)
             stringResource(if (result.estimated) R.string.iptv_od_size_estimated else R.string.iptv_od_size, amount)
         }
     }
     val cancelFocus = remember { FocusRequester() }
-    NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.iptv_od_download_q), subtitle = title) {
+    com.nuvio.tv.livetv.ui.ModernGuideTheme { NuvioDialog(onDismiss = onDismiss, title = stringResource(R.string.iptv_od_download_q), subtitle = title) {
         LiveText(sizeText)
         SettingsActionRow(stringResource(R.string.iptv_od_download), subtitle = null, enabled = !checking, onClick = onConfirm)
         SettingsActionRow(stringResource(R.string.iptv_od_cancel), subtitle = null, modifier = Modifier.focusRequester(cancelFocus), onClick = onDismiss)
         LaunchedEffect(Unit) { cancelFocus.requestFocus() }
-    }
+    } }
 }

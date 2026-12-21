@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">回放</string>
+    <string name="msp_tab_info">信息</string>
+    <string name="msp_in_the_table" formatted="true">积分榜 %1$s · %2$s</string>
+    <string name="msp_auto_switch">自动切换</string>
+    <string name="msp_auto_switch_on">自动切换已开</string>
+    <string name="msp_recording_set">已预约录制</string>
+    <string name="msp_score_alerts">比分提醒</string>
+    <string name="msp_score_alerts_on">比分提醒已开</string>
+    <string name="msp_pinned">已固定</string>
+    <string name="msp_follow_team" formatted="true">关注%1$s</string>
+    <string name="msp_following_team" formatted="true">已关注%1$s</string>
+    <string name="msp_sort_title">本场比赛的频道</string>
+    <string name="msp_sort_hint">按你的顺序排列，或重新检查</string>
+    <string name="msp_channel_order">频道顺序</string>
+    <string name="msp_channel_order_hint">哪些播放列表、插件和画质排在前面</string>
+    <string name="msp_recheck_hint">重新检查每个频道能否播放</string>
+    <string name="msp_best_first">最佳优先</string>
+    <string name="msp_your_order">你的顺序</string>
+    <string name="msp_sort_recheck">排序 · 重新检查</string>
+    <string name="msp_watch_it_again">重温</string>
+    <string name="msp_full_replay">全场比赛</string>
+    <string name="msp_catchup_from" formatted="true">%1$s 回看</string>
+    <string name="msp_condensed">浓缩版</string>
+    <string name="msp_recap">回顾</string>
+    <string name="msp_highlights">集锦</string>
+    <string name="msp_your_recording">你的录像</string>
+    <string name="msp_recorded_on" formatted="true">录制于%1$s</string>
+    <string name="msp_tag_full">全场</string>
+    <string name="msp_tag_condensed">浓缩</string>
+    <string name="msp_tag_recap">回顾</string>
+    <string name="msp_tag_highlights">集锦</string>
+    <string name="msp_tag_play">片段</string>
+    <string name="msp_tag_recorded">已录制</string>
+    <string name="msp_no_replays">你的播放列表中没有可重温的内容。Nuvio Live Sports 插件有许多比赛的回放。</string>
+    <string name="msp_get_nuvio_sports">获取 Nuvio Live Sports</string>
+    <string name="msp_whats_happened">比赛动态</string>
+    <string name="msp_goal">进球</string>
+    <string name="msp_stats">统计</string>
+    <string name="msp_last_meeting" formatted="true">上次交手：%1$s</string>
+    <string name="msp_full_table">完整积分榜</string>
+    <string name="msp_table_shaded">本场两队已高亮</string>
+    <string name="msp_table_hint">向下查看完整积分榜 · 两队已高亮</string>
+    <string name="msp_kickoff">开球</string>
+    <string name="msp_starts">开始</string>
+    <string name="msp_stadium">球场</string>
+    <string name="msp_referee">裁判</string>
+    <string name="msp_attendance">观众</string>
+    <string name="msp_weather">天气</string>
+    <string name="msp_on_tv">电视转播</string>
+    <string name="msp_round">轮次</string>
+    <string name="msp_sports_settings">体育设置</string>
+    <string name="msp_now" formatted="true">正在播出 %1$s</string>
+    <string name="msp_next_at" formatted="true">接下来：%2$s %1$s</string>
+    <string name="msp_not_in_playlists">不在你的播放列表中 · 按 OK 选择频道</string>
+    <string name="msp_no_guide">此频道没有节目单</string>
+    <string name="msp_ok_play_here">按 OK 在此播放 · 再按 OK 全屏</string>
+    <string name="msp_ok_full_screen">按 OK 全屏</string>
+    <string name="msp_hold_ok_networks">长按 OK：其他副本 · 选择频道 · 自动</string>
+    <string name="msp_other_copies">其他副本</string>
+    <string name="msp_back_to_automatic">恢复自动</string>
+    <string name="msp_on_channel" formatted="true">在 %1$s</string>
+    <string name="msp_league_table" formatted="true">%1$s 积分榜</string>
+    <string name="msp_your_teams_live_today">直播与今日</string>
+</resources>

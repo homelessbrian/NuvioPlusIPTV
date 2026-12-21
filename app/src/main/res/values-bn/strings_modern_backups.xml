@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mbk_grouped" formatted="true">%1$s-এ আপনার সেট করা ধরন অনুযায়ী সাজানো</string>
+    <string name="mbk_edit_order">ক্রম সম্পাদনা</string>
+    <string name="mbk_playing_now">এখন চলছে</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">מוזיקה</string>
+    <string name="dl_music_singles">שירים בודדים</string>
+    <string name="dl_music_album">אלבום</string>
+    <string name="dl_music_songs_label">שירים</string>
+    <string name="dl_music_saved_of">נשמרו %1$d מתוך %2$d שירים</string>
+    <string name="dl_music_download_rest">הורדת השאר (%d)</string>
+    <string name="dl_music_shuffle">ערבוב</string>
+    <string name="dl_music_downloading">מוריד שירים · %d</string>
+    <string name="dl_music_hint">שירים באפור עדיין לא נשמרו · OK על שיר אפור מוריד אותו · החזיקו OK על שיר לעוד אפשרויות</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">שיר אחד</item>
+        <item quantity="two">%d שירים</item>
+        <item quantity="other">%d שירים</item>
+    </plurals>
+</resources>

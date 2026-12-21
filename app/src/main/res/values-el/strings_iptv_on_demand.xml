@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Διακοπή μετακίνησης</string>
     <string name="iptv_od_moving_keep">Συνέχεια</string>
     <string name="iptv_od_not_connected">Μη συνδεδεμένο · συνδέστε το %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Προσθήκη ειδών… %1$,d απομένουν</string>
+    <string name="iptv_ondemand_other_category">Άλλα</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Βασικό</string>
+    <string name="iptv_ondemand_episode_number">Επεισόδιο %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d λ</string>
+    <string name="iptv_od_provider_more_than_once">Ο πάροχός σας έχει αυτόν τον τίτλο περισσότερες από μία φορές.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Δεν ήταν δυνατό το άνοιγμα του φακέλου λήψεων.</string>
 </resources>

@@ -19,7 +19,9 @@ class OnDemandSourceReportTest {
         val empty = NetworkResult.Success(emptyList<AddonStreams>())
         val error = NetworkResult.Error("private provider URL")
         for (lookup in listOf(empty, error)) {
-            val result = OnDemandStreams.combineResults(flowOf(lookup), flowOf(listOf(copy) to "LAST"), notes::add).single()
+            val result = OnDemandStreams.combineResults(flowOf(lookup), flowOf(listOf(copy) to "LAST")) {
+                notes += it
+            }.single()
             assertEquals(NetworkResult.Success(listOf(onDemand)), result)
         }
         assertEquals(listOf("source search returned no streams", "source search returned an error"), notes)
@@ -30,10 +32,12 @@ class OnDemandSourceReportTest {
         val addon = AddonStreams("Add-on", null, listOf(copy))
         val error = NetworkResult.Error("private URL")
         val both = OnDemandStreams.combineResults(
-            flowOf(NetworkResult.Success(listOf(addon))), flowOf(listOf(copy) to "LAST"), notes::add
-        ).single()
+            flowOf(NetworkResult.Success(listOf(addon))), flowOf(listOf(copy) to "LAST")
+        ) { notes += it }.single()
         assertEquals(NetworkResult.Success(listOf(addon, onDemand)), both)
-        val unresolved = OnDemandStreams.combineResults(flowOf(error), flowOf(emptyList<Stream>() to "LAST"), notes::add).single()
+        val unresolved = OnDemandStreams.combineResults(flowOf(error), flowOf(emptyList<Stream>() to "LAST")) {
+            notes += it
+        }.single()
         assertEquals(error, unresolved)
         assertEquals(emptyList<String>(), notes)
     }

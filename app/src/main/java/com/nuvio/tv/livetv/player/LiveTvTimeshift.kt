@@ -135,7 +135,7 @@ class LiveTvTimeshift(private val context: Context) {
         if (mimeType == StalkerMimeProbe.DASH) return null
         stop()
         val previousProvider = pendingLiveRelease()
-        val isHls = mimeType == StalkerMimeProbe.HLS || url.lowercase().substringBefore('?').endsWith(".m3u8") || url.contains("m3u8", ignoreCase = true)
+        val isHls = LiveStreamFormats.isHls(url, mimeType)
         val shared = fastTs && reconnect && !isHls
         // For a shared tune, even probing a slow drive must not delay the first live bytes.
         val dir = if (shared) File(baseDir, java.util.UUID.randomUUID().toString())
@@ -500,7 +500,16 @@ class LiveTvTimeshift(private val context: Context) {
                 checkWriter(writer, dir)
                 // Live: from about where you are (players play a few pieces behind the newest).
                 val lead = if (live) (leadMs ?: (vm.target * 3_000L)) else null
-                video.saveNew(vm) { m -> if (lead == null) 0 else HlsPieces.startIndex(m.pieces, lead) }
+                video.saveNew(vm, onPiece = {
+                    // The player can read this transport from the same saved files while
+                    // the writer fills the remaining lead-in. A manual pause and a separate
+                    // audio rendition still use the existing complete, aligned first batch.
+                    if (live && leadMs == null && audio == null && firstBatchMs == 0L && video.totalSec >= 2.0) {
+                        checkWriter(writer, dir)
+                        video.write(local, ended = false)
+                        withWriter(writer, dir) { firstBatchMs = (video.totalSec * 1000).toLong() }
+                    }
+                }) { m -> if (lead == null) 0 else HlsPieces.startIndex(m.pieces, lead) }
                 if (audio != null && am != null) {
                     audio.saveNew(am!!) { a -> if (lead == null) 0 else HlsPieces.matchingStart(a.pieces, video) }
                 }

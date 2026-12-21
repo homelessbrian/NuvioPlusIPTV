@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Pobrane</string>
+    <string name="dls_subtitle">Gdzie zapisywane jest każde pobieranie i w jakiej jakości</string>
+    <string name="dls_where">Miejsce zapisu</string>
+    <string name="dls_movies">Filmy i seriale</string>
+    <string name="dls_movies_hint">Na żądanie, dodatki i debrid</string>
+    <string name="dls_videos">Filmy NuTube</string>
+    <string name="dls_videos_hint">Tak jak Filmy i seriale, chyba że wybierzesz folder</string>
+    <string name="dls_music_hint">Każdy album ma własny folder: Wykonawca - Album</string>
+    <string name="dls_not_chosen">Jeszcze nie wybrano</string>
+    <string name="dls_quality">Jakość</string>
+    <string name="dls_video_quality">Jakość filmów NuTube</string>
+    <string name="dls_video_quality_hint">Pytaj za każdym razem pokazuje rozmiary przed zapisaniem</string>
+    <string name="dls_ask">Pytaj za każdym razem</string>
+    <string name="dls_up_to">Do %dp</string>
+    <string name="dls_song_quality">Jakość utworów</string>
+    <string name="dls_song_quality_hint">Wyższa zajmuje więcej miejsca · dla nowych pobrań</string>
+    <string name="dls_song_low">Niska · ok. 96 kb/s</string>
+    <string name="dls_song_medium">Średnia · ok. 192 kb/s</string>
+    <string name="dls_song_high">Wysoka · najlepsza dostępna</string>
+    <string name="dls_backup">Kopia zapasowa</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Prześlij pobrane utwory z Muzyka › Lokalne</string>
+</resources>

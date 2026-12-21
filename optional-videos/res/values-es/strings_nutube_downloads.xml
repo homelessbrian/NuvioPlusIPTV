@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Descargar</string>
+    <string name="nutube_downloaded">Descargado</string>
+    <string name="nutube_dl_where_shown">Guardado en Descargas › Vídeos</string>
+    <string name="nutube_dl_saved">Guardado en Descargas</string>
+    <string name="nutube_dl_in_progress">Descargando…</string>
+    <string name="nutube_dl_finding">Buscando calidades…</string>
+    <string name="nutube_dl_save_to">Guardar en</string>
+    <string name="nutube_dl_save_videos_to">Guardar vídeos de YouTube en</string>
+    <string name="nutube_dl_save_videos_hint">Dónde van las descargas de NuTube. Si no eliges una carpeta propia, van con tus otras descargas.</string>
+    <string name="nutube_dl_same_as_downloads">Igual que otras descargas</string>
+    <string name="nutube_dl_same_as_downloads_in">Igual que otras descargas (%1$s)</string>
+    <string name="nutube_dl_own_folder">Una carpeta propia</string>
+    <string name="nutube_dl_downloads">Descargas</string>
+    <string name="nutube_dl_not_chosen">Aún no elegida</string>
+    <string name="nutube_dl_save_downloads_to">Guardar descargas en</string>
+    <string name="nutube_dl_videos">Vídeos</string>
+    <string name="nutube_dl_none_saved">Aún no hay vídeos descargados. Usa Descargar en el reproductor de NuTube.</string>
+    <string name="nutube_dl_watched">Visto %1$d%%</string>
+    <string name="nutube_dl_resume">Reanudar</string>
+    <string name="nutube_dl_play_from_start">Reproducir desde el inicio</string>
+    <string name="nutube_dl_open_channel">Abrir canal</string>
+    <string name="nutube_dl_err_expired">El enlace de descarga de este vídeo ha caducado. Ábrelo en NuTube y elige Descargar de nuevo.</string>
+    <string name="nutube_dl_err_sound">Este vídeo no tiene archivo de sonido para guardar.</string>
+    <string name="nutube_dl_err_live">Las emisiones en directo no se pueden descargar.</string>
+    <string name="nutube_dl_err_none">Este vídeo no se puede descargar.</string>
+</resources>

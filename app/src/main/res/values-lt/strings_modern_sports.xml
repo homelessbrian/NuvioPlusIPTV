@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Pakartojimai</string>
+    <string name="msp_tab_info">Informacija</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s lentelėje</string>
+    <string name="msp_auto_switch">Automatinis perjungimas</string>
+    <string name="msp_auto_switch_on">Automatinis perjungimas įj.</string>
+    <string name="msp_recording_set">Įrašas nustatytas</string>
+    <string name="msp_score_alerts">Rezultato pranešimai</string>
+    <string name="msp_score_alerts_on">Rezultato pranešimai įj.</string>
+    <string name="msp_pinned">Prisegta</string>
+    <string name="msp_follow_team" formatted="true">Sekti %1$s</string>
+    <string name="msp_following_team" formatted="true">Sekate %1$s</string>
+    <string name="msp_sort_title">Šių rungtynių kanalai</string>
+    <string name="msp_sort_hint">Surikiuokite savaip arba patikrinkite iš naujo</string>
+    <string name="msp_channel_order">Kanalų tvarka</string>
+    <string name="msp_channel_order_hint">Kurie sąrašai, priedai ir kokybės eina pirmi</string>
+    <string name="msp_recheck_hint">Iš naujo patikrina, ar veikia kiekvienas kanalas</string>
+    <string name="msp_best_first">geriausi pirmi</string>
+    <string name="msp_your_order">jūsų tvarka</string>
+    <string name="msp_sort_recheck">Rikiuoti · Tikrinti iš naujo</string>
+    <string name="msp_watch_it_again">Žiūrėti dar kartą</string>
+    <string name="msp_full_replay">Visos rungtynės</string>
+    <string name="msp_catchup_from" formatted="true">%1$s įrašas</string>
+    <string name="msp_condensed">Sutrumpintos rungtynės</string>
+    <string name="msp_recap">Apžvalga</string>
+    <string name="msp_highlights">Geriausi momentai</string>
+    <string name="msp_your_recording">Jūsų įrašas</string>
+    <string name="msp_recorded_on" formatted="true">Įrašyta %1$s</string>
+    <string name="msp_tag_full">VISOS</string>
+    <string name="msp_tag_condensed">TRUMPOS</string>
+    <string name="msp_tag_recap">APŽVALGA</string>
+    <string name="msp_tag_highlights">MOMENTAI</string>
+    <string name="msp_tag_play">KLIPAS</string>
+    <string name="msp_tag_recorded">ĮRAŠYTA</string>
+    <string name="msp_no_replays">Jūsų sąrašuose nėra ką žiūrėti dar kartą. Priede Nuvio Live Sports yra daugelio rungtynių pakartojimų.</string>
+    <string name="msp_get_nuvio_sports">Gauti Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Kas įvyko</string>
+    <string name="msp_goal">Įvartis</string>
+    <string name="msp_stats">Statistika</string>
+    <string name="msp_last_meeting" formatted="true">Paskutinis susitikimas: %1$s</string>
+    <string name="msp_full_table">Visa lentelė</string>
+    <string name="msp_table_shaded">Abi šių rungtynių komandos paryškintos</string>
+    <string name="msp_table_hint">Žemyn – visa lentelė · abi komandos paryškintos</string>
+    <string name="msp_kickoff">Pradžia</string>
+    <string name="msp_starts">Prasideda</string>
+    <string name="msp_stadium">Stadionas</string>
+    <string name="msp_referee">Teisėjas</string>
+    <string name="msp_attendance">Žiūrovai</string>
+    <string name="msp_weather">Orai</string>
+    <string name="msp_on_tv">Per TV</string>
+    <string name="msp_round">Turas</string>
+    <string name="msp_sports_settings">Sporto nustatymai</string>
+    <string name="msp_now" formatted="true">Dabar %1$s</string>
+    <string name="msp_next_at" formatted="true">Toliau: %1$s %2$s</string>
+    <string name="msp_not_in_playlists">Nėra jūsų sąrašuose · OK – pasirinkti kanalą</string>
+    <string name="msp_no_guide">Šis kanalas neturi programos</string>
+    <string name="msp_ok_play_here">OK paleidžia čia · dar kartą OK – visas ekranas</string>
+    <string name="msp_ok_full_screen">OK – visas ekranas</string>
+    <string name="msp_hold_ok_networks">Laikykite OK: kitos kopijos · pasirinkti kanalą · automatiškai</string>
+    <string name="msp_other_copies">Kitos kopijos</string>
+    <string name="msp_back_to_automatic">Vėl automatiškai</string>
+    <string name="msp_on_channel" formatted="true">Per %1$s</string>
+    <string name="msp_league_table" formatted="true">Lentelė: %1$s</string>
+    <string name="msp_your_teams_live_today">Tiesiogiai ir šiandien</string>
+</resources>

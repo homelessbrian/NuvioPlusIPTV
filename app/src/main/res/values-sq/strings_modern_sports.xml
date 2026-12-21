@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Përsëritje</string>
+    <string name="msp_tab_info">Info</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s në tabelë</string>
+    <string name="msp_auto_switch">Ndërrim automatik</string>
+    <string name="msp_auto_switch_on">Ndërrim automatik aktiv</string>
+    <string name="msp_recording_set">Regjistrimi u caktua</string>
+    <string name="msp_score_alerts">Njoftime rezultati</string>
+    <string name="msp_score_alerts_on">Njoftime rezultati aktive</string>
+    <string name="msp_pinned">Fiksuar</string>
+    <string name="msp_follow_team" formatted="true">Ndiq %1$s</string>
+    <string name="msp_following_team" formatted="true">Po ndjek %1$s</string>
+    <string name="msp_sort_title">Kanalet për këtë ndeshje</string>
+    <string name="msp_sort_hint">Vendosi në rendin tënd ose kontrolloji sërish</string>
+    <string name="msp_channel_order">Rendi i kanaleve</string>
+    <string name="msp_channel_order_hint">Cilat lista, shtesa dhe cilësi vijnë të parat</string>
+    <string name="msp_recheck_hint">Kontrollon sërish që çdo kanal punon</string>
+    <string name="msp_best_first">më të mirat së pari</string>
+    <string name="msp_your_order">rendi yt</string>
+    <string name="msp_sort_recheck">Rendit · Kontrollo sërish</string>
+    <string name="msp_watch_it_again">Shiko sërish</string>
+    <string name="msp_full_replay">Ndeshja e plotë</string>
+    <string name="msp_catchup_from" formatted="true">%1$s prapa</string>
+    <string name="msp_condensed">Ndeshje e përmbledhur</string>
+    <string name="msp_recap">Përmbledhje</string>
+    <string name="msp_highlights">Momentet kryesore</string>
+    <string name="msp_your_recording">Regjistrimi yt</string>
+    <string name="msp_recorded_on" formatted="true">Regjistruar %1$s</string>
+    <string name="msp_tag_full">E PLOTË</string>
+    <string name="msp_tag_condensed">E SHKURTËR</string>
+    <string name="msp_tag_recap">PËRMBLEDHJE</string>
+    <string name="msp_tag_highlights">MOMENTET</string>
+    <string name="msp_tag_play">KLIP</string>
+    <string name="msp_tag_recorded">REGJISTRUAR</string>
+    <string name="msp_no_replays">Asgjë për të parë sërish në listat e tua. Shtesa Nuvio Live Sports ka përsëritje të shumë ndeshjeve.</string>
+    <string name="msp_get_nuvio_sports">Merr Nuvio Live Sports</string>
+    <string name="msp_whats_happened">Çfarë ka ndodhur</string>
+    <string name="msp_goal">Gol</string>
+    <string name="msp_stats">Statistika</string>
+    <string name="msp_last_meeting" formatted="true">Takimi i fundit: %1$s</string>
+    <string name="msp_full_table">Tabela e plotë</string>
+    <string name="msp_table_shaded">Të dy skuadrat e ndeshjes janë theksuar</string>
+    <string name="msp_table_hint">Poshtë për tabelën e plotë · të dy skuadrat janë theksuar</string>
+    <string name="msp_kickoff">Fillimi</string>
+    <string name="msp_starts">Fillon</string>
+    <string name="msp_stadium">Stadiumi</string>
+    <string name="msp_referee">Gjyqtari</string>
+    <string name="msp_attendance">Spektatorë</string>
+    <string name="msp_weather">Moti</string>
+    <string name="msp_on_tv">Në TV</string>
+    <string name="msp_round">Java</string>
+    <string name="msp_sports_settings">Cilësimet e sportit</string>
+    <string name="msp_now" formatted="true">Tani %1$s</string>
+    <string name="msp_next_at" formatted="true">Më pas: %1$s në %2$s</string>
+    <string name="msp_not_in_playlists">Nuk gjendet në listat e tua · OK për të zgjedhur kanal</string>
+    <string name="msp_no_guide">Nuk ka guidë për këtë kanal</string>
+    <string name="msp_ok_play_here">OK e luan këtu · OK sërish për ekran të plotë</string>
+    <string name="msp_ok_full_screen">OK ekran i plotë</string>
+    <string name="msp_hold_ok_networks">Mbaj OK: kopje të tjera · zgjidh kanal · automatik</string>
+    <string name="msp_other_copies">Kopje të tjera</string>
+    <string name="msp_back_to_automatic">Kthehu në automatik</string>
+    <string name="msp_on_channel" formatted="true">Në %1$s</string>
+    <string name="msp_league_table" formatted="true">Tabela e %1$s</string>
+    <string name="msp_your_teams_live_today">Live dhe sot</string>
+</resources>

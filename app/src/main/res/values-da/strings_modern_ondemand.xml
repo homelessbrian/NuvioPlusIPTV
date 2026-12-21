@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Indstillinger for On Demand</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s titel</item>
+        <item quantity="other">%1$s titler</item>
+    </plurals>
+    <string name="mui_od_playing_from">Afspiller fra</string>
+    <string name="mui_od_copies">Kopier: %1$d</string>
+    <string name="mui_od_hold_download">Hold OK på et afsnit for at downloade det</string>
+</resources>

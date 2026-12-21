@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">خيارات المسلسل</string>
+    <string name="mui_rec_hold_hint">اضغط مطولاً على OK فوق حلقة لمزيد من الخيارات</string>
+    <string name="mui_play_next">تشغيل التالي</string>
+    <string name="mui_rec_recorded_from">سُجّل من %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">الحلقات المسجلة (%1$d)</string>
+    <string name="mui_rec_coming_up">قادم</string>
+    <string name="mui_rec_tile_channel">القناة</string>
+    <string name="mui_rec_tile_extra">وقت إضافي</string>
+    <string name="mui_rec_nothing_coming">لا شيء مضبوط للتسجيل بعد. تُضاف العروض الجديدة عندما يحصل عليها الدليل.</string>
+</resources>

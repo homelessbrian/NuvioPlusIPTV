@@ -33,6 +33,7 @@ internal fun PlayerRuntimeController.attachMpvView(view: NuvioMpvSurfaceView?) {
         val effectiveHeaders = PlayerPlaybackNetworking.resolvePlaybackHeadersForUrl(currentStreamUrl, currentHeaders)
         currentHeaders = effectiveHeaders
         mpvLastRequestedStartPositionMs = 0L
+        mpvLastRequestedStartPercent = null
         view.setMedia(currentStreamUrl, effectiveHeaders)
         watchStatsMpvMediaRequested = true
         view.setPlaybackSpeed(_uiState.value.playbackSpeed)
@@ -148,8 +149,12 @@ internal fun PlayerRuntimeController.initializeMpvPlayer(
         view.applyClearKeys(currentClearKeys)
         val effectiveHeaders = PlayerPlaybackNetworking.resolvePlaybackHeadersForUrl(url, headers)
         currentHeaders = effectiveHeaders
+        val initialResumePercent = pendingResumeProgress
+            ?.takeIf { initialResumePosition <= 0L && it.isPercentOnlyResume() }
+            ?.progressPercent
         mpvLastRequestedStartPositionMs = initialResumePosition.coerceAtLeast(0L)
-        view.setMedia(url, effectiveHeaders, initialResumePosition)
+        mpvLastRequestedStartPercent = initialResumePercent
+        view.setMedia(url, effectiveHeaders, initialResumePosition, initialResumePercent)
         watchStatsMpvMediaRequested = true
         playbackAnalyticsDiagnostics.recordRawEventLine(
             "PLAYER_INIT: engine=MPV host=${url.safeMpvTraceHost()} " +
@@ -257,6 +262,7 @@ internal fun PlayerRuntimeController.pauseForLifecycle() {
     }
     // Mark we're in background so onPlayerError can defer recovery to onResume.
     isInBackground = true
+    webhookSession.events.pause()
     pauseWatchStatsPlayback()
 
     // Release the session while backgrounded so Bluetooth controls cannot resume playback.
@@ -574,6 +580,12 @@ internal fun PlayerRuntimeController.applyPendingMpvSeekIfNeeded(
         return
     }
 
+    if (savedResume != null && mpvLastRequestedStartPercent != null &&
+        savedResume.isPercentOnlyResume() && !hasRenderedFirstFrame
+    ) {
+        return
+    }
+
     val target = when {
         savedResume != null && durationMs > 0L -> {
             savedResume.resolveResumePosition(durationMs).coerceAtLeast(0L)
@@ -710,7 +722,10 @@ internal fun PlayerRuntimeController.setPlaybackSpeedInternal(speed: Float) {
 
 internal fun PlayerRuntimeController.setPlaybackPaused(paused: Boolean) {
     if (isUsingMpvEngine()) {
-        if (paused) pauseWatchStatsPlayback()
+        if (paused) {
+            pauseWatchStatsPlayback()
+            webhookSession.events.pause()
+        }
         mpvView?.setPaused(paused)
         _uiState.update { it.copy(isPlaying = !paused) }
         refreshMpvMediaSession()

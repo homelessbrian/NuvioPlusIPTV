@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Muzika</string>
+    <string name="dl_music_singles">Këngë të veçanta</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Këngë</string>
+    <string name="dl_music_saved_of">%1$d nga %2$d këngë të ruajtura</string>
+    <string name="dl_music_download_rest">Shkarko pjesën tjetër (%d)</string>
+    <string name="dl_music_shuffle">Përziej</string>
+    <string name="dl_music_downloading">Po shkarkohen këngë · %d</string>
+    <string name="dl_music_hint">Këngët gri nuk janë ruajtur ende · OK te një gri e shkarkon · Mbaj OK te një këngë për më shumë</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d këngë</item>
+        <item quantity="other">%d këngë</item>
+    </plurals>
+</resources>

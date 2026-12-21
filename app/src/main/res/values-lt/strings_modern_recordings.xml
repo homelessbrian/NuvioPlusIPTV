@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_rec_series_options">Serialo parinktys</string>
+    <string name="mui_rec_hold_hint">Paspauskite ir palaikykite OK ant serijos, kad pamatytumėte daugiau parinkčių</string>
+    <string name="mui_play_next">Leisti kitą</string>
+    <string name="mui_rec_recorded_from">Įrašyta iš %1$s · %2$s</string>
+    <string name="mui_rec_recorded_episodes">Įrašytos serijos (%1$d)</string>
+    <string name="mui_rec_coming_up">Netrukus</string>
+    <string name="mui_rec_tile_channel">Kanalas</string>
+    <string name="mui_rec_tile_extra">Papildomas laikas</string>
+    <string name="mui_rec_nothing_coming">Kol kas nieko nesuplanuota įrašyti. Nauji rodymai pridedami, kai juos gauna programa.</string>
+</resources>

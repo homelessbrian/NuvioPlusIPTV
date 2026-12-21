@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Verplaatsen stoppen</string>
     <string name="iptv_od_moving_keep">Doorgaan</string>
     <string name="iptv_od_not_connected">Niet verbonden · sluit %1$s aan</string>
+    <string name="iptv_ondemand_adding_genres">Genres toevoegen… nog %1$,d te gaan</string>
+    <string name="iptv_ondemand_other_category">Overig</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standaard</string>
+    <string name="iptv_ondemand_episode_number">Aflevering %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Je provider heeft deze titel meer dan één keer.</string>
+    <string name="iptv_od_on_demand">\"On Demand\"</string>
+    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">De downloadmap kon niet worden geopend.</string>
 </resources>

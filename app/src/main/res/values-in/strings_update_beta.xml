@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel_confirm_title">Beralih ke Beta?</string>
+    <string name="update_channel_confirm_message">Anda bisa menerima beberapa build uji dalam sehari. Build ini bisa tidak stabil, mogok, atau merusak fitur. Saat beralih kembali, versi Stabil terakhir ditawarkan jika kompatibel. Jika tidak, Anda akan mendapat rilis Stabil berikutnya.</string>
+    <string name="update_channel_confirm_action">Beralih ke Beta</string>
+    <string name="update_return_stable">Kembali ke Stabil %1$s</string>
+</resources>

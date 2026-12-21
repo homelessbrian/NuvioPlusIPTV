@@ -123,4 +123,6 @@
     <string name="home_rows_recordings_title">Snimke</string>
     <string name="home_rows_pick_recordings_hint">Emisije koje si snimio s Live TV, najnovije prve</string>
     <string name="home_rows_options_saved_subtitle">Spremljeni redak</string>
+    <string name="home_rows_sports_live_title">Uživo sada u Sportu</string>
+    <string name="home_rows_started_at">Počelo %1$s</string>
 </resources>

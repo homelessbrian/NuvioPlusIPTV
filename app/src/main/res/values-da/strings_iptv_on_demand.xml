@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Stop flytning</string>
     <string name="iptv_od_moving_keep">Fortsæt</string>
     <string name="iptv_od_not_connected">Ikke forbundet · sæt %1$s i</string>
+    <string name="iptv_ondemand_adding_genres">Tilføjer genrer… %1$,d tilbage</string>
+    <string name="iptv_ondemand_other_category">Andet</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standard</string>
+    <string name="iptv_ondemand_episode_number">Afsnit %1$d</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min</string>
+    <string name="iptv_od_provider_more_than_once">Din udbyder har denne titel mere end én gang.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Kunne ikke åbne downloadmappen.</string>
 </resources>

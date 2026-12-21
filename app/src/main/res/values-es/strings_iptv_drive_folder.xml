@@ -56,4 +56,7 @@
     <string name="iptv_place_network_remove">Quitar carpeta de red</string>
     <string name="iptv_place_network_remove_note">Volver a como estaba antes de configurarla</string>
     <string name="iptv_place_network_remove_message">Este televisor deja de usar %1$s. Las grabaciones ya guardadas allí se quedan y no se eliminan.</string>
+    <string name="iptv_drive_folder_downloads_default_name">Descargas de Nuvio</string>
+    <string name="iptv_drive_folder_save_downloads_here">Guardar las descargas aquí</string>
+    <string name="iptv_drive_folder_pick_drive_downloads">Elige una unidad y una carpeta para las descargas.</string>
 </resources>

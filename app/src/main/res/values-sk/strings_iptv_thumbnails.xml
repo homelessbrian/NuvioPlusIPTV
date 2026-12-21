@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Toto video sa nedalo otvoriť pre miniatúry</string>
     <string name="iptv_thumbs_msg_catchup_stream">Žiadne miniatúry pre tento catch-up stream</string>
     <string name="iptv_thumbs_msg_one_decoder">Žiadne miniatúry: tento televízor potrebuje svoj jediný video dekodér pre video</string>
+    <string name="iptv_thumbs_msg_4k_off">4K náhľady vypnuté v nastaveniach</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Náhľady pri posúvaní pozastavené, aby prehrávanie zostalo plynulé (málo pamäte)</string>
+    <string name="iptv_thumbs_msg_youtube">Žiadne náhľady pre videá YouTube</string>
 </resources>

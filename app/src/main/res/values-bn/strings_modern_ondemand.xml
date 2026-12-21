@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">অন ডিমান্ড সেটিংস</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$sটি টাইটেল</item>
+        <item quantity="other">%1$sটি টাইটেল</item>
+    </plurals>
+    <string name="mui_od_playing_from">চালানো হচ্ছে</string>
+    <string name="mui_od_copies">কপি: %1$d</string>
+    <string name="mui_od_hold_download">ডাউনলোড করতে একটি পর্বে OK চেপে ধরে রাখুন</string>
+</resources>

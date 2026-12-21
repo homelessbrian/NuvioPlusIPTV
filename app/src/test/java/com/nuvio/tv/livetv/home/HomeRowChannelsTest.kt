@@ -29,6 +29,13 @@ class HomeRowChannelsTest {
     private fun channel(key: String, group: String = "g", number: Int = 1) =
         LiveChannel(key, "p", "Playlist", key, null, null, null, group, group, number, "https://example.test/$key")
 
+    @Test fun largeCarouselCanPageUnlessMembershipOrOrderingRequiresAllPairs() {
+        val channels = List(35_000) { channel(it.toString()) }
+        org.junit.Assert.assertEquals(200, homeGuideKeys(channels, false, "number").size)
+        org.junit.Assert.assertEquals(35_000, homeGuideKeys(channels, true, "number").size)
+        org.junit.Assert.assertEquals(35_000, homeGuideKeys(channels, false, "ending").size)
+    }
+
     private class Counted(private val data: List<LiveChannel>) : AbstractList<LiveChannel>() {
         val reads = AtomicInteger()
         val thread = AtomicReference<Thread>()
@@ -176,6 +183,45 @@ class HomeRowChannelsTest {
         f.settings.value = f.settings.value.copy(homeRowSource = "missing")
         runCurrent()
         assertTrue(f.current().first.isEmpty())
+    }
+
+    @Test
+    fun `a custom group keeps copied channels with guide data under the original key`() = runTest {
+        val f = Fixture(this)
+        val groupId = "custom:test"
+        val spot = ChannelPlacement.keyFor("a", groupId)
+        f.user.value = f.user.value.copy(
+            customGroups = listOf(CustomGroup(groupId, "My channels", listOf(spot))),
+            channelNames = mapOf(spot to "My Alpha")
+        )
+        f.settings.value = f.settings.value.copy(homeRowSource = groupId, homeRowHidePlaceholders = true)
+        runCurrent()
+
+        val (selected, settings) = f.current()
+        val current = EpgProgram(0, 60_000, "Current show")
+        val next = EpgProgram(60_000, 120_000, "Next show")
+        val card = homeRowEntries(
+            selected, mapOf("a" to listOf(current, next)), 90_000, 1,
+            settings.homeRowHidePlaceholders, settings.homeRowSort, ChannelPlacement::baseKeyOf
+        ).single()
+        assertEquals(spot, card.channel.key)
+        assertEquals("My Alpha", card.channel.name)
+        assertEquals(current.copy(startMs = 60_000, stopMs = 120_000), card.now)
+        assertEquals(next.copy(startMs = 120_000, stopMs = 180_000), card.next)
+    }
+
+    @Test
+    fun `a copy with its own guide uses that guide when filtering Home cards`() {
+        val spot = ChannelPlacement.keyFor("a", "custom:test")
+        val copy = channel(spot)
+        val original = EpgProgram(0, 60_000, "Original guide")
+        val assigned = EpgProgram(0, 60_000, "Assigned guide")
+        val programs = mapOf("a" to listOf(original), spot to listOf(assigned))
+
+        val entries = homeRowEntries(listOf(copy), programs, 30_000, 0, true, "yours") { it }
+        assertEquals(assigned, entries.single().now)
+        val withoutAssignedGuide = homeRowEntries(listOf(copy), programs - spot, 30_000, 0, true, "yours") { it }
+        assertTrue(withoutAssignedGuide.isEmpty())
     }
 
     @Test

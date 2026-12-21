@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_dl_all">Vse</string>
+    <string name="mui_dl_settings">Nastavitve prenosov</string>
+    <string name="mui_dl_shared_hint">Skupno za vse profile · skriti ali s PIN-om zaklenjeni seznami predvajanja ostanejo skriti</string>
+    <string name="mui_dl_downloading">Prenašanje</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">כלי המדריך</string>
+    <string name="mui_guide_previous_day">היום הקודם במדריך</string>
+    <string name="mui_guide_next_day">היום הבא במדריך</string>
+    <string name="mui_guide_replay_unavailable">הערוץ הזה לא יכול להפעיל את זה שוב</string>
+    <string name="mui_shorter_recording">הקלטה קצרה יותר</string>
+    <string name="mui_longer_recording">הקלטה ארוכה יותר</string>
+</resources>

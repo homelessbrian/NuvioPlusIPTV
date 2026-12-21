@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Alat panduan</string>
+    <string name="mui_guide_previous_day">Hari panduan sebelumnya</string>
+    <string name="mui_guide_next_day">Hari panduan berikutnya</string>
+    <string name="mui_guide_replay_unavailable">Saluran ini tidak dapat memutar ulang acara itu</string>
+    <string name="mui_shorter_recording">Rekaman lebih pendek</string>
+    <string name="mui_longer_recording">Rekaman lebih panjang</string>
+</resources>

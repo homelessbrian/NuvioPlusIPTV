@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msp_tab_replays">Visszajátszások</string>
+    <string name="msp_tab_info">Infó</string>
+    <string name="msp_in_the_table" formatted="true">%1$s · %2$s a tabellán</string>
+    <string name="msp_auto_switch">Automatikus váltás</string>
+    <string name="msp_auto_switch_on">Automatikus váltás be</string>
+    <string name="msp_recording_set">Felvétel beállítva</string>
+    <string name="msp_score_alerts">Eredményértesítők</string>
+    <string name="msp_score_alerts_on">Eredményértesítők be</string>
+    <string name="msp_pinned">Kitűzve</string>
+    <string name="msp_follow_team" formatted="true">%1$s követése</string>
+    <string name="msp_following_team" formatted="true">Követed: %1$s</string>
+    <string name="msp_sort_title">A meccs csatornái</string>
+    <string name="msp_sort_hint">Tedd őket a saját sorrendedbe, vagy ellenőrizd újra</string>
+    <string name="msp_channel_order">Csatornasorrend</string>
+    <string name="msp_channel_order_hint">Mely listák, kiegészítők és minőségek legyenek elöl</string>
+    <string name="msp_recheck_hint">Újra ellenőrzi, hogy minden csatorna működik</string>
+    <string name="msp_best_first">legjobbak elöl</string>
+    <string name="msp_your_order">saját sorrend</string>
+    <string name="msp_sort_recheck">Rendezés · Újraellenőrzés</string>
+    <string name="msp_watch_it_again">Újranézés</string>
+    <string name="msp_full_replay">Teljes meccs</string>
+    <string name="msp_catchup_from" formatted="true">%1$s visszanézés</string>
+    <string name="msp_condensed">Sűrített meccs</string>
+    <string name="msp_recap">Összefoglaló</string>
+    <string name="msp_highlights">Legjobb pillanatok</string>
+    <string name="msp_your_recording">Saját felvételed</string>
+    <string name="msp_recorded_on" formatted="true">Felvéve: %1$s</string>
+    <string name="msp_tag_full">TELJES</string>
+    <string name="msp_tag_condensed">SŰRÍTETT</string>
+    <string name="msp_tag_recap">ÖSSZEFOGLALÓ</string>
+    <string name="msp_tag_highlights">PILLANATOK</string>
+    <string name="msp_tag_play">KLIP</string>
+    <string name="msp_tag_recorded">FELVÉVE</string>
+    <string name="msp_no_replays">A listáidban nincs mit újranézni. A Nuvio Live Sports kiegészítőben sok meccs visszajátszása megvan.</string>
+    <string name="msp_get_nuvio_sports">Nuvio Live Sports beszerzése</string>
+    <string name="msp_whats_happened">Mi történt</string>
+    <string name="msp_goal">Gól</string>
+    <string name="msp_stats">Statisztika</string>
+    <string name="msp_last_meeting" formatted="true">Legutóbbi meccs: %1$s</string>
+    <string name="msp_full_table">Teljes tabella</string>
+    <string name="msp_table_shaded">A meccs két csapata kiemelve</string>
+    <string name="msp_table_hint">Le a teljes tabelláért · a két csapat kiemelve</string>
+    <string name="msp_kickoff">Kezdőrúgás</string>
+    <string name="msp_starts">Kezdés</string>
+    <string name="msp_stadium">Stadion</string>
+    <string name="msp_referee">Játékvezető</string>
+    <string name="msp_attendance">Nézőszám</string>
+    <string name="msp_weather">Időjárás</string>
+    <string name="msp_on_tv">A tévében</string>
+    <string name="msp_round">Forduló</string>
+    <string name="msp_sports_settings">Sport beállításai</string>
+    <string name="msp_now" formatted="true">Most: %1$s</string>
+    <string name="msp_next_at" formatted="true">Utána: %1$s, %2$s</string>
+    <string name="msp_not_in_playlists">Nincs a listáidban · OK a csatorna kiválasztásához</string>
+    <string name="msp_no_guide">Nincs műsor ehhez a csatornához</string>
+    <string name="msp_ok_play_here">OK itt játssza · újra OK a teljes képernyőhöz</string>
+    <string name="msp_ok_full_screen">OK teljes képernyő</string>
+    <string name="msp_hold_ok_networks">OK nyomva tartva: más példányok · csatorna választása · automatikus</string>
+    <string name="msp_other_copies">Más példányok</string>
+    <string name="msp_back_to_automatic">Vissza automatikusra</string>
+    <string name="msp_on_channel" formatted="true">Itt: %1$s</string>
+    <string name="msp_league_table" formatted="true">Tabella: %1$s</string>
+    <string name="msp_your_teams_live_today">Élő és mai</string>
+</resources>

@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">"無法開啟此影片以生成預覽圖"</string>
     <string name="iptv_thumbs_msg_catchup_stream">"此回看流不生成預覽圖"</string>
     <string name="iptv_thumbs_msg_one_decoder">"無縮圖：這台電視需要用它唯一的影片解碼器播放影片"</string>
+    <string name="iptv_thumbs_msg_4k_off">設定中已關閉 4K 縮圖</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">為保持播放流暢已暫停進度縮圖（記憶體不足）</string>
+    <string name="iptv_thumbs_msg_youtube">YouTube 影片沒有縮圖</string>
 </resources>

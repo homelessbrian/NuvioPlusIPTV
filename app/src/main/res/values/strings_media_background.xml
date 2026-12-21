@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_music_background_play">Background play</string>
+    <string name="media_music_background_play_hint">Keep music playing when you leave Nuvio for the home screen.</string>
+</resources>

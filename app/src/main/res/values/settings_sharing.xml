@@ -20,8 +20,8 @@
     <string name="sharing_this_profile">This profile</string>
     <string name="sharing_kept_on_device">Kept on this TV</string>
     <string name="sharing_sync_devices">Sync to other devices</string>
-    <string name="sharing_sync_performance_note">Off unless you turn it on: it can affect speed, memory, storage or what this TV can play.</string>
-    <string name="sharing_sync_note">Send this setting to the same profile on your other TVs and phones.</string>
+    <string name="sharing_sync_performance_note">Turning this on shares the current value with your other devices. It may affect playback or performance.</string>
+    <string name="sharing_sync_note">This switch syncs across devices. Turn it on to share the current value from this device.</string>
     <string name="sharing_sync_follows_part">Follows the %1$s switch until you change it here.</string>
     <string name="sharing_search">Search settings</string>
     <string name="sharing_search_summary">Find a setting by name.</string>
@@ -677,6 +677,7 @@
     <string name="sharing_f_live_sports_leaguenetworkchannels">League network channels</string>
     <string name="sharing_f_live_sports_networkchannels">Network channel choices</string>
     <string name="sharing_f_live_sports_onlyonmychannels">Only games on my channels</string>
+    <string name="sharing_f_live_sports_includehiddengroups">Include Hidden Groups</string>
     <string name="sharing_f_live_sports_pinnedscores">Pinned scores</string>
     <string name="sharing_f_live_sports_preferredgroups">Preferred channel groups</string>
     <string name="sharing_f_live_sports_leaguechannels">Preferred league channels</string>
@@ -699,4 +700,25 @@
         <item quantity="one">%d setting</item>
         <item quantity="other">%d settings</item>
     </plurals>
+<string name="sharing_err_dest_removed">A destination profile was removed. Choose the destinations again.</string>
+<string name="sharing_err_profile_changed_review">A profile changed. Review the copy again.</string>
+<string name="sharing_err_dest_profile_removed">A destination profile was removed.</string>
+<string name="sharing_err_playback_backup_restore">Playback settings backup could not be restored. Check its settings.</string>
+    <string name="sharing_group_all">All settings in this group</string>
+    <string name="sharing_group_all_note">Changes every setting in this group at once. Settings kept on this TV aren\'t changed.</string>
+    <string name="sharing_value_mixed">Mixed</string>
+    <string name="sharing_sec_playlists">Playlists</string>
+    <string name="sharing_sec_backup_channels">Backup channels</string>
+    <string name="sharing_sec_channel_list_look">Channel list look</string>
+    <string name="sharing_sec_play_bar">Play bar &amp; Quick Channels</string>
+    <string name="sharing_sec_search">Search</string>
+    <string name="sharing_sec_start_up">Start-up &amp; switching channels</string>
+    <string name="sharing_sec_tv_home_screen">TV home screen</string>
+    <string name="sharing_sec_audio_output">Audio output</string>
+    <string name="sharing_sec_video_hdr">Video &amp; HDR</string>
+    <string name="sharing_sec_sources_autoplay">Sources, autoplay &amp; next episode</string>
+    <string name="sharing_sec_subtitle_look">Subtitle look</string>
+    <string name="sharing_f_live_search_start_guide">Search tab from the guide</string>
+    <string name="sharing_f_live_search_start_ondemand">Search tab from On Demand</string>
+    <string name="sharing_f_live_search_everything_catalog">Everything includes movies &amp; shows</string>
 </resources>

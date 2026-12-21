@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">Musik</string>
+    <string name="dl_music_singles">Einzelne Songs</string>
+    <string name="dl_music_album">Album</string>
+    <string name="dl_music_songs_label">Songs</string>
+    <string name="dl_music_saved_of">%1$d von %2$d Songs gespeichert</string>
+    <string name="dl_music_download_rest">Rest herunterladen (%d)</string>
+    <string name="dl_music_shuffle">Zufallswiedergabe</string>
+    <string name="dl_music_downloading">Songs werden geladen · %d</string>
+    <string name="dl_music_hint">Graue Songs sind noch nicht gespeichert · OK auf einem grauen lädt ihn herunter · OK auf einem Song halten für mehr</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%d Song</item>
+        <item quantity="other">%d Songs</item>
+    </plurals>
+</resources>

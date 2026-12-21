@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Härnäst</string>
+    <string name="mpb_go_live">Gå till live</string>
+    <string name="mpb_play">Spela</string>
+    <string name="mpb_pause">Pausa</string>
+    <string name="mpb_game">Match</string>
+    <string name="mpb_pin">Fäst resultat</string>
+    <string name="mpb_remind">Påminn mig</string>
+    <string name="mpb_backups">Reserver</string>
+    <string name="mpb_multiview">Multivy</string>
+    <string name="mpb_more">Mer</string>
+    <string name="mpb_down_for_quick_channels">Ned för Snabbkanaler</string>
+    <string name="mpb_behind_live" formatted="true">%1$s efter live</string>
+    <string name="mpb_seek_hint">Vänster / Höger för att flytta · OK för att hoppa · Tillbaka för att stanna</string>
+    <string name="mpb_live">Live</string>
+    <string name="mpb_up_to_seek">Upp för att spola</string>
+    <string name="mpb_paused">Pausad</string>
+    <string name="mpb_channels">Kanaler</string>
+    <string name="mpb_tv_guide">TV-guide</string>
+    <string name="mpb_favorite">Favorit</string>
+    <string name="mpb_audio">Ljud</string>
+    <string name="mpb_record">Spela in</string>
+    <string name="mpb_recording">Spelar in</string>
+    <string name="mpb_audio_sync">Ljudsynkronisering</string>
+    <string name="mpb_auto">Automatiskt</string>
+    <string name="mpb_bar_darkness">Fältets mörkhet</string>
+    <string name="mpb_clear">Rensa</string>
+    <string name="mpb_earlier">Tidigare</string>
+    <string name="mpb_favorite_saved">Bland favoriter</string>
+    <string name="mpb_find_in_nuvio">Sök i Nuvio</string>
+    <string name="mpb_hide_channel">Dölj kanal</string>
+    <string name="mpb_info_bar_stays">Infofältet visas i</string>
+    <string name="mpb_later">Senare</string>
+    <string name="mpb_min_left" formatted="true">%1$d min kvar</string>
+    <string name="mpb_no_channels">Inga kanaler här än</string>
+    <string name="mpb_off">Av</string>
+    <string name="mpb_on">På</string>
+    <string name="mpb_on_now">Nu</string>
+    <string name="mpb_play_bar">Uppspelningsfält</string>
+    <string name="mpb_play_bar_layout">Fältets layout</string>
+    <string name="mpb_playing">Spelas</string>
+    <string name="mpb_previous">Föregående</string>
+    <string name="mpb_quality">Kvalitet</string>
+    <string name="mpb_quick_channels">Snabbkanaler</string>
+    <string name="mpb_record_until">Spela in till</string>
+    <string name="mpb_reload">Ladda om</string>
+    <string name="mpb_screen_size">Bildstorlek</string>
+    <string name="mpb_settings">Inställningar</string>
+    <string name="mpb_sleep_timer">Insomningstimer</string>
+    <string name="mpb_stop_recording">Stoppa inspelning</string>
+    <string name="mpb_stream_info">Strömningsinfo</string>
+    <string name="mpb_subtitle_style">Undertextstil</string>
+    <string name="mpb_subtitles">Undertexter</string>
+    <string name="mpb_this_channel">Den här kanalen</string>
+</resources>

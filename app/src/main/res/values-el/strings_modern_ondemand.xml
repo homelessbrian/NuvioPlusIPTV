@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Ρυθμίσεις κατ\' απαίτηση</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s τίτλος</item>
+        <item quantity="other">%1$s τίτλοι</item>
+    </plurals>
+    <string name="mui_od_playing_from">Αναπαραγωγή από</string>
+    <string name="mui_od_copies">Αντίγραφα: %1$d</string>
+    <string name="mui_od_hold_download">Κρατήστε πατημένο το OK σε ένα επεισόδιο για λήψη</string>
+</resources>

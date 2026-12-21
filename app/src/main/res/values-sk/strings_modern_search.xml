@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="muisearch_everything">Všetko</string>
+    <string name="muisearch_settings_title">Nastavenia vyhľadávania</string>
+    <string name="muisearch_opens_guide">Vyhľadávanie z programu sa otvorí na</string>
+    <string name="muisearch_opens_on_demand">Vyhľadávanie z Na požiadanie sa otvorí na</string>
+    <string name="muisearch_include_catalog">Zahrnúť filmy a seriály</string>
+    <string name="muisearch_results_look">Vzhľad výsledkov živej TV</string>
+    <string name="muisearch_results">Výsledky</string>
+</resources>

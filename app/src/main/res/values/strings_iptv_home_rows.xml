@@ -130,4 +130,6 @@
     <string name="home_rows_recordings_title">Recordings</string>
     <string name="home_rows_pick_recordings_hint">Shows you\'ve recorded from Live TV, newest first</string>
     <string name="home_rows_options_saved_subtitle">Saved row</string>
+    <string name="home_rows_sports_live_title">Live Now in Sports</string>
+    <string name="home_rows_started_at">Started %1$s</string>
 </resources>

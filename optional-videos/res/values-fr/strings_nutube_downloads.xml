@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Télécharger</string>
+    <string name="nutube_downloaded">Téléchargé</string>
+    <string name="nutube_dl_where_shown">Enregistré dans Téléchargements › Vidéos</string>
+    <string name="nutube_dl_saved">Enregistré dans Téléchargements</string>
+    <string name="nutube_dl_in_progress">Téléchargement…</string>
+    <string name="nutube_dl_finding">Recherche des qualités…</string>
+    <string name="nutube_dl_save_to">Enregistrer dans</string>
+    <string name="nutube_dl_save_videos_to">Enregistrer les vidéos YouTube dans</string>
+    <string name="nutube_dl_save_videos_hint">Où vont les téléchargements NuTube. Sans dossier dédié, ils rejoignent vos autres téléchargements.</string>
+    <string name="nutube_dl_same_as_downloads">Comme les autres téléchargements</string>
+    <string name="nutube_dl_same_as_downloads_in">Comme les autres téléchargements (%1$s)</string>
+    <string name="nutube_dl_own_folder">Un dossier dédié</string>
+    <string name="nutube_dl_downloads">Téléchargements</string>
+    <string name="nutube_dl_not_chosen">Pas encore choisi</string>
+    <string name="nutube_dl_save_downloads_to">Enregistrer les téléchargements dans</string>
+    <string name="nutube_dl_videos">Vidéos</string>
+    <string name="nutube_dl_none_saved">Aucune vidéo téléchargée. Utilisez Télécharger dans le lecteur NuTube.</string>
+    <string name="nutube_dl_watched">Vu à %1$d %%</string>
+    <string name="nutube_dl_resume">Reprendre</string>
+    <string name="nutube_dl_play_from_start">Lire depuis le début</string>
+    <string name="nutube_dl_open_channel">Ouvrir la chaîne</string>
+    <string name="nutube_dl_err_expired">Le lien de téléchargement de cette vidéo a expiré. Ouvrez-la dans NuTube et choisissez à nouveau Télécharger.</string>
+    <string name="nutube_dl_err_sound">Cette vidéo n\'a pas de fichier son à enregistrer.</string>
+    <string name="nutube_dl_err_live">Les directs ne peuvent pas être téléchargés.</string>
+    <string name="nutube_dl_err_none">Cette vidéo ne peut pas être téléchargée.</string>
+</resources>

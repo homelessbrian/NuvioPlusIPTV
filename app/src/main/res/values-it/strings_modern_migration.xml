@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_move_to_top">Sposta in cima</string>
+    <string name="mui_move_to_bottom">Sposta in fondo</string>
+    <string name="mui_checklist_keys">Sinistra: nessuno · Destra: tutti · Indietro: salva</string>
+    <string name="mui_cups">Coppe</string>
+    <string name="mui_highlights_recaps">Highlights e riepiloghi</string>
+    <string name="mui_league_hold_ok">Tieni premuto OK su un campionato per le opzioni</string>
+    <string name="mui_where_to_watch">Dove guardarlo</string>
+    <string name="mui_trailers_highlights">Trailer e highlights</string>
+    <string name="mui_no_ufc_events">Ancora nessun evento UFC.</string>
+    <string name="mui_no_video_event">Ancora nessun video per questo evento</string>
+    <string name="mui_none_of_channels">Nessuno dei tuoi canali lo trasmette ancora</string>
+    <string name="mui_top_bar">Barra superiore</string>
+    <string name="mui_top_bar_hint">OK aggiunge o toglie un pulsante dalla barra. Tieni premuto OK su uno sport nella barra per spostarlo.</string>
+    <string name="mui_remove_sport">Rimuovi sport</string>
+    <string name="mui_remove_sport_hint">Toglilo dalla barra superiore. Riportalo con il pulsante Sport.</string>
+    <string name="mui_remove_from_top_bar">Rimuovi dalla barra superiore</string>
+    <string name="mui_unpin_league">Sblocca %1$s</string>
+    <string name="mui_stop_following_league">Smetti di seguire %1$s</string>
+    <string name="mui_pin_league">Fissa %1$s</string>
+    <string name="mui_league_off_hint">La toglie da I miei sport e Classifiche</string>
+    <string name="mui_league_on_hint">La mostra in I miei sport e Classifiche</string>
+    <string name="mui_league_from_team">%1$s deriva da una squadra che segui</string>
+    <string name="mui_unfollow_team_hint">Smetti di seguire la squadra per toglierla</string>
+    <string name="mui_no_league_matches">Nessuna partita di %1$s</string>
+    <string name="mui_league_unpinned">%1$s sbloccato</string>
+    <string name="mui_league_pinned">%1$s fissato</string>
+    <string name="mui_league_removed">%1$s rimosso</string>
+</resources>

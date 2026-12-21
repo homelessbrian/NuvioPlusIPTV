@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">শেষ চ্যানেল</string>
+    <string name="mpb_all_live_settings">সব লাইভ টিভি সেটিংস</string>
+    <string name="mpb_hide_confirm_title">%1$s লুকাবেন?</string>
+    <string name="mpb_hide_confirm_body">এটি গাইড ও আপনার চ্যানেল তালিকা থেকে সরে যাবে, আর পরের চ্যানেল চলতে শুরু করবে। ফিরিয়ে আনতে যেকোনো চ্যানেলে OK চেপে ধরে দৃশ্যমানতা পরিচালনা বেছে নিন।</string>
+    <string name="mpb_keep_it">রেখে দিন</string>
+    <string name="mui_new_group_first_channel">“%1$s” এতে প্রথম চ্যানেল হবে।</string>
+    <string name="mui_schedule_hint">একটি সময় বাছুন, একবার বা বারবার</string>
+    <string name="mui_copy_several_hint">গ্রুপ বাছুন, তারপর চ্যানেলগুলোতে টিক দিন</string>
+</resources>

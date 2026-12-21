@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_tools">Műsorújság eszközei</string>
+    <string name="mui_guide_previous_day">Előző nap a műsorújságban</string>
+    <string name="mui_guide_next_day">Következő nap a műsorújságban</string>
+    <string name="mui_guide_replay_unavailable">Ez a csatorna nem tudja visszajátszani</string>
+    <string name="mui_shorter_recording">Rövidebb felvétel</string>
+    <string name="mui_longer_recording">Hosszabb felvétel</string>
+</resources>

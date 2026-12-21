@@ -30,10 +30,11 @@ internal data class SportsRowQuality(
     /** The frame rate badge ("25fps", "30fps", "50fps", "60fps") whenever the rate is known. */
     val rateBadge: String?
         get() = frameRate.takeIf { it >= 10f && it <= 240f }?.let { "${it.roundToInt()}fps" }
-
-    /** How it ranks for the BEST tag: bigger picture first, then smoother motion. */
-    val rank: Int get() = height * 1000 + frameRate.roundToInt()
 }
+
+// Keep full precision for ordering. Two different rates can have the same rounded badge.
+internal val sportsQualityOrder = compareByDescending<SportsRowQuality?> { it?.height ?: 0 }
+    .thenByDescending { it?.frameRate ?: 0f }
 
 internal fun sportsRowQuality(match: ChannelMatch, probe: SportsProbeResult?): SportsRowQuality? {
     val advertised = reportedSportsQuality(match.channel.name)

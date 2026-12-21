@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dl_music_tab">সঙ্গীত</string>
+    <string name="dl_music_singles">একক গান</string>
+    <string name="dl_music_album">অ্যালবাম</string>
+    <string name="dl_music_songs_label">গান</string>
+    <string name="dl_music_saved_of">%2$d টির মধ্যে %1$d টি গান সংরক্ষিত</string>
+    <string name="dl_music_download_rest">বাকিগুলো ডাউনলোড করুন (%d)</string>
+    <string name="dl_music_shuffle">এলোমেলো</string>
+    <string name="dl_music_downloading">গান ডাউনলোড হচ্ছে · %d</string>
+    <string name="dl_music_hint">ধূসর গানগুলো এখনো সংরক্ষিত নয় · ধূসর গানে OK চাপলে ডাউনলোড হয় · আরও বিকল্পের জন্য গানে OK ধরে রাখুন</string>
+    <plurals name="dl_music_song_count">
+        <item quantity="one">%dটি গান</item>
+        <item quantity="other">%dটি গান</item>
+    </plurals>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mfo_pick_your_teams">チームを選ぶ</string>
+    <string name="mfo_follow_hint">フォローしたチームとリーグがマイスポーツとカレンダーに表示されます。</string>
+    <string name="mfo_list_hint">オンのリーグはスポーツに表示されます。OKを長押しすると移動できます。</string>
+    <string name="mfo_follow_every_game">すべての試合をフォロー</string>
+    <string name="mfo_following_every_game">すべての試合をフォロー中</string>
+    <string name="mfo_loading_teams">チームを読み込み中…</string>
+    <string name="mfo_no_teams">ここで選べるチームはありません。代わりにすべての試合をフォローしてください。</string>
+    <string name="mfo_nothing_yet">まだ何もフォローしていません。左でスポーツを選び、リーグとチームを選んでください。</string>
+    <string name="mfo_teams_n" formatted="true">チーム · %1$d</string>
+    <string name="mfo_leagues_n" formatted="true">リーグ · %1$d</string>
+    <string name="mfo_names_n" formatted="true">名前 · %1$d</string>
+    <string name="mfo_ok_unfollows">OKでフォロー解除</string>
+    <string name="mfo_suggested">フォロー中のリーグからのおすすめ</string>
+    <string name="mfo_order_in_sports">スポーツでの並び順</string>
+    <string name="mfo_move_up">上へ移動</string>
+    <string name="mfo_move_down">下へ移動</string>
+    <string name="mfo_edit_league_list">リーグ一覧を編集</string>
+    <string name="mfo_following">フォロー中</string>
+    <string name="mfo_on_of" formatted="true">%2$d 件中 %1$d 件オン</string>
+    <string name="mfo_turn_all_on">すべてオンにする</string>
+    <string name="mfo_turn_all_off">すべてオフにする</string>
+    <string name="mfo_from_your_guide">番組表から</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mmv_playing_in_pane">قيد التشغيل في الجزء %1$d</string>
+    <string name="mmv_game_playing_in_pane">قيد التشغيل في الجزء %1$d</string>
+    <string name="mmv_best_stream">الأفضل: %1$s</string>
+    <string name="mmv_best_streams">الأفضل: %1$s · البثوث: %2$d</string>
+    <string name="mmv_no_channel">لا توجد قناة مطابقة</string>
+</resources>

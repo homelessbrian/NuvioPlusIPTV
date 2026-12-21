@@ -11,4 +11,9 @@
     <string name="iptv_addon_pick_added">"נוסף"</string>
     <string name="iptv_addon_guide_matching_on">"התאמת מדריך: פועל"</string>
     <string name="iptv_addon_guide_matching_off">"התאמת מדריך: כבוי"</string>
+    <string name="iptv_addon_link_damaged">פרטי התוסף של הערוץ הזה פגומים. עדכנו את רשימת ההשמעה.</string>
+    <string name="iptv_addon_link_no_link">אין כרגע קישור ל-%1$s. נסו שוב מאוחר יותר או בחרו ערוץ אחר.</string>
+    <string name="iptv_addon_link_no_longer_offers">התוסף כבר לא מציע את \"%1$s\". ייתכן שהוא השתנה או הוסר.</string>
+    <string name="iptv_addon_link_unreachable_local">לא ניתן היה להגיע לתוסף של %1$s. אם זו אפליקציה בטלוויזיה הזו (כמו CNCVerse Bridge), פתחו אותה ונסו שוב.</string>
+    <string name="iptv_addon_link_unreachable_remote">התוסף של %1$s לא ענה. אם זו אפליקציה בטלוויזיה הזו (כמו CNCVerse Bridge), ודאו שהיא פועלת, ואז נסו שוב.</string>
 </resources>

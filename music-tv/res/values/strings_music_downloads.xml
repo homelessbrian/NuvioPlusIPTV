@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music downloads saved as files (Music › Local, Save songs to). -->
+<resources>
+    <string name="music_dl_save_songs_to">Save songs to</string>
+    <string name="music_dl_save_songs_hint">Where downloaded songs go. Unless you pick a folder of their own, they go with your other downloads.</string>
+    <string name="music_dl_downloaded">Downloaded</string>
+    <string name="music_dl_downloading_pct">Downloading %1$d%%</string>
+    <string name="music_dl_on_this_tv">On this TV</string>
+    <string name="music_dl_remove_album">Removes the %1$d downloaded songs of %2$s.</string>
+    <string name="music_dl_local_subtitle">Songs you downloaded, and music on this TV and USB drives</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+</resources>

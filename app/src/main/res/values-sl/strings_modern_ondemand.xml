@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_od_settings">Nastavitve vsebin na zahtevo</string>
+    <plurals name="mui_od_titles">
+        <item quantity="one">%1$s naslov</item>
+        <item quantity="two">%1$s naslova</item>
+        <item quantity="few">%1$s naslovi</item>
+        <item quantity="other">%1$s naslovov</item>
+    </plurals>
+    <string name="mui_od_playing_from">Predvajanje iz</string>
+    <string name="mui_od_copies">Kopije: %1$d</string>
+    <string name="mui_od_hold_download">Držite OK na epizodi za prenos</string>
+</resources>

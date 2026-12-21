@@ -7,6 +7,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -35,6 +36,9 @@ internal class AdaptiveLiveBuffer(
     private val session = AdaptiveLiveBufferSession()
     private val backupWatchdog = AdaptiveLiveBackupWatchdog()
     private val loading = AdaptiveLiveLoadingState()
+    var paneBytes: Int
+        get() = loading.paneBytes
+        set(value) { loading.paneBytes = value }
     private var player: ExoPlayer? = null
     private var sampler: Job? = null
     private var capability: AdaptiveLiveAudioCapability? = null
@@ -57,6 +61,15 @@ internal class AdaptiveLiveBuffer(
         override fun onPlaybackStateChanged(state: Int) { refresh() }
         override fun onPlayWhenReadyChanged(ready: Boolean, reason: Int) { refresh() }
         override fun onAvailableCommandsChanged(commands: Player.Commands) { refresh() }
+        override fun onTracksChanged(tracks: Tracks) {
+            val p = player ?: return
+            // A live source can start with video and add audio later. Recheck immediately.
+            if (enabled && !supportsRate(p, clock.elapsedRealtime())) {
+                backupWatchdog.reset()
+                loading.liveSource = false
+                apply(session.suspend(p.playbackParameters.rate()))
+            }
+        }
     }
 
     fun attach(value: ExoPlayer) {
@@ -90,7 +103,9 @@ internal class AdaptiveLiveBuffer(
     }
 
     fun wrapLoadControl(delegate: LoadControl, byteLimit: Int): LoadControl =
-        AdaptiveLiveLoadControl(delegate, loading, byteLimit)
+        LowMemoryLoadControl(AdaptiveLiveLoadControl(delegate, loading, byteLimit)) {
+            loading.heapPressure = it
+        }
 
     fun wrapAudioSink(delegate: AudioSink, audioTrackPlaybackParameters: Boolean): AudioSink {
         val next = AdaptiveLiveAudioCapability(clock, audioTrackPlaybackParameters)
@@ -137,7 +152,7 @@ internal class AdaptiveLiveBuffer(
             }
         }
         val source = p.mediaItemCount == 1 && isRemoteLiveSource()
-        val supported = capability?.supportsPitchPreservingRate(now) == true
+        val supported = supportsRate(p, now)
         loading.liveSource = source && supported
         val eligible = enabled && foreground && source && supported && p.isPlaying
         if (!eligible) {
@@ -147,8 +162,18 @@ internal class AdaptiveLiveBuffer(
         }
         val bufferedMs = if (p.currentPosition >= 0) p.totalBufferedDuration else -1
         val current = p.playbackParameters.rate()
-        apply(session.sample(current, true, bufferedMs, now))
-        if (backupWatchdog.sample(bufferedMs, now, session.ownsFloor(current))) onExhaustedBuffer()
+        val heapPressure = loading.heapPressure
+        apply(session.sample(current, true, bufferedMs, now, heapPressure))
+        if (heapPressure) backupWatchdog.reset()
+        else if (backupWatchdog.sample(bufferedMs, now, session.ownsFloor(current))) onExhaustedBuffer()
+    }
+
+    private fun supportsRate(p: ExoPlayer, nowMs: Long): Boolean {
+        if (capability?.supportsPitchPreservingRate(nowMs) == true) return true
+        if (!p.isCommandAvailable(Player.COMMAND_GET_TRACKS)) return false
+        val tracks = p.currentTracks
+        // ExoPlayer can adjust its video clock when no audio renderer is selected.
+        return tracks.isTypeSelected(C.TRACK_TYPE_VIDEO) && !tracks.isTypeSelected(C.TRACK_TYPE_AUDIO)
     }
 
     private fun apply(value: AdaptiveLiveRate?) {
@@ -166,6 +191,8 @@ internal class AdaptiveLiveBuffer(
 internal class AdaptiveLiveLoadingState {
     @Volatile var enabled = false
     @Volatile var liveSource = false
+    @Volatile var heapPressure = false
+    @Volatile var paneBytes = 0
     @Volatile private var generation = 0L
     @Volatile private var cap: AdaptiveLiveByteCap? = null
 
@@ -208,9 +235,16 @@ internal class AdaptiveLiveLoadControl(
     override fun retainBackBufferFromKeyframe(playerId: PlayerId): Boolean = delegate.retainBackBufferFromKeyframe(playerId)
     override fun shouldContinuePreloading(timeline: Timeline, id: MediaSource.MediaPeriodId, bufferedUs: Long): Boolean =
         delegate.shouldContinuePreloading(timeline, id, bufferedUs)
-    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean =
-        delegate.shouldStartPlayback(parameters) ||
+    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean {
+        val paneBytes = state.paneBytes
+        if (paneBytes > 0) {
+            val startUs = if (parameters.rebuffering) 2_000_000L else 1_000_000L
+            return parameters.bufferedDurationUs >= startUs ||
+                (parameters.bufferedDurationUs > 0 && delegate.allocator.totalBytesAllocated >= paneBytes)
+        }
+        return delegate.shouldStartPlayback(parameters) ||
             (isAdaptiveLive(parameters) && parameters.bufferedDurationUs > 0 && delegate.allocator.totalBytesAllocated >= byteLimit)
+    }
 
     @Suppress("DEPRECATION") override fun onPrepared() = delegate.onPrepared()
     @Suppress("DEPRECATION") override fun onStopped() = delegate.onStopped()
@@ -235,6 +269,14 @@ internal class AdaptiveLiveLoadControl(
             !parameters.timeline.getWindow(0, window).isPlaceholder
 
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
+        // Multi-view refills steadily to eight seconds. Keep already buffered video on
+        // entry, but stop fetching until the player is inside its share of the grid budget.
+        val paneBytes = state.paneBytes
+        if (paneBytes > 0) {
+            refilling = false
+            return parameters.bufferedDurationUs < 8_000_000L &&
+                (parameters.bufferedDurationUs < 500_000L || delegate.allocator.totalBytesAllocated < paneBytes)
+        }
         val generation = state.generation()
         val original = delegate.shouldContinueLoading(parameters)
         if (!isAdaptiveLive(parameters)) {

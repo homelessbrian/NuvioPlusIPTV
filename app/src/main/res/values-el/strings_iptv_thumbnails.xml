@@ -38,4 +38,7 @@
     <string name="iptv_thumbs_msg_open_failed">Αυτό το βίντεο δεν μπόρεσε να ανοίξει για μικρογραφίες</string>
     <string name="iptv_thumbs_msg_catchup_stream">Χωρίς μικρογραφίες για αυτή τη ροή επαναληπτικής προβολής</string>
     <string name="iptv_thumbs_msg_one_decoder">Χωρίς μικρογραφίες: αυτή η TV χρειάζεται τον μοναδικό της αποκωδικοποιητή βίντεο για το βίντεο</string>
+    <string name="iptv_thumbs_msg_4k_off">Οι μικρογραφίες 4K είναι απενεργοποιημένες στις ρυθμίσεις</string>
+    <string name="iptv_thumbs_notice_paused_low_memory">Οι μικρογραφίες αναζήτησης τέθηκαν σε παύση για ομαλή αναπαραγωγή (χαμηλή μνήμη)</string>
+    <string name="iptv_thumbs_msg_youtube">Δεν υπάρχουν μικρογραφίες για βίντεο YouTube</string>
 </resources>

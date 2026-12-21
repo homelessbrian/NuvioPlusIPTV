@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Último canal</string>
+    <string name="mpb_all_live_settings">Todas as definições de TV em direto</string>
+    <string name="mpb_hide_confirm_title">Ocultar %1$s?</string>
+    <string name="mpb_hide_confirm_body">Desaparece do guia e das suas listas de canais, e começa o canal seguinte. Para o recuperar, mantenha OK premido em qualquer canal e escolha Gerir visibilidade.</string>
+    <string name="mpb_keep_it">Manter</string>
+    <string name="mui_new_group_first_channel">“%1$s” será o primeiro canal.</string>
+    <string name="mui_schedule_hint">Escolha uma hora, uma vez ou a repetir</string>
+    <string name="mui_copy_several_hint">Escolha o grupo e depois marque os canais</string>
+</resources>

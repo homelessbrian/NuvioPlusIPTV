@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">الأغاني</string>
+    <string name="music_lib_albums">الألبومات</string>
+    <string name="music_lib_artists">الفنانون</string>
+    <string name="music_lib_playlist">قائمة تشغيل</string>
+    <string name="music_lib_recent">آخر نشاط</string>
+    <string name="music_lib_az">أ–ي</string>
+    <string name="music_lib_most">الأكثر تشغيلاً</string>
+    <string name="music_lib_show_list">عرض كقائمة</string>
+    <string name="music_lib_show_grid">عرض كشبكة</string>
+    <string name="music_lib_liked_where">YouTube Music + هذا التلفاز</string>
+    <string name="music_lib_offline">تعمل بدون إنترنت</string>
+    <string name="music_lib_history">السجل</string>
+    <string name="music_lib_history_sub">كل ما شغّلته مؤخرًا</string>
+    <string name="music_lib_empty">لا شيء هنا بعد. أعجب بالأغاني أو أنشئ قوائم تشغيل أو شغّل بعض الموسيقى لتظهر هنا.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">الكل</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">هذا التلفاز</string>
+    <string name="music_lib_download_all">تنزيل الكل</string>
+    <string name="music_lib_search">البحث في هذه القائمة</string>
+    <string name="music_lib_sort">ترتيب</string>
+    <string name="music_lib_sort_added">المضافة مؤخرًا</string>
+    <string name="music_lib_sort_title">العنوان أ–ي</string>
+    <string name="music_lib_sort_artist">الفنان أ–ي</string>
+    <string name="music_lib_sorted_by">مرتبة حسب %s</string>
+    <string name="music_lib_no_match">لا توجد أغانٍ مطابقة</string>
+    <string name="music_lib_open">فتح</string>
+    <string name="music_lib_finding">جارٍ البحث عن الأغاني…</string>
+    <string name="music_lib_downloading_n">جارٍ تنزيل %d أغنية</string>
+    <string name="music_lib_none_found">لم يُعثر على أغانٍ</string>
+</resources>

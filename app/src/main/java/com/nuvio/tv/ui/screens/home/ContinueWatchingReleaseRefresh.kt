@@ -2,11 +2,30 @@ package com.nuvio.tv.ui.screens.home
 
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
+import com.nuvio.tv.data.local.CachedNextUpItem
+import java.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+
+// The persisted epoch may come from a previous timezone or from the old UTC date-only rule.
+// Rebuild all derived fields together before either the initial render or an overlay can use them.
+internal fun CachedNextUpItem.withCurrentRelease(clock: Clock = Clock.systemDefaultZone()): CachedNextUpItem {
+    val at = parseEpisodeReleaseInstant(released, clock.zone)?.toEpochMilli() ?: releaseTimestamp ?: return this
+    val now = clock.millis()
+    val aired = now >= at
+    val alert = aired && at > lastWatched && now - at < 60L * 24 * 60 * 60 * 1000
+    return copy(
+        hasAired = aired,
+        airDateLabel = if (aired) null else airDateLabel,
+        releaseTimestamp = at,
+        sortTimestamp = if (alert) at else lastWatched,
+        isReleaseAlert = alert,
+        isNewSeasonRelease = alert && seedSeason != null && season != seedSeason
+    )
+}
 
 /**
  * The longest single wait for a release. Delays stop while the device sleeps, so waiting in steps

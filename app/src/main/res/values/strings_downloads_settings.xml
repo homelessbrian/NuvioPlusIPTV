@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_title">Downloads</string>
+    <string name="dls_subtitle">Where every download is saved, and its quality</string>
+    <string name="dls_where">Where they save</string>
+    <string name="dls_movies">Movies &amp; TV</string>
+    <string name="dls_movies_hint">On Demand, add-ons and debrid</string>
+    <string name="dls_videos">NuTube videos</string>
+    <string name="dls_videos_hint">Same as Movies &amp; TV unless you pick a folder</string>
+    <string name="dls_music_hint">Albums get their own folder: Artist - Album</string>
+    <string name="dls_not_chosen">Not chosen yet</string>
+    <string name="dls_quality">Quality</string>
+    <string name="dls_video_quality">NuTube video quality</string>
+    <string name="dls_video_quality_hint">Ask each time shows the sizes before saving</string>
+    <string name="dls_ask">Ask each time</string>
+    <string name="dls_up_to">Up to %dp</string>
+    <string name="dls_song_quality">Song quality</string>
+    <string name="dls_song_quality_hint">Higher uses more space · for new downloads</string>
+    <string name="dls_song_low">Low · about 96 kbps</string>
+    <string name="dls_song_medium">Medium · about 192 kbps</string>
+    <string name="dls_song_high">High · best available</string>
+    <string name="dls_backup">Backup</string>
+    <string name="dls_drive">Google Drive</string>
+    <string name="dls_drive_hint">Upload downloaded songs from Music › Local</string>
+</resources>

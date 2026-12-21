@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_last_channel">Предыдущий канал</string>
+    <string name="mpb_all_live_settings">Все настройки ТВ в прямом эфире</string>
+    <string name="mpb_hide_confirm_title">Скрыть %1$s?</string>
+    <string name="mpb_hide_confirm_body">Канал исчезнет из телегида и списков каналов, и начнётся следующий канал. Чтобы вернуть его, удерживайте OK на любом канале и выберите «Управление видимостью».</string>
+    <string name="mpb_keep_it">Оставить</string>
+    <string name="mui_new_group_first_channel">«%1$s» станет первым каналом в ней.</string>
+    <string name="mui_schedule_hint">Выберите время, один раз или с повтором</string>
+    <string name="mui_copy_several_hint">Выберите группу, затем отметьте каналы</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mpb_up_next">Toliau</string>
+    <string name="mpb_go_live">Į tiesioginę</string>
+    <string name="mpb_play">Leisti</string>
+    <string name="mpb_pause">Pristabdyti</string>
+    <string name="mpb_game">Rungtynės</string>
+    <string name="mpb_pin">Prisegti rezultatą</string>
+    <string name="mpb_remind">Priminti</string>
+    <string name="mpb_backups">Atsarginiai</string>
+    <string name="mpb_multiview">Kelių vaizdų režimas</string>
+    <string name="mpb_more">Daugiau</string>
+    <string name="mpb_down_for_quick_channels">Žemyn – Greitieji kanalai</string>
+    <string name="mpb_behind_live" formatted="true">%1$s atsilieka nuo tiesioginės</string>
+    <string name="mpb_seek_hint">Kairėn / Dešinėn – perkelti · OK – peršokti · Atgal – likti</string>
+    <string name="mpb_live">Tiesiogiai</string>
+    <string name="mpb_up_to_seek">Aukštyn – prasukti</string>
+    <string name="mpb_paused">Pristabdyta</string>
+    <string name="mpb_channels">Kanalai</string>
+    <string name="mpb_tv_guide">TV programa</string>
+    <string name="mpb_favorite">Mėgstamas</string>
+    <string name="mpb_audio">Garsas</string>
+    <string name="mpb_record">Įrašyti</string>
+    <string name="mpb_recording">Įrašoma</string>
+    <string name="mpb_audio_sync">Garso sinchronizavimas</string>
+    <string name="mpb_auto">Automatiškai</string>
+    <string name="mpb_bar_darkness">Juostos tamsumas</string>
+    <string name="mpb_clear">Išvalyti</string>
+    <string name="mpb_earlier">Anksčiau</string>
+    <string name="mpb_favorite_saved">Mėgstamuose</string>
+    <string name="mpb_find_in_nuvio">Ieškoti Nuvio</string>
+    <string name="mpb_hide_channel">Slėpti kanalą</string>
+    <string name="mpb_info_bar_stays">Informacijos juosta rodoma</string>
+    <string name="mpb_later">Vėliau</string>
+    <string name="mpb_min_left" formatted="true">Liko %1$d min</string>
+    <string name="mpb_no_channels">Čia dar nėra kanalų</string>
+    <string name="mpb_off">Išj.</string>
+    <string name="mpb_on">Įj.</string>
+    <string name="mpb_on_now">Dabar</string>
+    <string name="mpb_play_bar">Grojimo juosta</string>
+    <string name="mpb_play_bar_layout">Juostos išdėstymas</string>
+    <string name="mpb_playing">Groja</string>
+    <string name="mpb_previous">Ankstesnis</string>
+    <string name="mpb_quality">Kokybė</string>
+    <string name="mpb_quick_channels">Greitieji kanalai</string>
+    <string name="mpb_record_until">Įrašyti iki</string>
+    <string name="mpb_reload">Įkelti iš naujo</string>
+    <string name="mpb_screen_size">Ekrano dydis</string>
+    <string name="mpb_settings">Nustatymai</string>
+    <string name="mpb_sleep_timer">Miego laikmatis</string>
+    <string name="mpb_stop_recording">Stabdyti įrašymą</string>
+    <string name="mpb_stream_info">Srauto informacija</string>
+    <string name="mpb_subtitle_style">Subtitrų stilius</string>
+    <string name="mpb_subtitles">Subtitrai</string>
+    <string name="mpb_this_channel">Šis kanalas</string>
+</resources>

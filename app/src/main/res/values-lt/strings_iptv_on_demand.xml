@@ -197,4 +197,15 @@
     <string name="iptv_od_moving_stop">Sustabdyti perkėlimą</string>
     <string name="iptv_od_moving_keep">Tęsti</string>
     <string name="iptv_od_not_connected">Neprijungta · prijunkite %1$s</string>
+    <string name="iptv_ondemand_adding_genres">Pridedami žanrai… liko %1$,d</string>
+    <string name="iptv_ondemand_other_category">Kita</string>
+    <string name="iptv_ondemand_http_error">HTTP %1$d</string>
+    <string name="iptv_ondemand_quality_standard">Standartinis</string>
+    <string name="iptv_ondemand_episode_number">%1$d serija</string>
+    <string name="iptv_ondemand_duration_minutes">%1$d min.</string>
+    <string name="iptv_od_provider_more_than_once">Jūsų teikėjas šį pavadinimą turi daugiau nei vieną kartą.</string>
+    <string name="iptv_od_on_demand">On Demand</string>
+    <string name="iptv_od_header">On Demand</string>
+    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_dl_cant_open_folder">Nepavyko atidaryti atsisiuntimų aplanko.</string>
 </resources>
