@@ -18,3 +18,4 @@ uses the box instead and leaves this file alone.
 ## Sports
 
 ## Other
+- Updates: everyone now starts on Stable. Frequent test builds are only for people who pick Beta in Settings › About › Update channel and confirm the warning, and switching back offers the last Stable version when it fits.

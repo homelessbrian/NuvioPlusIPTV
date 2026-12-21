@@ -1,4 +1,4 @@
-# Nuvio + IPTV 1.2.0-beta.8.1
+# Nuvio + IPTV 1.2.0
 
 This is the biggest update yet: a complete redesign, two brand new sections (NuTube and Music), and a long list of speed and stability work.
 
@@ -13,6 +13,7 @@ This is the biggest update yet: a complete redesign, two brand new sections (NuT
 NuTube and Music start switched off. Turn them on in **Settings › Menu & Features**.
 
 ## Good to know before you update
+- Updates now come in two kinds: **Stable** (everyone starts here) and **Beta** for frequent test builds. Beta builds can be unstable, so it asks before switching. Change it in **Settings › About › Update channel**
 - The new look replaces the old one. If things feel too big or too small, change **Interface size** (Settings › Live TV › Guide Layout), which replaces Guide Size
 - The "sync this" switches in Profiles & Sync now apply to your whole account, not just one TV
 - Leaving Multiview now plays the pane with the sound in full screen, instead of going back to the guide
