@@ -16,6 +16,7 @@ uses the box instead and leaves this file alone.
 ## Recordings
 
 ## Sports
+- Sports: team and league logos now stay on the game cards while you hold Up or Down, instead of the cards going blank until you stop.
 
 ## Other
 - Test notes are now split: private test builds use their own list, so they no longer take lines away from the public Beta notes.
