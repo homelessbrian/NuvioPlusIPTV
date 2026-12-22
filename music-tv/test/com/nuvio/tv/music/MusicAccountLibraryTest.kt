@@ -113,4 +113,13 @@ class MusicAccountLibraryTest {
         assertEquals(1, renewals)
         assertEquals("list", result.exceptionOrNull()?.message)
     }
+
+    @Test fun failedLikesAndPlaylistsAreMarkedIncomplete() {
+        val missingLikes = readAccountLibrary({ mixes }, { error("offline") }, { null }, { null }, { false })
+        assertFalse(missingLikes.complete)
+        val missingLists = readAccountLibrary({ error("offline") }, { tracks }, { null }, { null }, { false })
+        assertFalse(missingLists.complete)
+        val empty = readAccountLibrary({ emptyList() }, { emptyList() }, { null }, { null }, { false })
+        assertTrue(empty.complete)
+    }
 }

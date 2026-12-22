@@ -63,7 +63,8 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
 
     data class Library(
         val liked: List<Song>,
-        val playlists: List<MusicAccountPlaylist>
+        val playlists: List<MusicAccountPlaylist>,
+        val complete: Boolean = true
     )
 
     // The last library read from the account, kept on the device so Library opens at once.
@@ -200,8 +201,10 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
             recover = ::recoverSession
         )
         persistSession()
-        libraryAt = System.currentTimeMillis()
-        saveLibrary(result)
+        if (result.complete) {
+            libraryAt = System.currentTimeMillis()
+            saveLibrary(result)
+        }
         result
     }
 
@@ -281,7 +284,8 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
             val cursor = current.nextPageKey
             if (cursor.isNullOrBlank() || seen.size >= MAX_PAGES || !seen.add(cursor)) break
             onMorePages?.invoke(items)
-            group = runCatching { service().contentService.continueGroup(current) }.getOrNull()
+            group = service().contentService.continueGroup(current)
+                ?: error("The next library page could not be loaded.")
         }
         return items
     }

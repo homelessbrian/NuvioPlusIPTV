@@ -102,6 +102,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     private var trackSelector: DefaultTrackSelector? = null
     private var audioSessionId: Int = C.AUDIO_SESSION_ID_UNSET
     private var resolutionJob: Job? = null
+    private var radioJob: Job? = null
     private var recovery = HttpStreamRecovery("Music")
     private var onlineTrack: ResolvedMusicStream? = null
     private var prefetchJob: Job? = null
@@ -231,6 +232,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
 
     /** Plays [songs] from [startIndex]. The list becomes the up-next queue. */
     fun playQueue(songs: List<Song>, startIndex: Int = 0) {
+        radioJob?.cancel()
         if (player == null) appContext?.let { init(it) }
         val playable = songs.filter { it.videoId.isNotBlank() }
         if (playable.isEmpty()) return
@@ -259,11 +261,16 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         if (player == null) appContext?.let { init(it) }
         val p = player ?: return
         when {
-            p.isPlaying -> p.pause()
+            p.isPlaying || (p.playWhenReady && _state.value.isBuffering) -> pause()
             p.playerError != null && _state.value.isBuffering -> pause()
             p.playerError != null -> {
                 resumeVideoId = _state.value.song?.videoId
                 resumePositionMs = p.currentPosition.coerceAtLeast(0L)
+                playCurrent()
+            }
+            p.playbackState == Player.STATE_IDLE -> {
+                resumeVideoId = _state.value.song?.videoId
+                resumePositionMs = _state.value.positionMs.coerceAtLeast(0L)
                 playCurrent()
             }
             p.playbackState == Player.STATE_ENDED || p.mediaItemCount == 0 -> playCurrent()
@@ -539,7 +546,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
 
     fun startRadio(seed: Song) {
         if (seed.videoId.isBlank() || MusicAddonRegistry.isAddonTrack(seed.videoId)) return
-        scope.launch {
+        radioJob?.cancel()
+        radioJob = scope.launch {
             val result = withContext(Dispatchers.IO) {
                 YtMusicRepository.radio(seed.videoId)
             }
@@ -610,6 +618,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     fun stop() {
+        radioJob?.cancel()
         recovery.cancel()
         onlineTrack = null
         resolutionJob?.cancel()
@@ -626,6 +635,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     fun release() {
+        radioJob?.cancel()
         recovery.cancel()
         onlineTrack = null
         persistQueue()
@@ -649,6 +659,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     // ---- playback ----
 
     private fun playCurrent() {
+        radioJob?.cancel()
         recovery.cancel()
         onlineTrack = null
         recovery = HttpStreamRecovery("Music")

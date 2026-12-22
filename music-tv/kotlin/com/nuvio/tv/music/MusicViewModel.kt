@@ -513,8 +513,9 @@ class MusicViewModel @Inject constructor(
                             accountLibrary = MusicAccountLibraryState(
                                 signedIn = true,
                                 loading = false,
-                                liked = library.liked,
-                                playlists = library.playlists
+                                liked = if (library.complete || library.liked.isNotEmpty()) library.liked else it.accountLibrary.liked,
+                                playlists = if (library.complete || library.playlists.isNotEmpty()) library.playlists else it.accountLibrary.playlists,
+                                error = if (library.complete) null else text(R.string.music_error_library)
                             )
                         )
                     }
