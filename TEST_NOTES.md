@@ -9,6 +9,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- The Modern Guide keeps ongoing programme titles visible as you scroll and leaves more room for channel names.
+- When changing channel order, the remote skips unavailable arrows and keeps the highlight on the moved row.
 - Multiview checks streams once when you return. The remote skips unavailable buttons. Open Layout from the top bar and press Back to return to that button.
 
 
@@ -17,6 +19,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Recordings
 
 ## Sports
+- Open team selection or rearrange sports from Settings. Press Back and check that the highlight returns to the setting you opened.
 - Sports skips add-on notices that say no streams are available and keeps looking for playable feeds.
 - On a Modern game page, both scores fit beside the preview. Try a channel near the bottom of the list. The highlight should stay there while it plays.
 - After unfollowing a team, check that you can keep moving through the list.

@@ -225,6 +225,11 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **See all** | The Downloads page, or Recordings |
 
 ### Sports
+
+In Sports settings, press **Back** after choosing teams or arranging sports to return to the row you opened.
+
+When changing channel order, the remote skips unavailable arrows. Moving a row to the top or bottom keeps the highlight on its remaining arrow.
+
 | Button | Action |
 |---|---|
 | **OK** on a game | Game info: channels, score, Remind me, Record · with **Game Autoplay** on (Settings › Sports › Watching), a live game plays full screen instead |
