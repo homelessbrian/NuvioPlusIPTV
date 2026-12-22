@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.asContextElement
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -85,10 +86,15 @@ class SportsRepository @Inject constructor(
     // In the app's cache (see SportsDiskCache); made again if "Clear cache" emptied it meanwhile.
     private val sportsDir = SportsDiskCache.directory(context.filesDir, context.cacheDir)
     private val dir: File get() = sportsDir.apply { mkdirs() }
+    // Targeted searches use the shared caches and supply their own cancellation context.
+    private val automaticMatchJob = ThreadLocal<kotlinx.coroutines.Job?>()
     // Keep the optional guide index and parity checks on the existing test-channel gate.
     private val matcher = SportsMatcher(guideDb, sportsDir, sportsTable = com.nuvio.tv.BuildConfig.NUVIO_CHANNEL == "test",
         validateSportsTable = com.nuvio.tv.BuildConfig.NUVIO_CHANNEL == "test",
-        lowRam = MemoryBudget.isLowRamTier, checkpoint = ::matchingCheckpoint)
+        lowRam = MemoryBudget.isLowRamTier, checkpoint = {
+            automaticMatchJob.get()?.ensureActive()
+            matchingCheckpoint()
+        })
 
     private fun matchingCheckpoint() {
         if (com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value) throw SportsMatchDeferred()
@@ -762,17 +768,14 @@ class SportsRepository @Inject constructor(
             val now = System.currentTimeMillis()
             val picks = SportsPickedChannels.resolve(settings.value, channelStore.allDisplayChannels.value)
             val current = events.value.firstOrNull { it.id == ev.id } ?: ev
-            // This reader can unwind at the matcher's checkpoints when Find Channels takes over.
-            val reader = SportsMatcher(guideDb, lowRam = MemoryBudget.isLowRamTier, checkpoint = {
-                scanContext.ensureActive()
-                matchingCheckpoint()
-            })
-            val result = sportsCatching {
-                reader.match(SportsMatcher.Input(
-                    events = listOf(current), channels = channels, quality = user.channelQuality,
-                    shiftMs = live.epgOffsetMinutes * MINUTE, settings = picks, now = now, cacheSlots = false
-                ))
-            }.getOrNull() ?: return@withContext false
+            val result = withContext(automaticMatchJob.asContextElement(scanContext[kotlinx.coroutines.Job])) {
+                sportsCatching {
+                    matcher.match(SportsMatcher.Input(
+                        events = listOf(current), channels = channels, quality = user.channelQuality,
+                        shiftMs = live.epgOffsetMinutes * MINUTE, settings = picks, now = now, cacheSlots = false
+                    ))
+                }.getOrNull()
+            } ?: return@withContext false
             scanContext.ensureActive()
             matchingCheckpoint()
             val found = result.matches[ev.id].orEmpty()
