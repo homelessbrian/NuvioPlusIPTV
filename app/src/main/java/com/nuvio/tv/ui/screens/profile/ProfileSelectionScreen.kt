@@ -609,12 +609,14 @@ fun ProfileSelectionScreen(
                 onSaveProfile = { updated ->
                     viewModel.updateProfile(updated) { result ->
                         when (result) {
-                            ProfileUpdateResult.SAVED -> Unit
-                            ProfileUpdateResult.LOCAL_ONLY -> profileActionMessage = context.getString(R.string.profile_update_local_only)
+                            ProfileUpdateResult.SAVED -> if (profileToEdit?.id == updated.id) profileToEdit = null
+                            ProfileUpdateResult.LOCAL_ONLY -> {
+                                if (profileToEdit?.id == updated.id) profileToEdit = null
+                                profileActionMessage = context.getString(R.string.profile_update_local_only)
+                            }
                             ProfileUpdateResult.FAILED -> profileActionMessage = context.getString(R.string.profile_update_failed)
                         }
                     }
-                    profileToEdit = null
                 }
             )
         }
