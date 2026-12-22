@@ -1004,7 +1004,10 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
 
     private fun persistQueue() {
         val app = appContext ?: return
-        runCatching { MusicQueueStore.save(app, _state.value, originalQueue, shuffleOrder) }
+        val state = _state.value
+        val original = originalQueue
+        val order = shuffleOrder
+        library.musicQueueStore.enqueue(app, state, original, order)
     }
 
     /**
