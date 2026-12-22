@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.components
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import com.nuvio.tv.domain.model.isSeriesLikeType
 import com.nuvio.tv.ui.screens.home.LocalHomeContinueWatchingDownload
 import com.nuvio.tv.ui.screens.home.contentType
@@ -242,13 +245,13 @@ fun ContinueWatchingSection(
         }
 
         CompositionLocalProvider(LocalBringIntoViewSpec provides horizontalBringIntoViewSpec) {
+        val focusIndices = rememberVisibleFocusIndices(listState)
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(rowFocusRequester)
                 .focusRestorer {
-                    val visibleIndices = listState.layoutInfo.visibleItemsInfo
-                        .map { it.index }
+                    val visibleIndices = focusIndices.value
                         .filter { it in items.indices }
                     val idx = lastFocusedIndex.takeIf { it in visibleIndices }
                         ?: visibleIndices.firstOrNull()
@@ -895,21 +898,7 @@ fun ContinueWatchingCard(
                                 }
                             )
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(1.5.dp))
-                                .height(3.dp)
-                                .background(Color.Black.copy(alpha = 0.3f))
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(progressFraction)
-                                    .clip(RoundedCornerShape(1.5.dp))
-                                    .height(3.dp)
-                                    .background(NuvioTheme.colors.Secondary)
-                            )
-                        }
+                        CardProgress(progressFraction)
                     }
                 }
             }
@@ -1097,21 +1086,7 @@ private fun WideCardContent(
                     .alpha(if (hasProgress) 1f else 0f),
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(1.5.dp))
-                        .height(3.dp)
-                        .background(Color.Black.copy(alpha = 0.3f))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(progressFraction)
-                            .clip(RoundedCornerShape(1.5.dp))
-                            .height(3.dp)
-                            .background(NuvioTheme.colors.Secondary)
-                    )
-                }
+                CardProgress(progressFraction)
                 Text(
                     text = badgeText,
                     style = MaterialTheme.typography.labelSmall,
@@ -1321,4 +1296,19 @@ internal fun formatRemainingTime(
         minutes > 0 -> strMinLeft.format(minutes)
         else -> strAlmostDone
     }
+}
+
+/** The card's progress line, drawn by one node instead of two clipped boxes. */
+@Composable
+private fun CardProgress(fraction: Float) {
+    val accent = NuvioTheme.colors.Secondary
+    Spacer(
+        Modifier.fillMaxWidth().height(3.dp).drawBehind {
+            val radius = CornerRadius(1.5.dp.toPx())
+            drawRoundRect(Color.Black.copy(alpha = 0.3f), cornerRadius = radius)
+            val width = size.width * fraction.coerceIn(0f, 1f)
+            val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+            drawRoundRect(accent, Offset(left, 0f), Size(width, size.height), radius)
+        }
+    )
 }

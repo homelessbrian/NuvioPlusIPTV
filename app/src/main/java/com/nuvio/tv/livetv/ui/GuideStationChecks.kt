@@ -24,6 +24,7 @@ internal fun stationChecks(
     LaunchedEffect(viewModel, lifecycle, key, feeds) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             delay(400)
+            if (!showResults) com.nuvio.tv.RemoteMotion.awaitIdle()
             viewModel.watchStationFeeds(key, feeds) { if (showResults) results = it }
         }
     }

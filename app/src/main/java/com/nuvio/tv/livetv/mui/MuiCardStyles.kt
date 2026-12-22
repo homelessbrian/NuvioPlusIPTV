@@ -59,7 +59,7 @@ private val palettes = LiveMemo<Palette, CardArt>(48)
 internal fun matchPalette(style: CardStyle, left: Color, right: Color): CardArt =
     palettes.get(Palette(style, left, right)) { cardArt(style, rgbOf(left), rgbOf(right)) }
 
-private fun polyPath(p: Poly, size: Size): Path = Path().apply {
+internal fun polyPath(p: Poly, size: Size): Path = Path().apply {
     p.forEachIndexed { i, (x, y) ->
         val px = x / 100f * size.width; val py = y / 100f * size.height
         if (i == 0) moveTo(px, py) else lineTo(px, py)
@@ -80,7 +80,7 @@ private fun cssBrush(angle: Float, stops: List<Stop>, size: Size): Brush {
     )
 }
 
-private fun DrawScope.drawLayer(layer: Layer) {
+internal fun DrawScope.drawLayer(layer: Layer) {
     when (layer) {
         is Layer.Linear -> {
             val brush = cssBrush(layer.angle, layer.stops, size)

@@ -170,6 +170,7 @@ fun ContentCard(
             // Minimum debounce so rapid D-pad scrolling doesn't expand every card.
             val backdropDelayMs = if (delaySeconds == 0) 370L else delaySeconds * 1000L
             delay(backdropDelayMs)
+            com.nuvio.tv.RemoteMotion.awaitIdle()
             if (isFocused && effectiveExpandEnabled &&
                 lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             ) {

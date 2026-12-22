@@ -39,11 +39,20 @@ class SportsPageCacheTest {
         assertSame(old, old.refresh(SportsUpdates()))
     }
 
-    @Test fun scheduleProfileAndMinuteChangesInvalidatePages() {
+    @Test fun scheduleProfileAndTimeLimitChangesInvalidatePages() {
         assertNull(input(live.copy(state = GameState.POST)).replacements(input()))
         assertNull(input(live.copy(startMs = 20)).replacements(input()))
         assertNull(input(profile = 2).replacements(input()))
-        assertNull(input(now = 60000).replacements(input()))
+        // "later" has now started: the lists can differ.
+        assertNull(input(now = 160_000).replacements(input()))
+    }
+
+    @Test fun aNewMinuteAloneKeepsThePages() {
+        assertNotNull(input(now = 61_000).replacements(input()))
+        val events = listOf(live, later)
+        fun at(now: Long) = SportsPageInputs(query, events, events, emptyMap(), follows, SportsSettings(), false, 1, now)
+        assertTrue(at(1_000).sameLists(at(61_000)))
+        assertFalse(at(1_000).sameLists(at(160_000)))
     }
 
     @Test fun selectedPageArrivesBeforePrediction() = runTest {

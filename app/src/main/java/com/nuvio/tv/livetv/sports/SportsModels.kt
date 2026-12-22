@@ -374,6 +374,10 @@ data class SportsSettings(
     val includeHiddenGroups: Boolean = false,
     /** The video window on the Sports page (games play there; off: the full-width layout). */
     val videoWindow: Boolean = true,
+    /** Game rows as flat text cards (MuiPlainCard), the quickest to draw. */
+    val plainGameRows: Boolean = false,
+    /** Moving between games goes in one step instead of sliding. */
+    val jumpBetweenCards: Boolean = false,
     /** The look of the match cards: "gradient" (the default), "split", "ghost" or "studio". */
     val cardDesign: String = "gradient",
     /** Which logo source is tried first: "auto", "tsdb", "footballlogos", "sdv" or "espn". The others stay fallbacks. */
@@ -432,6 +436,8 @@ data class SportsSettings(
         .put("onlyMyChannels", onlyOnMyChannels)
         .put("includeHiddenGroups", includeHiddenGroups)
         .put("videoWindow", videoWindow)
+        .put("plainGameRows", plainGameRows)
+        .put("jumpBetweenCards", jumpBetweenCards)
         .put("cardDesign", cardDesign)
         .put("logoProvider", logoProvider)
         .put("hiddenLeagues", JSONArray(hiddenLeagues.toList()))
@@ -477,6 +483,8 @@ data class SportsSettings(
                     onlyOnMyChannels = o.optBoolean("onlyMyChannels", d.onlyOnMyChannels),
                     includeHiddenGroups = o.optBoolean("includeHiddenGroups", d.includeHiddenGroups),
                     videoWindow = o.optBoolean("videoWindow", d.videoWindow),
+                    plainGameRows = o.optBoolean("plainGameRows", d.plainGameRows),
+                    jumpBetweenCards = o.optBoolean("jumpBetweenCards", d.jumpBetweenCards),
                     cardDesign = o.optString("cardDesign", d.cardDesign).ifBlank { d.cardDesign },
                     logoProvider = o.optString("logoProvider", d.logoProvider).ifBlank { d.logoProvider },
                     hiddenLeagues = o.optJSONArray("hiddenLeagues").strings().toSet(),

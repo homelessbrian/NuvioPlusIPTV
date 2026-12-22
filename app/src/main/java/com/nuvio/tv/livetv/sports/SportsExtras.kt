@@ -109,9 +109,11 @@ internal object SportsExtras {
     /** "54.2%", "24:12", "4-11", "331" -> a number for the bars (the first one in "4-11"). */
     private fun num(v: String?): Double? {
         val t = v?.trim()?.removeSuffix("%") ?: return null
-        Regex("""^(\d+):(\d{2})$""").find(t)?.let { m -> return m.groupValues[1].toDouble() * 60 + m.groupValues[2].toDouble() }
-        return Regex("""^-?\d+(?:\.\d+)?""").find(t)?.value?.toDoubleOrNull()
+        MINUTES.find(t)?.let { m -> return m.groupValues[1].toDouble() * 60 + m.groupValues[2].toDouble() }
+        return LEADING_NUMBER.find(t)?.value?.toDoubleOrNull()
     }
+    private val MINUTES = Regex("""^(\d+):(\d{2})$""")
+    private val LEADING_NUMBER = Regex("""^-?\d+(?:\.\d+)?""")
 
     /** The stats worth a line, per sport, in order (ESPN's own names). Others fill in up to six. */
     private fun preferred(sport: Sport): List<String> = when (sport) {

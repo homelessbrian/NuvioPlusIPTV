@@ -76,7 +76,7 @@ class SearchViewModel @Inject constructor(
     val watchedSeriesIds: StateFlow<Set<String>> = watchedSeriesStateHolder.fullyWatchedSeriesIds
 
     private val catalogsMap = linkedMapOf<String, CatalogRow>()
-    private val catalogOrder = mutableListOf<String>()
+    private val catalogOrder = linkedSetOf<String>()
 
     private var activeSearchJobs: List<Job> = emptyList()
 
@@ -904,12 +904,11 @@ class SearchViewModel @Inject constructor(
 
     private fun updateCatalogRowsNow() {
         _uiState.update { state ->
-            val orderedRows = catalogOrder.map { key ->
-                catalogsMap[key]
-                    ?: state.catalogRows.find {
-                        it.stableKey() == key
-                    }
-            }.filterNotNull().filter { row ->
+            // Index the rows on screen once per batch instead of rescanning them for every key.
+            val previous = state.catalogRows.associateBy { it.stableKey() }
+            val orderedRows = catalogOrder.mapNotNull { key ->
+                catalogsMap[key] ?: previous[key]
+            }.filter { row ->
                 // Keep placeholder rows (shimmer) and rows with real items.
                 // Drop rows that came back empty from the API.
                 val isPlaceholder = row.isLoading &&

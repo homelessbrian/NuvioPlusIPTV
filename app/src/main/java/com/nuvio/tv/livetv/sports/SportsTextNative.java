@@ -4,7 +4,7 @@ import androidx.annotation.Keep;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.CancellationException;
 
-/** Bounded ASCII candidate filtering. Managed matching still determines the final results. */
+/** Bounded candidate filtering. Managed matching still determines the final results. */
 @Keep
 final class SportsTextNative {
     private static final boolean LOADED = load();
@@ -26,6 +26,7 @@ final class SportsTextNative {
         @Override void close();
     }
 
+    /** Kept rows. A row whose texts are null has a character only the managed clean-up can judge. */
     static final class Batch {
         final int[] rows;
         final String[] titles;
@@ -40,7 +41,7 @@ final class SportsTextNative {
         try {
             // Allocate the Java owner before nativeCreate can publish a live handle.
             Session session = new Session(0);
-            session.handle = nativeCreate(terms);
+            session.handle = nativeCreate(terms, SportsCatalog.INSTANCE.folds());
             return session.handle == 0 ? null : session;
         } catch (CancellationException cancelled) { throw cancelled;
         } catch (RuntimeException | LinkageError | OutOfMemoryError unavailable) {
@@ -67,9 +68,10 @@ final class SportsTextNative {
                 int previous = -1;
                 for (int i = 0; i < batch.rows.length; i++) {
                     int row = batch.rows[i];
-                    if (row <= previous || row >= rows || batch.titles[i] == null || batch.descriptions[i] == null
-                            || batch.titles[i].length() > titleLengths[row] * 4 + 2
-                            || batch.descriptions[i].length() > descriptionLengths[row] * 4 + 2) {
+                    String title = batch.titles[i], description = batch.descriptions[i];
+                    if (row <= previous || row >= rows || (title == null) != (description == null)
+                            || (title != null && (title.length() > titleLengths[row] * 4 + 2
+                            || description.length() > descriptionLengths[row] * 4 + 2))) {
                         close(); return null;
                     }
                     previous = row;
@@ -92,7 +94,8 @@ final class SportsTextNative {
         }
     }
 
-    private static native long nativeCreate(String[] terms);
+    /** The terms, and what each character is cleaned up to (SportsCatalog.folds). */
+    private static native long nativeCreate(String[] terms, char[] folds);
     private static native void nativeDestroy(long handle);
     /** Object[]{int[] retained row indices, String[] normalized titles, String[] normalized descriptions}. */
     private static native Object[] nativeBatch(long handle, char[] packed, int used, int[] offsets,

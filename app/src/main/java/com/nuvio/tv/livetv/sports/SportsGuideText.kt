@@ -1,6 +1,9 @@
 package com.nuvio.tv.livetv.sports
 
-/** Owns at most one bounded batch, in original SQLite traversal order. */
+/**
+ * Picks the guide shows that have one of [terms] in their text, a bounded batch at a time, in the order they were
+ * added. Shows without one are dropped by the native scan before anything is made of them.
+ */
 internal class SportsGuideText(
     terms: Collection<String>,
     private val wantDescription: Boolean,
@@ -9,63 +12,71 @@ internal class SportsGuideText(
     nativeEnabled: Boolean = true,
     open: (Array<String>) -> SportsTextNative.Kernel? = SportsTextNative::open,
 ) : AutoCloseable {
-    private class Row(val channels: List<String>, val start: Long, val stop: Long,
-        val title: String, val description: String?, val category: String?)
-
-    private val pending = ArrayList<Row>()
-    private var rawChars = 0
+    private var rows = 0
+    private var used = 0
+    private var asideUsed = 0
     private var failed = false
     private var closed = false
     // Open last: no later field allocation may strand a native dictionary if construction fails.
-    private val resources = if (nativeEnabled) createResources(terms, open) else null
+    private val batch = if (nativeEnabled) createBatch(terms, open) else null
 
-    fun add(channels: List<String>, start: Long, stop: Long, title: String, description: String?, category: String?) {
+    /** A show's text as the first characters of each array; a length of -1 is a text the show doesn't have. */
+    fun add(
+        channels: List<String>, start: Long, stop: Long,
+        title: CharArray, titleLength: Int,
+        description: CharArray, descriptionLength: Int,
+        category: CharArray, categoryLength: Int,
+    ) {
         check(!closed) { "Sports text scan is closed" }
-        if (resources == null || failed) {
-            emitManaged(channels, start, stop, title, description, category)
+        val descriptionChars = maxOf(descriptionLength, 0)
+        val categoryChars = maxOf(categoryLength, 0)
+        // Everything counts, also what isn't looked through: a batch must not hold on to
+        // hundreds of very large descriptions or categories.
+        val chars = titleLength.toLong() + descriptionChars + categoryChars
+        val looked = titleLength + if (wantDescription) descriptionChars else 0
+        val aside = (chars - looked).toInt()
+        val oversized = chars > MAX_ROW_CHARS
+        if (batch != null && !failed && (oversized || rows == MAX_ROWS || used + looked > MAX_CHARS || asideUsed + aside > MAX_ASIDE)) flush()
+        if (batch == null || failed || oversized) {
+            if (batch != null && oversized) checkpoint()
+            emitManaged(channels, start, stop, String(title, 0, titleLength),
+                if (descriptionLength < 0) null else String(description, 0, descriptionLength),
+                if (categoryLength < 0) null else String(category, 0, categoryLength))
             return
         }
-        // Raw metadata counts even when descriptions are not normalized. Retaining a batch
-        // must not retain hundreds of very large descriptions/categories from the cursor.
-        val retainedChars = title.length.toLong() + (description?.length ?: 0) + (category?.length ?: 0)
-        if (retainedChars > MAX_ROW_CHARS || !ascii(title) || (wantDescription && description != null && !ascii(description))) {
-            flush()
-            checkpoint()
-            emitManaged(channels, start, stop, title, description, category)
-            return
+        val row = rows++
+        batch.channels[row] = channels
+        batch.starts[row] = start
+        batch.stops[row] = stop
+        batch.offsets[row] = used
+        batch.titleLengths[row] = titleLength
+        batch.descriptionLengths[row] = if (wantDescription) descriptionChars else 0
+        batch.descriptionSizes[row] = descriptionLength
+        batch.asideOffsets[row] = asideUsed
+        batch.categorySizes[row] = categoryLength
+        System.arraycopy(title, 0, batch.packed, used, titleLength)
+        used += titleLength
+        if (wantDescription) {
+            System.arraycopy(description, 0, batch.packed, used, descriptionChars)
+            used += descriptionChars
+        } else {
+            System.arraycopy(description, 0, batch.aside, asideUsed, descriptionChars)
+            asideUsed += descriptionChars
         }
-        if (pending.size == MAX_ROWS || rawChars + retainedChars > MAX_CHARS) {
-            flush()
-            if (failed) {
-                emitManaged(channels, start, stop, title, description, category)
-                return
-            }
-        }
-        pending += Row(channels, start, stop, title, description, category)
-        rawChars += retainedChars.toInt()
+        System.arraycopy(category, 0, batch.aside, asideUsed, categoryChars)
+        asideUsed += categoryChars
     }
 
     fun finish() { check(!closed) { "Sports text scan is closed" }; flush() }
 
     private fun flush() {
-        if (pending.isEmpty()) return
-        val buffers = checkNotNull(resources)
+        if (rows == 0) return
+        val batch = checkNotNull(batch)
         checkpoint()
-        var used = 0
-        pending.forEachIndexed { i, row ->
-            buffers.offsets[i] = used
-            buffers.titleLengths[i] = row.title.length
-            row.title.toCharArray(buffers.packed, used)
-            used += row.title.length
-            val description = row.description.takeIf { wantDescription }.orEmpty()
-            buffers.descriptionLengths[i] = description.length
-            description.toCharArray(buffers.packed, used)
-            used += description.length
-        }
         // No callbacks run inside this catch. Cancellation or a callback failure must never
         // replay a successful prefix, and only a complete valid native reply may be emitted.
         val result = if (failed) null else try {
-            buffers.kernel.filter(buffers.packed, used, buffers.offsets, buffers.titleLengths, buffers.descriptionLengths, pending.size)
+            batch.kernel.filter(batch.packed, used, batch.offsets, batch.titleLengths, batch.descriptionLengths, rows)
                 ?.takeIf(::valid)
         } catch (cancelled: java.util.concurrent.CancellationException) { throw cancelled }
           catch (_: RuntimeException) { null }
@@ -73,29 +84,53 @@ internal class SportsGuideText(
           catch (_: OutOfMemoryError) { null }
         if (result == null) {
             failed = true
-            pending.forEach { emitManaged(it.channels, it.start, it.stop, it.title, it.description, it.category) }
-        } else result.rows.forEachIndexed { i, id ->
-            val row = pending[id]
-            val nd = if (!wantDescription || row.description.isNullOrEmpty()) "" else result.descriptions[i]
-            onRow(row.channels, row.start, row.stop, row.title, row.description, row.category, result.titles[i], nd)
+            for (row in 0 until rows) emitManaged(batch, row)
+        } else result.rows.forEachIndexed { i, row ->
+            val title = result.titles[i]
+            // (A show with a character only the full clean-up can judge comes back without its text.)
+            if (title == null) emitManaged(batch, row)
+            else onRow(batch.channels[row]!!, batch.starts[row], batch.stops[row], batch.title(row), description(batch, row), batch.category(row),
+                title, if (batch.descriptionLengths[row] == 0) "" else result.descriptions[i]!!)
         }
-        pending.clear()
-        rawChars = 0
+        rows = 0
+        used = 0
+        asideUsed = 0
         checkpoint()
     }
 
     private fun valid(result: SportsTextNative.Batch): Boolean {
-        val buffers = checkNotNull(resources)
+        val batch = checkNotNull(batch)
         if (result.rows.size != result.titles.size || result.rows.size != result.descriptions.size) return false
         var previous = -1
-        result.rows.forEachIndexed { i, id ->
-            if (id <= previous || id >= pending.size || result.titles[i] == null || result.descriptions[i] == null ||
-                result.titles[i].length > buffers.titleLengths[id] * 4 + 2 ||
-                result.descriptions[i].length > buffers.descriptionLengths[id] * 4 + 2) return false
-            previous = id
+        result.rows.forEachIndexed { i, row ->
+            if (row <= previous || row >= rows) return false
+            val title = result.titles[i]
+            val description = result.descriptions[i]
+            if ((title == null) != (description == null) ||
+                (title?.length ?: 0) > batch.titleLengths[row] * 4 + 2 ||
+                (description?.length ?: 0) > batch.descriptionLengths[row] * 4 + 2) return false
+            previous = row
         }
         return true
     }
+
+    private fun description(batch: Batch, row: Int): String? = batch.descriptionSizes[row].let { size ->
+        when {
+            size < 0 -> null
+            wantDescription -> String(batch.packed, batch.offsets[row] + batch.titleLengths[row], size)
+            else -> String(batch.aside, batch.asideOffsets[row], size)
+        }
+    }
+
+    private fun Batch.title(row: Int) = String(packed, offsets[row], titleLengths[row])
+
+    private fun Batch.category(row: Int): String? = categorySizes[row].let { size ->
+        val before = if (wantDescription) 0 else maxOf(descriptionSizes[row], 0)
+        if (size < 0) null else String(aside, asideOffsets[row] + before, size)
+    }
+
+    private fun emitManaged(batch: Batch, row: Int) =
+        emitManaged(batch.channels[row]!!, batch.starts[row], batch.stops[row], batch.title(row), description(batch, row), batch.category(row))
 
     private fun emitManaged(channels: List<String>, start: Long, stop: Long, title: String, description: String?, category: String?) =
         onRow(channels, start, stop, title, description, category, SportsCatalog.norm(title),
@@ -105,29 +140,38 @@ internal class SportsGuideText(
         if (closed) return
         closed = true
         // An interrupted scan discards its pending rows, rather than publishing them on close.
-        pending.clear()
-        resources?.kernel?.close()
+        rows = 0
+        batch?.kernel?.close()
     }
 
-    private class Resources(val kernel: SportsTextNative.Kernel) {
+    /** The shows waiting for the native scan: what it looks through in [packed], the rest of their text in [aside]. */
+    private class Batch(val kernel: SportsTextNative.Kernel) {
         val packed = CharArray(MAX_CHARS)
+        val aside = CharArray(MAX_ASIDE)
+        val channels = arrayOfNulls<List<String>>(MAX_ROWS)
+        val starts = LongArray(MAX_ROWS)
+        val stops = LongArray(MAX_ROWS)
         val offsets = IntArray(MAX_ROWS)
         val titleLengths = IntArray(MAX_ROWS)
         val descriptionLengths = IntArray(MAX_ROWS)
+        val descriptionSizes = IntArray(MAX_ROWS)
+        val asideOffsets = IntArray(MAX_ROWS)
+        val categorySizes = IntArray(MAX_ROWS)
     }
 
     private companion object {
         const val MAX_ROWS = 256
         const val MAX_CHARS = 65_536
+        const val MAX_ASIDE = 32_768
         const val MAX_ROW_CHARS = 8_192
-        fun ascii(text: String) = text.all { it.code < 128 }
+        const val MAX_TERMS = 16_384
 
-        fun createResources(terms: Collection<String>, open: (Array<String>) -> SportsTextNative.Kernel?): Resources? {
+        fun createBatch(terms: Collection<String>, open: (Array<String>) -> SportsTextNative.Kernel?): Batch? {
             var kernel: SportsTextNative.Kernel? = null
             try {
                 val words = dictionary(terms) ?: return null
                 kernel = open(words) ?: return null
-                return Resources(kernel)
+                return Batch(kernel)
             } catch (cancelled: java.util.concurrent.CancellationException) {
                 kernel?.close()
                 throw cancelled
@@ -137,7 +181,7 @@ internal class SportsGuideText(
         }
 
         fun dictionary(terms: Collection<String>): Array<String>? {
-            if (terms.isEmpty() || terms.size > 4_096) return null
+            if (terms.isEmpty() || terms.size > MAX_TERMS) return null
             var characters = 0L
             for (word in terms) {
                 characters += word.length

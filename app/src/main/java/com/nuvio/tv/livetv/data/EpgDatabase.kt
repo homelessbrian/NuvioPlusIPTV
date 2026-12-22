@@ -731,21 +731,54 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         toMs: Long,
         minStopMs: Long,
         onRow: (channels: List<String>, start: Long, stop: Long, title: String, descr: String?, cat: String?) -> Unit
+    ) = scanListingsGrouped(fromMs, toMs, minStopMs) { channels, start, stop, text ->
+        onRow(channels, start, stop, text.title(), text.description(), text.category())
+    }
+
+    /**
+     * The same read, with each show's text left in [ListingText] for the caller to look at: most shows in a
+     * big guide are looked at once and dropped, and making strings of them all was most of the garbage.
+     *
+     * Android hands rows over 2 MB at a time, and for every further 2 MB runs the query again from its first
+     * row. So each query asks for few enough guide channels to fit (three days of [SCAN_GIDS] of them is
+     * about 1 MB) and is always the same statement, which SQLite then only has to work out once.
+     */
+    fun scanListingsGrouped(
+        fromMs: Long,
+        toMs: Long,
+        minStopMs: Long,
+        onRow: (channels: List<String>, start: Long, stop: Long, text: ListingText) -> Unit
     ) {
+        val sql = "SELECT gid, start, stop, title, descr, cat FROM listings WHERE gid IN (${List(SCAN_GIDS) { "?" }.joinToString(",")}) " +
+            "AND start >= ? AND start < ? AND stop > ?"
+        val text = ListingText()
         for (group in allGroups()) {
             val sh = group.shiftMs
-            val args = arrayOf((fromMs - sh).toString(), (toMs - sh).toString(), (minStopMs - sh).toString())
-            group.byGid.keys.chunked(GID_CHUNK).forEach { part ->
-                val sql = "SELECT gid, start, stop, title, descr, cat FROM listings WHERE gid IN (${part.joinToString(",")}) AND start >= ? AND start < ? AND stop > ?"
+            // In the order the listings are stored, so the file is read from front to back.
+            val gids = group.byGid.keys.toLongArray().apply { sort() }
+            for (first in gids.indices step SCAN_GIDS) {
+                // (The last few are filled up with a repeat, which finds nothing twice.)
+                val args = Array(SCAN_GIDS + 3) { i ->
+                    when (i) {
+                        SCAN_GIDS -> fromMs - sh
+                        SCAN_GIDS + 1 -> toMs - sh
+                        SCAN_GIDS + 2 -> minStopMs - sh
+                        else -> gids[minOf(first + i, gids.lastIndex)]
+                    }.toString()
+                }
                 readableDatabase.rawQuery(sql, args).use { c ->
+                    // Going forward only: no need to keep the rows before the one asked for in each refill.
+                    if (android.os.Build.VERSION.SDK_INT >= 28) (c as? android.database.sqlite.SQLiteCursor)?.setFillWindowForwardOnly(true)
+                    var gid = -1L
+                    var channels: List<String>? = null
                     while (c.moveToNext()) {
-                        val chans = group.byGid[c.getLong(0)] ?: continue
-                        val start = c.getLong(1) + sh
-                        val stop = c.getLong(2) + sh
-                        val title = c.getString(3)
-                        val descr = if (c.isNull(4)) null else c.getString(4)
-                        val cat = if (c.isNull(5)) null else c.getString(5)
-                        onRow(chans, start, stop, title, descr, cat)
+                        val at = c.getLong(0)
+                        if (at != gid) {
+                            gid = at
+                            channels = group.byGid[at]
+                        }
+                        text.read(c, 3)
+                        onRow(channels ?: continue, c.getLong(1) + sh, c.getLong(2) + sh, text)
                     }
                 }
             }
@@ -1854,6 +1887,22 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
 
     fun startSportsRows(): SportsRowsWriter = SportsRowsWriter()
 
+    /** Removes the sports-shows table an earlier test build left behind, finished or not (up to 200,000 shows). */
+    fun dropSportsRows() {
+        val db = writableDatabase
+        val there = db.rawQuery("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sports_rows'", null).use { it.moveToFirst() }
+        if (!there) return
+        db.beginTransaction()
+        try {
+            db.delete("meta", "k = ?", arrayOf("sports_rows"))
+            db.execSQL("DROP TABLE sports_rows")
+            db.execSQL("DROP TABLE IF EXISTS sports_words")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     /** [scanListings] over the sports-shows table, with each show's cleaned-up title and description. */
     fun scanSportsRows(
         fromMs: Long,
@@ -1952,6 +2001,8 @@ private const val SOURCE_INSERT_ROWS = 999 / LISTING_COLUMNS
 
 /** Guide channels asked for in one query. */
 private const val GID_CHUNK = 400
+/** Guide channels per query when whole descriptions are read (see [EpgDatabase.scanListingsGrouped]). */
+private const val SCAN_GIDS = 32
 
 /** Guide channels whose listings are deleted in one step. */
 private const val PURGE_BATCH = 40

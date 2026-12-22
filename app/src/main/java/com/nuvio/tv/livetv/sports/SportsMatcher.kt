@@ -103,7 +103,10 @@ internal class SportsMatcher(
         return h
     }
 
-    class Result(val matches: Map<String, List<ChannelMatch>>, val summary: String)
+    /** [summary]: a line for the report, put together only when somebody reads it (it goes through every channel name). */
+    class Result(val matches: Map<String, List<ChannelMatch>>, summary: () -> String) {
+        val summary: String by lazy(summary)
+    }
 
     private class Found(val key: String, var score: Int, var how: MatchReason, var program: EpgProgram?)
 
@@ -155,6 +158,7 @@ internal class SportsMatcher(
         var fp = channels.size.toLong()
         for (ch in channels) fp = fp * 31 + ch.key.hashCode() * 17L + ch.name.hashCode()
         nameData?.let { if (it.fingerprint == fp) return it }
+        SportsCatalog.folds // Many names have signs or raised letters: cleaned up the quick way.
         // Separator "channels" ("##### USA SPORTS #####", "==== UK ====") are never a game's channel.
         // No minimum length any more: short real names ("FS1", "TNT", "TSN1", "ESPN") used to be
         // dropped here and could never be found by channel-name or network matching. isBanner()
@@ -166,13 +170,19 @@ internal class SportsMatcher(
         }
         // Channel names by word, so a game's channels are found without going through every channel.
         val tokenIndex = HashMap<String, MutableIntList>()
-        names.forEachIndexed { i, (_, nn) ->
+        for (i in names.indices) {
             if (i % 256 == 0) checkpoint()
-            for (token in nn.split(' ')) {
-                if (token.isEmpty()) continue
-                val positions = tokenIndex.getOrPut(token) { MutableIntList(1) }
+            // Walked in place: splitting each name allocated lists for every channel on the playlist.
+            val nn = names[i].second
+            var start = 0
+            while (start < nn.length) {
+                if (nn[start] == ' ') { start++; continue }
+                var end = nn.indexOf(' ', start)
+                if (end < 0) end = nn.length
+                val positions = tokenIndex.getOrPut(nn.substring(start, end)) { MutableIntList(1) }
                 // Channels are indexed in order, so a repeated word can only repeat the last position.
                 if (positions.isEmpty() || positions.last() != i) positions.add(i)
+                start = end + 1
             }
         }
         val discNames = names.filter { (_, nn) -> hasWord(nn, "disc golf") }.mapTo(HashSet()) { it.first.key }
@@ -431,6 +441,7 @@ internal class SportsMatcher(
         // (null: studio shows, replays and the like, which never count). Kept by a 64-bit fingerprint of
         // its title, description and category, so the memo holds the results, not the original text.
         val textNone = ShowText("", "", false)
+        val channelNames = Names()
         val showTexts = HashMap<Long, ShowText>()
         val showTextLimit = if (lowRam) 4_096 else 150_000
         var cachedTextBytes = 0L
@@ -486,7 +497,7 @@ internal class SportsMatcher(
                 val prepared = hits.mapNotNull { (key, p0) ->
                     val ch = byKey[key] ?: return@mapNotNull null
                     val p = if (input.shiftMs == 0L) p0 else p0.copy(startMs = p0.startMs + input.shiftMs, stopMs = p0.stopMs + input.shiftMs)
-                    if (fillerOrLoop(ch, p)) return@mapNotNull null
+                    if (channelNames.fillerOrLoop(ch, p)) return@mapNotNull null
                     val text = showText(p) ?: return@mapNotNull null
                     Triple(key, p, text)
                 }
@@ -696,20 +707,22 @@ internal class SportsMatcher(
 
         val out = HashMap<String, List<ChannelMatch>>()
         for ((eventId, m) in found) channelMatches(eventId, m)?.let { out[eventId] = it }
-        // Events that run for days (golf, race weekends): what was looked for and found, for the report.
-        val multi = teamEvents.filter { it.id in noStart }.joinToString(" | ") { ev ->
-            val t = terms[ev.id]
-            "${ev.title.take(32)}: looked for ${t?.leagueWords?.joinToString("/")}, " +
-                "channels named like that ${names.count { (_, nn) -> t?.leagueInName(nn) == true }}, channels found (names + guide) ${out[ev.id]?.size ?: 0}"
-        }
         val tEnd = System.currentTimeMillis()
-        val summary = "Sports: ${wanted.size} games and events in the next day or so · channels found for ${out.size} " +
-            "(guide $byGuide, channel names $byName, networks $byNetwork, ${linked.size} linked games skipped the guide, " +
-            "$reused of ${guideSlots.size} half-hours unchanged) · ${input.channels.size} channels searched in " +
-            "${(tEnd - tStart) / 1000} s (guide ${(tGuide - tStart) / 1000}, names ${(tNames - tGuide) / 1000}, networks ${(tEnd - tNames) / 1000})" +
-            (if (multi.isNotEmpty()) " · multi-day: $multi" else "") + takeTableNotes()
+        val notes = takeTableNotes()
         checkpoint()
-        return Result(out, summary)
+        return Result(out) {
+            // Events that run for days (golf, race weekends): what was looked for and found, for the report.
+            val multi = teamEvents.filter { it.id in noStart }.joinToString(" | ") { ev ->
+                val t = terms[ev.id]
+                "${ev.title.take(32)}: looked for ${t?.leagueWords?.joinToString("/")}, " +
+                    "channels named like that ${names.count { (_, nn) -> t?.leagueInName(nn) == true }}, channels found (names + guide) ${out[ev.id]?.size ?: 0}"
+            }
+            "Sports: ${wanted.size} games and events in the next day or so · channels found for ${out.size} " +
+                "(guide $byGuide, channel names $byName, networks $byNetwork, ${linked.size} linked games skipped the guide, " +
+                "$reused of ${guideSlots.size} half-hours unchanged) · ${input.channels.size} channels searched in " +
+                "${(tEnd - tStart) / 1000} s (guide ${(tGuide - tStart) / 1000}, names ${(tNames - tGuide) / 1000}, networks ${(tEnd - tNames) / 1000})" +
+                (if (multi.isNotEmpty()) " · multi-day: $multi" else "") + notes
+        }
     }
 
     /** A league's sports words, made matchable once (they never change). */
@@ -898,6 +911,14 @@ internal class SportsMatcher(
         return listings(byDay)
     }
 
+    /** A show from the guide as a game or event: [program] is null when it isn't one; [notOnNamed] words rule out a channel named like that. */
+    private class GuideShow(val program: EpgProgram?, val league: League?, val word: String?, val notOnNamed: List<String>, val group: String) {
+        companion object {
+            val EXCLUDED = GuideShow(null, null, null, emptyList(), "")
+            val NOT_LIVE = GuideShow(null, null, null, emptyList(), "")
+        }
+    }
+
     private fun guideEventsFrom(
         hits: List<Pair<String, EpgProgram>>,
         leagueWords: List<Pair<String, League>>,
@@ -910,38 +931,50 @@ internal class SportsMatcher(
         val groups = LinkedHashMap<String, MutableList<Pair<String, EpgProgram>>>()
         val meta = HashMap<String, Pair<League?, String?>>()
         val seen = HashSet<String>()
-        for ((key, p0) in hits) {
-            val ch = channels[key] ?: continue
-            if (exclusions.matches(p0.title)) continue
-            if (!seen.add("$key|${p0.startMs}")) continue
+        val names = Names()
+        val titled = leagueWords.map { (w, l) -> norm(w).trim() to l }
+        val followed = followedWords.map { it to norm(it).trim() }
+        // What a show is doesn't depend on the channel, and one show is often on dozens of them: judged once.
+        val shows = java.util.IdentityHashMap<EpgProgram, GuideShow>()
+        fun judge(p0: EpgProgram): GuideShow {
+            if (exclusions.matches(p0.title)) return GuideShow.EXCLUDED
             val p = if (shiftMs == 0L) p0 else p0.copy(startMs = p0.startMs + shiftMs, stopMs = p0.stopMs + shiftMs)
             val nt = norm(p.title)
             val nd = norm(p.description.orEmpty())
-            if (SportsCatalog.NOT_LIVE_WORDS.any { hasWord(nt, it) }) continue
+            if (SportsCatalog.NOT_LIVE_WORDS.any { hasWord(nt, it) }) return GuideShow.NOT_LIVE
             // The first listed sport the title names, unless the show is plainly another sport
             // ("Australian Volleyball Super League" isn't rugby league's Super League).
-            val league = leagueWords.firstOrNull { (w, l) -> hasWord(nt, norm(w).trim()) && !otherSport(l.sport, nt, nd) }?.second
-            // 24/7 and loop channels ("NETFLIX WWE", a movie channel called "… NXT"): not live sport.
-            if (fillerOrLoop(ch, p)) continue
+            val league = titled.firstOrNull { (w, l) -> hasWord(nt, w) && !otherSport(l.sport, nt, nd) }?.second
+            val clean = cleanTitle(p.title)
             // Wrestling words turn up in other shows' titles ("RuPaul's Drag Race - Lip Sync
             // Smackdown", "The Goldbergs - WrestleMania"): the title must start with the show's
             // name, or name the promotion (WWE, AEW, TNA).
-            if (league?.sport == Sport.WRESTLING && !wrestlingTitle(cleanTitle(p.title), league)) continue
+            if (league?.sport == Sport.WRESTLING && !wrestlingTitle(clean, league)) return GuideShow.NOT_LIVE
             // Looks back and talk shows ("WWE's Greatest Moments", "The Deal With…"): never live.
-            if (league?.sport == Sport.WRESTLING && SportsCatalog.WRESTLING_NOT_LIVE.any { hasWord(nt, norm(it).trim()) }) continue
+            if (league?.sport == Sport.WRESTLING && SportsCatalog.WRESTLING_NOT_LIVE.any { hasWord(nt, norm(it).trim()) }) return GuideShow.NOT_LIVE
             val saysLive = isLive(nt, nd)
             // Wrestling's weekly shows are live without the guide saying so, but not on a channel
             // named after the show or league (those run old shows all day), and only when the
             // title names a real show or big event (Raw, SmackDown, WrestleMania…), not just "WWE".
-            if (!saysLive && (league?.liveByDefault != true || league.guideWords.any { hasWord(nameNorm(ch.name), norm(it).trim()) } ||
-                    !SportsCatalog.wrestlingLiveShow(nt))) continue
-            val word = followedWords.firstOrNull { w -> hasWord(nt, norm(w).trim()) || hasWord(nd, norm(w).trim()) }
-            if (league == null && word == null) continue
-            val clean = cleanTitle(p.title)
-            val g = norm(clean).trim() + "|" + (p.startMs / (15 * MINUTE))
+            if (!saysLive && (league?.liveByDefault != true || !SportsCatalog.wrestlingLiveShow(nt))) return GuideShow.NOT_LIVE
+            val word = followed.firstOrNull { (_, w) -> hasWord(nt, w) || hasWord(nd, w) }?.first
+            if (league == null && word == null) return GuideShow.NOT_LIVE
+            return GuideShow(p, league, word, if (saysLive) emptyList() else league!!.guideWords.map { norm(it).trim() },
+                norm(clean).trim() + "|" + (p.startMs / (15 * MINUTE)))
+        }
+        for ((key, p0) in hits) {
+            val ch = channels[key] ?: continue
+            val show = shows.getOrPut(p0) { judge(p0) }
+            if (show === GuideShow.EXCLUDED) continue
+            if (!seen.add("$key|${p0.startMs}")) continue
+            val p = show.program ?: continue
+            // 24/7 and loop channels ("NETFLIX WWE", a movie channel called "… NXT"): not live sport.
+            if (names.fillerOrLoop(ch, p)) continue
+            if (show.notOnNamed.any { hasWord(names.of(ch), it) }) continue
+            val g = show.group
             groups.getOrPut(g) { ArrayList() } += key to p
             val prev = meta[g]
-            meta[g] = (prev?.first ?: league) to (prev?.second ?: word)
+            meta[g] = (prev?.first ?: show.league) to (prev?.second ?: show.word)
         }
         return mergeSameSession(groups.map { (g, list) ->
             val p = list.first().second
@@ -1206,9 +1239,11 @@ internal class SportsMatcher(
     ) {
         val pace = Pacer(gentle)
         SportsGuideText(words, wantDesc, checkpoint, onRow, nativeEnabled = nativeTextEnabled).use { text ->
-            db.scanListingsGrouped(from, to, minStop) { channels, start, stop, title, descr, cat ->
+            db.scanListingsGrouped(from, to, minStop) { channels, start, stop, show ->
                 pace.tick()
-                text.add(channels, start, stop, title, descr, cat)
+                text.add(channels, start, stop, show.titleChars.data, show.titleChars.sizeCopied,
+                    show.descriptionChars.data, if (show.hasDescription) show.descriptionChars.sizeCopied else -1,
+                    show.categoryChars.data, if (show.hasCategory) show.categoryChars.sizeCopied else -1)
             }
             text.finish()
         }
@@ -1594,6 +1629,10 @@ internal class SportsMatcher(
     ) {
         private fun any(text: String, list: List<String>) = list.any { hasWord(text, it) }
 
+        /** The ways a channel is named after the two teams' short names ("DET at KC"). */
+        private val shortNames: List<String> = if (abbrA == null || abbrB == null) emptyList() else
+            listOf(" ", " at ", " vs ", " v ").flatMap { listOf(abbrA + it + abbrB, abbrB + it + abbrA) }
+
         fun namesBothFighters(nt: String, nd: String): Boolean =
             (any(nt, fightA) || any(nd, fightA)) && (any(nt, fightB) || any(nd, fightB))
 
@@ -1665,9 +1704,7 @@ internal class SportsMatcher(
             if (fightA.isNotEmpty() && fightB.isNotEmpty() && any(nn, fightA) && any(nn, fightB)) return true
             if (a.isNotEmpty() && b.isNotEmpty()) {
                 if (any(nn, a) && any(nn, b)) return true
-                val x = abbrA ?: return false
-                val y = abbrB ?: return false
-                return listOf("$x $y", "$x at $y", "$x vs $y", "$x v $y", "$y $x", "$y vs $x", "$y v $x", "$y at $x").any { hasWord(nn, it) }
+                return any(nn, shortNames)
             }
             return eventWords.isNotEmpty() && any(nn, leagueWords) && eventWords.count { hasWord(nn, it) } >= 1
         }
@@ -1686,24 +1723,45 @@ internal class SportsMatcher(
 
     /** A channel name without "US:" and quality words, for comparing with show titles. */
     private fun nameNorm(name: String): String =
-        norm(name.replace(NAME_PREFIX, "")).replace(NAME_NOISE, " ").replace(Regex(" +"), " ")
+        norm(name.replace(NAME_PREFIX, "")).replace(NAME_NOISE, " ").replace(MANY_SPACES, " ")
 
-    /**
-     * Not a real broadcast of a game or show: a 24/7 channel, a block of 6 hours or more, or a
-     * listing that's just the channel's own name ("CINE PRO NXT" on CINE PRO NXT).
-     */
-    private fun fillerOrLoop(ch: LiveChannel, p: EpgProgram): Boolean {
-        if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)) return true
-        if (p.stopMs - p.startMs >= 6 * HOUR) return true
-        val t = nameNorm(cleanTitle(p.title)).trim()
-        val c = nameNorm(ch.name).trim()
-        if (t.isEmpty() || c.isEmpty()) return t.isEmpty()
-        if (t == c) return true
-        // A team's own channel ("ATLANTA HAWKS") showing its game ("Atlanta Hawks @ Orlando
-        // Magic"): a real game, not the channel's name repeated.
-        if (MATCHUP.containsMatchIn(" " + norm(p.title.replace("@", " at ")).trim() + " ")) return false
-        // The listing repeats the whole (multi-word) channel name: filler ("CINE PRO NXT").
-        return c.contains(' ') && c.length >= 8 && " $t ".contains(" $c ")
+    /** Channels' and shows' names cleaned up for comparing, each worked out once: one pass meets the same ones over and over. */
+    private inner class Names {
+        private inner class Station(ch: LiveChannel) {
+            val is247 = com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(ch)
+            val padded = nameNorm(ch.name)
+            val name = padded.trim()
+        }
+        private inner class Title(title: String) {
+            val name = nameNorm(cleanTitle(title)).trim()
+            val matchup by lazy(LazyThreadSafetyMode.NONE) {
+                MATCHUP.containsMatchIn(" " + norm(title.replace("@", " at ")).trim() + " ")
+            }
+        }
+        private val stations = HashMap<String, Station>()
+        private val titles = HashMap<String, Title>()
+
+        private fun station(ch: LiveChannel) = stations.getOrPut(ch.key) { Station(ch) }
+        fun of(ch: LiveChannel): String = station(ch).padded
+
+        /**
+         * Not a real broadcast of a game or show: a 24/7 channel, a block of 6 hours or more, or a
+         * listing that's just the channel's own name ("CINE PRO NXT" on CINE PRO NXT).
+         */
+        fun fillerOrLoop(ch: LiveChannel, p: EpgProgram): Boolean {
+            val station = station(ch)
+            if (station.is247) return true
+            if (p.stopMs - p.startMs >= 6 * HOUR) return true
+            val title = titles.getOrPut(p.title) { Title(p.title) }
+            val t = title.name
+            val c = station.name
+            if (t.isEmpty() || c.isEmpty()) return t.isEmpty()
+            if (t == c) return true
+            // The listing repeats the whole (multi-word) channel name: filler ("CINE PRO NXT"). But a
+            // team's own channel ("ATLANTA HAWKS") showing its game ("Atlanta Hawks @ Orlando
+            // Magic") is a real game, not the channel's name repeated.
+            return c.contains(' ') && c.length >= 8 && " $t ".contains(" $c ") && !title.matchup
+        }
     }
 
     private fun termsFor(ev: SportsEvent): Terms {
@@ -1763,6 +1821,7 @@ internal class SportsMatcher(
 
         private val NAME_PREFIX = Regex("""^\s*[A-Za-z]{2,3}\s*[:|\-]\s*""")
         private val NAME_NOISE = Regex(""" (fhd|uhd|hd|sd|4k|hevc|raw|backup|vip) """)
+        private val MANY_SPACES = Regex(" +")
 
         /** Shows found in the guide for a followed name that isn't one of the listed sports. */
         const val OTHER_ID = "guide/other"
@@ -1815,12 +1874,19 @@ internal class SportsMatcher(
             "cup", "trophy", "challenger", "international", "open"
         )
 
-        private val BANNER_RUN = Regex("([#=*~_▬━─•■◆★|\\-])\\1{2,}")
+        private const val BANNER_SIGNS = "#=*~_▬━─•■◆★|-"
 
         /** A separator in the channel list ("##### USA SPORTS #####", "▬▬ UK ▬▬"), not a channel. */
         fun isBanner(name: String): Boolean {
-            if (BANNER_RUN.containsMatchIn(name)) return true
-            val letters = name.count { it.isLetterOrDigit() }
+            // Looked at a character at a time: this is asked for every channel on the playlist.
+            var letters = 0
+            var run = 0
+            for (i in name.indices) {
+                val c = name[i]
+                run = if (i > 0 && c == name[i - 1]) run + 1 else 1
+                if (run == 3 && c in BANNER_SIGNS) return true
+                if (c.isLetterOrDigit()) letters++
+            }
             return name.length >= 6 && letters * 10 < name.length * 4
         }
 

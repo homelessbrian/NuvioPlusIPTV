@@ -173,8 +173,8 @@ internal object SportsMatchIncidents {
     }
 
     private fun classify(labels: List<String>, explicitScore: Boolean? = null): MatchIncidentKind? {
-        val kinds = labels.map { it.replace(camelCase, "$1 $2").lowercase(Locale.ROOT).replace(separator, " ").trim() }
-        for (kind in kinds) when (kind) {
+        val words = labels.map(::wordsOf)
+        for (word in words) when (word.text) {
             "second yellow", "second yellow card", "yellow red card", "red card", "red" -> return MatchIncidentKind.RED_CARD
             "yellow card", "yellow", "booking" -> return MatchIncidentKind.YELLOW_CARD
             "sub", "subst", "substitution", "substitute", "player substitution", "injury substitution", "tactical substitution",
@@ -182,10 +182,21 @@ internal object SportsMatchIncidents {
             "injury", "injury delay", "injury timeout", "injury stoppage" -> return MatchIncidentKind.INJURY
             "formation change", "change of formation", "tactical change", "tactical adjustment" -> return MatchIncidentKind.TACTICAL_CHANGE
         }
-        if ("card" in kinds) return MatchIncidentKind.CARD
-        if (kinds.any(invalidScore::containsMatchIn)) return null
-        val isScore = explicitScore ?: kinds.any { it in scoringTypes }
+        if (words.any { it.text == "card" }) return MatchIncidentKind.CARD
+        if (words.any { it.notAScore }) return null
+        val isScore = explicitScore ?: words.any { it.text in scoringTypes }
         return MatchIncidentKind.SCORE.takeIf { isScore }
+    }
+
+    /** A label in plain words ("formationChange" -> "formation change"), and whether it says a score didn't count. */
+    private class LabelWords(val text: String, val notAScore: Boolean)
+
+    /** A game's hundreds of plays share a few dozen labels ("Jump Shot"), and are read again every 25 seconds. */
+    private val labelWords = java.util.concurrent.ConcurrentHashMap<String, LabelWords>()
+
+    private fun wordsOf(label: String): LabelWords = labelWords[label] ?: run {
+        val text = label.replace(camelCase, "$1 $2").lowercase(Locale.ROOT).replace(separator, " ").trim()
+        LabelWords(text, invalidScore.containsMatchIn(text)).also { if (labelWords.size < 1_000) labelWords[label] = it }
     }
 
     private fun matchOrder(

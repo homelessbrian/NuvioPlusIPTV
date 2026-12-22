@@ -87,6 +87,8 @@
     <string name="msp_something_else_now">Something else on now: %1$s</string>
     <string name="msp_no_table_note">No table for cup games, so the channels show here instead.</string>
     <string name="msp_panel_empty">Move over a game to see it here.</string>
+    <string name="msp_sections_hint_ok_plays">OK: watch a live game  ·  Hold OK: channels and info  ·  ◀ ▶ through a row</string>
+    <string name="msp_on_n_channels_ok_plays">On %1$d of your channels  ·  Hold OK to see them</string>
     <string name="msp_sections_hint">OK: game info  ·  Hold OK: watch it in the window  ·  ◀ ▶ through a row</string>
     <string name="mui_past_pill">Past shows · %1$d days</string>
     <string name="mui_past_catchup_days">catch-up %1$d days</string>

@@ -103,6 +103,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer as drawRecorded
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 
 /*
  * The Modern Interface's own building blocks (Live TV and Sports, written from scratch).
@@ -237,6 +242,42 @@ internal fun MuiTopClock(modifier: Modifier = Modifier) {
     MuiText(com.nuvio.tv.livetv.ui.formatClock(now, Mui.use24h), size = 17, color = Mui.Text, modifier = modifier.padding(start = 8.dp, end = 4.dp))
 }
 
+/** A tinted page's background: near-black with a soft glow of the colour in two corners of a [page] this big. */
+internal class BackdropCoat(t: Color, private val page: Size) {
+    private val big = maxOf(page.width, page.height)
+    private val base = lerp(t, Color.Black, 0.95f)
+    private val topLeft = Brush.radialGradient(
+        listOf(t.copy(alpha = 0.30f), t.copy(alpha = 0.12f), Color.Transparent),
+        center = Offset.Zero, radius = (big * 0.62f).coerceAtLeast(1f),
+    )
+    private val bottomRight = Brush.radialGradient(
+        listOf(t.copy(alpha = 0.24f), t.copy(alpha = 0.09f), Color.Transparent),
+        center = Offset(page.width, page.height), radius = (big * 0.56f).coerceAtLeast(1f),
+    )
+
+    fun paint(on: DrawScope) = with(on) {
+        drawRect(base, size = page)
+        drawRect(topLeft, size = page)
+        drawRect(bottomRight, size = page)
+    }
+}
+
+/**
+ * Paints [block] once and keeps it as a finished picture. For what covers a lot of the screen: every frame puts the
+ * whole page on screen again, and after a rest the TV's graphics chip runs slowly, so each extra coat is felt.
+ */
+internal fun GraphicsLayer.keep(scale: Density, size: IntSize, block: DrawScope.() -> Unit): GraphicsLayer {
+    // A plain density: handing the layer a scope as its density can make it ask itself forever.
+    record(Density(scale.density, scale.fontScale), LayoutDirection.Ltr, size, block)
+    compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
+    return this
+}
+
+/** Where the page that painted its background sits, so an edge inside it can fade to exactly what is behind it. */
+internal class BackdropPage { var place: androidx.compose.ui.layout.LayoutCoordinates? = null }
+
+internal val LocalBackdropPage = androidx.compose.runtime.staticCompositionLocalOf<BackdropPage?> { null }
+
 /**
  * A Modern screen's background. With a background colour picked (Live TV display › Background): near-black with a soft
  * glow of that colour in the top-left and bottom-right corners; Onyx is plain black. Otherwise the flat Modern grey.
@@ -245,24 +286,12 @@ internal fun MuiTopClock(modifier: Modifier = Modifier) {
 internal fun Modifier.muiScreenBackground(): Modifier {
     if (!Mui.backdropOn) return this.background(Mui.Bg)
     val t = Mui.tint ?: return this.background(Color.Black)
-    // One modifier per colour, kept across redraws (the gradients are built once per size, not on every change).
+    // One modifier per colour, kept across redraws (the picture is painted once per size, not on every change).
     val painter = remember(t) {
         Modifier.drawWithCache {
-            val big = maxOf(size.width, size.height)
-            val base = lerp(t, Color.Black, 0.95f)
-            val topLeft = Brush.radialGradient(
-                listOf(t.copy(alpha = 0.30f), t.copy(alpha = 0.12f), Color.Transparent),
-                center = Offset.Zero, radius = (big * 0.62f).coerceAtLeast(1f),
-            )
-            val bottomRight = Brush.radialGradient(
-                listOf(t.copy(alpha = 0.24f), t.copy(alpha = 0.09f), Color.Transparent),
-                center = Offset(size.width, size.height), radius = (big * 0.56f).coerceAtLeast(1f),
-            )
-            onDrawBehind {
-                drawRect(base)
-                drawRect(topLeft)
-                drawRect(bottomRight)
-            }
+            val coat = BackdropCoat(t, size)
+            val picture = obtainGraphicsLayer().keep(this, IntSize(size.width.roundToInt(), size.height.roundToInt())) { coat.paint(this) }
+            onDrawBehind { drawRecorded(picture) }
         }
     }
     return this.then(painter)
@@ -1058,10 +1087,11 @@ internal fun MuiFlagFor(title: String, size: Dp, modifier: Modifier = Modifier) 
 @Composable
 internal fun MuiScrollSpec(content: @Composable () -> Unit) {
     val peek = with(LocalDensity.current) { 64.dp.toPx() }
-    val spec = remember(peek) {
+    val jump = LocalCardsJump.current
+    val spec = remember(peek, jump) {
         object : BringIntoViewSpec {
             override val scrollAnimationSpec: AnimationSpec<Float>
-                get() = muiScrollSpec()
+                get() = muiScrollSpec(jump)
 
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
                 val end = offset + size
@@ -1088,10 +1118,11 @@ internal fun MuiScrollSpec(content: @Composable () -> Unit) {
 internal fun MuiRowScroll(start: Dp = 28.dp, content: @Composable () -> Unit) {
     val startPx = with(LocalDensity.current) { start.toPx() }
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val spec = remember(startPx, rtl) {
+    val jump = LocalCardsJump.current
+    val spec = remember(startPx, rtl, jump) {
         object : BringIntoViewSpec {
             override val scrollAnimationSpec: AnimationSpec<Float>
-                get() = muiScrollSpec()
+                get() = muiScrollSpec(jump)
 
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
                 val d = if (rtl) (offset + size) - (containerSize - startPx) else offset - startPx
@@ -1107,10 +1138,13 @@ internal fun MuiRowScroll(start: Dp = 28.dp, content: @Composable () -> Unit) {
  * The glide used whenever the cursor moves a list. A short LINEAR tween: when a key is held, every
  * repeat starts a new glide, and ease-in/ease-out curves (or the default spring) stop and start again
  * at every row, which is what made scrolling stutter. Linear glides join up into one steady motion.
- * With Motion "Off" there is no glide at all.
+ * With Motion "Off", or where the page asks for a [jump], there is no glide at all.
  */
-internal fun muiScrollSpec(): AnimationSpec<Float> =
-    if (ModernPrefs.animationsOn) tween(durationMillis = 110, easing = androidx.compose.animation.core.LinearEasing) else snap()
+internal fun muiScrollSpec(jump: Boolean = false): AnimationSpec<Float> =
+    if (ModernPrefs.animationsOn && !jump) tween(durationMillis = 110, easing = androidx.compose.animation.core.LinearEasing) else snap()
+
+/** True on a page whose cards move in one step instead of sliding (Sports settings, Jump Between Cards). */
+internal val LocalCardsJump = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /**
  * Lists that keep the row you are on in the middle of the viewing area (channels and categories):

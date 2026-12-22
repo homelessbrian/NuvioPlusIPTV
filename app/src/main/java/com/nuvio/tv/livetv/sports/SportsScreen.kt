@@ -3213,12 +3213,17 @@ internal fun clock(ms: Long, use24h: Boolean): String = formatClock(ms, use24h)
  * when the score changed could leave the newest goal out until the next one.)
  */
 @Composable
-internal fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean, viewModel: SportsViewModel): List<ScoringPlay> {
-    var plays by remember(ev.id) { mutableStateOf<List<ScoringPlay>>(emptyList()) }
+internal fun rememberScoringPlays(
+    ev: SportsEvent, hideScores: Boolean, viewModel: SportsViewModel,
+    /** While this is false nothing is asked for. */
+    onScreen: () -> Boolean = { true },
+): List<ScoringPlay> {
+    var plays by remember(ev.id) { mutableStateOf(if (hideScores) emptyList() else viewModel.knownPlays(ev)) }
     val latest = androidx.compose.runtime.rememberUpdatedState(ev)
     LaunchedEffect(ev.id, ev.state, ev.away?.score, ev.home?.score, hideScores) {
         if (hideScores) return@LaunchedEffect
         while (true) {
+            if (!onScreen()) snapshotFlow(onScreen).first { it }
             val e = latest.value
             if (e.state != GameState.PRE) plays = viewModel.plays(e)
             if (e.state != GameState.LIVE) break

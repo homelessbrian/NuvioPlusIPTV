@@ -182,13 +182,14 @@ fun CollectionRowSection(
         }
 
         CompositionLocalProvider(LocalBringIntoViewSpec provides horizontalBringIntoViewSpec) {
+            val focusIndices = rememberVisibleFocusIndices(listState)
             LazyRow(
                 state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(rowFocusRequester)
                     .focusRestorer {
-                        val visibleIndices = listState.layoutInfo.visibleItemsInfo.map { it.index }
+                        val visibleIndices = focusIndices.value
                         val restoreIdx = lastFocusedItemIndex.takeIf { it in visibleIndices }
                             ?: visibleIndices.firstOrNull()
                         restoreIdx?.let { index ->
