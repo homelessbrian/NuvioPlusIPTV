@@ -1,6 +1,8 @@
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -33,16 +35,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.mui.MuiFollowPage
+import com.nuvio.tv.livetv.mui.MuiFollowTab
 import com.nuvio.tv.livetv.record.LiveTvNotice
+import com.nuvio.tv.livetv.sports.ArrangeDialog
 import com.nuvio.tv.livetv.sports.ChannelLink
 import com.nuvio.tv.livetv.sports.ChannelRegions
 import com.nuvio.tv.livetv.sports.League
 import com.nuvio.tv.livetv.sports.SportsCatalog
+import com.nuvio.tv.livetv.sports.SportsPicker
 import com.nuvio.tv.livetv.sports.SportsScoreDelay
 import com.nuvio.tv.livetv.sports.SportsAutoplay
 import com.nuvio.tv.livetv.sports.SportsAutoplayMode
@@ -52,6 +60,8 @@ import com.nuvio.tv.livetv.ui.LiveDialog
 import com.nuvio.tv.livetv.ui.LiveFocusRow
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.MenuItem
+import com.nuvio.tv.livetv.ui.ModernGuideTheme
+import com.nuvio.tv.livetv.ui.ModernLook
 import com.nuvio.tv.livetv.ui.focusedTextColor
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
@@ -111,7 +121,6 @@ internal fun ChannelChecksSetting(repo: com.nuvio.tv.livetv.sports.SportsReposit
 /** Sports, in Nuvio's settings (next to Live TV). */
 @Composable
 fun SportsSettingsContent(
-    onOpenTeams: () -> Unit = {},
     initialFocusRequester: FocusRequester? = null,
     viewModel: SportsViewModel = hiltViewModel()
 ) {
@@ -158,14 +167,14 @@ fun SportsSettingsContent(
                         else names.take(6).joinToString(", ") + if (names.size > 6) stringResource(R.string.iptv_sports_follow_more, names.size - 6) else "",
                         value = if (names.isEmpty()) null else names.size.toString(),
                         leadingIcon = Icons.Default.Star,
-                        onClick = onOpenTeams,
+                        onClick = { dialog = "teams" },
                         modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
                     )
                     SettingsActionRow(
                         title = stringResource(R.string.iptv_sports_arrange_my_sports),
                         subtitle = stringResource(R.string.iptv_sports_arrange_my_sports_hint),
                         leadingIcon = Icons.Default.Tune,
-                        onClick = { com.nuvio.tv.livetv.sports.SportsLaunch.openArrange(); onOpenTeams() }
+                        onClick = { dialog = "arrange" }
                     )
                     SettingsActionRow(
                         title = stringResource(R.string.iptv_sports_your_region),
@@ -376,6 +385,28 @@ fun SportsSettingsContent(
 
     val close: () -> Unit = { dialog = null }
     when (dialog) {
+        "teams" -> {
+            val modern = ModernLook.on
+            val closeTeams = {
+                close()
+                viewModel.repo.markSetUp()
+            }
+            Dialog(
+                onDismissRequest = closeTeams,
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                if (modern) {
+                    MuiFollowPage(viewModel, MuiFollowTab.TEAMS, reserveNavPill = false, onClose = closeTeams)
+                } else {
+                    ModernGuideTheme {
+                        Box(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+                            SportsPicker(viewModel, onClose = closeTeams)
+                        }
+                    }
+                }
+            }
+        }
+        "arrange" -> ModernGuideTheme { ArrangeDialog(f, viewModel, onDismiss = close) }
         "gameAutoplay" -> SettingsSingleChoiceDialog(
             title = stringResource(R.string.iptv_sports_autoplay),
             options = SportsAutoplayMode.entries.map { mode ->

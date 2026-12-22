@@ -103,7 +103,7 @@ fun SportsPicker(viewModel: SportsViewModel, onClose: () -> Unit) {
         }.sortedWith(compareByDescending<League> { SportsCatalog.norm(it.name).trim().startsWith(q) }
             .thenByDescending { SportsCatalog.shown(it, settings) })
     }
-    var arrange by remember { mutableStateOf(SportsLaunch.takeOpenArrange()) }
+    var arrange by remember { mutableStateOf(false) }
     val firstSport = remember { FocusRequester() }
     // Up from the sports list or the leagues: the Following bar (it was skipped, the highlight
     // went to "‹ Sports" instead).

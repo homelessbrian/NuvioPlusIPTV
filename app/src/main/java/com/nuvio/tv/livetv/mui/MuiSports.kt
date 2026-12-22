@@ -246,14 +246,8 @@ internal fun MuiSportsScreen(
     var moveLeague by remember { mutableStateOf<League?>(null) }
     var networkMenu by remember { mutableStateOf<com.nuvio.tv.livetv.sports.NetworkTile?>(null) }
     var networkPick by remember { mutableStateOf<com.nuvio.tv.livetv.sports.LeagueNetwork?>(null) }
-    var arrangeOpen by remember { mutableStateOf(false) }
-    // From Sports settings: "Arrange My Sports" opens its list, "Teams & leagues you follow" the follow page. The
-    // first visit (nothing followed, never set up) opens the follow page by itself, as the classic page did.
     LaunchedEffect(Unit) {
-        val arrange = SportsLaunch.takeOpenArrange()
-        val pick = SportsLaunch.takeOpenPicker()
-        if (arrange) arrangeOpen = true
-        else if (pick || vm.isFirstVisit()) { followTab = MuiFollowTab.TEAMS; followOpen = true }
+        if (vm.isFirstVisit()) { followTab = MuiFollowTab.TEAMS; followOpen = true }
     }
 
     val chip = chipSaved ?: if (follows.isEmpty) CHIP_ALL else CHIP_MINE
@@ -351,7 +345,7 @@ internal fun MuiSportsScreen(
     val openSidebar = com.nuvio.tv.LocalOpenSidebar.current
     val sidebarOpen = com.nuvio.tv.LocalSidebarExpanded.current
     val rowBack = rememberMuiRowBack()
-    BackHandler(enabled = !sidebarOpen && origin == null && drawer == null && !followOpen && !manageOpen && !arrangeOpen && tableTeam == null &&
+    BackHandler(enabled = !sidebarOpen && origin == null && drawer == null && !followOpen && !manageOpen && tableTeam == null &&
         moveSport == null && moveLeague == null && pillMenu == null && networkMenu == null && networkPick == null && ufcEvent == null && autoplayGame == null) {
         // Like Home: first back to the start of the row you're in, then the side menu.
         if (!rowBack()) openSidebar()
@@ -701,7 +695,6 @@ internal fun MuiSportsScreen(
             onWatchChannel = { ch -> vm.watchChannel(ch); onOpenLive() })
     }
     if (followOpen) MuiFollowPage(vm, followTab, reserveNavPill, onClose = { followOpen = false; vm.repo.markSetUp() })
-    if (arrangeOpen) com.nuvio.tv.livetv.sports.ArrangeDialog(follows, vm) { arrangeOpen = false }
 }
 
 // ------------------------------------------------------------------ small pieces

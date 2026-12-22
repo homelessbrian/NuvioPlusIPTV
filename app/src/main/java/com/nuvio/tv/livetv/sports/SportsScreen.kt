@@ -137,17 +137,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Asks the Sports page to do something when it opens (from Settings, a reminder…). */
+/** Asks the Sports page to do something when it opens (from a reminder, another page…). */
 object SportsLaunch {
-    @Volatile private var openPicker = false
     @Volatile private var openEvent: String? = null
 
-    fun openPicker() { openPicker = true }
-    @Volatile private var openArrange = false
-    /** Open Follow Teams & Leagues straight on Arrange My Sports (from Sports settings). */
-    fun openArrange() { openArrange = true; openPicker = true }
-    fun takeOpenArrange(): Boolean = openArrange.also { openArrange = false }
-    fun takeOpenPicker(): Boolean = openPicker.also { openPicker = false }
     /** Where a game was opened from (a page's route and its name), for Back on the game page. */
     data class Origin(val route: String, val label: String)
     /** An [Origin] route meaning "Live TV, full screen" (a game opened from the player's Games list). */
@@ -425,7 +418,7 @@ fun SportsScreen(
     LaunchedEffect(Unit) {
         // Back from watching a game: the highlight goes back on it.
         SportsLaunch.takeFocusEvent()?.let { if (openId == null) { returnTo = it; rowsReturning = true } }
-        if (SportsLaunch.takeOpenPicker() || viewModel.isFirstVisit()) picker = true
+        if (viewModel.isFirstVisit()) picker = true
     }
 
     // Hold OK can wait for the game's first channel in the background.
