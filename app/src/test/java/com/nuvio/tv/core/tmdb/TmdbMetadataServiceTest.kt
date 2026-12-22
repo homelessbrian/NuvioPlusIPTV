@@ -243,6 +243,35 @@ class TmdbMetadataServiceTest {
     }
 
     @Test
+    fun `episode cache evicts the least recently used of five seasons`() = runTest {
+        val api = mockk<TmdbApi>()
+        coEvery { api.getTvSeasonDetails(42, any(), any(), "en") } coAnswers { seasonResponse(arg(1)) }
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+        for (season in listOf(1, 2, 3, 4, 5, 1, 6, 1, 2)) {
+            assertTrue((season to 1) in service.fetchEpisodeEnrichment("42", listOf(season)))
+        }
+        coVerify(exactly = 1) { api.getTvSeasonDetails(42, 1, any(), "en") }
+        coVerify(exactly = 2) { api.getTvSeasonDetails(42, 2, any(), "en") }
+    }
+
+    @Test
+    fun `reading a season does not extend its fifteen minute lifetime`() = runTest {
+        var now = 0L
+        val api = mockk<TmdbApi>()
+        coEvery { api.getTvSeasonDetails(42, 1, any(), "en") } returnsMany listOf(
+            seasonResponse(1, "Original"), seasonResponse(1, "Updated")
+        )
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler)) { now }
+        suspend fun title() = service.fetchEpisodeEnrichment("42", listOf(1))[1 to 1]?.title
+        assertEquals("Original", title())
+        now = 900_000_000_000L - 1
+        assertEquals("Original", title())
+        now++
+        assertEquals("Updated", title())
+        coVerify(exactly = 2) { api.getTvSeasonDetails(42, 1, any(), "en") }
+    }
+
+    @Test
     fun `episode enrichment reuses completed seasons across overlapping batches`() = runTest {
         val api = mockk<TmdbApi>()
         coEvery { api.getTvSeasonDetails(42, any(), any(), "en") } coAnswers {
