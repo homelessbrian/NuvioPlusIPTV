@@ -294,6 +294,15 @@ internal fun MuiGuideDisplayPanel(
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_smaller_top), stringResource(R.string.mui_disp_smaller_top_note), settings.smallHeader, m) { vm.updateSettings { it.copy(smallHeader = !it.smallHeader) } } },
                     { m -> ValueTile(stringResource(R.string.mui_disp_parts), if (shownParts == 8) stringResource(R.string.mui_disp_all_8) else "$shownParts / 8", m) { sub = "parts" } })
                 Heading(stringResource(R.string.mui_disp_layout))
+                Two({ m ->
+                    SwitchTile(
+                        stringResource(R.string.mui_guide_channel_badges),
+                        stringResource(R.string.mui_guide_channel_badges_note),
+                        settings.showGuideChannelBadges,
+                        m,
+                        onClick = vm::toggleModernGuideBadges,
+                    )
+                })
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_preview), stringResource(R.string.mui_disp_preview_note), settings.showPreview, m) { vm.updateSettings { it.copy(showPreview = !it.showPreview) } } },
                     { m -> SwitchTile(stringResource(R.string.mui_disp_detailed), stringResource(R.string.mui_disp_detailed_note), settings.detailedGuideRows, m) { vm.updateSettings { it.copy(detailedGuideRows = !it.detailedGuideRows) } } })
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_episodes), "S2 E5", settings.showEpisodeNumbers, m) { vm.updateSettings { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) } } },

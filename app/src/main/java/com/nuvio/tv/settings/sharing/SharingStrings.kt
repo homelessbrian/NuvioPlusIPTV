@@ -243,6 +243,7 @@ internal object SharingStrings {
         "live/epg_overrides" to R.string.sharing_f_live_epg_overrides,
         "live/epg_past_hours" to R.string.sharing_f_live_epg_past_hours,
         "live/epg_refresh_hours" to R.string.sharing_f_live_epg_refresh_hours,
+        "live/modern_guide_badges" to R.string.mui_guide_channel_badges,
         "live/guide_backdrop" to R.string.sharing_f_live_guide_backdrop,
         "live/guide_filter_include_unknown" to R.string.sharing_f_live_guide_filter_include_unknown,
         "live/guide_filter_language" to R.string.sharing_f_live_guide_filter_language,

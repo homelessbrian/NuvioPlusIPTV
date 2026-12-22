@@ -118,6 +118,7 @@ class LiveTvPreferences @Inject internal constructor(
         val showNames = booleanPreferencesKey("show_channel_names")
         val twoLineNames = booleanPreferencesKey("two_line_channel_names")
         val detailedRows = booleanPreferencesKey("detailed_guide_rows")
+        val modernGuideBadges = booleanPreferencesKey("modern_guide_badges")
         val showNumbers = booleanPreferencesKey("show_channel_numbers")
         val markPlaying = booleanPreferencesKey("mark_playing_channel")
         val showLogos = booleanPreferencesKey("show_channel_logos")
@@ -815,6 +816,7 @@ class LiveTvPreferences @Inject internal constructor(
             showChannelNames = p[Keys.showNames] ?: d.showChannelNames,
             twoLineChannelNames = p[Keys.twoLineNames] ?: d.twoLineChannelNames,
             detailedGuideRows = p[Keys.detailedRows] ?: d.detailedGuideRows,
+            showGuideChannelBadges = p[Keys.modernGuideBadges] ?: d.showGuideChannelBadges,
             showChannelNumbers = p[Keys.showNumbers] ?: d.showChannelNumbers,
             markPlayingChannel = p[Keys.markPlaying] ?: d.markPlayingChannel,
             showChannelLogos = p[Keys.showLogos] ?: d.showChannelLogos,
@@ -1257,6 +1259,10 @@ class LiveTvPreferences @Inject internal constructor(
         listings = GuideListings.entries.firstOrNull { it.name == values[Keys.guideFilterListings] } ?: GuideListings.ALL,
     )
 
+    internal suspend fun toggleModernGuideBadges() {
+        store.edit { it[Keys.modernGuideBadges] = !(it[Keys.modernGuideBadges] ?: true) }
+    }
+
     suspend fun updateSettings(transform: (LiveTvSettings) -> LiveTvSettings) {
         store.edit { p ->
             val previous = buildSettings(withMyMenu(p, currentProfile))
@@ -1286,6 +1292,9 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.showNames] = s.showChannelNames
         p[Keys.twoLineNames] = s.twoLineChannelNames
         p[Keys.detailedRows] = s.detailedGuideRows
+        if (s.showGuideChannelBadges != seenMenu.showGuideChannelBadges) {
+            p[Keys.modernGuideBadges] = s.showGuideChannelBadges
+        }
         p[Keys.showNumbers] = s.showChannelNumbers
         p[Keys.markPlaying] = s.markPlayingChannel
         p[Keys.showLogos] = s.showChannelLogos

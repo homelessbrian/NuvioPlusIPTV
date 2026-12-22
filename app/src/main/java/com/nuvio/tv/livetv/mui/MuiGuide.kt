@@ -256,7 +256,8 @@ internal fun MuiGuide(
     val userNow = vm.userState.collectAsState().value
     val favoriteList = userNow.favorites
     // Quality badges (Settings › Quality badges): what the channel last played at, else what its name announces.
-    val qualityMap = if (settings.showQualityBadges) userNow.channelQuality else emptyMap()
+    val showQuality = settings.showGuideChannelBadges && settings.showQualityBadges
+    val qualityMap = if (showQuality) userNow.channelQuality else emptyMap()
     val favoriteKeys = remember(favoriteList) { favoriteList.toHashSet() }
     // Browse by channel name: true while the highlight is on a channel's name (Up / Down move between names).
     var onName by remember { mutableStateOf(false) }
@@ -1069,11 +1070,11 @@ internal fun MuiGuide(
                                     }
                                 },
                                 onClick = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
-                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges)) }
+                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, showQuality)) }
                         } else {
                             // Only the channel label observes row highlighting, not its programme list.
                             val label: @Composable () -> Unit = {
-                                GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges))
+                                GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, showQuality))
                             }
                             label()
                         }
@@ -1376,6 +1377,8 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
                 }
             }
         }
+        if (!s.showGuideChannelBadges) return@Row
+
         // Names off: the marks sit at the right end of the column.
         if (!s.showChannelNames) Spacer(Modifier.weight(1f))
         // Let names use the space of absent badges. Keep the fixed slots in logo-only mode.

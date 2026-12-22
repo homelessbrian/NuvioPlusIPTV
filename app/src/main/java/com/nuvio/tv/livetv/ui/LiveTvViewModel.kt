@@ -320,6 +320,10 @@ class LiveTvViewModel @Inject constructor(
             channelStore.displayedChannel(channel.key) == channel &&
             liveTvChannelVisibility(listOf(channel), userState.value, settings.value).visible.isNotEmpty()
 
+    internal fun toggleModernGuideBadges() {
+        viewModelScope.launch { prefs.toggleModernGuideBadges() }
+    }
+
     internal val guideFilterSession = session.guideFilters
     internal val guideFilters = guideFilterSession.selection
     internal val guideFilterCoverage = guideFilterSession.coverage

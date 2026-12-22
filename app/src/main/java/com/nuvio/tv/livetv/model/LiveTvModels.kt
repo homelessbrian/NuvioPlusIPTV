@@ -859,7 +859,9 @@ data class LiveTvSettings(
     /** Rows on the launcher home screen: "sports", "favorites", "recent" (comma separated; empty = none). */
     val launcherRows: String = "",
     /** Passive progress banners for playlist, TV guide and On Demand imports. */
-    val showImportProgress: Boolean = true
+    val showImportProgress: Boolean = true,
+    /** Favorite, catch-up and quality badges on Modern Guide channel rows. */
+    val showGuideChannelBadges: Boolean = true,
 )
 
 data class LiveUserState(
