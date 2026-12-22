@@ -183,7 +183,7 @@ internal fun VideoPlayer(
             override fun onPlayerError(error: PlaybackException) {
                 fun showFailure() {
                     refreshing = false
-                    failure = error.errorCodeName
+                    failure = error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName
                 }
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
