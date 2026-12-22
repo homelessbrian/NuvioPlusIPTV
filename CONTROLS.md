@@ -270,7 +270,7 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 | **Hold OK** on a game card | Plays it (its best channel) in the video window: on All Events, a sport's or a league's page the window is at the top of the panel on the right; on My Sports at the top of the page, with **Full screen**, **Game page** and **Stop** (with the video window off in Sports settings: full screen) |
 | **Play/Pause** (Sports) | Pauses or resumes what plays in the video window (only while the window is showing: a game, or something you started from Sports) |
 | **OK** on a game card | Its game page · with **Game Autoplay** on (Settings › Sports › Watching), a live game plays full screen on the channel it picks instead (no channel it can pick: the game page) |
-| **OK** on a channel on a game's page | Plays it in the window beside the score and the highlight goes up to the window · **OK** on the window (or **OK** again on the same channel): full screen · **▼** goes back down to the channels; the picture keeps playing while you scroll down |
+| **OK** on a channel on a game's page | Plays it in the window beside the score and the highlight stays on the channel · **OK** on the window (or **OK** again on the same channel): full screen · **▼** goes back down to the channels; the picture keeps playing while you scroll down |
 | **◀** on the day row | Back into the past 7 days (the row opens on Today, and the day you are on stays in the middle) |
 | **Back** in full screen (a game, league channel, highlight or replay started from Sports) | Back to Sports, where you started it (Stop also stops it) |
 | **Back** on a Sports page | Like Home: first back to the start of the row you're in (in My Sports, the game on now or next), then the side menu, then Home (a game's page, the Follow page and menus close first; a game opened from the Calendar goes back there) |
@@ -353,6 +353,8 @@ The right side is now a details card: a big backdrop with the title, year, ratin
 | **◀ / ▶** in a full-screen pane | The next pane · **▲** top bar · **▼** the picker |
 | **◀** at the left edge of the picker | Up to the top first · again opens the menu |
 | **Make primary** in a small pane's picker | Swap that pane into the big pane (P1) · it keeps playing (three-screen layouts and 1 wide on top, 3 below) |
+| **◀ / ▶** on the top bar | Skip unavailable buttons |
+| **Back** after opening Layout from the top bar | Return to the Layout button without changing the layout |
 | **Back** | Close the picker → back to all the panes (still playing) → hide the bar → leave Multiview, with the big pane (P1) playing full screen |
 | **Exit** in the top bar | Leave Multiview, with the big pane (P1) playing full screen |
 | **Back** in that full screen | Back where Multiview was opened: Sports if you started it from Sports, otherwise the guide |
