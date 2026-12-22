@@ -124,6 +124,23 @@ class TraktLibraryServiceDiskCacheTest {
     }
 
     @Test
+    fun `manual refresh reports failure and retains cached items`() = runBlocking {
+        val fail = AtomicBoolean(false)
+        val service = createService(
+            store = newStore(),
+            watchlistShows = {
+                if (fail.get()) throw IOException("offline")
+                Response.success(listOf(showItem("tt0000001", "Cached Show")))
+            }
+        )
+        withTimeout(2_000) { service.observeAllItems().first { it.isNotEmpty() } }
+        fail.set(true)
+        val failure = runCatching { service.refreshNowOrThrow() }.exceptionOrNull()
+        assertNotNull(failure)
+        assertEquals(listOf("tt0000001"), service.observeAllItems().first().map { it.id })
+    }
+
+    @Test
     fun `profile switch hides the previous profile library while its refresh is still running`() = runBlocking {
         val store = newStore()
         val activeProfileId = MutableStateFlow(1)

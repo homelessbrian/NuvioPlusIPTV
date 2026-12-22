@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_library_refresh_failed">Could not refresh the Trakt library. Please try again.</string>
+</resources>
