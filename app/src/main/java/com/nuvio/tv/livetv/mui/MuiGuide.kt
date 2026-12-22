@@ -1317,7 +1317,7 @@ internal fun GuideProgramDescription(vm: LiveTvViewModel, channel: LiveChannel, 
  * long names on two lines, or detailed rows (the matchup above the feed name and number).
  */
 @Composable
-private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false, quality: String? = null) {
+internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false, quality: String? = null) {
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
@@ -1350,6 +1350,12 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
             else MuiLogo(ch.logo, LOGO_ONLY_H, wide = LOGO_ONLY_WIDE, name = ch.name)
             if (s.showChannelNames) Spacer(Modifier.width(13.dp))
         }
+        // In the standard two-row layout the number has room beside it for quality.
+        // Keep the separate badge position when the channel column is very narrow.
+        val numberBadge = quality?.takeIf {
+            s.showQualityBadges && s.showChannelNames && s.showChannelNumbers &&
+                !s.twoLineChannelNames && !s.detailedGuideRows && (nameW >= 260.dp || !s.showChannelLogos)
+        }
         if (s.showChannelNames) Column(Modifier.weight(1f)) {
             when {
                 s.detailedGuideRows -> {
@@ -1361,19 +1367,22 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 s.twoLineChannelNames -> MuiText(ch.name, size = 16, weight = FontWeight.Bold, color = nameColor, maxLines = 2)
                 else -> {
                     MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = nameColor, marquee = focused)
-                    if (s.showChannelNumbers) MuiText("${ch.number}", size = 15, color = Mui.Dim)
+                    if (numberBadge != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            MuiText("${ch.number}", size = 15, color = Mui.Dim, modifier = Modifier.weight(1f))
+                            MuiQualityBadge(numberBadge, rowSel, Modifier.padding(start = 6.dp))
+                        }
+                    } else if (s.showChannelNumbers) MuiText("${ch.number}", size = 15, color = Mui.Dim)
                 }
             }
         }
         // Names off: the marks sit at the right end of the column.
         if (!s.showChannelNames) Spacer(Modifier.weight(1f))
-        // The star, catch-up mark and quality badge each keep a fixed spot, so they line up from row to row
-        // whether or not a channel has the others.
-        Box(Modifier.padding(start = 6.dp).size(16.dp)) {
+        // Let names use the space of absent badges. Keep the fixed slots in logo-only mode.
+        if (favorite || !s.showChannelNames) Box(Modifier.padding(start = 6.dp).size(16.dp)) {
             if (favorite) androidx.compose.material3.Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.fillMaxSize())
         }
-        // Catch-up on this channel: the same mark as the classic guide and the Channels tab.
-        Box(Modifier.padding(start = 6.dp).size(16.dp)) {
+        if (ch.catchup != null || !s.showChannelNames) Box(Modifier.padding(start = 6.dp).size(16.dp)) {
             if (ch.catchup != null) androidx.compose.material3.Icon(
                 Icons.Filled.History,
                 stringResource(R.string.iptv_guide_catch_up),
@@ -1381,9 +1390,14 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        // Quality badge, last so they line up (as in the classic guide and the Channels tab).
-        if (s.showQualityBadges) Box(Modifier.padding(start = 6.dp).width(QUALITY_SLOT), contentAlignment = Alignment.CenterStart) {
-            if (quality != null) MuiQualityBadge(quality, rowSel)
+        if (s.showQualityBadges && numberBadge == null) {
+            if (!s.showChannelNames) {
+                Box(Modifier.padding(start = 6.dp).width(QUALITY_SLOT), contentAlignment = Alignment.CenterStart) {
+                    if (quality != null) MuiQualityBadge(quality, rowSel)
+                }
+            } else if (quality != null) {
+                MuiQualityBadge(quality, rowSel, Modifier.padding(start = 6.dp))
+            }
         }
     }
 }
@@ -1643,11 +1657,31 @@ private fun GuideEdgeScroll(slotPx: Float, content: @Composable () -> Unit) {
     )
 }
 
+// The grid scrolls the full programme, including its focus bounds and progress line.
+// Lay out all labels together in just the part remaining on screen. Reading scroll
+// in measure avoids recomposing the row on every pixel of horizontal movement.
+private fun Modifier.guideVisibleContent(x: Dp, scrollPx: () -> Int): Modifier =
+    layout { measurable, constraints ->
+        val hidden = (scrollPx() - x.roundToPx() - 3.dp.roundToPx()).coerceIn(0, constraints.maxWidth)
+        val visible = constraints.maxWidth - hidden
+        // Keep normal spacing on wide cells, but give compact cells the text area first.
+        val inset = minOf(16.dp.roundToPx(), visible / 6, maxOf(4.dp.roundToPx(), (visible - 108.dp.roundToPx()) / 2))
+        val child = measurable.measure(constraints.copy(minWidth = 0, maxWidth = visible - 2 * inset))
+        layout(constraints.maxWidth, child.height) { child.placeRelative(hidden + inset, 0) }
+    }
+
+// A badge must not displace the programme title in a narrow remainder.
+private fun Modifier.guideTitleAccessory(): Modifier = layout { measurable, constraints ->
+    val child = measurable.measure(constraints)
+    if (constraints.maxWidth - child.width < 72.dp.roundToPx()) layout(0, 0) {}
+    else layout(child.width, child.height) { child.placeRelative(0, 0) }
+}
+
 /** A small LIVE / NEW tag after a show's title. */
 @Composable
-internal fun GuideTitleTag(text: String, color: Color) {
+internal fun GuideTitleTag(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
-        Modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.18f))
+        modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.18f))
             .padding(horizontal = 6.dp, vertical = 1.dp),
     ) {
         MuiText(text, size = 11, weight = FontWeight.Black, color = color, maxLines = 1)
@@ -1668,7 +1702,7 @@ private fun GuideGap(x: androidx.compose.ui.unit.Dp, w: androidx.compose.ui.unit
 }
 
 @Composable
-private fun GuideCell(
+internal fun GuideCell(
     x: androidx.compose.ui.unit.Dp,
     w: androidx.compose.ui.unit.Dp,
     title: String,
@@ -1728,7 +1762,7 @@ private fun GuideCell(
                         drawRect(accent.copy(alpha = 0.85f), Offset(0f, size.height - 3.dp.toPx()), Size(size.width * progress.coerceIn(0f, 1f), 3.dp.toPx()))
                     }
                 }
-                .padding(horizontal = 16.dp),
+                .guideVisibleContent(x, scrollPx),
             contentAlignment = Alignment.CenterStart,
         ) {
             // Marquee starts after 1.2 s. Only the focused cell needs to observe
@@ -1739,27 +1773,16 @@ private fun GuideCell(
             if (replay) {
                 androidx.compose.material3.Icon(
                     Icons.Filled.Replay, null, tint = if (focused) Mui.accent else Mui.Dim,
-                    modifier = Modifier.padding(end = 6.dp).size(16.dp),
+                    modifier = Modifier.guideTitleAccessory().padding(end = 6.dp).size(16.dp),
                 )
             }
             MuiText(
                 title, size = 17, weight = FontWeight.SemiBold, marquee = marquee,
                 color = if (past && !focused) Mui.Dim else Mui.Text,
-                // A show that began before the part you are looking at keeps its title in view: the title
-                // slides along with the left edge instead of scrolling away with the cell.
-                // Shrinks first, so the LIVE / NEW tags after it stay in view.
-                modifier = Modifier.weight(1f, fill = false).layout { measurable, constraints ->
-                    val cellX = x.roundToPx()
-                    val room = (constraints.maxWidth - 72.dp.roundToPx()).coerceAtLeast(0)
-                    val shift = (scrollPx() - cellX).coerceIn(0, room)
-                    val placeable = measurable.measure(
-                        constraints.copy(minWidth = 0, maxWidth = (constraints.maxWidth - shift).coerceAtLeast(0)),
-                    )
-                    layout(placeable.width + shift, placeable.height) { placeable.placeRelative(shift, 0) }
-                },
+                modifier = Modifier.weight(1f, fill = false),
             )
-            if (liveTag) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
-            if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
+            if (liveTag) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live, Modifier.guideTitleAccessory())
+            if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent, Modifier.guideTitleAccessory())
             }
             if (times != null) MuiText(times, size = 13, color = Mui.Dim, maxLines = 1, marquee = marquee)
             }
