@@ -124,6 +124,61 @@ class MetaRepositoryInFlightTest {
     }
 
     @Test
+    fun `late success cannot overwrite a newer result after clearing metadata`() = runBlocking {
+        withTimeout(5_000) {
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val calls = AtomicInteger()
+            val api = mockk<AddonApi>()
+            coEvery { api.getMeta(url(firstAddon)) } coAnswers {
+                if (calls.incrementAndGet() == 1) {
+                    started.complete(Unit)
+                    release.await()
+                    foundMeta("Old")
+                } else foundMeta("Fresh")
+            }
+            val repository = repository(api, firstAddon)
+            suspend fun title() = (repository.getMeta(firstAddon.baseUrl, "movie", contentId)
+                .last() as NetworkResult.Success).data.name
+            val old = async { title() }
+            started.await()
+            repository.clearCache()
+            try {
+                assertEquals("Fresh", title())
+            } finally {
+                release.complete(Unit)
+            }
+            assertEquals("Old", old.await())
+            assertEquals("Fresh", repository.getCachedMeta("movie", contentId)?.name)
+            assertEquals("Fresh", title())
+            assertEquals(2, calls.get())
+        }
+    }
+
+    @Test
+    fun `a direct lookup cannot override the preferred addon for a later search`() = runBlocking {
+        val api = mockk<AddonApi>()
+        coEvery { api.getMeta(url(firstAddon)) } returns foundMeta("Preferred")
+        coEvery { api.getMeta(url(secondAddon)) } returns foundMeta("Direct")
+        val repository = repository(api, firstAddon, secondAddon)
+        repository.getMeta(secondAddon.baseUrl, "movie", contentId).last()
+        assertEquals("Direct", repository.getCachedMeta("movie", contentId)?.name)
+        val result = repository.getMetaFromAllAddons("movie", contentId).last()
+        assertEquals("Preferred", (result as NetworkResult.Success).data.name)
+    }
+
+    @Test
+    fun `cached unrestricted result cannot bypass the catalog source rule`() = runBlocking {
+        val api = mockk<AddonApi>()
+        coEvery { api.getMeta(url(firstAddon)) } returns foundMeta()
+        val repository = repository(api, firstAddon)
+        assertTrue(repository.getMetaFromAllAddons("movie", contentId).last() is NetworkResult.Success)
+        val scoped = repository.getMetaFromAllAddons("movie", contentId, firstAddon.baseUrl).last()
+        assertEquals(NetworkResult.SOURCE_SUFFICIENT_CODE, (scoped as NetworkResult.Error).code)
+        coVerify(exactly = 1) { api.getMeta(url(firstAddon)) }
+    }
+
+    @Test
     fun `a request that finishes after a clear cannot remove the replacement request`() = runBlocking {
         withTimeout(5_000) {
             val oldStarted = CompletableDeferred<Unit>()
@@ -267,8 +322,8 @@ class MetaRepositoryInFlightTest {
 
     private fun missingMeta() = Response.success(MetaResponseDto(meta = null))
 
-    private fun foundMeta() = Response.success(
-        MetaResponseDto(meta = MetaDto(id = contentId, type = "movie", name = "Fixture Meta"))
+    private fun foundMeta(name: String = "Fixture Meta") = Response.success(
+        MetaResponseDto(meta = MetaDto(id = contentId, type = "movie", name = name))
     )
 
     private fun repository(api: AddonApi, vararg addons: Addon): MetaRepositoryImpl {

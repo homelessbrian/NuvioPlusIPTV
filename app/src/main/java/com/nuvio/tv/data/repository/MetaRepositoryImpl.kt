@@ -116,6 +116,12 @@ class MetaRepositoryImpl @Inject constructor(
         val detail: String
     )
 
+    private data class AddonCacheKey(
+        val title: String,
+        val source: String?,
+        val direct: Boolean = false
+    )
+
     private data class AddonMetaRequestKey(
         val cacheKey: String,
         val sourceAddonKey: String?,
@@ -135,8 +141,8 @@ class MetaRepositoryImpl @Inject constructor(
     // In-memory cache: "addonBaseUrl|type:id" -> CachedMeta with TTL.
     // Respects Cache-Control max-age from addon responses.
     private val metaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
-    // Separate cache for full meta fetched from addons (bypasses catalog-level cache)
-    private val addonMetaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
+    // A lookup with a catalog source may stop before trying that addon. Keep its results separate.
+    private val addonMetaCache = createLruCacheMap<AddonCacheKey, CachedMeta>(MAX_META_CACHE_ENTRIES)
     private val primaryAddonMetaCache = createLruCacheMap<String, CachedMeta>(MAX_PRIMARY_META_CACHE_ENTRIES)
     private val serverMetaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
 
@@ -145,10 +151,26 @@ class MetaRepositoryImpl @Inject constructor(
     private val inFlightAddonMeta = ConcurrentHashMap<AddonMetaRequestKey, Deferred<MetaLookupResult>>()
     private val inFlightPrimaryMeta = ConcurrentHashMap<Pair<String, String>, Deferred<Meta?>>()
 
+    // Only registration and cache mutations share this lock. Network calls run outside it.
+    private val cacheLock = Any()
+    @Volatile private var cacheGeneration = 0L
+
+    private inline fun saveIfCurrent(generation: Long, write: () -> Unit) {
+        synchronized(cacheLock) {
+            if (generation == cacheGeneration) write()
+        }
+    }
+
     private fun <K, V> ConcurrentHashMap<K, Deferred<V>>.sharedLookup(
+        generation: Long,
         key: K,
         block: suspend CoroutineScope.() -> V
-    ): Deferred<V> = synchronized(this) {
+    ): Deferred<V> = synchronized(cacheLock) {
+        // A clear may have happened while resolving addons or emitting Loading.
+        // Serve the original caller without registering its work in the new generation.
+        if (generation != cacheGeneration) {
+            return@synchronized repositoryScope.async(start = CoroutineStart.LAZY, block = block)
+        }
         get(key) ?: repositoryScope.async(start = CoroutineStart.LAZY, block = block).also { request ->
             // The first await starts the request after registration. Cleanup only removes
             // this request, even if clearCache has already let a replacement take its key.
@@ -162,6 +184,7 @@ class MetaRepositoryImpl @Inject constructor(
         type: String,
         id: String
     ): Flow<NetworkResult<Meta>> = flow {
+        val generation = cacheGeneration
         ServerItemRef.parse(id)?.let { ref ->
             emitAll(serverMeta(ref))
             return@flow
@@ -183,12 +206,9 @@ class MetaRepositoryImpl @Inject constructor(
             .distinct()
         probeTypes.forEach { probeType ->
             val probeKey = addonMetaCacheKey(addonBaseUrl, probeType, id)
-            metaCache[probeKey]?.let { cached ->
-                if (!cached.isExpired()) {
-                    emit(NetworkResult.Success(cached.meta))
-                    return@flow
-                }
-                metaCache.remove(probeKey)
+            metaCache[probeKey]?.takeUnless { it.isExpired() }?.let { cached ->
+                emit(NetworkResult.Success(cached.meta))
+                return@flow
             }
         }
 
@@ -222,7 +242,7 @@ class MetaRepositoryImpl @Inject constructor(
         emit(NetworkResult.Loading)
 
         val url = buildMetaUrl(addonBaseUrl, effectiveType, id)
-        val deferred = inFlightMeta.sharedLookup(cacheKey) {
+        val deferred = inFlightMeta.sharedLookup(generation, cacheKey) {
             metaCache[cacheKey]?.takeUnless { it.isExpired() }?.let {
                 return@sharedLookup it.meta
             }
@@ -233,8 +253,11 @@ class MetaRepositoryImpl @Inject constructor(
                 val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
                 val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                 val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                metaCache[cacheKey] = cached
-                addonMetaCache[metaLookupCacheKey(requestedType, id)] = cached
+                saveIfCurrent(generation) {
+                    metaCache[cacheKey] = cached
+                    val title = metaLookupCacheKey(requestedType, id)
+                    addonMetaCache[AddonCacheKey(title, normalizedAddonKey(addonBaseUrl), direct = true)] = cached
+                }
                 meta
             } else {
                 null
@@ -260,17 +283,17 @@ class MetaRepositoryImpl @Inject constructor(
         id: String,
         sourceAddonBaseUrl: String?
     ): Flow<NetworkResult<Meta>> = flow {
+        val generation = cacheGeneration
         ServerItemRef.parse(id)?.let { ref ->
             emitAll(serverMeta(ref))
             return@flow
         }
         val cacheKey = metaLookupCacheKey(type, id)
-        addonMetaCache[cacheKey]?.let { cached ->
-            if (!cached.isExpired()) {
-                emit(NetworkResult.Success(cached.meta))
-                return@flow
-            }
-            addonMetaCache.remove(cacheKey)
+        val normalizedSourceUrl = sourceAddonBaseUrl?.let(::normalizedAddonKey)
+        val sourceKey = AddonCacheKey(cacheKey, normalizedSourceUrl)
+        addonMetaCache[sourceKey]?.takeUnless { it.isExpired() }?.let { cached ->
+            emit(NetworkResult.Success(cached.meta))
+            return@flow
         }
 
         val addons = installedAddonsOrEmpty()
@@ -281,7 +304,6 @@ class MetaRepositoryImpl @Inject constructor(
         val attemptedAddonNames = linkedSetOf<String>()
         val prioritizedCandidates = prioritizedMetaCandidates(addons, requestedType, inferredType, id)
 
-        val normalizedSourceUrl = sourceAddonBaseUrl?.let(::normalizedAddonKey)
         val topCandidateAddon = prioritizedCandidates.firstOrNull()?.first
         if (normalizedSourceUrl != null && topCandidateAddon != null &&
             normalizedAddonKey(topCandidateAddon.baseUrl) == normalizedSourceUrl
@@ -308,8 +330,10 @@ class MetaRepositoryImpl @Inject constructor(
                             val meta = metaDto.toDomain(episodeLabel)
                             val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                             val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                            addonMetaCache[cacheKey] = cached
-                            metaCache[addonMetaCacheKey(addon.baseUrl, requestedType, id)] = cached
+                            saveIfCurrent(generation) {
+                                addonMetaCache[sourceKey] = cached
+                                metaCache[addonMetaCacheKey(addon.baseUrl, requestedType, id)] = cached
+                            }
                             emit(NetworkResult.Success(meta))
                             return@flow
                         } else {
@@ -364,8 +388,8 @@ class MetaRepositoryImpl @Inject constructor(
                 normalizedAddonKey(addon.baseUrl) to candidateType
             }
         )
-        val deferred = inFlightAddonMeta.sharedLookup(requestKey) {
-            addonMetaCache[cacheKey]?.takeUnless { it.isExpired() }?.let {
+        val deferred = inFlightAddonMeta.sharedLookup(generation, requestKey) {
+            addonMetaCache[sourceKey]?.takeUnless { it.isExpired() }?.let {
                 return@sharedLookup MetaLookupResult.Found(it.meta)
             }
             // Kept here rather than in the enclosing flow's lists: this
@@ -405,7 +429,9 @@ class MetaRepositoryImpl @Inject constructor(
                             val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
                             val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                             val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                            metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
+                            saveIfCurrent(generation) {
+                                metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
+                            }
                             if (isSeries && !meta.hasNumberedEpisodes()) {
                                 Log.d(TAG, "Meta has no episodes, trying next addon addonId=${addon.id} type=$candidateType id=$id")
                                 if (metaWithoutEpisodes == null) metaWithoutEpisodes = cached
@@ -418,7 +444,9 @@ class MetaRepositoryImpl @Inject constructor(
                                     minOf(preferred.expiresAtMs, cached.expiresAtMs)
                                 )
                             } ?: cached
-                            addonMetaCache[cacheKey] = resolved
+                            saveIfCurrent(generation) {
+                                addonMetaCache[sourceKey] = resolved
+                            }
                             Log.d(TAG, "Meta fetch success addonId=${addon.id} type=$candidateType id=$id ttl=${ttlMs}ms")
                             return@sharedLookup MetaLookupResult.Found(resolved.meta)
                         }
@@ -446,7 +474,9 @@ class MetaRepositoryImpl @Inject constructor(
                 }
             }
             metaWithoutEpisodes?.let { cached ->
-                addonMetaCache[cacheKey] = cached
+                saveIfCurrent(generation) {
+                    addonMetaCache[sourceKey] = cached
+                }
                 return@sharedLookup MetaLookupResult.Found(cached.meta)
             }
             // Comparing against the candidate list makes "every candidate was attempted"
@@ -493,21 +523,11 @@ class MetaRepositoryImpl @Inject constructor(
         type: String,
         id: String
     ): Flow<NetworkResult<Meta>> = flow {
+        val generation = cacheGeneration
         ServerItemRef.parse(id)?.let { ref ->
             emitAll(serverMeta(ref))
             return@flow
         }
-        val cacheKey = metaLookupCacheKey(type, id)
-        primaryAddonMetaCache[cacheKey]?.let { cached ->
-            if (!cached.isExpired()) {
-                emit(NetworkResult.Success(cached.meta))
-                return@flow
-            }
-            primaryAddonMetaCache.remove(cacheKey)
-        }
-
-        emit(NetworkResult.Loading)
-
         val addons = installedAddonsOrEmpty()
         val requestedType = type.trim()
         val inferredType = inferCanonicalType(requestedType, id)
@@ -518,19 +538,25 @@ class MetaRepositoryImpl @Inject constructor(
         )
 
         if (candidate == null) {
+            emit(NetworkResult.Loading)
             emit(NetworkResult.Error(context.getString(R.string.error_meta_no_supported_addon, requestedType)))
             return@flow
         }
 
         val (addon, candidateType) = candidate
         val url = buildMetaUrl(addon.baseUrl, candidateType, id)
+        primaryAddonMetaCache[url]?.takeUnless { it.isExpired() }?.let {
+            emit(NetworkResult.Success(it.meta))
+            return@flow
+        }
+        emit(NetworkResult.Loading)
         Log.d(
             TAG,
             "Trying primary meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id url=$url"
         )
 
-        val deferred = inFlightPrimaryMeta.sharedLookup(cacheKey to url) {
-            primaryAddonMetaCache[cacheKey]?.takeUnless { it.isExpired() }?.let {
+        val deferred = inFlightPrimaryMeta.sharedLookup(generation, metaLookupCacheKey(type, id) to url) {
+            primaryAddonMetaCache[url]?.takeUnless { it.isExpired() }?.let {
                 return@sharedLookup it.meta
             }
         try {
@@ -540,8 +566,10 @@ class MetaRepositoryImpl @Inject constructor(
                 val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
                 val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                 val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                primaryAddonMetaCache[cacheKey] = cached
-                metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
+                saveIfCurrent(generation) {
+                    primaryAddonMetaCache[url] = cached
+                    metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
+                }
                 meta
             } else {
                 null
@@ -850,7 +878,8 @@ class MetaRepositoryImpl @Inject constructor(
         return maxOf(ttlMs, MIN_META_TTL_MS)
     }
 
-    override fun clearCache() {
+    override fun clearCache() = synchronized(cacheLock) {
+        cacheGeneration++
         metaCache.clear()
         addonMetaCache.clear()
         primaryAddonMetaCache.clear()
@@ -861,6 +890,7 @@ class MetaRepositoryImpl @Inject constructor(
     }
 
     private fun serverMeta(ref: ServerItemRef): Flow<NetworkResult<Meta>> = flow {
+        val generation = cacheGeneration
         val key = ref.encode()
         serverMetaCache[key]?.takeIf { !it.isExpired() }?.let { cached ->
             emit(NetworkResult.Success(cached.meta))
@@ -875,14 +905,22 @@ class MetaRepositoryImpl @Inject constructor(
             emit(NetworkResult.Error(context.getString(error.serverFailure().messageRes())))
             return@flow
         }
-        serverMetaCache[key] = CachedMeta(meta, System.currentTimeMillis() + SERVER_META_TTL_MS)
+        saveIfCurrent(generation) {
+            serverMetaCache[key] = CachedMeta(meta, System.currentTimeMillis() + SERVER_META_TTL_MS)
+        }
         emit(NetworkResult.Success(meta))
     }
 
     override fun getCachedMeta(type: String, id: String): Meta? {
         if (ServerItemRef.isServerId(id)) return serverMetaCache[id]?.takeIf { !it.isExpired() }?.meta
         val cacheKey = metaLookupCacheKey(type, id)
-        return addonMetaCache[cacheKey]?.takeIf { !it.isExpired() }?.meta
+        // Source-agnostic previews can still use the most recently accessed result
+        // from any route. Never feed this fallback into a source-specific lookup.
+        return synchronized(addonMetaCache) {
+            addonMetaCache.entries.lastOrNull { (key, value) ->
+                key.title == cacheKey && !value.isExpired()
+            }?.value?.meta
+        }
     }
 }
 
