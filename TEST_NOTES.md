@@ -27,6 +27,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - My Sports: "Live and today" now shows only games that are live or start today, and is hidden when there are none. The row under it is now "Upcoming" and starts with the next days, so a game no longer shows in both rows. Please check both rows on a day with games and on a day without.
 
 ## Other
+- NuTube and Music can now refresh a stream once if its link has expired before playback starts or a gateway error interrupts playback. Check that playback resumes at the same position.
 - A failed manual Trakt library refresh now shows an error and keeps cached items.
 - Profile edits now distinguish between a failed save and a successful local save with a cloud sync error.
 - Music keeps previously loaded library sections when a refresh fails. Check pause and resume while a song is buffering.
