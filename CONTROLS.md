@@ -128,6 +128,8 @@ In the Modern Live TV's ⚙ menu (both tabs), **Live TV display** opens a panel 
 
 ### Search with the Modern Interface
 
+Press **Done** on the keyboard to move to results for the submitted search when they appear.
+
 With the Modern Interface on, search has a row of tabs under the search box (**Everything**, **Live TV**, **On Demand**, **Movies & series**) and a round gear button at the end of the row. **Down** from the search box goes to the tabs; **Left / Right** moves along them and **OK** switches tab. **Down** from the tabs goes to the first results, **Up** from the first results comes back to the tabs and **Up** again to the search box. **OK** on the gear opens **Search settings** on the right (Back closes it). A search from the guide or On Demand starts on the tab chosen there.
 
 ### Provider title page with the Modern Interface
@@ -276,9 +278,11 @@ When changing channel order, the remote skips unavailable arrows. Moving a row t
 | **Play/Pause** (Sports) | Pauses or resumes what plays in the video window (only while the window is showing: a game, or something you started from Sports) |
 | **OK** on a game card | Its game page · with **Game Autoplay** on (Settings › Sports › Watching), a live game plays full screen on the channel it picks instead (no channel it can pick: the game page) |
 | **OK** on a channel on a game's page | Plays it in the window beside the score and the highlight stays on the channel · **OK** on the window (or **OK** again on the same channel): full screen · **▼** goes back down to the channels; the picture keeps playing while you scroll down |
+| **▼** from **Today** | Move into the first game row, starting on the first card if no position is saved |
+| **Back** in an **All Events** game row | Open the side menu directly |
 | **◀** on the day row | Back into the past 7 days (the row opens on Today, and the day you are on stays in the middle) |
 | **Back** in full screen (a game, league channel, highlight or replay started from Sports) | Back to Sports, where you started it (Stop also stops it) |
-| **Back** on a Sports page | Like Home: first back to the start of the row you're in (in My Sports, the game on now or next), then the side menu, then Home (a game's page, the Follow page and menus close first; a game opened from the Calendar goes back there) |
+| **Back** elsewhere on a Sports page | Like Home: first back to the start of the row you're in (in My Sports, the game on now or next), then the side menu, then Home (a game's page, the Follow page and menus close first; a game opened from the Calendar goes back there) |
 
 ### Pick Your Teams and Edit League List with the Modern Interface
 Opened with the round **Follow** button (Pick Your Teams) or **Hold OK** on **All Events** (Edit League List). The two pills at the top switch between them.

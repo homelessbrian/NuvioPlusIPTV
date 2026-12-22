@@ -20,6 +20,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - New recording schedules are saved before they are activated. Check that a scheduled recording survives an app restart and that a failed save shows a warning.
 
 ## Sports
+- In Modern All Events, press Down from Today to reach the games and Back from a game row to open the side menu.
+- A manual channel search takes priority over an automatic scan for the same game.
 - Open team selection or rearrange sports from Settings. Press Back and check that the highlight returns to the setting you opened.
 - Sports skips add-on notices that say no streams are available and keeps looking for playable feeds.
 - On a Modern game page, both scores fit beside the preview. Try a channel near the bottom of the list. The highlight should stay there while it plays.
@@ -27,6 +29,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - My Sports: "Live and today" now shows only games that are live or start today, and is hidden when there are none. The row under it is now "Upcoming" and starts with the next days, so a game no longer shows in both rows. Please check both rows on a day with games and on a day without.
 
 ## Other
+- Search reuses matching catalog requests. Press Done and check that the highlight moves to results for the latest search.
+- Check D-pad navigation in the Guide, Search and player when the previous selection is unavailable.
 - Home updates IPTV Continue Watching without reloading other rows. Switch episodes, return to Home and check that the latest episode resumes. Scroll through a long movie row and check that your place is kept as progress changes.
 - NuTube and Music can now refresh a stream once if its link has expired before playback starts or a gateway error interrupts playback. Check that playback resumes at the same position.
 - A failed manual Trakt library refresh now shows an error and keeps cached items.
