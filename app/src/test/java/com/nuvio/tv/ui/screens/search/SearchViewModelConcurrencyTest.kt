@@ -109,6 +109,20 @@ class SearchViewModelConcurrencyTest {
         coVerify(exactly = 1) { history.saveRecentSearch("Deep Cover", 8) }
     }
 
+    @Test
+    fun `suggestions and live results use one first page request`() = runTest {
+        val addon = searchableAddon()
+        val repository = ImmediateCatalogRepository(addon)
+        val viewModel = newViewModel(GatedAddonRepository(addon, CompletableDeferred(Unit)), repository)
+
+        viewModel.onEvent(SearchEvent.QueryChanged("Deep Cover"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("Deep Cover"), repository.queries)
+        assertEquals(listOf("Deep Cover"), viewModel.uiState.value.suggestions)
+        assertEquals("Deep Cover", viewModel.uiState.value.catalogRows.single().items.single().name)
+    }
+
     private fun newViewModel(
         addonRepository: AddonRepository,
         catalogRepository: CatalogRepository,
