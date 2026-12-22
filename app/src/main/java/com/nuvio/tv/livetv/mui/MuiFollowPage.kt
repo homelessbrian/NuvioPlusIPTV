@@ -170,7 +170,7 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
                             val pair = listLeagues.firstOrNull { it.first.name == listKey }
                             if (pair != null) LeagueListPane(vm, pair.first, pair.second, settings, follows)
                         }
-                        railKey == FOLLOWING_KEY -> FollowingPane(vm, follows, teamLeagues)
+                        railKey == FOLLOWING_KEY -> FollowingPane(vm, follows, teamLeagues, entry)
                         else -> {
                             val pair = teamLeagues.firstOrNull { it.first.name == railKey }
                             if (pair != null) TeamsPane(vm, pair.first, pair.second, follows)
@@ -286,11 +286,14 @@ private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, 
     }
 }
 
-private fun LazyListScope.teamGrid(prefix: String, list: List<TeamInfo>, follows: SportsFollows, outlined: Boolean = false, onClick: (TeamInfo) -> Unit) {
+private fun LazyListScope.teamGrid(
+    prefix: String, list: List<TeamInfo>, follows: SportsFollows, outlined: Boolean = false,
+    requesterFor: (TeamInfo) -> FocusRequester? = { null }, onClick: (TeamInfo) -> Unit
+) {
     list.chunked(TEAM_COLUMNS).forEach { row ->
         item(key = "$prefix:${row.first().key}") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { t -> TeamCard(t, follows.followedTeam(t) != null, outlined, Modifier.weight(1f)) { onClick(t) } }
+                row.forEach { t -> TeamCard(t, follows.followedTeam(t) != null, outlined, Modifier.weight(1f), requesterFor(t)) { onClick(t) } }
                 repeat(TEAM_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -298,9 +301,9 @@ private fun LazyListScope.teamGrid(prefix: String, list: List<TeamInfo>, follows
 }
 
 @Composable
-private fun TeamCard(team: TeamInfo, followed: Boolean, outlined: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun TeamCard(team: TeamInfo, followed: Boolean, outlined: Boolean, modifier: Modifier, requester: FocusRequester?, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
-    MuiFocusBox(modifier, shape = shape, scale = 1f, onClick = onClick) { focused ->
+    MuiFocusBox(modifier, shape = shape, scale = 1f, requester = requester, onClick = onClick) { focused ->
         Row(
             Modifier.fillMaxWidth().height(64.dp).clip(shape)
                 .background(
@@ -355,8 +358,36 @@ private fun LeaguePill(league: League, selected: Boolean, followed: Boolean, req
 // ------------------------------------------------------------------ Following
 
 @Composable
-private fun FollowingPane(vm: SportsViewModel, follows: SportsFollows, teamLeagues: List<Pair<Sport, List<League>>>) {
+private fun FollowingPane(
+    vm: SportsViewModel, follows: SportsFollows, teamLeagues: List<Pair<Sport, List<League>>>,
+    railFocus: FocusRequester
+) {
     val teams = remember(follows.teams) { follows.teams.map { it.asTeam() } }
+    val listState = rememberLazyListState()
+    val teamFocus = remember { mutableMapOf<String, FocusRequester>() }
+    var pendingFocus by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    // Removing a team can replace the entire lazy row. Restore focus to the
+    // neighbouring team after the updated follows have reached the UI.
+    LaunchedEffect(pendingFocus, teams) {
+        val (removed, target) = pendingFocus ?: return@LaunchedEffect
+        if (teams.any { it.key == removed }) return@LaunchedEffect
+        if (target == null) {
+            delay(60)
+            runCatching { railFocus.requestFocus() }
+        } else {
+            val index = teams.indexOfFirst { it.key == target }
+            if (index >= 0) {
+                val row = 1 + index / TEAM_COLUMNS
+                if (listState.layoutInfo.visibleItemsInfo.none { it.index == row }) listState.scrollToItem(row)
+                repeat(3) {
+                    delay(60)
+                    val focused = runCatching { teamFocus[target]?.requestFocus() == true }.getOrDefault(false)
+                    if (focused) { pendingFocus = null; return@LaunchedEffect }
+                }
+            }
+        }
+        pendingFocus = null
+    }
     val leagueIds = remember(follows) { (follows.pins + follows.leagues).distinct() }
     val leagues = remember(leagueIds) { leagueIds.mapNotNull { SportsCatalog.league(it) } }
     // Suggestions: teams of the leagues you follow (your teams' leagues first) that you don't follow yet.
@@ -377,12 +408,20 @@ private fun FollowingPane(vm: SportsViewModel, follows: SportsFollows, teamLeagu
     }
     LazyColumn(
         Modifier.fillMaxSize().focusGroup(),
+        state = listState,
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 60.dp),
     ) {
         if (teams.isNotEmpty()) {
             item(key = "h:teams") { PaneHeading(stringResource(R.string.mfo_teams_n, teams.size), stringResource(R.string.mfo_ok_unfollows)) }
-            teamGrid("f", teams, follows) { vm.repo.toggleTeam(it) }
+            teamGrid("f", teams, follows, requesterFor = { team ->
+                teamFocus.getOrPut(team.key) { FocusRequester() }
+            }) { team ->
+                val index = teams.indexOfFirst { it.key == team.key }
+                val next = teams.getOrNull(index + 1) ?: teams.getOrNull(index - 1)
+                pendingFocus = team.key to next?.key
+                vm.repo.toggleTeam(team)
+            }
         }
         if (leagues.isNotEmpty()) {
             item(key = "h:leagues") { PaneHeading(stringResource(R.string.mfo_leagues_n, leagues.size), if (teams.isEmpty()) stringResource(R.string.mfo_ok_unfollows) else null) }
