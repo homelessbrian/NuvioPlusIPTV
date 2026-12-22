@@ -180,7 +180,7 @@ fun SportsPicker(viewModel: SportsViewModel, onClose: () -> Unit) {
                 SportsAction(stringResource(R.string.iptv_sports_done), selected = true, onClick = onClose)
             }
             Spacer(Modifier.height(12.dp))
-            FollowingBar(follows, viewModel, firstReq = followFirst, fallback = firstSport)
+            FollowingBar(follows, viewModel, firstReq = followFirst, fallback = searchReq)
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxSize()) {
                 // ---- sports
@@ -474,13 +474,24 @@ private fun FollowingBar(follows: SportsFollows, viewModel: SportsViewModel, fir
     val reqs = remember { HashMap<String, FocusRequester>() }
     fun req(k: String) = reqs.getOrPut(k) { FocusRequester() }
     // Taking one off: the highlight moves to the one next to it (the last one: the one before).
-    var refocus by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(entries.size, refocus) {
-        val at = refocus ?: return@LaunchedEffect
-        delay(60)
-        val target = entries.getOrNull(at) ?: entries.getOrNull(at - 1)
-        val ok = target != null && req(target.key).tryRequestFocus()
-        if (!ok) runCatching { fallback.requestFocus() }
+    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var refocus by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    LaunchedEffect(entries.map { it.key }, refocus) {
+        val (removed, at) = refocus ?: return@LaunchedEffect
+        if (entries.any { it.key == removed }) return@LaunchedEffect
+        val index = at.coerceAtMost(entries.lastIndex)
+        if (index >= 0) {
+            rowState.scrollToItem(index)
+            val target = req(entries[index].key)
+            repeat(4) {
+                androidx.compose.runtime.withFrameNanos { }
+                if (target.tryRequestFocus()) {
+                    refocus = null
+                    return@LaunchedEffect
+                }
+            }
+        }
+        fallback.tryRequestFocus()
         refocus = null
     }
     Column(Modifier.fillMaxWidth()) {
@@ -496,14 +507,14 @@ private fun FollowingBar(follows: SportsFollows, viewModel: SportsViewModel, fir
             if (entries.isEmpty()) {
                 LiveText(stringResource(R.string.iptv_sports_following_empty), color = colors.TextSecondary, size = 12.sp)
             } else {
-                LazyRow(Modifier.weight(1f).keepFocusWhileHeld(vertical = false), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyRow(Modifier.weight(1f).keepFocusWhileHeld(vertical = false), state = rowState, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(entries.size, key = { entries[it].key }) { i ->
                         val e = entries[i]
                         FollowPill(
                             label = e.label,
                             badge = e.badge,
                             modifier = Modifier.focusRequester(req(e.key)).then(if (i == 0) Modifier.focusRequester(firstReq) else Modifier),
-                            onClick = { refocus = i; e.remove() }
+                            onClick = { refocus = e.key to i; e.remove() }
                         )
                     }
                 }
