@@ -353,7 +353,7 @@ internal fun MuiSportsScreen(
     val rowBack = rememberMuiRowBack()
     BackHandler(enabled = !sidebarOpen && origin == null && drawer == null && !followOpen && !manageOpen && !arrangeOpen && tableTeam == null &&
         moveSport == null && moveLeague == null && pillMenu == null && networkMenu == null && networkPick == null && ufcEvent == null && autoplayGame == null) {
-        // Like Home: first back to the start of the row you're in, then the side menu.
+        // All Events game rows leave Back to the sidebar. My Sports rows still register their own starting card.
         if (!rowBack()) openSidebar()
     }
 
@@ -1247,7 +1247,7 @@ private fun Sections(
         } else if (groups.isEmpty()) item(key = "none") {
             Note(problem ?: if (leagueObj != null) "No ${leagueObj.name} matches" else stringResource(R.string.mui_nothing_on_this_day))
         }
-        groups.forEach { (title, list) ->
+        groups.forEachIndexed { rowIndex, (title, list) ->
             val rowKey = "h:$title"
             item(key = rowKey, contentType = SportsGameRow) {
                 Column {
@@ -1263,17 +1263,11 @@ private fun Sections(
                             if (i >= 0 && ReturnCard.id == target) rowState.scrollToItem(i)
                         }
                     }
-                    GameRowScroll { pad ->
-                    LazyRow(Modifier.glowRoom().trackSportsRow(rowKey).sportsGameRowFocus().muiBackRow(), state = rowState, horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = pad) {
-                        itemsIndexed(list, key = { _, ev -> ev.id }) { i, ev ->
-                            val opener = remember { FocusRequester() }
-                            RegisterGame(rowKey, rowState, i, opener)
-                            ReturnFocusTo(ev.id, opener)
-                            MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev),
-                                showArt = visibleCardArtwork(rowState, i), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == list.lastIndex).onFocusChanged { if (it.hasFocus) spotId.value = ev.id }, reminded = ev.id in reminders,
-                                requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
-                        }
-                    }
+                    SportsEventRow(list, rowState, rowKey, startOnLeading = rowIndex == 0 && headerCount == 0) { ev, opener, i ->
+                        ReturnFocusTo(ev.id, opener)
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev),
+                            showArt = visibleCardArtwork(rowState, i), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == list.lastIndex).onFocusChanged { if (it.hasFocus) spotId.value = ev.id }, reminded = ev.id in reminders,
+                            requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
                     }
                 }
             }
@@ -1601,19 +1595,22 @@ internal fun SportsColumn(
     }
 }
 
-/** Full screen is above the second card. Enter on the first card until the row has a saved focus. */
+/** Enter from Today or Full screen on the leading card until the row has a saved focus. */
 @Composable
-internal fun LiveTodayRow(
+internal fun SportsEventRow(
     events: List<SportsEvent>,
-    state: LazyListState = rememberLazyListState(),
+    state: LazyListState,
+    rowKey: String,
+    startOnLeading: Boolean,
+    modifier: Modifier = Modifier,
     card: @Composable (SportsEvent, FocusRequester, Int) -> Unit,
 ) {
     // Restore on the LazyRow itself, inside the side-key group. Restoring the
     // outer group would always choose its one child and lose the saved card.
-    val first = remember { FocusRequester() }
+    val first = if (startOnLeading) remember { FocusRequester() } else null
     GameRowScroll { pad ->
         LazyRow(
-            Modifier.glowRoom().trackSportsRow("hero").sportsGameRowFocus(first).muiBackRow(),
+            modifier.glowRoom().trackSportsRow(rowKey).sportsGameRowFocus(first),
             state = state,
             horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
             contentPadding = pad,
@@ -1623,7 +1620,8 @@ internal fun LiveTodayRow(
                 val leading by remember(state, index) {
                     androidx.compose.runtime.derivedStateOf { state.firstVisibleItemIndex == index }
                 }
-                val opener = if (leading) first else remember { FocusRequester() }
+                val opener = if (leading && first != null) first else remember { FocusRequester() }
+                if (leading) RegisterLanding(rowKey, opener)
                 card(event, opener, index)
             }
         }
@@ -1729,8 +1727,7 @@ private fun MyRows(
                     Spacer(Modifier.height(4.dp))
                     val heroState = rememberLazyListState()
                     val details = artwork.rowDetails(listState, "hero", heroState)
-                    LiveTodayRow(page.heroes, heroState) { ev, opener, index ->
-                        RegisterGame("hero", heroState, index, opener)
+                    SportsEventRow(page.heroes, heroState, "hero", startOnLeading = true, modifier = Modifier.muiBackRow()) { ev, opener, index ->
                         ReturnFocusTo(ev.id, opener)
                         MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, showArt = visibleCardArtwork(heroState, index), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev) } }) { onOpen(ev, opener) }
