@@ -425,8 +425,8 @@ class OnDemandHomeViewModelTest {
         }
         val model = onMain { fixture.model() }
         val specs = listOf(
-            OnDemandViewModel.HomeScreenRowSpec("group", "group:${group.uid}", 0, "Movies"),
             OnDemandViewModel.HomeScreenRowSpec("continue", HomeLiveRow.VOD_CONTINUE, 0, "Continue Watching"),
+            OnDemandViewModel.HomeScreenRowSpec("group", "group:${group.uid}", 0, "Movies"),
         )
         onMain { model.loadHomeScreenRows(specs) }
         withTimeout(5_000) { model.homeScreenRows.first { it["group"]?.items?.size == 30 } }
@@ -440,6 +440,7 @@ class OnDemandHomeViewModelTest {
         }
         assertNotNull("Continue Watching should update while the movie page is still blocked", refreshed)
         assertEquals(30, refreshed!!.getValue("group").items.size)
+        assertEquals(listOf("continue", "group"), refreshed.keys.toList())
         assertEquals(10_000L, model.continueTarget(VodHomeIds.continueMetaId(watched.uid))?.second?.position)
 
         releasePage.complete(Unit)

@@ -1976,7 +1976,8 @@ class OnDemandViewModel @Inject constructor(
     ) = homeScreenPublishMutex.withLock {
         if (stamp != null && !homeScreenStampCurrent(stamp)) return@withLock
         if (trim) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { trimHomeWorkingSet() }
-        val specs = if (affectedUids == null) homeRowSpecs else homeRowSpecs.filter { spec ->
+        val configuredSpecs = homeRowSpecs
+        val specs = if (affectedUids == null) configuredSpecs else configuredSpecs.filter { spec ->
             spec in continueUpdate?.pages.orEmpty() ||
                 (homeItems[homeRowKey(spec.rowId)] as? VodHomeItems)?.let { row ->
                     affectedUids.any(row::containsUid)
@@ -2016,7 +2017,12 @@ class OnDemandViewModel @Inject constructor(
             continueAt = continueUpdate.targets
         }
         if (affectedUids != null) {
-            _homeScreenRows.value = previous - specs.map { it.rowId }.toSet() + rows
+            val patched = previous - specs.map { it.rowId }.toSet() + rows
+            _homeScreenRows.value = buildMap {
+                for (spec in configuredSpecs) {
+                    patched[spec.rowId]?.let { put(spec.rowId, it) }
+                }
+            }
             discardedHomeShells.removeAll(refreshedShells)
         } else {
             if (specs.none { it.isContinue }) continueAt = emptyMap()
