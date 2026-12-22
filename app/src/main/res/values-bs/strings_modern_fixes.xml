@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">catch-up %1$d dana</string>
     <string name="mui_past_loading">Učitavanje prošlih emisija…</string>
     <string name="mui_past_hint">OK: pusti od početka · Drži OK: snimi ili pronađi · ▲ / ▼ kroz dane</string>
+    <string name="mui_disp_time_slots">Vidljivi termini</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Naslovi u dva reda</string>
+    <string name="mui_disp_two_line_program_titles_note">Prelomi duge naslove kada su vremena emisija skrivena u vodiču.</string>
 </resources>

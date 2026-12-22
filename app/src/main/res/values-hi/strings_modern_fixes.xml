@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">कैच-अप %1$d दिन</string>
     <string name="mui_past_loading">पिछले शो लोड हो रहे हैं…</string>
     <string name="mui_past_hint">OK: शुरू से चलाएँ · OK दबाए रखें: रिकॉर्ड करें या खोजें · ▲ / ▼ दिनों में</string>
+    <string name="mui_disp_time_slots">दिखने वाले समय खंड</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 मिनट</string>
+    <string name="mui_disp_two_line_program_titles">दो पंक्तियों में शीर्षक</string>
+    <string name="mui_disp_two_line_program_titles_note">गाइड में कार्यक्रम का समय छिपा होने पर लंबे शीर्षक दो पंक्तियों में दिखाएँ।</string>
 </resources>

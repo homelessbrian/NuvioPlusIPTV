@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">צפייה חוזרת %1$d ימים</string>
     <string name="mui_past_loading">טוען תוכניות קודמות…</string>
     <string name="mui_past_hint">OK: הפעלה מההתחלה · החזק OK: הקלטה או חיפוש · ▲ / ▼ בין הימים</string>
+    <string name="mui_disp_time_slots">משבצות זמן גלויות</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 דקות</string>
+    <string name="mui_disp_two_line_program_titles">כותרות בשתי שורות</string>
+    <string name="mui_disp_two_line_program_titles_note">הצגת כותרות ארוכות בשתי שורות כששעות התוכניות מוסתרות בלוח השידורים.</string>
 </resources>

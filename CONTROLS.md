@@ -128,6 +128,8 @@ In the Modern Live TV's ⚙ menu (both tabs), **Live TV display** opens a panel 
 
 In **Live TV display → Groups & channels → Channel rows**, use **Favorite star** and **Catch-up icon** to show or hide each symbol in the Modern Guide. Both start on. **Quality badges** keeps its own setting. With names off, hiding badges gives the programme grid more room without resizing logos.
 
+In **Live TV display → Guide → Layout**, open **Visible time slots** to keep **Auto** or choose 3, 4, 5 or 6 half-hour slots. Fewer slots give each programme more room. **Two-line programme titles** starts off. Turn it on to wrap long titles when programme times are hidden in the grid.
+
 ### Search with the Modern Interface
 
 Press **Done** on the keyboard to move to results for the submitted search when they appear.

@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">catch-up %1$d dage</string>
     <string name="mui_past_loading">Indlæser tidligere programmer…</string>
     <string name="mui_past_hint">OK: afspil fra start · Hold OK: optag eller find · ▲ / ▼ gennem dagene</string>
+    <string name="mui_disp_time_slots">Synlige tidsrum</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min.</string>
+    <string name="mui_disp_two_line_program_titles">Titler på to linjer</string>
+    <string name="mui_disp_two_line_program_titles_note">Ombryd lange titler, når programtiderne er skjult i guiden.</string>
 </resources>

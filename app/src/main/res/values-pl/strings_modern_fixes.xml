@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">catch-up %1$d dni</string>
     <string name="mui_past_loading">Wczytywanie poprzednich programów…</string>
     <string name="mui_past_hint">OK: odtwórz od początku · Przytrzymaj OK: nagraj lub znajdź · ▲ / ▼ po dniach</string>
+    <string name="mui_disp_time_slots">Widoczne przedziały czasu</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Tytuły w dwóch wierszach</string>
+    <string name="mui_disp_two_line_program_titles_note">Zawijaj długie tytuły, gdy godziny emisji są ukryte w przewodniku.</string>
 </resources>

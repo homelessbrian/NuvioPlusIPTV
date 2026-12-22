@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">visszanézés %1$d nap</string>
     <string name="mui_past_loading">Korábbi műsorok betöltése…</string>
     <string name="mui_past_hint">OK: lejátszás az elejéről · OK nyomva tartva: felvétel vagy keresés · ▲ / ▼ a napok között</string>
+    <string name="mui_disp_time_slots">Látható idősávok</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 perc</string>
+    <string name="mui_disp_two_line_program_titles">Kétsoros műsorcímek</string>
+    <string name="mui_disp_two_line_program_titles_note">A hosszú címek tördelése, ha a műsoridők rejtve vannak a műsorújságban.</string>
 </resources>

@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">catch-up %1$d d.</string>
     <string name="mui_past_loading">Įkeliamos ankstesnės laidos…</string>
     <string name="mui_past_hint">OK: leisti nuo pradžios · Laikykite OK: įrašyti arba rasti · ▲ / ▼ per dienas</string>
+    <string name="mui_disp_time_slots">Matomi laiko tarpai</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min.</string>
+    <string name="mui_disp_two_line_program_titles">Pavadinimai dviem eilutėmis</string>
+    <string name="mui_disp_two_line_program_titles_note">Ilgus pavadinimus rodyti dviem eilutėmis, kai programoje paslėptas laidų laikas.</string>
 </resources>

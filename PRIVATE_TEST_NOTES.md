@@ -9,6 +9,7 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- In Modern Guide layout, try 3 to 6 half-hour slots or keep Auto. Hide programme times in the grid to try two-line titles. Check the timeline after changing slots with channel badges off.
 - In the Modern Guide, hide the favorite star and catch-up icon separately under Live TV display → Groups & channels → Channel rows. Check that long names gain space and that turning badges off in logo-only mode widens the programme grid without enlarging logos.
 - The Modern Guide keeps ongoing programme titles visible as you scroll and leaves more room for channel names.
 - When changing channel order, the remote skips unavailable arrows and keeps the highlight on the moved row.

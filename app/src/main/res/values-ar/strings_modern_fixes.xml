@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">الإعادة %1$d أيام</string>
     <string name="mui_past_loading">جارٍ تحميل العروض السابقة…</string>
     <string name="mui_past_hint">OK: تشغيله من البداية · اضغط مطولاً على OK: تسجيله أو البحث عنه · ▲ / ▼ عبر الأيام</string>
+    <string name="mui_disp_time_slots">الفترات الزمنية الظاهرة</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 دقيقة</string>
+    <string name="mui_disp_two_line_program_titles">عناوين البرامج على سطرين</string>
+    <string name="mui_disp_two_line_program_titles_note">عرض العناوين الطويلة على سطرين عند إخفاء أوقات البرامج في الجدول.</string>
 </resources>

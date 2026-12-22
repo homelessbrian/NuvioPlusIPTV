@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">catch-up %1$d дни</string>
     <string name="mui_past_loading">Зареждане на минали предавания…</string>
     <string name="mui_past_hint">OK: пусни от началото · Задръж OK: запис или търсене · ▲ / ▼ през дните</string>
+    <string name="mui_disp_time_slots">Видими интервали</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 мин</string>
+    <string name="mui_disp_two_line_program_titles">Заглавия на два реда</string>
+    <string name="mui_disp_two_line_program_titles_note">Пренасяне на дългите заглавия на втори ред, когато часовете са скрити в програмата.</string>
 </resources>

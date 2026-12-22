@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">terugkijken %1$d dagen</string>
     <string name="mui_past_loading">Eerdere programma\'s laden…</string>
     <string name="mui_past_hint">OK: vanaf het begin afspelen · Houd OK ingedrukt: opnemen of zoeken · ▲ / ▼ door de dagen</string>
+    <string name="mui_disp_time_slots">Zichtbare tijdvakken</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Titels op twee regels</string>
+    <string name="mui_disp_two_line_program_titles_note">Laat lange titels doorlopen op een tweede regel als de tijden in de gids verborgen zijn.</string>
 </resources>

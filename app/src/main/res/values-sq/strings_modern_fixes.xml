@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">catch-up %1$d ditë</string>
     <string name="mui_past_loading">Po ngarkohen emisionet e kaluara…</string>
     <string name="mui_past_hint">OK: luaj nga fillimi · Mbaj OK: regjistro ose gjej · ▲ / ▼ nëpër ditë</string>
+    <string name="mui_disp_time_slots">Intervalet e dukshme</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Tituj në dy rreshta</string>
+    <string name="mui_disp_two_line_program_titles_note">Shfaq titujt e gjatë në dy rreshta kur oraret janë të fshehura në udhëzues.</string>
 </resources>

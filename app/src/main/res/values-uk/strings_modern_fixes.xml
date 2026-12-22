@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">архів %1$d дн.</string>
     <string name="mui_past_loading">Завантаження минулих передач…</string>
     <string name="mui_past_hint">OK: дивитися з початку · Утримуйте OK: запис або пошук · ▲ / ▼ по днях</string>
+    <string name="mui_disp_time_slots">Видимі проміжки часу</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 хв</string>
+    <string name="mui_disp_two_line_program_titles">Назви у два рядки</string>
+    <string name="mui_disp_two_line_program_titles_note">Переносити довгі назви на другий рядок, коли час передач у телегіді приховано.</string>
 </resources>

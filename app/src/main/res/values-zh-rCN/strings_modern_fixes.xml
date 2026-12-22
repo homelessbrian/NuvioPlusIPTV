@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">回看 %1$d 天</string>
     <string name="mui_past_loading">正在加载往期节目…</string>
     <string name="mui_past_hint">OK：从头播放 · 长按 OK：录制或查找 · ▲ / ▼ 切换日期</string>
+    <string name="mui_disp_time_slots">可见时段</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 分钟</string>
+    <string name="mui_disp_two_line_program_titles">双行节目标题</string>
+    <string name="mui_disp_two_line_program_titles_note">在节目表中隐藏播出时间时，较长的标题会自动换行。</string>
 </resources>

@@ -90,4 +90,8 @@
     <string name="mui_past_catchup_days">catch-up %1$d dní</string>
     <string name="mui_past_loading">Načítání minulých pořadů…</string>
     <string name="mui_past_hint">OK: přehrát od začátku · Podržte OK: nahrát nebo najít · ▲ / ▼ po dnech</string>
+    <string name="mui_disp_time_slots">Viditelné časové úseky</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Názvy na dva řádky</string>
+    <string name="mui_disp_two_line_program_titles_note">Zalomit dlouhé názvy, když jsou časy pořadů v programu skryté.</string>
 </resources>
