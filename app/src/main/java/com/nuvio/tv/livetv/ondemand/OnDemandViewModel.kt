@@ -4,8 +4,10 @@ import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.livetv.data.LiveTvPosterResolver
 import com.nuvio.tv.livetv.data.LiveTvPreferences
+import com.nuvio.tv.livetv.home.HomeLiveRow
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.parental.ParentalControls
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -25,6 +28,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -1540,14 +1545,14 @@ class OnDemandViewModel @Inject constructor(
      * Posters and names for [queue], a few titles at a time (one at a time took half a minute
      * for a row), in order. The page is redrawn a few times a second while they come in.
      */
-    private suspend fun enrichAll(queue: List<VodItem>) {
-        if (refreshPictures(queue)) updateHomeRows()
+    private suspend fun enrichAll(queue: List<VodItem>, publish: suspend () -> Unit = ::updateHomeRows) {
+        if (refreshPictures(queue)) publish()
         val dirty = java.util.concurrent.atomic.AtomicBoolean(false)
         kotlinx.coroutines.coroutineScope {
             val redraw = launch {
                 while (true) {
                     kotlinx.coroutines.delay(400)
-                    if (dirty.getAndSet(false)) updateHomeRows()
+                    if (dirty.getAndSet(false)) publish()
                 }
             }
             forEachVodWorker(queue, ENRICH_AT_ONCE) { item ->
@@ -1568,21 +1573,21 @@ class OnDemandViewModel @Inject constructor(
             }
             redraw.cancel()
         }
-        if (dirty.get()) updateHomeRows()
+        if (dirty.get()) publish()
         // Titles whose lookups couldn't run (paused after your addons kept failing): once more
         // after the pause, then the provider's own picture is saved for the rest.
-        if (retryLater.getAndSet(false)) scheduleRetry(queue)
+        if (retryLater.getAndSet(false)) scheduleRetry(queue, publish)
         savePictures(queue)
     }
 
     private val retryLater = java.util.concurrent.atomic.AtomicBoolean(false)
     private var retryJob: Job? = null
 
-    private fun scheduleRetry(queue: List<VodItem>) {
+    private fun scheduleRetry(queue: List<VodItem>, publish: suspend () -> Unit) {
         if (retryJob?.isActive == true) return
         retryJob = viewModelScope.launch {
             kotlinx.coroutines.delay(RETRY_AFTER_MS)
-            enrichAll(queue.filter { it.uid !in homeTried })
+            enrichAll(queue.filter { it.uid !in homeTried }, publish)
         }
     }
 
@@ -1714,7 +1719,9 @@ class OnDemandViewModel @Inject constructor(
     // ============================================== On Demand rows on Nuvio's home screen
 
     /** One On Demand row added to Home: what it shows (see HomeLiveRow.source) and how many titles. */
-    data class HomeScreenRowSpec(val rowId: String, val source: String, val limit: Int, val name: String, val wide: Boolean = false)
+    data class HomeScreenRowSpec(val rowId: String, val source: String, val limit: Int, val name: String, val wide: Boolean = false) {
+        internal val isContinue get() = source == HomeLiveRow.VOD_CONTINUE
+    }
 
     @Volatile private var homeRowSpecs: List<HomeScreenRowSpec> = emptyList()
     @Volatile private var homeScreenRowsActive = false
@@ -1723,6 +1730,8 @@ class OnDemandViewModel @Inject constructor(
     private val homeRowMoreJobs = HashMap<String, Job>()
     private val homeRowKinds = ConcurrentHashMap<String, VodKind>()
     private var homeRowsJob: Job? = null
+    private var homeContinueJob: Job? = null
+    private val homeScreenPublishMutex = Mutex()
     private val _homeScreenRows = MutableStateFlow<Map<String, com.nuvio.tv.domain.model.CatalogRow>>(emptyMap())
     private var homeScreenPosterPattern: String? = null
 
@@ -1742,8 +1751,9 @@ class OnDemandViewModel @Inject constructor(
     fun loadHomeScreenRows(specs: List<HomeScreenRowSpec>) {
         homeRowSpecs = specs
         homeRowsPending.clear()
-        homeRowsPending.addAll(specs.map { it.rowId })
+        homeRowsPending.addAll(specs.filterNot { it.isContinue }.map { it.rowId })
         readHomeScreenRows(specs)
+        watchHomeContinueRows()
     }
 
     private fun readHomeScreenRows(specs: List<HomeScreenRowSpec>) {
@@ -1774,12 +1784,12 @@ class OnDemandViewModel @Inject constructor(
                 // A row set to show all its titles reads a page now and more as you scroll along it.
                 val size = if (spec.limit == 0) HOME_PAGE else spec.limit
                 val (kind, raw) = readHomeRow(spec, 0, size, user, s, cats, excluded, merge)
-                val page = dedupe(emptyList(), withoutRemovedFromHome(raw, user, spec))
+                val page = dedupe(emptyList(), withoutRemovedFromHome(raw, user))
                 primePosters(page, withDetails = homeRowKey(spec.rowId) in homeWorkingRowKeys())
                 if (generation != homeRowsGeneration || revision != repository.version.value) return@launch
                 setHomeItems(homeRowKey(spec.rowId), page)
                 homeRowRead[spec.rowId] = raw.size
-                if (spec.limit != 0 || raw.size < size || spec.source == com.nuvio.tv.livetv.home.HomeLiveRow.VOD_CONTINUE) homeRowEnded += spec.rowId
+                if (spec.limit != 0 || raw.size < size) homeRowEnded += spec.rowId
                 else homeRowEnded -= spec.rowId
                 if (kind != null) homeRowKinds[spec.rowId] = kind else homeRowKinds.remove(spec.rowId)
                 homeRowsPending.remove(spec.rowId)
@@ -1792,20 +1802,66 @@ class OnDemandViewModel @Inject constructor(
                 publishHomeScreenRows()
             }
             enrichAll(queue.filter { posters[it.uid] == null } + queue.filter { posters[it.uid] != null })
-            // Full details (backdrop, clear logo) for the first titles of each row, so Home's hero
-            // has them as soon as a card is highlighted. Saved, so this happens once per title.
-            var detailed = 0
-            for (spec in specs) {
-                for (item in homeItems[homeRowKey(spec.rowId)].orEmpty().take(HOME_ROW_DETAILS)) {
-                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                    if (!homeHits.containsKey(item.uid) || item.uid in homeDetailed) continue
-                    com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
-                    fetchDetails(item.uid)
-                    if (++detailed % 4 == 0) publishHomeScreenRows()
-                }
-            }
-            if (detailed > 0) publishHomeScreenRows()
+            warmHomeScreenRowDetails(specs.filterNot { it.isContinue })
         }
+    }
+
+    /** Progress changes replace Continue rows without restarting catalog reads or pagination. */
+    private fun watchHomeContinueRows() {
+        homeContinueJob?.cancel()
+        val specs = homeRowSpecs.filter { it.isContinue }
+        if (specs.isEmpty()) {
+            continueAt = emptyMap()
+            return
+        }
+        val revision = repository.version.value
+        homeContinueJob = viewModelScope.launch {
+            watchProgressRepository.allProgress
+                .map { progress -> progress.filter { VodHomeIds.uidOf(it.contentId) != null } }
+                .distinctUntilChanged()
+                .collectLatest { progress ->
+                    val user = prefs.userState.first()
+                    val settings = prefs.settings.first()
+                    val limit = specs.maxOf { if (it.limit == 0) CONTINUE_ALL else it.limit }
+                    val started = continueWatching(progress, user, settings, limit)
+                    val items = started.map { (item, _) -> item }
+                    val pages = specs.associateWith { spec ->
+                        dedupe(emptyList(), items.take(if (spec.limit == 0) CONTINUE_ALL else spec.limit))
+                    }
+                    val workingRows = homeWorkingRowKeys()
+                    for ((spec, page) in pages) {
+                        primePosters(page, withDetails = homeRowKey(spec.rowId) in workingRows)
+                    }
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (revision != repository.version.value) return@collectLatest
+                    for ((spec, page) in pages) {
+                        setHomeItems(homeRowKey(spec.rowId), page)
+                        homeRowKinds[spec.rowId] = page.firstOrNull()?.kind ?: VodKind.MOVIE
+                    }
+                    continueAt = started.associate { (item, at) -> item.uid to at }
+                    publishHomeScreenRows(continueOnly = true)
+                    val queue = homeWorkingItems().filter { it.uid in continueAt }
+                    enrichAll(queue.filter { posters[it.uid] == null } + queue.filter { posters[it.uid] != null }) {
+                        publishHomeScreenRows(continueOnly = true)
+                    }
+                    warmHomeScreenRowDetails(specs, continueOnly = true)
+                }
+        }
+    }
+
+    /** Warm backdrop and logo for the first titles so Home can show them as focus moves. */
+    private suspend fun warmHomeScreenRowDetails(specs: List<HomeScreenRowSpec>, continueOnly: Boolean = false) {
+        var detailed = 0
+        for (spec in specs) {
+            for (item in homeItems[homeRowKey(spec.rowId)].orEmpty().take(HOME_ROW_DETAILS)) {
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                if (!homeHits.containsKey(item.uid) || item.uid in homeDetailed) continue
+                com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
+                fetchDetails(item.uid)
+                if (++detailed % 4 == 0) publishHomeScreenRows(continueOnly = continueOnly)
+            }
+        }
+        if (detailed > 0) publishHomeScreenRows(continueOnly = continueOnly)
     }
 
     /** Release optional Home detail ownership while its navigation entry is retained. */
@@ -1813,6 +1869,7 @@ class OnDemandViewModel @Inject constructor(
         homeScreenRowsActive = false
         ++homeRowsGeneration
         homeRowsJob?.cancel()
+        homeContinueJob?.cancel()
         homeRowMoreJobs.values.toList().forEach { it.cancel() }
         homeRowMoreJobs.clear()
         homeFocusJob?.cancel()
@@ -1828,9 +1885,10 @@ class OnDemandViewModel @Inject constructor(
         homeFocusedUid = homeLastFocusedUid?.takeIf { homeItemByUid(it) != null }
         homeWarmAnchor = null
         if (homeRowsPending.isNotEmpty()) readHomeScreenRows(homeRowSpecs) else warmHomeWorkingSet()
+        watchHomeContinueRows()
     }
 
-    /** One page of a Home row's titles: a group, the newest movies or series, or what you're watching. */
+    /** One page of a Home catalog row: a group or the newest movies or series. */
     private suspend fun readHomeRow(
         spec: HomeScreenRowSpec, offset: Int, size: Int,
         user: LiveUserState, s: LiveTvSettings, cats: List<VodCategory>, excluded: Set<String>, merge: Boolean
@@ -1840,14 +1898,7 @@ class OnDemandViewModel @Inject constructor(
             "recent:series" -> VodKind.SERIES
             else -> null
         }
-        return if (spec.source == com.nuvio.tv.livetv.home.HomeLiveRow.VOD_CONTINUE) {
-            if (offset > 0) null to emptyList()
-            else {
-                val started = continueWatching(user, if (spec.limit == 0) CONTINUE_ALL else spec.limit)
-                // A mix of movies and series: the row's own kind follows its first title.
-                (started.firstOrNull()?.kind ?: VodKind.MOVIE) to started
-            }
-        } else if (recentKind != null) {
+        return if (recentKind != null) {
             recentKind to repository.items(recentKind, null, excluded, true, size, offset, VodSort.DEFAULT, merge = merge)
         } else {
             val uid = spec.source.removePrefix("group:")
@@ -1872,7 +1923,7 @@ class OnDemandViewModel @Inject constructor(
     fun loadMoreHomeScreenRow(catalogId: String) {
         val rowId = catalogId.removePrefix("home:")
         val spec = homeRowSpecs.firstOrNull { it.rowId == rowId } ?: return
-        if (spec.limit != 0 || rowId in homeRowEnded || !homeRowLoading.add(rowId)) return
+        if (spec.isContinue || spec.limit != 0 || rowId in homeRowEnded || !homeRowLoading.add(rowId)) return
         val generation = homeRowsGeneration
         val revision = repository.version.value
         homeRowMoreJobs[rowId] = viewModelScope.launch {
@@ -1896,7 +1947,7 @@ class OnDemandViewModel @Inject constructor(
                     val (_, raw) = readHomeRow(spec, offset, HOME_PAGE, user, s, cats, excluded, s.vodMergeDuplicates)
                     offset += raw.size
                     if (raw.size < HOME_PAGE) ended = true
-                    more = dedupe(have, withoutRemovedFromHome(raw, user, spec))
+                    more = dedupe(have, withoutRemovedFromHome(raw, user))
                     if (more.isNotEmpty() || ended || ++pages >= 20) break
                 }
                 primePosters(more)
@@ -1913,12 +1964,12 @@ class OnDemandViewModel @Inject constructor(
         }
     }
 
-    private suspend fun publishHomeScreenRows(trim: Boolean = true) {
+    private suspend fun publishHomeScreenRows(trim: Boolean = true, continueOnly: Boolean = false) = homeScreenPublishMutex.withLock {
         if (trim) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { trimHomeWorkingSet() }
-        val specs = homeRowSpecs
+        val specs = if (continueOnly) homeRowSpecs.filter { it.isContinue } else homeRowSpecs
         val previous = _homeScreenRows.value
         val reuseShell = homeScreenPosterPattern == posterPattern
-        _homeScreenRows.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        val rows = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             specs.mapNotNull { spec ->
                 val items = homeItems[homeRowKey(spec.rowId)].orEmpty()
                 val kind = homeRowKinds[spec.rowId]
@@ -1929,15 +1980,20 @@ class OnDemandViewModel @Inject constructor(
                     kind = kind,
                     items = items.mapIndexed { i, item ->
                         homeCard(item, posterPattern, spec.wide, if (reuseShell) previous[spec.rowId]?.items?.getOrNull(i) else null)
-                            .let { if (spec.source == com.nuvio.tv.livetv.home.HomeLiveRow.VOD_CONTINUE) it.copy(id = VodHomeIds.continueMetaId(item.uid)) else it }
+                            .let { if (spec.isContinue) it.copy(id = VodHomeIds.continueMetaId(item.uid)) else it }
                     },
-                    hasMore = spec.limit == 0 && spec.rowId !in homeRowEnded,
+                    hasMore = !spec.isContinue && spec.limit == 0 && spec.rowId !in homeRowEnded,
                     page = (items.size + HOME_PAGE - 1) / HOME_PAGE,
                     addonName = str(R.string.iptv_settings_on_demand)
                 ).let { it.copy(supportsSkip = it.hasMore) }
             }.toMap()
         }
-        homeScreenPosterPattern = posterPattern
+        if (continueOnly) {
+            _homeScreenRows.value = previous - specs.map { it.rowId }.toSet() + rows
+        } else {
+            _homeScreenRows.value = rows
+            homeScreenPosterPattern = posterPattern
+        }
     }
 
     private fun homeCard(item: VodItem, pattern: String, wide: Boolean, previous: com.nuvio.tv.domain.model.MetaPreview?): com.nuvio.tv.domain.model.MetaPreview {
@@ -2279,50 +2335,42 @@ class OnDemandViewModel @Inject constructor(
     /** Leaving the page: no trailer lookups carry on in the background. */
     fun stopTrailers() { trailerJob?.cancel() }
 
-    /** Changes when an On Demand title's saved place changes (Continue Watching On Demand refreshes). */
-    val continueChanges: kotlinx.coroutines.flow.Flow<Int> = watchProgressRepository.allProgress
-        .map { list -> list.filter { VodHomeIds.uidOf(it.contentId) != null }.map { it.contentId to it.lastWatched }.hashCode() }
-        .distinctUntilChanged()
-
     /** Where each started On Demand title was left (by item uid), for Continue Watching On Demand. */
-    private val continueAt = ConcurrentHashMap<String, com.nuvio.tv.domain.model.WatchProgress>()
+    private var continueAt: Map<String, WatchProgress> = emptyMap()
 
     /**
      * The provider titles played from On Demand (saved under their "nuviovod:" ids) that you
      * started and haven't finished, last watched first: one card per movie or series, the series
      * on the episode you watched last. Hidden groups and playlists (and locked ones) stay out.
      */
-    private suspend fun continueWatching(user: com.nuvio.tv.livetv.model.LiveUserState, limit: Int): List<VodItem> {
-        val settings = prefs.settings.first()
-        val all = runCatching { watchProgressRepository.allProgress.first() }.getOrDefault(emptyList())
-        val latest = all.asSequence()
-            .filter { VodHomeIds.uidOf(it.contentId) != null }
+    private suspend fun continueWatching(
+        progress: List<WatchProgress>, user: LiveUserState, settings: LiveTvSettings, limit: Int
+    ): List<Pair<VodItem, WatchProgress>> {
+        val latest = progress.asSequence()
             .filter { p -> p.duration <= 0L || p.position < p.duration * 0.92 }
             .filter { p -> p.position > 0L || (p.progressPercent ?: 0f) > 0f }
             .sortedByDescending { it.lastWatched }
             .distinctBy { it.contentId }
             .toList()
-        continueAt.clear()
-        val out = ArrayList<VodItem>()
+        val out = ArrayList<Pair<VodItem, WatchProgress>>()
         for (p in latest) {
             if (out.size >= limit) break
             val uid = VodHomeIds.uidOf(p.contentId) ?: continue
             val item = repository.itemByUid(uid) ?: continue
             val cat = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
             if (user.hidesVodCategory(cat)) continue
-            val catName = runCatching { repository.categories(item.kind).firstOrNull { it.uid == cat }?.name }.getOrNull().orEmpty()
+            val catName = runCatching { repository.categories(item.kind).firstOrNull { it.uid == cat }?.name }.rethrowCancel().getOrNull().orEmpty()
             if (ParentalControls.isLocked("vod:$cat", catName, settings, user.lockedGroups)) continue
             // Adult titles never show here (and their saved place is taken out).
             if (repository.isAdult(item)) continue
-            continueAt[item.uid] = p
-            out += item
+            out += item to p
         }
         return out
     }
 
     /** Titles taken off Home stay off its On Demand rows; Continue Watching On Demand keeps its own list. */
-    private fun withoutRemovedFromHome(items: List<VodItem>, user: com.nuvio.tv.livetv.model.LiveUserState, spec: HomeScreenRowSpec): List<VodItem> =
-        if (spec.source == com.nuvio.tv.livetv.home.HomeLiveRow.VOD_CONTINUE || user.vodHiddenHome.isEmpty()) items
+    private fun withoutRemovedFromHome(items: List<VodItem>, user: LiveUserState): List<VodItem> =
+        if (user.vodHiddenHome.isEmpty()) items
         else items.filterNot { it.uid in user.vodHiddenHome }
 
     /**
@@ -2339,7 +2387,7 @@ class OnDemandViewModel @Inject constructor(
             } else {
                 prefs.hideVodOnHome(uid)
                 for (spec in homeRowSpecs) {
-                    if (spec.source == com.nuvio.tv.livetv.home.HomeLiveRow.VOD_CONTINUE) continue
+                    if (spec.isContinue) continue
                     val key = homeRowKey(spec.rowId)
                     val have = homeItems[key] ?: continue
                     if (have.none { it.uid == uid }) continue

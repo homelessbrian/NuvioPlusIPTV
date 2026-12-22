@@ -9,12 +9,14 @@ import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
+import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.repository.MetaRepository
 import com.nuvio.tv.domain.repository.WatchProgressRepository
 import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.data.LiveTvPosterResolver
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.TitleMatchFixes
+import com.nuvio.tv.livetv.home.HomeLiveRow
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import io.mockk.coEvery
@@ -42,6 +44,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -400,6 +403,54 @@ class OnDemandHomeViewModelTest {
         assertEquals(listOf(0, 30), aOffsets.toList())
     }
 
+    @Test fun `progress refresh preserves a paging request and loaded Home pages on return`() = runBlocking {
+        val group = category(VodKind.MOVIE, "movies")
+        val watched = item(group, "watched")
+        val fixture = fixture(listOf(group))
+        val pageStarted = CompletableDeferred<Unit>()
+        val releasePage = CompletableDeferred<Unit>()
+        val offsets = ConcurrentLinkedQueue<Int>()
+        coEvery { fixture.repository.itemByUid(watched.uid) } returns watched
+        coEvery { fixture.repository.items(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } coAnswers {
+            if (secondArg<VodCategory?>() != group) return@coAnswers emptyList()
+            val offset = arg<Int>(5)
+            offsets += offset
+            if (offset == 30) {
+                pageStarted.complete(Unit)
+                releasePage.await()
+            }
+            (offset until offset + 30).map { item(group, "movie-$it") }
+        }
+        val model = onMain { fixture.model() }
+        val specs = listOf(
+            OnDemandViewModel.HomeScreenRowSpec("group", "group:${group.uid}", 0, "Movies"),
+            OnDemandViewModel.HomeScreenRowSpec("continue", HomeLiveRow.VOD_CONTINUE, 0, "Continue Watching"),
+        )
+        onMain { model.loadHomeScreenRows(specs) }
+        withTimeout(5_000) { model.homeScreenRows.first { it["group"]?.items?.size == 30 } }
+        onMain { model.loadMoreHomeScreenRow("home:group") }
+        withTimeout(5_000) { pageStarted.await() }
+
+        val progress = watchProgress(watched)
+        fixture.progress.value = listOf(progress)
+        val refreshed = withTimeoutOrNull(5_000) {
+            model.homeScreenRows.first { it["continue"]?.items?.singleOrNull()?.id == VodHomeIds.continueMetaId(watched.uid) }
+        }
+        assertNotNull("Continue Watching should update while the movie page is still blocked", refreshed)
+        assertEquals(30, refreshed!!.getValue("group").items.size)
+        assertEquals(10_000L, model.continueTarget(VodHomeIds.continueMetaId(watched.uid))?.second?.position)
+
+        releasePage.complete(Unit)
+        withTimeout(5_000) { model.homeScreenRows.first { it["group"]?.items?.size == 60 } }
+        onMain { model.stopHomeScreenRows() }
+        fixture.progress.value = emptyList()
+        onMain { model.resumeHomeScreenRows() }
+        val resumed = withTimeout(5_000) { model.homeScreenRows.first { "continue" !in it } }
+        assertEquals(60, resumed.getValue("group").items.size)
+        assertNull(model.continueTarget(VodHomeIds.continueMetaId(watched.uid)))
+        assertEquals(listOf(0, 30), offsets.toList())
+    }
+
     @Test fun `provider artwork falls back after quota loss and recovers even after icon bookkeeping eviction`(): Unit = runBlocking {
         val group = category(VodKind.MOVIE, "pictures")
         val movie = item(group, "picture").copy(icon = "https://fixture.invalid/picture.png")
@@ -515,7 +566,7 @@ class OnDemandHomeViewModelTest {
 
     private suspend fun <T> onMain(block: () -> T): T = withContext(main) { block() }
 
-    private class Fixture(val repository: OnDemandRepository, val metadata: MetaRepository, val revision: MutableStateFlow<Int>, val prefs: LiveTvPreferences, val settings: MutableStateFlow<LiveTvSettings>, val user: MutableStateFlow<LiveUserState>, val create: () -> OnDemandViewModel) {
+    private class Fixture(val repository: OnDemandRepository, val metadata: MetaRepository, val revision: MutableStateFlow<Int>, val prefs: LiveTvPreferences, val settings: MutableStateFlow<LiveTvSettings>, val user: MutableStateFlow<LiveUserState>, val progress: MutableStateFlow<List<WatchProgress>>, val create: () -> OnDemandViewModel) {
         fun model() = create()
     }
 
@@ -547,15 +598,16 @@ class OnDemandHomeViewModelTest {
             every { fixes } returns MutableStateFlow(emptyMap())
         }
         coEvery { matchFixes.get(any()) } returns null
+        val progressFlow = MutableStateFlow<List<WatchProgress>>(emptyList())
         val progress = mockk<WatchProgressRepository>(relaxed = true) {
-            every { allProgress } returns MutableStateFlow(emptyList())
+            every { allProgress } returns progressFlow
             every { observeWatchedMovieIds() } returns MutableStateFlow(emptySet())
         }
         val watched = mockk<WatchedSeriesStateHolder> {
             every { fullyWatchedSeriesIds } returns MutableStateFlow(emptySet())
         }
         val metadata = mockk<MetaRepository>()
-        return Fixture(repository, metadata, revision, prefs, settingsFlow, userFlow) {
+        return Fixture(repository, metadata, revision, prefs, settingsFlow, userFlow, progressFlow) {
             OnDemandViewModel(repository, prefs, mockk(relaxed = true), mockk(), mockk(), metadata, mockk(), progress, watched,
                 RuntimeEnvironment.getApplication(), layout, matchFixes, mockk<TidyViewSource>(relaxed = true) { every { updates } returns MutableStateFlow(0) }).also { models += it }
         }
@@ -563,6 +615,11 @@ class OnDemandHomeViewModelTest {
 
     private fun category(kind: VodKind, id: String) = VodCategory("p", kind, id, "${kind.key} group $id", 30)
     private fun item(category: VodCategory, id: String) = VodItem("p", category.kind, id, "Title $id", null, category.id, "mp4", null, null, null, 1)
+    private fun watchProgress(item: VodItem) = WatchProgress(
+        contentId = VodHomeIds.metaId(item.uid), contentType = "movie", name = item.name,
+        poster = null, backdrop = null, logo = null, videoId = item.uid, season = null, episode = null,
+        episodeTitle = null, position = 10_000, duration = 100_000, lastWatched = 2_000,
+    )
     private fun matchId(item: VodItem) = "fixture:${item.id}"
     private fun preview(item: VodItem) = MetaPreview(matchId(item), ContentType.MOVIE, name = item.name,
         poster = null, posterShape = PosterShape.POSTER, background = null, logo = null,

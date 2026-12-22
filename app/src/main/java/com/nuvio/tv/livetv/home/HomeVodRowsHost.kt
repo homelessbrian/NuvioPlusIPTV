@@ -97,11 +97,7 @@ fun HomeVodRowsHost(
     val specs = remember(vodRows, names) {
         vodRows.map { OnDemandViewModel.HomeScreenRowSpec(it.id, it.source, it.limit, names[it.id] ?: it.title, wide = it.shape == HomeLiveRow.SHAPE_LANDSCAPE) }
     }
-    // Continue Watching On Demand also follows what you watch.
-    val hasContinue = remember(vodRows) { vodRows.any { it.source == HomeLiveRow.VOD_CONTINUE } }
-    val watchedFlow = remember(vod, hasContinue) { if (hasContinue) vod.continueChanges else kotlinx.coroutines.flow.flowOf(0) }
-    val watched by watchedFlow.collectAsStateWithLifecycle(0)
-    LaunchedEffect(specs, version, watched) { vod.loadHomeScreenRows(specs) }
+    LaunchedEffect(specs, version) { vod.loadHomeScreenRows(specs) }
     // Home tells On Demand which card is highlighted (matched first) and when a row wants more.
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(vod, lifecycleOwner) {
