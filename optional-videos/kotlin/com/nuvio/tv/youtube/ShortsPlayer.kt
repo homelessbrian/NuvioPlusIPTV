@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -256,6 +257,24 @@ internal fun ShortsPlayer(
     val enter = remember(current) { Animatable(1f) }
     var firstFrame by remember(current) { mutableStateOf(false) }
 
+    fun retryPlayback() {
+        if (refreshing) return
+        val position = player.currentPosition.coerceAtLeast(0L)
+        refreshing = true
+        scope.launch {
+            val fresh = feed.refreshForRetry(video)
+            if (!active) return@launch
+            refreshing = false
+            if (fresh == null) return@launch
+            val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
+                .createMediaSource(MediaItem.fromUri(fresh.url))
+            failure = null
+            player.setMediaSource(source, position)
+            player.prepare()
+            player.play()
+        }
+    }
+
     fun switch(next: YtPlayable) {
         if (active && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onPlay(next)
     }
@@ -384,11 +403,7 @@ internal fun ShortsPlayer(
             KeyEvent.KEYCODE_INFO, KeyEvent.KEYCODE_MENU -> { if (fresh) sheet = ShortsSheet.MORE; return true }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (!fresh) return true
-                if (failure != null) {
-                    failure = null
-                    player.prepare()
-                    player.play()
-                } else press(spot)
+                if (failure != null) retryPlayback() else press(spot)
                 return true
             }
             KeyEvent.KEYCODE_DPAD_UP -> {

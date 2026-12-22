@@ -51,6 +51,7 @@ import com.nuvio.tv.ui.screens.player.PlaybackTimelineState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import kotlin.math.pow
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -151,6 +152,30 @@ internal fun VideoPlayer(
             else feed.playNext(video.videoId, ::switch, unavailable)
         }
     }
+    fun retryPlayback() {
+        if (refreshing) return
+        if (video.saved || video.isLive) {
+            failure = null
+            player.prepare()
+            player.play()
+            return
+        }
+        val position = player.currentPosition.coerceAtLeast(0L)
+        refreshing = true
+        scope.launch {
+            val fresh = feed.refreshForRetry(video)
+            if (!active) return@launch
+            refreshing = false
+            if (fresh == null) return@launch
+            val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
+                .createMediaSource(MediaItem.fromUri(fresh.url))
+            failure = null
+            player.setMediaSource(source, position)
+            player.prepare()
+            player.play()
+        }
+    }
+
     fun prepare() {
         val item = MediaItem.Builder().setUri(video.url)
         if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
@@ -371,7 +396,7 @@ internal fun VideoPlayer(
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (!fresh) return true
                 when {
-                    failure != null -> { failure = null; player.prepare(); player.play() }
+                    failure != null -> retryPlayback()
                     !bar && SponsorBlockUi.isShowing -> SponsorBlockUi.accept()
                     !bar -> showBar()
                     onSeek -> pending?.let {
