@@ -77,6 +77,7 @@ internal fun readAccountLibrary(
     if (liked == null) listed.exceptionOrNull()?.let { throw it }
     return MusicAccountRepositoryStore.Library(
         liked = liked.orEmpty(),
-        playlists = listed.getOrDefault(emptyList()).filterNot { it.id == LIKED_MUSIC_ID }
+        playlists = listed.getOrDefault(emptyList()).filterNot { it.id == LIKED_MUSIC_ID },
+        complete = liked != null && listed.isSuccess
     )
 }
