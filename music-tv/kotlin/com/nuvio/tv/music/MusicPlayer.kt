@@ -240,8 +240,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         val safeStart = startIndex.coerceIn(0, playable.lastIndex)
         val shuffled = _state.value.shuffle
         val queue = if (shuffled) {
-            val picked = playable[safeStart]
-            listOf(picked) + playable.filterNot { it.videoId == picked.videoId }.shuffled()
+            shuffleKeepingEntry(playable, safeStart)
         } else {
             playable
         }
@@ -417,12 +416,21 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     /** Removes an upcoming track; the playing track cannot be removed this way. */
     fun removeUpcoming(videoId: String): Boolean {
         val current = _state.value
-        val at = current.queue.indexOfFirst { it.videoId == videoId }
-        if (at < 0 || at == current.index) return false
+        val at = upcomingIndex(current.queue, current.index, videoId) { it.videoId }
+        return removeUpcomingAt(at)
+    }
+
+    /** Removes the exact queue row, even when a track occurs more than once. */
+    fun removeUpcomingAt(at: Int): Boolean {
+        val current = _state.value
+        if (at !in current.queue.indices || at <= current.index) return false
+        val removed = current.queue[at]
         val queue = current.queue.toMutableList().apply { removeAt(at) }
         val newIndex = if (at < current.index) current.index - 1 else current.index
         _state.update { it.copy(queue = queue, index = newIndex) }
-        originalQueue = originalQueue.filterNot { it.videoId == videoId }
+        val originalIndex = if (!current.shuffle && originalQueue.getOrNull(at) == removed) at
+            else originalQueue.indexOfFirst { it == removed }
+        if (originalIndex >= 0) originalQueue = originalQueue.toMutableList().apply { removeAt(originalIndex) }
         persistQueue()
         return true
     }
@@ -472,9 +480,11 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         if (enabled == current.shuffle) return
         if (enabled) {
             val source = originalQueue.ifEmpty { current.queue }
-            val rest = source.filterNot { it.videoId == song.videoId }.shuffled()
+            val at = current.index.takeIf { source.getOrNull(it) == song }
+                ?: source.indexOf(song).coerceAtLeast(0)
+            val shuffled = shuffleKeepingEntry(source, at)
             _state.update {
-                it.copy(shuffle = true, queue = listOf(song) + rest, index = 0)
+                it.copy(shuffle = true, queue = shuffled, index = 0)
             }
         } else {
             val restored = originalQueue.ifEmpty { current.queue }

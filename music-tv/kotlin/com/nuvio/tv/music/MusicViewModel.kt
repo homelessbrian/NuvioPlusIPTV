@@ -195,6 +195,7 @@ class MusicViewModel @Inject constructor(
     private var addonSearchJob: Job? = null
     private var suggestionJob: Job? = null
     private var detailJob: Job? = null
+    private var detailNavigationJob: Job? = null
     private var detailMoreJob: Job? = null
     private var exploreJob: Job? = null
     private var moodJob: Job? = null
@@ -712,6 +713,7 @@ class MusicViewModel @Inject constructor(
         type: BrowseType
     ) {
         if (browseId.isBlank()) return
+        detailNavigationJob?.cancel()
         if (browseId.startsWith("account:")) {
             openAccountDetail(browseId, title, subtitle, thumbnailUrl, type)
             return
@@ -801,6 +803,7 @@ class MusicViewModel @Inject constructor(
      * when no artist page exists.
      */
     fun openArtist(song: Song, onOpened: () -> Unit = {}) {
+        detailNavigationJob?.cancel()
         val name = song.artist.trim()
         if (name.isEmpty()) return
         val direct = song.artistId?.takeIf { it.isNotBlank() }
@@ -817,12 +820,13 @@ class MusicViewModel @Inject constructor(
             onOpened()
             return
         }
-        viewModelScope.launch {
+        detailNavigationJob = viewModelScope.launch {
             val id = withContext(Dispatchers.IO) {
                 runCatching { YtMusicRepository.findArtistPageId(name) }
                     .getOrNull()?.getOrNull()
             }
             if (!id.isNullOrBlank()) {
+                detailNavigationJob = null
                 openDetail(
                     browseId = id,
                     title = name,
@@ -837,6 +841,7 @@ class MusicViewModel @Inject constructor(
 
     /** Opens [song]'s album page, looking the link up when the row didn't carry one. */
     fun openAlbum(song: Song, onOpened: () -> Unit = {}) {
+        detailNavigationJob?.cancel()
         if (song.localUri != null) return
         val direct = song.albumId?.takeIf { it.isNotBlank() }
         if (direct != null) {
@@ -850,12 +855,13 @@ class MusicViewModel @Inject constructor(
             onOpened()
             return
         }
-        viewModelScope.launch {
+        detailNavigationJob = viewModelScope.launch {
             val full = withContext(Dispatchers.IO) {
                 runCatching { YtMusicRepository.trackLinks(song.videoId) }
                     .getOrNull()?.getOrNull()
             }
             val id = full?.albumId?.takeIf { it.isNotBlank() } ?: return@launch
+            detailNavigationJob = null
             openDetail(
                 browseId = id,
                 title = full.albumName?.takeIf { it.isNotBlank() } ?: text(R.string.music_p2_album),
@@ -953,7 +959,13 @@ class MusicViewModel @Inject constructor(
         }
     }
 
+    fun cancelPendingDetailNavigation() {
+        detailNavigationJob?.cancel()
+        detailNavigationJob = null
+    }
+
     fun closeDetail() {
+        detailNavigationJob?.cancel()
         detailJob?.cancel()
         detailMoreJob?.cancel()
         _state.update { it.copy(detail = MusicDetailState()) }

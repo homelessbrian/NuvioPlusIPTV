@@ -1,0 +1,28 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+package com.nuvio.tv.music
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import kotlin.random.Random
+
+class MusicQueueOrderTest {
+    @Test fun shuffleKeepsEveryOccurrenceAndTheSelectedEntry() {
+        val songs = listOf("a", "b", "a", "c")
+        val shuffled = shuffleKeepingEntry(songs, 2, Random(7))
+        assertEquals("a", shuffled.first())
+        assertEquals(songs.groupingBy { it }.eachCount(), shuffled.groupingBy { it }.eachCount())
+    }
+
+    @Test fun removalTargetsOnlyTheRequestedUpcomingOccurrence() {
+        val songs = listOf("a", "b", "a", "c")
+        assertEquals(2, upcomingIndex(songs, 1, "a") { it })
+        assertEquals(-1, upcomingIndex(songs, 2, "a") { it })
+    }
+}

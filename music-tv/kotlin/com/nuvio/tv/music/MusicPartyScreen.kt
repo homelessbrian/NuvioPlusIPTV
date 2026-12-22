@@ -422,7 +422,7 @@ private fun PartyActiveContent(
                                 MusicPlayer.jumpTo(playback.index + 1 + index)
                             },
                             onRemove = {
-                                if (MusicPlayer.removeUpcoming(song.videoId)) {
+                                if (MusicPlayer.removeUpcomingAt(playback.index + 1 + index)) {
                                     MusicPartyManager.forgetAddition(song.videoId)
                                 }
                             }
