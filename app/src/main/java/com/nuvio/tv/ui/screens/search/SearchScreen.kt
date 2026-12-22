@@ -175,8 +175,6 @@ fun SearchScreen(
     var isRecentSearchSectionFocused by remember { mutableStateOf(false) }
     var focusResults by remember { mutableStateOf(false) }
     var pendingFocusMoveToResultsQuery by remember { mutableStateOf<String?>(null) }
-    var pendingFocusMoveSawSearching by remember { mutableStateOf(false) }
-    var pendingFocusMoveHadExistingSearchRows by remember { mutableStateOf(false) }
     var isVoiceListening by remember { mutableStateOf(false) }
     var voiceRmsLevel by remember { mutableStateOf(0f) }
     var discoverFocusedItemIndex by rememberSaveable { mutableStateOf(0) }
@@ -196,11 +194,7 @@ fun SearchScreen(
             viewModel.onEvent(SearchEvent.QueryChanged(recognized))
             viewModel.onEvent(SearchEvent.SubmitSearch)
             focusResults = false
-            pendingFocusMoveToResultsQuery = recognized
-            pendingFocusMoveSawSearching = false
-            pendingFocusMoveHadExistingSearchRows =
-                uiState.submittedQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH &&
-                    uiState.catalogRows.any { it.items.isNotEmpty() }
+            pendingFocusMoveToResultsQuery = submittedSearchQuery(recognized).ifBlank { null }
         } else {
             Toast.makeText(context, strVoiceNoSpeech, Toast.LENGTH_SHORT).show()
         }
@@ -509,17 +503,7 @@ fun SearchScreen(
         // Submitting moves focus into the results without a key event on an on-screen keyboard.
         backToFieldLatched = false
         focusResults = false
-        if (submittedQuery.length >= MIN_SEARCH_QUERY_LENGTH) {
-            pendingFocusMoveToResultsQuery = submittedQuery
-            pendingFocusMoveSawSearching = false
-            pendingFocusMoveHadExistingSearchRows =
-                trimmedSubmittedQuery.length >= MIN_SEARCH_QUERY_LENGTH &&
-                    uiState.catalogRows.any { row -> row.items.isNotEmpty() }
-        } else {
-            pendingFocusMoveToResultsQuery = null
-            pendingFocusMoveSawSearching = false
-            pendingFocusMoveHadExistingSearchRows = false
-        }
+        pendingFocusMoveToResultsQuery = submittedSearchQuery(submittedQuery).ifBlank { null }
     }
     // Live TV fork: a programme sent from the TV guide ("Find & stream in Nuvio").
     LaunchedEffect(Unit) {
@@ -543,8 +527,6 @@ fun SearchScreen(
 
         focusResults = false
         pendingFocusMoveToResultsQuery = null
-        pendingFocusMoveSawSearching = false
-        pendingFocusMoveHadExistingSearchRows = false
         viewModel.onEvent(SearchEvent.QueryChanged(nextQuery))
         if (selectedSuggestion) {
             submitCurrentQuery(trimmedNextQuery)
@@ -554,8 +536,6 @@ fun SearchScreen(
         backToFieldLatched = false
         focusResults = false
         pendingFocusMoveToResultsQuery = null
-        pendingFocusMoveSawSearching = false
-        pendingFocusMoveHadExistingSearchRows = false
         viewModel.onEvent(SearchEvent.ClearQuery)
     }
     val submitRecentSearch: (String) -> Unit = { recentQuery ->
@@ -572,44 +552,27 @@ fun SearchScreen(
             runCatching { discoverFirstItemFocusRequester.requestFocus() }
             focusResults = false
             pendingFocusMoveToResultsQuery = null
-            pendingFocusMoveSawSearching = false
-            pendingFocusMoveHadExistingSearchRows = false
         }
     }
 
     LaunchedEffect(
         pendingFocusMoveToResultsQuery,
-        pendingFocusMoveSawSearching,
-        pendingFocusMoveHadExistingSearchRows,
         uiState.isSearching,
-        uiState.submittedQuery,
-        canMoveToResults,
-        isDiscoverMode
+        uiState.catalogResultsQuery,
+        visibleCatalogRows
     ) {
         val pendingQuery = pendingFocusMoveToResultsQuery ?: return@LaunchedEffect
-        val currentSubmittedQuery = uiState.submittedQuery.trim()
-        if (currentSubmittedQuery != pendingQuery) return@LaunchedEffect
-
-        if (uiState.isSearching) {
-            pendingFocusMoveSawSearching = true
+        if (uiState.isSearching || uiState.catalogResultsQuery.lowercase() != pendingQuery.lowercase()) {
+            return@LaunchedEffect
+        }
+        if (visibleCatalogRows.none { row -> row.items.any { !it.id.startsWith("__placeholder_") } }) {
             return@LaunchedEffect
         }
 
-        val shouldRequireSeenSearching = pendingFocusMoveHadExistingSearchRows
-        if ((shouldRequireSeenSearching && !pendingFocusMoveSawSearching) || !canMoveToResults) {
-            return@LaunchedEffect
-        }
-
-        if (isDiscoverMode) {
-            focusResults = true
-        } else {
-            // Use explicit first-item focus for deterministic landing on row 1 / column 1.
-            delay(80)
-            focusResults = true
-        }
+        // The result row may have just been composed. Let it attach before requesting its focus.
+        delay(80)
+        focusResults = true
         pendingFocusMoveToResultsQuery = null
-        pendingFocusMoveSawSearching = false
-        pendingFocusMoveHadExistingSearchRows = false
     }
 
     val initialFocusRequester = topInputFocusRequester
