@@ -74,5 +74,5 @@ class TraktTrackingLibraryProvider @Inject constructor(
         destructiveRemovalConfirmed: Boolean
     ) = service.applyMembershipChanges(item, changes)
 
-    override suspend fun refresh(intent: TrackingRefreshIntent) = service.refreshNow()
+    override suspend fun refresh(intent: TrackingRefreshIntent) = service.refreshNowOrThrow()
 }

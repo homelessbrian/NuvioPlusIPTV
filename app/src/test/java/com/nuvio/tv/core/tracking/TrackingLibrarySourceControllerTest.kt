@@ -37,6 +37,16 @@ class TrackingLibrarySourceControllerTest {
         coVerify(exactly = 0) { provider.refresh(any()) }
     }
 
+    @Test
+    fun `offline refresh does not fail source selection`() = runTest {
+        val settings = mockk<TraktSettingsDataStore>(relaxed = true)
+        coEvery { settings.getLibrarySourceMode(1) } returns LibrarySourceMode.LOCAL
+        val provider = mockk<TrackingLibraryProvider>(relaxed = true) { every { providerId } returns TrackingProviderId.TRAKT }
+        coEvery { provider.refresh(any()) } throws java.io.IOException("offline")
+        controller(settings, provider, MutableStateFlow(1)).selectLibrarySourceMode(LibrarySourceMode.TRAKT)
+        coVerify(exactly = 1) { settings.setLibrarySourceMode(LibrarySourceMode.TRAKT, 1) }
+    }
+
     private fun controller(settings: TraktSettingsDataStore, provider: TrackingLibraryProvider, profiles: MutableStateFlow<Int>) =
         TrackingSourceController(
             settings, TrackingProgressProviderRegistry(emptySet()), TrackingLibraryProviderRegistry(setOf(provider)),
