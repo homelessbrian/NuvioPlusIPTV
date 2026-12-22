@@ -11,9 +11,11 @@ import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.dto.MetaDto
 import com.nuvio.tv.data.remote.dto.MetaResponseDto
+import com.nuvio.tv.data.remote.dto.VideoDto
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
 import com.nuvio.tv.domain.model.ContentType
+import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.repository.AddonRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -23,12 +25,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.Response
 import java.util.concurrent.atomic.AtomicInteger
@@ -61,6 +65,61 @@ class MetaRepositoryInFlightTest {
             assertEquals(NetworkResult.META_NOT_FOUND_CODE, (first.await() as NetworkResult.Error).code)
             assertEquals(NetworkResult.META_NOT_FOUND_CODE, (second.await() as NetworkResult.Error).code)
             coVerify(exactly = 1) { api.getMeta(url(firstAddon)) }
+        }
+    }
+
+    @Test
+    fun `all-addons lookups with different candidate types do not share a missing result`() =
+        assertSeparateMetadataRoutes { repository, type -> repository.getMetaFromAllAddons(type, contentId) }
+
+    @Test
+    fun `primary lookups at different endpoints do not share a missing result`() =
+        assertSeparateMetadataRoutes { repository, type -> repository.getMetaFromPrimaryAddon(type, contentId) }
+
+    private fun assertSeparateMetadataRoutes(
+        lookup: (MetaRepositoryImpl, String) -> Flow<NetworkResult<Meta>>
+    ) = runBlocking {
+        withTimeout(5_000) {
+            val seriesStarted = CompletableDeferred<Unit>()
+            val releaseSeries = CompletableDeferred<Unit>()
+            val addon = firstAddon.copy(
+                types = listOf(ContentType.SERIES),
+                rawTypes = listOf("tv", "series"),
+                resources = listOf(AddonResource("meta", listOf("tv", "series"), idPrefixes = null))
+            )
+            val seriesUrl = "${addon.baseUrl}/meta/series/$contentId.json"
+            val tvUrl = "${addon.baseUrl}/meta/tv/$contentId.json"
+            val api = mockk<AddonApi>()
+            coEvery { api.getMeta(seriesUrl) } coAnswers {
+                seriesStarted.complete(Unit)
+                releaseSeries.await()
+                missingMeta()
+            }
+            coEvery { api.getMeta(tvUrl) } returns Response.success(
+                MetaResponseDto(
+                    MetaDto(
+                        id = contentId,
+                        type = "series",
+                        name = "TV Fixture",
+                        videos = listOf(VideoDto(id = "$contentId:1:1", name = "Pilot", season = 1, episode = 1))
+                    )
+                )
+            )
+            val repository = repository(api, addon)
+
+            val series = async { lookup(repository, "series").last() }
+            seriesStarted.await()
+            val tv = async(start = CoroutineStart.UNDISPATCHED) {
+                lookup(repository, "tv").last()
+            }
+            releaseSeries.complete(Unit)
+
+            assertTrue("The series endpoint should report missing metadata", series.await() is NetworkResult.Error)
+            val tvResult = tv.await()
+            assertTrue("The TV endpoint should return metadata, got $tvResult", tvResult is NetworkResult.Success)
+            assertEquals("TV Fixture", (tvResult as NetworkResult.Success).data.name)
+            coVerify(exactly = 1) { api.getMeta(seriesUrl) }
+            coVerify(exactly = 1) { api.getMeta(tvUrl) }
         }
     }
 

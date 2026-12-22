@@ -116,6 +116,12 @@ class MetaRepositoryImpl @Inject constructor(
         val detail: String
     )
 
+    private data class AddonMetaRequestKey(
+        val cacheKey: String,
+        val sourceAddonKey: String?,
+        val candidatePaths: List<Pair<String, String>>
+    )
+
     /** Wrapper for cached meta with an expiration timestamp. */
     private data class CachedMeta(
         val meta: Meta,
@@ -136,8 +142,8 @@ class MetaRepositoryImpl @Inject constructor(
 
     // In-flight deduplication: prevents concurrent coroutines from firing duplicate requests
     private val inFlightMeta = ConcurrentHashMap<String, Deferred<Meta?>>()
-    private val inFlightAddonMeta = ConcurrentHashMap<Pair<String, String?>, Deferred<MetaLookupResult>>()
-    private val inFlightPrimaryMeta = ConcurrentHashMap<String, Deferred<Meta?>>()
+    private val inFlightAddonMeta = ConcurrentHashMap<AddonMetaRequestKey, Deferred<MetaLookupResult>>()
+    private val inFlightPrimaryMeta = ConcurrentHashMap<Pair<String, String>, Deferred<Meta?>>()
 
     private fun <K, V> ConcurrentHashMap<K, Deferred<V>>.sharedLookup(
         key: K,
@@ -350,8 +356,15 @@ class MetaRepositoryImpl @Inject constructor(
             return@flow
         }
 
-        // Source-aware and unrestricted lookups can stop at different addons.
-        val deferred = inFlightAddonMeta.sharedLookup(cacheKey to normalizedSourceUrl) {
+        // The cache folds aliases together, but lookup plans can try different addons or types.
+        val requestKey = AddonMetaRequestKey(
+            cacheKey = cacheKey,
+            sourceAddonKey = normalizedSourceUrl,
+            candidatePaths = prioritizedCandidates.map { (addon, candidateType) ->
+                normalizedAddonKey(addon.baseUrl) to candidateType
+            }
+        )
+        val deferred = inFlightAddonMeta.sharedLookup(requestKey) {
             addonMetaCache[cacheKey]?.takeUnless { it.isExpired() }?.let {
                 return@sharedLookup MetaLookupResult.Found(it.meta)
             }
@@ -516,7 +529,7 @@ class MetaRepositoryImpl @Inject constructor(
             "Trying primary meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id url=$url"
         )
 
-        val deferred = inFlightPrimaryMeta.sharedLookup(cacheKey) {
+        val deferred = inFlightPrimaryMeta.sharedLookup(cacheKey to url) {
             primaryAddonMetaCache[cacheKey]?.takeUnless { it.isExpired() }?.let {
                 return@sharedLookup it.meta
             }
