@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.asContextElement
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -85,10 +86,15 @@ class SportsRepository @Inject constructor(
     // In the app's cache (see SportsDiskCache); made again if "Clear cache" emptied it meanwhile.
     private val sportsDir = SportsDiskCache.directory(context.filesDir, context.cacheDir)
     private val dir: File get() = sportsDir.apply { mkdirs() }
+    // Targeted searches use the shared caches and supply their own cancellation context.
+    private val automaticMatchJob = ThreadLocal<kotlinx.coroutines.Job?>()
     // Keep the optional guide index and parity checks on the existing test-channel gate.
     private val matcher = SportsMatcher(guideDb, sportsDir, sportsTable = com.nuvio.tv.BuildConfig.NUVIO_CHANNEL == "test",
         validateSportsTable = com.nuvio.tv.BuildConfig.NUVIO_CHANNEL == "test",
-        lowRam = MemoryBudget.isLowRamTier, checkpoint = ::matchingCheckpoint)
+        lowRam = MemoryBudget.isLowRamTier, checkpoint = {
+            automaticMatchJob.get()?.ensureActive()
+            matchingCheckpoint()
+        })
 
     private fun matchingCheckpoint() {
         if (com.nuvio.tv.livetv.data.BackgroundWork.onDemandPlaying.value) throw SportsMatchDeferred()
@@ -719,6 +725,7 @@ class SportsRepository @Inject constructor(
         }
     }
 
+    private val gameChannelSearches = SportsGameChannelSearches()
     private val findJobs = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.Job>()
 
     /**
@@ -730,17 +737,27 @@ class SportsRepository @Inject constructor(
         if (ev.state == GameState.POST || !ev.hasTime) return
         if (ev.startMs > System.currentTimeMillis() + SportsMatcher.AHEAD_MS) return
         if (!_matches.value[ev.id].isNullOrEmpty()) return
-        if (findJobs[ev.id]?.isActive == true) return
-        findJobs[ev.id] = scope.launch {
+        if (findJobs.containsKey(ev.id)) return
+        val pending = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             var round = 0
             while (kotlinx.coroutines.currentCoroutineContext().isActive) {
-                if (findOnce(ev) || ++round >= 10 || viewers.value == 0) break
+                if (!_matches.value[ev.id].isNullOrEmpty()) break
+                // Cancelling this attempt for Find Channels leaves the normal retry timer intact.
+                val found = gameChannelSearches.searchAutomatically(ev.id) { findOnce(ev) }
+                if (found || ++round >= 10 || viewers.value == 0) break
                 delay(60_000L)
             }
         }
+        if (findJobs.putIfAbsent(ev.id, pending) != null) {
+            pending.cancel()
+            return
+        }
+        pending.invokeOnCompletion { findJobs.remove(ev.id, pending) }
+        pending.start()
     }
 
     private suspend fun findOnce(ev: SportsEvent): Boolean = withContext(Dispatchers.Default) {
+        val scanContext = coroutineContext
         matchingCheckpoint()
         val live = prefs.settings.first()
         val user = prefs.userState.first()
@@ -751,12 +768,15 @@ class SportsRepository @Inject constructor(
             val now = System.currentTimeMillis()
             val picks = SportsPickedChannels.resolve(settings.value, channelStore.allDisplayChannels.value)
             val current = events.value.firstOrNull { it.id == ev.id } ?: ev
-            val result = sportsCatching {
-                matcher.match(SportsMatcher.Input(
-                    events = listOf(current), channels = channels, quality = user.channelQuality,
-                    shiftMs = live.epgOffsetMinutes * MINUTE, settings = picks, now = now, cacheSlots = false
-                ))
-            }.getOrNull() ?: return@withContext false
+            val result = withContext(automaticMatchJob.asContextElement(scanContext[kotlinx.coroutines.Job])) {
+                sportsCatching {
+                    matcher.match(SportsMatcher.Input(
+                        events = listOf(current), channels = channels, quality = user.channelQuality,
+                        shiftMs = live.epgOffsetMinutes * MINUTE, settings = picks, now = now, cacheSlots = false
+                    ))
+                }.getOrNull()
+            } ?: return@withContext false
+            scanContext.ensureActive()
             matchingCheckpoint()
             val found = result.matches[ev.id].orEmpty()
             val took = System.currentTimeMillis() - now
@@ -3123,7 +3143,10 @@ class SportsRepository @Inject constructor(
     private fun pageOnly(): Boolean = viewers.value > 0 && !watching()
 
     /** Read the loaded guide for one event and immediately publish its playlist channels. */
-    suspend fun findChannelsForGame(event: SportsEvent): Int = withContext(Dispatchers.IO) {
+    suspend fun findChannelsForGame(event: SportsEvent): Int =
+        gameChannelSearches.searchManually(event.id) { readGameChannels(event) }
+
+    private suspend fun readGameChannels(event: SportsEvent): Int = withContext(Dispatchers.IO) {
         gameSearchLock.withLock {
             val job = coroutineContext
             val profile = prefs.currentProfile
