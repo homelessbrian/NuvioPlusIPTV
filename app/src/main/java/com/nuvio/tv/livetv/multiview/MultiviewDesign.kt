@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -114,7 +115,10 @@ internal fun MultiviewChip(
     onClick: () -> Unit,
 ) {
     if (com.nuvio.tv.livetv.ui.ModernLook.on) {
-        com.nuvio.tv.livetv.mui.MuiMiniPill(text, modifier, selected, enabled, icon, subtle, center, onClick)
+        val buttonModifier = if (enabled) modifier else modifier
+            .focusProperties { canFocus = false }
+            .semantics { disabled() }
+        com.nuvio.tv.livetv.mui.MuiMiniPill(text, buttonModifier, selected, enabled, icon, subtle, center, onClick)
         return
     }
     var focused by remember { mutableStateOf(false) }
@@ -128,8 +132,7 @@ internal fun MultiviewChip(
         modifier.onFocusChanged { focused = it.isFocused }
             .sportsFrame(focused, accent = NuvioTheme.colors.Secondary, radius = 8.dp,
                 background = if (selected) NuvioTheme.colors.Secondary else SportsLook.Card)
-            .semantics { if (!enabled) disabled() }
-            .clickable { if (enabled) onClick() }
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 11.dp, vertical = 5.dp),
         horizontalArrangement = if (center) Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
