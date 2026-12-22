@@ -118,6 +118,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     private var sleepTimerEndsAt: Long? = null
     /** The queue before shuffle; used to restore the original order. */
     private var originalQueue: List<Song> = emptyList()
+    /** Maps each shuffled row to its occurrence in originalQueue. */
+    private var shuffleOrder: List<Int> = emptyList()
     private var resolvedVideoSong: Song? = null
     private var videoPreparedFor: String? = null
 
@@ -241,12 +243,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         originalQueue = playable
         val safeStart = startIndex.coerceIn(0, playable.lastIndex)
         val shuffled = _state.value.shuffle
-        val queue = if (shuffled) {
-            val picked = playable[safeStart]
-            listOf(picked) + playable.filterNot { it.videoId == picked.videoId }.shuffled()
-        } else {
-            playable
-        }
+        shuffleOrder = if (shuffled) shuffleEntryOrder(playable.size, safeStart) else playable.indices.toList()
+        val queue = if (shuffled) shuffleOrder.map { playable[it] } else playable
         _state.update {
             it.copy(
                 queue = queue,
@@ -417,6 +415,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         val queue = current.queue + song
         _state.update { it.copy(queue = queue) }
         originalQueue = if (originalQueue.isEmpty()) queue else originalQueue + song
+        shuffleOrder = shuffleOrder + originalQueue.lastIndex
         persistQueue()
         return QueueAddResult.ADDED
     }
@@ -424,12 +423,23 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     /** Removes an upcoming track; the playing track cannot be removed this way. */
     fun removeUpcoming(videoId: String): Boolean {
         val current = _state.value
-        val at = current.queue.indexOfFirst { it.videoId == videoId }
-        if (at < 0 || at == current.index) return false
+        val at = upcomingIndex(current.queue, current.index, videoId) { it.videoId }
+        return removeUpcomingAt(at)
+    }
+
+    /** Removes the exact queue row, even when a track occurs more than once. */
+    fun removeUpcomingAt(at: Int): Boolean {
+        val current = _state.value
+        if (at !in current.queue.indices || at <= current.index) return false
         val queue = current.queue.toMutableList().apply { removeAt(at) }
         val newIndex = if (at < current.index) current.index - 1 else current.index
         _state.update { it.copy(queue = queue, index = newIndex) }
-        originalQueue = originalQueue.filterNot { it.videoId == videoId }
+        val originalIndex = if (current.shuffle) shuffleOrder.getOrNull(at) ?: -1 else at
+        if (originalIndex in originalQueue.indices) {
+            originalQueue = originalQueue.toMutableList().apply { removeAt(originalIndex) }
+            shuffleOrder = shuffleOrder.filterIndexed { index, _ -> index != at }
+                .map { if (it > originalIndex) it - 1 else it }
+        }
         persistQueue()
         return true
     }
@@ -437,9 +447,14 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     /** Drops everything after the current track, keeping playback untouched. */
     fun clearUpcoming() {
         val current = _state.value
-        val song = current.queue.getOrNull(current.index) ?: return
-        _state.update { it.copy(queue = listOf(song), index = 0) }
-        originalQueue = listOf(song)
+        if (current.index !in current.queue.indices) return
+        val keptOrder = shuffleOrder.take(current.index + 1)
+        val keptOriginalIndices = keptOrder.toSet()
+        val originalIndices = originalQueue.indices.filter { it in keptOriginalIndices }
+        val remap = originalIndices.withIndex().associate { it.value to it.index }
+        originalQueue = originalIndices.map { originalQueue[it] }
+        shuffleOrder = keptOrder.map { remap.getValue(it) }
+        _state.update { it.copy(queue = current.queue.take(current.index + 1)) }
         persistQueue()
     }
 
@@ -479,13 +494,18 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         if (enabled == current.shuffle) return
         if (enabled) {
             val source = originalQueue.ifEmpty { current.queue }
-            val rest = source.filterNot { it.videoId == song.videoId }.shuffled()
+            val at = current.index.takeIf { source.getOrNull(it) == song }
+                ?: source.indexOf(song).coerceAtLeast(0)
+            shuffleOrder = shuffleEntryOrder(source.size, at)
+            val shuffled = shuffleOrder.map { source[it] }
             _state.update {
-                it.copy(shuffle = true, queue = listOf(song) + rest, index = 0)
+                it.copy(shuffle = true, queue = shuffled, index = 0)
             }
         } else {
             val restored = originalQueue.ifEmpty { current.queue }
-            val at = restored.indexOfFirst { it.videoId == song.videoId }.coerceAtLeast(0)
+            val at = shuffleOrder.getOrNull(current.index)?.takeIf { it in restored.indices }
+                ?: restored.indexOfFirst { it.videoId == song.videoId }.coerceAtLeast(0)
+            shuffleOrder = restored.indices.toList()
             _state.update {
                 it.copy(shuffle = false, queue = restored, index = at)
             }
@@ -984,7 +1004,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
 
     private fun persistQueue() {
         val app = appContext ?: return
-        runCatching { MusicQueueStore.save(app, _state.value) }
+        runCatching { MusicQueueStore.save(app, _state.value, originalQueue, shuffleOrder) }
     }
 
     /**
@@ -1009,7 +1029,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             repeatMode = restored.repeatMode,
             shuffle = restored.shuffle
         )
-        originalQueue = restored.songs
+        originalQueue = restored.originalSongs
+        shuffleOrder = restored.shuffleOrder
         resumeVideoId = song.videoId
         resumePositionMs = resumeAt
     }

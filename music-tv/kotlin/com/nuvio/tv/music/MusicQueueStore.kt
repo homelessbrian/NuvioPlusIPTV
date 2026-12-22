@@ -18,7 +18,9 @@ data class RestoredMusicQueue(
     val positionMs: Long,
     val durationMs: Long,
     val repeatMode: RepeatMode,
-    val shuffle: Boolean
+    val shuffle: Boolean,
+    val originalSongs: List<Song> = songs,
+    val shuffleOrder: List<Int> = songs.indices.toList()
 )
 
 /**
@@ -32,7 +34,7 @@ internal class MusicQueueStorage internal constructor(private val library: Music
     private val PREFS = "nuvio_music_queue"
     private val KEY_SNAPSHOT = "snapshot"
 
-    fun save(context: Context, state: MusicPlayerStore.State) {
+    fun save(context: Context, state: MusicPlayerStore.State, original: List<Song> = state.queue, order: List<Int> = state.queue.indices.toList()) {
         if (library.removed) return
         if (state.queue.isEmpty() || state.index !in state.queue.indices) {
             clear(context)
@@ -44,6 +46,10 @@ internal class MusicQueueStorage internal constructor(private val library: Music
             put("durationMs", state.durationMs.coerceAtLeast(0L))
             put("repeat", state.repeatMode.name)
             put("shuffle", state.shuffle)
+            if (state.shuffle) {
+                put("originalSongs", JSONArray().apply { original.forEach { put(songJson(it)) } })
+                put("shuffleOrder", JSONArray().apply { order.forEach { put(it) } })
+            }
             put(
                 "songs",
                 JSONArray().apply {
@@ -74,8 +80,17 @@ internal class MusicQueueStorage internal constructor(private val library: Music
         val repeat = runCatching {
             RepeatMode.valueOf(json.optString("repeat", RepeatMode.OFF.name))
         }.getOrDefault(RepeatMode.OFF)
+        val originalJson = json.optJSONArray("originalSongs")
+        val original = if (originalJson == null) songs else buildList {
+            for (i in 0 until originalJson.length()) songFromJson(originalJson.optJSONObject(i))?.let(::add)
+        }.ifEmpty { songs }
         RestoredMusicQueue(
             songs = songs,
+            originalSongs = original,
+            shuffleOrder = json.optJSONArray("shuffleOrder")?.let { order ->
+                (0 until order.length()).map { order.optInt(it, -1) }
+            }?.takeIf { it.size == songs.size && it.sorted() == original.indices.toList() }
+                ?: recoverShuffleOrder(songs.map { it.videoId }, original.map { it.videoId }),
             index = index,
             positionMs = json.optLong("positionMs", 0L).coerceAtLeast(0L),
             durationMs = json.optLong("durationMs", 0L).coerceAtLeast(0L),
