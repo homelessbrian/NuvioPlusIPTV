@@ -1233,9 +1233,10 @@ object LiveTvLoadReport {
     val lines = kotlinx.coroutines.flow.MutableStateFlow<List<String>>(emptyList())
     fun add(text: String) {
         val t = (System.currentTimeMillis() - startedAt) / 100 / 10.0
-        lines.update { (it + "+${t}s  $text").takeLast(160) }
+        val safe = redactReportText(text)
+        lines.update { (it + "+${t}s  $safe").takeLast(160) }
         // Also in the system log, so the timings can be read off the box (adb logcat -s LiveTvReport).
-        runCatching { android.util.Log.i("LiveTvReport", "+${t}s  $text") }
+        runCatching { android.util.Log.i("LiveTvReport", "+${t}s  $safe") }
     }
 
     /** The device, for the top of the short report. */
