@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_rec_schedule_save_failed">Could not save the recording schedule. Check storage and try again.</string>
+    <string name="iptv_rec_schedule_saving">Saving recording schedule…</string>
 </resources>
