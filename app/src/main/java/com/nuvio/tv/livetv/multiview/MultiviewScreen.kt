@@ -219,12 +219,14 @@ fun MultiviewScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var editorOpen by remember { mutableStateOf(true) }
     var layoutOpen by remember { mutableStateOf(false) }
+    var returnFocusToLayoutButton by remember { mutableStateOf(false) }
     var editedPane by remember {
         // Don't briefly offer to replace P1 while its allowed channel list loads.
         mutableIntStateOf(restore?.editedPane ?: initialChannels.keys.size.takeIf { it < state.layout.paneCount } ?: 0)
     }
     val paneFocus = remember { List(4) { FocusRequester() } }
     val editFocus = remember { FocusRequester() }
+    val layoutButtonFocus = remember { FocusRequester() }
     val focusScope = rememberCoroutineScope()
     val panelBackground by viewModel.panelBackground.collectAsStateWithLifecycle()
     val backdrop by viewModel.backdrop.collectAsStateWithLifecycle()
@@ -380,7 +382,13 @@ fun MultiviewScreen(
         }
     }
     LaunchedEffect(editorOpen, layoutOpen, state.layout) {
-        if (!editorOpen && !layoutOpen) paneFocus[state.focusedPane].requestFocus()
+        if (!editorOpen && !layoutOpen) {
+            val restoreLayoutFocus = returnFocusToLayoutButton
+            returnFocusToLayoutButton = false
+            if (!restoreLayoutFocus || !layoutButtonFocus.requestFocus()) {
+                paneFocus[state.focusedPane].requestFocus()
+            }
+        }
     }
     // One pane grown to fill the screen. The others keep playing (silently) underneath, so going
     // back to all panes is instant. Never saved: it is a temporary zoom, not a layout.
@@ -498,7 +506,11 @@ fun MultiviewScreen(
                 }
                 true
             }
-            RemoteAction.OPTIONS -> { layoutOpen = true; true }
+            RemoteAction.OPTIONS -> {
+                returnFocusToLayoutButton = false
+                layoutOpen = true
+                true
+            }
             RemoteAction.NONE -> true
             else -> false
         }
@@ -670,7 +682,14 @@ fun MultiviewScreen(
                     LiveText(stringResource(R.string.sharing_sec_multiview), size = 13.sp, weight = FontWeight.ExtraBold)
                 }
             }
-            MultiviewLayoutButton(stringResource(multiviewLayoutTitle(state.layout)), state.layout) { layoutOpen = true }
+            MultiviewLayoutButton(
+                stringResource(multiviewLayoutTitle(state.layout)),
+                state.layout,
+                Modifier.focusRequester(layoutButtonFocus),
+            ) {
+                returnFocusToLayoutButton = true
+                layoutOpen = true
+            }
             MultiviewBarDivider()
             MultiviewChip(stringResource(R.string.iptv_multiview_streams), Modifier.focusRequester(editFocus)) {
                 editedPane = state.focusedPane
@@ -808,7 +827,10 @@ fun MultiviewScreen(
         MultiviewLayoutPicker(
             current = state.layout,
             panelBackground = panelBackground,
-            onPick = { applyLayout(it) },
+            onPick = {
+                returnFocusToLayoutButton = false
+                applyLayout(it)
+            },
             onClose = { layoutOpen = false }
         )
     }
