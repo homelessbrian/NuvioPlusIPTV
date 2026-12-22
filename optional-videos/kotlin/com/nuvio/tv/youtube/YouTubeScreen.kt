@@ -977,8 +977,8 @@ private fun Content(
                 }
                 // YouTube's Home sends some rows with only a handful of cards, which left a gap at the end
                 // until you moved along the row. Fill a short row as soon as it's on screen.
-                LaunchedEffect(row.items.size, row.canLoadMore) {
-                    if (row.canLoadMore && row.items.size < ROW_FILL_ITEMS) viewModel.loadMoreRow(rowIndex)
+                LaunchedEffect(row.items.size, row.canLoadMore, row.moreFailed) {
+                    if (!row.moreFailed && row.canLoadMore && row.items.size < ROW_FILL_ITEMS) viewModel.loadMoreRow(rowIndex)
                 }
                 // Down from the top bar: the first row goes back to the card it lands on.
                 LaunchedEffect(feedScrollToTopTick) {
@@ -1011,13 +1011,15 @@ private fun Content(
                                         lastFocusedRow = rowIndex
                                         rowsScope.launch { rowsState.animateScrollToItem(rowIndex) }
                                     }
-                                    if (row.canLoadMore && i >= row.items.size - 6) viewModel.loadMoreRow(rowIndex)
+                                    if (row.canLoadMore && !row.moreFailed && i >= row.items.size - 6) viewModel.loadMoreRow(rowIndex)
                                 },
                                 onLongClick = { viewModel.openMenu(v) },
                             ) { viewModel.activate(v, row.items, onPlay) }
                         }
                         RowScrollCues(rowState)
                     }
+                    if (row.moreFailed) Text(stringResource(R.string.action_retry), color = Mui.accent,
+                        modifier = Modifier.clickable { viewModel.loadMoreRow(rowIndex) }.padding(8.dp))
                 }
             }
           }
@@ -1042,11 +1044,11 @@ private fun Content(
                 }
             }
             // Keep loading as you near the end, like an endless feed.
-            LaunchedEffect(gridState, state.canLoadMore) {
+            LaunchedEffect(gridState, state.canLoadMore, state.moreFailed) {
                 snapshotFlow {
                     val info = gridState.layoutInfo
                     (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 8
-                }.collect { nearEnd -> if (nearEnd) viewModel.loadMore() }
+                }.collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
             }
             LaunchedEffect(gridState) {
                 snapshotFlow {
@@ -1063,6 +1065,10 @@ private fun Content(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                if (state.moreFailed) item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(stringResource(R.string.action_retry), color = Mui.accent,
+                        modifier = Modifier.clickable { viewModel.loadMore() }.padding(12.dp))
+                }
                 gridItemsIndexed(state.grid) { index, v ->
                     ItemCard(v, viewModel, Modifier, requestInitialFocus = canRequestInitialFocus && index == targetGridIndex, upFocusRequester = if (index < gridColumnCount) tabsFocus else null, externalFocusRequester = if (index == firstGridCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, state.grid, onPlay) }
                 }
@@ -1109,7 +1115,7 @@ private const val SUBS_ALL = "all"
 /** One line of the Subscriptions channel list: "All" ([channel] null) or a channel. */
 private class SubsEntry(val key: String, val channel: YtItem?)
 
-private fun YtItem.channelKey(): String = channelId ?: source.reloadPageKey ?: title
+private fun YtItem.channelKey(): String = previewKey()
 
 /**
  * Subscriptions, laid out like YouTube's: your channels down the left (All, the channels YouTube lists first, then
@@ -1162,11 +1168,11 @@ private fun SubscriptionsSplit(
     }
     // A channel picked before (this page was rebuilt): show its videos again.
     LaunchedEffect(pickedKey) {
-        pickedChannel?.let { if (viewModel.preview.value.title != it.title) viewModel.previewChannel(it) }
+        pickedChannel?.let { if (viewModel.preview.value.key != it.previewKey()) viewModel.previewChannel(it) }
     }
     val restoreId = viewModel.lastPlayedVideoId
     val shown = if (pickedChannel == null) subs.relevant + subs.shorts + state.grid
-        else if (preview.title == pickedChannel.title) preview.items else emptyList()
+        else if (preview.key == pickedChannel.previewKey()) preview.items else emptyList()
     val returningToVideo = needsInitialFocus && restoreId != null && shown.any { it.videoId == restoreId }
     // Opening the page: the highlight starts on the picked line (All the first time), unless you're coming back
     // from one of the videos, which takes it itself.
@@ -1404,11 +1410,11 @@ private fun SubsAllFeed(
     onInitialFocus: () -> Unit
 ) {
     val gridState = rememberLazyGridState()
-    LaunchedEffect(gridState, state.canLoadMore) {
+    LaunchedEffect(gridState, state.canLoadMore, state.moreFailed) {
         snapshotFlow {
             val info = gridState.layoutInfo
             (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 8
-        }.collect { nearEnd -> if (nearEnd) viewModel.loadMore() }
+        }.collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
     }
     val restoredGrid = restoreId?.let { id -> state.grid.indexOfFirst { it.videoId == id } } ?: -1
     val headerCount = (if (subs.relevant.isNotEmpty()) 2 else 0) + (if (subs.shorts.isNotEmpty()) 2 else 0) + 1
@@ -1452,6 +1458,9 @@ private fun SubsAllFeed(
                 ) { viewModel.activate(v, state.grid, onPlay) }
             }
         }
+        if (state.moreFailed) item(key = "retry-more", span = full) {
+            Text(stringResource(R.string.action_retry), color = Mui.accent, modifier = Modifier.clickable { viewModel.loadMore() }.padding(12.dp))
+        }
     }
 }
 
@@ -1469,16 +1478,16 @@ private fun SubsChannelFeed(
     restoreId: String?,
     onInitialFocus: () -> Unit
 ) {
-    val items = if (preview.title == channel.title) preview.items else emptyList()
+    val items = if (preview.key == channel.previewKey()) preview.items else emptyList()
     val videos = remember(items) { items.filterNot { it.isShorts } }
     val shorts = remember(items) { items.filter { it.isShorts } }
     val gridState = rememberLazyGridState()
     LaunchedEffect(channel.channelKey()) { gridState.scrollToItem(0) }
-    LaunchedEffect(gridState, preview.canLoadMore, preview.title) {
+    LaunchedEffect(gridState, preview.canLoadMore, preview.key, preview.moreFailed) {
         snapshotFlow {
             val info = gridState.layoutInfo
             (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 6
-        }.collect { nearEnd -> if (nearEnd) viewModel.previewMore() }
+        }.collect { nearEnd -> if (nearEnd && !preview.moreFailed) viewModel.previewMore() }
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1528,6 +1537,10 @@ private fun SubsChannelFeed(
                     }
                 }
                 videoCard(this, firstRow, videos.size)
+                if (preview.moreFailed && preview.key == channel.previewKey()) item(span = full) {
+                    Text(stringResource(R.string.action_retry), color = Mui.accent,
+                        modifier = Modifier.clickable { viewModel.previewMore() }.padding(12.dp))
+                }
             }
             if (preview.loading && items.isEmpty()) {
                 CircularProgressIndicator(color = Mui.accent, modifier = Modifier.align(Alignment.Center))
