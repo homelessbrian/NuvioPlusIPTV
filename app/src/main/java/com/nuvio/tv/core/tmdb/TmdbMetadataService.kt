@@ -35,6 +35,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -57,14 +59,17 @@ class TmdbMetadataService(
 
     // In-memory caches
     private val enrichmentCache = ConcurrentHashMap<String, TmdbEnrichment>()
-    private val episodeCache = ConcurrentHashMap<String, Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>()
     private val enrichmentInFlight = ConcurrentHashMap<String, CompletableDeferred<TmdbEnrichment?>>()
-    private val episodeInFlight = ConcurrentHashMap<String, CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>>()
+    // Keep completed season requests so overlapping batches can reuse their results.
+    private val episodeSeasonRequests =
+        ConcurrentHashMap<EpisodeSeasonKey, CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>>()
     private val personCache = ConcurrentHashMap<String, PersonDetail>()
     private val moreLikeThisCache = ConcurrentHashMap<String, List<MetaPreview>>()
     private val entityHeaderCache = ConcurrentHashMap<String, TmdbEntityHeader>()
     private val entityRailCache = ConcurrentHashMap<String, List<MetaPreview>>()
     private val entityBrowseCache = ConcurrentHashMap<String, TmdbEntityBrowseData>()
+
+    private data class EpisodeSeasonKey(val tmdbId: Int, val season: Int, val language: String)
 
     /** The original title from an enrichment that is already in memory; TMDB is not asked. */
     fun cachedOriginalTitle(tmdbId: String, contentType: ContentType): String? {
@@ -602,62 +607,66 @@ class TmdbMetadataService(
         seasonNumbers: List<Int>,
         language: String = "en"
     ): Map<Pair<Int, Int>, TmdbEpisodeEnrichment> = withContext(ioDispatcher) {
-        val normalizedLanguage = normalizeTmdbLanguage(language)
-        val cacheKey = "$tmdbId:${seasonNumbers.sorted().joinToString(",")}:$normalizedLanguage"
-        episodeCache[cacheKey]?.let { return@withContext it }
-        episodeInFlight[cacheKey]?.let { return@withContext it.await() }
-
         val numericId = tmdbId.toIntOrNull() ?: return@withContext emptyMap()
-        val requestDeferred = CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>()
-        episodeInFlight.putIfAbsent(cacheKey, requestDeferred)?.let { existing ->
-            return@withContext existing.await()
+        val normalizedLanguage = normalizeTmdbLanguage(language)
+        val semaphore = Semaphore(TMDB_SEASON_REQUEST_CONCURRENCY)
+        val seasonResults = coroutineScope {
+            seasonNumbers.distinct().map { season ->
+                async { fetchEpisodeSeason(EpisodeSeasonKey(numericId, season, normalizedLanguage), semaphore) }
+            }.awaitAll()
         }
-        try {
-            val semaphore = Semaphore(TMDB_SEASON_REQUEST_CONCURRENCY)
-            val seasonResults = coroutineScope {
-                seasonNumbers.distinct().map { season ->
-                    async {
-                        semaphore.withPermit {
-                            try {
-                                val response = tmdbApi.getTvSeasonDetails(
-                                    numericId,
-                                    season,
-                                    TMDB_API_KEY,
-                                    normalizedLanguage
-                                )
-                                val body = response.body()
-                                val seasonPoster = body?.posterPath?.takeIf { it.isNotBlank() }?.let { "https://image.tmdb.org/t/p/w500$it" }
-                                body?.episodes.orEmpty().mapNotNull { episode ->
-                                    val episodeNumber = episode.episodeNumber ?: return@mapNotNull null
-                                    (season to episodeNumber) to episode.toEnrichment(seasonPoster)
-                                }.toMap()
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                Log.w(TAG, "Failed to fetch TMDB season $season: ${e.message}")
-                                emptyMap()
-                            }
-                        }
-                    }
-                }.awaitAll()
+        buildMap {
+            seasonResults.forEach(::putAll)
+        }
+    }
+
+    private suspend fun fetchEpisodeSeason(
+        key: EpisodeSeasonKey,
+        semaphore: Semaphore
+    ): Map<Pair<Int, Int>, TmdbEpisodeEnrichment> {
+        while (true) {
+            val existing = episodeSeasonRequests[key] ?: semaphore.withPermit {
+                // Claim the season only when this batch has room to start it.
+                val request = CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>()
+                episodeSeasonRequests.putIfAbsent(key, request) ?: return requestEpisodeSeason(key, request)
             }
 
-            val finalResult = buildMap {
-                seasonResults.forEach(::putAll)
+            try {
+                return existing.await()
+            } catch (e: CancellationException) {
+                // A caller still waiting can take over when the request owner leaves.
+                currentCoroutineContext().ensureActive()
             }
-            if (finalResult.isNotEmpty()) {
-                episodeCache[cacheKey] = finalResult
-            }
-            requestDeferred.complete(finalResult)
-            finalResult
+        }
+    }
+
+    private suspend fun requestEpisodeSeason(
+        key: EpisodeSeasonKey,
+        request: CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>
+    ): Map<Pair<Int, Int>, TmdbEpisodeEnrichment> {
+        try {
+            val body = tmdbApi.getTvSeasonDetails(key.tmdbId, key.season, TMDB_API_KEY, key.language).body()
+            val seasonPoster = body?.posterPath
+                ?.takeIf { it.isNotBlank() }
+                ?.let { "https://image.tmdb.org/t/p/w500$it" }
+            val result = body?.episodes.orEmpty().mapNotNull { episode ->
+                val episodeNumber = episode.episodeNumber ?: return@mapNotNull null
+                (key.season to episodeNumber) to episode.toEnrichment(seasonPoster)
+            }.toMap()
+            if (result.isNotEmpty()) request.complete(result)
+            return result
         } catch (e: CancellationException) {
-            requestDeferred.cancel(e)
+            episodeSeasonRequests.remove(key, request)
+            request.cancel(e)
             throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to fetch TMDB season ${key.season}: ${e.message}")
+            return emptyMap()
         } finally {
-            if (!requestDeferred.isCompleted) {
-                requestDeferred.complete(emptyMap())
+            if (!request.isCompleted) {
+                episodeSeasonRequests.remove(key, request)
+                request.complete(emptyMap())
             }
-            episodeInFlight.remove(cacheKey, requestDeferred)
         }
     }
 

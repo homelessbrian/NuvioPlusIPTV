@@ -35,9 +35,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -238,6 +240,122 @@ class TmdbMetadataServiceTest {
         assertEquals(6, callCount.get())
         assertEquals(6, result.size)
         assertEquals("Season 6 premiere", result[6 to 1]?.title)
+    }
+
+    @Test
+    fun `episode enrichment reuses completed seasons across overlapping batches`() = runTest {
+        val api = mockk<TmdbApi>()
+        coEvery { api.getTvSeasonDetails(42, any(), any(), "en") } coAnswers {
+            seasonResponse(arg(1))
+        }
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+
+        val first = service.fetchEpisodeEnrichment("42", listOf(1, 2))
+        val second = service.fetchEpisodeEnrichment("42", listOf(2, 3, 2))
+
+        assertEquals(setOf(1 to 1, 2 to 1), first.keys)
+        assertEquals(setOf(2 to 1, 3 to 1), second.keys)
+        assertEquals("Season 2 premiere", second[2 to 1]?.title)
+        coVerify(exactly = 1) { api.getTvSeasonDetails(42, 2, any(), "en") }
+    }
+
+    @Test
+    fun `episode enrichment joins running seasons across overlapping batches`() = runTest {
+        val api = mockk<TmdbApi>()
+        val releaseRequests = CompletableDeferred<Unit>()
+        coEvery { api.getTvSeasonDetails(42, any(), any(), "en") } coAnswers {
+            releaseRequests.await()
+            seasonResponse(arg(1))
+        }
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+
+        val first = async { service.fetchEpisodeEnrichment("42", listOf(1, 2)) }
+        val second = async { service.fetchEpisodeEnrichment("42", listOf(2, 3)) }
+        advanceUntilIdle()
+
+        releaseRequests.complete(Unit)
+        assertEquals(setOf(1 to 1, 2 to 1), first.await().keys)
+        assertEquals(setOf(2 to 1, 3 to 1), second.await().keys)
+        coVerify(exactly = 1) { api.getTvSeasonDetails(42, 2, any(), "en") }
+    }
+
+    @Test
+    fun `episode enrichment lets a new caller fetch a season queued by another batch`() = runTest {
+        val api = mockk<TmdbApi>()
+        val releaseBackground = CompletableDeferred<Unit>()
+        val startedSeasons = mutableListOf<Int>()
+        coEvery { api.getTvSeasonDetails(42, any(), any(), "en") } coAnswers {
+            val season = arg<Int>(1)
+            startedSeasons += season
+            if (season < 5) releaseBackground.await()
+            seasonResponse(season)
+        }
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+        val background = async { service.fetchEpisodeEnrichment("42", listOf(1, 2, 3, 4, 5)) }
+        advanceUntilIdle()
+        assertEquals(setOf(1, 2, 3, 4), startedSeasons.toSet())
+
+        val foreground = async { service.fetchEpisodeEnrichment("42", listOf(5)) }
+        advanceUntilIdle()
+        val foregroundCompletedWhileBackgroundBlocked = foreground.isCompleted
+        releaseBackground.complete(Unit)
+
+        assertTrue("The fifth season should finish while the other four are blocked", foregroundCompletedWhileBackgroundBlocked)
+        assertEquals("Season 5 premiere", foreground.await()[5 to 1]?.title)
+        assertEquals(5, background.await().size)
+        coVerify(exactly = 1) { api.getTvSeasonDetails(42, 5, any(), "en") }
+    }
+
+    @Test
+    fun `episode enrichment retries a failed season after a partial result`() = runTest {
+        val api = mockk<TmdbApi>()
+        coEvery { api.getTvSeasonDetails(42, 1, any(), "en") } returns seasonResponse(1)
+        coEvery { api.getTvSeasonDetails(42, 2, any(), "en") } returnsMany listOf(
+            Response.error(503, "".toResponseBody()),
+            seasonResponse(2)
+        )
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+
+        val partial = service.fetchEpisodeEnrichment("42", listOf(1, 2))
+        val retried = service.fetchEpisodeEnrichment("42", listOf(1, 2))
+
+        assertEquals(setOf(1 to 1), partial.keys)
+        assertEquals(setOf(1 to 1, 2 to 1), retried.keys)
+        coVerify(exactly = 1) { api.getTvSeasonDetails(42, 1, any(), "en") }
+    }
+
+    @Test
+    fun `episode enrichment keeps localized seasons separate`() = runTest {
+        val api = mockk<TmdbApi>()
+        coEvery { api.getTvSeasonDetails(42, 1, any(), "en") } returns seasonResponse(1)
+        coEvery { api.getTvSeasonDetails(42, 1, any(), "fr-FR") } returns seasonResponse(1, "Première")
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+
+        assertEquals("Season 1 premiere", service.fetchEpisodeEnrichment("42", listOf(1))[1 to 1]?.title)
+        assertEquals("Première", service.fetchEpisodeEnrichment("42", listOf(1), "fr-FR")[1 to 1]?.title)
+        assertEquals("Première", service.fetchEpisodeEnrichment("42", listOf(1), "fr_fr")[1 to 1]?.title)
+        coVerify(exactly = 1) { api.getTvSeasonDetails(42, 1, any(), "fr-FR") }
+    }
+
+    @Test
+    fun `episode enrichment retries for an active caller when the shared request is cancelled`() = runTest {
+        val api = mockk<TmdbApi>()
+        val releaseRequests = CompletableDeferred<Unit>()
+        coEvery { api.getTvSeasonDetails(42, 1, any(), "en") } coAnswers {
+            releaseRequests.await()
+            seasonResponse(1)
+        }
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+        val first = async { service.fetchEpisodeEnrichment("42", listOf(1)) }
+        advanceUntilIdle()
+        val second = async { service.fetchEpisodeEnrichment("42", listOf(1)) }
+        advanceUntilIdle()
+
+        first.cancelAndJoin()
+        releaseRequests.complete(Unit)
+
+        assertEquals("Season 1 premiere", second.await()[1 to 1]?.title)
+        coVerify(exactly = 2) { api.getTvSeasonDetails(42, 1, any(), "en") }
     }
 
     @Test
@@ -991,6 +1109,16 @@ class TmdbMetadataServiceTest {
         assertEquals("チェンソーマン総集篇 前篇", collection.items.single().name)
         coVerify(exactly = 0) { api.getCollectionDetails(10, any(), "en") }
     }
+
+    private fun seasonResponse(
+        season: Int,
+        name: String = "Season $season premiere"
+    ): Response<TmdbSeasonResponse> = Response.success(
+        TmdbSeasonResponse(
+            seasonNumber = season,
+            episodes = listOf(TmdbEpisode(episodeNumber = 1, name = name))
+        )
+    )
 
     private data class MovieDiscoverCall(
         val sortBy: String?,
