@@ -159,6 +159,7 @@ internal object SharingCatalog {
         SharingField("live","epg_overrides","Guide matches set by hand",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","epg_past_hours","Guide hours kept",SharingCategory.GUIDE,"Guide & catch-up",true,true,null,emptyList(),true,null,"i",false),
         SharingField("live","epg_refresh_hours","Guide update every (hours)",SharingCategory.GUIDE,"Guide & catch-up",true,true,null,emptyList(),true,null,"i",false),
+        SharingField("live","modern_guide_badges","Guide channel badges",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","guide_backdrop","Guide background picture",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","guide_filter_include_unknown","Channel filters: include unknown language",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","guide_filter_language","Channel filters: language",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"str",false),

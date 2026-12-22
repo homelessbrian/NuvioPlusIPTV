@@ -256,7 +256,8 @@ internal fun MuiGuide(
     val userNow = vm.userState.collectAsState().value
     val favoriteList = userNow.favorites
     // Quality badges (Settings › Quality badges): what the channel last played at, else what its name announces.
-    val qualityMap = if (settings.showQualityBadges) userNow.channelQuality else emptyMap()
+    val showQuality = settings.showGuideChannelBadges && settings.showQualityBadges
+    val qualityMap = if (showQuality) userNow.channelQuality else emptyMap()
     val favoriteKeys = remember(favoriteList) { favoriteList.toHashSet() }
     // Browse by channel name: true while the highlight is on a channel's name (Up / Down move between names).
     var onName by remember { mutableStateOf(false) }
@@ -1069,11 +1070,11 @@ internal fun MuiGuide(
                                     }
                                 },
                                 onClick = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
-                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges)) }
+                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, showQuality)) }
                         } else {
                             // Only the channel label observes row highlighting, not its programme list.
                             val label: @Composable () -> Unit = {
-                                GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges))
+                                GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, showQuality))
                             }
                             label()
                         }
@@ -1317,7 +1318,7 @@ internal fun GuideProgramDescription(vm: LiveTvViewModel, channel: LiveChannel, 
  * long names on two lines, or detailed rows (the matchup above the feed name and number).
  */
 @Composable
-private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false, quality: String? = null) {
+internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false, quality: String? = null) {
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
@@ -1365,6 +1366,8 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 }
             }
         }
+        if (!s.showGuideChannelBadges) return@Row
+
         // Names off: the marks sit at the right end of the column.
         if (!s.showChannelNames) Spacer(Modifier.weight(1f))
         // The star, catch-up mark and quality badge each keep a fixed spot, so they line up from row to row
