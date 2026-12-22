@@ -625,43 +625,47 @@ class TmdbMetadataService(
         semaphore: Semaphore
     ): Map<Pair<Int, Int>, TmdbEpisodeEnrichment> {
         while (true) {
-            val request = CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>()
-            val existing = episodeSeasonRequests.putIfAbsent(key, request)
-            if (existing != null) {
-                try {
-                    return existing.await()
-                } catch (e: CancellationException) {
-                    // A caller still waiting can take over when the request owner leaves.
-                    currentCoroutineContext().ensureActive()
-                    continue
-                }
+            val existing = episodeSeasonRequests[key] ?: semaphore.withPermit {
+                // Claim the season only when this batch has room to start it.
+                val request = CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>()
+                episodeSeasonRequests.putIfAbsent(key, request) ?: return requestEpisodeSeason(key, request)
             }
 
             try {
-                val body = semaphore.withPermit {
-                    tmdbApi.getTvSeasonDetails(key.tmdbId, key.season, TMDB_API_KEY, key.language).body()
-                }
-                val seasonPoster = body?.posterPath
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { "https://image.tmdb.org/t/p/w500$it" }
-                val result = body?.episodes.orEmpty().mapNotNull { episode ->
-                    val episodeNumber = episode.episodeNumber ?: return@mapNotNull null
-                    (key.season to episodeNumber) to episode.toEnrichment(seasonPoster)
-                }.toMap()
-                if (result.isNotEmpty()) request.complete(result)
-                return result
+                return existing.await()
             } catch (e: CancellationException) {
+                // A caller still waiting can take over when the request owner leaves.
+                currentCoroutineContext().ensureActive()
+            }
+        }
+    }
+
+    private suspend fun requestEpisodeSeason(
+        key: EpisodeSeasonKey,
+        request: CompletableDeferred<Map<Pair<Int, Int>, TmdbEpisodeEnrichment>>
+    ): Map<Pair<Int, Int>, TmdbEpisodeEnrichment> {
+        try {
+            val body = tmdbApi.getTvSeasonDetails(key.tmdbId, key.season, TMDB_API_KEY, key.language).body()
+            val seasonPoster = body?.posterPath
+                ?.takeIf { it.isNotBlank() }
+                ?.let { "https://image.tmdb.org/t/p/w500$it" }
+            val result = body?.episodes.orEmpty().mapNotNull { episode ->
+                val episodeNumber = episode.episodeNumber ?: return@mapNotNull null
+                (key.season to episodeNumber) to episode.toEnrichment(seasonPoster)
+            }.toMap()
+            if (result.isNotEmpty()) request.complete(result)
+            return result
+        } catch (e: CancellationException) {
+            episodeSeasonRequests.remove(key, request)
+            request.cancel(e)
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to fetch TMDB season ${key.season}: ${e.message}")
+            return emptyMap()
+        } finally {
+            if (!request.isCompleted) {
                 episodeSeasonRequests.remove(key, request)
-                request.cancel(e)
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to fetch TMDB season ${key.season}: ${e.message}")
-                return emptyMap()
-            } finally {
-                if (!request.isCompleted) {
-                    episodeSeasonRequests.remove(key, request)
-                    request.complete(emptyMap())
-                }
+                request.complete(emptyMap())
             }
         }
     }

@@ -280,6 +280,33 @@ class TmdbMetadataServiceTest {
     }
 
     @Test
+    fun `episode enrichment lets a new caller fetch a season queued by another batch`() = runTest {
+        val api = mockk<TmdbApi>()
+        val releaseBackground = CompletableDeferred<Unit>()
+        val startedSeasons = mutableListOf<Int>()
+        coEvery { api.getTvSeasonDetails(42, any(), any(), "en") } coAnswers {
+            val season = arg<Int>(1)
+            startedSeasons += season
+            if (season < 5) releaseBackground.await()
+            seasonResponse(season)
+        }
+        val service = TmdbMetadataService(api, StandardTestDispatcher(testScheduler))
+        val background = async { service.fetchEpisodeEnrichment("42", listOf(1, 2, 3, 4, 5)) }
+        advanceUntilIdle()
+        assertEquals(setOf(1, 2, 3, 4), startedSeasons.toSet())
+
+        val foreground = async { service.fetchEpisodeEnrichment("42", listOf(5)) }
+        advanceUntilIdle()
+        val foregroundCompletedWhileBackgroundBlocked = foreground.isCompleted
+        releaseBackground.complete(Unit)
+
+        assertTrue("The fifth season should finish while the other four are blocked", foregroundCompletedWhileBackgroundBlocked)
+        assertEquals("Season 5 premiere", foreground.await()[5 to 1]?.title)
+        assertEquals(5, background.await().size)
+        coVerify(exactly = 1) { api.getTvSeasonDetails(42, 5, any(), "en") }
+    }
+
+    @Test
     fun `episode enrichment retries a failed season after a partial result`() = runTest {
         val api = mockk<TmdbApi>()
         coEvery { api.getTvSeasonDetails(42, 1, any(), "en") } returns seasonResponse(1)
