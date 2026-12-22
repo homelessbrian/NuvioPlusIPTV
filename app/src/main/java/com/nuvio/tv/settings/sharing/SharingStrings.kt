@@ -252,6 +252,8 @@ internal object SharingStrings {
         "live/guide_search_catalog" to R.string.sharing_f_live_guide_search_catalog,
         "live/guide_search_live" to R.string.sharing_f_live_guide_search_live,
         "live/guide_search_ondemand" to R.string.sharing_f_live_guide_search_ondemand,
+        "live/guide_time_slots" to R.string.mui_disp_time_slots,
+        "live/two_line_program_titles" to R.string.mui_disp_two_line_program_titles,
         "live/guide_size" to R.string.sharing_f_live_guide_size,
         "live/epg_sources" to R.string.sharing_f_live_epg_sources,
         "profile:layout_settings/always_show_landscape_clearlogo" to R.string.sharing_f_profile_layout_settings_always_show_landscape_clearlogo,

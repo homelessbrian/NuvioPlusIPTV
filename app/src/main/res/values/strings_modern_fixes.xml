@@ -48,6 +48,10 @@
     <string name="mui_disp_parts">Info panel parts</string>
     <string name="mui_disp_all_8">All 8</string>
     <string name="mui_disp_layout">Layout</string>
+    <string name="mui_disp_time_slots">Visible time slots</string>
+    <string name="mui_disp_half_hour_slots">%1$d half-hour slots</string>
+    <string name="mui_disp_two_line_program_titles">Two-line programme titles</string>
+    <string name="mui_disp_two_line_program_titles_note">Wrap longer titles when programme times are hidden in the grid.</string>
     <string name="mui_disp_preview">Preview window</string>
     <string name="mui_disp_preview_note">Guide and Channels tab</string>
     <string name="mui_disp_detailed">Detailed rows</string>

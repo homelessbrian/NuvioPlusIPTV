@@ -207,4 +207,27 @@ class GuideTimelineTest {
         for (i in -72..60) focus(origin + i * hour)
         assertTrue(window.start > origin)
     }
+
+    @Test fun timelineSlotsFillTheAvailableWidthWithHalfHourColumns() {
+        for (width in listOf(660f, 920f, 1500f)) {
+            for (slots in 3..6) {
+                val halfHour = guidePixelsPerMinute(width, slots) * 30
+                assertEquals(width / slots, halfHour, 0.001f)
+            }
+        }
+        assertEquals(4f, guidePixelsPerMinute(780f, 0), 0.001f)
+        assertEquals(4f, guidePixelsPerMinute(780f, -1), 0.001f)
+        assertEquals(5.5f, guidePixelsPerMinute(0f, 4), 0.001f)
+    }
+
+    @Test fun changingSlotsKeepsTheSameTimeAtTheLeftEdge() {
+        val fullWidth = 900f
+        val standard = guidePixelsPerMinute(fullWidth, 6)
+        val spacious = guidePixelsPerMinute(fullWidth, 3)
+        val initialOffset = (150 * standard).toInt()
+        val newOffset = guideRescaleOffset(initialOffset, standard, spacious)
+        assertEquals(150f, newOffset / spacious, 0.001f)
+        assertEquals(initialOffset, guideRescaleOffset(newOffset, spacious, standard))
+        assertEquals(initialOffset, guideRescaleOffset(initialOffset, 0f, standard))
+    }
 }
