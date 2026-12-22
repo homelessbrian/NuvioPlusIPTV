@@ -46,11 +46,11 @@ internal class SharingViewModel @Inject constructor(
     }
     override suspend fun refresh(profile: Int) {}
     fun clearMessage() { mutableMessage.value=null }
-    fun run(mutates:Boolean=true,action: suspend SharingViewModel.()->Unit) { viewModelScope.launch {
+    fun run(mutates:Boolean=true,onSuccess:()->Unit={},action: suspend SharingViewModel.()->Unit) { viewModelScope.launch {
         if(!mutex.tryLock()) return@launch
         mutableBusy.value=true; mutableMessage.value=null
         var transaction:Long?=null
-        try {transaction=SharingTransactions.begin();kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {action()} } catch(e:kotlinx.coroutines.CancellationException) {throw e} catch(e: Exception) { mutableMessage.value=e.message ?: "Settings could not be saved." }
+        try {transaction=SharingTransactions.begin();kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {action()}; onSuccess() } catch(e:kotlinx.coroutines.CancellationException) {throw e} catch(e: Exception) { mutableMessage.value=e.message ?: "Settings could not be saved." }
         finally {transaction?.let(SharingTransactions::finish);if(mutates) SharingPolicy.changed();mutableBusy.value=false;mutex.unlock()}
     } }
     suspend fun setScope(field: SharingField,scope: SharingScope) {

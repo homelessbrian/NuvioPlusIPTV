@@ -198,7 +198,7 @@ internal fun SharingSettingsContent(
                     items(p.fields, key = { "review_" + it.id }) { f -> SettingsActionRow(label(f), categoryTitle(f.category), onClick = {}, modifier = indent) }
                     item(key = "apply") {
                         SettingsActionRow(context.getString(R.string.sharing_apply_copy), null,
-                            onClick = { vm.run { apply(p); preview = null; selected = emptySet() }; view = SharingView.MAIN }, enabled = !busy)
+                            onClick = { vm.run(onSuccess = { preview = null; selected = emptySet(); view = SharingView.MAIN }) { apply(p) } }, enabled = !busy)
                     }
                 }
                 SharingView.COPY -> {
@@ -224,7 +224,7 @@ internal fun SharingSettingsContent(
                     }
                     item(key = "review") {
                         SettingsActionRow(context.getString(R.string.sharing_review_title), count(selected.size),
-                            onClick = { vm.run(mutates = false) { preview = copier.preview(source, targets, selected.mapNotNull(SharingCatalog.byId::get), SharingPolicy.current); view = SharingView.REVIEW } },
+                            onClick = { vm.run(mutates = false, onSuccess = { view = SharingView.REVIEW }) { preview = copier.preview(source, targets, selected.mapNotNull(SharingCatalog.byId::get), SharingPolicy.current) } },
                             enabled = !busy && selected.isNotEmpty() && targets.isNotEmpty())
                     }
                 }
