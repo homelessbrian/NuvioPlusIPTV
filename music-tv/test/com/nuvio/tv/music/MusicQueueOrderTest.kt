@@ -34,4 +34,7 @@ class MusicQueueOrderTest {
         assertEquals(2, upcomingIndex(songs, 1, "a") { it })
         assertEquals(-1, upcomingIndex(songs, 2, "a") { it })
     }
+    @Test fun restoredShuffleTracksOccurrences() {
+        assertEquals(listOf(1, 0, 2), recoverShuffleOrder(listOf("A", "B", "A"), listOf("B", "A", "A")))
+    }
 }

@@ -440,10 +440,14 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     /** Drops everything after the current track, keeping playback untouched. */
     fun clearUpcoming() {
         val current = _state.value
-        val song = current.queue.getOrNull(current.index) ?: return
-        _state.update { it.copy(queue = listOf(song), index = 0) }
-        originalQueue = listOf(song)
-        shuffleOrder = listOf(0)
+        if (current.index !in current.queue.indices) return
+        val keptOrder = shuffleOrder.take(current.index + 1)
+        val keptOriginalIndices = keptOrder.toSet()
+        val originalIndices = originalQueue.indices.filter { it in keptOriginalIndices }
+        val remap = originalIndices.withIndex().associate { it.value to it.index }
+        originalQueue = originalIndices.map { originalQueue[it] }
+        shuffleOrder = keptOrder.map { remap.getValue(it) }
+        _state.update { it.copy(queue = current.queue.take(current.index + 1)) }
         persistQueue()
     }
 
@@ -989,7 +993,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
 
     private fun persistQueue() {
         val app = appContext ?: return
-        runCatching { MusicQueueStore.save(app, _state.value) }
+        runCatching { MusicQueueStore.save(app, _state.value, originalQueue, shuffleOrder) }
     }
 
     /**
@@ -1014,8 +1018,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             repeatMode = restored.repeatMode,
             shuffle = restored.shuffle
         )
-        originalQueue = restored.songs
-        shuffleOrder = restored.songs.indices.toList()
+        originalQueue = restored.originalSongs
+        shuffleOrder = restored.shuffleOrder
         resumeVideoId = song.videoId
         resumePositionMs = resumeAt
     }
