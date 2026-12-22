@@ -607,7 +607,13 @@ fun ProfileSelectionScreen(
                 avatarUrlResolver = { avatarId -> viewModel.getAvatarImageUrl(avatarId) },
                 onDismiss = { profileToEdit = null },
                 onSaveProfile = { updated ->
-                    viewModel.updateProfile(updated)
+                    viewModel.updateProfile(updated) { result ->
+                        when (result) {
+                            ProfileUpdateResult.SAVED -> Unit
+                            ProfileUpdateResult.LOCAL_ONLY -> profileActionMessage = context.getString(R.string.profile_update_local_only)
+                            ProfileUpdateResult.FAILED -> profileActionMessage = context.getString(R.string.profile_update_failed)
+                        }
+                    }
                     profileToEdit = null
                 }
             )

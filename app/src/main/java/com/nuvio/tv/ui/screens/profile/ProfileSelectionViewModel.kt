@@ -35,6 +35,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+enum class ProfileUpdateResult { SAVED, LOCAL_ONLY, FAILED }
+
 sealed interface CreateProfileResult {
     data class Created(
         val profile: UserProfile,
@@ -275,14 +277,28 @@ class ProfileSelectionViewModel @Inject constructor(
         }
     }
 
-    fun updateProfile(profile: UserProfile) {
+    fun updateProfile(profile: UserProfile, onResult: (ProfileUpdateResult) -> Unit = {}) {
         if (_isSaving.value) return
+        _isSaving.value = true
         viewModelScope.launch {
-            _isSaving.value = true
-            profileManager.updateProfile(profile)
-            profileSyncService.pushToRemote()
-            refreshProfilePinStates()
-            _isSaving.value = false
+            var localSaved = false
+            try {
+                localSaved = profileManager.updateProfile(profile)
+                if (!localSaved) {
+                    onResult(ProfileUpdateResult.FAILED)
+                    return@launch
+                }
+                val synced = profileSyncService.pushToRemote().isSuccess
+                refreshProfilePinStates()
+                onResult(if (synced) ProfileUpdateResult.SAVED else ProfileUpdateResult.LOCAL_ONLY)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.e("ProfileSelectionVM", "Failed to update profile", error)
+                onResult(if (localSaved) ProfileUpdateResult.LOCAL_ONLY else ProfileUpdateResult.FAILED)
+            } finally {
+                _isSaving.value = false
+            }
         }
     }
 
