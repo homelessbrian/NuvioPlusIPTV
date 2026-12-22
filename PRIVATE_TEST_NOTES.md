@@ -26,6 +26,10 @@ uses the box instead and leaves this file alone.
 - My Sports: "Live and today" now shows only games that are live or start today, and is hidden when there are none. The row under it is now "Upcoming" and starts with the next days, so a game no longer shows in both rows. Please check both rows on a day with games and on a day without.
 
 ## Other
+- Music keeps previously loaded library sections when a refresh fails. Check pause and resume while a song is buffering.
+- Add the same song twice, shuffle, remove one copy and turn shuffle off. Check that the other copy stays in the queue. Closing Now Playing should also stop a pending album or artist page from opening.
+- NuTube ignores late details from the previous video. If every download exceeds your saved quality limit, choose a size manually.
+- In NuTube, use Retry if the next page fails to load. Check that the videos you already loaded stay in place.
 - Check Library focus after sorting and filtering. In Discover, you can retry a failed page without starting over.
 - Switch episodes while details are loading. The previous episode’s details should no longer appear.
 - NuTube playback errors now include more technical details in the report without including video links.
