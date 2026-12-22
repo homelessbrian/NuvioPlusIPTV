@@ -941,6 +941,10 @@ private fun LazyListScope.channelsTab(
                 ev.state == GameState.LIVE -> stringResource(R.string.iptv_sports_not_found_yet) + stringResource(R.string.iptv_sports_know_where_on)
                 else -> stringResource(R.string.iptv_sports_not_in_guides) + stringResource(R.string.iptv_sports_know_where_on)
             }
+            if (ev.broadcasts.isNotEmpty()) {
+                MuiText(stringResource(R.string.msp_on_tv) + " · " + ev.broadcasts.joinToString(" · "),
+                    size = 16, maxLines = 2, modifier = Modifier.padding(bottom = 6.dp))
+            }
             MuiText(text.trim(), size = 16, color = Mui.Dim, maxLines = 4)
         }
         return
