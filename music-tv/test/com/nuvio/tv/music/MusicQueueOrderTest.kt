@@ -20,6 +20,15 @@ class MusicQueueOrderTest {
         assertEquals(songs.groupingBy { it }.eachCount(), shuffled.groupingBy { it }.eachCount())
     }
 
+    @Test fun shuffleTracksOriginalOccurrencesEvenWhenSongsRepeat() {
+        val order = shuffleEntryOrder(4, 2, Random(7))
+        assertEquals(2, order.first())
+        assertEquals((0..3).toSet(), order.toSet())
+        val removed = order.indexOf(0)
+        val remaining = order.toMutableList().apply { removeAt(removed) }.map { if (it > 0) it - 1 else it }
+        assertEquals(1, remaining.first())
+    }
+
     @Test fun removalTargetsOnlyTheRequestedUpcomingOccurrence() {
         val songs = listOf("a", "b", "a", "c")
         assertEquals(2, upcomingIndex(songs, 1, "a") { it })
