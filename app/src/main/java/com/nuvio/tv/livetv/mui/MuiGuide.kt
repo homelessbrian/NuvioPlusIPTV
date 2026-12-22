@@ -114,7 +114,6 @@ import com.nuvio.tv.livetv.model.descriptionText
 import kotlinx.coroutines.delay
 
 private const val HALF_HOUR = 30 * 60_000L
-private val PPM = 5.5.dp        // width of one minute (design: 165 px per half hour)
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
 private const val GUIDE_STEP_ROWS = 3
@@ -188,8 +187,7 @@ internal fun MuiGuide(
     val settings by vm.settings.collectAsState()
     val okChannel: (LiveChannel) -> Unit = onChannelOk ?: onWatch
     val replayUnavailable = stringResource(R.string.mui_guide_replay_unavailable)
-    // The guide fits whatever room it gets: the channel column is about a quarter of the width and the
-    // timeline shows roughly three hours, on a 32" TV, a 4K screen or a monitor alike, with nothing cut off.
+    // The guide sizes its channel column and timeline from the available width.
     // Use the last measured width on return from Home so the first frame does not have
     // to lay out every cell at the fallback width. onSizeChanged still handles resizing.
     var wPx by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -202,7 +200,8 @@ internal fun MuiGuide(
         detailed -> (wDp * 0.34f).coerceIn(230.dp, 420.dp)
         else -> (wDp * 0.26f).coerceIn(190.dp, 330.dp)
     }
-    val ppm = if (wDp > 0.dp) ((wDp - nameW) / 195f).coerceIn(3.4.dp, 6.5.dp) else PPM
+    val ppm = guidePixelsPerMinute((wDp - nameW).value, settings.guideTimeSlots).dp
+    val ppmPx = with(density) { ppm.toPx() }
     // The current day opens around now. Other days open at local midnight, including DST changes.
     val zone = ZoneId.systemDefault()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
@@ -225,6 +224,13 @@ internal fun MuiGuide(
     val totalW = ppm * ((windowEnd - windowStart) / 60_000L).toInt()
     var hScroll by androidx.compose.runtime.saveable.rememberSaveable(stateSaver = ScrollState.Saver) {
         mutableStateOf(ScrollState(0))
+    }
+    // Preserve the time at the left edge when the display setting or screen scale changes.
+    var previousPpmPx by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0f) }
+    LaunchedEffect(ppmPx) {
+        val offset = guideRescaleOffset(hScroll.value, previousPpmPx, ppmPx)
+        previousPpmPx = ppmPx
+        if (offset != hScroll.value) hScroll = ScrollState(offset)
     }
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
     // reversal. The cache is bounded in rows regardless of the size of the playlist.
@@ -583,7 +589,6 @@ internal fun MuiGuide(
         }
     }
 
-    val ppmPx = with(density) { ppm.toPx() }
     val nameWPx = with(density) { nameW.toPx() }
     // Keep the full focus path for long jumps, but avoid measuring titles for hours beyond the
     // visible guide. Accessibility services still get the full text of every programme.
@@ -1155,6 +1160,7 @@ internal fun MuiGuide(
                                         x = x, w = w, title = marks.title, live = live, past = p.stopMs <= now,
                                         render = drawRange == null || (s <= drawRange.last && e >= drawRange.first),
                                         liveTag = schedule == null && marks.live && p.stopMs > now, newTag = schedule == null && marks.isNew,
+                                        twoLineTitle = settings.twoLineProgramTitles,
                                         times = scheduleText ?: if (settings.showProgramTimes && w > 64.dp) com.nuvio.tv.livetv.ui.formatRange(p.startMs, p.stopMs, settings.use24HourClock) else null,
                                         // The bar runs to the now line: measured across the part of the show that's on screen
                                         // (the block is cut at the window's left edge), not the whole show.
@@ -1337,13 +1343,17 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
     ) {
         val numberAside = s.showChannelNumbers && (!s.showChannelNames || (s.twoLineChannelNames && !s.detailedGuideRows))
         if (numberAside) {
-            MuiText("${ch.number}", size = if (s.showChannelNames) 15 else 17, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.width(if (s.showChannelNames) 46.dp else 56.dp))
+            val numberWidth = if (s.showChannelNames) {
+                Modifier.widthIn(min = 28.dp).padding(end = 6.dp)
+            } else Modifier.width(56.dp)
+            MuiText("${ch.number}", size = if (s.showChannelNames) 15 else 17, weight = FontWeight.SemiBold,
+                color = Mui.Dim, modifier = numberWidth)
         }
         if (s.showChannelLogos) {
             // Wider slots so wide logos read at a glance; bigger still when names are off.
             if (s.showChannelNames) MuiLogo(ch.logo, 44.dp, wide = 1.5f, name = ch.name)
             else MuiLogo(ch.logo, LOGO_ONLY_H, wide = LOGO_ONLY_WIDE, name = ch.name)
-            if (s.showChannelNames) Spacer(Modifier.width(13.dp))
+            if (s.showChannelNames) Spacer(Modifier.width(if (numberAside) 8.dp else 13.dp))
         }
         // In the standard two-row layout the number has room beside it for quality.
         // Keep the separate badge position when the channel column is very narrow.
@@ -1719,6 +1729,8 @@ internal fun GuideCell(
     /** The title marks the show as live / new (shown as tags after the title, as in the classic guide). */
     liveTag: Boolean = false,
     newTag: Boolean = false,
+    /** Allow a second title line when there is no time or schedule label under it. */
+    twoLineTitle: Boolean = false,
     /** The show's start and end under its title (Settings › Live TV › Show program times). */
     times: String? = null,
     render: Boolean = true,
@@ -1783,6 +1795,7 @@ internal fun GuideCell(
             }
             MuiText(
                 title, size = 17, weight = FontWeight.SemiBold, marquee = marquee,
+                maxLines = if (twoLineTitle && times == null) 2 else 1,
                 color = if (past && !focused) Mui.Dim else Mui.Text,
                 modifier = Modifier.weight(1f, fill = false),
             )

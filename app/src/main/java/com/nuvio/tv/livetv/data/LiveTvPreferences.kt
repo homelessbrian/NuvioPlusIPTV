@@ -21,6 +21,7 @@ import com.nuvio.tv.livetv.model.CustomGroup
 import com.nuvio.tv.livetv.model.EpgSource
 import com.nuvio.tv.livetv.model.GuideChannelFilters
 import com.nuvio.tv.livetv.model.GuideListings
+import com.nuvio.tv.livetv.model.GuideTimeSlots
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
@@ -133,6 +134,8 @@ class LiveTvPreferences @Inject internal constructor(
         val showRecentGroup = booleanPreferencesKey("show_recent_group")
         val compactRows = booleanPreferencesKey("compact_rows")
         val showProgramTimes = booleanPreferencesKey("show_program_times")
+        val guideTimeSlots = intPreferencesKey("guide_time_slots")
+        val twoLineProgramTitles = booleanPreferencesKey("two_line_program_titles")
         val showEpisodeNumbers = booleanPreferencesKey("show_episode_numbers")
         val guideSize = stringPreferencesKey("guide_size")
         val epgOffset = intPreferencesKey("epg_offset_minutes")
@@ -832,6 +835,8 @@ class LiveTvPreferences @Inject internal constructor(
             showRecentGroup = p[Keys.showRecentGroup] ?: d.showRecentGroup,
             compactRows = p[Keys.compactRows] ?: d.compactRows,
             showProgramTimes = p[Keys.showProgramTimes] ?: d.showProgramTimes,
+            guideTimeSlots = GuideTimeSlots.normalize(p[Keys.guideTimeSlots] ?: d.guideTimeSlots),
+            twoLineProgramTitles = p[Keys.twoLineProgramTitles] ?: d.twoLineProgramTitles,
             showEpisodeNumbers = p[Keys.showEpisodeNumbers] ?: d.showEpisodeNumbers,
             guideSize = p[Keys.guideSize] ?: d.guideSize,
             epgOffsetMinutes = p[Keys.epgOffset] ?: d.epgOffsetMinutes,
@@ -1318,6 +1323,8 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.showRecentGroup] = s.showRecentGroup
         p[Keys.compactRows] = s.compactRows
         p[Keys.showProgramTimes] = s.showProgramTimes
+        p[Keys.guideTimeSlots] = GuideTimeSlots.normalize(s.guideTimeSlots)
+        p[Keys.twoLineProgramTitles] = s.twoLineProgramTitles
         p[Keys.showEpisodeNumbers] = s.showEpisodeNumbers
         p[Keys.guideSize] = s.guideSize
         p[Keys.epgOffset] = s.epgOffsetMinutes

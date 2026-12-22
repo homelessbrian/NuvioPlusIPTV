@@ -8,6 +8,22 @@
 
 package com.nuvio.tv.livetv.mui
 
+import com.nuvio.tv.livetv.model.GuideTimeSlots
+import kotlin.math.roundToInt
+
+internal fun guidePixelsPerMinute(timelineWidth: Float, slots: Int): Float {
+    if (timelineWidth <= 0f) return 5.5f
+    val count = GuideTimeSlots.normalize(slots)
+    return if (count == GuideTimeSlots.AUTO) {
+        (timelineWidth / 195f).coerceIn(3.4f, 6.5f)
+    } else {
+        timelineWidth / (count * 30)
+    }
+}
+
+internal fun guideRescaleOffset(offset: Int, previous: Float, current: Float): Int =
+    if (previous > 0f) (offset.toDouble() * current / previous).roundToInt() else offset
+
 private const val HOUR = 3_600_000L
 private const val SLOT = HOUR / 2
 internal const val LIVE_LOOKBACK = 2 * HOUR
