@@ -136,15 +136,20 @@ class SportsAddonSource @Inject constructor(
 
     private suspend fun liveFor(a: Addon, cats: List<CatalogDescriptor>, ev: SportsEvent): List<ChannelMatch> = coroutineScope {
         val use = cats.take(MAX_CATALOGS)
-        // All of the add-on's lists at once; a search only when none of them has the game.
-        var found = use.map { c -> async { gamesOf(a, c, emptyMap(), LIVE_TTL).filter { gameScore(ev, it, false) > 0 } } }
+        // A catalog can list a game before the add-on has a playable feed for it.
+        // Give search the same chance as a catalog miss, without requesting an ID twice.
+        val tried = HashSet<String>()
+        suspend fun resolve(games: List<AddonGame>) = games.asSequence()
+            .filter { tried.add(it.id) }.take(3)
+            .map { g -> async { g to streamsOf(g) } }.toList().awaitAll()
+        val listed = use.map { c -> async { gamesOf(a, c, emptyMap(), LIVE_TTL).filter { gameScore(ev, it, false) > 0 } } }
             .awaitAll().flatten()
-        if (found.isEmpty()) {
-            found = use.filter { supportsSearch(it) }
+        var streams = resolve(listed)
+        if (streams.none { it.second.isNotEmpty() }) {
+            val searchedGames = use.filter { supportsSearch(it) }
                 .map { c -> async { searched(a, c, emptyMap(), ev, false, LIVE_TTL) } }.awaitAll().flatten()
+            streams = resolve(searchedGames)
         }
-        val games = found.distinctBy { it.id }.take(3)
-        val streams = games.map { g -> async { g to streamsOf(g) } }.awaitAll()
         val out = ArrayList<ChannelMatch>()
         for ((g, list) in streams) {
             list.forEachIndexed { i, s ->
@@ -420,8 +425,13 @@ class SportsAddonSource @Inject constructor(
             is NetworkResult.Success -> r.data.streams.orEmpty().mapNotNull { s ->
                 val link = s.url?.trim()?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: return@mapNotNull null
                 val info = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
-                // "Support Us" / donation entries in the stream list aren't the game.
-                if (NOT_A_STREAM.containsMatchIn(info)) return@mapNotNull null
+                // Some add-ons attach an HTTP URL even to a "No Sources Exist" notice.
+                // Counting it as a channel also stops the open game's automatic retry.
+                if (NOT_A_STREAM.containsMatchIn(info) ||
+                    NO_SOURCES.containsMatchIn(s.name.orEmpty()) ||
+                    NO_SOURCES.containsMatchIn(s.title.orEmpty()) ||
+                    NO_SOURCES.containsMatchIn(s.description.orEmpty())
+                ) return@mapNotNull null
                 val first = listOfNotNull(s.name, s.title ?: s.description?.lineSequence()?.firstOrNull())
                     .map { it.trim() }.filter { it.isNotEmpty() }
                     .joinToString(" · ").take(70)
@@ -468,6 +478,10 @@ class SportsAddonSource @Inject constructor(
         private const val MAX_VOD_PAGES = 10
         private const val MAX_STREAMS = 12
 
+        private val NO_SOURCES = Regex(
+            """^\s*no\s+(?:sources?|streams?)\s+(?:exists?|(?:have been |are )?scheduled|(?:are )?available|found)\b""",
+            RegexOption.IGNORE_CASE
+        )
         private val NOT_A_STREAM = Regex("support us|donat|ko-fi|kofi|patreon|buy me a coffee", RegexOption.IGNORE_CASE)
         private val HIGHLIGHT_WORD = Regex("highlight", RegexOption.IGNORE_CASE)
         private val FULL_GAME_WORD = Regex("full (game|match|race|event|replay)", RegexOption.IGNORE_CASE)

@@ -7,6 +7,7 @@ import com.nuvio.tv.data.remote.dto.StreamDto
 import com.nuvio.tv.data.remote.dto.StreamResponseDto
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
+import com.nuvio.tv.domain.model.CatalogExtra
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.repository.AddonRepository
 import io.mockk.coEvery
@@ -48,6 +49,38 @@ class SportsAddonCatalogTest {
         val requested = source.findLive(game)
         assertEquals(listOf("$base/live.m3u8"), requested.map { it.channel.url })
         coVerify(exactly = 1) { api.getStreams("$base/stream/sport/replays.json") }
+    }
+
+    @Test fun `no sources notices allow search and a later retry without probing a placeholder`() = runBlocking {
+        val base = "https://sports.example.invalid"
+        val game = SportsEvent("game", "basketball/mens-college-basketball", System.currentTimeMillis(),
+            true, GameState.LIVE, "Duke at Texas Tech", null, null, null, null)
+        val catalog = CatalogDescriptor(ContentType.TV, "sport", "live", "Live", listOf(CatalogExtra("search")))
+        val addon = Addon(id = "fixture", name = "Fixture", version = "1", description = null, logo = null,
+            baseUrl = base, catalogs = listOf(catalog), types = emptyList(), resources = emptyList())
+        val installed = mockk<AddonRepository>()
+        every { installed.getInstalledAddons() } returns flowOf(listOf(addon))
+        val api = mockk<AddonApi>()
+        val listed = MetaPreviewDto(id = "listed", type = "sport", name = game.title)
+        val alternate = listed.copy(id = "alternate")
+        coEvery { api.getCatalog("$base/catalog/sport/live.json") } returns Response.success(CatalogResponseDto(listOf(listed)))
+        coEvery { api.getCatalog("$base/catalog/sport/live/search=Duke%20at%20Texas%20Tech.json") } returns
+            Response.success(CatalogResponseDto(listOf(listed, alternate)))
+        val notices = listOf(
+            StreamDto(name = "No Sources Exist", url = "$base/info"),
+            StreamDto(title = "No sources have been scheduled for this event", url = "$base/notice"),
+            StreamDto(description = "  NO STREAMS AVAILABLE", url = "$base/message")
+        )
+        val stream = StreamDto(name = "Game feed", url = "$base/live.m3u8")
+        coEvery { api.getStreams("$base/stream/sport/listed.json") } returns Response.success(StreamResponseDto(notices))
+        coEvery { api.getStreams("$base/stream/sport/alternate.json") } returnsMany listOf(
+            Response.success(StreamResponseDto(notices)), Response.success(StreamResponseDto(notices + stream))
+        )
+        val source = SportsAddonSource(mockk(), api, installed)
+        assertTrue(source.find(game).live.isEmpty())
+        assertEquals(listOf(stream.url), source.find(game).live.map { it.channel.url })
+        coVerify(exactly = 2) { api.getStreams("$base/stream/sport/listed.json") }
+        coVerify(exactly = 2) { api.getStreams("$base/stream/sport/alternate.json") }
     }
 
     private fun rank(id: String, name: String, sport: Sport, league: List<String>, days: Int?) =
