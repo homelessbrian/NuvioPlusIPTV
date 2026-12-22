@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Rehberden arama sekmesi</string>
     <string name="sharing_f_live_search_start_ondemand">İsteğe Bağlı\'dan arama sekmesi</string>
     <string name="sharing_f_live_search_everything_catalog">Her şey film ve dizileri içerir</string>
+    <string name="sharing_f_live_sports_plaingamerows">Sade maç satırları</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Kartlar arasında atla</string>
 </resources>

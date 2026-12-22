@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 мин</string>
     <string name="mui_disp_two_line_program_titles">Названия в две строки</string>
     <string name="mui_disp_two_line_program_titles_note">Переносить длинные названия на вторую строку, когда время передач скрыто в телегиде.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Смотреть вживую  ·  Удерживайте OK: Каналы и сведения  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">На %1$d ваших каналах  ·  Удерживайте OK: Каналы и сведения</string>
 </resources>

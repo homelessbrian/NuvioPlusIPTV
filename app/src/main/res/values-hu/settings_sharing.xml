@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Keresési lap a műsorújságból</string>
     <string name="sharing_f_live_search_start_ondemand">Keresési lap az Igény szerint részből</string>
     <string name="sharing_f_live_search_everything_catalog">A Minden tartalmazza a filmeket és sorozatokat</string>
+    <string name="sharing_f_live_sports_plaingamerows">Egyszerű meccssorok</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Ugrás a kártyák között</string>
 </resources>

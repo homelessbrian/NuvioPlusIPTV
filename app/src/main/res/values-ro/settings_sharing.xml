@@ -717,4 +717,6 @@
     <string name="sharing_f_live_search_start_guide">Fila de căutare din ghid</string>
     <string name="sharing_f_live_search_start_ondemand">Fila de căutare din La cerere</string>
     <string name="sharing_f_live_search_everything_catalog">Tot include filme și seriale</string>
+    <string name="sharing_f_live_sports_plaingamerows">Rânduri simple de meciuri</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Salt între carduri</string>
 </resources>

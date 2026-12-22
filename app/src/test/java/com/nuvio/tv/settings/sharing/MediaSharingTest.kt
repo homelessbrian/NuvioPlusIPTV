@@ -40,7 +40,8 @@ class MediaSharingTest {
         val groups = listOf(SharingCategory.MUSIC, SharingCategory.NUTUBE)
         assertTrue(SharingOrder.categories.containsAll(groups))
         val shown = groups.flatMap(SharingOrder::fields).filter(SharingOrder::shown)
-        assertEquals(9, shown.count { it.owner == music })
+        // The Wi-Fi-only switch is gone from the settings, but still understood in older backups.
+        assertEquals(8, shown.count { it.owner == music })
         assertEquals(32, shown.count { it.owner == video })
         assertEquals(setOf("music_enabled", "music_background_play", "music_while_browsing", "videos_enabled"),
             shown.filter { it.owner == "live" }.map { it.key }.toSet())

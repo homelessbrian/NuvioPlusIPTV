@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 मिनट</string>
     <string name="mui_disp_two_line_program_titles">दो पंक्तियों में शीर्षक</string>
     <string name="mui_disp_two_line_program_titles_note">गाइड में कार्यक्रम का समय छिपा होने पर लंबे शीर्षक दो पंक्तियों में दिखाएँ।</string>
+    <string name="msp_sections_hint_ok_plays">OK: लाइव देखें  ·  OK दबाए रखें: चैनल और जानकारी  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">आपके %1$d चैनलों पर  ·  OK दबाए रखें: चैनल और जानकारी</string>
 </resources>

@@ -1554,4 +1554,8 @@
     <string name="iptv_sports_hint_autoplay">Trận đấu trực tiếp: OK để xem toàn màn hình  ·  Giữ OK để xem thông tin trận</string>
     <string name="iptv_sports_hint_autoplay_rows">Trận đấu trực tiếp: OK để xem toàn màn hình  ·  Giữ OK để xem thông tin trận  ·  ◀ ▶ di chuyển trong hàng</string>
     <string name="iptv_sports_hub_live_autoplay">OK để xem toàn màn hình  ·  Giữ OK để xem thông tin trận</string>
+    <string name="iptv_sports_plain_rows">Hàng trận đấu đơn giản</string>
+    <string name="iptv_sports_plain_rows_hint">Chỉ tên và tỷ số, không có hình ảnh</string>
+    <string name="iptv_sports_jump_cards">Nhảy giữa các thẻ</string>
+    <string name="iptv_sports_jump_cards_hint">Vùng chọn đổi ngay mà không trượt</string>
 </resources>

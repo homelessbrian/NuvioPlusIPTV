@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Tekme v živo: OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi</string>
     <string name="iptv_sports_hint_autoplay_rows">Tekme v živo: OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi  ·  ◀ ▶ po vrstici</string>
     <string name="iptv_sports_hub_live_autoplay">OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi</string>
+    <string name="iptv_sports_plain_rows">Preproste vrstice tekem</string>
+    <string name="iptv_sports_plain_rows_hint">Samo imena in izidi brez slik</string>
+    <string name="iptv_sports_jump_cards">Skok med karticami</string>
+    <string name="iptv_sports_jump_cards_hint">Izbira se spremeni brez drsenja</string>
 </resources>

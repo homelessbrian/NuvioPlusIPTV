@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Sökflik från guiden</string>
     <string name="sharing_f_live_search_start_ondemand">Sökflik från On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Allt omfattar filmer och serier</string>
+    <string name="sharing_f_live_sports_plaingamerows">Enkla matchrader</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Hoppa mellan kort</string>
 </resources>

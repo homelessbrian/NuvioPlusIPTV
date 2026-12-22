@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
     <string name="mui_disp_two_line_program_titles">Tituj në dy rreshta</string>
     <string name="mui_disp_two_line_program_titles_note">Shfaq titujt e gjatë në dy rreshta kur oraret janë të fshehura në udhëzues.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Shiko drejtpërdrejt  ·  Mbaj shtypur OK: Kanale dhe informacione  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Në %1$d nga kanalet tuaja  ·  Mbaj shtypur OK: Kanale dhe informacione</string>
 </resources>

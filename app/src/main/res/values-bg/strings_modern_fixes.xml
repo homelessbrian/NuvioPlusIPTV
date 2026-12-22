@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 мин</string>
     <string name="mui_disp_two_line_program_titles">Заглавия на два реда</string>
     <string name="mui_disp_two_line_program_titles_note">Пренасяне на дългите заглавия на втори ред, когато часовете са скрити в програмата.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Гледай на живо  ·  Задръж OK: Канали и информация  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">По %1$d от вашите канали  ·  Задръж OK: Канали и информация</string>
 </resources>

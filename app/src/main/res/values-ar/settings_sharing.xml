@@ -720,4 +720,6 @@
     <string name="sharing_f_live_search_start_guide">تبويب البحث من الدليل</string>
     <string name="sharing_f_live_search_start_ondemand">تبويب البحث من عند الطلب</string>
     <string name="sharing_f_live_search_everything_catalog">الكل يشمل الأفلام والمسلسلات</string>
+    <string name="sharing_f_live_sports_plaingamerows">صفوف مباريات بسيطة</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">التنقل الفوري بين البطاقات</string>
 </resources>

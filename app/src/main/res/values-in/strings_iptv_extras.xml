@@ -1554,4 +1554,8 @@
     <string name="iptv_sports_hint_autoplay">Pertandingan langsung: OK untuk menonton layar penuh  ·  Tahan OK untuk info pertandingan</string>
     <string name="iptv_sports_hint_autoplay_rows">Pertandingan langsung: OK untuk menonton layar penuh  ·  Tahan OK untuk info pertandingan  ·  ◀ ▶ menyusuri baris</string>
     <string name="iptv_sports_hub_live_autoplay">OK untuk menonton layar penuh  ·  Tahan OK untuk info pertandingan</string>
+    <string name="iptv_sports_plain_rows">Baris pertandingan sederhana</string>
+    <string name="iptv_sports_plain_rows_hint">Hanya nama dan skor tanpa gambar</string>
+    <string name="iptv_sports_jump_cards">Lompat antar kartu</string>
+    <string name="iptv_sports_jump_cards_hint">Pilihan berpindah tanpa animasi geser</string>
 </resources>

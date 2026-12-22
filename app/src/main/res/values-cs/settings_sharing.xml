@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Karta hledání z průvodce</string>
     <string name="sharing_f_live_search_start_ondemand">Karta hledání z Na vyžádání</string>
     <string name="sharing_f_live_search_everything_catalog">Vše zahrnuje filmy a seriály</string>
+    <string name="sharing_f_live_sports_plaingamerows">Jednoduché řádky zápasů</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Přeskakovat mezi kartami</string>
 </resources>

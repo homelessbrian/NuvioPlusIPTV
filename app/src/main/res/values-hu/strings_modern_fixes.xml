@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 perc</string>
     <string name="mui_disp_two_line_program_titles">Kétsoros műsorcímek</string>
     <string name="mui_disp_two_line_program_titles_note">A hosszú címek tördelése, ha a műsoridők rejtve vannak a műsorújságban.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Élő adás  ·  OK nyomva tartása: Csatornák és adatok  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">%1$d csatornádon  ·  OK nyomva tartása: Csatornák és adatok</string>
 </resources>

@@ -1884,6 +1884,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        RemoteMotion.observe(event)
         // Live TV fork: remember when the remote was last used (the home screen's Live TV row
         // only claims the first highlight while nobody has pressed anything yet).
         if (event.action == KeyEvent.ACTION_DOWN) {

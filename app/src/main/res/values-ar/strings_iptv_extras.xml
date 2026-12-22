@@ -1559,4 +1559,8 @@
     <string name="iptv_sports_hint_autoplay">المباريات المباشرة: OK للمشاهدة بملء الشاشة  ·  اضغط مطولًا على OK لمعلومات المباراة</string>
     <string name="iptv_sports_hint_autoplay_rows">المباريات المباشرة: OK للمشاهدة بملء الشاشة  ·  اضغط مطولًا على OK لمعلومات المباراة  ·  ◀ ▶ للتنقل في الصف</string>
     <string name="iptv_sports_hub_live_autoplay">OK للمشاهدة بملء الشاشة  ·  اضغط مطولًا على OK لمعلومات المباراة</string>
+    <string name="iptv_sports_plain_rows">صفوف مباريات بسيطة</string>
+    <string name="iptv_sports_plain_rows_hint">الأسماء والنتائج فقط دون صور</string>
+    <string name="iptv_sports_jump_cards">التنقل الفوري بين البطاقات</string>
+    <string name="iptv_sports_jump_cards_hint">ينتقل التحديد دون انزلاق</string>
 </resources>

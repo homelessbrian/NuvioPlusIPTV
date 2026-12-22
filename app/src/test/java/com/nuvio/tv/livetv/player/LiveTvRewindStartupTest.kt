@@ -188,8 +188,9 @@ class LiveTvRewindStartupTest {
     }
 
     private fun shouldBuffer(): Boolean = LiveTvPlaybackController::class.java.getDeclaredMethod(
-        "shouldBuffer", LiveChannel::class.java, String::class.java, Boolean::class.javaPrimitiveType).apply { isAccessible = true }
-        .invoke(controller, channel, null, false) as Boolean
+        "shouldBuffer", LiveChannel::class.java, String::class.java, Boolean::class.javaPrimitiveType,
+        Boolean::class.javaPrimitiveType).apply { isAccessible = true }
+        .invoke(controller, channel, null, false, false) as Boolean
 
     private fun publishClocklessAt(segmenter: TsSegmenter, elapsedSincePieceOpenedMs: Long) {
         set(segmenter, "pieceStartWall", System.currentTimeMillis() - elapsedSincePieceOpenedMs)

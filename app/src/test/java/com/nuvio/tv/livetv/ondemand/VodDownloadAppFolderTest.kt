@@ -1,10 +1,10 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.applicationWithTexts
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
 import java.util.UUID
@@ -19,7 +19,7 @@ import java.util.UUID
 class VodDownloadAppFolderTest {
 
     @Test fun appFolderRoundTripOnThisDevice() {
-        val context = RuntimeEnvironment.getApplication()
+        val context = applicationWithTexts()
         val target = VodDownloadFolder(VodDownloadFiles.APP_PREFIX + "primary", "This Device")
         val movie = SavedVod(VodDownload(UUID.randomUUID().toString(), "Movie"), "movie:fixture:9", null, null, null, target, "mp4")
         val bytes = byteArrayOf(1, 2, 3, 4, 5)
@@ -42,7 +42,7 @@ class VodDownloadAppFolderTest {
     }
 
     @Test fun partialSurvivesReopeningAndCannotAppendAtTheWrongOffset() {
-        val context = RuntimeEnvironment.getApplication()
+        val context = applicationWithTexts()
         val target = VodDownloadFolder(VodDownloadFiles.APP_PREFIX + "primary", "This Device")
         val movie = SavedVod(VodDownload(UUID.randomUUID().toString(), "Movie"), "fixture", null, null, null, target, "mp4")
         val files = VodDownloadFiles(context, target.id)
@@ -62,7 +62,7 @@ class VodDownloadAppFolderTest {
     }
 
     @Test fun unknownAppDriveRefuses() {
-        val context = RuntimeEnvironment.getApplication()
+        val context = applicationWithTexts()
         assertThrows(VodDownloadError::class.java) { VodDownloadFiles(context, VodDownloadFiles.APP_PREFIX + "no-such-drive") }
     }
 }

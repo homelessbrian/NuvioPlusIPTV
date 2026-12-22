@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Zavihek iskanja iz vodnika</string>
     <string name="sharing_f_live_search_start_ondemand">Zavihek iskanja iz Na zahtevo</string>
     <string name="sharing_f_live_search_everything_catalog">Vse vključuje filme in serije</string>
+    <string name="sharing_f_live_sports_plaingamerows">Preproste vrstice tekem</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Skok med karticami</string>
 </resources>

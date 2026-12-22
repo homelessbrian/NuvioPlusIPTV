@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Meciuri live: OK pentru a viziona pe tot ecranul  ·  Ține apăsat OK pentru info meci</string>
     <string name="iptv_sports_hint_autoplay_rows">Meciuri live: OK pentru a viziona pe tot ecranul  ·  Ține apăsat OK pentru info meci  ·  ◀ ▶ prin rând</string>
     <string name="iptv_sports_hub_live_autoplay">OK pentru a viziona pe tot ecranul  ·  Ține apăsat OK pentru info meci</string>
+    <string name="iptv_sports_plain_rows">Rânduri simple de meciuri</string>
+    <string name="iptv_sports_plain_rows_hint">Doar nume și scoruri, fără imagini</string>
+    <string name="iptv_sports_jump_cards">Salt între carduri</string>
+    <string name="iptv_sports_jump_cards_hint">Selecția se schimbă fără glisare</string>
 </resources>

@@ -1556,4 +1556,8 @@
     <string name="iptv_sports_hint_autoplay">משחקים בשידור חי: OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק</string>
     <string name="iptv_sports_hint_autoplay_rows">משחקים בשידור חי: OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק  ·  ◀ ▶ לאורך שורה</string>
     <string name="iptv_sports_hub_live_autoplay">OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק</string>
+    <string name="iptv_sports_plain_rows">שורות משחקים פשוטות</string>
+    <string name="iptv_sports_plain_rows_hint">שמות ותוצאות בלבד ללא תמונות</string>
+    <string name="iptv_sports_jump_cards">דילוג בין כרטיסים</string>
+    <string name="iptv_sports_jump_cards_hint">הבחירה משתנה ללא החלקה</string>
 </resources>

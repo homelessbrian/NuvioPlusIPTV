@@ -49,3 +49,4 @@ uses the box instead and leaves this file alone.
 - If copying settings fails, your choices stay on screen so you can retry.
 - Updated to Nuvio 1.2.0-beta.9: smoother movie and show pages, opening straight on the right episode from the Calendar and after the player, better automatic subtitle sync, right-to-left fixes, and MDBList and Home fixes. Please check Home, movie and show pages, the side menu, subtitles and Continue Watching.
 - Updates: everyone now starts on Stable. Frequent test builds are only for people who pick Beta in Settings › About › Update channel and confirm the warning, and switching back offers the last Stable version when it fits.
+- My Sports improves scrolling and channel matching. Try Plain Game Rows or Jump Between Cards in Sports settings. With Game Autoplay on, hold OK for live game details or to preview a matched channel before kickoff.

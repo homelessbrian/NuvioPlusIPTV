@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Live-Spiele  ·  OK: im Vollbild ansehen  ·  OK halten: Spielinfo</string>
     <string name="iptv_sports_hint_autoplay_rows">Live-Spiele  ·  OK: im Vollbild ansehen  ·  OK halten: Spielinfo  ·  ◀ ▶ durch eine Zeile</string>
     <string name="iptv_sports_hub_live_autoplay">OK: im Vollbild ansehen  ·  OK halten: Spielinfo</string>
+    <string name="iptv_sports_plain_rows">Einfache Spielreihen</string>
+    <string name="iptv_sports_plain_rows_hint">Nur Namen und Spielstände ohne Bilder</string>
+    <string name="iptv_sports_jump_cards">Zwischen Karten springen</string>
+    <string name="iptv_sports_jump_cards_hint">Die Auswahl wechselt ohne Gleitanimation</string>
 </resources>

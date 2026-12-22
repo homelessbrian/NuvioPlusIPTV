@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Вкладка поиска из программы передач</string>
     <string name="sharing_f_live_search_start_ondemand">Вкладка поиска из «По запросу»</string>
     <string name="sharing_f_live_search_everything_catalog">«Всё» включает фильмы и сериалы</string>
+    <string name="sharing_f_live_sports_plaingamerows">Простые ряды матчей</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Переход между карточками</string>
 </resources>

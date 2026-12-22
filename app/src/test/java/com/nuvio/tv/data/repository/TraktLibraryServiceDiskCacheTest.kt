@@ -35,6 +35,9 @@ import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
+/** Only there to end a test that hangs; one or two seconds was too short for a busy machine. */
+private const val WAIT_MS = 10_000L
+
 class TraktLibraryServiceDiskCacheTest {
 
     private fun newStore() = FakeTraktLibraryStorage()
@@ -55,7 +58,7 @@ class TraktLibraryServiceDiskCacheTest {
         )
     )
 
-    private suspend fun waitUntil(timeoutMs: Long = 2_000L, condition: suspend () -> Boolean) {
+    private suspend fun waitUntil(timeoutMs: Long = WAIT_MS, condition: suspend () -> Boolean) {
         withTimeout(timeoutMs) {
             while (!condition()) {
                 delay(10)
@@ -164,17 +167,17 @@ class TraktLibraryServiceDiskCacheTest {
         )
         assertEquals(
             listOf("tt0000001"),
-            withTimeout(2_000) { service.observeAllItems().first { it.isNotEmpty() } }.map { it.id }
+            withTimeout(WAIT_MS) { service.observeAllItems().first { it.isNotEmpty() } }.map { it.id }
         )
 
         val pendingRefresh = launch { service.refreshNow() }
-        withTimeout(2_000) { secondFetchStarted.await() }
+        withTimeout(WAIT_MS) { secondFetchStarted.await() }
 
         activeProfileId.value = 2
 
-        assertTrue(withTimeout(1_000) { service.observeAllItems().first { it.isEmpty() } }.isEmpty())
+        assertTrue(withTimeout(WAIT_MS) { service.observeAllItems().first { it.isEmpty() } }.isEmpty())
         assertTrue(
-            withTimeout(1_000) { service.observeMembership("tt0000001", "series").first { it.isEmpty() } }.isEmpty()
+            withTimeout(WAIT_MS) { service.observeMembership("tt0000001", "series").first { it.isEmpty() } }.isEmpty()
         )
 
         releaseSecondFetch.complete(Unit)
@@ -190,7 +193,7 @@ class TraktLibraryServiceDiskCacheTest {
             watchlistShows = { Response.success(listOf(showItem("tt0000001", "Cached Show"))) }
         )
 
-        val initial = withTimeout(2_000) { firstService.observeAllItems().first { it.isNotEmpty() } }
+        val initial = withTimeout(WAIT_MS) { firstService.observeAllItems().first { it.isNotEmpty() } }
         assertEquals(listOf("tt0000001"), initial.map { it.id })
         waitUntil { store.read(1)?.entriesByList?.get(TraktLibraryService.WATCHLIST_KEY)?.map { it.id } == listOf("tt0000001") }
 
@@ -205,14 +208,14 @@ class TraktLibraryServiceDiskCacheTest {
                 Response.success(listOf(showItem("tt0000003", "Network Show")))
             }
         )
-        withTimeout(2_000) { fetchStarted.await() }
+        withTimeout(WAIT_MS) { fetchStarted.await() }
         assertEquals(
             listOf("tt0000001"),
-            withTimeout(1_000) { pendingService.observeAllItems().first { it.isNotEmpty() } }.map { it.id }
+            withTimeout(WAIT_MS) { pendingService.observeAllItems().first { it.isNotEmpty() } }.map { it.id }
         )
         assertEquals(
             setOf(TraktLibraryService.WATCHLIST_KEY),
-            withTimeout(1_000) { pendingService.observeMembership("tt0000001", "series").first { it.isNotEmpty() } }
+            withTimeout(WAIT_MS) { pendingService.observeMembership("tt0000001", "series").first { it.isNotEmpty() } }
         )
         releaseNetwork.complete(Unit)
         waitUntil { store.read(1)?.entriesByList?.get(TraktLibraryService.WATCHLIST_KEY)?.map { it.id } == listOf("tt0000003") }
@@ -230,15 +233,15 @@ class TraktLibraryServiceDiskCacheTest {
             }
         )
 
-        val restoredItems = withTimeout(2_000) { offlineService.observeAllItems().first { it.isNotEmpty() } }
+        val restoredItems = withTimeout(WAIT_MS) { offlineService.observeAllItems().first { it.isNotEmpty() } }
         assertEquals(listOf("tt0000003"), restoredItems.map { it.id })
         assertEquals(
             listOf(TraktLibraryService.WATCHLIST_KEY),
-            withTimeout(2_000) { offlineService.observeListTabs().first { it.isNotEmpty() } }.map { it.key }
+            withTimeout(WAIT_MS) { offlineService.observeListTabs().first { it.isNotEmpty() } }.map { it.key }
         )
         assertEquals(
             setOf(TraktLibraryService.WATCHLIST_KEY),
-            withTimeout(2_000) { offlineService.observeMembership("tt0000003", "series").first { it.isNotEmpty() } }
+            withTimeout(WAIT_MS) { offlineService.observeMembership("tt0000003", "series").first { it.isNotEmpty() } }
         )
         waitUntil { offlineFetches.get() >= 1 && !offlineService.observeIsRefreshing().first() }
         val attemptsAfterInitialFailure = offlineFetches.get()
@@ -253,7 +256,7 @@ class TraktLibraryServiceDiskCacheTest {
 
         assertEquals(
             listOf("tt0000002"),
-            withTimeout(2_000) { offlineService.observeAllItems().first { it.firstOrNull()?.id == "tt0000002" } }.map { it.id }
+            withTimeout(WAIT_MS) { offlineService.observeAllItems().first { it.firstOrNull()?.id == "tt0000002" } }.map { it.id }
         )
         waitUntil { store.read(1)?.entriesByList?.get(TraktLibraryService.WATCHLIST_KEY)?.map { it.id } == listOf("tt0000002") }
     }
@@ -314,33 +317,42 @@ class TraktLibraryServiceDiskCacheTest {
             watchlistShows = { throw IOException("offline") }
         )
 
-        val restoredTabs = withTimeout(2_000) { offlineRestart.observeListTabs().first { it.size == 2 } }
+        val restoredTabs = withTimeout(WAIT_MS) { offlineRestart.observeListTabs().first { it.size == 2 } }
         assertEquals(listOf("watchlist", "personal:77"), restoredTabs.map { it.key })
 
-        val restoredItems = withTimeout(2_000) { offlineRestart.observeAllItems().first { it.size == 2 } }
+        val restoredItems = withTimeout(WAIT_MS) { offlineRestart.observeAllItems().first { it.size == 2 } }
         assertEquals(listOf("tt1000001", "tt1000002"), restoredItems.map { it.id })
         assertEquals(setOf("watchlist", "personal:77"), restoredItems.first().listKeys)
         assertEquals(
             setOf("watchlist", "personal:77"),
-            withTimeout(2_000) { offlineRestart.observeMembership("tmdb:100", "series").first { it.isNotEmpty() } }
+            withTimeout(WAIT_MS) { offlineRestart.observeMembership("tmdb:100", "series").first { it.isNotEmpty() } }
         )
     }
 
     @Test
     fun `disconnect clears memory state and the stored snapshot for the profile`() = runBlocking {
         val store = newStore()
+        // Looking at the library starts a new download; it must not finish before the check.
+        val disconnected = AtomicBoolean(false)
+        val checked = CompletableDeferred<Unit>()
         val service = createService(
             store = store,
-            watchlistShows = { Response.success(listOf(showItem("tt0000001", "Show"))) }
+            watchlistShows = {
+                if (disconnected.get()) checked.await()
+                Response.success(listOf(showItem("tt0000001", "Show")))
+            }
         )
 
         waitUntil { store.read(1) != null }
         assertNotNull(store.read(1))
 
+        disconnected.set(true)
         service.clearCurrentProfile()
 
         assertNull(store.read(1))
-        assertTrue(withTimeout(2_000) { service.observeAllItems().first { it.isEmpty() } }.isEmpty())
+        assertTrue(withTimeout(WAIT_MS) { service.observeAllItems().first { it.isEmpty() } }.isEmpty())
+        checked.complete(Unit)
+        Unit
     }
 
     @Test
@@ -376,22 +388,22 @@ class TraktLibraryServiceDiskCacheTest {
         // Switch 2 -> 1 with a blocked network call returning a distinct ID, then quickly back 1 -> 2.
         blockProfile1.set(true)
         activeProfile.value = 1
-        withTimeout(2_000) { profile1SlowFetchStarted.await() }
+        withTimeout(WAIT_MS) { profile1SlowFetchStarted.await() }
         assertEquals(
             listOf("tt1111111"),
-            withTimeout(1_000) { service.observeAllItems().first { it.firstOrNull()?.id == "tt1111111" } }.map { it.id }
+            withTimeout(WAIT_MS) { service.observeAllItems().first { it.firstOrNull()?.id == "tt1111111" } }.map { it.id }
         )
 
         activeProfile.value = 2
         assertEquals(
             listOf("tt2222222"),
-            withTimeout(2_000) { service.observeAllItems().first { it.firstOrNull()?.id == "tt2222222" } }.map { it.id }
+            withTimeout(WAIT_MS) { service.observeAllItems().first { it.firstOrNull()?.id == "tt2222222" } }.map { it.id }
         )
         releaseProfile1SlowFetch.complete(Unit)
         delay(100)
         assertEquals(
             listOf("tt2222222"),
-            withTimeout(1_000) { service.observeAllItems().first() }.map { it.id }
+            withTimeout(WAIT_MS) { service.observeAllItems().first() }.map { it.id }
         )
         assertEquals(
             listOf("tt1111111"),
@@ -456,7 +468,7 @@ class TraktLibraryServiceDiskCacheTest {
             )
         }
         assertTrue(failure.isFailure)
-        assertTrue(withTimeout(1_000) { service.observeAllItems().first() }.any { it.id == "tt0000099" })
+        assertTrue(withTimeout(WAIT_MS) { service.observeAllItems().first() }.any { it.id == "tt0000099" })
         assertTrue(
             store.read(1)?.entriesByList?.get(TraktLibraryService.WATCHLIST_KEY).orEmpty()
                 .any { it.id == "tt0000099" }

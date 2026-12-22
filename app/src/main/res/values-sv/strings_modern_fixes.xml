@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
     <string name="mui_disp_two_line_program_titles">Titlar på två rader</string>
     <string name="mui_disp_two_line_program_titles_note">Radbryt långa titlar när programtiderna är dolda i guiden.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Se live  ·  Håll ned OK: Kanaler och info  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">På %1$d av dina kanaler  ·  Håll ned OK: Kanaler och info</string>
 </resources>

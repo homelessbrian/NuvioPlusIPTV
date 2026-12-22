@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Such-Tab aus der Programmübersicht</string>
     <string name="sharing_f_live_search_start_ondemand">Such-Tab aus On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Alles enthält Filme und Serien</string>
+    <string name="sharing_f_live_sports_plaingamerows">Einfache Spielreihen</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Zwischen Karten springen</string>
 </resources>

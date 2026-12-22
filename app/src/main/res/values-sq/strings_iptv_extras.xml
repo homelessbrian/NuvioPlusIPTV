@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Ndeshje live: OK për ta parë në ekran të plotë  ·  Mbani OK për info të ndeshjes</string>
     <string name="iptv_sports_hint_autoplay_rows">Ndeshje live: OK për ta parë në ekran të plotë  ·  Mbani OK për info të ndeshjes  ·  ◀ ▶ nëpër rresht</string>
     <string name="iptv_sports_hub_live_autoplay">OK për ta parë në ekran të plotë  ·  Mbani OK për info të ndeshjes</string>
+    <string name="iptv_sports_plain_rows">Rreshta të thjeshtë ndeshjesh</string>
+    <string name="iptv_sports_plain_rows_hint">Vetëm emra dhe rezultate pa figura</string>
+    <string name="iptv_sports_jump_cards">Kalo direkt mes kartave</string>
+    <string name="iptv_sports_jump_cards_hint">Përzgjedhja ndryshon pa rrëshqitje</string>
 </resources>

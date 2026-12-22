@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.data
 
+import com.nuvio.tv.applicationWithTexts
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.PlaylistGroupOrder
 import com.nuvio.tv.livetv.model.PlaylistSource
@@ -45,12 +46,17 @@ class LiveTvPlaylistStreamingTest {
         coEvery { prefs.updatePlaylists(any()) } coAnswers {
             playlists = firstArg<(List<PlaylistSource>) -> List<PlaylistSource>>().invoke(playlists)
         }
-        return LiveTvRepository(RuntimeEnvironment.getApplication(), prefs, mockk(relaxed = true), mockk(relaxed = true))
+        return LiveTvRepository(applicationWithTexts(), prefs, mockk(relaxed = true), mockk(relaxed = true))
     }
 
-    private suspend fun build(repo: LiveTvRepository): Unit = suspendCoroutineUninterceptedOrReturn { continuation ->
-        LiveTvRepository::class.java.declaredMethods.single { it.name == "buildChannels" }.apply { isAccessible = true }
-            .invoke(repo, "fixture", continuation)
+    private suspend fun build(repo: LiveTvRepository) {
+        // Kotlin mangles the JVM name because buildChannels returns Result<Int>.
+        suspendCoroutineUninterceptedOrReturn<Result<Int>> { continuation ->
+            LiveTvRepository::class.java.declaredMethods.single {
+                it.name.substringBefore('-') == "buildChannels" && it.parameterCount == 2
+            }.apply { isAccessible = true }
+                .invoke(repo, "fixture", continuation)
+        }.getOrThrow()
     }
 
     private fun markedPlaylist(live: Int = 50, vod: Int = 50): String = buildString {

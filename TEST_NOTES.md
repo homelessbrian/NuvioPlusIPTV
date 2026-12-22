@@ -47,3 +47,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Switch episodes while details are loading. The previous episode’s details should no longer appear.
 - NuTube playback errors now include more technical details in the report without including video links.
 - If copying settings fails, your choices stay on screen so you can retry.
+- My Sports improves scrolling and channel matching. Try Plain Game Rows or Jump Between Cards in Sports settings. With Game Autoplay on, hold OK for live game details or to preview a matched channel before kickoff.

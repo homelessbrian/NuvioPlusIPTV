@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Вкладка пошуку з телепрограми</string>
     <string name="sharing_f_live_search_start_ondemand">Вкладка пошуку з «На замовлення»</string>
     <string name="sharing_f_live_search_everything_catalog">«Усе» містить фільми та серіали</string>
+    <string name="sharing_f_live_sports_plaingamerows">Прості ряди матчів</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Перехід між картками</string>
 </resources>

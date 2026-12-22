@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 Min.</string>
     <string name="mui_disp_two_line_program_titles">Zweizeilige Sendungstitel</string>
     <string name="mui_disp_two_line_program_titles_note">Lange Titel umbrechen, wenn die Sendezeiten im Programm ausgeblendet sind.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Live ansehen  ·  OK halten: Sender und Infos  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Auf %1$d deiner Sender  ·  OK halten: Sender und Infos</string>
 </resources>

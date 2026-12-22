@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Zoektabblad vanuit de gids</string>
     <string name="sharing_f_live_search_start_ondemand">Zoektabblad vanuit On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Alles bevat films en series</string>
+    <string name="sharing_f_live_sports_plaingamerows">Eenvoudige wedstrijdrijen</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Tussen kaarten springen</string>
 </resources>

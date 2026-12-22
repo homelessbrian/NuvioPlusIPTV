@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Матчі наживо  ·  OK — дивитися на весь екран  ·  Утримуйте OK — інформація про матч</string>
     <string name="iptv_sports_hint_autoplay_rows">Матчі наживо  ·  OK — дивитися на весь екран  ·  Утримуйте OK — інформація про матч  ·  ◀ ▶ по рядку</string>
     <string name="iptv_sports_hub_live_autoplay">OK — дивитися на весь екран  ·  Утримуйте OK — інформація про матч</string>
+    <string name="iptv_sports_plain_rows">Прості ряди матчів</string>
+    <string name="iptv_sports_plain_rows_hint">Лише назви й рахунок без зображень</string>
+    <string name="iptv_sports_jump_cards">Перехід між картками</string>
+    <string name="iptv_sports_jump_cards_hint">Вибір змінюється без плавного прокручування</string>
 </resources>

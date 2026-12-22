@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Canlı maçlar: Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun</string>
     <string name="iptv_sports_hint_autoplay_rows">Canlı maçlar: Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun  ·  ◀ ▶ satırda gezin</string>
     <string name="iptv_sports_hub_live_autoplay">Tam ekran izlemek için OK  ·  Maç bilgisi için OK\'u basılı tutun</string>
+    <string name="iptv_sports_plain_rows">Sade maç satırları</string>
+    <string name="iptv_sports_plain_rows_hint">Görsel olmadan yalnızca adlar ve skorlar</string>
+    <string name="iptv_sports_jump_cards">Kartlar arasında atla</string>
+    <string name="iptv_sports_jump_cards_hint">Seçim kaydırma olmadan değişir</string>
 </resources>

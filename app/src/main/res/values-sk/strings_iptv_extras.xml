@@ -1557,4 +1557,8 @@
     <string name="iptv_sports_hint_autoplay">Živé zápasy: OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase</string>
     <string name="iptv_sports_hint_autoplay_rows">Živé zápasy: OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase  ·  ◀ ▶ po riadku</string>
     <string name="iptv_sports_hub_live_autoplay">OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase</string>
+    <string name="iptv_sports_plain_rows">Jednoduché riadky zápasov</string>
+    <string name="iptv_sports_plain_rows_hint">Iba názvy a skóre bez obrázkov</string>
+    <string name="iptv_sports_jump_cards">Preskakovať medzi kartami</string>
+    <string name="iptv_sports_jump_cards_hint">Výber sa mení bez posúvania</string>
 </resources>

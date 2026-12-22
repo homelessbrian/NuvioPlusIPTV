@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.filterNotNull
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -109,11 +111,21 @@ class SportsViewModel @Inject constructor(
     val events = repo.events
     private val _now = MutableStateFlow(System.currentTimeMillis())
     val now: StateFlow<Long> = _now
-    /** The page's days, followed seasons and explicitly chosen source context (My Teams, game pages). */
-    val known: StateFlow<List<SportsEvent>> = kotlinx.coroutines.flow.combine(
+    /** [known] without an empty start: the page is made from the games, never from "none worked out yet". */
+    private val knownGames: Flow<List<SportsEvent>> = kotlinx.coroutines.flow.combine(
         repo.known, repo.listingContext, _now.map { it / 60_000L }.distinctUntilChanged()
-    ) { known, context, _ -> SportsEventListings.withContext(known, context, System.currentTimeMillis()) }
+    ) { known, context, _ -> known to context }
+        // A new minute matters only when a context card went live or ended.
+        .map { (known, context) ->
+            Triple(known, context, SportsClock.contextStamp(context, System.currentTimeMillis()))
+        }
+        .distinctUntilChanged { a, b -> a.first === b.first && a.second === b.second && a.third == b.third }
+        .map { (known, context, _) -> SportsEventListings.withContext(known, context, System.currentTimeMillis()) }
+        .distinctUntilChanged()
         .flowOn(Dispatchers.Default)
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), replay = 1)
+    /** The page's days, followed seasons and explicitly chosen source context (My Teams, game pages). */
+    val known: StateFlow<List<SportsEvent>> = knownGames
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), emptyList())
     val listingSourceLeagues = repo.listingSourceLeagues
     fun eventById(eventId: String): SportsEvent? = repo.eventById(eventId)
@@ -149,7 +161,7 @@ class SportsViewModel @Inject constructor(
     private val rowSnapshot = SportsRowSnapshot(context.cacheDir) { context.getString(com.nuvio.tv.R.string.iptv_sports_live_upcoming) }
 
     internal val pageData: StateFlow<SportsPageSet?> = kotlinx.coroutines.flow.combine(
-        kotlinx.coroutines.flow.combine(pageQuery.filterNotNull(), events, known, matches) { q, ev, kn, m ->
+        kotlinx.coroutines.flow.combine(pageQuery.filterNotNull(), events, knownGames, matches) { q, ev, kn, m ->
             PageInputs(q, ev, kn, m)
         },
         kotlinx.coroutines.flow.combine(follows, settings, hasChannels) { f, s, h -> Triple(f, s, h) },
@@ -157,7 +169,10 @@ class SportsViewModel @Inject constructor(
         _now.map { it / 60_000L }.distinctUntilChanged()
     ) { a, b, id, _ ->
         SportsPageInputs(a.q, a.events, a.known, a.matches, b.first, b.second, b.third, id, System.currentTimeMillis())
-    }.prepareHubPages(rowSnapshot) { input, query, rows ->
+    }
+        // The clock moving on isn't a change until it moves a game between lists (see SportsClock).
+        .distinctUntilChanged { a, b -> a.sameLists(b) }
+        .prepareHubPages(rowSnapshot) { input, query, rows ->
         SportsPageLists.build(repo, query, input.events, input.known, input.matches, input.follows,
             input.settings, input.hasChannels, input.now, rows)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), null)
@@ -463,5 +478,6 @@ class SportsViewModel @Inject constructor(
 
     suspend fun teams(league: League): List<TeamInfo> = repo.teams(league)
     suspend fun plays(ev: SportsEvent): List<ScoringPlay> = repo.scoringPlays(ev)
+    fun knownPlays(ev: SportsEvent): List<ScoringPlay> = repo.knownPlays(ev)
     suspend fun extras(ev: SportsEvent): GameExtras? = repo.gameExtras(ev)
 }

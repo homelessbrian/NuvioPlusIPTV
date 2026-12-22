@@ -1556,4 +1556,8 @@
     <string name="iptv_sports_hint_autoplay">Partite in diretta: OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita</string>
     <string name="iptv_sports_hint_autoplay_rows">Partite in diretta: OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita  ·  ◀ ▶ nella riga</string>
     <string name="iptv_sports_hub_live_autoplay">OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita</string>
+    <string name="iptv_sports_plain_rows">Righe partite semplici</string>
+    <string name="iptv_sports_plain_rows_hint">Solo nomi e punteggi, senza immagini</string>
+    <string name="iptv_sports_jump_cards">Salta tra le schede</string>
+    <string name="iptv_sports_jump_cards_hint">La selezione cambia senza scorrimento animato</string>
 </resources>

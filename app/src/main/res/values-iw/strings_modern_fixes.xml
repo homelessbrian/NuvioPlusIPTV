@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 דקות</string>
     <string name="mui_disp_two_line_program_titles">כותרות בשתי שורות</string>
     <string name="mui_disp_two_line_program_titles_note">הצגת כותרות ארוכות בשתי שורות כששעות התוכניות מוסתרות בלוח השידורים.</string>
+    <string name="msp_sections_hint_ok_plays">OK: צפייה בשידור חי  ·  לחיצה ארוכה על OK: ערוצים ומידע  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">ב-%1$d מהערוצים שלך  ·  לחיצה ארוכה על OK: ערוצים ומידע</string>
 </resources>

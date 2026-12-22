@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Καρτέλα αναζήτησης από τον οδηγό</string>
     <string name="sharing_f_live_search_start_ondemand">Καρτέλα αναζήτησης από το Κατά Παραγγελία</string>
     <string name="sharing_f_live_search_everything_catalog">Τα Όλα περιλαμβάνουν ταινίες και σειρές</string>
+    <string name="sharing_f_live_sports_plaingamerows">Απλές σειρές αγώνων</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Άλμα μεταξύ καρτών</string>
 </resources>

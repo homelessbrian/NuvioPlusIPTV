@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 دقيقة</string>
     <string name="mui_disp_two_line_program_titles">عناوين البرامج على سطرين</string>
     <string name="mui_disp_two_line_program_titles_note">عرض العناوين الطويلة على سطرين عند إخفاء أوقات البرامج في الجدول.</string>
+    <string name="msp_sections_hint_ok_plays">OK: شاهد مباشرة  ·  اضغط مطولاً على OK: القنوات والمعلومات  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">على %1$d من قنواتك  ·  اضغط مطولاً على OK: القنوات والمعلومات</string>
 </resources>

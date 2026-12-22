@@ -1556,4 +1556,8 @@
     <string name="iptv_sports_hint_autoplay">Jogos em direto: OK para ver em ecrã inteiro  ·  Mantenha OK para info do jogo</string>
     <string name="iptv_sports_hint_autoplay_rows">Jogos em direto: OK para ver em ecrã inteiro  ·  Mantenha OK para info do jogo  ·  ◀ ▶ ao longo da fila</string>
     <string name="iptv_sports_hub_live_autoplay">OK para ver em ecrã inteiro  ·  Mantenha OK para info do jogo</string>
+    <string name="iptv_sports_plain_rows">Linhas de jogos simples</string>
+    <string name="iptv_sports_plain_rows_hint">Apenas nomes e resultados, sem imagens</string>
+    <string name="iptv_sports_jump_cards">Saltar entre cartões</string>
+    <string name="iptv_sports_jump_cards_hint">A seleção muda sem animação de deslize</string>
 </resources>

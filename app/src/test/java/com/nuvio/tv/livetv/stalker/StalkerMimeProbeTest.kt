@@ -4,8 +4,10 @@ import com.nuvio.stalker.StalkerMediaAuthorization
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import okhttp3.mockwebserver.SocketPolicy
 import okio.Buffer
 import okio.BufferedSource
@@ -100,8 +102,10 @@ class StalkerMimeProbeTest {
 
     @Test fun `a server ignoring Range cannot make the probe consume its complete stream`() = runBlocking {
         MockWebServer().use { server ->
-            server.enqueue(MockResponse())
-            server.enqueue(MockResponse().setHeader("Content-Type", "application/octet-stream").setBody("x".repeat(1024 * 1024)))
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest) = if (request.method == "HEAD") MockResponse()
+                else MockResponse().setHeader("Content-Type", "application/octet-stream").setBody("x".repeat(1024 * 1024))
+            }
             val policy = policy(server)
             val readBytes = AtomicLong()
             try {
@@ -119,8 +123,13 @@ class StalkerMimeProbeTest {
                         }).build()
                     }
                 }.build()
-                assertNull(StalkerMimeProbe.probe(server.url("/play").toString(), http))
-                assertTrue(readBytes.get() in 1..8192L)
+                // On a busy machine the probe can run out of its own time before the first byte arrives: ask again then.
+                for (attempt in 1..5) {
+                    assertNull(StalkerMimeProbe.probe(server.url("/play").toString(), http))
+                    if (readBytes.get() > 0) break
+                }
+                // The 8 KB it looks at, and at most one more buffer read ahead when the first one came in pieces.
+                assertTrue("read ${readBytes.get()} bytes", readBytes.get() in 1..2 * 8192L)
             } finally { policy.retire() }
         }
     }

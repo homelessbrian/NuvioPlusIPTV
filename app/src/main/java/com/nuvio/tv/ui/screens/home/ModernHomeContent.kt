@@ -379,6 +379,7 @@ fun ModernHomeContent(
             if (selection.payload !is ModernPayload.Catalog) return@LaunchedEffect
             val expansionDelayMs = (uiState.focusedPosterBackdropExpandDelaySeconds.coerceAtLeast(0) * 1000L).coerceAtLeast(150L)
             delay(expansionDelayMs)
+            com.nuvio.tv.RemoteMotion.awaitIdle()
             if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
             if (shouldActivateFocusedPosterFlow &&
                 !isSidebarExpanded.value &&
@@ -409,6 +410,7 @@ fun ModernHomeContent(
             }
             if (selection.focusKey == lastRequestedTrailerFocusKey) return@LaunchedEffect
             delay(150)
+            com.nuvio.tv.RemoteMotion.awaitIdle()
             if (focusedCatalogSelection.value?.focusKey != selection.focusKey) return@LaunchedEffect
             onRequestTrailerPreview(
                 payload.itemId,

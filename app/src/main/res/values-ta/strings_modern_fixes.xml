@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 நிமிடம்</string>
     <string name="mui_disp_two_line_program_titles">இரு வரிகளில் தலைப்புகள்</string>
     <string name="mui_disp_two_line_program_titles_note">வழிகாட்டியில் நிகழ்ச்சி நேரங்கள் மறைக்கப்பட்டால் நீண்ட தலைப்புகளை இரு வரிகளில் காட்டவும்.</string>
+    <string name="msp_sections_hint_ok_plays">OK: நேரலையில் காண்க  ·  OK அழுத்திப் பிடிக்கவும்: சேனல்களும் தகவலும்  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">உங்கள் %1$d சேனல்களில்  ·  OK அழுத்திப் பிடிக்கவும்: சேனல்களும் தகவலும்</string>
 </resources>

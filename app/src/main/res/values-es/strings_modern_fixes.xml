@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
     <string name="mui_disp_two_line_program_titles">Títulos en dos líneas</string>
     <string name="mui_disp_two_line_program_titles_note">Divide los títulos largos en dos líneas cuando se ocultan los horarios en la guía.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Ver en directo  ·  Mantén OK: Canales e información  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">En %1$d de tus canales  ·  Mantén OK: Canales e información</string>
 </resources>

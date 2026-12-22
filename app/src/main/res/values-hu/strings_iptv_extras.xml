@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Élő meccsek  ·  OK: nézés teljes képernyőn  ·  OK nyomva tartása: meccsinfó</string>
     <string name="iptv_sports_hint_autoplay_rows">Élő meccsek  ·  OK: nézés teljes képernyőn  ·  OK nyomva tartása: meccsinfó  ·  ◀ ▶ soron végig</string>
     <string name="iptv_sports_hub_live_autoplay">OK: nézés teljes képernyőn  ·  OK nyomva tartása: meccsinfó</string>
+    <string name="iptv_sports_plain_rows">Egyszerű meccssorok</string>
+    <string name="iptv_sports_plain_rows_hint">Csak nevek és eredmények, képek nélkül</string>
+    <string name="iptv_sports_jump_cards">Ugrás a kártyák között</string>
+    <string name="iptv_sports_jump_cards_hint">A kijelölés csúsztatás nélkül vált</string>
 </resources>

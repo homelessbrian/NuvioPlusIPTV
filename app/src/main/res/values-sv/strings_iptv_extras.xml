@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Livematcher: OK för att titta i helskärm  ·  Håll OK för matchinfo</string>
     <string name="iptv_sports_hint_autoplay_rows">Livematcher: OK för att titta i helskärm  ·  Håll OK för matchinfo  ·  ◀ ▶ genom en rad</string>
     <string name="iptv_sports_hub_live_autoplay">OK för att titta i helskärm  ·  Håll OK för matchinfo</string>
+    <string name="iptv_sports_plain_rows">Enkla matchrader</string>
+    <string name="iptv_sports_plain_rows_hint">Bara namn och resultat utan bilder</string>
+    <string name="iptv_sports_jump_cards">Hoppa mellan kort</string>
+    <string name="iptv_sports_jump_cards_hint">Markeringen flyttas utan glidanimering</string>
 </resources>

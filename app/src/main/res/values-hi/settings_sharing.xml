@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">गाइड से खोज का टैब</string>
     <string name="sharing_f_live_search_start_ondemand">ऑन डिमांड से खोज का टैब</string>
     <string name="sharing_f_live_search_everything_catalog">सब कुछ में फ़िल्में और शो शामिल</string>
+    <string name="sharing_f_live_sports_plaingamerows">मैचों की सादी कतारें</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">कार्ड सीधे बदलें</string>
 </resources>

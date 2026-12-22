@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Раздел за търсене от справочника</string>
     <string name="sharing_f_live_search_start_ondemand">Раздел за търсене от По поискване</string>
     <string name="sharing_f_live_search_everything_catalog">Всичко включва филми и сериали</string>
+    <string name="sharing_f_live_sports_plaingamerows">Опростени редове с мачове</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Прескачане между картите</string>
 </resources>

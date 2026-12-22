@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 λεπτά</string>
     <string name="mui_disp_two_line_program_titles">Τίτλοι σε δύο γραμμές</string>
     <string name="mui_disp_two_line_program_titles_note">Αναδίπλωση μεγάλων τίτλων όταν οι ώρες εκπομπών είναι κρυφές στον οδηγό.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Ζωντανή προβολή  ·  Κρατήστε το OK: Κανάλια και πληροφορίες  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Σε %1$d από τα κανάλια σας  ·  Κρατήστε το OK: Κανάλια και πληροφορίες</string>
 </resources>

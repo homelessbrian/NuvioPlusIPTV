@@ -217,8 +217,8 @@ data class Standings(
             return "https://site.api.espn.com/apis/v2/sports/$path/standings" + if (divisions) "?level=3" else ""
         }
 
-        fun parseEspn(league: League, raw: String, now: Long = System.currentTimeMillis(), context: Context? = null): Standings? {
-            val root = JSONObject(raw)
+        internal fun parseEspn(league: League, reply: SportsReply, now: Long = System.currentTimeMillis(), context: Context? = null): Standings? {
+            val root = reply.read(JsonSkim.STANDINGS)
             val college = isCollegeLeague(league.id)
             val leaves = ArrayList<Triple<String, String?, JSONObject>>()
             // College conferences' short names ("ACC"), by full name, for the tabs.

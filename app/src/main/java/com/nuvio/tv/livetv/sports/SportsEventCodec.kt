@@ -47,8 +47,10 @@ internal object SportsEventCodec {
     }
 
     /** Null when the text isn't a saved list (an old file, or a damaged one). */
-    fun decode(text: String): List<SportsEvent>? = runCatching {
-        val arr = JSONArray(text)
+    fun decode(text: String): List<SportsEvent>? = decode(SportsReply.of(text))
+
+    fun decode(saved: SportsReply): List<SportsEvent>? = runCatching {
+        val arr = saved.readList(JsonSkim.SAVED_GAMES)
         val out = ArrayList<SportsEvent>(arr.length())
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue

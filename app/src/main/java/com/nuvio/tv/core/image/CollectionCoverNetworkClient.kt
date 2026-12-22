@@ -18,16 +18,22 @@ internal fun ImageRequest.Builder.collectionCover(): ImageRequest.Builder = appl
 internal class CollectionCoverNetworkClient(
     private val delegate: NetworkClient
 ) : NetworkClient {
+    // This client is used for artwork only. Both cache tiers are checked before it is reached.
+    private val network = Semaphore(if (com.nuvio.tv.RemoteMotion.constrained) 3 else 6)
     private val slots = Semaphore(MAX_ACTIVE_COLLECTION_COVER_FETCHES)
 
     override suspend fun <T> executeRequest(
         request: NetworkRequest,
         block: suspend (NetworkResponse) -> T
     ): T {
-        if (request.extras[collectionCoverKey] != true) return delegate.executeRequest(request, block)
+        suspend fun fetch(): T {
+            com.nuvio.tv.RemoteMotion.awaitIdle()
+            return network.withPermit { delegate.executeRequest(request, block) }
+        }
+        if (request.extras[collectionCoverKey] != true) return fetch()
 
         // Coil reaches this point after checking its disk cache. Keep the
         // permit through the callback, where Coil consumes the response body.
-        return slots.withPermit { delegate.executeRequest(request, block) }
+        return slots.withPermit { fetch() }
     }
 }

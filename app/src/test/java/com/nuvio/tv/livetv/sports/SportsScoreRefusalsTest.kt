@@ -67,8 +67,8 @@ class SportsScoreRefusalsTest {
         assertEquals("HTTP 403", assertThrows(IOException::class.java) { feeds.scoreboardDayRaw(cricket, day) }.message)
         assertEquals(403, feeds.scoreboardRefusal(cricket, System.currentTimeMillis()))
         assertNull(feeds.scoreboardRefusal(hockey, System.currentTimeMillis()))
-        assertEquals("""{"events":[]}""", feeds.scoreboardDayRaw(hockey, day))
-        assertEquals("""{"events":[]}""", feeds.scoreboardDayRaw(football, day))
+        assertEquals("""{"events":[]}""", feeds.scoreboardDayRaw(hockey, day).toString())
+        assertEquals("""{"events":[]}""", feeds.scoreboardDayRaw(football, day).toString())
         assertTrue("lscluster.hockeytech.com" in requestedHosts)
         assertEquals(2, requestedHosts.count { it == "site.api.espn.com" })
     }

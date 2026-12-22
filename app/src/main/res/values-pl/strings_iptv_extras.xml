@@ -1557,4 +1557,8 @@
     <string name="iptv_sports_hint_autoplay">Mecze na żywo  ·  OK – oglądaj na pełnym ekranie  ·  Przytrzymaj OK – informacje o meczu</string>
     <string name="iptv_sports_hint_autoplay_rows">Mecze na żywo  ·  OK – oglądaj na pełnym ekranie  ·  Przytrzymaj OK – informacje o meczu  ·  ◀ ▶ po wierszu</string>
     <string name="iptv_sports_hub_live_autoplay">OK – oglądaj na pełnym ekranie  ·  Przytrzymaj OK – informacje o meczu</string>
+    <string name="iptv_sports_plain_rows">Proste wiersze meczów</string>
+    <string name="iptv_sports_plain_rows_hint">Tylko nazwy i wyniki bez obrazów</string>
+    <string name="iptv_sports_jump_cards">Przeskakuj między kartami</string>
+    <string name="iptv_sports_jump_cards_hint">Zaznaczenie zmienia się bez animacji przesuwania</string>
 </resources>

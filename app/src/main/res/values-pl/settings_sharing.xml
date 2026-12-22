@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Karta wyszukiwania z przewodnika</string>
     <string name="sharing_f_live_search_start_ondemand">Karta wyszukiwania z Na żądanie</string>
     <string name="sharing_f_live_search_everything_catalog">Wszystko obejmuje filmy i seriale</string>
+    <string name="sharing_f_live_sports_plaingamerows">Proste wiersze meczów</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Przeskakuj między kartami</string>
 </resources>

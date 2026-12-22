@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Søkefane fra guiden</string>
     <string name="sharing_f_live_search_start_ondemand">Søkefane fra On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Alt inkluderer filmer og serier</string>
+    <string name="sharing_f_live_sports_plaingamerows">Enkle kamprader</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Hopp mellom kort</string>
 </resources>

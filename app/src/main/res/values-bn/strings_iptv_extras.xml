@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">লাইভ খেলা: পূর্ণ স্ক্রিনে দেখতে OK  ·  খেলার তথ্যের জন্য OK চেপে ধরে রাখুন</string>
     <string name="iptv_sports_hint_autoplay_rows">লাইভ খেলা: পূর্ণ স্ক্রিনে দেখতে OK  ·  খেলার তথ্যের জন্য OK চেপে ধরে রাখুন  ·  ◀ ▶ সারি ধরে</string>
     <string name="iptv_sports_hub_live_autoplay">পূর্ণ স্ক্রিনে দেখতে OK  ·  খেলার তথ্যের জন্য OK চেপে ধরে রাখুন</string>
+    <string name="iptv_sports_plain_rows">সাধারণ ম্যাচের সারি</string>
+    <string name="iptv_sports_plain_rows_hint">শুধু নাম ও স্কোর, ছবি নেই</string>
+    <string name="iptv_sports_jump_cards">কার্ড বদলান সরাসরি</string>
+    <string name="iptv_sports_jump_cards_hint">স্লাইড ছাড়াই নির্বাচন বদলায়</string>
 </resources>

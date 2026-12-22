@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 分钟</string>
     <string name="mui_disp_two_line_program_titles">双行节目标题</string>
     <string name="mui_disp_two_line_program_titles_note">在节目表中隐藏播出时间时，较长的标题会自动换行。</string>
+    <string name="msp_sections_hint_ok_plays">OK: 观看直播  ·  长按 OK: 频道和详情  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">在你的 %1$d 个频道上  ·  长按 OK: 频道和详情</string>
 </resources>

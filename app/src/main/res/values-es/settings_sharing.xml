@@ -717,4 +717,6 @@
     <string name="sharing_f_live_search_start_guide">Pestaña de búsqueda desde la guía</string>
     <string name="sharing_f_live_search_start_ondemand">Pestaña de búsqueda desde A la carta</string>
     <string name="sharing_f_live_search_everything_catalog">Todo incluye películas y series</string>
+    <string name="sharing_f_live_sports_plaingamerows">Filas de partidos simples</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Saltar entre tarjetas</string>
 </resources>

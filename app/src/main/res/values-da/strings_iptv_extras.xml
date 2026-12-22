@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Live-kampe: OK for at se i fuld skærm  ·  Hold OK nede for kampinfo</string>
     <string name="iptv_sports_hint_autoplay_rows">Live-kampe: OK for at se i fuld skærm  ·  Hold OK nede for kampinfo  ·  ◀ ▶ gennem en række</string>
     <string name="iptv_sports_hub_live_autoplay">OK for at se i fuld skærm  ·  Hold OK nede for kampinfo</string>
+    <string name="iptv_sports_plain_rows">Enkle kamprækker</string>
+    <string name="iptv_sports_plain_rows_hint">Kun navne og resultater uden billeder</string>
+    <string name="iptv_sports_jump_cards">Hop mellem kort</string>
+    <string name="iptv_sports_jump_cards_hint">Markeringen flyttes uden glidende bevægelse</string>
 </resources>

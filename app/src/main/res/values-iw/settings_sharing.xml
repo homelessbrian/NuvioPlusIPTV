@@ -717,4 +717,6 @@
     <string name="sharing_f_live_search_start_guide">לשונית חיפוש מהמדריך</string>
     <string name="sharing_f_live_search_start_ondemand">לשונית חיפוש מלפי דרישה</string>
     <string name="sharing_f_live_search_everything_catalog">הכול כולל סרטים וסדרות</string>
+    <string name="sharing_f_live_sports_plaingamerows">שורות משחקים פשוטות</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">דילוג בין כרטיסים</string>
 </resources>

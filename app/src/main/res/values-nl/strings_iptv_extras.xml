@@ -1555,4 +1555,8 @@
     <string name="iptv_sports_hint_autoplay">Live wedstrijden: OK om op volledig scherm te kijken  ·  Houd OK ingedrukt voor wedstrijdinfo</string>
     <string name="iptv_sports_hint_autoplay_rows">Live wedstrijden: OK om op volledig scherm te kijken  ·  Houd OK ingedrukt voor wedstrijdinfo  ·  ◀ ▶ door een rij</string>
     <string name="iptv_sports_hub_live_autoplay">OK om op volledig scherm te kijken  ·  Houd OK ingedrukt voor wedstrijdinfo</string>
+    <string name="iptv_sports_plain_rows">Eenvoudige wedstrijdrijen</string>
+    <string name="iptv_sports_plain_rows_hint">Alleen namen en scores zonder afbeeldingen</string>
+    <string name="iptv_sports_jump_cards">Tussen kaarten springen</string>
+    <string name="iptv_sports_jump_cards_hint">De selectie verspringt zonder schuifanimatie</string>
 </resources>

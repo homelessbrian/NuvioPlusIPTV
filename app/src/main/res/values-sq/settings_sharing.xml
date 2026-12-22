@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Skeda e kërkimit nga udhëzuesi</string>
     <string name="sharing_f_live_search_start_ondemand">Skeda e kërkimit nga Sipas kërkesës</string>
     <string name="sharing_f_live_search_everything_catalog">Gjithçka përfshin filmat dhe serialet</string>
+    <string name="sharing_f_live_sports_plaingamerows">Rreshta të thjeshtë ndeshjesh</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Kalo direkt mes kartave</string>
 </resources>

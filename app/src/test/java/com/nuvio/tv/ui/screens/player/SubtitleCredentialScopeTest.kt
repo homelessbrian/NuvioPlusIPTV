@@ -1,11 +1,13 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.LoopbackWithoutVpn
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -18,6 +20,7 @@ import javax.net.ssl.X509TrustManager
 import kotlin.concurrent.thread
 
 class SubtitleCredentialScopeTest {
+    @get:Rule val localServer = LoopbackWithoutVpn()
 
     private val streamHeaders = mapOf(
         "Authorization" to "Bearer token",

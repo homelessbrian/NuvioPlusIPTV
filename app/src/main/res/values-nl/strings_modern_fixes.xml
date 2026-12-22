@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
     <string name="mui_disp_two_line_program_titles">Titels op twee regels</string>
     <string name="mui_disp_two_line_program_titles_note">Laat lange titels doorlopen op een tweede regel als de tijden in de gids verborgen zijn.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Live kijken  ·  OK ingedrukt houden: Zenders en info  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Op %1$d van je zenders  ·  OK ingedrukt houden: Zenders en info</string>
 </resources>

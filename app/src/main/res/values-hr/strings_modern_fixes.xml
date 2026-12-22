@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
     <string name="mui_disp_two_line_program_titles">Naslovi u dva retka</string>
     <string name="mui_disp_two_line_program_titles_note">Prelomi duge naslove kada su vremena emisija skrivena u vodiču.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Gledaj uživo  ·  Drži OK: Kanali i detalji  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Na %1$d vaših kanala  ·  Drži OK: Kanali i detalji</string>
 </resources>

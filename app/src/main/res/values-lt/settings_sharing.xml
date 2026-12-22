@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Paieškos skirtukas iš vadovo</string>
     <string name="sharing_f_live_search_start_ondemand">Paieškos skirtukas iš pagal pageidavimą</string>
     <string name="sharing_f_live_search_everything_catalog">Skirtuke Viskas yra filmai ir serialai</string>
+    <string name="sharing_f_live_sports_plaingamerows">Paprastos rungtynių eilutės</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Šokti tarp kortelių</string>
 </resources>

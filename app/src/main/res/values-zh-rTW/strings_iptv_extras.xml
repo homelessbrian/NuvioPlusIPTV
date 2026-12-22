@@ -1554,4 +1554,8 @@
     <string name="iptv_sports_hint_autoplay">直播比賽  ·  OK：全螢幕觀看  ·  長按 OK：比賽資訊</string>
     <string name="iptv_sports_hint_autoplay_rows">直播比賽  ·  OK：全螢幕觀看  ·  長按 OK：比賽資訊  ·  OK：比賽資訊 · 按住 OK：觀看 · ◀ ▶ 瀏覽行</string>
     <string name="iptv_sports_hub_live_autoplay">OK：全螢幕觀看  ·  長按 OK：比賽資訊</string>
+    <string name="iptv_sports_plain_rows">簡潔賽事列表</string>
+    <string name="iptv_sports_plain_rows_hint">只顯示名稱和比分，不顯示圖片</string>
+    <string name="iptv_sports_jump_cards">在卡片間跳轉</string>
+    <string name="iptv_sports_jump_cards_hint">直接切換選取項目，無滑動動畫</string>
 </resources>

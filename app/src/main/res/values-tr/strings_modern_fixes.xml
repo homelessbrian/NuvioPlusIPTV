@@ -94,4 +94,6 @@
     <string name="mui_disp_half_hour_slots">%1$d × 30 dk</string>
     <string name="mui_disp_two_line_program_titles">İki satırlı program adları</string>
     <string name="mui_disp_two_line_program_titles_note">Rehberde yayın saatleri gizlendiğinde uzun adları iki satırda göster.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Canlı izle  ·  OK tuşunu basılı tut: Kanallar ve bilgiler  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">%1$d kanalınızda  ·  OK tuşunu basılı tut: Kanallar ve bilgiler</string>
 </resources>
