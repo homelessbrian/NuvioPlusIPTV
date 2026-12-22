@@ -140,7 +140,8 @@ fun HomeVodRowsHost(
                 if (saved.open(metaId)) return@open true
                 if (VodHomeIds.uidOf(metaId) == null) return@open false
                 // Continue Watching On Demand: straight back to where you left off.
-                vod.continueTarget(metaId)?.let { (_, at) ->
+                if (VodHomeIds.isContinue(metaId)) {
+                    val at = vod.continueTarget(metaId)?.second ?: return@open true
                     if (!opening) {
                         opening = true
                         scope.launch {
@@ -149,10 +150,13 @@ fun HomeVodRowsHost(
                                 val current = vod.resolveHomeItem(metaId) ?: return@launch
                                 val played = com.nuvio.tv.livetv.ondemand.OnDemandPlay.resolve(context, current.uid, at.season, at.episode, preferDownload = true)
                                 if (!vod.homeReadStampCurrent(stamp)) return@launch
+                                val latest = vod.continueTarget(metaId)?.second ?: return@launch
+                                if (latest.videoId != at.videoId || latest.season != at.season || latest.episode != at.episode) return@launch
                                 if (played != null) {
                                     onPlay(
                                         played.url, played.title, if (current.kind == VodKind.SERIES) "series" else "movie",
-                                        at.poster ?: played.poster, at.contentId, at.name, at.season, at.episode, at.episodeTitle
+                                        latest.poster ?: played.poster, latest.contentId, latest.name,
+                                        latest.season, latest.episode, latest.episodeTitle
                                     )
                                 } else {
                                     // Gone from the provider, or its link couldn't be made: its details instead.

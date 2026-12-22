@@ -1577,7 +1577,7 @@ class OnDemandViewModel @Inject constructor(
         // Titles whose lookups couldn't run (paused after your addons kept failing): once more
         // after the pause, then the provider's own picture is saved for the rest.
         if (retryLater.getAndSet(false)) scheduleRetry(queue, publish)
-        savePictures(queue)
+        savePictures(queue, publish)
     }
 
     private val retryLater = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -1632,7 +1632,7 @@ class OnDemandViewModel @Inject constructor(
      * picture servers are slow and often tell apps not to keep a copy, so a card showed it once
      * and went grey when it was drawn again.
      */
-    private suspend fun savePictures(queue: List<VodItem>) {
+    private suspend fun savePictures(queue: List<VodItem>, publish: suspend () -> Unit = ::updateHomeRows) {
         val need = queue.filter { posters[it.uid] == null && homeMatched[it.uid] == null && icons[it.uid] == null && !it.icon.isNullOrBlank() }
         if (need.isEmpty()) return
         val got = java.util.concurrent.atomic.AtomicInteger()
@@ -1644,7 +1644,7 @@ class OnDemandViewModel @Inject constructor(
                 got.incrementAndGet()
             }
         }
-        if (got.get() > 0) updateHomeRows()
+        if (got.get() > 0) publish()
     }
 
     fun stopSeeAll() { seeAllJob?.cancel() }
@@ -1722,6 +1722,10 @@ class OnDemandViewModel @Inject constructor(
     data class HomeScreenRowSpec(val rowId: String, val source: String, val limit: Int, val name: String, val wide: Boolean = false) {
         internal val isContinue get() = source == HomeLiveRow.VOD_CONTINUE
     }
+    private data class HomeContinueUpdate(
+        val pages: Map<HomeScreenRowSpec, List<VodItem>>,
+        val targets: Map<String, WatchProgress>
+    )
 
     @Volatile private var homeRowSpecs: List<HomeScreenRowSpec> = emptyList()
     @Volatile private var homeScreenRowsActive = false
@@ -1742,6 +1746,9 @@ class OnDemandViewModel @Inject constructor(
     val catalogVersion: StateFlow<Int> = repository.version
 
     private fun homeRowKey(rowId: String) = "homerow:$rowId"
+
+    private fun homeScreenStampCurrent(stamp: HomeReadStamp) =
+        stamp.rows == homeRowsGeneration && stamp.catalog == repository.version.value
 
     /**
      * Loads Home's On Demand rows: each one's first titles (a group, or the newest movies or
@@ -1810,11 +1817,8 @@ class OnDemandViewModel @Inject constructor(
     private fun watchHomeContinueRows() {
         homeContinueJob?.cancel()
         val specs = homeRowSpecs.filter { it.isContinue }
-        if (specs.isEmpty()) {
-            continueAt = emptyMap()
-            return
-        }
-        val revision = repository.version.value
+        if (specs.isEmpty()) return
+        val stamp = homeReadStamp()
         homeContinueJob = viewModelScope.launch {
             watchProgressRepository.allProgress
                 .map { progress -> progress.filter { VodHomeIds.uidOf(it.contentId) != null } }
@@ -1832,25 +1836,25 @@ class OnDemandViewModel @Inject constructor(
                     for ((spec, page) in pages) {
                         primePosters(page, withDetails = homeRowKey(spec.rowId) in workingRows)
                     }
-                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                    if (revision != repository.version.value) return@collectLatest
-                    for ((spec, page) in pages) {
-                        setHomeItems(homeRowKey(spec.rowId), page)
-                        homeRowKinds[spec.rowId] = page.firstOrNull()?.kind ?: VodKind.MOVIE
+                    val targets = started.associate { (item, at) -> item.uid to at }
+                    val update = HomeContinueUpdate(pages, targets)
+                    publishHomeScreenRows(trim = false, affectedUids = targets.keys, continueUpdate = update, stamp = stamp)
+                    if (!homeScreenStampCurrent(stamp)) return@collectLatest
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { trimHomeWorkingSet() }
+                    val queue = homeWorkingItems().filter { it.uid in targets }
+                    val publish = suspend {
+                        publishHomeScreenRows(affectedUids = targets.keys, stamp = stamp)
                     }
-                    continueAt = started.associate { (item, at) -> item.uid to at }
-                    publishHomeScreenRows(continueOnly = true)
-                    val queue = homeWorkingItems().filter { it.uid in continueAt }
-                    enrichAll(queue.filter { posters[it.uid] == null } + queue.filter { posters[it.uid] != null }) {
-                        publishHomeScreenRows(continueOnly = true)
-                    }
-                    warmHomeScreenRowDetails(specs, continueOnly = true)
+                    enrichAll(queue.filter { posters[it.uid] == null } + queue.filter { posters[it.uid] != null }, publish)
+                    warmHomeScreenRowDetails(specs, publish)
                 }
         }
     }
 
     /** Warm backdrop and logo for the first titles so Home can show them as focus moves. */
-    private suspend fun warmHomeScreenRowDetails(specs: List<HomeScreenRowSpec>, continueOnly: Boolean = false) {
+    private suspend fun warmHomeScreenRowDetails(
+        specs: List<HomeScreenRowSpec>, publish: suspend () -> Unit = { publishHomeScreenRows() }
+    ) {
         var detailed = 0
         for (spec in specs) {
             for (item in homeItems[homeRowKey(spec.rowId)].orEmpty().take(HOME_ROW_DETAILS)) {
@@ -1858,10 +1862,10 @@ class OnDemandViewModel @Inject constructor(
                 if (!homeHits.containsKey(item.uid) || item.uid in homeDetailed) continue
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitIdle()
                 fetchDetails(item.uid)
-                if (++detailed % 4 == 0) publishHomeScreenRows(continueOnly = continueOnly)
+                if (++detailed % 4 == 0) publish()
             }
         }
-        if (detailed > 0) publishHomeScreenRows(continueOnly = continueOnly)
+        if (detailed > 0) publish()
     }
 
     /** Release optional Home detail ownership while its navigation entry is retained. */
@@ -1964,15 +1968,28 @@ class OnDemandViewModel @Inject constructor(
         }
     }
 
-    private suspend fun publishHomeScreenRows(trim: Boolean = true, continueOnly: Boolean = false) = homeScreenPublishMutex.withLock {
+    private suspend fun publishHomeScreenRows(
+        trim: Boolean = true,
+        affectedUids: Set<String>? = null,
+        continueUpdate: HomeContinueUpdate? = null,
+        stamp: HomeReadStamp? = null
+    ) = homeScreenPublishMutex.withLock {
+        if (stamp != null && !homeScreenStampCurrent(stamp)) return@withLock
         if (trim) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { trimHomeWorkingSet() }
-        val specs = if (continueOnly) homeRowSpecs.filter { it.isContinue } else homeRowSpecs
+        val specs = if (affectedUids == null) homeRowSpecs else homeRowSpecs.filter { spec ->
+            spec in continueUpdate?.pages.orEmpty() ||
+                (homeItems[homeRowKey(spec.rowId)] as? VodHomeItems)?.let { row ->
+                    affectedUids.any(row::containsUid)
+                } == true
+        }
+        val refreshedShells = affectedUids?.filter { it in discardedHomeShells }.orEmpty()
         val previous = _homeScreenRows.value
         val reuseShell = homeScreenPosterPattern == posterPattern
         val rows = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             specs.mapNotNull { spec ->
-                val items = homeItems[homeRowKey(spec.rowId)].orEmpty()
-                val kind = homeRowKinds[spec.rowId]
+                val replacement = continueUpdate?.pages?.get(spec)
+                val items = replacement ?: homeItems[homeRowKey(spec.rowId)].orEmpty()
+                val kind = replacement?.firstOrNull()?.kind ?: homeRowKinds[spec.rowId]
                 if (items.isEmpty() || kind == null) return@mapNotNull null
                 spec.rowId to VodHomeIds.row(
                     uid = "home:${spec.rowId}",
@@ -1988,9 +2005,21 @@ class OnDemandViewModel @Inject constructor(
                 ).let { it.copy(supportsSkip = it.hasMore) }
             }.toMap()
         }
-        if (continueOnly) {
+        // Keep the old cards and their resume targets together while the replacement renders.
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (stamp != null && !homeScreenStampCurrent(stamp)) return@withLock
+        if (continueUpdate != null) {
+            for ((spec, page) in continueUpdate.pages) {
+                setHomeItems(homeRowKey(spec.rowId), page)
+                homeRowKinds[spec.rowId] = page.firstOrNull()?.kind ?: VodKind.MOVIE
+            }
+            continueAt = continueUpdate.targets
+        }
+        if (affectedUids != null) {
             _homeScreenRows.value = previous - specs.map { it.rowId }.toSet() + rows
+            discardedHomeShells.removeAll(refreshedShells)
         } else {
+            if (specs.none { it.isContinue }) continueAt = emptyMap()
             _homeScreenRows.value = rows
             homeScreenPosterPattern = posterPattern
         }

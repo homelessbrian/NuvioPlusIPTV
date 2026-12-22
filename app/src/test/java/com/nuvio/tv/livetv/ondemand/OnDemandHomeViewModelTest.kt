@@ -54,6 +54,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Exercise the actual ViewModel; only storage/network dependencies are replaced. */
@@ -449,6 +451,95 @@ class OnDemandHomeViewModelTest {
         assertEquals(60, resumed.getValue("group").items.size)
         assertNull(model.continueTarget(VodHomeIds.continueMetaId(watched.uid)))
         assertEquals(listOf(0, 30), offsets.toList())
+    }
+
+    @Test fun `published Continue cards keep their resume target while replacement cards are built`() = runBlocking {
+        val group = category(VodKind.MOVIE, "movies")
+        val first = item(group, "first")
+        val next = item(group, "next")
+        val fixture = fixture(listOf(group))
+        coEvery { fixture.repository.itemByUid(first.uid) } returns first
+        coEvery { fixture.repository.itemByUid(next.uid) } returns next
+        fixture.progress.value = listOf(watchProgress(first))
+        val firstCard = VodHomeIds.continueMetaId(first.uid)
+        val nextCard = VodHomeIds.continueMetaId(next.uid)
+        val buildingNextCard = CompletableDeferred<Unit>()
+        val releaseBuild = CountDownLatch(1)
+        mockkObject(VodHomeIds)
+        every { VodHomeIds.row("home:continue", any(), any(), any(), any(), any(), any()) } answers {
+            if (arg<List<MetaPreview>>(3).singleOrNull()?.id == nextCard) {
+                buildingNextCard.complete(Unit)
+                check(releaseBuild.await(5, TimeUnit.SECONDS))
+            }
+            callOriginal()
+        }
+        val model = onMain { fixture.model() }
+        try {
+            onMain {
+                model.loadHomeScreenRows(
+                    listOf(OnDemandViewModel.HomeScreenRowSpec("continue", HomeLiveRow.VOD_CONTINUE, 0, "Continue Watching"))
+                )
+            }
+            withTimeout(5_000) { model.homeScreenRows.first { it["continue"]?.items?.singleOrNull()?.id == firstCard } }
+
+            fixture.progress.value = listOf(watchProgress(next))
+            withTimeout(5_000) { buildingNextCard.await() }
+            assertEquals(firstCard, model.homeScreenRows.value.getValue("continue").items.single().id)
+            assertEquals(first.uid, onMain { model.continueTarget(firstCard)?.first?.uid })
+            assertNull(onMain { model.continueTarget(nextCard) })
+
+            releaseBuild.countDown()
+            withTimeout(5_000) { model.homeScreenRows.first { it["continue"]?.items?.singleOrNull()?.id == nextCard } }
+            assertEquals(next.uid, onMain { model.continueTarget(nextCard)?.first?.uid })
+            assertNull(onMain { model.continueTarget(firstCard) })
+        } finally {
+            releaseBuild.countDown()
+            model.viewModelScope.coroutineContext[Job]!!.cancelAndJoin()
+            unmockkObject(VodHomeIds)
+        }
+    }
+
+    @Test fun `a poster found during Continue refresh also updates the same catalog card`() = runBlocking {
+        val group = category(VodKind.MOVIE, "pictures")
+        val movie = item(group, "picture").copy(icon = "https://fixture.invalid/picture.png")
+        val fixture = fixture(listOf(group))
+        val groupReads = AtomicInteger()
+        coEvery { fixture.repository.items(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } coAnswers {
+            if (secondArg<VodCategory?>() != group) return@coAnswers emptyList()
+            groupReads.incrementAndGet()
+            listOf(movie)
+        }
+        coEvery { fixture.repository.itemByUid(movie.uid) } returns movie
+        val path = java.util.concurrent.atomic.AtomicReference("file:///fixture/original")
+        val initialPictureReads = AtomicInteger()
+        val initialEnrichment = CompletableDeferred<Unit>()
+        mockkObject(VodPictures)
+        every { VodPictures.tidy(any()) } just Runs
+        coEvery { VodPictures.saved(any(), movie.icon!!) } coAnswers {
+            val saved = path.get()
+            if (initialPictureReads.incrementAndGet() == 2) initialEnrichment.complete(Unit)
+            saved
+        }
+        val model = onMain { fixture.model() }
+        try {
+            onMain {
+                model.loadHomeScreenRows(listOf(
+                    OnDemandViewModel.HomeScreenRowSpec("group", "group:${group.uid}", 0, "Movies"),
+                    OnDemandViewModel.HomeScreenRowSpec("continue", HomeLiveRow.VOD_CONTINUE, 0, "Continue Watching"),
+                ))
+            }
+            withTimeout(5_000) { model.homeScreenRows.first { it["group"]?.items?.singleOrNull()?.poster == path.get() } }
+            withTimeout(5_000) { initialEnrichment.await() }
+            path.set("file:///fixture/updated")
+            fixture.progress.value = listOf(watchProgress(movie))
+
+            val rows = withTimeout(5_000) { model.homeScreenRows.first { it["continue"]?.items?.singleOrNull()?.poster == path.get() } }
+            assertEquals(path.get(), rows.getValue("group").items.single().poster)
+            assertEquals(1, groupReads.get())
+        } finally {
+            model.viewModelScope.coroutineContext[Job]!!.cancelAndJoin()
+            unmockkObject(VodPictures)
+        }
     }
 
     @Test fun `provider artwork falls back after quota loss and recovers even after icon bookkeeping eviction`(): Unit = runBlocking {
