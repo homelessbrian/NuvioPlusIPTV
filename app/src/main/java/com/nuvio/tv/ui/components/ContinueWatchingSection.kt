@@ -81,6 +81,7 @@ import coil3.request.transformations
 import coil3.request.crossfade
 import kotlin.math.roundToInt
 import java.util.concurrent.TimeUnit
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.recompositionHighlighter
 import com.nuvio.tv.ui.util.localizeEpisodeTitle
 import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
@@ -177,7 +178,7 @@ fun ContinueWatchingSection(
             for (attempt in 0 until 3) {
                 withFrameNanos { }
                 val requester = focusRequesters[focusedItemIndex] ?: continue
-                focused = runCatching { requester.requestFocus() }.isSuccess
+                focused = requester.tryRequestFocus()
                 if (focused) break
             }
             if (focused) {
@@ -344,7 +345,7 @@ fun ContinueWatchingSection(
                 var focused = false
                 for (attempt in 0 until 3) {
                     withFrameNanos { }
-                    focused = runCatching { requester.requestFocus() }.isSuccess
+                    focused = requester.tryRequestFocus()
                     if (focused) break
                 }
                 if (focused) {

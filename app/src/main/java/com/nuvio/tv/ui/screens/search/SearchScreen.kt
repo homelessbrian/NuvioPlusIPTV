@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.search
 
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.screens.home.HeroBackdropState
@@ -746,9 +747,9 @@ fun SearchScreen(
                         // Live TV fork: to the first section in the set order (Live TV or On Demand
                         // when they come first; otherwise the addon rows, as usual).
                         val firstEntry = presentSections.firstOrNull()?.let { sectionEntry(it) }
-                        if (muiSearch != null && runCatching { muiTabsFocus.requestFocus() }.isSuccess) {
+                        if (muiSearch != null && muiTabsFocus.tryRequestFocus()) {
                             focusResults = false
-                        } else if (firstEntry != null && runCatching { firstEntry.requestFocus() }.isSuccess) {
+                        } else if (firstEntry != null && firstEntry.tryRequestFocus()) {
                             focusResults = false
                         } else {
                             focusResults = true

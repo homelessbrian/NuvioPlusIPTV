@@ -67,6 +67,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import java.util.Locale
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 /**
  * Pick Your Teams: sport on the left, its leagues across the top, the teams below. OK follows
@@ -478,7 +479,7 @@ private fun FollowingBar(follows: SportsFollows, viewModel: SportsViewModel, fir
         val at = refocus ?: return@LaunchedEffect
         delay(60)
         val target = entries.getOrNull(at) ?: entries.getOrNull(at - 1)
-        val ok = target != null && runCatching { req(target.key).requestFocus() }.isSuccess
+        val ok = target != null && req(target.key).tryRequestFocus()
         if (!ok) runCatching { fallback.requestFocus() }
         refocus = null
     }

@@ -50,6 +50,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.keepLtr
 import com.nuvio.tv.ui.util.languageCodeToName
 
@@ -87,7 +88,7 @@ fun StreamInfoOverlay(
                 else -> false
             }
             if (!isDirection || hudFocused || !hudButtonShown) return@onPreviewKeyEvent false
-            runCatching { hudFocusRequester.requestFocus() }.isSuccess
+            hudFocusRequester.tryRequestFocus()
         },
         dismissOnCenter = !hudButtonShown,
         contentPadding = PaddingValues(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, top = 36.dp, bottom = 36.dp)

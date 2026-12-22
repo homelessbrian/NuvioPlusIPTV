@@ -107,6 +107,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 private enum class CalTab { UPCOMING, RECENT, AIRING, FOLLOWING, HIDDEN }
 private enum class CalKind { ALL, SHOWS, MOVIES, SPORTS, ON_TV }
@@ -347,8 +348,8 @@ fun CalendarScreen(
                 delay(150)
                 if (sidebarOpenNow) return@launch
                 if (screenFocused) return@repeat
-                if (neighbour != null && runCatching { cardFocuses.requester(neighbour).requestFocus() }.isSuccess) return@launch
-                if (runCatching { firstItem.requestFocus() }.isFailure) runCatching { tabFocus.requestFocus() }
+                if (neighbour != null && cardFocuses.requester(neighbour).tryRequestFocus()) return@launch
+                if (!firstItem.tryRequestFocus()) runCatching { tabFocus.requestFocus() }
                 return@launch
             }
         }
@@ -808,7 +809,7 @@ fun CalendarScreen(
                 }
                 atHome = true
             }
-            if (runCatching { firstItem.requestFocus() }.isFailure) runCatching { tabFocus.requestFocus() }
+            if (!firstItem.tryRequestFocus()) runCatching { tabFocus.requestFocus() }
         }
 
         // OK on an episode in your guide: its Live TV options.

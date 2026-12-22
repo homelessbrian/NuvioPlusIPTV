@@ -44,6 +44,7 @@ import com.nuvio.vpn.android.DocumentPicker
 import com.nuvio.vpn.android.VpnSettingsController
 import kotlinx.coroutines.delay
 import com.nuvio.vpn.android.R as VpnR
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 private sealed interface VpnDialog {
     data object Mode : VpnDialog
@@ -119,7 +120,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
             returnFocus = null
             // Give the dialog a moment to leave, then go back to the row it came from.
             delay(60)
-            if (runCatching { target.requestFocus() }.isFailure) runCatching { topRequester.requestFocus() }
+            if (!target.tryRequestFocus()) runCatching { topRequester.requestFocus() }
         }
     }
     val askCredentialsFor = state?.askCredentialsFor
