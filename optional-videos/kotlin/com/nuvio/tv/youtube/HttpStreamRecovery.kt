@@ -52,8 +52,10 @@ internal class HttpStreamRecovery(
         val status = error.mediaHttpStatus() ?: return false
         val position = positionMs.coerceAtLeast(0L)
         // HTTP 403/410 can mean stale playback URLs. A new manifest may also fix a stale byte range.
-        // Never retry login errors, throttling, or failures before playback has progressed.
-        val retry = eligible && !used && position > 0 && status in setOf(403, 410, 416)
+        // A signed URL can already be expired at the first request. Retry transient
+        // gateway errors once too. Authentication, missing content and throttling stay terminal.
+        val retry = eligible && !used &&
+            (status in setOf(403, 410, 502, 503, 504) || (status == 416 && position > 0))
         val prefix = "$section: HTTP $status at ${position}ms"
         report(if (retry) "$prefix, refreshing stream once" else "$prefix, no automatic refresh")
         if (!retry) return false
