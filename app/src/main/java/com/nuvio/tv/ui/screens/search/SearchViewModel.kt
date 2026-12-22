@@ -1105,6 +1105,8 @@ class SearchViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         discoverLoading = true,
+                        discoverLoadingMore = false,
+                        discoverMoreFailed = false,
                         discoverResults = emptyList(),
                         pendingDiscoverResults = emptyList(),
                         discoverNextSkip = 0,
@@ -1112,7 +1114,7 @@ class SearchViewModel @Inject constructor(
                     )
                 }
             } else {
-                _uiState.update { it.copy(discoverLoadingMore = true) }
+                _uiState.update { it.copy(discoverLoadingMore = true, discoverMoreFailed = false) }
             }
 
             val skip = if (reset) 0 else state.discoverNextSkip
@@ -1187,7 +1189,8 @@ class SearchViewModel @Inject constructor(
                             it.copy(
                                 discoverLoading = false,
                                 discoverLoadingMore = false,
-                                discoverHasMore = false
+                                discoverHasMore = !reset,
+                                discoverMoreFailed = !reset
                             )
                         }
                     }
