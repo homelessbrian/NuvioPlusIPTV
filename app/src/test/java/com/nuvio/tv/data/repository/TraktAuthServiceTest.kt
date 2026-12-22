@@ -11,6 +11,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import retrofit2.Response
 
@@ -33,6 +34,7 @@ class TraktAuthServiceTest {
             traktAuthDataStore = traktAuthDataStore,
             authSessionNoticeDataStore = authSessionNoticeDataStore
         )
+        assumeTrue("This build has no Trakt keys (local.properties)", service.hasRequiredCredentials())
 
         assertFalse(service.refreshTokenIfNeeded(force = true))
         assertFalse(service.refreshTokenIfNeeded(force = true))
@@ -58,6 +60,7 @@ class TraktAuthServiceTest {
             traktAuthDataStore = traktAuthDataStore,
             authSessionNoticeDataStore = authSessionNoticeDataStore
         )
+        assumeTrue("This build has no Trakt keys (local.properties)", service.hasRequiredCredentials())
 
         assertFalse(service.refreshTokenIfNeeded(force = true))
         assertFalse(service.refreshTokenIfNeeded(force = true))

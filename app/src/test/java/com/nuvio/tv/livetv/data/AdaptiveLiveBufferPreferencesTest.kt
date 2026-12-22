@@ -4,6 +4,7 @@ import android.content.Context
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.UserProfile
 import com.nuvio.tv.livetv.sync.PlaybackSettingsBackup
+import com.nuvio.tv.settings.sharing.SharingPolicy
 import com.nuvio.vpn.android.VpnBackup
 import io.mockk.Runs
 import io.mockk.every
@@ -32,6 +33,7 @@ class AdaptiveLiveBufferPreferencesTest {
         val context = mockk<Context>(relaxed = true) {
             every { applicationContext } returns this
             every { filesDir } returns directory
+            every { getExternalFilesDir(any()) } returns directory
         }
         val profileManager = mockk<ProfileManager> {
             every { activeProfileId } returns MutableStateFlow(1)
@@ -42,12 +44,14 @@ class AdaptiveLiveBufferPreferencesTest {
         }
         preferences = LiveTvPreferences(context, profileManager, mockk(relaxed = true), playbackBackup,
             mockk(relaxed = true), mockk(relaxed = true), sharingNative = io.mockk.mockk(relaxed = true))
+        SharingPolicy.install(null) { true }
         mockkStatic(VpnBackup::class)
         every { VpnBackup.prepareExport(any<Context>(), null) } returns "{\"version\":1,\"profiles\":[]}"
         every { VpnBackup.restoreSetup(any<Context>(), any<String>()) } just Runs
     }
 
     @After fun tearDown() {
+        SharingPolicy.install(null) { true }
         unmockkStatic(VpnBackup::class)
         directory.deleteRecursively()
     }

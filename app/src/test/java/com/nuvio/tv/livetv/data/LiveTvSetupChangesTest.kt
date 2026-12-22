@@ -22,6 +22,7 @@ import com.nuvio.tv.remote.RemoteControlCodec
 import com.nuvio.tv.remote.RemoteExtraButton
 import com.nuvio.tv.remote.RemotePress
 import com.nuvio.tv.remote.RemoteScreen
+import com.nuvio.tv.settings.sharing.SharingPolicy
 import com.nuvio.vpn.android.VpnBackup
 import com.nuvio.vpn.android.VpnPlaybackProtection
 import io.mockk.every
@@ -29,9 +30,11 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,11 +69,13 @@ class LiveTvSetupChangesTest {
         val context = mockk<Context>(relaxed = true) {
             every { applicationContext } returns this
             every { filesDir } returns directory
+            every { getExternalFilesDir(any()) } returns directory
         }
         val profileManager = mockk<ProfileManager> {
             every { activeProfileId } returns MutableStateFlow(1)
             every { profiles } returns MutableStateFlow(listOf(UserProfile(1, "Primary", "#1E88E5"), UserProfile(2, "Second", "#43A047")))
         }
+        SharingPolicy.install(null) { true }
         mockkStatic(VpnBackup::class, VpnPlaybackProtection::class)
         every { VpnBackup.prepareExport(any<Context>(), null) } answers { exports.incrementAndGet(); vpnSetup }
         every { VpnBackup.prepareExport(any<Context>(), any<String>()) } answers { exports.incrementAndGet(); vpnSetup }
@@ -90,8 +95,15 @@ class LiveTvSetupChangesTest {
         val deviceField = LiveTvPreferences::class.java.getDeclaredField("deviceStore").apply { isAccessible = true }
         @Suppress("UNCHECKED_CAST")
         val deviceStore = deviceField.get(preferences) as DataStore<Preferences>
-        // Finish the constructor's one-time migration before assertions start observing changes.
-        withTimeout(5_000) { deviceStore.data.first { it[booleanPreferencesKey("group_playlist_turned_on_once")] == true } }
+        // Finish the constructor's one-time migration before assertions start observing changes. Each look
+        // is a read of its own: a flow that starts during the write can miss it, and wait for ever.
+        withTimeout(5_000) {
+            while (true) {
+                val stored = try { deviceStore.data.first() } catch (_: IOException) { null }
+                if (stored?.get(booleanPreferencesKey("group_playlist_turned_on_once")) == true) break
+                delay(20)
+            }
+        }
         Unit
     }
 
@@ -107,15 +119,29 @@ class LiveTvSetupChangesTest {
             var initial = true
             preferences.changes.collect {
                 if (initial) { initial = false; ready.complete(Unit) }
-                else snapshots.send(preferences.exportForSync())
+                else snapshots.send(exportWhenSettled())
             }
         }
         try {
             withTimeout(5_000) { ready.await(); while (listeners.isEmpty()) delay(1) }
+            // The store is only being listened to a moment after that; an edit right now could be missed.
+            delay(100)
             exports.set(0)
             block(snapshots)
         } finally { job.cancelAndJoin(); snapshots.close() }
         assertTrue(listeners.isEmpty())
+    }
+
+    /** Like the sync service, waits out a restore that is still being written. */
+    private suspend fun exportWhenSettled(): JSONObject {
+        while (true) {
+            try {
+                return preferences.exportForSync()
+            } catch (busy: IllegalStateException) {
+                if (busy is CancellationException) throw busy
+                delay(5)
+            }
+        }
     }
 
     private suspend fun Channel<JSONObject>.next(): JSONObject = withTimeout(5_000) { receive() }

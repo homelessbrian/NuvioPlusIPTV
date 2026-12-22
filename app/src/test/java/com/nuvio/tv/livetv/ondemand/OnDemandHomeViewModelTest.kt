@@ -2,6 +2,7 @@ package com.nuvio.tv.livetv.ondemand
 
 import android.app.Application
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.applicationWithTexts
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.local.WatchedSeriesStateHolder
@@ -48,7 +49,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
@@ -557,7 +557,7 @@ class OnDemandHomeViewModelTest {
         val metadata = mockk<MetaRepository>()
         return Fixture(repository, metadata, revision, prefs, settingsFlow, userFlow) {
             OnDemandViewModel(repository, prefs, mockk(relaxed = true), mockk(), mockk(), metadata, mockk(), progress, watched,
-                RuntimeEnvironment.getApplication(), layout, matchFixes, mockk<TidyViewSource>(relaxed = true) { every { updates } returns MutableStateFlow(0) }).also { models += it }
+                applicationWithTexts(), layout, matchFixes, mockk<TidyViewSource>(relaxed = true) { every { updates } returns MutableStateFlow(0) }).also { models += it }
         }
     }
 
