@@ -340,8 +340,8 @@ fun MultiviewScreen(
                 else -> Unit
             }
         }
+        // The observer receives ON_RESUME as soon as it joins an already resumed owner.
         lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) foreground()
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             session.release()
