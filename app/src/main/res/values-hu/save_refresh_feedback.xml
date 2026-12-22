@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">A profil mentve az eszközön. A felhőszinkronizálás sikertelen. Ellenőrizze a kapcsolatot, és mentse újra.</string>
+    <string name="profile_update_failed">A profil mentése sikertelen. Próbálja újra.</string>
+    <string name="iptv_rec_schedule_save_failed">A felvételi ütemezés mentése sikertelen. Ellenőrizze a tárhelyet, és próbálja újra.</string>
+    <string name="iptv_rec_schedule_saving">Felvételi ütemezés mentése…</string>
+    <string name="trakt_library_refresh_failed">A Trakt-könyvtár frissítése sikertelen. Próbálja újra.</string>
+</resources>

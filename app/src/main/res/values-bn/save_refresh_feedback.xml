@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">এই ডিভাইসে প্রোফাইল সেভ হয়েছে। ক্লাউড সিঙ্ক ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার সেভ করুন।</string>
+    <string name="profile_update_failed">প্রোফাইল সেভ করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="iptv_rec_schedule_save_failed">রেকর্ডিংয়ের সময়সূচি সেভ করা যায়নি। স্টোরেজ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="iptv_rec_schedule_saving">রেকর্ডিংয়ের সময়সূচি সেভ হচ্ছে…</string>
+    <string name="trakt_library_refresh_failed">Trakt লাইব্রেরি আপডেট করা যায়নি। আবার চেষ্টা করুন।</string>
+</resources>

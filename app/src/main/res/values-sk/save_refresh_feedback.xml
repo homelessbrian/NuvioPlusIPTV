@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profil je uložený v zariadení. Synchronizácia s cloudom zlyhala. Skontrolujte pripojenie a uložte profil znova.</string>
+    <string name="profile_update_failed">Profil sa nepodarilo uložiť. Skúste to znova.</string>
+    <string name="iptv_rec_schedule_save_failed">Plán nahrávania sa nepodarilo uložiť. Skontrolujte úložisko a skúste to znova.</string>
+    <string name="iptv_rec_schedule_saving">Ukladá sa plán nahrávania…</string>
+    <string name="trakt_library_refresh_failed">Knižnicu Trakt sa nepodarilo aktualizovať. Skúste to znova.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profil salvat pe acest dispozitiv. Sincronizarea cu cloudul a eșuat. Verifică conexiunea și salvează din nou.</string>
+    <string name="profile_update_failed">Profilul nu a putut fi salvat. Încearcă din nou.</string>
+    <string name="iptv_rec_schedule_save_failed">Programul înregistrărilor nu a putut fi salvat. Verifică spațiul de stocare și încearcă din nou.</string>
+    <string name="iptv_rec_schedule_saving">Se salvează programul înregistrărilor…</string>
+    <string name="trakt_library_refresh_failed">Biblioteca Trakt nu a putut fi actualizată. Încearcă din nou.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profil bu cihaza kaydedildi. Bulut eşitlemesi başarısız oldu. Bağlantıyı kontrol edip tekrar kaydedin.</string>
+    <string name="profile_update_failed">Profil kaydedilemedi. Tekrar deneyin.</string>
+    <string name="iptv_rec_schedule_save_failed">Kayıt planı kaydedilemedi. Depolama alanını kontrol edip tekrar deneyin.</string>
+    <string name="iptv_rec_schedule_saving">Kayıt planı kaydediliyor…</string>
+    <string name="trakt_library_refresh_failed">Trakt kitaplığı yenilenemedi. Tekrar deneyin.</string>
+</resources>

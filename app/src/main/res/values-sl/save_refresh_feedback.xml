@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profil je shranjen v napravi. Sinhronizacija z oblakom ni uspela. Preverite povezavo in znova shranite.</string>
+    <string name="profile_update_failed">Profila ni bilo mogoče shraniti. Poskusite znova.</string>
+    <string name="iptv_rec_schedule_save_failed">Urnika snemanja ni bilo mogoče shraniti. Preverite prostor za shranjevanje in poskusite znova.</string>
+    <string name="iptv_rec_schedule_saving">Shranjevanje urnika snemanja…</string>
+    <string name="trakt_library_refresh_failed">Knjižnice Trakt ni bilo mogoče osvežiti. Poskusite znova.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profilen har sparats på enheten. Molnsynkroniseringen misslyckades. Kontrollera anslutningen och spara igen.</string>
+    <string name="profile_update_failed">Det gick inte att spara profilen. Försök igen.</string>
+    <string name="iptv_rec_schedule_save_failed">Det gick inte att spara inspelningsschemat. Kontrollera lagringsutrymmet och försök igen.</string>
+    <string name="iptv_rec_schedule_saving">Sparar inspelningsschemat…</string>
+    <string name="trakt_library_refresh_failed">Det gick inte att uppdatera Trakt-biblioteket. Försök igen.</string>
+</resources>

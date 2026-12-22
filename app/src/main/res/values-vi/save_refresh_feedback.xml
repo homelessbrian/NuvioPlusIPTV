@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Đã lưu hồ sơ trên thiết bị này. Đồng bộ với đám mây thất bại. Kiểm tra kết nối rồi lưu lại.</string>
+    <string name="profile_update_failed">Không thể lưu hồ sơ. Hãy thử lại.</string>
+    <string name="iptv_rec_schedule_save_failed">Không thể lưu lịch ghi hình. Kiểm tra bộ nhớ rồi thử lại.</string>
+    <string name="iptv_rec_schedule_saving">Đang lưu lịch ghi hình…</string>
+    <string name="trakt_library_refresh_failed">Không thể cập nhật thư viện Trakt. Hãy thử lại.</string>
+</resources>

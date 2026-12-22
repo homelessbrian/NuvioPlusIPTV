@@ -17,6 +17,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Rewind Anytime
 
 ## Recordings
+- New recording schedules are saved before they are activated. Check that a scheduled recording survives an app restart and that a failed save shows a warning.
 
 ## Sports
 - Open team selection or rearrange sports from Settings. Press Back and check that the highlight returns to the setting you opened.
@@ -26,6 +27,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - My Sports: "Live and today" now shows only games that are live or start today, and is hidden when there are none. The row under it is now "Upcoming" and starts with the next days, so a game no longer shows in both rows. Please check both rows on a day with games and on a day without.
 
 ## Other
+- A failed manual Trakt library refresh now shows an error and keeps cached items.
+- Profile edits now distinguish between a failed save and a successful local save with a cloud sync error.
 - Music keeps previously loaded library sections when a refresh fails. Check pause and resume while a song is buffering.
 - Add the same song twice, shuffle, remove one copy and turn shuffle off. Check that the other copy stays in the queue. Closing Now Playing should also stop a pending album or artist page from opening.
 - NuTube ignores late details from the previous video. If every download exceeds your saved quality limit, choose a size manually.

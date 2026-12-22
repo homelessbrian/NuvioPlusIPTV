@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profil tersimpan di perangkat ini. Sinkronisasi ke cloud gagal. Periksa koneksi lalu simpan lagi.</string>
+    <string name="profile_update_failed">Profil gagal disimpan. Coba lagi.</string>
+    <string name="iptv_rec_schedule_save_failed">Jadwal rekaman gagal disimpan. Periksa penyimpanan lalu coba lagi.</string>
+    <string name="iptv_rec_schedule_saving">Menyimpan jadwal rekaman…</string>
+    <string name="trakt_library_refresh_failed">Pustaka Trakt gagal diperbarui. Coba lagi.</string>
+</resources>
