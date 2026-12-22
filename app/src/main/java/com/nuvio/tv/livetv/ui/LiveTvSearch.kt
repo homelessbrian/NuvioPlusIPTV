@@ -176,7 +176,9 @@ private fun rememberLiveTvSearchResultsEnabled(
     }
     val searchLive = true
     val generation by viewModel.guideGeneration.collectAsStateWithLifecycle()
-    val hits by produceState(initialValue = emptyList<LiveSearchHit>(), generation, settled, ui.allVisibleChannels, programs, now, searchLive, preferredRegion) {
+    var searchRevision by remember(settled) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val candidates by produceState(initialValue = emptyList<LiveSearchHit>(), generation, settled, ui.allVisibleChannels, searchLive, preferredRegion, searchRevision) {
+        val searchNow = System.currentTimeMillis()
         val q = settled
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             if (!searchLive || q.length < 2) return@withContext emptyList()
@@ -201,13 +203,12 @@ private fun rememberLiveTvSearchResultsEnabled(
             viewModel.requestSearchChannels(ranked.take(MAX_HITS).map { it.key })
             for (c in ranked) {
                 if (out.size >= MAX_HITS) break
-                val current = programs[c.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
-                out += LiveSearchHit(c, current, matchedProgram = false)
+                out += LiveSearchHit(c, null, matchedProgram = false)
                 seen += c.key
             }
             if (out.size < MAX_HITS) {
                 val matches = viewModel.searchUpcomingGuide(q,
-                    ui.allVisibleChannels.asSequence().filter { it.key !in seen }.map { it.key }.toList(), now, UPCOMING_WINDOW_MS)
+                    ui.allVisibleChannels.asSequence().filter { it.key !in seen }.map { it.key }.toList(), searchNow, UPCOMING_WINDOW_MS)
                 for (c in ui.allVisibleChannels) {
                     if (out.size >= MAX_HITS) break
                     if (c.key in seen) continue
@@ -219,6 +220,21 @@ private fun rememberLiveTvSearchResultsEnabled(
         }
     }
 
+    LaunchedEffect(candidates) {
+        val nextEnd = candidates.asSequence().filter { it.matchedProgram }
+            .mapNotNull { it.program?.stopMs }.filter { it > System.currentTimeMillis() }.minOrNull()
+        if (nextEnd != null) {
+            delay((nextEnd - System.currentTimeMillis()).coerceAtLeast(1L))
+            searchRevision++
+        }
+    }
+    val hits = remember(candidates, programs, now) {
+        candidates.map { hit ->
+            if (hit.matchedProgram) hit else hit.copy(program = programs[hit.channel.key]?.firstOrNull {
+                now >= it.startMs && now < it.stopMs
+            })
+        }
+    }
     return LiveTvSearchResults(
         hits = hits,
         use24h = settings.use24HourClock,
