@@ -198,13 +198,7 @@ internal fun MuiGuide(
     val detailed = settings.showChannelNames && settings.detailedGuideRows
     val nameW = when {
         wDp <= 0.dp -> NAME_W
-        // Numbers and logos only: room for them plus the favourite star, catch-up mark and quality badge,
-        // so nothing at the end of the row gets cut off.
-        !settings.showChannelNames -> (30.dp +
-            (if (settings.showChannelNumbers) 56.dp else 0.dp) +
-            (if (settings.showChannelLogos) LOGO_ONLY_H * LOGO_ONLY_WIDE else 0.dp) +
-            44.dp + // star + catch-up mark
-            (if (settings.showQualityBadges) QUALITY_SLOT + 6.dp else 0.dp)).coerceAtLeast(90.dp)
+        !settings.showChannelNames -> guideWidthWithoutNames(settings)
         detailed -> (wDp * 0.34f).coerceIn(230.dp, 420.dp)
         else -> (wDp * 0.26f).coerceIn(190.dp, 330.dp)
     }
@@ -256,7 +250,7 @@ internal fun MuiGuide(
     val userNow = vm.userState.collectAsState().value
     val favoriteList = userNow.favorites
     // Quality badges (Settings › Quality badges): what the channel last played at, else what its name announces.
-    val showQuality = settings.showGuideChannelBadges && settings.showQualityBadges
+    val showQuality = settings.showQualityBadges
     val qualityMap = if (showQuality) userNow.channelQuality else emptyMap()
     val favoriteKeys = remember(favoriteList) { favoriteList.toHashSet() }
     // Browse by channel name: true while the highlight is on a channel's name (Up / Down move between names).
@@ -1377,15 +1371,14 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
                 }
             }
         }
-        if (!s.showGuideChannelBadges) return@Row
 
         // Names off: the marks sit at the right end of the column.
         if (!s.showChannelNames) Spacer(Modifier.weight(1f))
         // Let names use the space of absent badges. Keep the fixed slots in logo-only mode.
-        if (favorite || !s.showChannelNames) Box(Modifier.padding(start = 6.dp).size(16.dp)) {
+        if (s.showGuideFavoriteBadge && (favorite || !s.showChannelNames)) Box(Modifier.padding(start = 6.dp).size(16.dp)) {
             if (favorite) androidx.compose.material3.Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.fillMaxSize())
         }
-        if (ch.catchup != null || !s.showChannelNames) Box(Modifier.padding(start = 6.dp).size(16.dp)) {
+        if (s.showGuideCatchupBadge && (ch.catchup != null || !s.showChannelNames)) Box(Modifier.padding(start = 6.dp).size(16.dp)) {
             if (ch.catchup != null) androidx.compose.material3.Icon(
                 Icons.Filled.History,
                 stringResource(R.string.iptv_guide_catch_up),
@@ -1404,6 +1397,15 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
         }
     }
 }
+
+// Reserve the same enabled slots for every channel so the programme grid stays aligned.
+internal fun guideWidthWithoutNames(s: com.nuvio.tv.livetv.model.LiveTvSettings): Dp =
+    (30.dp + // cell padding
+        (if (s.showChannelNumbers) 56.dp else 0.dp) +
+        (if (s.showChannelLogos) LOGO_ONLY_H * LOGO_ONLY_WIDE else 0.dp) +
+        (if (s.showGuideFavoriteBadge) 22.dp else 0.dp) +
+        (if (s.showGuideCatchupBadge) 22.dp else 0.dp) +
+        (if (s.showQualityBadges) QUALITY_SLOT + 6.dp else 0.dp)).coerceAtLeast(90.dp)
 
 /** Logo size in the guide's channel column when channel names are off (height, and width as a multiple of it). */
 private val LOGO_ONLY_H = 46.dp

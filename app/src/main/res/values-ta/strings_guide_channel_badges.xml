@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_favorite_badge">பிடித்தவை நட்சத்திரம்</string>
+    <string name="mui_guide_catchup_badge">மறுபார்வைச் சின்னம்</string>
+</resources>

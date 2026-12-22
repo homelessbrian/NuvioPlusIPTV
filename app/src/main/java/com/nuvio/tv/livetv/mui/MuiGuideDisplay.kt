@@ -282,6 +282,10 @@ internal fun MuiGuideDisplayPanel(
                     { m -> SwitchTile(stringResource(R.string.mui_disp_names), stringResource(R.string.mui_disp_names_note), settings.showChannelNames, m) { vm.updateSettings { it.copy(showChannelNames = !it.showChannelNames) } } })
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_two_line), stringResource(R.string.mui_disp_two_line_note), settings.twoLineChannelNames, m) { vm.updateSettings { it.copy(twoLineChannelNames = !it.twoLineChannelNames) } } },
                     { m -> SwitchTile(stringResource(R.string.mui_disp_quality), stringResource(R.string.mui_disp_quality_note), settings.showQualityBadges, m) { vm.updateSettings { it.copy(showQualityBadges = !it.showQualityBadges) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_guide_favorite_badge), stringResource(R.string.mui_guide),
+                    settings.showGuideFavoriteBadge, m, onClick = vm::toggleModernGuideFavoriteBadge) },
+                    { m -> SwitchTile(stringResource(R.string.mui_guide_catchup_badge), stringResource(R.string.mui_guide),
+                        settings.showGuideCatchupBadge, m, onClick = vm::toggleModernGuideCatchupBadge) })
             }
             MuiDisplayTab.GUIDE -> {
                 Heading(stringResource(R.string.mui_disp_info_panel))
@@ -294,15 +298,6 @@ internal fun MuiGuideDisplayPanel(
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_smaller_top), stringResource(R.string.mui_disp_smaller_top_note), settings.smallHeader, m) { vm.updateSettings { it.copy(smallHeader = !it.smallHeader) } } },
                     { m -> ValueTile(stringResource(R.string.mui_disp_parts), if (shownParts == 8) stringResource(R.string.mui_disp_all_8) else "$shownParts / 8", m) { sub = "parts" } })
                 Heading(stringResource(R.string.mui_disp_layout))
-                Two({ m ->
-                    SwitchTile(
-                        stringResource(R.string.mui_guide_channel_badges),
-                        stringResource(R.string.mui_guide_channel_badges_note),
-                        settings.showGuideChannelBadges,
-                        m,
-                        onClick = vm::toggleModernGuideBadges,
-                    )
-                })
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_preview), stringResource(R.string.mui_disp_preview_note), settings.showPreview, m) { vm.updateSettings { it.copy(showPreview = !it.showPreview) } } },
                     { m -> SwitchTile(stringResource(R.string.mui_disp_detailed), stringResource(R.string.mui_disp_detailed_note), settings.detailedGuideRows, m) { vm.updateSettings { it.copy(detailedGuideRows = !it.detailedGuideRows) } } })
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_episodes), "S2 E5", settings.showEpisodeNumbers, m) { vm.updateSettings { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) } } },

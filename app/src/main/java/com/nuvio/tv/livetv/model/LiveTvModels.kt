@@ -860,8 +860,9 @@ data class LiveTvSettings(
     val launcherRows: String = "",
     /** Passive progress banners for playlist, TV guide and On Demand imports. */
     val showImportProgress: Boolean = true,
-    /** Favorite, catch-up and quality badges on Modern Guide channel rows. */
-    val showGuideChannelBadges: Boolean = true,
+    /** Visibility only, independent of the Favorites group and catch-up playback. */
+    val showGuideFavoriteBadge: Boolean = true,
+    val showGuideCatchupBadge: Boolean = true,
 )
 
 data class LiveUserState(
@@ -1212,7 +1213,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-22 21:13"
+    const val KIT_STAMP = "2026-12-22 21:21"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

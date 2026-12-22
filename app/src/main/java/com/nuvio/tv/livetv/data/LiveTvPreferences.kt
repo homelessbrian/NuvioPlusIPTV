@@ -118,7 +118,8 @@ class LiveTvPreferences @Inject internal constructor(
         val showNames = booleanPreferencesKey("show_channel_names")
         val twoLineNames = booleanPreferencesKey("two_line_channel_names")
         val detailedRows = booleanPreferencesKey("detailed_guide_rows")
-        val modernGuideBadges = booleanPreferencesKey("modern_guide_badges")
+        val modernGuideFavoriteBadge = booleanPreferencesKey("modern_guide_favorite_badge")
+        val modernGuideCatchupBadge = booleanPreferencesKey("modern_guide_catchup_badge")
         val showNumbers = booleanPreferencesKey("show_channel_numbers")
         val markPlaying = booleanPreferencesKey("mark_playing_channel")
         val showLogos = booleanPreferencesKey("show_channel_logos")
@@ -816,7 +817,8 @@ class LiveTvPreferences @Inject internal constructor(
             showChannelNames = p[Keys.showNames] ?: d.showChannelNames,
             twoLineChannelNames = p[Keys.twoLineNames] ?: d.twoLineChannelNames,
             detailedGuideRows = p[Keys.detailedRows] ?: d.detailedGuideRows,
-            showGuideChannelBadges = p[Keys.modernGuideBadges] ?: d.showGuideChannelBadges,
+            showGuideFavoriteBadge = p[Keys.modernGuideFavoriteBadge] ?: d.showGuideFavoriteBadge,
+            showGuideCatchupBadge = p[Keys.modernGuideCatchupBadge] ?: d.showGuideCatchupBadge,
             showChannelNumbers = p[Keys.showNumbers] ?: d.showChannelNumbers,
             markPlayingChannel = p[Keys.markPlaying] ?: d.markPlayingChannel,
             showChannelLogos = p[Keys.showLogos] ?: d.showChannelLogos,
@@ -1259,8 +1261,12 @@ class LiveTvPreferences @Inject internal constructor(
         listings = GuideListings.entries.firstOrNull { it.name == values[Keys.guideFilterListings] } ?: GuideListings.ALL,
     )
 
-    internal suspend fun toggleModernGuideBadges() {
-        store.edit { it[Keys.modernGuideBadges] = !(it[Keys.modernGuideBadges] ?: true) }
+    internal suspend fun toggleModernGuideFavoriteBadge() {
+        store.edit { it[Keys.modernGuideFavoriteBadge] = !(it[Keys.modernGuideFavoriteBadge] ?: true) }
+    }
+
+    internal suspend fun toggleModernGuideCatchupBadge() {
+        store.edit { it[Keys.modernGuideCatchupBadge] = !(it[Keys.modernGuideCatchupBadge] ?: true) }
     }
 
     suspend fun updateSettings(transform: (LiveTvSettings) -> LiveTvSettings) {
@@ -1292,8 +1298,12 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.showNames] = s.showChannelNames
         p[Keys.twoLineNames] = s.twoLineChannelNames
         p[Keys.detailedRows] = s.detailedGuideRows
-        if (s.showGuideChannelBadges != seenMenu.showGuideChannelBadges) {
-            p[Keys.modernGuideBadges] = s.showGuideChannelBadges
+        if (s.showGuideFavoriteBadge != seenMenu.showGuideFavoriteBadge) {
+            p[Keys.modernGuideFavoriteBadge] = s.showGuideFavoriteBadge
+        }
+
+        if (s.showGuideCatchupBadge != seenMenu.showGuideCatchupBadge) {
+            p[Keys.modernGuideCatchupBadge] = s.showGuideCatchupBadge
         }
         p[Keys.showNumbers] = s.showChannelNumbers
         p[Keys.markPlaying] = s.markPlayingChannel

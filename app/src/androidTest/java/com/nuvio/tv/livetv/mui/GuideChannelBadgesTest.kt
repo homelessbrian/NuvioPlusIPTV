@@ -29,6 +29,19 @@ import org.junit.Test
 class GuideChannelBadgesTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun logoOnlyReservesOnlyEnabledBadges() {
+        val base = LiveTvSettings(showChannelNames = false, showChannelNumbers = false, showChannelLogos = true)
+        for (mask in 0..7) {
+            val settings = base.copy(
+                showGuideFavoriteBadge = (mask and 1) != 0,
+                showGuideCatchupBadge = (mask and 2) != 0,
+                showQualityBadges = (mask and 4) != 0,
+            )
+            val badges = listOf(22, 22, 52).filterIndexed { i, _ -> (mask and (1 shl i)) != 0 }.sum()
+            org.junit.Assert.assertEquals((122 + badges).dp, guideWidthWithoutNames(settings))
+        }
+    }
+
     @Test fun hidingBadgesLetsTwoLineNamesExpandAndKeepsTheNumber() {
         val channel = LiveChannel(
             "test", "source", "Source", "Adventure Kids Junior West", null, null, null,
@@ -47,7 +60,9 @@ class GuideChannelBadgesTest {
         compose.onNodeWithText("HD").assertExists()
         compose.onNodeWithContentDescription(catchUp).assertExists()
 
-        compose.runOnIdle { settings.value = settings.value.copy(showGuideChannelBadges = false) }
+        compose.runOnIdle { settings.value = settings.value.copy(
+            showGuideFavoriteBadge = false, showGuideCatchupBadge = false, showQualityBadges = false,
+        ) }
         assertTrue(nameWidth() > widthWithBadges)
         compose.onNodeWithText("32").assertExists()
         compose.onNodeWithText("HD").assertDoesNotExist()

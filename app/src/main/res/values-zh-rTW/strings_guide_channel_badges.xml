@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_favorite_badge">收藏星號</string>
+    <string name="mui_guide_catchup_badge">回看圖示</string>
+</resources>
