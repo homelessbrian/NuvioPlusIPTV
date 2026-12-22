@@ -89,7 +89,7 @@ class ProfileSyncService @Inject constructor(
         return profileManager.addProfile(profile)
     }
 
-    suspend fun pushToRemote(): Result<Unit> = pushToRemote(profileManager.profiles.value)
+    suspend fun pushToRemote(): Result<Unit> = pushToRemote(profileManager.currentPersistedProfiles())
 
     private suspend fun pushToRemote(profiles: List<UserProfile>): Result<Unit> = withContext(Dispatchers.IO) {
         try {
