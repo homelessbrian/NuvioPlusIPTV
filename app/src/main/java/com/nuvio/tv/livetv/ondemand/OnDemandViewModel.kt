@@ -1820,6 +1820,10 @@ class OnDemandViewModel @Inject constructor(
         if (specs.isEmpty()) return
         val stamp = homeReadStamp()
         homeContinueJob = viewModelScope.launch {
+            // Artwork belongs to this Home visit, not to each playback position.
+            val visit = this
+            var artwork: Job? = null
+            var publishedIds: List<List<String>>? = null
             watchProgressRepository.allProgress
                 .map { progress -> progress.filter { VodHomeIds.uidOf(it.contentId) != null } }
                 .distinctUntilChanged()
@@ -1832,21 +1836,32 @@ class OnDemandViewModel @Inject constructor(
                     val pages = specs.associateWith { spec ->
                         dedupe(emptyList(), items.take(if (spec.limit == 0) CONTINUE_ALL else spec.limit))
                     }
+                    if (!homeScreenStampCurrent(stamp)) return@collectLatest
+                    val targets = started.associate { (item, at) -> item.uid to at }
+                    val ids = pages.values.map { page -> page.map { it.uid } }
+                    if (publishedIds == ids) {
+                        // Cards are unchanged, but the episode or resume time may be new.
+                        continueAt = targets
+                        return@collectLatest
+                    }
                     val workingRows = homeWorkingRowKeys()
                     for ((spec, page) in pages) {
                         primePosters(page, withDetails = homeRowKey(spec.rowId) in workingRows)
                     }
-                    val targets = started.associate { (item, at) -> item.uid to at }
                     val update = HomeContinueUpdate(pages, targets)
                     publishHomeScreenRows(trim = false, affectedUids = targets.keys, continueUpdate = update, stamp = stamp)
                     if (!homeScreenStampCurrent(stamp)) return@collectLatest
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { trimHomeWorkingSet() }
-                    val queue = homeWorkingItems().filter { it.uid in targets }
-                    val publish = suspend {
-                        publishHomeScreenRows(affectedUids = targets.keys, stamp = stamp)
+                    publishedIds = ids
+                    artwork?.cancel()
+                    artwork = visit.launch {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { trimHomeWorkingSet() }
+                        val queue = homeWorkingItems().filter { it.uid in targets }
+                        val publish = suspend {
+                            publishHomeScreenRows(affectedUids = targets.keys, stamp = stamp)
+                        }
+                        enrichAll(queue.filter { posters[it.uid] == null } + queue.filter { posters[it.uid] != null }, publish)
+                        warmHomeScreenRowDetails(specs, publish)
                     }
-                    enrichAll(queue.filter { posters[it.uid] == null } + queue.filter { posters[it.uid] != null }, publish)
-                    warmHomeScreenRowDetails(specs, publish)
                 }
         }
     }
@@ -2387,6 +2402,8 @@ class OnDemandViewModel @Inject constructor(
             .sortedByDescending { it.lastWatched }
             .distinctBy { it.contentId }
             .toList()
+        // Each category query counts titles across the whole kind. Share it only within this refresh.
+        val categoryNames = mutableMapOf<VodKind, Map<String, String>>()
         val out = ArrayList<Pair<VodItem, WatchProgress>>()
         for (p in latest) {
             if (out.size >= limit) break
@@ -2394,7 +2411,10 @@ class OnDemandViewModel @Inject constructor(
             val item = repository.itemByUid(uid) ?: continue
             val cat = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
             if (user.hidesVodCategory(cat)) continue
-            val catName = runCatching { repository.categories(item.kind).firstOrNull { it.uid == cat }?.name }.rethrowCancel().getOrNull().orEmpty()
+            val catName = categoryNames.getOrPut(item.kind) {
+                runCatching { repository.categories(item.kind).associate { it.uid to it.name } }
+                    .rethrowCancel().getOrDefault(emptyMap())
+            }[cat].orEmpty()
             if (ParentalControls.isLocked("vod:$cat", catName, settings, user.lockedGroups)) continue
             // Adult titles never show here (and their saved place is taken out).
             if (repository.isAdult(item)) continue

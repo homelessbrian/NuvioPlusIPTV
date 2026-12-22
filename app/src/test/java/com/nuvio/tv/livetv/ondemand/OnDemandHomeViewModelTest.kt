@@ -433,6 +433,8 @@ class OnDemandHomeViewModelTest {
         onMain { model.loadMoreHomeScreenRow("home:group") }
         withTimeout(5_000) { pageStarted.await() }
 
+        val focused = model.homeScreenRows.value.getValue("group").items.last().id
+        onMain { model.focusHome(focused, "homerow:group") }
         val progress = watchProgress(watched)
         fixture.progress.value = listOf(progress)
         val refreshed = withTimeoutOrNull(5_000) {
@@ -443,8 +445,15 @@ class OnDemandHomeViewModelTest {
         assertEquals(listOf("continue", "group"), refreshed.keys.toList())
         assertEquals(10_000L, model.continueTarget(VodHomeIds.continueMetaId(watched.uid))?.second?.position)
 
+        fixture.progress.value = listOf(progress.copy(position = 20_000))
+        withTimeout(5_000) {
+            while (onMain { model.continueTarget(VodHomeIds.continueMetaId(watched.uid))?.second?.position } != 20_000L) {
+                kotlinx.coroutines.delay(10)
+            }
+        }
         releasePage.complete(Unit)
-        withTimeout(5_000) { model.homeScreenRows.first { it["group"]?.items?.size == 60 } }
+        val loaded = withTimeout(5_000) { model.homeScreenRows.first { it["group"]?.items?.size == 60 } }
+        assertEquals(focused, loaded.getValue("group").items[29].id)
         onMain { model.stopHomeScreenRows() }
         fixture.progress.value = emptyList()
         onMain { model.resumeHomeScreenRows() }
@@ -452,6 +461,35 @@ class OnDemandHomeViewModelTest {
         assertEquals(60, resumed.getValue("group").items.size)
         assertNull(model.continueTarget(VodHomeIds.continueMetaId(watched.uid)))
         assertEquals(listOf(0, 30), offsets.toList())
+    }
+
+    @Test fun `rapid episode changes keep the latest target across Home visits`() = runBlocking {
+        val group = category(VodKind.SERIES, "shows")
+        val show = item(group, "show")
+        val fixture = fixture(listOf(group))
+        coEvery { fixture.repository.itemByUid(show.uid) } returns show
+        val model = onMain { fixture.model() }
+        val card = VodHomeIds.continueMetaId(show.uid)
+        fun episode(n: Int) = watchProgress(show).copy(
+            contentType = "series", season = 1, episode = n, videoId = "show:$n"
+        )
+        suspend fun awaitEpisode(n: Int) = withTimeout(5_000) {
+            while (onMain { model.continueTarget(card)?.second } != episode(n)) kotlinx.coroutines.delay(10)
+        }
+        fixture.progress.value = listOf(episode(1))
+        onMain {
+            model.loadHomeScreenRows(listOf(
+                OnDemandViewModel.HomeScreenRowSpec("continue", HomeLiveRow.VOD_CONTINUE, 0, "Continue Watching")
+            ))
+        }
+        awaitEpisode(1)
+        fixture.progress.value = listOf(episode(2))
+        fixture.progress.value = listOf(episode(3))
+        awaitEpisode(3)
+        onMain { model.stopHomeScreenRows() }
+        fixture.progress.value = listOf(episode(4))
+        onMain { model.resumeHomeScreenRows() }
+        awaitEpisode(4)
     }
 
     @Test fun `published Continue cards keep their resume target while replacement cards are built`() = runBlocking {
