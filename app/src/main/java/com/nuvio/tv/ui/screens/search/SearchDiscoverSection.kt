@@ -253,6 +253,7 @@ internal fun DiscoverSection(
                     pendingCount = uiState.pendingDiscoverResults.size,
                     canLoadMore = uiState.discoverHasMore,
                     isLoadingMore = uiState.discoverLoadingMore,
+                    moreFailed = uiState.discoverMoreFailed,
                     onLoadMore = onLoadMore,
                     onItemClick = { _, item ->
                         HeroBackdropState.update(item.backdropUrl)
@@ -497,6 +498,7 @@ internal fun DiscoverGrid(
     pendingCount: Int,
     canLoadMore: Boolean,
     isLoadingMore: Boolean,
+    moreFailed: Boolean = false,
     onLoadMore: () -> Unit,
     onItemClick: (Int, MetaPreview) -> Unit,
     onItemLongPress: (MetaPreview) -> Unit = {},
@@ -527,6 +529,7 @@ internal fun DiscoverGrid(
     val actionType = when {
         pendingCount > 0 -> DiscoverGridAction.ShowMore
         isLoadingMore -> DiscoverGridAction.Loading
+        canLoadMore && moreFailed -> DiscoverGridAction.Retry
         canLoadMore -> DiscoverGridAction.LoadMore
         else -> DiscoverGridAction.None
     }
@@ -579,7 +582,7 @@ internal fun DiscoverGrid(
     }
 
     // Infinite scroll: auto-load more when the user scrolls near the end.
-    val shouldAutoLoad = canLoadMore && !isLoadingMore && items.isNotEmpty()
+    val shouldAutoLoad = canLoadMore && !isLoadingMore && !moreFailed && items.isNotEmpty()
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
     LaunchedEffect(gridState, items.size, shouldAutoLoad) {
         if (!shouldAutoLoad) return@LaunchedEffect
@@ -715,7 +718,7 @@ internal fun DiscoverGrid(
                                 pendingFocusOnNewItemIndex = items.size
                                 onLoadMore()
                             }
-                            DiscoverGridAction.LoadMore -> {
+                            DiscoverGridAction.Retry, DiscoverGridAction.LoadMore -> {
                                 pendingFocusOnNewItemIndex = items.size
                                 onLoadMore()
                             }
@@ -733,6 +736,7 @@ private sealed class DiscoverGridAction {
     object None : DiscoverGridAction()
     object ShowMore : DiscoverGridAction()
     object LoadMore : DiscoverGridAction()
+    object Retry : DiscoverGridAction()
     object Loading : DiscoverGridAction()
 }
 
@@ -750,6 +754,7 @@ private fun DiscoverActionCard(
     val title = when (actionType) {
         DiscoverGridAction.ShowMore -> stringResource(R.string.discover_load_more)
         DiscoverGridAction.LoadMore -> stringResource(R.string.discover_load_more)
+        DiscoverGridAction.Retry -> stringResource(R.string.action_retry)
         DiscoverGridAction.Loading -> stringResource(R.string.discover_loading)
         DiscoverGridAction.None -> ""
     }
