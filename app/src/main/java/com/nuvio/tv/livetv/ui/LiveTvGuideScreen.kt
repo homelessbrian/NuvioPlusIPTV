@@ -132,6 +132,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withTimeoutOrNull
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 private const val SLOT_MS = 30L * 60L * 1000L
 private const val WINDOW_MS = 2L * 60L * 60L * 1000L
@@ -829,7 +830,7 @@ private fun LiveTvGuideScreenBody(
             for (attempt in 0 until 4) {
                 repeat(3) { androidx.compose.runtime.withFrameNanos { } }
                 if (fullscreenComing || fullscreen) break
-                if (runCatching { groupsFocus.requestFocus() }.isSuccess) break
+                if (groupsFocus.tryRequestFocus()) break
                 runCatching { groupsListState.scrollToItem((idx - 3).coerceAtLeast(0)) }
             }
         }
@@ -1471,7 +1472,7 @@ private fun LiveTvGuideScreenBody(
                 // otherwise to the top channel.
                 onGearDown = {
                     val toSearch = groupsOpen && ui.groups.any { it.id == ChannelGroup.SEARCH } &&
-                        runCatching { groupSearchFocus.requestFocus() }.isSuccess
+                        groupSearchFocus.tryRequestFocus()
                     if (!toSearch) runCatching { gridFocus.requestFocus() }
                 },
                 onRecordings = onOpenRecordings,
@@ -4029,7 +4030,7 @@ private fun GroupColumn(
         if (stepping[0]) return true
         val dir = if (down) androidx.compose.ui.focus.FocusDirection.Down else androidx.compose.ui.focus.FocusDirection.Up
         fun focusRow() {
-            if (runCatching { requesterFor(rowKeys[to]).requestFocus() }.isFailure) focusManager.moveFocus(dir)
+            if (!requesterFor(rowKeys[to]).tryRequestFocus()) focusManager.moveFocus(dir)
         }
         val info = listState.layoutInfo
         val full = info.visibleItemsInfo.filter { it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset }
@@ -4119,7 +4120,7 @@ private fun GroupColumn(
                     stepScope.launch {
                         runCatching { listState.scrollToItem(0) }
                         androidx.compose.runtime.withFrameNanos { }
-                        val toSearch = hasSearch && runCatching { searchFocusRequester!!.requestFocus() }.isSuccess
+                        val toSearch = hasSearch && searchFocusRequester?.tryRequestFocus() == true
                         if (!toSearch) rowKeys.firstOrNull()?.let { k ->
                             focusedKey = k
                             runCatching { requesterFor(k).requestFocus() }

@@ -7,6 +7,7 @@
 package com.nuvio.tv.ui.components
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.contentTextDirection
 
 import androidx.compose.foundation.BorderStroke
@@ -121,7 +122,7 @@ fun CollectionRowSection(
             if (lastRequestedFocusKey == targetKey) return@LaunchedEffect
             val requester = itemFocusRequesters.getOrPut(targetKey) { FocusRequester() }
             repeat(2) { withFrameNanos { } }
-            val focused = runCatching { requester.requestFocus() }.isSuccess
+            val focused = requester.tryRequestFocus()
             if (focused) {
                 lastRequestedFocusKey = targetKey
             }

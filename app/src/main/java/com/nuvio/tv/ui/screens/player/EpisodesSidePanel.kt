@@ -5,6 +5,7 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -639,7 +640,7 @@ private fun EpisodesListView(
                             currentSeason = uiState.episodesSelectedSeason,
                             onSeasonNavigate = onSeasonSelected,
                             onPreviousFromFirstSeason = {
-                                runCatching { seasonTabFocusRequester.requestFocus() }.isSuccess
+                                seasonTabFocusRequester.tryRequestFocus()
                             },
                             onClick = { onEpisodeSelected(episode) },
                             onLongClick = { detailsEpisode = episode }

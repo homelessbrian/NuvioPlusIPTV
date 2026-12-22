@@ -10,6 +10,7 @@ import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.host.RemoteActionHost
 import com.nuvio.tv.remote.host.RemoteHostDefaults
 
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.towardEnd
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.runtime.mutableStateMapOf
@@ -4445,7 +4446,7 @@ private fun ErrorOverlay(
                     else -> false
                 }
                 if (!isDirection || hasOverlayFocus) return@onPreviewKeyEvent false
-                runCatching { targetFocusRequester.requestFocus() }.isSuccess
+                targetFocusRequester.tryRequestFocus()
             },
         contentAlignment = Alignment.Center
     ) {

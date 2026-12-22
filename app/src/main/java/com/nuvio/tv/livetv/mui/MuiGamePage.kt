@@ -143,6 +143,7 @@ import kotlinx.coroutines.flow.collectLatest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 /*
  * The Modern Interface's game page (boards 1, 2, 3 and 20): a sheet on the right with the game at
@@ -364,7 +365,7 @@ internal fun MuiGamePage(
             var tries = 0
             while (tries < 80) {
                 delay(if (tries == 0) 40L else 50L)
-                if (runCatching { entry.requestFocus() }.isFailure) runCatching { firstTab.requestFocus() }
+                if (!entry.tryRequestFocus()) runCatching { firstTab.requestFocus() }
                 if (tries >= 6) runCatching { panelReq.requestFocus() }
                 tries++
             }

@@ -98,6 +98,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 /*
  * The Multiview pickers. They float over the video in the play bar's glass, like the Multiview
@@ -521,7 +522,7 @@ internal fun MultiviewChannelPicker(
                                             filtersShown -> filterFocus
                                             else -> listFocus
                                         }
-                                        if (!runCatching { target.requestFocus() }.isSuccess) runCatching { listFocus.requestFocus() }
+                                        if (!target.tryRequestFocus()) runCatching { listFocus.requestFocus() }
                                     }
                                     true
                                 } else false

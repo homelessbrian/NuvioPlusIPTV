@@ -83,6 +83,7 @@ import com.nuvio.tv.livetv.sports.probe.sportsRowQuality
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 /*
  * The Sports look, shared by every Sports page and pop-up so they all match: dark cards with a
@@ -1333,7 +1334,7 @@ internal fun Modifier.steadyRowKeys(
         if (target >= count) return@onPreviewKeyEvent true
         if (target < 0) return@onPreviewKeyEvent e.nativeKeyEvent.repeatCount > 0
         if (state.layoutInfo.visibleItemsInfo.any { it.index == target }) {
-            runCatching { requesterAt(target).requestFocus() }.isSuccess
+            requesterAt(target).tryRequestFocus()
         } else {
             scope.launch {
                 state.scrollToItem(target)

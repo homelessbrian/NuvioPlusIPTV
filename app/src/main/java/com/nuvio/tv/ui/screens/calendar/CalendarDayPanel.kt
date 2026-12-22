@@ -56,6 +56,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.transformations
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.RtlKeyUtils
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.components.CwNewSeasonBadgeColor
@@ -107,7 +108,7 @@ internal fun CalendarDayPanel(
         if (restoreKey == null) return@LaunchedEffect
         if (restoreIndex < 0 && isLoading) return@LaunchedEffect
         withFrameNanos { }
-        val restored = restoreIndex >= 0 && runCatching { restoreRequester.requestFocus() }.isSuccess
+        val restored = restoreIndex >= 0 && restoreRequester.tryRequestFocus()
         onRestoreHandled(restored)
     }
 

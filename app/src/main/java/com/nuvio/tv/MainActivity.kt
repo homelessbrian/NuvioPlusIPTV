@@ -1,5 +1,6 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Context
 import android.content.Intent
@@ -2930,7 +2931,7 @@ private fun ModernSidebarScaffold(
                                     // above Settings, too).
                                     val prev = drawerItems[focusedDrawerIndex - 1].route
                                     val requester = drawerItemFocusRequesters[prev]
-                                    if (requester == null || runCatching { requester.requestFocus() }.isFailure) {
+                                    if (requester == null || !requester.tryRequestFocus()) {
                                         focusManager.moveFocus(FocusDirection.Up)
                                     }
                                     true
@@ -2961,7 +2962,7 @@ private fun ModernSidebarScaffold(
                                     // focus "down" landed on the page behind instead.
                                     val next = drawerItems[focusedDrawerIndex + 1].route
                                     val requester = drawerItemFocusRequesters[next]
-                                    if (requester == null || runCatching { requester.requestFocus() }.isFailure) {
+                                    if (requester == null || !requester.tryRequestFocus()) {
                                         focusManager.moveFocus(FocusDirection.Down)
                                     }
                                     true

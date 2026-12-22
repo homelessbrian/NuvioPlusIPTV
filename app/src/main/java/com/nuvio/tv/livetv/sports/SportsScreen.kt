@@ -119,6 +119,7 @@ import com.nuvio.tv.livetv.ui.ThemeGlow
 import com.nuvio.tv.livetv.ui.drawThemeGlow
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.util.tryRequestFocus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collect
@@ -557,8 +558,8 @@ fun SportsScreen(
             if (listState.layoutInfo.totalItemsCount > 0) runCatching { listState.scrollToItem(0) }
             if (rowsState.layoutInfo.totalItemsCount > 0) runCatching { rowsState.scrollToItem(0) }
             repeat(2) { androidx.compose.runtime.withFrameNanos { } }
-            val done = (toPage && runCatching { sportsPageChip.requestFocus() }.isSuccess) ||
-                runCatching { sportsFirstChip.requestFocus() }.isSuccess
+            val done = (toPage && sportsPageChip.tryRequestFocus()) ||
+                sportsFirstChip.tryRequestFocus()
             if (!done) openSidebar()
         }
     }
@@ -2048,9 +2049,9 @@ private fun GamePage(
             if (back > 0) {
                 runCatching { replayList.scrollToItem(back) }
                 delay(50)
-                if (runCatching { backReplay.requestFocus() }.isSuccess) { replayFocused = true; return@LaunchedEffect }
+                if (backReplay.tryRequestFocus()) { replayFocused = true; return@LaunchedEffect }
             }
-            if (runCatching { firstReplay.requestFocus() }.isSuccess) replayFocused = true
+            if (firstReplay.tryRequestFocus()) replayFocused = true
         }
     }
     val plays = rememberScoringPlays(ev, settings.hideScores, viewModel)
