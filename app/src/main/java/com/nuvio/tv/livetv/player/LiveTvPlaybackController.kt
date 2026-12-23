@@ -1161,6 +1161,7 @@ class LiveTvPlaybackController @Inject constructor(
         triedBackups.clear()
         triedBackupUrls.clear()
         recentStalls.clear()
+        stablePlaybackSince = 0L
         fallbackUrls.clear()
         decoderFallback.reset()
         neverStartedCount = 0
@@ -1786,6 +1787,7 @@ class LiveTvPlaybackController @Inject constructor(
         if (ch == null || !p.playWhenReady || pausedForBackground || _state.value.error != null ||
             p.playbackState == Player.STATE_IDLE || p.playbackState == Player.STATE_ENDED
         ) {
+            stablePlaybackSince = 0L
             lastProgressAt = now
             lastPosition = p.currentPosition
             return
@@ -1798,10 +1800,15 @@ class LiveTvPlaybackController @Inject constructor(
         val stillLoading = p.playbackState == Player.STATE_BUFFERING && lastBuffered >= 0 && buffered > lastBuffered
         lastBuffered = buffered
         if (moving) {
+            if (stablePlaybackSince == 0L) stablePlaybackSince = now
+            if (now - stablePlaybackSince >= stablePlaybackRequiredMs && _state.value.reconnectAttempt != 0) {
+                _state.value = _state.value.copy(reconnectAttempt = 0)
+            }
             lastProgressAt = now
             if (_state.value.catchupTitle != null) { archiveStarted = true; catchupRestarts = 0 }
             return
         }
+        stablePlaybackSince = 0L
         // A Dispatcharr channel that's slow to load but still coming in gets extra time before
         // it's reloaded: a reload drops the connection, and Dispatcharr can then move to the
         // channel's next, lower-quality stream. Other channels reload on time, as before.
@@ -2841,8 +2848,7 @@ class LiveTvPlaybackController @Inject constructor(
             if (pendingProviderTune?.isActive == true) return
             _state.value = _state.value.copy(
                 isBuffering = playbackState == Player.STATE_BUFFERING,
-                error = if (playbackState == Player.STATE_READY) null else _state.value.error,
-                reconnectAttempt = if (playbackState == Player.STATE_READY) 0 else _state.value.reconnectAttempt
+                error = if (playbackState == Player.STATE_READY) null else _state.value.error
             )
             // The scrubber needs the video's own timeline (position and length). The timeline
             // change that carries the length can arrive before the player knows it, so a video
@@ -3211,6 +3217,8 @@ class LiveTvPlaybackController @Inject constructor(
     }
     /** Times the channel playing sat loading with nothing coming in. */
     private var neverStartedCount = 0
+    private var stablePlaybackSince = 0L
+    private val stablePlaybackRequiredMs = 30_000L
 
     private fun scheduleReconnect(reason: String, error: PlaybackException? = null) {
         val attempt = _state.value.reconnectAttempt + 1
