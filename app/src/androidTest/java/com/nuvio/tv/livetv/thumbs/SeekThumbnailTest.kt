@@ -26,8 +26,17 @@ class SeekThumbnailTest {
     }
 
     @Test
+    fun nearBlackFrameIsReplacedByTheRetry() {
+        val nearBlack = picture().apply { eraseColor(Color.rgb(16, 16, 16)) }
+        val next = picture().apply { eraseColor(Color.YELLOW) }
+        assertSame(next, nearBlack.usableThumbnail { next })
+        assertTrue(nearBlack.isRecycled)
+        assertFalse(next.isRecycled)
+    }
+
+    @Test
     fun darkDetailOutsideTheCentreDoesNotTriggerAnotherRead() {
-        val dark = picture().apply { setPixel(0, height - 1, Color.rgb(0, 8, 0)) }
+        val dark = picture().apply { setPixel(0, height - 1, Color.rgb(0, 24, 0)) }
         assertSame(dark, dark.usableThumbnail { error("Unexpected retry") })
     }
 

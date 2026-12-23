@@ -21,13 +21,24 @@ import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
+/**
+ * Limited-range YUV black (Y=16), RGB_565 rounding, and JPEG compression leave blank/black
+ * frames with low non-zero channel values (e.g. #080808..#101010) rather than pure #000000.
+ */
+private const val NEAR_BLACK_CHANNEL_MAX = 16
+
+private fun isVisibleThumbnailPixel(pixel: Int): Boolean =
+    ((pixel ushr 16) and 0xff) > NEAR_BLACK_CHANNEL_MAX ||
+        ((pixel ushr 8) and 0xff) > NEAR_BLACK_CHANNEL_MAX ||
+        (pixel and 0xff) > NEAR_BLACK_CHANNEL_MAX
+
 /** Check the small software bitmap off the UI thread. Keep even very dark pictures with detail. */
 private fun Bitmap.isBlackThumbnail(): Boolean {
-    if (getPixel(width / 2, height / 2) and 0xffffff != 0) return false
+    if (isVisibleThumbnailPixel(getPixel(width / 2, height / 2))) return false
     val row = IntArray(width)
     for (y in 0 until height) {
         getPixels(row, 0, width, 0, y, width, 1)
-        if (row.any { it and 0xffffff != 0 }) return false
+        if (row.any(::isVisibleThumbnailPixel)) return false
     }
     return true
 }
