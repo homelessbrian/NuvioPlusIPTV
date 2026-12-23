@@ -534,7 +534,8 @@ data class Standings(
         /**
          * Places moved since the last round. [memory] is what was saved last time (JSON), or null;
          * returns the table with the moves and what to save now. A "round" has passed when the
-         * games played (or wins and losses) add up to more than last time.
+         * games played (or wins and losses) add up to more than last time. A new season starts
+         * the memory again, or last season's total would stay the one to beat.
          */
         fun withChanges(s: Standings, memory: String?): Pair<Standings, String> {
             val now = HashMap<String, Int>()
@@ -545,7 +546,14 @@ data class Standings(
                     ?: ((r.values["wins"]?.toDoubleOrNull() ?: 0.0) + (r.values["losses"]?.toDoubleOrNull() ?: 0.0) + (r.values["ties"]?.toDoubleOrNull() ?: 0.0)))
                 if (s.kind == StandingsKind.RACING) total += r.values["points"]?.toDoubleOrNull() ?: 0.0
             }
-            val old = runCatching { memory?.let { JSONObject(it) } }.getOrNull()
+            val saved = runCatching { memory?.let { JSONObject(it) } }.getOrNull()
+            val old = saved?.takeUnless {
+                val season = it.optString("season")
+                val last = it.optDouble("total", -1.0)
+                // Without a season on both sides any drop counts; with one, only a big one (a
+                // season that kept its label), not a points deduction or a row left out once.
+                if (season.isEmpty() || s.season == null) total < last else season != s.season || total < last / 2
+            }
             val oldTotal = old?.optDouble("total", -1.0) ?: -1.0
             fun read(o: JSONObject?): Map<String, Int> {
                 if (o == null) return emptyMap()
@@ -563,6 +571,7 @@ data class Standings(
                 .put("total", if (total > oldTotal || old == null) total else oldTotal)
                 .put("now", JSONObject(now as Map<*, *>))
                 .put("base", JSONObject(base as Map<*, *>))
+                .put("season", s.season.orEmpty())
             if (base.isEmpty()) return s to save.toString()
             val changed = s.copy(groups = s.groups.map { g ->
                 g.copy(rows = g.rows.map { r ->
