@@ -1014,10 +1014,9 @@ class LiveTvRecordingScheduler @Inject constructor(
                     arm(s); recorder.stopServiceIfIdle(); return@launch
                 }
                 val channel = freshChannel(s.channel)
-                if (!matchKeyword) markSeen(s)
                 val recording = recorder.start(channel, channel.url, s.title, s.episode, s.description, s.startMs, s.stopMs, s.stopMs + s.post,
                     onFinished = { rec -> s.seriesId?.let { keepOnlyNewest(it) } }, seriesId = s.seriesId)
-                if (matchKeyword && recording.isRecording && recording.channelKey == channel.key && recording.programStartMs != s.startMs) {
+                if (recording.isRecording && recording.programStartMs != s.startMs) {
                     // The recorder kept the channel's earlier airing, which may still have padding
                     // left. Retry this airing when that recording ends, while it can still be recorded.
                     val retryAt = minOf(s.stopMs, maxOf(recording.stopAtMs, System.currentTimeMillis() + KEYWORD_LIVE_RETRY_MS))
@@ -1031,6 +1030,7 @@ class LiveTvRecordingScheduler @Inject constructor(
                     recorder.stopServiceIfIdle()
                     return@launch
                 }
+                if (!matchKeyword) markSeen(s)
                 remove(s)
                 LiveTvNotice.show(context.getString(R.string.iptv_rec_recording_on_channel, s.title, channel.name))
                 if (_repeats.value.any { it.id == s.seriesId }) expandRepeats()
