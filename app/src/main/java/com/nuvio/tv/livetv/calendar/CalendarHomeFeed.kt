@@ -72,7 +72,7 @@ object CalendarHomeFeed {
     fun snooze(contentId: String, season: Int?, episode: Int?) {
         val until = java.time.LocalDate.now().plusDays(1).atTime(6, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         synchronized(snoozed) {
-            snoozed[key(contentId, season, episode)] = until
+            snoozed[cardKey(profileId, contentId, season, episode)] = until
             prefs?.edit()?.putStringSet("snoozed", snoozed.map { "${it.key}@${it.value}" }.toHashSet())?.apply()
         }
         _version.value++
@@ -80,11 +80,13 @@ object CalendarHomeFeed {
 
     fun publish(
         context: Context,
+        profile: Int,
         releasedEntries: List<CalendarEntry>,
         upcomingEntries: List<CalendarEntry>,
         movieEntries: List<CalendarEntry> = emptyList(),
         allEpisodes: List<CalendarEntry> = releasedEntries + upcomingEntries,
     ) {
+        profileId = profile
         val (byKey, byVideoId) = buildEpisodeAirMaps(allEpisodes)
         episodeAirByKey = byKey
         episodeAirByVideoId = byVideoId
@@ -117,6 +119,16 @@ object CalendarHomeFeed {
     fun isInjectedMovie(contentId: String): Boolean = contentId in injectedMovies
 
     private fun key(contentId: String, season: Int?, episode: Int?) = "$contentId|$season|$episode"
+
+    /** The profile whose cards are showing: one profile's removals don't hide another's. */
+    @Volatile private var profileId = 1
+
+    internal fun cardKey(profile: Int, contentId: String, season: Int?, episode: Int?) =
+        "$profile/${key(contentId, season, episode)}"
+
+    /** Keys saved without a profile came from before this and still hide the card for everyone. */
+    internal fun cardKeys(profile: Int, contentId: String, season: Int?, episode: Int?) =
+        listOf(cardKey(profile, contentId, season, episode), key(contentId, season, episode))
 
     internal fun buildEpisodeAirMaps(
         entries: List<CalendarEntry>,
@@ -241,9 +253,10 @@ object CalendarHomeFeed {
             }
         }.toSet()
         val gone = synchronized(dismissed) { dismissed.toSet() }
-        val addMain = r.filter { it.info.contentId !in native && key(it.info.contentId, it.info.season, it.info.episode).let { k -> k !in gone && !isSnoozed(k) } }
+        val profile = profileId
+        val addMain = r.filter { it.info.contentId !in native && cardKeys(profile, it.info.contentId, it.info.season, it.info.episode).none { k -> k in gone || isSnoozed(k) } }
         val addUp = u.filter { it.info.contentId !in native && it.info.contentId !in addMain.map { a -> a.info.contentId } }
-        val addMovies = mv.filter { it.progress.contentId !in native && key(it.progress.contentId, null, null) !in gone }
+        val addMovies = mv.filter { it.progress.contentId !in native && cardKeys(profile, it.progress.contentId, null, null).none { k -> k in gone } }
         injected = (addMain + addUp).map { "${it.info.contentId}|${it.info.videoId}" }.toSet()
         injectedMovies = addMovies.map { it.progress.contentId }.toSet()
         // New episodes go in by when they came out, among the rest of Continue Watching.
@@ -322,7 +335,7 @@ object CalendarHomeFeed {
     fun dismiss(contentId: String, season: Int?, episode: Int?): Boolean {
         if (contentId in injectedMovies) {
             synchronized(dismissed) {
-                dismissed += key(contentId, null, null)
+                dismissed += cardKey(profileId, contentId, null, null)
                 prefs?.edit()?.putStringSet("dismissed", HashSet(dismissed))?.apply()
             }
             movies = movies.filter { it.progress.contentId != contentId }
@@ -333,7 +346,7 @@ object CalendarHomeFeed {
             upcoming.any { it.info.contentId == contentId }
         if (!mine) return false
         if (injected.none { it.startsWith("$contentId|") }) return false
-        val k = key(contentId, season ?: released.firstOrNull { it.info.contentId == contentId }?.info?.season,
+        val k = cardKey(profileId, contentId, season ?: released.firstOrNull { it.info.contentId == contentId }?.info?.season,
             episode ?: released.firstOrNull { it.info.contentId == contentId }?.info?.episode)
         synchronized(dismissed) {
             dismissed += k
