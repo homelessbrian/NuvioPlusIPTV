@@ -27,7 +27,10 @@ import com.nuvio.tv.livetv.data.ForkHttp
  *    find through TMDB's ids.
  * Everything is kept on the TV, so a show is only looked up again when it's due.
  */
-internal class CalendarSources(context: Context) {
+internal class CalendarSources(
+    context: Context,
+    private val tmdbKey: String = com.nuvio.tv.BuildConfig.TMDB_API_KEY
+) {
     private val dir = File(context.filesDir, "calendar").apply { mkdirs() }
     private val http = ForkHttp.builder()
         .connectTimeout(12, TimeUnit.SECONDS)
@@ -104,7 +107,8 @@ internal class CalendarSources(context: Context) {
 
     /**
      * TVmaze's lookup answers with a redirect to the show: its id is read from where it points
-     * (no need to load the show, and no plain-http redirect to follow).
+     * (no need to load the show, and no plain-http redirect to follow). 0: TVmaze doesn't know
+     * the show; null: no answer (offline, server trouble).
      */
     private suspend fun tvmLookup(query: String): Int? = tvmLock.withLock {
         repeat(2) { attempt ->
@@ -117,7 +121,7 @@ internal class CalendarSources(context: Context) {
                         .execute().use { r ->
                             val fromLocation = r.header("Location")?.let { Regex("/shows/(\\d+)").find(it)?.groupValues?.get(1)?.toIntOrNull() }
                             val fromBody = if (r.isSuccessful) r.body?.string()?.let { b -> runCatching { JSONObject(b).optInt("id") }.getOrNull() } else null
-                            r.code to (fromLocation ?: fromBody?.takeIf { it > 0 })
+                            r.code to (fromLocation ?: fromBody?.takeIf { it > 0 } ?: 0.takeIf { r.code == 404 })
                         }
                 }.getOrNull()
             } ?: return@withLock null
@@ -148,10 +152,20 @@ internal class CalendarSources(context: Context) {
             }
         }
         var found: Int? = null
-        if (imdb != null) found = tvmLookup("imdb=$imdb")
+        var failed = false
+        if (imdb != null) {
+            found = tvmLookup("imdb=$imdb")
+            failed = found == null
+        }
         if (found == null || found == 0) {
             val tvdb = tmdbTvdbId(imdb, tmdbId)
-            if (tvdb != null) found = tvmLookup("thetvdb=$tvdb")
+            if (tvdb == null) failed = true
+            else if (tvdb > 0) {
+                found = tvmLookup("thetvdb=$tvdb")
+                if (found == null) failed = true
+            }
+            // A request that got no answer says nothing about the show: ask again next time.
+            if (failed && (found == null || found == 0)) return null
         }
         synchronized(ids) { ids.put(key, JSONObject().put("id", found ?: 0).put("at", System.currentTimeMillis())) }
         saveIds()
@@ -188,7 +202,7 @@ internal class CalendarSources(context: Context) {
                     )
                 }
             }.getOrNull()
-        }.orEmpty()
+        } ?: return null // Keeps the episodes saved last time.
         // Only seasons that overlap the Calendar's window (a month back, four months ahead).
         val wanted = seasons.filter { s ->
             val endOk = s.end == null || !s.end.isBefore(today.minusDays(40))
@@ -197,7 +211,7 @@ internal class CalendarSources(context: Context) {
         }.takeLast(2)
         val episodes = ArrayList<Episode>()
         for (s in wanted) {
-            val raw = tvm("/seasons/${s.id}/episodes") ?: continue
+            val raw = tvm("/seasons/${s.id}/episodes") ?: return null
             runCatching {
                 val arr = JSONArray(raw)
                 for (i in 0 until arr.length()) {
@@ -220,13 +234,16 @@ internal class CalendarSources(context: Context) {
         val raws: List<String> = if (cached != null && System.currentTimeMillis() - cached.optLong("at") < 2 * HOUR) {
             listOf(cached.optString("tv"), cached.optString("web"))
         } else {
-            val tv = tvm("/schedule?country=$country&date=$date") ?: "[]"
-            val web = tvm("/schedule/web?date=$date") ?: "[]"
-            runCatching { f.writeText(JSONObject().put("at", System.currentTimeMillis()).put("tv", tv).put("web", web).toString()) }
+            val tv = tvm("/schedule?country=$country&date=$date")
+            val web = tvm("/schedule/web?date=$date")
+            if (tv != null && web != null) {
+                runCatching { f.writeText(JSONObject().put("at", System.currentTimeMillis()).put("tv", tv).put("web", web).toString()) }
+            }
             // Older days' lists aren't needed.
             dir.listFiles()?.filter { it.name.startsWith("airing_") && it.name != f.name && System.currentTimeMillis() - it.lastModified() > 3 * DAY }
                 ?.forEach { it.delete() }
-            listOf(tv, web)
+            // A list that couldn't be fetched: the one saved earlier, if any.
+            listOf(tv ?: cached?.optString("tv") ?: "[]", web ?: cached?.optString("web") ?: "[]")
         }
         val out = ArrayList<Pair<Show, Episode>>()
         raws.forEachIndexed { which, raw ->
@@ -341,16 +358,15 @@ internal class CalendarSources(context: Context) {
 
     // ------------------------------------------------------------------ TMDB
 
-    private val tmdbKey get() = com.nuvio.tv.BuildConfig.TMDB_API_KEY
-
-    private suspend fun tmdb(path: String): JSONObject? {
+    /** Null when TMDB gave no answer. Pass [notFound] to get that back instead when there's nothing to find. */
+    private suspend fun tmdb(path: String, notFound: JSONObject? = null): JSONObject? {
         val key = tmdbKey
-        if (key.isBlank()) return null
+        if (key.isBlank()) return notFound
         val sep = if ('?' in path) '&' else '?'
         return withContext(Dispatchers.IO) {
             runCatching {
                 http.newCall(Request.Builder().url("https://api.themoviedb.org/3$path${sep}api_key=$key").build()).execute().use { r ->
-                    if (r.isSuccessful) r.body?.string()?.let { JSONObject(it) } else null
+                    if (r.isSuccessful) r.body?.string()?.let { JSONObject(it) } else notFound.takeIf { r.code == 404 }
                 }
             }.getOrNull()
         }
@@ -413,11 +429,14 @@ internal class CalendarSources(context: Context) {
 
     fun saveImdbForTmdb() = synchronized(tmdbImdb) { runCatching { tmdbImdbFile.writeText(tmdbImdb.toString()) } }
 
-    /** TheTVDB's id for a show, from TMDB (TVmaze knows shows by it too). */
+    /** TheTVDB's id for a show, from TMDB (TVmaze knows shows by it too). 0: TMDB has none; null: no answer. */
     private suspend fun tmdbTvdbId(imdb: String?, tmdbId: Int?): Int? {
-        val id = tmdbId ?: imdb?.let { tmdb("/find/$it?external_source=imdb_id")?.optJSONArray("tv_results")?.optJSONObject(0)?.optInt("id") }
-        if (id == null || id <= 0) return null
-        return tmdb("/tv/$id/external_ids")?.optInt("tvdb_id", 0)?.takeIf { it > 0 }
+        val id = tmdbId ?: imdb?.let {
+            val found = tmdb("/find/$it?external_source=imdb_id", JSONObject()) ?: return null
+            found.optJSONArray("tv_results")?.optJSONObject(0)?.optInt("id")
+        }
+        if (id == null || id <= 0) return 0
+        return tmdb("/tv/$id/external_ids", JSONObject())?.optInt("tvdb_id", 0)?.coerceAtLeast(0)
     }
 
     /** A show or movie found by its name (for the bell in Live TV). */
@@ -477,6 +496,7 @@ internal class CalendarSources(context: Context) {
 
     suspend fun movieDates(imdb: String?, tmdbId: Int?, country: String, cachedOnly: Boolean = false): MovieDates? {
         val key = (imdb ?: tmdbId?.let { "tmdb:$it" } ?: return null) + "|" + country
+        var saved: MovieDates? = null // Still used if TMDB can't be reached.
         synchronized(movies) {
             movies.optJSONObject(key)?.let { o ->
                 val age = System.currentTimeMillis() - o.optLong("at")
@@ -484,14 +504,18 @@ internal class CalendarSources(context: Context) {
                     o.optString("poster").ifBlank { null }, o.optString("bg").ifBlank { null }, o.optString("about").ifBlank { null })
                 // Out at home long ago: nothing will change. Otherwise checked once a day.
                 val settled = dates.digital?.isBefore(LocalDate.now().minusDays(60)) == true
-                if (cachedOnly || age < (if (settled) 30 * DAY else DAY)) return dates.takeIf { o.optBoolean("ok", true) }
+                saved = dates.takeIf { o.optBoolean("ok", true) }
+                if (cachedOnly || age < (if (settled) 30 * DAY else DAY)) return saved
             }
         }
         if (cachedOnly) return null
-        val id = tmdbId ?: imdb?.let { tmdb("/find/$it?external_source=imdb_id")?.optJSONArray("movie_results")?.optJSONObject(0)?.optInt("id") }
+        val id = tmdbId ?: imdb?.let {
+            val found = tmdb("/find/$it?external_source=imdb_id", JSONObject()) ?: return saved
+            found.optJSONArray("movie_results")?.optJSONObject(0)?.optInt("id")
+        }
         val result: MovieDates? = if (id == null || id <= 0) null else {
-            val rd = tmdb("/movie/$id/release_dates")
-            val detail = tmdb("/movie/$id")
+            val rd = tmdb("/movie/$id/release_dates", JSONObject()) ?: return saved
+            val detail = tmdb("/movie/$id", JSONObject()) ?: return saved
             var theater: LocalDate? = null; var digital: LocalDate? = null; var disc: LocalDate? = null
             val results = rd?.optJSONArray("results")
             fun read(code: String) {
