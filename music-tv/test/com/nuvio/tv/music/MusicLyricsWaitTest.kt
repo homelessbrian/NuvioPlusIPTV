@@ -16,8 +16,6 @@ import com.music.bitchord.data.lyrics.YouTubeMusicLyrics
 import com.music.bitchord.data.lyrics.YouTubeTranscriptLyrics
 import com.music.bitchord.data.model.Song
 import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import kotlinx.coroutines.Dispatchers
@@ -39,23 +37,23 @@ class MusicLyricsWaitTest {
     }
 
     @Test fun theBestAnswerIsNotHeldBackBySlowerSources() = runBlocking {
-        val line = LyricLine(1_000L, "word", words = listOf(mockk<LyricWord>(relaxed = true)))
-        val match = mockk<BiniLyrics.Match>(relaxed = true) { every { lines } returns listOf(line) }
+        val line = LyricLine(1_000L, "word", words = listOf(LyricWord(1_000L, 2_000L, "word")))
         mockkObject(BiniLyrics, BetterLyrics, LrcLib, YouTubeMusicLyrics, YouTubeTranscriptLyrics)
-        coEvery { BiniLyrics.lyrics(any(), any(), any(), any(), any()) } returns match
+        coEvery { BiniLyrics.lyrics(any(), any(), any(), any(), any(), any()) } returns null
+        coEvery { BetterLyrics.lyrics(any(), any(), any(), any()) } returns listOf(line)
         // A blocking request, like the real ones: cancelling it does not stop the thread.
-        coEvery { BetterLyrics.lyrics(any(), any(), any(), any()) } coAnswers {
+        coEvery { LrcLib.lyrics(any(), any(), any()) } coAnswers {
             withContext(Dispatchers.IO) { release.await(20, TimeUnit.SECONDS) }
             null
         }
-        coEvery { LrcLib.lyrics(any(), any(), any()) } returns null
         coEvery { YouTubeMusicLyrics.lyrics(any()) } returns null
         coEvery { YouTubeTranscriptLyrics.lyrics(any()) } returns null
 
         val started = System.nanoTime()
         val lyrics = MusicLyricsRepository.lyrics(Song("lyricswait1", "Title", "Artist", null))
+        val seconds = TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started)
 
-        assertEquals("Apple Music · BiniLyrics", lyrics?.source)
-        assertTrue(TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started) < 10)
+        assertEquals("BetterLyrics", lyrics?.source)
+        assertTrue("Waited $seconds seconds", seconds < 10)
     }
 }
