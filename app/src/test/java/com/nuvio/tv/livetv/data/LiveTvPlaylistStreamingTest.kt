@@ -50,13 +50,18 @@ class LiveTvPlaylistStreamingTest {
     }
 
     private suspend fun build(repo: LiveTvRepository) {
-        // Kotlin mangles the JVM name because buildChannels returns Result<Int>.
-        suspendCoroutineUninterceptedOrReturn<Result<Int>> { continuation ->
+        // Kotlin mangles the JVM name because buildChannels returns Result<Int>. Through reflection the
+        // result comes back boxed or as the bare value, depending on whether the call suspended.
+        val built = suspendCoroutineUninterceptedOrReturn<Any?> { continuation ->
             LiveTvRepository::class.java.declaredMethods.single {
                 it.name.substringBefore('-') == "buildChannels" && it.parameterCount == 2
             }.apply { isAccessible = true }
                 .invoke(repo, "fixture", continuation)
-        }.getOrThrow()
+        }
+        if (built is Result<*>) built.getOrThrow()
+        else if (built?.javaClass?.name == "kotlin.Result\$Failure") {
+            throw built.javaClass.getDeclaredField("exception").apply { isAccessible = true }.get(built) as Throwable
+        }
     }
 
     private fun markedPlaylist(live: Int = 50, vod: Int = 50): String = buildString {
