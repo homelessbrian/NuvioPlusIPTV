@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.sports
 
 import com.nuvio.tv.livetv.mui.MuiGamePanelCard
+import com.nuvio.tv.livetv.mui.rememberSpread
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -218,6 +219,7 @@ internal fun LiveGamePanel(
                         game = game, sport = sport, hideScores = settings.hideScores,
                         tabLabels = tabs.map { it.label }, tabIndex = tabIndex, zone = zone, keys = keys,
                         channelName = channelName,
+                        spread = rememberSpread(game, settings),
                         body = {
                             val rows = shown?.rows
                             LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(4.dp)) {
@@ -246,7 +248,7 @@ internal fun LiveGamePanel(
             .then(keys)
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 18.dp)) {
-            PanelHeader(game, sport, hideScores = settings.hideScores)
+            PanelHeader(game, sport, hideScores = settings.hideScores, spread = rememberSpread(game, settings))
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 tabs.forEachIndexed { i, t -> PanelTabChip(t.label, selected = i == tabIndex, focused = i == tabIndex && zone == 0) }
@@ -303,7 +305,7 @@ private fun PanelTabChip(text: String, selected: Boolean, focused: Boolean) {
 
 /** The two teams, the score and the clock. */
 @Composable
-private fun PanelHeader(game: SportsEvent, sport: Sport?, hideScores: Boolean) {
+private fun PanelHeader(game: SportsEvent, sport: Sport?, hideScores: Boolean, spread: com.nuvio.tv.livetv.mui.SpreadText?) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val sides = if (sport != null) game.ordered(sport) else game.sides
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -319,6 +321,10 @@ private fun PanelHeader(game: SportsEvent, sport: Sport?, hideScores: Boolean) {
             if (i == 1) { Spacer(Modifier.width(8.dp)); TeamLogo(s.team, 30.dp) }
         }
         Spacer(Modifier.weight(1f))
+        if (spread != null) {
+            LiveText(spread.short, color = spread.color, size = 12.sp, weight = FontWeight.Bold)
+            Spacer(Modifier.width(8.dp))
+        }
         if (game.state == GameState.LIVE) {
             SportsBadge(listOfNotNull(stringResource(R.string.home_hero_live), displayStatus(context, game)?.takeIf { !hideScores }).joinToString(" · "), SportsLook.Live, Color.White)
         }

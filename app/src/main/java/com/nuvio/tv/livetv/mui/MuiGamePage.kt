@@ -472,7 +472,9 @@ internal fun MuiGamePage(
                 Column {
                     MuiText(if (two) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title, size = 26, strong = true, maxLines = 2)
                     val places = if (two && !hideScores) tablePlaces(st, sides) else null
-                    val detail = if (two) listOfNotNull(x?.venue, places?.let { stringResource(R.string.msp_in_the_table, it.first, it.second) }).joinToString(" · ")
+                    // Under the game's name, where a page opens: who is covering (the Info tab has the rest).
+                    val spread = rememberSpread(ev, settings)?.words(ctx, ev.state == GameState.POST)
+                    val detail = if (two) listOfNotNull(spread, x?.venue, places?.let { stringResource(R.string.msp_in_the_table, it.first, it.second) }).joinToString(" · ")
                         else listOfNotNull(league?.name, ev.subtitle, cornerStatus(ctx, ev, use24h, hideScores)).joinToString(" · ")
                     if (detail.isNotEmpty()) MuiText(detail, size = 17, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
                     if (!two && !ev.about.isNullOrBlank()) MuiText(ev.about, size = 16, color = Mui.Dim, maxLines = 4, modifier = Modifier.padding(top = 6.dp))
@@ -1650,6 +1652,7 @@ private fun LazyListScope.infoTab(ev: SportsEvent, x: GameExtras?, use24h: Boole
                 x.attendance?.let { add(stringResource(R.string.msp_attendance) to String.format(Locale.getDefault(), "%,d", it)) }
                 x.tempF?.let { f -> add(stringResource(R.string.msp_weather) to listOfNotNull(x.conditions, if (us) "$f°F" else "${Math.round((f - 32) / 1.8)}°C").joinToString(" · ")) }
             }
+            if (settings.showSpread) com.nuvio.tv.livetv.sports.SportsSpreads.lines.collectAsStateWithLifecycle().value[ev.id]?.let { addAll(spreadRows(ctx, ev, it, settings.hideScores)) }
             if (ev.broadcasts.isNotEmpty()) add(stringResource(R.string.msp_on_tv) to ev.broadcasts.joinToString(" · "))
             ev.subtitle?.takeIf { it.isNotBlank() }?.let { add(stringResource(R.string.msp_round) to it) }
         }

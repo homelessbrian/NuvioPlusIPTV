@@ -141,6 +141,7 @@ private val SPORTS_SECTION_KEYS: Map<String, List<String>> = mapOf(
         "live/sports#videoWindow",
         "live/sports#plainGameRows",
         "live/sports#jumpBetweenCards",
+        "live/sports#showSpread",
         "live/sports#onlyOnMyChannels",
         "live/sports#includeHiddenGroups",
         "live/sports#bestChannelFirst",
@@ -343,6 +344,18 @@ fun SportsSettingsContent(
                                 stringResource(R.string.iptv_sports_jump_cards_hint),
                                 s.jumpBetweenCards,
                                 { update { it.copy(jumpBetweenCards = !it.jumpBetweenCards) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_spread), "live/sports#showSpread") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_spread),
+                                stringResource(R.string.iptv_sports_spread_hint),
+                                s.showSpread,
+                                {
+                                    // The lines now, instead of league by league as each is next due.
+                                    if (!s.showSpread) viewModel.repo.refreshNow()
+                                    update { it.copy(showSpread = !it.showSpread) }
+                                }
                             )
                         }
                         ChoiceRow(stringResource(R.string.iptv_sports_only_my_channels), "live/sports#onlyOnMyChannels") {

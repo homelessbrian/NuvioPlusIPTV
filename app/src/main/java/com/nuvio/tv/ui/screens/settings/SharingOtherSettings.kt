@@ -201,6 +201,7 @@ internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
     "live/sports#scoringAlerts",
     "live/sports#showCondensed",
     "live/sports#showHighlights",
+    "live/sports#showSpread",
     "live/sports#teamChannels",
     "live/sports#videoWindow",
     "live/sports_in_sidebar",

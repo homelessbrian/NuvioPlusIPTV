@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.mui.rememberSpread
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -330,7 +331,7 @@ private fun ScoringAlertCard(a: SportsAlert) {
 
 /**
  * The score on Live TV's info bar, when the channel is showing a game we're sure about:
- * "CHI 24 – 17 DET · 3rd · 4:12". Nothing when Sports is off or scores are hidden.
+ * "CHI 24 – 17 DET · 3rd · 4:12", with the point spread when that is on. Nothing when Sports is off or scores are hidden.
  */
 @Composable
 fun SportsScoreTag(channelKey: String?) {
@@ -363,6 +364,11 @@ fun SportsScoreTag(channelKey: String?) {
             if (i == 0) Box(Modifier.width(1.dp).height(14.dp).background(SportsLook.Divider))
         }
         displayStatus(context, ev)?.let { LiveText(it, color = Color.White, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp)) }
+        // Point Spread: the line, and whether the favourite is covering it right now.
+        rememberSpread(ev, settings)?.let {
+            Box(Modifier.width(1.dp).height(14.dp).background(SportsLook.Divider))
+            LiveText(it.short, color = it.color, size = 10.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp))
+        }
     }
 }
 
@@ -404,7 +410,7 @@ fun SportsCornerCard(channelKey: String?, use24h: Boolean, modifier: Modifier = 
                 EventBand(ev, league, league.sport, Modifier.fillMaxSize())
             }
         }
-        StatusColumn(ev, playing = false, now = now, use24h = use24h, hideScores = settings.hideScores, modifier = Modifier.width(112.dp))
+        StatusColumn(ev, playing = false, now = now, use24h = use24h, hideScores = settings.hideScores, modifier = Modifier.width(112.dp), spread = rememberSpread(ev, settings))
     }
 }
 

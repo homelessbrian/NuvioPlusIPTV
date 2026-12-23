@@ -417,9 +417,12 @@ internal fun GameProgress(fraction: Float, modifier: Modifier = Modifier) {
     }
 }
 
-/** The status column on the right of a game card: badge, clock, the down and distance, the bar. */
+/** The status column on the right of a game card: badge, clock, the down and distance, the [spread], the bar. */
 @Composable
-internal fun StatusColumn(ev: SportsEvent, playing: Boolean, now: Long, use24h: Boolean, hideScores: Boolean, modifier: Modifier = Modifier) {
+internal fun StatusColumn(
+    ev: SportsEvent, playing: Boolean, now: Long, use24h: Boolean, hideScores: Boolean, modifier: Modifier = Modifier,
+    spread: com.nuvio.tv.livetv.mui.SpreadText? = null,
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(
         modifier
@@ -442,8 +445,9 @@ internal fun StatusColumn(ev: SportsEvent, playing: Boolean, now: Long, use24h: 
         ev.situation?.takeIf { ev.state == GameState.LIVE && !hideScores }?.let {
             LiveText(it.substringAfter(" · ", it), color = Color(0xFFAAB0BE), size = 9.sp, maxLines = 1)
         }
+        if (spread != null) LiveText(spread.short, color = spread.color, size = 10.sp, weight = FontWeight.Bold, maxLines = 1)
         if (ev.state == GameState.LIVE) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(if (spread != null) 3.dp else 6.dp))
             GameProgress(progressOf(ev, now))
         }
     }

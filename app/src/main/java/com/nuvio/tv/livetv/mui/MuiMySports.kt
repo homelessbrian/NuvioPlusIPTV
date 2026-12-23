@@ -234,10 +234,12 @@ private fun SpotlightDetails(
         } else if (order.isNotEmpty()) MuiText(order, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
         else if (sides.size != 2 && !ev.subtitle.isNullOrBlank()) MuiText(ev.subtitle, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
         val mine = channels.sortedByDescending { it.score }
-        if (mine.isNotEmpty() && ev.state != GameState.POST) {
+        val where = if (mine.isNotEmpty() && ev.state != GameState.POST) {
             val first = stringResource(R.string.msp_on_channel, shortChannelName(mine[0].channel.name))
-            MuiText(if (mine.size > 1) "$first · " + stringResource(R.string.iptv_sports_network_plus_more, mine.size - 1) else first, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
-        } else if (ev.broadcasts.isNotEmpty()) MuiText(ev.broadcasts.joinToString(" · "), size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
+            if (mine.size > 1) "$first · " + stringResource(R.string.iptv_sports_network_plus_more, mine.size - 1) else first
+        } else ev.broadcasts.joinToString(" · ")
+        val line = listOf(rememberSpread(ev, hideScores)?.words(ctx, ev.state == GameState.POST), where).filter { !it.isNullOrBlank() }.joinToString(" · ")
+        if (line.isNotEmpty()) MuiText(line, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
     }
 }
 
@@ -345,9 +347,10 @@ internal fun MuiMyNowPlaying(
                     Column(Modifier.weight(1f)) {
                         val title = if (sides.size == 2) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
                         MuiText(title, size = 19, strong = true, maxLines = 1)
+                        val spread = rememberSpread(ev, hideScores)?.words(ctx, ev.state == GameState.POST)
                         if (channelName != null) {
                             val q = match?.quality
-                            MuiText(stringResource(R.string.msp_on_channel, shortChannelName(channelName)) + (q?.let { " · $it" } ?: ""), size = 13, color = Color(0xFFCFD5DF), maxLines = 1)
+                            MuiText(stringResource(R.string.msp_on_channel, shortChannelName(channelName)) + (q?.let { " · $it" } ?: "") + (spread?.let { " · $it" } ?: ""), size = 13, color = Color(0xFFCFD5DF), maxLines = 1)
                         }
                     }
                 }
