@@ -38,4 +38,37 @@ class SportsFetchPlanTest {
         val fresh = listOf(ev("a", 1))
         assertEquals(fresh, SportsFetchPlan.merge(null, fresh, listOf("20261121")) { "20261121" })
     }
+
+    private val day = { ms: Long -> if (ms < 100) "20261119" else if (ms < 200) "20261120" else if (ms < 300) "20261121" else "20261122" }
+
+    @Test
+    fun aDayThatDidNotAnswerKeepsItsSavedGames() {
+        val old = listOf(ev("before", 50), ev("y", 150), ev("t", 250), ev("tm", 350))
+        val fresh = listOf(ev("y", 150), ev("tm", 350))
+        val out = SportsFetchPlan.mergeAnswered(old, fresh, all, all, setOf("20261120", "20261122"), day)
+        assertEquals(setOf("y", "t", "tm"), out.map { it.id }.toSet())
+    }
+
+    @Test
+    fun whenEveryDayAnswersTheFreshListStandsAlone() {
+        val old = listOf(ev("gone", 250))
+        val fresh = listOf(ev("y", 150))
+        assertEquals(fresh, SportsFetchPlan.mergeAnswered(old, fresh, all, all, all.toSet(), day))
+    }
+
+    @Test
+    fun aFailedTodayOnlyRequestKeepsEverythingSaved() {
+        val old = listOf(ev("y", 150), ev("t", 250), ev("tm", 350))
+        val out = SportsFetchPlan.mergeAnswered(old, emptyList(), all, listOf("20261121"), emptySet(), day)
+        assertEquals(setOf("y", "t", "tm"), out.map { it.id }.toSet())
+    }
+
+    @Test
+    fun aFailedFixturesRequestKeepsGamesStillToCome() {
+        val old = listOf(ev("played", now - 100).copy(state = GameState.POST), ev("next", now + 100))
+        val fresh = listOf(ev("new", now - 50).copy(state = GameState.POST))
+        val out = SportsFetchPlan.keepSchedule(old, fresh, lostResults = false, lostFixtures = true, now = now)
+        assertEquals(listOf("new", "next"), out.map { it.id })
+        assertEquals(fresh, SportsFetchPlan.keepSchedule(old, fresh, lostResults = false, lostFixtures = false, now = now))
+    }
 }
