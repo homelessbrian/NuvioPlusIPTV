@@ -128,9 +128,10 @@ internal fun bestChannelKey(
 ): String? {
     if (rows.size < 2) return null
     val active = checks.takeIf { showChecks }
+    val certain = rows.any { !it.doubtful }
     val eligible = rows.filterNot {
         val key = it.channel.key
-        checks[key]?.failedOver == true || active?.get(key)?.status == SportsProbeStatus.UNAVAILABLE
+        (certain && it.doubtful) || checks[key]?.failedOver == true || active?.get(key)?.status == SportsProbeStatus.UNAVAILABLE
     }
     val health = eligible.minOfOrNull { probeHealthRank(active?.get(it.channel.key)) } ?: return null
     val ranked = eligible.mapNotNull { match ->

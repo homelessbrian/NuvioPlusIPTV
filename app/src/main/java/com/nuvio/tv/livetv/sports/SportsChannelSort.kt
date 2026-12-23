@@ -17,7 +17,7 @@ data class SportsChannelSort(val ranking: BackupOrder.Ranking? = null) {
         val order = ranking ?: return matches
         if (matches.size < 2) return matches
         val (picked, found) = matches.partition(::isPicked)
-        return picked + order.sorted(found, { it.channel }) { qualityOf(it.channel, heightOf(it)) }
+        return picked + order.sorted(found, { it.channel }) { qualityOf(it.channel, heightOf(it)) }.doubtfulLast()
     }
 
     companion object {

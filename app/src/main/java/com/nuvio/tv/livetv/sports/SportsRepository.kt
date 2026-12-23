@@ -615,6 +615,8 @@ class SportsRepository @Inject constructor(
     private val matchSaveLock = Mutex()
     @Volatile private var initialMatchesRead = false
     private var channelEdits = 0L
+    /** Channels found for a live game whose guide has had something else on for a while, by game (see [rebuildLiveScores]). */
+    private val _movedOn = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
     private val _addonLive = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
 
     /** Your channel order (Live TV › Playback › Backups & Game Channels), as Sports uses it. */
@@ -635,8 +637,9 @@ class SportsRepository @Inject constructor(
      * channels moved up. That's done here, on what's already matched, so changing the region
      * never searches the guide again (with no region chosen this is the list as it was).
      */
-    private val visiblePlaylistMatches = combine(_matches, titleExclusions) { existing, exclusions -> exclusions.visibleMatches(existing) }
-        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    private val visiblePlaylistMatches = combine(_matches, titleExclusions, _movedOn) { existing, exclusions, movedOn ->
+        exclusions.visibleMatches(existing).withMovedOn(movedOn)
+    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
     val matches: StateFlow<Map<String, List<ChannelMatch>>> = combine(
         visiblePlaylistMatches,
         settings.map { it.channelRegion }.distinctUntilChanged(),
@@ -645,7 +648,7 @@ class SportsRepository @Inject constructor(
     ) { visible, region, sort, addon ->
         if (sort.enabled) return@combine rankGameMatches(visible, region, sort, addon)
         lastRankedMatches = null
-        val m = if (region.isBlank()) visible else visible.mapValues { (_, list) -> ChannelRegions.regionFirst(list, region) }
+        val m = if (region.isBlank()) visible else visible.mapValues { (_, list) -> ChannelRegions.regionFirst(list, region).doubtfulLast() }
         // Streams from your sports addons (HighFly…) go after your own channels.
         if (addon.isEmpty()) m else {
             val out = HashMap(m)
@@ -3436,6 +3439,26 @@ class SportsRepository @Inject constructor(
         }
         SportsLive.byChannel.value = out
         SportsLive.cardByChannel.value = cards
+        findMovedOn(evs, now, guideNow)
+    }
+
+    /**
+     * A channel found for a game that's still on, whose own listing is over and whose guide now has something else
+     * entirely ("WTGL Golf" after the basketball): it goes after the game's other channels.
+     */
+    private fun findMovedOn(evs: Map<String, SportsEvent>, now: Long, guideNow: Long) {
+        val over = HashMap<String, List<ChannelMatch>>()
+        for ((id, list) in _matches.value) {
+            if (evs[id]?.state != GameState.LIVE) continue
+            val ended = list.filter { m -> m.score < 150 && m.program?.let { it.stopMs + OVERRUN_GRACE_MS <= now } == true }
+            if (ended.isNotEmpty()) over[id] = ended
+        }
+        val onNow = if (over.isEmpty()) emptyMap() else
+            sportsCatching { guideDb.currentProgramsAt(guideNow, over.values.flatten().map { it.channel.key }.distinct()) }.getOrDefault(emptyMap())
+        _movedOn.value = over.mapValues { (id, list) ->
+            list.filter { m -> onNow[m.channel.key]?.let { !SportsMatcher.couldBeGame(evs.getValue(id), it) } == true }
+                .mapTo(HashSet()) { it.channel.key }
+        }.filterValues { it.isNotEmpty() }
     }
 
     /**
@@ -4083,7 +4106,7 @@ class SportsRepository @Inject constructor(
                 it.channel.sourceId != SportsAddonSource.SOURCE_ID && (!requireSure || it.sure)
             }
         }
-        return visiblePlaylistMatches.value[eventId]?.let { ChannelRegions.regionFirst(it, settings.channelRegion) }
+        return visiblePlaylistMatches.value[eventId]?.let { ChannelRegions.regionFirst(it, settings.channelRegion).doubtfulLast() }
             ?.firstOrNull()?.takeIf { !requireSure || it.sure }
     }
 
