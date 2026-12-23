@@ -101,6 +101,15 @@ data class VodInfo(
     val tech: VodTech? = null
 )
 
+/**
+ * An Xtream series reply's episodes, keyed by season. Panels are PHP, which sends seasons numbered
+ * 0, 1, 2… as a list instead: there the position is the season number.
+ */
+internal fun xtreamSeasons(reply: JSONObject): JSONObject? = reply.optJSONObject("episodes")
+    ?: reply.optJSONArray("episodes")?.let { list ->
+        JSONObject().apply { for (i in 0 until list.length()) put(i.toString(), list.opt(i)) }
+    }
+
 /** [silent]: a routine re-import of a catalog that's already there (no bubble on screen for it). */
 data class OnDemandStatus(val loading: Boolean = false, val message: String? = null, val silent: Boolean = false)
 
@@ -995,7 +1004,7 @@ class OnDemandRepository @Inject constructor(
         val json = runCatching { JSONObject(getText("$api&action=$action", pl.userAgent, infoHttp)) }.getOrNull() ?: return@withContext null
         val info = json.optJSONObject("info") ?: JSONObject()
         val episodes = ArrayList<VodEpisode>()
-        json.optJSONObject("episodes")?.let { byseason ->
+        xtreamSeasons(json)?.let { byseason ->
             byseason.keys().forEach { seasonKey ->
                 val arr = byseason.optJSONArray(seasonKey) ?: return@forEach
                 for (i in 0 until arr.length()) {
