@@ -834,7 +834,8 @@ class LiveTvRecordingScheduler @Inject constructor(
         if (keep <= 0) return
         recorder.recordings.value
             // Another TV's recordings (on the network folder) are that TV's to keep or drop.
-            .filter { it.seriesId == seriesId && !it.isRecording && !it.fromOtherTv }
+            // Only finished recordings count: a failed one must not push out a good one.
+            .filter { it.seriesId == seriesId && it.status == RecordingStatus.DONE && !it.fromOtherTv }
             .sortedByDescending { it.programStartMs.takeIf { s -> s > 0 } ?: it.startedAtMs }
             .drop(keep)
             .forEach { recorder.delete(it.id) }
