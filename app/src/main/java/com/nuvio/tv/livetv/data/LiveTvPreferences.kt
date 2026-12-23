@@ -696,6 +696,7 @@ class LiveTvPreferences @Inject internal constructor(
         com.nuvio.tv.livetv.model.LiveTvLoadReport.settingsSource = {
             val profile = profileManager.activeProfile?.name?.takeIf { it.isNotBlank() }
                 ?: "profile ${profileManager.activeProfileId.value}"
+            com.nuvio.tv.livetv.player.Mpeg2Report.lines(context) +
             com.nuvio.tv.livetv.model.LiveTvLoadReport.describeSettings(
                 profile, playlists.first(), userState.first(), settings.first()
             )

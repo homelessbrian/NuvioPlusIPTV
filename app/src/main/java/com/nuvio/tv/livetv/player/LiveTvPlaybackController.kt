@@ -2576,6 +2576,9 @@ class LiveTvPlaybackController @Inject constructor(
     }
 
     private fun ExoPlayer.bindLivePlayer() {
+        if (com.nuvio.tv.livetv.multiview.MultiviewVideoWindows.isAmlogic) {
+            addAnalyticsListener(Mpeg2Report(context))
+        }
         playWhenReady = true
         addListener(listener)
         // Choppy video ("slide show"): how many frames the box couldn't show in time,
