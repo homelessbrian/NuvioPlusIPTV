@@ -165,7 +165,8 @@ object M3uParser {
         val headers = LinkedHashMap<String, String>()
         parts.getOrNull(1)?.takeIf { it.contains('=') }?.split('&')?.forEach { h ->
             val k = h.substringBefore('=').trim()
-            if (k.isNotEmpty()) headers[normalizeHeader(k)] = java.net.URLDecoder.decode(h.substringAfter('=', ""), "UTF-8")
+            if (k.isNotEmpty()) headers[normalizeHeader(k)] =
+                runCatching { java.net.URLDecoder.decode(h.substringAfter('=', ""), "UTF-8") }.getOrDefault(h.substringAfter('=', ""))
         }
         // Newer Kodi style: license request headers on their own line.
         props["license_headers"]?.takeIf { it.isNotBlank() }?.split('&')?.forEach { h ->
@@ -287,7 +288,7 @@ object M3uParser {
                 url = urlLine.substring(0, pipe)
                 urlLine.substring(pipe + 1).split('&').forEach { part ->
                     val k = part.substringBefore('=').trim()
-                    val v = java.net.URLDecoder.decode(part.substringAfter('=', ""), "UTF-8")
+                    val v = runCatching { java.net.URLDecoder.decode(part.substringAfter('=', ""), "UTF-8") }.getOrDefault(part.substringAfter('=', ""))
                     if (k.isNotEmpty()) headers[normalizeHeader(k)] = v
                 }
             }
