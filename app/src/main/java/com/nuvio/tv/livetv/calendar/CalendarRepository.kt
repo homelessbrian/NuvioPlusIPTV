@@ -1691,7 +1691,7 @@ class CalendarRepository @Inject constructor(
             .filter { it.kind == CalendarKind.MOVIE && it.followed && CalendarTag.AT_HOME in it.tags && !it.watched &&
                 !it.day.isAfter(today) && !it.day.isBefore(today.minusDays(14)) }
             .distinctBy { it.contentId }
-        CalendarHomeFeed.publish(context, released, upcoming, movies)
+        CalendarHomeFeed.publish(context, released, upcoming, movies, allEpisodes = entries)
     }
 
     companion object {

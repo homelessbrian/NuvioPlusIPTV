@@ -47,6 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -870,8 +871,17 @@ private fun EpisodeCard(
     val context = LocalContext.current
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
-    val formattedDate = remember(episode.released) {
-        episode.released?.let(::formatEpisodeCardDate).orEmpty()
+    val calendarVersion by com.nuvio.tv.livetv.calendar.CalendarHomeFeed.version.collectAsState()
+    val calendarAir = remember(episode.id, episode.season, episode.episode, calendarVersion) {
+        com.nuvio.tv.livetv.calendar.CalendarHomeFeed.episodeAirInfoForVideo(
+            episode.id,
+            episode.season,
+            episode.episode,
+        )
+    }
+    val effectiveReleased = calendarAir?.releasedIso ?: episode.released
+    val formattedDate = remember(effectiveReleased) {
+        effectiveReleased?.let(::formatEpisodeCardDate).orEmpty()
     }
     val runtimeLabel = remember(episode.runtime) {
         episode.runtime?.takeIf { it > 0 }?.let(::formatEpisodeRuntime)
@@ -889,7 +899,9 @@ private fun EpisodeCard(
     // when the running session has covered this exact episode.
     val showRewatchBadge = showCompletedBadge && isMarkedRewatched
     val showNotStartedBadge = !showCompletedBadge && !showProgress
-    val releaseAt = remember(episode.released) { parseEpisodeReleaseInstant(episode.released)?.toEpochMilli() }
+    val releaseAt = remember(calendarAir, effectiveReleased) {
+        calendarAir?.releaseMs ?: parseEpisodeReleaseInstant(effectiveReleased)?.toEpochMilli()
+    }
     var beforeRelease by remember(releaseAt) {
         mutableStateOf(releaseAt != null && System.currentTimeMillis() < releaseAt)
     }

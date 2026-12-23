@@ -22,10 +22,19 @@ object CalendarHomeFeed {
     /** Changes whenever the cards change (Home puts them in again). */
     val version: StateFlow<Int> = _version
 
+    /** Known Calendar airing time for one episode, used to keep Home and Details in sync with Calendar. */
+    data class CalendarAirInfo(
+        val releaseMs: Long,
+        val releasedIso: String,
+        val airDateLabel: String,
+    )
+
     @Volatile private var released: List<ContinueWatchingItem.NextUp> = emptyList()
     @Volatile private var upcoming: List<ContinueWatchingItem.NextUp> = emptyList()
     @Volatile private var movies: List<ContinueWatchingItem.InProgress> = emptyList()
     @Volatile private var injectedMovies: Set<String> = emptySet()
+    @Volatile private var episodeAirByKey: Map<String, CalendarAirInfo> = emptyMap()
+    @Volatile private var episodeAirByVideoId: Map<String, CalendarAirInfo> = emptyMap()
 
     /** Marks the Calendar's movie cards ("Out now" instead of "Resume"). */
     const val SOURCE = "calendar_release"
@@ -69,7 +78,16 @@ object CalendarHomeFeed {
         _version.value++
     }
 
-    fun publish(context: Context, releasedEntries: List<CalendarEntry>, upcomingEntries: List<CalendarEntry>, movieEntries: List<CalendarEntry> = emptyList()) {
+    fun publish(
+        context: Context,
+        releasedEntries: List<CalendarEntry>,
+        upcomingEntries: List<CalendarEntry>,
+        movieEntries: List<CalendarEntry> = emptyList(),
+        allEpisodes: List<CalendarEntry> = releasedEntries + upcomingEntries,
+    ) {
+        val (byKey, byVideoId) = buildEpisodeAirMaps(allEpisodes)
+        episodeAirByKey = byKey
+        episodeAirByVideoId = byVideoId
         released = releasedEntries.mapNotNull { toNextUp(context, it, aired = true) }
         upcoming = upcomingEntries.mapNotNull { toNextUp(context, it, aired = false) }
         movies = movieEntries.filter { it.contentId.startsWith("tt") }.map { e ->
@@ -100,6 +118,53 @@ object CalendarHomeFeed {
 
     private fun key(contentId: String, season: Int?, episode: Int?) = "$contentId|$season|$episode"
 
+    internal fun buildEpisodeAirMaps(
+        entries: List<CalendarEntry>,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Pair<Map<String, CalendarAirInfo>, Map<String, CalendarAirInfo>> {
+        if (entries.isEmpty()) return emptyMap<String, CalendarAirInfo>() to emptyMap()
+        val byKey = HashMap<String, CalendarAirInfo>(entries.size * 2)
+        val byVideoId = HashMap<String, CalendarAirInfo>(entries.size * 2)
+        for (e in entries) {
+            val season = e.season ?: continue
+            val episode = e.episode ?: continue
+            val releaseMs = e.airMs ?: e.day.atStartOfDay(zone).toInstant().toEpochMilli()
+            val releasedIso = if (e.airMs != null) Instant.ofEpochMilli(e.airMs).toString() else e.day.toString()
+            val label = if (e.airMs != null) {
+                DateTimeFormatter.ofPattern("EEE h:mm a").format(Instant.ofEpochMilli(e.airMs).atZone(zone))
+            } else DateTimeFormatter.ofPattern("EEE MMM d").format(e.day)
+            val info = CalendarAirInfo(releaseMs, releasedIso, label)
+            byKey[key(e.contentId, season, episode)] = info
+            e.videoId?.takeIf { it.isNotBlank() }?.let { byVideoId[it] = info }
+        }
+        return byKey to byVideoId
+    }
+
+    /** Calendar's known airing time for `(contentId, season, episode)`, or null if Calendar has no entry. */
+    fun episodeAirInfo(contentId: String, season: Int?, episode: Int?): CalendarAirInfo? {
+        if (season == null || episode == null) return null
+        return episodeAirByKey[key(contentId, season, episode)]
+    }
+
+    /** Calendar's known airing time for a Stremio episode `videoId` (e.g. `tt1234567:1:8`). */
+    fun episodeAirInfoForVideo(videoId: String?, season: Int?, episode: Int?): CalendarAirInfo? {
+        if (!videoId.isNullOrBlank()) {
+            episodeAirByVideoId[videoId]?.let { return it }
+        }
+        if (season == null || episode == null || videoId.isNullOrBlank()) return null
+        val suffix = ":$season:$episode"
+        val showId = if (videoId.endsWith(suffix)) videoId.removeSuffix(suffix) else videoId.substringBefore(':')
+        return episodeAirByKey[key(showId, season, episode)]
+    }
+
+    internal fun setEpisodeAirMapsForTest(
+        byKey: Map<String, CalendarAirInfo>,
+        byVideoId: Map<String, CalendarAirInfo> = emptyMap(),
+    ) {
+        episodeAirByKey = byKey
+        episodeAirByVideoId = byVideoId
+    }
+
     private fun toNextUp(context: Context, e: CalendarEntry, aired: Boolean): ContinueWatchingItem.NextUp? {
         val videoId = e.videoId ?: return null
         val season = e.season ?: return null
@@ -123,7 +188,7 @@ object CalendarHomeFeed {
                 episodeTitle = listOfNotNull(liveNote(context, e, aired), if (e.spoiler) null else e.episodeTitle)
                     .joinToString(" · ").ifBlank { null },
                 thumbnail = if (e.spoiler) null else e.episodeImage,
-                released = Instant.ofEpochMilli(at).toString(),
+                released = if (e.airMs != null) Instant.ofEpochMilli(at).toString() else e.day.toString(),
                 hasAired = aired,
                 airDateLabel = label,
                 lastWatched = at,
@@ -150,15 +215,17 @@ object CalendarHomeFeed {
         }
     }
 
-    /** Continue Watching and Upcoming with the Calendar's cards put in. */
+    /** Continue Watching and Upcoming with the Calendar's cards and airing dates applied. */
     fun apply(
         main: List<ContinueWatchingItem>,
-        upcomingRow: List<ContinueWatchingItem>
+        upcomingRow: List<ContinueWatchingItem>,
+        nowMs: Long = System.currentTimeMillis(),
     ): Pair<List<ContinueWatchingItem>, List<ContinueWatchingItem>> {
         fun mine(it: ContinueWatchingItem) = (it is ContinueWatchingItem.NextUp && it.info.fromCalendar) ||
             (it is ContinueWatchingItem.InProgress && it.progress.source == SOURCE)
-        val baseMain = main.filterNot(::mine)
-        val baseUp = upcomingRow.filterNot(::mine)
+        val rawMain = main.filterNot(::mine)
+        val rawUp = upcomingRow.filterNot(::mine)
+        val (baseMain, baseUp) = reconcileWithCalendar(rawMain, rawUp, nowMs)
         val r = released
         val u = upcoming
         val mv = movies
@@ -190,6 +257,56 @@ object CalendarHomeFeed {
             if (i < 0) outMain += item else outMain.add(i, item)
         }
         val outUp = (baseUp + addUp).sortedBy { (it as? ContinueWatchingItem.NextUp)?.info?.releaseTimestamp ?: Long.MAX_VALUE }
+        return outMain to outUp
+    }
+
+    /**
+     * When Calendar knows the airing time of a native NextUp episode, prefer it over the
+     * metadata addon's date so Home doesn't show tomorrow's episode as available today or
+     * disagree with Calendar's countdown.
+     */
+    private fun reconcileWithCalendar(
+        main: List<ContinueWatchingItem>,
+        upcomingRow: List<ContinueWatchingItem>,
+        nowMs: Long,
+    ): Pair<List<ContinueWatchingItem>, List<ContinueWatchingItem>> {
+        if (episodeAirByKey.isEmpty() && episodeAirByVideoId.isEmpty()) return main to upcomingRow
+        val outMain = ArrayList<ContinueWatchingItem>(main.size)
+        val outUp = ArrayList<ContinueWatchingItem>(upcomingRow.size)
+        fun updateNextUp(item: ContinueWatchingItem.NextUp): Pair<ContinueWatchingItem.NextUp, Boolean> {
+            val info = item.info
+            val cal = episodeAirInfo(info.contentId, info.season, info.episode)
+                ?: episodeAirInfoForVideo(info.videoId, info.season, info.episode)
+                ?: return item to info.hasAired
+            val airedNow = cal.releaseMs <= nowMs
+            val updated = item.copy(
+                info = info.copy(
+                    released = cal.releasedIso,
+                    hasAired = airedNow,
+                    airDateLabel = if (airedNow) null else cal.airDateLabel,
+                    releaseTimestamp = cal.releaseMs,
+                    isReleaseAlert = if (airedNow) info.isReleaseAlert else false,
+                    isNewSeasonRelease = if (airedNow) info.isNewSeasonRelease else false,
+                )
+            )
+            return updated to airedNow
+        }
+        for (item in main) {
+            if (item is ContinueWatchingItem.NextUp) {
+                val (updated, airedNow) = updateNextUp(item)
+                if (airedNow) outMain += updated else outUp += updated
+            } else {
+                outMain += item
+            }
+        }
+        for (item in upcomingRow) {
+            if (item is ContinueWatchingItem.NextUp) {
+                val (updated, airedNow) = updateNextUp(item)
+                if (airedNow) outMain += updated else outUp += updated
+            } else {
+                outUp += item
+            }
+        }
         return outMain to outUp
     }
 
