@@ -41,6 +41,25 @@ private data class MusicListeningPayload(
 )
 
 /**
+ * Cuts a list ordered by plays back to [max]. The entry dropped is the one played longest ago in
+ * the least-played quarter, never [justPlayed], so that something new can build up plays.
+ */
+internal fun <T> keepListens(
+    sorted: List<T>,
+    max: Int,
+    justPlayed: T,
+    lastPlayed: (T) -> Long
+): List<T> {
+    var kept = sorted
+    while (kept.size > max) {
+        val drop = kept.takeLast(max / 4 + 1).filter { it != justPlayed }.minByOrNull(lastPlayed)
+            ?: break
+        kept = kept - drop
+    }
+    return kept
+}
+
+/**
  * Local play history for the Music curator.
  *
  * A play is counted only after the listener has actually heard the track: 30 seconds,
@@ -109,7 +128,7 @@ internal class MusicListeningStorage internal constructor(private val library: M
         )
         tracks = (listOf(updatedTrack) + tracks.filterNot { it.videoId == song.videoId })
             .sortedWith(compareByDescending<MusicTrackListen> { it.plays }.thenByDescending { it.lastPlayedMs })
-            .take(MAX_TRACKS)
+            .let { keepListens(it, MAX_TRACKS, updatedTrack) { entry -> entry.lastPlayedMs } }
 
         if (artistKey.isNotBlank()) {
             val existingArtist = artists.firstOrNull { it.normalized == artistKey }
@@ -122,7 +141,7 @@ internal class MusicListeningStorage internal constructor(private val library: M
             )
             artists = (listOf(updatedArtist) + artists.filterNot { it.normalized == artistKey })
                 .sortedWith(compareByDescending<MusicArtistListen> { it.plays }.thenByDescending { it.lastPlayedMs })
-                .take(MAX_ARTISTS)
+                .let { keepListens(it, MAX_ARTISTS, updatedArtist) { entry -> entry.lastPlayedMs } }
         }
 
         recalculateStats()
