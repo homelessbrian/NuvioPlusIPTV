@@ -181,6 +181,8 @@ data class YtPlayable(
     val saved: Boolean = false,
     /** Start at the beginning instead of where it was left. */
     val fromStart: Boolean = false,
+    /** InnerTube playback client that produced these URLs (used to switch away on 403). */
+    val clientName: String? = null,
 ) {
     /** Still safe to play from, without asking YouTube again. */
     val isFresh: Boolean get() = android.os.SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
@@ -1364,7 +1366,7 @@ class YouTubeViewModel(
         if (video.isLive || !YouTubeAccountScopes.active(videoScope)) return null
         resolved.remove(video.videoId, video)
         PlaybackFormats.forgetLastFormat()
-        val replacement = resolveBlocking(video.videoId, video.title, video.poster)
+        val replacement = resolveBlocking(video.videoId, video.title, video.poster, avoidClient = video.clientName)
         if (replacement.isLive || !YouTubeAccountScopes.active(videoScope)) return null
         if (resolved.size >= MAX_CACHED) resolved.clear()
         resolved[video.videoId] = replacement
@@ -1373,11 +1375,11 @@ class YouTubeViewModel(
 
     /** Looks up the stream details for [videoId]; slow (several requests), so call off the main thread. */
     private fun resolveBlocking(
-        videoId: String, title: String, poster: String?, ensureActive: () -> Unit = {},
+        videoId: String, title: String, poster: String?, ensureActive: () -> Unit = {}, avoidClient: String? = null,
     ): YtPlayable {
         val startedAt = android.os.SystemClock.elapsedRealtime()
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
-        val info = formatInfo(videoId, ensureActive)
+        val info = formatInfo(videoId, ensureActive, avoidClient)
         if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
         if (!info.isLive) {
             runCatching { info.createStoryboard() }.getOrNull()?.let { YouTubeStoryboards.put(videoId, it) }
@@ -1412,7 +1414,8 @@ class YouTubeViewModel(
             poster,
             videoId,
             headers,
-            isLive = info.isLive
+            isLive = info.isLive,
+            clientName = info.clientInfo?.clientName,
         )
     }
 
@@ -1420,17 +1423,22 @@ class YouTubeViewModel(
      * YouTube's answer for [videoId] from a client whose links play (see [playable]), switching clients when one
      * doesn't. Shared by playback and Download, so both get the same links.
      */
-    private fun formatInfo(videoId: String, ensureActive: () -> Unit = {}): MediaItemFormatInfo {
-        // Start from the default client every time. The TV client can spend 20+ seconds on its
-        // SABR/PO-token path before we switch; VISIONOS returns plain DASH quickly.
-        runCatching { service.resetPlaybackClient() }
+    private fun formatInfo(
+        videoId: String,
+        ensureActive: () -> Unit = {},
+        avoidClient: String? = null,
+    ): MediaItemFormatInfo {
+        // Start from the default client on normal lookups. On a 403 refresh, step off the
+        // failing client instead of resetting right back onto it.
+        if (avoidClient != null) runCatching { service.switchNextClientNow() }
+        else runCatching { service.resetPlaybackClient() }
         val startedAt = android.os.SystemClock.elapsedRealtime()
         val deadline = startedAt + LOOKUP_BUDGET_MS
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
         // Keep the engine's scheduler and VPN transport. Its default Rx adapter throws an
         // internal error for a null format. Carry the nullable payload inside a non-null reply.
         return try {
-            lookupVideoFormats(
+            val result = lookupVideoFormats(
                 maxSwitches = MAX_CLIENT_SWITCHES,
                 remainingMs = { (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) },
                 read = { remaining ->
@@ -1446,7 +1454,15 @@ class YouTubeViewModel(
                     Log.i(TAG, "Trying another playback client after ${since()}ms")
                     service.switchNextClientNow()
                 },
+                clientName = { it.clientInfo?.clientName },
+                avoidClient = avoidClient,
             ) ?: error(text(R.string.nutube_no_stream))
+            if (avoidClient != null) {
+                com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                    "NuTube: switched client from $avoidClient to ${result.clientInfo?.clientName ?: "unknown"}"
+                )
+            }
+            result
         } catch (_: TimeoutException) {
             error(text(R.string.nutube_lookup_timeout))
         }

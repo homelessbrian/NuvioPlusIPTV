@@ -87,4 +87,38 @@ class YouTubeFormatLookupTest {
         assertThrows(CancellationException::class.java) { lookup(CancellationException()) }
         assertEquals(0, switches)
     }
+
+    @Test fun avoidClientSkipsFailingClientAndPicksNextPlayableClient() {
+        val replies = listOf("VISIONOS" to true, "ANDROID" to false, "TV" to true)
+        var idx = 0
+        var switched = 0
+        val picked = lookupVideoFormats(
+            maxSwitches = 5,
+            remainingMs = { 60_000L },
+            read = { replies[idx++] },
+            playable = { it.second },
+            switchClient = { switched++ },
+            clientName = { it.first },
+            avoidClient = "VISIONOS",
+        )
+        assertEquals("TV" to true, picked)
+        assertEquals(2, switched)
+    }
+
+    @Test fun avoidClientFallsBackToSameClientIfNoOtherClientIsPlayable() {
+        val replies = listOf("VISIONOS" to true, "ANDROID" to false, "TV" to false)
+        var idx = 0
+        var switched = 0
+        val picked = lookupVideoFormats(
+            maxSwitches = 2,
+            remainingMs = { 60_000L },
+            read = { replies[idx++] },
+            playable = { it.second },
+            switchClient = { switched++ },
+            clientName = { it.first },
+            avoidClient = "VISIONOS",
+        )
+        assertEquals("VISIONOS" to true, picked)
+        assertEquals(2, switched)
+    }
 }
