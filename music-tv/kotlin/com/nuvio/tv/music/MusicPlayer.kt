@@ -282,6 +282,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
      * the stream comes back.
      */
     fun pause() {
+        radioJob?.cancel()
         recovery.cancel()
         resolutionJob?.cancel()
         prefetchJob?.cancel()
@@ -1171,15 +1172,11 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                     val remaining = (end - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
                     if (remaining == 0L) {
                         sleepTimerEndsAt = null
-                        p?.pause()
+                        // Also cancels a next song that is still being looked up.
+                        pause()
                         _state.update {
-                            it.copy(
-                                isPlaying = false,
-                                sleepTimerMinutes = null,
-                                sleepTimerRemainingMs = null
-                            )
+                            it.copy(sleepTimerMinutes = null, sleepTimerRemainingMs = null)
                         }
-                        persistQueue()
                     } else {
                         _state.update { it.copy(sleepTimerRemainingMs = remaining) }
                     }
