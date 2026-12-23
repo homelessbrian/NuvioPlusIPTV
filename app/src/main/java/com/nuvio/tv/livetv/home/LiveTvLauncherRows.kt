@@ -399,8 +399,10 @@ object LiveTvLauncherRows {
         }
         val repo = entry.liveTvRepository()
         repo.ensureLoaded(updateCheckDelayMs = 20_000)
-        // Cold start from the launcher: give the channel list a moment to load.
-        withTimeoutOrNull(15_000) { repo.channels.first { it.isNotEmpty() } }
+        // Cold start from the launcher: give the channel list a moment to load. With no live
+        // playlist (only sports add-ons, say) none are coming, so there's nothing to wait for.
+        val hasLiveChannels = entry.liveTvPreferences().currentPlaylists().any { it.liveEnabled }
+        if (hasLiveChannels) withTimeoutOrNull(15_000) { repo.channels.first { it.isNotEmpty() } }
         when (kind) {
             "channel" -> {
                 val ch = repo.channels.value.firstOrNull { it.key == arg }?.takeIf { channel ->
@@ -417,7 +419,8 @@ object LiveTvLauncherRows {
             "game" -> {
                 val sports = sportsEntry.sportsRepository()
                 sports.start()
-                val m = withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull()
+                val m = if (!hasLiveChannels) null
+                    else withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull()
                 if (m != null) {
                     sportsEntry.sportsPlayback().play(m.channel)
                     runCatching { entry.liveTvPreferences().recordWatched(m.channel.key) }

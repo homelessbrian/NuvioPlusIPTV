@@ -1234,8 +1234,10 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         if (!layoutChosen) return@LaunchedEffect
                         // Live TV fork: a launcher row's channel or game.
                         if (url.startsWith("nuvio://livetv")) {
-                            pendingDeepLinkUrl.value = null
+                            // Cleared only once it's open: clearing it restarts this effect, which would
+                            // cancel open() while it waits for channels or games.
                             runCatching { com.nuvio.tv.livetv.home.LiveTvLauncherRows.open(context, navController, url) }
+                            pendingDeepLinkUrl.compareAndSet(url, null)
                             return@LaunchedEffect
                         }
                         when (val deepLink = DeepLinkParser.parse(url)) {
