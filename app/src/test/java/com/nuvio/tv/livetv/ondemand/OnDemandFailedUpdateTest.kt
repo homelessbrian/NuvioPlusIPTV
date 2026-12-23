@@ -3,14 +3,19 @@ package com.nuvio.tv.livetv.ondemand
 import android.content.Context
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.model.PlaylistSource
+import com.nuvio.vpn.android.VpnHttpClient
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -32,6 +37,12 @@ class OnDemandFailedUpdateTest {
     private var list = MockResponse().setBody("""[{"stream_id":1,"name":"One","category_id":"a"}]""")
 
     @Before fun open() {
+        // Host tests have no Nuvio profile, so the VPN wrapper would refuse every request.
+        mockkStatic(VpnHttpClient::class)
+        every { VpnHttpClient.wrapForRefresh(any(), any()) } answers {
+            val client = firstArg<OkHttpClient>()
+            mockk<VpnHttpClient> { every { newCall(any()) } answers { client.newCall(firstArg<Request>()) } }
+        }
         val app = RuntimeEnvironment.getApplication()
         app.deleteDatabase("livetv_on_demand.db")
         db = OnDemandDatabase(app)
@@ -45,6 +56,7 @@ class OnDemandFailedUpdateTest {
     @After fun close() {
         db.close()
         server.shutdown()
+        unmockkStatic(VpnHttpClient::class)
     }
 
     private fun refresh() = runBlocking {
