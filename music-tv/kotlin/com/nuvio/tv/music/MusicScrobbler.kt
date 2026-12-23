@@ -18,7 +18,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -45,6 +51,43 @@ data class LastFmConfig(
         get() = BuildConfig.LASTFM_API_KEY.isNotBlank() && BuildConfig.LASTFM_SECRET.isNotBlank()
 }
 
+/** A finished play waiting to reach Last.fm. */
+@Serializable
+internal data class LastFmPlay(
+    val account: String,
+    val artist: String,
+    val track: String,
+    /** When the song started, in seconds since 1970. */
+    val timestamp: Long,
+    val duration: Long,
+    val album: String? = null,
+    val trackNumber: Int? = null
+)
+
+/** An error Last.fm returned by number, as opposed to a request that never got an answer. */
+internal class LastFmException(message: String, val code: Int) : IOException(message) {
+    /** Session expired, service offline, temporary error and rate limit: worth sending again. */
+    val retry: Boolean get() = code in setOf(9, 11, 16, 29)
+}
+
+/** Last.fm ignores plays older than two weeks. The count limit keeps the saved list small. */
+internal fun keptLastFmPlays(plays: List<LastFmPlay>, nowSeconds: Long): List<LastFmPlay> =
+    plays.filter { nowSeconds - it.timestamp < 14 * 24 * 60 * 60L }.takeLast(200)
+
+/** Sends waiting plays, oldest first, and stops at the first failure that is worth retrying. */
+internal fun sendLastFmPlays(
+    next: () -> LastFmPlay?,
+    send: (LastFmPlay) -> Unit,
+    remove: (LastFmPlay) -> Unit
+) {
+    while (true) {
+        val play = next() ?: return
+        val failure = runCatching { send(play) }.exceptionOrNull()
+        if (failure != null && (failure as? LastFmException)?.retry != false) return
+        remove(play)
+    }
+}
+
 /**
  * Last.fm scrobbling for the Music section.
  *
@@ -60,6 +103,7 @@ class MusicScrobblerStore internal constructor(private val library: MusicRuntime
     private val KEY_USERNAME = "username"
     private val KEY_SESSION = "session_key"
     private val KEY_ENABLED = "enabled"
+    private val KEY_PENDING = "pending_plays"
     private val ENDPOINT = "https://ws.audioscrobbler.com/2.0/"
 
     private val _config = MutableStateFlow(LastFmConfig())
@@ -75,6 +119,8 @@ class MusicScrobblerStore internal constructor(private val library: MusicRuntime
     private var started = false
     private var announcedId: String? = null
     private var scrobbledId: String? = null
+    private var startedAtSeconds = 0L
+    private val sending = Mutex()
     private var lastSongId: String? = null
     private var lastPositionMs = 0L
 
@@ -98,6 +144,7 @@ class MusicScrobblerStore internal constructor(private val library: MusicRuntime
         if (!started) {
             started = true
             observePlayback()
+            sendPending()
         }
     }
 
@@ -197,6 +244,7 @@ class MusicScrobblerStore internal constructor(private val library: MusicRuntime
                 if (state.isPlaying && announcedId != song.videoId) {
                     announcedId = song.videoId
                     scrobbledId = null
+                    startedAtSeconds = System.currentTimeMillis() / 1000L
                     updateNowPlaying(config, song)
                 }
                 if (scrobbledId == song.videoId || !state.isPlaying) return@collect
@@ -225,18 +273,63 @@ class MusicScrobblerStore internal constructor(private val library: MusicRuntime
     }
 
     private fun scrobble(config: LastFmConfig, song: Song, durationMs: Long) {
-        val params = linkedMapOf(
-            "method" to "track.scrobble",
-            "api_key" to BuildConfig.LASTFM_API_KEY,
-            "sk" to config.sessionKey,
-            "artist" to song.artist,
-            "track" to song.title,
-            "timestamp" to (System.currentTimeMillis() / 1000L).toString(),
-            "duration" to (durationMs / 1000L).coerceAtLeast(1L).toString()
+        // Saved before sending, so a failed request or a closed app does not lose the play.
+        val play = LastFmPlay(
+            account = config.username,
+            artist = song.artist,
+            track = song.title,
+            timestamp = startedAtSeconds,
+            duration = (durationMs / 1000L).coerceAtLeast(1L),
+            album = song.albumName?.takeIf { it.isNotBlank() },
+            trackNumber = song.trackNumber
         )
-        song.albumName?.takeIf { it.isNotBlank() }?.let { params["album"] = it }
-        song.trackNumber?.let { params["trackNumber"] = it.toString() }
-        post(params)
+        updatePending { it + play }
+        sendPending()
+    }
+
+    private fun sendPending() {
+        val secret = BuildConfig.LASTFM_SECRET
+        if (secret.isBlank()) return
+        scope.launch {
+            sending.withLock {
+                sendLastFmPlays(
+                    next = {
+                        val config = _config.value
+                        if (!config.enabled || !config.configured) null
+                        else updatePending { it }.firstOrNull { it.account == config.username }
+                    },
+                    send = { play ->
+                        val params = linkedMapOf(
+                            "method" to "track.scrobble",
+                            "api_key" to BuildConfig.LASTFM_API_KEY,
+                            "sk" to _config.value.sessionKey,
+                            "artist" to play.artist,
+                            "track" to play.track,
+                            "timestamp" to play.timestamp.toString(),
+                            "duration" to play.duration.toString()
+                        )
+                        play.album?.let { params["album"] = it }
+                        play.trackNumber?.let { params["trackNumber"] = it.toString() }
+                        runCatching { execute(params, secret) }
+                            .onFailure { Log.w(TAG, "track.scrobble failed: ${it.message}") }
+                            .getOrThrow()
+                    },
+                    remove = { play -> updatePending { it - play } }
+                )
+            }
+        }
+    }
+
+    /** Reads, changes and saves the waiting plays in one step, and returns the result. */
+    @Synchronized
+    private fun updatePending(change: (List<LastFmPlay>) -> List<LastFmPlay>): List<LastFmPlay> {
+        val store = prefs ?: return emptyList()
+        val saved = runCatching {
+            Json.decodeFromString<List<LastFmPlay>>(store.getString(KEY_PENDING, null) ?: "[]")
+        }.getOrDefault(emptyList())
+        val updated = keptLastFmPlays(change(saved), System.currentTimeMillis() / 1000L)
+        if (updated != saved) store.edit().putString(KEY_PENDING, Json.encodeToString(updated)).apply()
+        return updated
     }
 
     private fun post(params: Map<String, String>) {
@@ -268,11 +361,13 @@ class MusicScrobblerStore internal constructor(private val library: MusicRuntime
             val body = response.body?.string().orEmpty()
             // Last.fm reports credential failures as HTTP 403 with an error object in the body;
             // read that first so the TV shows "Authentication Failed" rather than just "HTTP 403".
-            if (body.contains("\"error\"")) {
-                val error = runCatching { JSONObject(body) }.getOrNull()
+            // A successful reply can echo a track called "error", so check for the field itself.
+            val error = if (body.contains("\"error\"")) runCatching { JSONObject(body) }.getOrNull() else null
+            if (body.contains("\"error\"") && (error == null || error.has("error"))) {
                 val message = error?.optString("message").orEmpty()
                     .ifBlank { "Last.fm rejected the request." }
-                throw IOException(message)
+                if (error == null) throw IOException(message)
+                throw LastFmException(message, error.optInt("error"))
             }
             if (!response.isSuccessful) {
                 throw IOException("Last.fm returned HTTP ${response.code}.")
