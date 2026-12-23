@@ -2228,14 +2228,14 @@ class LiveTvPreferences @Inject internal constructor(
     // ---------- Channels renamed in the playlist ----------
     // Everything kept per channel key, in every profile: favorites, recents, last channels,
     // hidden channels, groups you made, channel order and copies, reminders, and the per-channel
-    // renames, logos, numbers, guide choices, picture shapes, audio and quality.
+    // renames, logos, numbers, guide choices, picture shapes, audio, quality and captions.
 
     private val keyLists = setOf("favorites", "recent")
     private val keySingles = setOf("last_channel", "previous_channel")
     private val keyListMaps = setOf("channel_order", "channel_copies")
     private val keyMaps = setOf(
         "channel_names", "channel_logos", "channel_numbers", "epg_overrides",
-        "picture_shapes", "channel_audio", "channel_quality"
+        "picture_shapes", "channel_audio", "channel_quality", "channel_captions"
     )
 
     suspend fun renamedChannelsChecked(): Boolean = deviceStore.data.first()[Keys.renamedChannelsChecked] == true
