@@ -1371,6 +1371,8 @@ class LiveTvRecorder @Inject constructor(
         val drive = dir.parentFile?.absolutePath ?: return false
         val oldest = _recordings.value
             .filter { !it.isRecording && it.id != protect && File(it.dir).parentFile?.absolutePath == drive && !NetworkFolderStore.isNetworkDir(File(it.dir)) }
+            // Never one kept for good or being watched.
+            .filter { !it.keepForever && !LiveTvRecordingServer.playedRecently(it.id, PLAYING_GRACE_MS) }
             .sortedBy { it.startedAtMs }
         for (r in oldest) {
             if (free() >= MIN_FREE) break
