@@ -600,12 +600,14 @@ class OnDemandRepository @Inject constructor(
         val listAction = if (kind == VodKind.MOVIE) "get_vod_streams" else "get_series"
         val what = if (kind == VodKind.MOVIE) "movies" else "series"
         val categories = ArrayList<Pair<String, String>>()
-        runCatching {
-            val arr = org.json.JSONArray(getText("$api&action=$catAction", pl.userAgent, refreshHttp))
-            for (i in 0 until arr.length()) {
-                val c = arr.optJSONObject(i) ?: continue
-                categories += c.optString("category_id") to c.optString("category_name").ifBlank { text(R.string.iptv_ondemand_other_category) }
-            }
+        // A failed category request fails the import: going on would delete every saved category.
+        val reply = getText("$api&action=$catAction", pl.userAgent, refreshHttp)
+        // Not passed on as it is: the parser's message quotes the reply, which can hold the login.
+        val arr = runCatching { org.json.JSONArray(reply) }
+            .getOrElse { error(text(R.string.iptv_repository_not_xtream_response)) }
+        for (i in 0 until arr.length()) {
+            val c = arr.optJSONObject(i) ?: continue
+            categories += c.optString("category_id") to c.optString("category_name").ifBlank { text(R.string.iptv_ondemand_other_category) }
         }
         _status.value = OnDemandStatus(true, text(if (kind == VodKind.MOVIE) R.string.iptv_status_importing_movies else R.string.iptv_status_importing_series, pl.name), silent = quietImport)
         var n = 0
@@ -615,14 +617,16 @@ class OnDemandRepository @Inject constructor(
 
         // 1. The whole list in one go (fastest).
         var stoppedEarly: Throwable? = null
-        val saved = db.replace(
-            pl.id, kind, categories,
-            streamItems(pl, kind, "$api&action=$listAction", onStop = { stoppedEarly = it }, onItem = ::progress)
-        )
-        com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-            "On Demand \"${pl.name}\": ${"%,d".format(saved)} $what, ${categories.size} categories; " +
-                "${"%,d".format(db.lastChanges.first)} new or changed, ${"%,d".format(db.lastChanges.second)} removed"
-        )
+        val full = streamItems(pl, kind, "$api&action=$listAction", onStop = { stoppedEarly = it }, onItem = ::progress).iterator()
+        // Nothing at all because the request failed: the saved catalog stays as it is.
+        var saved = 0
+        if (full.hasNext() || stoppedEarly == null) {
+            saved = db.replace(pl.id, kind, categories, full.asSequence())
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "On Demand \"${pl.name}\": ${"%,d".format(saved)} $what, ${categories.size} categories; " +
+                    "${"%,d".format(db.lastChanges.first)} new or changed, ${"%,d".format(db.lastChanges.second)} removed"
+            )
+        }
         val firstProblem = stoppedEarly ?: return
 
         // 2. Some panels cut off huge lists part-way (an "EOFException" partway through).
@@ -651,10 +655,15 @@ class OnDemandRepository @Inject constructor(
                 if (problem?.message?.contains("429") == true) break
             }
         }
-        val total = db.replace(pl.id, kind, categories, byCategory)
+        val parts = byCategory.iterator()
+        val received = parts.hasNext()
+        // Neither way gave a single title: keep the saved catalog.
+        if (!received && saved == 0) throw firstProblem
+        val total = if (received) db.replace(pl.id, kind, categories, parts.asSequence()) else 0
         if (total < saved) {
             // Category by category did worse: go back to what the full list gave.
-            db.replace(pl.id, kind, categories, streamItems(pl, kind, "$api&action=$listAction", onStop = {}, onItem = {}))
+            val again = streamItems(pl, kind, "$api&action=$listAction", onStop = {}, onItem = {}).iterator()
+            if (again.hasNext()) db.replace(pl.id, kind, categories, again.asSequence())
             reportStop(pl, kind, saved, firstProblem)
         } else if (failedCategories > 0) {
             lastProblem = text(
@@ -704,7 +713,10 @@ class OnDemandRepository @Inject constructor(
                 // Panels don't always send perfectly valid JSON; be forgiving.
                 reader.isLenient = true
                 try {
-                    if (reader.peek() != JsonToken.BEGIN_ARRAY) { reader.skipValue(); return@sequence }
+                    if (reader.peek() != JsonToken.BEGIN_ARRAY) {
+                        // An account error or a web page, not an empty list.
+                        onStop(IllegalStateException(text(R.string.iptv_repository_not_xtream_response))); return@sequence
+                    }
                     reader.beginArray()
                 } catch (e: Exception) {
                     onStop(e); return@sequence
