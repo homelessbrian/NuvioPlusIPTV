@@ -294,8 +294,14 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
                     _state.value = _state.value.copy(uploaded = done)
                     continue
                 }
+                // A token lasts about an hour, which a big library can outlast.
+                val fresh = token()
+                if (fresh == null && !_state.value.connected) {
+                    _state.value = _state.value.copy(busy = false)
+                    return@launch
+                }
                 val ok = runCatching {
-                    val fileId = uploadTrack(token, folderId, track)
+                    val fileId = uploadTrack(fresh ?: error("no access token"), folderId, track)
                     uploadedMap.put(key, fileId)
                     saveUploaded(appContext ?: return@launch, uploadedMap)
                     true
