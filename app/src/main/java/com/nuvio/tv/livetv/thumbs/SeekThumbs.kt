@@ -49,6 +49,17 @@ private fun Bitmap.isBlackThumbnail(): Boolean {
     return true
 }
 
+/**
+ * Whether picture state [state] is worth making now. 3 is a piece the fast reader couldn't read
+ * while the video played: asked again once paused, when Android's reader may be used. A video
+ * with several of those and no picture at all isn't read further while it plays.
+ */
+internal fun seekThumbWanted(state: Byte, playing: Boolean, made: Int, waiting: Int): Boolean = when (state.toInt()) {
+    0 -> !playing || made > 0 || waiting < 8
+    3 -> !playing
+    else -> false
+}
+
 /** Takes ownership of a newly decoded thumbnail. Only a fresh read gets one more attempt. */
 internal fun Bitmap.usableThumbnail(retry: (() -> Bitmap?)? = null): Bitmap? {
     if (!isBlackThumbnail()) return this
@@ -338,7 +349,7 @@ object SeekThumbs {
         // A recording still being made gets room to grow (4 hours more) before a new session is needed.
         private val count = ((durationMs + if (source is Source.Recording || source is Source.Buffer) 4 * 3_600_000L else 0L) / intervalMs + 1)
             .toInt().coerceAtMost(3_000)
-        /** 0: not tried, 1: saved, 2: tried, no picture. */
+        /** 0: not tried, 1: saved, 2: tried, no picture, 3: tried while playing (see [seekThumbWanted]). */
         private val state = ByteArray(count)
         private val dir = File(root(context), sha1(source.key + "|" + intervalMs))
         private val loading = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Int, Boolean>())
@@ -357,6 +368,9 @@ object SeekThumbs {
         private val diagnostics = SeekThumbDiagnostics(LiveTvLoadReport::add)
         /** Which reader made the last picture, or why there is none. For the report. */
         private var readerNote = ""
+        /** The last picture was left for a pause, and how many have been. */
+        private var leftForPause = false
+        private var waiting = 0
         private var pieceList: PieceList? = null
         private var hls: SeekThumbsHls? = null
         /** A downloaded file kept open while this video's pictures are made (content:// links). */
@@ -500,11 +514,13 @@ object SeekThumbs {
         /** The next picture to make, or -1 when there's nothing to do right now. */
         private fun pick(): Int {
             val t = target
+            val playing = playback.isPlaying() || playback.isLoading()
+            fun wanted(i: Int) = seekThumbWanted(state[i], playing, made, waiting)
             if (t >= 0 && seeking()) {
                 // Where the user is seeking, then the pictures either side of it.
                 for (d in 0..3) {
-                    if (t + d < count && state[t + d] == 0.toByte()) return t + d
-                    if (d > 0 && t - d >= 0 && state[t - d] == 0.toByte()) return t - d
+                    if (t + d < count && wanted(t + d)) return t + d
+                    if (d > 0 && t - d >= 0 && wanted(t - d)) return t - d
                 }
             }
             // A commercial check under way gets the box to itself: only what's being sought is made.
@@ -525,7 +541,7 @@ object SeekThumbs {
             }
             if (!allowed) return -1
             if (mode == SeekThumbSettings.When.RIGHT_AWAY) {
-                for (i in 0 until count) if (state[i] == 0.toByte()) return i
+                for (i in 0 until count) if (wanted(i)) return i
                 return -1
             }
             // Outwards from where you are (or were seeking), nearer first: first one in every
@@ -534,15 +550,15 @@ object SeekThumbs {
             for (d in 0 until count) {
                 val a = from + d
                 val b = from - d
-                if (a < count && a % COARSE == 0 && state[a] == 0.toByte()) return a
-                if (d > 0 && b >= 0 && b % COARSE == 0 && state[b] == 0.toByte()) return b
+                if (a < count && a % COARSE == 0 && wanted(a)) return a
+                if (d > 0 && b >= 0 && b % COARSE == 0 && wanted(b)) return b
                 if (a >= count && b < 0) break
             }
             for (d in 0 until count) {
                 val a = from + d
                 val b = from - d
-                if (a < count && state[a] == 0.toByte()) return a
-                if (d > 0 && b >= 0 && state[b] == 0.toByte()) return b
+                if (a < count && wanted(a)) return a
+                if (d > 0 && b >= 0 && wanted(b)) return b
                 if (a >= count && b < 0) break
             }
             return -1
@@ -578,6 +594,7 @@ object SeekThumbs {
             if (bufferMs != null && bufferMs < 0L) { state[i] = 2; return true }
             val s = source
             readerNote = "no frame at that time"
+            leftForPause = false
             val bmp = try {
                 when (s) {
                     is Source.Remote -> remoteFrame(s, srcMs)
@@ -602,6 +619,13 @@ object SeekThumbs {
                     // Past the end: a recording still being made gets it later; a finished one never will.
                     if (System.currentTimeMillis() - list.lastModified() > 30_000L) state[i] = 2
                     else waitFor(5_000)
+                    return true
+                }
+                if (leftForPause) {
+                    // Not a miss: Android's reader hasn't had its turn.
+                    state[i] = 3
+                    waiting++
+                    diagnostics.missing(seekThumbTime(atMs), readerNote)
                     return true
                 }
                 state[i] = 2
@@ -888,6 +912,7 @@ object SeekThumbs {
             // paused, or on boxes where the fast reader isn't there at all. Otherwise skipped.
             if (NativeThumbs.available && (playback.isPlaying() || playback.isLoading())) {
                 readerNote = "fast reader $fast; Android's reader not used while the video plays"
+                leftForPause = true
                 return null
             }
             val r = MediaMetadataRetriever()
