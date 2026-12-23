@@ -1,4 +1,4 @@
-name: Build Test App
+name: Release Beta to Users
 
 # Always use dev and the regular application ID. Only users who confirmed Beta
 # can discover these prereleases in the public app. No private tester key is needed.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TEST_NOTES.md for Build Test App.
+"""TEST_NOTES.md for Release Beta to Users.
 
   test-notes.py build TEST_NOTES.md OUT    writes the notes for a test build to OUT (headings with
                                            nothing under them left out); exits 1 if there are none

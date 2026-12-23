@@ -1,4 +1,4 @@
-name: Release to Users
+name: Release Stable to Users
 
 # Stable ships main to everyone. Beta is a manually published test of dev
 # with the same application ID and signing config. Private tester APKs stay separate.

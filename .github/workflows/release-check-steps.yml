@@ -3,7 +3,7 @@ name: Build Release Check (steps)
 # Builds the app exactly as users get it (same app, same signing key, the next release version
 # number) from dev, but sends it ONLY to the private test repo, never to users. Use it to install
 # the coming release over the last public release on a TV with real data before running
-# "Release to Users". Install it in Downloader with:
+# "Release Stable to Users". Install it in Downloader with:
 #   https://livetv-cloud.nuvioplusiptv.workers.dev/v1/updates/release-check/download?key=<tester key>
 # Only the newest release check is kept. Started by "Build Release Check".
 # The steps behind "Build Release Check". They always run from the dev branch, whichever branch the

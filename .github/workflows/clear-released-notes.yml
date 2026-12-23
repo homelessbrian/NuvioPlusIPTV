@@ -1,11 +1,11 @@
 name: Clear Released Test Notes
 
-# Runs by itself after "Release to Users" finishes. Takes the lines that went out in that Stable release
+# Runs by itself after "Release Stable to Users" finishes. Takes the lines that went out in that Stable release
 # out of TEST_NOTES.md (the public Beta notes) on dev, so the next Beta only lists what's new since.
 # PRIVATE_TEST_NOTES.md is left alone: private test builds clear their own lines.
 on:
   workflow_run:
-    workflows: ["Release to Users"]
+    workflows: ["Release Stable to Users"]
     types: [completed]
 
 permissions:
