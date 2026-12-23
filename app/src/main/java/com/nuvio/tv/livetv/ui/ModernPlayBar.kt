@@ -442,55 +442,90 @@ private fun ModernSeekLine(
                         .border(if (grabbed) 3.dp else 0.dp, if (grabbed) colors.FocusRing else Color.Transparent, CircleShape)
                 )
             }
-            if (grabbed) {
-                // The seek preview card (board 4c): the picture at that spot when seek pictures have one, then the
-                // time you're at and where that is; a thin line points down to the marker.
+            val lastThumbPos = androidx.compose.runtime.remember { longArrayOf(Long.MIN_VALUE) }
+            var seekingUntil by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+            var seekClock by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+            androidx.compose.runtime.LaunchedEffect(t.positionMs, grabbed) {
+                val previous = lastThumbPos[0]
+                lastThumbPos[0] = t.positionMs
+                if (grabbed || (previous != Long.MIN_VALUE && kotlin.math.abs(t.positionMs - previous) > 6_000L)) {
+                    seekingUntil = android.os.SystemClock.elapsedRealtime() + 2_000L
+                }
+                seekClock = android.os.SystemClock.elapsedRealtime()
+                val wait = seekingUntil - seekClock
+                if (wait > 0) {
+                    kotlinx.coroutines.delay(wait + 50)
+                    seekClock = android.os.SystemClock.elapsedRealtime()
+                }
+            }
+            val recentSeek = seekClock < seekingUntil
+            if (grabbed || recentSeek) {
+                // The seek preview card (board 4c): the picture at that spot (or why there is none)
+                // when seek thumbnails are enabled, then the time you're at and where that is.
                 val thumbSettings by com.nuvio.tv.livetv.thumbs.SeekThumbSettings.values.collectAsState()
                 val version by com.nuvio.tv.livetv.thumbs.SeekThumbs.version.collectAsState()
+                val messages by com.nuvio.tv.livetv.thumbs.SeekThumbs.messages.collectAsState()
                 val owner = com.nuvio.tv.livetv.thumbs.SeekThumbs.Owner.LIVE
                 val origin = com.nuvio.tv.livetv.thumbs.SeekThumbs.origin(owner)
                 val thumbAt = if (origin != null) (t.positionMs - origin).coerceAtLeast(0L) else (t.positionMs - t.startMs).coerceAtLeast(0L)
-                // Asked for once the marker rests (moving quickly through, only the last spot is decoded).
                 androidx.compose.runtime.LaunchedEffect(thumbAt, thumbSettings.enabled) {
                     if (!thumbSettings.enabled) return@LaunchedEffect
-                    kotlinx.coroutines.delay(120)
                     com.nuvio.tv.livetv.thumbs.SeekThumbs.want(owner, thumbAt)
                 }
                 val picture = if (thumbSettings.enabled) androidx.compose.runtime.remember(thumbAt, version) { com.nuvio.tv.livetv.thumbs.SeekThumbs.frame(owner, thumbAt) } else null
-                val cardW = 204.dp
-                val x = (w * frac(t.positionMs) - cardW / 2).coerceIn(0.dp, (w - cardW).coerceAtLeast(0.dp))
-                val at = if (wallClock) formatClock(t.positionMs, use24h) else shortDuration(t.positionMs - t.startMs)
-                val where = listOfNotNull(
-                    behindText.takeIf { behind },
-                    if (wallClock) programAt(t.positionMs) else null,
-                ).joinToString(" · ").ifEmpty { t.status }
-                Column(
-                    Modifier.align(Alignment.BottomStart).offset(x = x, y = (-9).dp).width(cardW)
-                        .wrapContentSize(unbounded = true, align = Alignment.BottomStart),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val message = if (thumbSettings.enabled) messages[owner]?.let { com.nuvio.tv.livetv.thumbs.seekThumbMessageText(context, it) } else null
+                val showCard = grabbed || (thumbSettings.enabled && (picture != null || message != null))
+                if (showCard) {
+                    val cardW = 204.dp
+                    val x = (w * frac(t.positionMs) - cardW / 2).coerceIn(0.dp, (w - cardW).coerceAtLeast(0.dp))
+                    val at = if (wallClock) formatClock(t.positionMs, use24h) else shortDuration(t.positionMs - t.startMs)
+                    val where = listOfNotNull(
+                        behindText.takeIf { behind },
+                        if (wallClock) programAt(t.positionMs) else null,
+                    ).joinToString(" · ").ifEmpty { t.status }
                     Column(
-                        Modifier.width(cardW)
-                            .background(colors.BackgroundCard.copy(alpha = 0.96f), RoundedCornerShape(12.dp))
-                            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
-                            .padding(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                        Modifier.align(Alignment.BottomStart).offset(x = x, y = (-9).dp).width(cardW)
+                            .wrapContentSize(unbounded = true, align = Alignment.BottomStart),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (picture != null) {
-                            androidx.compose.foundation.Image(
-                                bitmap = androidx.compose.runtime.remember(picture) { picture.asImageBitmap() },
-                                contentDescription = null,
-                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
-                            )
+                        Column(
+                            Modifier.width(cardW)
+                                .background(colors.BackgroundCard.copy(alpha = 0.96f), RoundedCornerShape(12.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+                                .padding(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            if (picture != null) {
+                                androidx.compose.foundation.Image(
+                                    bitmap = androidx.compose.runtime.remember(picture) { picture.asImageBitmap() },
+                                    contentDescription = null,
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
+                                )
+                            } else if (message != null) {
+                                Box(
+                                    Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
+                                        .background(Color.Black.copy(alpha = 0.55f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    androidx.tv.material3.Text(
+                                        message,
+                                        color = Color.White.copy(alpha = 0.78f),
+                                        fontSize = 12.sp,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 12.dp)
+                                    )
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 3.dp)) {
+                                LiveText(at, size = 13.sp, weight = FontWeight.ExtraBold, color = colors.TextPrimary)
+                                Spacer(Modifier.width(7.dp))
+                                LiveText(where, size = 10.sp, color = colors.TextSecondary, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                            }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 3.dp)) {
-                            LiveText(at, size = 13.sp, weight = FontWeight.ExtraBold, color = colors.TextPrimary)
-                            Spacer(Modifier.width(7.dp))
-                            LiveText(where, size = 10.sp, color = colors.TextSecondary, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                        }
+                        Box(Modifier.width(2.dp).height(10.dp).background(colors.TextPrimary))
                     }
-                    Box(Modifier.width(2.dp).height(10.dp).background(colors.TextPrimary))
                 }
             }
         }
