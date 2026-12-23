@@ -237,7 +237,8 @@ object XmltvParser {
                     "episode-num" -> {
                         val system = parser.getAttributeValue(null, "system")
                         val t = readText(parser)
-                        if (system == "onscreen" || episode == null) episode = formatEpisode(system, t)
+                        // An "onscreen" value that is only an id keeps the number already read.
+                        if (system == "onscreen" || episode == null) episode = formatEpisode(system, t) ?: episode
                     }
                     "icon" -> { icon = parser.getAttributeValue(null, "src"); skip(parser) }
                     "date" -> { val t = readText(parser); if (date == null) date = t }

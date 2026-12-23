@@ -51,6 +51,17 @@ class XmltvParserDocumentTest {
         assertEquals(listOf("Local news", "Next show"), titles)
     }
 
+    @Test fun `an onscreen id does not erase the episode number`() {
+        fun episodeOf(onscreen: String) = parse(
+            "<tv>" + programme.replace("</programme>", """<episode-num system="xmltv_ns">1.4.</episode-num>
+                <episode-num system="onscreen">$onscreen</episode-num></programme>""") + "</tv>"
+        ).programs.getValue("station").single().episode
+
+        assertEquals("S2 E5", episodeOf("EP012345678"))
+        // A usable on-screen label still wins.
+        assertEquals("2x05", episodeOf("2x05"))
+    }
+
     private fun parse(document: String): XmltvResult =
         XmltvParser.parse(document.byteInputStream(), 0L, Long.MAX_VALUE) { null }
 }
