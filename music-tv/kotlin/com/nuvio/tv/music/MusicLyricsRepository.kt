@@ -16,8 +16,10 @@ import com.music.bitchord.data.lyrics.artistForLyricsSearch
 import com.music.bitchord.data.lyrics.forLyricsSearch
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.durationMillis
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 
@@ -53,28 +55,31 @@ object MusicLyricsRepository {
         val durationMs = song.durationMillis()
         val album = song.albumName
 
-        return coroutineScope {
-            val bini = async {
+        // Not children of this call: a coroutineScope would wait for the slowest source before
+        // returning, and these lookups block a thread so cancelling them does not end them early.
+        val requests = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        return try {
+            val bini = requests.async {
                 withTimeoutOrNull(PROVIDER_TIMEOUT_MS) {
                     runCatching { BiniLyrics.lyrics(title, artist, durationMs, album) }.getOrNull()?.lines
                 }
             }
-            val better = async {
+            val better = requests.async {
                 withTimeoutOrNull(PROVIDER_TIMEOUT_MS) {
                     runCatching { BetterLyrics.lyrics(title, artist, durationMs, album) }.getOrNull()
                 }
             }
-            val lrcLib = async {
+            val lrcLib = requests.async {
                 withTimeoutOrNull(PROVIDER_TIMEOUT_MS) {
                     runCatching { LrcLib.lyrics(title, artist, durationMs) }.getOrNull()
                 }
             }
-            val youtubeMusic = async {
+            val youtubeMusic = requests.async {
                 withTimeoutOrNull(YOUTUBE_TIMEOUT_MS) {
                     runCatching { YouTubeMusicLyrics.lyrics(song.videoId) }.getOrNull()
                 }
             }
-            val youtubeTranscript = async {
+            val youtubeTranscript = requests.async {
                 withTimeoutOrNull(YOUTUBE_TIMEOUT_MS) {
                     runCatching { YouTubeTranscriptLyrics.lyrics(song.videoId) }.getOrNull()
                 }
@@ -89,18 +94,19 @@ object MusicLyricsRepository {
 
             val biniLines = bini.await()
             if (biniLines?.any { it.isWordSynced } == true) {
-                return@coroutineScope found(biniLines, "Apple Music · BiniLyrics")
+                return found(biniLines, "Apple Music · BiniLyrics")
             }
             val betterLines = better.await()
             if (betterLines?.any { it.isWordSynced } == true) {
-                return@coroutineScope found(betterLines, "BetterLyrics")
+                return found(betterLines, "BetterLyrics")
             }
-            found(biniLines, "Apple Music · BiniLyrics")?.let { return@coroutineScope it }
-            found(betterLines, "BetterLyrics")?.let { return@coroutineScope it }
-            found(lrcLib.await(), "LRCLIB")?.let { return@coroutineScope it }
-            found(youtubeTranscript.await(), "Captions")?.let { return@coroutineScope it }
-            found(youtubeMusic.await(), "Music catalogue")?.let { return@coroutineScope it }
-            null
+            found(biniLines, "Apple Music · BiniLyrics")
+                ?: found(betterLines, "BetterLyrics")
+                ?: found(lrcLib.await(), "LRCLIB")
+                ?: found(youtubeTranscript.await(), "Captions")
+                ?: found(youtubeMusic.await(), "Music catalogue")
+        } finally {
+            requests.cancel()
         }
     }
 }
