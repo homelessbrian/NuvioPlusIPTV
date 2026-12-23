@@ -2042,6 +2042,13 @@ class LiveTvPlaybackController @Inject constructor(
     /** Explicit remote Play/Pause follows intent even while the decoder is buffering. */
     fun setPaused(paused: Boolean) {
         val p = _player ?: return
+        // Rewind anytime's live feed has its own pause and resume, as in [togglePause].
+        fastLive?.let { session ->
+            if (!paused) {
+                if (!p.playWhenReady || fastPausePosition != null) resumeFastLive(session, p)
+            } else if (p.playWhenReady || shiftJob?.isActive == true) pauseFastLive(p)
+            return
+        }
         if (p.playWhenReady == !paused) return
         if (paused) {
             if (_shiftStartedAt.value != null || _recordingPlayback.value != null ||
