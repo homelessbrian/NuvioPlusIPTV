@@ -52,7 +52,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
-import kotlin.math.pow
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun createVideoPlayerView(context: Context): PlayerView {
@@ -259,7 +258,7 @@ internal fun VideoPlayer(
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context))
             .setPreferredTextLanguages(*feed.subtitleLanguages.toTypedArray())
             .build()
-        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
+        val boost = applyNuTubeVolume(context, player, YouTubeSettings.volumeOffsetDb(context))
         if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(0.25f, 2f))
         if (!video.isLive) YouTubeStoryboards.ensure(video.videoId)
         details.load(video.videoId)
@@ -275,6 +274,7 @@ internal fun VideoPlayer(
             save()
             details.stopChat()
             SponsorBlockUi.clear()
+            boost?.release()
             player.release()
             YouTubeStoryboards.clear(video.videoId)
         }
