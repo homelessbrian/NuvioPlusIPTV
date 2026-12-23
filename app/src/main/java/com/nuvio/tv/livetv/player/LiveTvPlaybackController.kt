@@ -1965,7 +1965,7 @@ class LiveTvPlaybackController @Inject constructor(
         val p = _player ?: return
         val ch = currentChannel ?: return
         // A recording on this device: nothing to let go of.
-        if (_recordingPlayback.value != null) return
+        if (_recordingPlayback.value != null || savedRecordingId != null) return
         if (resumeAfterBackground != null) return
         val wasPlaying = pausedForBackground
         val url = currentUrl
