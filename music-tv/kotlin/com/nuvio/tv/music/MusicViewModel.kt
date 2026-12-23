@@ -806,7 +806,7 @@ class MusicViewModel @Inject constructor(
     fun openArtist(song: Song, onOpened: () -> Unit = {}) {
         detailNavigationJob?.cancel()
         val name = song.artist.trim()
-        if (name.isEmpty()) return
+        if (name.isEmpty()) { showNavigationFailure(); return }
         val direct = song.artistId?.takeIf { it.isNotBlank() }
             ?: song.artists.firstOrNull { it.name.equals(name, ignoreCase = true) }
                 ?.browseId?.takeIf { it.isNotBlank() }
@@ -826,6 +826,7 @@ class MusicViewModel @Inject constructor(
                 runCatching { YtMusicRepository.findArtistPageId(name) }
                     .getOrNull()?.getOrNull()
             }
+            if (id.isNullOrBlank()) { showNavigationFailure(); return@launch }
             if (!id.isNullOrBlank()) {
                 detailNavigationJob = null
                 openDetail(
@@ -843,7 +844,7 @@ class MusicViewModel @Inject constructor(
     /** Opens [song]'s album page, looking the link up when the row didn't carry one. */
     fun openAlbum(song: Song, onOpened: () -> Unit = {}) {
         detailNavigationJob?.cancel()
-        if (song.localUri != null) return
+        if (song.localUri != null) { showNavigationFailure(); return }
         val direct = song.albumId?.takeIf { it.isNotBlank() }
         if (direct != null) {
             openDetail(
@@ -861,7 +862,7 @@ class MusicViewModel @Inject constructor(
                 runCatching { YtMusicRepository.trackLinks(song.videoId) }
                     .getOrNull()?.getOrNull()
             }
-            val id = full?.albumId?.takeIf { it.isNotBlank() } ?: return@launch
+            val id = full?.albumId?.takeIf { it.isNotBlank() } ?: run { showNavigationFailure(); return@launch }
             detailNavigationJob = null
             openDetail(
                 browseId = id,
@@ -872,6 +873,10 @@ class MusicViewModel @Inject constructor(
             )
             onOpened()
         }
+    }
+
+    private fun showNavigationFailure() {
+        android.widget.Toast.makeText(context, text(R.string.music_error_page), android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun openAccountDetail(
