@@ -191,6 +191,8 @@ class OnDemandRepository @Inject constructor(
     val status: StateFlow<OnDemandStatus> = _status.asStateFlow()
 
     private val infoCache = com.nuvio.tv.livetv.data.boundedCache<String, VodInfo>(300)
+    /** When each of [infoCache]'s entries was asked for, so a series' episode list gets old. */
+    private val infoFetched = com.nuvio.tv.livetv.data.boundedCache<String, Long>(300)
     /** The last import problem, shown in settings (cleared by a clean import). */
     @Volatile private var lastProblem: String? = null
 
@@ -1002,12 +1004,31 @@ class OnDemandRepository @Inject constructor(
     suspend fun info(item: VodItem): VodInfo? = withContext(Dispatchers.IO) {
         val pl = playlist(item.playlistId) ?: return@withContext null
         val cacheKey = if (pl.isStalker) "${item.uid}:${com.nuvio.tv.livetv.stalker.StalkerGateway.identity(pl)}" else item.uid
-        infoCache[cacheKey]?.let { return@withContext it }
-        if (pl.isStalker) return@withContext stalkerInfo(item, pl).also { ensureCurrentStalker(pl); infoCache[cacheKey] = it }
-        if (item.id.startsWith(M3U_ID)) return@withContext m3uInfo(item, pl).also { infoCache[cacheKey] = it }
+        val cached = infoCache[cacheKey]
+        val now = System.currentTimeMillis()
+        if (cached != null && !detailsStale(item.kind, infoFetched[cacheKey] ?: 0L, now)) return@withContext cached
+        val fresh = try {
+            fetchInfo(item, pl)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (cached == null) throw e
+            null
+        }
+        // A provider that can't answer just now leaves the episodes already listed.
+        if (cached != null && (fresh == null || (fresh.episodes.isEmpty() && cached.episodes.isNotEmpty()))) {
+            infoFetched[cacheKey] = now - REFRESH_MS + 60 * 60 * 1000L // ask again in an hour
+            return@withContext cached
+        }
+        fresh?.also { infoCache[cacheKey] = it; infoFetched[cacheKey] = now }
+    }
+
+    private suspend fun fetchInfo(item: VodItem, pl: PlaylistSource): VodInfo? {
+        if (pl.isStalker) return stalkerInfo(item, pl).also { ensureCurrentStalker(pl) }
+        if (item.id.startsWith(M3U_ID)) return m3uInfo(item, pl)
         val api = pl.xtreamApiUrl()
         val action = if (item.kind == VodKind.MOVIE) "get_vod_info&vod_id=${item.id}" else "get_series_info&series_id=${item.id}"
-        val json = runCatching { JSONObject(getText("$api&action=$action", pl.userAgent, infoHttp)) }.getOrNull() ?: return@withContext null
+        val json = runCatching { JSONObject(getText("$api&action=$action", pl.userAgent, infoHttp)) }.getOrNull() ?: return null
         val info = json.optJSONObject("info") ?: JSONObject()
         val episodes = ArrayList<VodEpisode>()
         xtreamSeasons(json)?.let { byseason ->
@@ -1034,7 +1055,7 @@ class OnDemandRepository @Inject constructor(
                 }
             }
         }
-        val result = VodInfo(
+        return VodInfo(
             plot = info.optString("plot").ifBlank { info.optString("description") }.takeIf { it.isNotBlank() },
             cover = (info.optString("movie_image").ifBlank { info.optString("cover") }).takeIf { it.startsWith("http") },
             backdrop = info.optJSONArray("backdrop_path")?.optString(0)?.takeIf { it.startsWith("http") },
@@ -1044,8 +1065,6 @@ class OnDemandRepository @Inject constructor(
             episodes = episodes.sortedWith(compareBy({ it.season }, { it.episode })),
             tech = parseTech(info)
         )
-        infoCache[item.uid] = result
-        result
     }
 
     // ------------------------------------------------------------------ poster cache
@@ -1279,6 +1298,10 @@ class OnDemandRepository @Inject constructor(
         s?.let { Regex("""(19|20)\d{2}""").find(it)?.value?.toIntOrNull() }
 
     companion object {
+        /** A movie's file info stays; a series can gain episodes, so its list is asked again after a day. */
+        internal fun detailsStale(kind: VodKind, fetchedAt: Long, now: Long): Boolean =
+            kind == VodKind.SERIES && now - fetchedAt >= REFRESH_MS
+
         /** Titles read from an M3U playlist's own entries: the movie's link, or the show's key, follows. */
         const val M3U_ID = "m3u:"
         private val M3U_EXT = Regex("""\.([A-Za-z0-9]{2,4})(?:\?.*)?$""")
