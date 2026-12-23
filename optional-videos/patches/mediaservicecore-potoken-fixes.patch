@@ -1,0 +1,2438 @@
+diff --git a/youtubeapi/src/main/assets/potokennp2/po_token.html b/youtubeapi/src/main/assets/potokennp2/po_token.html
+deleted file mode 100644
+index 81900e4..0000000
+--- a/youtubeapi/src/main/assets/potokennp2/po_token.html
++++ /dev/null
+@@ -1,225 +0,0 @@
+-<!DOCTYPE html>
+-<html lang="en"><head><title></title><script>
+-
+-/**
+- * MOD: old webview support
+- */
+-if (typeof Promise === "undefined") {
+-  (function () {
+-    function Promise(fn) {
+-      var state = "pending",
+-        value,
+-        deferred = [];
+-
+-      function resolve(newValue) {
+-        try {
+-          if (
+-            newValue &&
+-            typeof newValue.then === "function"
+-          ) {
+-            newValue.then(resolve, reject);
+-            return;
+-          }
+-          state = "resolved";
+-          value = newValue;
+-          setTimeout(function () {
+-            deferred.forEach(function (handler) {
+-              handler(value);
+-            });
+-          }, 0);
+-        } catch (e) {
+-          reject(e);
+-        }
+-      }
+-
+-      function reject(reason) {
+-        state = "rejected";
+-        value = reason;
+-        setTimeout(function () {
+-          deferred.forEach(function (handler) {
+-            handler(value);
+-          });
+-        }, 0);
+-      }
+-
+-      this.then = function (onResolved) {
+-        return new Promise(function (resolve) {
+-          deferred.push(function () {
+-            resolve(onResolved(value));
+-          });
+-          if (state === "resolved") {
+-            resolve(value);
+-          }
+-        });
+-      };
+-
+-      fn(resolve, reject);
+-    }
+-
+-    window.Promise = Promise;
+-  })();
+-}
+-
+-/**
+- * MOD: old webview support
+- */
+-if (typeof window.Symbol !== "function") {
+-  (function() {
+-    var idCounter = 0;
+-    var globalSymbolRegistry = {};
+-
+-    var SymbolPolyfill = function Symbol(description) {
+-      description = description === undefined ? "" : String(description);
+-
+-      var symbol = "__@@symbol_" + description + "_" + (idCounter++) + "__";
+-
+-      // create a wrapper object so typeof === "symbol" can't be faked
+-      return symbol;
+-    };
+-
+-    SymbolPolyfill.for = function(key) {
+-      key = String(key);
+-      if (!globalSymbolRegistry[key]) {
+-        globalSymbolRegistry[key] = SymbolPolyfill(key);
+-      }
+-      return globalSymbolRegistry[key];
+-    };
+-
+-    SymbolPolyfill.keyFor = function(sym) {
+-      for (var key in globalSymbolRegistry) {
+-        if (globalSymbolRegistry[key] === sym) {
+-          return key;
+-        }
+-      }
+-      return undefined;
+-    };
+-
+-    window.Symbol = SymbolPolyfill;
+-  })();
+-}
+-
+-/**
+- * Factory method to create and load a BotGuardClient instance.
+- * @param options - Configuration options for the BotGuardClient.
+- * @returns A promise that resolves to a loaded BotGuardClient instance.
+- */
+-function loadBotGuard(challengeData) {
+-  this.vm = this[challengeData.globalName];
+-  this.program = challengeData.program;
+-  this.vmFunctions = {};
+-  this.syncSnapshotFunction = null;
+-
+-  if (!this.vm)
+-    throw new Error('[BotGuardClient]: VM not found in the global object');
+-
+-  if (!this.vm.a)
+-    throw new Error('[BotGuardClient]: Could not load program');
+-
+-  const vmFunctionsCallback = function (
+-    asyncSnapshotFunction,
+-    shutdownFunction,
+-    passEventFunction,
+-    checkCameraFunction
+-  ) {
+-    this.vmFunctions = {
+-      asyncSnapshotFunction: asyncSnapshotFunction,
+-      shutdownFunction: shutdownFunction,
+-      passEventFunction: passEventFunction,
+-      checkCameraFunction: checkCameraFunction
+-    };
+-  };
+-
+-  this.syncSnapshotFunction = this.vm.a(this.program, vmFunctionsCallback, true, this.userInteractionElement, function () {/** no-op */ }, [ [], [] ])[0]
+-
+-  // an asynchronous function runs in the background and it will eventually call
+-  // `vmFunctionsCallback`, however we need to manually tell JavaScript to pass
+-  // control to the things running in the background by interrupting this async
+-  // function in any way, e.g. with a delay of 1ms. The loop is most probably not
+-  // needed but is there just because.
+-  return new Promise(function (resolve, reject) {
+-    i = 0
+-    refreshIntervalId = setInterval(function () {
+-      if (!!this.vmFunctions.asyncSnapshotFunction) {
+-        resolve(this)
+-        clearInterval(refreshIntervalId);
+-      }
+-      if (i >= 10000) {
+-        reject("asyncSnapshotFunction is null even after 10 seconds")
+-        clearInterval(refreshIntervalId);
+-      }
+-      i += 1;
+-    }, 1);
+-  })
+-}
+-
+-/**
+- * Takes a snapshot asynchronously.
+- * @returns The snapshot result.
+- * @example
+- * ```ts
+- * const result = await botguard.snapshot({
+- *   contentBinding: {
+- *     c: "a=6&a2=10&b=SZWDwKVIuixOp7Y4euGTgwckbJA&c=1729143849&d=1&t=7200&c1a=1&c6a=1&c6b=1&hh=HrMb5mRWTyxGJphDr0nW2Oxonh0_wl2BDqWuLHyeKLo",
+- *     e: "ENGAGEMENT_TYPE_VIDEO_LIKE",
+- *     encryptedVideoId: "P-vC09ZJcnM"
+- *    }
+- * });
+- *
+- * console.log(result);
+- * ```
+- */
+-function snapshot(args) {
+-  return new Promise(function (resolve, reject) {
+-    if (!this.vmFunctions.asyncSnapshotFunction)
+-      return reject(new Error('[BotGuardClient]: Async snapshot function not found'));
+-
+-    this.vmFunctions.asyncSnapshotFunction(function (response) { resolve(response) }, [
+-      args.contentBinding,
+-      args.signedTimestamp,
+-      args.webPoSignalOutput,
+-      args.skipPrivacyBuffer
+-    ]);
+-  });
+-}
+-
+-function runBotGuard(challengeData) {
+-  const interpreterJavascript = challengeData.interpreterJavascript.privateDoNotAccessOrElseSafeScriptWrappedValue;
+-
+-  if (interpreterJavascript) {
+-    new Function(interpreterJavascript)();
+-  } else throw new Error('Could not load VM');
+-
+-  const webPoSignalOutput = [];
+-  return loadBotGuard({
+-    globalName: challengeData.globalName,
+-    globalObj: this,
+-    program: challengeData.program
+-  }).then(function (botguard) {
+-    return botguard.snapshot({ webPoSignalOutput: webPoSignalOutput })
+-  }).then(function (botguardResponse) {
+-    return { webPoSignalOutput: webPoSignalOutput, botguardResponse: botguardResponse }
+-  })
+-}
+-
+-function obtainPoToken(webPoSignalOutput, integrityToken, identifier) {
+-  const getMinter = webPoSignalOutput[0];
+-
+-  if (!getMinter)
+-    throw new Error('PMD:Undefined');
+-
+-  const mintCallback = getMinter(integrityToken);
+-
+-  if (!(mintCallback instanceof Function))
+-    throw new Error('APF:Failed');
+-
+-  const result = mintCallback(identifier);
+-
+-  if (!result)
+-    throw new Error('YNJ:Undefined');
+-
+-  if (!(result instanceof Uint8Array))
+-    throw new Error('ODM:Invalid');
+-
+-  return result;
+-}
+-</script></head><body></body></html>
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/helpers/ConnectionErrors.java b/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/helpers/ConnectionErrors.java
+new file mode 100644
+index 0000000..08674c3
+--- /dev/null
++++ b/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/helpers/ConnectionErrors.java
+@@ -0,0 +1,138 @@
++package com.liskovsoft.googlecommon.common.helpers;
++
++import androidx.annotation.Nullable;
++
++import org.chromium.net.NetworkException;
++
++import java.io.InterruptedIOException;
++import java.net.ConnectException;
++import java.net.NoRouteToHostException;
++import java.net.SocketException;
++import java.net.SocketTimeoutException;
++import java.net.UnknownHostException;
++
++import javax.net.ssl.SSLException;
++
++/**
++ * Whether a request failed on its connection: it didn't connect, its name didn't resolve, or its answer didn't come. Not an answer
++ * of the server (a response code, a body that doesn't parse): one that failed so says nothing of the client or what was asked.
++ * The app's fixes go by it (e.g. ErrorFixerController: the network, not the client), so it's told from the exception itself, through
++ * its causes (each layer wraps it: OkHttpManager and RetrofitHelper in an IllegalStateException, the player in an
++ * HttpDataSourceException). Cronet's are told by their error code (see NetworkException).
++ */
++public final class ConnectionErrors {
++    public static final String TIMED_OUT = "timed out";
++    public static final String NO_ADDRESS = "name not resolved";
++    public static final String REFUSED = "refused";
++    public static final String UNREACHABLE = "unreachable";
++    /**
++     * The device has no network: Cronet says so (ERR_INTERNET_DISCONNECTED), where another engine's request fails in its lookup
++     */
++    public static final String DISCONNECTED = "no network";
++    /**
++     * E.g. "Trust anchor for certification path not found": something else answered for the server (a captive portal, a filter)
++     */
++    public static final String TLS_FAILED = "TLS failed";
++    /**
++     * E.g. "Connection reset", "Broken pipe"
++     */
++    public static final String BROKEN = "connection broken";
++
++    private ConnectionErrors() {
++    }
++
++    public static boolean isConnectionError(@Nullable Throwable error) {
++        return describe(error) != null;
++    }
++
++    /**
++     * Of the first connection failure among it and its causes, e.g. "timed out". Null for one that isn't a connection's, and for an
++     * interrupted request that didn't time out: it was cancelled.
++     */
++    @Nullable
++    public static String describe(@Nullable Throwable error) {
++        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
++            String description = describeOne(cause);
++
++            if (description != null) {
++                return description;
++            }
++
++            if (cause.getCause() == cause) {
++                break;
++            }
++        }
++
++        return null;
++    }
++
++    @Nullable
++    private static String describeOne(Throwable error) {
++        // Cronet's (the player's engine, see CronetDataSource): its error code, the message being the net:: error's name. A Wi-Fi drop
++        // read as Cronet's own failure switched the player's engine for good (3TKGJY3Z #3: ERR_INTERNET_DISCONNECTED).
++        if (error instanceof NetworkException) {
++            return describeCronet(((NetworkException) error).getErrorCode());
++        }
++
++        if (error instanceof SocketTimeoutException) {
++            return TIMED_OUT;
++        }
++
++        // Interrupted: cancelled (e.g. the thread stopped), not the connection's
++        if (error instanceof InterruptedIOException) {
++            return null;
++        }
++
++        if (error instanceof UnknownHostException) {
++            return NO_ADDRESS;
++        }
++
++        if (error instanceof NoRouteToHostException) {
++            return UNREACHABLE;
++        }
++
++        if (error instanceof ConnectException) {
++            String message = error.getMessage();
++            return message != null && message.contains("ENETUNREACH") ? UNREACHABLE : REFUSED;
++        }
++
++        if (error instanceof SSLException) {
++            return TLS_FAILED;
++        }
++
++        if (error instanceof SocketException) {
++            String message = error.getMessage();
++            // Closed by the app (a cancelled call), not by the network
++            return "Socket closed".equals(message) || "Socket is closed".equals(message) ? null : BROKEN;
++        }
++
++        return null;
++    }
++
++    /**
++     * Of a Cronet request that failed (see NetworkException#getErrorCode). Null for QUIC's protocol failing and any other error: the
++     * protocol's or the engine's, which another engine may not have (e.g. a network that blocks QUIC).
++     */
++    @Nullable
++    private static String describeCronet(int errorCode) {
++        switch (errorCode) {
++            case NetworkException.ERROR_HOSTNAME_NOT_RESOLVED:
++                return NO_ADDRESS;
++            case NetworkException.ERROR_INTERNET_DISCONNECTED:
++                return DISCONNECTED;
++            case NetworkException.ERROR_TIMED_OUT:
++            case NetworkException.ERROR_CONNECTION_TIMED_OUT:
++                return TIMED_OUT;
++            case NetworkException.ERROR_CONNECTION_REFUSED:
++                return REFUSED;
++            case NetworkException.ERROR_ADDRESS_UNREACHABLE:
++                return UNREACHABLE;
++            case NetworkException.ERROR_NETWORK_CHANGED:
++            case NetworkException.ERROR_CONNECTION_CLOSED:
++            case NetworkException.ERROR_CONNECTION_RESET:
++                return BROKEN;
++            default:
++                return null;
++        }
++    }
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/models/auth/AuthHeader.java b/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/models/auth/AuthHeader.java
+new file mode 100644
+index 0000000..bb83bde
+--- /dev/null
++++ b/youtubeapi/src/main/java/com/liskovsoft/googlecommon/common/models/auth/AuthHeader.java
+@@ -0,0 +1,71 @@
++package com.liskovsoft.googlecommon.common.models.auth;
++
++import androidx.annotation.Nullable;
++
++/**
++ * An authorization header and when the access token in it expires: it lasts as long as the token's response says (expires_in)
++ */
++public final class AuthHeader {
++    /**
++     * Of a token whose response doesn't say: an hour, the lifetime of the tokens so far
++     */
++    private static final long DEFAULT_LIFETIME_MS = 60 * 60 * 1_000;
++    /**
++     * It's made again before it expires: the requests made with it can take a while (e.g. those of a call)
++     */
++    private static final long MAX_MARGIN_MS = 10 * 60 * 1_000;
++    /**
++     * A 401 makes a new one at most this often: a request refused whatever the header (e.g. one its token's scope doesn't cover)
++     * doesn't make one each time
++     */
++    public static final long MIN_UNAUTHORIZED_INTERVAL_MS = 60 * 1_000;
++    public final String header;
++    public final long createdMs;
++    public final long expiresMs;
++
++    public AuthHeader(String header, long createdMs, long expiresMs) {
++        this.header = header;
++        this.createdMs = createdMs;
++        this.expiresMs = expiresMs;
++    }
++
++    /**
++     * @param createdMs when the token was asked for: its lifetime counts from then
++     * @return null with no token
++     */
++    @Nullable
++    public static AuthHeader from(@Nullable AccessToken token, long createdMs) {
++        if (token == null || token.getAccessToken() == null) {
++            return null;
++        }
++
++        return of(String.format("%s %s", token.getTokenType(), token.getAccessToken()), createdMs, token.getExpiresIn());
++    }
++
++    /**
++     * @param expiresInSec the token's lifetime, 0 or less when it's not known
++     */
++    public static AuthHeader of(String header, long createdMs, long expiresInSec) {
++        long lifetimeMs = expiresInSec > 0 ? expiresInSec * 1_000 : DEFAULT_LIFETIME_MS;
++
++        return new AuthHeader(header, createdMs, createdMs + lifetimeMs);
++    }
++
++    public boolean isFresh() {
++        return isFresh(System.currentTimeMillis());
++    }
++
++    /**
++     * Valid now, with time to spare: it's made again a sixth of its lifetime (10 minutes at most) before it expires. Not when the clock
++     * is before the time it was made (e.g. the clock was set back): then its age is unknown.
++     */
++    public boolean isFresh(long nowMs) {
++        if (expiresMs <= createdMs) {
++            return false;
++        }
++
++        long marginMs = Math.min(MAX_MARGIN_MS, (expiresMs - createdMs) / 6);
++
++        return nowMs >= createdMs && nowMs < expiresMs - marginMs;
++    }
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/PoTokenGate.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/PoTokenGate.kt
+index 072dabe..3923705 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/PoTokenGate.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/PoTokenGate.kt
+@@ -53,7 +53,7 @@ internal object PoTokenGate {
+      */
+     private fun getTvPoToken(): String? {
+         if (mTvPoToken == null || TvPoTokenProvider.isPotExpired()) {
+-            mTvPoToken = TvPoTokenProvider.getPoToken()
++            mTvPoToken = TvPoTokenProvider.getPoToken().result
+         }
+ 
+         // The TV poToken is a session one (not bound to the video id)
+@@ -146,10 +146,15 @@ internal object PoTokenGate {
+         return true
+     }
+ 
++    /**
++     * The WEB poToken's generator, a WebView kept for the token of each video, isn't used by the TV client. The TV one has none to
++     * release: it's closed once its token is made (see TvPoTokenProvider#closeMinted). In the background: the TV fetch isn't held up by
++     * the web token's lock or the main thread (see WebPoTokenProvider#releaseInBackground).
++     */
+     private fun releaseOtherProviders(client: AppClient) {
+-        when {
+-            client.isWebPotRequired -> TvPoTokenProvider.release()
+-            client.isTvPotRequired -> WebPoTokenProvider.release()
++        // NOTE: skip tv provider because it doesn't hold any resources
++        if (client.isTvPotRequired) {
++            WebPoTokenProvider.releaseInBackground()
+         }
+     }
+ }
+\ No newline at end of file
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/TvPoTokenProvider.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/TvPoTokenProvider.kt
+index 6dc0cdf..b9ca175 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/TvPoTokenProvider.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/TvPoTokenProvider.kt
+@@ -2,12 +2,20 @@ package com.liskovsoft.youtubeapi.app.potokennp2
+ 
+ import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders
+ import com.liskovsoft.sharedutils.mylogger.Log
++import com.liskovsoft.sharedutils.rx.RxHelper
+ import com.liskovsoft.youtubeapi.app.AppService
++import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenGenerator
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenResult
++import com.liskovsoft.youtubeapi.app.potokennp2.core.describePoTokenFailure
+ import com.liskovsoft.youtubeapi.app.potokennp2.generators.TvPoTokenWebView4
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.runOnMainThread
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.runOnMainThreadSync
+ import com.liskovsoft.youtubeapi.common.helpers.AppClient
++import com.liskovsoft.youtubeapi.service.internal.KeptTokens
++import java.util.concurrent.ExecutionException
++import java.util.concurrent.FutureTask
++import java.util.concurrent.atomic.AtomicInteger
+ 
+ /**
+  * The living room (TV) client has its own BotGuard request key and challenge (tv_config).
+@@ -18,92 +26,461 @@ internal object TvPoTokenProvider {
+     private val TAG = TvPoTokenProvider::class.simpleName
+     private val lock = Any()
+     private const val FORCE_ATT_CHALLENGE = true
+-    private var generator: PoTokenGenerator? = null
++    /**
++     * A token this close to expiring is made again in the background while it's still used (see refreshPoToken): a start then doesn't
++     * wait for one being made. At most half its life, for one that lives short.
++     */
++    private const val REFRESH_BEFORE_MS = 60 * 60 * 1_000L
++    /**
++     * A refresh that failed isn't tried again sooner (e.g. GenerateIT is down): each try runs BotGuard, on the main thread mostly
++     */
++    private const val REFRESH_RETRY_MS = 10 * 60 * 1_000L
++    /**
++     * A token longer than this came from a BotGuard run it didn't trust: SABR's server holds one as pending attestation on some videos,
++     * a minute of media then none (51AQC7FS, BQ0MY38T). A trusted one is 120 characters: run as a Mac user agent, BotGuard made
++     * 128-character ones one time in three, pending on 0IJSLGVTLWs 6 times of 6 (the emulator, 2026-11-16, see
++     * TvPoTokenWebView4#USER_AGENT). Made again (see mintTrusted), and not kept.
++     */
++    internal const val MAX_TRUSTED_POT_LENGTH = 120
++    /**
++     * Of a token, at most: the first, then again while BotGuard doesn't trust it. Each runs BotGuard, seconds.
++     */
++    internal const val MAX_MINT_ATTEMPTS = 3
++    @Volatile
++    private var refreshFailedMs: Long = -1
++    /**
++     * Of reset, and of the clearing before one is made: a token being made when it's reset isn't kept (see useUnlessReset)
++     */
++    private val resets = AtomicInteger()
++    /**
++     * Read without the lock too: a valid one is taken while the next one is made (see getPoToken)
++     */
++    @Volatile
+     private var result: PoTokenResult? = null
++    /**
++     * The last one made again in the background (see refreshPoToken): the result is it till another one is made
++     */
++    @Volatile
++    private var refreshedResult: PoTokenResult? = null
+     @Volatile
+     private var expirationMs: Long = -1
++    /**
++     * When the token was made, -1 when that isn't known (one kept by a run before)
++     */
++    @Volatile
++    private var issuedMs: Long = -1
++    /**
++     * Of the attempts to make the poToken, the ones that ended, made or not: a call that waited for one takes its result rather than
++     * making another (e.g. the fetch's, while the one started ahead of it runs)
++     */
++    @Volatile
++    private var endedAttempts = 0
++    /**
++     * The token kept by a run before may be taken (see KeptTokens), till this run resets the token
++     */
++    @Volatile
++    private var mayTakeKept = true
+ 
+     /**
+      * The id that should be passed to the player request: tvAppInfo.livingRoomPoTokenId
+      */
++    @Volatile
+     var livingRoomPoTokenId: String? = null
+         private set
+ 
++    /**
++     * How a call got the poToken (see getPoToken)
++     */
++    enum class Source {
++        /**
++         * Made by the call: BotGuard ran
++         */
++        MADE,
++        /**
++         * Kept by a run before (see KeptTokens)
++         */
++        KEPT,
++        /**
++         * Valid when the call asked, made before it by another call
++         */
++        VALID,
++        /**
++         * Valid when the call asked, made again in the background (see refreshPoToken)
++         */
++        REFRESHED,
++        /**
++         * The call waited for another one's attempt (e.g. the one started ahead of a fetch) and took what that got, made or not
++         */
++        WAITED,
++        /**
++         * None made, see Taken#cause
++         */
++        NONE
++    }
++
++    /**
++     * @param cause why none was made (see describePoTokenFailure), with NONE
++     */
++    class Taken(val result: PoTokenResult?, val source: Source, val cause: String? = null)
++
++    /**
++     * The /tv page didn't have the living room token id or the visitor data: no token is made without them
++     */
++    const val CAUSE_NO_LIVING_ROOM_ID = "no living room id"
++
+     fun isPotExpired(): Boolean = System.currentTimeMillis() > expirationMs
+ 
+-    fun getPoToken(): PoTokenResult? {
+-        if (!WebPoTokenProvider.isPotSupported()) {
+-            return null
++    /**
++     * Valid, but soon not: to be made again (see refreshPoToken)
++     */
++    fun isPotExpiring(): Boolean {
++        val nowMs = System.currentTimeMillis()
++
++        return !isPotExpired() && nowMs >= refreshAtMs(issuedMs, expirationMs)
++                && (refreshFailedMs < 0 || nowMs - refreshFailedMs >= REFRESH_RETRY_MS)
++    }
++
++    /**
++     * When a token is made again, in the time of System#currentTimeMillis
++     *
++     * @param issuedMs when it was made, -1 when that isn't known
++     */
++    internal fun refreshAtMs(issuedMs: Long, expirationMs: Long): Long {
++        val lifeMs = if (issuedMs >= 0) expirationMs - issuedMs else Long.MAX_VALUE
++
++        return expirationMs - minOf(REFRESH_BEFORE_MS, lifeMs / 2)
++    }
++
++    /**
++     * The one a run before made would be taken (see takeKept), if it's of the same visitor
++     */
++    fun hasKeptToTake(): Boolean = mayTakeKept && KeptTokens.loadTvPoToken(TvPoTokenWebView4.USER_AGENT) != null
++
++    /**
++     * The one made, while it's valid. Doesn't wait for one being made.
++     */
++    fun currentResult(): PoTokenResult? = validResult()
++
++    /**
++     * The token, and how it was got: for the timing of the fetch that asked (see PoTokenGate#getPoToken)
++     */
++    fun getPoToken(): Taken {
++        // Not isPotSupported: after one failed WEB poToken, the TV one wasn't made till the app restarted
++        if (!WebPoTokenProvider.isWebViewSupported()) {
++            return Taken(null, Source.NONE, WebPoTokenProvider.getUnsupportedCause())
+         }
+ 
++        // Not waiting for the next one made in the background (see refreshPoToken)
++        validResult()?.let { return taken(it) }
++
++        val endedBefore = endedAttempts
++
+         return try {
+-            synchronized(lock) { getPoTokenSync() }
++            synchronized(lock) {
++                // One ended while this call waited for it: its result is this one's too, made or not
++                if (endedAttempts != endedBefore) Taken(validResult(), Source.WAITED) else getPoTokenSync()
++            }
+         } catch (e: Exception) {
+             Log.e(TAG, "Could not obtain TV poToken", e)
+             reset()
+-            null
++            Taken(null, Source.NONE, describePoTokenFailure(e))
+         }
+     }
+ 
+-    /** Clears all state, including the generator and cached tokens. The next call regenerates everything. */
+-    fun reset() {
+-        synchronized(lock) {
+-            result = null
+-            livingRoomPoTokenId = null
+-            expirationMs = -1
+-            release()
++    /**
++     * Made again while the one made is still used: if that fails, it's used till it expires. One that expired is made by the next
++     * fetch (see getPoToken). The lock isn't held while it's made: a fetch isn't held up by BotGuard, which runs on the main thread
++     * mostly. Reset meanwhile, it's not swapped in (see useUnlessReset).
++     *
++     * @param whenIdle runs the swap to the new one when no fetch runs: a fetch has the same one in all it sends
++     */
++    fun refreshPoToken(whenIdle: (() -> Unit) -> Unit) {
++        if (!WebPoTokenProvider.isWebViewSupported() || !isPotExpiring()) {
++            return
++        }
++
++        val resetsBefore = resets.get()
++
++        try {
++            val made = makeNext {}
++
++            if (made == null) {
++                refreshFailedMs = System.currentTimeMillis()
++                return
++            }
++
++            // One BotGuard didn't trust isn't swapped in for the one in use, still valid: made again later (see mintTrusted)
++            if (!isTrusted(made.result.playerRequestPoToken)) {
++                refreshFailedMs = System.currentTimeMillis()
++                return
++            }
++
++            whenIdle {
++                synchronized(lock) {
++                    // Before it's the result: read without the lock, a result is never newer than this (see taken)
++                    refreshedResult = made.result
++                    useUnlessReset(made, resetsBefore)
++                }
++            }
++        } catch (e: Exception) {
++            refreshFailedMs = System.currentTimeMillis()
++            Log.e(TAG, "Could not refresh TV poToken", e)
+         }
+     }
+ 
+-    /** Frees the generator to reduce memory. Cached values are kept; the generator is recreated on demand. */
+-    fun release() {
+-        synchronized(lock) {
+-            val old = generator
+-            generator = null
+-            old?.let { runOnMainThreadSync(3) { it.close() } }
++    /**
++     * Clears the token made. The next call makes another.
++     * Doesn't wait for a token being made, which holds the lock: its BotGuard needs the main thread, where this is called (an account
++     * switch, the player's error fixer), and the app froze (an ANR). That token isn't kept (see useUnlessReset).
++     */
++    fun reset() {
++        resets.incrementAndGet()
++        clear()
++    }
++
++    /**
++     * Each value is read without the lock too
++     */
++    private fun clear() {
++        mayTakeKept = false
++        result = null
++        livingRoomPoTokenId = null
++        expirationMs = -1
++        issuedMs = -1
++    }
++
++    /**
++     * It's made once, then used till it expires, without its generator (see closeMinted)
++     */
++    private fun validResult(): PoTokenResult? = result?.takeIf { !isPotExpired() }
++
++    /**
++     * A valid one, made before the call
++     */
++    private fun taken(valid: PoTokenResult): Taken = Taken(valid, if (valid === refreshedResult) Source.REFRESHED else Source.VALID)
++
++    private fun getPoTokenSync(): Taken {
++        validResult()?.let { return taken(it) }
++        takeKept()?.let { return Taken(it, Source.KEPT) }
++
++        try {
++            val made = makePoTokenSync()
++
++            return if (made != null) Taken(made, Source.MADE) else Taken(null, Source.NONE, CAUSE_NO_LIVING_ROOM_ID)
++        } finally {
++            endedAttempts++
+         }
+     }
+ 
+-    private fun getPoTokenSync(): PoTokenResult? {
+-        result?.let { if (generator != null && !isPotExpired()) return it }
++    /**
++     * The one a run before made, while it's valid, for the visitor of this run's /tv page: it's bound to the visitor. Taken with the
++     * visitor data and the living room token id it was made with.
++     */
++    private fun takeKept(): PoTokenResult? {
++        if (!mayTakeKept) {
++            return null
++        }
+ 
+-        val tvConfig = AppService.instance().tvConfig
+-        val requestKey = tvConfig?.challengeRequestKey
+-        // May be absent (e.g. with the Cobalt user agent). Then the program is taken from /att/get.
+-        val challenge = if (FORCE_ATT_CHALLENGE) null else tvConfig?.challenge
++        mayTakeKept = false
++        val kept = KeptTokens.loadTvPoToken(TvPoTokenWebView4.USER_AGENT) ?: return null
++        val visitorId = KeptTokens.visitorIdOf(AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.visitorData)
+ 
+-        if (requestKey == null) {
+-            Log.e(TAG, "tv_config doesn't contain the BotGuard request key")
++        if (visitorId == null || visitorId != KeptTokens.visitorIdOf(kept.visitorData)) {
++            Log.d(TAG, "The kept TV poToken is of another visitor")
+             return null
+         }
+ 
++        expirationMs = kept.expirationMs
++        issuedMs = -1
++        livingRoomPoTokenId = kept.livingRoomId
++        result = PoTokenResult("", kept.visitorData, kept.poToken, kept.poToken)
++
++        return result
++    }
++
++    /**
++     * Under the lock. Reset while it's made (e.g. the account switched, see reset), it's still the caller's, as when a reset waited for
++     * it, but not kept: the next call makes another.
++     */
++    private fun makePoTokenSync(): PoTokenResult? {
++        var resetsAfterClear = 0
++        val made = makeNext {
++            // What's made before goes, like a reset. A refresh being made isn't swapped in then.
++            resetsAfterClear = resets.incrementAndGet()
++            clear()
++        } ?: return null
++
++        useUnlessReset(made, resetsAfterClear)
++
++        return made.result
++    }
++
++    /**
++     * Under the lock: the token made is kept, unless it was reset since (a reset doesn't wait for the lock). One reset while it's kept
++     * is cleared again.
++     *
++     * @param resetsBefore of the time it began to be made
++     * @return whether it's kept
++     */
++    private fun useUnlessReset(made: Made, resetsBefore: Int): Boolean {
++        if (resets.get() != resetsBefore) {
++            return false
++        }
++
++        use(made)
++
++        // Reset as it was kept: its clear may have come before
++        if (resets.get() != resetsBefore) {
++            clear()
++
++            return false
++        }
++
++        return true
++    }
++
++    /**
++     * @param expirationMs of its generator, closed once it was made (see closeMinted)
++     */
++    private class Made(val result: PoTokenResult, val livingRoomId: String, val expirationMs: Long)
++
++    /**
++     * @param beforeGenerator what's made before goes before the new generator starts, if it should
++     */
++    private fun makeNext(beforeGenerator: () -> Unit): Made? {
++        // Fetched while BotGuard gets ready: the request key is used last, by GenerateIT, and the /tv page by the token itself
++        val tvConfig = runAsync { AppService.instance().tvConfig }
++        // The id and the visitor data should come from the same /tv page
++        val appInfo = runAsync { AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT) }
++        val requestKey = {
++            tvConfig.get()?.challengeRequestKey ?: throw PoTokenException("tv_config doesn't contain the BotGuard request key")
++        }
++        // May be absent (e.g. with the Cobalt user agent). Then the program is taken from /att/get.
++        val challenge = if (FORCE_ATT_CHALLENGE) null else tvConfig.get()?.challenge
++
+         if (challenge == null) {
+             Log.w(TAG, "tv_config doesn't contain the BotGuard challenge. Using /att/get")
+         }
+ 
+-        // The id and the visitor data should come from the same /tv page
+-        val appInfo = AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)
+-        val livingRoomId = appInfo?.livingRoomPoTokenId
+-        val visitorData = appInfo?.visitorData
++        beforeGenerator()
++
++        val newGenerator = { TvPoTokenWebView4.newPoTokenGenerator(AppService.instance().context, requestKey, challenge, AppClient.TV) }
++        // BotGuard gets ready while the /tv page comes
++        var firstGenerator: PoTokenGenerator? = newGenerator()
++        val tvAppInfo = try {
++            appInfo.get()
++        } catch (e: ExecutionException) {
++            null
++        }
++        val livingRoomId = tvAppInfo?.livingRoomPoTokenId
++        val visitorData = tvAppInfo?.visitorData
+ 
+         if (livingRoomId == null || visitorData == null) {
+             Log.e(TAG, "The /tv page doesn't contain the living room token id or the visitor data")
++            firstGenerator?.let { runOnMainThreadSync(3) { it.close() } }
+             return null
+         }
+ 
+-        reset()
++        val (madeGenerator, sessionPot) = mintTrusted(
++            {
++                val minter = firstGenerator ?: newGenerator()
++                firstGenerator = null
+ 
+-        val newGenerator = TvPoTokenWebView4.newPoTokenGenerator(AppService.instance().context, requestKey, challenge, AppClient.TV)
+-        val sessionPot = newGenerator.generatePoToken(livingRoomId)
++                val pot = try {
++                    minter.generatePoToken(livingRoomId)
++                } catch (e: Exception) {
++                    runOnMainThreadSync(3) { minter.close() }
++                    throw e
++                }
++
++                Pair(minter, pot)
++            },
++            { it.second },
++            { runOnMainThreadSync(3) { it.first.close() } }
++        )
+ 
+         // Log.d(TAG, "TV poToken: livingRoomId=$livingRoomId, pot=$sessionPot, visitor_data=$visitorData")
+ 
+-        generator = newGenerator
+-        expirationMs = newGenerator.expirationMs
+-        livingRoomPoTokenId = livingRoomId
++        val expirationMs = madeGenerator.expirationMs
++        closeMinted(madeGenerator)
++
+         // Same session token is used both for the player request and the streaming
+-        result = PoTokenResult("", visitorData, sessionPot, sessionPot)
++        return Made(PoTokenResult("", visitorData, sessionPot, sessionPot), livingRoomId, expirationMs)
++    }
+ 
+-        return result
++    /**
++     * The generator of the token made isn't kept: the token is used till it expires without it, as one kept by a run before is, and the
++     * next one is made by a new generator. Kept, its WebView's renderer stayed through the playback, 49 MB more on a Fire TV Stick
++     * 4K (upstream's app, 2026-11-19), and its death took the app with it (see onRendererGone). Not waited for: the fetch that made the
++     * token goes on.
++     */
++    private fun closeMinted(generator: PoTokenGenerator) {
++        try {
++            runOnMainThread { generator.close() }
++        } catch (e: PoTokenException) {
++            Log.e(TAG, "Could not close the TV poToken's generator: %s", e.message)
++        }
+     }
+-}
+\ No newline at end of file
++
++    /**
++     * Mints a token till BotGuard trusts its run (see MAX_TRUSTED_POT_LENGTH), at most MAX_MINT_ATTEMPTS times. None trusted: the
++     * shortest. A mint after the first that fails is an attempt, the best one before stays: one stopped there kept a 128-character
++     * token the server held as pending, with an attempt left (the emulator, 2026-11-16). Each one not taken is discarded.
++     *
++     * @param mint runs BotGuard and mints a token, throws when it can't
++     * @param discard e.g. closes its generator
++     */
++    internal fun <T> mintTrusted(mint: () -> T, potOf: (T) -> String, discard: (T) -> Unit): T {
++        var best = mint()
++
++        for (attempt in 2..MAX_MINT_ATTEMPTS) {
++            val length = potOf(best).length
++
++            if (isTrusted(potOf(best))) {
++                break
++            }
++
++            Log.w(TAG, "TV poToken of %s characters: BotGuard didn't trust its run, made again (%s of %s)", length, attempt,
++                MAX_MINT_ATTEMPTS)
++
++            val next = try {
++                mint()
++            } catch (e: Exception) {
++                // An attempt: BotGuard failing is mostly once (e.g. webPoSignalOutput is empty), the one made before stays
++                Log.e(TAG, "Could not make the TV poToken again: %s", e.message)
++                continue
++            }
++
++            if (potOf(next).length < length) {
++                discard(best)
++                best = next
++            } else {
++                discard(next)
++            }
++        }
++
++        return best
++    }
++
++    /**
++     * BotGuard trusted the run it was made by (see MAX_TRUSTED_POT_LENGTH)
++     */
++    private fun isTrusted(pot: String): Boolean = pot.length <= MAX_TRUSTED_POT_LENGTH
++
++    private fun use(made: Made): PoTokenResult {
++        issuedMs = System.currentTimeMillis()
++        expirationMs = made.expirationMs
++        livingRoomPoTokenId = made.livingRoomId
++        result = made.result
++
++        // One BotGuard didn't trust isn't kept: the next run makes its own (see mintTrusted)
++        if (isTrusted(made.result.playerRequestPoToken)) {
++            KeptTokens.storeTvPoToken(KeptTokens.TvPoToken(made.result.playerRequestPoToken, made.result.visitorData, made.livingRoomId,
++                expirationMs, TvPoTokenWebView4.USER_AGENT))
++        }
++
++        return made.result
++    }
++
++    private fun <T> runAsync(fetch: () -> T): FutureTask<T> = FutureTask { fetch() }.also { RxHelper.runAsync(it) }
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/WebPoTokenProvider.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/WebPoTokenProvider.kt
+index 2b75a68..adeb7c5 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/WebPoTokenProvider.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/WebPoTokenProvider.kt
+@@ -3,6 +3,7 @@ package com.liskovsoft.youtubeapi.app.potokennp2
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenResult
+ import com.liskovsoft.sharedutils.helpers.DeviceHelpers
+ import com.liskovsoft.sharedutils.mylogger.Log
++import com.liskovsoft.sharedutils.rx.RxHelper
+ import com.liskovsoft.youtubeapi.app.AppService
+ import com.liskovsoft.youtubeapi.app.potokennp2.generators.PoTokenWebView
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.BadWebViewException
+@@ -20,6 +21,7 @@ internal object WebPoTokenProvider {
+     private object WebPoTokenGenLock
+     private var webPoTokenVisitorData: String? = null
+     private var webPoTokenStreamingPot: String? = null
++    @Volatile
+     private var webPoTokenGenerator: PoTokenGenerator? = null
+     @Volatile
+     private var expirationMs: Long = -1
+@@ -42,7 +44,10 @@ internal object WebPoTokenProvider {
+                     return null
+                 }
+                 null -> throw e
+-                else -> throw cause // includes PoTokenException
++                is RuntimeException -> throw cause // includes PoTokenException
++                // A checked one (e.g. the IOException of a request that couldn't connect, see PoTokenWebView#keepInitError) isn't
++                // thrown on its own: callers catch RuntimeException. It stays the cause of this one.
++                else -> throw e
+             }
+         } catch (e: LinkageError) {
+             // NoClassDefFoundError and friends: the poToken code touched a platform API that
+@@ -146,6 +151,21 @@ internal object WebPoTokenProvider {
+ 
+     fun isPotSupported() = webViewSupported && !webViewBadImpl
+ 
++    /**
++     * The system has a WebView. Unlike isPotSupported, not off for a web poToken that failed: the TV one has its own generator, and was
++     * never made again in that run after one of those (see TvPoTokenProvider).
++     */
++    fun isWebViewSupported() = webViewSupported
++
++    /**
++     * Why no poToken is made on this device (see isPotSupported), null when one is
++     */
++    fun getUnsupportedCause(): String? = when {
++        !webViewSupported -> "no WebView"
++        webViewBadImpl -> "bad WebView"
++        else -> null
++    }
++
+     /** Clears all state, including the generator and cached tokens. The next call regenerates everything. */
+     fun reset() {
+         synchronized(WebPoTokenGenLock) {
+@@ -164,4 +184,27 @@ internal object WebPoTokenProvider {
+             old?.let { runOnMainThreadSync(3) { it.close() } }
+         }
+     }
++
++    /**
++     * The generator there now is closed on a thread of its own, the caller not held up. A TV fetch released it in each of its attempts,
++     * before its request and untimed: it waited for the lock, which the making of a web token holds through its WebView (seconds), then
++     * up to 3 s for the main thread to close it. Only that one is closed: one made meanwhile (e.g. by the fetch's next client, a web
++     * one) is kept. None there: nothing to do.
++     */
++    fun releaseInBackground() {
++        val generator = webPoTokenGenerator ?: return
++
++        RxHelper.runAsync { release(generator) }
++    }
++
++    private fun release(generator: PoTokenGenerator) {
++        synchronized(WebPoTokenGenLock) {
++            if (webPoTokenGenerator !== generator) {
++                return
++            }
++
++            webPoTokenGenerator = null
++            runOnMainThreadSync(3) { generator.close() }
++        }
++    }
+ }
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/core/PoTokenException.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/core/PoTokenException.kt
+index 475f87d..23a7641 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/core/PoTokenException.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/core/PoTokenException.kt
+@@ -1,15 +1,49 @@
+ package com.liskovsoft.youtubeapi.app.potokennp2.core
+ 
++import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors
++
+ internal class PoTokenException(message: String) : RuntimeException(message)
+ 
+ // to be thrown if the WebView provided by the system is broken
+-internal class BadWebViewException(message: String) : RuntimeException(message)
++/**
++ * @param cause what failed, e.g. what a method the page's script calls threw (see PoTokenWebView#keepInitError)
++ */
++internal class BadWebViewException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
+ 
+ internal class V8WrapperException(message: String, cause: Exception? = null) : RuntimeException(message, cause)
+ 
++/**
++ * The renderer of the generator's WebView died: crashed, or killed (e.g. for memory). Not a broken WebView: the next generator gets
++ * a new renderer.
++ */
++internal class RendererGoneException(val didCrash: Boolean) :
++    RuntimeException(if (didCrash) "The WebView's renderer crashed" else "The WebView's renderer was killed")
++
+ internal fun buildExceptionForJsError(error: String): Throwable {
+     return if (error.contains("SyntaxError"))
+         BadWebViewException(error)
+     else
+         PoTokenException(error)
+ }
++
++private val RESPONSE_CODE = Regex("^Invalid response code: (\\d+)")
++
++/**
++ * Why no poToken was made, in a few words for the timing of a fetch (see FetchStages): the HTTP code of a BotGuard request that
++ * failed (e.g. http_429), timeout, no request key, or the exception's class. Not its message: a JavaScript error's has the identifier
++ * the token is made for (the visitor data, the living room token id).
++ */
++internal fun describePoTokenFailure(error: Throwable): String {
++    val message = error.message ?: ""
++    val code = RESPONSE_CODE.find(message)?.groupValues?.get(1)
++
++    return when {
++        code != null -> "http_$code"
++        // A generator that didn't get ready, or a token that didn't come, in time: what it waited for never set (see TvPoTokenWebView4)
++        error is UninitializedPropertyAccessException || message.contains("within the specified time") -> "timeout"
++        message.contains("BotGuard request key") -> "no request key"
++        error is RendererGoneException -> if (error.didCrash) "renderer crashed" else "renderer killed"
++        // A BotGuard request that couldn't connect, e.g. "refused" (see PoTokenWebView#keepInitError)
++        else -> ConnectionErrors.describe(error) ?: error.javaClass.simpleName
++    }
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
+index 9fc5dfd..b98c7ff 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
+@@ -336,17 +336,17 @@ internal class PoTokenV8 private constructor(
+             null
+         )
+ 
+-        val httpCode = response.code
++        val httpCode = response.code()
+ 
+         if (httpCode != 200) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
+         }
+ 
+-        if (response.body == null) {
++        if (response.body() == null) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
+         }
+ 
+-        return response.body?.string()
++        return response.body()?.string()
+     }
+ 
+     /**
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
+index 489b197..9fafd90 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
+@@ -9,15 +9,19 @@ import android.webkit.WebView
+ import androidx.annotation.MainThread
+ import androidx.webkit.WebSettingsCompat
+ import androidx.webkit.WebViewFeature
++import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors
+ import com.liskovsoft.sharedutils.mylogger.Log
+ import com.liskovsoft.sharedutils.okhttp.OkHttpManager
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.BadWebViewException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenGenerator
++import com.liskovsoft.youtubeapi.app.potokennp2.core.RendererGoneException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.buildExceptionForJsError
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.destroyBotGuard
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.evaluateJavascriptLegacy
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.hasThermalServiceBug
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.hasUsbServiceBug
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.onRendererGone
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.parseChallengeData
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.parseIntegrityTokenData
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.potLibPrefix
+@@ -37,9 +41,18 @@ internal class PoTokenWebView private constructor(
+ ) : PoTokenGenerator {
+     private val webView = WebView(context)
+     private val poTokenEmitters = mutableListOf<Pair<String, (String) -> Unit>>()
++    @Volatile
+     private var initError: Throwable? = null
+     override var expirationMs: Long = -1
+         private set
++    /**
++     * Its renderer died: the WebView can only be destroyed (see destroyBotGuard). Of the main thread, like close.
++     */
++    private var isRendererGone = false
++    /**
++     * Closed by an error, then by its owner: once
++     */
++    private var isClosed = false
+ 
+     //region Initialization
+     init {
+@@ -72,6 +85,15 @@ internal class PoTokenWebView private constructor(
+                 return super.onConsoleMessage(m)
+             }
+         }
++
++        // Its renderer dying would take the app down with it (see onRendererGone)
++        webView.onRendererGone { didCrash ->
++            isRendererGone = true
++            Log.e(TAG, "The WebView's renderer is gone, crashed: %s", didCrash)
++
++            // What failed before stays the error: the renderer may have died of it
++            if (initError == null) onInitializationErrorCloseAndCancel(RendererGoneException(didCrash)) else close()
++        }
+     }
+ 
+     private fun setSafeBrowsingEnabled(settings: WebSettings, enabled: Boolean) {
+@@ -93,7 +115,7 @@ internal class PoTokenWebView private constructor(
+     private fun loadHtmlAndObtainBotguard(context: Context) {
+         Log.d(TAG, "loadHtmlAndObtainBotguard() called")
+ 
+-        val html = context.assets.open("${potLibPrefix}po_token.html").bufferedReader()
++        val html = context.assets.open("${potLibPrefix}po_token2.html").bufferedReader()
+             .use { it.readText() }
+ 
+         webView.loadDataWithBaseURL(
+@@ -115,6 +137,10 @@ internal class PoTokenWebView private constructor(
+      */
+     @JavascriptInterface
+     fun downloadAndRunBotguard() {
++        keepInitError { downloadAndRunBotguardInt() }
++    }
++
++    private fun downloadAndRunBotguardInt() {
+         Log.d(TAG, "downloadAndRunBotguard() called")
+ 
+         val responseBody = makeBotguardServiceRequest(
+@@ -159,6 +185,10 @@ internal class PoTokenWebView private constructor(
+      */
+     @JavascriptInterface
+     fun onRunBotguardResult(botguardResponse: String) {
++        keepInitError { onRunBotguardResultInt(botguardResponse) }
++    }
++
++    private fun onRunBotguardResultInt(botguardResponse: String) {
+         Log.d(TAG, "botguardResponse: $botguardResponse")
+ 
+         val responseBody = makeBotguardServiceRequest(
+@@ -175,8 +205,17 @@ internal class PoTokenWebView private constructor(
+ 
+         runOnMainThread {
+             webView.evaluateJavascriptLegacy(
+-                """this.integrityToken = $integrityToken
+-                   ${JS_INTERFACE}.onJsInitializationDone($expirationTimeInSeconds)""",
++                """try {
++                        getMinter = webPoSignalOutput[0]
++                        mintCallback = getMinter($integrityToken)
++                        if (typeof mintCallback === 'undefined')
++                            $JS_INTERFACE.onJsInitializationError("mintCallback is not defined")
++                        $JS_INTERFACE.onJsInitializationDone($expirationTimeInSeconds)
++                        webPoSignalOutput = null
++                        getMinter = null
++                    } catch (error) {
++                        $JS_INTERFACE.onJsInitializationError(error + "\n" + error.stack)
++                    }""",
+                 null
+             )
+         }
+@@ -192,6 +231,11 @@ internal class PoTokenWebView private constructor(
+     //region Obtaining poTokens
+     override fun generatePoToken(identifier: String): String {
+         Log.d(TAG, "generatePoToken() called with identifier $identifier")
++
++        // Closed by an error since it was made (e.g. its renderer was killed between two videos): no token would come, its owner
++        // makes another generator
++        initError?.let { throw it }
++
+         val latch = CountDownLatch(1)
+         lateinit var pot: String
+ 
+@@ -205,17 +249,17 @@ internal class PoTokenWebView private constructor(
+         runOnMainThread {
+             webView.evaluateJavascriptLegacy(
+                 """try {
+-                        identifier = "$identifier"
+-                        u8Identifier = $u8Identifier
+-                        poTokenU8 = obtainPoToken(webPoSignalOutput, integrityToken, u8Identifier)
++                        poTokenU8 = obtainPoToken($u8Identifier)
+                         poTokenU8String = ""
+                         for (i = 0; i < poTokenU8.length; i++) {
+                             if (i != 0) poTokenU8String += ","
+                             poTokenU8String += poTokenU8[i]
+                         }
+-                        $JS_INTERFACE.onObtainPoTokenResult(identifier, poTokenU8String)
++                        $JS_INTERFACE.onObtainPoTokenResult("$identifier", poTokenU8String)
++                        poTokenU8 = null
++                        poTokenU8String = null
+                     } catch (error) {
+-                        $JS_INTERFACE.onObtainPoTokenError(identifier, error + "\n" + error.stack)
++                        $JS_INTERFACE.onObtainPoTokenError("$identifier", error + "\n" + error.stack)
+                     }""",
+                 null
+             )
+@@ -319,17 +363,38 @@ internal class PoTokenWebView private constructor(
+             null
+         )
+ 
+-        val httpCode = response.code
++        val httpCode = response.code()
+ 
+         if (httpCode != 200) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
+         }
+ 
+-        if (response.body == null) {
++        if (response.body() == null) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
+         }
+ 
+-        return response.body?.string()
++        return response.body()?.string()
++    }
++
++    /**
++     * What a method the page's script calls threw is the init error. Thrown back into the WebView, it was only "Error invoking
++     * downloadAndRunBotguard: Java exception was raised during method invocation" (FARAJV5R #60), whatever failed: e.g. a request
++     * that couldn't connect, which OkHttpManager throws with its IOException as the cause. An error told before (e.g. a response
++     * code) is kept: what failed after it followed from it.
++     */
++    private inline fun keepInitError(block: () -> Unit) {
++        try {
++            block()
++        } catch (e: Throwable) {
++            Log.e(TAG, "Initialization failed: $e")
++
++            if (initError == null) {
++                // A request that couldn't connect is the network's, not the WebView's: the variant isn't switched for it, and the
++                // fix of the video knows it. Anything else is told as before, with what failed as its cause.
++                onInitializationErrorCloseAndCancel(if (ConnectionErrors.isConnectionError(e)) e
++                    else BadWebViewException("${e::class.simpleName}: ${e.message}", e))
++            }
++        }
+     }
+ 
+     /**
+@@ -338,7 +403,9 @@ internal class PoTokenWebView private constructor(
+      */
+     private fun onInitializationErrorCloseAndCancel(error: Throwable) {
+         initError = error
+-        popAllPoTokenEmitters()
++        // The tokens being made wake now and throw the error (see generatePoToken), not when their wait runs out: e.g. a renderer
++        // that died while one was made
++        popAllPoTokenEmitters().forEach { (_, emitter) -> emitter("") }
+         runOnMainThread {
+             close()
+             // throw error
+@@ -351,16 +418,12 @@ internal class PoTokenWebView private constructor(
+      */
+     @MainThread
+     override fun close() {
+-        webView.clearHistory()
+-        // clears RAM cache and disk cache (globally for all WebViews)
+-        webView.clearCache(true)
+-
+-        // ensures that the WebView isn't doing anything when destroying it
+-        webView.loadUrl("about:blank")
++        if (isClosed) {
++            return
++        }
+ 
+-        webView.onPause()
+-        webView.removeAllViews()
+-        webView.destroy()
++        isClosed = true
++        webView.destroyBotGuard(isRendererGone)
+     }
+     //endregion
+ 
+@@ -371,6 +434,8 @@ internal class PoTokenWebView private constructor(
+         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
+-        private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.3"
++        // PoToken's length depends on UA
++        private const val USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
++        //private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
++        //    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.3"
+         private const val JS_INTERFACE = "PoTokenWebView"
+ 
+         override fun newPoTokenGenerator(context: Context): PoTokenGenerator {
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
+index ac36f4f..f0da764 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
+@@ -346,17 +346,17 @@ internal class PoTokenWebView2 private constructor(
+             null
+         )
+ 
+-        val httpCode = response.code
++        val httpCode = response.code()
+ 
+         if (httpCode != 200) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
+         }
+ 
+-        if (response.body == null) {
++        if (response.body() == null) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
+         }
+ 
+-        return response.body?.string()
++        return response.body()?.string()
+     }
+ 
+     /**
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
+index 79e537e..a0f50a1 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
+@@ -351,17 +351,17 @@ internal class PoTokenWebView3 private constructor(
+             null
+         )
+ 
+-        val httpCode = response.code
++        val httpCode = response.code()
+ 
+         if (httpCode != 200) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
+         }
+ 
+-        if (response.body == null) {
++        if (response.body() == null) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
+         }
+ 
+-        return response.body?.string()
++        return response.body()?.string()
+     }
+ 
+     /**
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
+index f334db7..fc80b58 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
+@@ -9,15 +9,20 @@ import android.webkit.WebView
+ import androidx.annotation.MainThread
+ import androidx.webkit.WebSettingsCompat
+ import androidx.webkit.WebViewFeature
++import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors
+ import com.liskovsoft.sharedutils.mylogger.Log
+ import com.liskovsoft.sharedutils.okhttp.OkHttpManager
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.BadWebViewException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenGenerator
++import com.liskovsoft.youtubeapi.app.potokennp2.core.RendererGoneException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.buildExceptionForJsError
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.BotGuardIdentity
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.destroyBotGuard
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.evaluateJavascriptLegacy
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.hasThermalServiceBug
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.hasUsbServiceBug
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.onRendererGone
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.parseDescrambledChallengeData
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.parseIntegrityTokenData
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.parseLooseJSON
+@@ -42,9 +47,18 @@ internal class PoTokenWebView4 private constructor(
+ ) : PoTokenGenerator {
+     private val webView = WebView(context)
+     private val poTokenEmitters = mutableListOf<Pair<String, (String) -> Unit>>()
++    @Volatile
+     private var initError: Throwable? = null
+     override var expirationMs: Long = -1
+         private set
++    /**
++     * Its renderer died: the WebView can only be destroyed (see destroyBotGuard). Of the main thread, like close.
++     */
++    private var isRendererGone = false
++    /**
++     * Closed by an error, then by its owner: once
++     */
++    private var isClosed = false
+ 
+     //region Initialization
+     init {
+@@ -54,7 +68,12 @@ internal class PoTokenWebView4 private constructor(
+         // MOD: fix AbstractMethodError (Android 8/9)
+         setSafeBrowsingEnabled(webViewSettings, false)
+ 
++        val ownUserAgent: String? = webViewSettings.userAgentString
+         webViewSettings.userAgentString = USER_AGENT
++        BotGuardIdentity.applyClientHints(webViewSettings)
++        // The identity's engine (Chrome version, from the WebView package) is checked against the WebView's own
++        Log.d(TAG, "User agent: %s (the WebView's own: %s, the same engine: %s)", USER_AGENT, ownUserAgent,
++            ownUserAgent?.let { BotGuardIdentity.userAgentOf(it) == USER_AGENT })
+         webViewSettings.blockNetworkLoads = true // the WebView does not need internet access
+ 
+         // so that we can run async functions and get back the result
+@@ -79,6 +98,15 @@ internal class PoTokenWebView4 private constructor(
+                 return super.onConsoleMessage(m)
+             }
+         }
++
++        // Its renderer dying would take the app down with it (see onRendererGone)
++        webView.onRendererGone { didCrash ->
++            isRendererGone = true
++            Log.e(TAG, "The WebView's renderer is gone, crashed: %s", didCrash)
++
++            // What failed before stays the error: the renderer may have died of it
++            if (initError == null) onInitializationErrorCloseAndCancel(RendererGoneException(didCrash)) else close()
++        }
+     }
+ 
+     private fun setSafeBrowsingEnabled(settings: WebSettings, enabled: Boolean) {
+@@ -122,6 +150,10 @@ internal class PoTokenWebView4 private constructor(
+      */
+     @JavascriptInterface
+     fun downloadAndRunBotguard() {
++        keepInitError { downloadAndRunBotguardInt() }
++    }
++
++    private fun downloadAndRunBotguardInt() {
+         Log.d(TAG, "downloadAndRunBotguard() called")
+ 
+         // PATCH(unstem 2026-08): always mint from the homepage's
+@@ -163,7 +195,9 @@ internal class PoTokenWebView4 private constructor(
+      */
+     private fun getChallengeFromHomepage(): Pair<String, String?>? {
+         val pageHtml = makeBotguardServiceRequest(
+-            "https://www.youtube.com",
++            // The desktop page, with the WEB client's challenge, for the WebView's mobile user agent: the plain URL sends that to
++            // m.youtube.com, whose challenge (MWEB's) BotGuard gave no minter for (webPoSignalOutput empty, 4 of 4 on a Shield)
++            "https://www.youtube.com/?app=desktop",
+             null,
+             mapOf(
+                 "accept" to "*/*",
+@@ -259,6 +293,10 @@ internal class PoTokenWebView4 private constructor(
+      */
+     @JavascriptInterface
+     fun onRunBotguardResult(botguardResponse: String) {
++        keepInitError { onRunBotguardResultInt(botguardResponse) }
++    }
++
++    private fun onRunBotguardResultInt(botguardResponse: String) {
+         Log.d(TAG, "botguardResponse: $botguardResponse")
+ 
+         // NOTE: both urls can be used to get botguard response.
+@@ -305,6 +343,11 @@ internal class PoTokenWebView4 private constructor(
+     //region Obtaining poTokens
+     override fun generatePoToken(identifier: String): String {
+         Log.d(TAG, "generatePoToken() called with identifier $identifier")
++
++        // Closed by an error since it was made (e.g. its renderer was killed between two videos): no token would come, its owner
++        // makes another generator
++        initError?.let { throw it }
++
+         val latch = CountDownLatch(1)
+         lateinit var pot: String
+ 
+@@ -433,17 +476,38 @@ internal class PoTokenWebView4 private constructor(
+             null
+         )
+ 
+-        val httpCode = response.code
++        val httpCode = response.code()
+ 
+         if (httpCode != 200) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
+         }
+ 
+-        if (response.body == null) {
++        if (response.body() == null) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
+         }
+ 
+-        return response.body?.string()
++        return response.body()?.string()
++    }
++
++    /**
++     * What a method the page's script calls threw is the init error. Thrown back into the WebView, it was only "Error invoking
++     * downloadAndRunBotguard: Java exception was raised during method invocation" (FARAJV5R #60), whatever failed: e.g. a request
++     * that couldn't connect, which OkHttpManager throws with its IOException as the cause. An error told before (e.g. a response
++     * code) is kept: what failed after it followed from it.
++     */
++    private inline fun keepInitError(block: () -> Unit) {
++        try {
++            block()
++        } catch (e: Throwable) {
++            Log.e(TAG, "Initialization failed: $e")
++
++            if (initError == null) {
++                // A request that couldn't connect is the network's, not the WebView's: the variant isn't switched for it, and the
++                // fix of the video knows it. Anything else is told as before, with what failed as its cause.
++                onInitializationErrorCloseAndCancel(if (ConnectionErrors.isConnectionError(e)) e
++                    else BadWebViewException("${e::class.simpleName}: ${e.message}", e))
++            }
++        }
+     }
+ 
+     /**
+@@ -452,7 +516,9 @@ internal class PoTokenWebView4 private constructor(
+      */
+     private fun onInitializationErrorCloseAndCancel(error: Throwable) {
+         initError = error
+-        popAllPoTokenEmitters()
++        // The tokens being made wake now and throw the error (see generatePoToken), not when their wait runs out: e.g. a renderer
++        // that died while one was made
++        popAllPoTokenEmitters().forEach { (_, emitter) -> emitter("") }
+         runOnMainThread {
+             close()
+             // throw error
+@@ -465,16 +531,12 @@ internal class PoTokenWebView4 private constructor(
+      */
+     @MainThread
+     override fun close() {
+-        webView.clearHistory()
+-        // clears RAM cache and disk cache (globally for all WebViews)
+-        webView.clearCache(true)
+-
+-        // ensures that the WebView isn't doing anything when destroying it
+-        webView.loadUrl("about:blank")
++        if (isClosed) {
++            return
++        }
+ 
+-        webView.onPause()
+-        webView.removeAllViews()
+-        webView.destroy()
++        isClosed = true
++        webView.destroyBotGuard(isRendererGone)
+     }
+     //endregion
+ 
+@@ -485,7 +547,9 @@ internal class PoTokenWebView4 private constructor(
+         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
+-        private const val USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
+-        //private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+-        //    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.3"
++        /**
++         * The WebView as it is, named as a Shield (see BotGuardIdentity): the WebView, the homepage and GenerateIT requests say the same
++         */
++        private val USER_AGENT: String
++            get() = BotGuardIdentity.userAgent
+         private const val JS_INTERFACE = "PoTokenWebView"
+         private const val BASE_URL = "https://jnn-pa.googleapis.com"
+ 
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
+index cb87bff..dce203a 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
+@@ -1,6 +1,10 @@
+ package com.liskovsoft.youtubeapi.app.potokennp2.generators
+ 
+ import android.content.Context
++import android.hardware.display.DisplayManager
++import android.util.DisplayMetrics
++import android.view.Display
++import android.view.View
+ import android.webkit.ConsoleMessage
+ import android.webkit.JavascriptInterface
+ import android.webkit.WebChromeClient
+@@ -9,15 +13,20 @@ import android.webkit.WebView
+ import androidx.annotation.MainThread
+ import androidx.webkit.WebSettingsCompat
+ import androidx.webkit.WebViewFeature
++import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors
++import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders
+ import com.liskovsoft.sharedutils.mylogger.Log
+ import com.liskovsoft.sharedutils.okhttp.OkHttpManager
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.BadWebViewException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenGenerator
++import com.liskovsoft.youtubeapi.app.potokennp2.core.RendererGoneException
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.buildExceptionForJsError
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.destroyBotGuard
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.evaluateJavascriptLegacy
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.hasThermalServiceBug
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.hasUsbServiceBug
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.onRendererGone
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.parseDescrambledChallengeData
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.parseIntegrityTokenData
+ import com.liskovsoft.youtubeapi.app.potokennp2.misc.parseLooseJSON
+@@ -38,16 +47,28 @@ import java.util.regex.Pattern
+  */
+ internal class TvPoTokenWebView4 private constructor(
+     context: Context,
+-    private val requestKey: String,
++    /**
++     * Got when it's needed, by GenerateIT: e.g. fetched meanwhile. Throws when there's none.
++     */
++    private val requestKey: () -> String,
+     private val presetChallenge: String?,
+     private val attClient: AppClient?,
+     private var onInitDone: () -> Unit
+ ) : PoTokenGenerator {
+     private val webView = WebView(context)
+     private val poTokenEmitters = mutableListOf<Pair<String, (String) -> Unit>>()
++    @Volatile
+     var initError: Throwable? = null
+     override var expirationMs: Long = -1
+         private set
++    /**
++     * Its renderer died: the WebView can only be destroyed (see destroyBotGuard). Of the main thread, like close.
++     */
++    private var isRendererGone = false
++    /**
++     * Closed by an error, then by its owner: once
++     */
++    private var isClosed = false
+ 
+     //region Initialization
+     init {
+@@ -59,6 +80,8 @@ internal class TvPoTokenWebView4 private constructor(
+ 
+         webViewSettings.userAgentString = USER_AGENT
+         webViewSettings.blockNetworkLoads = true // the WebView does not need internet access
++        // BotGuard sees a page that has its storage
++        webViewSettings.domStorageEnabled = true
+ 
+         // so that we can run async functions and get back the result
+         webView.addJavascriptInterface(this, JS_INTERFACE)
+@@ -82,6 +105,36 @@ internal class TvPoTokenWebView4 private constructor(
+                 return super.onConsoleMessage(m)
+             }
+         }
++
++        // Its renderer dying would take the app down with it (see onRendererGone)
++        webView.onRendererGone { didCrash ->
++            isRendererGone = true
++            Log.e(TAG, "The WebView's renderer is gone, crashed: %s", didCrash)
++
++            // What failed before stays the error: the renderer may have died of it
++            if (initError == null) onInitializationErrorCloseAndCancel(RendererGoneException(didCrash)) else close()
++        }
++
++        layOutAtScreenSize(context)
++    }
++
++    /**
++     * BotGuard reads the page's size: a WebView in no window, never laid out, has none (0x0). Laid out at the size of the screen, out of
++     * any window, its page has it and is visible (a phone with Android 13, WebView 158: "867 390 visible").
++     */
++    @MainThread
++    private fun layOutAtScreenSize(context: Context) {
++        val metrics = DisplayMetrics()
++        val display = (context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)?.getDisplay(Display.DEFAULT_DISPLAY)
++
++        // The whole screen, the system bars too: an application context's display metrics don't have them
++        if (display != null) display.getRealMetrics(metrics) else metrics.setTo(context.resources.displayMetrics)
++
++        webView.measure(
++            View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
++            View.MeasureSpec.makeMeasureSpec(metrics.heightPixels, View.MeasureSpec.EXACTLY)
++        )
++        webView.layout(0, 0, metrics.widthPixels, metrics.heightPixels)
+     }
+ 
+     private fun setSafeBrowsingEnabled(settings: WebSettings, enabled: Boolean) {
+@@ -125,6 +178,10 @@ internal class TvPoTokenWebView4 private constructor(
+      */
+     @JavascriptInterface
+     fun downloadAndRunBotguard() {
++        keepInitError { downloadAndRunBotguardInt() }
++    }
++
++    private fun downloadAndRunBotguardInt() {
+         Log.d(TAG, "downloadAndRunBotguard() called")
+ 
+         // PATCH(unstem 2026-08): always mint from the homepage's
+@@ -138,6 +195,10 @@ internal class TvPoTokenWebView4 private constructor(
+             ?: getChallengeFromHomepage() ?: getLegacyChallengeData() ?: return
+ 
+         runOnMainThread {
++//            // What BotGuard sees of the page
++//            webView.evaluateJavascriptLegacy("[innerWidth, innerHeight, document.visibilityState].join(' ')") {
++//                Log.d(TAG, "The page: %s", it)
++//            }
+             webView.evaluateJavascriptLegacy(
+                 """try {
+                     if ($ytcfg)
+@@ -263,19 +324,37 @@ internal class TvPoTokenWebView4 private constructor(
+      */
+     @JavascriptInterface
+     fun onRunBotguardResult(botguardResponse: String) {
++        keepInitError { onRunBotguardResultInt(botguardResponse) }
++    }
++
++    private fun onRunBotguardResultInt(botguardResponse: String) {
+         Log.d(TAG, "botguardResponse: $botguardResponse")
+ 
+         // NOTE: both urls can be used to get botguard response.
+         // The first on produces more reliable token (without 403 error) but may hang upon request.
+         // "$BASE_URL/\$rpc/google.internal.waa.v1.Waa/GenerateIT"
+         // "https://www.youtube.com/api/jnn/v1/GenerateIT"
++        val key = try {
++            requestKey()
++        } catch (e: Exception) {
++            onInitializationErrorCloseAndCancel(e)
++            return
++        }
++
+         val responseBody = makeBotguardServiceRequest(
+             "https://www.youtube.com/api/jnn/v1/GenerateIT",
+-            "[ \"${requestKey}\", \"$botguardResponse\" ]",
++            "[ \"${key}\", \"$botguardResponse\" ]",
+         ) ?: return
+ 
+         Log.d(TAG, "GenerateIT response: $responseBody")
+-        val (integrityToken, expirationTimeInSeconds) = parseIntegrityTokenData(responseBody)
++        // Not one of [token, ttl, threshold]: BotGuard made the token wrong. It would be a "broken WebView" (see
++        // keepInitError), and the WebView isn't
++        val (integrityToken, expirationTimeInSeconds) = try {
++            parseIntegrityTokenData(responseBody)
++        } catch (e: PoTokenException) {
++            onInitializationErrorCloseAndCancel(e)
++            return
++        }
+ 
+         // MOD: backport Instant.now().plusSeconds
+         // leave 10 minutes of margin just to be sure
+@@ -309,6 +388,11 @@ internal class TvPoTokenWebView4 private constructor(
+     //region Obtaining poTokens
+     override fun generatePoToken(identifier: String): String {
+         Log.d(TAG, "generatePoToken() called with identifier $identifier")
++
++        // Closed by an error since it was made (e.g. its renderer was killed between two videos): no token would come, its owner
++        // makes another generator
++        initError?.let { throw it }
++
+         val latch = CountDownLatch(1)
+         lateinit var pot: String
+ 
+@@ -437,17 +521,38 @@ internal class TvPoTokenWebView4 private constructor(
+             null
+         )
+ 
+-        val httpCode = response.code
++        val httpCode = response.code()
+ 
+         if (httpCode != 200) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
+         }
+ 
+-        if (response.body == null) {
++        if (response.body() == null) {
+             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
+         }
+ 
+-        return response.body?.string()
++        return response.body()?.string()
++    }
++
++    /**
++     * What a method the page's script calls threw is the init error. Thrown back into the WebView, it was only "Error invoking
++     * downloadAndRunBotguard: Java exception was raised during method invocation" (FARAJV5R #60), whatever failed: e.g. a request
++     * that couldn't connect, which OkHttpManager throws with its IOException as the cause. An error told before (e.g. a response
++     * code) is kept: what failed after it followed from it.
++     */
++    private inline fun keepInitError(block: () -> Unit) {
++        try {
++            block()
++        } catch (e: Throwable) {
++            Log.e(TAG, "Initialization failed: $e")
++
++            if (initError == null) {
++                // A request that couldn't connect is the network's, not the WebView's: the variant isn't switched for it, and the
++                // fix of the video knows it. Anything else is told as before, with what failed as its cause.
++                onInitializationErrorCloseAndCancel(if (ConnectionErrors.isConnectionError(e)) e
++                    else BadWebViewException("${e::class.simpleName}: ${e.message}", e))
++            }
++        }
+     }
+ 
+     /**
+@@ -456,7 +561,9 @@ internal class TvPoTokenWebView4 private constructor(
+      */
+     private fun onInitializationErrorCloseAndCancel(error: Throwable) {
+         initError = error
+-        popAllPoTokenEmitters()
++        // The tokens being made wake now and throw the error (see generatePoToken), not when their wait runs out: e.g. a renderer
++        // that died while one was made
++        popAllPoTokenEmitters().forEach { (_, emitter) -> emitter("") }
+         runOnMainThread {
+             close()
+             // throw error
+@@ -469,16 +576,12 @@ internal class TvPoTokenWebView4 private constructor(
+      */
+     @MainThread
+     override fun close() {
+-        webView.clearHistory()
+-        // clears RAM cache and disk cache (globally for all WebViews)
+-        webView.clearCache(true)
+-
+-        // ensures that the WebView isn't doing anything when destroying it
+-        webView.loadUrl("about:blank")
++        if (isClosed) {
++            return
++        }
+ 
+-        webView.onPause()
+-        webView.removeAllViews()
+-        webView.destroy()
++        isClosed = true
++        webView.destroyBotGuard(isRendererGone)
+     }
+     //endregion
+ 
+@@ -489,19 +592,24 @@ internal class TvPoTokenWebView4 private constructor(
+         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
+-        private const val USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
+-        //private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+-        //    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.3"
++        /**
++         * BotGuard runs as, and its requests send, the TV client's own user agent: the one its player requests and its streams send.
++         * Run as a Mac desktop one (Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)), BotGuard
++         * made a weaker token one time in three (128 characters, not 124), which SABR's server held as pending attestation on some
++         * videos: a minute of media, then none (51AQC7FS, BQ0MY38T). As the TV client, every token was 120 characters and attested
++         * (the emulator, 2026-11-16, 0IJSLGVTLWs: 0 of 18 starts pending, against 6 of 19).
++         */
++        internal val USER_AGENT: String = DefaultHeaders.APP_USER_AGENT
+         private const val JS_INTERFACE = "PoTokenWebView"
+         private const val BASE_URL = "https://jnn-pa.googleapis.com"
+ 
+-        override fun newPoTokenGenerator(context: Context): PoTokenGenerator = newPoTokenGenerator(context, REQUEST_KEY, null)
++        override fun newPoTokenGenerator(context: Context): PoTokenGenerator = newPoTokenGenerator(context, { REQUEST_KEY }, null)
+ 
+         /**
+-         * @param requestKey BotGuard request key (web and TV clients have different ones)
++         * @param requestKey BotGuard request key (web and TV clients have different ones), got when GenerateIT needs it
+          * @param presetChallenge ready to use challenge JSON (with `bgChallenge`). Null - fetch the web one.
+          * @param attClient used only when [presetChallenge] is null: fetch the challenge (program) from /att/get for this client
+          */
+         fun newPoTokenGenerator(
+-            context: Context, requestKey: String, presetChallenge: String?, attClient: AppClient? = null
++            context: Context, requestKey: () -> String, presetChallenge: String?, attClient: AppClient? = null
+         ): PoTokenGenerator {
+             if (hasThermalServiceBug(context)) {
+                 throw BadWebViewException("ThermalService isn't available")
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/BotGuardIdentity.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/BotGuardIdentity.kt
+new file mode 100644
+index 0000000..c7ce773
+--- /dev/null
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/BotGuardIdentity.kt
+@@ -0,0 +1,87 @@
++package com.liskovsoft.youtubeapi.app.potokennp2.misc
++
++import android.webkit.WebSettings
++import androidx.webkit.UserAgentMetadata
++import androidx.webkit.WebSettingsCompat
++import androidx.webkit.WebViewCompat
++import androidx.webkit.WebViewFeature
++import com.liskovsoft.sharedutils.mylogger.Log
++import com.liskovsoft.youtubeapi.app.AppService
++
++/**
++ * Who the web poToken's BotGuard run and the WEB client say they are: the WebView as it is (its own engine, "wv", Chrome version),
++ * on an NVIDIA Shield with Android 11. The same everywhere: the BotGuard WebView and its client hints, the homepage and GenerateIT
++ * requests (see PoTokenWebView4), and the WEB client's requests (see AppClient).
++ *
++ * Disguised as a Mac, GenerateIT gave a degraded integrity token on real devices (92 or 96 chars instead of 84-88), every poToken
++ * minted from it was longer (124-128 chars), and SABR's server left those ATTESTATION_PENDING: a minute of media, then none. Patching
++ * the navigator, WebGL and the API surface towards a Mac or an emulator got 0-2 of 6 there, a Chromebook 0 of 6. The WebView as it is
++ * got 84 and SABR's OK 6 of 6 on Shields (WebView 158) and the Fire TV Stick (Amazon WebView 152). The onn 4K Pro got 88 and
++ * was mostly left pending: by its model and build, not by Android 14 or its hardware (Android 14 named as a Shield: 84, 4 of 4 OK;
++ * Android 11 named as the onn: 88, pending). So the device named is a Shield's, and its Android too, the same data on every device
++ * (2026-12-10).
++ */
++internal object BotGuardIdentity {
++    private const val TAG = "BotGuardIdentity"
++    const val ANDROID_VERSION = "11"
++    const val PLATFORM_VERSION = "11.0.0"
++    const val MODEL = "SHIELD Android TV"
++    private const val DEVICE = "Android $ANDROID_VERSION; $MODEL Build/RQ1A.210105.003"
++    private const val TEMPLATE =
++        "Mozilla/5.0 (Linux; $DEVICE; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/%s Mobile Safari/537.36"
++    /**
++     * Without the WebView package's version (e.g. before Android 8)
++     */
++    private const val FALLBACK_CHROME_VERSION = "158.0.0.0"
++    private val SYSTEM_PART = Regex("^Mozilla/5\\.0 \\([^)]*\\)")
++    private val CHROME_VERSION = Regex("^[0-9]+(\\.[0-9]+){3}$")
++    private val AMAZON_VERSION = Regex("^([0-9]+)\\..*\\.([0-9]+)\\.([0-9]+)\\.[0-9]+$")
++
++    /**
++     * E.g. "Mozilla/5.0 (Linux; Android 11; SHIELD Android TV Build/RQ1A.210105.003; wv) AppleWebKit/537.36 (KHTML, like Gecko)
++     * Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36": the WebView's own (see userAgentOf), its Chrome version the WebView
++     * package's. Not WebSettings.getDefaultUserAgent: it's read in AppClient's class init, on any thread, also with the app in the
++     * background, and that one starts Chromium and waits for the main thread (a deadlock when that waits for AppClient, the hang
++     * checkNotInBackground keeps WebViews from). The package is only looked up.
++     */
++    val userAgent: String by lazy {
++        val packageVersion = WebViewCompat.getCurrentWebViewPackage(AppService.instance().context)?.versionName
++
++        String.format(TEMPLATE, chromeVersionOf(packageVersion) ?: FALLBACK_CHROME_VERSION)
++    }
++
++    /**
++     * The Chrome version in a WebView package's version name: Google's is one ("158.0.8127.92"), Amazon's holds one
++     * ("152.amazon-webview-v152-7977-r33-tv.7977.120.4" is Chrome 152.0.7977.120). Null for another.
++     */
++    fun chromeVersionOf(versionName: String?): String? = when {
++        versionName == null -> null
++        CHROME_VERSION.matches(versionName) -> versionName
++        else -> AMAZON_VERSION.matchEntire(versionName)?.groupValues?.let { "${it[1]}.0.${it[2]}.${it[3]}" }
++    }
++
++    /**
++     * The WebView's client hints (navigator.userAgentData, Sec-CH-UA) as the user agent says: a Shield with Android 11. The rest
++     * (brands, platform, mobile, architecture) stays the WebView's. A WebView without the feature keeps its own.
++     */
++    fun applyClientHints(settings: WebSettings) {
++        if (!WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
++            return
++        }
++
++        try {
++            val own = WebSettingsCompat.getUserAgentMetadata(settings)
++            WebSettingsCompat.setUserAgentMetadata(settings,
++                UserAgentMetadata.Builder(own).setPlatformVersion(PLATFORM_VERSION).setModel(MODEL).build())
++        } catch (e: RuntimeException) {
++            // The user agent still names the Shield
++            Log.e(TAG, "Client hints not set: %s", e.message)
++        }
++    }
++
++    /**
++     * The WebView's user agent, its system part (platform, model and build) a Shield's. One with no such part is kept as it is.
++     */
++    fun userAgentOf(webViewUserAgent: String): String =
++        webViewUserAgent.replaceFirst(SYSTEM_PART, "Mozilla/5.0 (Linux; $DEVICE; wv)")
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/JavaScriptUtil.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/JavaScriptUtil.kt
+index fe12794..91b91ba 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/JavaScriptUtil.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/JavaScriptUtil.kt
+@@ -69,7 +69,7 @@ internal fun parseDescrambledChallengeData(rawChallengeData: String): String {
+         .getObject("interpreterUrl")
+         .getString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue")
+     val privateDoNotAccessOrElseSafeScriptWrappedValue =
+-        OkHttpManager.instance().doGetRequest("https:$privateDoNotAccessOrElseTrustedResourceUrlWrappedValue").body?.string()
++        OkHttpManager.instance().doGetRequest("https:$privateDoNotAccessOrElseTrustedResourceUrlWrappedValue").body()?.string()
+             ?: throw PoTokenException("Empty response body")
+ 
+     return JsonWriter.string(
+@@ -186,6 +186,13 @@ private fun quoteJson(value: String): String =
+  */
+ internal fun parseIntegrityTokenData(rawIntegrityTokenData: String): Pair<String, Long> {
+     val integrityTokenData = JsonParser.array().from(rawIntegrityTokenData)
++
++    // Always [token, ttl, threshold] (e.g. [token, 43200, 100]). Anything else: BotGuard made the token wrong (e.g. [null, ttl, threshold,
++    // pot]), which threw a NullPointerException here.
++    if (integrityTokenData.size != 3 || !integrityTokenData.isString(0) || !integrityTokenData.isNumber(1)) {
++        throw PoTokenException("GenerateIT: the token was made wrong (${integrityTokenData.size} elements)")
++    }
++
+     return base64ToU8(integrityTokenData.getString(0)) to integrityTokenData.getLong(1)
+ }
+ 
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/WebViewUtil.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/WebViewUtil.kt
+index 0cfff7b..ddda7c8 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/WebViewUtil.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/WebViewUtil.kt
+@@ -6,9 +6,12 @@ import android.os.Build
+ import android.os.Handler
+ import android.os.Looper
+ import android.os.PowerManager
++import android.webkit.RenderProcessGoneDetail
+ import android.webkit.ValueCallback
+ import android.webkit.WebView
++import android.webkit.WebViewClient
+ import androidx.annotation.Keep
++import androidx.annotation.MainThread
+ import androidx.annotation.RequiresApi
+ import com.liskovsoft.sharedutils.mylogger.Log
+ import com.liskovsoft.youtubeapi.app.potokennp2.core.PoTokenException
+@@ -117,6 +120,49 @@ internal fun WebView.evaluateJavascriptLegacy(script: String, resultCallback: Va
+     }
+ }
+ 
++/**
++ * Tells [onGone] when this WebView's renderer dies, crashed or killed (e.g. for memory), and keeps the app alive. Unhandled, Chromium
++ * takes the app down with it ("Render process's crash wasn't handled by all associated webviews, triggering application crash"): a
++ * native crash, which no crash handler sees. On a Fire TV Stick 4K, a crash of the BotGuard WebView's renderer closed upstream's app
++ * to the launcher within 2 s (2026-11-19, yuliskov/SmartTube#6506). [onGone] runs on the main thread, and the WebView can only be
++ * destroyed after it (see destroyBotGuard). Android 7 has no such callback.
++ */
++internal fun WebView.onRendererGone(onGone: (didCrash: Boolean) -> Unit) {
++    if (Build.VERSION.SDK_INT >= 26) {
++        webViewClient = RendererGoneClient(onGone)
++    }
++}
++
++@RequiresApi(26)
++private class RendererGoneClient(private val onGone: (didCrash: Boolean) -> Unit) : WebViewClient() {
++    // Nullable: a null from the platform would throw here, and the app would die with the renderer after all
++    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
++        onGone(detail?.didCrash() ?: true)
++
++        return true
++    }
++}
++
++/**
++ * Releases a generator's WebView. One whose renderer is gone is only destroyed: a load would start another renderer for it.
++ */
++@MainThread
++internal fun WebView.destroyBotGuard(isRendererGone: Boolean) {
++    if (!isRendererGone) {
++        clearHistory()
++        // clears RAM cache and disk cache (globally for all WebViews)
++        clearCache(true)
++
++        // ensures that the WebView isn't doing anything when destroying it
++        loadUrl("about:blank")
++
++        onPause()
++        removeAllViews()
++    }
++
++    destroy()
++}
++
+ /**
+  * Runs [runnable] on the main thread. If already on the main thread, it runs immediately
+  * and synchronously; otherwise it is posted via `Handler(Looper.getMainLooper()).post()`.
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
+index f2a14a9..2106bcc 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
+@@ -3,6 +3,7 @@ package com.liskovsoft.youtubeapi.common.helpers
+ import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders
+ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
+ import com.liskovsoft.sharedutils.helpers.Helpers
++import com.liskovsoft.youtubeapi.app.potokennp2.BotGuardIdentity
+ import com.liskovsoft.youtubeapi.innertube.utils.CLIENTS
+ import com.liskovsoft.youtubeapi.innertube.utils.CLIENT_NAME_IDS
+ 
+@@ -46,7 +47,7 @@ enum class AppClient(
+     TV_DOWNGRADED(TV, clientVersion = CLIENTS.TV_DOWNGRADED.VERSION, userAgent = CLIENTS.TV_DOWNGRADED.USER_AGENT),
+     // 8AEB2AMB - web client premium formats?
+     WEB(CLIENTS.WEB.NAME, CLIENTS.WEB.VERSION, CLIENT_NAME_IDS[CLIENTS.WEB.NAME],
+-        userAgent = DefaultHeaders.USER_AGENT_WEB, referer = CLIENTS.WEB.REFERER),
++        userAgent = BotGuardIdentity.userAgent, referer = CLIENTS.WEB.REFERER),
+     // Use WEB_EMBEDDED_PLAYER instead of WEB. Some videos have 403 error on WEB.
+     WEB_EMBED(CLIENTS.WEB_EMBEDDED.NAME, CLIENTS.WEB_EMBEDDED.VERSION, CLIENT_NAME_IDS[CLIENTS.WEB_EMBEDDED.NAME],
+         userAgent = DefaultHeaders.USER_AGENT_SAFARI, referer = CLIENTS.WEB_EMBEDDED.REFERER),
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/innertube/ytcfg/YtCfgService.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/innertube/ytcfg/YtCfgService.kt
+index c3ca2c6..436942b 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/innertube/ytcfg/YtCfgService.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/innertube/ytcfg/YtCfgService.kt
+@@ -9,11 +9,27 @@ import com.liskovsoft.youtubeapi.innertube.utils.traverseObj
+ internal object YtCfgService {
+     private val api = RetrofitHelper.create(YtCfgApi::class.java)
+     private var cachedEncryptedHostFlags: String? = null
++    /**
++     * The visitor of the embed page the cached encryptedHostFlags are from: they're valid only with it, a /player request whose
++     * X-Goog-Visitor-Id is another one gets "This video is unavailable"
++     */
++    private var cachedEmbedVisitorData: String? = null
+ 
+     fun getCachedEncryptedHostFlags(videoId: String?): String? {
+-        return cachedEncryptedHostFlags ?: getEncryptedHostFlags(videoId)?.also { cachedEncryptedHostFlags = it }
++        return cachedEncryptedHostFlags ?: getEncryptedHostFlags(videoId)
++    }
++
++    /**
++     * For the request's X-Goog-Visitor-Id
++     */
++    @JvmStatic
++    fun getCachedEmbedVisitorData(): String? {
++        return cachedEmbedVisitorData
+     }
+ 
++    /**
++     * Kept with the visitor of their page (cachedEmbedVisitorData)
++     */
+     fun getEncryptedHostFlags(videoId: String?): String? {
+         if (videoId == null)
+             return null
+@@ -25,7 +41,10 @@ internal object YtCfgService {
+             "WEB_PLAYER_CONTEXT_CONFIGS",
+             "WEB_PLAYER_CONTEXT_CONFIG_ID_EMBEDDED_PLAYER",
+             "encryptedHostFlags"
+-        )?.asString
++        )?.asString?.also {
++            cachedEmbedVisitorData = traverseObj(ytCfg, "INNERTUBE_CONTEXT", "client", "visitorData")?.asString
++            cachedEncryptedHostFlags = it
++        }
+     }
+ 
+     /**
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/KeptTokens.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/KeptTokens.kt
+new file mode 100644
+index 0000000..fb52756
+--- /dev/null
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/KeptTokens.kt
+@@ -0,0 +1,132 @@
++package com.liskovsoft.youtubeapi.service.internal
++
++import android.util.Base64
++import com.google.gson.Gson
++import com.liskovsoft.googlecommon.common.models.auth.AuthHeader
++import com.liskovsoft.sharedutils.mylogger.Log
++import com.liskovsoft.sharedutils.prefs.GlobalPreferences
++import java.security.MessageDigest
++
++/**
++ * The tokens a run made that the next one may take while they're valid, rather than wait for new ones at its first video: the
++ * authorization header of the selected account (see YouTubeSignInService) and the TV client's poToken (see TvPoTokenProvider).
++ * Kept in MediaServiceData, which writes them at once: a run can end (e.g. be killed) seconds after making them.
++ */
++internal object KeptTokens {
++    private val TAG = KeptTokens::class.java.simpleName
++    private val gson = Gson()
++
++    /**
++     * @param account a hash of the refresh token of the account it's for: one isn't kept in the clear twice
++     */
++    private data class KeptAuthHeader(val header: String?, val account: String?, val createdMs: Long, val expiresMs: Long)
++
++    /**
++     * @param userAgent the one BotGuard ran as when it was made (see TvPoTokenWebView4#USER_AGENT), null in one kept before it was
++     * kept with it
++     */
++    data class TvPoToken(
++        val poToken: String, val visitorData: String, val livingRoomId: String, val expirationMs: Long, val userAgent: String?
++    )
++
++    /**
++     * The header made for the account, while it's fresh (see YouTubeSignInService#updateAuthHeaders)
++     */
++    @JvmStatic
++    fun loadAuthHeader(refreshToken: String?): AuthHeader? {
++        refreshToken ?: return null
++        val kept = load(getData()?.keptAuthHeader, KeptAuthHeader::class.java) ?: return null
++        val header = kept.header ?: return null
++
++        return if (kept.account == hash(refreshToken)) AuthHeader(header, kept.createdMs, kept.expiresMs).takeIf { it.isFresh() } else null
++    }
++
++    @JvmStatic
++    fun storeAuthHeader(refreshToken: String?, authHeader: AuthHeader?) {
++        if (refreshToken == null || authHeader == null) {
++            return
++        }
++
++        getData()?.keptAuthHeader = toJson(KeptAuthHeader(authHeader.header, hash(refreshToken), authHeader.createdMs, authHeader.expiresMs))
++    }
++
++    /**
++     * E.g. a request with it got 401: the next run doesn't take it. Only when it's the one kept.
++     */
++    @JvmStatic
++    fun clearAuthHeader(header: String) {
++        val data = getData() ?: return
++
++        if (load(data.keptAuthHeader, KeptAuthHeader::class.java)?.header == header) {
++            data.keptAuthHeader = null
++        }
++    }
++
++    /**
++     * Null when it's expired, or BotGuard ran as another user agent when it was made: e.g. the Mac one of the runs before an update,
++     * whose weaker tokens SABR's server held as pending attestation (see TvPoTokenWebView4#USER_AGENT). One of those is kept till it
++     * expires, hours later.
++     *
++     * @param userAgent the one BotGuard runs as now
++     */
++    fun loadTvPoToken(userAgent: String): TvPoToken? =
++        load(getData()?.keptTvPoToken, TvPoToken::class.java)
++            ?.takeIf { System.currentTimeMillis() < it.expirationMs && it.userAgent == userAgent }
++
++    fun storeTvPoToken(poToken: TvPoToken) {
++        getData()?.keptTvPoToken = toJson(poToken)
++    }
++
++    /**
++     * E.g. it failed: the next run doesn't take it
++     */
++    fun clearTvPoToken() {
++        val data = getData() ?: return
++
++        if (data.keptTvPoToken != null) {
++            data.keptTvPoToken = null
++        }
++    }
++
++    /**
++     * Of visitor data (url-encoded base64 of a protobuf): its first field, the visitor's id. The data of the same visitor changes with
++     * each page (its other fields have the time), the id doesn't. Null when it's not visitor data.
++     */
++    @JvmStatic
++    fun visitorIdOf(visitorData: String?): String? {
++        visitorData ?: return null
++
++        val base64 = visitorData.replace("%3D", "=").replace("%2B", "+").replace("%2F", "/").replace('-', '+').replace('_', '/')
++        val bytes = try {
++            Base64.decode(base64, Base64.DEFAULT)
++        } catch (e: IllegalArgumentException) {
++            return null
++        }
++
++        // Field 1, a string
++        if (bytes.size < 2 || bytes[0] != 0x0A.toByte()) {
++            return null
++        }
++
++        val length = bytes[1].toInt()
++
++        return if (length in 1..(bytes.size - 2)) String(bytes, 2, length, Charsets.US_ASCII) else null
++    }
++
++    private fun <T> load(json: String?, type: Class<T>): T? {
++        return try {
++            json?.let { gson.fromJson(it, type) }
++        } catch (e: Exception) {
++            Log.e(TAG, "Can't read a kept token: %s", e.message)
++            null
++        }
++    }
++
++    private fun toJson(value: Any): String = gson.toJson(value)
++
++    private fun getData(): MediaServiceData? = if (GlobalPreferences.isInitialized()) MediaServiceData.instance() else null
++
++    private fun hash(text: String): String {
++        return MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
++    }
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java
+index 9eed9d3..49e95c9 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/internal/MediaServiceData.java
+@@ -67,6 +67,8 @@ public class MediaServiceData {
+     private boolean mIsMoreSubtitlesUnlocked;
+     private boolean mIsLegacyUIEnabled;
+     private boolean mIsSabrLiveEnabled;
++    private String mKeptAuthHeader;
++    private String mKeptTvPoToken;
+ 
+     private static class MediaServiceCache extends SharedPreferencesBase {
+         private static final String PREF_NAME = MediaServiceCache.class.getSimpleName();
+@@ -292,6 +294,32 @@ public class MediaServiceData {
+         persistData();
+     }
+ 
++    /**
++     * The authorization header a run made, for the next one (see KeptTokens)
++     */
++    public String getKeptAuthHeader() {
++        return mKeptAuthHeader;
++    }
++
++    public void setKeptAuthHeader(String keptAuthHeader) {
++        mKeptAuthHeader = keptAuthHeader;
++
++        persistData();
++    }
++
++    /**
++     * The TV client's poToken a run made, for the next one (see KeptTokens)
++     */
++    public String getKeptTvPoToken() {
++        return mKeptTvPoToken;
++    }
++
++    public void setKeptTvPoToken(String keptTvPoToken) {
++        mKeptTvPoToken = keptTvPoToken;
++
++        persistData();
++    }
++
+     private void restoreData() {
+         String data = mGlobalPrefs.getMediaServiceData();
+ 
+@@ -322,6 +350,8 @@ public class MediaServiceData {
+         mFailedAppInfo = Helpers.parseItem(split, 24, AppInfoCached::fromString);
+         mIsLegacyUIEnabled = Helpers.parseBoolean(split, 25);
+         mIsSabrLiveEnabled = Helpers.parseBoolean(split, 26);
++        mKeptAuthHeader = Helpers.parseStr(split, 27);
++        mKeptTvPoToken = Helpers.parseStr(split, 28);
+ 
+         boolean isAppUpdated = mOldAppVersion != null && !Helpers.equals(mOldAppVersion, appVersion);
+ 
+@@ -352,7 +382,7 @@ public class MediaServiceData {
+                         null, mEnabledFormats, null, null, mPoToken, mAppInfo,
+                         null, mClientData, mHiddenContent, mIsMoreSubtitlesUnlocked,
+                         null, mVisitorCookie, null, null, mFailedAppInfo, mIsLegacyUIEnabled,
+-                        mIsSabrLiveEnabled));
++                        mIsSabrLiveEnabled, mKeptAuthHeader, mKeptTvPoToken));
+     }
+ 
+     private void persistCachedDataInt() {
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/V2/VideoInfoService.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/V2/VideoInfoService.java
+index 38e3ea8..dab0a19 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/V2/VideoInfoService.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/videoinfo/V2/VideoInfoService.java
+@@ -12,6 +12,7 @@ import com.liskovsoft.youtubeapi.common.helpers.AppClient;
+ import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
+ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+ import com.liskovsoft.youtubeapi.innertube.initialresponse.InitialResponseService;
++import com.liskovsoft.youtubeapi.innertube.ytcfg.YtCfgService;
+ import com.liskovsoft.youtubeapi.videoinfo.VideoInfoServiceBase;
+ import com.liskovsoft.youtubeapi.videoinfo.models.CaptionTrack;
+ import com.liskovsoft.youtubeapi.videoinfo.models.TranslationLanguage;
+@@ -204,11 +205,15 @@ public class VideoInfoService extends VideoInfoServiceBase {
+             return getVideoInfoReel(wrapper, auth);
+         }
+ 
+-        Call<VideoInfo> wrapper = mVideoInfoApi.getVideoInfo(videoInfoQuery, ClientVisitorService.getVisitorData(client),
++        Call<VideoInfo> wrapper = mVideoInfoApi.getVideoInfo(videoInfoQuery, getVisitorData(client),
+                 client.getUserAgent(), client.getInnerTubeName(), client.getClientVersion());
+         return getVideoInfo(wrapper, auth);
+     }
+ 
++    private String getVisitorData(AppClient client) {
++        return Helpers.firstNonNull(client.isEmbedded() ? YtCfgService.getCachedEmbedVisitorData() : null, ClientVisitorService.getVisitorData(client));
++    }
++
+     private @Nullable VideoInfo getVideoInfo(Call<VideoInfo> wrapper, boolean auth) {
+         VideoInfo videoInfo = RetrofitHelper.get(wrapper, auth);
+ 
