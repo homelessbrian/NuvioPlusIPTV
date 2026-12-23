@@ -662,7 +662,7 @@ private fun OverlayModeContent(
                 }
                 MenuItem(
                     androidx.compose.ui.res.stringResource(
-                        if (user.reminders.any { it.channelKey == ch.key && it.startMs == p.startMs }) com.nuvio.tv.R.string.iptv_guide_cancel_reminder
+                        if (user.reminders.any { it.channelKey == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key) && it.startMs == p.startMs }) com.nuvio.tv.R.string.iptv_guide_cancel_reminder
                         else com.nuvio.tv.R.string.iptv_guide_remind_me
                     )
                 ) {

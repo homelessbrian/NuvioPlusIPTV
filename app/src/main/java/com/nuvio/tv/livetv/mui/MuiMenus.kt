@@ -395,7 +395,7 @@ internal fun MuiChannelOptions(
     val upcoming = menuPrograms.firstOrNull { it.startMs > nowMs }
     when (sheet) {
         ChannelSheet.MENU -> {
-            val reminded = upcoming != null && vm.userState.value.reminders.any { it.channelKey == channel.key && it.startMs == upcoming.startMs }
+            val reminded = upcoming != null && vm.userState.value.reminders.any { it.channelKey == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channel.key) && it.startMs == upcoming.startMs }
             val index = channels.indexOfFirst { it.key == channel.key }
             // After a move the list has the new order: show the channel as it is now (its number), not as it was.
             val current = channels.getOrNull(index) ?: channel
