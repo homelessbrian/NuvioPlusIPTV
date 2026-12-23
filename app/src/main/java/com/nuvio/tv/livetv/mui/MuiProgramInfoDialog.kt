@@ -97,7 +97,7 @@ internal fun MuiProgramInfoDialog(
             MuiText(people.take(8).joinToString(", "), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 8.dp), maxLines = 2)
         }
         Spacer(Modifier.height(18.dp))
-        val reminded = upcoming && vm.userState.value.reminders.any { it.channelKey == channel.key && it.startMs == program.startMs }
+        val reminded = upcoming && vm.userState.value.reminders.any { it.channelKey == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channel.key) && it.startMs == program.startMs }
         val series = vm.isSeries(channel, program)
         val cantReplay = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mui_guide_replay_unavailable)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
