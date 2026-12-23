@@ -35,6 +35,49 @@ internal object SportsFetchPlan {
         return if (kept.isEmpty()) fresh else fresh + kept
     }
 
+    /**
+     * [merge] when some requests may have failed: of the [asked] days, only those [answered] are
+     * replaced by [fresh], and the rest keep their [old] games. After a failure on a request for
+     * the whole [window], [old] games of days outside it are dropped, as a full read would.
+     * Months work the same way, with [dayOf] giving a month.
+     */
+    fun mergeAnswered(
+        old: List<SportsEvent>?,
+        fresh: List<SportsEvent>,
+        window: List<String>,
+        asked: List<String>,
+        answered: Set<String>,
+        dayOf: (Long) -> String
+    ): List<SportsEvent> {
+        val partOnly = asked.size < window.size
+        if (answered.containsAll(asked)) return if (partOnly) merge(old, fresh, asked, dayOf) else fresh
+        val keepable = if (partOnly) old else old?.filter { dayOf(it.startMs) in window }
+        return merge(keepable, fresh, answered, dayOf)
+    }
+
+    /**
+     * A team's schedule when some of its requests failed: the [old] games still to come are kept
+     * if a fixtures request failed, and the played ones if a results request failed.
+     */
+    fun keepSchedule(
+        old: List<SportsEvent>?,
+        fresh: List<SportsEvent>,
+        lostResults: Boolean,
+        lostFixtures: Boolean,
+        now: Long
+    ): List<SportsEvent> {
+        if (old.isNullOrEmpty() || (!lostResults && !lostFixtures)) return fresh
+        val seen = fresh.mapTo(HashSet()) { it.espnId ?: it.id }
+        val kept = old.filter {
+            (it.espnId ?: it.id) !in seen && !SportsStale.isStale(it, now) && when (it.state) {
+                GameState.PRE -> lostFixtures
+                GameState.POST -> lostResults
+                else -> lostFixtures || lostResults
+            }
+        }
+        return if (kept.isEmpty()) fresh else (fresh + kept).sortedBy { it.startMs }
+    }
+
     /** ESPN's day (US Eastern) of a time. */
     fun espnDay(ms: Long): String =
         SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }.format(java.util.Date(ms))
