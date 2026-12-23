@@ -1,6 +1,6 @@
 # Merge a Nuvio release into the dev branch by hand, keeping the fork's side wherever both changed
-# the same lines. Check the merge before running "Build Test App", which publishes
-# a public Beta from dev. "Release to Users" publishes a Stable release from main.
+# the same lines. Check the merge before running "Release Beta to Users", which publishes
+# a public Beta from dev. "Release Stable to Users" publishes a Stable release from main.
 name: Merge Nuvio Update
 
 on:

@@ -1,10 +1,10 @@
 # Test build notes
 
 <!--
-Public Beta notes: what's changed on dev since the last public Beta (Build Test App, once Stable/Beta
+Public Beta notes: what's changed on dev since the last public Beta (Release Beta to Users, once Stable/Beta
 is in). Every change gets the same line here AND in PRIVATE_TEST_NOTES.md. When the "What changed"
 box is left empty, the Beta uses this list (headings with nothing under them are left out) and then
-removes the lines it used. Lines that went out in a Stable release (Release to Users) are removed
+removes the lines it used. Lines that went out in a Stable release (Release Stable to Users) are removed
 too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
