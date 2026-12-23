@@ -2096,17 +2096,6 @@ class LiveTvViewModel @Inject constructor(
         viewModelScope.launch { prefs.moveGroup(ids.first(), 0, ids) }
     }
 
-    /**
-     * Moves a category one place in your own order. Whatever order is on screen (a sort by name, say) becomes
-     * "my order" first, so the move starts from what you see.
-     */
-    fun moveGroupManual(groupId: String, delta: Int) {
-        viewModelScope.launch {
-            if (settings.value.groupSort != "custom") prefs.updateSettings { it.copy(groupSort = "custom") }
-            prefs.moveGroup(groupId, delta, uiState.value.orderableGroupIds)
-        }
-    }
-
     fun moveGroup(groupId: String, delta: Int) {
         viewModelScope.launch { prefs.moveGroup(groupId, delta, uiState.value.orderableGroupIds) }
     }
