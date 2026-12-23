@@ -42,6 +42,7 @@ class CalendarHomeFeedAiringTest {
             hasAired = hasAired,
             airDateLabel = null,
             lastWatched = 1_000L,
+            sortTimestamp = 1_000L,
             isReleaseAlert = isReleaseAlert,
         )
     )
