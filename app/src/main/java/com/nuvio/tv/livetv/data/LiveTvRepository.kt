@@ -4175,21 +4175,24 @@ class LiveTvRepository @Inject constructor(
     // Both consumers deduplicate by channel key (a set for reporting, strict best score
     // for assignment). Visiting an overlapping channel twice costs less memory than retaining
     // a LinkedHashSet entry for every channel under every matching XMLTV id.
-    private class MergedHits(first: Collection<LiveChannel>) : AbstractCollection<LiveChannel>() {
+    internal class MergedHits(first: Collection<LiveChannel>) : AbstractCollection<LiveChannel>() {
         val parts = arrayListOf(first)
         override val size: Int get() = parts.sumOf { it.size }
         override fun iterator(): Iterator<LiveChannel> = parts.asSequence().flatten().iterator()
     }
 
-    private fun addHit(hits: HashMap<String, Collection<LiveChannel>>, id: String, chans: Collection<LiveChannel>) {
-        if (chans.isEmpty()) return
-        val cur = hits[id]
-        when {
-            cur == null -> hits[id] = chans
-            cur === chans -> Unit
-            cur is MergedHits -> cur.parts.add(chans)
-            else -> hits[id] = MergedHits(cur).apply { parts.add(chans) }
-        }
+    // Mixed-country name buckets (e.g. US + UK + CA channels sharing a name) previously
+    // copied a new ArrayList per guide id. Keep a lightweight view over the index bucket.
+    internal class CountryFilteredHits(
+        private val backing: Collection<LiveChannel>,
+        private val area: String,
+        override val size: Int,
+    ) : AbstractCollection<LiveChannel>() {
+        fun sameView(other: CountryFilteredHits): Boolean =
+            backing === other.backing && area == other.area
+
+        override fun iterator(): Iterator<LiveChannel> =
+            backing.asSequence().filter { acceptsCountry(it, area) }.iterator()
     }
 
     /** The last guide read that was kept back for losing most of its channels: its fingerprint and how many downloads in a row did. */
@@ -5726,12 +5729,33 @@ class LiveTvRepository @Inject constructor(
             return if (at < text.length && text[at] in "|:-") COUNTRY_AREA[text.substring(start, start + 2).lowercase()] else null
         }
 
+        private fun sameHitCollection(a: Collection<LiveChannel>, b: Collection<LiveChannel>): Boolean =
+            a === b || (a is CountryFilteredHits && b is CountryFilteredHits && a.sameView(b))
+
+        internal fun addHit(hits: HashMap<String, Collection<LiveChannel>>, id: String, chans: Collection<LiveChannel>) {
+            if (chans.isEmpty()) return
+            val cur = hits[id]
+            when {
+                cur == null -> hits[id] = chans
+                sameHitCollection(cur, chans) -> Unit
+                cur is MergedHits -> if (cur.parts.none { sameHitCollection(it, chans) }) cur.parts.add(chans)
+                else -> hits[id] = MergedHits(cur).apply { parts.add(chans) }
+            }
+        }
+
+        internal fun acceptsCountry(channel: LiveChannel, area: String): Boolean =
+            channelCountry(channel).let { it == null || it == area }
+
         /** [list] without the channels that clearly belong to another country than [area]. */
         internal fun sameCountry(list: Collection<LiveChannel>, area: String?): Collection<LiveChannel> {
-            if (area == null) return list
-            fun accepts(c: LiveChannel) = channelCountry(c).let { it == null || it == area }
-            // Most lists already belong to this area. Share them across guide ids.
-            return if (list.all { accepts(it) }) list else list.filter { accepts(it) }
+            if (area == null || list.isEmpty()) return list
+            var matching = 0
+            for (c in list) if (acceptsCountry(c, area)) matching++
+            return when (matching) {
+                0 -> emptyList()
+                list.size -> list
+                else -> CountryFilteredHits(list, area, matching)
+            }
         }
 
         private fun Regex.matcher(input: String, matchers: GuideNameMatchers?): java.util.regex.Matcher =
