@@ -2024,7 +2024,10 @@ class LiveTvPlaybackController @Inject constructor(
         if (!pausedForBackground) return
         pausedForBackground = false
         val p = _player ?: return
-        if (_state.value.catchupTitle == null && p.isCurrentMediaItemLive) p.seekToDefaultPosition()
+        // A running recording or the pause buffer also looks live, but has a place to keep.
+        if (_state.value.catchupTitle == null && _recordingPlayback.value == null && _shiftStartedAt.value == null &&
+            p.isCurrentMediaItemLive
+        ) p.seekToDefaultPosition()
         p.play()
     }
 
