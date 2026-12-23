@@ -898,7 +898,7 @@ object SportsCatalog {
 
     /**
      * How a guide might name [team]: strong names (enough on their own, with the other team) and
-     * weak ones (a city: Detroit plays four sports). College teams go by their school.
+     * weak ones (a city: Detroit plays four sports). College teams go by their school, however it's written.
      */
     fun teamNames(team: TeamInfo, league: League): Pair<List<String>, List<String>> {
         val strong = LinkedHashSet<String>()
@@ -909,8 +909,8 @@ object SportsCatalog {
         val nick = n(team.name)
         val loc = n(team.location)
         if (league.schoolNames) {
-            loc?.let { strong += it }
-            nick?.let { if (loc == null || nick != loc) weak += it }
+            strong += SportsSchools.names(team)
+            nick?.let { weak += it }
         } else if (league.sport == Sport.FOOTBALL) {
             nick?.let { strong += it; strong += it.replace(CLUB_BITS, "").trim() }
             loc?.let { if (loc != nick) weak += it }

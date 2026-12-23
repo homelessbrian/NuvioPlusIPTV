@@ -187,9 +187,27 @@ data class ChannelMatch(
     val quality: String?,
     val catchup: Boolean,
     /** Original guide title in the saved match list, which omits full programme details. */
-    val cachedGuideTitle: String? = null
+    val cachedGuideTitle: String? = null,
+    /** Kept, but after every other channel: its guide names only one of the teams, or has moved on to something else. */
+    val doubtful: Boolean = false
 ) {
     val sure: Boolean get() = score >= 80
+}
+
+/** The [ChannelMatch.doubtful] channels after the rest, whatever put them in this order. The same list when nothing moves. */
+internal fun List<ChannelMatch>.doubtfulLast(): List<ChannelMatch> {
+    val first = indexOfFirst { it.doubtful }
+    if (first < 0 || (first until size).all { this[it].doubtful }) return this
+    return filterNot { it.doubtful } + filter { it.doubtful }
+}
+
+/** Marks the channels in [movedOn] (by game) as doubtful, and puts them after the game's others. */
+internal fun Map<String, List<ChannelMatch>>.withMovedOn(movedOn: Map<String, Set<String>>): Map<String, List<ChannelMatch>> {
+    if (movedOn.isEmpty()) return this
+    return mapValues { (id, list) ->
+        val keys = movedOn[id] ?: return@mapValues list
+        list.map { if (it.channel.key in keys && !it.doubtful) it.copy(doubtful = true) else it }.doubtfulLast()
+    }
 }
 
 /** What kind of replay or highlight a video is (shared by add-on lists and official videos). */
