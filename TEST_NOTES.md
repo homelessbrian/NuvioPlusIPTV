@@ -47,6 +47,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Automatic switching handles several games, and skips ones that are postponed or over.
 - Games stay on screen when part of a score update fails.
 - Table arrows start again for a new season, and removing followed teams keeps the highlight on the next one.
+- College games are found on channels that use a school's short name, like "FDU at Indiana", and channels probably showing something else go last. Please check the channels for a few college and pro games.
+- Opening a game from a link or the TV's home screen goes to that game instead of staying on Home. Please try it with your playlist on.
 
 ## Other
 - Matching add-on requests now share movie and series details. Check that different sources still show the right details and that clearing metadata while a title loads keeps old replies out of the cache.
@@ -71,3 +73,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - On Demand keeps your library and categories when an update fails, and shows episodes from providers that number seasons differently.
 - NuTube and Shorts: OK after a playback error gets a fresh link.
 - Music: a message shows when an artist or album page can't be opened, the queue is saved without slowing playback, and Google Drive uploads survive long uploads and a deleted folder.
+- NuTube lists keep loading when Hide watched, Hide Shorts or hidden words leave nothing on a page.
