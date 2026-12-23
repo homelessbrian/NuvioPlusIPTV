@@ -16,7 +16,7 @@ import javax.inject.Provider
 
 class LiveTvRemovedProfileTest {
     @Test
-    fun `a removed profile's Live TV data is not left for the next profile with its number`() = runBlocking {
+    fun `a removed profile's Live TV data is not left for the next profile with its number`() = runBlocking<Unit> {
         val tempDir = Files.createTempDirectory("live_tv_removed_profile_test").toFile()
         val context = mockk<Context>(relaxed = true) {
             every { applicationContext } returns this
