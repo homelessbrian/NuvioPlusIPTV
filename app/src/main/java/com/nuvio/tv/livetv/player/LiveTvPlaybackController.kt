@@ -2946,6 +2946,15 @@ class LiveTvPlaybackController @Inject constructor(
                     return
                 }
             }
+            // A replay that had been playing lost its connection: ask for it again from where it
+            // stopped, as for a freeze, rather than reload a link from its beginning.
+            if (_state.value.catchupTitle != null && archiveStarted && autoReconnect && catchupRestarts < 3 &&
+                error.errorCode in IO_ERRORS
+            ) {
+                catchupRestarts++
+                com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up lost its connection (${error.errorCodeName}); asking again from this point (try $catchupRestarts)")
+                if (onCatchupStalled?.invoke() == true) return
+            }
             val p = _player
             // The provider doesn't offer this as HLS: switch to the TS link once.
             val ch = currentChannel
@@ -3453,6 +3462,8 @@ class LiveTvPlaybackController @Inject constructor(
         /** This much further behind live than it normally plays counts as "behind live" in a sports addon game. */
         private const val OWN_BEHIND_MS = 8_000L
         private const val MAX_RECONNECTS = 8
+        /** Media3 keeps its network and read errors in the 2000s. */
+        private val IO_ERRORS = 2000..2999
         /** A recording from Recordings: reloads after an error or a freeze before saying it stopped. */
         private const val MAX_RECORDING_RELOADS = 3
         /** A recording from Recordings with no progress for this long while it should play = frozen. */
