@@ -837,6 +837,7 @@ class LiveTvRecordingScheduler @Inject constructor(
             .filter { it.seriesId == seriesId && !it.isRecording && !it.fromOtherTv }
             .sortedByDescending { it.programStartMs.takeIf { s -> s > 0 } ?: it.startedAtMs }
             .drop(keep)
+            .filterNot { it.keepForever }
             .forEach { recorder.delete(it.id) }
     }
 
