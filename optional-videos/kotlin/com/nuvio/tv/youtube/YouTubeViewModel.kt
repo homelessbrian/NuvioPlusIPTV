@@ -565,19 +565,19 @@ class YouTubeViewModel(
         _state.update { s -> s.copy(rows = s.rows.map { if (it.group === group) it.copy(moreFailed = false) else it }) }
         viewModelScope.launch {
             try {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { content.continueGroupObserve(group).blockingFirst() }
+            val page = withContext(Dispatchers.IO) {
+                nextShownPage(group, ::toItems) { generation == pageGeneration }
             }
             if (generation != pageGeneration) return@launch
-            val next = result.getOrNull()
-            val more = next?.let(::toItems).orEmpty()
+            val next = page.group
+            val more = page.items
             _state.update { s ->
                 s.copy(rows = s.rows.map { r ->
                     if (r.group === group) r.copy(
                         items = (r.items + more).distinctBy { item -> item.uniqueKey() },
-                        group = next ?: group,
-                        canLoadMore = result.isFailure || (next?.nextPageKey != null && more.isNotEmpty()),
-                        moreFailed = result.isFailure
+                        group = next,
+                        canLoadMore = page.canLoadMore,
+                        moreFailed = page.failed
                     ) else r
                 })
             }
@@ -634,17 +634,16 @@ class YouTubeViewModel(
         if (cur.loading || !cur.canLoadMore) return
         _preview.value = cur.copy(loading = true, moreFailed = false)
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { content.continueGroupObserve(group).blockingFirst() }
+            val page = withContext(Dispatchers.IO) {
+                nextShownPage(group, ::toItems) { _preview.value.key == cur.key }
             }
-            val next = result.getOrNull()
-            val more = next?.let(::toItems).orEmpty()
+            val more = page.items
             val merged = cur.copy(
                 items = (cur.items + more).distinctBy { item -> item.uniqueKey() },
                 loading = false,
-                canLoadMore = result.isFailure || (next?.nextPageKey != null && more.isNotEmpty()),
-                moreFailed = result.isFailure,
-                group = next ?: group
+                canLoadMore = page.canLoadMore,
+                moreFailed = page.failed,
+                group = page.group
             )
             previews[cur.key] = merged
             if (_preview.value.key == cur.key && _preview.value.group === group) _preview.value = merged
@@ -660,24 +659,34 @@ class YouTubeViewModel(
         val shorts = gridShorts
         _state.update { it.copy(loadingMore = true, moreFailed = false) }
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { content.continueGroupObserve(group).blockingFirst() }
+            val page = withContext(Dispatchers.IO) {
+                nextShownPage(group, { toItems(it, shorts) }) { generation == pageGeneration && currentGroup === group }
             }
             if (generation != pageGeneration || currentGroup !== group) return@launch
-            val next = result.getOrNull()
-            val more = next?.let { toItems(it, shorts) }.orEmpty()
-            currentGroup = next ?: group
+            val more = page.items
+            currentGroup = page.group
             _state.update {
                 it.copy(
                     grid = (it.grid + more).distinctBy { item -> item.uniqueKey() },
                     loadingMore = false,
-                    canLoadMore = result.isFailure || (next?.nextPageKey != null && more.isNotEmpty()),
-                    moreFailed = result.isFailure
+                    canLoadMore = page.canLoadMore,
+                    moreFailed = page.failed
                 )
             }
             fetchDeArrow()
         }
     }
+
+    /** The next page after [from] that has something left once your filters are applied. */
+    private fun nextShownPage(from: MediaGroup, shown: (MediaGroup) -> List<YtItem>, wanted: () -> Boolean) =
+        loadShownPage(
+            from = from,
+            fetch = { content.continueGroupObserve(it).blockingFirst() },
+            shown = shown,
+            hasItems = { !it.mediaItems.isNullOrEmpty() },
+            hasNext = { it.nextPageKey != null },
+            wanted = wanted
+        )
 
     /**
      * Runs a feed request, trying again if YouTube answers with nothing or an error. Right after a
