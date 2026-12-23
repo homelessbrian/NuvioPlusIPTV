@@ -105,4 +105,16 @@ class OnDemandFailedUpdateTest {
         refresh()
         assertLibraryKept()
     }
+
+    @Test fun `titles still come in when the categories don't`() {
+        categories = MockResponse().setBody("false")
+        refresh()
+        assertEquals(1, db.count("one", VodKind.MOVIE))
+    }
+
+    @Test fun `categories sent as an object are read`() {
+        categories = MockResponse().setBody("""{"3":{"category_id":"a","category_name":"Films"}}""")
+        refresh()
+        assertLibraryKept()
+    }
 }

@@ -110,6 +110,13 @@ internal fun xtreamSeasons(reply: JSONObject): JSONObject? = reply.optJSONObject
         JSONObject().apply { for (i in 0 until list.length()) put(i.toString(), list.opt(i)) }
     }
 
+/** An Xtream category reply: a list, or on some panels an object keyed by number. Null when it's neither, or an account error. */
+internal fun xtreamCategories(reply: String): List<JSONObject>? = when (val json = runCatching { org.json.JSONTokener(reply).nextValue() }.getOrNull()) {
+    is org.json.JSONArray -> (0 until json.length()).mapNotNull { json.optJSONObject(it) }
+    is JSONObject -> json.keys().asSequence().mapNotNull { json.optJSONObject(it) }.filter { it.has("category_id") }.toList().ifEmpty { null }
+    else -> null
+}
+
 /** [silent]: a routine re-import of a catalog that's already there (no bubble on screen for it). */
 data class OnDemandStatus(val loading: Boolean = false, val message: String? = null, val silent: Boolean = false)
 
@@ -609,14 +616,13 @@ class OnDemandRepository @Inject constructor(
         val listAction = if (kind == VodKind.MOVIE) "get_vod_streams" else "get_series"
         val what = if (kind == VodKind.MOVIE) "movies" else "series"
         val categories = ArrayList<Pair<String, String>>()
-        // A failed category request fails the import: going on would delete every saved category.
-        val reply = getText("$api&action=$catAction", pl.userAgent, refreshHttp)
-        // Not passed on as it is: the parser's message quotes the reply, which can hold the login.
-        val arr = runCatching { org.json.JSONArray(reply) }
-            .getOrElse { error(text(R.string.iptv_repository_not_xtream_response)) }
-        for (i in 0 until arr.length()) {
-            val c = arr.optJSONObject(i) ?: continue
-            categories += c.optString("category_id") to c.optString("category_name").ifBlank { text(R.string.iptv_ondemand_other_category) }
+        val listed = runCatching { xtreamCategories(getText("$api&action=$catAction", pl.userAgent, refreshHttp)) }.getOrNull()
+        if (listed != null) {
+            for (c in listed) categories += c.optString("category_id") to c.optString("category_name").ifBlank { text(R.string.iptv_ondemand_other_category) }
+        } else {
+            // The categories didn't come: the titles can still be updated, under the categories saved last time.
+            categories += db.categories(pl.id, kind)
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("On Demand \"${pl.name}\": the $what categories didn't come; using the ${categories.size} saved ones")
         }
         _status.value = OnDemandStatus(true, text(if (kind == VodKind.MOVIE) R.string.iptv_status_importing_movies else R.string.iptv_status_importing_series, pl.name), silent = quietImport)
         var n = 0

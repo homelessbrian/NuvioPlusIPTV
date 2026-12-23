@@ -596,6 +596,12 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
             "SELECT name FROM categories WHERE pl = ? AND kind = ? AND id = ?", arrayOf(playlistId, kind.key, id)
         ).use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
+    /** The saved categories (id to name), in their order. */
+    fun categories(playlistId: String, kind: VodKind): List<Pair<String, String>> =
+        readableDatabase.rawQuery(
+            "SELECT id, name FROM categories WHERE pl = ? AND kind = ? ORDER BY position", arrayOf(playlistId, kind.key)
+        ).use { c -> buildList { while (c.moveToNext()) add(c.getString(0) to c.getString(1)) } }
+
     // ------------------------------------------------------------------ writing
 
     /** What the last [replace] actually changed: titles written, and titles removed. */

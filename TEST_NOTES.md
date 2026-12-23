@@ -14,12 +14,26 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - The Modern Guide keeps ongoing programme titles visible as you scroll and leaves more room for channel names.
 - When changing channel order, the remote skips unavailable arrows and keeps the highlight on the moved row.
 - Multiview checks streams once when you return. The remote skips unavailable buttons. Open Layout from the top bar and press Back to return to that button.
-
+- Seek thumbnails: blank dark pictures are replaced, and the picture now also shows while you press ◀ ▶ in Live TV, catch-up and recordings, with a short message when there isn't one. Please try movies, catch-up and a recording. The report now says why a picture is missing.
+- The Modern Guide's video preview is a bit bigger and sits just above the times.
+- A channel that keeps dropping within 30 seconds now counts its tries: it moves to a backup channel on the second, and stops after 8 with "stream unavailable" (OK tries again).
+- Catch-up carries on from the same spot after a network error.
+- Play and Pause buttons on the remote work with Rewind Anytime, and a short trip out of the app keeps your place in the pause buffer.
+- Caption choices stay when a channel is renamed, and reminders show as set on copied channels.
+- Playlists: a login or error page no longer replaces your channel list, and a badly written link no longer stops the list from loading.
+- The guide keeps the episode number when the provider also sends an id, uses less memory with channels from several countries, and search no longer starts over every minute.
+- Removing a profile on another device also clears its favorites, hidden groups and recents here.
+- Reports hide usernames, passwords and keys everywhere, but still show the server and the kind of link.
 
 ## Rewind Anytime
 
 ## Recordings
 - New recording schedules are saved before they are activated. Check that a scheduled recording survives an app restart and that a failed save shows a warning.
+- Two shows back to back on one channel: the second now waits for the first to finish instead of being skipped. Please try it.
+- Keep Forever recordings are never deleted automatically, and failed recordings no longer count toward Keep last.
+- HLS recordings stop properly when storage runs out, and providers that send pieces of one big file now record correctly.
+- Leaving the app keeps your place in a recording, also one that's still being made.
+- Cancelling a recording is saved before its alarm is removed.
 
 ## Sports
 - In Modern All Events, press Down from Today to reach the games and Back from a game row to open the side menu.
@@ -29,6 +43,10 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - On a Modern game page, both scores fit beside the preview. Try a channel near the bottom of the list. The highlight should stay there while it plays.
 - After unfollowing a team, check that you can keep moving through the list.
 - My Sports: "Live and today" now shows only games that are live or start today, and is hidden when there are none. The row under it is now "Upcoming" and starts with the next days, so a game no longer shows in both rows. Please check both rows on a day with games and on a day without.
+- An open game page follows the score, and looks for replays when the game ends.
+- Automatic switching handles several games, and skips ones that are postponed or over.
+- Games stay on screen when part of a score update fails.
+- Table arrows start again for a new season, and removing followed teams keeps the highlight on the next one.
 
 ## Other
 - Matching add-on requests now share movie and series details. Check that different sources still show the right details and that clearing metadata while a title loads keeps old replies out of the cache.
@@ -48,3 +66,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - NuTube playback errors now include more technical details in the report without including video links.
 - If copying settings fails, your choices stay on screen so you can retry.
 - My Sports improves scrolling and channel matching. Try Plain Game Rows or Jump Between Cards in Sports settings. With Game Autoplay on, hold OK for live game details or to preview a matched channel before kickoff.
+- Home and episode lists use the Calendar's air dates when it knows them. Please check that new episodes show on the right day.
+- The Calendar asks again after a failed lookup instead of dropping the show.
+- On Demand keeps your library and categories when an update fails, and shows episodes from providers that number seasons differently.
+- NuTube and Shorts: OK after a playback error gets a fresh link.
+- Music: a message shows when an artist or album page can't be opened, the queue is saved without slowing playback, and Google Drive uploads survive long uploads and a deleted folder.
