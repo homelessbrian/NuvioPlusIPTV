@@ -92,10 +92,15 @@ private fun update(
             if (seen.durationMs <= 0L) return
             // A network folder recording's pieces aren't all on this box: read through the recordings server.
             val net = com.nuvio.tv.livetv.record.NetworkFolderStore.playUriFor(android.net.Uri.fromFile(recording))
+            val source = when {
+                net != null -> SeekThumbs.Source.Hls(net.toString(), emptyMap(), "recording|$recordingId|${recording.path}")
+                recording.extension.equals("m3u8", ignoreCase = true) ->
+                    SeekThumbs.Source.Recording(recording, "recording|$recordingId|${recording.path}")
+                else -> SeekThumbs.Source.Local(android.net.Uri.fromFile(recording).toString(), "recording|$recordingId|${recording.path}")
+            }
             SeekThumbs.open(
                 context, owner,
-                if (net != null) SeekThumbs.Source.Hls(net.toString(), emptyMap(), "recording|$recordingId|${recording.path}")
-                else SeekThumbs.Source.Recording(recording, "recording|$recordingId|${recording.path}"),
+                source,
                 seen.durationMs, seen.height, seen.hdr, seen.playback
             )
         }
@@ -204,7 +209,7 @@ fun LiveTvTimelineThumb(
         val previous = last[0]
         last[0] = positionMs
         // Any jump of more than a few seconds is a seek: Up-to-seek on the bar, or ◀ ▶ with it closed.
-        if (previous != Long.MIN_VALUE && kotlin.math.abs(positionMs - previous) > 6_000L) {
+        if (grabbed || (previous != Long.MIN_VALUE && kotlin.math.abs(positionMs - previous) > 6_000L)) {
             seekingUntil = android.os.SystemClock.elapsedRealtime() + 2_000L
         }
         now = android.os.SystemClock.elapsedRealtime()
@@ -221,7 +226,7 @@ fun LiveTvTimelineThumb(
         positionMs = at,
         fraction = rel.toFloat() / span,
         timeLabel = seekThumbTime(rel),
-        visible = now < seekingUntil,
+        visible = grabbed || now < seekingUntil,
         modifier = modifier,
     )
 }
