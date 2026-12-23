@@ -19,14 +19,21 @@ internal object HlsPieces {
 
     const val COMMERCIAL_TAG = "#NUVIO-COMMERCIAL"
 
-    data class Piece(val seq: Long, val dur: Double, val uri: String, val disc: Boolean, val commercial: Boolean = false)
+    /** The part of a file a piece is (#EXT-X-BYTERANGE). */
+    data class ByteRange(val offset: Long, val length: Long)
+
+    data class Piece(
+        val seq: Long, val dur: Double, val uri: String, val disc: Boolean, val commercial: Boolean = false,
+        val range: ByteRange? = null
+    )
 
     data class Media(
         val target: Int,
         val pieces: List<Piece>,
         val mapUri: String?,
         val ended: Boolean,
-        val encrypted: Boolean
+        val encrypted: Boolean,
+        val mapRange: ByteRange? = null
     )
 
     /** The variant picked from a master playlist, and its separate sound stream (if any). */
@@ -53,6 +60,7 @@ internal object HlsPieces {
         var encrypted = false
         var breakRemaining = 0.0
         var unboundedCueStart = -1
+        var byteRange: String? = null
         for (raw in text.lines()) {
             val l = raw.trim()
             when {
@@ -81,10 +89,15 @@ internal object HlsPieces {
                     }
                 }
                 l == "#EXT-X-DISCONTINUITY" -> disc = true
+                l.startsWith("#EXT-X-BYTERANGE:") -> byteRange = l.substringAfter(':')
                 l.startsWith("#EXT-X-KEY") -> if (!l.contains("METHOD=NONE")) encrypted = true
                 l.isNotEmpty() && !l.startsWith("#") -> {
                     val commercial = breakRemaining > 0 && dur > 0 && dur <= breakRemaining + 0.001
-                    out += Piece(seq, dur, l, disc, commercial)
+                    // Without an offset, a range carries on from the previous one of the same file.
+                    val previous = out.lastOrNull()?.takeIf { it.uri == l }?.range
+                    val range = byteRange?.let { byteRange(it, previous?.let { p -> p.offset + p.length } ?: 0L) }
+                    byteRange = null
+                    out += Piece(seq, dur, l, disc, commercial, range)
                     if (breakRemaining > 0) breakRemaining = (breakRemaining - dur).coerceAtLeast(0.0)
                     seq++
                     disc = false
@@ -97,8 +110,17 @@ internal object HlsPieces {
             pieces = out,
             mapUri = MAP.find(text)?.groupValues?.get(1),
             ended = text.contains("#EXT-X-ENDLIST"),
-            encrypted = encrypted
+            encrypted = encrypted,
+            mapRange = text.lineSequence().firstOrNull { it.trim().startsWith("#EXT-X-MAP:") }
+                ?.let { attr(it.trim(), "BYTERANGE") }?.let { byteRange(it, 0L) }
         )
+    }
+
+    /** "length[@offset]", as in #EXT-X-BYTERANGE and #EXT-X-MAP. */
+    private fun byteRange(value: String, nextOffset: Long): ByteRange? {
+        val length = value.substringBefore('@').trim().toLongOrNull()?.takeIf { it > 0 } ?: return null
+        val offset = if ('@' in value) value.substringAfter('@').trim().toLongOrNull() ?: return null else nextOffset
+        return ByteRange(offset, length)
     }
 
     private fun attr(line: String, name: String): String? =
@@ -315,7 +337,7 @@ internal object HlsPieces {
                 val init = "${prefix}init.mp4"
                 var got: Double? = null
                 for (t in 1..tries.coerceAtLeast(1)) {
-                    got = download(HlsPieces.resolve(url, m.mapUri), File(dir, init))
+                    got = download(HlsPieces.resolve(url, m.mapUri), File(dir, init), m.mapRange)
                     if (got == 1.0 || stopNow()) break
                     if (t < tries) Thread.sleep(1_000L * t)
                 }
@@ -344,7 +366,7 @@ internal object HlsPieces {
                 // 1.0 = the whole piece; less = cut part way by a stop (its share of the length).
                 var got: Double? = null
                 for (t in 1..tries.coerceAtLeast(1)) {
-                    got = download(HlsPieces.resolve(url, p.uri), File(dir, name))
+                    got = download(HlsPieces.resolve(url, p.uri), File(dir, name), p.range)
                     if (got != null || stopNow()) break
                     Thread.sleep(1_000L * t)
                 }
@@ -412,26 +434,36 @@ internal object HlsPieces {
          * Downloads one piece. Returns 1.0 when it all came in, the share that came in when a stop
          * cut it and the cut part is kept, or null (failed, or cut and dropped).
          */
-        private fun download(url: String, to: File): Double? {
+        private fun download(url: String, to: File, range: ByteRange? = null): Double? {
             val tmp = File(to.parentFile, to.name + ".part")
             return runCatching {
-                val c = connect(url, headers)
-                val length = c.contentLengthLong
+                val c = connect(url, if (range == null) headers
+                    else headers + ("Range" to "bytes=${range.offset}-${range.offset + range.length - 1}"))
+                val length = range?.length ?: c.contentLengthLong
+                // A server that ignores Range sends the whole file (200): skip to the piece.
+                var skip = if (range != null && c.responseCode != HttpURLConnection.HTTP_PARTIAL) range.offset else 0L
                 var got = 0L
                 var cut = false
                 c.inputStream.use { input ->
                     tmp.outputStream().use { out ->
                         val buf = ByteArray(64 * 1024)
-                        while (true) {
+                        while (range == null || got < range.length) {
                             if (stopNow()) { cut = true; break }
-                            val n = input.read(buf)
+                            val wanted = when {
+                                range == null -> buf.size.toLong()
+                                skip > 0 -> skip
+                                else -> range.length - got
+                            }
+                            val n = input.read(buf, 0, minOf(wanted, buf.size.toLong()).toInt())
                             if (n < 0) break
+                            if (skip > 0) { skip -= n; continue }
                             out.write(buf, 0, n)
                             got += n
                         }
                     }
                 }
                 if (cut) runCatching { c.disconnect() }
+                if (!cut && range != null && got < range.length) throw java.io.IOException("Incomplete byte range")
                 val share = when {
                     !cut -> 1.0
                     got > 0 && length > 0 && keepCut() -> (got.toDouble() / length).coerceIn(0.01, 0.99)
