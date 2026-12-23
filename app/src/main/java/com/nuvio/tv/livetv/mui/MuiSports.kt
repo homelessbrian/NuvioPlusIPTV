@@ -558,7 +558,7 @@ internal fun MuiSportsScreen(
                     onMenu = { networkMenu = it }, onPick = { networkPick = it })
                 "ufc" -> {
                     val ufcEvents = remember(events, known) { (known + events).distinctBy { it.id } }
-                    val open = ufcEvent
+                    val open = ufcEvent?.let { latestCopy(it, known, events) }
                     if (open == null) MuiUfcPage(vm, ufcEvents, now, use24h, onOpen = { ufcEvent = it }, onWatch = { ev, m -> watch(ev, m) },
                         onPlayClip = { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo()), eventId = null) { onOpenLive() } })
                     else MuiUfcEventPage(vm, open, use24h, onBack = { ufcEvent = null },
@@ -724,7 +724,8 @@ internal fun MuiSportsScreen(
             onDismiss = { tableTeam = null },
         )
     }
-    drawer?.let { ev ->
+    drawer?.let { opened ->
+        val ev = latestCopy(opened, known, events)
         MuiGamePage(vm, ev, now, use24h, settings.hideScores,
             onClose = { drawer = null },
             onWatch = { m -> watch(ev, m) },
@@ -736,6 +737,10 @@ internal fun MuiSportsScreen(
     }
     if (followOpen) MuiFollowPage(vm, followTab, reserveNavPill, onClose = { followOpen = false; vm.repo.markSetUp() })
 }
+
+/** An open game page keeps the game it was opened with: this is that game as it is now, when the lists still have it. */
+internal fun latestCopy(opened: SportsEvent, known: List<SportsEvent>, events: List<SportsEvent>): SportsEvent =
+    known.firstOrNull { it.id == opened.id } ?: events.firstOrNull { it.id == opened.id } ?: opened
 
 // ------------------------------------------------------------------ small pieces
 
