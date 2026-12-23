@@ -38,6 +38,10 @@ internal object NativeThumbs {
         private val buffer: ByteBuffer = ByteBuffer.allocateDirect(MAX_W * MAX_H * 2)
         private val size = IntArray(2)
 
+        /** The native code's answer to the last [frameAt] that gave no picture (0: none). */
+        var lastError = 0
+            private set
+
         /** Normally only the preceding keyframe. For a black keyframe, [precise] decodes up to [ms]. */
         fun frameAt(ms: Long, maxW: Int, maxH: Int, precise: Boolean = false): Bitmap? {
             val h = handle
@@ -46,7 +50,8 @@ internal object NativeThumbs {
             val ht = maxH.coerceAtMost(MAX_H)
             buffer.clear()
             val timeout = if (precise) RETRY_TIMEOUT_MS else FRAME_TIMEOUT_MS
-            if (nativeFrame(h, ms.coerceAtLeast(0L), w, ht, buffer, timeout, size, precise) != 0) return null
+            lastError = nativeFrame(h, ms.coerceAtLeast(0L), w, ht, buffer, timeout, size, precise)
+            if (lastError != 0) return null
             if (size[0] <= 0 || size[1] <= 0) return null
             val bmp = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.RGB_565)
             buffer.position(0)
