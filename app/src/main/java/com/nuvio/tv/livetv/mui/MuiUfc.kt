@@ -306,7 +306,8 @@ internal fun MuiUfcEventPage(
     val vod by vm.repo.vodMatches.collectAsStateWithLifecycle()
     val vids by vm.repo.videoMatches.collectAsStateWithLifecycle()
     val follows by vm.follows.collectAsStateWithLifecycle()
-    DisposableEffect(ev.id) {
+    // Again when it finishes, so its replays and highlights are looked for.
+    DisposableEffect(ev.id, ev.state == GameState.POST) {
         vm.repo.openGame(ev)
         onDispose { vm.repo.closeGame(ev.id) }
     }

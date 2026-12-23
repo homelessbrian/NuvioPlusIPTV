@@ -245,7 +245,8 @@ internal fun MuiGamePage(
     val playlists by vm.playlists.collectAsStateWithLifecycle(initialValue = null)
     val recorded by vm.recorded.collectAsStateWithLifecycle()
 
-    DisposableEffect(ev.id) {
+    // Again when it finishes, so its replays and highlights are looked for.
+    DisposableEffect(ev.id, ev.state == GameState.POST) {
         vm.repo.openGame(ev)
         onDispose { vm.repo.closeGame(ev.id) }
     }
