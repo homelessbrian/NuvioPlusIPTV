@@ -71,6 +71,7 @@ class LiveTv247Matcher @Inject constructor(
             return m
         }
         var reached = false
+        var complete = true
         val tries = buildList {
             addAll(names)
             names.first().split(' ').filter { it.isNotBlank() }.let { w ->
@@ -82,12 +83,15 @@ class LiveTv247Matcher @Inject constructor(
             .filter { norm(it).length >= 2 && !LiveTvPosterResolver.isGenericName(it) }
         var found: Match? = null
         for (name in tries) {
-            val (m, ok) = search(name, lean)
+            val (m, ok, both) = search(name, lean)
             reached = reached || ok
+            complete = complete && both
             if (m != null) { found = m; break }
         }
         val result = found
         when {
+            // A request failed: this may be the wrong answer, so ask again next time.
+            !complete -> Unit
             result != null -> {
                 memory[key] = result
                 withContext(Dispatchers.IO) { store.put(key, encode(result)) }
@@ -107,8 +111,8 @@ class LiveTv247Matcher @Inject constructor(
         return result
     }
 
-    /** The match for one name, and whether TMDB answered at all. */
-    private suspend fun search(name: String, lean: Lean): Pair<Match?, Boolean> = coroutineScope {
+    /** The match for one name, whether TMDB answered at all, and whether both requests did. */
+    private suspend fun search(name: String, lean: Lean): Triple<Match?, Boolean, Boolean> = coroutineScope {
         val movies = lean.movies
         val apiKey = com.nuvio.tv.BuildConfig.TMDB_API_KEY
         val q = java.net.URLEncoder.encode(name, "UTF-8")
@@ -116,7 +120,8 @@ class LiveTv247Matcher @Inject constructor(
         val coll = async { get("https://api.themoviedb.org/3/search/collection?api_key=$apiKey&query=$q") }
         val multiJson = multi.await()
         val collJson = coll.await()
-        if (multiJson == null && collJson == null) return@coroutineScope null to false
+        if (multiJson == null && collJson == null) return@coroutineScope Triple(null, false, false)
+        val both = multiJson != null && collJson != null
         val wanted = norm(name)
         data class Scored(val m: Match, val score: Double, val exact: Boolean = false, val movieId: Int = 0)
         val all = ArrayList<Scored>()
@@ -245,9 +250,9 @@ class LiveTv247Matcher @Inject constructor(
         // whole series, so use the collection that film belongs to, if it's in one ("BATMAN" ->
         // The Batman -> The Batman Collection). A film on its own keeps its poster. Not for shows.
         if (pick != null && pick.m.kind == "movie" && pick.movieId > 0) {
-            collectionOf(pick.movieId, apiKey)?.let { return@coroutineScope it to true }
+            collectionOf(pick.movieId, apiKey)?.let { return@coroutineScope Triple(it, true, both) }
         }
-        pick?.m to true
+        Triple(pick?.m, true, both)
     }
 
     /** The collection film [movieId] belongs to, as a match (poster, backdrop, overview). */
