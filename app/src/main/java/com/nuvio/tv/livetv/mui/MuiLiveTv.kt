@@ -234,6 +234,8 @@ internal fun MuiLiveTvScreen(
     var toolsOpen by remember { mutableStateOf(false) }
     var displayOpen by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
+    // A search just sent from the guide, until its results have the highlight.
+    var sentSearch by remember { mutableStateOf<String?>(null) }
     // The remote's own buttons (as in the classic guide): a channel number being typed, the channel it jumps to, and Back held.
     var numberBuffer by remember { mutableStateOf("") }
     var guideJumpKey by remember { mutableStateOf<String?>(null) }
@@ -600,10 +602,13 @@ internal fun MuiLiveTvScreen(
                     groupFocusTick = groupFocusTick,
                     groupRestoreTick = groupRestoreTick,
                     promptOpen = searchOpen || pinFor != null,
+                    searchSent = sentSearch != null,
+                    searchReady = sentSearch != null && ui.selectedGroupId == ChannelGroup.SEARCH && ui.searchQuery == sentSearch,
+                    onSearchShown = { sentSearch = null },
                     focusTick = focusTick,
                     onChannelFocus = { lastChannel = it },
                     onTab = { tab = it },
-                    onSearch = { searchOpen = true },
+                    onSearch = { sentSearch = null; searchOpen = true },
                     onShowMenu = { ch, p ->
                         guideCellFocus = MuiFocusMemory.last
                         guideShowMenu = ch to p
@@ -740,7 +745,7 @@ internal fun MuiLiveTvScreen(
                 title = stringResource(R.string.mui_search_channels), initial = ui.searchQuery,
                 onDone = { q ->
                     searchOpen = false
-                    if (q.isBlank()) vm.leaveSearch() else { vm.setSearchQuery(q); if (tab == 0) jumpGroup = ChannelGroup.SEARCH }
+                    if (q.isBlank()) vm.leaveSearch() else { vm.setSearchQuery(q); if (tab == 0) jumpGroup = ChannelGroup.SEARCH else sentSearch = q }
                 },
                 onClose = { searchOpen = false },
             )
@@ -887,6 +892,9 @@ private fun MuiBrowse(
     groupFocusTick: Int,
     groupRestoreTick: Int,
     promptOpen: Boolean,
+    searchSent: Boolean,
+    searchReady: Boolean,
+    onSearchShown: () -> Unit,
     focusTick: Int,
     onChannelFocus: (String) -> Unit,
     onTab: (Int) -> Unit,
@@ -1199,6 +1207,7 @@ private fun MuiBrowse(
                 jumpKey = guideJumpKey, onJumpUsed = onGuideJumpUsed,
                 onPlaylistMenu = onPlaylistMenu,
                 groupRestoreTick = groupRestoreTick, promptOpen = promptOpen,
+                searchSent = searchSent, searchReady = searchReady, onSearchShown = onSearchShown,
             )
             return@Column
         }
