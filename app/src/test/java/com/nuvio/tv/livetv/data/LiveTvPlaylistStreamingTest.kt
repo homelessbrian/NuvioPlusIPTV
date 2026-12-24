@@ -6,8 +6,12 @@ import com.nuvio.tv.livetv.model.PlaylistGroupOrder
 import com.nuvio.tv.livetv.model.PlaylistSource
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.io.ByteArrayOutputStream
+import java.io.EOFException
 import java.io.File
 import java.util.UUID
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -138,9 +142,20 @@ class LiveTvPlaylistStreamingTest {
         val broken = source("""#EXTM3U url-tvg="http://fixture.test/unused.xml"
             |#EXTINF:-1 tvg-chno="500",Must roll back
             |http://fixture.test/live/first
-            |#EXTINF:-1,Invalid headers
-            |http://fixture.test/live/second|Referer=%GG
+            |#EXTINF:-1,Must also roll back
+            |http://fixture.test/live/second
+            |
         """.trimMargin())
+        // A gzip file without its last 8 bytes: every channel is read, then the file fails.
+        // The text ends with a line break, so its last line is complete before that.
+        val file = files.last()
+        val packed = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(file.readBytes()) } }.toByteArray()
+        file.writeBytes(packed.copyOf(packed.size - 8))
+        var readBeforeFailure = 0
+        assertThrows(EOFException::class.java) {
+            GZIPInputStream(file.inputStream()).bufferedReader().use { reader -> M3uParser.read(reader) { readBeforeFailure++ } }
+        }
+        assertEquals(2, readBeforeFailure)
         val good = source("""#EXTM3U
             |#EXTINF:-1,Good
             |http://fixture.test/live/good
