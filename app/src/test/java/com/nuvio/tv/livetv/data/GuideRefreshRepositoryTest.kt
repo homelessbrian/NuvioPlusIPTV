@@ -43,6 +43,8 @@ class GuideRefreshRepositoryTest {
     private var title = "Fixture programme"
     private var transport = "first"
     private var guideDownloads = 0
+    /** Path -> what the server answers there instead of the usual fixture. */
+    private val bodies = java.util.concurrent.ConcurrentHashMap<String, () -> String>()
     private val prefs = mockk<LiveTvPreferences>(relaxed = true)
 
     @Before fun setup() {
@@ -65,7 +67,7 @@ class GuideRefreshRepositoryTest {
                     secondRequested?.countDown()
                     check(releaseSecond?.await(15, TimeUnit.SECONDS) != false)
                 }
-                val body = if (request.path == "/guide.xml") {
+                val body = bodies[request.path]?.invoke() ?: if (request.path == "/guide.xml") {
                     guideDownloads++
                     guide()
                 } else playlist(if (request.path == "/one.m3u") 0 else 20)
@@ -112,6 +114,12 @@ class GuideRefreshRepositoryTest {
             append("http://stream.example.invalid/channel-$id.ts?token=$transport\n")
         }
     }
+    private fun named(channels: Iterable<Int>) =
+        channels.joinToString("") { "<channel id=\"c$it\"><display-name>Channel $it</display-name></channel>" }
+    private fun show(channel: Int, start: Long, stop: Long, title: String): String {
+        val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        return "<programme channel=\"c$channel\" start=\"${fmt.format(Date(start))}\" stop=\"${fmt.format(Date(stop))}\"><title>$title</title></programme>"
+    }
     private fun guide() = buildString {
         val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
         val now = fixtureNow
@@ -145,6 +153,27 @@ class GuideRefreshRepositoryTest {
         assertEquals(0, matchingPasses())
         assertEquals(before, database.revision())
         assertEquals(40, database.nowNext(System.currentTimeMillis()).size)
+    }
+
+    @Test fun anUnchangedGuideIsReadAgainForItsLaterDays() = runBlocking {
+        val hour = 3_600_000L
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24, epgFutureDays = 1)
+        bodies["/guide.xml"] = {
+            "<tv>" + named(0..39) + (0..39).joinToString("") { c ->
+                (0..71).joinToString("") { h -> show(c, fixtureNow + h * hour, fixtureNow + (h + 1) * hour, title) }
+            } + "</tv>"
+        }
+        update(GuideRefreshRequest(forceEpg = true))
+        // As if it had been read 21 hours ago; the file on the device stays the same.
+        database.writableDatabase.execSQL("UPDATE guide_src SET made = made - ${21 * hour}")
+        database.writableDatabase.execSQL("DELETE FROM listings WHERE start > ${fixtureNow + 4 * hour}")
+        LiveTvLoadReport.lines.value = emptyList()
+        update(GuideRefreshRequest(automatic = true, quiet = true))
+        assertEquals(1, matchingPasses())
+        val key = repository.channels.value.first().key
+        assertTrue(database.channelRange(key, fixtureNow + 20 * hour, fixtureNow + 21 * hour).isNotEmpty())
+        update(GuideRefreshRequest(automatic = true, quiet = true))
+        assertEquals(1, matchingPasses())
     }
 
     @Test fun updateNowDownloadsButReusesCurrentListingsUntilContentChanges() = runBlocking {
