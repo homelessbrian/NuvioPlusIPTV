@@ -198,7 +198,6 @@ class YouTubeViewModel(
 ) : ViewModel() {
     private companion object {
         const val TAG = "YouTubeVM"
-        const val MAX_CLIENT_SWITCHES = 5
         /** A single format lookup that takes longer than this is treated as stuck. */
         const val LOOKUP_TIMEOUT_MS = 30_000L
         /** Total time a video may spend switching clients before the user gets an error. */
@@ -1446,7 +1445,7 @@ class YouTubeViewModel(
         // internal error for a null format. Carry the nullable payload inside a non-null reply.
         return try {
             val result = lookupVideoFormats(
-                maxSwitches = MAX_CLIENT_SWITCHES,
+                maxSwitches = maxClientSwitches(avoidClient),
                 remainingMs = { (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) },
                 read = { remaining ->
                     ensureActive()
