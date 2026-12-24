@@ -1375,7 +1375,7 @@ class YouTubeViewModel(
 
     /** Looks up the stream details for [videoId]; slow (several requests), so call off the main thread. */
     private fun resolveBlocking(
-        videoId: String, title: String, poster: String?, ensureActive: () -> Unit = {}, avoidClient: String? = null,
+        videoId: String, title: String, poster: String?, avoidClient: String? = null, ensureActive: () -> Unit = {},
     ): YtPlayable {
         val startedAt = android.os.SystemClock.elapsedRealtime()
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
