@@ -45,11 +45,15 @@ object ParentalControls {
 
     /** Whether [id] (named [name]) needs the PIN right now. */
     fun isLocked(id: String, name: String, s: LiveTvSettings, lockedIds: Set<String>): Boolean {
-        if (!enabled(s) || id in _unlocked.value) return false
+        if (id in _unlocked.value) return false
         // On Demand's adult content, opened with the PIN (Tidy View's Adult card).
         if (_adultUnlocked.value && id.startsWith("vod:") && isAdult(name)) return false
-        return id in lockedIds || (s.lockAdultContent && isAdult(name))
+        return needsPin(id, name, s, lockedIds)
     }
+
+    /** Whether [id] is a locked one, entered PIN or not: for places outside the app. */
+    fun needsPin(id: String, name: String, s: LiveTvSettings, lockedIds: Set<String>): Boolean =
+        enabled(s) && (id in lockedIds || (s.lockAdultContent && isAdult(name)))
 
     /** True (and the group stays open) if [pin] is right. */
     fun unlock(id: String, pin: String, s: LiveTvSettings): Boolean {

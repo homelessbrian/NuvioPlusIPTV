@@ -14,6 +14,7 @@ import com.nuvio.stalker.StalkerStreamRef
 import com.nuvio.tv.livetv.stalker.StalkerGateway
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.player.TsSegmenter
+import com.nuvio.tv.livetv.parental.ParentalControls
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,8 @@ class LiveTvRecorder @Inject constructor(
     @ApplicationContext private val context: Context,
     private val prefs: com.nuvio.tv.livetv.data.LiveTvPreferences,
     private val stalker: StalkerGateway,
+    // Read only by [openRecordings]; recording itself never needs the channel list.
+    private val repository: dagger.Lazy<LiveTvRepository> = dagger.Lazy { error("No channel list") },
 ) {
     val appContext: Context get() = context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -91,6 +94,25 @@ class LiveTvRecorder @Inject constructor(
     private val _recordings = MutableStateFlow<List<LiveTvRecording>>(emptyList())
     /** Every recording, newest first. */
     val recordings: StateFlow<List<LiveTvRecording>> = _recordings.asStateFlow()
+
+    /**
+     * [recordings] as lists and playback may use them (see [openRecordings]). [recordings] itself
+     * is for recording, which carries on whatever is locked.
+     */
+    val openRecordings: StateFlow<List<LiveTvRecording>> by lazy {
+        combine(
+            _recordings,
+            repository.get().channels,
+            prefs.playlists.map { list -> list.mapTo(HashSet()) { it.id } as Set<String> },
+            prefs.settings,
+            combine(prefs.userState.map { it.lockedGroups }.distinctUntilChanged(), ParentalControls.unlocked) { locked, _ -> locked }
+        ) { list, channels, playlists, liveSettings, locked ->
+            openRecordings(list, channels, playlists, liveSettings, locked)
+        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }
+
+    // Worked out from the start, so it is ready by the time a list or a player asks for it.
+    init { scope.launch { runCatching { openRecordings } } }
 
     /** The Recordings settings (where to save, what to do when space runs low), kept up to date. */
     @Volatile private var settings = com.nuvio.tv.livetv.model.LiveTvSettings()

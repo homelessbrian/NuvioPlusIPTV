@@ -460,7 +460,7 @@ class SportsViewModel @Inject constructor(
     }
 
     /** Your recordings (the game page lists a finished game's own recording). */
-    internal val recorded get() = recorder.recordings
+    internal val recorded get() = recorder.openRecordings
 
     /** The recording made of [ev] (same title, started around its kick-off), that can be played. */
     internal fun recordingFor(ev: SportsEvent, list: List<com.nuvio.tv.livetv.record.LiveTvRecording>): com.nuvio.tv.livetv.record.LiveTvRecording? {

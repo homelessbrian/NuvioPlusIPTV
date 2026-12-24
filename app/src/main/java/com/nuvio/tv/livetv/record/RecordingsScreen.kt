@@ -137,13 +137,14 @@ class RecordingsViewModel @Inject constructor(
     private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes,
     private val tmdbApi: com.nuvio.tv.data.remote.api.TmdbApi
 ) : ViewModel() {
-    val recordings = recorder.recordings
+    val recordings = recorder.openRecordings
     internal val optimization = recorder.optimization
     /** How far a move between drives has got (null when nothing is moving). */
     val move = recorder.move
 
     // Other TVs' recordings on the network folder show up as soon as the page opens.
-    init { recorder.refreshLibrary() }
+    // The channel list is needed to tell which recordings are of a locked group.
+    init { recorder.refreshLibrary(); liveRepository.ensureLoaded(updateCheckDelayMs = 20_000) }
 
     /**
      * The drives and folders recordings can be on, looked up in the background: a sleeping hard

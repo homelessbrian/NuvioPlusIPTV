@@ -14,6 +14,7 @@ import androidx.tvprovider.media.tv.TvContractCompat
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
+import com.nuvio.tv.livetv.parental.ParentalControls
 import com.nuvio.tv.livetv.sports.GameState
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsFeeds
@@ -80,7 +81,25 @@ object LiveTvLauncherRows {
     @Volatile private var noTvProviderReported = false
 
     /** A channel as a row shows it, kept so the rows can be updated without loading every channel. */
-    private class Src(val key: String, val name: String, val logo: String?)
+    private class Src(val key: String, val name: String, val logo: String?, val groupId: String?, val group: String?)
+
+    /**
+     * Whether a channel may be shown on the home screen. Anyone can see the rows, so a locked
+     * group stays off them even after its PIN has been entered in the app. A channel kept without
+     * its group (by an earlier version) waits for the channel list while a PIN is set.
+     */
+    internal fun allowedOnHomeScreen(
+        name: String,
+        groupId: String?,
+        group: String?,
+        settings: com.nuvio.tv.livetv.model.LiveTvSettings,
+        lockedGroups: Set<String>
+    ): Boolean {
+        if (!ParentalControls.enabled(settings)) return true
+        if (groupId == null || group == null) return false
+        return !ParentalControls.needsPin(groupId, group, settings, lockedGroups) &&
+            !(settings.lockAdultContent && ParentalControls.isAdult(name))
+    }
 
     private class Item(
         val title: String,
@@ -119,14 +138,15 @@ object LiveTvLauncherRows {
         // copy kept from last time (an update while the app isn't open).
         val channels = entry.channelStore().displayChannels.value
         val user = prefs.userState.first()
-        fun visible(ch: LiveChannel) = ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups && !user.hidesPlaylistOf(ch)
+        fun allowed(ch: LiveChannel) = allowedOnHomeScreen(ch.name, ch.groupId, ch.group, settings, user.lockedGroups)
+        fun visible(ch: LiveChannel) = ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups && !user.hidesPlaylistOf(ch) && allowed(ch)
         val kept = readKept(store)
         val sources: Map<String, Src> = if (channels.isNotEmpty()) {
             val byKey = channels.associateBy { it.key }
             (user.favorites + user.recent).distinct().mapNotNull { byKey[it] }.filter(::visible)
-                .associate { it.key to Src(it.key, it.name, it.logo) }
+                .associate { it.key to Src(it.key, it.name, it.logo, it.groupId, it.group) }
                 .also { writeKept(store, it.values) }
-        } else kept
+        } else kept.filterValues { allowedOnHomeScreen(it.name, it.groupId, it.group, settings, user.lockedGroups) }
         if (sources.isEmpty() && channels.isEmpty() && kept.isEmpty()) {
             // Nothing known yet (first start): make sure the rows exist, but leave them alone.
             LiveTvLoadReport.add("Launcher rows: no channels loaded yet, rows made without refreshing")
@@ -151,7 +171,7 @@ object LiveTvLauncherRows {
         val sportsEntry = EntryPointAccessors.fromApplication(context, SportsEntryPoint::class.java)
         val sports = sportsEntry.sportsRepository()
         val known = sports.known.value
-        val matches = sports.matches.value
+        val matches = sports.matches.value.mapValues { entry -> entry.value.filter { allowed(it.channel) } }
         val liveGames = known.filter { it.state == GameState.LIVE && matches[it.id]?.isNotEmpty() == true }
         val gameOnChannel = HashMap<String, SportsEvent>()
         liveGames.forEach { ev -> matches[ev.id].orEmpty().filter { it.sure }.forEach { m -> gameOnChannel.putIfAbsent(m.channel.key, ev) } }
@@ -262,13 +282,19 @@ object LiveTvLauncherRows {
     private fun readKept(store: android.content.SharedPreferences): Map<String, Src> = runCatching {
         val arr = org.json.JSONArray(store.getString("kept", "[]"))
         (0 until arr.length()).map { arr.getJSONObject(it) }
-            .map { o -> Src(o.getString("k"), o.optString("n"), o.optString("l").ifBlank { null }) }
+            .map { o ->
+                Src(o.getString("k"), o.optString("n"), o.optString("l").ifBlank { null },
+                    if (o.has("g")) o.optString("g") else null, if (o.has("gn")) o.optString("gn") else null)
+            }
             .associateBy { it.key }
     }.getOrDefault(emptyMap())
 
     private fun writeKept(store: android.content.SharedPreferences, list: Collection<Src>) {
         val arr = org.json.JSONArray()
-        list.forEach { arr.put(org.json.JSONObject().put("k", it.key).put("n", it.name).put("l", it.logo ?: "")) }
+        list.forEach {
+            arr.put(org.json.JSONObject().put("k", it.key).put("n", it.name).put("l", it.logo ?: "")
+                .put("g", it.groupId).put("gn", it.group))
+        }
         val raw = arr.toString()
         if (store.getString("kept", null) != raw) store.edit().putString("kept", raw).apply()
     }
@@ -403,12 +429,16 @@ object LiveTvLauncherRows {
         // playlist (only sports add-ons, say) none are coming, so there's nothing to wait for.
         val hasLiveChannels = entry.liveTvPreferences().currentPlaylists().any { it.liveEnabled }
         if (hasLiveChannels) withTimeoutOrNull(15_000) { repo.channels.first { it.isNotEmpty() } }
+        // A locked group's channel asks for its PIN in the guide, not from a home-screen card.
+        val liveSettings = entry.liveTvPreferences().currentSettings()
+        val lockedGroups = entry.liveTvPreferences().userState.first().lockedGroups
+        fun locked(ch: LiveChannel) = ParentalControls.isLocked(ch.groupId, ch.group, liveSettings, lockedGroups)
         when (kind) {
             "channel" -> {
                 val ch = repo.channels.value.firstOrNull { it.key == arg }?.takeIf { channel ->
                     entry.liveTvPreferences().currentPlaylists().any { it.id == channel.sourceId && it.liveEnabled && !it.sportsOnly }
                 }
-                if (ch == null) {
+                if (ch == null || locked(ch)) {
                     navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
                 } else {
                     sportsEntry.sportsPlayback().play(ch)
@@ -420,7 +450,7 @@ object LiveTvLauncherRows {
                 val sports = sportsEntry.sportsRepository()
                 sports.start()
                 val m = if (!hasLiveChannels) null
-                    else withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull()
+                    else withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull { !locked(it.channel) }
                 if (m != null) {
                     sportsEntry.sportsPlayback().play(m.channel)
                     runCatching { entry.liveTvPreferences().recordWatched(m.channel.key) }

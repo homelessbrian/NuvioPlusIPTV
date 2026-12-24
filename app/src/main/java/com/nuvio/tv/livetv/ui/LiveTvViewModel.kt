@@ -1120,7 +1120,7 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun playRecording(recordingId: String, fromStart: Boolean, poster: String? = null): Boolean {
-        val rec = recorder.recordings.value.firstOrNull { it.id == recordingId } ?: return false
+        val rec = recorder.openRecordings.value.firstOrNull { it.id == recordingId } ?: return false
         val file = recorder.playlistFile(rec)
         if (!file.isFile) return false
         val ctx = recorder.appContext
@@ -1168,7 +1168,7 @@ class LiveTvViewModel @Inject constructor(
 
     /** The episode after [recordingId] in its show's folder (Recordings' order), or null. */
     private fun nextInFolder(recordingId: String): RecordingUpNext? {
-        val done = recorder.recordings.value.filter { !it.isRecording }
+        val done = recorder.openRecordings.value.filter { !it.isRecording }
         val show = com.nuvio.tv.livetv.record.groupRecorded(done)
             .filterIsInstance<com.nuvio.tv.livetv.record.RecordedShow>()
             .firstOrNull { sh -> sh.episodes.any { it.id == recordingId } } ?: return null

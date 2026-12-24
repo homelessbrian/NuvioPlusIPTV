@@ -1388,16 +1388,16 @@ class CalendarRepository @Inject constructor(
         if (e.kind == CalendarKind.GAME) return null
         val air = e.sourceAirMs ?: return null
         val name = guideName(e.title)
-        return recorder.recordings.value.firstOrNull { r ->
+        return recorder.openRecordings.value.firstOrNull { r ->
             r.status == com.nuvio.tv.livetv.record.RecordingStatus.DONE && r.programStartMs > 0 &&
                 r.programStartMs - air in -75 * 60_000L..200 * 60_000L && guideName(r.title) == name
         }
     }
 
     /** Recordings made (a finished one gets ▶ on the Calendar). */
-    val recordings: StateFlow<List<com.nuvio.tv.livetv.record.LiveTvRecording>> get() = recorder.recordings
+    val recordings: StateFlow<List<com.nuvio.tv.livetv.record.LiveTvRecording>> get() = recorder.openRecordings
 
-    fun recordingById(id: String) = recorder.recordings.value.firstOrNull { it.id == id }
+    fun recordingById(id: String) = recorder.openRecordings.value.firstOrNull { it.id == id }
 
     /** The address to play a finished recording from. */
     fun recordingUrl(rec: com.nuvio.tv.livetv.record.LiveTvRecording): String = recorder.playUrl(rec)
