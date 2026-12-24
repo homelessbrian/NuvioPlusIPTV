@@ -318,13 +318,15 @@ class MusicViewModel @Inject constructor(
             val built = withContext(Dispatchers.IO) {
                 runCatching { MusicCurator.build(liked, recents, playlists) }.getOrNull()
             }
-            if (built != null && (!built.isEmpty || cached == null)) {
-                MusicCurator.save(context, built)
+            val usable = built != null && !built.isEmpty && !built.offline
+            if (built != null && (usable || cached == null || cached.isEmpty)) {
+                // An offline build is shown only when there is nothing else, and never saved.
+                if (!built.offline) MusicCurator.save(context, built)
                 _state.update {
                     it.copy(home = it.home.copy(curation = built, curationLoading = false))
                 }
             } else {
-                // Throttled or empty build: keep the last good curation on screen.
+                // Offline, throttled or empty build: keep the last good curation on screen.
                 _state.update { it.copy(home = it.home.copy(curationLoading = false)) }
             }
         }
