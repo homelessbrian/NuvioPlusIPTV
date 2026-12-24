@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">Đã bỏ ghim %1$s</string>
     <string name="mui_league_pinned">Đã ghim %1$s</string>
     <string name="mui_league_removed">Đã xóa %1$s</string>
+    <string name="mui_in_the_bar">Có trên thanh</string>
+    <string name="mui_not_in_the_bar">Không có trên thanh</string>
+    <string name="mui_no_table_for">Không có bảng xếp hạng cho %1$s</string>
+    <string name="mui_next_event">Sự kiện tiếp theo</string>
+    <string name="mui_official_trailer">Trailer chính thức</string>
+    <string name="mui_all_sport_leagues">Tất cả giải đấu: %1$s</string>
+    <string name="mui_top_leagues">Giải đấu hàng đầu</string>
+    <string name="mui_international_cups">Cúp quốc tế và châu lục</string>
+    <string name="mui_club_cups">Cúp câu lạc bộ</string>
+    <string name="mui_national_tournaments">Giải đấu đội tuyển quốc gia</string>
+    <string name="mui_top_domestic">Giải và cúp quốc nội hàng đầu</string>
+    <string name="mui_womens_football">Bóng đá nữ</string>
+    <string name="mui_show_all_competitions">Hiện tất cả giải đấu</string>
+    <string name="mui_hide_all_competitions">Ẩn tất cả giải đấu</string>
+    <string name="mui_mens_competitions">Giải đấu nam</string>
+    <string name="mui_womens_competitions">Giải đấu nữ</string>
+    <string name="mui_all_mens_competitions">Tất cả giải đấu nam</string>
+    <string name="mui_all_womens_competitions">Tất cả giải đấu nữ</string>
 </resources>

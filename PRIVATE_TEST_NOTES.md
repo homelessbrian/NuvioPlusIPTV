@@ -19,15 +19,30 @@ uses the box instead and leaves this file alone.
 - 24/7 channels whose guide only lists episode names ("S4.E26 · The Maid" on "24/7: My Wife and Kids") now show the show's poster instead of another title with the episode's name, and Find & Stream opens the show (Discord #281). On other channels, a title that starts with an episode number uses the guide's own picture. To test: a 24/7 show channel, a 24/7 actor or movie channel (each film keeps its own poster), and the play bar, guide, overlay and search.
 - MPEG-2 channels (HDHomeRun and other antenna tuners) on Amlogic boxes: the app no longer copies the screen to check for a frozen picture, a possible cause of the green/pink picture and box restart (Discord #226). To test on an Onn 4K Pro or Fire TV Cube 3: a 1080i and a 480i channel, in the preview and in full screen, for a few minutes each.
 - "Open Live TV On" works again: with Favorites or Default group picked, Live TV opens there every time, not on the last group (Discord #255). To test: each choice on the Guide and Channels tabs, with and without a channel playing, right after the app starts, and Back from full screen (stays on the channel you watched).
+- Guide updates with several guides are faster on TVs with memory to spare (bArKEr): two guides download at once and the next is read ahead. Please update your guides, also while a channel plays, and check that the listings are complete.
+- Guide (bArKEr): OK on the live show goes to live after watching a past show, typing the number of a grouped duplicate finds it, the guide stays put at midnight, and Arabic and Hebrew line up with the times.
+- Fix match no longer says "No results" when it found some, and Automatic works on copied channels (bArKEr).
+- Parental controls (bArKEr): locked groups now stay locked in Recordings, the Calendar, reminders, the last-channel button and the TV's home screen rows, and lock again when you switch profile, change the PIN or reopen the app. Restoring a backup asks for the PIN. To test: enter the PIN on Recordings, switch profile, and check that locked recordings are hidden again.
+- Signing out keeps your Live TV setup (bArKEr). If a different account signs in afterwards, the app asks before syncing instead of mixing the two setups. Please try it if two people share a TV.
+- Automatic backups are now kept inside the app instead of in Downloads, so uninstalling the app removes them (bArKEr).
+- The sleep timer keeps a channel stopped when you come back to the app, and add-on channels get a fresh link after a break (bArKEr).
+- The player's Recent and Favorites lists leave out hidden channels, and a playlist or guide form saved without an address says so (bArKEr).
+- Translated settings no longer show extra quotation marks, and long names in Live TV menus get a second line (bArKEr).
 
 ## Rewind Anytime
 
 ## Recordings
 - Removing or changing the network folder no longer freezes the app when the computer or drive isn't answering. To test: turn the drive off while a recording is waiting to copy, then press Remove.
+- A recording cut off by a restart or power cut carries on as a second part, and a cut-off catch-up save downloads again (bArKEr). To test: restart the TV during a recording.
+- Recording a show while the one before it is still in its extra time now works, deleted recordings stay deleted, and episodes the guide moves are recorded at the new time (bArKEr).
 
 ## Sports
 - Saved games stay when part of a week or season can't be read (bArKEr).
 - Pick Your Teams lists every league again, including the ones without teams: Boxing, MotoGP, Darts, Snooker, WWE, AEW, Cricket, Formula E and more (Discord #254, #256). Leagues you already follow show up by themselves. Holding OK on a league in Edit League List can now follow it, and Follow a name, Exclude titles and the choice between scheduled events and TV guide listings are back. To test: Racing, Fighting, Darts and Snooker in Pick Your Teams, follow and unfollow Boxing from both pages, add and remove a name and an excluded title, and check that the highlight comes back after each pop-up.
+- New: All / IPTV / Add-ons buttons on a game's channel list, when the game has both kinds (bArKEr).
+- Hide Scores also hides results in cricket, match endings, and highlight titles and pictures (bArKEr).
+- Sports keeps the highlight when a row or button goes away, Table opens the right league, Back stops Game Autoplay while it looks for a channel, and From the start no longer plays the live channel first (bArKEr).
+- More Sports labels are translated into every language.
 
 ## Other
 - Sync no longer undoes changes made on this TV while a sync is running, and guides picked in Assign EPG are combined channel by channel between TVs (bArKEr). To test: change favorites on one TV and assign a guide on the other, then let both sync.
@@ -36,3 +51,8 @@ uses the box instead and leaves this file alone.
 - On Demand series ask for new episodes once a day instead of only after a restart (bArKEr).
 - Removing a new-episode card on Home only removes it for the profile you're on (bArKEr).
 - Seek thumbnails that couldn't be made while playing are tried again when you pause, and 24/7 posters are no longer remembered wrong after a failed lookup (bArKEr).
+- On Demand (bArKEr): Continue Watching opens titles watched from your provider, an update that stops part-way keeps your titles, and two crashes on title pages are fixed.
+- Home shows Continue Watching without any add-ons installed (bArKEr).
+- NuTube (bArKEr): Back, Try again, Previous and Next work properly, louder volume choices are really louder, and a refused video waits longer for a working link. Automatic subtitles now start switched off, and only the newest 500 videos keep their place.
+- Music (bArKEr): fixes for a crash, wrong songs, playlists over 100 songs, autoplay and Radio, and all Now playing buttons fit at big sizes. NuTube and Music settings are translated.
+- Signing out keeps your Downloads list (bArKEr).

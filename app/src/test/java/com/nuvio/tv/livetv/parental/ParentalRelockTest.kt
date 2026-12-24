@@ -17,17 +17,19 @@ class ParentalRelockTest {
         ParentalControls.unlock("one::Kept", "0000", pin)
         ParentalControls.unlockAdult("0000", pin)
         ParentalControls.unlockLogins("0000", pin)
+        ParentalControls.unlockRecordings("0000", pin)
     }
 
     private fun groupLocked() = ParentalControls.isLocked("one::Kept", "Kept", pin, setOf("one::Kept"))
 
-    @Test fun `locking everything again closes groups, adult titles and logins`() {
+    @Test fun `locking everything again closes groups, adult titles, logins and recordings`() {
         openEverything()
         assertFalse(groupLocked())
         ParentalControls.relockAll()
         assertTrue(groupLocked())
         assertTrue(ParentalControls.adultLocked(pin))
         assertTrue(ParentalControls.loginsLocked(pin.copy(lockLogins = true)))
+        assertFalse(ParentalControls.recordingsUnlocked.value)
     }
 
     @Test fun `one group can be locked again`() {

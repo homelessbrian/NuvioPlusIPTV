@@ -75,6 +75,7 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | Button | Guide tab |
 |---|---|
 | **Back** on a show that isn't on now (later, earlier or another day) | Back to what's on now on the same channel and the guide returns to its normal start, dropping the earlier hours that holding ◀ loaded (another day: back to today first) |
+| **OK** on the show that's on now, while a past show plays in the preview | Goes to live on that channel |
 | **Browse by channel name** on (Settings › Live TV) | **▲ / ▼** move between channel names · **▶** goes to the show on now · **◀** (tap) or **Back** from the shows goes back to the name · **OK** on a name plays the channel · Hold **OK** on a name: channel options |
 | **◀** (tap) on the show that's on now (on any channel), on the first show of a row, or **Back** on a show that's on now | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in. A tap never goes back into earlier shows |
 | **▲ / ▼** in the group list | One group at a time; the guide shows each group as you pass it (an empty group, such as an empty Favorites, only shows when you press **OK** on it). **▲** from the first group reaches **Search** (above the groups, level with the times) |
@@ -286,6 +287,7 @@ When changing channel order, the remote skips unavailable arrows. Moving a row t
 | **Back** in an **All Events** game row | Open the side menu directly |
 | **◀** on the day row | Back into the past 7 days (the row opens on Today, and the day you are on stays in the middle) |
 | **Back** in full screen (a game, league channel, highlight or replay started from Sports) | Back to Sports, where you started it (Stop also stops it) |
+| **Back** while Game Autoplay looks for a channel | Stops looking |
 | **Back** elsewhere on a Sports page | Like Home: first back to the start of the row you're in (in My Sports, the game on now or next), then the side menu, then Home (a game's page, the Follow page and menus close first; a game opened from the Calendar goes back there) |
 
 ### Pick Your Teams and Edit League List with the Modern Interface
@@ -316,6 +318,7 @@ The page opens as a sheet on the right; the page behind stays where it was.
 | **◀ / ▶** on the tabs | Moving onto a tab shows it: **Channels** (**Replays** once the game is over), **Overview**, **Form**, **Table**, **Info**, and **Players** / **Win Chance** when the game has them |
 | **▼** from the tabs | Into the tab · **▲ / ▼** go through it |
 | **OK** on **Sort · Recheck** | **Channel order**, **Recheck** the channels, and other regions' channels when a region is set |
+| **OK** on **All / IPTV / Add-ons** (above the channels, when the game has both kinds) | Lists every channel, only those from your playlists, or only those from your add-ons |
 | **OK** on **Line-ups** (Overview) | Shows or hides the line-ups |
 | **OK** on **Full table** (Table) | The whole table, with both teams shaded |
 | **OK** on a replay, highlight or your recording | Plays it full screen |
@@ -349,6 +352,7 @@ With the Modern Interface every show is a picture card. **Week** and **Agenda** 
 | **OK** | Play (or resume) |
 | **Long-press OK** | The menu, without playing first: play from the beginning, stop recording, **Information**, **Fix Match**, delete |
 | **Gear** in the header | Recordings settings · **Back** returns |
+| **OK** on **Locked** (above the list, when parental controls hold recordings back) | Asks for the PIN, then shows them |
 
 With the Modern Interface the Recorded tab is a list of shows on the left and the episodes of the highlighted show on the right: **▶** or **OK** on a show moves across to its episodes, **◀** comes back to the show, **OK** on an episode plays it, and **long-press OK** on a show opens its full page (play next, mark all watched, move, delete all). While something is recording, **▲** from the top of the list goes to the Recording now strip's **Watch** / **Stop**, and **▲** from there to the tabs. The header's "Recording settings" button and everything else work as above.
 
@@ -389,6 +393,8 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
 | Hold **OK** on a Music song anywhere (Home and Explore cards, search, albums, playlists, Library, Local, Now playing's Up next) | Its menu: **Play**, **Download** (or Cancel / Retry / Remove download), **Save songs to** |
 | Hold **OK** on a Music album or playlist (Home, Explore, Search, Library) | Its menu: **Open**, **Download all** (Library also has **Play**). Artists have no menu |
+| **▲ / ▼** on Music's Now playing buttons (two rows at big interface sizes) | Between the rows · **▼** from the last row goes to the time bar |
+| Media keys while a music video is open | Control the video, not the song's audio |
 | Music **Library** tab | Chips **Playlists · Songs · Albums · Artists** (OK again shows everything), then sort, grid/list and **+** new playlist. **Liked songs** and **History** open one song list (Play, Shuffle, Download all, Search, Sort, and All / YouTube Music / This TV / Downloaded); **Back** returns. **Downloaded** opens the Local tab |
 | Downloads page **Music** tab | Albums on the left; **OK** moves onto its songs. **OK** on a saved song plays the album from it, **OK** on a grey song downloads it, hold **OK**: the song's menu. **Left** goes back to the albums |
 | Music **Local** tab | **Downloaded** comes first: an album's downloaded songs sit under one album line (**OK** opens or closes it), songs on their own as rows. The highlighted album or song shows on the right with **Play**, **Move To** and **Remove download**. Music found on this TV and USB drives follows below |

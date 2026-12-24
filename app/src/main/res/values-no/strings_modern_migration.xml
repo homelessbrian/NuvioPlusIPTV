@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s løsnet</string>
     <string name="mui_league_pinned">%1$s festet</string>
     <string name="mui_league_removed">%1$s fjernet</string>
+    <string name="mui_in_the_bar">I linjen</string>
+    <string name="mui_not_in_the_bar">Ikke i linjen</string>
+    <string name="mui_no_table_for">Ingen tabell for %1$s</string>
+    <string name="mui_next_event">Neste arrangement</string>
+    <string name="mui_official_trailer">Offisiell trailer</string>
+    <string name="mui_all_sport_leagues">Alle ligaer: %1$s</string>
+    <string name="mui_top_leagues">Toppligaer</string>
+    <string name="mui_international_cups">Internasjonale og kontinentale cuper</string>
+    <string name="mui_club_cups">Klubbcuper</string>
+    <string name="mui_national_tournaments">Landslagsturneringer</string>
+    <string name="mui_top_domestic">Beste nasjonale ligaer og cuper</string>
+    <string name="mui_womens_football">Kvinnefotball</string>
+    <string name="mui_show_all_competitions">Vis alle turneringer</string>
+    <string name="mui_hide_all_competitions">Skjul alle turneringer</string>
+    <string name="mui_mens_competitions">Herreturneringer</string>
+    <string name="mui_womens_competitions">Kvinneturneringer</string>
+    <string name="mui_all_mens_competitions">Alle herreturneringer</string>
+    <string name="mui_all_womens_competitions">Alle kvinneturneringer</string>
 </resources>

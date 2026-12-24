@@ -77,6 +77,7 @@ object ParentalControls {
         _unlocked.value = emptySet()
         _adultUnlocked.value = false
         _loginsUnlocked.value = false
+        _recordingsUnlocked.value = false
     }
 
     /** [relockAll] each time [keys] changes (the profile, the PIN), but not for its first value. */

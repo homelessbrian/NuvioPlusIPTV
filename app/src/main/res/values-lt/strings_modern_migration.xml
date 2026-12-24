@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s atsegta</string>
     <string name="mui_league_pinned">%1$s prisegta</string>
     <string name="mui_league_removed">%1$s pašalinta</string>
+    <string name="mui_in_the_bar">Juostoje</string>
+    <string name="mui_not_in_the_bar">Ne juostoje</string>
+    <string name="mui_no_table_for">Nėra lentelės: %1$s</string>
+    <string name="mui_next_event">Kitas renginys</string>
+    <string name="mui_official_trailer">Oficialus anonsas</string>
+    <string name="mui_all_sport_leagues">Visos lygos: %1$s</string>
+    <string name="mui_top_leagues">Geriausios lygos</string>
+    <string name="mui_international_cups">Tarptautinės ir žemynų taurės</string>
+    <string name="mui_club_cups">Klubų taurės</string>
+    <string name="mui_national_tournaments">Rinktinių turnyrai</string>
+    <string name="mui_top_domestic">Geriausios nacionalinės lygos ir taurės</string>
+    <string name="mui_womens_football">Moterų futbolas</string>
+    <string name="mui_show_all_competitions">Rodyti visas varžybas</string>
+    <string name="mui_hide_all_competitions">Slėpti visas varžybas</string>
+    <string name="mui_mens_competitions">Vyrų varžybos</string>
+    <string name="mui_womens_competitions">Moterų varžybos</string>
+    <string name="mui_all_mens_competitions">Visos vyrų varžybos</string>
+    <string name="mui_all_womens_competitions">Visos moterų varžybos</string>
 </resources>
