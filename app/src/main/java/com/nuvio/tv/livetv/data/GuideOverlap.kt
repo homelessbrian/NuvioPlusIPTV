@@ -6,26 +6,37 @@ import kotlin.concurrent.withLock
 
 /** Doing two parts of a guide update at once, when the device has room for it. */
 internal object GuideOverlap {
+    /** Free memory Android must have above the level it calls low. */
     const val MIN_FREE_BYTES = 384L * 1024 * 1024
+    /**
+     * Free room under the app's own memory limit: more than twice the highest heap use measured
+     * over a whole update of three guides of 330,000 listings (86 MB).
+     */
+    const val MIN_FREE_HEAP_BYTES = 192L * 1024 * 1024
+    /** A 1 GB box reports under this, a 2 GB one over it. */
+    const val MIN_TOTAL_BYTES = 1536L * 1024 * 1024
     const val MAX_WAITING_SHOWS = 4_000
     private const val MIN_CORES = 4
 
     /**
-     * Whether a second task may start now. [availableBytes] and [thresholdBytes] are Android's
-     * free memory and the level at which it calls itself low.
+     * Whether a second task may start now, going by the room there really is: a box with a small
+     * app limit but plenty free (384 MB limit, 4 GB fitted) has it. [availableBytes] and
+     * [thresholdBytes] are Android's free memory and the level at which it calls itself low.
      */
     fun hasRoom(
-        lowRamTier: Boolean,
+        lowRamDevice: Boolean,
         lowMemory: Boolean,
+        totalBytes: Long,
         availableBytes: Long,
         thresholdBytes: Long,
         heapUsedBytes: Long,
         heapMaxBytes: Long,
         playing: Boolean,
         cores: Int,
-    ): Boolean = !lowRamTier && !lowMemory && !playing && cores >= MIN_CORES &&
+    ): Boolean = !lowRamDevice && !lowMemory && !playing && cores >= MIN_CORES &&
+        totalBytes >= MIN_TOTAL_BYTES &&
         availableBytes - thresholdBytes >= MIN_FREE_BYTES &&
-        heapUsedBytes < heapMaxBytes / 5 * 3
+        heapMaxBytes - heapUsedBytes >= MIN_FREE_HEAP_BYTES
 
     /** How long each side worked, for the report. */
     class Timing(val readMs: Long, val storeMs: Long, val totalMs: Long)

@@ -13,19 +13,29 @@ class GuideOverlapTest {
     private val mb = 1024L * 1024
 
     private fun room(
-        lowRamTier: Boolean = false, lowMemory: Boolean = false, available: Long = 900 * mb,
-        heapUsed: Long = 100 * mb, playing: Boolean = false, cores: Int = 4,
-    ) = GuideOverlap.hasRoom(lowRamTier, lowMemory, available, 200 * mb, heapUsed, 500 * mb, playing, cores)
+        lowRamDevice: Boolean = false, lowMemory: Boolean = false, total: Long = 3800 * mb, available: Long = 1200 * mb,
+        heapUsed: Long = 40 * mb, heapMax: Long = 512 * mb, playing: Boolean = false, cores: Int = 4,
+    ) = GuideOverlap.hasRoom(lowRamDevice, lowMemory, total, available, 200 * mb, heapUsed, heapMax, playing, cores)
 
     private fun shows(n: Int) = List(n) { EpgProgram(startMs = it.toLong(), stopMs = it + 1L, title = "Show $it") }
 
-    @Test fun `a roomy idle device may overlap`() = assertTrue(room())
+    @Test fun `a box with a 384 MB app limit and plenty free may overlap`() =
+        assertTrue(room(heapMax = 384 * mb, cores = 8))
+
+    @Test fun `a 2 GB box with a 512 MB app limit may overlap`() =
+        assertTrue(room(total = 1900 * mb, available = 900 * mb, heapUsed = 29 * mb))
+
+    @Test fun `a 1 GB box keeps one at a time even when it looks free`() {
+        assertFalse(room(total = 950 * mb, available = 700 * mb, heapMax = 512 * mb))
+        assertFalse(room(total = 950 * mb, available = 400 * mb, heapMax = 256 * mb))
+    }
 
     @Test fun `anything short of room keeps one at a time`() {
-        assertFalse(room(lowRamTier = true))
+        assertFalse(room(lowRamDevice = true))
         assertFalse(room(lowMemory = true))
         assertFalse(room(available = 583 * mb))
-        assertFalse(room(heapUsed = 300 * mb))
+        assertFalse(room(heapUsed = 193 * mb, heapMax = 384 * mb))
+        assertFalse(room(heapMax = 192 * mb))
         assertFalse(room(playing = true))
         assertFalse(room(cores = 2))
     }

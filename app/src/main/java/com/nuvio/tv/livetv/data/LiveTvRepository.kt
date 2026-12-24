@@ -3095,8 +3095,9 @@ class LiveTvRepository @Inject constructor(
         val ram = android.app.ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
         val heap = Runtime.getRuntime()
         GuideOverlap.hasRoom(
-            lowRamTier = com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier || manager.isLowRamDevice,
+            lowRamDevice = manager.isLowRamDevice,
             lowMemory = ram.lowMemory,
+            totalBytes = ram.totalMem,
             availableBytes = ram.availMem,
             thresholdBytes = ram.threshold,
             heapUsedBytes = heap.totalMemory() - heap.freeMemory(),
