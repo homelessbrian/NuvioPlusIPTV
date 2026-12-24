@@ -4007,18 +4007,19 @@ class LiveTvRepository @Inject constructor(
                     // Already read while the guide before it was stored: the same calls, from that.
                     early?.replay(keepUnlisted, store, selectLater, selectChannels)
                         ?: openMaybeGzip(file, showProgress).use { input ->
-                    XmltvParser.parse(
-                        // The hours kept, in the file's own times: its shows are moved by the
-                        // guide's time shift only after this.
-                        input, windowStart - target.shiftMs, windowEnd - target.shiftMs,
-                        keepUnlisted = keepUnlisted,
-                        // Each channel's shows go to the database as soon as they're read, with
-                        // this guide's own time shift applied as they're stored.
-                        onPrograms = store,
-                        selectLater = selectLater,
-                        selectChannels = selectChannels
-                    )
-                } }, { xid, list ->
+                            XmltvParser.parse(
+                                // The hours kept, in the file's own times: its shows are moved by the
+                                // guide's time shift only after this.
+                                input, windowStart - target.shiftMs, windowEnd - target.shiftMs,
+                                keepUnlisted = keepUnlisted,
+                                // Each channel's shows go to the database as soon as they're read, with
+                                // this guide's own time shift applied as they're stored.
+                                onPrograms = store,
+                                selectLater = selectLater,
+                                selectChannels = selectChannels
+                            )
+                        }
+                }, { xid, list ->
                     // The staging writer owns this thread. Yield a short timeslice without
                     // suspending its transaction or delaying playback/visible guide reads.
                     if (paceParser && ++batches % 64 == 0 && !manualQueued.value && BackgroundWork.remoteInputActive()) {
