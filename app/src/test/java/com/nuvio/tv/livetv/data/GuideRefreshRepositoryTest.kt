@@ -114,8 +114,10 @@ class GuideRefreshRepositoryTest {
         every { prefs.userState } returns MutableStateFlow(LiveUserState(epgOverrides = mapOf(key to EpgAssignment("other", "c3"))))
         update(GuideRefreshRequest(forceEpg = true))
         assertEquals("Other listing", database.nowNext(fixtureNow).getValue(key).first().title)
+        assertFalse(repository.guideIsGone("other"))
         guides = guides.filter { it.id != "other" }
         update(GuideRefreshRequest(download = false, rebuildChannels = true, quiet = true))
+        assertTrue(repository.guideIsGone("other"))
         assertEquals(40, database.nowNext(fixtureNow).size)
         assertEquals(title, database.nowNext(fixtureNow).getValue(key).first().title)
     }

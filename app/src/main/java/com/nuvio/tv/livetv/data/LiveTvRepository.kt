@@ -3091,6 +3091,10 @@ class LiveTvRepository @Inject constructor(
 
     /** Each guide file's time shift (ms), and each playlist's built-in guide shift, as last collected. */
     @Volatile private var targetShifts: Map<String, Long> = emptyMap()
+    @Volatile private var targetsCollected = false
+
+    /** A guide that was deleted or switched off: a channel given it is matched automatically. */
+    fun guideIsGone(sourceId: String): Boolean = targetsCollected && sourceId !in targetShifts
     @Volatile private var playlistGuideShifts: Map<String, Long> = emptyMap()
 
     /**
@@ -3187,6 +3191,7 @@ class LiveTvRepository @Inject constructor(
         val everyone = live.mapTo(HashSet()) { it.id }
         guideUsers = users.filter { (id, set) -> set != everyone && targets.any { it.fileId == id } }
         targetShifts = targets.associate { it.fileId to it.shiftMs }
+        targetsCollected = true
         playlistGuideShifts = allPlaylists.associate { it.id to it.guideShiftMinutes * 60_000L }
         return targets
     }

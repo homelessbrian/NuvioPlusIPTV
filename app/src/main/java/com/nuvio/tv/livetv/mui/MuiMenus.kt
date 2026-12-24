@@ -715,7 +715,7 @@ private fun MuiEpgPicker(vm: LiveTvViewModel, opened: LiveChannel, channels: Lis
     val user by vm.userState.collectAsState()
     val autoMatches by vm.epgAutoMatches.collectAsState()
     val baseKey = com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channel.key)
-    val current = user.epgOverrides[channel.key] ?: user.epgOverrides[baseKey]
+    val current = vm.pickedEpg(channel.key, user)
     val automatic = autoMatches[channel.key] ?: autoMatches[baseKey]
     var query by remember { mutableStateOf("") }
     var sourceFilter by remember { mutableStateOf<String?>(null) }

@@ -1675,6 +1675,11 @@ class LiveTvViewModel @Inject constructor(
 
     /** Assign EPG: make sure the full guide-channel lists are loaded (the saved guide skips them). */
     fun ensureEpgDetails() = repository.ensureEpgDetails()
+    /** The guide channel you picked, unless its guide is gone: the channel uses its automatic match then. */
+    internal fun pickedEpg(channelKey: String, user: LiveUserState): com.nuvio.tv.livetv.model.EpgAssignment? =
+        (user.epgOverrides[channelKey] ?: user.epgOverrides[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey)])
+            ?.takeUnless { !it.isNone && repository.guideIsGone(it.sourceId) }
+
     val epgAutoMatches: StateFlow<Map<String, com.nuvio.tv.livetv.model.EpgAssignment>> = repository.autoMatches
 
     /** Assign EPG changes waiting to be applied (all at once, when the panel closes). */

@@ -2421,8 +2421,7 @@ private fun LiveTvGuideScreenBody(
                 channel = ch,
                 sources = chSources,
                 // This spot's own guide when it has one, otherwise the original's.
-                current = user.epgOverrides[ch.key]
-                    ?: user.epgOverrides[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)],
+                current = viewModel.pickedEpg(ch.key, user),
                 automatic = epgAutoMatches[ch.key]
                     ?: epgAutoMatches[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)],
                 loading = status.loading || epgListsLoading,
