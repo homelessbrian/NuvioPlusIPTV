@@ -288,6 +288,13 @@ internal fun MuiLiveTvScreen(
     // when you zapped to another channel in full screen does the list move to the one you are watching.
     var fullEnteredOn by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(full) { if (full) fullEnteredOn = pb.channelKey }
+    // Opening Live TV itself, not passing through to full screen (Home, Sports, Multiview) or coming back from it:
+    // only then does "Open Live TV On" (Favorites / Default group) pick the group.
+    val openedForFull = remember {
+        LiveTvFullscreen.pending || com.nuvio.tv.livetv.sports.SportsWatchLaunch.singleHandoff.value != null
+    }
+    var wasFull by remember { mutableStateOf(false) }
+    LaunchedEffect(full) { if (full) wasFull = true }
     // Only when the list had been shown before: arriving straight in full screen (from Sports or Multiview)
     // there is no earlier position, so the list opens on the channel's own category.
     val screenScope = rememberCoroutineScope()
@@ -595,6 +602,7 @@ internal fun MuiLiveTvScreen(
                     channelState = channelState, groupState = groupState, reserveNavPill = reserveNavPill,
                     keepPosition = keepListPosition,
                     fromMenu = fullEnteredOn == null,
+                    opening = !openedForFull && !wasFull,
                     focusKey = focusKey, onFocusKeyUsed = { focusKey = null },
                     jumpGroup = jumpGroup, onJumpUsed = { jumpGroup = null },
                     groupFocusTick = groupFocusTick,
@@ -634,7 +642,7 @@ internal fun MuiLiveTvScreen(
                     guideJumpKey = guideJumpKey, onGuideJumpUsed = { guideJumpKey = null },
                     onPlaylistMenu = { playlistMenu = it },
                     onWatchArchive = ::enterFullscreen,
-                    onMounted = { focusKey = origin?.row ?: playing?.key; groupFocusTick++ },
+                    onMounted = { onPlaying -> focusKey = if (onPlaying) origin?.row ?: playing?.key else null; groupFocusTick++ },
                     onPreviewRect = { previewRect = it },
                 )
             }
@@ -879,6 +887,8 @@ private fun MuiBrowse(
     /** Coming back from full screen on the same channel: do not move the lists. */
     keepPosition: Boolean = false,
     fromMenu: Boolean,
+    /** Live TV was just opened: "Open Live TV On" picks the group. */
+    opening: Boolean,
     focusKey: String?,
     onFocusKeyUsed: () -> Unit,
     jumpGroup: String?,
@@ -912,7 +922,8 @@ private fun MuiBrowse(
     onChannelMenu: (LiveChannel) -> Unit,
     onWatch: (LiveChannel) -> Unit,
     onWatchArchive: () -> Unit,
-    onMounted: () -> Unit,
+    /** The page is ready for the highlight: on the playing channel (true), or on the group when that channel isn't in it. */
+    onMounted: (onPlaying: Boolean) -> Unit,
     onPreviewRect: (Rect?) -> Unit,
 ) {
     val channelReq = remember { FocusRequester() }
@@ -998,11 +1009,38 @@ private fun MuiBrowse(
     var arrivalKnown by remember { mutableStateOf(playing == null || keepPosition) }
     var arrival by remember { mutableStateOf(playing != null && !keepPosition) }
     var groupCentered by remember { mutableStateOf(keepPosition) }
+    // Opened on Favorites / the default group while a channel from another group plays: the highlight goes on the group.
+    var openedElsewhere by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
+        if (opening && !keepPosition) {
+            // Nothing to show yet (the app just started): the remote gets its place now, the group follows.
+            val early = playing == null && ui.groups.size <= 1
+            if (early) onMounted(true)
+            // Favorites or Default group: Live TV starts there every time it's opened (as in the classic guide),
+            // not on the group from earlier or the playing channel's group.
+            if (!vm.opensOnLastGroup()) {
+                val group = vm.openingGroup()
+                if (group != null) {
+                    arrivalGroup = group
+                    if (vm.uiState.value.selectedGroupId != group) groupCentered = false
+                    vm.selectGroup(group)
+                    // Until its channels are on screen, so the highlight doesn't land on the group before.
+                    kotlinx.coroutines.withTimeoutOrNull(2_000L) { vm.uiState.first { it.selectedGroupId == group } }
+                    withFrameNanos { }
+                    withFrameNanos { }
+                }
+                arrivalKnown = true
+                val onPlaying = playing == null || vm.uiState.value.channels.any { it.key == guidePlayingKey }
+                if (!onPlaying) { arrival = false; openedElsewhere = true }
+                if (!early) onMounted(onPlaying)
+                return@LaunchedEffect
+            }
+            if (early) return@LaunchedEffect
+        }
         arrivalGroup = if (keepPosition) null else playing?.let { vm.groupToShow(it, fromMenu) }
         arrivalKnown = true
         arrivalGroup?.let { vm.selectGroup(it) }
-        onMounted()
+        onMounted(true)
     }
     LaunchedEffect(ui.selectedGroupId, rows.size, arrivalKnown) {
         if (groupCentered || !arrivalKnown) return@LaunchedEffect
@@ -1051,7 +1089,7 @@ private fun MuiBrowse(
         onFocusRestored()
     }
     LaunchedEffect(groupFocusTick) {
-        if (groupFocusTick > 0 && playing == null) {
+        if (groupFocusTick > 0 && (playing == null || openedElsewhere)) {
             if (tab == 1) {
                 // The category list is not mounted in Guide. While its first rows load,
                 // let the remote land on Guide without taking focus back when data arrives.

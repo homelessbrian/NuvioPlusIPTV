@@ -1046,6 +1046,30 @@ class LiveTvViewModel @Inject constructor(
             ui.groups.any { it.id == ChannelGroup.FAVORITES && it.count > 0 }
         ) ChannelGroup.FAVORITES else ui.defaultGroupId
 
+    /** Whether "Open Live TV On" is Last group, once the saved settings have been read. */
+    suspend fun opensOnLastGroup(): Boolean {
+        val saved = prefs.currentSettings().openGroup
+        // [openingGroupId] reads the settings held here, which can be a moment behind the saved ones.
+        withTimeoutOrNull(2_000) { settings.first { it.openGroup == saved } }
+        return saved == OpenGroup.LAST
+    }
+
+    /**
+     * The group to open Live TV on with "Open Live TV On" set to Favorites or Default group, once the groups are in.
+     * Null when they never came, or another group was picked while they loaded (that choice stays).
+     */
+    suspend fun openingGroup(): String? {
+        val profile = activeProfileId.value
+        val requested = session.currentGroupId.value
+        val ui = awaitGroups() ?: return null
+        if (profile != activeProfileId.value) return null
+        val current = session.currentGroupId.value
+        // Right after the app starts, Favorites is filled in here by the restore above: not a choice someone made.
+        val restored = requested == null && current == ChannelGroup.FAVORITES
+        if (current != requested && !restored) return null
+        return openingGroupId(ui)
+    }
+
     /** The group list, once it has loaded (for opening Live TV on the groups). */
     suspend fun awaitGroups(): LiveTvUiState? =
         withTimeoutOrNull(10_000) { uiState.first { it.groups.size > 1 } }
