@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -767,6 +768,21 @@ private class AboveAnchor(private val anchor: androidx.compose.ui.geometry.Rect,
     }
 }
 
+/**
+ * True from the moment another channel is picked until its first picture. The same channel starting
+ * again (a reconnect, back to live) isn't a change: its last picture stays up meanwhile.
+ */
+@Composable
+internal fun rememberChannelChanging(playback: com.nuvio.tv.livetv.player.LiveTvPlaybackController): Boolean {
+    val state by playback.state.collectAsStateWithLifecycle()
+    // The channel whose picture was on screen last.
+    var pictureOf by remember(playback) { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.channelKey, state.hasRenderedVideoFrame) {
+        if (state.hasRenderedVideoFrame) pictureOf = state.channelKey
+    }
+    return state.channelKey != null && !state.hasRenderedVideoFrame && state.channelKey != pictureOf
+}
+
 @Composable
 internal fun LivePlayerSurface(
     player: Player?,
@@ -782,8 +798,8 @@ internal fun LivePlayerSurface(
     pictureShape: com.nuvio.tv.livetv.player.PictureShape = com.nuvio.tv.livetv.player.PictureShape.AUTO,
     /** Rounded corners for the picture (the redesigned mini player); 0 keeps square corners. */
     cornerRadiusPx: Float = 0f,
-    /** Goes to black when the channel changes, instead of keeping its last picture until the new one starts. */
-    blackWhileChanging: Boolean = false
+    /** Another channel is starting ([rememberChannelChanging]): black, not the last channel's picture. */
+    channelChanging: Boolean = false
 ) {
     val layout = if (useSurfaceView) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
     var viewRef by remember { mutableStateOf<PlayerView?>(null) }
@@ -798,7 +814,7 @@ internal fun LivePlayerSurface(
             (LayoutInflater.from(ctx).inflate(layout, null) as LiveTvPlayerView).also { viewRef = it }
         },
         update = { view ->
-            view.setKeepContentOnPlayerReset(!blackWhileChanging)
+            view.setKeepContentOnPlayerReset(!channelChanging)
             if (view.player !== player) {
                 (view.videoSurfaceView as? android.view.SurfaceView)?.let { sv ->
                     view.player?.let { com.nuvio.tv.livetv.player.LivePictureCheck.detach(it, sv) }

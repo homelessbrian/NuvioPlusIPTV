@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Černá obrazovka při přepínání kanálů</string>
-    <string name="iptv_settings_black_while_changing_hint">Obrazovka zčerná, místo aby zůstal obraz předchozího kanálu, dokud nezačne nový</string>
     <string name="dls_show_button">Zobrazit tlačítko Stáhnout</string>
     <string name="dls_show_button_hint">Na stránce filmu. Vypněte, aby nikdo nespustil stahování omylem</string>
 </resources>

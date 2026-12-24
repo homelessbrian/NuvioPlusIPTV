@@ -127,6 +127,7 @@ import com.nuvio.tv.livetv.ui.aspectModeOf
 import com.nuvio.tv.livetv.ui.BarPart
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.livetv.ui.guideBackdrop
+import com.nuvio.tv.livetv.ui.rememberChannelChanging
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -686,7 +687,7 @@ internal fun MuiLiveTvScreen(
             androidx.compose.runtime.key(full && archiveSurface) { LivePlayerSurface(
                 player = vm.playback.player,
                 subtitleAppearance = settings.subtitleAppearance,
-                blackWhileChanging = settings.blackWhileChanging,
+                channelChanging = rememberChannelChanging(vm.playback),
                 useSurfaceView = true,
                 modifier = videoModifier,
                 // The mini player has rounded corners like the panel around it; full screen is square.

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">चैनल बदलते समय काली स्क्रीन</string>
-    <string name="iptv_settings_black_while_changing_hint">नया चैनल शुरू होने तक पिछले चैनल की तस्वीर रोके रखने के बजाय स्क्रीन काली हो जाती है</string>
     <string name="dls_show_button">डाउनलोड बटन दिखाएँ</string>
     <string name="dls_show_button_hint">फ़िल्म के पेज पर। इसे बंद करें ताकि कोई गलती से डाउनलोड शुरू न करे</string>
 </resources>

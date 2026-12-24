@@ -310,6 +310,8 @@ class SportsViewModel @Inject constructor(
         windowSelection.value = SportsWindow(key, SportsLaunch.pickedGame(key))
     }
 
+    /** The shared Live TV player, for the video window (what it shows between channels). */
+    internal val windowPlayback: LiveTvPlaybackController get() = playback
     /** The channel playing now (null: nothing), for the PLAYING tags and the window. */
     val playingKey: StateFlow<String?> = playback.state
         .map { if (it.catchupTitle == null) it.channelKey else null }

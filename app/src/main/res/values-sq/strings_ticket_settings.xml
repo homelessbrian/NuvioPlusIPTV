@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Ekran i zi gjatë ndërrimit të kanalit</string>
-    <string name="iptv_settings_black_while_changing_hint">Ekrani bëhet i zi në vend që të mbajë pamjen e kanalit të mëparshëm derisa të nisë i riu</string>
     <string name="dls_show_button">Shfaq butonin Shkarko</string>
     <string name="dls_show_button_hint">Në faqen e një filmi. Çaktivizoje që askush të mos nisë një shkarkim pa dashje</string>
 </resources>

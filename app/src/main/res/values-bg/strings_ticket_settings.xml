@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Черен екран при смяна на канал</string>
-    <string name="iptv_settings_black_while_changing_hint">Екранът става черен, вместо да остане картината от предишния канал, докато започне новият</string>
     <string name="dls_show_button">Показване на бутона Изтегли</string>
     <string name="dls_show_button_hint">На страницата на филм. Изключете го, за да не започне някой изтегляне по погрешка</string>
 </resources>

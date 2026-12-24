@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Svart skärm vid kanalbyte</string>
-    <string name="iptv_settings_black_while_changing_hint">Skärmen blir svart i stället för att behålla bilden från förra kanalen tills den nya startar</string>
     <string name="dls_show_button">Visa knappen Ladda ned</string>
     <string name="dls_show_button_hint">På en films sida. Stäng av så att ingen startar en nedladdning av misstag</string>
 </resources>

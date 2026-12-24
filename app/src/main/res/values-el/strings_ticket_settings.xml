@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Μαύρη οθόνη κατά την αλλαγή καναλιού</string>
-    <string name="iptv_settings_black_while_changing_hint">Η οθόνη μαυρίζει αντί να μένει η εικόνα του προηγούμενου καναλιού μέχρι να ξεκινήσει το νέο</string>
     <string name="dls_show_button">Εμφάνιση κουμπιού Λήψη</string>
     <string name="dls_show_button_hint">Στη σελίδα μιας ταινίας. Απενεργοποιήστε το για να μην ξεκινά κανείς λήψη κατά λάθος</string>
 </resources>

@@ -126,7 +126,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Home's Live TV rows have a switch to hide channel numbers (the row's own options).
 - The Live TV play bar's Pause button can be switched off (More › Play bar layout › Play or pause). It still shows when the channel is paused or behind live.
 - Settings › Downloads has a switch to hide the Download button on movie pages.
-- New Black Screen While Changing Channels switch, in Live TV › Playback under Reverse Channel Up / Down (off by default).
+- Changing Live TV channels now goes to black until the new channel starts, instead of holding the old channel's picture. A channel that reconnects still holds its picture.
 - Sharing, webhooks, Home live preview and the newest Live TV settings are now translated into every language.
 - Music is now translated into every language.
 - NuTube is now translated into every language.

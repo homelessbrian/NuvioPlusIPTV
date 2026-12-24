@@ -447,7 +447,8 @@ fun LiveTvSearchPreview(results: LiveTvSearchResults, modifier: Modifier = Modif
             subtitleAppearance = settings.subtitleAppearance,
             modifier = Modifier.fillMaxSize(),
             useSurfaceView = false,
-            onAttached = { vm.playback.onSurfaceAttached() }
+            onAttached = { vm.playback.onSurfaceAttached() },
+            channelChanging = rememberChannelChanging(vm.playback)
         )
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f)))
         playback.error?.let {

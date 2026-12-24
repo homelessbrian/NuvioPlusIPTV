@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Schwarzer Bildschirm beim Umschalten</string>
-    <string name="iptv_settings_black_while_changing_hint">Das Bild wird schwarz, statt das letzte Bild des vorherigen Senders zu zeigen, bis der neue startet</string>
     <string name="dls_show_button">Download-Schaltfläche anzeigen</string>
     <string name="dls_show_button_hint">Auf der Seite eines Films. Ausschalten, damit niemand versehentlich einen Download startet</string>
 </resources>

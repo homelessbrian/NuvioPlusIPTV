@@ -1335,7 +1335,7 @@ fun LiveTvPlayerScreen(
         if (!embedded) LivePlayerSurface(
             player = viewModel.playback.player,
             subtitleAppearance = settings.subtitleAppearance,
-            blackWhileChanging = settings.blackWhileChanging,
+            channelChanging = rememberChannelChanging(viewModel.playback),
             modifier = Modifier.fillMaxSize(),
             useSurfaceView = true,
             onAttached = { viewModel.playback.onSurfaceAttached() },

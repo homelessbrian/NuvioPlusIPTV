@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Pantalla en negro al cambiar de canal</string>
-    <string name="iptv_settings_black_while_changing_hint">Pasa a negro en lugar de mantener la imagen del canal anterior hasta que empiece el nuevo</string>
     <string name="dls_show_button">Mostrar el botón Descargar</string>
     <string name="dls_show_button_hint">En la página de una película. Desactívalo para que nadie inicie una descarga por accidente</string>
 </resources>

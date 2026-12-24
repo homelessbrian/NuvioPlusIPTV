@@ -291,6 +291,7 @@ internal fun MuiSportsVideo(vm: SportsViewModel, modifier: Modifier) {
     val radius = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toPx() }
     Box(modifier.clip(RoundedCornerShape(18.dp)).background(Color.Black)) {
         LivePlayerSurface(player = playerRef, subtitleAppearance = subtitleAppearance, useSurfaceView = true, modifier = Modifier.fillMaxSize(),
-            onAttached = { vm.onSurfaceAttached() }, cornerRadiusPx = radius)
+            onAttached = { vm.onSurfaceAttached() }, cornerRadiusPx = radius,
+            channelChanging = com.nuvio.tv.livetv.ui.rememberChannelChanging(vm.windowPlayback))
     }
 }

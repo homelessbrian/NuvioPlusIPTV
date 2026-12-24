@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Black Screen While Changing Channels</string>
-    <string name="iptv_settings_black_while_changing_hint">Goes to black instead of keeping the last channel\'s picture until the new one starts</string>
     <string name="dls_show_button">Show Download button</string>
     <string name="dls_show_button_hint">On a movie\'s page. Turn it off so nobody starts a download by accident</string>
 </resources>

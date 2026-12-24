@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">מסך שחור בזמן החלפת ערוץ</string>
-    <string name="iptv_settings_black_while_changing_hint">המסך נעשה שחור במקום להשאיר את התמונה של הערוץ הקודם עד שהחדש מתחיל</string>
     <string name="dls_show_button">הצגת לחצן ההורדה</string>
     <string name="dls_show_button_hint">בעמוד של סרט. כבו אותו כדי שאף אחד לא יתחיל הורדה בטעות</string>
 </resources>

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">شاشة سوداء أثناء تغيير القناة</string>
-    <string name="iptv_settings_black_while_changing_hint">تصبح الشاشة سوداء بدلاً من إبقاء صورة القناة السابقة حتى تبدأ القناة الجديدة</string>
     <string name="dls_show_button">إظهار زر التنزيل</string>
     <string name="dls_show_button_hint">في صفحة الفيلم. أوقفه حتى لا يبدأ أحد تنزيلاً عن طريق الخطأ</string>
 </resources>

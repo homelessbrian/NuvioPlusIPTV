@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Layar hitam saat ganti saluran</string>
-    <string name="iptv_settings_black_while_changing_hint">Layar menjadi hitam, bukan menahan gambar saluran sebelumnya sampai yang baru mulai</string>
     <string name="dls_show_button">Tampilkan tombol Unduh</string>
     <string name="dls_show_button_hint">Di halaman film. Matikan agar tidak ada yang mengunduh tanpa sengaja</string>
 </resources>

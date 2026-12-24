@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Tela preta ao trocar de canal</string>
-    <string name="iptv_settings_black_while_changing_hint">A tela fica preta em vez de manter a imagem do canal anterior até o novo começar</string>
     <string name="dls_show_button">Mostrar o botão Baixar</string>
     <string name="dls_show_button_hint">Na página de um filme. Desative para que ninguém inicie um download sem querer</string>
 </resources>

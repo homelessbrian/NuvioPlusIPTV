@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Schermo nero al cambio canale</string>
-    <string name="iptv_settings_black_while_changing_hint">Lo schermo diventa nero invece di tenere l\'immagine del canale precedente finché non parte il nuovo</string>
     <string name="dls_show_button">Mostra il pulsante Scarica</string>
     <string name="dls_show_button_hint">Nella pagina di un film. Disattivalo perché nessuno avvii un download per sbaglio</string>
 </resources>

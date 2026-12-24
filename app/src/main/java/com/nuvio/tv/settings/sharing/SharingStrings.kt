@@ -216,7 +216,6 @@ internal object SharingStrings {
         "live/show_favorites_group" to R.string.sharing_f_live_show_favorites_group,
         "live/show_group_counts" to R.string.sharing_f_live_show_group_counts,
         "live/group_icons" to R.string.sharing_f_live_group_icons,
-        "live/black_while_changing" to R.string.iptv_settings_black_while_changing,
         "live/open_live_tv_tab" to R.string.sharing_f_live_open_live_tv_tab,
         "live/show_import_progress" to R.string.sharing_f_live_show_import_progress,
         "live/show_in_search" to R.string.sharing_f_live_show_in_search,

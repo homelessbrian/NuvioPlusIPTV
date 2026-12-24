@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_settings_black_while_changing">Crni zaslon pri promjeni kanala</string>
-    <string name="iptv_settings_black_while_changing_hint">Zaslon postaje crn umjesto da slika prethodnog kanala ostane dok novi ne počne</string>
     <string name="dls_show_button">Prikaži gumb Preuzmi</string>
     <string name="dls_show_button_hint">Na stranici filma. Isključite da nitko slučajno ne pokrene preuzimanje</string>
 </resources>

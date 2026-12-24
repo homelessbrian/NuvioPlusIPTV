@@ -80,7 +80,7 @@ internal object SharingOrder {
             "phone_ondemand_artwork_source") +
         group(PLAY_BAR, "banner_seconds", "bar_hidden", "panel_row", "panel_row_last", "panel_row_lists", "panel_row_opens", "show_playlist_in_info") +
         group(SEARCH, "browse_by_channel_name", "search_order", "search_results_view", "search_start_guide", "search_start_ondemand", "search_everything_catalog", "search_preview", "show_in_search") +
-        group(START, "auto_play_last", "start_on_live_tv", "start_page", "open_group", "open_live_tv_tab", "zap_mode", "channel_surf", "reverse_zap", "black_while_changing",
+        group(START, "auto_play_last", "start_on_live_tv", "start_page", "open_group", "open_live_tv_tab", "zap_mode", "channel_surf", "reverse_zap",
             "fullscreen_on_select", "resume_in_preview") +
         group(HOME_SCREEN, "launcher_card_shape", "launcher_rows")
 

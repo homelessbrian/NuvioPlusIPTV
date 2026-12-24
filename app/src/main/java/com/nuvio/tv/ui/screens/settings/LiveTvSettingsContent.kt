@@ -1246,12 +1246,6 @@ internal fun LiveTvSettingsContent(
                         s.reverseZap,
                         { update { it.copy(reverseZap = !it.reverseZap) } }
                     )
-                    SettingsToggleRow(
-                        context.getString(R.string.iptv_settings_black_while_changing),
-                        context.getString(R.string.iptv_settings_black_while_changing_hint),
-                        s.blackWhileChanging,
-                        { update { it.copy(blackWhileChanging = !it.blackWhileChanging) } }
-                    )
                     SettingsActionRow(
                         title = context.getString(R.string.iptv_settings_quick_channels),
                         subtitle = context.getString(R.string.iptv_settings_shortcuts_under_the_play_bar_press_ok_while),
