@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">チャンネル切り替え中は黒い画面</string>
+    <string name="iptv_settings_black_while_changing_hint">新しいチャンネルが始まるまで前のチャンネルの映像を残さず、画面を黒くします</string>
+    <string name="dls_show_button">ダウンロードボタンを表示</string>
+    <string name="dls_show_button_hint">映画のページに表示します。オフにすると、誤ってダウンロードを始めるのを防げます</string>
+</resources>

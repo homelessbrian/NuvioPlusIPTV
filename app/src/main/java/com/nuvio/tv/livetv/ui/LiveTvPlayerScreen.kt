@@ -97,6 +97,7 @@ private enum class ChannelOverlay { NONE, RECENT_CHANNELS, BROWSER, SIMPLE_GUIDE
 private const val UP_NEXT_SECONDS = 10
 
 private const val DOUBLE_RIGHT_MS = 400L
+private const val DOUBLE_OK_MS = 700L
 
 /** The picture size saved in settings, as one of Nuvio's own player modes. */
 internal fun aspectModeOf(name: String): com.nuvio.tv.ui.screens.player.AspectMode =
@@ -218,6 +219,8 @@ fun LiveTvPlayerScreen(
 
     // The bottom panel's controls (Down while it's showing): which one is highlighted.
     var controlFocus by remember { mutableStateOf<PanelControl?>(null) }
+    // When OK last put the highlight on Play / Pause: with that button switched off, a quick second OK does nothing.
+    var okOpenedBarAt by remember { mutableStateOf(0L) }
     /** The highlighted tile in the full panel's Channel Row (0 TV Guide, 1… channels, then Clear), or null. */
     var recentFocus by remember { mutableStateOf<Int?>(null) }
     // The Channel Row's list buttons are highlighted (Up from its channels).
@@ -605,6 +608,7 @@ fun LiveTvPlayerScreen(
     val watchingTitle = playback.catchupTitle ?: nowProgram?.title
     // The Calendar's bell for what's on (play bar and the full-screen menu).
     val liveBell = com.nuvio.tv.livetv.calendar.rememberLiveBell(nowProgram.takeIf { playback.catchupTitle == null }, current)
+    val playInBar = BarPart.PLAY !in BarPart.parse(settings.barHidden)
     val bellInBar = liveBell != null && BarPart.BELL !in BarPart.parse(settings.barHidden)
     // Sports: the live game on this channel, if it can be pinned to the corner.
     val pinGame = com.nuvio.tv.livetv.sports.rememberPinnableGame(current?.key).takeIf { playback.catchupTitle == null }
@@ -1057,7 +1061,7 @@ fun LiveTvPlayerScreen(
                         else if (shiftStartedAt != null || (ownTimeline && viewModel.playback.shiftIsBehind())) PanelMode.SHIFT
                         else PanelMode.LIVE
                     val paused = playback.userPaused
-                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording, video = isVideoPlaying, quality = videoQualities.isNotEmpty())
+                    val list = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording, video = isVideoPlaying, quality = videoQualities.isNotEmpty(), play = playInBar)
                     if (e.type == KeyEventType.KeyUp) return@onPreviewKeyEvent isOk || e.key == Key.Back
                     showBanner()
                     val buttons = list.filter { it != PanelControl.TIMELINE }
@@ -1137,6 +1141,7 @@ fun LiveTvPlayerScreen(
                         }
                         isOk -> {
                             if (e.nativeKeyEvent.repeatCount > 0) return@onPreviewKeyEvent true
+                            if (PanelControl.PLAY !in buttons && android.os.SystemClock.uptimeMillis() - okOpenedBarAt < DOUBLE_OK_MS) return@onPreviewKeyEvent true
                             when (buttons.getOrNull(i)) {
                                 PanelControl.BACK -> if (archive) scrub(forward = false, repeat = 0, stepMs = 30_000L) else seekShiftBy(-30_000)
                                 PanelControl.FORWARD -> if (archive) scrub(forward = true, repeat = 0, stepMs = 30_000L) else seekShiftBy(30_000)
@@ -1145,6 +1150,7 @@ fun LiveTvPlayerScreen(
                                     if (playingRecording) onBack()
                                     else if (archive) current?.let { viewModel.backToLive(it) } else viewModel.playback.goLive()
                                     controlFocus = PanelControl.PLAY
+                                    okOpenedBarAt = android.os.SystemClock.uptimeMillis()
                                 }
                                 PanelControl.CC -> {
                                     captionsOn = viewModel.playback.toggleCaptions()
@@ -1208,7 +1214,7 @@ fun LiveTvPlayerScreen(
                             RemoteHostDefaults.liveOkAction(settings, recentChannelsAvailable()) == RemoteAction.OPEN_RECENT_CHANNELS ->
                                 openRecentChannels()
                             // OK: the full panel (timeline, buttons, options), on Play/Pause.
-                            current != null -> { panelFull = true; controlFocus = PanelControl.PLAY; showBanner() }
+                            current != null -> { panelFull = true; controlFocus = PanelControl.PLAY; okOpenedBarAt = android.os.SystemClock.uptimeMillis(); showBanner() }
                             else -> showBanner()
                         }
                         return@onPreviewKeyEvent true
@@ -1329,6 +1335,7 @@ fun LiveTvPlayerScreen(
         if (!embedded) LivePlayerSurface(
             player = viewModel.playback.player,
             subtitleAppearance = settings.subtitleAppearance,
+            blackWhileChanging = settings.blackWhileChanging,
             modifier = Modifier.fillMaxSize(),
             useSurfaceView = true,
             onAttached = { viewModel.playback.onSurfaceAttached() },
@@ -1634,6 +1641,7 @@ fun LiveTvPlayerScreen(
                     // A 24/7 channel's show already has its years in the line (from aboutLine).
                     splitDescriptionYear(rawDesc, showProgram?.year).let { if (about != null) it.copy(year = null) else it }
                 }
+                val barControls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording, video = isVideoPlaying, quality = videoQualities.isNotEmpty(), play = playInBar)
                 LiveTvPlayerPanel(
                     onBackupsBounds = { backupsAnchor = it },
                     onMultiview = { openMultiview() },
@@ -1670,8 +1678,8 @@ fun LiveTvPlayerScreen(
                         else t
                     },
                     paused = paused,
-                    controls = panelControls(mode, paused, canSkip = archive || viewModel.playback.shiftCanSeek(), bell = bellInBar, pin = pinGame != null, backups = anyBackups, sports = multiviewEligible, game = gameButton, recording = playingRecording, video = isVideoPlaying, quality = videoQualities.isNotEmpty()),
-                    focused = controlFocus,
+                    controls = barControls,
+                    focused = shownFocus(controlFocus, barControls),
                     captionsOn = captionsOn,
                     audioLabel = remember(playback.channelKey, bannerVisible) { viewModel.playback.audioLabel() },
                     // The same words as the Screen size list (Fit, Crop, Cinema Zoom…).

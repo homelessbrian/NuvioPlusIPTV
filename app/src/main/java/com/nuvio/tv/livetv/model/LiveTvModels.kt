@@ -607,6 +607,10 @@ data class LiveTvSettings(
     val groupIcons: Boolean = true,
     /** Modern Interface: the tab Live TV opens on: "guide", "channels" or "last" (the one used last on this TV). */
     val openLiveTvTab: String = "guide",
+    /** Changing channels goes to black instead of keeping the last channel's picture until the new one starts. */
+    val blackWhileChanging: Boolean = false,
+    /** The Download button on a movie's page (off so nobody starts a download by accident). */
+    val showDownloadButton: Boolean = true,
     /** Smaller info panel and preview at the top of the guide, so more channels fit. */
     val smallHeader: Boolean = false,
     /** Full-screen picture size, using Nuvio's own modes (Fit, Crop, Stretch, Cinema Zoom, …). */
@@ -1245,7 +1249,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-24 21:35"
+    const val KIT_STAMP = "2026-12-24 21:50"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

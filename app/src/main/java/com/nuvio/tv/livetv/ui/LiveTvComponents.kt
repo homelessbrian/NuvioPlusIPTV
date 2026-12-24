@@ -781,7 +781,9 @@ internal fun LivePlayerSurface(
     /** How to treat the stream's pixel-shape flag (fixes 24/7 movies that come out tall). */
     pictureShape: com.nuvio.tv.livetv.player.PictureShape = com.nuvio.tv.livetv.player.PictureShape.AUTO,
     /** Rounded corners for the picture (the redesigned mini player); 0 keeps square corners. */
-    cornerRadiusPx: Float = 0f
+    cornerRadiusPx: Float = 0f,
+    /** Goes to black when the channel changes, instead of keeping its last picture until the new one starts. */
+    blackWhileChanging: Boolean = false
 ) {
     val layout = if (useSurfaceView) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
     var viewRef by remember { mutableStateOf<PlayerView?>(null) }
@@ -796,6 +798,7 @@ internal fun LivePlayerSurface(
             (LayoutInflater.from(ctx).inflate(layout, null) as LiveTvPlayerView).also { viewRef = it }
         },
         update = { view ->
+            view.setKeepContentOnPlayerReset(!blackWhileChanging)
             if (view.player !== player) {
                 (view.videoSurfaceView as? android.view.SurfaceView)?.let { sv ->
                     view.player?.let { com.nuvio.tv.livetv.player.LivePictureCheck.detach(it, sv) }

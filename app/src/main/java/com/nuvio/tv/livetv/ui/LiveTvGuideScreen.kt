@@ -2174,6 +2174,7 @@ private fun LiveTvGuideScreenBody(
         LivePlayerSurface(
             player = viewModel.playback.player,
             subtitleAppearance = settings.subtitleAppearance,
+            blackWhileChanging = settings.blackWhileChanging,
             useSurfaceView = true,
             modifier = videoModifier,
             onAttached = { viewModel.playback.onSurfaceAttached() },

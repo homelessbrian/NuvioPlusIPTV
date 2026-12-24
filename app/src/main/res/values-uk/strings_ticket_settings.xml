@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Чорний екран під час перемикання каналів</string>
+    <string name="iptv_settings_black_while_changing_hint">Екран стає чорним, а не показує кадр попереднього каналу, доки не почнеться новий</string>
+    <string name="dls_show_button">Показувати кнопку «Завантажити»</string>
+    <string name="dls_show_button_hint">На сторінці фільму. Вимкніть, щоб ніхто випадково не почав завантаження</string>
+</resources>

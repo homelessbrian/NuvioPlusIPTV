@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Juodas ekranas keičiant kanalą</string>
+    <string name="iptv_settings_black_while_changing_hint">Ekranas tampa juodas, o ne rodo ankstesnio kanalo vaizdą, kol prasidės naujas</string>
+    <string name="dls_show_button">Rodyti atsisiuntimo mygtuką</string>
+    <string name="dls_show_button_hint">Filmo puslapyje. Išjunkite, kad niekas netyčia nepradėtų atsisiuntimo</string>
+</resources>

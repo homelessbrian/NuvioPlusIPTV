@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Fekete képernyő csatornaváltáskor</string>
+    <string name="iptv_settings_black_while_changing_hint">A képernyő elsötétül, és nem marad ott az előző csatorna képe az új indulásáig</string>
+    <string name="dls_show_button">Letöltés gomb megjelenítése</string>
+    <string name="dls_show_button_hint">A filmek oldalán. Kapcsold ki, hogy senki ne indítson véletlenül letöltést</string>
+</resources>

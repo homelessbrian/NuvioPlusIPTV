@@ -77,6 +77,7 @@ internal fun MuiProviderTitle(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val downloadButton = downloadButtonShown()
     val canDownload by produceState(false, item.uid) {
         value = runCatching { vodDownloads(context).canSave(item) }.getOrDefault(false)
     }
@@ -134,7 +135,7 @@ internal fun MuiProviderTitle(
                                         }
                                     },
                                 )
-                                if (canDownload) MuiPill(
+                                if (canDownload && downloadButton) MuiPill(
                                     text = stringResource(R.string.iptv_od_download), selected = false, height = 46.dp,
                                     onClick = { download(PlaylistDownloadPick(chosen.uid)) },
                                 )

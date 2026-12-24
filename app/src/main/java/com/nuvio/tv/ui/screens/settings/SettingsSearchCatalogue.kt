@@ -145,6 +145,7 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_channel_up_down_moves_within, R.string.iptv_settings_which_channels_up_and_down_or_ch_and)
         row(R.string.iptv_settings_channel_surfing_browse_before_switching, R.string.iptv_settings_up_down_and_ch_ch_show_what_s)
         row(R.string.iptv_settings_reverse_channel_up_down, R.string.iptv_settings_up_goes_to_the_previous_channel_instead_of)
+        row(R.string.iptv_settings_black_while_changing, R.string.iptv_settings_black_while_changing_hint)
         row(R.string.iptv_settings_quick_channels, R.string.iptv_settings_shortcuts_under_the_play_bar_press_ok_while)
         row(R.string.iptv_backup_order_title, R.string.iptv_backup_order_row_subtitle)
         row(R.string.iptv_settings_play_bar_background, R.string.iptv_settings_how_dark_the_play_bar_is_standard_or)
@@ -242,6 +243,7 @@ internal fun settingsSearchCatalogue(
         if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) row(R.string.dls_video_quality, R.string.dls_video_quality_hint)
         row(R.string.dls_song_quality, R.string.dls_song_quality_hint)
         row(R.string.dls_drive, R.string.dls_drive_hint)
+        row(R.string.dls_show_button, R.string.dls_show_button_hint)
     }
     group(SettingsCategory.MUSIC) {
         row(R.string.media_music_enabled, R.string.media_music_hint)

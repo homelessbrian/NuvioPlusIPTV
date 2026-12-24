@@ -160,6 +160,8 @@ The same remote keys and menus as the classic full screen, with these difference
 
 There are no 30-second skip buttons on the Modern bar; use **▲** to seek, or the remote's **⏪ / ⏩**.
 
+With **Play or pause** switched off in the play bar's **More › Play bar layout**, **OK** brings up the bar on its first button instead, and a quick second **OK** does nothing. The button comes back while the channel is paused or behind live.
+
 ### Simple Live TV
 
 Turn on **Simple Live TV** in **Settings → Live TV → Playback → Opening & Channel Surfing → Moving Around**. While watching live TV in full screen, press **OK** to open **Recent Channels** with **TV Guide** highlighted. Press **OK** again to open the guide, or use the arrows to highlight a recent channel and press **OK** to watch it. **Back** closes Recent Channels. **Hold OK** opens playback options.

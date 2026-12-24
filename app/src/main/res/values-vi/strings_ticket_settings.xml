@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Màn hình đen khi chuyển kênh</string>
+    <string name="iptv_settings_black_while_changing_hint">Màn hình chuyển sang đen thay vì giữ hình của kênh trước cho đến khi kênh mới bắt đầu</string>
+    <string name="dls_show_button">Hiện nút Tải xuống</string>
+    <string name="dls_show_button_hint">Trên trang phim. Tắt để không ai vô tình bắt đầu tải xuống</string>
+</resources>

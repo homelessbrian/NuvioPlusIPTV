@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Svart skjerm ved kanalbytte</string>
+    <string name="iptv_settings_black_while_changing_hint">Skjermen blir svart i stedet for å beholde bildet fra forrige kanal til den nye starter</string>
+    <string name="dls_show_button">Vis nedlastingsknappen</string>
+    <string name="dls_show_button_hint">På siden til en film. Slå av så ingen starter en nedlasting ved et uhell</string>
+</resources>

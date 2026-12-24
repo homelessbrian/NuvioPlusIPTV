@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Czarny ekran przy zmianie kanału</string>
+    <string name="iptv_settings_black_while_changing_hint">Ekran robi się czarny, zamiast zatrzymywać obraz poprzedniego kanału do startu nowego</string>
+    <string name="dls_show_button">Pokaż przycisk Pobierz</string>
+    <string name="dls_show_button_hint">Na stronie filmu. Wyłącz, aby nikt przypadkiem nie rozpoczął pobierania</string>
+</resources>

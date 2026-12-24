@@ -686,6 +686,7 @@ internal fun MuiLiveTvScreen(
             androidx.compose.runtime.key(full && archiveSurface) { LivePlayerSurface(
                 player = vm.playback.player,
                 subtitleAppearance = settings.subtitleAppearance,
+                blackWhileChanging = settings.blackWhileChanging,
                 useSurfaceView = true,
                 modifier = videoModifier,
                 // The mini player has rounded corners like the panel around it; full screen is square.

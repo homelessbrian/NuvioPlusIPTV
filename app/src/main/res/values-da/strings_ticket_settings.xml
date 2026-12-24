@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Sort skærm ved kanalskift</string>
+    <string name="iptv_settings_black_while_changing_hint">Skærmen bliver sort i stedet for at beholde billedet fra den forrige kanal, til den nye starter</string>
+    <string name="dls_show_button">Vis knappen Download</string>
+    <string name="dls_show_button_hint">På en films side. Slå fra, så ingen starter en download ved et uheld</string>
+</resources>

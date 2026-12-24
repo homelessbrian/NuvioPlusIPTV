@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Kanal değişirken siyah ekran</string>
+    <string name="iptv_settings_black_while_changing_hint">Yeni kanal başlayana kadar önceki kanalın görüntüsünü tutmak yerine ekran siyah olur</string>
+    <string name="dls_show_button">İndir düğmesini göster</string>
+    <string name="dls_show_button_hint">Film sayfasında. Kimse yanlışlıkla indirme başlatmasın diye kapatın</string>
+</resources>

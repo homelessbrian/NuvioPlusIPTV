@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -28,6 +29,7 @@ import com.nuvio.tv.mediaextras.LocalMediaAccess
 import com.nuvio.tv.music.MusicAudioQuality
 import com.nuvio.tv.ui.theme.NuvioTheme
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.launch
 
 /*
  * Settings › Downloads (board T2): every download choice in one place. Where movies, NuTube videos and songs are
@@ -46,6 +48,7 @@ fun DownloadsSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val first = initialFocusRequester ?: remember { FocusRequester() }
     val videosOn = com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE && s.videosEnabled
     val musicOn = s.musicEnabled
+    val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(title = stringResource(R.string.dls_title), subtitle = stringResource(R.string.dls_subtitle))
@@ -145,6 +148,16 @@ fun DownloadsSettingsContent(initialFocusRequester: FocusRequester? = null) {
                             onDismiss = { choosing = false },
                         )
                     }
+                }
+            }
+            item(key = "button") {
+                SettingsGroupCard {
+                    SettingsToggleRow(
+                        title = stringResource(R.string.dls_show_button),
+                        subtitle = stringResource(R.string.dls_show_button_hint),
+                        checked = s.showDownloadButton,
+                        onToggle = { scope.launch { prefs.updateSettings { it.copy(showDownloadButton = !it.showDownloadButton) } } },
+                    )
                 }
             }
             if (musicOn && access?.music != null) item(key = "backup") {

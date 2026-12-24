@@ -206,12 +206,13 @@ internal fun ProviderDetailDialog(
 private fun ProviderPlayRow(label: String, playModifier: Modifier, download: (() -> Unit)?, play: () -> Unit) {
     val playFocus = remember { FocusRequester() }
     val downloadFocus = remember { FocusRequester() }
+    val showDownload = download != null && downloadButtonShown()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MenuItem(label, Modifier.weight(1f).then(playModifier).focusRequester(playFocus)
-            .focusProperties { if (download != null) right = downloadFocus }, onClick = play)
-        if (download != null) {
+            .focusProperties { if (showDownload) right = downloadFocus }, onClick = play)
+        if (showDownload) {
             DialogPill(stringResource(R.string.iptv_od_download), selected = false, focusRequester = downloadFocus,
-                modifier = Modifier.focusProperties { left = playFocus }, onClick = download)
+                modifier = Modifier.focusProperties { left = playFocus }, onClick = { download?.invoke() })
         }
     }
 }

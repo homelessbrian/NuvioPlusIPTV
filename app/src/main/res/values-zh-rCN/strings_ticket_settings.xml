@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">切换频道时黑屏</string>
+    <string name="iptv_settings_black_while_changing_hint">画面变黑，而不是在新频道开始前一直停留在上一个频道的画面</string>
+    <string name="dls_show_button">显示下载按钮</string>
+    <string name="dls_show_button_hint">在电影页面上。关闭后可避免有人误点下载</string>
+</resources>

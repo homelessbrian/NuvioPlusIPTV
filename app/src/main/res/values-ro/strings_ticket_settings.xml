@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_black_while_changing">Ecran negru la schimbarea canalului</string>
+    <string name="iptv_settings_black_while_changing_hint">Ecranul devine negru în loc să păstreze imaginea canalului anterior până pornește cel nou</string>
+    <string name="dls_show_button">Afișează butonul Descarcă</string>
+    <string name="dls_show_button_hint">Pe pagina unui film. Dezactivează-l ca nimeni să nu pornească o descărcare din greșeală</string>
+</resources>

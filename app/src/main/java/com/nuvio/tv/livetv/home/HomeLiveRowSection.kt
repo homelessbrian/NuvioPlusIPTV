@@ -232,7 +232,7 @@ private fun ChannelsRow(
                 // of the row lets the highlight move along).
                 Box(Modifier.onFocusChanged {
                     if (it.hasFocus) {
-                        viewModel.focusChannel(row.key, e)
+                        viewModel.focusChannel(row.key, e, row.showNumber)
                         scope.launch { runCatching { listState.animateScrollToItem(index) } }
                     }
                 }) {
@@ -245,6 +245,7 @@ private fun ChannelsRow(
                     now = now,
                     playing = e.channel.key == playback.channelKey,
                     showNext = row.showNext,
+                    showNumber = row.showNumber,
                     use24h = use24h,
                     onClick = {
                         if (preview?.settings?.previewHomeChannels == true) {
@@ -293,6 +294,7 @@ private fun ChannelCard(
     now: Long,
     playing: Boolean,
     showNext: Boolean,
+    showNumber: Boolean,
     use24h: Boolean,
     onClick: () -> Unit
 ) {
@@ -358,7 +360,7 @@ private fun ChannelCard(
                     name = entry.channel.name,
                     modifier = Modifier.fillMaxSize().padding(horizontal = width * 0.14f, vertical = 10.dp)
                 )
-                if (entry.channel.number > 0) {
+                if (showNumber && entry.channel.number > 0) {
                     LiveText(
                         entry.channel.number.toString(),
                         modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 6.dp),

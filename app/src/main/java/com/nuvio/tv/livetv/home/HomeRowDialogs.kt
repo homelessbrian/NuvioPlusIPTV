@@ -747,6 +747,14 @@ fun HomeRowOptionsDialog(
                         onToggle = { save(row.copy(showNext = !row.showNext)) }
                     )
                 }
+                item(key = "numbers") {
+                    SettingsToggleRow(
+                        title = stringResource(R.string.iptv_settings_show_channel_numbers),
+                        subtitle = null,
+                        checked = row.showNumber,
+                        onToggle = { save(row.copy(showNumber = !row.showNumber)) }
+                    )
+                }
                 item(key = "placeholders") {
                     SettingsToggleRow(
                         title = stringResource(R.string.home_rows_option_hide_empty),

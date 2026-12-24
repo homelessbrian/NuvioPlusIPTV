@@ -123,3 +123,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - The background that goes with your theme now also shows on On Demand (Tidy View on or off, folders and See all), Downloads, Multiview, NuTube, Music, a recorded show's page, and Search opened from the guide or On Demand.
 - Hold OK on a source of a movie or episode to choose Internal or External player just for that one, without changing your player setting.
 - The show's title on the Live TV play bar is bigger and stands out from its times.
+- Home's Live TV rows have a switch to hide channel numbers (the row's own options).
+- The Live TV play bar's Pause button can be switched off (More › Play bar layout › Play or pause). It still shows when the channel is paused or behind live.
+- Settings › Downloads has a switch to hide the Download button on movie pages.
+- New Black Screen While Changing Channels switch, in Live TV › Playback under Reverse Channel Up / Down (off by default).
