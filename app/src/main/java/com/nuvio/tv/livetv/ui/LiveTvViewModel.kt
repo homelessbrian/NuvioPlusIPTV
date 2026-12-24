@@ -460,12 +460,15 @@ class LiveTvViewModel @Inject constructor(
 
     /**
      * Soft launch (see [com.nuvio.tv.livetv.data.LiveTvSoftLaunch]): the list as it was last shown, read from the device on a
-     * cold start, shown until the real list is built from the playlist (which then replaces it, never to come back).
+     * cold start, or when Live TV is opened again while the app was still running in the background, shown until the
+     * real list is built from the playlist (which then replaces it, never to come back).
      */
     private class BuiltGuide(val ui: LiveTvUiState, val fromCatalog: Boolean, val requestedGroup: String?)
     private class OpeningRows(val profile: Int, val ui: LiveTvUiState)
     private val softLaunch = MutableStateFlow<OpeningRows?>(null)
     @Volatile private var softRetired = false
+    /** The channels were already in memory when this screen was made (for the report). */
+    private val openedWarm = repository.status.value.loadedOnce
 
     val uiState: StateFlow<LiveTvUiState> = combine(
         builtUiState.map<BuiltGuide, BuiltGuide?> { it }.onStart { emit(null) },
@@ -488,12 +491,25 @@ class LiveTvViewModel @Inject constructor(
 
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     private fun startSoftLaunch() {
-        // The local preload can finish reading the file before navigation reaches this screen.
-        // A refresh may also be in flight on the first visit from Home.
+        val openedAt = android.os.SystemClock.elapsedRealtime()
+        // For the report: how long the channels took to show, and which list they came from.
+        viewModelScope.launch {
+            uiState.first { it.channels.isNotEmpty() }
+            val shownMs = android.os.SystemClock.elapsedRealtime() - openedAt
+            val fromSaved = softLaunch.value != null
+            val warm = if (openedWarm) "app already running" else "app just started"
+            val first = "Live TV opened ($warm): channels shown after $shownMs ms from the " + if (fromSaved) "saved list" else "full list"
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.opened(first)
+            if (fromSaved) {
+                uiState.first { softRetired }
+                com.nuvio.tv.livetv.model.LiveTvLoadReport.opened("$first, full list after ${android.os.SystemClock.elapsedRealtime() - openedAt} ms")
+            }
+        }
+        // Also with the channels already in memory: a new screen still has to name, group and sort
+        // all of them again, which takes a slower box many seconds with a big playlist.
         viewModelScope.launch {
             prefs.activeProfileReady.first { it }
-            val status = repository.status.value
-            if (softRetired || (status.loadedOnce && !status.loading)) return@launch
+            if (softRetired) return@launch
             val profile = activeProfileId.value
             val file = repository.softLaunchFile() ?: return@launch
             val snap = withContext(Dispatchers.IO) {
@@ -502,11 +518,13 @@ class LiveTvViewModel @Inject constructor(
                     ?: return@withContext null
                 val user = prefs.userState.first()
                 val options = prefs.currentSettings()
-                saved.takeIf { options.parentalPin.isEmpty() && it.selectedGroupId !in user.hiddenGroups &&
-                    liveTvChannelVisibility(it.channels, user, options).visible.size == it.channels.size }
+                saved.takeIf { openingRowsAllowed(it.selectedGroupId, it.channels, user, options) }
             } ?: return@launch
             if (softRetired || !prefs.activeProfileReady.value || activeProfileId.value != profile ||
                 session.currentGroupId.value?.let { it != snap.selectedGroupId } == true) return@launch
+            // Only the start of a very long group is saved. With a channel already playing, that could be a list
+            // without it, and Live TV would open at the top instead of on the channel.
+            if (openedWarm && snap.channels.size >= com.nuvio.tv.livetv.data.LiveTvSoftLaunch.MAX_CHANNELS) return@launch
             softLaunch.value = OpeningRows(profile, LiveTvUiState(
                 groups = snap.groups, selectedGroupId = snap.selectedGroupId, channels = snap.channels,
                 hasSources = true, orderableGroupIds = snap.orderableGroupIds, defaultGroupId = snap.defaultGroupId,
@@ -536,12 +554,11 @@ class LiveTvViewModel @Inject constructor(
                 withContext(Dispatchers.IO) {
                     val file = repository.softLaunchFile() ?: return@withContext
                     val key = com.nuvio.tv.livetv.data.LiveTvSoftLaunch.playlistsKey(prefs.playlists.first().filter { it.liveEnabled && !it.sportsOnly }.map { it.id })
-                    // All Channels and Favorites can also use the index for rows from their main playlist group.
-                    val group = shown.groupingBy { it.groupId }.eachCount().maxByOrNull { it.value }?.key
+                    // Every row is kept whole, not as a pointer into the saved lineup: a playlist update writes
+                    // a new lineup, and the next start then had to throw this list away and wait for the full one.
                     com.nuvio.tv.livetv.data.LiveTvSoftLaunch.write(
                         file, key,
                         com.nuvio.tv.livetv.data.LiveTvSoftLaunch.Snapshot(ui.groups, ui.selectedGroupId, ui.defaultGroupId, ui.orderableGroupIds, shown),
-                        group?.let { repository.indexedSavedGroup(it) },
                     )
                 }
             }

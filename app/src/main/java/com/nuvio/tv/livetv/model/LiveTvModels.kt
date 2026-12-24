@@ -1223,7 +1223,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-24 05:20"
+    const val KIT_STAMP = "2026-12-24 05:40"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String
@@ -1239,6 +1239,15 @@ object LiveTvLoadReport {
         runCatching { android.util.Log.i("LiveTvReport", "+${t}s  $safe") }
     }
 
+    /** How the last opening of Live TV went. At the top of every report, since the lines themselves roll off. */
+    @Volatile private var lastOpening: String? = null
+
+    /** Notes how Live TV opened (see [lastOpening]). */
+    fun opened(text: String) {
+        lastOpening = text
+        add(text)
+    }
+
     /** The device, for the top of the short report. */
     val deviceLine: String
         get() = "Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
@@ -1250,13 +1259,13 @@ object LiveTvLoadReport {
      */
     fun shortText(limit: Int = 1_900): String = ReportShortener.shorten(
         header = (listOf("kit $KIT_STAMP · ${com.nuvio.tv.BuildConfig.VERSION_NAME} (${com.nuvio.tv.BuildConfig.VERSION_CODE}) · $deviceLine") +
-            settingsLines()).joinToString("\n"),
+            settingsLines() + listOfNotNull(lastOpening)).joinToString("\n"),
         lines = lines.value,
         limit = limit
     )
 
     /** The whole report, as it's opened from a phone: build, the settings lines, then every line. */
-    fun fullText(): String = (listOf(buildLine) + settingsLines() + lines.value).joinToString("\n")
+    fun fullText(): String = (listOf(buildLine) + settingsLines() + listOfNotNull(lastOpening) + lines.value).joinToString("\n")
 
     /**
      * Reads the settings that decide what's shown (profile, playlists, On Demand view), set up by

@@ -14,9 +14,9 @@ import java.io.File
  * playlist is read and built in the background as before; the real list replaces it the moment it is ready.
  *
  * Small by design: at most [MAX_GROUPS] groups and [MAX_CHANNELS] channels, read on a background thread (a few tens of
- * milliseconds), written only when what is shown changed. Unedited channels in an indexed playlist group can point
- * to their complete records in that exact saved lineup. Other channels keep their complete display and playback data
- * here. A first launch has no snapshot yet, so it reads the normal lineup.
+ * milliseconds), written only when what is shown changed. Channels keep their complete display and playback data
+ * here, so the list still works after a playlist update. Lists saved by an earlier version can point to records in one
+ * exact saved lineup; those are still read. A first launch has no snapshot yet, so it reads the normal lineup.
  */
 internal object LiveTvSoftLaunch {
     private const val INLINE_VERSION = 1
