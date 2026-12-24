@@ -43,6 +43,8 @@ class GuideRefreshRepositoryTest {
     private var title = "Fixture programme"
     private var transport = "first"
     private var guideDownloads = 0
+    /** Path -> what the server answers there instead of the usual fixture. */
+    private val bodies = java.util.concurrent.ConcurrentHashMap<String, () -> String>()
     private val prefs = mockk<LiveTvPreferences>(relaxed = true)
 
     @Before fun setup() {
@@ -65,7 +67,7 @@ class GuideRefreshRepositoryTest {
                     secondRequested?.countDown()
                     check(releaseSecond?.await(15, TimeUnit.SECONDS) != false)
                 }
-                val body = if (request.path == "/guide.xml") {
+                val body = bodies[request.path]?.invoke() ?: if (request.path == "/guide.xml") {
                     guideDownloads++
                     guide()
                 } else playlist(if (request.path == "/one.m3u") 0 else 20)
@@ -111,6 +113,12 @@ class GuideRefreshRepositoryTest {
             append("#EXTINF:-1 tvg-id=\"c$id\" group-title=\"Fixture\",Channel $id\n")
             append("http://stream.example.invalid/channel-$id.ts?token=$transport\n")
         }
+    }
+    private fun named(channels: Iterable<Int>) =
+        channels.joinToString("") { "<channel id=\"c$it\"><display-name>Channel $it</display-name></channel>" }
+    private fun show(channel: Int, start: Long, stop: Long, title: String): String {
+        val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        return "<programme channel=\"c$channel\" start=\"${fmt.format(Date(start))}\" stop=\"${fmt.format(Date(stop))}\"><title>$title</title></programme>"
     }
     private fun guide() = buildString {
         val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
@@ -175,6 +183,36 @@ class GuideRefreshRepositoryTest {
         assertEquals(1, matchingPasses())
         assertTrue(LiveTvLoadReport.lines.value.any { "0 of 1 guide files used as stored, 1 read" in it })
     }
+    @Test fun aGuideFileStillBeingFilledInDoesNotReplaceTheStoredListings() = runBlocking {
+        for ((path, first) in listOf("/one.m3u" to 0, "/two.m3u" to 30)) bodies[path] = {
+            "#EXTM3U\n" + (first until first + 30).joinToString("") {
+                "#EXTINF:-1 tvg-id=\"c$it\" group-title=\"Fixture\",Channel $it\nhttp://stream.example.invalid/channel-$it.ts\n"
+            }
+        }
+        fun serve(withShows: Int, name: String) {
+            bodies["/guide.xml"] = {
+                "<tv>" + named(0..59) + (0 until withShows).joinToString("") { show(it, fixtureNow - 60_000, fixtureNow + 3_600_000, name) } + "</tv>"
+            }
+        }
+        fun titles() = database.nowNext(fixtureNow).mapValues { (_, shows) -> shows.single().title }
+        serve(60, "Full guide")
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(60, titles().size)
+        for (download in 1..2) {
+            serve(5, "Part $download")
+            update(GuideRefreshRequest(forceEpg = true))
+            // The same file again isn't another download.
+            update(GuideRefreshRequest(forceEpg = true))
+            assertEquals(60, titles().size)
+            assertEquals(setOf("Full guide"), titles().values.toSet())
+        }
+        // A guide that really did shrink is taken on the third download in a row.
+        serve(5, "Part 3")
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(5, titles().size)
+        assertEquals(setOf("Part 3"), titles().values.toSet())
+    }
+
     @Test fun oldGuideRemainsAvailableUntilUpdatedFilesAreMatched() = runBlocking {
         update(GuideRefreshRequest(forceEpg = true))
         title = "Updated programme"

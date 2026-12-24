@@ -1014,6 +1014,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             return count to lastStop
         }
 
+        /** How many shows this read has found for guide channel [xid], stored or only counted. */
+        fun found(xid: String): Long = meta[xid]?.get(0) ?: 0L
+
         fun add(xid: String, programs: List<EpgProgram>, isPlaceholder: (String) -> Boolean, keepRows: Boolean = true) {
             if (programs.isEmpty()) return
             check(open) { "Guide source is closed" }
