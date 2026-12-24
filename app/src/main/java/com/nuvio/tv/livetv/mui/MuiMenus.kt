@@ -147,6 +147,7 @@ internal fun MuiMenu(
     BackHandler(onBack = onClose)
     MuiReturnFocusOnClose()
     val first = remember { FocusRequester() }
+    val closeReq = remember { FocusRequester() }
     // The first item that can take the highlight, from [focusIndex] on (a heading never can).
     val startAt = (focusIndex.coerceAtLeast(0) until items.size).firstOrNull { !items[it].header }
         ?: items.indexOfFirst { !it.header }.coerceAtLeast(0)
@@ -155,7 +156,8 @@ internal fun MuiMenu(
     )
     // Runs again when a list that was still loading arrives (Assign EPG, Change logo), or when [focusKey] changes.
     LaunchedEffect(items.any { !it.header }, focusKey) {
-        if (items.none { !it.header }) return@LaunchedEffect
+        // Nothing to pick: the close button takes the highlight, so it is never left behind the menu.
+        if (items.none { !it.header }) { muiTakeFocus(closeReq); return@LaunchedEffect }
         // On a slow TV the list is not on screen after 40 ms: keep trying until the highlight is really in the menu.
         delay(40)
         // The item to land on may be further down than the list shows: bring it into view first.
@@ -196,7 +198,7 @@ internal fun MuiMenu(
                     MuiText(title, size = 22, weight = FontWeight.SemiBold)
                     if (subtitle != null) MuiText(subtitle, size = 16, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp))
                 }
-                MuiFocusBox(Modifier.size(46.dp), shape = CircleShape, scale = 1f, onClick = onClose) { focused ->
+                MuiFocusBox(Modifier.size(46.dp), shape = CircleShape, scale = 1f, requester = closeReq, onClick = onClose) { focused ->
                     Box(
                         Modifier.fillMaxSize().clip(CircleShape).background(Mui.Raised),
                         contentAlignment = Alignment.Center,
