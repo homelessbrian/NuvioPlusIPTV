@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,10 +37,12 @@ import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +70,13 @@ import java.util.Locale
 
 /** The league the UFC page is about (ESPN's "mma/ufc"). */
 internal const val UFC_LEAGUE_ID = "mma/ufc"
+
+/** An event opened from the UFC page: from the [hero] at its top, or from its poster. */
+internal data class UfcOpened(val id: String, val hero: Boolean)
+
+/** Which item of the UFC page the Events heading is (its row of posters is the next one). */
+internal fun ufcEventsIndex(hasHero: Boolean, hasTrailers: Boolean): Int =
+    (if (hasHero) 1 else 0) + 1 + (if (hasTrailers) 2 else 0)
 
 /** Short name for a poster tile: "UFC 325: Volkanovski vs. Lopes 2" -> "UFC 325". */
 private fun sameDay(a: Long, b: Long): Boolean {
@@ -123,8 +133,12 @@ internal fun MuiUfcPage(
     events: List<SportsEvent>,
     now: Long,
     use24h: Boolean,
-    onOpen: (SportsEvent) -> Unit,
+    /** The event and whether it was opened from the hero. */
+    onOpen: (SportsEvent, Boolean) -> Unit,
     onWatch: (SportsEvent, ChannelMatch) -> Unit,
+    /** Back from this event's page: the highlight goes on it again. */
+    back: UfcOpened? = null,
+    onReturned: () -> Unit = {},
     onPlayClip: (com.nuvio.tv.livetv.sports.SportsHighlights.Clip) -> Unit = {},
 ) {
     val noVideo = stringResource(R.string.mui_no_video_event)
@@ -151,7 +165,22 @@ internal fun MuiUfcPage(
         MuiText(stringResource(R.string.mui_no_ufc_events), size = 18, color = Mui.Dim, modifier = Modifier.padding(top = 24.dp))
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(top = 6.dp, bottom = 60.dp)) {
+    val column = rememberLazyListState()
+    val posters = rememberLazyListState()
+    val heroReq = remember { FocusRequester() }
+    val posterReq = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        val opened = back ?: return@LaunchedEffect
+        val poster = shown.indexOfFirst { it.id == opened.id }
+        if (next != null && (poster < 0 || (opened.hero && next.id == opened.id))) muiTakeFocus(heroReq)
+        else if (poster >= 0) {
+            column.scrollToItem(ufcEventsIndex(next != null, trailers.isNotEmpty()))
+            posters.scrollToItem(poster)
+            muiTakeFocus(posterReq)
+        }
+        onReturned()
+    }
+    LazyColumn(Modifier.fillMaxSize(), state = column, verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(top = 6.dp, bottom = 60.dp)) {
         if (next != null) item(key = "hero") {
             val art = arts[next.id]
             val watchable = matches[next.id].orEmpty().sortedByDescending { it.score }.firstOrNull()
@@ -160,7 +189,7 @@ internal fun MuiUfcPage(
             // The hero at the top of the page: the event's wide picture behind, its poster, name, date and Watch.
             // The focus box wraps the clipped box (not the other way round): the ring is drawn outside the hero, and
             // a clip on the outside would cut it off, so a focused hero showed no ring at all.
-            MuiFocusBox(Modifier.fillMaxWidth().padding(end = 48.dp).height(236.dp), shape = RoundedCornerShape(24.dp), scale = 1f, glow = true, onClick = { onOpen(next) }) { _ ->
+            MuiFocusBox(Modifier.fillMaxWidth().padding(end = 48.dp).height(236.dp), shape = RoundedCornerShape(24.dp), scale = 1f, glow = true, requester = heroReq, onClick = { onOpen(next, true) }) { _ ->
                 Box(
                     Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp))
                         .background(Brush.horizontalGradient(listOf(deepen(base), Mui.Card))),
@@ -181,7 +210,7 @@ internal fun MuiUfcPage(
                             if (sub.isNotEmpty()) MuiText(sub, size = 17, color = Color(0xFFE6E8EC), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                             Spacer(Modifier.height(14.dp))
                             MuiPill(stringResource(R.string.iptv_rec_watch), false, vector = Icons.Filled.PlayArrow, off = Color.White, offFg = Color.Black, focusBg = Mui.accent, onClick = {
-                                if (watchable != null) onWatch(next, watchable) else onOpen(next)
+                                if (watchable != null) onWatch(next, watchable) else onOpen(next, true)
                             })
                         }
                     }
@@ -227,14 +256,15 @@ internal fun MuiUfcPage(
         }
         item(key = "events-title") { MuiText(stringResource(R.string.iptv_sports_events), size = 24, strong = true) }
         item(key = "events") {
-            LazyRow(Modifier.muiRememberFocus().keepFocusIn(right = true), horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
+            LazyRow(Modifier.muiRememberFocus().keepFocusIn(right = true), state = posters, horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(start = 6.dp, end = 48.dp, top = 6.dp, bottom = 6.dp)) {
                 items(shown, key = { it.id }) { ev ->
                     // Today's event, or else the next one within a week, stands out (accent frame and a TODAY / NEXT tag);
                     // events that are over say Replay, so they are never mistaken for what is coming.
                     val featured = next != null && ev.id == next.id && (sameDay(ev.startMs, now) || ev.startMs - now < 7 * 24 * 3_600_000L)
                     val over = ev.state == GameState.POST
                     Column(Modifier.width(if (featured) 132.dp else 112.dp)) {
-                        MuiFocusBox(Modifier.fillMaxWidth().aspectRatio(2f / 3f), shape = RoundedCornerShape(14.dp), scale = 1f, glow = true, onClick = { onOpen(ev) }) { _ ->
+                        MuiFocusBox(Modifier.fillMaxWidth().aspectRatio(2f / 3f), shape = RoundedCornerShape(14.dp), scale = 1f, glow = true,
+                            requester = if (ev.id == back?.id) posterReq else null, onClick = { onOpen(ev, false) }) { _ ->
                             Box(Modifier.fillMaxSize()) {
                                 UfcPoster(arts[ev.id], ev, Modifier.fillMaxSize().alpha(if (over) 0.78f else 1f))
                                 if (featured) Box(Modifier.fillMaxSize().border(3.dp, Mui.accent, RoundedCornerShape(14.dp)))
@@ -321,7 +351,9 @@ internal fun MuiUfcEventPage(
     val reminded = follows.reminders.any { it.eventId == ev.id }
     val dateFmt = remember { SimpleDateFormat("EEE d MMM", Locale.getDefault()) }
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(ev.id) { runCatching { first.requestFocus() } }
+    // A finished event has no Watch button: its text takes the highlight, and Down goes on to the replays as they are found.
+    val finished = ev.state == GameState.POST
+    LaunchedEffect(ev.id, finished) { muiTakeFocus(first) }
     val about = ev.about?.takeIf { it.isNotBlank() }
         ?: listOfNotNull(ev.subtitle, ev.note).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { league?.name ?: "UFC" }
 
@@ -331,15 +363,18 @@ internal fun MuiUfcEventPage(
         }
         LazyColumn(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 60.dp)) {
             item {
-                Column {
+                val text: @Composable (Modifier) -> Unit = { m -> Column(m) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.clip(RoundedCornerShape(50)).background(Mui.Raised).padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        Box(Modifier.clip(RoundedCornerShape(50)).background(if (finished) Mui.Track else Mui.Raised).padding(horizontal = 12.dp, vertical = 4.dp)) {
                             MuiText(dateFmt.format(Date(ev.startMs)) + (if (hasRealTime(ev)) " · " + formatClock(ev.startMs, use24h) else ""), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim)
                         }
                     }
                     MuiText(ev.title, size = 34, strong = true, maxLines = 2, modifier = Modifier.padding(top = 10.dp))
                     MuiText(about, size = 17, color = Mui.Dim, maxLines = 4, modifier = Modifier.padding(top = 6.dp))
-                }
+                } }
+                if (finished) MuiFocusBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), scale = 1f, ring = false, fill = Mui.Raised, requester = first) { _ ->
+                    text(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp))
+                } else text(Modifier)
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
