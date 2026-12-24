@@ -657,7 +657,10 @@ internal fun MuiLiveTvScreen(
             val sd = LocalDensity.current
             val videoModifier = when {
                 full -> Modifier.fillMaxSize()
+                // From the left edge in every language, as the box was measured: in Arabic and Hebrew the video started from
+                // the right edge and landed beside its box.
                 settings.showPreview && r != null -> Modifier
+                    .align(androidx.compose.ui.AbsoluteAlignment.TopLeft)
                     .absoluteOffset { IntOffset((r.left - rootPos.x).roundToInt(), (r.top - rootPos.y).roundToInt()) }
                     .size(with(sd) { r.width.toDp() }, with(sd) { r.height.toDp() })
                     .clip(RoundedCornerShape(14.dp))
@@ -1684,13 +1687,15 @@ private fun PreviewInfo(
             }
         }
         Spacer(Modifier.weight(1f))
-        Row(Modifier.padding(start = 6.dp, end = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            MuiText(stringResource(R.string.mui_hold_ok_for_channel_options), size = 14, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
-            // Past shows (board 42): channels with catch-up list what can still be replayed.
-            val pastDays = playing.catchup?.days?.coerceIn(1, 14)
-            if (pastDays != null) {
-                Spacer(Modifier.width(12.dp))
-                MuiPill(stringResource(R.string.mui_past_pill, pastDays), selected = false, vector = Icons.Filled.History, height = 42.dp, off = Mui.Raised, onClick = onPastShows)
+        // Past shows (board 42): channels with catch-up list what can still be replayed.
+        val pastDays = playing.catchup?.days?.coerceIn(1, 14)
+        // Beside both buttons there is no room left for the hint, so it goes above them.
+        if (pastDays != null) MuiText(stringResource(R.string.mui_hold_ok_for_channel_options), size = 14, color = Mui.Dim, modifier = Modifier.padding(start = 6.dp, end = 4.dp, bottom = 8.dp))
+        Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 4.dp, bottom = 2.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            if (pastDays == null) MuiText(stringResource(R.string.mui_hold_ok_for_channel_options), size = 14, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
+            else {
+                // The one that gives way where its words are long: Options is always whole.
+                MuiPill(stringResource(R.string.mui_past_pill, pastDays), selected = false, modifier = Modifier.weight(1f, fill = false), vector = Icons.Filled.History, height = 42.dp, off = Mui.Raised, onClick = onPastShows)
             }
             Spacer(Modifier.width(12.dp))
             MuiPill(stringResource(R.string.mui_options), selected = false, vector = Icons.Filled.MoreHoriz, height = 42.dp, off = Mui.Raised, onClick = onOptions)
