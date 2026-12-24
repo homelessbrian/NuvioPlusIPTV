@@ -327,6 +327,50 @@ class SyncComparisonCacheRecoveryTest {
         coVerify(exactly = 1) { prefs.forgetRemovedSources(removed) }
     }
 
+    @Test fun `a change made here while Drive answers is kept and uploaded`() {
+        val drive = newDrive()
+        prepareDrive(drive)
+        var uploaded: JSONObject? = null
+        transport(drive) { request ->
+            when (request.method) {
+                "GET" -> {
+                    local = setup(listOf("local", "shared", "readded", "added-meanwhile"), listOf("local-guide", "readded-guide"))
+                    envelope(remote())
+                }
+                "PATCH" -> { uploaded = body(request).getJSONObject("data"); JSONObject() }
+                else -> error("Unexpected in-memory request: ${request.method}")
+            }
+        }
+        suspendInvoke<Unit>(drive, "push", false, false)
+        for (setup in listOf(applied.single(), checkNotNull(uploaded))) {
+            assertEquals(setOf("local", "shared", "readded", "remote", "added-meanwhile"), ids(setup, "playlists"))
+        }
+    }
+
+    @Test fun `a change made here during the safety backup is not undone by account sync`() {
+        val cloud = newCloud(newDrive())
+        var edited = false
+        coEvery { prefs.exportForBackup(any()) } answers {
+            copy(local).also {
+                if (!edited) local = setup(listOf("local", "shared", "readded", "added-meanwhile"), listOf("local-guide", "shared-guide", "readded-guide"))
+                edited = true
+            }
+        }
+        var uploaded: JSONObject? = null
+        transport(cloud) { request ->
+            when (request.method) {
+                "GET" -> JSONObject().put("revision", 7).put("data", remote())
+                "PUT" -> { uploaded = body(request).getJSONObject("data"); JSONObject().put("revision", 8) }
+                else -> error("Unexpected in-memory request: ${request.method}")
+            }
+        }
+        suspendInvoke<Unit>(cloud, "reconcileAndReport", "account-a", null)
+        assertTrue(edited)
+        for (setup in listOf(applied.single(), checkNotNull(uploaded))) {
+            assertEquals(setOf("local", "shared", "readded", "remote", "added-meanwhile"), ids(setup, "playlists"))
+        }
+    }
+
     @Test fun `automatic Drive pull applies the first-time union despite cache failures`() {
         val drive = newDrive()
         prepareDrive(drive)
