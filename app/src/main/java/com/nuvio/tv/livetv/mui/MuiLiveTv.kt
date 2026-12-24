@@ -107,6 +107,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.livetv.model.ChannelGroup
@@ -1607,6 +1608,24 @@ internal fun MuiQualityBadge(text: String, emphasised: Boolean, modifier: Modifi
     ) { MuiText(text, size = 12, weight = FontWeight.Bold, color = c) }
 }
 
+/** The room for the times on the Channels preview: as designed, or more where the LIVE and NEXT tags are longer words. */
+@Composable
+private fun previewTimesWidth(): androidx.compose.ui.unit.Dp {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val base = androidx.compose.material3.LocalTextStyle.current
+    val density = LocalDensity.current
+    val live = stringResource(R.string.home_hero_live)
+    val next = stringResource(R.string.home_hero_next)
+    return remember(live, next, base, density) {
+        val text = maxOf(
+            measurer.measure(live, base.copy(fontSize = 14.sp), maxLines = 1).size.width,
+            measurer.measure(next, base.copy(fontSize = 13.sp), maxLines = 1).size.width,
+        )
+        // The tag's own padding (9 on each side), and a gap before the titles.
+        (with(density) { text.toDp() } + 18.dp + 10.dp).coerceIn(75.dp, 150.dp)
+    }
+}
+
 @Composable
 private fun PreviewInfo(
     playing: LiveChannel?,
@@ -1618,6 +1637,7 @@ private fun PreviewInfo(
     onRect: (Rect) -> Unit,
     onPastShows: () -> Unit = {},
 ) {
+    val timesW = previewTimesWidth()
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         // The video sits here (the screen draws it into this box).
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
@@ -1646,7 +1666,7 @@ private fun PreviewInfo(
                 MuiText(stringResource(R.string.mui_no_guide_for_this_channel), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
             }
         } else Row(Modifier.padding(horizontal = 0.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.width(75.dp).padding(start = 0.dp)) {
+            Column(Modifier.width(timesW).padding(start = 0.dp)) {
                 if (cur != null) {
                     MuiText(formatClock(cur.startMs, use24h), size = 15, weight = FontWeight.SemiBold)
                     MuiLiveTag(Modifier.padding(top = 6.dp))
@@ -1666,9 +1686,9 @@ private fun PreviewInfo(
             }
         }
         if (next != null) {
-            Box(Modifier.padding(top = 14.dp, bottom = 14.dp, start = 75.dp).fillMaxWidth().height(1.dp).background(Mui.Line))
+            Box(Modifier.padding(top = 14.dp, bottom = 14.dp, start = timesW).fillMaxWidth().height(1.dp).background(Mui.Line))
             Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.width(75.dp)) {
+                Column(Modifier.width(timesW)) {
                     MuiText(formatClock(next.startMs, use24h), size = 15, color = Mui.Dim, weight = FontWeight.SemiBold)
                     MuiNextTag(Modifier.padding(top = 6.dp))
                 }
