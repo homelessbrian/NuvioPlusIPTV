@@ -118,7 +118,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         var fallbackSameClient: MediaItemFormatInfo? = null
         var attempts = 0
-        while (attempts < MAX_CLIENT_SWITCHES) {
+        while (attempts < com.nuvio.tv.youtube.maxClientSwitches(avoidClient)) {
             val ok = playable(info)
             val avoided = ok && avoidClient != null && info.clientInfo?.clientName == avoidClient
             if (avoided && fallbackSameClient == null) fallbackSameClient = info

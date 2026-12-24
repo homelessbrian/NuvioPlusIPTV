@@ -198,7 +198,6 @@ class YouTubeViewModel(
 ) : ViewModel() {
     private companion object {
         const val TAG = "YouTubeVM"
-        const val MAX_CLIENT_SWITCHES = 5
         /** A single format lookup that takes longer than this is treated as stuck. */
         const val LOOKUP_TIMEOUT_MS = 30_000L
         /** Total time a video may spend switching clients before the user gets an error. */
@@ -294,6 +293,9 @@ class YouTubeViewModel(
      * Only the subtitle preference, the device languages and English are kept; see
      * [YouTubeCaptionTracks]. Starts with the device languages so playback works before settings load.
      */
+    /** Your subtitle languages from Playback > Subtitles, best first: what "Automatically select subtitles" picks from. */
+    @Volatile var subtitleLanguages: List<String> = emptyList()
+        private set
     private val captionKeepLanguages = MutableStateFlow(YouTubeCaptionTracks.keepLanguages(null, null))
 
     // The first page sets these from init, so they have to be declared before it.
@@ -322,6 +324,10 @@ class YouTubeViewModel(
             runCatching {
                 playerSettingsDataStore.playerSettings.collect { settings ->
                     val subtitle = settings.subtitleStyle
+                    subtitleLanguages = YouTubeCaptionTracks.preferredLanguages(
+                        preferred = subtitle.preferredLanguage,
+                        secondary = subtitle.secondaryPreferredLanguage
+                    )
                     captionKeepLanguages.value = YouTubeCaptionTracks.keepLanguages(
                         preferred = subtitle.preferredLanguage,
                         secondary = subtitle.secondaryPreferredLanguage
@@ -1496,7 +1502,7 @@ class YouTubeViewModel(
         // internal error for a null format. Carry the nullable payload inside a non-null reply.
         return try {
             val result = lookupVideoFormats(
-                maxSwitches = MAX_CLIENT_SWITCHES,
+                maxSwitches = maxClientSwitches(avoidClient),
                 remainingMs = { (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) },
                 read = { remaining ->
                     ensureActive()
@@ -1756,6 +1762,8 @@ class YouTubeViewModel(
             lookup(target).await().fold(
                 onSuccess = {
                     history.removeAll { it.videoId == currentVideoId }
+                    // Next goes back to the one you came from.
+                    played -= currentVideoId
                     onReady(it)
                 },
                 onFailure = { onNone() }

@@ -18,6 +18,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
@@ -36,6 +38,7 @@ import java.util.concurrent.CountDownLatch
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE, application = Application::class)
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class HttpStreamRecoveryTest {
     private fun errorFor(code: Int): PlaybackException {
         val request = DataSpec.Builder().setUri("https://private.invalid/secret?token=secret").build()
@@ -163,6 +166,25 @@ class HttpStreamRecoveryTest {
                 "late"
             }, failed = { failed.complete(Unit) }))
             withTimeout(5_000) { failed.await() }
+        } finally {
+            release.countDown()
+        }
+    }
+
+    @Test fun aSlowFirstClientSwitchIsStillWaitedFor() = runTest {
+        val recovery = HttpStreamRecovery("NuTube") {}
+        val release = CountDownLatch(1)
+        var failed = false
+        try {
+            assertTrue(recovery.start(this, refresh = {
+                release.await()
+                "new"
+            }, failed = { failed = true }))
+            // Making the first security token took longer than the 15 seconds allowed before.
+            advanceTimeBy(30_000)
+            assertFalse(failed)
+            advanceTimeBy(STREAM_RECOVERY_TIMEOUT_MS)
+            assertTrue(failed)
         } finally {
             release.countDown()
         }
