@@ -1147,8 +1147,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             // Only once the save really went through (it can still fail here when storage is full).
             stored = ok
             closeStatements()
-            // The listings this file had before, a batch at a time.
-            runCatching { purgeDead() }
+            // The listings this file had before are left for [clearUpSoon], or for the next guide
+            // read: the new guide doesn't have to wait for them to be deleted.
             return gids.keys.associateWith { xid ->
                 val m = meta[xid]
                 StagedMeta(m?.get(0)?.toInt() ?: 0, m?.get(1) ?: 0L, m?.get(2)?.toInt() ?: 0, hasRows = xid !in countedOnly)
@@ -1768,6 +1768,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             }
         }.onFailure { clearUpQueued.set(false) }
     }
+
+    /** A guide update is over: what its last read replaced is deleted in the background. */
+    fun clearUpSoon() = clearUpLater()
+
+    /** The clear-up [clearUpSoon] leaves for later, done now. For tests. */
+    internal fun clearUpNow() = purgeDead()
 
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking
