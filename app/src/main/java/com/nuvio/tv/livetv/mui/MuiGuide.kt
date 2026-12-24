@@ -210,7 +210,7 @@ internal fun MuiGuide(
     val baseStart = remember(day) {
         // Leave room to show the beginning of a live broadcast when returning to it.
         // rowStart still excludes finished programmes on channels without catch-up.
-        if (day == today) now / HALF_HOUR * HALF_HOUR - LIVE_LOOKBACK else dayStart
+        if (day == today) guideSlot(now) - LIVE_LOOKBACK else dayStart
     }
     val focusTime = if (day == today) now else dayStart
     // Forward paging and local weekday labels contributed by ghbarker (2026) for Nuvio + IPTV.
@@ -377,7 +377,7 @@ internal fun MuiGuide(
      * so the guide stays hugged to the left with whole half hours across the top.
      */
     fun slotScrollPx(t: Long, start: Long): Int =
-        with(density) { (((t / HALF_HOUR * HALF_HOUR - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
+        with(density) { (((guideSlot(t) - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
 
     fun liveScrollPx(show: EpgProgram?, start: Long): Int {
         val width = with(density) { ((wDp - nameW) / ppm).toInt() }
@@ -479,7 +479,7 @@ internal fun MuiGuide(
         if (!forward && at <= earliest) return
         // Live-only rows may return from a future page to live. They never request history.
         val next = if (forward) timeline.later(from?.stopMs ?: return)
-            else timeline.earlier(earliest / HALF_HOUR * HALF_HOUR)
+            else timeline.earlier(guideSlot(earliest))
         if (next == timeline && (forward || ch.catchup == null)) return
         if (from != null && from.startMs >= next.end) return
         pendingStep = GuidePageStep(ch.key, at, forward, jump)
@@ -507,7 +507,8 @@ internal fun MuiGuide(
             selection
         }
         val lookupDelay = if (holdingLeft) 500L else 250L
-        GuideInfoPanel(vm, settings, panel, now, use24h, playing, previewWidth, onPreviewRect,
+        val shownPanel = panel?.let { (ch, show) -> ch to currentListing(show, listings(ch)) }
+        GuideInfoPanel(vm, settings, shownPanel, now, use24h, playing, previewWidth, onPreviewRect,
             showSelectionHint = channels.isNotEmpty(), lookupDelay = lookupDelay)
 
         val edgeChannel = selection?.first
@@ -849,12 +850,13 @@ internal fun MuiGuide(
                                     .widthIn(max = slotWidth)
                                 // Keep the midnight highlight, with the weekday and time in the same slot.
                                 val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
-                                if (midnight) {
+                                val clear = rulerTimeClear(t, now, now in windowStart until windowEnd, ppm.value)
+                                if (midnight && clear) {
                                     Box(
                                         mark.padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
                                             .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
                                     ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
-                                } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
+                                } else if (clear) {
                                     MuiText(
                                         label, size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
                                         modifier = mark.padding(bottom = 8.dp),
@@ -1482,7 +1484,7 @@ private const val ARCHIVE_PREFETCH_DELAY_MS = 250L
 internal fun guideHistoryStart(now: Long, catchupDays: Int?, keptHours: Int): Long {
     if (catchupDays == null) return now
     val hours = minOf(catchupDays.coerceIn(1, 14) * 24, keptHours.coerceAtLeast(1))
-    return (now - hours * 3_600_000L) / HALF_HOUR * HALF_HOUR
+    return guideSlot(now - hours * 3_600_000L)
 }
 
 internal fun guideRowShows(shows: List<EpgProgram>, start: Long, end: Long) =
@@ -1834,6 +1836,10 @@ internal fun GuideCell(
  * with no real listing, what the channel plays (its show's description from TMDB or your add-ons), as the classic
  * guide does.
  */
+/** [show] as the guide lists it now. An update can replace it with another that starts at the same time. */
+internal fun currentListing(show: EpgProgram?, shows: List<EpgProgram>): EpgProgram? =
+    if (show == null) null else shows.firstOrNull { it.startMs == show.startMs } ?: show
+
 internal data class MuiShowInfo(val program: EpgProgram?, val description: String?, val about: String?)
 
 @Composable
@@ -1890,7 +1896,7 @@ private fun GuideInfoPanel(
         val p = selected?.second
         if (details) {
             if (BarPart.POSTER !in hid) {
-                val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs, settings.showPosters, vm.matchFixes.collectAsState().value) {
+                val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs to p?.title, settings.showPosters, vm.matchFixes.collectAsState().value) {
                     value = null
                     if (ch == null || !settings.showPosters) return@produceState
                     if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
@@ -1950,11 +1956,12 @@ private fun GuideInfoPanel(
                 val marks = p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title) }
                 val liveText = stringResource(R.string.home_hero_live)
                 val newText = stringResource(R.string.iptv_panel_new)
+                val catchupText = stringResource(R.string.iptv_guide_catch_up).uppercase()
                 val tags = if (small || GuideInfoPart.TAGS in hid) emptyList() else listOfNotNull(
                     // The title's own LIVE / NEW marks, as tags (as in the classic guide).
                     (liveText to Mui.Live).takeIf { marks?.live == true && p != null && p.stopMs > now },
                     (newText to Mui.accent).takeIf { marks?.isNew == true },
-                    ("CATCH-UP" to Mui.Text).takeIf { ch.catchup != null },
+                    (catchupText to Mui.Text).takeIf { ch.catchup != null },
                     full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid }?.uppercase()?.let { it to Mui.Text },
                 )
                 @Composable
@@ -1977,7 +1984,8 @@ private fun GuideInfoPanel(
                         // Another day's show says which day ("Tue 8:00 PM – 9:00 PM"), as in the classic guide.
                         "${infoDays.dayClock(p.startMs, now, use24h)} – ${formatClock(p.stopMs, use24h)}".takeIf { GuideInfoPart.TIME !in hid },
                         left,
-                        full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid },
+                        // Only here when it isn't already a tag beside the title.
+                        full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid && (small || GuideInfoPart.TAGS in hid) },
                         // The small top has no channel line: the channel (and playlist) go here.
                         ch.name.takeIf { small && GuideInfoPart.CHANNEL !in hid },
                         playlist.takeIf { small && GuideInfoPart.CHANNEL !in hid },

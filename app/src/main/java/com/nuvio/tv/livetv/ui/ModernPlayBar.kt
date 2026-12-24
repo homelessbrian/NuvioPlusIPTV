@@ -203,7 +203,7 @@ internal fun ModernPlayBar(
                     if (showTags) {
                         Spacer(Modifier.width(10.dp))
                         when (mode) {
-                            PanelMode.LIVE -> if (!browsing) LiveTag("● LIVE", LIVE_RED, Color.White)
+                            PanelMode.LIVE -> if (!browsing) LiveTag("● " + stringResource(R.string.home_hero_live), LIVE_RED, Color.White)
                             PanelMode.CATCHUP -> LiveTag(
                                 stringResource(if (playingRecording) R.string.mpb_recording else R.string.iptv_guide_catch_up).uppercase(),
                                 colors.Secondary, colors.OnSecondary,
@@ -211,10 +211,10 @@ internal fun ModernPlayBar(
                             PanelMode.SHIFT -> Unit // the line says how far behind live
                         }
                         if (mode == PanelMode.LIVE) com.nuvio.tv.livetv.sports.SportsScoreTag(channel.key)
-                        if (marks.isNew && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); ModernChip("NEW") }
+                        if (marks.isNew && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); ModernChip(stringResource(R.string.iptv_panel_new)) }
                         resolution?.let { Spacer(Modifier.width(6.dp)); ModernChip(qualityTag(it)) }
                         audioBadge?.let { Spacer(Modifier.width(6.dp)); ModernChip(it) }
-                        if (catchupAvailable && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); ModernChip("CATCH-UP") }
+                        if (catchupAvailable && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); ModernChip(stringResource(R.string.iptv_guide_catch_up).uppercase()) }
                     }
                     if (showClock) {
                         Spacer(Modifier.width(12.dp))
