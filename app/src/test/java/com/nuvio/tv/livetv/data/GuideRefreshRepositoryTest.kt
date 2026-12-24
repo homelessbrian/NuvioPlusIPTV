@@ -114,6 +114,58 @@ class GuideRefreshRepositoryTest {
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
+    /** Two guides with every channel: the first one is used, so the second one's listings are only counted. */
+    private suspend fun storeTwoGuides() {
+        val hour = 3_600_000L
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24, epgFutureDays = 4)
+        guides = listOf("first", "second").map { EpgSource(it, it, server.url("/$it.xml").toString()) }
+        serveFirst(shortened = emptySet())
+        bodies["/second.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") { show(it, fixtureNow - 60_000, fixtureNow + 40 * hour, "Second guide") } + "</tv>" }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(mapOf("First guide" to 40), titleCounts())
+        LiveTvLoadReport.lines.value = emptyList()
+    }
+    /** The first guide goes further ahead than the second, except on the [shortened] channels. */
+    private fun serveFirst(shortened: Set<Int>) {
+        bodies["/first.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") {
+            show(it, fixtureNow - 60_000, fixtureNow + (if (it in shortened) 6 else 72) * 3_600_000L, "First guide")
+        } + "</tv>" }
+    }
+    private fun titleCounts() = database.nowNext(fixtureNow).values.groupingBy { it.first().title }.eachCount()
+    private fun reported(text: String) = LiveTvLoadReport.lines.value.count { text in it }
+    private fun guideRows(source: String): Map<String, Long> = database.readableDatabase
+        .rawQuery("SELECT xid, gid FROM guide_ch WHERE src = ? AND state IN (1,2)", arrayOf(source))
+        .use { c -> buildMap { while (c.moveToNext()) put(c.getString(0), c.getLong(1)) } }
+
+    @Test fun aPickThatWasOnlyCountedIsReadWithoutTheRest() = runBlocking {
+        storeTwoGuides()
+        val before = guideRows("second")
+        serveFirst(shortened = setOf(0))
+        update(GuideRefreshRequest(forceIds = setOf("first")))
+        assertEquals(1, reported("Guide recovery: read 1 of 40 channels"))
+        assertEquals(mapOf("First guide" to 39, "Second guide" to 1), titleCounts())
+        val after = guideRows("second")
+        assertEquals(before - "c0", after - "c0")
+        assertNotEquals(before["c0"], after["c0"])
+    }
+
+    @Test fun aFileThatChangedIsReadInFull() = runBlocking {
+        storeTwoGuides()
+        val file = File(RuntimeEnvironment.getApplication().filesDir, "livetv/epg/second.xml")
+        assertTrue(file.isFile)
+        // Saved after each guide is read, so this lands between the first read and the second one.
+        coEvery { prefs.updateEpgSources(any()) } coAnswers {
+            guides = firstArg<(List<EpgSource>) -> List<EpgSource>>().invoke(guides)
+            file.setLastModified(file.lastModified() - 60_000)
+        }
+        serveFirst(shortened = setOf(0))
+        update(GuideRefreshRequest(forceIds = setOf("first")))
+        assertEquals(1, reported("Guide \"second\": read again, 1 channel(s)"))
+        assertEquals(0, reported("Guide recovery: read "))
+        assertEquals(1, reported("Guide \"second\": read and stored in"))
+        assertEquals(mapOf("First guide" to 39, "Second guide" to 1), titleCounts())
+    }
+
     @Suppress("UNCHECKED_CAST") private fun <T> field(name: String): T =
         LiveTvRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as T
 
