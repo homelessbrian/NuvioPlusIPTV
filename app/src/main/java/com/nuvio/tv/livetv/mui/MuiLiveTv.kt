@@ -127,6 +127,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
 private val SIDE = 40.dp
+/** "Today" as the guide's picked day: it stays today when midnight passes. */
+private const val GUIDE_TODAY = Long.MIN_VALUE
 
 /**
  * Modern Live TV (Settings > Live TV > Look > Modern Interface). Written from scratch for this
@@ -266,7 +268,7 @@ internal fun MuiLiveTvScreen(
         numberBuffer = ""
         if (n == null) return@LaunchedEffect
         val target = ui.channels.firstOrNull { it.number == n } ?: vm.channelByNumber(n) ?: return@LaunchedEffect
-        if (ui.channels.none { it.key == target.key }) vm.selectGroup(ui.groupFor(target))
+        ui.groupToReach(target)?.let(vm::selectGroup)
         if (tab == 1) guideJumpKey = target.key else { focusKey = target.key; focusTick++ }
     }
     LaunchedEffect(pb.channelKey, pb.catchupTitle, settings.keepLiveOnHome, settings.showPreview, full) {
@@ -613,7 +615,7 @@ internal fun MuiLiveTvScreen(
                     keepPosition = keepListPosition,
                     fromMenu = fullEnteredOn == null,
                     opening = !openedForFull && !wasFull,
-                    focusKey = focusKey, onFocusKeyUsed = { focusKey = null },
+                    focusKey = focusKey?.let { ui.rowKey(it) }, onFocusKeyUsed = { focusKey = null },
                     jumpGroup = jumpGroup, onJumpUsed = { jumpGroup = null },
                     groupFocusTick = groupFocusTick,
                     groupRestoreTick = groupRestoreTick,
@@ -653,7 +655,8 @@ internal fun MuiLiveTvScreen(
                         else if (!settings.showPreview || settings.openFullscreenOnSelect || pb.playsLive(ch.key)) goFull(ch)
                         else vm.previewGuideChannel(ch)
                     },
-                    guideJumpKey = guideJumpKey, onGuideJumpUsed = { guideJumpKey = null },
+                    // With "Group duplicate channels" on, a copy's number goes to the row it is folded into.
+                    guideJumpKey = guideJumpKey?.let { ui.rowKey(it) }, onGuideJumpUsed = { guideJumpKey = null },
                     onPlaylistMenu = { playlistMenu = it },
                     onWatchArchive = ::enterFullscreen,
                     onMounted = { onPlaying -> focusKey = if (onPlaying) origin?.row ?: playing?.key else null; groupFocusTick++ },
@@ -1157,7 +1160,7 @@ private fun MuiBrowse(
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     val firstGuideDate = Instant.ofEpochMilli(now - settings.epgPastHours.coerceAtLeast(1) * 3_600_000L).atZone(zone).toLocalDate()
     val lastGuideDate = today.plusDays(settings.epgFutureDays.coerceAtLeast(1).toLong())
-    val guideDate = guideEpochDay?.let(LocalDate::ofEpochDay)?.coerceIn(firstGuideDate, lastGuideDate)
+    val guideDate = guideEpochDay?.let { if (it == GUIDE_TODAY) today else LocalDate.ofEpochDay(it) }?.coerceIn(firstGuideDate, lastGuideDate)
     // Guide preview sizing contributed by ghbarker (2026) for Nuvio + IPTV.
     // https://github.com/homelessbrian/NuvioPlusIPTV/pull/383
     // The preview and the toolbar share the same end column. Without artwork the
@@ -1251,7 +1254,7 @@ private fun MuiBrowse(
                 searchQuery = ui.searchQuery,
                 searchingShows = ui.searchingShows,
                 onShowMenu = onShowMenu,
-                onBackToToday = { onGuideDay(today.toEpochDay()) },
+                onBackToToday = { onGuideDay(GUIDE_TODAY) },
                 onUpToTabs = { runCatching { tabReq1.requestFocus() } },
                 onChannelOk = onGuideOk, onChannelFocus = onChannelFocus,
                 jumpKey = guideJumpKey, onJumpUsed = onGuideJumpUsed,
