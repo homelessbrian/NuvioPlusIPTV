@@ -87,7 +87,10 @@ data class VodEpisode(
     val tech: VodTech? = null,
     val stalkerRef: com.nuvio.stalker.StalkerStreamRef? = null,
     val playlistId: String = ""
-)
+) {
+    /** One row of an episode list. A playlist can give two files the same [id], so it isn't enough alone. */
+    val listKey: String get() = "$season/$episode/$id/$url"
+}
 
 /** What the provider says about a movie or series (for the fallback detail screen). */
 data class VodInfo(
@@ -572,7 +575,7 @@ class OnDemandRepository @Inject constructor(
                 title = r.title, plot = null, image = r.image, url = r.url, playlistId = pl.id
             )
         }
-        return VodInfo(plot = null, cover = item.icon, backdrop = null, genre = null, releaseDate = item.year?.toString(), durationText = null, episodes = episodes)
+        return VodInfo(plot = null, cover = item.icon, backdrop = null, genre = null, releaseDate = item.year?.toString(), durationText = null, episodes = episodes.distinctBy { it.listKey })
     }
 
     private suspend fun ensureCurrentStalker(source: PlaylistSource) {
@@ -1062,7 +1065,7 @@ class OnDemandRepository @Inject constructor(
             genre = info.optString("genre").takeIf { it.isNotBlank() },
             releaseDate = (info.optString("releasedate").ifBlank { info.optString("releaseDate") }).takeIf { it.isNotBlank() },
             durationText = info.optString("duration").takeIf { it.isNotBlank() },
-            episodes = episodes.sortedWith(compareBy({ it.season }, { it.episode })),
+            episodes = episodes.distinctBy { it.listKey }.sortedWith(compareBy({ it.season }, { it.episode })),
             tech = parseTech(info)
         )
     }
