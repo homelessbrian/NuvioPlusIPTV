@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Vis nedlastingsknappen</string>
     <string name="dls_show_button_hint">På siden til en film. Slå av så ingen starter en nedlasting ved et uhell</string>
+    <string name="still_watching_needs_auto_play">Slå på «%1$s» for å bruke dette.</string>
 </resources>

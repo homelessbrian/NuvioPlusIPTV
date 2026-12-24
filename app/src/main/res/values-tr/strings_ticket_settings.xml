@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">İndir düğmesini göster</string>
     <string name="dls_show_button_hint">Film sayfasında. Kimse yanlışlıkla indirme başlatmasın diye kapatın</string>
+    <string name="still_watching_needs_auto_play">Bunu kullanmak için “%1$s” ayarını açın.</string>
 </resources>

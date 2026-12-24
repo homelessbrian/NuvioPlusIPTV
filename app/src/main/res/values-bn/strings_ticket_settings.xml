@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">ডাউনলোড বোতাম দেখান</string>
     <string name="dls_show_button_hint">সিনেমার পাতায়। বন্ধ রাখলে কেউ ভুল করে ডাউনলোড শুরু করবে না</string>
+    <string name="still_watching_needs_auto_play">এটি ব্যবহার করতে “%1$s” চালু করুন।</string>
 </resources>

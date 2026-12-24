@@ -77,3 +77,4 @@ uses the box instead and leaves this file alone.
 - The built-in VPN screens are now translated into every language.
 - Ukrainian: fixed words with an apostrophe, which stopped the last test build and could show a stray backslash.
 - Search: fixed a mistake in the Search page's code that stopped the last test build.
+- Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.

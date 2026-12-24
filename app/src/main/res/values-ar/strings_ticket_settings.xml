@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">إظهار زر التنزيل</string>
     <string name="dls_show_button_hint">في صفحة الفيلم. أوقفه حتى لا يبدأ أحد تنزيلاً عن طريق الخطأ</string>
+    <string name="still_watching_needs_auto_play">فعّل «%1$s» لاستخدام هذا الخيار.</string>
 </resources>

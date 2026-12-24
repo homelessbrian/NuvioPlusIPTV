@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Показувати кнопку «Завантажити»</string>
     <string name="dls_show_button_hint">На сторінці фільму. Вимкніть, щоб ніхто випадково не почав завантаження</string>
+    <string name="still_watching_needs_auto_play">Щоб використовувати це, увімкніть «%1$s».</string>
 </resources>

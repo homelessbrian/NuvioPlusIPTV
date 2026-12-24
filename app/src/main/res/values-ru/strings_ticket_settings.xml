@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Показывать кнопку «Скачать»</string>
     <string name="dls_show_button_hint">На странице фильма. Отключите, чтобы никто случайно не начал загрузку</string>
+    <string name="still_watching_needs_auto_play">Чтобы использовать это, включите «%1$s».</string>
 </resources>

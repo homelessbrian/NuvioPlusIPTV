@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Download-Schaltfläche anzeigen</string>
     <string name="dls_show_button_hint">Auf der Seite eines Films. Ausschalten, damit niemand versehentlich einen Download startet</string>
+    <string name="still_watching_needs_auto_play">Aktiviere „%1$s“, um dies zu nutzen.</string>
 </resources>

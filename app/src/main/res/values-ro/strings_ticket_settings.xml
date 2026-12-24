@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Afișează butonul Descarcă</string>
     <string name="dls_show_button_hint">Pe pagina unui film. Dezactivează-l ca nimeni să nu pornească o descărcare din greșeală</string>
+    <string name="still_watching_needs_auto_play">Activează „%1$s” pentru a folosi această opțiune.</string>
 </resources>

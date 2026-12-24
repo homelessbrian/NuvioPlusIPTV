@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Tampilkan tombol Unduh</string>
     <string name="dls_show_button_hint">Di halaman film. Matikan agar tidak ada yang mengunduh tanpa sengaja</string>
+    <string name="still_watching_needs_auto_play">Aktifkan “%1$s” untuk menggunakan ini.</string>
 </resources>

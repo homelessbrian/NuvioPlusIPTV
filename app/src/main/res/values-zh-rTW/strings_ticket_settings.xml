@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">顯示下載按鈕</string>
     <string name="dls_show_button_hint">在電影頁面上。關閉後可避免有人誤按下載</string>
+    <string name="still_watching_needs_auto_play">開啟「%1$s」後才能使用。</string>
 </resources>

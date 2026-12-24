@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Downloadknop tonen</string>
     <string name="dls_show_button_hint">Op de pagina van een film. Zet uit zodat niemand per ongeluk een download start</string>
+    <string name="still_watching_needs_auto_play">Zet ‘%1$s’ aan om dit te gebruiken.</string>
 </resources>

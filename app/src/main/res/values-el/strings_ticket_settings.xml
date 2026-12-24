@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Εμφάνιση κουμπιού Λήψη</string>
     <string name="dls_show_button_hint">Στη σελίδα μιας ταινίας. Απενεργοποιήστε το για να μην ξεκινά κανείς λήψη κατά λάθος</string>
+    <string name="still_watching_needs_auto_play">Ενεργοποιήστε το «%1$s» για να το χρησιμοποιήσετε.</string>
 </resources>

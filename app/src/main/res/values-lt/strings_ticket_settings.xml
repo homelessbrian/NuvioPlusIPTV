@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Rodyti atsisiuntimo mygtuką</string>
     <string name="dls_show_button_hint">Filmo puslapyje. Išjunkite, kad niekas netyčia nepradėtų atsisiuntimo</string>
+    <string name="still_watching_needs_auto_play">Norėdami tai naudoti, įjunkite „%1$s“.</string>
 </resources>

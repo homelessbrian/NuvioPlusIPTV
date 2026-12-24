@@ -2,4 +2,5 @@
 <resources>
     <string name="dls_show_button">Mostrar el botón Descargar</string>
     <string name="dls_show_button_hint">En la página de una película. Desactívalo para que nadie inicie una descarga por accidente</string>
+    <string name="still_watching_needs_auto_play">Activa «%1$s» para usar esta opción.</string>
 </resources>
