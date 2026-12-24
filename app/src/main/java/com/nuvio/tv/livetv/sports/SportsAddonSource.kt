@@ -427,9 +427,10 @@ class SportsAddonSource @Inject constructor(
                 val info = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
                 // Some add-ons attach an HTTP URL even to a "No Sources Exist" notice.
                 // Counting it as a channel also stops the open game's automatic retry.
-                // Nor is a link to the add-on's own set-up page ("Please reinstall the addon").
+                // Nor is a link to a web page instead of a video: a lock, a sale, a tip, "scheduled
+                // for this event". Counted as channels they also stopped the game page looking again.
                 if (NOT_A_STREAM.containsMatchIn(info) ||
-                    isSetupPage(link) ||
+                    isNoticeLink(link) ||
                     NO_SOURCES.containsMatchIn(s.name.orEmpty()) ||
                     NO_SOURCES.containsMatchIn(s.title.orEmpty()) ||
                     NO_SOURCES.containsMatchIn(s.description.orEmpty())
@@ -443,9 +444,16 @@ class SportsAddonSource @Inject constructor(
         }
     }
 
-    /** Add-ons are set up on their "/configure" page: a link to it is a notice, not a video. */
-    private fun isSetupPage(link: String): Boolean =
-        link.substringBefore('#').substringBefore('?').trimEnd('/').endsWith("/configure", ignoreCase = true)
+    /**
+     * Where add-ons point entries that aren't a video: a site's front page, or their own
+     * "/configure" (set-up) or "/health" page.
+     */
+    private fun isNoticeLink(link: String): Boolean {
+        val address = link.substringBefore('#')
+        val path = address.substringBefore('?').substringAfter("://").substringAfter('/', "").trimEnd('/')
+        if (path.isEmpty()) return '?' !in address
+        return path.substringAfterLast('/').lowercase(Locale.ROOT) in NOTICE_PAGES
+    }
 
     private fun channelFor(g: AddonGame, s: AddonStream, index: Int, name: String): LiveChannel = LiveChannel(
         key = "addon:" + Integer.toHexString(g.addon.baseUrl.hashCode()) + ":" + g.id + ":" + index,
@@ -484,6 +492,7 @@ class SportsAddonSource @Inject constructor(
         private const val MAX_VOD_PAGES = 10
         private const val MAX_STREAMS = 12
 
+        private val NOTICE_PAGES = setOf("configure", "health")
         private val NO_SOURCES = Regex(
             """^\s*no\s+(?:sources?|streams?)\s+(?:exists?|(?:have been |are )?scheduled|(?:are )?available|found)\b""",
             RegexOption.IGNORE_CASE

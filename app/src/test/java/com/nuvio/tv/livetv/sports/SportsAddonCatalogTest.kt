@@ -83,7 +83,7 @@ class SportsAddonCatalogTest {
         coVerify(exactly = 2) { api.getStreams("$base/stream/sport/alternate.json") }
     }
 
-    @Test fun `a link to the add-on's set-up page is not listed as a channel`() = runBlocking {
+    @Test fun `links to web pages are not channels and the game is asked for again`() = runBlocking {
         val base = "https://sports.example.invalid"
         val game = SportsEvent("game", "basketball/nba", System.currentTimeMillis(), true, GameState.LIVE,
             "North Owls vs South Bears", null, null, null, null)
@@ -95,13 +95,22 @@ class SportsAddonCatalogTest {
         val api = mockk<AddonApi>()
         val meta = MetaPreviewDto(id = "listed", type = "sport", name = game.title)
         coEvery { api.getCatalog("$base/catalog/sport/live.json") } returns Response.success(CatalogResponseDto(listOf(meta)))
-        val notice = StreamDto(name = "Please reinstall the addon", url = "$base/configure")
-        val withSettings = StreamDto(name = "Update your link", url = "$base/abc/Configure/?from=player")
-        val stream = StreamDto(name = "Game feed", url = "$base/configure/live.m3u8")
-        coEvery { api.getStreams("$base/stream/sport/listed.json") } returns
-            Response.success(StreamResponseDto(listOf(notice, withSettings, stream)))
+        val notices = listOf(
+            StreamDto(name = "Scheduled · 3 sources", url = "$base/health"),
+            StreamDto(name = "Please reinstall the addon", url = "$base/abc/Configure/?from=player"),
+            StreamDto(name = "Locked feed · Upgrade to watch", url = "https://www.example.invalid"),
+            StreamDto(name = "A sale", url = "https://shop.example.invalid/")
+        )
+        val feeds = listOf(
+            StreamDto(name = "Game feed", url = "$base/m3u/1/live.m3u8?token=a/health"),
+            StreamDto(name = "Path feed", url = "$base/health/live.ts")
+        )
+        coEvery { api.getStreams("$base/stream/sport/listed.json") } returnsMany listOf(
+            Response.success(StreamResponseDto(notices)), Response.success(StreamResponseDto(notices + feeds))
+        )
         val source = SportsAddonSource(mockk(), api, installed)
-        assertEquals(listOf(stream.url), source.find(game).live.map { it.channel.url })
+        assertTrue(source.find(game).live.isEmpty())
+        assertEquals(feeds.map { it.url }, source.find(game).live.map { it.channel.url })
     }
 
     private fun rank(id: String, name: String, sport: Sport, league: List<String>, days: Int?) =
