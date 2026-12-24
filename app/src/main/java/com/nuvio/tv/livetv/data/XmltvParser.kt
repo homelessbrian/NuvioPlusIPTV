@@ -338,8 +338,20 @@ object XmltvParser {
     }
     private val languageTag = Regex("[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{1,8})*")
 
+    /** A guide names the same one or two languages on every title: each is worked out once. */
+    private val titleLanguages = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     private fun titleLanguage(raw: String?): String? {
-        val tag = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (raw == null) return null
+        titleLanguages[raw]?.let { return it.ifEmpty { null } }
+        val language = readLanguage(raw)
+        // Bounded, in case a guide puts something different on every title.
+        if (titleLanguages.size < 64) titleLanguages[raw] = language.orEmpty()
+        return language
+    }
+
+    private fun readLanguage(raw: String): String? {
+        val tag = raw.trim().takeIf { it.isNotEmpty() } ?: return null
         val language = if (languageTag.matches(tag)) tag.takeWhile { it != '-' && it != '_' } else tag
         return normalizeLanguageCode(language)?.takeIf { it in isoLanguages }
     }
@@ -363,7 +375,8 @@ object XmltvParser {
 
     /** "(1990)" in a title or description. Bare numbers are ignored: too easy to misread. */
     private fun yearIn(text: String?): Int? =
-        text?.let { yearInParens.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+        // Asked of every title and description: most have no bracket, and need no pattern run.
+        text?.takeIf { it.indexOf('(') >= 0 }?.let { yearInParens.find(it)?.groupValues?.get(1)?.toIntOrNull() }
 
     private fun readCredits(parser: XmlPullParser, out: MutableList<String>) {
         val depth = parser.depth
