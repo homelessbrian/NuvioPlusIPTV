@@ -939,4 +939,5 @@
     <string name="iptv_multiview_make_primary">Fă-l principal</string>
     <string name="iptv_settings_detailed_guide_rows">Rânduri detaliate</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Afișează meciurile deasupra numelor fluxurilor și numerelor canalelor. Evidențiază un titlu lung pentru a-l derula.</string>
+    <string name="iptv_settings_enter_the_address">"Introduceți mai întâi adresa."</string>
 </resources>

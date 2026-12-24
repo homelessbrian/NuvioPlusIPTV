@@ -943,4 +943,5 @@
     <string name="iptv_multiview_make_primary">Ustaw jako główny</string>
     <string name="iptv_settings_detailed_guide_rows">Szczegółowe wiersze</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Pokazuje mecze nad nazwami transmisji i numerami kanałów. Zaznacz długi tytuł, aby go przewinąć.</string>
+    <string name="iptv_settings_enter_the_address">"Najpierw wpisz adres."</string>
 </resources>

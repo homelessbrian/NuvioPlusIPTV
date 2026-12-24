@@ -940,4 +940,5 @@
     <string name="iptv_multiview_make_primary">Padaryti pagrindiniu</string>
     <string name="iptv_settings_detailed_guide_rows">Išsamios eilutės</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Rodo rungtynes virš transliacijų pavadinimų ir kanalų numerių. Pažymėkite ilgą pavadinimą, kad jis slinktų.</string>
+    <string name="iptv_settings_enter_the_address">"Pirmiausia įveskite adresą."</string>
 </resources>

@@ -942,4 +942,5 @@
     <string name="iptv_multiview_make_primary">Rendi principale</string>
     <string name="iptv_settings_detailed_guide_rows">Righe dettagliate</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Mostra le partite sopra i nomi dei feed e i numeri dei canali. Evidenzia un titolo lungo per farlo scorrere.</string>
+    <string name="iptv_settings_enter_the_address">"Inserisci prima l’indirizzo."</string>
 </resources>

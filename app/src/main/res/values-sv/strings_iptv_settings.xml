@@ -938,4 +938,5 @@
     <string name="iptv_multiview_make_primary">Gör till huvud</string>
     <string name="iptv_settings_detailed_guide_rows">Detaljerade rader</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Visar matcher ovanför flödesnamn och kanalnummer. Markera en lång titel för att rulla den.</string>
+    <string name="iptv_settings_enter_the_address">"Ange adressen först."</string>
 </resources>

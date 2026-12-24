@@ -940,4 +940,5 @@
     <string name="iptv_multiview_make_primary">Đặt làm chính</string>
     <string name="iptv_settings_detailed_guide_rows">Hàng chi tiết</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Hiện các trận đấu phía trên tên luồng và số kênh. Chọn một tiêu đề dài để cuộn.</string>
+    <string name="iptv_settings_enter_the_address">"Hãy nhập địa chỉ trước."</string>
 </resources>

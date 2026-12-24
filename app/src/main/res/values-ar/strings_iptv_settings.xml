@@ -945,4 +945,5 @@
     <string name="iptv_multiview_make_primary">اجعلها الرئيسية</string>
     <string name="iptv_settings_detailed_guide_rows">صفوف مفصّلة</string>
     <string name="iptv_settings_detailed_guide_rows_desc">اعرض المباريات فوق أسماء البث وأرقام القنوات. حدّد عنوانًا طويلًا لتمريره.</string>
+    <string name="iptv_settings_enter_the_address">"أدخل العنوان أولاً."</string>
 </resources>

@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +70,8 @@ class LiveTvSearchResults(
     val playlistNames: Map<String, String> = emptyMap(),
     /** The channel playing behind the search (picked once with OK), or null. */
     val previewKey: String? = null,
+    /** The search these results are for. */
+    val query: String = "",
     /** Plays [LiveSearchHit] behind the search (TiviMate style); OK again on it goes full screen. */
     val preview: (LiveSearchHit) -> Unit = {}
 )
@@ -258,6 +261,7 @@ private fun rememberLiveTvSearchResultsEnabled(
         viewModel = viewModel,
         playlistNames = playlistNames,
         previewKey = previewKey,
+        query = q,
         preview = { hit ->
             if (viewModel.settings.value.searchPreview) {
                 viewModel.preview(hit.channel)
@@ -295,7 +299,8 @@ fun LiveTvSearchRow(
     // Channel names are long, so there are three ways to see the results (the button next to the
     // heading changes it, and it's remembered): the original poster row, wide cards in a grid, or a list.
     // The cards and the list start with a dozen results, then "Show more".
-    var shown by remember(results.hits) { mutableStateOf(WIDE_FIRST) }
+    // Kept for as long as the search is the same: the listings on the cards change while you look.
+    var shown by rememberSaveable(results.query) { mutableStateOf(WIDE_FIRST) }
     val count = minOf(shown, results.hits.size)
     val chipFocus = remember { FocusRequester() }
     val nextView = when (view) { "posters" -> "cards"; "cards" -> "list"; else -> "posters" }

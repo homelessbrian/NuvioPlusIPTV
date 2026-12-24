@@ -941,4 +941,5 @@
     <string name="iptv_multiview_make_primary">Zum Hauptfenster machen</string>
     <string name="iptv_settings_detailed_guide_rows">Detaillierte Zeilen</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Zeigt Begegnungen über Feed-Namen und Sendernummern. Markiere einen langen Titel, um ihn durchlaufen zu lassen.</string>
+    <string name="iptv_settings_enter_the_address">"Gib zuerst die Adresse ein."</string>
 </resources>
