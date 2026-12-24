@@ -66,6 +66,13 @@ enum class RepeatMode { OFF, ALL, ONE }
 /** Result of adding a song to the queue from outside the Music screens. */
 enum class QueueAddResult { ADDED, STARTED, ALREADY_QUEUED, INVALID }
 
+/** The media keys an open music video handles itself. */
+internal val VIDEO_MEDIA_KEYS = setOf(
+    KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY,
+    KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP,
+    KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS
+)
+
 @UnstableApi
 class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     data class State(
@@ -326,7 +333,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                     !MusicAddonRegistry.isAddonTrack(seed.videoId)
                 ) {
                     _state.update { it.copy(isBuffering = true) }
-                    startRadio(seed)
+                    startRadio(seed, ended = true)
                 } else {
                     player?.pause()
                     _state.update { it.copy(isPlaying = false, positionMs = it.durationMs) }
@@ -547,6 +554,10 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         MusicEqualizer.apply(preset)
     }
 
+    /** Goes up each time the sleep timer runs out, for the music video, which has its own player. */
+    private val _sleepTimerEnds = MutableStateFlow(0)
+    val sleepTimerEnds: StateFlow<Int> = _sleepTimerEnds.asStateFlow()
+
     /** [minutes] null or zero clears the timer; otherwise playback pauses when it expires. */
     fun setSleepTimer(minutes: Int?) {
         if (minutes == null || minutes <= 0) {
@@ -565,7 +576,11 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         }
     }
 
-    fun startRadio(seed: Song) {
+    /**
+     * Plays songs like [seed], which comes back as the first of them. When [ended], it has just played and is left
+     * out. When it is the current song, it carries on and only what comes after it changes.
+     */
+    fun startRadio(seed: Song, ended: Boolean = false) {
         if (seed.videoId.isBlank() || MusicAddonRegistry.isAddonTrack(seed.videoId)) return
         radioJob?.cancel()
         radioJob = scope.launch {
@@ -574,19 +589,47 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             }
             result.fold(
                 onSuccess = { songs ->
-                    if (songs.isEmpty()) {
-                        _state.update { it.copy(error = appContext?.withAppLocale()?.getString(R.string.music_player_no_radio) ?: "No radio tracks were found.") }
-                    } else {
-                        playQueue(songs, 0)
+                    val others = songs.filter { it.videoId.isNotBlank() && it.videoId != seed.videoId }
+                    when {
+                        others.isEmpty() -> radioFailed(
+                            ended,
+                            appContext?.withAppLocale()?.getString(R.string.music_player_no_radio) ?: "No radio tracks were found."
+                        )
+                        ended -> playQueue(others, 0)
+                        _state.value.song?.videoId == seed.videoId -> continueWith(others)
+                        else -> playQueue(listOf(seed) + others, 0)
                     }
                 },
                 onFailure = { error ->
-                    _state.update {
-                        it.copy(error = error.message ?: appContext?.withAppLocale()?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio.")
-                    }
+                    radioFailed(
+                        ended,
+                        error.message ?: appContext?.withAppLocale()?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio."
+                    )
                 }
             )
         }
+    }
+
+    /** Shows why there is no radio. After the last song ([ended]) nothing is loading any more either. */
+    private fun radioFailed(ended: Boolean, message: String) {
+        _state.update {
+            if (ended) it.copy(error = message, isBuffering = false, isPlaying = false, positionMs = it.durationMs)
+            else it.copy(error = message)
+        }
+        if (ended) persistQueue()
+    }
+
+    /** Keeps the current song as it is and makes [songs] the rest of the queue. */
+    private fun continueWith(songs: List<Song>) {
+        val song = _state.value.song ?: return
+        originalQueue = listOf(song) + songs
+        val shuffled = _state.value.shuffle
+        shuffleOrder = if (shuffled) shuffleEntryOrder(originalQueue.size, 0) else originalQueue.indices.toList()
+        val queue = shuffleOrder.map(originalQueue::get)
+        _state.update { it.copy(queue = queue, index = 0) }
+        prefetchNext()
+        persistQueue()
+        if (!_state.value.isPlaying && !_state.value.isBuffering) toggle()
     }
 
     /** Looks up the official video for the current track once Now Playing is open. */
@@ -701,7 +744,9 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         prefetchJob?.cancel()
         // Stop the previous track straight away; otherwise it keeps playing while the new
         // stream is looked up, which reads as the wrong song being selected.
+        // Its item goes too: Play, Previous and closing a music video would otherwise act on that song.
         runCatching { p.stop() }
+        p.clearMediaItems()
         resolutionJob = scope.launch {
             _state.update {
                 it.copy(
@@ -948,7 +993,9 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                         )
                     }
                 }
-                Player.STATE_ENDED -> next(auto = true)
+                // A media button can prepare the player while the next song is looked up. With nothing
+                // in it, it "ends" at once, which must not skip that song.
+                Player.STATE_ENDED -> if ((player?.mediaItemCount ?: 0) > 0) next(auto = true)
             }
         }
 
@@ -1085,6 +1132,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             intent: Intent
         ): Boolean {
             val event = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+            if (event != null && handleMediaKey(event.keyCode, down = event.action == KeyEvent.ACTION_DOWN)) return true
             return when (event?.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_NEXT -> {
                     if (event.action == KeyEvent.ACTION_DOWN) next()
@@ -1097,6 +1145,27 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 else -> super.onMediaButtonEvent(session, controller, intent)
             }
         }
+    }
+
+    /** Set while a music video is open: media keys then belong to the video. Returns whether it used the key. */
+    var videoMediaKey: ((keyCode: Int) -> Boolean)? = null
+
+    /**
+     * Media keys the player itself would get wrong: those for an open music video, and Play or Pause while the
+     * player is empty because its song is still being looked up.
+     */
+    internal fun handleMediaKey(keyCode: Int, down: Boolean): Boolean {
+        val video = videoMediaKey
+        if (video != null) return if (down) video(keyCode) else keyCode in VIDEO_MEDIA_KEYS
+        if ((player?.mediaItemCount ?: 0) > 0 || _state.value.song == null) return false
+        when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK ->
+                if (down) { if (_state.value.isBuffering) pause() else toggle() }
+            KeyEvent.KEYCODE_MEDIA_PLAY -> if (down && !_state.value.isBuffering) toggle()
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> if (down) pause()
+            else -> return false
+        }
+        return true
     }
 
     private fun resetListenTracking() {
@@ -1174,6 +1243,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                         sleepTimerEndsAt = null
                         // Also cancels a next song that is still being looked up.
                         pause()
+                        _sleepTimerEnds.update { it + 1 }
                         _state.update {
                             it.copy(sleepTimerMinutes = null, sleepTimerRemainingMs = null)
                         }
