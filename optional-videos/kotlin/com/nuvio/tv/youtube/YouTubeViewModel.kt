@@ -224,6 +224,10 @@ class YouTubeViewModel(
         )
     }
 
+    /** Channels left since the page loaded, which its channel list still has. */
+    private val _unsubscribed = MutableStateFlow<Set<String>>(emptySet())
+    val unsubscribed: StateFlow<Set<String>> = _unsubscribed.asStateFlow()
+
     private val _state = MutableStateFlow(YtUiState())
     val state: StateFlow<YtUiState> = _state.asStateFlow()
 
@@ -311,8 +315,26 @@ class YouTubeViewModel(
 
     // ---- feeds ----
 
+    /** The account the feeds are for, once it's known. */
+    private var feedAccount: Int? = null
+    private var accountKnown = false
+
+    /** Says which account is in use now (null: signed out). The feeds load again when it isn't the one they are for. */
+    fun useAccount(id: Int?) {
+        val changed = accountKnown && id != feedAccount
+        accountKnown = true
+        feedAccount = id
+        // The page can open before the account is known; once it turns out you're signed in, load your feed.
+        if (changed || (id != null && !_state.value.signedIn)) selectTab(_state.value.tab)
+    }
+
+    /** The line picked in the Subscriptions channel list, kept while a video or another page is open. */
+    var subscriptionsPick: String? = null
+
     fun selectTab(tab: YtTab) {
         _error.value = null
+        subscriptionsPick = null
+        _unsubscribed.value = emptySet()
         YouTubeContentRegion.apply(context)
         backStack.clear()
         filtersOn = tab != YtTab.HISTORY && tab != YtTab.SHORTS
@@ -819,31 +841,19 @@ class YouTubeViewModel(
             .onFailure { Log.w(TAG, "subscribed channels read failed", it) }
             .getOrNull()?.mediaItems.orEmpty()
             .mapNotNull { i -> toItem(i)?.copy(hasNew = i.hasNewContent()) }
-        fun channelKey(item: YtItem): String = item.channelId ?: item.title.lowercase()
-        fun fullList(fromPage: List<YtItem>): List<YtItem> {
-            val pageByKey = fromPage.associateBy(::channelKey)
-            val merged = LinkedHashMap<String, YtItem>()
-            allChannels.forEach { item ->
-                val key = channelKey(item)
-                val fromPageItem = pageByKey[key]
-                merged.putIfAbsent(key, if (fromPageItem != null) fromPageItem.copy(hasNew = fromPageItem.hasNew || item.hasNew) else item)
-            }
-            fromPage.forEach { merged.putIfAbsent(channelKey(it), it) }
-            return merged.values.sortedBy { it.title.lowercase() }
-        }
         val subs = if (page != null) {
             YtSubsPage(
                 relevantTitle = page.relevantTitle?.takeIf { it.isNotBlank() },
                 relevant = itemsOf(page.relevant),
                 shorts = itemsOf(page.shorts, true),
                 topChannels = page.topChannels.mapNotNull(::channel).distinctBy { it.channelId },
-                channels = fullList(page.allChannels.mapNotNull(::channel))
+                channels = mergeSubscribedChannels(allChannels, page.allChannels.mapNotNull(::channel))
             )
         } else {
             val shorts = runCatching { content.shortsObserve.blockingFirst() }.getOrNull()
             YtSubsPage(
                 shorts = shorts?.let { toItems(it, forceShorts = true) }.orEmpty().take(30),
-                channels = fullList(emptyList()).distinctBy { it.uniqueKey() }
+                channels = mergeSubscribedChannels(allChannels, emptyList()).distinctBy { it.uniqueKey() }
             )
         }
         if (latest == null) {
@@ -1124,9 +1134,13 @@ class YouTubeViewModel(
                     call.ignoreElements().blockingAwait()
                 }.isSuccess
             }
+            if (ok) markSubscribed(channelId, subscribe)
             done(ok)
         }
     }
+
+    private fun markSubscribed(channelId: String, subscribed: Boolean) =
+        _unsubscribed.update { if (subscribed) it - channelId else it + channelId }
 
     /** Subscribe to, or leave, the channel of the card whose menu is open. */
     fun menuToggleSubscribe() {
@@ -1145,6 +1159,7 @@ class YouTubeViewModel(
                     call.ignoreElements().blockingAwait()
                 }.isSuccess
             }
+            if (ok) markSubscribed(channelId, !wasSubscribed)
             _menu.update { current ->
                 if (current?.item?.channelId != channelId) {
                     current
@@ -1854,3 +1869,20 @@ class YouTubeViewModel(
 internal fun YtItem.previewKey(): String = channelId?.takeIf { it.isNotBlank() }?.let { "id:$it" }
     ?: source.reloadPageKey?.takeIf { it.isNotBlank() }?.let { "reload:$it" }
     ?: "item:" + System.identityHashCode(source)
+
+/**
+ * Every channel you follow, A–Z: [all] from the engine's list, with [fromPage]'s version of a channel where the page has
+ * it. One of the two lists can leave out channel ids, so a channel without one is matched by its name.
+ */
+internal fun mergeSubscribedChannels(all: List<YtItem>, fromPage: List<YtItem>): List<YtItem> {
+    fun key(item: YtItem) = item.channelId ?: item.title.lowercase()
+    val left = fromPage.distinctBy(::key).toMutableList()
+    val merged = all.distinctBy(::key).map { item ->
+        val at = left.indexOfFirst {
+            if (item.channelId != null && it.channelId != null) it.channelId == item.channelId
+            else it.title.equals(item.title, ignoreCase = true)
+        }
+        if (at < 0) item else left.removeAt(at).let { it.copy(hasNew = it.hasNew || item.hasNew) }
+    }
+    return (merged + left).sortedBy { it.title.lowercase() }
+}

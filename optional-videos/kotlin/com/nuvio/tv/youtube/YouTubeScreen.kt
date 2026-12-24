@@ -221,9 +221,8 @@ fun YouTubeScreen(
         Density(baseDensity.density * YouTubeContentScale * sizeFactor, baseDensity.fontScale)
     }
 
-    // Signing in happens on this page: the code shows here and the tab reloads when it's approved.
+    // Signing in happens on this page: the code shows here.
     val account by accountViewModel.state.collectAsState()
-    var signInStarted by remember { mutableStateOf(false) }
     var showAccounts by remember { mutableStateOf(false) }
     var suggestionsOpen by remember { mutableStateOf(false) }
     val suggestions by viewModel.suggestions.collectAsState()
@@ -292,15 +291,10 @@ fun YouTubeScreen(
         if (state.tab !in tabs) viewModel.selectTab(tabs.first())
     }
     LaunchedEffect(Unit) { accountViewModel.refresh() }
-    LaunchedEffect(account.signedIn) {
-        if (signInStarted && account.signedIn) {
-            signInStarted = false
-            viewModel.selectTab(state.tab)
-        }
-    }
-    // The page can open before the account is known; once it turns out you're signed in, load your feed.
-    LaunchedEffect(account.checked, account.signedIn) {
-        if (account.checked && account.signedIn && !state.signedIn) viewModel.selectTab(state.tab)
+    // Signing in, adding or switching an account, and signing out (here or in the settings panel) load that account's feed.
+    val accountInUse = if (account.signedIn) account.accounts.firstOrNull { it.selected }?.id ?: 0 else null
+    LaunchedEffect(account.checked, accountInUse) {
+        if (account.checked) viewModel.useAccount(accountInUse)
     }
     // A sign-in that YouTube's account list didn't answer keeps the token but not the name yet.
     var nameRefreshTried by remember { mutableStateOf(false) }
@@ -641,10 +635,7 @@ fun YouTubeScreen(
                             selected = account.signedIn, modifier = downToFeed,
                         ) {
                             if (account.signedIn) showAccounts = !showAccounts
-                            else {
-                                signInStarted = true
-                                accountViewModel.startSignIn()
-                            }
+                            else accountViewModel.startSignIn()
                         }
                         MuiTopRound(Icons.Default.Settings, stringResource(R.string.nutube_settings_title), modifier = downToFeed) {
                             collapseSearch()
@@ -747,27 +738,20 @@ fun YouTubeScreen(
                 collapseSearch()
                 onPlay(playable)
             },
-            onSignIn = {
-                signInStarted = true
-                accountViewModel.startSignIn()
-            },
-            onCancelSignIn = {
-                signInStarted = false
-                accountViewModel.cancelSignIn()
-            },
+            onSignIn = { accountViewModel.startSignIn() },
+            onCancelSignIn = { accountViewModel.cancelSignIn() },
             showAccounts = showAccounts,
             onSelectAccount = { id ->
                 showAccounts = false
-                accountViewModel.selectAccount(id) { viewModel.selectTab(state.tab) }
+                accountViewModel.selectAccount(id)
             },
             onAddAccount = {
                 showAccounts = false
-                signInStarted = true
                 accountViewModel.startSignIn()
             },
             onSignOut = {
                 showAccounts = false
-                accountViewModel.signOut { viewModel.selectTab(state.tab) }
+                accountViewModel.signOut()
             },
             // Up from the first row should land on the tab that's actually selected, not
             // whichever tab happens to sit under the card by geometry. A channel or playlist
@@ -1143,7 +1127,8 @@ private fun SubscriptionsSplit(
         }
     }
     val azStart = 1 + subs.topChannels.size
-    var pickedKey by rememberSaveable { mutableStateOf(SUBS_ALL) }
+    // Kept by the view model, since this page goes away while a video plays.
+    var pickedKey by remember { mutableStateOf(viewModel.subscriptionsPick ?: SUBS_ALL) }
     val pickedIndex = entries.indexOfFirst { it.key == pickedKey }.takeIf { it >= 0 } ?: 0
     val picked = entries[pickedIndex]
     val pickedChannel = picked.channel
@@ -1159,6 +1144,7 @@ private fun SubscriptionsSplit(
     val scope = rememberCoroutineScope()
     fun pick(entry: SubsEntry) {
         pickedKey = entry.key
+        viewModel.subscriptionsPick = entry.key
         entry.channel?.let { viewModel.previewChannel(it) }
         focusRowsWhenReady = true
     }
@@ -1482,7 +1468,10 @@ private fun SubsChannelFeed(
     val videos = remember(items) { items.filterNot { it.isShorts } }
     val shorts = remember(items) { items.filter { it.isShorts } }
     val gridState = rememberLazyGridState()
-    LaunchedEffect(channel.channelKey()) { gridState.scrollToItem(0) }
+    LaunchedEffect(channel.channelKey()) {
+        // Back from one of these videos: start where it is, so it can take the highlight.
+        gridState.scrollToItem(restoreId?.let { subsChannelFeedIndex(it, videos, shorts, cols) } ?: 0)
+    }
     LaunchedEffect(gridState, preview.canLoadMore, preview.key, preview.moreFailed) {
         snapshotFlow {
             val info = gridState.layoutInfo
@@ -1552,10 +1541,24 @@ private fun SubsChannelFeed(
     }
 }
 
+/** Where the video [id] is in a channel's list: a heading, the first row, the Shorts (a heading and a row), then the rest. */
+internal fun subsChannelFeedIndex(id: String, videos: List<YtItem>, shorts: List<YtItem>, cols: Int): Int? {
+    val firstRow = minOf(cols, videos.size)
+    val heading = if (videos.isEmpty()) 0 else 1
+    val at = videos.indexOfFirst { it.videoId == id }
+    return when {
+        at >= firstRow -> heading + at + if (shorts.isEmpty()) 0 else 2
+        at >= 0 -> heading + at
+        shorts.any { it.videoId == id } -> heading + firstRow + 1
+        else -> null
+    }
+}
+
 /** The channel heading's Subscribed / Subscribe button. Everyone in this list starts subscribed. */
 @Composable
 private fun SubsSubscribeButton(channelId: String, viewModel: YouTubeViewModel) {
-    var subscribed by remember(channelId) { mutableStateOf(true) }
+    val unsubscribed by viewModel.unsubscribed.collectAsState()
+    val subscribed = channelId !in unsubscribed
     var busy by remember(channelId) { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(20.dp)
@@ -1569,11 +1572,7 @@ private fun SubsSubscribeButton(channelId: String, viewModel: YouTubeViewModel) 
             .clickable(interactionSource = null, indication = null) {
                 if (busy) return@clickable
                 busy = true
-                val next = !subscribed
-                viewModel.setSubscribed(channelId, next) { ok ->
-                    busy = false
-                    if (ok) subscribed = next
-                }
+                viewModel.setSubscribed(channelId, !subscribed) { busy = false }
             }
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center
