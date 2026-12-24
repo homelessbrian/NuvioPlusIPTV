@@ -49,6 +49,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
 | **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
 | **Manage visibility** (channels or groups) | **OK** shows or hides · **◀** hide all and **▶** show all (each asks first; **Cancel** is highlighted) · **Back** saves and keeps the highlight where you were |
+| **Assign EPG** | **OK** on a guide channel assigns it (the panel stays open) · **▶** in the list jumps up to **Search** and the other buttons · **▼** goes to the guide tabs, then back to the row you were on · **Back** closes |
 | **Manage visibility / Pick favorites** (Modern side lists) | **OK** ticks or unticks · **◀** none · **▶** all · **Back** saves (Save at the top saves too) |
 | Guide or channel list left alone 2 min while something plays | Goes back to full screen on it |
 

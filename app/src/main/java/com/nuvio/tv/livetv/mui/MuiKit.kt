@@ -1245,6 +1245,8 @@ internal fun MuiTopRound(
     badge: String? = null,
     onFocusChange: (Boolean) -> Unit = {},
     onLong: (() -> Unit)? = null,
+    /** The fill while not selected (on a panel in the card colour: [Mui.Raised]). */
+    off: Color = Mui.Card,
     onClick: () -> Unit,
 ) {
     MuiFocusBox(
@@ -1255,7 +1257,7 @@ internal fun MuiTopRound(
         val named = focused || showName
         Box {
             Row(
-                Modifier.height(MuiTopBarHeight).widthIn(min = MuiTopBarHeight).clip(RoundedCornerShape(50)).background(if (selected) Mui.accent else Mui.Card)
+                Modifier.height(MuiTopBarHeight).widthIn(min = MuiTopBarHeight).clip(RoundedCornerShape(50)).background(if (selected) Mui.accent else off)
                     .padding(horizontal = if (named) 14.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
             ) {

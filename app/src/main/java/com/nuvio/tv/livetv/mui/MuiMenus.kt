@@ -8,6 +8,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -89,6 +92,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -122,6 +126,19 @@ internal class MuiItem(
 )
 
 /**
+ * For a menu with buttons that stay put above a long list (Assign EPG). Right in the list goes to [entry]; coming
+ * back down lands on the row you were on. A list that changes while the highlight is up there (another guide's tab)
+ * leaves the highlight where it is, unless [toList] says it should go into the list.
+ */
+internal class MuiMenuTop {
+    val entry = FocusRequester()
+    var focused = false
+    var toList = true
+    /** Right is still held after it brought the highlight up here: it doesn't run along the buttons. */
+    var rightHeld = false
+}
+
+/**
  * A drawer that slides over the right side (no animation: it just appears), holds the focus
  * until closed, and closes with Back.
  */
@@ -143,9 +160,12 @@ internal fun MuiMenu(
     /** Left / Right anywhere in the menu (tick lists: none / all). Null: Left and Right do nothing. */
     onLeft: (() -> Unit)? = null,
     onRight: (() -> Unit)? = null,
+    /** Set when [header] holds buttons that stay above the list. */
+    fixedTop: MuiMenuTop? = null,
 ) {
     BackHandler(onBack = onClose)
     MuiReturnFocusOnClose()
+    if (fixedTop != null) DisposableEffect(fixedTop) { onDispose { fixedTop.focused = false; fixedTop.rightHeld = false } }
     val first = remember { FocusRequester() }
     val closeReq = remember { FocusRequester() }
     // The first item that can take the highlight, from [focusIndex] on (a heading never can).
@@ -154,16 +174,27 @@ internal fun MuiMenu(
     val listState = androidx.compose.foundation.lazy.rememberLazyListState(
         initialFirstVisibleItemIndex = (startAt - 3).coerceAtLeast(0)
     )
+    // With a fixed top: the row the highlight was last on, to come back to.
+    var cursor by remember { mutableStateOf(startAt) }
     // Runs again when a list that was still loading arrives (Assign EPG, Change logo), or when [focusKey] changes.
     LaunchedEffect(items.any { !it.header }, focusKey) {
         // Nothing to pick: the close button takes the highlight, so it is never left behind the menu.
-        if (items.none { !it.header }) { muiTakeFocus(closeReq); return@LaunchedEffect }
+        if (items.none { !it.header }) {
+            if (fixedTop?.focused != true) muiTakeFocus(fixedTop?.entry ?: closeReq)
+            return@LaunchedEffect
+        }
+        if (fixedTop != null) {
+            cursor = startAt
+            // The row to land on is marked as such only once the list is drawn again.
+            repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        }
         // On a slow TV the list is not on screen after 40 ms: keep trying until the highlight is really in the menu.
         delay(40)
         // The item to land on may be further down than the list shows: bring it into view first.
         if (listState.layoutInfo.visibleItemsInfo.none { it.index == startAt }) {
             runCatching { listState.scrollToItem((startAt - 3).coerceAtLeast(0)) }
         }
+        if (fixedTop != null && fixedTop.focused && !fixedTop.toList) return@LaunchedEffect
         repeat(40) {
             if (runCatching { first.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
             delay(50)
@@ -206,8 +237,29 @@ internal fun MuiMenu(
                 }
             }
             Spacer(Modifier.height(18.dp))
-            header?.invoke()
-            LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            if (fixedTop == null) header?.invoke() else Column(
+                Modifier.onFocusChanged { fixedTop.focused = it.hasFocus }.onPreviewKeyEvent { e ->
+                    if (!fixedTop.rightHeld || e.key != androidx.compose.ui.input.key.Key.DirectionRight) return@onPreviewKeyEvent false
+                    val again = e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0
+                    if (again || e.type == androidx.compose.ui.input.key.KeyEventType.KeyUp) fixedTop.rightHeld = false
+                    !again
+                }
+            ) { header?.invoke() }
+            val listKeys = if (fixedTop == null) Modifier else Modifier
+                .onFocusChanged { if (it.hasFocus) fixedTop.toList = false }
+                .onPreviewKeyEvent { e ->
+                    if (e.key != androidx.compose.ui.input.key.Key.DirectionRight) return@onPreviewKeyEvent false
+                    if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) {
+                        fixedTop.rightHeld = true
+                        runCatching { fixedTop.entry.requestFocus() }
+                    }
+                    true
+                }
+                .focusProperties {
+                    enter = { if (listState.layoutInfo.visibleItemsInfo.any { it.index == cursor }) first else FocusRequester.Default }
+                }
+                .focusGroup()
+            LazyColumn(modifier = listKeys, state = listState, verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 itemsIndexed(items) { i, it ->
                     if (it.header) {
                         // A section title: a highlighted chip (accent tint, vector icon, larger white text).
@@ -233,7 +285,8 @@ internal fun MuiMenu(
                         Modifier.fillMaxWidth(),
                         shape = shape, ring = false,
                         scale = 1f, fill = Mui.Raised,
-                        requester = if (i == startAt) first else null,
+                        requester = if (i == (if (fixedTop != null) cursor else startAt)) first else null,
+                        onFocusChange = { on -> if (on && fixedTop != null) cursor = i },
                         onClick = it.onClick,
                     ) { focused ->
                         Row(
@@ -698,8 +751,8 @@ private class EpgPick(val source: com.nuvio.tv.livetv.model.EpgSourceChannels, v
 
 /**
  * Assign EPG, with everything the classic panel has: every guide's channels in one list (or one guide's),
- * opening on the channel in use or the closest name; Search, Unassigned only, Full scan, and Unassign /
- * Automatic. The top line says what the channel uses now.
+ * opening on the channel in use or the closest name; Search, Unassigned only, Full scan, Unassign /
+ * Automatic and a tab per guide stay above the list ([MuiEpgTop]). The top line says what the channel uses now.
  */
 @Composable
 private fun MuiEpgPicker(vm: LiveTvViewModel, opened: LiveChannel, channels: List<LiveChannel>, onBack: () -> Unit) {
@@ -728,7 +781,7 @@ private fun MuiEpgPicker(vm: LiveTvViewModel, opened: LiveChannel, channels: Lis
     val sourceFilter = com.nuvio.tv.livetv.ui.epgGuideFilter(pickedGuide, sources.map { it.sourceId })
     var unassignedOnly by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
-    var pickingGuide by remember { mutableStateOf(false) }
+    val top = remember { MuiMenuTop() }
     DisposableEffect(Unit) {
         vm.ensureEpgLists()
         onDispose { vm.releaseEpgLists(); vm.commitEpgChanges() }
@@ -765,25 +818,10 @@ private fun MuiEpgPicker(vm: LiveTvViewModel, opened: LiveChannel, channels: Lis
     if (asking) {
         MuiTextPrompt(
             title = stringResource(R.string.iptv_guide_search_guide_channels),
-            initial = query,
+            initial = query.ifBlank { com.nuvio.tv.livetv.ui.epgSearchSeed(channel.name) },
             hint = stringResource(R.string.iptv_guide_channel_name_or_id),
             onDone = { query = it.trim(); asking = false },
             onClose = { asking = false },
-        )
-        return
-    }
-    val allGuides = stringResource(R.string.iptv_guide_all_guides)
-    if (pickingGuide) {
-        MuiMenu(
-            title = stringResource(R.string.iptv_guide_show_channels_from),
-            onClose = { pickingGuide = false },
-            focusIndex = 1 + sources.indexOfFirst { it.sourceId == sourceFilter }.coerceAtLeast(-1),
-            items = buildList {
-                add(MuiItem(allGuides, selected = sourceFilter == null) { pickedGuide = null; pickingGuide = false })
-                sources.forEach { s ->
-                    add(MuiItem(s.name, hint = s.label, selected = sourceFilter == s.sourceId) { pickedGuide = s.sourceId; pickingGuide = false })
-                }
-            },
         )
         return
     }
@@ -807,24 +845,8 @@ private fun MuiEpgPicker(vm: LiveTvViewModel, opened: LiveChannel, channels: Lis
     })
     val inUseTag = stringResource(R.string.iptv_assign_epg_tag_in_use)
     val autoTag = stringResource(R.string.iptv_assign_epg_tag_auto)
-    val actions = listOfNotNull(
-        nextCh?.let { n -> MuiItem(stringResource(R.string.remote_action_next_channel), hint = n.name, icon = Icons.Filled.ArrowDownward) { channel = n } },
-        prevCh?.let { pr -> MuiItem(stringResource(R.string.remote_action_previous_channel), hint = pr.name, icon = Icons.Filled.ArrowUpward) { channel = pr } },
-        MuiItem(stringResource(R.string.nav_search), hint = query.ifBlank { null }, icon = Icons.Filled.Search) { asking = true },
-        MuiItem(stringResource(R.string.iptv_guide_show_channels_from), hint = sources.firstOrNull { it.sourceId == sourceFilter }?.name ?: allGuides, icon = Icons.Filled.DateRange) { pickingGuide = true },
-        MuiItem(
-            stringResource(if (unassignedOnly) R.string.iptv_settings_all_channels else R.string.iptv_guide_unassigned),
-            icon = Icons.Filled.FilterAlt,
-        ) { unassignedOnly = !unassignedOnly },
-        MuiItem(stringResource(R.string.iptv_guide_full_scan), icon = Icons.Filled.Refresh) { vm.fullEpgScan() },
-        MuiItem(
-            stringResource(if (current?.isNone == true) R.string.iptv_settings_automatic else R.string.iptv_guide_unassign),
-            icon = Icons.Filled.LinkOff,
-        ) { vm.unassignChannelEpg(channel) },
-    )
     val items = remember(rows, current, automatic, emptyText, query, sourceFilter, unassignedOnly, sources, channel.key) {
         buildList {
-            addAll(actions)
             emptyText?.let { add(MuiItem(it, header = true)) }
             rows.forEach { r ->
                 val e = r.entry
@@ -849,8 +871,102 @@ private fun MuiEpgPicker(vm: LiveTvViewModel, opened: LiveChannel, channels: Lis
         onClose = onBack,
         wide = true,
         // Onto the channel in use (or the closest name) once the list is worked out.
-        focusIndex = if (rows.isEmpty()) 0 else actions.size + (ready?.second ?: 0),
+        focusIndex = if (rows.isEmpty()) 0 else ready?.second ?: 0,
         focusKey = ready,
         items = items,
+        fixedTop = top,
+        header = {
+            MuiEpgTop(
+                top = top,
+                query = query,
+                unassignedOnly = unassignedOnly,
+                unassigned = current?.isNone == true,
+                guides = sources,
+                guide = sourceFilter,
+                canNext = nextCh != null,
+                canPrevious = prevCh != null,
+                onSearch = { top.toList = true; asking = true },
+                onUnassignedOnly = { top.toList = false; unassignedOnly = !unassignedOnly },
+                onFullScan = { vm.fullEpgScan() },
+                onUnassign = { top.toList = false; vm.unassignChannelEpg(channel) },
+                onNext = { nextCh?.let { top.toList = true; channel = it } },
+                onPrevious = { prevCh?.let { top.toList = true; channel = it } },
+                onGuide = { top.toList = false; pickedGuide = it },
+            )
+        },
     )
+}
+
+/**
+ * Above Assign EPG's list, always in sight: the round buttons (Search first), and a tab for each guide when there
+ * is more than one.
+ */
+@Composable
+private fun MuiEpgTop(
+    top: MuiMenuTop,
+    query: String,
+    unassignedOnly: Boolean,
+    unassigned: Boolean,
+    guides: List<com.nuvio.tv.livetv.model.EpgSourceChannels>,
+    guide: String?,
+    canNext: Boolean,
+    canPrevious: Boolean,
+    onSearch: () -> Unit,
+    onUnassignedOnly: () -> Unit,
+    onFullScan: () -> Unit,
+    onUnassign: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onGuide: (String?) -> Unit,
+) {
+    val picked = remember { FocusRequester() }
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        MuiTopRound(
+            Icons.Filled.Search, if (query.isBlank()) stringResource(R.string.nav_search) else "\"$query\"",
+            selected = query.isNotBlank(), showName = query.isNotBlank(), modifier = Modifier.widthIn(max = 260.dp),
+            requester = top.entry, off = Mui.Raised, onClick = onSearch,
+        )
+        MuiTopRound(Icons.Filled.FilterAlt, stringResource(R.string.iptv_guide_unassigned), selected = unassignedOnly, off = Mui.Raised, onClick = onUnassignedOnly)
+        MuiTopRound(Icons.Filled.Refresh, stringResource(R.string.iptv_guide_full_scan), off = Mui.Raised, onClick = onFullScan)
+        MuiTopRound(
+            Icons.Filled.LinkOff, stringResource(if (unassigned) R.string.iptv_settings_automatic else R.string.iptv_guide_unassign),
+            off = Mui.Raised, onClick = onUnassign,
+        )
+        // Both stay at the ends of the list (the button under the highlight never goes away); there they do nothing.
+        if (canNext || canPrevious) {
+            MuiTopRound(Icons.Filled.ArrowDownward, stringResource(R.string.remote_action_next_channel), off = Mui.Raised, onClick = onNext)
+            MuiTopRound(Icons.Filled.ArrowUpward, stringResource(R.string.remote_action_previous_channel), off = Mui.Raised, onClick = onPrevious)
+        }
+    }
+    if (guides.size > 1) {
+        Spacer(Modifier.height(8.dp))
+        Row(
+            Modifier.fillMaxWidth().muiEdgeFade(start = 0.dp, end = 24.dp)
+                .focusProperties { enter = { picked } }.focusGroup()
+                .horizontalScroll(rememberScrollState()).padding(start = 6.dp, end = 28.dp, top = 7.dp, bottom = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            MuiPill(
+                stringResource(R.string.iptv_guide_all_guides), selected = guide == null, requester = if (guide == null) picked else null,
+                height = 40.dp, off = Mui.Raised, onClick = { onGuide(null) },
+            )
+            guides.forEachIndexed { i, g ->
+                androidx.compose.runtime.key(g.sourceId) {
+                    MuiPill(
+                        "${g.name} (${g.channels.size})", selected = guide == g.sourceId, requester = if (guide == g.sourceId) picked else null,
+                        // Right on the last tab stays there (it would go up to the close button).
+                        modifier = Modifier.widthIn(max = 340.dp)
+                            .then(if (i == guides.lastIndex) Modifier.focusProperties { right = FocusRequester.Cancel } else Modifier),
+                        height = 40.dp, off = Mui.Raised, onClick = { onGuide(g.sourceId) },
+                    )
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Box(Modifier.fillMaxWidth().height(1.dp).background(Mui.Line))
+    Spacer(Modifier.height(8.dp))
 }
