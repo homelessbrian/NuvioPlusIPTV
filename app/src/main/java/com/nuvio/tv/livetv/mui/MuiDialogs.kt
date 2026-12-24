@@ -5,6 +5,8 @@ package com.nuvio.tv.livetv.mui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,7 +69,9 @@ internal fun MuiDialogFrame(
     MuiScale {
         Box(Modifier.fillMaxSize().background(Mui.Scrim).muiOwnsRemote(onClose), contentAlignment = Alignment.Center) {
             Column(
-                modifier.width(width).clip(RoundedCornerShape(22.dp)).background(Mui.Panel).padding(28.dp)
+                modifier.width(width).clip(RoundedCornerShape(22.dp)).background(Mui.Panel)
+                    // At the bigger interface sizes a long dialog is taller than the screen.
+                    .verticalScroll(rememberScrollState()).padding(28.dp)
                     .focusProperties { exit = { FocusRequester.Cancel } }
                     .focusGroup()
             ) {
