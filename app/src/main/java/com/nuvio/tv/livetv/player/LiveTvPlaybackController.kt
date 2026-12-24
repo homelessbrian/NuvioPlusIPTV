@@ -2711,6 +2711,11 @@ class LiveTvPlaybackController @Inject constructor(
         val key = currentChannel?.key ?: return
         motionJob = scope.launch {
             delay(MOTION_SETTLE_MS)
+            // MPEG-2 on Amlogic: only count frames. Copying the screen there is suspected of
+            // corrupting interlaced video and restarting the box (Discord #226).
+            val framesOnly = p.videoFormat?.sampleMimeType == MimeTypes.VIDEO_MPEG2 &&
+                com.nuvio.tv.livetv.multiview.MultiviewVideoWindows.isAmlogic
+            if (framesOnly) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Picture check: counting frames only, no screen copies (MPEG-2 on Amlogic)")
             var lastFrames = -1
             var lastPicture: IntArray? = null
             var still = 0
@@ -2719,7 +2724,7 @@ class LiveTvPlaybackController @Inject constructor(
                     p.playbackState != Player.STATE_READY || _state.value.error != null) return@launch
                 // Frames the decoder put on screen, and a tiny copy of what the screen shows.
                 val frames = p.videoDecoderCounters?.let { c -> c.ensureUpdated(); c.renderedOutputBufferCount } ?: -1
-                val picture = LivePictureCheck.sample(p)
+                val picture = if (framesOnly) null else LivePictureCheck.sample(p)
                 val noNewFrames = frames >= 0 && lastFrames >= 0 && frames == lastFrames
                 val samePicture = picture != null && lastPicture != null && picture.contentEquals(lastPicture)
                 still = if (noNewFrames || samePicture) still + 1 else 0
