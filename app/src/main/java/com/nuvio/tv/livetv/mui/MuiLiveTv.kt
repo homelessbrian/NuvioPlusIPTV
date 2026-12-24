@@ -1014,7 +1014,7 @@ private fun MuiBrowse(
     LaunchedEffect(Unit) {
         if (opening && !keepPosition) {
             // Nothing to show yet (the app just started): the remote gets its place now, the group follows.
-            val early = playing == null && ui.groups.size <= 1
+            val early = playing == null && ui.groups.none { it.count > 0 }
             if (early) onMounted(true)
             // Favorites or Default group: Live TV starts there every time it's opened (as in the classic guide),
             // not on the group from earlier or the playing channel's group.

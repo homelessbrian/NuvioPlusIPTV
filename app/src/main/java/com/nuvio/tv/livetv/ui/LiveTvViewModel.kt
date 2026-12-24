@@ -1061,7 +1061,8 @@ class LiveTvViewModel @Inject constructor(
     suspend fun openingGroup(): String? {
         val profile = activeProfileId.value
         val requested = session.currentGroupId.value
-        val ui = awaitGroups() ?: return null
+        // The built-in groups are listed before any channel has loaded, all at 0: Favorites isn't empty then, just not in yet.
+        val ui = withTimeoutOrNull(10_000) { uiState.first { state -> state.groups.any { it.count > 0 } } } ?: return null
         if (profile != activeProfileId.value) return null
         val current = session.currentGroupId.value
         // Right after the app starts, Favorites is filled in here by the restore above: not a choice someone made.

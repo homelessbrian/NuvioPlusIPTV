@@ -9,7 +9,7 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
-- "Open Live TV On" works again: with Favorites or Default group picked, Live TV opens there every time, not on the last group (Discord #255). To test: each choice on the Guide and Channels tabs, with and without a channel playing, and Back from full screen (stays on the channel you watched).
+- "Open Live TV On" works again: with Favorites or Default group picked, Live TV opens there every time, not on the last group (Discord #255). To test: each choice on the Guide and Channels tabs, with and without a channel playing, right after the app starts, and Back from full screen (stays on the channel you watched).
 
 ## Rewind Anytime
 
