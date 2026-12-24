@@ -35,8 +35,6 @@ import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
-import java.text.DateFormat
-import java.util.Date
 import kotlinx.coroutines.delay
 
 /** A small coloured tag (LIVE, CATCH-UP). */
@@ -64,7 +62,8 @@ internal fun MuiProgramInfoDialog(
     onCloseAll: () -> Unit,
 ) {
     val now = vm.now.value
-    val fmt = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
+    // The app's own 12 / 24-hour setting, as everywhere in Live TV.
+    val use24h = vm.settings.value.use24HourClock
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { muiTakeFocus(first) }
     MuiDialogFrame(title = program?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title).title } ?: channel.name, subtitle = if (program == null) null else channel.name, onClose = onBack, width = 680.dp) {
@@ -82,7 +81,7 @@ internal fun MuiProgramInfoDialog(
             if (channel.catchup != null && !upcoming) InfoTag(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_panel_catch_up), Mui.Star, Color(0x33F5B041))
         }
         val facts = listOfNotNull(
-            fmt.format(Date(program.startMs)) + " – " + fmt.format(Date(program.stopMs)),
+            com.nuvio.tv.livetv.ui.formatRange(program.startMs, program.stopMs, use24h),
             program.category, program.episode, program.year?.toString(),
         ).filter { it.isNotBlank() }
         MuiText(facts.joinToString(" · "), size = 16, weight = FontWeight.SemiBold, color = Mui.Dim, maxLines = 2)

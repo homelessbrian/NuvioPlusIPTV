@@ -59,12 +59,15 @@ private val REPEAT_NAMES = listOf(
 /** Calendar day numbers (Sunday = 1) in the order they are shown, Monday first. */
 private val WEEK = listOf(2, 3, 4, 5, 6, 7, 1)
 
-/** One setting: its name on the left; the value between two arrows on the right. Left / Right change it, OK steps forward. */
+/**
+ * One setting: its name on the left; the value between two arrows on the right. Left / Right change it, OK steps forward.
+ * Without [steps] there is nothing to step through: no arrows, and only OK does something.
+ */
 @Composable
-private fun StepRow(label: String, value: String, requester: FocusRequester? = null, onStep: (Int) -> Unit) {
+private fun StepRow(label: String, value: String, requester: FocusRequester? = null, steps: Boolean = true, onStep: (Int) -> Unit) {
     MuiFocusBox(
         Modifier.fillMaxWidth().onKeyEvent { e ->
-            if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+            if (!steps || e.type != KeyEventType.KeyDown) return@onKeyEvent false
             when (e.key) {
                 Key.DirectionLeft -> { onStep(-1); true }
                 Key.DirectionRight -> { onStep(1); true }
@@ -79,9 +82,9 @@ private fun StepRow(label: String, value: String, requester: FocusRequester? = n
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MuiText(label, size = 17, color = Mui.Dim, weight = FontWeight.SemiBold, modifier = Modifier.width(150.dp))
-            Icon(Icons.Filled.ChevronLeft, null, tint = Mui.Dim)
+            if (steps) Icon(Icons.Filled.ChevronLeft, null, tint = Mui.Dim)
             MuiText(value, size = 19, weight = FontWeight.Bold, modifier = Modifier.weight(1f), align = TextAlign.Center)
-            Icon(Icons.Filled.ChevronRight, null, tint = Mui.Dim)
+            if (steps) Icon(Icons.Filled.ChevronRight, null, tint = Mui.Dim)
         }
     }
 }
@@ -198,7 +201,7 @@ internal fun MuiScheduleRecording(vm: LiveTvViewModel, channel: LiveChannel, onC
     LaunchedEffect(Unit) { muiTakeFocus(first) }
     MuiDialogFrame(title = stringResource(R.string.iptv_manual_recording_title), subtitle = stringResource(R.string.iptv_manual_recording_hint), onClose = onClose, width = 620.dp) {
         Column3(Modifier) {
-            StepRow(stringResource(R.string.iptv_manual_recording_channel), channel.name, requester = first) { }
+            StepRow(stringResource(R.string.iptv_manual_recording_channel), channel.name, requester = first, steps = false) { }
             val custom = REPEAT_NAMES[repeat] == R.string.iptv_manual_recording_repeat_custom
             StepRow(
                 stringResource(R.string.iptv_manual_recording_repeat),
@@ -233,7 +236,7 @@ internal fun MuiScheduleRecording(vm: LiveTvViewModel, channel: LiveChannel, onC
                 lengthMin % 60 == 0 -> stringResource(R.string.iptv_manual_recording_length_h, lengthMin / 60)
                 else -> stringResource(R.string.iptv_manual_recording_length_h_min, lengthMin / 60, lengthMin % 60)
             }) { d -> lengthMin = (lengthMin + d * 30).coerceIn(30, 8 * 60) }
-            StepRow(stringResource(R.string.iptv_manual_recording_name), name) { naming = true }
+            StepRow(stringResource(R.string.iptv_manual_recording_name), name, steps = false) { naming = true }
         }
         Spacer(Modifier.height(8.dp))
         MuiText(

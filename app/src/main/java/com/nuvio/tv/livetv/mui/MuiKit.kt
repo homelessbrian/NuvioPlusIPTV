@@ -1035,14 +1035,17 @@ private val flagBitmaps = android.util.LruCache<String, ImageBitmap>(300)
 @Composable
 internal fun MuiFlag(code: String, size: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current.applicationContext
-    val bitmap by produceState<ImageBitmap?>(flagBitmaps.get(code), code) {
-        if (value == null) {
-            val loaded = withContext(Dispatchers.IO) {
-                runCatching { context.assets.open("flags/$code.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
-            }
-            if (loaded != null) {
-                flagBitmaps.put(code, loaded)
-                value = loaded
+    // Keyed: a row that turns to another country starts over instead of keeping the flag it had.
+    val bitmap by androidx.compose.runtime.key(code) {
+        produceState<ImageBitmap?>(flagBitmaps.get(code), code) {
+            if (value == null) {
+                val loaded = withContext(Dispatchers.IO) {
+                    runCatching { context.assets.open("flags/$code.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+                }
+                if (loaded != null) {
+                    flagBitmaps.put(code, loaded)
+                    value = loaded
+                }
             }
         }
     }
