@@ -1181,6 +1181,35 @@ internal fun MuiGuide(
                                         }
                                     }
                                 }
+                                // A guide update can replace the show the highlight is on. Its cell is gone, so
+                                // the highlight goes to the show that takes its place (and the info panel with
+                                // it), here in the same composition, before a toolbar button can take it.
+                                val replaced by remember(ch.key, list, start, windowEnd) {
+                                    androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+                                        selected?.let { (row, show) ->
+                                            row.key == ch.key && show != null &&
+                                                guideSelectionAfterUpdate(list, show, nav.anchor, start, windowEnd) != show
+                                        } == true
+                                    }
+                                }
+                                if (replaced) {
+                                    val from = selected
+                                    val old = from?.second
+                                    if (from != null && old != null) {
+                                        val next = guideSelectionAfterUpdate(list, old, nav.anchor, start, windowEnd)
+                                        // The same start time is the same cell: the highlight is still on it.
+                                        val move = next?.startMs != old.startMs && !onName && !groupsOpen && rowsFocused
+                                        val requester = if (move) reqFor(cellKey(ch, next)) else null
+                                        androidx.compose.runtime.SideEffect {
+                                            if (selected !== from) return@SideEffect
+                                            selected = from.first to next
+                                            if (requester != null) {
+                                                nav.vertical = true
+                                                if (!runCatching { requester.requestFocus() }.getOrDefault(false)) nav.vertical = false
+                                            }
+                                        }
+                                    }
+                                }
                                 if (inWindow.isEmpty()) {
                                     // Nothing listed: the channel's name, so you can see what the row is (as in the classic guide);
                                     // dimmed like a past show, except 24/7 channels, whose names say what's on.
@@ -1907,8 +1936,20 @@ internal fun GuideCell(
     }
 }
 
-/** The show the highlight should be on after its row's listings were read again. */
-internal fun guideSelectionAfterUpdate(row: List<EpgProgram>, selected: EpgProgram, at: Long, start: Long, end: Long): EpgProgram? = selected
+/**
+ * The show the highlight should be on after its row's listings were read again: [selected] itself while it is
+ * still listed (or belongs to hours not shown, between [start] and [end]), the new record of a show starting when
+ * it did, else the one taking its place: on at [at] (the time you were on, kept within the old show), or the
+ * nearest to it. Null when the row has nothing left in these hours.
+ */
+internal fun guideSelectionAfterUpdate(row: List<EpgProgram>, selected: EpgProgram, at: Long, start: Long, end: Long): EpgProgram? {
+    if (selected.stopMs <= start || selected.startMs >= end) return selected
+    row.firstOrNull { it.startMs == selected.startMs }?.let { return it }
+    val time = at.coerceIn(selected.startMs, maxOf(selected.startMs, selected.stopMs - 1))
+    val shown = row.filter { it.stopMs > start && it.startMs < end }
+    return shown.firstOrNull { time >= it.startMs && time < it.stopMs }
+        ?: shown.minByOrNull { if (time < it.startMs) it.startMs - time else time - it.stopMs }
+}
 
 /**
  * Short guide listings have no description in memory: a moment after a show is highlighted (no lookup for every
