@@ -1084,8 +1084,9 @@ internal fun MuiGuide(
                             // Browse by channel name: the name takes the highlight; OK plays the channel, Right goes to its shows.
                             MuiFocusBox(
                                 Modifier.width(nameW).fillMaxHeight().focusProperties {
-                                    right = ((overrideOf(ch) ?: programs[ch.key]).orEmpty().firstOrNull { it.isLive(now) && it.stopMs > windowStart }
-                                        ?.let { reqFor(cellKey(ch, it)) }) ?: FocusRequester.Default
+                                    // The show on now, or on a page without it (another day) the nearest one on screen.
+                                    val shows = inWindow(ch)
+                                    right = reqFor(cellKey(ch, shows.firstOrNull { it.isLive(now) } ?: nearestShown(shows)))
                                 },
                                 shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
                                 requester = reqFor(nameKey(ch)),
