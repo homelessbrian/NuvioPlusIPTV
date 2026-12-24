@@ -377,8 +377,8 @@ internal fun MuiGameStrip(
 
     val corner = with(density) { CARD_R.toPx() }
 
-    fun DrawScope.chip(value: String, background: Color, color: Color, x: Float, y: Float, padX: Float, padY: Float): Float {
-        val label = text(value, 12, color, cardW)
+    fun DrawScope.chip(value: String, background: Color, color: Color, x: Float, y: Float, padX: Float, padY: Float, room: Float): Float {
+        val label = text(value, 12, color, (room - 2 * padX).coerceAtLeast(1f))
         val w = label.size.width + 2 * padX
         val h = label.size.height + 2 * padY
         drawRoundRect(background, Offset(x, y), Size(w, h), CornerRadius(h / 2f))
@@ -475,28 +475,33 @@ internal fun MuiGameStrip(
         val inset = h * 0.07f
         val px8 = 8.dp.toPx()
         val px2 = 2.dp.toPx()
-        if (card.playing) chip(playingText, accent, onAccent, inset, inset, px8, px2)
-        else if (card.ev.state == GameState.LIVE) chip("LIVE", Color(0xAD000000), Color(0xFFE0262D), inset, inset, 9.dp.toPx(), px2)
-        else if (card.badge != null) chip(card.badge, Color(0xAD000000), Color.White, inset, inset, px8, px2)
-        if (card.reminded && bell != null) {
-            val side = h * 0.14f
-            translate(cardW - inset - side, inset) { with(bell) { draw(Size(side, side), colorFilter = ColorFilter.tint(Color.White)) } }
+        val gap6 = LEAGUE_MARK_GAP.toPx()
+        val bellSide = if (card.reminded && bell != null) h * 0.14f else 0f
+        val right = cardW - inset - if (bellSide > 0f) bellSide + gap6 else 0f
+        // The mark is measured first: a long score gives way to it, and the mark moves aside for the score.
+        val badge = league?.let { knownLeagueBadge(it.id) }?.let { artwork.badges.slot(it, markPx).image }?.asPainter(ctx)
+        val source = badge?.intrinsicSize ?: Size.Zero
+        val side = h * LEAGUE_MARK_FRACTION
+        val scale = if (source.width > 0f && source.height > 0f) minOf(side / source.width, side / source.height) else 1f
+        val label = if (league != null && badge == null) text(league.short, 13, white, cardW) else null
+        val markW = when {
+            badge != null -> if (source.width > 0f) source.width * scale else side
+            label != null -> label.size.width.toFloat()
+            else -> 0f
         }
-        if (league != null) {
-            val badge = knownLeagueBadge(league.id)?.let { artwork.badges.slot(it, markPx).image }
-            val side = h * LEAGUE_MARK_FRACTION
-            if (badge != null) {
-                val painter = badge.asPainter(ctx)
-                val source = painter.intrinsicSize
-                val scale = if (source.width > 0f && source.height > 0f) minOf(side / source.width, side / source.height) else 1f
-                val w = if (source.width > 0f) source.width * scale else side
-                val tall = if (source.height > 0f) source.height * scale else side
-                translate((cardW - w) / 2f, h * 0.17f - tall / 2f) { with(painter) { draw(Size(w, tall)) } }
-            } else {
-                val label = text(league.short, 13, white, cardW)
-                drawText(label, topLeft = Offset((cardW - label.size.width) / 2f, h * 0.17f - 9.dp.toPx()))
-            }
+        val room = cardTagRoom(right, inset, markW, gap6)
+        val tagW = if (card.playing) chip(playingText, accent, onAccent, inset, inset, px8, px2, room)
+        else if (card.ev.state == GameState.LIVE) chip("LIVE", Color(0xAD000000), Color(0xFFE0262D), inset, inset, 9.dp.toPx(), px2, room)
+        else if (card.badge != null) chip(card.badge, Color(0xAD000000), Color.White, inset, inset, px8, px2, room)
+        else 0f
+        if (bellSide > 0f && bell != null) {
+            translate(cardW - inset - bellSide, inset) { with(bell) { draw(Size(bellSide, bellSide), colorFilter = ColorFilter.tint(Color.White)) } }
         }
+        val markX = leagueMarkLeft(cardW, right, markW, inset + tagW, gap6)
+        if (badge != null) {
+            val tall = if (source.height > 0f) source.height * scale else side
+            translate(markX, h * 0.17f - tall / 2f) { with(badge) { draw(Size(markW, tall)) } }
+        } else if (label != null) drawText(label, topLeft = Offset(markX, h * 0.17f - 9.dp.toPx()))
         if (picture != null) return
         if (card.crests) {
             val size = h * look.crest.toFloat()

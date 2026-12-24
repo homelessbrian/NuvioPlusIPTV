@@ -210,4 +210,29 @@ class MuiSportsNavigationTest {
         assertNull(finishedCardScore(GameState.POST, listOf(side(false, null), sides.last()), false))
         assertNull(finishedCardScore(GameState.POST, listOf(sides.first(), side(true, " ")), false))
     }
+
+    @Test
+    fun cricketScoresLeaveOutTheOvers() {
+        fun score(left: String, right: String) =
+            finishedCardScore(GameState.POST, listOf(side(true, left), side(false, right)), false)
+        assertEquals("245/6 – 187/9", score("245/6 (20 ov)", "187/9 (20/20 ov, target 246)"))
+        assertEquals("312 & 245/6d – 280 & 151", score("312 & 245/6d", "280 & 151 (48.2 ov, target 278)"))
+        // Penalties stay.
+        assertEquals("1 (4) – 1 (3)", score("1 (4)", "1 (3)"))
+    }
+
+    @Test
+    fun theLeagueMarkMakesWayForALongScore() {
+        // A card 200 wide with 8 at its edges, and "INTL" 28 wide.
+        assertEquals(86f, leagueMarkLeft(200f, 192f, 28f, 70f, 6f))
+        assertEquals(116f, leagueMarkLeft(200f, 192f, 28f, 110f, 6f))
+        // The longest score stops where the mark still fits, before the edge or the reminder bell.
+        for (right in listOf(192f, 170f)) {
+            val end = 8f + cardTagRoom(right, 8f, 28f, 6f)
+            val mark = leagueMarkLeft(200f, right, 28f, end, 6f)
+            assertTrue(mark >= end + 6f)
+            assertTrue(mark + 28f <= right)
+        }
+        assertEquals(184f, cardTagRoom(192f, 8f, 0f, 6f))
+    }
 }
