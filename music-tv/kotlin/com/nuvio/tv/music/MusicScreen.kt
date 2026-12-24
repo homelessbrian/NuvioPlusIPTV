@@ -215,7 +215,7 @@ fun MusicScreen(
         }
         if (key != lastAccountKey) {
             lastAccountKey = key
-            viewModel.reloadForAccount()
+            viewModel.reloadForAccount(account.accounts.firstOrNull { it.selected }?.id?.toString())
         }
     }
 
@@ -229,22 +229,11 @@ fun MusicScreen(
         val item = shelf.items.getOrNull(index) ?: return
         // Playlist/mix cards can carry a preview track. Open the playlist itself rather than
         // playing that one preview and leaving the rest of the mix behind.
-        val playlistId = item.browseId?.takeIf {
-            it.startsWith("account:playlist:") ||
-                it.startsWith("VL") || it.startsWith("PL") || it.startsWith("OLAK5uy_") ||
-                it.startsWith("RD") || it.startsWith("MPRE")
-        }
+        val playlistId = item.browseId?.takeIf(::isCollectionId)
         if (playlistId != null) {
             val isAlbum = playlistId.startsWith("MPRE")
-            val detailId = if (playlistId.startsWith("account:") ||
-                playlistId.startsWith("VL") || isAlbum
-            ) {
-                playlistId
-            } else {
-                "VL$playlistId"
-            }
             viewModel.openDetail(
-                browseId = detailId,
+                browseId = collectionPageId(playlistId),
                 title = item.title,
                 subtitle = item.subtitle,
                 thumbnailUrl = item.thumbnailUrl,
@@ -321,6 +310,15 @@ fun MusicScreen(
         musicVideo = null
         showNowPlaying = true
         MusicPlayer.jumpTo(MusicPlayer.state.value.index, mapped, play = true)
+    }
+
+    /** These pages are drawn over an artist or album page, so they close when one opens. */
+    fun showDetailPage() {
+        showNowPlaying = false
+        showWebDav = false
+        showNavidrome = false
+        showSources = false
+        showIntegrations = false
     }
 
     fun selectTab(tab: MusicTab) {
@@ -483,7 +481,8 @@ fun MusicScreen(
                             )
                         },
                         onShelfItemClick = ::openShelfItem,
-                        onLoadMore = viewModel::loadMoreDetail
+                        onLoadMore = viewModel::loadMoreDetail,
+                        onDownload = viewModel::downloadDetail
                     )
                     state.tab == MusicTab.HOME -> MusicHomeScreen(
                         state = state.home,
@@ -643,10 +642,10 @@ fun MusicScreen(
                     showNowPlaying = false
                 },
                 onOpenArtist = { song ->
-                    viewModel.openArtist(song) { showNowPlaying = false }
+                    viewModel.openArtist(song) { showDetailPage() }
                 },
                 onOpenAlbum = { song ->
-                    viewModel.openAlbum(song) { showNowPlaying = false }
+                    viewModel.openAlbum(song) { showDetailPage() }
                 }
             )
         }
@@ -677,9 +676,11 @@ fun MusicScreen(
                 // Integrations (Last.fm, music sources, your own server) live in ⚙ now, not in the tab row.
                 onOpenIntegrations = {
                     showSettings = false
+                    showNowPlaying = false
                     showIntegrations = true
                     showWebDav = false
                     showNavidrome = false
+                    showSources = false
                 }
             )
         }

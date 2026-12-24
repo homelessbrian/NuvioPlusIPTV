@@ -59,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.withAppLocale
@@ -117,6 +118,7 @@ internal fun MusicNavidromeScreen(
     var playlistDetail by remember { mutableStateOf<NavidromePlaylistDetail?>(null) }
     var detailLoading by remember { mutableStateOf(false) }
     var detailError by remember { mutableStateOf<String?>(null) }
+    var detailReload by remember { mutableIntStateOf(0) }
     var savedMessage by remember { mutableStateOf<String?>(null) }
 
     val closeFocus = remember { FocusRequester() }
@@ -140,7 +142,16 @@ internal fun MusicNavidromeScreen(
         }
     }
 
-    LaunchedEffect(config.configured, reload) {
+    // Another server or user: nothing on screen belongs to it.
+    var listedConfig by remember { mutableStateOf(config) }
+    LaunchedEffect(config, reload) {
+        if (config != listedConfig) {
+            listedConfig = config
+            albums = emptyList()
+            playlists = emptyList()
+            albumDetail = null
+            playlistDetail = null
+        }
         if (!config.configured) return@LaunchedEffect
         loading = true
         error = null
@@ -153,7 +164,7 @@ internal fun MusicNavidromeScreen(
         loading = false
     }
 
-    LaunchedEffect(albumDetail?.album?.id) {
+    LaunchedEffect(albumDetail?.album?.id, detailReload) {
         val album = albumDetail?.album ?: return@LaunchedEffect
         if (albumDetail?.songs?.isNotEmpty() == true) return@LaunchedEffect
         detailLoading = true
@@ -165,7 +176,7 @@ internal fun MusicNavidromeScreen(
         detailLoading = false
     }
 
-    LaunchedEffect(playlistDetail?.playlist?.id) {
+    LaunchedEffect(playlistDetail?.playlist?.id, detailReload) {
         val playlist = playlistDetail?.playlist ?: return@LaunchedEffect
         if (playlistDetail?.songs?.isNotEmpty() == true) return@LaunchedEffect
         detailLoading = true
@@ -278,6 +289,7 @@ internal fun MusicNavidromeScreen(
                     playback = playback,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     onBack = { albumDetail = null },
+                    onRetry = { detailReload++ },
                     onPlay = onPlay
                 )
 
@@ -289,6 +301,7 @@ internal fun MusicNavidromeScreen(
                     savedMessage = savedMessage,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     onBack = { playlistDetail = null },
+                    onRetry = { detailReload++ },
                     onPlay = onPlay,
                     onSave = {
                         val detail = playlistDetail
@@ -601,7 +614,7 @@ private fun MusicLibraryContent(
                         MusicNavidrome.config.value,
                         album.coverArt
                     ),
-                    trailing = "${album.songCount} tracks",
+                    trailing = pluralStringResource(R.plurals.music_track_count, album.songCount, album.songCount),
                     onClick = { onAlbum(album) }
                 )
             }
@@ -619,7 +632,7 @@ private fun MusicLibraryContent(
                         MusicNavidrome.config.value,
                         playlist.coverArt
                     ),
-                    trailing = "${playlist.songCount} tracks",
+                    trailing = pluralStringResource(R.plurals.music_track_count, playlist.songCount, playlist.songCount),
                     onClick = { onPlaylist(playlist) }
                 )
             }
@@ -636,6 +649,7 @@ private fun AlbumDetailContent(
     playback: MusicPlayerStore.State,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
+    onRetry: () -> Unit,
     onPlay: (List<Song>, Int) -> Unit
 ) {
     Column(modifier) {
@@ -667,7 +681,7 @@ private fun AlbumDetailContent(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${detail.songs.size} tracks",
+                text = pluralStringResource(R.plurals.music_track_count, detail.songs.size, detail.songs.size),
                 color = MusicPalette.textMuted,
                 fontSize = 10.sp
             )
@@ -686,6 +700,7 @@ private fun AlbumDetailContent(
         error = error,
         playback = playback,
         modifier = Modifier.weight(1f),
+        onRetry = onRetry,
         onPlay = onPlay
     )
     }
@@ -700,6 +715,7 @@ private fun PlaylistDetailContent(
     savedMessage: String?,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
+    onRetry: () -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
     onSave: () -> Unit
 ) {
@@ -734,7 +750,7 @@ private fun PlaylistDetailContent(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${detail.songs.size} tracks",
+                text = pluralStringResource(R.plurals.music_track_count, detail.songs.size, detail.songs.size),
                 color = MusicPalette.textMuted,
                 fontSize = 10.sp
             )
@@ -762,6 +778,7 @@ private fun PlaylistDetailContent(
         error = error,
         playback = playback,
         modifier = Modifier.weight(1f),
+        onRetry = onRetry,
         onPlay = onPlay
     )
     }
@@ -774,13 +791,14 @@ private fun NavidromeSongList(
     error: String?,
     playback: MusicPlayerStore.State,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit,
     onPlay: (List<Song>, Int) -> Unit
 ) {
     when {
         loading -> MusicLoading(modifier)
         error != null -> MusicErrorState(
             message = error,
-            onRetry = {},
+            onRetry = onRetry,
             modifier = modifier
         )
         songs.isEmpty() -> Box(modifier, contentAlignment = Alignment.Center) {

@@ -115,6 +115,7 @@ import androidx.tv.material3.Text
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.Song
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
@@ -201,7 +202,6 @@ internal fun MusicNowPlayingScreen(
 
     LaunchedEffect(song?.videoId) {
         panels.lyricsExpanded = false
-        nowTab = NowPlayingTab.LYRICS
         lyricsViewModel.load(song)
         MusicPlayer.prepareVideoForCurrentTrack()
     }
@@ -215,12 +215,10 @@ internal fun MusicNowPlayingScreen(
 
     LaunchedEffect(windowInfo) {
         // A dialog's window receives focus after its content composes. Wait for that focus,
-        // then hand the remote to the play button.
-        snapshotFlow { windowInfo.isWindowFocused }.collect { isWindowFocused ->
-            if (isWindowFocused) {
-                runCatching { playFocus.requestFocus() }
-            }
-        }
+        // then hand the remote to the play button. Only once: a menu closing over this page
+        // focuses the window again, and the highlight should stay on the button that opened it.
+        snapshotFlow { windowInfo.isWindowFocused }.first { it }
+        runCatching { playFocus.requestFocus() }
     }
 
     Box(modifier.fillMaxSize().background(MusicPalette.background)) {
@@ -861,7 +859,8 @@ private fun QueuePanel(
     ) {
         itemsIndexed(
             items = state.upNext,
-            key = { index, item -> "${item.videoId}#$index" }
+            // The place in the whole queue, so a row keeps the highlight when the next song starts.
+            key = { index, item -> "${item.videoId}#${state.index + 1 + index}" }
         ) { index, item ->
             UpNextRow(
                 song = item,
@@ -871,7 +870,11 @@ private fun QueuePanel(
                 } else {
                     null
                 },
-                onClick = { MusicPlayer.jumpTo(state.index + 1 + index) }
+                onClick = {
+                    // The picked row leaves this list.
+                    runCatching { playFocus.requestFocus() }
+                    MusicPlayer.jumpTo(state.index + 1 + index)
+                }
             )
         }
     }

@@ -232,12 +232,17 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         ensureTicker()
     }
 
+    /** Changes whenever the queue is replaced or cleared, so late songs only join the queue they belong to. */
+    var queueId = 0
+        private set
+
     /** Plays [songs] from [startIndex]. The list becomes the up-next queue. */
     fun playQueue(songs: List<Song>, startIndex: Int = 0) {
         radioJob?.cancel()
         if (player == null) appContext?.let { init(it) }
         val playable = songs.filter { it.videoId.isNotBlank() }
         if (playable.isEmpty()) return
+        queueId++
         resumeVideoId = null
         resumePositionMs = 0L
         originalQueue = playable
@@ -420,6 +425,25 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         return QueueAddResult.ADDED
     }
 
+    /** Adds the rest of a long list to the queue started as [queue]; with shuffle on, among the songs still to come. */
+    fun appendToQueue(queue: Int, songs: List<Song>) {
+        val more = songs.filter { it.videoId.isNotBlank() }
+        if (queue != queueId || more.isEmpty()) return
+        val current = _state.value
+        val added = more.indices.map { originalQueue.size + it }
+        originalQueue = originalQueue + more
+        if (current.shuffle) {
+            val played = current.index + 1
+            shuffleOrder = shuffleOrder.take(played) + (shuffleOrder.drop(played) + added).shuffled()
+            _state.update { it.copy(queue = shuffleOrder.map(originalQueue::get)) }
+        } else {
+            shuffleOrder = shuffleOrder + added
+            _state.update { it.copy(queue = current.queue + more) }
+        }
+        prefetchNext()
+        persistQueue()
+    }
+
     /** Removes an upcoming track; the playing track cannot be removed this way. */
     fun removeUpcoming(videoId: String): Boolean {
         val current = _state.value
@@ -448,6 +472,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     fun clearUpcoming() {
         val current = _state.value
         if (current.index !in current.queue.indices) return
+        queueId++
         val keptOrder = shuffleOrder.take(current.index + 1)
         val keptOriginalIndices = keptOrder.toSet()
         val originalIndices = originalQueue.indices.filter { it in keptOriginalIndices }
@@ -651,6 +676,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         player?.stop()
         player?.clearMediaItems()
         _state.value = State()
+        queueId++
         persistQueue()
     }
 

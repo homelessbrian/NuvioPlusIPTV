@@ -297,7 +297,7 @@ private fun MusicGroupCard(
                 MuiText(
                     listOfNotNull(
                         group.artist.takeIf { it.isNotBlank() },
-                        tracks?.let { stringResource(R.string.dl_music_saved_of, group.songs.size, rows.size) }
+                        tracks?.let { stringResource(R.string.dl_music_saved_of, completeIds.size, rows.size) }
                             ?: pluralStringResource(R.plurals.dl_music_song_count, group.songs.size, group.songs.size),
                         bytes.takeIf { it > 0 }?.let { RecordingStorage.sizeLabel(context, it) },
                     ).joinToString(" · "),
@@ -381,7 +381,8 @@ private fun MusicGroupCard(
             song,
             onPlay = {
                 val at = readySongs.indexOfFirst { it.videoId == song.videoId }
-                if (at >= 0) onPlay(readySongs, at)
+                // Not saved yet: play it from YouTube Music.
+                if (at >= 0) onPlay(readySongs, at) else onPlay(listOf(song), 0)
             },
             onClose = { menuFor = null },
         )
