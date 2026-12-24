@@ -1266,6 +1266,11 @@ private fun MuiBrowse(
                             heldAtTopSince = 0L
                             val to = endTap ?: return@onPreviewKeyEvent false
                             endTap = null
+                            // A hold on a remote that sends no repeats: stay at the end, or go up to the tabs.
+                            if (guideKeyWasHeld(e.nativeKeyEvent.downTime, e.nativeKeyEvent.eventTime)) {
+                                if (upKey) runCatching { tabReq0.requestFocus() }
+                                return@onPreviewKeyEvent true
+                            }
                             scope.launch {
                                 wrapKey = ui.channels.getOrNull(to)?.key ?: return@launch
                                 channelState.scrollToItem(if (to > 0) (to - 6).coerceAtLeast(0) else 0)
