@@ -207,6 +207,7 @@ class GuideRefreshRepositoryTest {
         assertTrue(reported("Guide \"Guide\": read and stored in turn"))
         assertFalse(reported("read while storing"))
         assertFalse(reported("downloading two guides at once"))
+        assertFalse(reported("read ahead"))
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
@@ -217,6 +218,51 @@ class GuideRefreshRepositoryTest {
         update(GuideRefreshRequest(forceEpg = true))
         assertTrue(reported("downloading two guides at once"))
         assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    private fun addSecondGuide() {
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
+        bodies["/guide.xml?other"] = { guide() }
+    }
+    private fun aheadFiles() = File(RuntimeEnvironment.getApplication().cacheDir, "guide-ahead").listFiles().orEmpty().toList()
+
+    @Test fun theNextGuideIsReadAheadWhenThereIsRoom() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        val left = File(RuntimeEnvironment.getApplication().cacheDir, "guide-ahead/next-left-by-a-crash")
+        left.parentFile!!.mkdirs(); left.writeText("x")
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("Guide \"Other guide\": read ahead"), LiveTvLoadReport.lines.value.joinToString("\n"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
+        assertNotNull(database.sourceState("other"))
+        assertEquals(emptyList<File>(), aheadFiles())
+    }
+
+    @Test fun nothingIsReadAheadWhenMemoryIsLow() = runBlocking {
+        plentyOfMemory()
+        val manager = RuntimeEnvironment.getApplication().getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        org.robolectric.Shadows.shadowOf(manager).setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply {
+            totalMem = 4L shl 30; availMem = 100L shl 20; threshold = 100L shl 20; lowMemory = true
+        })
+        addSecondGuide()
+        update(GuideRefreshRequest(forceEpg = true))
+        assertFalse(reported("read ahead"))
+        assertTrue(reported("Guide \"Other guide\": read and stored in turn"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    @Test fun aFailureStoringAGuideReadAheadKeepsTheOtherAndLeavesNoFile() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        bodies["/guide.xml?other"] = { guide().replace(title, "Rejected listing") }
+        database.writableDatabase.execSQL("""CREATE TRIGGER reject BEFORE INSERT ON listings
+            WHEN NEW.title = 'Rejected listing' BEGIN SELECT RAISE(ABORT, 'fixture insert failure'); END""")
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("Guide \"Other guide\": couldn't be read"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
+        assertEquals(emptyList<File>(), aheadFiles())
     }
 
     private fun matchingPasses() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }

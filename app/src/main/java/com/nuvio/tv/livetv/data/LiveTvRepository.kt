@@ -120,6 +120,8 @@ class LiveTvRepository @Inject constructor(
     private val baseDir = File(context.filesDir, "livetv")
     private val playlistDir = File(baseDir, "playlists")
     private val epgDir = File(baseDir, "epg")
+    /** Where the next guide file's early read waits to be stored (see [GuideAhead]). */
+    private val aheadDir = File(context.cacheDir, "guide-ahead")
 
     private val _channels = MutableStateFlow<List<LiveChannel>>(emptyList())
     val channels: StateFlow<List<LiveChannel>> = _channels.asStateFlow()
@@ -2207,6 +2209,8 @@ class LiveTvRepository @Inject constructor(
 
     init {
         XtreamHostRouting.initialize(context)
+        // Left by an app that was closed part-way through an update.
+        scope.launch { aheadDir.deleteRecursively() }
         scope.launch { prefs.playlists.collect { XtreamHostRouting.update(prefs.currentPlaylists()) } }
         // Drop extra hours off screen, preserving any active schedule and catch-up windows.
         scope.launch { MemoryPressure.events.collect { releaseOffScreenGuide() } }
@@ -3814,7 +3818,7 @@ class LiveTvRepository @Inject constructor(
          * suspending function on purpose: a read is written in one go, on one thread.
          * [force]: read the file even if its stored copy looks up to date.
          */
-        fun readGuide(order: Int, target: EpgTarget, force: Boolean, previous: GuideRead? = null): GuideRead? {
+        fun readGuide(order: Int, target: EpgTarget, force: Boolean, previous: GuideRead? = null, ahead: GuideAhead? = null): GuideRead? {
             val file = epgFile(target.fileId)
             val src = target.fileId
             val stamp = targetStamp(target) + windowStamp
@@ -3950,6 +3954,9 @@ class LiveTvRepository @Inject constructor(
             }
             setStatus(loading = true, message = readingGuideMessage(target.name, order + 1, targets.size))
             val readStart = System.currentTimeMillis()
+            // Waited for before the writer opens its transaction, so nothing else waits on it.
+            val early = ahead?.takeIf { it.await() }
+            if (ahead != null && early == null) LIVE_REPORT.add("Guide \"${target.name}\": reading ahead didn't finish (${ahead.failure ?: "file gone"})")
             if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) {
                 LIVE_REPORT.add("Guide \"${target.name}\": starting XMLTV staging")
             }
@@ -3971,39 +3978,45 @@ class LiveTvRepository @Inject constructor(
             // the read is over.
             val overlap = roomForSecondTask()
             val parsed = runCatching {
-                GuideOverlap.run(overlap, { store -> openMaybeGzip(file, showProgress).use { input ->
+                GuideOverlap.run(overlap, { store ->
+                    // No channel list in this guide: keep only shows for channels the matching
+                    // can use (the same id / name test) or picked by hand.
+                    val keepUnlisted: (String) -> Boolean = { id -> wantedUnlisted(id) }
+                    // A channel listed after the first show is matched as it's read.
+                    val selectLater: (XmltvChannel) -> Boolean = { c ->
+                        matchEntry(c.id, c.displayNames)
+                        listed++
+                        (c.id in idHits || c.id in nameHits || c.id in pinnedIds).also { if (it) selectedLater += c.id }
+                    }
+                    val selectChannels: (Map<String, XmltvChannel>) -> Set<String>? = { xmlChannels ->
+                        // Recovery reads the same file with the same playlist indexes. A
+                        // changed file or a guide without a channel list must match afresh.
+                        if (previous != null && previous.matchStamp == fileVersion && xmlChannels.isNotEmpty() &&
+                            xmlChannels.keys.containsAll(previous.idHits.keys) &&
+                            xmlChannels.keys.containsAll(previous.nameHits.keys)
+                        ) {
+                            idHits.putAll(previous.idHits)
+                            nameHits.putAll(previous.nameHits)
+                            LIVE_REPORT.add("Guide recovery: reused channel matches")
+                        } else {
+                            xmlChannels.values.forEach { matchEntry(it.id, it.displayNames) }
+                        }
+                        if (xmlChannels.isEmpty()) null
+                        else (idHits.keys + nameHits.keys + pinnedIds).also { selected = it; listed = xmlChannels.size }
+                    }
+                    // Already read while the guide before it was stored: the same calls, from that.
+                    early?.replay(keepUnlisted, store, selectLater, selectChannels)
+                        ?: openMaybeGzip(file, showProgress).use { input ->
                     XmltvParser.parse(
                         // The hours kept, in the file's own times: its shows are moved by the
                         // guide's time shift only after this.
                         input, windowStart - target.shiftMs, windowEnd - target.shiftMs,
-                        // No channel list in this guide: keep only shows for channels the matching
-                        // can use (the same id / name test) or picked by hand.
-                        keepUnlisted = { id -> wantedUnlisted(id) },
+                        keepUnlisted = keepUnlisted,
                         // Each channel's shows go to the database as soon as they're read, with
                         // this guide's own time shift applied as they're stored.
                         onPrograms = store,
-                        // A channel listed after the first show is matched as it's read.
-                        selectLater = { c ->
-                            matchEntry(c.id, c.displayNames)
-                            listed++
-                            (c.id in idHits || c.id in nameHits || c.id in pinnedIds).also { if (it) selectedLater += c.id }
-                        },
-                        selectChannels = { xmlChannels ->
-                            // Recovery reads the same file with the same playlist indexes. A
-                            // changed file or a guide without a channel list must match afresh.
-                            if (previous != null && previous.matchStamp == fileVersion && xmlChannels.isNotEmpty() &&
-                                xmlChannels.keys.containsAll(previous.idHits.keys) &&
-                                xmlChannels.keys.containsAll(previous.nameHits.keys)
-                            ) {
-                                idHits.putAll(previous.idHits)
-                                nameHits.putAll(previous.nameHits)
-                                LIVE_REPORT.add("Guide recovery: reused channel matches")
-                            } else {
-                                xmlChannels.values.forEach { matchEntry(it.id, it.displayNames) }
-                            }
-                            if (xmlChannels.isEmpty()) null
-                            else (idHits.keys + nameHits.keys + pinnedIds).also { selected = it; listed = xmlChannels.size }
-                        }
+                        selectLater = selectLater,
+                        selectChannels = selectChannels
                     )
                 } }, { xid, list ->
                     // The staging writer owns this thread. Yield a short timeslice without
@@ -4026,9 +4039,12 @@ class LiveTvRepository @Inject constructor(
                 }.getOrDefault("").replace(Regex("\\s+"), " ").trim()
                 LIVE_REPORT.add("Guide \"${target.name}\" couldn't be read (${it.message?.take(140) ?: it.javaClass.simpleName}); ${file.length() / 1024} KB starting \"$start\"")
             }.getOrNull()?.also {
+                if (early != null) LIVE_REPORT.add("Guide \"${target.name}\": read ahead")
                 LIVE_REPORT.add("Guide \"${target.name}\": " + (if (overlap) "read while storing" else "read and stored in turn") +
                     ": reading ${it.timing.readMs} ms, storing ${it.timing.storeMs} ms, together ${it.timing.totalMs} ms")
-            }?.value ?: return fallBack()
+            }?.value
+                // What was read ahead couldn't be used: the file itself is read, the usual way.
+                ?: return if (early != null) readGuide(order, target, force, previous) else fallBack()
             parsed.error?.let { err ->
                 LIVE_REPORT.add("Guide \"${target.name}\" is broken at $err. Kept what was read before that.")
             }
@@ -4107,78 +4123,125 @@ class LiveTvRepository @Inject constructor(
             return done(entries, meta, reused = false)
         }
 
+        /** Whether guide [target]'s file will be read (rather than its stored listings used). */
+        fun needsRead(target: EpgTarget): Boolean {
+            if (!epgFile(target.fileId).exists()) return false
+            if (forceRead) return true
+            val state = runCatching { guideDb.sourceState(target.fileId) }.getOrNull() ?: return true
+            return state.stamp != targetStamp(target) + windowStamp || laterDaysDue(state, futureMs, now)
+        }
+        /**
+         * Starts reading [target]'s file while the guide before it is stored, when there's room
+         * for that here and on disk. It keeps more channels than the matching may want.
+         */
+        fun startAhead(target: EpgTarget): GuideAhead? = runCatching {
+            val file = epgFile(target.fileId)
+            if (!needsRead(target) || !roomForSecondTask()) return null
+            aheadDir.mkdirs()
+            if (aheadDir.usableSpace < AHEAD_FREE_BYTES + file.length() * 10) return null
+            val pinned = overrides.values.filter { it.sourceId == target.fileId }.mapTo(HashSet()) { it.xmltvId }
+            // Its own matchers: the ones above are in use on the reading thread.
+            val matchers = GuideNameMatchers()
+            fun wants(id: String): Boolean =
+                byTvgId.containsKey(id.lowercase()) || byName.containsKey(normalize(id, matchers)) || byName.containsKey(idName(id, matchers)) || id in pinned
+            GuideAhead.start(
+                File(aheadDir, "next-${target.fileId.hashCode()}"), { openMaybeGzip(file) },
+                windowStart - target.shiftMs, windowEnd - target.shiftMs,
+                keepChannel = { c -> wants(c.id) || c.displayNames.any { byName.containsKey(normalize(it, matchers)) } },
+                keepUnlisted = { id -> wants(id) },
+                mayContinue = {
+                    val rt = Runtime.getRuntime()
+                    !somethingPlaying() && rt.totalMemory() - rt.freeMemory() < rt.maxMemory() * 0.85
+                },
+            )
+        }.getOrNull()
+
+        aheadDir.deleteRecursively()
         val reads = LinkedHashMap<String, GuideRead>()
-        for ((order, target) in targets.withIndex()) {
-            if (automatic) BackgroundWork.awaitRemoteIdle(manualQueued)
-            val read = readGuide(order, target, force = forceRead) ?: continue
-            reads[target.fileId] = read
-            val meta = read.meta
-            val entries = read.entries
-            setStatus(loading = true, message = matchingGuideMessage(target.name, order + 1, targets.size))
-            // How far ahead this guide's listings actually go (the file's own last show), so a
-            // guide that stops early can be told apart from the app cutting it short.
-            run {
-                val lastStop = meta.values.maxOfOrNull { it.lastStop } ?: 0L
-                // A guide whose listings have all run out: the next download asks for the whole
-                // file (not "only if changed"), in case a cache keeps answering "not changed".
-                if (lastStop in 1 until System.currentTimeMillis()) {
-                    val file = epgFile(target.fileId)
-                    runCatching { File(file.parentFile, file.name + ".meta").delete() }
+        val early = HashMap<String, GuideAhead>()
+        try {
+            for ((order, target) in targets.withIndex()) {
+                if (automatic) BackgroundWork.awaitRemoteIdle(manualQueued)
+                val mine = early[target.fileId]
+                // One guide is read ahead at a time: this one's is finished before the next starts.
+                mine?.await()
+                targets.getOrNull(order + 1)?.let { next ->
+                    if (mine != null || needsRead(target)) startAhead(next)?.let { early[next.fileId] = it }
                 }
-                if (lastStop > 0) {
-                    val fmt = java.text.SimpleDateFormat("EEE d MMM, h:mm a", java.util.Locale.getDefault())
-                    val hours = ((lastStop - System.currentTimeMillis()) / HOUR).coerceAtLeast(0)
+                val read = readGuide(order, target, force = forceRead, ahead = mine)
+                early.remove(target.fileId)?.discard()
+                if (read == null) continue
+                reads[target.fileId] = read
+                val meta = read.meta
+                val entries = read.entries
+                setStatus(loading = true, message = matchingGuideMessage(target.name, order + 1, targets.size))
+                // How far ahead this guide's listings actually go (the file's own last show), so a
+                // guide that stops early can be told apart from the app cutting it short.
+                run {
+                    val lastStop = meta.values.maxOfOrNull { it.lastStop } ?: 0L
+                    // A guide whose listings have all run out: the next download asks for the whole
+                    // file (not "only if changed"), in case a cache keeps answering "not changed".
+                    if (lastStop in 1 until System.currentTimeMillis()) {
+                        val file = epgFile(target.fileId)
+                        runCatching { File(file.parentFile, file.name + ".meta").delete() }
+                    }
+                    if (lastStop > 0) {
+                        val fmt = java.text.SimpleDateFormat("EEE d MMM, h:mm a", java.util.Locale.getDefault())
+                        val hours = ((lastStop - System.currentTimeMillis()) / HOUR).coerceAtLeast(0)
+                        LIVE_REPORT.add(
+                            "Guide \"${target.name}\": listings until ${fmt.format(java.util.Date(lastStop))} " +
+                                "(about $hours hours ahead; set to ${settings.epgFutureDays} days)"
+                        )
+                    }
+                }
+                var count = 0
+                read.idHits.keys.forEach { id -> count += meta[id]?.count?.coerceAtLeast(0) ?: 0 }
+                read.nameHits.keys.forEach { id -> count += meta[id]?.count?.coerceAtLeast(0) ?: 0 }
+                // What this guide matched, and when it's nothing, a few ids from each side, so a
+                // "0 programs matched" can be told apart: ids that don't line up, a guide with no
+                // listings for these days, or no channels left to match.
+                run {
+                    val rt = Runtime.getRuntime()
+                    LIVE_REPORT.add("  memory after \"${target.name}\": ${(rt.totalMemory() - rt.freeMemory()) / 1048576} of ${rt.maxMemory() / 1048576} MB")
+                }
+                var mergedNames = 0
+                var largestNameMatch = 0
+                val matchedChannels = HashSet<String>().also { keys ->
+                    read.idHits.values.forEach { l -> l.forEach { keys += it.key } }
+                    read.nameHits.values.forEach { matches ->
+                        if (matches is MergedHits) mergedNames++
+                        largestNameMatch = maxOf(largestNameMatch, matches.size)
+                        matches.forEach { keys += it.key }
+                    }
+                }.size
+                LIVE_REPORT.add(
+                    "Guide \"${target.name}\": ${entries.size} guide channels, ${meta.count { it.value.count > 0 }} with listings kept; " +
+                        "matched ${read.idHits.size} by id, ${read.nameHits.size} by name → $matchedChannels channels, $count listings"
+                )
+                LIVE_REPORT.add("Guide name matching: $mergedNames merged ids, largest candidate count $largestNameMatch (including overlaps)")
+                // Most of the guide left unmatched: a few names from each side, so it's clear why.
+                if (count > 0 && entries.size >= 20 && read.idHits.size + read.nameHits.size < entries.size / 5) {
+                    val hit = read.idHits.keys + read.nameHits.keys
+                    val guideSide = entries.filter { it.id !in hit }.take(4).joinToString { e -> e.id + (e.names.firstOrNull()?.let { " ($it)" } ?: "") }
+                    val ourSide = channels.filter { it.tvgId?.isNotBlank() == true }.take(4).joinToString { "${it.tvgId} (${it.name})" }
+                    LIVE_REPORT.add("Guide \"${target.name}\" mostly unmatched: guide has [$guideSide], playlist has [$ourSide]")
+                }
+                if (count == 0) {
+                    val guideIds = entries.take(3).joinToString { it.id }
+                    val ourIds = channels.mapNotNull { it.tvgId?.takeIf { id -> id.isNotBlank() } }.take(3).joinToString()
+                    val totalListings = meta.values.sumOf { it.count }
                     LIVE_REPORT.add(
-                        "Guide \"${target.name}\": listings until ${fmt.format(java.util.Date(lastStop))} " +
-                            "(about $hours hours ahead; set to ${settings.epgFutureDays} days)"
+                        "Guide \"${target.name}\" matched nothing: guide ids like [$guideIds], playlist tvg-ids like [$ourIds], " +
+                            "$totalListings listings in the guide between ${settings.epgPastHours} h ago and ${settings.epgFutureDays} days ahead"
                     )
                 }
-            }
-            var count = 0
-            read.idHits.keys.forEach { id -> count += meta[id]?.count?.coerceAtLeast(0) ?: 0 }
-            read.nameHits.keys.forEach { id -> count += meta[id]?.count?.coerceAtLeast(0) ?: 0 }
-            // What this guide matched, and when it's nothing, a few ids from each side, so a
-            // "0 programs matched" can be told apart: ids that don't line up, a guide with no
-            // listings for these days, or no channels left to match.
-            run {
-                val rt = Runtime.getRuntime()
-                LIVE_REPORT.add("  memory after \"${target.name}\": ${(rt.totalMemory() - rt.freeMemory()) / 1048576} of ${rt.maxMemory() / 1048576} MB")
-            }
-            var mergedNames = 0
-            var largestNameMatch = 0
-            val matchedChannels = HashSet<String>().also { keys ->
-                read.idHits.values.forEach { l -> l.forEach { keys += it.key } }
-                read.nameHits.values.forEach { matches ->
-                    if (matches is MergedHits) mergedNames++
-                    largestNameMatch = maxOf(largestNameMatch, matches.size)
-                    matches.forEach { keys += it.key }
+                if (target.sourceId != null) {
+                    prefs.updateEpgSources { l -> l.map { if (it.id == target.sourceId) it.copy(programCount = count) else it } }
                 }
-            }.size
-            LIVE_REPORT.add(
-                "Guide \"${target.name}\": ${entries.size} guide channels, ${meta.count { it.value.count > 0 }} with listings kept; " +
-                    "matched ${read.idHits.size} by id, ${read.nameHits.size} by name → $matchedChannels channels, $count listings"
-            )
-            LIVE_REPORT.add("Guide name matching: $mergedNames merged ids, largest candidate count $largestNameMatch (including overlaps)")
-            // Most of the guide left unmatched: a few names from each side, so it's clear why.
-            if (count > 0 && entries.size >= 20 && read.idHits.size + read.nameHits.size < entries.size / 5) {
-                val hit = read.idHits.keys + read.nameHits.keys
-                val guideSide = entries.filter { it.id !in hit }.take(4).joinToString { e -> e.id + (e.names.firstOrNull()?.let { " ($it)" } ?: "") }
-                val ourSide = channels.filter { it.tvgId?.isNotBlank() == true }.take(4).joinToString { "${it.tvgId} (${it.name})" }
-                LIVE_REPORT.add("Guide \"${target.name}\" mostly unmatched: guide has [$guideSide], playlist has [$ourSide]")
+                reads[target.fileId] = slim(read)
             }
-            if (count == 0) {
-                val guideIds = entries.take(3).joinToString { it.id }
-                val ourIds = channels.mapNotNull { it.tvgId?.takeIf { id -> id.isNotBlank() } }.take(3).joinToString()
-                val totalListings = meta.values.sumOf { it.count }
-                LIVE_REPORT.add(
-                    "Guide \"${target.name}\" matched nothing: guide ids like [$guideIds], playlist tvg-ids like [$ourIds], " +
-                        "$totalListings listings in the guide between ${settings.epgPastHours} h ago and ${settings.epgFutureDays} days ahead"
-                )
-            }
-            if (target.sourceId != null) {
-                prefs.updateEpgSources { l -> l.map { if (it.id == target.sourceId) it.copy(programCount = count) else it } }
-            }
-            reads[target.fileId] = slim(read)
+        } finally {
+            early.values.forEach { it.discard() }
         }
 
         // Every guide is looked at; each channel keeps its best candidate:
@@ -5821,6 +5884,8 @@ class LiveTvRepository @Inject constructor(
         private const val MAX_CONNECTION_USAGE_BYTES = 64L * 1024
         private const val TAG = "LiveTvRepository"
         /** A stored guide smaller than this isn't checked for a collapse (small guides change a lot). */
+        /** Free disk wanted, beyond the guide file's own need, before reading it ahead. */
+        private const val AHEAD_FREE_BYTES = 512L * 1024 * 1024
         private const val MIN_GUIDE_FOR_COLLAPSE_CHECK = 50
         /** A guide download that keeps losing most channels is taken on this many downloads in a row. */
         private const val GUIDE_COLLAPSE_ACCEPT_AFTER = 3
