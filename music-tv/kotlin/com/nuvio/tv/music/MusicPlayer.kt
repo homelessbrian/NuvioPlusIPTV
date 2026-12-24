@@ -350,6 +350,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     fun previous() {
         val p = player
         if (p != null && p.currentPosition > 3_000L) {
+            // After the last song this plays it again, so autoplay must not replace it.
+            if (lookingUp()) radioJob?.cancel()
             p.seekTo(0)
             persistQueue()
             return
@@ -467,6 +469,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     fun seekTo(positionMs: Long) {
+        if (lookingUp() && (player?.mediaItemCount ?: 0) > 0) radioJob?.cancel()
         player?.seekTo(positionMs.coerceAtLeast(0L))
         _state.update { it.copy(positionMs = positionMs.coerceAtLeast(0L)) }
         persistQueue()
@@ -999,6 +1002,11 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             }
         }
 
+        // The system's own controls pause the player directly, which doesn't stop a lookup.
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST && lookingUp()) pause()
+        }
+
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             _state.update { it.copy(isPlaying = isPlaying) }
         }
@@ -1150,19 +1158,26 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     /** Set while a music video is open: media keys then belong to the video. Returns whether it used the key. */
     var videoMediaKey: ((keyCode: Int) -> Boolean)? = null
 
+    /** Whether the next song is being looked up, with nothing playing meanwhile. */
+    private fun lookingUp(): Boolean {
+        val p = player ?: return false
+        return _state.value.isBuffering && (p.mediaItemCount == 0 || p.playbackState == Player.STATE_ENDED)
+    }
+
     /**
-     * Media keys the player itself would get wrong: those for an open music video, and Play or Pause while the
-     * player is empty because its song is still being looked up.
+     * Media keys the player itself would get wrong: those for an open music video, and Play or Pause while a
+     * song is still being looked up. The player is then empty, or still holds the last song of the queue.
      */
     internal fun handleMediaKey(keyCode: Int, down: Boolean): Boolean {
         val video = videoMediaKey
         if (video != null) return if (down) video(keyCode) else keyCode in VIDEO_MEDIA_KEYS
-        if ((player?.mediaItemCount ?: 0) > 0 || _state.value.song == null) return false
+        if (_state.value.song == null) return false
+        if ((player?.mediaItemCount ?: 0) > 0 && !lookingUp()) return false
         when (keyCode) {
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK ->
                 if (down) { if (_state.value.isBuffering) pause() else toggle() }
             KeyEvent.KEYCODE_MEDIA_PLAY -> if (down && !_state.value.isBuffering) toggle()
-            KeyEvent.KEYCODE_MEDIA_PAUSE -> if (down) pause()
+            KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP -> if (down) pause()
             else -> return false
         }
         return true

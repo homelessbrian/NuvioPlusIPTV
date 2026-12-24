@@ -24,6 +24,7 @@ import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -183,6 +184,40 @@ class MusicPlayerQueueTest {
         assertTrue(player.handleMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE, down = true))
         assertTrue(lookup.isCancelled)
         verify(exactly = 0) { exo.play() }
+    }
+
+    /** The last song has ended and is still loaded in the player while autoplay looks for more. */
+    private fun autoplayLookup(): Job {
+        coEvery { YtMusicRepository.radio("1", any()) } coAnswers { awaitCancellation() }
+        playing("1")
+        every { exo.playbackState } returns Player.STATE_ENDED
+        listener().onPlaybackStateChanged(Player.STATE_BUFFERING)
+        player.startRadio(song("1"), ended = true)
+        return field("radioJob").get(player) as Job
+    }
+
+    @Test fun pauseKeysStopTheAutoplayLookup() {
+        for (key in listOf(KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP)) {
+            val lookup = autoplayLookup()
+            assertTrue(player.handleMediaKey(key, down = true))
+            assertTrue(lookup.isCancelled)
+            assertFalse(player.state.value.isBuffering)
+        }
+    }
+
+    @Test fun pauseFromTheSystemControlsStopsTheAutoplayLookup() {
+        val lookup = autoplayLookup()
+        listener().onPlayWhenReadyChanged(false, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+        assertTrue(lookup.isCancelled)
+        assertFalse(player.state.value.isBuffering)
+    }
+
+    @Test fun previousDuringTheAutoplayLookupReplaysTheSong() {
+        val lookup = autoplayLookup()
+        every { exo.currentPosition } returns 180_000L
+        player.previous()
+        assertTrue(lookup.isCancelled)
+        verify { exo.seekTo(0L) }
     }
 
     @Test fun theSleepTimerTellsTheVideo() {
