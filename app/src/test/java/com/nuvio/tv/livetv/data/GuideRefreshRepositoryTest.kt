@@ -212,6 +212,19 @@ class GuideRefreshRepositoryTest {
         assertTrue(guideDownloads >= 1)
     }
 
+    @Test fun channelsListedJustBeforeTheirOwnShowsAllGetListings() = runBlocking {
+        bodies["/guide.xml"] = {
+            "<tv>" + (0..39).joinToString("") { named(listOf(it)) + show(it, fixtureNow - 60_000, fixtureNow + 3_600_000, title) } + "</tv>"
+        }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        // The stored copy is recognised as complete, so an unchanged file isn't read again.
+        LiveTvLoadReport.lines.value = emptyList()
+        update(GuideRefreshRequest(forceEpg = true, forceGuideRead = false))
+        assertTrue(LiveTvLoadReport.lines.value.any { "1 of 1 guide files used as stored, 0 read" in it })
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
     @Test fun changedPlaybackLinksDoNotRebuildAnOtherwiseUnchangedGuide() = runBlocking {
         update(GuideRefreshRequest(forceEpg = true))
         val before = database.revision()

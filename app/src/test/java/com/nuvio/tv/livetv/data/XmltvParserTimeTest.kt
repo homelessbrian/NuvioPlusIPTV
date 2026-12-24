@@ -35,6 +35,13 @@ class XmltvParserTimeTest {
         }
     }
 
+    @Test fun `an offset written with a colon keeps its minutes`() {
+        for (offset in listOf("+0530", "-0330", "+0545", "+0000", "-1100")) {
+            val colon = offset.take(3) + ":" + offset.drop(3)
+            assertEquals(colon, XmltvParser.parseTime("20261212120000 $offset"), XmltvParser.parseTime("20261212120000 $colon"))
+        }
+    }
+
     /** Compatibility oracle: the prior allocating reader, retained only in the test. */
     private fun previousReader(value: String?): Long? {
         if (value.isNullOrBlank()) return null
