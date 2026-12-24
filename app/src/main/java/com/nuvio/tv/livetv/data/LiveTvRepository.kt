@@ -3102,11 +3102,13 @@ class LiveTvRepository @Inject constructor(
             thresholdBytes = ram.threshold,
             heapUsedBytes = heap.totalMemory() - heap.freeMemory(),
             heapMaxBytes = heap.maxMemory(),
-            playing = BackgroundWork.nuvioPlaying.value || BackgroundWork.liveHold.value ||
-                com.nuvio.tv.livetv.player.LiveWatching.active.value != null,
+            playing = somethingPlaying(),
             cores = heap.availableProcessors(),
         )
     }.getOrDefault(false)
+
+    private fun somethingPlaying(): Boolean = BackgroundWork.nuvioPlaying.value || BackgroundWork.liveHold.value ||
+        com.nuvio.tv.livetv.player.LiveWatching.active.value != null
 
     private fun setStatus(loading: Boolean, message: String?, quiet: Boolean = false, loud: Boolean = false) {
         _status.value = _status.value.copy(loading = loading, message = message, quiet = quiet, silent = routineRun && !loud)
@@ -4010,7 +4012,7 @@ class LiveTvRepository @Inject constructor(
                         Thread.sleep(4)
                     }
                     writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }, keepRows = xid !in countOnly)
-                })
+                }, mayReadAhead = { !somethingPlaying() })
             }.onFailure {
                 writer.abort()
                 Log.w(TAG, "EPG parse ${target.name} failed", it)

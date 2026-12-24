@@ -48,7 +48,8 @@ internal object GuideOverlap {
     /**
      * Runs [produce], handing each batch it emits to [consume] on the calling thread (which owns the
      * database transaction). With [overlap], [produce] runs on its own thread and reads ahead by at
-     * most [maxWaiting] shows; without it, both take turns on this thread. Whatever either side
+     * most [maxWaiting] shows; without it, both take turns on this thread. While [mayReadAhead] is
+     * false (a channel was started part-way), the two threads take turns too. Whatever either side
      * throws reaches the caller, after the other side has stopped.
      */
     fun <T> run(
@@ -56,6 +57,7 @@ internal object GuideOverlap {
         produce: (emit: (String, List<EpgProgram>) -> Unit) -> T,
         consume: (String, List<EpgProgram>) -> Unit,
         maxWaiting: Int = MAX_WAITING_SHOWS,
+        mayReadAhead: () -> Boolean = { true },
     ): Outcome<T> {
         val started = System.nanoTime()
         var storeNanos = 0L
@@ -74,6 +76,7 @@ internal object GuideOverlap {
         val changed = lock.newCondition()
         val queue = ArrayDeque<Pair<String, List<EpgProgram>>>()
         var waiting = 0
+        var storing = false
         var done = false
         var stop = false
         var value: T? = null
@@ -96,6 +99,10 @@ internal object GuideOverlap {
                         queue.addLast(id to shows)
                         waiting += shows.size
                         changed.signalAll()
+                        val held = System.nanoTime()
+                        while (!stop && !mayReadAhead() && (queue.isNotEmpty() || storing)) changed.await()
+                        blocked += System.nanoTime() - held
+                        if (stop) throw Stopped()
                     }
                 }
             } catch (t: Throwable) {
@@ -112,10 +119,12 @@ internal object GuideOverlap {
                     while (queue.isEmpty() && !done) changed.await()
                     queue.removeFirstOrNull()?.also {
                         waiting -= it.second.size
+                        storing = true
                         changed.signalAll()
                     }
                 } ?: break
                 store(next.first, next.second)
+                lock.withLock { storing = false; changed.signalAll() }
             }
         } finally {
             // Also when storing threw: the reader must be gone before the caller cleans up.

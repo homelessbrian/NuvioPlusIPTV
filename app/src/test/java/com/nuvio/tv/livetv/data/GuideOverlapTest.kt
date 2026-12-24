@@ -65,6 +65,17 @@ class GuideOverlapTest {
         assertEquals(100, count)
     }
 
+    @Test(timeout = 10_000) fun `once a channel plays the reader waits for each batch to be stored`() {
+        val stored = java.util.concurrent.atomic.AtomicInteger()
+        GuideOverlap.run(true, { emit ->
+            repeat(50) {
+                emit("c$it", shows(3))
+                assertEquals(it + 1, stored.get())
+            }
+        }, { _, _ -> Thread.sleep(1); stored.incrementAndGet() }, mayReadAhead = { false })
+        assertEquals(50, stored.get())
+    }
+
     @Test fun `one at a time stays on the calling thread`() {
         val caller = Thread.currentThread()
         GuideOverlap.run(false, { emit -> assertSame(caller, Thread.currentThread()); emit("a", shows(1)) },
