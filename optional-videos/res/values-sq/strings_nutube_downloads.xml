@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Shkarko</string>
+    <string name="nutube_downloaded">Shkarkuar</string>
+    <string name="nutube_dl_where_shown">Ruajtur te Shkarkimet › Videot</string>
+    <string name="nutube_dl_saved">Ruajtur te Shkarkimet</string>
+    <string name="nutube_dl_in_progress">Po shkarkohet…</string>
+    <string name="nutube_dl_finding">Po kërkohen cilësitë…</string>
+    <string name="nutube_dl_save_to">Ruaj te</string>
+    <string name="nutube_dl_save_videos_to">Ruaj videot YouTube te</string>
+    <string name="nutube_dl_save_videos_hint">Ku shkojnë shkarkimet NuTube. Nëse nuk zgjedh një dosje të tyren, shkojnë me shkarkimet e tua të tjera.</string>
+    <string name="nutube_dl_same_as_downloads">Njësoj si shkarkimet e tjera</string>
+    <string name="nutube_dl_same_as_downloads_in">Njësoj si shkarkimet e tjera (%1$s)</string>
+    <string name="nutube_dl_own_folder">Një dosje e tyra</string>
+    <string name="nutube_dl_downloads">Shkarkimet</string>
+    <string name="nutube_dl_not_chosen">Ende nuk është zgjedhur</string>
+    <string name="nutube_dl_save_downloads_to">Ruaj shkarkimet te</string>
+    <string name="nutube_dl_videos">Videot</string>
+    <string name="nutube_dl_none_saved">Ende nuk ka video të shkarkuara. Përdor Shkarko te luajtësi NuTube.</string>
+    <string name="nutube_dl_watched">Parë %1$d%%</string>
+    <string name="nutube_dl_resume">Vazhdo</string>
+    <string name="nutube_dl_play_from_start">Luaj nga fillimi</string>
+    <string name="nutube_dl_open_channel">Hap kanalin</string>
+    <string name="nutube_dl_err_expired">Lidhja e shkarkimit të kësaj videoje ka skaduar. Hape te NuTube dhe zgjidh Shkarko sërish.</string>
+    <string name="nutube_dl_err_sound">Kjo video nuk ka skedar zëri për t\'u ruajtur.</string>
+    <string name="nutube_dl_err_live">Transmetimet live nuk mund të shkarkohen.</string>
+    <string name="nutube_dl_err_none">Kjo video nuk mund të shkarkohet.</string>
+</resources>

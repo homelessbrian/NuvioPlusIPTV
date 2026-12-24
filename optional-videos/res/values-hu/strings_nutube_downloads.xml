@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Letöltés</string>
+    <string name="nutube_downloaded">Letöltve</string>
+    <string name="nutube_dl_where_shown">Mentve ide: Letöltések › Videók</string>
+    <string name="nutube_dl_saved">Mentve a Letöltésekbe</string>
+    <string name="nutube_dl_in_progress">Letöltés…</string>
+    <string name="nutube_dl_finding">Minőségek keresése…</string>
+    <string name="nutube_dl_save_to">Mentés ide</string>
+    <string name="nutube_dl_save_videos_to">YouTube-videók mentése ide</string>
+    <string name="nutube_dl_save_videos_hint">Hová kerülnek a NuTube-letöltések. Ha nem választasz nekik saját mappát, a többi letöltéseddel együtt lesznek.</string>
+    <string name="nutube_dl_same_as_downloads">Ugyanoda, mint a többi letöltés</string>
+    <string name="nutube_dl_same_as_downloads_in">Ugyanoda, mint a többi letöltés (%1$s)</string>
+    <string name="nutube_dl_own_folder">Saját mappa</string>
+    <string name="nutube_dl_downloads">Letöltések</string>
+    <string name="nutube_dl_not_chosen">Még nincs kiválasztva</string>
+    <string name="nutube_dl_save_downloads_to">Letöltések mentése ide</string>
+    <string name="nutube_dl_videos">Videók</string>
+    <string name="nutube_dl_none_saved">Még nincs letöltött videó. Használd a Letöltést a NuTube lejátszójában.</string>
+    <string name="nutube_dl_watched">Megnézve: %1$d%%</string>
+    <string name="nutube_dl_resume">Folytatás</string>
+    <string name="nutube_dl_play_from_start">Lejátszás az elejétől</string>
+    <string name="nutube_dl_open_channel">Csatorna megnyitása</string>
+    <string name="nutube_dl_err_expired">Ennek a videónak a letöltési linkje lejárt. Nyisd meg a NuTube-ban, és válaszd újra a Letöltést.</string>
+    <string name="nutube_dl_err_sound">Ehhez a videóhoz nincs menthető hangfájl.</string>
+    <string name="nutube_dl_err_live">Élő streamek nem tölthetők le.</string>
+    <string name="nutube_dl_err_none">Ez a videó nem tölthető le.</string>
+</resources>

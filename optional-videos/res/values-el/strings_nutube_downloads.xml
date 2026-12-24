@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Λήψη</string>
+    <string name="nutube_downloaded">Κατεβασμένο</string>
+    <string name="nutube_dl_where_shown">Αποθηκεύτηκε στις Λήψεις › Βίντεο</string>
+    <string name="nutube_dl_saved">Αποθηκεύτηκε στις Λήψεις</string>
+    <string name="nutube_dl_in_progress">Γίνεται λήψη…</string>
+    <string name="nutube_dl_finding">Εύρεση ποιοτήτων…</string>
+    <string name="nutube_dl_save_to">Αποθήκευση σε</string>
+    <string name="nutube_dl_save_videos_to">Αποθήκευση βίντεο YouTube σε</string>
+    <string name="nutube_dl_save_videos_hint">Πού πηγαίνουν οι λήψεις NuTube. Εκτός αν επιλέξετε δικό τους φάκελο, πηγαίνουν με τις άλλες λήψεις σας.</string>
+    <string name="nutube_dl_same_as_downloads">Ίδιο με τις άλλες λήψεις</string>
+    <string name="nutube_dl_same_as_downloads_in">Ίδιο με τις άλλες λήψεις (%1$s)</string>
+    <string name="nutube_dl_own_folder">Δικός τους φάκελος</string>
+    <string name="nutube_dl_downloads">Λήψεις</string>
+    <string name="nutube_dl_not_chosen">Δεν επιλέχθηκε ακόμη</string>
+    <string name="nutube_dl_save_downloads_to">Αποθήκευση λήψεων σε</string>
+    <string name="nutube_dl_videos">Βίντεο</string>
+    <string name="nutube_dl_none_saved">Δεν έχουν κατέβει βίντεο ακόμη. Χρησιμοποιήστε Λήψη στο πρόγραμμα αναπαραγωγής NuTube.</string>
+    <string name="nutube_dl_watched">Παρακολουθήθηκε %1$d%%</string>
+    <string name="nutube_dl_resume">Συνέχιση</string>
+    <string name="nutube_dl_play_from_start">Αναπαραγωγή από την αρχή</string>
+    <string name="nutube_dl_open_channel">Άνοιγμα καναλιού</string>
+    <string name="nutube_dl_err_expired">Ο σύνδεσμος λήψης αυτού του βίντεο έληξε. Ανοίξτε το στο NuTube και επιλέξτε ξανά Λήψη.</string>
+    <string name="nutube_dl_err_sound">Αυτό το βίντεο δεν έχει αρχείο ήχου για αποθήκευση.</string>
+    <string name="nutube_dl_err_live">Οι ζωντανές ροές δεν μπορούν να κατέβουν.</string>
+    <string name="nutube_dl_err_none">Αυτό το βίντεο δεν μπορεί να κατέβει.</string>
+</resources>

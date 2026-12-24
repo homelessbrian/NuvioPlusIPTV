@@ -72,3 +72,4 @@ uses the box instead and leaves this file alone.
 - New Black Screen While Changing Channels switch, in Live TV › Playback under Reverse Channel Up / Down (off by default).
 - Sharing, webhooks, Home live preview and the newest Live TV settings are now translated into every language.
 - Music is now translated into every language.
+- NuTube is now translated into every language.

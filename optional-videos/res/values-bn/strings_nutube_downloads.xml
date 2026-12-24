@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">ডাউনলোড করুন</string>
+    <string name="nutube_downloaded">ডাউনলোড করা</string>
+    <string name="nutube_dl_where_shown">ডাউনলোড › ভিডিওতে সেভ করা</string>
+    <string name="nutube_dl_saved">ডাউনলোডে সেভ করা</string>
+    <string name="nutube_dl_in_progress">ডাউনলোড হচ্ছে…</string>
+    <string name="nutube_dl_finding">মান খোঁজা হচ্ছে…</string>
+    <string name="nutube_dl_save_to">সেভ করুন এখানে</string>
+    <string name="nutube_dl_save_videos_to">YouTube ভিডিও সেভ করুন এখানে</string>
+    <string name="nutube_dl_save_videos_hint">NuTube ডাউনলোড যেখানে যায়। নিজস্ব ফোল্ডার না বাছলে সেগুলো আপনার অন্য ডাউনলোডের সঙ্গে যায়।</string>
+    <string name="nutube_dl_same_as_downloads">অন্য ডাউনলোডের মতোই</string>
+    <string name="nutube_dl_same_as_downloads_in">অন্য ডাউনলোডের মতোই (%1$s)</string>
+    <string name="nutube_dl_own_folder">নিজস্ব একটি ফোল্ডার</string>
+    <string name="nutube_dl_downloads">ডাউনলোড</string>
+    <string name="nutube_dl_not_chosen">এখনও বাছা হয়নি</string>
+    <string name="nutube_dl_save_downloads_to">ডাউনলোড সেভ করুন এখানে</string>
+    <string name="nutube_dl_videos">ভিডিও</string>
+    <string name="nutube_dl_none_saved">এখনও কোনো ভিডিও ডাউনলোড হয়নি। NuTube প্লেয়ারে ডাউনলোড ব্যবহার করুন।</string>
+    <string name="nutube_dl_watched">%1$d%% দেখা হয়েছে</string>
+    <string name="nutube_dl_resume">আবার শুরু করুন</string>
+    <string name="nutube_dl_play_from_start">শুরু থেকে বাজান</string>
+    <string name="nutube_dl_open_channel">চ্যানেল খুলুন</string>
+    <string name="nutube_dl_err_expired">এই ভিডিওর ডাউনলোড লিংকের মেয়াদ শেষ। NuTube-এ খুলে আবার ডাউনলোড বেছে নিন।</string>
+    <string name="nutube_dl_err_sound">সেভ করার মতো এই ভিডিওর শব্দের ফাইল নেই।</string>
+    <string name="nutube_dl_err_live">লাইভ স্ট্রিম ডাউনলোড করা যায় না।</string>
+    <string name="nutube_dl_err_none">এই ভিডিও ডাউনলোড করা যায় না।</string>
+</resources>

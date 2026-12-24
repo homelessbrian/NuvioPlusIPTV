@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Unduh</string>
+    <string name="nutube_downloaded">Terunduh</string>
+    <string name="nutube_dl_where_shown">Tersimpan di Unduhan › Video</string>
+    <string name="nutube_dl_saved">Tersimpan di Unduhan</string>
+    <string name="nutube_dl_in_progress">Mengunduh…</string>
+    <string name="nutube_dl_finding">Mencari kualitas…</string>
+    <string name="nutube_dl_save_to">Simpan ke</string>
+    <string name="nutube_dl_save_videos_to">Simpan video YouTube ke</string>
+    <string name="nutube_dl_save_videos_hint">Tempat unduhan NuTube disimpan. Kecuali Anda memilih folder tersendiri, unduhan digabung dengan unduhan lain Anda.</string>
+    <string name="nutube_dl_same_as_downloads">Sama seperti unduhan lain</string>
+    <string name="nutube_dl_same_as_downloads_in">Sama seperti unduhan lain (%1$s)</string>
+    <string name="nutube_dl_own_folder">Folder tersendiri</string>
+    <string name="nutube_dl_downloads">Unduhan</string>
+    <string name="nutube_dl_not_chosen">Belum dipilih</string>
+    <string name="nutube_dl_save_downloads_to">Simpan unduhan ke</string>
+    <string name="nutube_dl_videos">Video</string>
+    <string name="nutube_dl_none_saved">Belum ada video terunduh. Gunakan Unduh di pemutar NuTube.</string>
+    <string name="nutube_dl_watched">Ditonton %1$d%%</string>
+    <string name="nutube_dl_resume">Lanjutkan</string>
+    <string name="nutube_dl_play_from_start">Putar dari awal</string>
+    <string name="nutube_dl_open_channel">Buka saluran</string>
+    <string name="nutube_dl_err_expired">Tautan unduhan video ini telah kedaluwarsa. Buka di NuTube dan pilih Unduh lagi.</string>
+    <string name="nutube_dl_err_sound">Video ini tidak memiliki file suara untuk disimpan.</string>
+    <string name="nutube_dl_err_live">Siaran langsung tidak bisa diunduh.</string>
+    <string name="nutube_dl_err_none">Video ini tidak bisa diunduh.</string>
+</resources>

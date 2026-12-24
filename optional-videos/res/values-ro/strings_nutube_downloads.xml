@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuTube downloads (the player's Download button, the Downloads page's Videos tab, where videos are saved). -->
+<resources>
+    <string name="nutube_download">Descarcă</string>
+    <string name="nutube_downloaded">Descărcat</string>
+    <string name="nutube_dl_where_shown">Salvat în Descărcări › Videoclipuri</string>
+    <string name="nutube_dl_saved">Salvat în Descărcări</string>
+    <string name="nutube_dl_in_progress">Se descarcă…</string>
+    <string name="nutube_dl_finding">Se caută calități…</string>
+    <string name="nutube_dl_save_to">Salvează în</string>
+    <string name="nutube_dl_save_videos_to">Salvează videoclipurile YouTube în</string>
+    <string name="nutube_dl_save_videos_hint">Unde ajung descărcările NuTube. Dacă nu alegi un folder propriu pentru ele, ajung cu celelalte descărcări ale tale.</string>
+    <string name="nutube_dl_same_as_downloads">La fel ca celelalte descărcări</string>
+    <string name="nutube_dl_same_as_downloads_in">La fel ca celelalte descărcări (%1$s)</string>
+    <string name="nutube_dl_own_folder">Un folder propriu</string>
+    <string name="nutube_dl_downloads">Descărcări</string>
+    <string name="nutube_dl_not_chosen">Încă neales</string>
+    <string name="nutube_dl_save_downloads_to">Salvează descărcările în</string>
+    <string name="nutube_dl_videos">Videoclipuri</string>
+    <string name="nutube_dl_none_saved">Niciun videoclip descărcat încă. Folosește Descarcă în playerul NuTube.</string>
+    <string name="nutube_dl_watched">Vizionat %1$d%%</string>
+    <string name="nutube_dl_resume">Continuă</string>
+    <string name="nutube_dl_play_from_start">Redă de la început</string>
+    <string name="nutube_dl_open_channel">Deschide canalul</string>
+    <string name="nutube_dl_err_expired">Linkul de descărcare al acestui videoclip a expirat. Deschide-l în NuTube și alege din nou Descarcă.</string>
+    <string name="nutube_dl_err_sound">Acest videoclip nu are un fișier de sunet de salvat.</string>
+    <string name="nutube_dl_err_live">Fluxurile live nu pot fi descărcate.</string>
+    <string name="nutube_dl_err_none">Acest videoclip nu poate fi descărcat.</string>
+</resources>

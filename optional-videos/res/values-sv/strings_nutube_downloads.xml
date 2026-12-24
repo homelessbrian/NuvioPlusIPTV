@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Ladda ned</string>
+    <string name="nutube_downloaded">Nedladdad</string>
+    <string name="nutube_dl_where_shown">Sparad i Nedladdningar › Videor</string>
+    <string name="nutube_dl_saved">Sparad i Nedladdningar</string>
+    <string name="nutube_dl_in_progress">Laddar ned…</string>
+    <string name="nutube_dl_finding">Letar efter kvaliteter…</string>
+    <string name="nutube_dl_save_to">Spara i</string>
+    <string name="nutube_dl_save_videos_to">Spara YouTube-videor i</string>
+    <string name="nutube_dl_save_videos_hint">Var NuTube-nedladdningar hamnar. Om du inte väljer en egen mapp hamnar de med dina andra nedladdningar.</string>
+    <string name="nutube_dl_same_as_downloads">Samma som andra nedladdningar</string>
+    <string name="nutube_dl_same_as_downloads_in">Samma som andra nedladdningar (%1$s)</string>
+    <string name="nutube_dl_own_folder">En egen mapp</string>
+    <string name="nutube_dl_downloads">Nedladdningar</string>
+    <string name="nutube_dl_not_chosen">Inte vald än</string>
+    <string name="nutube_dl_save_downloads_to">Spara nedladdningar i</string>
+    <string name="nutube_dl_videos">Videor</string>
+    <string name="nutube_dl_none_saved">Inga videor nedladdade än. Använd Ladda ned i NuTube-spelaren.</string>
+    <string name="nutube_dl_watched">Sett %1$d%%</string>
+    <string name="nutube_dl_resume">Återuppta</string>
+    <string name="nutube_dl_play_from_start">Spela från början</string>
+    <string name="nutube_dl_open_channel">Öppna kanal</string>
+    <string name="nutube_dl_err_expired">Den här videons nedladdningslänk har gått ut. Öppna den i NuTube och välj Ladda ned igen.</string>
+    <string name="nutube_dl_err_sound">Den här videon har ingen ljudfil att spara.</string>
+    <string name="nutube_dl_err_live">Liveströmmar kan inte laddas ned.</string>
+    <string name="nutube_dl_err_none">Den här videon kan inte laddas ned.</string>
+</resources>

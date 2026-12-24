@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Изтегляне</string>
+    <string name="nutube_downloaded">Изтеглено</string>
+    <string name="nutube_dl_where_shown">Запазено в Изтегляния › Видеа</string>
+    <string name="nutube_dl_saved">Запазено в Изтегляния</string>
+    <string name="nutube_dl_in_progress">Изтегляне…</string>
+    <string name="nutube_dl_finding">Търсене на качества…</string>
+    <string name="nutube_dl_save_to">Запазване в</string>
+    <string name="nutube_dl_save_videos_to">Запазване на видеата от YouTube в</string>
+    <string name="nutube_dl_save_videos_hint">Къде отиват изтеглянията от NuTube. Освен ако не изберете собствена папка за тях, те отиват при другите ви изтегляния.</string>
+    <string name="nutube_dl_same_as_downloads">Както другите изтегляния</string>
+    <string name="nutube_dl_same_as_downloads_in">Както другите изтегляния (%1$s)</string>
+    <string name="nutube_dl_own_folder">Собствена папка за тях</string>
+    <string name="nutube_dl_downloads">Изтегляния</string>
+    <string name="nutube_dl_not_chosen">Още не е избрано</string>
+    <string name="nutube_dl_save_downloads_to">Запазване на изтеглянията в</string>
+    <string name="nutube_dl_videos">Видеа</string>
+    <string name="nutube_dl_none_saved">Още няма изтеглени видеа. Използвайте Изтегляне в плейъра на NuTube.</string>
+    <string name="nutube_dl_watched">Гледано %1$d%%</string>
+    <string name="nutube_dl_resume">Продължаване</string>
+    <string name="nutube_dl_play_from_start">Възпроизвеждане от началото</string>
+    <string name="nutube_dl_open_channel">Отваряне на канала</string>
+    <string name="nutube_dl_err_expired">Връзката за изтегляне на това видео е изтекла. Отворете го в NuTube и изберете Изтегляне отново.</string>
+    <string name="nutube_dl_err_sound">Това видео няма звуков файл за запазване.</string>
+    <string name="nutube_dl_err_live">Потоците на живо не могат да се изтеглят.</string>
+    <string name="nutube_dl_err_none">Това видео не може да се изтегли.</string>
+</resources>

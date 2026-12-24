@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Stáhnout</string>
+    <string name="nutube_downloaded">Staženo</string>
+    <string name="nutube_dl_where_shown">Uloženo ve Stahování › Videa</string>
+    <string name="nutube_dl_saved">Uloženo ve Stahování</string>
+    <string name="nutube_dl_in_progress">Stahování…</string>
+    <string name="nutube_dl_finding">Hledání kvalit…</string>
+    <string name="nutube_dl_save_to">Uložit do</string>
+    <string name="nutube_dl_save_videos_to">Ukládat videa z YouTube do</string>
+    <string name="nutube_dl_save_videos_hint">Kam stahování NuTube jdou. Pokud nevyberete vlastní složku, jdou s ostatním stahováním.</string>
+    <string name="nutube_dl_same_as_downloads">Stejně jako ostatní stahování</string>
+    <string name="nutube_dl_same_as_downloads_in">Stejně jako ostatní stahování (%1$s)</string>
+    <string name="nutube_dl_own_folder">Vlastní složka</string>
+    <string name="nutube_dl_downloads">Stahování</string>
+    <string name="nutube_dl_not_chosen">Zatím nevybráno</string>
+    <string name="nutube_dl_save_downloads_to">Ukládat stahování do</string>
+    <string name="nutube_dl_videos">Videa</string>
+    <string name="nutube_dl_none_saved">Zatím žádná stažená videa. Použijte Stáhnout v přehrávači NuTube.</string>
+    <string name="nutube_dl_watched">Zhlédnuto %1$d%%</string>
+    <string name="nutube_dl_resume">Pokračovat</string>
+    <string name="nutube_dl_play_from_start">Přehrát od začátku</string>
+    <string name="nutube_dl_open_channel">Otevřít kanál</string>
+    <string name="nutube_dl_err_expired">Odkaz ke stažení tohoto videa vypršel. Otevřete ho v NuTube a zvolte znovu Stáhnout.</string>
+    <string name="nutube_dl_err_sound">Toto video nemá zvukový soubor k uložení.</string>
+    <string name="nutube_dl_err_live">Živé streamy nelze stahovat.</string>
+    <string name="nutube_dl_err_none">Toto video nelze stáhnout.</string>
+</resources>
