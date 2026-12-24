@@ -1747,12 +1747,13 @@ private fun TabChip(
     var focused by remember { mutableStateOf(false) }
     Text(
         label,
-        color = Color.White,
+        // The accent is nearly white on the white theme, so text on it uses the colour made for it.
+        color = if (selected && !focused) Mui.onAccent else Mui.Text,
         fontSize = 16.sp,
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Mui.accent else CardBg)
+            .background(if (!selected) CardBg else if (focused) Mui.Focus else Mui.accent)
             .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(20.dp))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties {
