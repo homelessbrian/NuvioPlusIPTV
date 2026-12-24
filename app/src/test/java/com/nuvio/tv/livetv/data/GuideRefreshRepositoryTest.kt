@@ -176,6 +176,49 @@ class GuideRefreshRepositoryTest {
         assertEquals(title, database.nowNext(fixtureNow).getValue(key).first().title)
     }
 
+    /** A device with memory to spare, whatever the machine running the tests has. */
+    private fun plentyOfMemory() {
+        val manager = RuntimeEnvironment.getApplication().getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        org.robolectric.Shadows.shadowOf(manager).setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply {
+            totalMem = 4L shl 30; availMem = 2L shl 30; threshold = 100L shl 20; lowMemory = false
+        })
+        System.gc()
+    }
+    private fun reported(text: String) = LiveTvLoadReport.lines.value.any { text in it }
+
+    @Test fun anUpdateReadsAGuideWhileStoringItWhenThereIsRoom() = runBlocking {
+        plentyOfMemory()
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(LiveTvLoadReport.lines.value.joinToString("\n"), reported("Guide \"Guide\": read while storing"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
+    }
+
+    @Test fun anUpdateKeepsToOneAtATimeWhileAChannelPlays() = runBlocking {
+        plentyOfMemory()
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
+        bodies["/guide.xml?other"] = { guide() }
+        com.nuvio.tv.livetv.player.LiveWatching.sourceId = "one"
+        try {
+            update(GuideRefreshRequest(forceEpg = true))
+        } finally {
+            com.nuvio.tv.livetv.player.LiveWatching.sourceId = null
+        }
+        assertTrue(reported("Guide \"Guide\": read and stored in turn"))
+        assertFalse(reported("read while storing"))
+        assertFalse(reported("downloading two guides at once"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    @Test fun twoGuidesAreDownloadedTogetherWhenThereIsRoom() = runBlocking {
+        plentyOfMemory()
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
+        bodies["/guide.xml?other"] = { guide() }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("downloading two guides at once"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
     private fun matchingPasses() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
     /** Both playlists name the same guide link as their own; the second one has a guide time shift. */
     private fun shareTheGuide(shiftMinutes: Int) {

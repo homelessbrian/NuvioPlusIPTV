@@ -3963,8 +3963,12 @@ class LiveTvRepository @Inject constructor(
                 if (force || before == null) emptySet()
                 else before.meta.filterValues { !it.hasRows && it.count > 0 }.keys - pinnedIds
             var batches = 0
+            // With room to spare the file is read on a second thread while its shows are stored
+            // here. The matching below then runs on that thread; nothing else touches it until
+            // the read is over.
+            val overlap = roomForSecondTask()
             val parsed = runCatching {
-                openMaybeGzip(file, showProgress).use { input ->
+                GuideOverlap.run(overlap, { store -> openMaybeGzip(file, showProgress).use { input ->
                     XmltvParser.parse(
                         // The hours kept, in the file's own times: its shows are moved by the
                         // guide's time shift only after this.
@@ -3974,14 +3978,7 @@ class LiveTvRepository @Inject constructor(
                         keepUnlisted = { id -> wantedUnlisted(id) },
                         // Each channel's shows go to the database as soon as they're read, with
                         // this guide's own time shift applied as they're stored.
-                        onPrograms = { xid, list ->
-                            // The staging writer owns this thread. Yield a short timeslice without
-                            // suspending its transaction or delaying playback/visible guide reads.
-                            if (paceParser && ++batches % 64 == 0 && !manualQueued.value && BackgroundWork.remoteInputActive()) {
-                                Thread.sleep(4)
-                            }
-                            writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }, keepRows = xid !in countOnly)
-                        },
+                        onPrograms = store,
                         // A channel listed after the first show is matched as it's read.
                         selectLater = { c ->
                             matchEntry(c.id, c.displayNames)
@@ -4005,7 +4002,14 @@ class LiveTvRepository @Inject constructor(
                             else (idHits.keys + nameHits.keys + pinnedIds).also { selected = it; listed = xmlChannels.size }
                         }
                     )
-                }
+                } }, { xid, list ->
+                    // The staging writer owns this thread. Yield a short timeslice without
+                    // suspending its transaction or delaying playback/visible guide reads.
+                    if (paceParser && ++batches % 64 == 0 && !manualQueued.value && BackgroundWork.remoteInputActive()) {
+                        Thread.sleep(4)
+                    }
+                    writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }, keepRows = xid !in countOnly)
+                })
             }.onFailure {
                 writer.abort()
                 Log.w(TAG, "EPG parse ${target.name} failed", it)
@@ -4018,7 +4022,10 @@ class LiveTvRepository @Inject constructor(
                     openMaybeGzip(file).use { inp -> String(inp.readNBytesCompat(120), Charsets.UTF_8) }
                 }.getOrDefault("").replace(Regex("\\s+"), " ").trim()
                 LIVE_REPORT.add("Guide \"${target.name}\" couldn't be read (${it.message?.take(140) ?: it.javaClass.simpleName}); ${file.length() / 1024} KB starting \"$start\"")
-            }.getOrNull() ?: return fallBack()
+            }.getOrNull()?.also {
+                LIVE_REPORT.add("Guide \"${target.name}\": " + (if (overlap) "read while storing" else "read and stored in turn") +
+                    ": reading ${it.timing.readMs} ms, storing ${it.timing.storeMs} ms, together ${it.timing.totalMs} ms")
+            }?.value ?: return fallBack()
             parsed.error?.let { err ->
                 LIVE_REPORT.add("Guide \"${target.name}\" is broken at $err. Kept what was read before that.")
             }
