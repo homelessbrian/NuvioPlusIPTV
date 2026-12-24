@@ -738,6 +738,15 @@ fun PlayerScreen(
                         }
                     }
                 }
+                // The rest of an OK press that already paused or resumed must not click Play.
+                if (controlFocus.ownsConfirm(
+                        key = arrow.keyCode,
+                        released = arrow.action == KeyEvent.ACTION_UP,
+                        repeatCount = arrow.repeatCount
+                    )
+                ) {
+                    return@onPreviewKeyEvent true
+                }
                 // Consume the confirm KEY_UP that opened the subtitle timing dialog before
                 // the newly focused "Sync" button can treat it as a second click. Preview
                 // is required: after open, focus moves into the dialog so onKeyEvent on
@@ -966,6 +975,7 @@ fun PlayerScreen(
                             KeyEvent.KEYCODE_NUMPAD_ENTER,
                             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                                 // Resume directly from pause overlay in one click.
+                                controlFocus.beginConfirm(keyEvent.nativeKeyEvent.keyCode)
                                 viewModel.onEvent(PlayerEvent.OnSetPlaybackPaused(paused = false))
                             }
                             KeyEvent.KEYCODE_MEDIA_PLAY -> viewModel.setRemotePaused(false)
@@ -980,6 +990,7 @@ fun PlayerScreen(
                     when (keyEvent.nativeKeyEvent.keyCode) {
                         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                             if (!uiState.showControls) {
+                                controlFocus.beginConfirm(keyEvent.nativeKeyEvent.keyCode)
                                 viewModel.onEvent(PlayerEvent.OnPlayPause)
                                 true
                             } else {

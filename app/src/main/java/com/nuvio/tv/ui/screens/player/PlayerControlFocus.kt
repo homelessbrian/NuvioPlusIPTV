@@ -13,6 +13,27 @@ internal class PlayerControlFocus {
     // collapsing row changes composition before key-up.
     private var menuBack: Int? = null
 
+    // OK pauses or resumes on key-down, and Play can take focus before key-up.
+    // Buttons click on key-up, so the rest of that press must not reach them.
+    private var confirm: Int? = null
+
+    fun beginConfirm(key: Int) {
+        confirm = key
+    }
+
+    /** True while [key] still belongs to the press that already paused or resumed. */
+    fun ownsConfirm(key: Int, released: Boolean, repeatCount: Int): Boolean {
+        if (confirm != key) return false
+        if (released) {
+            confirm = null
+            return true
+        }
+        if (repeatCount > 0) return true
+        // A new press: the earlier release never arrived.
+        confirm = null
+        return false
+    }
+
     fun beginMenuBack(key: Int) {
         menuBack = key
     }

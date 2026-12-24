@@ -82,6 +82,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - More Sports labels are translated into every language.
 
 ## Other
+- One press of OK pauses or resumes a movie or show again. When the player's buttons were hidden, the same press also clicked Play, so it took two. To test: let the buttons hide and press OK once to pause; press OK again to play; wait for the pause screen and press OK once to play; hold OK for a second; then move to other player buttons and press them.
 - Sync no longer undoes changes made on this TV while a sync is running, and guides picked in Assign EPG are combined channel by channel between TVs (bArKEr). To test: change favorites on one TV and assign a guide on the other, then let both sync.
 - NuTube and Music: a fix for playback stopping after about a minute, and a try with another YouTube connection when one is refused (bArKEr). To test: play several videos and songs well past one minute, signed in and signed out, and skip around in them.
 - Music (bArKEr): lyrics show sooner, mixes stay when there's no internet, more search results load after a new search, Last.fm plays that couldn't be sent go out later, and new artists count in a full history. To test: lyrics, a second search scrolled to the end, and a Last.fm play with the internet off.
