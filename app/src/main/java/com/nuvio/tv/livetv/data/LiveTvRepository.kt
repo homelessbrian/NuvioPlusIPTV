@@ -813,6 +813,18 @@ class LiveTvRepository @Inject constructor(
     /** Manual work wakes an automatic check waiting for playback to finish. */
     private val manualQueued = MutableStateFlow(false)
 
+    /**
+     * Something asked for by hand that needs the guide to itself. An automatic update holds the
+     * guide while it waits for playback to end, so it's told to get on with it first.
+     */
+    private suspend fun <T> withManualLock(block: suspend () -> T): T {
+        manualQueued.value = true
+        return mutex.withLock {
+            manualQueued.value = false
+            block()
+        }
+    }
+
     private suspend fun waitForUpdateWindow(automatic: Boolean) {
         if (!automatic || manualQueued.value) return
         if (_channels.value.isNotEmpty()) {
@@ -1338,10 +1350,14 @@ class LiveTvRepository @Inject constructor(
     private fun watchHidden() {
         if (hiddenWatch != null) return
         hiddenWatch = scope.launch {
+            // The first value is how things already were, not something just hidden or shown.
+            var changed = false
             prefs.hiddenEverywhere.collectLatest {
+                val byHand = changed
+                changed = true
                 delay(2_000) // a few changes in a row are handled together
                 // Once started, finished (a newer change waits its turn instead of cutting it short).
-                withContext(kotlinx.coroutines.NonCancellable) { mutex.withLock { syncHidden() } }
+                withContext(kotlinx.coroutines.NonCancellable) { if (byHand) withManualLock { syncHidden() } else mutex.withLock { syncHidden() } }
             }
         }
     }
@@ -4302,7 +4318,7 @@ class LiveTvRepository @Inject constructor(
     fun applyEpgChanges(changes: Map<String, EpgAssignment?>) {
         if (changes.isEmpty()) return
         scope.launch {
-            mutex.withLock {
+            withManualLock {
                 val quick = runCatching { applyEpgChangesQuick(changes) }
                     .onFailure { Log.w(TAG, "Quick EPG change failed; full re-match", it) }
                     .getOrDefault(false)
@@ -4483,7 +4499,7 @@ class LiveTvRepository @Inject constructor(
 
     fun rematchEpg() {
         scope.launch {
-            mutex.withLock {
+            withManualLock {
                 setStatus(loading = true, message = statusText(R.string.iptv_repository_status_updating_guide))
                 buildPrograms(prefs.currentSettings(), collectEpgTargets())
                 _status.value = LiveTvStatus(loading = false, loadedOnce = true)

@@ -103,6 +103,19 @@ class GuideRefreshRepositoryTest {
         unmockkStatic("com.nuvio.tv.core.util.AppLocaleContextKt")
     }
 
+    @Test fun assigningAGuideDoesNotWaitForPlaybackBehindAnAutomaticCheck() = runBlocking {
+        update(GuideRefreshRequest(forceEpg = true))
+        val key = repository.channels.value.first().key
+        LiveTvLoadReport.lines.value = emptyList()
+        BackgroundWork.nuvioPlaying.value = true
+        val automatic = async(Dispatchers.Default) { update(GuideRefreshRequest(automatic = true, quiet = true)) }
+        withTimeout(10_000) { LiveTvLoadReport.lines.first { lines -> lines.any { "Update check waiting" in it } } }
+        repository.applyEpgChanges(mapOf(key to EpgAssignment.None))
+        withTimeout(10_000) { LiveTvLoadReport.lines.first { lines -> lines.any { "Assign EPG: 1 channel(s) updated" in it } } }
+        assertEquals(39, database.nowNext(fixtureNow).size)
+        automatic.await()
+    }
+
     private suspend fun update(request: GuideRefreshRequest) = withTimeout(25_000) { queue.submit(request) }
     private fun matchingPasses() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
     private fun playlist(offset: Int) = buildString {
