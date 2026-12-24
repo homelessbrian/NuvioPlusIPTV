@@ -860,6 +860,7 @@ class LiveTvViewModel @Inject constructor(
 
     private fun startPreview(channel: LiveChannel, watchedIn: String?, startFullscreen: Boolean, origin: BackupGuideReturn?) {
         session.backupReturn = origin
+        cancelWaitingReplay()
         guideProbe?.stop()
         _catchup.value = null
         // Another channel from a provider that's recording: the recording holds a connection.
@@ -1123,6 +1124,7 @@ class LiveTvViewModel @Inject constructor(
         val rec = recorder.recordings.value.firstOrNull { it.id == recordingId } ?: return false
         val file = recorder.playlistFile(rec)
         if (!file.isFile) return false
+        cancelWaitingReplay()
         val ctx = recorder.appContext
         val cid = com.nuvio.tv.livetv.record.RecordingResume.contentIdFor(rec.id)
         val resume = if (fromStart) 0L else com.nuvio.tv.livetv.record.RecordingResume.load(ctx, cid)?.first ?: 0L
@@ -1203,12 +1205,23 @@ class LiveTvViewModel @Inject constructor(
         }
     }
 
+    /** A past show waiting for the server's time zone before it can start (see [playCatchup]). */
+    private var waitingReplay: kotlinx.coroutines.Job? = null
+    val replayWaiting: Boolean get() = waitingReplay?.isActive == true
+
+    /** Something else was picked, or the player was left, before the past show could start. */
+    fun cancelWaitingReplay() {
+        waitingReplay?.cancel()
+        waitingReplay = null
+    }
+
     /** Plays [program] from the archive, starting [offsetMs] into it. */
     fun playCatchup(channel: LiveChannel, program: EpgProgram, offsetMs: Long = 0L): Boolean {
         if (program.channelNameSchedule != null) return false
         val catchup = channel.catchup ?: return false
         val now = System.currentTimeMillis()
         if (!CatchupUrlBuilder.isAvailable(catchup, program.startMs, now)) return false
+        cancelWaitingReplay()
         channel.stalkerRef?.let { live ->
             // Portal archive identifiers refer to whole programmes, not Xtream timestamps.
             val programmeId = program.providerProgramId?.takeIf { it.isNotBlank() } ?: return false
@@ -1233,8 +1246,11 @@ class LiveTvViewModel @Inject constructor(
             return startCatchup(channel, catchup, program, offsetMs, knownZone)
         }
         if (Regex("""/(?:live/)?[^/]+/[^/]+/\d+(\.[a-z0-9]+)?(\?.*)?$""", RegexOption.IGNORE_CASE).containsMatchIn(channel.url)) {
-            viewModelScope.launch {
+            val playingBefore = playback.playingChannel?.key
+            waitingReplay = viewModelScope.launch {
                 val tz = kotlinx.coroutines.withTimeoutOrNull(ZONE_WAIT_MS) { repository.learnServerZone(channel) }
+                // Another channel was started meanwhile (from Sports, say), or playback was stopped: that wins.
+                if (playback.playingChannel?.key != playingBefore) return@launch
                 startCatchup(channel, catchup, program, offsetMs, tz ?: playlistZones.value[channel.sourceId]?.takeIf { it.isNotBlank() })
             }
             return true
@@ -1426,6 +1442,7 @@ class LiveTvViewModel @Inject constructor(
             return currentProgram(channel.key)?.let { playCatchup(channel, it, 0L) } ?: false
         }
         val rec = recorder.activeFor(channel.key) ?: return false
+        cancelWaitingReplay()
         if (playback.playingChannel?.key != channel.key) preview(channel)
         playback.playFromRecording(recorder.playlistFile(rec), fromStart = true)
         return true
@@ -1492,6 +1509,7 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun backToLive(channel: LiveChannel) {
+        cancelWaitingReplay()
         _catchup.value = null
         playback.play(channel)
     }

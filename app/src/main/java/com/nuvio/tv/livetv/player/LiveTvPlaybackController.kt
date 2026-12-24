@@ -54,7 +54,10 @@ data class LivePlaybackState(
     val userPaused: Boolean = false,
     /** First-frame evidence for observers; reset with the rest of the state on channel changes. */
     val hasRenderedVideoFrame: Boolean = false
-)
+) {
+    /** [key] is playing as it airs: not one of its past shows. */
+    fun playsLive(key: String): Boolean = channelKey == key && catchupTitle == null
+}
 
 data class LiveTrackOption(
     val groupIndex: Int,
