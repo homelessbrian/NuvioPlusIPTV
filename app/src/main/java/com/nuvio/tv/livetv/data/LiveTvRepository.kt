@@ -3999,12 +3999,13 @@ class LiveTvRepository @Inject constructor(
         //   3. then the one that goes further ahead, then the earlier guide in the list
         // so a guide full of placeholders can't hide real listings from another guide.
         data class Candidate(val score: Long, val sourceId: String, val xmltvId: String)
-        fun choose(): HashMap<String, Candidate> {
+        /** [storedOnly]: leave out guide channels whose listings aren't stored (only counted). */
+        fun choose(storedOnly: Boolean = false): HashMap<String, Candidate> {
             val best = HashMap<String, Candidate>()
             for (read in reads.values) {
                 fun offer(xmlId: String, chans: Collection<LiveChannel>, idMatch: Boolean) {
                     val m = read.meta[xmlId] ?: return
-                    if (m.count <= 0) return
+                    if (m.count <= 0 || (storedOnly && !m.hasRows)) return
                     val real = m.placeholders * 10 < m.count * 8
                     // Higher is better; then more days ahead, then the guide's position.
                     val score = guideRank(real, idMatch, m.lastStop, read.order)
@@ -4051,7 +4052,8 @@ class LiveTvRepository @Inject constructor(
                     }
                     LIVE_REPORT.add("Guide recovery: heap $startMb to ${usedBytes() / 1048576} MB")
                 }
-                best = choose()
+                // One that couldn't be read again has nothing to show: the next best guide is used.
+                best = choose(storedOnly = true)
             }
         }
 
