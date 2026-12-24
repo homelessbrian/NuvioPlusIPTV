@@ -114,8 +114,9 @@ class SponsorBlockSession(context: Context, private val videoId: String) {
         seek(hit.endMs)
     }
 
-    private fun labelOf(segment: SponsorSegment) =
-        YouTubeSettings.sponsorCategories.firstOrNull { it.first == segment.category }?.second ?: "segment"
+    private fun labelOf(segment: SponsorSegment) = app.getString(
+        YouTubeSettings.sponsorCategories.firstOrNull { it.first == segment.category }?.second ?: R.string.nutube_set_cat_other
+    )
 }
 
 /** What the "ask me first" card is showing, and what pressing OK on it does. */
