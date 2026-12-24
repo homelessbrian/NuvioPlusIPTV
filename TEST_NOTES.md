@@ -117,3 +117,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Music (bArKEr): fixes for a crash, wrong songs, playlists over 100 songs, autoplay and Radio, and all Now playing buttons fit at big sizes. NuTube and Music settings are translated.
 - Signing out keeps your Downloads list (bArKEr).
 - Live TV's ⚙ menu has Manage groups and Manage channels, for hiding or showing many at once, and every line now has an icon.
+- Live TV's channel and group menus are now translated into every language.
