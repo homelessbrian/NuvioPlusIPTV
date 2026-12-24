@@ -437,6 +437,19 @@ class LiveTvDriveSync @Inject constructor(
             val data = if (force) remoteData
             else merge(base, local = projectXtreamBackupHosts(prefs.exportForSync()), remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
             if (current !== connection) return@runCatching false
+            // The first restore after signing in replaces this TV's setup: keep a copy of it first.
+            if (onlyIfExists) {
+                val own = prefs.exportForBackup()
+                val saved = withContext(Dispatchers.IO) { LiveTvBackupFile.saveAuto(context, own) }
+                if (current !== connection) return@runCatching false
+                if (saved == null) {
+                    // Stay signed out, so that no later sync changes the setup without that copy.
+                    resetConnection()
+                    store.edit().remove(KEY_MODE).apply()
+                    _state.value = _state.value.copy(connected = false, email = null, busy = false, lastSyncMs = 0L, message = text(R.string.iptv_status_drive_no_local_backup))
+                    return@runCatching false
+                }
+            }
             applyLocally(data, includeDeviceSettings = force && !onlyIfExists)
             if (current !== connection) return@runCatching false
             store.edit()

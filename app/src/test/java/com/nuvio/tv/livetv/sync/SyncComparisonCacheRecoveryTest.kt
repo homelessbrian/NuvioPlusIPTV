@@ -147,6 +147,41 @@ class SyncComparisonCacheRecoveryTest {
         assertFalse(drive.state.value.busy)
     }
 
+    @Test fun `the first Drive restore backs this TV up first`() {
+        signInOverADriveCopy()
+        val saved = File(temporary.root, "iptv_auto_backups").listFiles().orEmpty()
+        assertEquals(1, saved.size)
+        coVerify(exactly = 1) { prefs.exportForBackup() }
+    }
+
+    @Test fun `the first Drive restore does not start without its backup`() {
+        // A file where the backup folder belongs: nothing can be saved there.
+        File(temporary.root, "iptv_auto_backups").writeText("in the way")
+        val (drive, writes) = signInOverADriveCopy()
+        assertTrue(applied.isEmpty())
+        assertTrue(writes.isEmpty())
+        assertFalse(drive.state.value.connected)
+        assertFalse(driveStore().contains("refresh_token"))
+        assertNotNull(drive.state.value.message)
+    }
+
+    private fun signInOverADriveCopy(): Pair<LiveTvDriveSync, List<String>> {
+        val drive = newDrive()
+        every { prefs.canRestoreBackup(any()) } returns true
+        coEvery { prefs.exportForBackup() } answers { copy(local) }
+        val writes = mutableListOf<String>()
+        transport(drive) { request ->
+            when {
+                request.method != "GET" -> { writes.add(request.method); JSONObject() }
+                request.url.encodedPath.endsWith("/files") -> JSONObject("""{"files":[{"id":"new-file"}]}""")
+                else -> envelope(remote())
+            }
+        }
+        suspendInvoke<Unit>(drive, "onSignedIn", JSONObject()
+            .put("refresh_token", "fixture").put("access_token", "offline"))
+        return drive to writes
+    }
+
     @Test fun `disconnect during a Drive restore discards the delayed result`() {
         val drive = newDrive()
         prepareDrive(drive)
