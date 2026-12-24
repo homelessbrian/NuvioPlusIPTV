@@ -43,6 +43,8 @@ class GuideRefreshRepositoryTest {
     private var title = "Fixture programme"
     private var transport = "first"
     private var guideDownloads = 0
+    /** Path -> what the server answers there instead of the usual fixture. */
+    private val bodies = java.util.concurrent.ConcurrentHashMap<String, () -> String>()
     private val prefs = mockk<LiveTvPreferences>(relaxed = true)
 
     @Before fun setup() {
@@ -65,7 +67,7 @@ class GuideRefreshRepositoryTest {
                     secondRequested?.countDown()
                     check(releaseSecond?.await(15, TimeUnit.SECONDS) != false)
                 }
-                val body = if (request.path == "/guide.xml") {
+                val body = bodies[request.path]?.invoke() ?: if (request.path == "/guide.xml") {
                     guideDownloads++
                     guide()
                 } else playlist(if (request.path == "/one.m3u") 0 else 20)
@@ -112,6 +114,12 @@ class GuideRefreshRepositoryTest {
             append("http://stream.example.invalid/channel-$id.ts?token=$transport\n")
         }
     }
+    private fun named(channels: Iterable<Int>) =
+        channels.joinToString("") { "<channel id=\"c$it\"><display-name>Channel $it</display-name></channel>" }
+    private fun show(channel: Int, start: Long, stop: Long, title: String): String {
+        val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        return "<programme channel=\"c$channel\" start=\"${fmt.format(Date(start))}\" stop=\"${fmt.format(Date(stop))}\"><title>$title</title></programme>"
+    }
     private fun guide() = buildString {
         val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
         val now = fixtureNow
@@ -119,6 +127,16 @@ class GuideRefreshRepositoryTest {
         repeat(40) { append("<channel id=\"c$it\"><display-name>Channel $it</display-name></channel>") }
         repeat(40) { append("<programme channel=\"c$it\" start=\"${fmt.format(Date(now - 60_000))}\" stop=\"${fmt.format(Date(now + 3_600_000))}\"><title>$title</title></programme>") }
         append("</tv>")
+    }
+
+    @Test fun aGuideTimeShiftDoesNotCutOffShowsItMovesIntoTheHoursKept() = runBlocking {
+        val hour = 3_600_000L
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24, epgPastHours = 1)
+        guides = guides.map { it.copy(shiftMinutes = 180) }
+        // Hours ago by the file's own times, on now once the guide's shift is added.
+        bodies["/guide.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") { show(it, fixtureNow - 3 * hour - 60_000, fixtureNow - 2 * hour, "Moved show") } + "</tv>" }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
     @Test fun changesDuringDownloadsAreIncludedBeforeOneFinalPublication() = runBlocking {
