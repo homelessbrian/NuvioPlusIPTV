@@ -599,6 +599,7 @@ internal fun MuiLiveTvScreen(
                     jumpGroup = jumpGroup, onJumpUsed = { jumpGroup = null },
                     groupFocusTick = groupFocusTick,
                     groupRestoreTick = groupRestoreTick,
+                    promptOpen = searchOpen || pinFor != null,
                     focusTick = focusTick,
                     onChannelFocus = { lastChannel = it },
                     onTab = { tab = it },
@@ -885,6 +886,7 @@ private fun MuiBrowse(
     onJumpUsed: () -> Unit,
     groupFocusTick: Int,
     groupRestoreTick: Int,
+    promptOpen: Boolean,
     focusTick: Int,
     onChannelFocus: (String) -> Unit,
     onTab: (Int) -> Unit,
@@ -1196,6 +1198,7 @@ private fun MuiBrowse(
                 onChannelOk = onGuideOk, onChannelFocus = onChannelFocus,
                 jumpKey = guideJumpKey, onJumpUsed = onGuideJumpUsed,
                 onPlaylistMenu = onPlaylistMenu,
+                groupRestoreTick = groupRestoreTick, promptOpen = promptOpen,
             )
             return@Column
         }
