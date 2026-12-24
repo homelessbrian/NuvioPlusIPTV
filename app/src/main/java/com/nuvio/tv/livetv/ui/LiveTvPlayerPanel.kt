@@ -301,6 +301,8 @@ internal fun LiveTvPlayerPanel(
     favoriteOn: Boolean = false,
     recordingOn: Boolean = false,
     playingRecording: Boolean = false,
+    /** Modern bar: the seek preview card stays up until this elapsed time (set on every seek). */
+    seekPreviewUntilMs: Long = 0L,
 ) {
     if (ModernLook.on) {
         ModernPlayBar(
@@ -314,6 +316,7 @@ internal fun LiveTvPlayerPanel(
             background = background, hidden = hidden, bellOn = bellOn, pinOn = pinOn,
             onBackupsBounds = onBackupsBounds, programAt = programAt,
             audioLabel = audioLabel, favoriteOn = favoriteOn, recordingOn = recordingOn, playingRecording = playingRecording,
+            seekPreviewUntilMs = seekPreviewUntilMs,
         )
         return
     }

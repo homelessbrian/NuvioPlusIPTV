@@ -121,6 +121,7 @@ internal fun ModernPlayBar(
     favoriteOn: Boolean,
     recordingOn: Boolean,
     playingRecording: Boolean,
+    seekPreviewUntilMs: Long = 0L,
 ) {
     val colors = NuvioTheme.colors
     fun on(part: String) = part !in hidden
@@ -241,6 +242,7 @@ internal fun ModernPlayBar(
                         timeline, grabbed = focused == PanelControl.TIMELINE && !inRow,
                         canSeek = full && PanelControl.TIMELINE in controls, use24h = use24h, programAt = programAt,
                         elapsedTime = playingRecording && timeline.liveMs == null,
+                        seekPreviewUntilMs = seekPreviewUntilMs,
                     )
                 } else if (timeline != null) {
                     LiveText(timeline.leftLabel + " – " + timeline.rightLabel + "  ·  " + timeline.status, size = 12.sp, color = colors.TextSecondary)
@@ -400,13 +402,14 @@ private fun ModernPill(icon: ImageVector?, label: String, focused: Boolean, on: 
 }
 
 /**
- * The seek line. Idle: "Up to seek" (or how far behind live you are) at its end. Grabbed (Up): the
- * handle, and a card above it with the time you're at and where that is (how far behind, what was on).
+ * The seek line. Idle: "Up to seek" (or how far behind live you are) at its end. While seeking —
+ * the line grabbed (Up), or any seek jump with ◀ ▶ — the handle, and a card above it with the
+ * seek picture (or why there is none yet), the time you're at and where that is.
  */
 @Composable
 private fun ModernSeekLine(
     t: PanelTimeline, grabbed: Boolean, canSeek: Boolean, use24h: Boolean,
-    programAt: (Long) -> String?, elapsedTime: Boolean,
+    programAt: (Long) -> String?, elapsedTime: Boolean, seekPreviewUntilMs: Long = 0L,
 ) {
     val colors = NuvioTheme.colors
     val span = (t.endMs - t.startMs).coerceAtLeast(1L).toFloat()
@@ -434,21 +437,26 @@ private fun ModernSeekLine(
             t.liveMs?.let { l ->
                 Box(Modifier.align(Alignment.CenterStart).offset(x = (w * frac(l)) - 1.dp).width(2.dp).fillMaxHeight().background(LIVE_RED))
             }
-            if (grabbed || behind) {
-                val knob: Dp = if (grabbed) 16.dp else 12.dp
-                Box(
-                    Modifier.align(Alignment.CenterStart).offset(x = (w * frac(t.positionMs)) - knob / 2).size(knob)
-                        .background(colors.TextPrimary, CircleShape)
-                        .border(if (grabbed) 3.dp else 0.dp, if (grabbed) colors.FocusRing else Color.Transparent, CircleShape)
-                )
-            }
+            // The seek preview card shows while the line is grabbed, and for a moment after any
+            // seek jump (◀ ▶ with the bar closed or just the banner up), like the main player's
+            // thumbnail does. A seek the player screen noted covers the first ◀ ▶ press, which
+            // brings the bar up already at the new spot, so no jump is seen here.
             val lastThumbPos = androidx.compose.runtime.remember { longArrayOf(Long.MIN_VALUE) }
+            val lastThumbStart = androidx.compose.runtime.remember { longArrayOf(Long.MIN_VALUE) }
             var seekingUntil by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(0L) }
-            var seekClock by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(0L) }
-            androidx.compose.runtime.LaunchedEffect(t.positionMs, grabbed) {
+            var seekClock by androidx.compose.runtime.remember {
+                androidx.compose.runtime.mutableLongStateOf(android.os.SystemClock.elapsedRealtime())
+            }
+            androidx.compose.runtime.LaunchedEffect(t.positionMs, t.startMs, grabbed) {
                 val previous = lastThumbPos[0]
+                val previousStart = lastThumbStart[0]
                 lastThumbPos[0] = t.positionMs
-                if (grabbed || (previous != Long.MIN_VALUE && kotlin.math.abs(t.positionMs - previous) > 6_000L)) {
+                lastThumbStart[0] = t.startMs
+                // Any jump of more than a few seconds is a seek. A new show or channel (the bar's
+                // start moved a long way) is not, even though the position jumps with it.
+                if (grabbed || (previous != Long.MIN_VALUE && kotlin.math.abs(t.startMs - previousStart) <= 6_000L &&
+                        kotlin.math.abs(t.positionMs - previous) > 6_000L)
+                ) {
                     seekingUntil = android.os.SystemClock.elapsedRealtime() + 2_000L
                 }
                 seekClock = android.os.SystemClock.elapsedRealtime()
@@ -458,7 +466,23 @@ private fun ModernSeekLine(
                     seekClock = android.os.SystemClock.elapsedRealtime()
                 }
             }
-            val recentSeek = seekClock < seekingUntil
+            androidx.compose.runtime.LaunchedEffect(seekPreviewUntilMs) {
+                seekClock = android.os.SystemClock.elapsedRealtime()
+                val wait = seekPreviewUntilMs - seekClock
+                if (wait > 0) {
+                    kotlinx.coroutines.delay(wait + 50)
+                    seekClock = android.os.SystemClock.elapsedRealtime()
+                }
+            }
+            val recentSeek = seekClock < seekingUntil || seekClock < seekPreviewUntilMs
+            if (grabbed || behind || recentSeek) {
+                val knob: Dp = if (grabbed) 16.dp else 12.dp
+                Box(
+                    Modifier.align(Alignment.CenterStart).offset(x = (w * frac(t.positionMs)) - knob / 2).size(knob)
+                        .background(colors.TextPrimary, CircleShape)
+                        .border(if (grabbed) 3.dp else 0.dp, if (grabbed) colors.FocusRing else Color.Transparent, CircleShape)
+                )
+            }
             if (grabbed || recentSeek) {
                 // The seek preview card (board 4c): the picture at that spot (or why there is none)
                 // when seek thumbnails are enabled, then the time you're at and where that is.
@@ -474,7 +498,12 @@ private fun ModernSeekLine(
                 }
                 val picture = if (thumbSettings.enabled) androidx.compose.runtime.remember(thumbAt, version) { com.nuvio.tv.livetv.thumbs.SeekThumbs.frame(owner, thumbAt) } else null
                 val context = androidx.compose.ui.platform.LocalContext.current
-                val message = if (thumbSettings.enabled) messages[owner]?.let { com.nuvio.tv.livetv.thumbs.seekThumbMessageText(context, it) } else null
+                // No picture yet: say why (making them, paused, none for this kind of stream)
+                // instead of leaving the card silently pictureless.
+                val message = if (thumbSettings.enabled) {
+                    messages[owner]?.let { com.nuvio.tv.livetv.thumbs.seekThumbMessageText(context, it) }
+                        ?: stringResource(R.string.iptv_thumbs_msg_making)
+                } else null
                 val showCard = grabbed || (thumbSettings.enabled && (picture != null || message != null))
                 if (showCard) {
                     val cardW = 204.dp

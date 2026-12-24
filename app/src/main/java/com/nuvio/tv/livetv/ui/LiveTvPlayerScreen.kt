@@ -246,6 +246,11 @@ fun LiveTvPlayerScreen(
     // Modern bar seeking (mockup 4c): Left / Right move a marker this far from what's playing; OK jumps
     // there, Back stays put. (Catch-up keeps its own target, scrubTargetMs.)
     var modernSeekDelta by remember { mutableStateOf(0L) }
+    // When the seek preview card stays up until (elapsed time): set on every seek, so the card
+    // shows even when the first ◀ ▶ press is what brought the bar up.
+    var seekPreviewUntilMs by remember { mutableStateOf(0L) }
+    fun noteSeek() { seekPreviewUntilMs = android.os.SystemClock.elapsedRealtime() + 2_000L }
+    fun seekShiftBy(deltaMs: Long) { noteSeek(); viewModel.playback.shiftSeekBy(deltaMs) }
     fun closeFull() {
         modernSeekDelta = 0L
         panelFull = false; controlFocus = null; recentFocus = null; rowPills = false
@@ -541,6 +546,7 @@ fun LiveTvPlayerScreen(
         val from = scrubTargetMs ?: positionMs
         scrubTargetMs = (from + if (forward) step else -step).coerceIn(0L, length)
         scrubToken++
+        noteSeek()
         showBanner()
     }
 
@@ -839,7 +845,7 @@ fun LiveTvPlayerScreen(
                 when {
                     catchupSession != null -> scrub(forward = forward, repeat = 0)
                     viewModel.playback.shiftCanSeek() -> {
-                        viewModel.playback.shiftSeekBy(if (forward) 10_000L else -10_000L)
+                        seekShiftBy(if (forward) 10_000L else -10_000L)
                         showBanner()
                     }
                     else -> unavailable()
@@ -937,7 +943,7 @@ fun LiveTvPlayerScreen(
                         // Each press 10 seconds; held, faster (as with ◀ / ▶).
                         archive -> scrub(forward = forward, repeat = e.nativeKeyEvent.repeatCount)
                         shifting && viewModel.playback.shiftCanSeek() -> {
-                            viewModel.playback.shiftSeekBy(if (forward) 30_000L else -30_000L); showBanner()
+                            seekShiftBy(if (forward) 30_000L else -30_000L); showBanner()
                         }
                         else -> Unit
                     }
@@ -1079,7 +1085,8 @@ fun LiveTvPlayerScreen(
                                     // Move the marker only; OK jumps there.
                                     val next = modernSeekDelta + if (forward) step else -step
                                     modernSeekDelta = modernSeekBounds()?.let { next.coerceIn(it.first, it.last) } ?: next
-                                } else viewModel.playback.shiftSeekBy(if (forward) step else -step)
+                                    noteSeek()
+                                } else seekShiftBy(if (forward) step else -step)
                             }
                             return@onPreviewKeyEvent true
                         }
@@ -1098,10 +1105,11 @@ fun LiveTvPlayerScreen(
                                 when {
                                     // Modern bar: OK jumps to the marker; with nothing moved, pause / play.
                                     ModernLook.on && archive && target != null -> {
+                                        noteSeek()
                                         viewModel.seekCatchupTo(target); positionMs = target; scrubTargetMs = null
                                     }
                                     ModernLook.on && !archive && modernSeekDelta != 0L -> {
-                                        viewModel.playback.shiftSeekBy(modernSeekDelta); modernSeekDelta = 0L
+                                        seekShiftBy(modernSeekDelta); modernSeekDelta = 0L
                                     }
                                     else -> viewModel.playback.togglePause()
                                 }
@@ -1130,8 +1138,8 @@ fun LiveTvPlayerScreen(
                         isOk -> {
                             if (e.nativeKeyEvent.repeatCount > 0) return@onPreviewKeyEvent true
                             when (buttons.getOrNull(i)) {
-                                PanelControl.BACK -> if (archive) scrub(forward = false, repeat = 0, stepMs = 30_000L) else viewModel.playback.shiftSeekBy(-30_000)
-                                PanelControl.FORWARD -> if (archive) scrub(forward = true, repeat = 0, stepMs = 30_000L) else viewModel.playback.shiftSeekBy(30_000)
+                                PanelControl.BACK -> if (archive) scrub(forward = false, repeat = 0, stepMs = 30_000L) else seekShiftBy(-30_000)
+                                PanelControl.FORWARD -> if (archive) scrub(forward = true, repeat = 0, stepMs = 30_000L) else seekShiftBy(30_000)
                                 PanelControl.PLAY -> viewModel.playback.togglePause()
                                 PanelControl.LIVE -> {
                                     if (playingRecording) onBack()
@@ -1232,7 +1240,7 @@ fun LiveTvPlayerScreen(
                             // Skips back in the buffer (with Rewind Anytime: once the panel is up
                             // or you're already behind live; otherwise Left keeps its usual job).
                             shifting && viewModel.playback.shiftCanSeek() && (bannerVisible || viewModel.playback.shiftIsBehind()) -> {
-                                viewModel.playback.shiftSeekBy(-10_000L * (1 + minOf(e.nativeKeyEvent.repeatCount, 11))); showBanner()
+                                seekShiftBy(-10_000L * (1 + minOf(e.nativeKeyEvent.repeatCount, 11))); showBanner()
                             }
                             // Modern Interface: Left brings up the bar, then Left / Right move through its options.
                             ModernLook.on && !settings.overlayMode && current != null -> {
@@ -1247,7 +1255,7 @@ fun LiveTvPlayerScreen(
                         when {
                             archive -> scrub(forward = true, repeat = e.nativeKeyEvent.repeatCount)
                             shifting && viewModel.playback.shiftCanSeek() && viewModel.playback.shiftIsBehind() -> {
-                                viewModel.playback.shiftSeekBy(10_000L * (1 + minOf(e.nativeKeyEvent.repeatCount, 11))); showBanner()
+                                seekShiftBy(10_000L * (1 + minOf(e.nativeKeyEvent.repeatCount, 11))); showBanner()
                             }
                             // Modern Interface: Right brings up the bar too (its Backups button has the backups).
                             ModernLook.on && !settings.overlayMode && current != null -> {
@@ -1632,6 +1640,7 @@ fun LiveTvPlayerScreen(
                     favoriteOn = ch.key in user.favorites,
                     recordingOn = recordings.any { it.channelKey == ch.key && it.isRecording },
                     playingRecording = playingRecording,
+                    seekPreviewUntilMs = seekPreviewUntilMs,
                     // The Modern bar's seek card: what was on at the spot you're seeking to.
                     programAt = { ms ->
                         if (archive) cs?.program?.title?.let { titleMarks(it).title }
