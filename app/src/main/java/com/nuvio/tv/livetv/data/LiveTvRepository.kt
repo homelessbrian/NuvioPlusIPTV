@@ -560,6 +560,11 @@ class LiveTvRepository @Inject constructor(
     private suspend fun loadFromCache() {
         if (_epgLogos.value.isEmpty()) _epgLogos.value = withContext(Dispatchers.IO) { readEpgLogos() }
         mutex.withLock { rebuildLocked(waitForMovie = true) }
+        // A guide left out for memory when the app last ran: tried again once things are quiet.
+        if (guideLeftOutFile.exists() && !guideSkippedForMemory) {
+            guideSkippedForMemory = true
+            scheduleSkippedGuideRetry()
+        }
     }
 
     // ---------------------------------------------------------------- logos from the guide
@@ -3450,8 +3455,15 @@ class LiveTvRepository @Inject constructor(
         BackgroundWork.guideBuilding.value = true
         try { BackgroundWork.heavy { buildProgramsInner(settings, targets, forceRead) } } finally { BackgroundWork.guideBuilding.value = false }
         LIVE_REPORT.add("Guide matched and stored: ${_programs.value.size} channels in ${System.currentTimeMillis() - t0} ms")
+        runCatching { if (guideSkippedForMemory) guideLeftOutFile.writeText("") else guideLeftOutFile.delete() }
         if (guideSkippedForMemory) scheduleSkippedGuideRetry()
     }
+
+    /**
+     * There while the stored guide lacks one left out for memory. Its fingerprint is the same either
+     * way, so after a restart the guide passed for complete and the missing one was never tried again.
+     */
+    private val guideLeftOutFile get() = File(baseDir, "guide_left_out")
 
     /** A guide was left out because memory was nearly full (its earlier listings stay in use). */
     @Volatile private var guideSkippedForMemory = false
