@@ -165,6 +165,15 @@ class MusicPlayerQueueTest {
         }
     }
 
+    @Test fun autoplayOfflineSaysThereIsNoInternet() {
+        coEvery { YtMusicRepository.radio("1", any()) } returns
+            Result.failure(java.net.UnknownHostException("Unable to resolve host \"music.youtube.com\""))
+        playing("1")
+        player.startRadio(song("1"), ended = true)
+        waitFor { player.state.value.error != null }
+        assertEquals("No internet connection.", player.state.value.error)
+    }
+
     @Test fun mediaKeysBelongToAnOpenVideo() {
         playing("1", "2")
         val pressed = mutableListOf<Int>()
