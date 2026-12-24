@@ -467,7 +467,7 @@ object LiveTvLauncherRows {
                     navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
                 } else {
                     sportsEntry.sportsPlayback().play(ch)
-                    runCatching { entry.liveTvPreferences().recordWatched(ch.key, addToRecent = ParentalControls.listedAsRecent(ch.name, ch.group)) }
+                    runCatching { entry.liveTvPreferences().recordWatched(ch.key) }
                     openLiveTvFullscreen(navController)
                 }
             }
@@ -478,7 +478,7 @@ object LiveTvLauncherRows {
                     else withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull { !locked(it.channel) }
                 if (m != null) {
                     sportsEntry.sportsPlayback().play(m.channel)
-                    runCatching { entry.liveTvPreferences().recordWatched(m.channel.key, addToRecent = ParentalControls.listedAsRecent(m.channel.name, m.channel.group)) }
+                    runCatching { entry.liveTvPreferences().recordWatched(m.channel.key) }
                     openLiveTvFullscreen(navController)
                 } else {
                     SportsLaunch.openEvent(arg)
