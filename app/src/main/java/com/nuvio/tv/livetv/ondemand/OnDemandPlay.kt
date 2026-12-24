@@ -66,7 +66,13 @@ object OnDemandPlay {
         return if (item.kind == VodKind.MOVIE) {
             repo.movieUrl(item)?.let { Resolved(it, name, item.icon) }
         } else {
-            val info = repo.info(item) ?: return null
+            val info = try {
+                repo.info(item)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            } ?: return null
             val ep = info.episodes.firstOrNull { it.season == season && it.episode == episode }
                 ?: if (season == null && episode == null) info.episodes.firstOrNull() else null
             ep?.let { Resolved(it.url, "$name · S${it.season}E${it.episode}", ep.image ?: item.icon) }

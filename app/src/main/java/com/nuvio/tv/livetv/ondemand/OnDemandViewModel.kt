@@ -516,7 +516,14 @@ class OnDemandViewModel @Inject constructor(
         }
     }
 
-    suspend fun info(item: VodItem): VodInfo? = repository.info(item)
+    /** A title's details, or null when the provider can't give them (a portal that's down must not crash the page). */
+    suspend fun info(item: VodItem): VodInfo? = try {
+        repository.info(item)
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
     suspend fun movieUrl(item: VodItem): String? = repository.movieUrl(item)
 
     // ------------------------------------------------------------------ loading
