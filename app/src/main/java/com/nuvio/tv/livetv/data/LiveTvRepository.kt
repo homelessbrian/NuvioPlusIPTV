@@ -1040,6 +1040,21 @@ class LiveTvRepository @Inject constructor(
         LIVE_REPORT.add("Guide update: guide downloads took ${System.currentTimeMillis() - guidesT0} ms")
     }
 
+    /**
+     * A guide file that had more days than were kept when it was read, a while ago: reading it
+     * again brings the later days in, even though the file itself hasn't changed.
+     */
+    private fun laterDaysDue(state: EpgDatabase.SourceState, futureMs: Long, now: Long): Boolean =
+        now - state.made > REUSE_MAX_AGE_MS && (state.meta.values.maxOfOrNull { it.lastStop } ?: 0L) >= state.made + futureMs - HOUR
+
+    private suspend fun laterDaysDue(settings: LiveTvSettings, targets: List<EpgTarget>): Boolean = withContext(Dispatchers.IO) {
+        val futureMs = settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
+        val now = System.currentTimeMillis()
+        targets.any { t ->
+            epgFile(t.fileId).exists() && runCatching { guideDb.sourceState(t.fileId) }.getOrNull()?.let { laterDaysDue(it, futureMs, now) } == true
+        }
+    }
+
     private suspend fun finishGuideRefresh(forceMatch: Boolean, forceRead: Boolean, automatic: Boolean) {
         val settings = prefs.currentSettings()
         val targets = collectEpgTargets()
@@ -1047,7 +1062,7 @@ class LiveTvRepository @Inject constructor(
         // repair still reads every file, even if the downloaded XML was unchanged.
         val stored = runCatching { guideDb.fingerprint() }.getOrNull()
         if (forceMatch || guideHoles || stored != guideFingerprint(settings, targets) ||
-            (_programs.value.isEmpty() && (!guideInDb || storedGuideEmpty))) {
+            (_programs.value.isEmpty() && (!guideInDb || storedGuideEmpty)) || laterDaysDue(settings, targets)) {
             // Always rematch manual updates, so a new channel, override or time window can
             // invalidate a stored source. Preserve recovery from missing or rejected data.
             val reread = forceRead || (forceMatch &&
@@ -3776,8 +3791,7 @@ class LiveTvRepository @Inject constructor(
                 if (state != null && state.stamp == stamp) {
                     // The file had more days than were kept, and that was a while ago: reading it
                     // again brings the later days in (the days kept count from when it's read).
-                    val cutShort = (state.meta.values.maxOfOrNull { it.lastStop } ?: 0L) >= state.made + futureMs - HOUR
-                    val old = cutShort && now - state.made > REUSE_MAX_AGE_MS
+                    val old = laterDaysDue(state, futureMs, now)
                     val got = if (old) null else stored(state)
                     if (got != null) {
                         val (entries, wanted) = got

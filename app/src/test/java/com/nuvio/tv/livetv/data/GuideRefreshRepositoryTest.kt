@@ -165,6 +165,27 @@ class GuideRefreshRepositoryTest {
         assertEquals(40, database.nowNext(System.currentTimeMillis()).size)
     }
 
+    @Test fun anUnchangedGuideIsReadAgainForItsLaterDays() = runBlocking {
+        val hour = 3_600_000L
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24, epgFutureDays = 1)
+        bodies["/guide.xml"] = {
+            "<tv>" + named(0..39) + (0..39).joinToString("") { c ->
+                (0..71).joinToString("") { h -> show(c, fixtureNow + h * hour, fixtureNow + (h + 1) * hour, title) }
+            } + "</tv>"
+        }
+        update(GuideRefreshRequest(forceEpg = true))
+        // As if it had been read 21 hours ago; the file on the device stays the same.
+        database.writableDatabase.execSQL("UPDATE guide_src SET made = made - ${21 * hour}")
+        database.writableDatabase.execSQL("DELETE FROM listings WHERE start > ${fixtureNow + 4 * hour}")
+        LiveTvLoadReport.lines.value = emptyList()
+        update(GuideRefreshRequest(automatic = true, quiet = true))
+        assertEquals(1, matchingPasses())
+        val key = repository.channels.value.first().key
+        assertTrue(database.channelRange(key, fixtureNow + 20 * hour, fixtureNow + 21 * hour).isNotEmpty())
+        update(GuideRefreshRequest(automatic = true, quiet = true))
+        assertEquals(1, matchingPasses())
+    }
+
     @Test fun updateNowDownloadsButReusesCurrentListingsUntilContentChanges() = runBlocking {
         val updateNow = GuideRefreshRequest(forcePlaylists = true, forceEpg = true, forceGuideRead = false)
         update(updateNow)
