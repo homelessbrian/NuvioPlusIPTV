@@ -38,13 +38,6 @@ internal object GuideOverlap {
         availableBytes - thresholdBytes >= MIN_FREE_BYTES &&
         heapMaxBytes - heapUsedBytes >= MIN_FREE_HEAP_BYTES
 
-    /**
-     * The priority for a second reading thread, given the updating thread's own ([own], higher
-     * numbers give way): a few steps below it, so the screen is served first when the processor
-     * is busy, but short of Android's background group (10), which would starve it.
-     */
-    fun helperPriority(own: Int): Int = if (own >= 9) own else minOf(own + 4, 9)
-
     /** How long each side worked, for the report. */
     class Timing(val readMs: Long, val storeMs: Long, val totalMs: Long)
 
@@ -92,7 +85,7 @@ internal object GuideOverlap {
         val priority = runCatching { android.os.Process.getThreadPriority(android.os.Process.myTid()) }.getOrNull()
 
         val reader = Thread({
-            priority?.let { runCatching { android.os.Process.setThreadPriority(helperPriority(it)) } }
+            priority?.let { runCatching { android.os.Process.setThreadPriority(it) } }
             val at = System.nanoTime()
             var blocked = 0L
             try {

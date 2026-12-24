@@ -110,7 +110,7 @@ internal class GuideAhead private constructor(private val spool: File) {
             val ahead = GuideAhead(spool)
             val priority = runCatching { android.os.Process.getThreadPriority(android.os.Process.myTid()) }.getOrNull()
             ahead.thread = Thread({
-                priority?.let { runCatching { android.os.Process.setThreadPriority(GuideOverlap.helperPriority(it)) } }
+                priority?.let { runCatching { android.os.Process.setThreadPriority(it) } }
                 ahead.read(open, windowStartMs, windowEndMs, keepChannel, keepUnlisted, mayContinue)
             }, "nuvio-guide-ahead")
             ahead.thread.start()
