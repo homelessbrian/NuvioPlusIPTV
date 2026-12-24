@@ -28,6 +28,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -77,7 +78,7 @@ class LiveTvAwayPlaybackTest {
         unmockkAll()
     }
 
-    @Test fun `the sleep timer's stop still holds after leaving the app`() = runTest {
+    @Test fun `the sleep timer's stop still holds after leaving the app`() = away {
         set("currentChannel", channel("https://example.invalid/live.m3u8"))
         set("currentUrl", "https://example.invalid/live.m3u8")
         every { player.playWhenReady } returns true
@@ -95,7 +96,7 @@ class LiveTvAwayPlaybackTest {
         assertNull(controller.sleepAtMs.value)
     }
 
-    @Test fun `an add-on link that arrives after leaving the app waits for the return`() = runTest {
+    @Test fun `an add-on link that arrives after leaving the app waits for the return`() = away {
         addon("https://example.invalid/first.m3u8")
         controller.play(channel("addon-ref:one"))
         controller.onAppBackground()
@@ -109,7 +110,7 @@ class LiveTvAwayPlaybackTest {
         assertEquals(listOf("https://example.invalid/first.m3u8"), opened)
     }
 
-    @Test fun `an add-on channel asks its add-on again after the app was away`() = runTest {
+    @Test fun `an add-on channel asks its add-on again after the app was away`() = away {
         addon("https://example.invalid/first.m3u8", "https://example.invalid/second.m3u8")
         controller.play(channel("addon-ref:one"))
         runCurrent()
@@ -124,7 +125,7 @@ class LiveTvAwayPlaybackTest {
         )
     }
 
-    @Test fun `going back to live keeps an add-on channel able to ask for a new link`() = runTest {
+    @Test fun `going back to live keeps an add-on channel able to ask for a new link`() = away {
         addon("https://example.invalid/first.m3u8", "https://example.invalid/first.m3u8", "https://example.invalid/second.m3u8")
         controller.play(channel("addon-ref:one"))
         runCurrent()
@@ -138,6 +139,18 @@ class LiveTvAwayPlaybackTest {
 
         coVerify(exactly = 2) { AddonChannels.pick(any(), any()) }
         verify(exactly = 1) { AddonChannels.forget(any()) }
+    }
+
+    /**
+     * Coming back to a channel starts the stall watch, which checks for as long as the player
+     * lives: end it with the test, or the test clock never runs out of work.
+     */
+    private fun away(body: suspend TestScope.() -> Unit) = runTest {
+        try {
+            body()
+        } finally {
+            (field(controller, "scope") as CoroutineScope).cancel()
+        }
     }
 
     private fun addon(vararg links: String) {
