@@ -135,7 +135,7 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
             val inner = remember { mutableStateOf<(() -> Unit)?>(null) }
             com.nuvio.tv.livetv.mui.MuiSidePanel(
                 title = stringResource(R.string.media_videos_enabled),
-                subtitle = "Account, playback and what you see",
+                subtitle = stringResource(R.string.nutube_set_drawer_sub),
                 onClose = { inner.value?.invoke() ?: run { settings = false } },
             ) {
                 YouTubeSettingsContent(account, initialFocusRequester = first, drawer = true, drawerBack = inner)

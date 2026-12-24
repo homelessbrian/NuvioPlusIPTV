@@ -427,8 +427,8 @@ private fun YouTubeSettingsBody(
             // The keyboard only opens once you choose to type, not when you scroll past the field.
             if (!addingWord) {
                 NtAction(
-                    title = "Add a word or phrase",
-                    subtitle = "Press OK to type one",
+                    title = stringResource(R.string.nutube_set_add_word),
+                    subtitle = stringResource(R.string.nutube_set_add_word_sub),
                     onClick = { addingWord = true },
                     modifier = Modifier.focusRequester(addWordFocus)
                 )
@@ -516,8 +516,8 @@ private fun YouTubeSettingsBody(
                 if (reordering) orderAsked = true else if (orderAsked) muiTakeFocus(orderFocus)
             }
             NtAction(
-                title = "Change the order",
-                subtitle = "Pick a tab, then move it up or down",
+                title = stringResource(R.string.nutube_set_order),
+                subtitle = stringResource(R.string.nutube_set_order_sub),
                 onClick = { reordering = true },
                 modifier = Modifier.focusRequester(orderFocus)
             )

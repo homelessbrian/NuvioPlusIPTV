@@ -192,4 +192,9 @@
     <string name="nutube_search_videos">Vídeos</string>
     <string name="nutube_playlist_create_failed">"No se pudo crear la lista de reproducción."</string>
     <string name="nutube_skipped">"Omitido: %1$s"</string>
+    <string name="nutube_set_add_word">"Añadir una palabra o frase"</string>
+    <string name="nutube_set_add_word_sub">"Pulsa OK para escribir una"</string>
+    <string name="nutube_set_order">"Cambiar el orden"</string>
+    <string name="nutube_set_order_sub">"Elige una pestaña y muévela arriba o abajo"</string>
+    <string name="nutube_set_drawer_sub">"Cuenta, reproducción y lo que ves"</string>
 </resources>

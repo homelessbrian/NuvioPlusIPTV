@@ -192,4 +192,9 @@
     <string name="nutube_search_videos">Vidéos</string>
     <string name="nutube_playlist_create_failed">"Impossible de créer la playlist."</string>
     <string name="nutube_skipped">"Passé : %1$s"</string>
+    <string name="nutube_set_add_word">"Ajouter un mot ou une expression"</string>
+    <string name="nutube_set_add_word_sub">"Appuyez sur OK pour en saisir un"</string>
+    <string name="nutube_set_order">"Changer l'ordre"</string>
+    <string name="nutube_set_order_sub">"Choisissez un onglet, puis déplacez-le vers le haut ou le bas"</string>
+    <string name="nutube_set_drawer_sub">"Compte, lecture et ce que vous voyez"</string>
 </resources>
