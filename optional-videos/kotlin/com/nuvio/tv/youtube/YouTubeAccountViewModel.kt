@@ -163,7 +163,8 @@ class YouTubeAccountViewModel(
             // This part signs out of its current Google login; the other part keeps its own sign-in.
             runCatching { YouTubeAccountScopes.signOut(context, scope) }
                 .onFailure { Log.e(TAG, "sign-out failed", it) }
-            refresh()
+            // You asked for it, so "not signed in" is believed straight away.
+            check(attempt = RECHECKS)
             onDone()
         }
     }
