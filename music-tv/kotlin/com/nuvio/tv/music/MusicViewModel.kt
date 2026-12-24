@@ -569,6 +569,8 @@ class MusicViewModel @Inject constructor(
                     rows = emptyList(),
                     addonRows = emptyList(),
                     continuation = null,
+                    // The page request cancelled above can no longer clear this itself.
+                    loadingMore = false,
                     error = null,
                     suggestions = emptyList()
                 )
