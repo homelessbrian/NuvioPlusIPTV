@@ -530,6 +530,9 @@ class LiveTvRepository @Inject constructor(
     }
 
     suspend fun updateEpg(source: EpgSource) {
+        // Another guide at the new link: a smaller one isn't a copy still being filled in, so its first download is used.
+        val before = prefs.currentEpgSources().firstOrNull { it.id == source.id }
+        if (before != null && guideKey(before.url) != guideKey(source.url)) writeGuideShrunk(source.id, "", GUIDE_COLLAPSE_ACCEPT_AFTER - 1)
         prefs.updateEpgSources { list ->
             list.map { old ->
                 if (old.id != source.id) old
@@ -3662,6 +3665,9 @@ class LiveTvRepository @Inject constructor(
         // What a guide's stored listings depend on besides the file itself: the hours kept.
         val windowStamp = "|${settings.epgPastHours}|${settings.epgFutureDays}"
 
+        // A guide that shrank was taken after being refused twice: the whole match shrinks with it.
+        var shrunkAccepted = false
+
         /**
          * A guide file's listings, in the guide database: used as they are when the file was
          * already read in and nothing it depends on has changed, otherwise read in now. Not a
@@ -3871,6 +3877,37 @@ class LiveTvRepository @Inject constructor(
             parsed.error?.let { err ->
                 LIVE_REPORT.add("Guide \"${target.name}\" is broken at $err. Kept what was read before that.")
             }
+            // Finishing replaces the listings stored from this guide, so a copy that lost most of the
+            // channels using it (still being filled in at the provider) has to be refused here: the
+            // check on the whole match further down comes after the good listings are gone.
+            if (before != null && before.meta.values.any { it.hasRows && it.lastStop > now }) {
+                val matched = _autoMatches.value
+                val users = channels.filter { c ->
+                    c.key !in overrides && c.sourceId !in noNameMatch && guideFor(src, c.sourceId) && matched[c.key]?.sourceId == src
+                }
+                if (users.size >= MIN_GUIDE_FOR_COLLAPSE_CHECK) {
+                    val served = HashSet<String>()
+                    listOf(idHits, nameHits).forEach { hits ->
+                        hits.forEach { (xid, chans) -> if (writer.found(xid) > 0) chans.forEach { served += it.key } }
+                    }
+                    val left = users.count { c -> c.key in served || matched[c.key]?.let { writer.found(it.xmltvId) > 0 } == true }
+                    if (left * 2 >= users.size) clearGuideShrunk(src)
+                    else {
+                        // Counted once per download, like the check on the whole match.
+                        val last = readGuideShrunk(src)
+                        val seen = if (last?.first == stamp) last.second else (last?.second ?: 0) + 1
+                        writeGuideShrunk(src, stamp, seen)
+                        if (seen < GUIDE_COLLAPSE_ACCEPT_AFTER) {
+                            writer.abort()
+                            LIVE_REPORT.add("Guide \"${target.name}\": the new copy has listings for $left of the ${users.size} channels using it " +
+                                "(probably still being filled in; seen $seen time(s)); kept the stored one")
+                            return fallBack()
+                        }
+                        LIVE_REPORT.add("Guide \"${target.name}\": listings for $left of ${users.size} channels in $seen downloads in a row, so the smaller guide is used")
+                        shrunkAccepted = true
+                    }
+                }
+            }
             val entries = if (parsed.channels.isNotEmpty()) {
                 parsed.channels.values.map { EpgChannelEntry(it.id, it.displayNames, it.icon) }
             } else {
@@ -4074,7 +4111,7 @@ class LiveTvRepository @Inject constructor(
                 src != null && src !in nameOff && key !in overrides && m.sourceId in liveFiles && guideFor(m.sourceId, src)
             }
             val after = auto.keys.count { key -> key !in overrides && sourceOf[key].let { it != null && it !in nameOff } }
-            if (before >= MIN_GUIDE_FOR_COLLAPSE_CHECK && after * 2 < before) {
+            if (!shrunkAccepted && before >= MIN_GUIDE_FOR_COLLAPSE_CHECK && after * 2 < before) {
                 // Counted once per new guide download (the fingerprint holds each guide file's
                 // stamp), not once per app start that reads the same file again.
                 val fp = guideFingerprint(settings, targets)
@@ -4207,6 +4244,22 @@ class LiveTvRepository @Inject constructor(
 
     private fun clearGuideCollapse() {
         runCatching { File(baseDir, GUIDE_COLLAPSE_FILE).delete() }
+    }
+
+    /** The same for one guide file [src]: the stamp of the copy last refused, and how many downloads in a row were. */
+    private fun guideShrunkFile(src: String) = File(baseDir, "$GUIDE_COLLAPSE_FILE-${sha1(src)}")
+
+    private fun readGuideShrunk(src: String): Pair<String, Int>? = runCatching {
+        val lines = guideShrunkFile(src).takeIf { it.exists() }?.readLines() ?: return null
+        lines[0] to lines[1].trim().toInt()
+    }.getOrNull()
+
+    private fun writeGuideShrunk(src: String, stamp: String, count: Int) {
+        runCatching { guideShrunkFile(src).writeText(stamp + "\n" + count) }
+    }
+
+    private fun clearGuideShrunk(src: String) {
+        runCatching { guideShrunkFile(src).delete() }
     }
 
     /**
