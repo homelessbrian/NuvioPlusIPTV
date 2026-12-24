@@ -707,6 +707,14 @@ class LiveTvPreferences @Inject internal constructor(
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             profileManager.activeProfileId.collect { id -> runCatching { seedProfile(id) } }
         }
+        // What was opened with the PIN locks again on another profile or after a new PIN.
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            com.nuvio.tv.livetv.parental.ParentalControls.relockOnChange(
+                kotlinx.coroutines.flow.combine(store.data, profileManager.activeProfileId) { p, id ->
+                    id to p[Keys.parentalPin].orEmpty()
+                }
+            )
+        }
         // Keeps the matched-profiles list current (it also arrives with a cloud restore).
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             runCatching { store.data.collect { groupsOf(it) } }
@@ -1763,6 +1771,7 @@ class LiveTvPreferences @Inject internal constructor(
         store.edit { p ->
             val cur = p[Keys.lockedGroups] ?: emptySet()
             p[Keys.lockedGroups] = if (locked) cur + groupId else cur - groupId
+            if (locked) com.nuvio.tv.livetv.parental.ParentalControls.relock(groupId)
         }
     }
 
@@ -2235,7 +2244,7 @@ class LiveTvPreferences @Inject internal constructor(
     private val keyListMaps = setOf("channel_order", "channel_copies")
     private val keyMaps = setOf(
         "channel_names", "channel_logos", "channel_numbers", "epg_overrides",
-        "picture_shapes", "channel_audio", "channel_quality", "channel_captions"
+        "picture_shapes", "channel_audio", "channel_quality", "channel_captions", "recent_groups"
     )
 
     suspend fun renamedChannelsChecked(): Boolean = deviceStore.data.first()[Keys.renamedChannelsChecked] == true

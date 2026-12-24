@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Adaugă la grupurile favorite\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Elimină din grupurile favorite\"</string>
+    <string name="iptv_guide_add_favorite_group">"Adaugă la grupurile favorite"</string>
+    <string name="iptv_guide_remove_favorite_group">"Elimină din grupurile favorite"</string>
     <string name="iptv_guide_add_to_group_title">Adaugă „%1$s” în…</string>
     <string name="iptv_guide_added_to_favorites">S-au adăugat %1$d la Favorite</string>
     <string name="iptv_guide_all_guides">Toate ghidurile</string>

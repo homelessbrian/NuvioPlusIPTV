@@ -194,7 +194,7 @@ internal fun MusicSearchScreen(
         ) {
             SearchFilter.entries.forEachIndexed { index, filter ->
                 MusicPill(
-                    label = filter.label,
+                    label = filter.shownLabel(),
                     selected = state.filter == filter,
                     compact = true,
                     onClick = { onFilterChange(filter) },
@@ -501,7 +501,7 @@ private fun SearchTopResult(
         }
     }
     // Hold OK: the song's menu, or an album/playlist's.
-    val holdKeys = rememberShelfItemHold(title, subtitle, artwork, song?.videoId, browse?.takeIf { it.type != BrowseType.ARTIST }?.browseId, song?.isVideo == true, action)
+    val holdKeys = rememberShelfItemHold(title, subtitle, artwork, song?.videoId, browse?.takeIf { it.type != BrowseType.ARTIST }?.browseId, song?.isVideo == true, onOpen = action)
     Row(
         Modifier
             .fillMaxWidth()
@@ -634,4 +634,14 @@ private fun SuggestionPill(
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+@Composable
+private fun SearchFilter.shownLabel(): String = when (this) {
+    SearchFilter.ALL -> stringResource(R.string.music_lib_all)
+    SearchFilter.SONGS -> stringResource(R.string.music_lib_songs)
+    SearchFilter.VIDEOS -> stringResource(R.string.music_search_videos)
+    SearchFilter.ALBUMS -> stringResource(R.string.music_lib_albums)
+    SearchFilter.ARTISTS -> stringResource(R.string.music_lib_artists)
+    SearchFilter.PLAYLISTS -> stringResource(R.string.music_section_playlists)
 }

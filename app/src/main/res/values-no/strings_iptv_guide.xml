@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Legg til i favorittgrupper\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Fjern fra favorittgrupper\"</string>
+    <string name="iptv_guide_add_favorite_group">"Legg til i favorittgrupper"</string>
+    <string name="iptv_guide_remove_favorite_group">"Fjern fra favorittgrupper"</string>
     <string name="iptv_guide_add_to_group_title">Legg til «%1$s» i …</string>
     <string name="iptv_guide_added_to_favorites">La til %1$d i Favoritter</string>
     <string name="iptv_guide_all_guides">Alle guider</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logo fra telefonen din</string>
     <string name="iptv_guide_logo_libraries">Logobiblioteker</string>
     <string name="iptv_guide_logo_phone_prompt">Lim inn nettadressen til logoen (en bildelenke som slutter på .png, .jpg, .svg …), og trykk deretter Send til TV.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Sett telefonen på samme Wi-Fi som denne TV-en.\\n2. Skann koden med telefonens kamera.\\n3. Lim inn logoens nettadresse og trykk Send til TV.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Sett telefonen på samme Wi-Fi som denne TV-en.\n2. Skann koden med telefonens kamera.\n3. Lim inn logoens nettadresse og trykk Send til TV.</string>
     <string name="iptv_guide_logo_sources">Logokilder</string>
     <string name="iptv_guide_logo_sources_hint">Hvor Endre logo leter. Slå av de du ikke vil ha i listen.</string>
     <string name="iptv_guide_looking_in_libraries">Leter i logobibliotekene og TMDB…</string>

@@ -51,4 +51,14 @@ class LiveTvRenamedChannelCaptionsTest {
 
         assertEquals(mapOf("main|abc|ABC HD" to "en"), preferences.userState.first().channelCaptions)
     }
+
+    @Test
+    fun `renaming a channel keeps the group Recently watched opens it in`() = runTest {
+        preferences.recordWatched("main|abc|ABC")
+        preferences.setRecentGroup("main|abc|ABC", "News")
+
+        preferences.moveChannelKeys(mapOf("main|abc|ABC" to "main|abc|ABC HD"))
+
+        assertEquals(mapOf("main|abc|ABC HD" to "News"), preferences.userState.first().recentGroups)
+    }
 }

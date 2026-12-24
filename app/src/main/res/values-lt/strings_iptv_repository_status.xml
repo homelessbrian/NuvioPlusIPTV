@@ -41,12 +41,12 @@
         <item quantity="other">Pridedami kanalai iš %1$d naujų grojaraščių…</item>
     </plurals>
     <plurals name="iptv_repository_status_expires_days">
-        <item quantity="one">\\\"%1$s\\\" baigiasi po %2$d dienos</item>
-        <item quantity="few">\\\"%1$s\\\" baigiasi po %2$d dienų</item>
-        <item quantity="many">\\\"%1$s\\\" baigiasi po %2$d dienos</item>
-        <item quantity="other">\\\"%1$s\\\" baigiasi po %2$d dienų</item>
+        <item quantity="one">\"%1$s\" baigiasi po %2$d dienos</item>
+        <item quantity="few">\"%1$s\" baigiasi po %2$d dienų</item>
+        <item quantity="many">\"%1$s\" baigiasi po %2$d dienos</item>
+        <item quantity="other">\"%1$s\" baigiasi po %2$d dienų</item>
     </plurals>
-    <string name="iptv_repository_status_storage_full_short">\"Šiame įrenginyje nepakanka vietos. Išsaugomas ankstesnis gidas.\"</string>
+    <string name="iptv_repository_status_storage_full_short">"Šiame įrenginyje nepakanka vietos. Išsaugomas ankstesnis gidas."</string>
     <string name="iptv_repository_default_guide_name">%1$s programa</string>
     <string name="iptv_repository_default_addon_name">Priedų kanalai</string>
     <string name="iptv_repository_default_stalker_name">Stalker portalas</string>

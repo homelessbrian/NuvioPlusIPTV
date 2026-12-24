@@ -114,10 +114,7 @@ class LiveTvHomeRowViewModel @Inject constructor(
         val groupId = homeRowGroup(settings.value)
         session.currentGroupId.value = groupId
         // Another channel from a provider that's recording: the recording holds a connection.
-        recorder.recordings.value.firstOrNull {
-            it.isRecording && it.channelKey != channel.key &&
-                repository.channels.value.firstOrNull { c -> c.key == it.channelKey }?.sourceId == channel.sourceId
-        }?.let { rec ->
+        recordingElsewhere(recorder.recordings.value, channel, repository.channels.value)?.let { rec ->
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",

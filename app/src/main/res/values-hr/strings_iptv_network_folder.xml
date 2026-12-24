@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Naziv nove mape</string>
     <string name="iptv_network_find_new_folder_in">Izrađuje se unutar %1$s.</string>
     <string name="iptv_network_find_create">Stvori</string>
-    <string name="iptv_network_find_bad_folder_name">Upiši naziv mape bez \\ / : * ? " &lt; &gt; ili |</string>
+    <string name="iptv_network_find_bad_folder_name">Upiši naziv mape bez \\ / : * ? \" &lt; &gt; ili |</string>
     <string name="iptv_network_find_loading_folders">Učitavanje mapa…</string>
     <string name="iptv_network_home_address">Kućna adresa</string>
     <string name="iptv_network_away_address">Adresa u odsutnosti (neobavezno)</string>

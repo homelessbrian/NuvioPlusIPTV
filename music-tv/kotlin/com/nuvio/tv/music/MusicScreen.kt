@@ -109,12 +109,14 @@ import com.nuvio.tv.youtube.YouTubeAccountViewModel
 import com.nuvio.tv.LocalOpenSidebar
 import com.nuvio.tv.LocalSidebarExpanded
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 
 /** One density scale for the whole Music section. */
 private const val MUSIC_UI_SCALE = 0.88f
 
-private data class MusicVideoRequest(val video: Song, val startPositionMs: Long)
+/** [songId] is the queue song that [video] stands in for. */
+private data class MusicVideoRequest(val video: Song, val startPositionMs: Long, val songId: String?)
 
 /** A queue item that can open the full-screen video player instead of audio-only. */
 private fun Song.hasMusicVideo(): Boolean =
@@ -215,7 +217,7 @@ fun MusicScreen(
         }
         if (key != lastAccountKey) {
             lastAccountKey = key
-            viewModel.reloadForAccount()
+            viewModel.reloadForAccount(account.accounts.firstOrNull { it.selected }?.id?.toString())
         }
     }
 
@@ -229,22 +231,11 @@ fun MusicScreen(
         val item = shelf.items.getOrNull(index) ?: return
         // Playlist/mix cards can carry a preview track. Open the playlist itself rather than
         // playing that one preview and leaving the rest of the mix behind.
-        val playlistId = item.browseId?.takeIf {
-            it.startsWith("account:playlist:") ||
-                it.startsWith("VL") || it.startsWith("PL") || it.startsWith("OLAK5uy_") ||
-                it.startsWith("RD") || it.startsWith("MPRE")
-        }
+        val playlistId = item.browseId?.takeIf(::isCollectionId)
         if (playlistId != null) {
             val isAlbum = playlistId.startsWith("MPRE")
-            val detailId = if (playlistId.startsWith("account:") ||
-                playlistId.startsWith("VL") || isAlbum
-            ) {
-                playlistId
-            } else {
-                "VL$playlistId"
-            }
             viewModel.openDetail(
-                browseId = detailId,
+                browseId = collectionPageId(playlistId),
                 title = item.title,
                 subtitle = item.subtitle,
                 thumbnailUrl = item.thumbnailUrl,
@@ -278,9 +269,14 @@ fun MusicScreen(
             withContext(Dispatchers.IO) { YtMusicRepository.resolveVideo(track) }
         }) { video ->
             if (musicVideo != null && MusicPlayer.state.value.song?.videoId == song.videoId) {
-                musicVideo = MusicVideoRequest(video, startMs)
+                musicVideo = MusicVideoRequest(video, startMs, song.videoId)
             }
         }
+    }
+
+    // A video still being looked up when the sleep timer runs out must not start afterwards.
+    LaunchedEffect(Unit) {
+        MusicPlayer.sleepTimerEnds.drop(1).collect { videoLookup.cancel() }
     }
 
     fun selectVideoQueue(index: Int) {
@@ -317,10 +313,25 @@ fun MusicScreen(
     fun closeVideo(videoPositionMs: Long) {
         val request = musicVideo ?: return
         videoLookup.cancel()
-        val mapped = MusicPlayer.audioPositionForVideo(request.video.videoId, videoPositionMs)
+        // After Next, the old video stays up until the new one is found: its position isn't the new song's.
+        val current = MusicPlayer.state.value.song?.videoId
+        val mapped = if (request.songId == null || request.songId == current) {
+            MusicPlayer.audioPositionForVideo(request.video.videoId, videoPositionMs)
+        } else {
+            0L
+        }
         musicVideo = null
         showNowPlaying = true
         MusicPlayer.jumpTo(MusicPlayer.state.value.index, mapped, play = true)
+    }
+
+    /** These pages are drawn over an artist or album page, so they close when one opens. */
+    fun showDetailPage() {
+        showNowPlaying = false
+        showWebDav = false
+        showNavidrome = false
+        showSources = false
+        showIntegrations = false
     }
 
     fun selectTab(tab: MusicTab) {
@@ -483,7 +494,8 @@ fun MusicScreen(
                             )
                         },
                         onShelfItemClick = ::openShelfItem,
-                        onLoadMore = viewModel::loadMoreDetail
+                        onLoadMore = viewModel::loadMoreDetail,
+                        onDownload = viewModel::downloadDetail
                     )
                     state.tab == MusicTab.HOME -> MusicHomeScreen(
                         state = state.home,
@@ -606,9 +618,7 @@ fun MusicScreen(
                         },
                         onFilterChange = viewModel::setSearchFilter,
                         onTrackClick = { song ->
-                            val songs = state.search.songs
-                            val index = songs.indexOfFirst { it.videoId == song.videoId }
-                                .coerceAtLeast(0)
+                            val (songs, index) = state.search.queueFrom(song)
                             play(songs, index)
                         },
                         onBrowseClick = { item ->
@@ -639,14 +649,14 @@ fun MusicScreen(
                     viewModel.cancelPendingDetailNavigation()
                     videoLookup.cancel()
                     MusicPlayer.pause()
-                    musicVideo = MusicVideoRequest(video, startPositionMs)
+                    musicVideo = MusicVideoRequest(video, startPositionMs, MusicPlayer.state.value.song?.videoId)
                     showNowPlaying = false
                 },
                 onOpenArtist = { song ->
-                    viewModel.openArtist(song) { showNowPlaying = false }
+                    viewModel.openArtist(song) { showDetailPage() }
                 },
                 onOpenAlbum = { song ->
-                    viewModel.openAlbum(song) { showNowPlaying = false }
+                    viewModel.openAlbum(song) { showDetailPage() }
                 }
             )
         }
@@ -677,9 +687,11 @@ fun MusicScreen(
                 // Integrations (Last.fm, music sources, your own server) live in ⚙ now, not in the tab row.
                 onOpenIntegrations = {
                     showSettings = false
+                    showNowPlaying = false
                     showIntegrations = true
                     showWebDav = false
                     showNavidrome = false
+                    showSources = false
                 }
             )
         }
@@ -862,8 +874,10 @@ private fun MusicTopNavigation(
                     onClick = { onTabSelected(tab) },
                 )
             }
-            Spacer(Modifier.weight(1f))
-            if (playback.song != null) NowPlayingChip(playback = playback, onClick = onOpenNowPlaying)
+            // The small player takes only the room that is left, so the clock is never cut off.
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                if (playback.song != null) NowPlayingChip(playback = playback, onClick = onOpenNowPlaying)
+            }
             // Party stays filled in the theme colour while a party is running.
             MuiTopRound(Icons.Default.Groups, stringResource(R.string.music_sidebar_party), selected = partyRunning, onClick = onOpenParty)
             MusicAccountButton(name = accountName, avatar = accountAvatar, onClick = onOpenAccount)

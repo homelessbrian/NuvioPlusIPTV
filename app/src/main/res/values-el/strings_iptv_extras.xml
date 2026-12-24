@@ -27,7 +27,7 @@
     <string name="iptv_backup_restore_confirm_button">Επαναφορά</string>
     <string name="iptv_backup_not_a_backup">Αυτό δεν είναι αρχείο αντιγράφου ασφαλείας Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Το αρχείο αντιγράφου ασφαλείας περιέχει τα στοιχεία σύνδεσης των λιστών αναπαραγωγής σας. Κρατήστε το ιδιωτικό.</string>
-    <string name="iptv_backup_phone_steps">1. Συνδέστε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\\n2. Σαρώστε τον κωδικό με την κάμερα του τηλεφώνου σας.\\n3. Αποθηκεύστε το αντίγραφο ασφαλείας ή επιλέξτε αρχείο αντιγράφου ασφαλείας για αποστολή εδώ.</string>
+    <string name="iptv_backup_phone_steps">1. Συνδέστε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\n2. Σαρώστε τον κωδικό με την κάμερα του τηλεφώνου σας.\n3. Αποθηκεύστε το αντίγραφο ασφαλείας ή επιλέξτε αρχείο αντιγράφου ασφαλείας για αποστολή εδώ.</string>
     <string name="iptv_backup_phone_check_tv">Στάλθηκε. Επιλέξτε Επαναφορά στην TV σας για ολοκλήρωση.</string>
     <string name="iptv_backup_phone_title">Αντίγραφο ασφαλείας Nuvio + IPTV</string>
     <string name="iptv_backup_phone_save_heading">Αποθήκευση αντιγράφου ασφαλείας</string>
@@ -195,7 +195,7 @@
     <string name="iptv_rec_keep_all">Διατήρηση όλων</string>
     <string name="iptv_rec_optimization_cancel_hint">Για ακύρωση, κρατήστε πατημένο το OK σε αυτήν την εγγραφή</string>
     <string name="iptv_rec_moving_title">Μετακίνηση εγγραφών</string>
-    <string name="iptv_rec_moving_count">\" (%1$d από %2$d)\"</string>
+    <string name="iptv_rec_moving_count">" (%1$d από %2$d)"</string>
     <string name="iptv_rec_size_of">%1$s από %2$s</string>
     <string name="iptv_rec_moving_stops_when_done">Σταματά όταν ολοκληρωθεί αυτή η εγγραφή</string>
     <string name="iptv_rec_moving_stopping_ellipsis">Διακοπή…</string>
@@ -233,7 +233,7 @@
     <string name="iptv_guide_fix_match_scope">Χρησιμοποιείται παντού όπου προβάλλεται αυτός ο τίτλος, σε κάθε κανάλι, και για τις εγγραφές του</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s από %3$s. Οι εγγραφές που έχουν ήδη μετακινηθεί παραμένουν μετακινημένες· οι υπόλοιπες μένουν εκεί που είναι.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d από %3$d) · %4$s από %5$s. Οι εγγραφές που έχουν ήδη μετακινηθεί παραμένουν μετακινημένες· οι υπόλοιπες μένουν εκεί που είναι.</string>
-    <string name="iptv_rec_moving_detail_network">\" Προς ή από τον φάκελο δικτύου, σταματά μόλις ολοκληρωθεί η εγγραφή που μετακινείται τώρα.\"</string>
+    <string name="iptv_rec_moving_detail_network">" Προς ή από τον φάκελο δικτύου, σταματά μόλις ολοκληρωθεί η εγγραφή που μετακινείται τώρα."</string>
     <string name="iptv_rec_move_title_one">Μετακίνηση του \"%1$s\"</string>
     <string name="iptv_rec_move_title_many">Μετακίνηση %1$d εγγραφών</string>
     <string name="iptv_rec_move_detail">Αντιγράφει στο μέρος που θα επιλέξετε, ελέγχει το αντίγραφο και μετά το αφαιρεί από εκεί που ήταν. Αφήστε την εφαρμογή ανοιχτή μέχρι να ολοκληρωθεί.</string>
@@ -276,7 +276,7 @@
     <string name="iptv_sports_pick_game_hint">Κρατήστε πατημένο το OK σε έναν αγώνα ή ανοίξτε τον και διαλέξτε κανάλι</string>
     <string name="iptv_sports_showing_one_league">Εμφάνιση 1 λίγκας</string>
     <string name="iptv_sports_showing_leagues">Εμφάνιση %1$d λιγκών</string>
-    <string name="iptv_sports_leagues_hidden">\"  ·  %1$d κρυμμένες\"</string>
+    <string name="iptv_sports_leagues_hidden">"  ·  %1$d κρυμμένες"</string>
     <string name="iptv_sports_finding_channels_today">Εύρεση καναλιών για τους σημερινούς αγώνες…</string>
     <string name="iptv_sports_league_next_days">%1$s · τις επόμενες 7 ημέρες</string>
     <string name="iptv_sports_my_sports">Τα αθλήματά μου</string>
@@ -331,12 +331,12 @@
     <string name="iptv_sports_nothing_on_day">Τίποτα αυτή την ημέρα.</string>
     <string name="iptv_sports_see_everything">Προβολή όλων</string>
     <string name="iptv_sports_follow_teams_leagues_action">✎  Ακολούθηση ομάδων &amp; λιγκών</string>
-    <string name="iptv_sports_nuvio_sports_tip">\" Συμβουλή: το %1$s (%2$s) έχει επαναλήψεις των περισσότερων αγώνων: προσθέστε το στα Πρόσθετα.\"</string>
+    <string name="iptv_sports_nuvio_sports_tip">" Συμβουλή: το %1$s (%2$s) έχει επαναλήψεις των περισσότερων αγώνων: προσθέστε το στα Πρόσθετα."</string>
     <string name="iptv_sports_replays_highlights">ΕΠΑΝΑΛΗΨΕΙΣ &amp; ΣΤΙΓΜΙΟΤΥΠΑ</string>
     <string name="iptv_sports_looking_for_replays">Αναζήτηση επαναλήψεων και στιγμιότυπων…</string>
     <string name="iptv_sports_replays_from_addons">Οι επαναλήψεις και τα στιγμιότυπα προέρχονται από αθλητικά πρόσθετα που τα προσφέρουν (HighFly Premium, StremVerse…). Κανένα από τα πρόσθετά σας δεν το κάνει ακόμα: εγκαταστήστε ένα στα Πρόσθετα και θα εμφανίζονται εδώ.</string>
-    <string name="iptv_sports_no_replay_in_addons">\"Δεν υπάρχει ακόμα επανάληψη αυτού του αγώνα στο %1$s. \"</string>
-    <string name="iptv_sports_no_replay_yet">\"Δεν υπάρχει ακόμα επανάληψη αυτού του αγώνα στα αθλητικά σας πρόσθετα. \"</string>
+    <string name="iptv_sports_no_replay_in_addons">"Δεν υπάρχει ακόμα επανάληψη αυτού του αγώνα στο %1$s. "</string>
+    <string name="iptv_sports_no_replay_yet">"Δεν υπάρχει ακόμα επανάληψη αυτού του αγώνα στα αθλητικά σας πρόσθετα. "</string>
     <string name="iptv_sports_replays_added_later">Συνήθως προστίθενται λίγες ώρες μετά το τέλος του αγώνα.</string>
     <string name="iptv_sports_your_channels">ΤΑ ΚΑΝΑΛΙΑ ΣΑΣ</string>
     <string name="iptv_sports_none_in_region">Κανένα από τα κανάλια σας %1$s δεν αναφέρει αυτόν τον αγώνα, οπότε ορίστε όλα.</string>
@@ -345,8 +345,8 @@
     <string name="iptv_sports_looking_through_channels">Αναζήτηση στα κανάλια σας…</string>
     <string name="iptv_sports_no_playlist_add_one">Δεν υπάρχει λίστα αναπαραγωγής ακόμα. Προσθέστε μία στις Ρυθμίσεις › Live TV › Λίστες αναπαραγωγής &amp; Οδηγοί.</string>
     <string name="iptv_sports_channels_checked_from">Τα κανάλια σας ελέγχονται για αυτόν τον αγώνα από το %1$s. Για αναζήτηση τώρα, ανοίξτε τη Διόρθωση καναλιού και επιλέξτε Εύρεση καναλιών.</string>
-    <string name="iptv_sports_not_found_yet">\"Δεν βρέθηκε ακόμα στα κανάλια σας. Ελέγχεται ξανά κάθε λεπτό όσο αυτή η σελίδα είναι ανοιχτή. \"</string>
-    <string name="iptv_sports_not_in_guides">\"Δεν είναι στους οδηγούς των καναλιών σας αυτή τη στιγμή. Οι οδηγοί ενημερώνονται κατά τη διάρκεια της ημέρας, οπότε ελέγξτε ξανά πιο κοντά στην έναρξη. \"</string>
+    <string name="iptv_sports_not_found_yet">"Δεν βρέθηκε ακόμα στα κανάλια σας. Ελέγχεται ξανά κάθε λεπτό όσο αυτή η σελίδα είναι ανοιχτή. "</string>
+    <string name="iptv_sports_not_in_guides">"Δεν είναι στους οδηγούς των καναλιών σας αυτή τη στιγμή. Οι οδηγοί ενημερώνονται κατά τη διάρκεια της ημέρας, οπότε ελέγξτε ξανά πιο κοντά στην έναρξη. "</string>
     <string name="iptv_sports_know_where_on">Ξέρετε πού προβάλλεται; Διαλέξτε ένα κανάλι και θα θυμάται.</string>
     <string name="iptv_sports_watch_live_channel">Παρακολούθηση ζωντανού καναλιού</string>
     <string name="iptv_sports_from_start">⏮  Από την αρχή</string>
@@ -386,7 +386,7 @@
     <string name="iptv_sports_period_total">T</string>
     <string name="iptv_sports_saved_game_on_channel">Αποθηκεύτηκε: %1$s στις %2$s</string>
     <string name="iptv_sports_use_channel_for_more">Χρήση του %1$s για περισσότερους αγώνες;</string>
-    <string name="iptv_sports_game_is_on">\"Το %1$s είναι στο %2$s. \"</string>
+    <string name="iptv_sports_game_is_on">"Το %1$s είναι στο %2$s. "</string>
     <string name="iptv_sports_pick_network_or_team">Διαλέξτε δίκτυο ή ομάδα και οι αγώνες τους από εδώ και πέρα θα χρησιμοποιούν επίσης το %1$s (π.χ. το κανάλι μιας ομάδας).</string>
     <string name="iptv_sports_yes_every_game">Ναι, κάθε αγώνας %1$s</string>
     <string name="iptv_sports_saved_games_use_channel">Αποθηκεύτηκε: οι αγώνες %1$s χρησιμοποιούν το %2$s</string>
@@ -501,7 +501,7 @@
     <string name="iptv_sports_your_teams">Οι ομάδες μου</string>
     <string name="iptv_sports_teams_leagues_follow">Ομάδες και λίγκες που ακολουθώ</string>
     <string name="iptv_sports_follow_none">Τίποτα ακόμα. Ακολουθήστε ομάδες και λίγκες για να τις δείτε στα Αθλήματά μου.</string>
-    <string name="iptv_sports_follow_more">\" και %1$d ακόμα\"</string>
+    <string name="iptv_sports_follow_more">" και %1$d ακόμα"</string>
     <string name="iptv_sports_arrange_my_sports">Τακτοποίηση των Αθλημάτων μου</string>
     <string name="iptv_sports_arrange_my_sports_hint">Η σειρά των σειρών των ομάδων και των λιγκών σας στα Αθλήματά μου</string>
     <string name="iptv_sports_your_region">Η περιοχή σας</string>
@@ -599,8 +599,8 @@
     <string name="iptv_player_screen_size_set">Μέγεθος οθόνης: %1$s</string>
     <string name="iptv_player_backups">Εφεδρικά αντίγραφα</string>
     <string name="iptv_player_shape">Σχήμα</string>
-    <string name="iptv_player_shape_ignored">\"  (το σχήμα της ροής αγνοείται: λέει %1$s)\"</string>
-    <string name="iptv_player_shape_stream">\"  (το σχήμα της ροής)\"</string>
+    <string name="iptv_player_shape_ignored">"  (το σχήμα της ροής αγνοείται: λέει %1$s)"</string>
+    <string name="iptv_player_shape_stream">"  (το σχήμα της ροής)"</string>
     <string name="iptv_player_frame_rate">Ρυθμός καρέ</string>
     <string name="iptv_player_video_bitrate">Ρυθμός bit βίντεο</string>
     <string name="iptv_player_not_known_yet">Δεν είναι γνωστό ακόμα</string>
@@ -639,9 +639,9 @@
     <string name="iptv_sports_badge_score">ΣΚΟΡ</string>
     <string name="iptv_sports_goal_team">ΓΚΟΛ · %1$s</string>
     <string name="iptv_sports_team_scores">%1$s ΣΚΟΡΑΡΕΙ!</string>
-    <string name="iptv_sports_table_up_to">\" ▲ έως %1$s\"</string>
-    <string name="iptv_sports_table_down_to">\" ▼ έως %1$s\"</string>
-    <string name="iptv_sports_table_stays">\" παραμένει %1$s\"</string>
+    <string name="iptv_sports_table_up_to">" ▲ έως %1$s"</string>
+    <string name="iptv_sports_table_down_to">" ▼ έως %1$s"</string>
+    <string name="iptv_sports_table_stays">" παραμένει %1$s"</string>
     <string name="iptv_sports_live_table_line">Ζωντανός πίνακας: %1$s%2$s</string>
     <string name="iptv_sports_ok_live_table">OK · Ζωντανός πίνακας</string>
     <string name="iptv_sports_ok_game_info">OK · Πληροφορίες αγώνα</string>
@@ -839,10 +839,10 @@
     <string name="iptv_sports_pick_game_see_here">Διαλέξτε έναν αγώνα για να τον δείτε εδώ</string>
     <string name="iptv_sports_hold_ok_watch_here">Κρατήστε πατημένο το OK σε έναν αγώνα για να τον δείτε εδώ ενώ περιηγείστε.</string>
     <string name="iptv_sports_no_playlist_watch_here">Δεν υπάρχει λίστα αναπαραγωγής ακόμα: προσθέστε μία στις Ρυθμίσεις › Live TV › Λίστες αναπαραγωγής &amp; Οδηγοί για να παρακολουθείτε αγώνες εδώ</string>
-    <string name="iptv_sports_finished_ok_results">\"Ολοκληρώθηκε  ·  OK: αποτελέσματα, στιγμιότυπα και επαναλήψεις\"</string>
-    <string name="iptv_sports_not_found_ok_page">\"Δεν βρέθηκε ακόμα στα κανάλια σας  ·  OK: σελίδα αγώνα\"</string>
-    <string name="iptv_sports_on_channel_hold_ok">\"Στο %1$s  ·  Κρατήστε πατημένο το OK για να το δείτε εδώ\"</string>
-    <string name="iptv_sports_on_channels_hold_ok">\"Σε %1$d από τα κανάλια σας  ·  Κρατήστε πατημένο το OK για να το δείτε εδώ\"</string>
+    <string name="iptv_sports_finished_ok_results">"Ολοκληρώθηκε  ·  OK: αποτελέσματα, στιγμιότυπα και επαναλήψεις"</string>
+    <string name="iptv_sports_not_found_ok_page">"Δεν βρέθηκε ακόμα στα κανάλια σας  ·  OK: σελίδα αγώνα"</string>
+    <string name="iptv_sports_on_channel_hold_ok">"Στο %1$s  ·  Κρατήστε πατημένο το OK για να το δείτε εδώ"</string>
+    <string name="iptv_sports_on_channels_hold_ok">"Σε %1$d από τα κανάλια σας  ·  Κρατήστε πατημένο το OK για να το δείτε εδώ"</string>
     <string name="iptv_sports_getting_league_table">Φόρτωση του πίνακα %1$s…</string>
     <string name="iptv_sports_not_found_on_channels">Δεν βρέθηκε ακόμα στα κανάλια σας</string>
     <string name="iptv_sports_on_your_channels">ΣΤΑ ΚΑΝΑΛΙΑ ΣΑΣ</string>
@@ -914,8 +914,8 @@
     <string name="iptv_sports_no_matched_channel_notice">Δεν υπάρχει ταιριαστό κανάλι για αυτόν τον αγώνα. Διαλέξτε πρώτα μια μετάδοση στη σελίδα Αθλημάτων.</string>
     <string name="iptv_sports_no_other_streams_notice">Δεν υπάρχουν άλλες ροές για αυτόν τον αγώνα αυτή τη στιγμή.</string>
     <string name="iptv_sports_this_view">αυτή η προβολή</string>
-    <string name="iptv_sports_hold_ok_one_other_stream">\" · Κρατήστε πατημένο το OK: 1 άλλη ροή\"</string>
-    <string name="iptv_sports_hold_ok_other_streams">\" · Κρατήστε πατημένο το OK: %1$d άλλες ροές\"</string>
+    <string name="iptv_sports_hold_ok_one_other_stream">" · Κρατήστε πατημένο το OK: 1 άλλη ροή"</string>
+    <string name="iptv_sports_hold_ok_other_streams">" · Κρατήστε πατημένο το OK: %1$d άλλες ροές"</string>
     <string name="iptv_sports_hint_play_stream_in">OK: αναπαραγωγή αυτής της ροής στο %1$s · Back: επιστροφή στους αγώνες</string>
     <string name="iptv_sports_hint_play_in">OK: αναπαραγωγή στο %1$s%2$s · Πάνω / Κάτω: σειρές Αθλημάτων · Back: κλείσιμο</string>
     <string name="iptv_sports_guess_reason">Μάλλον: %1$s</string>
@@ -933,10 +933,10 @@
     <string name="iptv_sports_network_saved_uses">Αποθηκεύτηκε: το %1$s χρησιμοποιεί το %2$s</string>
     <string name="iptv_sports_network_not_found_choose">Δεν βρέθηκε. OK για επιλογή καναλιού</string>
     <string name="iptv_sports_network_subtitle">Το κανάλι κάθε λίγκας, που βρίσκεται στις λίστες αναπαραγωγής σας με βάση το όνομα.</string>
-    <string name="iptv_sports_network_hint_video">\"OK: αναπαραγωγή εδώ, ξανά OK: πλήρης οθόνη  ·  Κρατήστε πατημένο το OK: άλλα αντίγραφα, επιλογή καναλιού\"</string>
-    <string name="iptv_sports_network_hint_watch">\"OK: παρακολούθηση  ·  Κρατήστε πατημένο το OK: άλλα αντίγραφα, επιλογή καναλιού\"</string>
+    <string name="iptv_sports_network_hint_video">"OK: αναπαραγωγή εδώ, ξανά OK: πλήρης οθόνη  ·  Κρατήστε πατημένο το OK: άλλα αντίγραφα, επιλογή καναλιού"</string>
+    <string name="iptv_sports_network_hint_watch">"OK: παρακολούθηση  ·  Κρατήστε πατημένο το OK: άλλα αντίγραφα, επιλογή καναλιού"</string>
     <string name="iptv_sports_network_plus_more">+%1$d ακόμα</string>
-    <string name="iptv_sports_network_other_copies_of">\"Άλλα αντίγραφα του %1$s\"</string>
+    <string name="iptv_sports_network_other_copies_of">"Άλλα αντίγραφα του %1$s"</string>
     <string name="iptv_sports_network_ok_uses_copy">Το OK χρησιμοποιεί αυτό το αντίγραφο.</string>
     <string name="iptv_sports_network_other_copies">Άλλα αντίγραφα…</string>
     <string name="iptv_sports_network_pick_different_channel">Διαλέξτε άλλο κανάλι…</string>
@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Μόνο ονόματα και σκορ χωρίς εικόνες</string>
     <string name="iptv_sports_jump_cards">Άλμα μεταξύ καρτών</string>
     <string name="iptv_sports_jump_cards_hint">Η επιλογή αλλάζει χωρίς ολίσθηση</string>
+    <string name="iptv_sports_source_filter_all">Όλα</string>
+    <string name="iptv_sports_source_filter_addons">Πρόσθετα</string>
 </resources>

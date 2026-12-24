@@ -86,9 +86,9 @@ internal fun FixMatchDialog(
 
     LaunchedEffect(searchTick, series) {
         val q = query.trim()
-        if (q.isEmpty()) { results = emptyList(); searched = false; return@LaunchedEffect }
+        if (q.isEmpty()) { results = emptyList(); searching = false; searched = false; return@LaunchedEffect }
         searching = true
-        val found = runCatching { search(q, series, yearText.trim().toIntOrNull()) }.getOrDefault(emptyList())
+        val found = com.nuvio.tv.livetv.mui.foundOrNone { search(q, series, yearText.trim().toIntOrNull()) }
         results = found
         searching = false
         searched = true

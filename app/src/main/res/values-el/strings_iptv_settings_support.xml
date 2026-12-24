@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Κλείστε αυτή την αναφορά και χρησιμοποιήστε τον Οδηγό, τα Sports ή το Multiview. Ανοίξτε την ξανά για να δείτε μετρήσεις καρέ και κολλημάτων. Η καταγραφή σταματά όσο η εφαρμογή είναι στο παρασκήνιο.</string>
     <string name="iptv_settings_support_report_send">Αποστολή ολόκληρης της αναφοράς</string>
     <string name="iptv_settings_support_report_no_network">Συνδέστε αυτή την τηλεόραση σε Wi-Fi για να στείλετε την αναφορά από το κινητό σας.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Βάλτε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\\n2. Σαρώστε αυτόν τον κωδικό με την κάμερα του τηλεφώνου σας ή πληκτρολογήστε τη διεύθυνση παρακάτω.\\n3. Πατήστε Αντιγραφή σύντομης αναφοράς (χωράει σε ένα μήνυμα Discord) και μετά επικολλήστε την στο μήνυμά σας.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Βάλτε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\n2. Σαρώστε αυτόν τον κωδικό με την κάμερα του τηλεφώνου σας ή πληκτρολογήστε τη διεύθυνση παρακάτω.\n3. Πατήστε Αντιγραφή σύντομης αναφοράς (χωράει σε ένα μήνυμα Discord) και μετά επικολλήστε την στο μήνυμά σας.</string>
     <string name="iptv_poster_diag_no_addons">Δεν έχουν εγκατασταθεί και ενεργοποιηθεί πρόσθετα, οπότε δεν υπάρχει τίποτα για αναζήτηση.</string>
     <string name="iptv_poster_diag_no_searchable">Κανένα από τα %1$d πρόσθετά σας δεν έχει κατάλογο ταινιών ή σειρών με δυνατότητα αναζήτησης. Οι αφίσες προέρχονται από αναζήτηση πρόσθετων (Cinemeta, TMDB, AIOMetadata και παρόμοια).</string>
     <string name="iptv_poster_diag_searching">Αναζήτηση \"%1$s\" σε %2$d καταλόγους (εμφάνιση έως %3$d ανά τύπο):</string>

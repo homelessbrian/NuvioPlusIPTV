@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Volver a los ajustes de Live TV</string>
     <string name="remote_guide_context">Al usar</string>
     <string name="remote_screen_live_tv">Viendo Live TV</string>
-    <string name="remote_screen_tv_guide">\"Guía de TV\"</string>
+    <string name="remote_screen_tv_guide">"Guía de TV"</string>
     <string name="remote_screen_sports">Deportes</string>
     <string name="remote_screen_multiview">Multiview</string>
     <string name="remote_screen_movie">Viendo una película</string>
@@ -102,7 +102,7 @@
     <string name="remote_button_down">Flecha abajo</string>
     <string name="remote_button_left">Flecha izquierda</string>
     <string name="remote_button_right">Flecha derecha</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">Atrás</string>
     <string name="remote_button_menu">Menú</string>
     <string name="remote_button_info">Información</string>

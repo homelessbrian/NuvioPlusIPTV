@@ -442,6 +442,7 @@ fun OnDemandHomeScreen(
             hint = stringResource(R.string.iptv_od_pin),
             confirmLabel = stringResource(R.string.iptv_od_unlock),
             numeric = true,
+            secret = true,
             onDismiss = { adultPin = false },
             onConfirm = { pin ->
                 if (viewModel.unlockAdult(pin)) {

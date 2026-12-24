@@ -182,12 +182,12 @@
     <string name="iptv_od_move_no_space">पर्याप्त जगह नहीं: इसे %1$s चाहिए लेकिन %2$s में %3$s खाली है।</string>
     <string name="iptv_od_move_too_big_one">\"%1$s\" %2$s के लिए बहुत बड़ा है। यह ड्राइव (FAT32) 4 GB या अधिक की फ़ाइलें नहीं रख सकती।</string>
     <string name="iptv_od_move_too_big_n">इनमें से %1$d, %2$s के लिए बहुत बड़े हैं। यह ड्राइव (FAT32) 4 GB या उससे बड़ी फ़ाइलें नहीं रख सकती।</string>
-    <string name="iptv_od_move_file_missing">\\\"%1$s\\\" के लिए सहेजी गई फ़ाइल नहीं मिल सकती।</string>
+    <string name="iptv_od_move_file_missing">\"%1$s\" के लिए सहेजी गई फ़ाइल नहीं मिल सकती।</string>
     <string name="iptv_od_move_copy_check">\"%1$s\" की कॉपी मूल से मेल नहीं खाई, इसलिए उसे वहीं छोड़ दिया गया जहाँ वह थी।</string>
     <string name="iptv_od_move_failed">ले जाना पूरा नहीं हो सका: %1$s %3$d में से %2$d ले जाए गए।</string>
     <string name="iptv_od_move_stopped_none">ले जाना रुका। कुछ नहीं ले जाया गया।</string>
     <string name="iptv_od_move_stopped">ले जाना रोक दिया। %2$d में से %1$d को %3$s पर ले जाया गया; बाकी जहाँ थे वहीं हैं।</string>
-    <string name="iptv_od_move_done_one">\\\"%1$s\\\" को %2$s पर ले जाया गया।</string>
+    <string name="iptv_od_move_done_one">\"%1$s\" को %2$s पर ले जाया गया।</string>
     <string name="iptv_od_move_done_n">%1$d डाउनलोड %2$s पर ले जाए गए।</string>
     <string name="iptv_od_moving_title">डाउनलोड ले जाए जा रहे हैं</string>
     <string name="iptv_od_moving_stopping">रुक रहा है</string>

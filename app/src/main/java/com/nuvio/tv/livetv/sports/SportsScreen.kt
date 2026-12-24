@@ -2234,7 +2234,7 @@ private fun GamePage(
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
             ) {
                 itemsIndexed(replays, key = { _, m -> m.channel.key }) { i, m ->
-                    ChannelLine(m.channel, m.how.text(), teams = sides.takeIf { it.size == 2 }?.map { bandColor(teamColor(it.team)) }, modifier = when {
+                    ChannelLine(m.channel, m.how.text(), name = replayName(m, settings.hideScores), teams = sides.takeIf { it.size == 2 }?.map { bandColor(teamColor(it.team)) }, modifier = when {
                         i == 0 -> Modifier.focusRequester(firstReplay)
                         m.channel.key == backReplayKey -> Modifier.focusRequester(backReplay)
                         else -> Modifier
@@ -3057,6 +3057,7 @@ internal fun ChannelLine(
     modifier: Modifier = Modifier,
     /** A game's replay or highlight: the two teams' colours, split, beside its name. */
     teams: List<Color>? = null,
+    name: String = channel.name,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -3084,7 +3085,7 @@ internal fun ChannelLine(
             Spacer(Modifier.width(10.dp))
         }
         // Long names scroll on the highlighted line so the whole thing can be read.
-        LiveText(channel.name, color = Color.White, size = 14.sp, weight = FontWeight.SemiBold, marquee = focused, modifier = Modifier.weight(1f))
+        LiveText(name, color = Color.White, size = 14.sp, weight = FontWeight.SemiBold, marquee = focused, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(10.dp))
         LiveText(detail, color = SportsLook.Dim, size = 11.sp)
     }

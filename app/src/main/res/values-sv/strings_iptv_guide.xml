@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Lägg till i favoritgrupper\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Ta bort från favoritgrupper\"</string>
+    <string name="iptv_guide_add_favorite_group">"Lägg till i favoritgrupper"</string>
+    <string name="iptv_guide_remove_favorite_group">"Ta bort från favoritgrupper"</string>
     <string name="iptv_guide_add_to_group_title">Lägg till \"%1$s\" i…</string>
     <string name="iptv_guide_added_to_favorites">Lade till %1$d i Favoriter</string>
     <string name="iptv_guide_all_guides">Alla guider</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Kanalnamn</string>
     <string name="iptv_guide_channel_name_or_id">Kanalnamn eller ID</string>
     <string name="iptv_guide_channel_name_or_number">Kanalnamn eller nummer</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Rensa nyligen sedda</string>
     <string name="iptv_guide_copied_channels_one">Kopierade %1$d kanal till %2$s</string>
     <string name="iptv_guide_copied_channels_other">Kopierade %1$d kanaler till %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logotyp från din telefon</string>
     <string name="iptv_guide_logo_libraries">Logotypbibliotek</string>
     <string name="iptv_guide_logo_phone_prompt">Klistra in logotypens webbadress (en bildlänk som slutar på .png, .jpg, .svg…), och tryck sedan på Skicka till TV.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Sätt telefonen på samma Wi-Fi som den här TV:n.\\n2. Skanna koden med telefonens kamera.\\n3. Klistra in logotypens webbadress och tryck på Skicka till TV.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Sätt telefonen på samma Wi-Fi som den här TV:n.\n2. Skanna koden med telefonens kamera.\n3. Klistra in logotypens webbadress och tryck på Skicka till TV.</string>
     <string name="iptv_guide_logo_sources">Logotypkällor</string>
     <string name="iptv_guide_logo_sources_hint">Var Byt logotyp letar. Stäng av de du inte vill ha i listan.</string>
     <string name="iptv_guide_looking_in_libraries">Letar i logotypbiblioteken och TMDB…</string>

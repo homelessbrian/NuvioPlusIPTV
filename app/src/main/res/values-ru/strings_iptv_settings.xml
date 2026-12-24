@@ -943,4 +943,5 @@
     <string name="iptv_multiview_make_primary">Сделать основным</string>
     <string name="iptv_settings_detailed_guide_rows">Подробные строки</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Показывает матчи над названиями трансляций и номерами каналов. Выделите длинное название, чтобы оно прокручивалось.</string>
+    <string name="iptv_settings_enter_the_address">"Сначала введите адрес."</string>
 </resources>

@@ -41,7 +41,7 @@
     <string name="iptv_manual_recording_name_title">Nome da gravação</string>
     <string name="iptv_manual_recording_repeat_on">Repetir em</string>
     <string name="iptv_manual_recording_ok_ticks_day">OK marca um dia</string>
-    <string name="iptv_manual_recording_done">\"Concluído\"</string>
+    <string name="iptv_manual_recording_done">"Concluído"</string>
     <string name="iptv_manual_recording_new_title">Nova gravação</string>
     <string name="iptv_manual_recording_picker_description">Seus favoritos e canais recentes. Para qualquer outro canal, pressione e segure no guia e escolha Agendar uma gravação.</string>
     <string name="iptv_manual_recording_picker_empty">Ainda não há favoritos ou canais recentes.</string>

@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s nu mai e fixată</string>
     <string name="mui_league_pinned">%1$s fixată</string>
     <string name="mui_league_removed">%1$s eliminată</string>
+    <string name="mui_in_the_bar">În bară</string>
+    <string name="mui_not_in_the_bar">Nu este în bară</string>
+    <string name="mui_no_table_for">Niciun clasament pentru %1$s</string>
+    <string name="mui_next_event">Următorul eveniment</string>
+    <string name="mui_official_trailer">Trailer oficial</string>
+    <string name="mui_all_sport_leagues">Toate ligile: %1$s</string>
+    <string name="mui_top_leagues">Ligi de top</string>
+    <string name="mui_international_cups">Cupe internaționale și continentale</string>
+    <string name="mui_club_cups">Cupe ale cluburilor</string>
+    <string name="mui_national_tournaments">Turnee ale echipelor naționale</string>
+    <string name="mui_top_domestic">Ligi și cupe interne de top</string>
+    <string name="mui_womens_football">Fotbal feminin</string>
+    <string name="mui_show_all_competitions">Arată toate competițiile</string>
+    <string name="mui_hide_all_competitions">Ascunde toate competițiile</string>
+    <string name="mui_mens_competitions">Competiții masculine</string>
+    <string name="mui_womens_competitions">Competiții feminine</string>
+    <string name="mui_all_mens_competitions">Toate competițiile masculine</string>
+    <string name="mui_all_womens_competitions">Toate competițiile feminine</string>
 </resources>

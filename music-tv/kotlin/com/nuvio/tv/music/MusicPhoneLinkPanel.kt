@@ -14,6 +14,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -93,6 +95,9 @@ internal fun MusicPhoneLinkPanel(
         Column(
             Modifier
                 .width(640.dp)
+                // The page underneath is still there: keep the highlight in this panel.
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup()
                 .clip(RoundedCornerShape(22.dp))
                 .background(MusicPalette.surface)
                 .border(1.dp, MusicPalette.border, RoundedCornerShape(22.dp))

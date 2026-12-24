@@ -87,7 +87,10 @@ data class VodEpisode(
     val tech: VodTech? = null,
     val stalkerRef: com.nuvio.stalker.StalkerStreamRef? = null,
     val playlistId: String = ""
-)
+) {
+    /** One row of an episode list. A playlist can give two files the same [id], so it isn't enough alone. */
+    val listKey: String get() = "$season/$episode/$id/$url"
+}
 
 /** What the provider says about a movie or series (for the fallback detail screen). */
 data class VodInfo(
@@ -572,7 +575,7 @@ class OnDemandRepository @Inject constructor(
                 title = r.title, plot = null, image = r.image, url = r.url, playlistId = pl.id
             )
         }
-        return VodInfo(plot = null, cover = item.icon, backdrop = null, genre = null, releaseDate = item.year?.toString(), durationText = null, episodes = episodes)
+        return VodInfo(plot = null, cover = item.icon, backdrop = null, genre = null, releaseDate = item.year?.toString(), durationText = null, episodes = episodes.distinctBy { it.listKey })
     }
 
     private suspend fun ensureCurrentStalker(source: PlaylistSource) {
@@ -638,7 +641,7 @@ class OnDemandRepository @Inject constructor(
         // Nothing at all because the request failed: the saved catalog stays as it is.
         var saved = 0
         if (full.hasNext() || stoppedEarly == null) {
-            saved = db.replace(pl.id, kind, categories, full.asSequence())
+            saved = db.replace(pl.id, kind, categories, full.asSequence()) { stoppedEarly == null }
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
                 "On Demand \"${pl.name}\": ${"%,d".format(saved)} $what, ${categories.size} categories; " +
                     "${"%,d".format(db.lastChanges.first)} new or changed, ${"%,d".format(db.lastChanges.second)} removed"
@@ -676,11 +679,13 @@ class OnDemandRepository @Inject constructor(
         val received = parts.hasNext()
         // Neither way gave a single title: keep the saved catalog.
         if (!received && saved == 0) throw firstProblem
-        val total = if (received) db.replace(pl.id, kind, categories, parts.asSequence()) else 0
+        // A category that didn't answer keeps the titles saved for it.
+        val total = if (received) db.replace(pl.id, kind, categories, parts.asSequence()) { failedCategories == 0 } else 0
         if (total < saved) {
             // Category by category did worse: go back to what the full list gave.
-            val again = streamItems(pl, kind, "$api&action=$listAction", onStop = {}, onItem = {}).iterator()
-            if (again.hasNext()) db.replace(pl.id, kind, categories, again.asSequence())
+            var againStopped = false
+            val again = streamItems(pl, kind, "$api&action=$listAction", onStop = { againStopped = true }, onItem = {}).iterator()
+            if (again.hasNext()) db.replace(pl.id, kind, categories, again.asSequence()) { !againStopped }
             reportStop(pl, kind, saved, firstProblem)
         } else if (failedCategories > 0) {
             lastProblem = text(
@@ -1062,7 +1067,7 @@ class OnDemandRepository @Inject constructor(
             genre = info.optString("genre").takeIf { it.isNotBlank() },
             releaseDate = (info.optString("releasedate").ifBlank { info.optString("releaseDate") }).takeIf { it.isNotBlank() },
             durationText = info.optString("duration").takeIf { it.isNotBlank() },
-            episodes = episodes.sortedWith(compareBy({ it.season }, { it.episode })),
+            episodes = episodes.distinctBy { it.listKey }.sortedWith(compareBy({ it.season }, { it.episode })),
             tech = parseTech(info)
         )
     }
@@ -1173,15 +1178,7 @@ class OnDemandRepository @Inject constructor(
                 picked.forEach { candidates.putIfAbsent(it.uid, it) }
             }
         }
-        // Titles in categories you hid (or that are locked) never show up in Nuvio.
-        val user = prefs.userState.first()
-        val settings = prefs.settings.first()
-        val allowed = candidates.values.filter { item ->
-            val uid = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
-            if (user.hidesVodCategory(uid)) return@filter false
-            val name = runCatching { db.categoryName(item.playlistId, item.kind, item.categoryId) }.getOrNull().orEmpty()
-            !com.nuvio.tv.livetv.parental.ParentalControls.isLocked("vod:$uid", name, settings, user.lockedGroups)
-        }
+        val allowed = shownInNuvio(candidates.values)
         // Best copies first: by the quality in the name here (so a 4K copy isn't cut by the limit),
         // then by what the provider reports about each file below.
         val picked = allowed.sortedByDescending { qualityRank(qualityOf(it.name).orEmpty()) }.take(6)
@@ -1202,6 +1199,18 @@ class OnDemandRepository @Inject constructor(
         out.sortedByDescending { sourceRank(it) }
     }
 
+    /** Titles in categories you hid (or that are locked) never show up in Nuvio. */
+    suspend fun shownInNuvio(items: Collection<VodItem>): List<VodItem> = withContext(Dispatchers.IO) {
+        val user = prefs.userState.first()
+        val settings = prefs.settings.first()
+        items.filter { item ->
+            val uid = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
+            if (user.hidesVodCategory(uid)) return@filter false
+            val name = runCatching { db.categoryName(item.playlistId, item.kind, item.categoryId) }.getOrNull().orEmpty()
+            !com.nuvio.tv.livetv.parental.ParentalControls.isLocked("vod:$uid", name, settings, user.lockedGroups)
+        }
+    }
+
     /** One provider copy for the stream list, or null when it doesn't have that movie or episode. */
     private suspend fun sourceOf(item: VodItem, pl: PlaylistSource, kind: VodKind, season: Int?, episode: Int?): OnDemandSource? {
         val headers = if (pl.effectiveUserAgent.isNotBlank()) mapOf("User-Agent" to pl.effectiveUserAgent) else emptyMap()
@@ -1219,11 +1228,9 @@ class OnDemandRepository @Inject constructor(
         }
         if (season == null || episode == null) return null
         val episodes = runCatching { info(item)?.episodes }.getOrNull().orEmpty()
-        // Exact season and episode; if the provider lists the show as a single season
-        // (common for daily shows), match the episode number alone.
+        // Exact season and episode, else by episode number alone for a flat list (daily shows).
         val ep = episodes.firstOrNull { it.season == season && it.episode == episode }
-            ?: episodes.takeIf { list -> list.map { it.season }.distinct().size == 1 }
-                ?.firstOrNull { it.episode == episode }
+            ?: episodes.takeIf { flatListCovers(it, season) }?.firstOrNull { it.episode == episode }
             ?: return null
         return OnDemandSource(
             "${pl.name} · S${season}E${episode} · ${ep.ext.uppercase()}", episodeUrl(ep) ?: return null, headers,
@@ -1231,6 +1238,17 @@ class OnDemandRepository @Inject constructor(
             episodeTag = "S%02dE%02d".format(season, episode),
             uid = item.uid, season = ep.season, episode = ep.episode, episodeId = ep.id
         )
+    }
+
+    /**
+     * Whether a provider's single-season list can stand for [season]. A list labelled by year can;
+     * one labelled 0 or 1 only when it runs far past a normal season, as a daily show's does, since
+     * a short one is just the first season. A list that's plainly another season can't.
+     */
+    private fun flatListCovers(episodes: List<VodEpisode>, season: Int): Boolean {
+        val only = episodes.map { it.season }.distinct().singleOrNull() ?: return false
+        if (only >= 100) return true
+        return only <= 1 && (season == 1 || episodes.maxOf { it.episode } > LONGEST_USUAL_SEASON)
     }
 
     /** 4 = 4K … 1 = SD, 0 = unknown: the file's own picture size when known, else its name. */
@@ -1304,6 +1322,7 @@ class OnDemandRepository @Inject constructor(
 
         /** Titles read from an M3U playlist's own entries: the movie's link, or the show's key, follows. */
         const val M3U_ID = "m3u:"
+        private const val LONGEST_USUAL_SEASON = 30
         private val M3U_EXT = Regex("""\.([A-Za-z0-9]{2,4})(?:\?.*)?$""")
         private val STREAM_ID = Regex("""/(\d+)\.[A-Za-z0-9]+(?:\?.*)?$""")
         /** "S01E02", "S1 E2", "S01.E02". */

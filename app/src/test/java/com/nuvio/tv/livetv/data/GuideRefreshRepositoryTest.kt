@@ -114,6 +114,58 @@ class GuideRefreshRepositoryTest {
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
+    /** Two guides with every channel: the first one is used, so the second one's listings are only counted. */
+    private suspend fun storeTwoGuides() {
+        val hour = 3_600_000L
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24, epgFutureDays = 4)
+        guides = listOf("first", "second").map { EpgSource(it, it, server.url("/$it.xml").toString()) }
+        serveFirst(shortened = emptySet())
+        bodies["/second.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") { show(it, fixtureNow - 60_000, fixtureNow + 40 * hour, "Second guide") } + "</tv>" }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(mapOf("First guide" to 40), titleCounts())
+        LiveTvLoadReport.lines.value = emptyList()
+    }
+    /** The first guide goes further ahead than the second, except on the [shortened] channels. */
+    private fun serveFirst(shortened: Set<Int>) {
+        bodies["/first.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") {
+            show(it, fixtureNow - 60_000, fixtureNow + (if (it in shortened) 6 else 72) * 3_600_000L, "First guide")
+        } + "</tv>" }
+    }
+    private fun titleCounts() = database.nowNext(fixtureNow).values.groupingBy { it.first().title }.eachCount()
+    private fun reported(text: String) = LiveTvLoadReport.lines.value.count { text in it }
+    private fun guideRows(source: String): Map<String, Long> = database.readableDatabase
+        .rawQuery("SELECT xid, gid FROM guide_ch WHERE src = ? AND state IN (1,2)", arrayOf(source))
+        .use { c -> buildMap { while (c.moveToNext()) put(c.getString(0), c.getLong(1)) } }
+
+    @Test fun aPickThatWasOnlyCountedIsReadWithoutTheRest() = runBlocking {
+        storeTwoGuides()
+        val before = guideRows("second")
+        serveFirst(shortened = setOf(0))
+        update(GuideRefreshRequest(forceIds = setOf("first")))
+        assertEquals(1, reported("Guide recovery: read 1 of 40 channels"))
+        assertEquals(mapOf("First guide" to 39, "Second guide" to 1), titleCounts())
+        val after = guideRows("second")
+        assertEquals(before - "c0", after - "c0")
+        assertNotEquals(before["c0"], after["c0"])
+    }
+
+    @Test fun aFileThatChangedIsReadInFull() = runBlocking {
+        storeTwoGuides()
+        val file = File(RuntimeEnvironment.getApplication().filesDir, "livetv/epg/second.xml")
+        assertTrue(file.isFile)
+        // Saved after each guide is read, so this lands between the first read and the second one.
+        coEvery { prefs.updateEpgSources(any()) } coAnswers {
+            guides = firstArg<(List<EpgSource>) -> List<EpgSource>>().invoke(guides)
+            file.setLastModified(file.lastModified() - 60_000)
+        }
+        serveFirst(shortened = setOf(0))
+        update(GuideRefreshRequest(forceIds = setOf("first")))
+        assertEquals(1, reported("Guide \"second\": read again, 1 channel(s)"))
+        assertEquals(0, reported("Guide recovery: read "))
+        assertEquals(1, reported("Guide \"second\": read and stored in"))
+        assertEquals(mapOf("First guide" to 39, "Second guide" to 1), titleCounts())
+    }
+
     @Suppress("UNCHECKED_CAST") private fun <T> field(name: String): T =
         LiveTvRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as T
 
@@ -174,6 +226,104 @@ class GuideRefreshRepositoryTest {
         assertTrue(repository.guideIsGone("other"))
         assertEquals(40, database.nowNext(fixtureNow).size)
         assertEquals(title, database.nowNext(fixtureNow).getValue(key).first().title)
+    }
+
+    /** A device with memory to spare, whatever the machine running the tests has. */
+    private fun plentyOfMemory() {
+        val manager = RuntimeEnvironment.getApplication().getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        org.robolectric.Shadows.shadowOf(manager).setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply {
+            totalMem = 4L shl 30; availMem = 2L shl 30; threshold = 100L shl 20; lowMemory = false
+        })
+        System.gc()
+    }
+    private fun reported(text: String) = LiveTvLoadReport.lines.value.any { text in it }
+
+    @Test fun anUpdateReadsAGuideWhileStoringItWhenThereIsRoom() = runBlocking {
+        plentyOfMemory()
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("Guide \"Guide\": read while storing"), LiveTvLoadReport.lines.value.joinToString("\n"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
+    }
+
+    @Test fun anUpdateKeepsToOneAtATimeWhileAChannelPlays() = runBlocking {
+        plentyOfMemory()
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
+        bodies["/guide.xml?other"] = { guide() }
+        com.nuvio.tv.livetv.player.LiveWatching.sourceId = "one"
+        try {
+            update(GuideRefreshRequest(forceEpg = true))
+        } finally {
+            com.nuvio.tv.livetv.player.LiveWatching.sourceId = null
+        }
+        assertTrue(reported("Guide \"Guide\": read and stored in turn"))
+        assertFalse(reported("read while storing"))
+        assertFalse(reported("downloading two guides at once"))
+        assertFalse(reported("\": read ahead"))
+        assertTrue(reported("Guide \"Other guide\": not read ahead: something is playing"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    @Test fun twoGuidesAreDownloadedTogetherWhenThereIsRoom() = runBlocking {
+        plentyOfMemory()
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
+        bodies["/guide.xml?other"] = { guide() }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("downloading two guides at once"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    private fun addSecondGuide() {
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
+        bodies["/guide.xml?other"] = { guide() }
+    }
+    private fun aheadFiles() = File(RuntimeEnvironment.getApplication().cacheDir, "guide-ahead").listFiles().orEmpty().toList()
+
+    @Test fun theNextGuideIsReadAheadWhenThereIsRoom() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        val left = File(RuntimeEnvironment.getApplication().cacheDir, "guide-ahead/next-left-by-a-crash")
+        left.parentFile!!.mkdirs(); left.writeText("x")
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("Guide \"Other guide\": read ahead"), LiveTvLoadReport.lines.value.joinToString("\n"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
+        assertNotNull(database.sourceState("other"))
+        assertEquals(emptyList<File>(), aheadFiles())
+    }
+
+    @Test fun nothingIsReadAheadWhenMemoryIsLow() = runBlocking {
+        plentyOfMemory()
+        val manager = RuntimeEnvironment.getApplication().getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        org.robolectric.Shadows.shadowOf(manager).setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply {
+            totalMem = 4L shl 30; availMem = 100L shl 20; threshold = 100L shl 20; lowMemory = true
+        })
+        addSecondGuide()
+        update(GuideRefreshRequest(forceEpg = true))
+        assertFalse(reported("\": read ahead"))
+        assertTrue(reported("Guide \"Other guide\": not read ahead: not enough free memory"))
+        assertTrue(reported("Guide \"Other guide\": read and stored in turn"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    @Test fun aFailureStoringAGuideReadAheadKeepsTheOtherAndLeavesNoFile() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        // Enough shows that storing fails while the file is still coming in, not only at the end.
+        bodies["/guide.xml?other"] = {
+            "<tv>" + named(0..39) + (0..39).joinToString("") { c ->
+                (0..2).joinToString("") { h -> show(c, fixtureNow + h * 3_600_000L, fixtureNow + (h + 1) * 3_600_000L, "Rejected listing") }
+            } + "</tv>"
+        }
+        database.writableDatabase.execSQL("""CREATE TRIGGER reject BEFORE INSERT ON listings
+            WHEN NEW.title = 'Rejected listing' BEGIN SELECT RAISE(ABORT, 'fixture insert failure'); END""")
+        update(GuideRefreshRequest(forceEpg = true))
+        // Once from what was read ahead, then once more from the file itself.
+        assertEquals(2, LiveTvLoadReport.lines.value.count { "Guide \"Other guide\" couldn't be read" in it },
+            LiveTvLoadReport.lines.value.joinToString("\n"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
+        assertEquals(emptyList<File>(), aheadFiles())
     }
 
     private fun matchingPasses() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
@@ -415,6 +565,26 @@ class GuideRefreshRepositoryTest {
         update(GuideRefreshRequest(forceEpg = true))
         assertEquals(41, database.nowNext(fixtureNow).size)
         assertTrue(database.channelRange(copy, fixtureNow, fixtureNow + 1).isNotEmpty())
+    }
+
+    @Test fun aCopySetToAutomaticIsMatchedWhileItsOriginalStaysUnassigned() = runBlocking {
+        update(GuideRefreshRequest(forceEpg = true))
+        val key = repository.channels.value.first().key
+        val copy = ChannelPlacement.keyFor(key, "custom:mine")
+        every { prefs.userState } returns MutableStateFlow(LiveUserState(
+            epgOverrides = mapOf(key to EpgAssignment.None, copy to EpgAssignment.Automatic)))
+        fun check() {
+            val now = database.nowNext(fixtureNow)
+            assertTrue(now[key].isNullOrEmpty())
+            assertEquals(title, now.getValue(copy).first().title)
+        }
+        // Straight after the pick, then again after a full update.
+        LiveTvLoadReport.lines.value = emptyList()
+        repository.applyEpgChanges(mapOf(key to EpgAssignment.None, copy to EpgAssignment.Automatic))
+        withTimeout(10_000) { LiveTvLoadReport.lines.first { lines -> lines.any { "Assign EPG: 2 channel(s) updated" in it } } }
+        check()
+        update(GuideRefreshRequest(forceEpg = true))
+        check()
     }
 
     @Test fun manualUpdateWakesAutomaticCheckWaitingBehindPlayback() = runBlocking {

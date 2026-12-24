@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Lecture en arrière-plan</string>
     <string name="media_music_background_play_hint">La musique continue quand vous revenez à l\'écran d\'accueil.</string>
+    <string name="media_music_while_browsing">Continuer la lecture pendant la navigation</string>
+    <string name="media_browse_hint">La musique se met en pause quand une vidéo démarre. Désactivez pour la mettre en pause en quittant Musique.</string>
+    <string name="media_music_enabled">Musique</string>
+    <string name="media_music_hint">Parcourez les titres, albums et playlists, ou écoutez de la musique depuis une clé USB et vos serveurs.</string>
+    <string name="media_music_loading">Ouverture de Musique…</string>
+    <string name="media_personal_library">Fichiers</string>
 </resources>

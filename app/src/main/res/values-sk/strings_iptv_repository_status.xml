@@ -41,12 +41,12 @@
         <item quantity="other">Pridávanie kanálov z %1$d nových playlistov…</item>
     </plurals>
     <plurals name="iptv_repository_status_expires_days">
-        <item quantity="one">\\\"%1$s\\\" vyprší o %2$d deň</item>
-        <item quantity="few">\\\"%1$s\\\" vyprší o %2$d dni</item>
-        <item quantity="many">\\\"%1$s\\\" vyprší o %2$d dní</item>
-        <item quantity="other">\\\"%1$s\\\" vyprší o %2$d dní</item>
+        <item quantity="one">\"%1$s\" vyprší o %2$d deň</item>
+        <item quantity="few">\"%1$s\" vyprší o %2$d dni</item>
+        <item quantity="many">\"%1$s\" vyprší o %2$d dní</item>
+        <item quantity="other">\"%1$s\" vyprší o %2$d dní</item>
     </plurals>
-    <string name="iptv_repository_status_storage_full_short">\"Nedostatok úložného miesta v tomto zariadení. Predchádzajúci sprievodca sa ponechá.\"</string>
+    <string name="iptv_repository_status_storage_full_short">"Nedostatok úložného miesta v tomto zariadení. Predchádzajúci sprievodca sa ponechá."</string>
     <string name="iptv_repository_default_guide_name">Sprievodca %1$s</string>
     <string name="iptv_repository_default_addon_name">Kanály doplnkov</string>
     <string name="iptv_repository_default_stalker_name">Portál Stalker</string>

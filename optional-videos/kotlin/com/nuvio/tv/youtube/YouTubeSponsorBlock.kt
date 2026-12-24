@@ -81,6 +81,12 @@ class SponsorBlockSession(context: Context, private val videoId: String) {
     /** The parts this video skips (start, end), for the play bar's seek line. Empty until they have loaded. */
     fun shownSegments(): List<Pair<Long, Long>> = segments.map { it.startMs to it.endMs }
 
+    /** The video begins again (Loop): its segments are skipped again too. */
+    fun startOver() {
+        skipped.clear()
+        SponsorBlockUi.clear()
+    }
+
     /**
      * Called as playback moves. If [positionMs] is inside a segment you've chosen to skip, [seek] jumps to its
      * end, or in ask mode a card is shown until you press OK or the segment passes. Each segment is skipped
@@ -108,14 +114,15 @@ class SponsorBlockSession(context: Context, private val videoId: String) {
         skipped += hit.startMs
         if (YouTubeSettings.sponsorNotice(app)) {
             Handler(Looper.getMainLooper()).post {
-                Toast.makeText(app, "Skipped: ${labelOf(hit)}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(app, app.getString(R.string.nutube_skipped, labelOf(hit)), Toast.LENGTH_SHORT).show()
             }
         }
         seek(hit.endMs)
     }
 
-    private fun labelOf(segment: SponsorSegment) =
-        YouTubeSettings.sponsorCategories.firstOrNull { it.first == segment.category }?.second ?: "segment"
+    private fun labelOf(segment: SponsorSegment) = app.getString(
+        YouTubeSettings.sponsorCategories.firstOrNull { it.first == segment.category }?.second ?: R.string.nutube_set_cat_other
+    )
 }
 
 /** What the "ask me first" card is showing, and what pressing OK on it does. */

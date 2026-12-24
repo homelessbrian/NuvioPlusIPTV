@@ -1756,6 +1756,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         // Live TV fork: a fresh open of the app (not a rebuild of the same screen), so "Start in
         // Full Screen" runs again even if Android kept the app running in the background.
         if (freshOpen) com.nuvio.tv.livetv.ui.LiveTvAppOpens.count++
+        if (freshOpen) com.nuvio.tv.livetv.parental.ParentalControls.relockAll()
         // Keep the existing guide preload schedule relative to Home readiness.
         lifecycleScope.launch { runCatching { com.nuvio.tv.livetv.startup.LiveTvPreload.start(this@MainActivity) } }
         // Live TV fork: Home drawn (see AppSettled): Sports' first scores round and the Calendar's

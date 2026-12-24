@@ -35,6 +35,9 @@ enum class Sport(@StringRes val labelRes: Int, val icon: String) {
     val homeFirst: Boolean get() = this == FOOTBALL || this == RUGBY || this == CRICKET || this == AUSSIE_RULES || this == HANDBALL
 }
 
+/** The score after a goal or play, its two sides in the order the teams are shown ([Sport.homeFirst]). */
+internal fun Sport?.scoreText(away: String, home: String): String = if (this?.homeFirst == true) "$home–$away" else "$away–$home"
+
 /** How a league's events look: two teams, or one event with many competitors (a race, a fight card). */
 enum class LeagueKind { TEAMS, EVENT }
 

@@ -8,6 +8,7 @@
 package com.nuvio.tv.music
 
 import com.music.bitchord.data.model.Song
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -20,7 +21,14 @@ internal class MusicVideoLookup(private val scope: CoroutineScope) {
     fun select(song: Song, resolve: suspend (Song) -> Song?, show: (Song) -> Unit) {
         cancel()
         pending = scope.launch {
-            val video = if (song.isVideo) song else resolve(song) ?: song
+            val found = try {
+                if (song.isVideo) song else resolve(song)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null // A failed lookup plays the track itself, like a track without a video.
+            }
+            val video = found ?: song
             ensureActive()
             show(video)
         }

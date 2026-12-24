@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Nome da nova pasta</string>
     <string name="iptv_network_find_new_folder_in">É criada dentro de %1$s.</string>
     <string name="iptv_network_find_create">Criar</string>
-    <string name="iptv_network_find_bad_folder_name">Escreva um nome de pasta sem \\ / : * ? " &lt; &gt; ou |</string>
+    <string name="iptv_network_find_bad_folder_name">Escreva um nome de pasta sem \\ / : * ? \" &lt; &gt; ou |</string>
     <string name="iptv_network_find_loading_folders">A carregar pastas…</string>
     <string name="iptv_network_home_address">Endereço de casa</string>
     <string name="iptv_network_away_address">Endereço fora de casa (opcional)</string>

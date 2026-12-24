@@ -7,6 +7,7 @@
 package com.nuvio.tv.youtube
 
 import com.nuvio.tv.livetv.mui.muiBackRow
+import com.nuvio.tv.livetv.mui.muiRememberFocus
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.LocalMuiK
 import com.nuvio.tv.livetv.mui.LocalMuiScaled
@@ -77,6 +78,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -160,6 +162,8 @@ import com.nuvio.tv.livetv.ui.LoadReportDialog
 import java.util.Date
 import kotlin.math.abs
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import coil3.compose.AsyncImage
 import com.nuvio.tv.core.qr.QrCodeGenerator
@@ -192,7 +196,9 @@ fun YouTubeScreen(
     onPlay: (YtPlayable) -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: YouTubeViewModel,
-    accountViewModel: YouTubeAccountViewModel
+    accountViewModel: YouTubeAccountViewModel,
+    /** The settings panel is open over this page. */
+    settingsOpen: Boolean = false
 ) {
     val state by viewModel.state.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -202,14 +208,16 @@ fun YouTubeScreen(
     // reload a stale feed when the app comes back instead of showing the same rows forever.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
+        // A new observer is told about the resume that already happened. That isn't the app coming back: it's this
+        // page returning after a video, which keeps the feed and your place in it.
+        var watching = false
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshIfStale()
+            if (event == Lifecycle.Event.ON_RESUME && watching) viewModel.refreshIfStale()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
+        watching = true
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    // Coming back to NuTube from another tab should refresh it too, if it has gone stale.
-    LaunchedEffect(Unit) { viewModel.refreshIfStale() }
 
     var query by remember { mutableStateOf("") }
     // NuTube sits slightly smaller than the rest of the app, so a 1080p TV shows more cards
@@ -221,9 +229,8 @@ fun YouTubeScreen(
         Density(baseDensity.density * YouTubeContentScale * sizeFactor, baseDensity.fontScale)
     }
 
-    // Signing in happens on this page: the code shows here and the tab reloads when it's approved.
+    // Signing in happens on this page: the code shows here.
     val account by accountViewModel.state.collectAsState()
-    var signInStarted by remember { mutableStateOf(false) }
     var showAccounts by remember { mutableStateOf(false) }
     var suggestionsOpen by remember { mutableStateOf(false) }
     val suggestions by viewModel.suggestions.collectAsState()
@@ -276,31 +283,30 @@ fun YouTubeScreen(
         }
     }
 
-    // The tabs you've left on in Settings. Read each time you come to the page.
+    // The tabs you've left on in Settings. Read each time you come to the page, or close its settings panel.
     val appContext = androidx.compose.ui.platform.LocalContext.current
     // The centred logo needs room either side of it; on a narrower TV the account chip steps
     // aside while the search box is open instead of colliding with the title.
     val compactHeader = appContext.resources.configuration.screenWidthDp < 1100
-    val tabs = remember { YouTubeSettings.visibleTabs(appContext) }
+    val tabs = remember(settingsOpen) { YouTubeSettings.visibleTabs(appContext) }
     var pinnedPlaylists by remember { mutableStateOf(YouTubeSettings.pinnedPlaylists(appContext)) }
     // Pinning or unpinning happens in the card menu; refresh the row when that closes.
     LaunchedEffect(cardMenu) {
         if (cardMenu == null) pinnedPlaylists = YouTubeSettings.pinnedPlaylists(appContext)
     }
+    // The pinned playlists sit between the top bar and the cards, so Up and Down stop there on the way.
+    val pinnedFocus = remember { FocusRequester() }
+    val firstPinnedFocus = remember { FocusRequester() }
+    val pinnedShown = pinnedPlaylists.isNotEmpty() && state.subTitle == null
     LaunchedEffect(tabs) {
         // A tab you've since turned off can't stay open.
         if (state.tab !in tabs) viewModel.selectTab(tabs.first())
     }
     LaunchedEffect(Unit) { accountViewModel.refresh() }
-    LaunchedEffect(account.signedIn) {
-        if (signInStarted && account.signedIn) {
-            signInStarted = false
-            viewModel.selectTab(state.tab)
-        }
-    }
-    // The page can open before the account is known; once it turns out you're signed in, load your feed.
-    LaunchedEffect(account.checked, account.signedIn) {
-        if (account.checked && account.signedIn && !state.signedIn) viewModel.selectTab(state.tab)
+    // Signing in, adding or switching an account, and signing out (here or in the settings panel) load that account's feed.
+    val accountInUse = if (account.signedIn) account.accounts.firstOrNull { it.selected }?.id ?: 0 else null
+    LaunchedEffect(account.checked, accountInUse) {
+        if (account.checked) viewModel.useAccount(accountInUse)
     }
     // A sign-in that YouTube's account list didn't answer keeps the token but not the name yet.
     var nameRefreshTried by remember { mutableStateOf(false) }
@@ -401,9 +407,11 @@ fun YouTubeScreen(
                 // and the clock on the right. Drawn at the new look's scale, so it matches those pages.
                 NuTubeMuiScale {
                     val downToFeed = Modifier
-                        .focusProperties { if (tabsDownFocus != null) down = tabsDownFocus }
+                        .focusProperties {
+                            if (pinnedShown) down = pinnedFocus else if (tabsDownFocus != null) down = tabsDownFocus
+                        }
                         .onPreviewKeyEvent { event ->
-                            if (tabsDownFocus != null && event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                            if (!pinnedShown && tabsDownFocus != null && event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
                                 focusFeedFromTabs(); true
                             } else false
                         }
@@ -641,10 +649,7 @@ fun YouTubeScreen(
                             selected = account.signedIn, modifier = downToFeed,
                         ) {
                             if (account.signedIn) showAccounts = !showAccounts
-                            else {
-                                signInStarted = true
-                                accountViewModel.startSignIn()
-                            }
+                            else accountViewModel.startSignIn()
                         }
                         MuiTopRound(Icons.Default.Settings, stringResource(R.string.nutube_settings_title), modifier = downToFeed) {
                             collapseSearch()
@@ -659,19 +664,20 @@ fun YouTubeScreen(
         }
 
         // Playlists pinned from their card menu, so they're one press away from the top of the page.
-        if (pinnedPlaylists.isNotEmpty() && state.subTitle == null) {
+        if (pinnedShown) {
             LazyRow(
-                Modifier.padding(bottom = 10.dp),
+                Modifier.padding(bottom = 10.dp).focusRequester(pinnedFocus).muiRememberFocus(firstPinnedFocus),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 item {
                     Text(stringResource(R.string.nutube_pinned), color = Color.Gray, fontSize = 14.sp)
                 }
-                items(pinnedPlaylists) { (id, title) ->
+                itemsIndexed(pinnedPlaylists) { index, (id, title) ->
                     TabChip(
                         title,
                         selected = false,
+                        focusRequester = if (index == 0) firstPinnedFocus else null,
                         upFocusRequester = if (!headerHidden) selectedTabFocus else null,
                         downFocusRequester = tabsDownFocus,
                         onDownKey = focusFeedFromTabs
@@ -747,32 +753,25 @@ fun YouTubeScreen(
                 collapseSearch()
                 onPlay(playable)
             },
-            onSignIn = {
-                signInStarted = true
-                accountViewModel.startSignIn()
-            },
-            onCancelSignIn = {
-                signInStarted = false
-                accountViewModel.cancelSignIn()
-            },
+            onSignIn = { accountViewModel.startSignIn() },
+            onCancelSignIn = { accountViewModel.cancelSignIn() },
             showAccounts = showAccounts,
             onSelectAccount = { id ->
                 showAccounts = false
-                accountViewModel.selectAccount(id) { viewModel.selectTab(state.tab) }
+                accountViewModel.selectAccount(id)
             },
             onAddAccount = {
                 showAccounts = false
-                signInStarted = true
                 accountViewModel.startSignIn()
             },
             onSignOut = {
                 showAccounts = false
-                accountViewModel.signOut { viewModel.selectTab(state.tab) }
+                accountViewModel.signOut()
             },
             // Up from the first row should land on the tab that's actually selected, not
             // whichever tab happens to sit under the card by geometry. A channel or playlist
-            // has no selected tab, so there is nothing to point at then.
-            tabsFocus = if (!headerHidden && state.subTitle == null) selectedTabFocus else null,
+            // has no selected tab, so there is nothing to point at then. Pinned playlists come first.
+            tabsFocus = if (pinnedShown) pinnedFocus else if (!headerHidden && state.subTitle == null) selectedTabFocus else null,
             firstCardFocus = firstCardFocus,
             feedScrollToTopTick = feedScrollToTopTick,
             // The top bar stays put while scrolling, like the other new-look pages.
@@ -914,7 +913,7 @@ private fun Content(
             // Take the remote back to the content once it loads, rather than leaving it on the
             // header after the button disappears.
             needsInitialFocus = true
-            viewModel.selectTab(state.tab)
+            viewModel.retry()
         }
 
         state.isEmpty && !state.signedIn && state.tab == YtTab.HOME && state.subTitle == null -> Message(
@@ -932,7 +931,7 @@ private fun Content(
             upFocusRequester = tabsFocus
         ) {
             needsInitialFocus = true
-            viewModel.selectTab(state.tab)
+            viewModel.retry()
         }
 
         state.rows.isNotEmpty() -> {
@@ -1045,10 +1044,7 @@ private fun Content(
             }
             // Keep loading as you near the end, like an endless feed.
             LaunchedEffect(gridState, state.canLoadMore, state.moreFailed) {
-                snapshotFlow {
-                    val info = gridState.layoutInfo
-                    (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 8
-                }.collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
+                gridState.nearEnd(8).collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
             }
             LaunchedEffect(gridState) {
                 snapshotFlow {
@@ -1065,17 +1061,26 @@ private fun Content(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                gridItemsIndexed(state.grid) { index, v ->
+                    ItemCard(v, viewModel, Modifier, requestInitialFocus = canRequestInitialFocus && index == targetGridIndex, upFocusRequester = if (index < gridColumnCount) tabsFocus else null, externalFocusRequester = if (index == firstGridCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, state.grid, onPlay) }
+                }
                 if (state.moreFailed) item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(stringResource(R.string.action_retry), color = Mui.accent,
                         modifier = Modifier.clickable { viewModel.loadMore() }.padding(12.dp))
-                }
-                gridItemsIndexed(state.grid) { index, v ->
-                    ItemCard(v, viewModel, Modifier, requestInitialFocus = canRequestInitialFocus && index == targetGridIndex, upFocusRequester = if (index < gridColumnCount) tabsFocus else null, externalFocusRequester = if (index == firstGridCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, state.grid, onPlay) }
                 }
             }
         }
     }
 }
+
+/**
+ * Whether one of the last [margin] items is showing. Said again whenever the list gets longer: when your filters hide
+ * most of a page, the end can still be on screen after more has loaded.
+ */
+private fun LazyGridState.nearEnd(margin: Int): Flow<Boolean> = snapshotFlow {
+    val info = layoutInfo
+    info.totalItemsCount to ((info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - margin)
+}.map { it.second }
 
 // A row sliding into view can otherwise land on the partly visible card at its far edge.
 // Remember only an index so scrolling a row off screen need not keep its cards alive.
@@ -1143,7 +1148,8 @@ private fun SubscriptionsSplit(
         }
     }
     val azStart = 1 + subs.topChannels.size
-    var pickedKey by rememberSaveable { mutableStateOf(SUBS_ALL) }
+    // Kept by the view model, since this page goes away while a video plays.
+    var pickedKey by remember { mutableStateOf(viewModel.subscriptionsPick ?: SUBS_ALL) }
     val pickedIndex = entries.indexOfFirst { it.key == pickedKey }.takeIf { it >= 0 } ?: 0
     val picked = entries[pickedIndex]
     val pickedChannel = picked.channel
@@ -1159,6 +1165,7 @@ private fun SubscriptionsSplit(
     val scope = rememberCoroutineScope()
     fun pick(entry: SubsEntry) {
         pickedKey = entry.key
+        viewModel.subscriptionsPick = entry.key
         entry.channel?.let { viewModel.previewChannel(it) }
         focusRowsWhenReady = true
     }
@@ -1411,10 +1418,7 @@ private fun SubsAllFeed(
 ) {
     val gridState = rememberLazyGridState()
     LaunchedEffect(gridState, state.canLoadMore, state.moreFailed) {
-        snapshotFlow {
-            val info = gridState.layoutInfo
-            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 8
-        }.collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
+        gridState.nearEnd(8).collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
     }
     val restoredGrid = restoreId?.let { id -> state.grid.indexOfFirst { it.videoId == id } } ?: -1
     val headerCount = (if (subs.relevant.isNotEmpty()) 2 else 0) + (if (subs.shorts.isNotEmpty()) 2 else 0) + 1
@@ -1482,12 +1486,12 @@ private fun SubsChannelFeed(
     val videos = remember(items) { items.filterNot { it.isShorts } }
     val shorts = remember(items) { items.filter { it.isShorts } }
     val gridState = rememberLazyGridState()
-    LaunchedEffect(channel.channelKey()) { gridState.scrollToItem(0) }
+    LaunchedEffect(channel.channelKey()) {
+        // Back from one of these videos: start where it is, so it can take the highlight.
+        gridState.scrollToItem(restoreId?.let { subsChannelFeedIndex(it, videos, shorts, cols) } ?: 0)
+    }
     LaunchedEffect(gridState, preview.canLoadMore, preview.key, preview.moreFailed) {
-        snapshotFlow {
-            val info = gridState.layoutInfo
-            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 6
-        }.collect { nearEnd -> if (nearEnd && !preview.moreFailed) viewModel.previewMore() }
+        gridState.nearEnd(6).collect { nearEnd -> if (nearEnd && !preview.moreFailed) viewModel.previewMore() }
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1552,10 +1556,24 @@ private fun SubsChannelFeed(
     }
 }
 
+/** Where the video [id] is in a channel's list: a heading, the first row, the Shorts (a heading and a row), then the rest. */
+internal fun subsChannelFeedIndex(id: String, videos: List<YtItem>, shorts: List<YtItem>, cols: Int): Int? {
+    val firstRow = minOf(cols, videos.size)
+    val heading = if (videos.isEmpty()) 0 else 1
+    val at = videos.indexOfFirst { it.videoId == id }
+    return when {
+        at >= firstRow -> heading + at + if (shorts.isEmpty()) 0 else 2
+        at >= 0 -> heading + at
+        shorts.any { it.videoId == id } -> heading + firstRow + 1
+        else -> null
+    }
+}
+
 /** The channel heading's Subscribed / Subscribe button. Everyone in this list starts subscribed. */
 @Composable
 private fun SubsSubscribeButton(channelId: String, viewModel: YouTubeViewModel) {
-    var subscribed by remember(channelId) { mutableStateOf(true) }
+    val unsubscribed by viewModel.unsubscribed.collectAsState()
+    val subscribed = channelId !in unsubscribed
     var busy by remember(channelId) { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(20.dp)
@@ -1569,11 +1587,7 @@ private fun SubsSubscribeButton(channelId: String, viewModel: YouTubeViewModel) 
             .clickable(interactionSource = null, indication = null) {
                 if (busy) return@clickable
                 busy = true
-                val next = !subscribed
-                viewModel.setSubscribed(channelId, next) { ok ->
-                    busy = false
-                    if (ok) subscribed = next
-                }
+                viewModel.setSubscribed(channelId, !subscribed) { busy = false }
             }
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center
@@ -1733,12 +1747,13 @@ private fun TabChip(
     var focused by remember { mutableStateOf(false) }
     Text(
         label,
-        color = Color.White,
+        // The accent is nearly white on the white theme, so text on it uses the colour made for it.
+        color = if (selected && !focused) Mui.onAccent else Mui.Text,
         fontSize = 16.sp,
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(if (selected) Mui.accent else CardBg)
+            .background(if (!selected) CardBg else if (focused) Mui.Focus else Mui.accent)
             .border(2.dp, if (focused) Mui.accent else Color.Transparent, RoundedCornerShape(20.dp))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties {
@@ -1878,7 +1893,7 @@ private fun YouTubeItemMenuDialog(
     val firstRow = remember { FocusRequester() }
     val nameFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(menuKey, creatingPlaylist) {
+    LaunchedEffect(menuKey, creatingPlaylist, confirmingDelete) {
         kotlinx.coroutines.yield()
         if (creatingPlaylist) {
             runCatching { nameFocus.requestFocus() }
@@ -2093,6 +2108,20 @@ private fun youtubeInfoSegments(meta: String): List<String> =
 private fun youtubeInfoKey(value: String): String =
     value.lowercase().filter { it.isLetterOrDigit() }
 
+/**
+ * The channel in a card's channel line, for telling channels apart by name. Some feeds add the handle, views and time
+ * to that line; those are left out. Empty when there is no name.
+ */
+internal fun youtubeChannelKey(author: String?): String {
+    val parts = youtubeInfoSegments(author.orEmpty()).filterNot { it.startsWith("@") }
+    val name = parts.take(1) + parts.drop(1).takeWhile { !looksLikeYouTubeCount(it) && !looksLikeYouTubeTime(it) }
+    return youtubeInfoKey(name.joinToString(""))
+}
+
+/** Whether a card is from a hidden channel: by its channel id, or by the channel's name when the card has no id. */
+internal fun fromHiddenChannel(channelId: String?, author: String?, ids: Set<String>, names: Set<String>): Boolean =
+    if (channelId != null) channelId in ids else names.isNotEmpty() && youtubeChannelKey(author) in names
+
 /** A views line rather than a channel name. */
 private fun looksLikeYouTubeCount(value: String): Boolean =
     value.any { it.isDigit() } && (
@@ -2285,7 +2314,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                 }
             }
             val badge = when {
-                item.isLive -> "LIVE"
+                item.isLive -> stringResource(R.string.nutube_live_badge)
                 item.kind == YtKind.CHANNEL -> stringResource(R.string.nutube_channel_tag)
                 item.kind == YtKind.PLAYLIST -> stringResource(R.string.nutube_playlist_tag)
                 else -> item.badge

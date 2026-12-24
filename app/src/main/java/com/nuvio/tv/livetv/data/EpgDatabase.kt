@@ -952,8 +952,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      */
     class SourceState(val stamp: String, val made: Long, val meta: Map<String, StagedMeta>, val listed: Int)
 
-    /** One guide file being read in: [add] each guide channel's shows, then [finish] (or [abort]). */
-    inner class SourceWriter internal constructor(private val src: String) {
+    /**
+     * One guide file being read in: [add] each guide channel's shows, then [finish] (or [abort]).
+     * [only]: see [startSource].
+     */
+    inner class SourceWriter internal constructor(private val src: String, private val only: Set<String>? = null) {
         private val db = writableDatabase
         private var fullStatement: android.database.sqlite.SQLiteStatement? = null
         private var tailStatement: android.database.sqlite.SQLiteStatement? = null
@@ -975,7 +978,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         init {
             // A read that never finished (the app was closed part-way): what it left goes first.
             markUnfinishedDead(db, src)
-            purgeDead()
+            // A few channels more take little room: what's waiting to be deleted can wait on.
+            if (only == null) purgeDead()
             db.beginTransaction()
         }
 
@@ -1042,7 +1046,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         fun found(xid: String): Long = meta[xid]?.get(0) ?: 0L
 
         fun add(xid: String, programs: List<EpgProgram>, isPlaceholder: (String) -> Boolean, keepRows: Boolean = true) {
-            if (programs.isEmpty()) return
+            if (programs.isEmpty() || (only != null && xid !in only)) return
             check(open) { "Guide source is closed" }
             if (keepRows && meta[xid]?.let { it[0] > 0 } == true) repeated += xid
             val gid = gidFor(xid)
@@ -1076,7 +1080,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
          * read was meant to keep, with or without listings in the hours kept (so next time it's
          * clear they were looked for). [listed]: see [SourceState]. [extraIds]: channel ids its
          * shows mention that aren't in its channel list. Returns what was read for each guide
-         * channel.
+         * channel. With [only], the stamp and the channel lists given here aren't used.
          */
         fun finish(
             stamp: String,
@@ -1109,7 +1113,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 // the new ones (or at nothing, when the file no longer has that guide channel).
                 val old = ArrayList<Pair<Long, String>>()
                 db.rawQuery("SELECT gid, xid FROM guide_ch WHERE src = ? AND state IN ($LIVE, $EMPTIED)", arrayOf(src)).use { c ->
-                    while (c.moveToNext()) old += c.getLong(0) to c.getString(1)
+                    while (c.moveToNext()) if (only == null || c.getString(1) in only) old += c.getLong(0) to c.getString(1)
                 }
                 // Shows that already aired and the new file no longer has (many guides start at
                 // "now", or put "No information" over yesterday): kept, so the guide and catch-up
@@ -1124,29 +1128,15 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     else { drop.clearBindings(); drop.bindLong(1, oldGid); drop.executeUpdateDelete() }
                 }
                 move.close(); drop.close()
-                db.execSQL("UPDATE guide_ch SET state = $DEAD WHERE src = ? AND state IN ($LIVE, $EMPTIED)", arrayOf<Any>(src))
+                if (only == null) db.execSQL("UPDATE guide_ch SET state = $DEAD WHERE src = ? AND state IN ($LIVE, $EMPTIED)", arrayOf<Any>(src))
+                else old.chunked(500).forEach { part ->
+                    db.execSQL("UPDATE guide_ch SET state = $DEAD WHERE gid IN (${part.joinToString(",") { it.first.toString() }})")
+                }
                 db.execSQL("UPDATE guide_ch SET state = $LIVE WHERE src = ? AND state = $PENDING", arrayOf<Any>(src))
                 countedOnly.forEach { xid ->
                     db.execSQL("UPDATE guide_ch SET state = $EMPTIED WHERE gid = ?", arrayOf<Any>(gids.getValue(xid)))
                 }
-                db.delete("guide_src_channels", "src = ?", arrayOf(src))
-                val ch = db.compileStatement("INSERT INTO guide_src_channels (src, xid, names, icon) VALUES (?,?,?,?)")
-                channels.forEach { (id, names, icon) ->
-                    ch.clearBindings()
-                    ch.bindString(1, src); ch.bindString(2, id)
-                    if (names.isEmpty()) ch.bindNull(3) else ch.bindString(3, names.joinToString("\u001F"))
-                    icon?.let { ch.bindString(4, it) } ?: ch.bindNull(4)
-                    ch.executeInsert()
-                }
-                ch.close()
-                if (extraIds.isNotEmpty()) {
-                    val ex = db.compileStatement("INSERT INTO guide_src_channels (src, xid, extra) VALUES (?,?,1)")
-                    extraIds.forEach { id -> ex.clearBindings(); ex.bindString(1, src); ex.bindString(2, id); ex.executeInsert() }
-                    ex.close()
-                }
-                db.insertWithOnConflict("guide_src", null, ContentValues().apply {
-                    put("src", src); put("stamp", stamp); put("made", System.currentTimeMillis()); put("listed", listed)
-                }, SQLiteDatabase.CONFLICT_REPLACE)
+                if (only == null) saveSourceInfo(stamp, channels, listed, extraIds)
                 putRevision(db, listOfNotNull(previousStarts, linkedSourceStarts(db, src)))
                 db.setTransactionSuccessful()
                 ok = true
@@ -1157,12 +1147,34 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             // Only once the save really went through (it can still fail here when storage is full).
             stored = ok
             closeStatements()
-            // The listings this file had before, a batch at a time.
-            runCatching { purgeDead() }
+            // The listings this file had before are left for [clearUpSoon], or for the next guide
+            // read: the new guide doesn't have to wait for them to be deleted.
             return gids.keys.associateWith { xid ->
                 val m = meta[xid]
                 StagedMeta(m?.get(0)?.toInt() ?: 0, m?.get(1) ?: 0L, m?.get(2)?.toInt() ?: 0, hasRows = xid !in countedOnly)
             }
+        }
+
+        /** The file's stamp and channel list, for [finish]. */
+        private fun saveSourceInfo(stamp: String, channels: List<Triple<String, List<String>, String?>>, listed: Int, extraIds: Collection<String>) {
+            db.delete("guide_src_channels", "src = ?", arrayOf(src))
+            val ch = db.compileStatement("INSERT INTO guide_src_channels (src, xid, names, icon) VALUES (?,?,?,?)")
+            channels.forEach { (id, names, icon) ->
+                ch.clearBindings()
+                ch.bindString(1, src); ch.bindString(2, id)
+                if (names.isEmpty()) ch.bindNull(3) else ch.bindString(3, names.joinToString("\u001F"))
+                icon?.let { ch.bindString(4, it) } ?: ch.bindNull(4)
+                ch.executeInsert()
+            }
+            ch.close()
+            if (extraIds.isNotEmpty()) {
+                val ex = db.compileStatement("INSERT INTO guide_src_channels (src, xid, extra) VALUES (?,?,1)")
+                extraIds.forEach { id -> ex.clearBindings(); ex.bindString(1, src); ex.bindString(2, id); ex.executeInsert() }
+                ex.close()
+            }
+            db.insertWithOnConflict("guide_src", null, ContentValues().apply {
+                put("src", src); put("stamp", stamp); put("made", System.currentTimeMillis()); put("listed", listed)
+            }, SQLiteDatabase.CONFLICT_REPLACE)
         }
 
         /**
@@ -1286,7 +1298,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
     }
 
-    fun startSource(src: String): SourceWriter = SourceWriter(src)
+    /**
+     * [only]: store just these guide channels, from the same file [src] was last read from. The
+     * rest of what's stored from it (other guide channels, its stamp, its channel list) stays.
+     */
+    fun startSource(src: String, only: Set<String>? = null): SourceWriter = SourceWriter(src, only)
 
     /** Guide channel rows a read of [src] wrote but never finished: marked for deleting. */
     private fun markUnfinishedDead(db: SQLiteDatabase, src: String) {
@@ -1752,6 +1768,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             }
         }.onFailure { clearUpQueued.set(false) }
     }
+
+    /** A guide update is over: what its last read replaced is deleted in the background. */
+    fun clearUpSoon() = clearUpLater()
+
+    /** The clear-up [clearUpSoon] leaves for later, done now. For tests. */
+    internal fun clearUpNow() = purgeDead()
 
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking

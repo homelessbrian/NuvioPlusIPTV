@@ -91,6 +91,14 @@ internal fun isRecording(ev: SportsEvent): Boolean {
     return remember(list, ev.id, ev.startMs) { SportsRecordings.forEvent(ev, list) != null }
 }
 
+/** The channels offered for a recording: the best six, always with the one [picked], also when others found since rank higher. */
+internal fun recordChoices(matches: List<ChannelMatch>, picked: ChannelMatch?): List<ChannelMatch> {
+    val top = matches.take(6)
+    val key = picked?.channel?.key ?: return top
+    if (top.any { it.channel.key == key }) return top
+    return top.take(5) + (matches.firstOrNull { it.channel.key == key } ?: picked)
+}
+
 /** Record this game: which channel, and for how long. */
 @Composable
 internal fun RecordDialog(
@@ -102,8 +110,10 @@ internal fun RecordDialog(
     onRecord: (ChannelMatch, Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val channels = remember(matches) { matches.take(6) }
-    var pick by remember(ev.id) { mutableIntStateOf(0) }
+    // The channel itself, not its place in the list: a better one found meanwhile moves the places.
+    var picked by remember(ev.id) { mutableStateOf(matches.firstOrNull()) }
+    val channels = remember(matches, picked) { recordChoices(matches, picked) }
+    val pick = channels.indexOfFirst { it.channel.key == picked?.channel?.key }.coerceAtLeast(0)
     var minutes by remember(ev.id) { mutableIntStateOf(SportsRecordings.defaultLength(ev)) }
     val first = remember { FocusRequester() }
     val (preMin, postMin) = padding
@@ -123,7 +133,7 @@ internal fun RecordDialog(
                     (if (i == pick) "✓  " else "     ") + m.channel.name,
                     if (i == 0) Modifier.focusRequester(first) else Modifier,
                     detail = listOfNotNull(src, if (m.sure) stringResource(R.string.iptv_sports_showing_it) else stringResource(R.string.iptv_sports_maybe_badge)).joinToString(" · ")
-                ) { pick = i }
+                ) { picked = m }
             }
         }
         Spacer(Modifier.height(10.dp))

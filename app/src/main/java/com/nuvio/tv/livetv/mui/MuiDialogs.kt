@@ -184,6 +184,8 @@ internal fun MuiPinDialog(
                 // The digits are never drawn: the dots below stand for them.
                 textStyle = TextStyle(color = Color.Transparent, fontSize = 1.sp),
                 cursorBrush = SolidColor(Color.Transparent),
+                // Marks the field as a password, so screen readers don't speak the digits either.
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { onDone(pin) }),
                 modifier = Modifier.fillMaxWidth().focusRequester(field),

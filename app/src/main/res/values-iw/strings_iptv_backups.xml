@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">הקלטת סדרה</string>
     <string name="livetv_backups_watching">בצפייה</string>
     <string name="livetv_backups_now">עכשיו: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">מעבר לעותק הזה</string>
     <string name="livetv_backups_this_show">התוכנית הזו</string>
     <string name="livetv_backups_record_new_episodes">הקלטת פרקים חדשים בלבד</string>

@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">تم إلغاء تثبيت %1$s</string>
     <string name="mui_league_pinned">تم تثبيت %1$s</string>
     <string name="mui_league_removed">تمت إزالة %1$s</string>
+    <string name="mui_in_the_bar">في الشريط</string>
+    <string name="mui_not_in_the_bar">ليست في الشريط</string>
+    <string name="mui_no_table_for">لا يوجد جدول لـ %1$s</string>
+    <string name="mui_next_event">الحدث التالي</string>
+    <string name="mui_official_trailer">الإعلان الرسمي</string>
+    <string name="mui_all_sport_leagues">كل الدوريات: %1$s</string>
+    <string name="mui_top_leagues">أبرز الدوريات</string>
+    <string name="mui_international_cups">الكؤوس الدولية والقارية</string>
+    <string name="mui_club_cups">كؤوس الأندية</string>
+    <string name="mui_national_tournaments">بطولات المنتخبات</string>
+    <string name="mui_top_domestic">أبرز الدوريات والكؤوس المحلية</string>
+    <string name="mui_womens_football">كرة القدم النسائية</string>
+    <string name="mui_show_all_competitions">عرض كل المسابقات</string>
+    <string name="mui_hide_all_competitions">إخفاء كل المسابقات</string>
+    <string name="mui_mens_competitions">مسابقات الرجال</string>
+    <string name="mui_womens_competitions">مسابقات السيدات</string>
+    <string name="mui_all_mens_competitions">كل مسابقات الرجال</string>
+    <string name="mui_all_womens_competitions">كل مسابقات السيدات</string>
 </resources>

@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s dilepas</string>
     <string name="mui_league_pinned">%1$s disematkan</string>
     <string name="mui_league_removed">%1$s dihapus</string>
+    <string name="mui_in_the_bar">Ada di bilah</string>
+    <string name="mui_not_in_the_bar">Tidak ada di bilah</string>
+    <string name="mui_no_table_for">Tidak ada klasemen untuk %1$s</string>
+    <string name="mui_next_event">Acara berikutnya</string>
+    <string name="mui_official_trailer">Trailer resmi</string>
+    <string name="mui_all_sport_leagues">Semua liga: %1$s</string>
+    <string name="mui_top_leagues">Liga teratas</string>
+    <string name="mui_international_cups">Piala internasional dan kontinental</string>
+    <string name="mui_club_cups">Piala antarklub</string>
+    <string name="mui_national_tournaments">Turnamen tim nasional</string>
+    <string name="mui_top_domestic">Liga dan piala domestik teratas</string>
+    <string name="mui_womens_football">Sepak bola wanita</string>
+    <string name="mui_show_all_competitions">Tampilkan semua kompetisi</string>
+    <string name="mui_hide_all_competitions">Sembunyikan semua kompetisi</string>
+    <string name="mui_mens_competitions">Kompetisi putra</string>
+    <string name="mui_womens_competitions">Kompetisi putri</string>
+    <string name="mui_all_mens_competitions">Semua kompetisi putra</string>
+    <string name="mui_all_womens_competitions">Semua kompetisi putri</string>
 </resources>

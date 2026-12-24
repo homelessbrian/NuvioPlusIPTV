@@ -252,6 +252,9 @@ internal fun MuiSportsScreen(
     var manageOpen by remember { mutableStateOf(false) }
     var pillMenu by remember { mutableStateOf<String?>(null) }
     var ufcEvent by remember { mutableStateOf<SportsEvent?>(null) }
+    // The UFC event last opened, and whether from the big picture at the top: Back puts the highlight on it again.
+    var ufcOpened by remember { mutableStateOf<UfcOpened?>(null) }
+    var ufcReturn by remember { mutableStateOf<UfcOpened?>(null) }
     var moveLeague by remember { mutableStateOf<League?>(null) }
     var networkMenu by remember { mutableStateOf<com.nuvio.tv.livetv.sports.NetworkTile?>(null) }
     var networkPick by remember { mutableStateOf<com.nuvio.tv.livetv.sports.LeagueNetwork?>(null) }
@@ -374,6 +377,9 @@ internal fun MuiSportsScreen(
         // All Events game rows leave Back to the sidebar. My Sports rows still register their own starting card.
         if (!rowBack()) openSidebar()
     }
+
+    // Back while the game's channel is still being looked for: stay here instead of being taken to it.
+    BackHandler(enabled = autoplayGame != null) { autoplayGame = null }
 
     LaunchedEffect(autoplayGame) {
         val ev = autoplayGame ?: return@LaunchedEffect
@@ -559,9 +565,10 @@ internal fun MuiSportsScreen(
                 "ufc" -> {
                     val ufcEvents = remember(events, known) { (known + events).distinctBy { it.id } }
                     val open = ufcEvent?.let { latestCopy(it, known, events) }
-                    if (open == null) MuiUfcPage(vm, ufcEvents, now, use24h, onOpen = { ufcEvent = it }, onWatch = { ev, m -> watch(ev, m) },
+                    if (open == null) MuiUfcPage(vm, ufcEvents, now, use24h, back = ufcReturn, onReturned = { ufcReturn = null },
+                        onOpen = { ev, hero -> ufcOpened = UfcOpened(ev.id, hero); ufcEvent = ev }, onWatch = { ev, m -> watch(ev, m) },
                         onPlayClip = { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo()), eventId = null) { onOpenLive() } })
-                    else MuiUfcEventPage(vm, open, use24h, onBack = { ufcEvent = null },
+                    else MuiUfcEventPage(vm, open, use24h, onBack = { ufcReturn = ufcOpened; ufcEvent = null },
                         onWatch = { m -> watch(open, m) },
                         onWatchHighlight = { m -> SportsLaunch.openedFromSports(open.id); vm.playReplay(m, open.id) { onOpenLive() } })
                 }
@@ -587,7 +594,7 @@ internal fun MuiSportsScreen(
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
                         else -> Sections(d, matches, now, use24h, settings.hideScores, problem, verticalAnimation, okPlays = okPlays,
-                            highlights = { l -> HighlightsRow(l) { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo()), eventId = null) { onOpenLive() } } },
+                            highlights = { l -> HighlightsRow(l, settings.hideScores) { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo()), eventId = null) { onOpenLive() } } },
                             reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } },
                             allEvents = events, dayRange = dayRange,
                             onOpen = { event, opener ->
@@ -655,14 +662,16 @@ internal fun MuiSportsScreen(
             MuiOrder.saveHidden(ctx, sportHidden)
             if (key in sportHidden && sportPick == key) { sportPick = null; leaguePick = null }
         }
+        val inTheBar = stringResource(R.string.mui_in_the_bar)
+        val notInTheBar = stringResource(R.string.mui_not_in_the_bar)
         MuiMenu(
             title = stringResource(R.string.mui_top_bar), subtitle = stringResource(R.string.mui_top_bar_hint), onClose = { manageOpen = false },
             items = buildList {
-                add(MuiItem(stringResource(R.string.mui_all_events), hint = if (showAll) "In the bar" else "Not in the bar", selected = showAll, icon = Icons.Filled.Schedule) { toggle(ALL_PILL) })
-                add(MuiItem("UFC", hint = if (showUfc) "In the bar" else "Not in the bar", selected = showUfc, icon = Icons.Filled.SportsMma) { toggle(UFC_PILL) })
+                add(MuiItem(stringResource(R.string.mui_all_events), hint = if (showAll) inTheBar else notInTheBar, selected = showAll, icon = Icons.Filled.Schedule) { toggle(ALL_PILL) })
+                add(MuiItem("UFC", hint = if (showUfc) inTheBar else notInTheBar, selected = showUfc, icon = Icons.Filled.SportsMma) { toggle(UFC_PILL) })
                 sportsActive.forEach { sp ->
                     val inBar = sp.name !in sportHidden
-                    add(MuiItem(stringResource(sp.labelRes), hint = if (inBar) "In the bar" else "Not in the bar", selected = inBar, icon = sportVector(sp)) { toggle(sp.name) })
+                    add(MuiItem(stringResource(sp.labelRes), hint = if (inBar) inTheBar else notInTheBar, selected = inBar, icon = sportVector(sp)) { toggle(sp.name) })
                 }
                 add(MuiItem(stringResource(R.string.mui_done), icon = Icons.Filled.Check) { manageOpen = false })
             },
@@ -729,11 +738,13 @@ internal fun MuiSportsScreen(
         MuiGamePage(vm, ev, now, use24h, settings.hideScores,
             onClose = { drawer = null },
             onWatch = { m -> watch(ev, m) },
+            onOpenCatchup = { onOpenLive() },
             onWatchHighlight = { m -> SportsLaunch.openedFromSports(ev.id); SportsLaunch.watchedReplay(m.channel.key); vm.playReplay(m, ev.id) { onOpenLive() } },
             onPlayRecording = { id -> SportsLaunch.openedFromSports(ev.id); onPlayRecording(id) },
             onOpenAddons = onOpenAddons,
             backReplay = returnReplay?.takeIf { ev.id == returnEvent },
-            onWatchChannel = { ch -> vm.watchChannel(ch); onOpenLive() })
+            onWatchChannel = { ch -> vm.watchChannel(ch); onOpenLive() },
+            onFullScreen = { backToFullscreen() })
     }
     if (followOpen) MuiFollowPage(vm, followTab, reserveNavPill, onClose = { followOpen = false; vm.repo.markSetUp() })
 }
@@ -1324,7 +1335,7 @@ private fun Sections(
     val artwork = rememberSportsArtwork(listState, groups to plainRows, headerCount) { index, positions ->
         if (plainRows) emptyList()
         else groups.getOrNull(index - headerCount)?.let { (title, events) ->
-            positions.window("h:$title", events, 0)
+            positions.window(sectionRowKey(title, d.query), events, 0)
         }.orEmpty()
     }
     // Coming back from a video opened from a card: bring that card's row into view so it can take the highlight.
@@ -1373,10 +1384,10 @@ private fun Sections(
                 }
             }
         } else if (groups.isEmpty()) item(key = "none") {
-            Note(problem ?: if (leagueObj != null) "No ${leagueObj.name} matches" else stringResource(R.string.mui_nothing_on_this_day))
+            Note(problem ?: if (leagueObj != null) stringResource(R.string.mui_no_league_matches, leagueObj.name) else stringResource(R.string.mui_nothing_on_this_day))
         }
         groups.forEachIndexed { rowIndex, (title, list) ->
-            val rowKey = "h:$title"
+            val rowKey = sectionRowKey(title, d.query)
             item(key = rowKey, contentType = SportsGameRow) {
                 Column(Modifier.graphicsLayer { }) {
                     SectionTitle(title)
@@ -1862,10 +1873,15 @@ private fun MyRows(
     // The game playing in the video window says so on its card.
     val current = window.takeIf { videoOn }
     val playingId = current?.eventId
+    val games = remember { FocusRequester() }
     Column(Modifier.fillMaxSize()) {
     if (current != null) {
         // Board 34: the video and what's playing, with Full screen, Game page and Stop.
-        MuiMyNowPlaying(vm, events.firstOrNull { it.id == playingId }, matches, current.key, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onOpen, onStop = { vm.stopWindow() },
+        MuiMyNowPlaying(vm, events.firstOrNull { it.id == playingId }, matches, current.key, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onOpen, onStop = {
+                // Stop takes this panel and its buttons away: the highlight goes to the games first.
+                runCatching { games.requestFocus() }
+                vm.stopWindow()
+            },
             modifier = Modifier.padding(end = 48.dp))
         Spacer(Modifier.height(12.dp))
     } else {
@@ -1891,7 +1907,7 @@ private fun MyRows(
     }
     CardShelfRoom(artwork.shelf, listState)
     SportsColumn(
-        Modifier.fillMaxSize().glowRoom().gameListFade(right = true),
+        Modifier.fillMaxSize().focusRequester(games).focusGroup().glowRoom().gameListFade(right = true),
         state = listState,
         verticalAnimation = verticalAnimation,
         contentPadding = PaddingValues(start = GLOW_ROOM),
@@ -2294,16 +2310,16 @@ private fun Modifier.jumpLeftTo(target: FocusRequester): Modifier = this.onPrevi
 
 /** One channel (or replay) that shows the game: logo tile, name, one line of detail, and a round play button. */
 @Composable
-internal fun ChannelPlayRow(m: ChannelMatch, tag: String?, tagColor: Color, requester: FocusRequester?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun ChannelPlayRow(m: ChannelMatch, tag: String?, tagColor: Color, requester: FocusRequester?, modifier: Modifier = Modifier, title: String = m.channel.name, onClick: () -> Unit) {
     MuiFocusBox(Modifier.fillMaxWidth().then(modifier), shape = RoundedCornerShape(20.dp), scale = 1f, ring = false, requester = requester, onClick = onClick, fill = Mui.Raised) { focused ->
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Mui.Raised.copy(alpha = 0.6f)).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MuiLogo(m.channel.logo, 46.dp, name = m.channel.name)
+            MuiLogo(m.channel.logo, 46.dp, name = title)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                MuiText(m.channel.name, size = 19, weight = FontWeight.Bold)
+                MuiText(title, size = 19, weight = FontWeight.Bold)
                 val detail = listOfNotNull(tag, m.quality).joinToString(" · ")
                 if (detail.isNotEmpty()) MuiText(detail, size = 14, weight = FontWeight.SemiBold, color = if (tag != null) tagColor else Mui.Dim)
             }
@@ -2317,6 +2333,12 @@ internal fun ChannelPlayRow(m: ChannelMatch, tag: String?, tagColor: Color, requ
 
 // ------------------------------------------------------------------ tables
 
+/** The leagues along the top of Tables: yours, with the one [asked] for first when you don't follow it. */
+internal fun tableChoices(asked: String?, mine: List<League>): List<League> {
+    val league = asked?.let { SportsCatalog.league(it) }
+    return if (league == null || mine.any { it.id == league.id }) mine else listOf(league) + mine
+}
+
 @Composable
 private fun MuiTables(
     vm: SportsViewModel,
@@ -2327,11 +2349,12 @@ private fun MuiTables(
     onTeam: (String, com.nuvio.tv.livetv.sports.StandingsRow, com.nuvio.tv.livetv.sports.Standings) -> Unit = { _, _, _ -> },
     onSelect: (String) -> Unit,
 ) {
+    val asked = remember { selected }
     val leagues = remember(follows) {
-        vm.repo.tableLeagues(follows).ifEmpty { vm.repo.activeLeagues().filter { vm.repo.mayHaveTable(it) }.take(30) }
+        tableChoices(asked, vm.repo.tableLeagues(follows).ifEmpty { vm.repo.activeLeagues().filter { vm.repo.mayHaveTable(it) }.take(30) })
     }
     val current = selected?.takeIf { id -> leagues.any { it.id == id } } ?: leagues.firstOrNull()?.id
-    if (leagues.isEmpty()) { Note("No tables for your leagues yet. Follow a league or team first."); return }
+    if (leagues.isEmpty()) { Note(stringResource(R.string.iptv_sports_tables_follow_hint)); return }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(start = 4.dp, end = 48.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         itemsIndexed(leagues, key = { _, l -> l.id }) { i, l ->
             LeagueCircle(l.short, l, current == l.id, Modifier.stopAtSportsRowEnd(i == leagues.lastIndex),
@@ -2348,7 +2371,16 @@ private fun MuiTables(
     }
     MuiText(league?.name ?: "", size = 20, weight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
     val table = st.second
-    if (table == null) { Note(if (st.first) "No table for ${league?.name ?: "this league"}." else "Loading the table…"); return }
+    if (table == null) { 
+        val name = league?.name.orEmpty()
+        Note(when {
+            !st.first -> stringResource(R.string.iptv_sports_getting_league_table, name)
+            // The answer never came: not the same as a league without a table.
+            league != null && vm.repo.mayHaveTable(league) -> stringResource(R.string.iptv_sports_table_failed)
+            else -> stringResource(R.string.mui_no_table_for, name)
+        })
+        return
+    }
     val cols = table.columns.take(8)
     LazyColumn(Modifier.fillMaxSize().padding(end = 48.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         table.groups.forEach { g ->
@@ -2569,6 +2601,13 @@ internal class SportsCrestWindow<T : Any> {
     fun get(url: String, px: Int): T? = images[url]?.takeIf { it.px >= px }?.get()
     fun put(url: String, px: Int, image: T) { images[url] = CrestRef(px, image) }
 }
+
+/**
+ * A row of All Events, per day, sport and league: what a row remembers (the card it was on, how far it was scrolled)
+ * belongs to the games it showed. With the title alone, another day's Upcoming opened on the card of the day before.
+ */
+internal fun sectionRowKey(title: String, page: com.nuvio.tv.livetv.sports.SportsPageQuery): String =
+    listOf("h", page.day, page.chip, page.allSportPick, page.leaguePick, title).joinToString(":")
 
 internal class SportsArtworkPositions {
     val logos = SportsCrestWindow<android.graphics.Bitmap>()

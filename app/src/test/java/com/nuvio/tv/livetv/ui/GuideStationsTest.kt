@@ -37,6 +37,22 @@ class GuideStationsTest {
         assertEquals(espn.reversed(), index.backups(espn[0].key))
     }
 
+    @Test fun aTypedNumberOfAFoldedCopyGoesToTheRowItIsFoldedInto() {
+        val other = feed(2, "Other Channel").copy(groupId = "p2/news", group = "News")
+        val list = espn + other
+        val stations = GuideStations.build(list, options, sources)
+        val ui = buildUi(list, LiveUserState(), options, ChannelGroup.ALL, "", true, stations = stations)
+        val folded = espn[0]
+        assertTrue(ui.channels.none { it.key == folded.key })
+        assertTrue(ui.channels.any { it.key == ui.rowKey(folded.key) })
+        // Already on screen under another name: no other group is opened for it.
+        assertNull(ui.groupToReach(folded))
+        val news = buildUi(list, LiveUserState(), options, "p2/news", "", true, stations = stations)
+        assertEquals("p2/news", news.selectedGroupId)
+        assertNull(news.groupToReach(other))
+        assertEquals(ChannelGroup.ALL, news.groupToReach(folded))
+    }
+
     @get:org.junit.Rule val temp = org.junit.rules.TemporaryFolder()
 
     @Test fun optionalPreparationCannotPublishPartialResultsOrRepeatWork() {

@@ -82,18 +82,19 @@ internal fun MusicCollectionMenu(
     }
 }
 
-/** The songs of an album, playlist or mix page (a YouTube Music browse id). */
+/** Every song of an album, playlist or mix page (a YouTube Music browse id), not only its first page. */
 internal suspend fun musicBrowseSongs(browseId: String): List<Song> =
     if (browseId.startsWith("account:playlist:")) {
         MusicAccountRepository.playlistSongs(browseId.removePrefix("account:playlist:")).getOrNull().orEmpty()
     } else {
-        YtMusicRepository.browseSongs(browseId).getOrNull()?.songs.orEmpty()
+        YtMusicRepository.allSongs(collectionPageId(browseId)).getOrNull().orEmpty()
     }
 
 /**
  * Hold OK on any song, album or playlist card (Home, Explore, Search, Discover): the song's menu (Play, Download…)
  * or the album/playlist's (Open, Download all). Artists and mood pages have no menu. Returns the key handler to put on
- * the card; [onOpen] is what OK does.
+ * the card; [onOpen] is what OK does. [songs] is for a mix made on this TV, which OK plays: its menu is Play and
+ * Download all.
  */
 @Composable
 internal fun rememberShelfItemHold(
@@ -103,18 +104,23 @@ internal fun rememberShelfItemHold(
     videoId: String?,
     browseId: String?,
     isVideo: Boolean,
+    songs: List<Song>? = null,
     onOpen: () -> Unit,
 ): Modifier {
     val scope = rememberCoroutineScope()
     val hold = remember { MusicHold() }
     var menu by remember { mutableStateOf(false) }
-    val collection = videoId == null && browseId != null && isCollectionId(browseId)
-    if (menu) {
-        if (videoId != null) MusicSongMenu(
-            Song(videoId = videoId, title = title, artist = subtitle, thumbnailUrl = thumbnailUrl, isVideo = isVideo),
-            onPlay = onOpen,
+    val kind = shelfHoldKind(videoId, browseId, isMix = songs != null)
+    if (menu) when (kind) {
+        ShelfHoldKind.MIX -> MusicCollectionMenu(
+            title = title,
+            subtitle = subtitle.takeIf { it.isNotBlank() },
+            onOpen = null,
+            onPlay = { onOpen() },
+            loadSongs = { songs.orEmpty() },
             onClose = { menu = false },
-        ) else if (collection) MusicCollectionMenu(
+        )
+        ShelfHoldKind.COLLECTION -> MusicCollectionMenu(
             title = title,
             subtitle = subtitle.takeIf { it.isNotBlank() },
             onOpen = onOpen,
@@ -122,10 +128,34 @@ internal fun rememberShelfItemHold(
             loadSongs = { musicBrowseSongs(browseId!!) },
             onClose = { menu = false },
         )
+        ShelfHoldKind.SONG -> MusicSongMenu(
+            Song(videoId = videoId!!, title = title, artist = subtitle, thumbnailUrl = thumbnailUrl, isVideo = isVideo),
+            onPlay = onOpen,
+            onClose = { menu = false },
+        )
+        ShelfHoldKind.NONE -> Unit
     }
-    if (videoId == null && !collection) return Modifier
+    if (kind == ShelfHoldKind.NONE) return Modifier
     return Modifier.onPreviewKeyEvent { e -> hold.onKey(e, scope) { menu = true } }
 }
+
+internal enum class ShelfHoldKind { MIX, COLLECTION, SONG, NONE }
+
+/**
+ * Which menu a card has. Mix and playlist cards can carry a song too (for the cover or a preview), but OK opens or
+ * plays the whole list, so their menu is the list's and not that one song's.
+ */
+internal fun shelfHoldKind(videoId: String?, browseId: String?, isMix: Boolean): ShelfHoldKind = when {
+    isMix -> ShelfHoldKind.MIX
+    browseId != null && isCollectionId(browseId) -> ShelfHoldKind.COLLECTION
+    videoId != null -> ShelfHoldKind.SONG
+    else -> ShelfHoldKind.NONE
+}
+
+/** The page behind a card's id: playlists and mixes open under "VL", albums and account playlists as they are. */
+internal fun collectionPageId(browseId: String): String =
+    if (browseId.startsWith("account:") || browseId.startsWith("VL") || browseId.startsWith("MPRE")) browseId
+    else "VL$browseId"
 
 /** An album, playlist or mix page (not an artist's channel or a mood). */
 internal fun isCollectionId(browseId: String): Boolean =

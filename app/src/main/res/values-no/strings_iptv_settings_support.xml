@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Lukk denne rapporten og bruk Guide, Sports eller Multiview. Åpne den igjen for å se bilde- og stoppmålinger. Registreringen stopper mens appen er i bakgrunnen.</string>
     <string name="iptv_settings_support_report_send">Send hele rapporten</string>
     <string name="iptv_settings_support_report_no_network">Koble denne TV-en til Wi-Fi for å sende rapporten fra telefonen din.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Sett telefonen din på samme Wi-Fi som denne TV-en.\\n2. Skann denne koden med telefonens kamera, eller skriv inn adressen nedenfor.\\n3. Trykk på Kopier kort rapport (den får plass i én Discord-melding), og lim den deretter inn i meldingen din.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Sett telefonen din på samme Wi-Fi som denne TV-en.\n2. Skann denne koden med telefonens kamera, eller skriv inn adressen nedenfor.\n3. Trykk på Kopier kort rapport (den får plass i én Discord-melding), og lim den deretter inn i meldingen din.</string>
     <string name="iptv_poster_diag_no_addons">Ingen tillegg er installert og aktivert, så det er ingenting å søke i.</string>
     <string name="iptv_poster_diag_no_searchable">Ingen av dine %1$d tillegg har en søkbar film- eller seriekatalog. Plakater kommer fra tilleggssøk (Cinemeta, TMDB, AIOMetadata og lignende).</string>
     <string name="iptv_poster_diag_searching">Søker «%1$s» i %2$d kataloger (viser opptil %3$d per type):</string>

@@ -33,6 +33,26 @@ class YouTubeFormatLookupTest {
         switchClient = { switches++ },
     )
 
+    @Test fun aRefusedStreamIsReplacedPastSeveralClientsWhoseLinksDoNotPlay() {
+        val clients = listOf("WEB", "MWEB", "iOS", "WEB_REMIX", "WEB_CREATOR", "ANDROID_VR", "VISIONOS", "TVHTML5")
+        val playing = setOf("VISIONOS", "TVHTML5")
+        fun pick(avoid: String?): String? {
+            var at = 0
+            return lookupVideoFormats(
+                maxSwitches = maxClientSwitches(avoid),
+                remainingMs = { 75_000L },
+                read = { clients[at] },
+                playable = { it in playing },
+                switchClient = { at++ },
+                clientName = { it },
+                avoidClient = avoid,
+            )
+        }
+        assertEquals("TVHTML5", pick("VISIONOS"))
+        // An ordinary lookup of a video nothing can play still gives up quickly.
+        assertEquals("ANDROID_VR", pick(null))
+    }
+
     @Test fun validFirstResultDoesNotRetry() {
         assertEquals("stream", lookup("stream"))
         assertEquals(0, switches)

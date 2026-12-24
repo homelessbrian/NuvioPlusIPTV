@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 ghbarker
+  Originally developed for Nuvio + IPTV
+  https://github.com/homelessbrian/NuvioPlusIPTV
+
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+<resources>
+    <string name="music_settings_group_playback">"Воспроизведение"</string>
+    <string name="music_settings_group_sound">"Звук"</string>
+    <string name="music_settings_group_timer">"Таймер"</string>
+    <string name="music_settings_gapless">"Без пауз"</string>
+    <string name="music_settings_fade">"Плавно %1$d с"</string>
+    <string name="music_quality_low">"Низкое"</string>
+    <string name="music_quality_medium">"Среднее"</string>
+    <string name="music_quality_high">"Высокое"</string>
+    <string name="music_quality_low_detail">"~96 кбит/с · экономит трафик"</string>
+    <string name="music_quality_medium_detail">"~192 кбит/с"</string>
+    <string name="music_quality_high_detail">"Лучшее из доступного"</string>
+    <string name="music_equalizer_flat">"Ровный"</string>
+    <string name="music_equalizer_bass">"Басы"</string>
+    <string name="music_equalizer_vocal">"Вокал"</string>
+    <string name="music_equalizer_rock">"Рок"</string>
+    <string name="music_webdav_folder">"Папка"</string>
+    <string name="music_webdav_root">"Музыкальная библиотека"</string>
+    <string name="music_webdav_folder_failed">"Не удалось прочитать эту папку."</string>
+    <string name="music_notification_ready">"Готово к воспроизведению"</string>
+    <string name="music_mix_daily">"Микс дня %1$d"</string>
+    <string name="music_mix_because">"Потому что вы слушали: %1$s"</string>
+    <string name="music_lyrics_none">"Текст этой песни не найден."</string>
+    <string name="music_track_age_restricted">"У этого трека возрастное ограничение, здесь его нельзя воспроизвести."</string>
+    <string name="music_track_not_in_country">"Этот трек недоступен в вашей стране."</string>
+    <string name="music_track_private">"Это закрытый трек."</string>
+    <string name="music_track_copyright">"Этот трек удалён из-за претензии правообладателя."</string>
+    <string name="music_track_removed">"Этот трек удалён или недоступен."</string>
+    <string name="music_track_sign_in">"Войдите, чтобы воспроизвести этот трек."</string>
+    <string name="music_track_cannot_play">"Этот трек нельзя воспроизвести."</string>
+    <string name="music_track_no_stream">"Музыкальный сервис не вернул аудиопоток для этого трека."</string>
+    <string name="music_download_cannot">"Эту песню нельзя скачать."</string>
+    <string name="music_download_live">"Прямые эфиры нельзя скачать."</string>
+    <string name="music_download_failed">"Не удалось скачать этот трек."</string>
+    <string name="music_output_lossless_via">"Выход поддерживает звук без потерь: %1$s"</string>
+    <string name="music_output_lossless">"Выход поддерживает звук без потерь"</string>
+    <string name="music_output_lossy">"Текущий выход не поддерживает звук без потерь"</string>
+    <string name="music_output_usb">"USB-аудио"</string>
+    <string name="music_output_wired">"проводной выход"</string>
+    <string name="music_output_dock">"док-станция"</string>
+    <string name="music_playlist_numbered">"Мой плейлист %1$d"</string>
+    <string name="music_playlist_imported">"Импортированный плейлист"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d папка"</item>
+        <item quantity="few">"%1$d папки"</item>
+        <item quantity="many">"%1$d папок"</item>
+        <item quantity="other">"%1$d папки"</item>
+    </plurals>
+</resources>

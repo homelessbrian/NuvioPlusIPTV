@@ -190,4 +190,11 @@
     <string name="nutube_subs_subscribed">Geabonneerd</string>
     <string name="nutube_search_all">Alles</string>
     <string name="nutube_search_videos">Video\'s</string>
+    <string name="nutube_playlist_create_failed">"Kan de afspeellijst niet maken."</string>
+    <string name="nutube_skipped">"Overgeslagen: %1$s"</string>
+    <string name="nutube_set_add_word">"Woord of zin toevoegen"</string>
+    <string name="nutube_set_add_word_sub">"Druk op OK om te typen"</string>
+    <string name="nutube_set_order">"Volgorde wijzigen"</string>
+    <string name="nutube_set_order_sub">"Kies een tabblad en verplaats het omhoog of omlaag"</string>
+    <string name="nutube_set_drawer_sub">"Account, afspelen en wat je ziet"</string>
 </resources>

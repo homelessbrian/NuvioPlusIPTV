@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Kembali ke pengaturan Live TV</string>
     <string name="remote_guide_context">Saat menggunakan</string>
     <string name="remote_screen_live_tv">Menonton Live TV</string>
-    <string name="remote_screen_tv_guide">\"Panduan TV\"</string>
+    <string name="remote_screen_tv_guide">"Panduan TV"</string>
     <string name="remote_screen_sports">Olahraga</string>
     <string name="remote_screen_multiview">Multi-view</string>
     <string name="remote_screen_movie">Menonton film</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">Panah bawah</string>
     <string name="remote_button_left">Panah kiri</string>
     <string name="remote_button_right">Panah kanan</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">Kembali</string>
     <string name="remote_button_menu">Menu</string>
     <string name="remote_button_info">Info</string>
-    <string name="remote_button_guide">\"Panduan\"</string>
+    <string name="remote_button_guide">"Panduan"</string>
     <string name="remote_button_play_pause">Putar / jeda</string>
     <string name="remote_button_play">Putar</string>
     <string name="remote_button_pause">Jeda</string>

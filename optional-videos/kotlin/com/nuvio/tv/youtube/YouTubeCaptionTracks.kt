@@ -46,6 +46,16 @@ internal object YouTubeCaptionTracks {
         return keep
     }
 
+    /** The languages to turn subtitles on in by themselves, best first. Empty when none is chosen. */
+    fun preferredLanguages(
+        preferred: String?,
+        secondary: String?,
+        device: List<String> = deviceLanguages()
+    ): List<String> = listOf(preferred, secondary)
+        .flatMap { if (it?.trim()?.lowercase(Locale.US) == "device") device else listOf(it) }
+        .mapNotNull(::normalize)
+        .distinct()
+
     /**
      * Removes translated caption sets whose language is not in [keep]. A set with a real caption
      * track (no `tlang`) is never removed, and a set holding several tracks is kept if any one of

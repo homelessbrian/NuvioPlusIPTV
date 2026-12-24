@@ -13,7 +13,7 @@
     <string name="remote_guide_close">返回 Live TV 設定</string>
     <string name="remote_guide_context">使用時</string>
     <string name="remote_screen_live_tv">觀看 Live TV 時</string>
-    <string name="remote_screen_tv_guide">\"節目指南\"</string>
+    <string name="remote_screen_tv_guide">"節目指南"</string>
     <string name="remote_screen_sports">運動</string>
     <string name="remote_screen_multiview">多畫面</string>
     <string name="remote_screen_movie">觀看電影時</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">下方向鍵</string>
     <string name="remote_button_left">左方向鍵</string>
     <string name="remote_button_right">右方向鍵</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">返回</string>
     <string name="remote_button_menu">選單</string>
     <string name="remote_button_info">資訊</string>
-    <string name="remote_button_guide">\"節目指南\"</string>
+    <string name="remote_button_guide">"節目指南"</string>
     <string name="remote_button_play_pause">播放/暫停</string>
     <string name="remote_button_play">播放</string>
     <string name="remote_button_pause">暫停</string>

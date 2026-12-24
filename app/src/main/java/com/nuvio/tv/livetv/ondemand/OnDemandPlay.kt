@@ -62,15 +62,48 @@ object OnDemandPlay {
         }
         val repo = onDemandRepository(context)
         val item = repo.itemByUid(uid) ?: return null
+        return providerLink(repo, item, season, episode)
+    }
+
+    private suspend fun providerLink(repo: OnDemandRepository, item: VodItem, season: Int?, episode: Int?): Resolved? {
         val name = OnDemandDatabase.displayTitle(item.name)
         return if (item.kind == VodKind.MOVIE) {
             repo.movieUrl(item)?.let { Resolved(it, name, item.icon) }
         } else {
-            val info = repo.info(item) ?: return null
+            val info = try {
+                repo.info(item)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            } ?: return null
             val ep = info.episodes.firstOrNull { it.season == season && it.episode == episode }
                 ?: if (season == null && episode == null) info.episodes.firstOrNull() else null
             ep?.let { Resolved(it.url, "$name · S${it.season}E${it.episode}", ep.image ?: item.icon) }
         }
+    }
+
+    /**
+     * What to play for a Continue Watching card: a finished download, else your provider's copy.
+     * Null when the title is gone, or in a category that's now hidden or locked. This doesn't
+     * depend on "offered in streams": you watched it from your provider.
+     */
+    suspend fun resume(context: Context, uid: String, season: Int?, episode: Int?): Resolved? =
+        resumeLink(onDemandRepository(context), uid, season, episode) {
+            runCatching { vodDownloads(context).savedCopy(uid, season, episode) }.getOrNull()
+                ?.let { Resolved(it.uri.toString(), it.title, it.poster) }
+        }
+
+    internal suspend fun resumeLink(
+        repo: OnDemandRepository,
+        uid: String,
+        season: Int?,
+        episode: Int?,
+        saved: suspend () -> Resolved?
+    ): Resolved? {
+        val item = repo.itemByUid(uid) ?: return null
+        if (repo.shownInNuvio(listOf(item)).isEmpty()) return null
+        return saved() ?: providerLink(repo, item, season, episode)
     }
 }
 

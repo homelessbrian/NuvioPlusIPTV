@@ -125,7 +125,7 @@
     <string name="music_p2_on_your_computer_open">على جهاز الكمبيوتر الخاص بك، افتح:</string>
     <string name="music_p2_open">فتح</string>
     <string name="music_p2_open_album">افتح الألبوم</string>
-    <string name="music_p2_open_artist">فنان مفتوح</string>
+    <string name="music_p2_open_artist">افتح صفحة الفنان</string>
     <string name="music_p2_open_first">افتح أولاً</string>
     <string name="music_p2_open_the_address_in_a">افتح العنوان في متصفح على نفس شبكة Wi-Fi أو شبكة Ethernet.</string>
     <string name="music_p2_pause">إيقاف مؤقت</string>

@@ -146,7 +146,7 @@ class MusicPlaybackService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_music_notification)
             .setContentTitle(state.song?.title ?: "Nuvio Music")
-            .setContentText(state.song?.artist ?: "Ready to play")
+            .setContentText(state.song?.artist ?: withAppLocale().getString(R.string.music_notification_ready))
             .setContentIntent(openAppIntent())
             .setDeleteIntent(serviceIntent(ACTION_STOP, 4))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -154,18 +154,18 @@ class MusicPlaybackService : Service() {
             .setOngoing(state.isPlaying)
             .addAction(
                 android.R.drawable.ic_media_previous,
-                "Previous",
+                withAppLocale().getString(R.string.music_p2_previous),
                 serviceIntent(ACTION_PREVIOUS, 1)
             )
             .addAction(
                 if (state.isPlaying) android.R.drawable.ic_media_pause
                 else android.R.drawable.ic_media_play,
-                if (state.isPlaying) "Pause" else "Play",
+                withAppLocale().getString(if (state.isPlaying) R.string.music_p2_pause else R.string.music_action_play),
                 serviceIntent(ACTION_TOGGLE, 2)
             )
             .addAction(
                 android.R.drawable.ic_media_next,
-                "Next",
+                withAppLocale().getString(R.string.music_p2_next),
                 serviceIntent(ACTION_NEXT, 3)
             )
 

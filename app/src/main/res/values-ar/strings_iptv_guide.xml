@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">اسم القناة</string>
     <string name="iptv_guide_channel_name_or_id">اسم القناة أو معرّفها</string>
     <string name="iptv_guide_channel_name_or_number">اسم القناة أو رقمها</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">مسح ما شُاهد مؤخرًا</string>
     <string name="iptv_guide_copied_channels_one">تم نسخ %1$d قناة إلى %2$s</string>
     <string name="iptv_guide_copied_channels_other">تم نسخ %1$d قنوات إلى %2$s</string>

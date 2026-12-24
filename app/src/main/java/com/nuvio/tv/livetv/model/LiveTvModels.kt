@@ -310,7 +310,10 @@ data class PlaylistSource(
             val query = raw.substringAfter('?', "")
             if (query.isEmpty()) return null
             val params = query.split('&').associate {
-                it.substringBefore('=').lowercase() to java.net.URLDecoder.decode(it.substringAfter('=', ""), "UTF-8")
+                val value = it.substringAfter('=', "")
+                // A "%" that isn't an escape (a password can have one) is read as it is.
+                it.substringBefore('=').lowercase() to
+                    runCatching { java.net.URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
             }
             val user = params["username"].orEmpty()
             val pass = params["password"].orEmpty()
@@ -952,9 +955,28 @@ data class EpgAssignment(val sourceId: String, val xmltvId: String) {
     /** "Unassign" in Assign EPG: the channel gets no guide at all (not even an automatic match). */
     val isNone: Boolean get() = sourceId == NONE
 
+    /**
+     * "Automatic" on a copied channel whose original is unassigned: matched automatically, instead of following the
+     * original. No guide has this id, so where it isn't known it counts as a pick from a guide that is gone, which is
+     * matched automatically too.
+     */
+    val isAutomatic: Boolean get() = sourceId == AUTOMATIC
+
     companion object {
         const val NONE = "__none__"
+        const val AUTOMATIC = "__auto__"
         val None = EpgAssignment(NONE, "none")
+        val Automatic = EpgAssignment(AUTOMATIC, "auto")
+
+        /** What to save for [key] so that it is matched automatically (null: nothing saved for it). */
+        fun automaticFor(key: String, picks: Map<String, EpgAssignment>): EpgAssignment? =
+            Automatic.takeIf { ChannelPlacement.isPlacement(key) && picks[ChannelPlacement.baseKeyOf(key)]?.isNone == true }
+
+        /** The Unassign / Automatic button in Assign EPG: what to save for [key], which follows its original until it has a pick of its own. */
+        fun toggleUnassigned(key: String, picks: Map<String, EpgAssignment>): EpgAssignment? {
+            val shown = picks[key] ?: picks[ChannelPlacement.baseKeyOf(key)]
+            return if (shown?.isNone == true) automaticFor(key, picks) else None
+        }
     }
 }
 
@@ -1223,7 +1245,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-24 05:50"
+    const val KIT_STAMP = "2026-12-24 20:55"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

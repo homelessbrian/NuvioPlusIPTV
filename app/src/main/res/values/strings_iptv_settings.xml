@@ -957,4 +957,5 @@
     <string name="iptv_settings_sports_only">Sports Hub Only</string>
     <string name="iptv_settings_sports_only_value">Sports Hub Only: %1$s</string>
     <string name="iptv_settings_sports_only_help">Hide these channels from Live TV. Sports Hub can still find and play them.</string>
+    <string name="iptv_settings_enter_the_address">"Enter the address first."</string>
 </resources>

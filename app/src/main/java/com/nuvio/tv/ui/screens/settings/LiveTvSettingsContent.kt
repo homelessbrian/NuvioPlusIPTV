@@ -270,6 +270,7 @@ private sealed interface LiveDialog {
     data object PinRemove : LiveDialog
     /** The PIN before playlist logins are shown or handed out; [then] runs once it's right. */
     data class LoginPin(val then: () -> Unit) : LiveDialog
+    data object AdultLockOff : LiveDialog
     data object Reminders : LiveDialog
     data object StartPage : LiveDialog
     data object NameEditor : LiveDialog
@@ -1688,7 +1689,10 @@ internal fun LiveTvSettingsContent(
                             context.getString(R.string.iptv_settings_lock_adult_content_automatically),
                             context.getString(R.string.iptv_settings_locks_groups_and_categories_with_names_like_adult),
                             s.lockAdultContent,
-                            { update { it.copy(lockAdultContent = !it.lockAdultContent) } }
+                            {
+                                if (!s.lockAdultContent) update { it.copy(lockAdultContent = true) }
+                                else { pinWrong = false; dialog = LiveDialog.AdultLockOff }
+                            }
                         )
                         // Turning it on is free; turning it off needs the PIN (unless already entered).
                         SettingsToggleRow(
@@ -2157,9 +2161,10 @@ internal fun LiveTvSettingsContent(
             ),
             onDismiss = close,
             onSave = { _, _ -> },
+            addressAt = 1,
             toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to true,
             onSaveAll = { v, _, vod, _, sports ->
-                if (v[1].isNotBlank()) viewModel.addPlaylist(v[0], v[1], v[3], epgUrl = v[2], importVod = vod, sportsOnly = sports)
+                viewModel.addPlaylist(v[0], v[1], v[3], epgUrl = v[2], importVod = vod, sportsOnly = sports)
                 close()
             }
         )
@@ -2179,10 +2184,11 @@ internal fun LiveTvSettingsContent(
             },
             onDismiss = close,
             onSave = { _, _ -> },
+            addressAt = 1,
             toggleLive = context.getString(R.string.iptv_settings_include_tv_channels) to true,
             toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to true,
             onSaveAll = { v, _, vod, live, sports ->
-                if (v[1].isNotBlank()) viewModel.addXtream(v[0], v[1], v[2], v[3], importVod = vod, importLive = live, epgUrl = v[4], sportsOnly = sports,
+                viewModel.addXtream(v[0], v[1], v[2], v[3], importVod = vod, importLive = live, epgUrl = v[4], sportsOnly = sports,
                     backupHosts = checkNotNull(com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(v[5], v[1])))
                 close()
             }
@@ -2204,7 +2210,8 @@ internal fun LiveTvSettingsContent(
                 FormField(context.getString(R.string.iptv_settings_user_agent_optional), "")
             ),
             onDismiss = close,
-            onSave = { v, _ -> if (v[1].isNotBlank()) viewModel.addEpg(v[0], v[1], v[2]); close() }
+            addressAt = 1,
+            onSave = { v, _ -> viewModel.addEpg(v[0], v[1], v[2]); close() }
         )
         is LiveDialog.PlaylistActions -> ActionListDialog(
             title = d.source.name,
@@ -2342,7 +2349,7 @@ internal fun LiveTvSettingsContent(
                 )
             } else if (src.isStalker) {
                 StalkerSourceDialog(src, hidePassword = com.nuvio.tv.livetv.parental.ParentalControls.hideLogins(s), onDismiss = close, onSave = { name, config, guide, vod, live, _, sports ->
-                    viewModel.savePlaylist(playlists.latest(src).copy(name = name, sourceType = "stalker", stalkerConfig = config,
+                    viewModel.savePlaylist(playlists.latest(src).copy(name = name.ifBlank { src.name }, sourceType = "stalker", stalkerConfig = config,
                         useEmbeddedEpg = guide, importVod = vod, importLive = live, sportsOnly = sports))
                     close()
                 })
@@ -2367,11 +2374,12 @@ internal fun LiveTvSettingsContent(
                     toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to src.importVod,
                     onDismiss = close,
                     onSave = { _, _ -> },
+                    addressAt = 1,
                     sportsOnly = src.sportsOnly,
                     onSaveAll = { v, t, vod, live, sports ->
                         viewModel.savePlaylist(
                             playlists.latest(src).copy(
-                                name = v[0], xtreamServer = v[1], xtreamUsername = v[2], xtreamPassword = v[3],
+                                name = v[0].ifBlank { src.name }, xtreamServer = v[1], xtreamUsername = v[2], xtreamPassword = v[3],
                                 userAgent = v[4], useEmbeddedEpg = t, importVod = vod, importLive = live, sportsOnly = sports,
                                 xtreamBackupHosts = checkNotNull(com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(v[5], v[1]))
                             )
@@ -2391,11 +2399,12 @@ internal fun LiveTvSettingsContent(
                     toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to src.importVod,
                     onDismiss = close,
                     onSave = { _, _ -> },
+                    addressAt = 1,
                     sportsOnly = src.sportsOnly,
                     onSaveAll = { v, t, vod, _, sports ->
                         viewModel.savePlaylist(
                             playlists.latest(src).copy(
-                                name = v[0], url = v[1], userAgent = v[2], useEmbeddedEpg = t, importVod = vod,
+                                name = v[0].ifBlank { src.name }, url = v[1], userAgent = v[2], useEmbeddedEpg = t, importVod = vod,
                                 sportsOnly = sports, vodSwitchSet = playlists.latest(src).vodSwitchSet || vod != src.importVod
                             )
                         )
@@ -2417,7 +2426,7 @@ internal fun LiveTvSettingsContent(
         )
         LiveDialog.PinCheck -> TextInputDialog(
             title = if (pinWrong) context.getString(R.string.iptv_settings_wrong_pin_try_again) else context.getString(R.string.iptv_settings_enter_your_current_pin),
-            initial = "", hint = context.getString(R.string.iptv_settings_current_pin), confirmLabel = context.getString(R.string.iptv_settings_next), numeric = true,
+            initial = "", hint = context.getString(R.string.iptv_settings_current_pin), confirmLabel = context.getString(R.string.iptv_settings_next), numeric = true, secret = true,
             onDismiss = close,
             onConfirm = { if (it.trim() == s.parentalPin) { pinWrong = false; dialog = LiveDialog.PinNew } else pinWrong = true }
         )
@@ -2430,15 +2439,24 @@ internal fun LiveTvSettingsContent(
                 if (p.length in 4..8 && p.all { it.isDigit() }) { update { it.copy(parentalPin = p) }; close() } else pinWrong = true
             }
         )
+        LiveDialog.AdultLockOff -> TextInputDialog(
+            title = if (pinWrong) context.getString(R.string.iptv_settings_wrong_pin_try_again) else context.getString(R.string.iptv_settings_enter_your_current_pin),
+            initial = "", hint = "PIN", confirmLabel = context.getString(R.string.iptv_settings_turn_off), numeric = true, secret = true,
+            onDismiss = close,
+            onConfirm = {
+                if (com.nuvio.tv.livetv.parental.ParentalControls.checkPin(it, s)) { update { st -> st.copy(lockAdultContent = false) }; close() }
+                else pinWrong = true
+            }
+        )
         LiveDialog.PinRemove -> TextInputDialog(
             title = if (pinWrong) context.getString(R.string.iptv_settings_wrong_pin_try_again) else context.getString(R.string.iptv_settings_enter_your_pin_to_turn_parental_controls_off),
-            initial = "", hint = "PIN", confirmLabel = context.getString(R.string.iptv_settings_turn_off), numeric = true,
+            initial = "", hint = "PIN", confirmLabel = context.getString(R.string.iptv_settings_turn_off), numeric = true, secret = true,
             onDismiss = close,
             onConfirm = { if (it.trim() == s.parentalPin) { update { st -> st.copy(parentalPin = "") }; close() } else pinWrong = true }
         )
         is LiveDialog.LoginPin -> TextInputDialog(
             title = if (pinWrong) context.getString(R.string.iptv_settings_wrong_pin_try_again) else context.getString(R.string.iptv_settings_enter_pin_for_logins),
-            initial = "", hint = "PIN", confirmLabel = context.getString(R.string.iptv_settings_next), numeric = true,
+            initial = "", hint = "PIN", confirmLabel = context.getString(R.string.iptv_settings_next), numeric = true, secret = true,
             onDismiss = close,
             onConfirm = {
                 if (com.nuvio.tv.livetv.parental.ParentalControls.unlockLogins(it, s)) { pinWrong = false; close(); d.then() }
@@ -2572,7 +2590,8 @@ internal fun LiveTvSettingsContent(
                 FormField(context.getString(R.string.iptv_settings_user_agent_optional), "", d.source.userAgent)
             ),
             onDismiss = close,
-            onSave = { v, _ -> viewModel.saveEpg(epgs.latest(d.source).copy(name = v[0], url = v[1], userAgent = v[2])); close() }
+            addressAt = 1,
+            onSave = { v, _ -> viewModel.saveEpg(epgs.latest(d.source).copy(name = v[0].ifBlank { d.source.name }, url = v[1], userAgent = v[2])); close() }
         )
         LiveDialog.HiddenChannels -> UnhideDialog(
             title = context.getString(R.string.iptv_settings_hidden_channels_2),
@@ -3462,7 +3481,9 @@ private fun SourceFormDialog(
     advancedFrom: Int? = null,
     validate: ((List<String>) -> String?)? = null,
     preserveWhitespaceAt: Set<Int> = emptySet(),
-    subtitle: String? = null
+    subtitle: String? = null,
+    /** The field that holds the address: Save says so and keeps the form open while it's empty. */
+    addressAt: Int? = null
 ) {
     val context = LocalContext.current
     val values = remember { fields.map { mutableStateOf(it.initial) } }
@@ -3555,7 +3576,8 @@ private fun SourceFormDialog(
                             else -> value.value.trim()
                         }
                     }
-                    formError = validate?.invoke(v)
+                    formError = if (addressAt != null && v[addressAt].isBlank()) context.getString(R.string.iptv_settings_enter_the_address)
+                        else validate?.invoke(v)
                     if (formError == null) when {
                         onSaveAll != null -> onSaveAll(v, toggleValue, toggle2Value, toggleLiveValue, sportsOnlyValue)
                         else -> onSave(v, toggleValue)

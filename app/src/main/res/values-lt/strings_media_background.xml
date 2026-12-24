@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Atkūrimas fone</string>
     <string name="media_music_background_play_hint">Muzika groja toliau, kai grįžtate į pagrindinį ekraną.</string>
+    <string name="media_music_while_browsing">Tęsti grojimą naršant</string>
+    <string name="media_browse_hint">Prasidėjus vaizdo įrašui muzika pristabdoma. Išjunkite, kad ji būtų pristabdyta išėjus iš Muzikos.</string>
+    <string name="media_music_enabled">Muzika</string>
+    <string name="media_music_hint">Naršykite dainas, albumus ir grojaraščius arba leiskite muziką iš USB ir asmeninių serverių.</string>
+    <string name="media_music_loading">Atidaroma Muzika…</string>
+    <string name="media_personal_library">Failai</string>
 </resources>

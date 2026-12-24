@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">புதிய கோப்புறை பெயர்</string>
     <string name="iptv_network_find_new_folder_in">இது %1$s இன் உள்ளே உருவாக்கப்படுகிறது.</string>
     <string name="iptv_network_find_create">உருவாக்கு</string>
-    <string name="iptv_network_find_bad_folder_name">\\ / : * ? " &lt; &gt; அல்லது | இல்லாமல் கோப்புறை பெயரைத் தட்டச்சு செய்யவும்</string>
+    <string name="iptv_network_find_bad_folder_name">\\ / : * ? \" &lt; &gt; அல்லது | இல்லாமல் கோப்புறை பெயரைத் தட்டச்சு செய்யவும்</string>
     <string name="iptv_network_find_loading_folders">கோப்புறைகளை ஏற்றுகிறது…</string>
     <string name="iptv_network_home_address">வீட்டு முகவரி</string>
     <string name="iptv_network_away_address">வெளி முகவரி (விருப்பம்)</string>

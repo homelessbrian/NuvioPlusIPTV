@@ -195,7 +195,7 @@
     <string name="iptv_rec_keep_all">Tout garder</string>
     <string name="iptv_rec_optimization_cancel_hint">Pour annuler, maintenez OK sur cet enregistrement</string>
     <string name="iptv_rec_moving_title">Déplacement des enregistrements</string>
-    <string name="iptv_rec_moving_count">\" (%1$d sur %2$d)\"</string>
+    <string name="iptv_rec_moving_count">" (%1$d sur %2$d)"</string>
     <string name="iptv_rec_size_of">%1$s sur %2$s</string>
     <string name="iptv_rec_moving_stops_when_done">S\'arrête quand cet enregistrement est terminé</string>
     <string name="iptv_rec_moving_stopping_ellipsis">Arrêt…</string>
@@ -233,7 +233,7 @@
     <string name="iptv_guide_fix_match_scope">Utilisé partout où ce titre est diffusé, sur toutes les chaînes, et pour ses enregistrements</string>
     <string name="iptv_rec_moving_detail">« %1$s » · %2$s sur %3$s. Les enregistrements déjà déplacés restent déplacés ; les autres restent où ils sont.</string>
     <string name="iptv_rec_moving_detail_count">« %1$s » (%2$d sur %3$d) · %4$s sur %5$s. Les enregistrements déjà déplacés restent déplacés ; les autres restent où ils sont.</string>
-    <string name="iptv_rec_moving_detail_network">\" Vers ou depuis le dossier réseau, l\'opération s\'arrête une fois l\'enregistrement en cours de déplacement terminé.\"</string>
+    <string name="iptv_rec_moving_detail_network">" Vers ou depuis le dossier réseau, l\'opération s\'arrête une fois l\'enregistrement en cours de déplacement terminé."</string>
     <string name="iptv_rec_move_title_one">Déplacer « %1$s »</string>
     <string name="iptv_rec_move_title_many">Déplacer %1$d enregistrements</string>
     <string name="iptv_rec_move_detail">Copie vers l\'endroit choisi, vérifie la copie, puis la supprime de son emplacement d\'origine. Laissez l\'appli ouverte jusqu\'à la fin.</string>
@@ -276,7 +276,7 @@
     <string name="iptv_sports_pick_game_hint">Maintenez OK sur un match, ou ouvrez-le et choisissez une chaîne</string>
     <string name="iptv_sports_showing_one_league">1 ligue affichée</string>
     <string name="iptv_sports_showing_leagues">%1$d ligues affichées</string>
-    <string name="iptv_sports_leagues_hidden">\"  ·  %1$d masquées\"</string>
+    <string name="iptv_sports_leagues_hidden">"  ·  %1$d masquées"</string>
     <string name="iptv_sports_finding_channels_today">Recherche de chaînes pour les matchs du jour…</string>
     <string name="iptv_sports_league_next_days">%1$s · les 7 prochains jours</string>
     <string name="iptv_sports_my_sports">Mes sports</string>
@@ -331,12 +331,12 @@
     <string name="iptv_sports_nothing_on_day">Rien ce jour-là.</string>
     <string name="iptv_sports_see_everything">Tout voir</string>
     <string name="iptv_sports_follow_teams_leagues_action">✎  Suivre équipes et ligues</string>
-    <string name="iptv_sports_nuvio_sports_tip">\" Astuce : %1$s (%2$s) propose des rediffusions de la plupart des matchs : ajoutez-le dans Add-ons.\"</string>
+    <string name="iptv_sports_nuvio_sports_tip">" Astuce : %1$s (%2$s) propose des rediffusions de la plupart des matchs : ajoutez-le dans Add-ons."</string>
     <string name="iptv_sports_replays_highlights">REDIFFUSIONS ET TEMPS FORTS</string>
     <string name="iptv_sports_looking_for_replays">Recherche de rediffusions et de temps forts…</string>
     <string name="iptv_sports_replays_from_addons">Les rediffusions et les temps forts proviennent d\'add-ons sportifs qui les proposent (HighFly Premium, StremVerse…). Aucun de vos add-ons ne le fait pour le moment : installez-en un dans Add-ons et ils s\'afficheront ici.</string>
-    <string name="iptv_sports_no_replay_in_addons">\"Aucune rediffusion de ce match dans %1$s pour le moment. \"</string>
-    <string name="iptv_sports_no_replay_yet">\"Aucune rediffusion de ce match dans vos add-ons sportifs pour le moment. \"</string>
+    <string name="iptv_sports_no_replay_in_addons">"Aucune rediffusion de ce match dans %1$s pour le moment. "</string>
+    <string name="iptv_sports_no_replay_yet">"Aucune rediffusion de ce match dans vos add-ons sportifs pour le moment. "</string>
     <string name="iptv_sports_replays_added_later">Elles sont souvent ajoutées quelques heures après la fin du match.</string>
     <string name="iptv_sports_your_channels">VOS CHAÎNES</string>
     <string name="iptv_sports_none_in_region">Aucune de vos chaînes %1$s ne liste ce match, voici donc toutes vos chaînes.</string>
@@ -345,8 +345,8 @@
     <string name="iptv_sports_looking_through_channels">Recherche dans vos chaînes…</string>
     <string name="iptv_sports_no_playlist_add_one">Aucune playlist pour le moment. Ajoutez-en une dans Réglages › Live TV › Playlists et guides.</string>
     <string name="iptv_sports_channels_checked_from">Vos chaînes sont vérifiées pour ce match depuis %1$s. Pour chercher maintenant, ouvrez Corriger la chaîne et choisissez Trouver des chaînes.</string>
-    <string name="iptv_sports_not_found_yet">\"Pas encore trouvé dans vos chaînes. La recherche se répète chaque minute tant que cette page est ouverte. \"</string>
-    <string name="iptv_sports_not_in_guides">\"Pas dans les guides de vos chaînes pour le moment. Les guides se mettent à jour au cours de la journée, revenez donc plus près du début. \"</string>
+    <string name="iptv_sports_not_found_yet">"Pas encore trouvé dans vos chaînes. La recherche se répète chaque minute tant que cette page est ouverte. "</string>
+    <string name="iptv_sports_not_in_guides">"Pas dans les guides de vos chaînes pour le moment. Les guides se mettent à jour au cours de la journée, revenez donc plus près du début. "</string>
     <string name="iptv_sports_know_where_on">Vous savez où ça passe ? Choisissez une chaîne et elle sera mémorisée.</string>
     <string name="iptv_sports_watch_live_channel">Regarder la chaîne en direct</string>
     <string name="iptv_sports_from_start">⏮  Depuis le début</string>
@@ -386,7 +386,7 @@
     <string name="iptv_sports_period_total">T</string>
     <string name="iptv_sports_saved_game_on_channel">Enregistré : %1$s sur %2$s</string>
     <string name="iptv_sports_use_channel_for_more">Utiliser %1$s pour plus de matchs ?</string>
-    <string name="iptv_sports_game_is_on">\"%1$s est sur %2$s. \"</string>
+    <string name="iptv_sports_game_is_on">"%1$s est sur %2$s. "</string>
     <string name="iptv_sports_pick_network_or_team">Choisissez un réseau ou une équipe, et leurs matchs utiliseront désormais aussi %1$s (la propre chaîne d\'une équipe, par exemple).</string>
     <string name="iptv_sports_yes_every_game">Oui, tous les matchs de %1$s</string>
     <string name="iptv_sports_saved_games_use_channel">Enregistré : les matchs de %1$s utilisent %2$s</string>
@@ -501,7 +501,7 @@
     <string name="iptv_sports_your_teams">Vos équipes</string>
     <string name="iptv_sports_teams_leagues_follow">Équipes et ligues que je suis</string>
     <string name="iptv_sports_follow_none">Rien pour le moment. Suivez des équipes et des ligues pour les voir sur Mes Sports.</string>
-    <string name="iptv_sports_follow_more">\" et %1$d de plus\"</string>
+    <string name="iptv_sports_follow_more">" et %1$d de plus"</string>
     <string name="iptv_sports_arrange_my_sports">Organiser Mes Sports</string>
     <string name="iptv_sports_arrange_my_sports_hint">L\'ordre des rangées de vos équipes et ligues sur Mes Sports</string>
     <string name="iptv_sports_your_region">Votre région</string>
@@ -599,8 +599,8 @@
     <string name="iptv_player_screen_size_set">Taille de l\'écran : %1$s</string>
     <string name="iptv_player_backups">Secours</string>
     <string name="iptv_player_shape">Forme</string>
-    <string name="iptv_player_shape_ignored">\"  (forme du flux ignorée : il indique %1$s)\"</string>
-    <string name="iptv_player_shape_stream">\"  (forme du flux)\"</string>
+    <string name="iptv_player_shape_ignored">"  (forme du flux ignorée : il indique %1$s)"</string>
+    <string name="iptv_player_shape_stream">"  (forme du flux)"</string>
     <string name="iptv_player_frame_rate">Fréquence d\'images</string>
     <string name="iptv_player_video_bitrate">Débit vidéo</string>
     <string name="iptv_player_not_known_yet">Pas encore connu</string>
@@ -639,9 +639,9 @@
     <string name="iptv_sports_badge_score">SCORE</string>
     <string name="iptv_sports_goal_team">BUT · %1$s</string>
     <string name="iptv_sports_team_scores">%1$s MARQUE !</string>
-    <string name="iptv_sports_table_up_to">\" ▲ jusqu\'à %1$s\"</string>
-    <string name="iptv_sports_table_down_to">\" ▼ jusqu\'à %1$s\"</string>
-    <string name="iptv_sports_table_stays">\" reste %1$s\"</string>
+    <string name="iptv_sports_table_up_to">" ▲ jusqu\'à %1$s"</string>
+    <string name="iptv_sports_table_down_to">" ▼ jusqu\'à %1$s"</string>
+    <string name="iptv_sports_table_stays">" reste %1$s"</string>
     <string name="iptv_sports_live_table_line">Classement en direct : %1$s%2$s</string>
     <string name="iptv_sports_ok_live_table">OK · Classement en direct</string>
     <string name="iptv_sports_ok_game_info">OK · Infos du match</string>
@@ -839,10 +839,10 @@
     <string name="iptv_sports_pick_game_see_here">Choisissez un match pour le voir ici</string>
     <string name="iptv_sports_hold_ok_watch_here">Maintenez OK sur un match pour le regarder ici pendant que vous parcourez.</string>
     <string name="iptv_sports_no_playlist_watch_here">Aucune playlist pour le moment : ajoutez-en une dans Réglages › Live TV › Playlists et guides pour regarder les matchs ici</string>
-    <string name="iptv_sports_finished_ok_results">\"Terminé  ·  OK : résultats, temps forts et rediffusions\"</string>
-    <string name="iptv_sports_not_found_ok_page">\"Introuvable sur vos chaînes pour le moment  ·  OK : page du match\"</string>
-    <string name="iptv_sports_on_channel_hold_ok">\"Sur %1$s  ·  Maintenez OK pour le regarder ici\"</string>
-    <string name="iptv_sports_on_channels_hold_ok">\"Sur %1$d de vos chaînes  ·  Maintenez OK pour le regarder ici\"</string>
+    <string name="iptv_sports_finished_ok_results">"Terminé  ·  OK : résultats, temps forts et rediffusions"</string>
+    <string name="iptv_sports_not_found_ok_page">"Introuvable sur vos chaînes pour le moment  ·  OK : page du match"</string>
+    <string name="iptv_sports_on_channel_hold_ok">"Sur %1$s  ·  Maintenez OK pour le regarder ici"</string>
+    <string name="iptv_sports_on_channels_hold_ok">"Sur %1$d de vos chaînes  ·  Maintenez OK pour le regarder ici"</string>
     <string name="iptv_sports_getting_league_table">Chargement du classement %1$s…</string>
     <string name="iptv_sports_not_found_on_channels">Introuvable sur vos chaînes pour le moment</string>
     <string name="iptv_sports_on_your_channels">SUR VOS CHAÎNES</string>
@@ -914,8 +914,8 @@
     <string name="iptv_sports_no_matched_channel_notice">Aucune chaîne correspondante pour ce match. Choisissez d\'abord une diffusion sur la page Sports.</string>
     <string name="iptv_sports_no_other_streams_notice">Aucun autre flux pour ce match pour le moment.</string>
     <string name="iptv_sports_this_view">cette vue</string>
-    <string name="iptv_sports_hold_ok_one_other_stream">\" · Maintenez OK : 1 autre flux\"</string>
-    <string name="iptv_sports_hold_ok_other_streams">\" · Maintenez OK : %1$d autres flux\"</string>
+    <string name="iptv_sports_hold_ok_one_other_stream">" · Maintenez OK : 1 autre flux"</string>
+    <string name="iptv_sports_hold_ok_other_streams">" · Maintenez OK : %1$d autres flux"</string>
     <string name="iptv_sports_hint_play_stream_in">OK : lire ce flux dans %1$s · Retour : retour aux matchs</string>
     <string name="iptv_sports_hint_play_in">OK : lire dans %1$s%2$s · Haut / Bas : rangées Sports · Retour : fermer</string>
     <string name="iptv_sports_guess_reason">Supposé : %1$s</string>
@@ -933,10 +933,10 @@
     <string name="iptv_sports_network_saved_uses">Enregistré : %1$s utilise %2$s</string>
     <string name="iptv_sports_network_not_found_choose">Introuvable. OK pour choisir une chaîne</string>
     <string name="iptv_sports_network_subtitle">La propre chaîne de chaque ligue, trouvée dans vos playlists par son nom.</string>
-    <string name="iptv_sports_network_hint_video">\"OK : lire ici, OK à nouveau : plein écran  ·  Maintenez OK : autres copies, choisir une chaîne\"</string>
-    <string name="iptv_sports_network_hint_watch">\"OK : regarder  ·  Maintenez OK : autres copies, choisir une chaîne\"</string>
+    <string name="iptv_sports_network_hint_video">"OK : lire ici, OK à nouveau : plein écran  ·  Maintenez OK : autres copies, choisir une chaîne"</string>
+    <string name="iptv_sports_network_hint_watch">"OK : regarder  ·  Maintenez OK : autres copies, choisir une chaîne"</string>
     <string name="iptv_sports_network_plus_more">+%1$d de plus</string>
-    <string name="iptv_sports_network_other_copies_of">\"Autres copies de %1$s\"</string>
+    <string name="iptv_sports_network_other_copies_of">"Autres copies de %1$s"</string>
     <string name="iptv_sports_network_ok_uses_copy">OK utilise cette copie.</string>
     <string name="iptv_sports_network_other_copies">Autres copies…</string>
     <string name="iptv_sports_network_pick_different_channel">Choisir une autre chaîne…</string>
@@ -964,7 +964,7 @@
     <string name="iptv_rec_watched_count">%1$d vu(s)</string>
     <string name="iptv_rec_episodes_heading">ÉPISODES</string>
     <string name="iptv_rec_watched_label">Vu</string>
-    <string name="iptv_rec_minutes_left">\"%1$d min restantes\"</string>
+    <string name="iptv_rec_minutes_left">"%1$d min restantes"</string>
     <string name="iptv_rec_new_badge">NOUVEAU</string>
     <string name="iptv_calendar_is_on_calendar">%1$s est sur votre Calendrier</string>
     <string name="iptv_calendar_taken_off_calendar">%1$s retiré de votre Calendrier</string>
@@ -1124,7 +1124,7 @@
     <string name="iptv_sports_this_game">CE MATCH</string>
     <string name="iptv_sports_top_player_so_far">MEILLEUR JOUEUR JUSQU\'ICI</string>
     <string name="iptv_sports_player_of_game">JOUEUR DU MATCH</string>
-    <string name="iptv_sports_back">\"‹  Retour\"</string>
+    <string name="iptv_sports_back">"‹  Retour"</string>
     <string name="iptv_sports_record">Enregistrer</string>
     <string name="iptv_sports_record_channel_heading">CHAÎNE</string>
     <string name="iptv_sports_record_for">Enregistrer pendant</string>
@@ -1144,7 +1144,7 @@
     <string name="iptv_rec_hevc_converting">Conversion en HEVC</string>
     <string name="iptv_rec_hevc_saved">%1$s économisés avec HEVC</string>
     <string name="iptv_rec_hevc_cleanup_failed">Les fichiers temporaires de conversion n\'ont pas pu être supprimés ; original conservé</string>
-    <string name="iptv_sports_channels_from">\"Chaînes de\"</string>
+    <string name="iptv_sports_channels_from">"Chaînes de"</string>
     <string name="iptv_sports_channels_from_desc">N\'affiche que les chaînes de cette région pour chaque match (pratique pour les commentaires dans votre langue). Les rappels et Regarder maintenant les utilisent aussi en premier. Les autres sont à un clic.</string>
     <string name="iptv_sports_region_all">Toutes les régions</string>
     <string name="iptv_sports_none_for_game">Aucune pour ce match</string>
@@ -1560,4 +1560,6 @@
     <string name="iptv_sports_plain_rows_hint">Noms et scores uniquement, sans images</string>
     <string name="iptv_sports_jump_cards">Passer directement entre les cartes</string>
     <string name="iptv_sports_jump_cards_hint">La sélection change sans défilement animé</string>
+    <string name="iptv_sports_source_filter_all">Tous</string>
+    <string name="iptv_sports_source_filter_addons">Addons</string>
 </resources>

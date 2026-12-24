@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"पसंदीदा ग्रुप में जोड़ें\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"पसंदीदा ग्रुप से हटाएँ\"</string>
+    <string name="iptv_guide_add_favorite_group">"पसंदीदा ग्रुप में जोड़ें"</string>
+    <string name="iptv_guide_remove_favorite_group">"पसंदीदा ग्रुप से हटाएँ"</string>
     <string name="iptv_guide_add_to_group_title">\"%1$s\" को जोड़ें…</string>
     <string name="iptv_guide_added_to_favorites">%1$d को पसंदीदा में जोड़ा गया</string>
     <string name="iptv_guide_all_guides">सभी गाइड</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">चैनल का नाम</string>
     <string name="iptv_guide_channel_name_or_id">चैनल का नाम या ID</string>
     <string name="iptv_guide_channel_name_or_number">चैनल का नाम या नंबर</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">हाल में देखे गए हटाएँ</string>
     <string name="iptv_guide_copied_channels_one">%2$s पर %1$d चैनल कॉपी किया गया</string>
     <string name="iptv_guide_copied_channels_other">%2$s पर %1$d चैनल कॉपी किए गए</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">फ़ोन से लोगो</string>
     <string name="iptv_guide_logo_libraries">लोगो लाइब्रेरी</string>
     <string name="iptv_guide_logo_phone_prompt">लोगो का वेब पता पेस्ट करें (तस्वीर का लिंक जो .png, .jpg, .svg… से खत्म होता हो), फिर टीवी पर भेजें पर टैप करें।</string>
-    <string name="iptv_guide_logo_phone_steps">1. अपने फ़ोन को इस टीवी वाले Wi-Fi पर रखें।\\n2. अपने फ़ोन के कैमरे से कोड स्कैन करें।\\n3. लोगो का वेब पता पेस्ट करें और टीवी पर भेजें पर टैप करें।</string>
+    <string name="iptv_guide_logo_phone_steps">1. अपने फ़ोन को इस टीवी वाले Wi-Fi पर रखें।\n2. अपने फ़ोन के कैमरे से कोड स्कैन करें।\n3. लोगो का वेब पता पेस्ट करें और टीवी पर भेजें पर टैप करें।</string>
     <string name="iptv_guide_logo_sources">लोगो स्रोत</string>
     <string name="iptv_guide_logo_sources_hint">चैनल लोगो बदलें कहाँ देखता है। जिन्हें आप सूची में नहीं चाहते उन्हें बंद कर दें।</string>
     <string name="iptv_guide_looking_in_libraries">लोगो लाइब्रेरी और TMDB में देख रहे हैं…</string>

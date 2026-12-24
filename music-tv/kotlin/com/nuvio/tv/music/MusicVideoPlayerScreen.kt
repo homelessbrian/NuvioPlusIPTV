@@ -8,6 +8,7 @@ package com.nuvio.tv.music
 
 import com.nuvio.tv.livetv.mui.Mui
 import android.graphics.Color as AndroidColor
+import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -57,6 +58,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -102,6 +104,7 @@ import androidx.tv.material3.Text
 import com.music.bitchord.data.model.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 
 /**
@@ -175,7 +178,44 @@ internal fun MusicVideoPlayerScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    fun togglePlayback() {
+        player?.let {
+            when {
+                it.playbackState == Player.STATE_ENDED -> {
+                    it.seekTo(0L)
+                    it.play()
+                }
+                it.isPlaying -> it.pause()
+                else -> it.play()
+            }
+        }
+    }
+
+    // The song's own player holds the media keys, so without this they would play its audio over the video.
+    val mediaKey by rememberUpdatedState({ keyCode: Int ->
+        when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> togglePlayback()
+            KeyEvent.KEYCODE_MEDIA_PLAY -> if (player?.isPlaying != true) togglePlayback()
+            KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP -> player?.pause()
+            KeyEvent.KEYCODE_MEDIA_NEXT -> onSkip(1)
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> onSkip(-1)
+        }
+        keyCode in VIDEO_MEDIA_KEYS
+    })
+    DisposableEffect(Unit) {
+        val music = MusicPlayer
+        val handler = { keyCode: Int -> mediaKey(keyCode) }
+        music.videoMediaKey = handler
+        onDispose { if (music.videoMediaKey === handler) music.videoMediaKey = null }
+    }
+
+    // The sleep timer pauses the song's player; the video has its own.
+    LaunchedEffect(Unit) {
+        MusicPlayer.sleepTimerEnds.drop(1).collect { player?.pause() }
+    }
+
     LaunchedEffect(video.videoId) {
+        val sleepTimerEnds = MusicPlayer.sleepTimerEnds.value
         loading = true
         error = null
         ended = false
@@ -254,7 +294,7 @@ internal fun MusicVideoPlayerScreen(
         exo.setMediaItem(MediaItem.fromUri(stream.url))
         exo.prepare()
         if (startPositionMs > 0L) exo.seekTo(startPositionMs)
-        exo.playWhenReady = true
+        exo.playWhenReady = MusicPlayer.sleepTimerEnds.value == sleepTimerEnds
     }
 
     LaunchedEffect(player) {
@@ -331,6 +371,14 @@ internal fun MusicVideoPlayerScreen(
                 // Back belongs to the BackHandler: it leaves the video and resumes the song,
                 // even while the controls are hidden. The queue overlay owns its own keys.
                 if (event.key == Key.Back) return@onPreviewKeyEvent false
+                val keyCode = event.nativeKeyEvent.keyCode
+                if (keyCode in VIDEO_MEDIA_KEYS) {
+                    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+                        if (!showQueue) showControls()
+                        mediaKey(keyCode)
+                    }
+                    return@onPreviewKeyEvent true
+                }
                 if (showQueue) return@onPreviewKeyEvent false
                 if (event.type == KeyEventType.KeyDown && !controlsVisible) {
                     // First press only wakes the controls; consuming it stops the same press
@@ -548,18 +596,7 @@ internal fun MusicVideoPlayerScreen(
                     icon = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                     label = if (isPlaying) stringResource(R.string.music_p2_pause) else stringResource(R.string.music_action_play),
                     modifier = Modifier.focusRequester(playFocus),
-                    onClick = {
-                        player?.let {
-                            when {
-                                it.playbackState == Player.STATE_ENDED -> {
-                                    it.seekTo(0L)
-                                    it.play()
-                                }
-                                it.isPlaying -> it.pause()
-                                else -> it.play()
-                            }
-                        }
-                    }
+                    onClick = ::togglePlayback
                 )
                 VideoCircleButton(
                     icon = Icons.Default.Forward10,

@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Namn på ny mapp</string>
     <string name="iptv_network_find_new_folder_in">Den skapas i %1$s.</string>
     <string name="iptv_network_find_create">Skapa</string>
-    <string name="iptv_network_find_bad_folder_name">Skriv ett mappnamn utan \\ / : * ? " &lt; &gt; eller |</string>
+    <string name="iptv_network_find_bad_folder_name">Skriv ett mappnamn utan \\ / : * ? \" &lt; &gt; eller |</string>
     <string name="iptv_network_find_loading_folders">Laddar mappar…</string>
     <string name="iptv_network_home_address">Hemadress</string>
     <string name="iptv_network_away_address">Adress utanför hemmet (valfritt)</string>

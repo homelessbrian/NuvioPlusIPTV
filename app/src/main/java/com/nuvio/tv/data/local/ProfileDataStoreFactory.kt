@@ -69,6 +69,8 @@ class ProfileDataStoreFactory @Inject constructor(
         "auth_session_notice_store",
         "debug_settings",
         "device_local_player_prefs",
+        "live_tv",
+        "live_tv_device",
         "profile_lock_state",
         "profile_settings",
         "sentry_settings",

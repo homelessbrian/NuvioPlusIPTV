@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Име на новата папка</string>
     <string name="iptv_network_find_new_folder_in">Създава се в %1$s.</string>
     <string name="iptv_network_find_create">Създаване</string>
-    <string name="iptv_network_find_bad_folder_name">Въведете име на папка без \\ / : * ? " &lt; &gt; или |</string>
+    <string name="iptv_network_find_bad_folder_name">Въведете име на папка без \\ / : * ? \" &lt; &gt; или |</string>
     <string name="iptv_network_find_loading_folders">Зареждане на папки…</string>
     <string name="iptv_network_home_address">Домашен адрес</string>
     <string name="iptv_network_away_address">Адрес отдалеч (незадължително)</string>

@@ -15,6 +15,16 @@ class MainSettingsSearchTest {
     }
 
     @Test
+    fun `sports, music, side menu and calendar rows use the screens' own translated names`() {
+        val categories = listOf(
+            SettingsCategory.SPORTS, SettingsCategory.MUSIC, SettingsCategory.SIDE_MENU, SettingsCategory.CALENDAR
+        ).associateWith { it.name }
+        val rows = settingsSearchCatalogue(categories, false) { id -> "#$id" }.filter { it.destination != null }
+        assertEquals(categories.keys, rows.map { it.category }.toSet())
+        assertEquals(emptyList<String>(), rows.map { it.title }.filterNot { it.startsWith("#") })
+    }
+
+    @Test
     fun `guide clock result retains its live tab and section`() {
         val catalogue = settingsSearchCatalogue(mapOf(SettingsCategory.LIVE_TV to "Live TV"), false) { id ->
             when (id) {

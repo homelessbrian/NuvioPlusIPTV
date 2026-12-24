@@ -940,4 +940,5 @@
     <string name="iptv_multiview_make_primary">設為主畫面</string>
     <string name="iptv_settings_detailed_guide_rows">詳細列</string>
     <string name="iptv_settings_detailed_guide_rows_desc">在來源名稱與頻道號碼上方顯示對戰。選取長標題即可捲動顯示。</string>
+    <string name="iptv_settings_enter_the_address">"請先輸入網址。"</string>
 </resources>

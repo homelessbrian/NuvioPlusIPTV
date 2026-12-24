@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Запис на сериал</string>
     <string name="livetv_backups_watching">Наблюдава се</string>
     <string name="livetv_backups_now">Сега: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Превключи към това копие</string>
     <string name="livetv_backups_this_show">Това предаване</string>
     <string name="livetv_backups_record_new_episodes">Записвай само нови епизоди</string>

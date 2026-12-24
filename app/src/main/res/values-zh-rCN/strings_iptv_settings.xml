@@ -940,4 +940,5 @@
     <string name="iptv_multiview_make_primary">设为主画面</string>
     <string name="iptv_settings_detailed_guide_rows">详细行</string>
     <string name="iptv_settings_detailed_guide_rows_desc">在源名称和频道号上方显示对阵。高亮长标题即可滚动显示。</string>
+    <string name="iptv_settings_enter_the_address">"请先输入地址。"</string>
 </resources>

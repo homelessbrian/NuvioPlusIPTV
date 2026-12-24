@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.R
+import androidx.annotation.StringRes
 import android.content.Context
 import android.content.SharedPreferences
 import com.nuvio.tv.settings.sharing.MediaSharing
@@ -20,22 +22,22 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** Bitrate ceiling applied to the audio track selected from the stream. */
 enum class MusicAudioQuality(
-    val label: String,
-    val detail: String,
+    @StringRes val label: Int,
+    @StringRes val detail: Int,
     val maxKbps: Int
 ) {
-    LOW("Low", "~96 kbps · saves data", 96),
-    MEDIUM("Medium", "~192 kbps", 192),
-    HIGH("High", "Best available", 320)
+    LOW(R.string.music_quality_low, R.string.music_quality_low_detail, 96),
+    MEDIUM(R.string.music_quality_medium, R.string.music_quality_medium_detail, 192),
+    HIGH(R.string.music_quality_high, R.string.music_quality_high_detail, 320)
 }
 
 /** The equalizer curves the music player can apply. */
-enum class MusicEqualizerPreset(val label: String) {
-    OFF("Off"),
-    FLAT("Flat"),
-    BASS("Bass"),
-    VOCAL("Vocal"),
-    ROCK("Rock")
+enum class MusicEqualizerPreset(@StringRes val label: Int) {
+    OFF(R.string.music_sources_off),
+    FLAT(R.string.music_equalizer_flat),
+    BASS(R.string.music_equalizer_bass),
+    VOCAL(R.string.music_equalizer_vocal),
+    ROCK(R.string.music_equalizer_rock)
 }
 
 /**

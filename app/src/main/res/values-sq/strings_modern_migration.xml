@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s u hoq nga fiksimi</string>
     <string name="mui_league_pinned">%1$s u fiksua</string>
     <string name="mui_league_removed">%1$s u hoq</string>
+    <string name="mui_in_the_bar">Në shirit</string>
+    <string name="mui_not_in_the_bar">Jo në shirit</string>
+    <string name="mui_no_table_for">Nuk ka renditje për %1$s</string>
+    <string name="mui_next_event">Ngjarja tjetër</string>
+    <string name="mui_official_trailer">Traileri zyrtar</string>
+    <string name="mui_all_sport_leagues">Të gjitha ligat: %1$s</string>
+    <string name="mui_top_leagues">Ligat kryesore</string>
+    <string name="mui_international_cups">Kupat ndërkombëtare dhe kontinentale</string>
+    <string name="mui_club_cups">Kupat e klubeve</string>
+    <string name="mui_national_tournaments">Turnetë e kombëtareve</string>
+    <string name="mui_top_domestic">Ligat dhe kupat kryesore vendase</string>
+    <string name="mui_womens_football">Futbolli i femrave</string>
+    <string name="mui_show_all_competitions">Shfaq të gjitha garat</string>
+    <string name="mui_hide_all_competitions">Fshih të gjitha garat</string>
+    <string name="mui_mens_competitions">Garat e meshkujve</string>
+    <string name="mui_womens_competitions">Garat e femrave</string>
+    <string name="mui_all_mens_competitions">Të gjitha garat e meshkujve</string>
+    <string name="mui_all_womens_competitions">Të gjitha garat e femrave</string>
 </resources>

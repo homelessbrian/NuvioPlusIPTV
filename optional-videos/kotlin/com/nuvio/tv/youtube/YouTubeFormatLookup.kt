@@ -7,6 +7,17 @@ package com.nuvio.tv.youtube
 
 import java.util.concurrent.TimeoutException
 
+private const val MAX_CLIENT_SWITCHES = 5
+private const val MAX_REPLACEMENT_SWITCHES = 12
+
+/**
+ * How many times a lookup may move on to another client. Replacing a refused stream ([avoidClient]) carries on from
+ * wherever the engine's list of clients is, so it may have to go most of the way round: stopping early hands the player
+ * a client whose links are known to be refused as well.
+ */
+internal fun maxClientSwitches(avoidClient: String?): Int =
+    if (avoidClient != null) MAX_REPLACEMENT_SWITCHES else MAX_CLIENT_SWITCHES
+
 /** The media engine may return no format at all, even after an earlier client returned one. */
 internal fun <T : Any> lookupVideoFormats(
     maxSwitches: Int,

@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s अनपिन हुआ</string>
     <string name="mui_league_pinned">%1$s पिन हुआ</string>
     <string name="mui_league_removed">%1$s हटाया गया</string>
+    <string name="mui_in_the_bar">बार में है</string>
+    <string name="mui_not_in_the_bar">बार में नहीं है</string>
+    <string name="mui_no_table_for">%1$s की कोई तालिका नहीं</string>
+    <string name="mui_next_event">अगला इवेंट</string>
+    <string name="mui_official_trailer">आधिकारिक ट्रेलर</string>
+    <string name="mui_all_sport_leagues">सभी लीग: %1$s</string>
+    <string name="mui_top_leagues">शीर्ष लीग</string>
+    <string name="mui_international_cups">अंतरराष्ट्रीय और महाद्वीपीय कप</string>
+    <string name="mui_club_cups">क्लब कप</string>
+    <string name="mui_national_tournaments">राष्ट्रीय टीमों के टूर्नामेंट</string>
+    <string name="mui_top_domestic">शीर्ष घरेलू लीग और कप</string>
+    <string name="mui_womens_football">महिला फ़ुटबॉल</string>
+    <string name="mui_show_all_competitions">सभी प्रतियोगिताएँ दिखाएँ</string>
+    <string name="mui_hide_all_competitions">सभी प्रतियोगिताएँ छिपाएँ</string>
+    <string name="mui_mens_competitions">पुरुष प्रतियोगिताएँ</string>
+    <string name="mui_womens_competitions">महिला प्रतियोगिताएँ</string>
+    <string name="mui_all_mens_competitions">सभी पुरुष प्रतियोगिताएँ</string>
+    <string name="mui_all_womens_competitions">सभी महिला प्रतियोगिताएँ</string>
 </resources>
