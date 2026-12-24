@@ -198,11 +198,8 @@ class VodDownloadStore @Inject constructor(@ApplicationContext private val conte
         read()
     }
 
-    @Synchronized override fun clearAllProfiles() {
-        disk.clear()
-        library = null
-        publish(DownloadLibrary())
-    }
+    /** Signing out keeps the list too: the files stay on the drive, and only the list can play or delete them. */
+    override fun clearAllProfiles() = Unit
 
     private companion object {
         /** Profiles are numbered from 1, so 0 holds the TV's shared list. */
