@@ -15,6 +15,7 @@ import com.nuvio.tv.livetv.stalker.StalkerGateway
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.player.TsSegmenter
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -95,6 +96,26 @@ class LiveTvRecorder @Inject constructor(
     /** The Recordings settings (where to save, what to do when space runs low), kept up to date. */
     @Volatile private var settings = com.nuvio.tv.livetv.model.LiveTvSettings()
 
+    private val settingsRead = CompletableDeferred<Unit>()
+
+    /** Returns once the saved settings (where to record) have been read. */
+    suspend fun awaitSettings() = settingsRead.await()
+
+    private val resumeNotes by lazy { RecordingResumeNotes(File(File(context.filesDir, "livetv"), "recording_resume")) }
+
+    /** Recordings cut off when the app last closed. Each one is handed out once. */
+    @Synchronized
+    fun takeInterrupted(): List<InterruptedRecording> = resumeNotes.ids().filter { it !in jobs.keys }.mapNotNull { id ->
+        resumeNotes.read(id).also { resumeNotes.remove(id) }
+    }
+
+    /** Keeps the schedule a running catch-up save came from, so it can be set again if cut off. */
+    @Synchronized
+    fun noteSchedule(id: String, schedule: String) {
+        val note = resumeNotes.read(id) ?: return
+        resumeNotes.write(note.recording, note.channel, schedule)
+    }
+
     private val _move = MutableStateFlow<MoveProgress?>(null)
     val move: StateFlow<MoveProgress?> = _move.asStateFlow()
 
@@ -130,6 +151,7 @@ class LiveTvRecorder @Inject constructor(
         NetworkFolderStore.bindSync(context, prefs, scope)
         scope.launch {
             settings = runCatching { prefs.currentSettings() }.getOrDefault(settings)
+            settingsRead.complete(Unit)
             load()
             optimizationWorker.changed()
             clearOld()
@@ -336,6 +358,7 @@ class LiveTvRecorder @Inject constructor(
         }
         save(rec)
         update(rec)
+        resumeNotes.write(rec, ChannelSnapshot.of(channel))
         LiveTvRecordingService.start(context)
         if (finite) channel.sourceId?.let { catchupSources[id] = it }
         recordingFiles.track(dir)
@@ -383,6 +406,7 @@ class LiveTvRecorder @Inject constructor(
             return
         }
         stopRequested += id
+        resumeNotes.remove(id)
         val job = jobs[id]
         job?.cancel()
         // A recording stuck waiting on a dead connection (or one whose job was lost) can ignore
@@ -408,6 +432,7 @@ class LiveTvRecorder @Inject constructor(
             problemCode = null
         )
         forced += id
+        resumeNotes.remove(id)
         stopReasons.remove(id)
         save(done); update(done)
         optimizationWorker.request(done)
@@ -848,6 +873,7 @@ class LiveTvRecorder @Inject constructor(
         val rec = _recordings.value.firstOrNull { it.id == id } ?: return
         val r = rec.copy(stopAtMs = stopAtMs)
         save(r); update(r)
+        synchronized(this) { resumeNotes.read(id)?.let { resumeNotes.write(r, it.channel, it.schedule) } }
     }
 
     // ------------------------------------------------------------------ recording
@@ -1090,6 +1116,7 @@ class LiveTvRecorder @Inject constructor(
                     if (!listed) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" had dropped out of the list while it recorded: its final state is saved and it's listed again")
                 }
                 deletedIds.remove(done.id)
+                resumeNotes.remove(rec.id)
                 jobs.remove(rec.id)
                 optimizationWorker.changed()
                 stopRequested.remove(rec.id)
