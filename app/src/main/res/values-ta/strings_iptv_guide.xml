@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"பிடித்த குழுக்களில் சேர்க்கவும்\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"பிடித்த குழுக்களிலிருந்து அகற்றவும்\"</string>
+    <string name="iptv_guide_add_favorite_group">"பிடித்த குழுக்களில் சேர்க்கவும்"</string>
+    <string name="iptv_guide_remove_favorite_group">"பிடித்த குழுக்களிலிருந்து அகற்றவும்"</string>
     <string name="iptv_guide_add_to_group_title">\"%1$s\"-ஐ இதில் சேர்க்கவும்…</string>
     <string name="iptv_guide_added_to_favorites">%1$d விருப்பமானவற்றில் சேர்க்கப்பட்டது</string>
     <string name="iptv_guide_all_guides">எல்லா வழிகாட்டிகளும்</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">சேனலின் பெயர்</string>
     <string name="iptv_guide_channel_name_or_id">சேனல் பெயர் அல்லது ஐடி</string>
     <string name="iptv_guide_channel_name_or_number">சேனல் பெயர் அல்லது எண்</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">சமீபத்தில் பார்த்தவற்றை அழிக்கவும்</string>
     <string name="iptv_guide_copied_channels_one">%1$d சேனல் %2$s-க்கு நகலெடுக்கப்பட்டது</string>
     <string name="iptv_guide_copied_channels_other">%1$d சேனல்கள் %2$s-க்கு நகலெடுக்கப்பட்டன</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">உங்கள் தொலைபேசியிலிருந்து லோகோ</string>
     <string name="iptv_guide_logo_libraries">லோகோ நூலகங்கள்</string>
     <string name="iptv_guide_logo_phone_prompt">லோகோவின் இணைய முகவரியை ஒட்டவும் (.png, .jpg, .svg… என முடியும் பட இணைப்பு), பிறகு டிவிக்கு அனுப்பு என்பதைத் தட்டவும்.</string>
-    <string name="iptv_guide_logo_phone_steps">1. உங்கள் தொலைபேசியை இந்த டிவியின் அதே Wi-Fi-இல் வைக்கவும்.\\n2. உங்கள் தொலைபேசியின் கேமரா மூலம் குறியீட்டை ஸ்கேன் செய்யவும்.\\n3. லோகோவின் இணைய முகவரியை ஒட்டி, டிவிக்கு அனுப்பு என்பதைத் தட்டவும்.</string>
+    <string name="iptv_guide_logo_phone_steps">1. உங்கள் தொலைபேசியை இந்த டிவியின் அதே Wi-Fi-இல் வைக்கவும்.\n2. உங்கள் தொலைபேசியின் கேமரா மூலம் குறியீட்டை ஸ்கேன் செய்யவும்.\n3. லோகோவின் இணைய முகவரியை ஒட்டி, டிவிக்கு அனுப்பு என்பதைத் தட்டவும்.</string>
     <string name="iptv_guide_logo_sources">லோகோ மூலங்கள்</string>
     <string name="iptv_guide_logo_sources_hint">லோகோவை மாற்று எங்கே பார்க்கும். பட்டியலில் வேண்டாதவற்றை முடக்கவும்.</string>
     <string name="iptv_guide_looking_in_libraries">லோகோ நூலகங்களிலும் TMDB-இலும் தேடுகிறது…</string>

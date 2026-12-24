@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">スマートフォンからのロゴ</string>
     <string name="iptv_guide_logo_libraries">ロゴライブラリ</string>
     <string name="iptv_guide_logo_phone_prompt">ロゴのウェブアドレス（.png、.jpg、.svgなどで終わる画像リンク）を貼り付け、「テレビへ送信」をタップしてください。</string>
-    <string name="iptv_guide_logo_phone_steps">1. スマートフォンをこのテレビと同じWi-Fiに接続します。\\n2. スマートフォンのカメラでコードをスキャンします。\\n3. ロゴのウェブアドレスを貼り付け、「テレビへ送信」をタップします。</string>
+    <string name="iptv_guide_logo_phone_steps">1. スマートフォンをこのテレビと同じWi-Fiに接続します。\n2. スマートフォンのカメラでコードをスキャンします。\n3. ロゴのウェブアドレスを貼り付け、「テレビへ送信」をタップします。</string>
     <string name="iptv_guide_logo_sources">ロゴの取得元</string>
     <string name="iptv_guide_logo_sources_hint">「ロゴを変更」で表示される取得元です。リストに表示したくないものはオフにしてください。</string>
     <string name="iptv_guide_looking_in_libraries">ロゴライブラリとTMDBを検索中…</string>

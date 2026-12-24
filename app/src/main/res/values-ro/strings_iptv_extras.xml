@@ -27,7 +27,7 @@
     <string name="iptv_backup_restore_confirm_button">Restaurează</string>
     <string name="iptv_backup_not_a_backup">Acesta nu e un fișier de backup Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Fișierul de backup conține datele de conectare ale playlisturilor tale. Păstrează-l privat.</string>
-    <string name="iptv_backup_phone_steps">1. Pune telefonul pe aceeași rețea Wi-Fi ca acest televizor.\\n2. Scanează codul cu camera telefonului.\\n3. Salvează backupul sau alege un fișier de backup de trimis aici.</string>
+    <string name="iptv_backup_phone_steps">1. Pune telefonul pe aceeași rețea Wi-Fi ca acest televizor.\n2. Scanează codul cu camera telefonului.\n3. Salvează backupul sau alege un fișier de backup de trimis aici.</string>
     <string name="iptv_backup_phone_check_tv">Trimis. Alege Restaurează pe televizor ca să termini.</string>
     <string name="iptv_backup_phone_title">Backup Nuvio + IPTV</string>
     <string name="iptv_backup_phone_save_heading">Salvează un backup</string>
@@ -936,7 +936,7 @@
     <string name="iptv_sports_network_hint_video">OK: redă aici, OK din nou: tot ecranul  ·  Ține apăsat OK: alte copii, alege un canal</string>
     <string name="iptv_sports_network_hint_watch">OK: urmărește  ·  Ține apăsat OK: alte copii, alege un canal</string>
     <string name="iptv_sports_network_plus_more">+încă %1$d</string>
-    <string name="iptv_sports_network_other_copies_of">\"Alte copii ale %1$s\"</string>
+    <string name="iptv_sports_network_other_copies_of">"Alte copii ale %1$s"</string>
     <string name="iptv_sports_network_ok_uses_copy">OK folosește acea copie.</string>
     <string name="iptv_sports_network_other_copies">Alte copii…</string>
     <string name="iptv_sports_network_pick_different_channel">Alege alt canal…</string>

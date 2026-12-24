@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Затворете този отчет и използвайте Програмен водач, Спорт или Multiview. Отворете го отново, за да видите измерванията на кадрите и спиранията. Записването спира, докато приложението е на заден план.</string>
     <string name="iptv_settings_support_report_send">Изпращане на целия отчет</string>
     <string name="iptv_settings_support_report_no_network">Свържете този телевизор към Wi-Fi, за да изпратите отчета от телефона си.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Свържете телефона си към същия Wi-Fi като този телевизор.\\n2. Сканирайте този код с камерата на телефона си или въведете адреса по-долу.\\n3. Докоснете „Копиране на кратък отчет“ (събира се в едно съобщение в Discord), след което го поставете в съобщението си.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Свържете телефона си към същия Wi-Fi като този телевизор.\n2. Сканирайте този код с камерата на телефона си или въведете адреса по-долу.\n3. Докоснете „Копиране на кратък отчет“ (събира се в едно съобщение в Discord), след което го поставете в съобщението си.</string>
     <string name="iptv_poster_diag_no_addons">Няма инсталирани и включени добавки, затова няма какво да се търси.</string>
     <string name="iptv_poster_diag_no_searchable">Никоя от %1$d ви добавки няма каталог с филми или сериали, който може да се търси. Плакатите идват от търсенето в добавки (Cinemeta, TMDB, AIOMetadata и подобни).</string>
     <string name="iptv_poster_diag_searching">Търся \"%1$s\" в %2$d каталога (показват се до %3$d от вид):</string>

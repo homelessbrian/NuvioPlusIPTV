@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">שם הערוץ</string>
     <string name="iptv_guide_channel_name_or_id">שם ערוץ או מזהה</string>
     <string name="iptv_guide_channel_name_or_number">שם ערוץ או מספר</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">ניקוי נצפים לאחרונה</string>
     <string name="iptv_guide_copied_channels_one">ערוץ %1$d הועתק אל %2$s</string>
     <string name="iptv_guide_copied_channels_other">%1$d ערוצים הועתקו אל %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">לוגו מהטלפון</string>
     <string name="iptv_guide_logo_libraries">ספריות לוגואים</string>
     <string name="iptv_guide_logo_phone_prompt">הדביקו את כתובת האינטרנט של הלוגו (קישור לתמונה שמסתיים ב-.png,‏ .jpg,‏ .svg…), ואז הקישו על שליחה לטלוויזיה.</string>
-    <string name="iptv_guide_logo_phone_steps">1. שימו את הטלפון על אותו Wi-Fi כמו הטלוויזיה הזו.\\n2. סרקו את הקוד עם מצלמת הטלפון.\\n3. הדביקו את כתובת האינטרנט של הלוגו והקישו על שליחה לטלוויזיה.</string>
+    <string name="iptv_guide_logo_phone_steps">1. שימו את הטלפון על אותו Wi-Fi כמו הטלוויזיה הזו.\n2. סרקו את הקוד עם מצלמת הטלפון.\n3. הדביקו את כתובת האינטרנט של הלוגו והקישו על שליחה לטלוויזיה.</string>
     <string name="iptv_guide_logo_sources">מקורות לוגו</string>
     <string name="iptv_guide_logo_sources_hint">איפה חיפוש שינוי לוגו מחפש. כבו את מה שאתם לא רוצים ברשימה.</string>
     <string name="iptv_guide_looking_in_libraries">מחפש בספריות הלוגואים וב-TMDB…</string>

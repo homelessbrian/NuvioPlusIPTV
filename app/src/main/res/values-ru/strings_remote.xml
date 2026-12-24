@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Назад к настройкам Live TV</string>
     <string name="remote_guide_context">При использовании</string>
     <string name="remote_screen_live_tv">Просмотр Live TV</string>
-    <string name="remote_screen_tv_guide">\"Телегид\"</string>
+    <string name="remote_screen_tv_guide">"Телегид"</string>
     <string name="remote_screen_sports">Спорт</string>
     <string name="remote_screen_multiview">Мультипросмотр</string>
     <string name="remote_screen_movie">Просмотр фильма</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">Стрелка вниз</string>
     <string name="remote_button_left">Стрелка влево</string>
     <string name="remote_button_right">Стрелка вправо</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">Назад</string>
     <string name="remote_button_menu">Меню</string>
     <string name="remote_button_info">Сведения</string>
-    <string name="remote_button_guide">\"Телегид\"</string>
+    <string name="remote_button_guide">"Телегид"</string>
     <string name="remote_button_play_pause">Воспроизведение / пауза</string>
     <string name="remote_button_play">Смотреть</string>
     <string name="remote_button_pause">Пауза</string>

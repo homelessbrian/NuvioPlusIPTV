@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Nama saluran</string>
     <string name="iptv_guide_channel_name_or_id">Nama atau ID channel</string>
     <string name="iptv_guide_channel_name_or_number">Nama atau nomor channel</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Hapus yang baru ditonton</string>
     <string name="iptv_guide_copied_channels_one">Menyalin %1$d channel ke %2$s</string>
     <string name="iptv_guide_copied_channels_other">Menyalin %1$d channel ke %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logo dari ponselmu</string>
     <string name="iptv_guide_logo_libraries">Pustaka logo</string>
     <string name="iptv_guide_logo_phone_prompt">Tempel alamat web logo (tautan gambar yang berakhiran .png, .jpg, .svg…), lalu ketuk Kirim ke TV.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Sambungkan ponselmu ke Wi-Fi yang sama dengan TV ini.\\n2. Pindai kode dengan kamera ponselmu.\\n3. Tempel alamat web logo lalu ketuk Kirim ke TV.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Sambungkan ponselmu ke Wi-Fi yang sama dengan TV ini.\n2. Pindai kode dengan kamera ponselmu.\n3. Tempel alamat web logo lalu ketuk Kirim ke TV.</string>
     <string name="iptv_guide_logo_sources">Sumber Logo</string>
     <string name="iptv_guide_logo_sources_hint">Tempat Ganti Logo mencari. Matikan yang tidak kamu inginkan di daftar.</string>
     <string name="iptv_guide_looking_in_libraries">Mencari di Pustaka logo dan TMDB…</string>

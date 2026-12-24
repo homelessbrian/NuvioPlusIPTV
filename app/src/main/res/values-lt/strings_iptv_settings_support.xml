@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Uždarykite šią ataskaitą ir naudokite Gidą, Sportą arba daugiarodę peržiūrą. Atidarykite ją vėl, kad matytumėte kadrų ir strigimų matavimus. Fiksavimas sustoja, kai programėlė veikia fone.</string>
     <string name="iptv_settings_support_report_send">Siųsti visą ataskaitą</string>
     <string name="iptv_settings_support_report_no_network">Prijunkite šį TV prie Wi-Fi, kad ataskaitą išsiųstumėte iš telefono.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Prijunkite telefoną prie to paties Wi-Fi kaip ir šis TV.\\n2. Nuskaitykite šį kodą telefono kamera arba įveskite žemiau nurodytą adresą.\\n3. Bakstelėkite Copy short report (telpa į vieną Discord žinutę), tada įklijuokite į savo žinutę.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Prijunkite telefoną prie to paties Wi-Fi kaip ir šis TV.\n2. Nuskaitykite šį kodą telefono kamera arba įveskite žemiau nurodytą adresą.\n3. Bakstelėkite Copy short report (telpa į vieną Discord žinutę), tada įklijuokite į savo žinutę.</string>
     <string name="iptv_poster_diag_no_addons">Jokie priedai neįdiegti ir neįjungti, todėl nėra ko ieškoti.</string>
     <string name="iptv_poster_diag_no_searchable">Nė vienas iš jūsų %1$d priedų neturi ieškomo filmų ar serialų katalogo. Plakatai gaunami iš priedų paieškos (Cinemeta, TMDB, AIOMetadata ir panašūs).</string>
     <string name="iptv_poster_diag_searching">Ieškoma „%1$s“ %2$d kataloguose (rodoma iki %3$d kiekvieno tipo):</string>

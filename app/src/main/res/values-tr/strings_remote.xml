@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Live TV ayarlarına dön</string>
     <string name="remote_guide_context">Kullanırken</string>
     <string name="remote_screen_live_tv">Live TV İzlerken</string>
-    <string name="remote_screen_tv_guide">\"TV rehberi\"</string>
+    <string name="remote_screen_tv_guide">"TV rehberi"</string>
     <string name="remote_screen_sports">Spor</string>
     <string name="remote_screen_multiview">Çoklu Görünüm</string>
     <string name="remote_screen_movie">Bir film izlerken</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">Aşağı oku</string>
     <string name="remote_button_left">Sol oku</string>
     <string name="remote_button_right">Sağ oku</string>
-    <string name="remote_button_ok">\"Tamam\"</string>
+    <string name="remote_button_ok">"Tamam"</string>
     <string name="remote_button_back">Geri</string>
     <string name="remote_button_menu">Menü</string>
     <string name="remote_button_info">Bilgi</string>
-    <string name="remote_button_guide">\"Rehber\"</string>
+    <string name="remote_button_guide">"Rehber"</string>
     <string name="remote_button_play_pause">Oynat / duraklat</string>
     <string name="remote_button_play">Oynat</string>
     <string name="remote_button_pause">Duraklat</string>

@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Zaprite to poročilo in uporabite Spored, Šport ali Multiview. Znova ga odprite, da vidite meritve sličic in zatikanja. Zajem se ustavi, ko je aplikacija v ozadju.</string>
     <string name="iptv_settings_support_report_send">Pošljite celotno poročilo</string>
     <string name="iptv_settings_support_report_no_network">Ta TV povežite z Wi-Fi, da poročilo pošljete s telefona.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Telefon povežite z istim Wi-Fi kot ta TV.\\n2. S kamero telefona skenirajte to kodo ali vnesite spodnji naslov.\\n3. Tapnite Kopiraj kratko poročilo (gre v eno sporočilo Discord), nato ga prilepite v svoje sporočilo.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Telefon povežite z istim Wi-Fi kot ta TV.\n2. S kamero telefona skenirajte to kodo ali vnesite spodnji naslov.\n3. Tapnite Kopiraj kratko poročilo (gre v eno sporočilo Discord), nato ga prilepite v svoje sporočilo.</string>
     <string name="iptv_poster_diag_no_addons">Ni nameščenih in omogočenih dodatkov, zato ni ničesar za iskanje.</string>
     <string name="iptv_poster_diag_no_searchable">Nobeden od vaših %1$d dodatkov nima iskalnega kataloga filmov ali serij. Plakati prihajajo iz iskanja dodatkov (Cinemeta, TMDB, AIOMetadata in podobni).</string>
     <string name="iptv_poster_diag_searching">Iskanje »%1$s« v %2$d katalogih (prikazujem do %3$d na vrsto):</string>

@@ -3,7 +3,7 @@
     <string name="settings_sharing_title">Perfis e sincronização</string>
     <string name="sharing_subtitle">Escolha quais perfis usam cada configuração e quais configurações vão para seus outros dispositivos.</string>
     <string name="sharing_copy_subtitle">Copie as configurações escolhidas para outros perfis uma única vez. Você confere antes de qualquer mudança.</string>
-    <string name="sharing_back">\"Voltar\"</string>
+    <string name="sharing_back">"Voltar"</string>
     <string name="sharing_dismiss">Selecione para dispensar</string>
     <string name="sharing_review_title">Revisar cópia</string>
     <string name="sharing_copy_title">Copiar configurações</string>
@@ -65,8 +65,8 @@
     <string name="sharing_cat_profiles">Perfis e controle parental</string>
     <string name="sharing_cat_channels">Live TV e canais</string>
     <string name="sharing_cat_guide">Guia e catch-up</string>
-    <string name="sharing_cat_sports">\"Esportes\"</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_sports">"Esportes"</string>
+    <string name="sharing_cat_on_demand">"On Demand"</string>
     <string name="sharing_cat_home">Início, menu e Calendário</string>
     <string name="sharing_cat_playback">Reprodução</string>
     <string name="sharing_cat_appearance">Aparência e acessibilidade</string>
@@ -89,7 +89,7 @@
     <string name="sharing_sec_home_discovery">Início e descoberta</string>
     <string name="sharing_sec_home_menu_calendar">Início, menu e Calendário</string>
     <string name="sharing_sec_image_memory_rendering">Memória de imagem e renderização</string>
-    <string name="sharing_sec_live_tv">\"Live TV\"</string>
+    <string name="sharing_sec_live_tv">"Live TV"</string>
     <string name="sharing_sec_live_tv_playback">Reprodução de Live TV</string>
     <string name="sharing_sec_memory">Memória</string>
     <string name="sharing_sec_multiview">Multiview</string>
@@ -353,7 +353,7 @@
     <string name="sharing_f_live_home_row_limit">Tamanho da fileira Live TV</string>
     <string name="sharing_f_live_home_row_opens_guide">Fileira Live TV abre o guia</string>
     <string name="sharing_f_live_home_row_playlist_names">Nomes de playlists na fileira Live TV</string>
-    <string name="sharing_f_live_home_row_show_next">\"Mostrar o que vem a seguir\"</string>
+    <string name="sharing_f_live_home_row_show_next">"Mostrar o que vem a seguir"</string>
     <string name="sharing_f_live_home_row_sort">Ordem da fileira Live TV</string>
     <string name="sharing_f_live_home_row_source">Fonte da fileira Live TV</string>
     <string name="sharing_f_live_home_row_title">@string/iptv_settings_home_row_title</string>
@@ -445,7 +445,7 @@
     <string name="sharing_f_profile_player_settings_audio_amplification_db">Aumento de volume (dB)</string>
     <string name="sharing_f_profile_player_settings_audio_output_channels">Canais de saída de áudio</string>
     <string name="sharing_f_profile_player_settings_back_buffer_duration_ms">Buffer de retrocesso (ms)</string>
-    <string name="sharing_f_profile_player_settings_buffer_budget_managed">\"Deixar o app definir o buffer\"</string>
+    <string name="sharing_f_profile_player_settings_buffer_budget_managed">"Deixar o app definir o buffer"</string>
     <string name="sharing_f_profile_player_settings_buffer_engine_enabled">Motor de buffer</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_ms">Buffer antes de reproduzir (ms)</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_after_rebuffer_ms">Buffer após travamento (ms)</string>
@@ -480,7 +480,7 @@
     <string name="sharing_f_profile_player_settings_stream_low_quality_groups">Grupos de streams de baixa qualidade</string>
     <string name="sharing_f_profile_player_settings_stream_quality_rules">Regras de qualidade de stream</string>
     <string name="sharing_f_profile_player_settings_stream_reuse_last_link_cache_hours">Reutilizar último link por (horas)</string>
-    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">\"Remover dados HDR10+\"</string>
+    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"Remover dados HDR10+"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Memória-alvo do buffer</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">Preenchimento de superfície tunelada</string>
     <string name="sharing_f_profile_player_settings_tunneling_enabled">Tunelamento</string>

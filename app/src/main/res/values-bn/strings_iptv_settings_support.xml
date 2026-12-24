@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">এই রিপোর্ট বন্ধ করে গাইড, স্পোর্টস বা মাল্টিভিউ ব্যবহার করুন। ফ্রেম ও স্টল পরিমাপ দেখতে আবার খুলুন। অ্যাপ ব্যাকগ্রাউন্ডে থাকলে ক্যাপচার বন্ধ থাকে।</string>
     <string name="iptv_settings_support_report_send">পুরো রিপোর্ট পাঠান</string>
     <string name="iptv_settings_support_report_no_network">ফোন থেকে রিপোর্ট পাঠাতে এই টিভিকে Wi-Fi-তে সংযুক্ত করুন।</string>
-    <string name="iptv_settings_support_report_phone_instructions">১. আপনার ফোনকে এই টিভির একই Wi-Fi-তে রাখুন।\\n২. ফোনের ক্যামেরা দিয়ে এই কোড স্ক্যান করুন, বা নিচের ঠিকানা লিখুন।\\n৩. Copy short report-এ ট্যাপ করুন (এটি এক Discord মেসেজে ধরে), তারপর আপনার মেসেজে পেস্ট করুন।</string>
+    <string name="iptv_settings_support_report_phone_instructions">১. আপনার ফোনকে এই টিভির একই Wi-Fi-তে রাখুন।\n২. ফোনের ক্যামেরা দিয়ে এই কোড স্ক্যান করুন, বা নিচের ঠিকানা লিখুন।\n৩. Copy short report-এ ট্যাপ করুন (এটি এক Discord মেসেজে ধরে), তারপর আপনার মেসেজে পেস্ট করুন।</string>
     <string name="iptv_poster_diag_no_addons">কোনো অ্যাডন ইনস্টল ও চালু করা নেই, তাই খোঁজার কিছু নেই।</string>
     <string name="iptv_poster_diag_no_searchable">আপনার %1$dটি অ্যাডনের কোনোটিতেই খোঁজা যায় এমন মুভি বা সিরিজ ক্যাটালগ নেই। পোস্টার আসে অ্যাডন সার্চ থেকে (Cinemeta, TMDB, AIOMetadata ও অনুরূপ)।</string>
     <string name="iptv_poster_diag_searching">%2$dটি ক্যাটালগে \"%1$s\" খোঁজা হচ্ছে (প্রতি ধরনে সর্বোচ্চ %3$dটি দেখানো হচ্ছে):</string>

@@ -66,7 +66,7 @@
     <string name="sharing_cat_channels">Live TV i kanały</string>
     <string name="sharing_cat_guide">Przewodnik i catch-up</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_on_demand">"On Demand"</string>
     <string name="sharing_cat_home">Ekran główny, menu i Kalendarz</string>
     <string name="sharing_cat_playback">Odtwarzanie</string>
     <string name="sharing_cat_appearance">Wygląd i ułatwienia dostępu</string>
@@ -89,7 +89,7 @@
     <string name="sharing_sec_home_discovery">Ekran główny i odkrywanie</string>
     <string name="sharing_sec_home_menu_calendar">Ekran główny, menu i Kalendarz</string>
     <string name="sharing_sec_image_memory_rendering">Pamięć obrazów i renderowanie</string>
-    <string name="sharing_sec_live_tv">\"Live TV\"</string>
+    <string name="sharing_sec_live_tv">"Live TV"</string>
     <string name="sharing_sec_live_tv_playback">Odtwarzanie Live TV</string>
     <string name="sharing_sec_memory">Pamięć</string>
     <string name="sharing_sec_multiview">Multiview</string>
@@ -353,7 +353,7 @@
     <string name="sharing_f_live_home_row_limit">Długość wiersza Live TV</string>
     <string name="sharing_f_live_home_row_opens_guide">Wiersz Live TV otwiera przewodnik</string>
     <string name="sharing_f_live_home_row_playlist_names">Nazwy playlist w wierszu Live TV</string>
-    <string name="sharing_f_live_home_row_show_next">\"Pokazuj, co dalej\"</string>
+    <string name="sharing_f_live_home_row_show_next">"Pokazuj, co dalej"</string>
     <string name="sharing_f_live_home_row_sort">Kolejność wiersza Live TV</string>
     <string name="sharing_f_live_home_row_source">Źródło wiersza Live TV</string>
     <string name="sharing_f_live_home_row_title">@string/iptv_settings_home_row_title</string>
@@ -445,7 +445,7 @@
     <string name="sharing_f_profile_player_settings_audio_amplification_db">Wzmocnienie głośności (dB)</string>
     <string name="sharing_f_profile_player_settings_audio_output_channels">Kanały wyjścia dźwięku</string>
     <string name="sharing_f_profile_player_settings_back_buffer_duration_ms">Bufor cofania (ms)</string>
-    <string name="sharing_f_profile_player_settings_buffer_budget_managed">\"Niech aplikacja dobierze bufor\"</string>
+    <string name="sharing_f_profile_player_settings_buffer_budget_managed">"Niech aplikacja dobierze bufor"</string>
     <string name="sharing_f_profile_player_settings_buffer_engine_enabled">Silnik bufora</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_ms">Bufor przed odtwarzaniem (ms)</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_after_rebuffer_ms">Bufor po zatrzymaniu (ms)</string>
@@ -480,7 +480,7 @@
     <string name="sharing_f_profile_player_settings_stream_low_quality_groups">Grupy strumieni niskiej jakości</string>
     <string name="sharing_f_profile_player_settings_stream_quality_rules">Zasady jakości strumieni</string>
     <string name="sharing_f_profile_player_settings_stream_reuse_last_link_cache_hours">Używaj ponownie ostatniego linku przez (godziny)</string>
-    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">\"Usuń dane HDR10+\"</string>
+    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"Usuń dane HDR10+"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Docelowa pamięć bufora</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">Wypełnianie powierzchni tunelowanej</string>
     <string name="sharing_f_profile_player_settings_tunneling_enabled">Tunelowanie</string>

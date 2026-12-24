@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Nahrávať seriál</string>
     <string name="livetv_backups_watching">Sledujem</string>
     <string name="livetv_backups_now">Teraz: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Prepnúť na túto kópiu</string>
     <string name="livetv_backups_this_show">Tento program</string>
     <string name="livetv_backups_record_new_episodes">Nahrávať iba nové epizódy</string>

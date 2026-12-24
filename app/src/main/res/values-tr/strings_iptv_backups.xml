@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Diziyi kaydet</string>
     <string name="livetv_backups_watching">İzleniyor</string>
     <string name="livetv_backups_now">Şimdi: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Bu kopyaya geç</string>
     <string name="livetv_backups_this_show">Bu program</string>
     <string name="livetv_backups_record_new_episodes">Yalnızca yeni bölümleri kaydet</string>

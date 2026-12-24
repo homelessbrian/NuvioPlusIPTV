@@ -240,7 +240,7 @@
     <string name="sharing_f_live_show_group_counts">@string/iptv_settings_show_channel_counts</string>
     <string name="sharing_f_live_show_import_progress">Vis importfremskridt</string>
     <string name="sharing_f_live_show_in_search">Vis Live TV i søgning</string>
-    <string name="sharing_f_live_show_now_line">Vis \\\"nu\\\"-linje</string>
+    <string name="sharing_f_live_show_now_line">Vis \"nu\"-linje</string>
     <string name="sharing_f_live_show_playlist_in_info">Vis playlistnavn i info</string>
     <string name="sharing_f_live_show_posters">@string/iptv_settings_show_posters</string>
     <string name="sharing_f_live_show_preview">Vis forhåndsvisning</string>

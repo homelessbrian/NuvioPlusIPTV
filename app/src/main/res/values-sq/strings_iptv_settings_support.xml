@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Mbylle këtë raport dhe përdor Udhëzuesin, Sports ose Multiview. Rihapë për të parë matjet e kuadrove dhe ngecjeve. Kapja ndalon kur aplikacioni është në sfond.</string>
     <string name="iptv_settings_support_report_send">Dërgo gjithë raportin</string>
     <string name="iptv_settings_support_report_no_network">Lidhe këtë televizor me Wi-Fi për të dërguar raportin nga telefoni yt.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Vendose telefonin në të njëjtin Wi-Fi si ky televizor.\\n2. Skanoje këtë kod me kamerën e telefonit tënd, ose shkruaj adresën më poshtë.\\n3. Trokit Kopjo raportin e shkurtër (futet në një mesazh Discord), pastaj ngjite në mesazhin tënd.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Vendose telefonin në të njëjtin Wi-Fi si ky televizor.\n2. Skanoje këtë kod me kamerën e telefonit tënd, ose shkruaj adresën më poshtë.\n3. Trokit Kopjo raportin e shkurtër (futet në një mesazh Discord), pastaj ngjite në mesazhin tënd.</string>
     <string name="iptv_poster_diag_no_addons">Nuk ka shtesa të instaluara dhe të aktivizuara, ndaj nuk ka asgjë për të kërkuar.</string>
     <string name="iptv_poster_diag_no_searchable">Asnjë nga %1$d shtesat tuaja nuk ka një katalog filmash ose serialesh të kërkueshëm. Posterat vijnë nga kërkimi i shtesave (Cinemeta, TMDB, AIOMetadata dhe të ngjashme).</string>
     <string name="iptv_poster_diag_searching">Po kërkohet \"%1$s\" në %2$d kataloge (po shfaqen deri në %3$d për lloj):</string>

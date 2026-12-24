@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Føj til favoritgrupper\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Fjern fra favoritgrupper\"</string>
+    <string name="iptv_guide_add_favorite_group">"Føj til favoritgrupper"</string>
+    <string name="iptv_guide_remove_favorite_group">"Fjern fra favoritgrupper"</string>
     <string name="iptv_guide_add_to_group_title">Tilføj \"%1$s\" til…</string>
     <string name="iptv_guide_added_to_favorites">Tilføjet %1$d til Favoritter</string>
     <string name="iptv_guide_all_guides">Alle guides</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Kanalnavn</string>
     <string name="iptv_guide_channel_name_or_id">Kanalnavn eller ID</string>
     <string name="iptv_guide_channel_name_or_number">Kanalnavn eller nummer</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Ryd senest sete</string>
     <string name="iptv_guide_copied_channels_one">Kopierede %1$d kanal til %2$s</string>
     <string name="iptv_guide_copied_channels_other">Kopierede %1$d kanaler til %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logo fra din telefon</string>
     <string name="iptv_guide_logo_libraries">Logobiblioteker</string>
     <string name="iptv_guide_logo_phone_prompt">Indsæt logoets webadresse (et billedlink, der slutter med .png, .jpg, .svg…), og tryk derefter på Send til tv.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Sæt din telefon på samme Wi-Fi som dette tv.\\n2. Scan koden med din telefons kamera.\\n3. Indsæt logoets webadresse, og tryk på Send til tv.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Sæt din telefon på samme Wi-Fi som dette tv.\n2. Scan koden med din telefons kamera.\n3. Indsæt logoets webadresse, og tryk på Send til tv.</string>
     <string name="iptv_guide_logo_sources">Logokilder</string>
     <string name="iptv_guide_logo_sources_hint">Hvor Skift logo leder. Slå dem fra, du ikke vil have på listen.</string>
     <string name="iptv_guide_looking_in_libraries">Leder i logobibliotekerne og TMDB…</string>

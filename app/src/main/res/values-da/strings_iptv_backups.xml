@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Optag serie</string>
     <string name="livetv_backups_watching">Ser</string>
     <string name="livetv_backups_now">Nu: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Skift til denne kopi</string>
     <string name="livetv_backups_this_show">Dette program</string>
     <string name="livetv_backups_record_new_episodes">Optag kun nye afsnit</string>

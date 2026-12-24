@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Pridėti prie mėgstamų grupių\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Pašalinti iš mėgstamų grupių\"</string>
+    <string name="iptv_guide_add_favorite_group">"Pridėti prie mėgstamų grupių"</string>
+    <string name="iptv_guide_remove_favorite_group">"Pašalinti iš mėgstamų grupių"</string>
     <string name="iptv_guide_add_to_group_title">Pridėti „%1$s“ į…</string>
     <string name="iptv_guide_added_to_favorites">Pridėta %1$d į Mėgstamus</string>
     <string name="iptv_guide_all_guides">Visos programos</string>

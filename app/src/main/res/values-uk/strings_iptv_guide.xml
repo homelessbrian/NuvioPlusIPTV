@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Назва каналу</string>
     <string name="iptv_guide_channel_name_or_id">Назва каналу або ID</string>
     <string name="iptv_guide_channel_name_or_number">Назва або номер каналу</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Очистити нещодавно переглянуте</string>
     <string name="iptv_guide_copied_channels_one">Скопійовано каналів до %2$s: %1$d</string>
     <string name="iptv_guide_copied_channels_other">Скопійовано каналів до %2$s: %1$d</string>

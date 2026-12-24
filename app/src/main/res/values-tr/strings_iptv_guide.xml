@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Kanal adı</string>
     <string name="iptv_guide_channel_name_or_id">Kanal adı veya kimliği</string>
     <string name="iptv_guide_channel_name_or_number">Kanal adı veya numarası</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Son izlenenleri temizle</string>
     <string name="iptv_guide_copied_channels_one">%1$d kanal %2$s hedefine kopyalandı</string>
     <string name="iptv_guide_copied_channels_other">%1$d kanal %2$s hedefine kopyalandı</string>
