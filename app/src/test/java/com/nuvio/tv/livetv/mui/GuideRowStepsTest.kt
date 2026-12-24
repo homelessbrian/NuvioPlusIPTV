@@ -33,6 +33,14 @@ class GuideRowStepsTest {
         assertTrue(guideRowShows(shows, guideHistoryStart(now, null, 72), 50 * hour).isEmpty())
     }
 
+    @Test fun aShowReplacedByAnUpdateIsReadFromTheNewGuide() {
+        val old = EpgProgram(1_000L, 2_000L, "To be announced")
+        val new = EpgProgram(1_000L, 3_000L, "The final")
+        assertEquals(new, currentListing(old, listOf(EpgProgram(0L, 1_000L, "Before"), new)))
+        assertEquals(old, currentListing(old, emptyList()))
+        assertNull(currentListing(null, listOf(new)))
+    }
+
     @Test fun rewindUsesTheCurrentChannelsHistoryEvenOnALongerSharedPage() {
         val hour = 3_600_000L
         val shows = (0L..9).map { EpgProgram(it * hour, (it + 1) * hour, "Show $it") }
