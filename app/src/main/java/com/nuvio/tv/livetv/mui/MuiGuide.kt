@@ -183,6 +183,14 @@ internal fun MuiGuide(
     onJumpUsed: () -> Unit = {},
     /** Hold OK on a playlist heading in the group list: that playlist's menu. */
     onPlaylistMenu: (String) -> Unit = {},
+    /** Goes up each time a group's menu closes: the group may be gone from the list, and the highlight with it. */
+    groupRestoreTick: Int = 0,
+    /** The search box or the PIN prompt is showing. */
+    promptOpen: Boolean = false,
+    /** A search was sent and its results don't have the highlight yet; [searchReady] once they are the channels shown. */
+    searchSent: Boolean = false,
+    searchReady: Boolean = false,
+    onSearchShown: () -> Unit = {},
 ) {
     val settings by vm.settings.collectAsState()
     val okChannel: (LiveChannel) -> Unit = onChannelOk ?: onWatch
@@ -638,11 +646,14 @@ internal fun MuiGuide(
     val groupListState = rememberLazyListState()
     val collapsed by vm.collapsedPlaylists.collectAsState()
     val playlistNames by vm.playlistNames.collectAsState()
-    val groupRows by remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
+    val lazyGroupRows = remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
         lazy(LazyThreadSafetyMode.NONE) {
             muiGroupEntries(groups, settings.groupPlaylistHeadings, collapsed, playlistNames)
         }
     }
+    val groupRows by lazyGroupRows
+    // Opening the list can unfold a playlist first: look the group up in the rows as they are by then.
+    val latestGroupRows by androidx.compose.runtime.rememberUpdatedState(lazyGroupRows)
     fun openGroups() {
         // Already showing (the highlight was taken away by a menu or panel): just bring the highlight back into it.
         if (!groupsOpen) {
@@ -654,7 +665,7 @@ internal fun MuiGuide(
         scope.launch {
             repeat(2) { withFrameNanos { } }
             // Search sits above the group list. While filtering, no list row owns groupReq.
-            val selectedIndex = muiSelectedIndex(groupRows, groupId, groups)
+            val selectedIndex = muiSelectedIndex(latestGroupRows.value, groupId, groups)
             val target = if (selectedIndex < 0) groupSearchReq else groupReq
             val at = selectedIndex.coerceAtLeast(0)
             if (groupListState.layoutInfo.visibleItemsInfo.none { it.index == at }) runCatching { groupListState.scrollToItem((at - 3).coerceAtLeast(0)) }
@@ -677,6 +688,39 @@ internal fun MuiGuide(
         if (!groupsOpen || !rowsFocused) return@LaunchedEffect
         delay(400)
         groupsOpen = false
+    }
+    // Hiding or deleting a group from its menu takes away the row the menu hands the highlight back to.
+    var groupsFocused by remember { mutableStateOf(false) }
+    val restoredTick = remember { intArrayOf(groupRestoreTick) }
+    LaunchedEffect(groupRestoreTick) {
+        if (groupRestoreTick == restoredTick[0]) return@LaunchedEffect
+        restoredTick[0] = groupRestoreTick
+        // The menu tries its opener twice, the second time after 90 ms.
+        delay(200)
+        if (groupsOpen && !groupsFocused && !rowsFocused) openGroups()
+    }
+    // Search and the PIN prompt put the list away as they open. Closed without a new group, they would hand the
+    // highlight back to a row that is no longer there: show the list again instead.
+    var promptFrom by remember { mutableStateOf<String?>(null) }
+    val latestGroupId by androidx.compose.runtime.rememberUpdatedState(groupId)
+    LaunchedEffect(promptOpen) {
+        val from = promptFrom
+        if (promptOpen || from == null) return@LaunchedEffect
+        promptFrom = null
+        // Searching again from the results keeps the group: the new results take the highlight, not the list.
+        if (searchSent) return@LaunchedEffect
+        delay(200)
+        if (latestGroupId == from && !groupsFocused && !rowsFocused) openGroups()
+    }
+    LaunchedEffect(searchReady, channels.firstOrNull()?.key) {
+        if (!searchReady) return@LaunchedEffect
+        delay(200)
+        when {
+            groupsFocused || rowsFocused && selected?.first?.key == channels.firstOrNull()?.key -> Unit
+            channels.isEmpty() -> openGroups()
+            else -> { listState.scrollToItem(0); focusNow(0) }
+        }
+        onSearchShown()
     }
     /** Puts the list away; the highlight goes to the first channel of a new group, or back to the show you were on. */
     fun closeGroups() {
@@ -791,7 +835,7 @@ internal fun MuiGuide(
             },
             onPick = { g ->
                 when {
-                    g.locked -> { closeGroups(); onPickLocked(g) }
+                    g.locked -> { promptFrom = groupId; closeGroups(); onPickLocked(g) }
                     else -> {
                         if (g.id != groupId) vm.selectGroup(g.id)
                         if (g.count > 0) closeGroups()
@@ -801,8 +845,9 @@ internal fun MuiGuide(
             onGroupMenu = onGroupMenu,
             onToggleHeading = { vm.togglePlaylistCollapsed(it) },
             onPlaylistMenu = onPlaylistMenu,
-            onSearch = { groupsOpen = false; onSearch() },
+            onSearch = { promptFrom = groupId; groupsOpen = false; onSearch() },
             onRight = { if (channels.isNotEmpty()) closeGroups() },
+            onFocusChange = { groupsFocused = it },
         )
         Column(Modifier.weight(1f).fillMaxHeight()) {
         // ---- ruler (the red chip is now); the line below it runs down through every row
@@ -936,13 +981,8 @@ internal fun MuiGuide(
                         return@onPreviewKeyEvent true
                     }
                     // A tap at the end goes round to the other end.
-                    scope.launch {
-                        if (onName) {
-                            listState.scrollToItem(if (to == 0) 0 else (to - 2).coerceAtLeast(0))
-                            withFrameNanos { }
-                            runCatching { reqFor(nameKey(channels[to])).requestFocus() }
-                        } else focusNow(to, centre = false)
-                    }
+                    // At the time you are on, like every other Up / Down.
+                    scope.launch { jumpRow(to) }
                     return@onPreviewKeyEvent true
                 }
                 // CH+ / CH- and Page Up / Down: eight channels at a time. Fast-forward / rewind: about two hours along the row.
@@ -1071,8 +1111,9 @@ internal fun MuiGuide(
                             // Browse by channel name: the name takes the highlight; OK plays the channel, Right goes to its shows.
                             MuiFocusBox(
                                 Modifier.width(nameW).fillMaxHeight().focusProperties {
-                                    right = ((overrideOf(ch) ?: programs[ch.key]).orEmpty().firstOrNull { it.isLive(now) && it.stopMs > windowStart }
-                                        ?.let { reqFor(cellKey(ch, it)) }) ?: FocusRequester.Default
+                                    // The show on now, or on a page without it (another day) the nearest one on screen.
+                                    val shows = inWindow(ch)
+                                    right = reqFor(cellKey(ch, shows.firstOrNull { it.isLive(now) } ?: nearestShown(shows)))
                                 },
                                 shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
                                 requester = reqFor(nameKey(ch)),
@@ -2059,6 +2100,7 @@ private fun GuideGroupColumn(
     onPlaylistMenu: (String) -> Unit = {},
     onSearch: () -> Unit,
     onRight: () -> Unit,
+    onFocusChange: (Boolean) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var searchFocused by remember { mutableStateOf(false) }
@@ -2067,7 +2109,7 @@ private fun GuideGroupColumn(
     val towardList = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) Key.DirectionLeft else Key.DirectionRight
     val towardEdge = if (towardList == Key.DirectionRight) Key.DirectionLeft else Key.DirectionRight
     Column(
-        Modifier.width(width).fillMaxHeight().padding(end = 10.dp)
+        Modifier.width(width).fillMaxHeight().padding(end = 10.dp).onFocusChanged { onFocusChange(it.hasFocus) }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent e.key == towardList
                 when {
