@@ -1,7 +1,9 @@
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.parental.ParentalControls
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,5 +32,25 @@ class HomeScreenChannelsTest {
     fun `a channel kept without its group waits while a PIN is set`() {
         assertFalse(allowed(null, null))
         assertTrue(allowed(null, null, s = LiveTvSettings()))
+    }
+
+    private val copy = ChannelPlacement.keyFor("p|news", "custom:mine")
+
+    private fun spot(locked: Set<String> = emptySet(), hidden: Set<String> = emptySet(), name: String = "Mine") =
+        LiveTvLauncherRows.savedKeys(listOf(copy, "p|films")) {
+            LiveTvLauncherRows.shownSpot(it, settings, locked, hidden, hidden) { _ -> name }
+        }
+
+    @Test
+    fun `a favorite saved for a copy shows as the channel`() {
+        assertEquals(listOf("p|news", "p|films"), spot())
+    }
+
+    @Test
+    fun `a copy in a locked, adult or hidden spot stays off`() {
+        assertEquals(listOf("p|films"), spot(locked = setOf("custom:mine")))
+        assertEquals(listOf("p|films"), spot(name = "XXX"))
+        assertEquals(listOf("p|films"), spot(hidden = setOf("custom:mine")))
+        assertEquals(listOf("p|films"), spot(hidden = setOf(copy)))
     }
 }

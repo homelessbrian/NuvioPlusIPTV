@@ -12,6 +12,7 @@ import androidx.tvprovider.media.tv.PreviewChannelHelper
 import androidx.tvprovider.media.tv.PreviewProgram
 import androidx.tvprovider.media.tv.TvContractCompat
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.parental.ParentalControls
@@ -101,6 +102,26 @@ object LiveTvLauncherRows {
             !(settings.lockAdultContent && ParentalControls.isAdult(name))
     }
 
+    /**
+     * A favorite can be saved for a copy of a channel in another group: the card is the channel
+     * itself. A copy that is hidden, or sits in a hidden or locked group, stays off the rows.
+     */
+    internal fun savedKeys(keys: List<String>, shown: (String) -> Boolean): List<String> =
+        keys.filter { !ChannelPlacement.isPlacement(it) || shown(it) }.map(ChannelPlacement::baseKeyOf).distinct()
+
+    internal fun shownSpot(
+        key: String,
+        settings: com.nuvio.tv.livetv.model.LiveTvSettings,
+        lockedGroups: Set<String>,
+        hiddenChannels: Set<String>,
+        hiddenGroups: Set<String>,
+        groupName: (String) -> String?
+    ): Boolean {
+        val group = ChannelPlacement.groupOf(key) ?: return key !in hiddenChannels
+        return key !in hiddenChannels && group !in hiddenGroups &&
+            !ParentalControls.needsPin(group, groupName(group).orEmpty(), settings, lockedGroups)
+    }
+
     private class Item(
         val title: String,
         val text: String?,
@@ -141,9 +162,13 @@ object LiveTvLauncherRows {
         fun allowed(ch: LiveChannel) = allowedOnHomeScreen(ch.name, ch.groupId, ch.group, settings, user.lockedGroups)
         fun visible(ch: LiveChannel) = ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups && !user.hidesPlaylistOf(ch) && allowed(ch)
         val kept = readKept(store)
+        fun spot(key: String) = shownSpot(
+            key, settings, user.lockedGroups, user.hiddenChannels, user.hiddenGroups,
+            groupName = { id -> user.customGroups.firstOrNull { it.id == id }?.name ?: channels.firstOrNull { it.groupId == id }?.group }
+        )
         val sources: Map<String, Src> = if (channels.isNotEmpty()) {
             val byKey = channels.associateBy { it.key }
-            (user.favorites + user.recent).distinct().mapNotNull { byKey[it] }.filter(::visible)
+            savedKeys(user.favorites + user.recent, ::spot).mapNotNull { byKey[it] }.filter(::visible)
                 .associate { it.key to Src(it.key, it.name, it.logo, it.groupId, it.group) }
                 .also { writeKept(store, it.values) }
         } else kept.filterValues { allowedOnHomeScreen(it.name, it.groupId, it.group, settings, user.lockedGroups) }
@@ -236,8 +261,8 @@ object LiveTvLauncherRows {
         var sportsLive = false
         for (row in wanted) {
             val items: List<Item>? = when (row) {
-                ROW_FAVORITES -> user.favorites.mapNotNull { sources[it] }.take(MAX_ITEMS).map(::channelItem)
-                ROW_RECENT -> user.recent.mapNotNull { sources[it] }.take(MAX_ITEMS).map(::channelItem)
+                ROW_FAVORITES -> savedKeys(user.favorites, ::spot).mapNotNull { sources[it] }.take(MAX_ITEMS).map(::channelItem)
+                ROW_RECENT -> savedKeys(user.recent, ::spot).mapNotNull { sources[it] }.take(MAX_ITEMS).map(::channelItem)
                 ROW_SPORTS -> when {
                     known.isNotEmpty() -> {
                         store.edit().putLong("sports_at", now).apply()
