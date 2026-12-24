@@ -1337,7 +1337,8 @@ private fun LazyListScope.overviewTab(
     }
     if (!hideScores && x != null && x.lineups.isNotEmpty()) item(key = "ov:lineups") {
         Column {
-            MuiPill(stringResource(R.string.iptv_sports_tab_lineups), lineupsOpen, height = 40.dp, off = Mui.Raised, onClick = onLineups)
+            // Between full-width blocks: a full-width row of its own, so Up and Down don't pass over it.
+            Box(Modifier.muiWideRow()) { MuiPill(stringResource(R.string.iptv_sports_tab_lineups), lineupsOpen, height = 40.dp, off = Mui.Raised, onClick = onLineups) }
             if (lineupsOpen) {
                 Spacer(Modifier.height(10.dp))
                 ReadBlock {
@@ -1569,7 +1570,7 @@ private fun LazyListScope.tableTab(
                 }
             }
             if (!full && shown.count() < g.rows.size) item(key = tableButtonKey(g.name)) {
-                MuiPill(stringResource(R.string.msp_full_table), false, height = 40.dp, off = Mui.Raised, onClick = { onFull(shownRows, gi) })
+                Box(Modifier.muiWideRow()) { MuiPill(stringResource(R.string.msp_full_table), false, height = 40.dp, off = Mui.Raised, onClick = { onFull(shownRows, gi) }) }
             }
         }
         item(key = "tb:hint") { MuiText(if (full) stringResource(R.string.msp_table_shaded) else stringResource(R.string.msp_table_hint), size = 14, color = Mui.Dim) }

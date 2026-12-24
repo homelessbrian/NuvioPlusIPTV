@@ -109,6 +109,8 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
     // The list has no "Following" entry: it starts on the first sport.
     val listKey = railKey.takeIf { k -> listLeagues.any { it.first.name == k } } ?: listLeagues.firstOrNull()?.first?.name
     val entry = remember { FocusRequester() }
+    // Up and Down on the right side take its rows one at a time, up to the two tabs.
+    val steps = rememberMuiSteps(stopAtEnd = true)
     LaunchedEffect(Unit) { delay(60); runCatching { entry.requestFocus() } }
 
     MuiScale {
@@ -132,7 +134,7 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
                         size = 16, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp),
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.muiStep(steps, 0, free = true), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
                     MuiPill(stringResource(R.string.mfo_pick_your_teams), tab == MuiFollowTab.TEAMS, height = 44.dp, vector = Icons.Filled.StarBorder,
                         onClick = { tab = MuiFollowTab.TEAMS })
                     MuiPill(stringResource(R.string.mfo_edit_league_list), tab == MuiFollowTab.LEAGUES, height = 44.dp, vector = Icons.Filled.Check,
@@ -177,12 +179,12 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
                     when {
                         tab == MuiFollowTab.LEAGUES -> {
                             val pair = listLeagues.firstOrNull { it.first.name == listKey }
-                            if (pair != null) LeagueListPane(vm, pair.first, pair.second, settings, follows)
+                            if (pair != null) LeagueListPane(vm, pair.first, pair.second, settings, follows, steps)
                         }
-                        railKey == FOLLOWING_KEY -> FollowingPane(vm, follows, teamLeagues, entry) { sheet = it }
+                        railKey == FOLLOWING_KEY -> FollowingPane(vm, follows, teamLeagues, entry, steps) { sheet = it }
                         else -> {
                             val pair = teamLeagues.firstOrNull { it.first.name == railKey }
-                            if (pair != null) TeamsPane(vm, pair.first, pair.second, follows) { sheet = it }
+                            if (pair != null) TeamsPane(vm, pair.first, pair.second, follows, steps) { sheet = it }
                         }
                     }
                     when (sheet) {
@@ -256,14 +258,14 @@ private fun toggleWhole(vm: SportsViewModel, league: League, follows: SportsFoll
 }
 
 @Composable
-private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, follows: SportsFollows, onSheet: (FollowSheet) -> Unit) {
+private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, follows: SportsFollows, steps: MuiSteps, onSheet: (FollowSheet) -> Unit) {
     var leagueId by remember(sport) { mutableStateOf(leagues.firstOrNull()?.id) }
     val league = leagues.firstOrNull { it.id == leagueId } ?: leagues.firstOrNull() ?: return
     val pillReq = remember(sport) { FocusRequester() }
     Column(Modifier.fillMaxSize()) {
         // ---- the leagues across the top (a league is shown as soon as it's highlighted)
         LazyRow(
-            Modifier.fillMaxWidth().muiEdgeFade(start = 0.dp, end = 48.dp).focusProperties { enter = { pillReq } }.focusGroup(),
+            Modifier.muiStep(steps, 1).fillMaxWidth().muiEdgeFade(start = 0.dp, end = 48.dp).focusProperties { enter = { pillReq } }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             contentPadding = PaddingValues(start = 4.dp, end = 60.dp, top = 6.dp, bottom = 6.dp),
         ) {
@@ -284,17 +286,17 @@ private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, 
             MuiText(league.name, size = 22, strong = true, modifier = Modifier.weight(1f))
             MuiPill(
                 if (every) stringResource(R.string.mfo_following_every_game) else stringResource(R.string.mfo_follow_every_game), every,
-                height = 40.dp, vector = if (every) Icons.Filled.Check else Icons.Filled.Add,
+                modifier = Modifier.muiStep(steps, 2), height = 40.dp, vector = if (every) Icons.Filled.Check else Icons.Filled.Add,
                 onClick = { toggleWhole(vm, league, follows) },
             )
         }
         Spacer(Modifier.height(12.dp))
         // ---- a league of events or guide shows: names to look for, titles to leave out, and which listings it shows
         if (league.guideOnly || league.kind == LeagueKind.EVENT) {
-            NamesAndTitles(onSheet)
+            NamesAndTitles(steps, 3, onSheet)
             Spacer(Modifier.height(16.dp))
         }
-        ListingSourceRow(vm, league, follows)
+        ListingSourceRow(vm, league, follows, steps)
         // ---- its teams
         val teams by produceState<List<TeamInfo>?>(null, league.id) {
             value = null
@@ -305,30 +307,32 @@ private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, 
             value = runCatching { vm.teams(league) }.getOrDefault(emptyList()).sortedBy { it.name.lowercase() }
         }
         val list = teams
+        val grid = rememberMuiGridRows()
         when {
             list == null -> MuiText(stringResource(R.string.mfo_loading_teams), size = 16, color = Mui.Dim, modifier = Modifier.padding(4.dp))
             list.isEmpty() -> MuiText(stringResource(R.string.mfo_no_teams), size = 16, color = Mui.Dim, maxLines = 2, modifier = Modifier.padding(4.dp))
             else -> LazyColumn(
-                Modifier.fillMaxSize().focusGroup(),
+                Modifier.muiStep(steps, 5, free = true).fillMaxSize().focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 60.dp),
             ) {
-                teamGrid("t:${league.id}", list, follows) { vm.repo.toggleTeam(it) }
+                teamGrid("t:${league.id}", list, follows, grid, MuiRowCount()) { vm.repo.toggleTeam(it) }
             }
         }
     }
 }
 
 private fun LazyListScope.teamGrid(
-    prefix: String, list: List<TeamInfo>, follows: SportsFollows, outlined: Boolean = false,
+    prefix: String, list: List<TeamInfo>, follows: SportsFollows, grid: MuiGridRows, count: MuiRowCount, outlined: Boolean = false,
     requesterFor: (TeamInfo) -> FocusRequester? = { null },
     /** Rows keep their place while the teams in them change, so the highlight stays put. */
     byPlace: Boolean = false, onClick: (TeamInfo) -> Unit
 ) {
     list.chunked(TEAM_COLUMNS).forEachIndexed { i, row ->
+        val at = count.next()
         item(key = if (byPlace) "$prefix:$i" else "$prefix:${row.first().key}") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { t -> TeamCard(t, follows.followedTeam(t) != null, outlined, Modifier.weight(1f), requesterFor(t)) { onClick(t) } }
+                row.forEachIndexed { col, t -> TeamCard(t, follows.followedTeam(t) != null, outlined, Modifier.weight(1f).muiGridCell(grid, at, col, row.size), requesterFor(t)) { onClick(t) } }
                 repeat(TEAM_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -397,8 +401,8 @@ private enum class FollowSheet { NAME, TITLES }
 
 /** "Follow a name" (a player, a driver) and "Exclude titles". */
 @Composable
-private fun NamesAndTitles(onSheet: (FollowSheet) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+private fun NamesAndTitles(steps: MuiSteps, at: Int, onSheet: (FollowSheet) -> Unit) {
+    Row(Modifier.muiStep(steps, at).fillMaxWidth().padding(start = 4.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         MuiPill(stringResource(R.string.iptv_sports_follow_a_name_title), false, height = 40.dp, vector = Icons.Filled.Add, onClick = { onSheet(FollowSheet.NAME) })
         MuiPill(stringResource(R.string.iptv_sports_exclude_titles), false, height = 40.dp, vector = Icons.Filled.VisibilityOff, onClick = { onSheet(FollowSheet.TITLES) })
     }
@@ -441,7 +445,7 @@ private fun ExcludedTitles(vm: SportsViewModel, follows: SportsFollows, onClose:
 
 /** Which event cards a league found in the guide shows: the schedule's, the guide's, or both. */
 @Composable
-private fun ListingSourceRow(vm: SportsViewModel, league: League, follows: SportsFollows) {
+private fun ListingSourceRow(vm: SportsViewModel, league: League, follows: SportsFollows, steps: MuiSteps) {
     val scheduled by vm.listingSourceLeagues.collectAsStateWithLifecycle()
     val available = SportsEventListings.hasSourceChoice(league) || (league.guideOnly && league.id in scheduled) || league.id in follows.listingSources
     // Going back to Both must not take away the button that has the highlight.
@@ -451,7 +455,7 @@ private fun ListingSourceRow(vm: SportsViewModel, league: League, follows: Sport
     val source = follows.listingSource(league.id)
     Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 16.dp)) {
         MuiText(stringResource(R.string.iptv_sports_event_listings), size = 16, strong = true)
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Row(Modifier.muiStep(steps, 4).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             listOf(
                 SportsListingSource.SCHEDULE to stringResource(R.string.iptv_sports_scheduled_events),
                 SportsListingSource.GUIDE to stringResource(R.string.iptv_sports_tv_guide_listings),
@@ -470,20 +474,20 @@ private fun ListingSourceRow(vm: SportsViewModel, league: League, follows: Sport
 @Composable
 private fun FollowingPane(
     vm: SportsViewModel, follows: SportsFollows, teamLeagues: List<Pair<Sport, List<League>>>,
-    railFocus: FocusRequester, onSheet: (FollowSheet) -> Unit
+    railFocus: FocusRequester, steps: MuiSteps, onSheet: (FollowSheet) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(4.dp))
-        NamesAndTitles(onSheet)
+        NamesAndTitles(steps, 1, onSheet)
         Spacer(Modifier.height(10.dp))
-        FollowingList(vm, follows, teamLeagues, railFocus)
+        FollowingList(vm, follows, teamLeagues, railFocus, steps)
     }
 }
 
 @Composable
 private fun FollowingList(
     vm: SportsViewModel, follows: SportsFollows, teamLeagues: List<Pair<Sport, List<League>>>,
-    railFocus: FocusRequester
+    railFocus: FocusRequester, steps: MuiSteps
 ) {
     val teams = remember(follows.teams) { follows.teams.map { it.asTeam() } }
     val listState = rememberLazyListState()
@@ -533,15 +537,17 @@ private fun FollowingList(
         MuiText(stringResource(R.string.mfo_nothing_yet), size = 18, color = Mui.Dim, maxLines = 3, modifier = Modifier.padding(4.dp))
         return
     }
+    val grid = rememberMuiGridRows()
     LazyColumn(
-        Modifier.fillMaxSize().focusGroup(),
+        Modifier.muiStep(steps, 2, free = true).fillMaxSize().focusGroup(),
         state = listState,
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 60.dp),
     ) {
+        val count = MuiRowCount()
         if (teams.isNotEmpty()) {
             item(key = "h:teams") { PaneHeading(stringResource(R.string.mfo_teams_n, teams.size), stringResource(R.string.mfo_ok_unfollows)) }
-            teamGrid("f", teams, follows, requesterFor = { team -> focusOf("t:${team.key}") }) { team ->
+            teamGrid("f", teams, follows, grid, count, requesterFor = { team -> focusOf("t:${team.key}") }) { team ->
                 leaving("t:${team.key}")
                 vm.repo.toggleTeam(team)
             }
@@ -549,10 +555,11 @@ private fun FollowingList(
         if (leagues.isNotEmpty()) {
             item(key = "h:leagues") { PaneHeading(stringResource(R.string.mfo_leagues_n, leagues.size), if (teams.isEmpty()) stringResource(R.string.mfo_ok_unfollows) else null) }
             leagues.chunked(TEAM_COLUMNS).forEach { row ->
+                val at = count.next()
                 item(key = "fl:${row.first().id}") {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { l ->
-                            FollowedLeagueCard(l, Modifier.weight(1f), focusOf("l:${l.id}")) {
+                        row.forEachIndexed { col, l ->
+                            FollowedLeagueCard(l, Modifier.weight(1f).muiGridCell(grid, at, col, row.size), focusOf("l:${l.id}")) {
                                 leaving("l:${l.id}")
                                 if (l.id in follows.leagues) vm.repo.toggleLeague(l.id)
                                 if (l.id in follows.pins) vm.repo.togglePin(l.id)
@@ -566,9 +573,10 @@ private fun FollowingList(
         if (follows.words.isNotEmpty()) {
             item(key = "h:words") { PaneHeading(stringResource(R.string.mfo_names_n, follows.words.size), null) }
             follows.words.chunked(TEAM_COLUMNS).forEach { row ->
+                val at = count.next()
                 item(key = "fw:${row.first()}") {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { w -> WordCard(w, Modifier.weight(1f), focusOf("w:$w")) { leaving("w:$w"); vm.repo.removeWord(w) } }
+                        row.forEachIndexed { col, w -> WordCard(w, Modifier.weight(1f).muiGridCell(grid, at, col, row.size), focusOf("w:$w")) { leaving("w:$w"); vm.repo.removeWord(w) } }
                         repeat(TEAM_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
@@ -576,7 +584,7 @@ private fun FollowingList(
         }
         if (suggested.isNotEmpty()) {
             item(key = "h:sug") { PaneHeading(stringResource(R.string.mfo_suggested), null) }
-            teamGrid("s", suggested, follows, outlined = true, byPlace = true) { vm.repo.toggleTeam(it) }
+            teamGrid("s", suggested, follows, grid, count, outlined = true, byPlace = true) { vm.repo.toggleTeam(it) }
         }
     }
 }
@@ -657,7 +665,7 @@ private fun WordCard(word: String, modifier: Modifier, requester: FocusRequester
 // ------------------------------------------------------------------ Edit League List
 
 @Composable
-private fun LeagueListPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, settings: SportsSettings, follows: SportsFollows) {
+private fun LeagueListPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, settings: SportsSettings, follows: SportsFollows, steps: MuiSteps) {
     val mine = remember(follows) { vm.repo.followedLeagueIds(follows) }
     var moving by remember { mutableStateOf<League?>(null) }
     val on = leagues.count { it.id in mine || SportsCatalog.shown(it, settings) }
@@ -667,7 +675,7 @@ private fun LeagueListPane(vm: SportsViewModel, sport: Sport, leagues: List<Leag
                 MuiText(stringResource(sport.labelRes), size = 22, strong = true)
                 MuiText(stringResource(R.string.mfo_on_of, on, leagues.size), size = 15, color = Mui.Dim)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.muiStep(steps, 1), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 MuiPill(stringResource(R.string.mfo_turn_all_on), false, height = 40.dp,
                     onClick = { vm.repo.updateSettings { SportsCatalog.setShown(leagues, true, mine, it) } })
                 MuiPill(stringResource(R.string.mfo_turn_all_off), false, height = 40.dp,
@@ -676,7 +684,7 @@ private fun LeagueListPane(vm: SportsViewModel, sport: Sport, leagues: List<Leag
         }
         Spacer(Modifier.height(12.dp))
         LazyColumn(
-            Modifier.fillMaxSize().focusGroup(),
+            Modifier.muiStep(steps, 2, free = true).fillMaxSize().focusGroup(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
             contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 60.dp),
         ) {

@@ -10,6 +10,7 @@ import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.core.util.withAppLocale
 import androidx.compose.ui.res.pluralStringResource
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.muiWideRow
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -377,7 +378,7 @@ private fun WebDavBrowser(
     val audio = entries.filter { !it.isDirectory && MusicWebDav.isAudio(it.name) }
     Column(modifier) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        Modifier.muiWideRow().padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {

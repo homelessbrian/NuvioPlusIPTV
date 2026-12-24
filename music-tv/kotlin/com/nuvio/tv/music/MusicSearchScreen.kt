@@ -7,6 +7,7 @@
 package com.nuvio.tv.music
 
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.muiWideRow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -567,7 +568,7 @@ private fun SearchGroupHeader(
 ) {
     Row(
         Modifier
-            .fillMaxWidth()
+            .muiWideRow()
             .padding(horizontal = 26.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

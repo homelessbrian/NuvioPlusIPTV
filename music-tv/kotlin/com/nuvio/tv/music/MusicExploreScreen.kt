@@ -7,6 +7,8 @@
 package com.nuvio.tv.music
 
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.muiGridCell
+import com.nuvio.tv.livetv.mui.rememberMuiGridRows
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -117,6 +119,7 @@ private fun MoodList(
     modifier: Modifier = Modifier
 ) {
     val firstMoodFocus = remember { FocusRequester() }
+    val grid = rememberMuiGridRows()
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
@@ -129,6 +132,8 @@ private fun MoodList(
             items = state.sections,
             key = { index, section -> "${section.title}#$index" }
         ) { sectionIndex, section ->
+            // The rows of tiles are counted down the whole page, across the groups.
+            val rowsBefore = state.sections.take(sectionIndex).sumOf { (it.items.size + 2) / 3 }
             Column {
                 // The mockup goes straight from the screen head into the mood grid. Keep the
                 // label only when the server actually returns several groups.
@@ -148,6 +153,7 @@ private fun MoodList(
                                     mood = mood,
                                     modifier = Modifier
                                         .weight(1f)
+                                        .muiGridCell(grid, rowsBefore + rowIndex, columnIndex, row.size)
                                         .then(
                                             if (sectionIndex == 0 && absoluteIndex == 0) {
                                                 Modifier.focusRequester(firstMoodFocus)

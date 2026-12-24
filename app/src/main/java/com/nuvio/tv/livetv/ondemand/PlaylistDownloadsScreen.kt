@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.livetv.mui.muiStep
 import com.nuvio.tv.R
 import androidx.compose.ui.res.stringResource
 import android.widget.Toast
@@ -225,7 +226,10 @@ internal fun PlaylistDownloadsScreen(
                 .focusGroup()
                 .then(if (modern) Modifier.muiPageFrame() else Modifier.padding(start = 56.dp, end = 48.dp, top = 32.dp))
         ) {
-            if (modern) MuiDownloadsHeader(
+            // Up and Down take the page's rows one at a time: the top bar, each Downloading strip, the list (the strip's
+            // Cancel is at the far right, so the highlight used to jump over it).
+            val steps = com.nuvio.tv.livetv.mui.rememberMuiSteps()
+            if (modern) Box(Modifier.muiStep(steps, 0)) { MuiDownloadsHeader(
                 tab = modernTab,
                 savingText = folder?.let { f ->
                     free?.let { stringResource(R.string.iptv_od_saving_to_free, f.label, RecordingStorage.sizeLabel(context, it)) }
@@ -240,7 +244,7 @@ internal fun PlaylistDownloadsScreen(
                 onTab = { modernTab = it },
                 onMoveAll = { moveOrStop(entries.filter { it.status == VodDownloadStatus.COMPLETE }.map { it.id }) },
                 onSettings = { onOpenSettings?.invoke() ?: run { pickFolder = true } },
-            ) else Row(verticalAlignment = Alignment.CenterVertically) {
+            ) } else Row(verticalAlignment = Alignment.CenterVertically) {
                 LiveText(stringResource(R.string.iptv_od_downloads), size = 30.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 folder?.let { f ->
                     LiveText(
@@ -279,8 +283,8 @@ internal fun PlaylistDownloadsScreen(
             // ---- Downloading now: a strip each, above the tabs.
             if (now.isNotEmpty() && modernTab != MUI_DL_MUSIC) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    now.take(2).forEach { entry ->
-                        if (modern) MuiDownloadingNow(entry, onCancel = { selectedId = entry.id; confirmRemoval = true }, onMenu = { showOptions(entry) })
+                    now.take(2).forEachIndexed { i, entry ->
+                        if (modern) Box(Modifier.muiStep(steps, 1 + i)) { MuiDownloadingNow(entry, onCancel = { selectedId = entry.id; confirmRemoval = true }, onMenu = { showOptions(entry) }) }
                         else DownloadingNowCard(entry, onCancel = { selectedId = entry.id; confirmRemoval = true }, onMenu = { showOptions(entry) })
                     }
                     val more = now.size - 2 + waiting
@@ -302,7 +306,7 @@ internal fun PlaylistDownloadsScreen(
             // The Modern look has no tab row here (the tabs are in the top bar), so no gap for one.
             if (!modern) Spacer(Modifier.height(18.dp))
 
-            Box(Modifier.fillMaxWidth().weight(1f)) {
+            Box(Modifier.fillMaxWidth().weight(1f).then(if (modern) Modifier.muiStep(steps, 3, free = true) else Modifier)) {
                 if (modern && modernTab == MUI_DL_MUSIC) com.nuvio.tv.music.MuiDownloadsMusic(
                     songs = songEntries,
                     profile = profile,

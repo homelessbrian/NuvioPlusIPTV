@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.livetv.mui.muiGridCell
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -356,14 +357,15 @@ fun LiveTvSearchRow(
             }
         } else {
             val cols = if (view == "list") 1 else WIDE_COLUMNS
+            val grid = com.nuvio.tv.livetv.mui.rememberMuiGridRows()
             Column(
                 modifier = Modifier.fillMaxWidth().padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl),
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
             ) {
-                (0 until count).chunked(cols).forEach { rowIdx ->
+                (0 until count).chunked(cols).forEachIndexed { at, rowIdx ->
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-                        rowIdx.forEach { index ->
-                            Box(Modifier.weight(1f).fillMaxHeight()) { cardFor(index, view, index < cols)() }
+                        rowIdx.forEachIndexed { col, index ->
+                            Box(Modifier.weight(1f).fillMaxHeight().muiGridCell(grid, at, col, rowIdx.size)) { cardFor(index, view, index < cols)() }
                         }
                         repeat(cols - rowIdx.size) { Spacer(Modifier.weight(1f)) }
                     }
@@ -371,7 +373,7 @@ fun LiveTvSearchRow(
                 if (count < results.hits.size) {
                     val more = minOf(WIDE_MORE, results.hits.size - count)
                     Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-                        Box(Modifier.weight(1f)) {
+                        Box(Modifier.weight(1f).muiGridCell(grid, (count + cols - 1) / cols, 0, 1)) {
                             SearchResultWideCard(
                                 title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_show_more, more),
                                 lines = listOf(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_more_channels_match, results.hits.size - count)),

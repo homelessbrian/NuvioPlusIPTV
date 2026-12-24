@@ -8,6 +8,7 @@ package com.nuvio.tv.music
 
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.muiWideRow
 
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
@@ -654,7 +655,7 @@ private fun AlbumDetailContent(
     onPlay: (List<Song>, Int) -> Unit
 ) {
     Column(modifier) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.muiWideRow(), verticalAlignment = Alignment.CenterVertically) {
         NavidromeBackButton(onBack)
         Spacer(Modifier.width(14.dp))
         MusicArtwork(
@@ -721,7 +722,7 @@ private fun PlaylistDetailContent(
     onSave: () -> Unit
 ) {
     Column(modifier) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.muiWideRow(), verticalAlignment = Alignment.CenterVertically) {
         NavidromeBackButton(onBack)
         Spacer(Modifier.width(14.dp))
         MusicArtwork(

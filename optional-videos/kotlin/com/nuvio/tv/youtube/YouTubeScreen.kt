@@ -9,6 +9,7 @@ package com.nuvio.tv.youtube
 import com.nuvio.tv.livetv.mui.muiBackRow
 import com.nuvio.tv.livetv.mui.muiRememberFocus
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.muiWideRow
 import com.nuvio.tv.livetv.mui.LocalMuiK
 import com.nuvio.tv.livetv.mui.LocalMuiScaled
 import com.nuvio.tv.livetv.mui.MuiText
@@ -1494,7 +1495,7 @@ private fun SubsChannelFeed(
         gridState.nearEnd(6).collect { nearEnd -> if (nearEnd && !preview.moreFailed) viewModel.previewMore() }
     }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.muiWideRow().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = channel.thumbnail, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.size(48.dp).clip(CircleShape)
