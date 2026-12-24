@@ -308,6 +308,8 @@ class LiveTvDriveSync @Inject constructor(
         emptyRefused = false
         _state.value = _state.value.copy(busy = true, message = if (force) text(R.string.iptv_status_backing_up) else null)
         val result = runCatching {
+            // This TV's setup as the merge below knows it (see withLaterEdits).
+            val read = projectXtreamBackupHosts(prefs.exportForSync())
             var data = projectXtreamBackupHosts(if (force) prefs.exportForBackup(includeNetworkFolder = explicitBackup) else prefs.exportForSync())
             if (!explicitBackup) data = DeviceSettingsBackup.withoutRecordingOptimization(data, stripDeviceSnapshot = true)
             val removedHere = prefs.removedSourceIds()
@@ -332,12 +334,15 @@ class LiveTvDriveSync @Inject constructor(
                 // An unreadable comparison cache uses the same merge as a first sync.
                 val base = readBase()
                 if (remoteData.toString() != base?.toString()) {
-                    val merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
+                    var merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
                     // Back up now means this TV's device choices, even when another TV saved
                     // different choices since our last agreed copy.
                     if (force) DeviceSettingsBackup.keepSaved(merged, data)
                     if (current !== connection) return@runCatching false
-                    if (merged.toString() != data.toString()) applyLocally(merged)
+                    if (merged.toString() != data.toString()) {
+                        merged = withLaterEdits(merged, read)
+                        applyLocally(merged)
+                    }
                     data = merged
                 }
             }
@@ -461,6 +466,16 @@ class LiveTvDriveSync @Inject constructor(
     }
 
     // ------------------------------------------------------------------ merging
+
+    /**
+     * [merged] was made from this TV's setup as it was at [read], and downloading the other copy
+     * takes a while: anything changed here since then is put on top, or applying it would undo it.
+     */
+    private suspend fun withLaterEdits(merged: JSONObject, read: JSONObject): JSONObject {
+        val now = projectXtreamBackupHosts(prefs.exportForSync())
+        if (now.toString() == read.toString()) return merged
+        return merge(read, local = now, remote = merged, localWinsWithoutBase = true, removedHere = prefs.removedSourceIds())
+    }
 
     internal suspend fun applyLocally(data: JSONObject, includeDeviceSettings: Boolean = false) {
         applying = true
