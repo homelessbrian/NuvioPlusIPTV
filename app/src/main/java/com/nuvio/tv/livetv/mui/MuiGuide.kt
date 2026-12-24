@@ -949,13 +949,8 @@ internal fun MuiGuide(
                     endTap = null
                     steps.cancel()
                     // A tap at the end goes round to the other end.
-                    scope.launch {
-                        if (onName) {
-                            listState.scrollToItem(if (to == 0) 0 else (to - 2).coerceAtLeast(0))
-                            withFrameNanos { }
-                            runCatching { reqFor(nameKey(channels[to])).requestFocus() }
-                        } else focusNow(to, centre = false)
-                    }
+                    // At the time you are on, like every other Up / Down.
+                    scope.launch { jumpRow(to) }
                     return@onPreviewKeyEvent true
                 }
                 // CH+ / CH- and Page Up / Down: eight channels at a time. Fast-forward / rewind: about two hours along the row.
