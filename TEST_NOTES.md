@@ -130,3 +130,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Sharing, webhooks, Home live preview and the newest Live TV settings are now translated into every language.
 - Music is now translated into every language.
 - NuTube is now translated into every language.
+- The built-in VPN screens are now translated into every language.
