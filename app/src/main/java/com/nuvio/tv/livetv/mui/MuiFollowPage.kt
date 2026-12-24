@@ -321,10 +321,12 @@ private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, 
 
 private fun LazyListScope.teamGrid(
     prefix: String, list: List<TeamInfo>, follows: SportsFollows, outlined: Boolean = false,
-    requesterFor: (TeamInfo) -> FocusRequester? = { null }, onClick: (TeamInfo) -> Unit
+    requesterFor: (TeamInfo) -> FocusRequester? = { null },
+    /** Rows keep their place while the teams in them change, so the highlight stays put. */
+    byPlace: Boolean = false, onClick: (TeamInfo) -> Unit
 ) {
-    list.chunked(TEAM_COLUMNS).forEach { row ->
-        item(key = "$prefix:${row.first().key}") {
+    list.chunked(TEAM_COLUMNS).forEachIndexed { i, row ->
+        item(key = if (byPlace) "$prefix:$i" else "$prefix:${row.first().key}") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { t -> TeamCard(t, follows.followedTeam(t) != null, outlined, Modifier.weight(1f), requesterFor(t)) { onClick(t) } }
                 repeat(TEAM_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
@@ -485,32 +487,36 @@ private fun FollowingList(
 ) {
     val teams = remember(follows.teams) { follows.teams.map { it.asTeam() } }
     val listState = rememberLazyListState()
-    val teamFocus = remember { mutableMapOf<String, FocusRequester>() }
+    val leagueIds = remember(follows) { (follows.pins + follows.leagues).distinct() }
+    val leagues = remember(leagueIds) { leagueIds.mapNotNull { SportsCatalog.league(it) } }
+    val keys = remember(teams, leagues, follows.words) {
+        FollowingKeys(teams.map { "t:${it.key}" }, leagues.map { "l:${it.id}" }, follows.words.map { "w:$it" })
+    }
+    val cardFocus = remember { mutableMapOf<String, FocusRequester>() }
+    fun focusOf(key: String) = cardFocus.getOrPut(key) { FocusRequester() }
     var pendingFocus by remember { mutableStateOf<Pair<String, String?>?>(null) }
-    // Removing a team can replace the entire lazy row. Restore focus to the
-    // neighbouring team after the updated follows have reached the UI.
-    LaunchedEffect(pendingFocus, teams) {
+    fun leaving(key: String) { pendingFocus = key to keys.after(key) }
+    // Removing a card can replace the entire lazy row, or its whole section. Restore
+    // focus to its neighbour after the updated follows have reached the UI.
+    LaunchedEffect(pendingFocus, keys) {
         val (removed, target) = pendingFocus ?: return@LaunchedEffect
-        if (teams.any { it.key == removed }) return@LaunchedEffect
+        if (removed in keys) return@LaunchedEffect
         if (target == null) {
             delay(60)
             runCatching { railFocus.requestFocus() }
         } else {
-            val index = teams.indexOfFirst { it.key == target }
-            if (index >= 0) {
-                val row = 1 + index / TEAM_COLUMNS
+            val row = keys.itemIndexOf(target, TEAM_COLUMNS)
+            if (row >= 0) {
                 if (listState.layoutInfo.visibleItemsInfo.none { it.index == row }) listState.scrollToItem(row)
                 repeat(3) {
                     delay(60)
-                    val focused = runCatching { teamFocus[target]?.requestFocus() == true }.getOrDefault(false)
+                    val focused = runCatching { cardFocus[target]?.requestFocus() == true }.getOrDefault(false)
                     if (focused) { pendingFocus = null; return@LaunchedEffect }
                 }
             }
         }
         pendingFocus = null
     }
-    val leagueIds = remember(follows) { (follows.pins + follows.leagues).distinct() }
-    val leagues = remember(leagueIds) { leagueIds.mapNotNull { SportsCatalog.league(it) } }
     // Suggestions: teams of the leagues you follow (your teams' leagues first) that you don't follow yet.
     val suggested by produceState<List<TeamInfo>>(emptyList(), follows.teams.size, leagueIds) {
         delay(400)
@@ -535,12 +541,8 @@ private fun FollowingList(
     ) {
         if (teams.isNotEmpty()) {
             item(key = "h:teams") { PaneHeading(stringResource(R.string.mfo_teams_n, teams.size), stringResource(R.string.mfo_ok_unfollows)) }
-            teamGrid("f", teams, follows, requesterFor = { team ->
-                teamFocus.getOrPut(team.key) { FocusRequester() }
-            }) { team ->
-                val index = teams.indexOfFirst { it.key == team.key }
-                val next = teams.getOrNull(index + 1) ?: teams.getOrNull(index - 1)
-                pendingFocus = team.key to next?.key
+            teamGrid("f", teams, follows, requesterFor = { team -> focusOf("t:${team.key}") }) { team ->
+                leaving("t:${team.key}")
                 vm.repo.toggleTeam(team)
             }
         }
@@ -550,7 +552,8 @@ private fun FollowingList(
                 item(key = "fl:${row.first().id}") {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         row.forEach { l ->
-                            FollowedLeagueCard(l, Modifier.weight(1f)) {
+                            FollowedLeagueCard(l, Modifier.weight(1f), focusOf("l:${l.id}")) {
+                                leaving("l:${l.id}")
                                 if (l.id in follows.leagues) vm.repo.toggleLeague(l.id)
                                 if (l.id in follows.pins) vm.repo.togglePin(l.id)
                             }
@@ -565,7 +568,7 @@ private fun FollowingList(
             follows.words.chunked(TEAM_COLUMNS).forEach { row ->
                 item(key = "fw:${row.first()}") {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { w -> WordCard(w, Modifier.weight(1f)) { vm.repo.removeWord(w) } }
+                        row.forEach { w -> WordCard(w, Modifier.weight(1f), focusOf("w:$w")) { leaving("w:$w"); vm.repo.removeWord(w) } }
                         repeat(TEAM_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
@@ -573,8 +576,37 @@ private fun FollowingList(
         }
         if (suggested.isNotEmpty()) {
             item(key = "h:sug") { PaneHeading(stringResource(R.string.mfo_suggested), null) }
-            teamGrid("s", suggested, follows, outlined = true) { vm.repo.toggleTeam(it) }
+            teamGrid("s", suggested, follows, outlined = true, byPlace = true) { vm.repo.toggleTeam(it) }
         }
+    }
+}
+
+/** Everything on the Following list, in its order. Each kind that has any gets a heading, then rows of cards. */
+internal data class FollowingKeys(val teams: List<String>, val leagues: List<String>, val words: List<String>) {
+    private val kinds get() = listOf(teams, leagues, words)
+
+    operator fun contains(key: String) = kinds.any { key in it }
+
+    /** Who gets the highlight when [key] is unfollowed: the next of its kind, the one before, else the nearest other kind (null: nothing left). */
+    fun after(key: String): String? {
+        val kind = kinds.indexOfFirst { key in it }
+        if (kind < 0) return null
+        val at = kinds[kind].indexOf(key)
+        return kinds[kind].getOrNull(at + 1) ?: kinds[kind].getOrNull(at - 1)
+            ?: kinds.drop(kind + 1).firstNotNullOfOrNull { it.firstOrNull() }
+            ?: kinds.take(kind).asReversed().firstNotNullOfOrNull { it.lastOrNull() }
+    }
+
+    /** Which item of the list holds [key]'s row, or -1. */
+    fun itemIndexOf(key: String, columns: Int): Int {
+        var start = 0
+        for (kind in kinds) {
+            if (kind.isEmpty()) continue
+            val at = kind.indexOf(key)
+            if (at >= 0) return start + 1 + at / columns
+            start += 1 + (kind.size + columns - 1) / columns
+        }
+        return -1
     }
 }
 
@@ -589,9 +621,9 @@ private fun PaneHeading(text: String, hint: String?) {
 }
 
 @Composable
-private fun FollowedLeagueCard(league: League, modifier: Modifier, onClick: () -> Unit) {
+private fun FollowedLeagueCard(league: League, modifier: Modifier, requester: FocusRequester, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
-    MuiFocusBox(modifier, shape = shape, scale = 1f, onClick = onClick) { focused ->
+    MuiFocusBox(modifier, shape = shape, scale = 1f, requester = requester, onClick = onClick) { focused ->
         Row(
             Modifier.fillMaxWidth().height(64.dp).clip(shape).background(if (focused) Mui.Focus else Mui.accent.copy(alpha = 0.16f)).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -609,9 +641,9 @@ private fun FollowedLeagueCard(league: League, modifier: Modifier, onClick: () -
 }
 
 @Composable
-private fun WordCard(word: String, modifier: Modifier, onClick: () -> Unit) {
+private fun WordCard(word: String, modifier: Modifier, requester: FocusRequester, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
-    MuiFocusBox(modifier, shape = shape, scale = 1f, onClick = onClick) { focused ->
+    MuiFocusBox(modifier, shape = shape, scale = 1f, requester = requester, onClick = onClick) { focused ->
         Row(
             Modifier.fillMaxWidth().height(64.dp).clip(shape).background(if (focused) Mui.Focus else Mui.accent.copy(alpha = 0.16f)).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,

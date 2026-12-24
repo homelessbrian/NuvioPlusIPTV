@@ -349,13 +349,17 @@ internal fun MuiGamePage(
     var orderOpen by remember { mutableStateOf(false) }
     var lineups by remember(ev.id) { mutableStateOf(false) }
     var fullTable by remember(ev.id) { mutableStateOf(false) }
+    // OK on Full table takes that button away: the highlight goes to a row it brought in.
+    var reveal by remember(ev.id) { mutableStateOf<TableReveal?>(null) }
+    var revealing by remember(ev.id) { mutableStateOf(false) }
+    val revealReq = remember { FocusRequester() }
 
     BackHandler(onBack = onClose)
 
     // Focus always lands inside the sheet (see the note on the old drawer): the first channel or replay,
     // else the first button, else the first tab; asked again whenever focus slips out.
     val childOpen by androidx.compose.runtime.rememberUpdatedState(
-        sortMenu || recordOpen || fixOpen || liveOpen || orderOpen || lineups || fullTable
+        sortMenu || recordOpen || fixOpen || liveOpen || orderOpen || revealing
     )
     val entry = remember { FocusRequester() }
     val firstTab = remember { FocusRequester() }
@@ -363,8 +367,8 @@ internal fun MuiGamePage(
     var panelFocused by remember { mutableStateOf(false) }
     val rowsFirst = (!finished && displayRows.isNotEmpty() && ev.state != GameState.PRE) || (finished && replayCount > 0)
     LaunchedEffect(ev.id, rowsFirst) {
-        // Not while one of the page's own menus or dialogs is open (Sort · Recheck, Record, Fix, Channel Order, line-ups,
-        // the full table): pulling the focus back then left the menu open with no highlight in it.
+        // Not while one of the page's own menus or dialogs is open (Sort · Recheck, Record, Fix, Channel Order), nor
+        // while the full table opens: pulling the focus back then left the menu open with no highlight in it.
         androidx.compose.runtime.snapshotFlow { panelFocused || childOpen }.collectLatest { inside ->
             if (inside) return@collectLatest
             var tries = 0
@@ -377,6 +381,18 @@ internal fun MuiGamePage(
         }
     }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(reveal) {
+        val to = reveal ?: return@LaunchedEffect
+        try {
+            androidx.compose.runtime.withFrameNanos { }
+            val list = listState.layoutInfo
+            val row = list.visibleItemsInfo.firstOrNull { it.index == to.itemIndex }
+            if (row == null || row.offset + row.size > list.viewportEndOffset) {
+                listState.scrollToItem(to.itemIndex, -(list.viewportSize.height / 2))
+            }
+            muiTakeFocus(revealReq)
+        } finally { revealing = false }
+    }
     val previewReq = remember { FocusRequester() }
     val keepWindow = settings.videoWindow && hasChannels && !finished && windowInUse
     // Keep the list and remote focus on the selected channel while its preview plays.
@@ -557,7 +573,11 @@ internal fun MuiGamePage(
                 )
                 TAB_OVERVIEW -> overviewTab(ev, x, plays, sides, sport, hideScores, use24h, lineups) { lineups = !lineups }
                 TAB_FORM -> formTab(x, sides, tableRows)
-                TAB_TABLE -> tableTab(st, tableRows, x, fullTable) { fullTable = true }
+                TAB_TABLE -> tableTab(st, tableRows, x, fullTable, reveal, revealReq) { groups, group ->
+                    val button = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == tableButtonKey(tableRows?.groups?.getOrNull(group)?.name) }
+                    if (button != null) { revealing = true; reveal = fullTableReveal(button.index, groups, group) }
+                    fullTable = true
+                }
                 TAB_INFO -> infoTab(ev, x, use24h, settings)
                 TAB_PLAYERS -> if (x != null) playersTab(x, sides)
                 TAB_CHANCE -> if (x != null) chanceTab(ev, x, sides)
@@ -1395,10 +1415,39 @@ private fun LazyListScope.formTab(x: GameExtras?, sides: List<Side>, cut: TableC
     }
 }
 
-private fun LazyListScope.tableTab(st: Standings?, cut: TableCut?, x: GameExtras?, full: Boolean, onFull: () -> Unit) {
+/** The rows of a table the game page shows: around this game's teams ([mine], their places), all of them once [full]. */
+internal fun shownTableRows(size: Int, mine: List<Int>, full: Boolean): IntRange {
+    if (full || mine.isEmpty()) return 0 until size
+    val from = (mine.min() - 2).coerceAtLeast(0)
+    return from until maxOf(mine.max() + 3, from + 7).coerceAtMost(size)
+}
+
+/** Where the highlight goes when the full table opens: a row of a group, and which item of the page that row is. */
+internal data class TableReveal(val group: Int, val row: Int, val itemIndex: Int)
+
+/**
+ * OK on the Full table button under [group], which is item [buttonIndex] of the page: the first row that was hidden
+ * below it, or the last row when only the top was cut. [groups] are each group's size and the rows it showed.
+ */
+internal fun fullTableReveal(buttonIndex: Int, groups: List<Pair<Int, IntRange>>, group: Int): TableReveal {
+    val (size, shown) = groups[group]
+    // The groups above open as well: their hidden rows come in, their buttons go.
+    val pushed = groups.take(group).sumOf { (n, rows) -> (n - rows.count()).let { hidden -> if (hidden > 0) hidden - 1 else 0 } }
+    val row = (shown.last + 1).coerceAtMost(size - 1)
+    return TableReveal(group, row, buttonIndex - shown.count() + pushed + row)
+}
+
+private fun tableButtonKey(group: String?) = "tb:more:$group"
+
+private fun LazyListScope.tableTab(
+    st: Standings?, cut: TableCut?, x: GameExtras?, full: Boolean,
+    reveal: TableReveal?, revealReq: FocusRequester,
+    onFull: (groups: List<Pair<Int, IntRange>>, group: Int) -> Unit,
+) {
     if (st != null && cut != null) {
         val cols = st.columns.take(6)
-        cut.groups.forEach { g ->
+        val shownRows = cut.groups.map { g -> g.rows.size to shownTableRows(g.rows.size, g.rows.indices.filter { g.rows[it].id in cut.mine }, full) }
+        cut.groups.forEachIndexed { gi, g ->
             if (cut.groups.size > 1 || st.groups.size > 1) item(key = "tb:g:${g.name}") { SectionHead(g.name, Modifier.padding(top = 4.dp)) }
             item(key = "tb:h:${g.name}") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
@@ -1408,13 +1457,13 @@ private fun LazyListScope.tableTab(st: Standings?, cut: TableCut?, x: GameExtras
                 }
             }
             // Around this game's teams, Down for the whole table.
-            val idx = g.rows.indices.filter { g.rows[it].id in cut.mine }
-            val from = if (full || idx.isEmpty()) 0 else (idx.min() - 2).coerceAtLeast(0)
-            val to = if (full || idx.isEmpty()) g.rows.size else (maxOf(idx.max() + 3, from + 7)).coerceAtMost(g.rows.size)
-            g.rows.subList(from, to).forEach { r ->
+            val shown = shownRows[gi].second
+            shown.forEach { ri ->
+                val r = g.rows[ri]
                 item(key = "tb:r:${g.name}:${r.id}") {
                     val mine = r.id in cut.mine
-                    MuiFocusBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), scale = 1f, ring = false, fill = Mui.Focus) { focused ->
+                    MuiFocusBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), scale = 1f, ring = false, fill = Mui.Focus,
+                        requester = if (reveal?.group == gi && reveal.row == ri) revealReq else null) { focused ->
                         Row(
                             Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(10.dp))
                                 .background(if (focused) Color.Transparent else if (mine) Mui.accent.copy(alpha = 0.16f) else Color.Transparent)
@@ -1429,8 +1478,8 @@ private fun LazyListScope.tableTab(st: Standings?, cut: TableCut?, x: GameExtras
                     }
                 }
             }
-            if (!full && (from > 0 || to < g.rows.size)) item(key = "tb:more:${g.name}") {
-                MuiPill(stringResource(R.string.msp_full_table), false, height = 40.dp, off = Mui.Raised, onClick = onFull)
+            if (!full && shown.count() < g.rows.size) item(key = tableButtonKey(g.name)) {
+                MuiPill(stringResource(R.string.msp_full_table), false, height = 40.dp, off = Mui.Raised, onClick = { onFull(shownRows, gi) })
             }
         }
         item(key = "tb:hint") { MuiText(if (full) stringResource(R.string.msp_table_shaded) else stringResource(R.string.msp_table_hint), size = 14, color = Mui.Dim) }
