@@ -13,6 +13,7 @@ uses the box instead and leaves this file alone.
 ## Rewind Anytime
 
 ## Recordings
+- Removing or changing the network folder no longer freezes the app when the computer or drive isn't answering. To test: turn the drive off while a recording is waiting to copy, then press Remove.
 
 ## Sports
 

@@ -28,6 +28,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Rewind Anytime
 
 ## Recordings
+- Removing or changing the network folder no longer freezes the app when the computer or drive isn't answering. To test: turn the drive off while a recording is waiting to copy, then press Remove.
 - New recording schedules are saved before they are activated. Check that a scheduled recording survives an app restart and that a failed save shows a warning.
 - Two shows back to back on one channel: the second now waits for the first to finish instead of being skipped. Please try it.
 - Keep Forever recordings are never deleted automatically, and failed recordings no longer count toward Keep last.
