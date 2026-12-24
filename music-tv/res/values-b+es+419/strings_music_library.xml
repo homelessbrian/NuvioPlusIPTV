@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Canciones</string>
+    <string name="music_lib_albums">Álbumes</string>
+    <string name="music_lib_artists">Artistas</string>
+    <string name="music_lib_playlist">Lista</string>
+    <string name="music_lib_recent">Actividad reciente</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Más reproducidas</string>
+    <string name="music_lib_show_list">Ver como lista</string>
+    <string name="music_lib_show_grid">Ver como cuadrícula</string>
+    <string name="music_lib_liked_where">YouTube Music + esta TV</string>
+    <string name="music_lib_offline">se reproducen sin internet</string>
+    <string name="music_lib_history">Historial</string>
+    <string name="music_lib_history_sub">Todo lo que escuchaste últimamente</string>
+    <string name="music_lib_empty">Aún no hay nada. Dale me gusta a canciones, crea listas o pon música y aparecerán aquí.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Todos</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Esta TV</string>
+    <string name="music_lib_download_all">Descargar todo</string>
+    <string name="music_lib_search">Buscar en esta lista</string>
+    <string name="music_lib_sort">Ordenar</string>
+    <string name="music_lib_sort_added">Agregadas recientemente</string>
+    <string name="music_lib_sort_title">Título A–Z</string>
+    <string name="music_lib_sort_artist">Artista A–Z</string>
+    <string name="music_lib_sorted_by">Ordenado por %s</string>
+    <string name="music_lib_no_match">Ninguna canción coincide</string>
+    <string name="music_lib_open">Abrir</string>
+    <string name="music_lib_finding">Buscando canciones…</string>
+    <string name="music_lib_downloading_n">Descargando %d canciones</string>
+    <string name="music_lib_none_found">No se encontraron canciones</string>
+</resources>

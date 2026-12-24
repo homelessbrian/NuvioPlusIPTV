@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">將歌曲儲存到</string>
+    <string name="music_dl_save_songs_hint">下載歌曲的存放位置。除非你為它們挑選專屬資料夾，否則會與其他下載放在一起。</string>
+    <string name="music_dl_downloaded">已下載</string>
+    <string name="music_dl_downloading_pct">正在下載 %1$d%%</string>
+    <string name="music_dl_on_this_tv">在這台電視上</string>
+    <string name="music_dl_remove_album">將移除 %2$s 已下載的 %1$d 首歌曲。</string>
+    <string name="music_dl_local_subtitle">你下載的歌曲，以及這台電視與 USB 磁碟上的音樂</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d 首歌曲</item>
+        <item quantity="other">%d 首歌曲</item>
+    </plurals>
+</resources>

@@ -494,4 +494,6 @@
         <item quantity="many">"%1$d utworów"</item>
         <item quantity="other">"%1$d utworu"</item>
     </plurals>
+    <string name="music_downloads_channel_name">Pobieranie muzyki</string>
+    <string name="music_party_channel_name">Impreza muzyczna</string>
 </resources>

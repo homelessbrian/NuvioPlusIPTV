@@ -490,4 +490,6 @@
         <item quantity="one">"%1$d traccia"</item>
         <item quantity="other">"%1$d tracce"</item>
     </plurals>
+    <string name="music_downloads_channel_name">Download di Music</string>
+    <string name="music_party_channel_name">Party di Music</string>
 </resources>

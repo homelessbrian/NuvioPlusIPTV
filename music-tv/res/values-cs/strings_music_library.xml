@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Skladby</string>
+    <string name="music_lib_albums">Alba</string>
+    <string name="music_lib_artists">Umělci</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Nedávná aktivita</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Nejhranější</string>
+    <string name="music_lib_show_list">Zobrazit jako seznam</string>
+    <string name="music_lib_show_grid">Zobrazit jako mřížku</string>
+    <string name="music_lib_liked_where">YouTube Music + tato televize</string>
+    <string name="music_lib_offline">hraje bez internetu</string>
+    <string name="music_lib_history">Historie</string>
+    <string name="music_lib_history_sub">Vše, co jste nedávno přehráli</string>
+    <string name="music_lib_empty">Zatím tu nic není. Oblíbené skladby, playlisty a přehraná hudba se objeví zde.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Vše</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Tato televize</string>
+    <string name="music_lib_download_all">Stáhnout vše</string>
+    <string name="music_lib_search">Hledat v tomto seznamu</string>
+    <string name="music_lib_sort">Řadit</string>
+    <string name="music_lib_sort_added">Nedávno přidané</string>
+    <string name="music_lib_sort_title">Název A–Z</string>
+    <string name="music_lib_sort_artist">Umělec A–Z</string>
+    <string name="music_lib_sorted_by">Seřazeno podle %s</string>
+    <string name="music_lib_no_match">Žádné skladby neodpovídají</string>
+    <string name="music_lib_open">Otevřít</string>
+    <string name="music_lib_finding">Hledání skladeb…</string>
+    <string name="music_lib_downloading_n">Stahování %d skladeb</string>
+    <string name="music_lib_none_found">Nenalezeny žádné skladby</string>
+</resources>

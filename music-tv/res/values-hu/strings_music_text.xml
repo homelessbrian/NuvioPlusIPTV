@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Lejátszás"</string>
+    <string name="music_settings_group_sound">"Hang"</string>
+    <string name="music_settings_group_timer">"Időzítő"</string>
+    <string name="music_settings_gapless">"Szünetmentes"</string>
+    <string name="music_settings_fade">"Áttűnés %1$ds"</string>
+    <string name="music_quality_low">"Alacsony"</string>
+    <string name="music_quality_medium">"Közepes"</string>
+    <string name="music_quality_high">"Magas"</string>
+    <string name="music_quality_low_detail">"~96 kbps · adatot takarít meg"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Legjobb elérhető"</string>
+    <string name="music_equalizer_flat">"Lapos"</string>
+    <string name="music_equalizer_bass">"Basszus"</string>
+    <string name="music_equalizer_vocal">"Ének"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Mappa"</string>
+    <string name="music_webdav_root">"Zenei könyvtár"</string>
+    <string name="music_webdav_folder_failed">"Nem sikerült beolvasni azt a mappát."</string>
+    <string name="music_notification_ready">"Lejátszásra kész"</string>
+    <string name="music_mix_daily">"Napi mix %1$d"</string>
+    <string name="music_mix_because">"Mert ezt hallgattad: %1$s"</string>
+    <string name="music_lyrics_none">"Ehhez a számhoz nem található dalszöveg."</string>
+    <string name="music_track_age_restricted">"Ez a szám korhatáros, és itt nem játszható le."</string>
+    <string name="music_track_not_in_country">"Ez a szám nem érhető el az országodban."</string>
+    <string name="music_track_private">"Ez a szám privát."</string>
+    <string name="music_track_copyright">"Ezt a számot szerzői jogi igény miatt eltávolították."</string>
+    <string name="music_track_removed">"Ezt a számot eltávolították, vagy nem érhető el."</string>
+    <string name="music_track_sign_in">"Jelentkezz be ennek a számnak a lejátszásához."</string>
+    <string name="music_track_cannot_play">"Ez a szám nem játszható le."</string>
+    <string name="music_track_no_stream">"A zenei szolgáltatás nem adott vissza hangstreamet ehhez a számhoz."</string>
+    <string name="music_download_cannot">"Ez a dal nem tölthető le."</string>
+    <string name="music_download_live">"Élő streamek nem tölthetők le."</string>
+    <string name="music_download_failed">"Nem sikerült letölteni ezt a számot."</string>
+    <string name="music_output_lossless_via">"Veszteségmentes kimenet: %1$s"</string>
+    <string name="music_output_lossless">"Veszteségmentes kimenet"</string>
+    <string name="music_output_lossy">"A jelenlegi kimenet nem tud veszteségmentes hangot továbbítani"</string>
+    <string name="music_output_usb">"USB-hang"</string>
+    <string name="music_output_wired">"vezetékes kimenet"</string>
+    <string name="music_output_dock">"dokkoló"</string>
+    <string name="music_playlist_numbered">"Lejátszási listám %1$d"</string>
+    <string name="music_playlist_imported">"Importált lejátszási lista"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d mappa"</item>
+        <item quantity="other">"%1$d mappa"</item>
+    </plurals>
+</resources>

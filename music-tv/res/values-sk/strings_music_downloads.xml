@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Ukladať piesne do</string>
+    <string name="music_dl_save_songs_hint">Kam idú stiahnuté piesne. Ak im nevyberiete vlastný priečinok, idú s ostatným sťahovaním.</string>
+    <string name="music_dl_downloaded">Stiahnuté</string>
+    <string name="music_dl_downloading_pct">Sťahuje sa %1$d%%</string>
+    <string name="music_dl_on_this_tv">Na tomto TV</string>
+    <string name="music_dl_remove_album">Odstráni %1$d stiahnutých piesní z %2$s.</string>
+    <string name="music_dl_local_subtitle">Piesne, ktoré ste stiahli, a hudba na tomto TV a USB diskoch</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d pieseň</item>
+        <item quantity="few">%d piesne</item>
+        <item quantity="other">%d piesní</item>
+    </plurals>
+</resources>

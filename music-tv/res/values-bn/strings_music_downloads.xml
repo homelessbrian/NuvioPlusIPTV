@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">গান সেভ করুন এখানে</string>
+    <string name="music_dl_save_songs_hint">ডাউনলোড করা গান যেখানে যায়। নিজস্ব ফোল্ডার না বাছলে সেগুলো আপনার অন্য ডাউনলোডের সঙ্গে যায়।</string>
+    <string name="music_dl_downloaded">ডাউনলোড করা</string>
+    <string name="music_dl_downloading_pct">ডাউনলোড হচ্ছে %1$d%%</string>
+    <string name="music_dl_on_this_tv">এই টিভিতে</string>
+    <string name="music_dl_remove_album">%2$s-এর ডাউনলোড করা %1$dটি গান সরায়।</string>
+    <string name="music_dl_local_subtitle">আপনার ডাউনলোড করা গান, আর এই টিভি ও USB ড্রাইভের মিউজিক</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%dটি গান</item>
+        <item quantity="other">%dটি গান</item>
+    </plurals>
+</resources>

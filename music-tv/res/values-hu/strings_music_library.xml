@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Dalok</string>
+    <string name="music_lib_albums">Albumok</string>
+    <string name="music_lib_artists">Előadók</string>
+    <string name="music_lib_playlist">Lejátszási lista</string>
+    <string name="music_lib_recent">Legutóbbi tevékenység</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Legtöbbet játszott</string>
+    <string name="music_lib_show_list">Megjelenítés listaként</string>
+    <string name="music_lib_show_grid">Megjelenítés rácsként</string>
+    <string name="music_lib_liked_where">YouTube Music + ez a TV</string>
+    <string name="music_lib_offline">internet nélkül lejátszható</string>
+    <string name="music_lib_history">Előzmények</string>
+    <string name="music_lib_history_sub">Minden, amit mostanában játszottál</string>
+    <string name="music_lib_empty">Még nincs itt semmi. Kedvelj dalokat, készíts lejátszási listákat, vagy játssz le zenét, és itt jelennek meg.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Összes</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Ez a TV</string>
+    <string name="music_lib_download_all">Összes letöltése</string>
+    <string name="music_lib_search">Keresés ebben a listában</string>
+    <string name="music_lib_sort">Rendezés</string>
+    <string name="music_lib_sort_added">Nemrég hozzáadott</string>
+    <string name="music_lib_sort_title">Cím A–Z</string>
+    <string name="music_lib_sort_artist">Előadó A–Z</string>
+    <string name="music_lib_sorted_by">Rendezve ez alapján: %s</string>
+    <string name="music_lib_no_match">Nincs megfelelő dal</string>
+    <string name="music_lib_open">Megnyitás</string>
+    <string name="music_lib_finding">Dalok keresése…</string>
+    <string name="music_lib_downloading_n">%d dal letöltése</string>
+    <string name="music_lib_none_found">Nem található dal</string>
+</resources>

@@ -490,4 +490,6 @@
         <item quantity="one">"%1$d nummer"</item>
         <item quantity="other">"%1$d nummers"</item>
     </plurals>
+    <string name="music_downloads_channel_name">Music-downloads</string>
+    <string name="music_party_channel_name">Music-feest</string>
 </resources>

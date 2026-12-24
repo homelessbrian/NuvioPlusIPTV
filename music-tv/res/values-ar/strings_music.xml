@@ -490,4 +490,6 @@
         <item quantity="one">"%1$d مقطع"</item>
         <item quantity="other">"%1$d مقاطع"</item>
     </plurals>
+    <string name="music_downloads_channel_name">تنزيلات Music</string>
+    <string name="music_party_channel_name">حفلة Music</string>
 </resources>

@@ -128,3 +128,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Settings › Downloads has a switch to hide the Download button on movie pages.
 - New Black Screen While Changing Channels switch, in Live TV › Playback under Reverse Channel Up / Down (off by default).
 - Sharing, webhooks, Home live preview and the newest Live TV settings are now translated into every language.
+- Music is now translated into every language.

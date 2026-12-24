@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Sačuvaj pjesme u</string>
+    <string name="music_dl_save_songs_hint">Gdje idu preuzete pjesme. Osim ako ne odaberete vlastitu mapu, idu s vašim ostalim preuzimanjima.</string>
+    <string name="music_dl_downloaded">Preuzeto</string>
+    <string name="music_dl_downloading_pct">Preuzimanje %1$d%%</string>
+    <string name="music_dl_on_this_tv">Na ovom TV-u</string>
+    <string name="music_dl_remove_album">Uklanja %1$d preuzetih pjesama od %2$s.</string>
+    <string name="music_dl_local_subtitle">Pjesme koje ste preuzeli i muzika na ovom TV-u i USB diskovima</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d pjesma</item>
+        <item quantity="other">%d pjesama</item>
+    </plurals>
+</resources>

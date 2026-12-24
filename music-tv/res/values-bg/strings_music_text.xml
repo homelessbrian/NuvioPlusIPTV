@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Възпроизвеждане"</string>
+    <string name="music_settings_group_sound">"Звук"</string>
+    <string name="music_settings_group_timer">"Таймер"</string>
+    <string name="music_settings_gapless">"Без паузи"</string>
+    <string name="music_settings_fade">"Затихване %1$ds"</string>
+    <string name="music_quality_low">"Ниско"</string>
+    <string name="music_quality_medium">"Средно"</string>
+    <string name="music_quality_high">"Високо"</string>
+    <string name="music_quality_low_detail">"~96 kbps · пести данни"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Най-доброто налично"</string>
+    <string name="music_equalizer_flat">"Плосък"</string>
+    <string name="music_equalizer_bass">"Бас"</string>
+    <string name="music_equalizer_vocal">"Вокал"</string>
+    <string name="music_equalizer_rock">"Рок"</string>
+    <string name="music_webdav_folder">"Папка"</string>
+    <string name="music_webdav_root">"Музикална библиотека"</string>
+    <string name="music_webdav_folder_failed">"Тази папка не можа да се прочете."</string>
+    <string name="music_notification_ready">"Готово за възпроизвеждане"</string>
+    <string name="music_mix_daily">"Daily Mix %1$d"</string>
+    <string name="music_mix_because">"Защото слушахте %1$s"</string>
+    <string name="music_lyrics_none">"Не е намерен текст за тази песен."</string>
+    <string name="music_track_age_restricted">"Тази песен е с възрастово ограничение и не може да се възпроизведе тук."</string>
+    <string name="music_track_not_in_country">"Тази песен не е налична във вашата държава."</string>
+    <string name="music_track_private">"Тази песен е лична."</string>
+    <string name="music_track_copyright">"Тази песен беше премахната заради претенция за авторски права."</string>
+    <string name="music_track_removed">"Тази песен е премахната или не е налична."</string>
+    <string name="music_track_sign_in">"Влезте, за да пуснете тази песен."</string>
+    <string name="music_track_cannot_play">"Тази песен не може да се възпроизведе."</string>
+    <string name="music_track_no_stream">"Музикалната услуга не върна аудио поток за тази песен."</string>
+    <string name="music_download_cannot">"Тази песен не може да се изтегли."</string>
+    <string name="music_download_live">"Потоците на живо не могат да се изтеглят."</string>
+    <string name="music_download_failed">"Тази песен не можа да се изтегли."</string>
+    <string name="music_output_lossless_via">"Изход, поддържащ без загуби: %1$s"</string>
+    <string name="music_output_lossless">"Изход, поддържащ без загуби"</string>
+    <string name="music_output_lossy">"Текущият изход не може да пренася аудио без загуби"</string>
+    <string name="music_output_usb">"USB аудио"</string>
+    <string name="music_output_wired">"кабелен изход"</string>
+    <string name="music_output_dock">"док"</string>
+    <string name="music_playlist_numbered">"Моят плейлист %1$d"</string>
+    <string name="music_playlist_imported">"Импортиран плейлист"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d папка"</item>
+        <item quantity="other">"%1$d папки"</item>
+    </plurals>
+</resources>

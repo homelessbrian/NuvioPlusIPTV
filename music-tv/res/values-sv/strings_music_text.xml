@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Uppspelning"</string>
+    <string name="music_settings_group_sound">"Ljud"</string>
+    <string name="music_settings_group_timer">"Timer"</string>
+    <string name="music_settings_gapless">"Utan paus"</string>
+    <string name="music_settings_fade">"Toning %1$ds"</string>
+    <string name="music_quality_low">"Låg"</string>
+    <string name="music_quality_medium">"Medel"</string>
+    <string name="music_quality_high">"Hög"</string>
+    <string name="music_quality_low_detail">"~96 kbps · sparar data"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Bästa tillgängliga"</string>
+    <string name="music_equalizer_flat">"Platt"</string>
+    <string name="music_equalizer_bass">"Bas"</string>
+    <string name="music_equalizer_vocal">"Sång"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Mapp"</string>
+    <string name="music_webdav_root">"Musikbibliotek"</string>
+    <string name="music_webdav_folder_failed">"Det gick inte att läsa den mappen."</string>
+    <string name="music_notification_ready">"Redo att spela"</string>
+    <string name="music_mix_daily">"Daglig mix %1$d"</string>
+    <string name="music_mix_because">"Eftersom du lyssnade på %1$s"</string>
+    <string name="music_lyrics_none">"Ingen låttext hittades för den här låten."</string>
+    <string name="music_track_age_restricted">"Den här låten har åldersgräns och kan inte spelas här."</string>
+    <string name="music_track_not_in_country">"Den här låten är inte tillgänglig i ditt land."</string>
+    <string name="music_track_private">"Den här låten är privat."</string>
+    <string name="music_track_copyright">"Den här låten togs bort på grund av ett upphovsrättsanspråk."</string>
+    <string name="music_track_removed">"Den här låten har tagits bort eller är inte tillgänglig."</string>
+    <string name="music_track_sign_in">"Logga in för att spela den här låten."</string>
+    <string name="music_track_cannot_play">"Den här låten kan inte spelas."</string>
+    <string name="music_track_no_stream">"Musiktjänsten returnerade ingen ljudström för den här låten."</string>
+    <string name="music_download_cannot">"Den här låten kan inte laddas ned."</string>
+    <string name="music_download_live">"Liveströmmar kan inte laddas ned."</string>
+    <string name="music_download_failed">"Det gick inte att ladda ned den här låten."</string>
+    <string name="music_output_lossless_via">"Utgång med stöd för förlustfri ljudkvalitet: %1$s"</string>
+    <string name="music_output_lossless">"Utgång med stöd för förlustfri ljudkvalitet"</string>
+    <string name="music_output_lossy">"Nuvarande utgång kan inte överföra förlustfritt ljud"</string>
+    <string name="music_output_usb">"USB-ljud"</string>
+    <string name="music_output_wired">"kabelansluten utgång"</string>
+    <string name="music_output_dock">"docka"</string>
+    <string name="music_playlist_numbered">"Min spellista %1$d"</string>
+    <string name="music_playlist_imported">"Importerad spellista"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d mapp"</item>
+        <item quantity="other">"%1$d mappar"</item>
+    </plurals>
+</resources>

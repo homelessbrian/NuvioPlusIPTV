@@ -490,4 +490,6 @@
         <item quantity="one">"%1$d parça"</item>
         <item quantity="other">"%1$d parça"</item>
     </plurals>
+    <string name="music_downloads_channel_name">Music indirmeleri</string>
+    <string name="music_party_channel_name">Music partisi</string>
 </resources>

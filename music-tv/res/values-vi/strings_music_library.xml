@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Bài hát</string>
+    <string name="music_lib_albums">Album</string>
+    <string name="music_lib_artists">Nghệ sĩ</string>
+    <string name="music_lib_playlist">Danh sách phát</string>
+    <string name="music_lib_recent">Hoạt động gần đây</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Đã phát nhiều nhất</string>
+    <string name="music_lib_show_list">Hiện dạng danh sách</string>
+    <string name="music_lib_show_grid">Hiện dạng lưới</string>
+    <string name="music_lib_liked_where">YouTube Music + TV này</string>
+    <string name="music_lib_offline">phát không cần internet</string>
+    <string name="music_lib_history">Lịch sử</string>
+    <string name="music_lib_history_sub">Mọi thứ bạn đã phát gần đây</string>
+    <string name="music_lib_empty">Chưa có gì ở đây. Thích bài hát, tạo danh sách phát hoặc phát nhạc và chúng hiện ở đây.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Tất cả</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">TV này</string>
+    <string name="music_lib_download_all">Tải xuống tất cả</string>
+    <string name="music_lib_search">Tìm trong danh sách này</string>
+    <string name="music_lib_sort">Sắp xếp</string>
+    <string name="music_lib_sort_added">Đã thêm gần đây</string>
+    <string name="music_lib_sort_title">Tiêu đề A–Z</string>
+    <string name="music_lib_sort_artist">Nghệ sĩ A–Z</string>
+    <string name="music_lib_sorted_by">Đã sắp xếp theo %s</string>
+    <string name="music_lib_no_match">Không bài nào khớp</string>
+    <string name="music_lib_open">Mở</string>
+    <string name="music_lib_finding">Đang tìm bài hát…</string>
+    <string name="music_lib_downloading_n">Đang tải xuống %d bài hát</string>
+    <string name="music_lib_none_found">Không tìm thấy bài hát</string>
+</resources>

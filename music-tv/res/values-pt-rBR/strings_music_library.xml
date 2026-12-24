@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Músicas</string>
+    <string name="music_lib_albums">Álbuns</string>
+    <string name="music_lib_artists">Artistas</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Atividade recente</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Mais tocadas</string>
+    <string name="music_lib_show_list">Mostrar como lista</string>
+    <string name="music_lib_show_grid">Mostrar como grade</string>
+    <string name="music_lib_liked_where">YouTube Music + esta TV</string>
+    <string name="music_lib_offline">tocam sem internet</string>
+    <string name="music_lib_history">Histórico</string>
+    <string name="music_lib_history_sub">Tudo que você tocou recentemente</string>
+    <string name="music_lib_empty">Nada aqui ainda. Curta músicas, crie playlists ou toque algo e elas aparecem aqui.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Tudo</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Esta TV</string>
+    <string name="music_lib_download_all">Baixar tudo</string>
+    <string name="music_lib_search">Buscar nesta lista</string>
+    <string name="music_lib_sort">Ordenar</string>
+    <string name="music_lib_sort_added">Adicionadas recentemente</string>
+    <string name="music_lib_sort_title">Título A–Z</string>
+    <string name="music_lib_sort_artist">Artista A–Z</string>
+    <string name="music_lib_sorted_by">Ordenado por %s</string>
+    <string name="music_lib_no_match">Nenhuma música corresponde</string>
+    <string name="music_lib_open">Abrir</string>
+    <string name="music_lib_finding">Buscando músicas…</string>
+    <string name="music_lib_downloading_n">Baixando %d músicas</string>
+    <string name="music_lib_none_found">Nenhuma música encontrada</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 ghbarker
+  Originally developed for Nuvio + IPTV
+  https://github.com/homelessbrian/NuvioPlusIPTV
+
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+<resources>
+    <string name="music_settings_group_playback">"Redare"</string>
+    <string name="music_settings_group_sound">"Sunet"</string>
+    <string name="music_settings_group_timer">"Temporizator"</string>
+    <string name="music_settings_gapless">"Fără pauze"</string>
+    <string name="music_settings_fade">"Estompare %1$ds"</string>
+    <string name="music_quality_low">"Scăzută"</string>
+    <string name="music_quality_medium">"Medie"</string>
+    <string name="music_quality_high">"Ridicată"</string>
+    <string name="music_quality_low_detail">"~96 kbps · economisește date"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Cea mai bună disponibilă"</string>
+    <string name="music_equalizer_flat">"Plat"</string>
+    <string name="music_equalizer_bass">"Bas"</string>
+    <string name="music_equalizer_vocal">"Vocal"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Folder"</string>
+    <string name="music_webdav_root">"Bibliotecă muzicală"</string>
+    <string name="music_webdav_folder_failed">"Nu s-a putut citi acel folder."</string>
+    <string name="music_notification_ready">"Gata de redare"</string>
+    <string name="music_mix_daily">"Mix zilnic %1$d"</string>
+    <string name="music_mix_because">"Pentru că ai ascultat %1$s"</string>
+    <string name="music_lyrics_none">"Nu s-au găsit versuri pentru această melodie."</string>
+    <string name="music_track_age_restricted">"Această melodie are restricție de vârstă și nu poate fi redată aici."</string>
+    <string name="music_track_not_in_country">"Această melodie nu este disponibilă în țara ta."</string>
+    <string name="music_track_private">"Această melodie este privată."</string>
+    <string name="music_track_copyright">"Această melodie a fost eliminată din cauza unei revendicări de drepturi de autor."</string>
+    <string name="music_track_removed">"Această melodie a fost eliminată sau nu este disponibilă."</string>
+    <string name="music_track_sign_in">"Conectează-te pentru a reda această melodie."</string>
+    <string name="music_track_cannot_play">"Această melodie nu poate fi redată."</string>
+    <string name="music_track_no_stream">"Serviciul de muzică nu a returnat un flux audio pentru această melodie."</string>
+    <string name="music_download_cannot">"Această melodie nu poate fi descărcată."</string>
+    <string name="music_download_live">"Fluxurile live nu pot fi descărcate."</string>
+    <string name="music_download_failed">"Nu s-a putut descărca această melodie."</string>
+    <string name="music_output_lossless_via">"Ieșire capabilă lossless: %1$s"</string>
+    <string name="music_output_lossless">"Ieșire capabilă lossless"</string>
+    <string name="music_output_lossy">"Ieșirea curentă nu poate transporta audio lossless"</string>
+    <string name="music_output_usb">"Audio USB"</string>
+    <string name="music_output_wired">"ieșire cu fir"</string>
+    <string name="music_output_dock">"dock"</string>
+    <string name="music_playlist_numbered">"Playlistul meu %1$d"</string>
+    <string name="music_playlist_imported">"Playlist importat"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d folder"</item>
+        <item quantity="other">"%1$d foldere"</item>
+    </plurals>
+</resources>

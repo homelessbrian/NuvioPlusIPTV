@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Spara låtar i</string>
+    <string name="music_dl_save_songs_hint">Var nedladdade låtar hamnar. Om du inte väljer en egen mapp hamnar de med dina andra nedladdningar.</string>
+    <string name="music_dl_downloaded">Nedladdade</string>
+    <string name="music_dl_downloading_pct">Laddar ned %1$d%%</string>
+    <string name="music_dl_on_this_tv">På den här TV:n</string>
+    <string name="music_dl_remove_album">Tar bort de %1$d nedladdade låtarna från %2$s.</string>
+    <string name="music_dl_local_subtitle">Låtar du laddat ned, och musik på den här TV:n och USB-enheter</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d låt</item>
+        <item quantity="other">%d låtar</item>
+    </plurals>
+</resources>

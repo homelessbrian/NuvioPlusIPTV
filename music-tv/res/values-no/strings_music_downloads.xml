@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Lagre sanger til</string>
+    <string name="music_dl_save_songs_hint">Hvor nedlastede sanger havner. Med mindre du velger en egen mappe til dem, havner de sammen med de andre nedlastingene dine.</string>
+    <string name="music_dl_downloaded">Nedlastet</string>
+    <string name="music_dl_downloading_pct">Laster ned %1$d%%</string>
+    <string name="music_dl_on_this_tv">På denne TV-en</string>
+    <string name="music_dl_remove_album">Fjerner de %1$d nedlastede sangene til %2$s.</string>
+    <string name="music_dl_local_subtitle">Sanger du lastet ned, og musikk på denne TV-en og USB-stasjoner</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d sang</item>
+        <item quantity="other">%d sanger</item>
+    </plurals>
+</resources>

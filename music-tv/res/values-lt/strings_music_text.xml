@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Atkūrimas"</string>
+    <string name="music_settings_group_sound">"Garsas"</string>
+    <string name="music_settings_group_timer">"Laikmatis"</string>
+    <string name="music_settings_gapless">"Be tarpų"</string>
+    <string name="music_settings_fade">"Išblukimas %1$ds"</string>
+    <string name="music_quality_low">"Žema"</string>
+    <string name="music_quality_medium">"Vidutinė"</string>
+    <string name="music_quality_high">"Aukšta"</string>
+    <string name="music_quality_low_detail">"~96 kbps · taupo duomenis"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Geriausia pasiekiama"</string>
+    <string name="music_equalizer_flat">"Plokščias"</string>
+    <string name="music_equalizer_bass">"Bosas"</string>
+    <string name="music_equalizer_vocal">"Vokalas"</string>
+    <string name="music_equalizer_rock">"Rokas"</string>
+    <string name="music_webdav_folder">"Aplankas"</string>
+    <string name="music_webdav_root">"Muzikos biblioteka"</string>
+    <string name="music_webdav_folder_failed">"Nepavyko perskaityti to aplanko."</string>
+    <string name="music_notification_ready">"Paruošta leisti"</string>
+    <string name="music_mix_daily">"Kasdienis mišinys %1$d"</string>
+    <string name="music_mix_because">"Nes klausėtės %1$s"</string>
+    <string name="music_lyrics_none">"Šio kūrinio dainų teksto nerasta."</string>
+    <string name="music_track_age_restricted">"Šiam kūriniui taikomas amžiaus apribojimas ir čia jo leisti negalima."</string>
+    <string name="music_track_not_in_country">"Šis kūrinys jūsų šalyje nepasiekiamas."</string>
+    <string name="music_track_private">"Šis kūrinys privatus."</string>
+    <string name="music_track_copyright">"Šis kūrinys pašalintas dėl autorių teisių pretenzijos."</string>
+    <string name="music_track_removed">"Šis kūrinys pašalintas arba nepasiekiamas."</string>
+    <string name="music_track_sign_in">"Prisijunkite, kad leistumėte šį kūrinį."</string>
+    <string name="music_track_cannot_play">"Šio kūrinio leisti negalima."</string>
+    <string name="music_track_no_stream">"Muzikos paslauga negrąžino šio kūrinio garso srauto."</string>
+    <string name="music_download_cannot">"Šios dainos atsisiųsti negalima."</string>
+    <string name="music_download_live">"Tiesioginių transliacijų atsisiųsti negalima."</string>
+    <string name="music_download_failed">"Nepavyko atsisiųsti šio kūrinio."</string>
+    <string name="music_output_lossless_via">"Išvestis, palaikanti garsą be nuostolių: %1$s"</string>
+    <string name="music_output_lossless">"Išvestis, palaikanti garsą be nuostolių"</string>
+    <string name="music_output_lossy">"Dabartinė išvestis negali perduoti garso be nuostolių"</string>
+    <string name="music_output_usb">"USB garsas"</string>
+    <string name="music_output_wired">"laidinė išvestis"</string>
+    <string name="music_output_dock">"dokas"</string>
+    <string name="music_playlist_numbered">"Mano grojaraštis %1$d"</string>
+    <string name="music_playlist_imported">"Importuotas grojaraštis"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d aplankas"</item>
+        <item quantity="few">"%1$d aplankai"</item>
+        <item quantity="many">"%1$d aplankai"</item>
+        <item quantity="other">"%1$d aplankų"</item>
+    </plurals>
+</resources>

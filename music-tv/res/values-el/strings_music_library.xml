@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Τραγούδια</string>
+    <string name="music_lib_albums">Άλμπουμ</string>
+    <string name="music_lib_artists">Καλλιτέχνες</string>
+    <string name="music_lib_playlist">Λίστα αναπαραγωγής</string>
+    <string name="music_lib_recent">Πρόσφατη δραστηριότητα</string>
+    <string name="music_lib_az">Α–Ω</string>
+    <string name="music_lib_most">Περισσότερο αναπαραχθέντα</string>
+    <string name="music_lib_show_list">Εμφάνιση ως λίστα</string>
+    <string name="music_lib_show_grid">Εμφάνιση ως πλέγμα</string>
+    <string name="music_lib_liked_where">YouTube Music + αυτή η TV</string>
+    <string name="music_lib_offline">παίζει χωρίς διαδίκτυο</string>
+    <string name="music_lib_history">Ιστορικό</string>
+    <string name="music_lib_history_sub">Όλα όσα αναπαράγατε τελευταία</string>
+    <string name="music_lib_empty">Τίποτα εδώ ακόμη. Δηλώστε ότι σας αρέσουν τραγούδια, φτιάξτε λίστες αναπαραγωγής ή αναπαράγετε μουσική και θα εμφανιστούν εδώ.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Όλα</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Αυτή η TV</string>
+    <string name="music_lib_download_all">Λήψη όλων</string>
+    <string name="music_lib_search">Αναζήτηση σε αυτή τη λίστα</string>
+    <string name="music_lib_sort">Ταξινόμηση</string>
+    <string name="music_lib_sort_added">Πρόσφατα προστέθηκαν</string>
+    <string name="music_lib_sort_title">Τίτλος Α–Ω</string>
+    <string name="music_lib_sort_artist">Καλλιτέχνης Α–Ω</string>
+    <string name="music_lib_sorted_by">Ταξινομήθηκε κατά %s</string>
+    <string name="music_lib_no_match">Κανένα τραγούδι δεν ταιριάζει</string>
+    <string name="music_lib_open">Άνοιγμα</string>
+    <string name="music_lib_finding">Εύρεση τραγουδιών…</string>
+    <string name="music_lib_downloading_n">Γίνεται λήψη %d τραγουδιών</string>
+    <string name="music_lib_none_found">Δεν βρέθηκαν τραγούδια</string>
+</resources>

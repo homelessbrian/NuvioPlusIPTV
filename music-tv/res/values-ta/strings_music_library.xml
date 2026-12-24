@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">பாடல்கள்</string>
+    <string name="music_lib_albums">ஆல்பங்கள்</string>
+    <string name="music_lib_artists">கலைஞர்கள்</string>
+    <string name="music_lib_playlist">பிளேலிஸ்ட்</string>
+    <string name="music_lib_recent">சமீபத்திய செயல்பாடு</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">அதிகம் இயக்கப்பட்டவை</string>
+    <string name="music_lib_show_list">பட்டியலாகக் காட்டு</string>
+    <string name="music_lib_show_grid">கட்டமாகக் காட்டு</string>
+    <string name="music_lib_liked_where">YouTube Music + இந்த TV</string>
+    <string name="music_lib_offline">இணையம் இல்லாமல் இயங்கும்</string>
+    <string name="music_lib_history">வரலாறு</string>
+    <string name="music_lib_history_sub">நீங்கள் சமீபத்தில் இயக்கிய அனைத்தும்</string>
+    <string name="music_lib_empty">இங்கே இன்னும் எதுவும் இல்லை. பாடல்களை விரும்பவும், பிளேலிஸ்ட்களை உருவாக்கவும் அல்லது இசையை இயக்கவும், அவை இங்கே தோன்றும்.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">அனைத்தும்</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">இந்த TV</string>
+    <string name="music_lib_download_all">அனைத்தையும் பதிவிறக்கு</string>
+    <string name="music_lib_search">இந்தப் பட்டியலில் தேடு</string>
+    <string name="music_lib_sort">வரிசைப்படுத்து</string>
+    <string name="music_lib_sort_added">சமீபத்தில் சேர்க்கப்பட்டவை</string>
+    <string name="music_lib_sort_title">தலைப்பு A–Z</string>
+    <string name="music_lib_sort_artist">கலைஞர் A–Z</string>
+    <string name="music_lib_sorted_by">%s மூலம் வரிசைப்படுத்தப்பட்டது</string>
+    <string name="music_lib_no_match">பொருந்தும் பாடல்கள் இல்லை</string>
+    <string name="music_lib_open">திற</string>
+    <string name="music_lib_finding">பாடல்களைக் கண்டறிகிறது…</string>
+    <string name="music_lib_downloading_n">%d பாடல்களைப் பதிவிறக்குகிறது</string>
+    <string name="music_lib_none_found">பாடல்கள் கிடைக்கவில்லை</string>
+</resources>

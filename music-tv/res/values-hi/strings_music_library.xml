@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">गाने</string>
+    <string name="music_lib_albums">एल्बम</string>
+    <string name="music_lib_artists">कलाकार</string>
+    <string name="music_lib_playlist">प्लेलिस्ट</string>
+    <string name="music_lib_recent">हाल की गतिविधि</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">सबसे अधिक चलाए गए</string>
+    <string name="music_lib_show_list">सूची के रूप में दिखाएँ</string>
+    <string name="music_lib_show_grid">ग्रिड के रूप में दिखाएँ</string>
+    <string name="music_lib_liked_where">YouTube Music + यह टीवी</string>
+    <string name="music_lib_offline">इंटरनेट के बिना चलता है</string>
+    <string name="music_lib_history">इतिहास</string>
+    <string name="music_lib_history_sub">आपने हाल में जो चलाया वह सब</string>
+    <string name="music_lib_empty">अभी यहाँ कुछ नहीं। गाने पसंद करें, प्लेलिस्ट बनाएँ या कुछ संगीत चलाएँ और वे यहाँ दिखेंगे।</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">सभी</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">यह टीवी</string>
+    <string name="music_lib_download_all">सभी डाउनलोड करें</string>
+    <string name="music_lib_search">इस सूची में खोजें</string>
+    <string name="music_lib_sort">क्रमबद्ध करें</string>
+    <string name="music_lib_sort_added">हाल में जोड़े गए</string>
+    <string name="music_lib_sort_title">शीर्षक A–Z</string>
+    <string name="music_lib_sort_artist">कलाकार A–Z</string>
+    <string name="music_lib_sorted_by">%s के अनुसार क्रमबद्ध</string>
+    <string name="music_lib_no_match">कोई गाने मेल नहीं खाते</string>
+    <string name="music_lib_open">खोलें</string>
+    <string name="music_lib_finding">गाने खोज रहे हैं…</string>
+    <string name="music_lib_downloading_n">%d गाने डाउनलोड हो रहे हैं</string>
+    <string name="music_lib_none_found">कोई गाने नहीं मिले</string>
+</resources>
