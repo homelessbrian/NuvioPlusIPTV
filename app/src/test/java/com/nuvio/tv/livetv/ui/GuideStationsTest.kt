@@ -293,6 +293,15 @@ class GuideStationsTest {
         assertEquals(index.backups(espn.first().key), index.backups(favoriteCopy))
     }
 
+    @Test fun copiesOfTheSameStationShareOneRow() {
+        val index = GuideStations.build(espn, options, sources)
+        val copies = espn.map { it.copy(key = ChannelPlacement.keyFor(it.key, "custom:pittsburgh")) }
+        val rows = index.rows(copies)
+        assertEquals(listOf(copies.last()), rows.channels)
+        assertEquals(copies.reversed(), rows.alternatives[index.station(espn.first().key)])
+        assertEquals(1, copies.map { index.station(it.key) }.distinct().size)
+    }
+
     @Test fun sameAffiliateMatchesAcrossCityNumberAndProviderLabelFormats() {
         val pittsburgh = listOf(
             feed(1, "US| NBC 11 PITTSBURGH PA (WPXI)", "WPXI.us").copy(group = "US| NBC NETWORK"),
