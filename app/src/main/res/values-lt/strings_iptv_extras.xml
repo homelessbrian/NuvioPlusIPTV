@@ -1561,4 +1561,6 @@
     <string name="iptv_sports_plain_rows_hint">Tik pavadinimai ir rezultatai be vaizdų</string>
     <string name="iptv_sports_jump_cards">Šokti tarp kortelių</string>
     <string name="iptv_sports_jump_cards_hint">Pasirinkimas keičiasi be slinkimo</string>
+    <string name="iptv_sports_source_filter_all">Visi</string>
+    <string name="iptv_sports_source_filter_addons">Priedai</string>
 </resources>

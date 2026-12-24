@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Alleen namen en scores zonder afbeeldingen</string>
     <string name="iptv_sports_jump_cards">Tussen kaarten springen</string>
     <string name="iptv_sports_jump_cards_hint">De selectie verspringt zonder schuifanimatie</string>
+    <string name="iptv_sports_source_filter_all">Alle</string>
+    <string name="iptv_sports_source_filter_addons">Add-ons</string>
 </resources>

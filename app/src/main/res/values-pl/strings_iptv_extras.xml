@@ -1561,4 +1561,6 @@
     <string name="iptv_sports_plain_rows_hint">Tylko nazwy i wyniki bez obrazów</string>
     <string name="iptv_sports_jump_cards">Przeskakuj między kartami</string>
     <string name="iptv_sports_jump_cards_hint">Zaznaczenie zmienia się bez animacji przesuwania</string>
+    <string name="iptv_sports_source_filter_all">Wszystkie</string>
+    <string name="iptv_sports_source_filter_addons">Dodatki</string>
 </resources>

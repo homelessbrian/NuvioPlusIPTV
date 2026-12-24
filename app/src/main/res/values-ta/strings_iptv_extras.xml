@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">படங்கள் இல்லாமல் பெயர்களும் ஸ்கோர்களும் மட்டும்</string>
     <string name="iptv_sports_jump_cards">அட்டைகளுக்கு இடையே தாவு</string>
     <string name="iptv_sports_jump_cards_hint">சறுக்காமல் தேர்வு மாறும்</string>
+    <string name="iptv_sports_source_filter_all">அனைத்தும்</string>
+    <string name="iptv_sports_source_filter_addons">ஆடான்கள்</string>
 </resources>

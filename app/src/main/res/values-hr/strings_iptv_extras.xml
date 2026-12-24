@@ -1560,4 +1560,6 @@
     <string name="iptv_sports_plain_rows_hint">Samo nazivi i rezultati, bez slika</string>
     <string name="iptv_sports_jump_cards">Skok između kartica</string>
     <string name="iptv_sports_jump_cards_hint">Odabir se pomiče bez klizanja</string>
+    <string name="iptv_sports_source_filter_all">Sve</string>
+    <string name="iptv_sports_source_filter_addons">Dodaci</string>
 </resources>

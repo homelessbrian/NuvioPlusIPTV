@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Μόνο ονόματα και σκορ χωρίς εικόνες</string>
     <string name="iptv_sports_jump_cards">Άλμα μεταξύ καρτών</string>
     <string name="iptv_sports_jump_cards_hint">Η επιλογή αλλάζει χωρίς ολίσθηση</string>
+    <string name="iptv_sports_source_filter_all">Όλα</string>
+    <string name="iptv_sports_source_filter_addons">Πρόσθετα</string>
 </resources>

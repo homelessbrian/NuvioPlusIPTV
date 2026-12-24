@@ -1561,4 +1561,6 @@
     <string name="iptv_sports_plain_rows_hint">Iba názvy a skóre bez obrázkov</string>
     <string name="iptv_sports_jump_cards">Preskakovať medzi kartami</string>
     <string name="iptv_sports_jump_cards_hint">Výber sa mení bez posúvania</string>
+    <string name="iptv_sports_source_filter_all">Všetky</string>
+    <string name="iptv_sports_source_filter_addons">Doplnky</string>
 </resources>

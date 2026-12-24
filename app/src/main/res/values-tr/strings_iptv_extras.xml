@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Görsel olmadan yalnızca adlar ve skorlar</string>
     <string name="iptv_sports_jump_cards">Kartlar arasında atla</string>
     <string name="iptv_sports_jump_cards_hint">Seçim kaydırma olmadan değişir</string>
+    <string name="iptv_sports_source_filter_all">Hepsi</string>
+    <string name="iptv_sports_source_filter_addons">Eklentiler</string>
 </resources>

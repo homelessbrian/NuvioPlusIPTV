@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Само имена и резултати без снимки</string>
     <string name="iptv_sports_jump_cards">Прескачане между картите</string>
     <string name="iptv_sports_jump_cards_hint">Изборът се мести без плъзгане</string>
+    <string name="iptv_sports_source_filter_all">Всички</string>
+    <string name="iptv_sports_source_filter_addons">Добавки</string>
 </resources>

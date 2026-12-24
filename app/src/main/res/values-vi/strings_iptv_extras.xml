@@ -1558,4 +1558,6 @@
     <string name="iptv_sports_plain_rows_hint">Chỉ tên và tỷ số, không có hình ảnh</string>
     <string name="iptv_sports_jump_cards">Nhảy giữa các thẻ</string>
     <string name="iptv_sports_jump_cards_hint">Vùng chọn đổi ngay mà không trượt</string>
+    <string name="iptv_sports_source_filter_all">Tất cả</string>
+    <string name="iptv_sports_source_filter_addons">Tiện ích</string>
 </resources>
