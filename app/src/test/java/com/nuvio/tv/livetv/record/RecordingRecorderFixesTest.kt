@@ -44,7 +44,10 @@ class RecordingRecorderFixesTest {
         context = mockk(relaxed = true)
         every { context.filesDir } returns temp.root
         every { context.applicationContext } returns context
-        mockkObject(NetworkFolderStore, RecordingStorage, LiveHttp)
+        mockkObject(NetworkFolderStore, RecordingStorage, LiveHttp, LiveTvRecordingService.Companion)
+        // Unit tests have no real Intent to start the service with.
+        every { LiveTvRecordingService.start(any(), any()) } just Runs
+        every { LiveTvRecordingService.stop(any()) } just Runs
         every { NetworkFolderStore.init(any()) } just Runs
         every { NetworkFolderStore.bindSync(any(), any(), any()) } just Runs
         every { NetworkFolderStore.root(any()) } returns File(temp.root, "network")
@@ -61,7 +64,7 @@ class RecordingRecorderFixesTest {
 
     @After fun tearDown() {
         unmockkConstructor(RecordingFiles::class)
-        unmockkObject(NetworkFolderStore, RecordingStorage, LiveHttp)
+        unmockkObject(NetworkFolderStore, RecordingStorage, LiveHttp, LiveTvRecordingService.Companion)
     }
 
     @Test fun `deleting a recording while it records leaves nothing behind`() {
