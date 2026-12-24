@@ -224,7 +224,11 @@ internal fun updateGuideShows(shown: List<EpgProgram>?, read: List<EpgProgram>):
     if (shown === read || shown.isNullOrEmpty()) return read
     val known = shown.associateBy { it.startMs }
     val fresh = read.map { new ->
-        known[new.startMs]?.takeIf { it.stopMs == new.stopMs && it.title == new.title } ?: new
+        known[new.startMs]?.takeIf {
+            it.stopMs == new.stopMs && it.title == new.title &&
+                // A catch-up read can bring the id a replay needs: that record is the better one.
+                (new.providerProgramId == null || new.providerProgramId == it.providerProgramId)
+        } ?: new
     }
     val merged = mergeGuideShows(fresh, shown)
     val same = merged.size == shown.size && merged.indices.all { merged[it] === shown[it] }
