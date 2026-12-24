@@ -54,4 +54,12 @@ class MusicVideoLookupTest {
         yield()
         assertEquals(listOf(video, song("track")), seen)
     }
+
+    @Test fun failedLookupKeepsTheOriginalTrack() = runTest {
+        val lookup = MusicVideoLookup(this)
+        val seen = mutableListOf<Song>()
+        lookup.select(song("track"), { throw NullPointerException() }, seen::add)
+        yield()
+        assertEquals(listOf(song("track")), seen)
+    }
 }

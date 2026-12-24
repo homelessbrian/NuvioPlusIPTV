@@ -96,17 +96,20 @@ internal fun MusicWebDavScreen(
         runCatching { closeFocus.requestFocus() }
     }
 
-    LaunchedEffect(config.configured) {
-        if (!config.configured) {
-            editing = true
-            browseUrl = ""
-        } else {
-            editing = false
-            if (browseUrl.isBlank()) browseUrl = config.url
-        }
+    // Another server or user: start at its top folder, with nothing listed from the old one.
+    LaunchedEffect(config) {
+        entries = emptyList()
+        error = null
+        editing = !config.configured
+        browseUrl = config.url
     }
 
-    LaunchedEffect(config.configured, browseUrl, reload) {
+    // The folder that entries belongs to.
+    var listedUrl by remember { mutableStateOf("") }
+    LaunchedEffect(config, browseUrl, reload) {
+        // Play folder must not play the folder shown before, while this one loads or when it fails.
+        if (browseUrl != listedUrl) entries = emptyList()
+        listedUrl = browseUrl
         if (!config.configured || browseUrl.isBlank()) return@LaunchedEffect
         loading = true
         error = null
@@ -487,7 +490,7 @@ private fun WebDavRow(entry: WebDavEntry, onClick: () -> Unit) {
             )
         }
         Text(
-            text = if (entry.isDirectory) "Open" else "Play",
+            text = stringResource(if (entry.isDirectory) R.string.music_lib_open else R.string.music_action_play),
             color = MusicPalette.textSecondary,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold

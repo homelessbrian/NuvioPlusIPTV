@@ -342,6 +342,7 @@ private fun MusicCuratedMixesRow(
                         browseId = mix.id,
                         isVideo = false
                     ),
+                    songs = mix.tracks,
                     onClick = { onPlay(mix) }
                 )
             }

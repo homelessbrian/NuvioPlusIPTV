@@ -64,6 +64,7 @@ import androidx.tv.material3.Text
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.HomeShelf
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 
@@ -75,6 +76,7 @@ internal fun MusicDetailScreen(
     onRetry: () -> Unit,
     onShelfItemClick: (HomeShelf, Int) -> Unit,
     onLoadMore: () -> Unit,
+    onDownload: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val playback by MusicPlayer.state.collectAsState()
@@ -101,7 +103,8 @@ internal fun MusicDetailScreen(
             downloads.entry(song.videoId)?.status == MusicDownloadStatus.QUEUED ||
             downloads.entry(song.videoId)?.status == MusicDownloadStatus.PAUSED
     }
-    val allDownloaded = downloadable.isNotEmpty() &&
+    // Pages not loaded yet still have songs to download.
+    val allDownloaded = downloadable.isNotEmpty() && state.continuation == null &&
         downloadedCount == downloadable.size
     val downloadProgress = if (downloadable.isEmpty()) {
         0f
@@ -139,14 +142,7 @@ internal fun MusicDetailScreen(
                 allDownloaded = allDownloaded,
                 onBack = onBack,
                 onPlay = { onPlay(0) },
-                onDownload = {
-                    if (!allDownloaded) {
-                        MusicDownloads.downloadAll(downloadable.filter { song ->
-                            downloads.entry(song.videoId)?.status !=
-                                MusicDownloadStatus.COMPLETE
-                        })
-                    }
-                }
+                onDownload = { if (!allDownloaded) onDownload() }
             )
         }
         if (state.type == BrowseType.ARTIST &&
@@ -261,6 +257,8 @@ private fun MusicDetailHeader(
     onPlay: () -> Unit,
     onDownload: () -> Unit
 ) {
+    // Without songs there is no first row to go to; Down then moves on to the releases or Try again.
+    val hasTracks = state.songs.isNotEmpty() && !state.loading && state.error == null
     var backFocused by remember { mutableStateOf(false) }
     var playFocused by remember { mutableStateOf(false) }
     var downloadFocused by remember { mutableStateOf(false) }
@@ -298,8 +296,8 @@ private fun MusicDetailHeader(
                 text = when (state.type) {
                     BrowseType.ALBUM -> stringResource(R.string.music_p2_album)
                     BrowseType.ARTIST -> stringResource(R.string.music_p2_artist)
-                    BrowseType.PLAYLIST -> "Playlist"
-                    BrowseType.OTHER -> "Music"
+                    BrowseType.PLAYLIST -> stringResource(R.string.music_lib_playlist)
+                    BrowseType.OTHER -> stringResource(R.string.music_nav_label)
                 }.uppercase(),
                 color = MusicPalette.textSecondary,
                 fontSize = 12.sp,
@@ -343,7 +341,7 @@ private fun MusicDetailHeader(
                 if (state.songs.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "${state.songs.size} track" + if (state.songs.size == 1) "" else "s",
+                        text = pluralStringResource(R.plurals.music_track_count, state.songs.size, state.songs.size),
                         color = MusicPalette.textMuted,
                         fontSize = 13.sp
                     )
@@ -378,7 +376,7 @@ private fun MusicDetailHeader(
                             .onFocusChanged { playFocused = it.isFocused }
                             .onPreviewKeyEvent { event ->
                                 if (event.type == KeyEventType.KeyDown &&
-                                    event.key == Key.DirectionDown
+                                    event.key == Key.DirectionDown && hasTracks
                                 ) {
                                     runCatching { firstTrackFocus.requestFocus() }.isSuccess
                                 } else false
@@ -423,7 +421,7 @@ private fun MusicDetailHeader(
                             .onFocusChanged { downloadFocused = it.isFocused }
                             .onPreviewKeyEvent { event ->
                                 if (event.type == KeyEventType.KeyDown &&
-                                    event.key == Key.DirectionDown
+                                    event.key == Key.DirectionDown && hasTracks
                                 ) {
                                     runCatching { firstTrackFocus.requestFocus() }.isSuccess
                                 } else false

@@ -64,6 +64,7 @@ import androidx.tv.material3.Text
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import com.music.bitchord.data.model.Song
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 
@@ -289,7 +290,7 @@ internal fun MusicLocalScreen(
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
-                        text = "${tracks.size} track" + if (tracks.size == 1) "" else "s",
+                        text = pluralStringResource(R.plurals.music_track_count, tracks.size, tracks.size),
                         color = MusicPalette.textMuted,
                         fontSize = 11.5.sp
                     )
