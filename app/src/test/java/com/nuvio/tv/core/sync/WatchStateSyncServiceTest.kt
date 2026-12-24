@@ -11,6 +11,10 @@ import com.nuvio.tv.domain.model.WatchedItem
 import com.nuvio.tv.domain.model.mutationKey
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.result.PostgrestResult
+import com.nuvio.tv.TestPreferencesStore
+import com.nuvio.tv.data.local.ProfileDataStoreFactory
+import io.github.jan.supabase.serializer.KotlinXSerializer
+import io.ktor.http.Headers
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -132,6 +136,39 @@ class WatchStateSyncServiceTest {
         coVerify(exactly = 1) {
             mutationStore.acknowledgeWatchedUpserts(match { it.toList() == listOf(pending) }, 2)
         }
+    }
+
+    @Test
+    fun `watched delta applies events in the order they happened`() = runTest {
+        val postgrest = mockk<Postgrest>()
+        every { postgrest.serializer } returns KotlinXSerializer()
+        coEvery { postgrest.rpc(any(), any<JsonObject>()) } answers {
+            PostgrestResult(
+                """
+                [
+                  {"event_id":1,"operation":"upsert","content_id":"unmarked","content_type":"movie","watched_at":100},
+                  {"event_id":2,"operation":"delete","content_id":"unmarked","content_type":"movie","watched_at":100},
+                  {"event_id":3,"operation":"delete","content_id":"remarked","content_type":"movie","watched_at":100},
+                  {"event_id":4,"operation":"upsert","content_id":"remarked","content_type":"movie","watched_at":200}
+                ]
+                """.trimIndent(),
+                Headers.Empty,
+                postgrest
+            )
+        }
+        val store = TestPreferencesStore()
+        val factory = mockk<ProfileDataStoreFactory>()
+        every { factory.get(any(), any()) } returns store
+        val preferences = WatchedItemsPreferences(factory, profileManager())
+        preferences.setDeltaState(0L, initialized = true, profileId = 1)
+        val mutationStore = mockk<WatchStateMutationStore>(relaxed = true)
+        coEvery { mutationStore.pendingWatchedUpserts(1) } returns emptyMap()
+        coEvery { mutationStore.pendingWatchedDeletes(1) } returns emptySet()
+
+        watchedService(postgrest, preferences, mutationStore).syncDeltaFromRemote(1).getOrThrow()
+
+        assertEquals(listOf("remarked"), preferences.getAllItems(1).map { it.contentId })
+        assertEquals(4L, preferences.getDeltaCursor(1))
     }
 
     private fun progressService(

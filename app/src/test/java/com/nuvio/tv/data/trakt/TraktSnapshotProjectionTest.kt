@@ -205,6 +205,19 @@ class TraktSnapshotProjectionTest {
     }
 
     @Test
+    fun `an episode watched after it was paused no longer shows as paused`() {
+        val snapshot = TraktSyncSnapshot(
+            schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION,
+            isInitialized = true,
+            watchedShows = listOf(sugar),
+            playback = listOf(episodePlayback(5, sugar, 1, 8, 30f, "2026-06-11T19:00:00Z"))
+        )
+        val projection = TraktSnapshotProjection.create(snapshot)
+
+        assertEquals(100f, projection.episodeProgress("tt16418808")[1 to 8]?.progressPercent)
+    }
+
+    @Test
     fun `episode progress resolves by any show id`() {
         val snapshot = TraktSyncSnapshot(
             schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION,
