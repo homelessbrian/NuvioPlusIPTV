@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.data
 
+import com.nuvio.tv.applicationWithTexts
 import com.nuvio.tv.livetv.model.*
 import com.nuvio.vpn.android.VpnHttpClient
 import io.mockk.*
@@ -15,7 +16,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** A provider that refuses the category request and has no get.php. */
@@ -26,7 +26,7 @@ class XtreamCategoryFallbackTest {
 
     private val source = PlaylistSource("p", "Fixture", "", xtreamServer = "https://fixture.invalid",
         xtreamUsername = "user", xtreamPassword = "pass")
-    private val prefs = spyk(LiveTvPreferences(RuntimeEnvironment.getApplication(),
+    private val prefs = spyk(LiveTvPreferences(applicationWithTexts(),
         mockk(relaxed = true) { every { activeProfileId } returns MutableStateFlow(1) },
         mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
         mockk(relaxed = true) { every { changes } returns flowOf(Unit) }, mockk(relaxed = true)))
@@ -36,7 +36,7 @@ class XtreamCategoryFallbackTest {
         every { prefs.userState } returns flowOf(LiveUserState())
         coEvery { prefs.currentPlaylists() } returns listOf(source)
         coEvery { prefs.currentSettings() } returns LiveTvSettings()
-        val repository = LiveTvRepository(RuntimeEnvironment.getApplication(), prefs, mockk(relaxed = true), mockk(relaxed = true))
+        val repository = LiveTvRepository(applicationWithTexts(), prefs, mockk(relaxed = true), mockk(relaxed = true))
         val client = mockk<VpnHttpClient>()
         every { client.newCall(any()) } answers {
             val request = firstArg<Request>()
