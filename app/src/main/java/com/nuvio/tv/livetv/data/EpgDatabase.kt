@@ -1772,8 +1772,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     /** A guide update is over: what its last read replaced is deleted in the background. */
     fun clearUpSoon() = clearUpLater()
 
-    /** The clear-up [clearUpSoon] leaves for later, done now. For tests. */
+    /** The clear-up [clearUpSoon] leaves for later, done now: when storage is short, and in tests. */
     internal fun clearUpNow() = purgeDead()
+
+    /** How big the guide database is on storage. */
+    internal fun fileBytes(): Long = runCatching { java.io.File(readableDatabase.path!!).length() }.getOrDefault(0L)
 
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking
