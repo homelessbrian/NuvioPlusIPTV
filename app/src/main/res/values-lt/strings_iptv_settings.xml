@@ -950,7 +950,7 @@
     <string name="iptv_settings_modern_card_gradient">"Komandų spalvų švytėjimas rungtynių kortelėse"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Kiekviena rungtynių kortelė švyti dviejų komandų spalvomis. Išjunkite, kad kortelės būtų plokščios."</string>
     <string name="iptv_settings_modern_full_bar">"Viso ekrano informacijos juosta"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Išblukimas: išblunka ant vaizdo. Skydelis: suapvalintas skydelis."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Išblukimas: išblunka ant vaizdo. Skydelis: suapvalintas skydelis. Per visą plotį: juosta per visą ekraną."</string>
     <string name="iptv_settings_modern_bar_fade">"Išblukimas"</string>
     <string name="iptv_settings_modern_bar_panel">"Skydelis"</string>
     <string name="iptv_settings_modern_bar_full">"Per visą plotį"</string>

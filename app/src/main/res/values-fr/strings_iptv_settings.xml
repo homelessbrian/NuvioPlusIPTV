@@ -952,7 +952,7 @@
     <string name="iptv_settings_modern_card_gradient">"Halo aux couleurs des équipes sur les cartes de match"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Chaque carte de match brille aux couleurs de ses deux équipes. Désactivez pour des cartes plates."</string>
     <string name="iptv_settings_modern_full_bar">"Barre d’infos plein écran"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Fondu : apparaît et disparaît en fondu sur l’image. Panneau : un panneau arrondi."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Fondu : apparaît et disparaît en fondu sur l’image. Panneau : un panneau arrondi. Pleine largeur : une barre sur tout l’écran."</string>
     <string name="iptv_settings_modern_bar_fade">"Fondu"</string>
     <string name="iptv_settings_modern_bar_panel">"Panneau"</string>
     <string name="iptv_settings_modern_bar_full">"Pleine largeur"</string>

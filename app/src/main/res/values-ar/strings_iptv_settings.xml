@@ -955,7 +955,7 @@
     <string name="iptv_settings_modern_card_gradient">"توهّج بألوان الفريقين على بطاقات المباريات"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"تتوهّج كل بطاقة مباراة بألوان فريقيها. عطّله لبطاقات مسطّحة."</string>
     <string name="iptv_settings_modern_full_bar">"شريط معلومات بملء الشاشة"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"تلاشٍ: يظهر ويختفي فوق الصورة. لوحة: لوحة مستديرة."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"تلاشٍ: يظهر ويختفي فوق الصورة. لوحة: لوحة مستديرة. عرض كامل: شريط عبر الشاشة كلها."</string>
     <string name="iptv_settings_modern_bar_fade">"تلاشٍ"</string>
     <string name="iptv_settings_modern_bar_panel">"لوحة"</string>
     <string name="iptv_settings_modern_bar_full">"عرض كامل"</string>

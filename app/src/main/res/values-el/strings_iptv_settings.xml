@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"Λάμψη χρώματος ομάδας στις κάρτες αγώνων"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Κάθε κάρτα αγώνα λάμπει στα χρώματα των δύο ομάδων της. Απενεργοποιήστε για επίπεδες κάρτες."</string>
     <string name="iptv_settings_modern_full_bar">"Γραμμή πληροφοριών πλήρους οθόνης"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Ξεθώριασμα: εμφανίζεται και εξαφανίζεται πάνω στην εικόνα. Πάνελ: στρογγυλεμένο πάνελ."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Ξεθώριασμα: εμφανίζεται και εξαφανίζεται πάνω στην εικόνα. Πάνελ: στρογγυλεμένο πάνελ. Πλήρες πλάτος: γραμμή σε όλη την οθόνη."</string>
     <string name="iptv_settings_modern_bar_fade">"Ξεθώριασμα"</string>
     <string name="iptv_settings_modern_bar_panel">"Πάνελ"</string>
     <string name="iptv_settings_modern_bar_full">"Πλήρες πλάτος"</string>

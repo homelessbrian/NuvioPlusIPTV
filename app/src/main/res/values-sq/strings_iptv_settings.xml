@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"Shkëlqimi me ngjyrat e skuadrave te kartat e ndeshjeve"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Çdo kartë ndeshjeje shkëlqen me ngjyrat e dy skuadrave të saj. Fike për karta të sheshta."</string>
     <string name="iptv_settings_modern_full_bar">"Shiriti i informacionit në ekran të plotë"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Zbehje: shfaqet dhe zhduket mbi figurë. Panel: një panel i rrumbullakosur."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Zbehje: shfaqet dhe zhduket mbi figurë. Panel: një panel i rrumbullakosur. Gjerësi e plotë: një shirit në të gjithë ekranin."</string>
     <string name="iptv_settings_modern_bar_fade">"Zbehje"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Gjerësi e plotë"</string>

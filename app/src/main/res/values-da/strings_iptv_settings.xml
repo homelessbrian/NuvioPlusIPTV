@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"Holdfarveglød på kampkort"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Hvert kampkort gløder i dets to holds farver. Slå fra for flade kort."</string>
     <string name="iptv_settings_modern_full_bar">"Infobjælke i fuld skærm"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Udtoning: toner ind og ud over billedet. Panel: et afrundet panel."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Udtoning: toner ind og ud over billedet. Panel: et afrundet panel. Fuld bredde: en bjælke over hele skærmen."</string>
     <string name="iptv_settings_modern_bar_fade">"Udtoning"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Fuld bredde"</string>

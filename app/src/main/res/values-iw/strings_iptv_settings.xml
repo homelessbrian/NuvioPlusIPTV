@@ -952,7 +952,7 @@
     <string name="iptv_settings_modern_card_gradient">"זוהר בצבעי הקבוצות על כרטיסי משחק"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"כל כרטיס משחק זוהר בצבעי שתי הקבוצות שלו. כבו לכרטיסים שטוחים."</string>
     <string name="iptv_settings_modern_full_bar">"סרגל מידע במסך מלא"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"דעיכה: נכנס ויוצא בדעיכה מעל התמונה. לוח: לוח מעוגל."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"דעיכה: נכנס ויוצא בדעיכה מעל התמונה. לוח: לוח מעוגל. רוחב מלא: סרגל לרוחב כל המסך."</string>
     <string name="iptv_settings_modern_bar_fade">"דעיכה"</string>
     <string name="iptv_settings_modern_bar_panel">"לוח"</string>
     <string name="iptv_settings_modern_bar_full">"רוחב מלא"</string>

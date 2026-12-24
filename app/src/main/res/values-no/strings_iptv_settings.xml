@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"Lagfargeglød på kampkort"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Hvert kampkort gløder i fargene til de to lagene. Slå av for flate kort."</string>
     <string name="iptv_settings_modern_full_bar">"Infolinje i fullskjerm"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Fading: fader inn og ut over bildet. Panel: et avrundet panel."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Fading: fader inn og ut over bildet. Panel: et avrundet panel. Full bredde: en linje over hele skjermen."</string>
     <string name="iptv_settings_modern_bar_fade">"Fading"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Full bredde"</string>

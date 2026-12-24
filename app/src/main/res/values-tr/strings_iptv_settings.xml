@@ -951,7 +951,7 @@
     <string name="iptv_settings_modern_card_gradient">"Maç kartlarında takım rengi parlaması"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Her maç kartı iki takımının renklerinde parlar. Düz kartlar için kapat."</string>
     <string name="iptv_settings_modern_full_bar">"Tam ekran bilgi çubuğu"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Solma: görüntünün üzerinde belirip kaybolur. Panel: yuvarlak bir panel."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Solma: görüntünün üzerinde belirip kaybolur. Panel: yuvarlak bir panel. Tam genişlik: tüm ekran boyunca bir çubuk."</string>
     <string name="iptv_settings_modern_bar_fade">"Solma"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Tam genişlik"</string>

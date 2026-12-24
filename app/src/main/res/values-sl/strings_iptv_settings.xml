@@ -950,7 +950,7 @@
     <string name="iptv_settings_modern_card_gradient">"Sij barv ekip na karticah tekem"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Vsaka kartica tekme žari v barvah obeh ekip. Izklopite za ploščate kartice."</string>
     <string name="iptv_settings_modern_full_bar">"Informacijska vrstica čez cel zaslon"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Zbleditev: zbledi čez sliko in nazaj. Plošča: zaobljena plošča."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Zbleditev: zbledi čez sliko in nazaj. Plošča: zaobljena plošča. Polna širina: vrstica čez cel zaslon."</string>
     <string name="iptv_settings_modern_bar_fade">"Zbleditev"</string>
     <string name="iptv_settings_modern_bar_panel">"Plošča"</string>
     <string name="iptv_settings_modern_bar_full">"Polna širina"</string>

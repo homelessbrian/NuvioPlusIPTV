@@ -949,7 +949,7 @@
     <string name="iptv_settings_modern_card_gradient">"Strălucire în culorile echipei pe cardurile de meci"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Fiecare card de meci strălucește în culorile celor două echipe. Oprește pentru carduri plate."</string>
     <string name="iptv_settings_modern_full_bar">"Bara de informații pe tot ecranul"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Estompare: apare și dispare treptat peste imagine. Panou: un panou rotunjit."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Estompare: apare și dispare treptat peste imagine. Panou: un panou rotunjit. Lățime completă: o bară pe tot ecranul."</string>
     <string name="iptv_settings_modern_bar_fade">"Estompare"</string>
     <string name="iptv_settings_modern_bar_panel">"Panou"</string>
     <string name="iptv_settings_modern_bar_full">"Lățime completă"</string>

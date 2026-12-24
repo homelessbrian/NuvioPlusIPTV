@@ -950,7 +950,7 @@
     <string name="iptv_settings_modern_card_gradient">"比赛卡片上的球队颜色光晕"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"每张比赛卡片都会以两支球队的颜色发光。关闭后为纯色卡片。"</string>
     <string name="iptv_settings_modern_full_bar">"全屏信息栏"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"淡入淡出：在画面上淡入淡出。面板：圆角面板。"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"淡入淡出：在画面上淡入淡出。面板：圆角面板。全宽：横贯整个屏幕的横条。"</string>
     <string name="iptv_settings_modern_bar_fade">"淡入淡出"</string>
     <string name="iptv_settings_modern_bar_panel">"面板"</string>
     <string name="iptv_settings_modern_bar_full">"全宽"</string>

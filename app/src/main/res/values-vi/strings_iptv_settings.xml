@@ -950,7 +950,7 @@
     <string name="iptv_settings_modern_card_gradient">"Ánh màu đội trên thẻ trận đấu"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Mỗi thẻ trận đấu phát sáng theo màu của hai đội. Tắt để thẻ phẳng."</string>
     <string name="iptv_settings_modern_full_bar">"Thanh thông tin toàn màn hình"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Mờ dần: hiện và ẩn dần trên hình. Bảng: một bảng bo góc."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Mờ dần: hiện và ẩn dần trên hình. Bảng: một bảng bo góc. Toàn chiều rộng: thanh ngang khắp màn hình."</string>
     <string name="iptv_settings_modern_bar_fade">"Mờ dần"</string>
     <string name="iptv_settings_modern_bar_panel">"Bảng"</string>
     <string name="iptv_settings_modern_bar_full">"Toàn chiều rộng"</string>

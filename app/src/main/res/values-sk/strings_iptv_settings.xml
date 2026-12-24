@@ -950,7 +950,7 @@
     <string name="iptv_settings_modern_card_gradient">"Žiara vo farbách tímov na kartách zápasov"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Každá karta zápasu žiari vo farbách svojich dvoch tímov. Vypnite pre ploché karty."</string>
     <string name="iptv_settings_modern_full_bar">"Informačný panel na celú obrazovku"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Prelínanie: zobrazí a skryje sa nad obrazom. Panel: zaoblený panel."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Prelínanie: zobrazí a skryje sa nad obrazom. Panel: zaoblený panel. Celá šírka: panel cez celú obrazovku."</string>
     <string name="iptv_settings_modern_bar_fade">"Prelínanie"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Celá šírka"</string>

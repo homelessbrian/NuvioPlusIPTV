@@ -951,7 +951,7 @@
     <string name="iptv_settings_modern_card_gradient">"Teamfarben-Leuchten auf Spielkarten"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Jede Spielkarte leuchtet in den Farben ihrer beiden Teams. Ausschalten für flache Karten."</string>
     <string name="iptv_settings_modern_full_bar">"Infobar im Vollbild"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Überblenden: blendet über dem Bild ein und aus. Panel: ein abgerundetes Panel."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Überblenden: blendet über dem Bild ein und aus. Panel: ein abgerundetes Panel. Volle Breite: eine Leiste über den ganzen Bildschirm."</string>
     <string name="iptv_settings_modern_bar_fade">"Überblenden"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Volle Breite"</string>

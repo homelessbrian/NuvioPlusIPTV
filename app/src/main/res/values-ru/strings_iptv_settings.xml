@@ -953,7 +953,7 @@
     <string name="iptv_settings_modern_card_gradient">"Свечение карточек матчей в цветах команд"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Каждая карточка матча светится цветами двух его команд. Выключите для плоских карточек."</string>
     <string name="iptv_settings_modern_full_bar">"Инфопанель во весь экран"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Затухание: появляется и исчезает поверх изображения. Панель: скруглённая панель."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Затухание: появляется и исчезает поверх изображения. Панель: скруглённая панель. Во всю ширину: полоса через весь экран."</string>
     <string name="iptv_settings_modern_bar_fade">"Затухание"</string>
     <string name="iptv_settings_modern_bar_panel">"Панель"</string>
     <string name="iptv_settings_modern_bar_full">"Во всю ширину"</string>

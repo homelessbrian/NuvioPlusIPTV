@@ -9,7 +9,7 @@
     <string name="iptv_settings_modern_card_gradient">"Brillo con los colores de los equipos en las tarjetas de partidos"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Cada tarjeta de partido brilla con los colores de sus dos equipos. Desactívalo para tarjetas planas."</string>
     <string name="iptv_settings_modern_full_bar">"Barra de información a pantalla completa"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Fundido: aparece y desaparece sobre la imagen. Panel: un panel redondeado."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Fundido: aparece y desaparece sobre la imagen. Panel: un panel redondeado. Ancho completo: una barra en toda la pantalla."</string>
     <string name="iptv_settings_modern_bar_fade">"Fundido"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Ancho completo"</string>

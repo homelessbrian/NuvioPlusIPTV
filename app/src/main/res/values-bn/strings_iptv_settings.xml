@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"খেলার কার্ডে দলের রঙের আভা"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"প্রতিটি খেলার কার্ড তার দুই দলের রঙে জ্বলে। সমতল কার্ডের জন্য বন্ধ করুন।"</string>
     <string name="iptv_settings_modern_full_bar">"পূর্ণ স্ক্রিনের তথ্য বার"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"ফেড: ছবির ওপর ফেড হয়ে আসে ও যায়। প্যানেল: গোলাকার প্যানেল।"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"ফেড: ছবির ওপর ফেড হয়ে আসে ও যায়। প্যানেল: গোলাকার প্যানেল। পূর্ণ প্রস্থ: পুরো স্ক্রিন জুড়ে বার।"</string>
     <string name="iptv_settings_modern_bar_fade">"ফেড"</string>
     <string name="iptv_settings_modern_bar_panel">"প্যানেল"</string>
     <string name="iptv_settings_modern_bar_full">"পূর্ণ প্রস্থ"</string>

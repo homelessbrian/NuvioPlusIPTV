@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">\"விளையாட்டு அட்டைகளில் அணி நிற ஒளி\"</string>
     <string name="iptv_settings_modern_card_gradient_summary">\"ஒவ்வொரு விளையாட்டு அட்டையும் அதன் இரு அணிகளின் நிறங்களில் ஒளிரும். தட்டையான அட்டைகளுக்கு அணைக்கவும்.\"</string>
     <string name="iptv_settings_modern_full_bar">\"முழுத்திரை தகவல் பட்டை\"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"மங்கல்: படத்தின் மேல் மங்கி வந்து மறையும். பலகை: வட்டமான பலகை."</string>
+    <string name="iptv_settings_modern_full_bar_summary">\"மங்கல்: படத்தின் மேல் மங்கி வந்து மறையும். பலகை: வட்டமான பலகை. முழு அகலம்: திரை முழுவதும் பட்டை.\"</string>
     <string name="iptv_settings_modern_bar_fade">\"மங்கல்\"</string>
     <string name="iptv_settings_modern_bar_panel">\"பலகை\"</string>
     <string name="iptv_settings_modern_bar_full">\"முழு அகலம்\"</string>
