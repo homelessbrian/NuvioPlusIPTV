@@ -669,7 +669,10 @@ internal fun MuiLiveTvScreen(
             val sd = LocalDensity.current
             val videoModifier = when {
                 full -> Modifier.fillMaxSize()
+                // From the left edge in every language, as the box was measured: in Arabic and Hebrew the video started from
+                // the right edge and landed beside its box.
                 settings.showPreview && r != null -> Modifier
+                    .align(androidx.compose.ui.AbsoluteAlignment.TopLeft)
                     .absoluteOffset { IntOffset((r.left - rootPos.x).roundToInt(), (r.top - rootPos.y).roundToInt()) }
                     .size(with(sd) { r.width.toDp() }, with(sd) { r.height.toDp() })
                     .clip(RoundedCornerShape(14.dp))
@@ -1725,17 +1728,59 @@ private fun PreviewInfo(
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
-        Row(Modifier.padding(start = 6.dp, end = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            MuiText(stringResource(R.string.mui_hold_ok_for_channel_options), size = 14, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
-            // Past shows (board 42): channels with catch-up list what can still be replayed.
-            val pastDays = playing.catchup?.days?.coerceIn(1, 14)
-            if (pastDays != null) {
-                Spacer(Modifier.width(12.dp))
-                MuiPill(stringResource(R.string.mui_past_pill, pastDays), selected = false, vector = Icons.Filled.History, height = 42.dp, off = Mui.Raised, onClick = onPastShows)
-            }
-            Spacer(Modifier.width(12.dp))
+        // Past shows (board 42): channels with catch-up list what can still be replayed.
+        val pastDays = playing.catchup?.days?.coerceIn(1, 14)
+        val options = @Composable {
             MuiPill(stringResource(R.string.mui_options), selected = false, vector = Icons.Filled.MoreHoriz, height = 42.dp, off = Mui.Raised, onClick = onOptions)
+        }
+        if (pastDays == null) {
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.padding(start = 6.dp, end = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                MuiText(stringResource(R.string.mui_hold_ok_for_channel_options), size = 14, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(12.dp))
+                options()
+            }
+        } else PreviewButtons(
+            past = stringResource(R.string.mui_past_pill, pastDays), onPastShows = onPastShows, options = options,
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(start = 6.dp, end = 4.dp, bottom = 2.dp),
+        )
+    }
+}
+
+/**
+ * The buttons under the preview of a channel with catch-up, in the room left at the bottom: beside each other where both
+ * names fit, else one above the other. The hint has no room beside them, so it goes above, where there is height for it.
+ */
+@Composable
+private fun PreviewButtons(past: String, onPastShows: () -> Unit, options: @Composable () -> Unit, modifier: Modifier) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 17.sp)
+    val optionsName = stringResource(R.string.mui_options)
+    val hint = stringResource(R.string.mui_hold_ok_for_channel_options)
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier, contentAlignment = Alignment.BottomEnd) {
+        val names = remember(past, optionsName, style, density) {
+            with(density) { listOf(past, optionsName).sumOf { measurer.measure(it, style, maxLines = 1).size.width }.toDp() }
+        }
+        val pastButton = @Composable { m: Modifier ->
+            MuiPill(past, selected = false, modifier = m, vector = Icons.Filled.History, height = 42.dp, off = Mui.Raised, onClick = onPastShows)
+        }
+        // Around each name: 15 dp at both ends, a 17 dp icon and 10 dp after it. 12 dp between the buttons, 2 dp to spare.
+        val stacked = names + 128.dp > maxWidth && maxHeight >= 92.dp
+        val showHint = maxHeight >= (if (stacked) 92.dp else 42.dp) + 28.dp
+        Column(horizontalAlignment = Alignment.End) {
+            if (showHint) {
+                MuiText(hint, size = 14, color = Mui.Dim, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+            }
+            if (stacked) {
+                pastButton(Modifier)
+                Spacer(Modifier.height(8.dp))
+                options()
+            } else Row(verticalAlignment = Alignment.CenterVertically) {
+                pastButton(Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(12.dp))
+                options()
+            }
         }
     }
 }
