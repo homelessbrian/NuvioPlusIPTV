@@ -30,16 +30,16 @@ class GuideCountryTagTest {
         val untagged = channel("any", "Discovery")
 
         val uniform = listOf(us, untagged)
-        assertSame(uniform, LiveTvRepository.sameCountry(uniform, "us"))
+        assertSame(uniform, LiveTvRepository.sameCountry(uniform, "usca"))
         assertSame(uniform, LiveTvRepository.sameCountry(uniform, null))
 
         val mixed = listOf(us, uk, untagged)
-        val filtered = LiveTvRepository.sameCountry(mixed, "us")
+        val filtered = LiveTvRepository.sameCountry(mixed, "usca")
         assertTrue(filtered is LiveTvRepository.CountryFilteredHits)
         assertEquals(2, filtered.size)
         assertEquals(listOf(us, untagged), filtered.toList())
 
-        assertTrue(LiveTvRepository.sameCountry(listOf(uk), "us").isEmpty())
+        assertTrue(LiveTvRepository.sameCountry(listOf(uk), "usca").isEmpty())
     }
 
     @Test fun `addHit deduplicates repeated views of the same bucket`() {
@@ -50,14 +50,14 @@ class GuideCountryTagTest {
         val secondBucket = listOf(other)
 
         val hits = HashMap<String, Collection<LiveChannel>>()
-        val firstView = LiveTvRepository.sameCountry(mixed, "us")
-        val duplicateView = LiveTvRepository.sameCountry(mixed, "us")
+        val firstView = LiveTvRepository.sameCountry(mixed, "usca")
+        val duplicateView = LiveTvRepository.sameCountry(mixed, "usca")
         LiveTvRepository.addHit(hits, "disc.us", firstView)
         LiveTvRepository.addHit(hits, "disc.us", duplicateView)
         assertSame(firstView, hits["disc.us"])
 
         LiveTvRepository.addHit(hits, "disc.us", secondBucket)
-        LiveTvRepository.addHit(hits, "disc.us", LiveTvRepository.sameCountry(mixed, "us"))
+        LiveTvRepository.addHit(hits, "disc.us", LiveTvRepository.sameCountry(mixed, "usca"))
         LiveTvRepository.addHit(hits, "disc.us", secondBucket)
 
         val merged = hits["disc.us"] as LiveTvRepository.MergedHits
