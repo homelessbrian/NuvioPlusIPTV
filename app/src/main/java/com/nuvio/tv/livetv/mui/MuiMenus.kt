@@ -542,7 +542,8 @@ internal fun MuiChannelOptions(
         )
         ChannelSheet.NUMBER -> MuiTextPrompt(
             title = stringResource(R.string.mui_channel_number),
-            initial = channel.number.toString(),
+            // The menu stays open while you move the channel, and its number moves with it.
+            initial = (channels.firstOrNull { it.key == channel.key } ?: channel).number.toString(),
             numeric = true,
             hint = stringResource(R.string.mui_empty_puts_the_playlist_s_number_back),
             onDone = { vm.setChannelNumber(channel, it.trim().toIntOrNull()); onClose() },
