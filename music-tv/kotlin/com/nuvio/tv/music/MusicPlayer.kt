@@ -631,12 +631,22 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 onFailure = { error ->
                     radioFailed(
                         ended,
-                        error.message ?: appContext?.withAppLocale()?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio."
+                        errorText(error)
+                            ?: appContext?.withAppLocale()?.getString(R.string.music_player_radio_failed)
+                            ?: "Couldn't start the radio."
                     )
                 }
             )
         }
     }
+
+    /** What to show for [error]: being offline has its own text instead of the raw server name. */
+    private fun errorText(error: Throwable): String? =
+        if (isMusicOffline(error)) {
+            appContext?.withAppLocale()?.getString(R.string.account_error_no_internet) ?: "No internet connection."
+        } else {
+            error.message
+        }
 
     /** Shows why there is no radio. After the last song ([ended]) nothing is loading any more either. */
     private fun radioFailed(ended: Boolean, message: String) {
@@ -854,7 +864,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                         it.copy(
                             isBuffering = false,
                             isPlaying = false,
-                            error = error.message ?: "This track couldn't be played."
+                            error = errorText(error) ?: "This track couldn't be played."
                         )
                     }
                 }

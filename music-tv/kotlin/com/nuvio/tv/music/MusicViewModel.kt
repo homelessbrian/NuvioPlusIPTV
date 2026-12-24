@@ -257,6 +257,7 @@ class MusicViewModel @Inject constructor(
         val raw = error?.message.orEmpty()
         val lower = raw.lowercase()
         return when {
+            isMusicOffline(error) -> text(R.string.account_error_no_internet)
             raw.contains("403") || lower.contains("automated queries") ||
                 raw.contains("<html", ignoreCase = true) || lower.contains("unusual traffic") ->
                 text(R.string.music_error_limiting)
