@@ -47,6 +47,8 @@ internal class XmltvQuickReader(
     private var quick = 0
 
     private var chars = CharArray(256)
+    private val repeatedBytes = arrayOfNulls<ByteArray>(REPEATED_SLOTS)
+    private val repeatedText = arrayOfNulls<String>(REPEATED_SLOTS)
     private val fields = XmltvParser.ShowFields()
 
     // The tag last read by [tag].
@@ -229,8 +231,8 @@ internal class XmltvQuickReader(
                 // A show starting inside this one: this one was never closed.
                 nameIs(PROGRAMME) -> throw Doubt
                 nameIs(TITLE) -> { val lang = partAttribute(A_LANG); fields.title(lang, if (self) "" else text(inside, s, e)); j = if (self) inside else after }
-                nameIs(DESC) -> { fields.desc(if (self) "" else text(inside, s, e)); j = if (self) inside else after }
-                nameIs(SUB_TITLE) -> { fields.subTitle(if (self) "" else text(inside, s, e)); j = if (self) inside else after }
+                nameIs(DESC) -> { fields.desc(if (self) "" else text(inside, s, e, comesRound = false)); j = if (self) inside else after }
+                nameIs(SUB_TITLE) -> { fields.subTitle(if (self) "" else text(inside, s, e, comesRound = false)); j = if (self) inside else after }
                 nameIs(CATEGORY) -> { fields.category(if (self) "" else text(inside, s, e)); j = if (self) inside else after }
                 nameIs(DATE) -> { fields.date(if (self) "" else text(inside, s, e)); j = if (self) inside else after }
                 nameIs(EPISODE) -> { val system = partAttribute(A_SYSTEM); fields.episode(system, if (self) "" else text(inside, s, e)); j = if (self) inside else after }
@@ -517,7 +519,7 @@ internal class XmltvQuickReader(
             if (attrs[a * 4 + 1] - s != name.size) continue
             var same = true
             for (k in name.indices) if (buf[s + k] != name[k]) { same = false; break }
-            if (same) return decode(attrs[a * 4 + 2], attrs[a * 4 + 3])
+            if (same) return repeated(attrs[a * 4 + 2], attrs[a * 4 + 3])
         }
         return null
     }
@@ -532,14 +534,38 @@ internal class XmltvQuickReader(
      * The words of an element that holds only words, from [body] to its closing tag (whose end
      * goes to [after]). Anything else in there (a tag, a note, raw text) is [Odd].
      */
-    private fun text(body: Int, nameS: Int, nameE: Int): String {
+    private fun text(body: Int, nameS: Int, nameE: Int, comesRound: Boolean = true): String {
         var j = body
         while (byteAt(j) != LT.toInt()) j++
         if (byteAt(j + 1) != '/'.code) throw Odd
         val close = endTag(j)
         if (!sameBytes(nameStart, nameEnd, nameS, nameE)) throw Doubt
         after = close
-        return decode(body, j)
+        return if (comesRound) repeated(body, j) else decode(body, j)
+    }
+
+    /**
+     * [decode] for the short values that come round again and again in a guide (titles, channel
+     * ids, times, categories): the same bytes give the text made for them last time, so most
+     * shows need no new text for these at all. Making and clearing away that text was a good
+     * part of the reading time on a TV box.
+     */
+    private fun repeated(from: Int, to: Int): String {
+        val length = to - from
+        if (length > LONGEST_REPEATED) return decode(from, to)
+        var hash = length
+        for (k in from until to) hash = hash * 31 + buf[k]
+        val slot = (hash xor (hash ushr 15)) and (REPEATED_SLOTS - 1)
+        val key = repeatedBytes[slot]
+        if (key != null && key.size == length) {
+            var same = true
+            for (k in 0 until length) if (key[k] != buf[from + k]) { same = false; break }
+            if (same) return repeatedText[slot]!!
+        }
+        val text = decode(from, to)
+        repeatedBytes[slot] = buf.copyOfRange(from, to)
+        repeatedText[slot] = text
+        return text
     }
 
     /** The bytes [from]..[to] as text, for what both readers are sure to read alike; else [Odd]. */
@@ -759,6 +785,8 @@ internal class XmltvQuickReader(
         const val LONGEST_PIECE = 1 shl 24
         /** With this many unusual shows, and more of them than tidy ones, the XML parser reads the rest in one go. */
         const val MANY_CAREFUL = 2000
+        const val REPEATED_SLOTS = 1 shl 15
+        const val LONGEST_REPEATED = 96
 
         const val LT = '<'.code.toByte()
         const val NL = '\n'.code.toByte()
