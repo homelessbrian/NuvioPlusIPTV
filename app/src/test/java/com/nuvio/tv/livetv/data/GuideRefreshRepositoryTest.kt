@@ -106,6 +106,22 @@ class GuideRefreshRepositoryTest {
     }
 
     private suspend fun update(request: GuideRefreshRequest) = withTimeout(25_000) { queue.submit(request) }
+    @Test fun aChannelGivenADeletedGuideIsMatchedAutomaticallyAgain() = runBlocking {
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
+        bodies["/guide.xml?other"] = { guide().replace(title, "Other listing") }
+        update(GuideRefreshRequest(forceEpg = true))
+        val key = repository.channels.value.first().key
+        every { prefs.userState } returns MutableStateFlow(LiveUserState(epgOverrides = mapOf(key to EpgAssignment("other", "c3"))))
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals("Other listing", database.nowNext(fixtureNow).getValue(key).first().title)
+        assertFalse(repository.guideIsGone("other"))
+        guides = guides.filter { it.id != "other" }
+        update(GuideRefreshRequest(download = false, rebuildChannels = true, quiet = true))
+        assertTrue(repository.guideIsGone("other"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertEquals(title, database.nowNext(fixtureNow).getValue(key).first().title)
+    }
+
     private fun matchingPasses() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
     private fun playlist(offset: Int) = buildString {
         append("#EXTM3U\n")

@@ -2913,14 +2913,14 @@ class LiveTvRepository @Inject constructor(
         val skipped = (loadSkipped() ?: emptySet()).filterTo(HashSet()) { it in keys }
         if (keys.any { it in skipped && it !in nowHidden }) return@withContext false // shown again: needs listings
         val newlyHidden = nowHidden - skipped
-        // Remaining channels hand-assigned to a guide that went away have no listings any more.
+        // The same for one hand-assigned to it: it goes back to an automatic match.
         val overrides = prefs.userState.first().epgOverrides
-        val lostPinned = overrides.filter { (key, a) -> key in keys && a.sourceId in removedTargets }.keys
+        if (overrides.any { (key, a) -> ChannelPlacement.baseKeyOf(key) in keys && a.sourceId in removedTargets }) return@withContext false
 
-        runCatching { guideDb.dropPlaylists(removedPlaylists, newlyHidden + lostPinned, fingerprint, partsText, removedTargets) }
+        runCatching { guideDb.dropPlaylists(removedPlaylists, newlyHidden, fingerprint, partsText, removedTargets) }
             .onFailure { Log.w(TAG, "Couldn't take turned-off playlists out of the guide", it); return@withContext false }
         saveSkipped(skipped + newlyHidden)
-        val logos = _epgLogos.value.filterKeys { it in keys && it !in lostPinned }
+        val logos = _epgLogos.value.filterKeys { it in keys }
         if (logos.size != _epgLogos.value.size) { _epgLogos.value = logos; saveEpgLogos(logos) }
         if (_epgSources.value.isNotEmpty()) _epgSources.value = _epgSources.value.filter { it.sourceId !in removedTargets }
         LIVE_REPORT.add("Guide: ${removedPlaylists.size} playlist(s) taken out without re-reading the guides")
@@ -3114,6 +3114,10 @@ class LiveTvRepository @Inject constructor(
 
     /** Each guide file's time shift (ms), and each playlist's built-in guide shift, as last collected. */
     @Volatile private var targetShifts: Map<String, Long> = emptyMap()
+    @Volatile private var targetsCollected = false
+
+    /** A guide that was deleted or switched off: a channel given it is matched automatically. */
+    fun guideIsGone(sourceId: String): Boolean = targetsCollected && sourceId !in targetShifts
     @Volatile private var playlistGuideShifts: Map<String, Long> = emptyMap()
 
     /**
@@ -3124,7 +3128,7 @@ class LiveTvRepository @Inject constructor(
     fun guideShiftMs(channel: LiveChannel, overrides: Map<String, EpgAssignment>): Long {
         // A guide picked for this spot alone wins; otherwise the original's guide (picked or automatic).
         val base = ChannelPlacement.baseKeyOf(channel.key)
-        val picked = overrides[channel.key] ?: overrides[base]
+        val picked = (overrides[channel.key] ?: overrides[base])?.takeIf { it.isNone || it.sourceId in targetShifts }
         val a = picked?.takeUnless { it.isNone } ?: _autoMatches.value[base]
         val source = a?.let { targetShifts[it.sourceId] } ?: playlistGuideShifts[channel.sourceId] ?: 0L
         return source + channel.tvgShiftMinutes * 60_000L
@@ -3210,6 +3214,7 @@ class LiveTvRepository @Inject constructor(
         val everyone = live.mapTo(HashSet()) { it.id }
         guideUsers = users.filter { (id, set) -> set != everyone && targets.any { it.fileId == id } }
         targetShifts = targets.associate { it.fileId to it.shiftMs }
+        targetsCollected = true
         playlistGuideShifts = allPlaylists.associate { it.id to it.guideShiftMinutes * 60_000L }
         return targets
     }
@@ -3597,7 +3602,10 @@ class LiveTvRepository @Inject constructor(
             else {
                 val present = HashSet<String>()
                 channels.forEach { if (it.key in picked) present += it.key }
-                picked.filterKeys { it in present }
+                // A pick from a guide that was deleted or switched off can't show anything: the
+                // channel is matched automatically until that guide is back.
+                val guides = targets.mapTo(HashSet()) { it.fileId }
+                picked.filter { (key, a) -> key in present && (a.isNone || a.sourceId in guides) }
             }
         }
 
