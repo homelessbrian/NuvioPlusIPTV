@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 ghbarker
+  Originally developed for Nuvio + IPTV
+  https://github.com/homelessbrian/NuvioPlusIPTV
+
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+<resources>
+    <string name="music_settings_group_playback">"Reprodução"</string>
+    <string name="music_settings_group_sound">"Som"</string>
+    <string name="music_settings_group_timer">"Temporizador"</string>
+    <string name="music_settings_gapless">"Sem intervalos"</string>
+    <string name="music_settings_fade">"Transição %1$d s"</string>
+    <string name="music_quality_low">"Baixa"</string>
+    <string name="music_quality_medium">"Média"</string>
+    <string name="music_quality_high">"Alta"</string>
+    <string name="music_quality_low_detail">"~96 kbps · poupa dados"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"A melhor disponível"</string>
+    <string name="music_equalizer_flat">"Plano"</string>
+    <string name="music_equalizer_bass">"Graves"</string>
+    <string name="music_equalizer_vocal">"Voz"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Pasta"</string>
+    <string name="music_webdav_root">"Biblioteca de música"</string>
+    <string name="music_webdav_folder_failed">"Não foi possível ler essa pasta."</string>
+    <string name="music_notification_ready">"Pronto a reproduzir"</string>
+    <string name="music_mix_daily">"Mix diário %1$d"</string>
+    <string name="music_mix_because">"Porque ouviste %1$s"</string>
+    <string name="music_lyrics_none">"Nenhuma letra encontrada para esta faixa."</string>
+    <string name="music_track_age_restricted">"Esta faixa tem restrição de idade e não pode ser reproduzida aqui."</string>
+    <string name="music_track_not_in_country">"Esta faixa não está disponível no teu país."</string>
+    <string name="music_track_private">"Esta faixa é privada."</string>
+    <string name="music_track_copyright">"Esta faixa foi removida devido a uma reivindicação de direitos de autor."</string>
+    <string name="music_track_removed">"Esta faixa foi removida ou não está disponível."</string>
+    <string name="music_track_sign_in">"Inicia sessão para reproduzir esta faixa."</string>
+    <string name="music_track_cannot_play">"Não é possível reproduzir esta faixa."</string>
+    <string name="music_track_no_stream">"O serviço de música não devolveu áudio para esta faixa."</string>
+    <string name="music_download_cannot">"Não é possível transferir esta música."</string>
+    <string name="music_download_live">"Não é possível transferir emissões em direto."</string>
+    <string name="music_download_failed">"Não foi possível transferir esta faixa."</string>
+    <string name="music_output_lossless_via">"Saída compatível com áudio sem perdas: %1$s"</string>
+    <string name="music_output_lossless">"Saída compatível com áudio sem perdas"</string>
+    <string name="music_output_lossy">"A saída atual não suporta áudio sem perdas"</string>
+    <string name="music_output_usb">"áudio USB"</string>
+    <string name="music_output_wired">"saída com fios"</string>
+    <string name="music_output_dock">"base"</string>
+    <string name="music_playlist_numbered">"A minha playlist %1$d"</string>
+    <string name="music_playlist_imported">"Playlist importada"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d pasta"</item>
+        <item quantity="many">"%1$d pastas"</item>
+        <item quantity="other">"%1$d pastas"</item>
+    </plurals>
+</resources>

@@ -758,10 +758,8 @@ private fun PartyQueueRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = buildString {
-                    append(song.artist)
-                    if (!addedBy.isNullOrBlank()) append(" · added by $addedBy")
-                },
+                text = if (addedBy.isNullOrBlank()) song.artist
+                else song.artist + " · " + stringResource(R.string.music_party_added_by, addedBy),
                 color = MusicPalette.textSecondary,
                 fontSize = 10.sp,
                 maxLines = 1,

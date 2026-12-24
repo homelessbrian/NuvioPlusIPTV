@@ -324,7 +324,13 @@ class MusicViewModel @Inject constructor(
             }
             _state.update { it.copy(home = it.home.copy(curationLoading = true)) }
             val built = withContext(Dispatchers.IO) {
-                runCatching { MusicCurator.build(liked, recents, playlists) }.getOrNull()
+                runCatching {
+                    MusicCurator.build(
+                        liked, recents, playlists,
+                        dailyMix = { text(R.string.music_mix_daily, it) },
+                        becauseOf = { text(R.string.music_mix_because, it) }
+                    )
+                }.getOrNull()
             }
             val usable = built != null && !built.isEmpty && !built.offline
             if (built != null && (usable || cached == null || cached.isEmpty)) {

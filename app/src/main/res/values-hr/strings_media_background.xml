@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Reprodukcija u pozadini</string>
     <string name="media_music_background_play_hint">Glazba nastavlja svirati kada se vratite na početni zaslon.</string>
+    <string name="media_music_while_browsing">Nastavi reprodukciju tijekom pregledavanja</string>
+    <string name="media_browse_hint">Glazba se pauzira kada počne video. Isključite da se pauzira kada napustite Glazbu.</string>
+    <string name="media_music_enabled">Glazba</string>
+    <string name="media_music_hint">Pregledajte pjesme, albume i playliste ili puštajte glazbu s USB-a i osobnih poslužitelja.</string>
+    <string name="media_music_loading">Otvaranje Glazbe…</string>
+    <string name="media_personal_library">Datoteke</string>
 </resources>

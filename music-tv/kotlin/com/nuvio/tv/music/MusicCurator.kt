@@ -337,7 +337,9 @@ internal object MusicCurator {
     internal suspend fun build(
         likedStored: List<StoredSong>,
         recentsStored: List<StoredSong>,
-        playlists: List<StoredPlaylist>
+        playlists: List<StoredPlaylist>,
+        dailyMix: (Int) -> String = { "Daily Mix $it" },
+        becauseOf: (String) -> String = { "Because you listened to $it" }
     ): MusicCuration = withContext(Dispatchers.IO) {
         val liked = likedStored.map { it.toSong() }
         val recents = recentsStored.map { it.toSong() }
@@ -423,7 +425,7 @@ internal object MusicCurator {
                 .sortedByDescending { it.value }.map { it.key }
             MusicCuratedMix(
                 id = "daily-${index + 1}",
-                name = "Daily Mix ${index + 1}",
+                name = dailyMix(index + 1),
                 artists = (listOf(anchor.name) +
                     mixArtists.filter { MusicFilters.normalizeArtistName(it) != anchor.key })
                     .take(4),
@@ -431,7 +433,7 @@ internal object MusicCurator {
             )
         }.mapIndexed { index, mix ->
             // Number the mixes that made it, so a skipped anchor leaves no gap.
-            mix.copy(id = "daily-${index + 1}", name = "Daily Mix ${index + 1}")
+            mix.copy(id = "daily-${index + 1}", name = dailyMix(index + 1))
         }
 
         // ---- Home: On repeat. What the listener played most in the last month.
@@ -464,8 +466,7 @@ internal object MusicCurator {
                 null
             } else {
                 MusicCuratedFeed(
-                    "Because you listened to " +
-                        MusicFilters.cleanSongTitle(seed.title, seed.artist).ifBlank { seed.title },
+                    becauseOf(MusicFilters.cleanSongTitle(seed.title, seed.artist).ifBlank { seed.title }),
                     items
                 )
             }

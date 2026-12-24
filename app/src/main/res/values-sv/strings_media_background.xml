@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Uppspelning i bakgrunden</string>
     <string name="media_music_background_play_hint">Musiken fortsätter spela när du går tillbaka till startskärmen.</string>
+    <string name="media_music_while_browsing">Fortsätt spela medan du bläddrar</string>
+    <string name="media_browse_hint">Musiken pausas när en video startar. Stäng av för att pausa när du lämnar Musik.</string>
+    <string name="media_music_enabled">Musik</string>
+    <string name="media_music_hint">Bläddra bland låtar, album och spellistor, eller spela musik från USB och egna servrar.</string>
+    <string name="media_music_loading">Öppnar Musik…</string>
+    <string name="media_personal_library">Filer</string>
 </resources>

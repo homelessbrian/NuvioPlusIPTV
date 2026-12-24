@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Phát trong nền</string>
     <string name="media_music_background_play_hint">Nhạc tiếp tục phát khi bạn quay lại màn hình chính.</string>
+    <string name="media_music_while_browsing">Tiếp tục phát khi duyệt</string>
+    <string name="media_browse_hint">Nhạc tạm dừng khi video bắt đầu. Tắt để tạm dừng khi bạn rời mục Nhạc.</string>
+    <string name="media_music_enabled">Nhạc</string>
+    <string name="media_music_hint">Duyệt bài hát, album và playlist, hoặc phát nhạc từ USB và máy chủ cá nhân.</string>
+    <string name="media_music_loading">Đang mở Nhạc…</string>
+    <string name="media_personal_library">Tệp</string>
 </resources>

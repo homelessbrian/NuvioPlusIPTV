@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Reprodução em segundo plano</string>
     <string name="media_music_background_play_hint">A música continua tocando ao voltar para a tela inicial.</string>
+    <string name="media_music_while_browsing">Continuar tocando ao navegar</string>
+    <string name="media_browse_hint">A música pausa quando um vídeo começa. Desative para pausar ao sair de Música.</string>
+    <string name="media_music_enabled">Música</string>
+    <string name="media_music_hint">Explore músicas, álbuns e playlists, ou toque músicas de USB e servidores pessoais.</string>
+    <string name="media_music_loading">Abrindo Música…</string>
+    <string name="media_personal_library">Arquivos</string>
 </resources>

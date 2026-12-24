@@ -640,7 +640,7 @@ private fun SuggestionPill(
 private fun SearchFilter.shownLabel(): String = when (this) {
     SearchFilter.ALL -> stringResource(R.string.music_lib_all)
     SearchFilter.SONGS -> stringResource(R.string.music_lib_songs)
-    SearchFilter.VIDEOS -> label
+    SearchFilter.VIDEOS -> stringResource(R.string.music_search_videos)
     SearchFilter.ALBUMS -> stringResource(R.string.music_lib_albums)
     SearchFilter.ARTISTS -> stringResource(R.string.music_lib_artists)
     SearchFilter.PLAYLISTS -> stringResource(R.string.music_section_playlists)

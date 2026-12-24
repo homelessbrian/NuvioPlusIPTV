@@ -6,6 +6,7 @@
  */
 package com.nuvio.tv.music
 
+import androidx.compose.ui.res.pluralStringResource
 import com.nuvio.tv.livetv.mui.Mui
 
 import androidx.compose.foundation.background
@@ -365,7 +366,7 @@ private fun MusicCuratedPlaylistsRow(
                     modifier = if (cardIndex == 0) first else Modifier,
                     item = ShelfItem(
                         title = playlist.name,
-                        subtitle = if (playlist.songs.size == 1) "1 song" else "${playlist.songs.size} songs",
+                        subtitle = pluralStringResource(R.plurals.music_dl_songs, playlist.songs.size, playlist.songs.size),
                         thumbnailUrl = playlist.songs.firstOrNull()?.thumbnailUrl,
                         videoId = null,
                         browseId = playlist.id,

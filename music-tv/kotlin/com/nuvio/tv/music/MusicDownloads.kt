@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.R
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
@@ -273,7 +275,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
                 throw cancelled
             } catch (error: Exception) {
                 _state.update {
-                    it.copy(error = error.message ?: "Couldn't download this track.")
+                    it.copy(error = error.message ?: appContext?.withAppLocale()?.getString(R.string.music_download_failed))
                 }
             } finally {
                 preparingJobs.remove(id)

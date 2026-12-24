@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.core.util.withAppLocale
+import androidx.compose.ui.res.pluralStringResource
 import com.nuvio.tv.livetv.mui.Mui
 
 import androidx.activity.compose.BackHandler
@@ -115,7 +117,7 @@ internal fun MusicWebDavScreen(
         error = null
         MusicWebDav.list(context, browseUrl).fold(
             onSuccess = { entries = it },
-            onFailure = { error = it.message ?: "Couldn't read that folder." }
+            onFailure = { error = it.message ?: context.withAppLocale().getString(R.string.music_webdav_folder_failed) }
         )
         loading = false
     }
@@ -395,7 +397,8 @@ private fun WebDavBrowser(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${entries.count { it.isDirectory }} folders · ${audio.size} tracks",
+                text = entries.count { it.isDirectory }.let { pluralStringResource(R.plurals.music_webdav_folder_count, it, it) } +
+                    " · " + pluralStringResource(R.plurals.music_track_count, audio.size, audio.size),
                 color = MusicPalette.textMuted,
                 fontSize = 11.sp
             )
@@ -484,7 +487,7 @@ private fun WebDavRow(entry: WebDavEntry, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = if (entry.isDirectory) "Folder" else formatDownloadBytes(entry.size),
+                text = if (entry.isDirectory) stringResource(R.string.music_webdav_folder) else formatDownloadBytes(entry.size),
                 color = MusicPalette.textMuted,
                 fontSize = 10.sp
             )
@@ -585,10 +588,11 @@ private fun webDavSong(entry: WebDavEntry): Song = Song(
     localUri = entry.url
 )
 
+@Composable
 private fun folderLabel(url: String, rootUrl: String): String {
-    if (url == rootUrl) return "Music library"
+    if (url == rootUrl) return stringResource(R.string.music_webdav_root)
     val decoded = runCatching { java.net.URLDecoder.decode(url, "UTF-8") }.getOrDefault(url)
-    return decoded.trimEnd('/').substringAfterLast('/').ifBlank { "Folder" }
+    return decoded.trimEnd('/').substringAfterLast('/').ifBlank { stringResource(R.string.music_webdav_folder) }
 }
 
 private fun parentUrl(url: String): String {

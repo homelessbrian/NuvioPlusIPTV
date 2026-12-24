@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Predvajanje v ozadju</string>
     <string name="media_music_background_play_hint">Glasba igra naprej, ko se vrnete na domači zaslon.</string>
+    <string name="media_music_while_browsing">Predvajaj naprej med brskanjem</string>
+    <string name="media_browse_hint">Glasba se začasno ustavi, ko se začne video. Izklopite, da se ustavi, ko zapustite Glasbo.</string>
+    <string name="media_music_enabled">Glasba</string>
+    <string name="media_music_hint">Brskajte po skladbah, albumih in seznamih predvajanja ali predvajajte glasbo z USB-ja in osebnih strežnikov.</string>
+    <string name="media_music_loading">Odpiranje Glasbe…</string>
+    <string name="media_personal_library">Datoteke</string>
 </resources>

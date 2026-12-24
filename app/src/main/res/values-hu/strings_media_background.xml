@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Lejátszás a háttérben</string>
     <string name="media_music_background_play_hint">A zene tovább szól, amikor visszatér a kezdőképernyőre.</string>
+    <string name="media_music_while_browsing">Lejátszás folytatása böngészés közben</string>
+    <string name="media_browse_hint">A zene szünetel, amikor elindul egy videó. Kapcsolja ki, hogy a Zene elhagyásakor is szüneteljen.</string>
+    <string name="media_music_enabled">Zene</string>
+    <string name="media_music_hint">Böngésszen dalok, albumok és lejátszási listák között, vagy játsszon le zenét USB-ről és saját szerverekről.</string>
+    <string name="media_music_loading">Zene megnyitása…</string>
+    <string name="media_personal_library">Fájlok</string>
 </resources>

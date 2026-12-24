@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Фонове відтворення</string>
     <string name="media_music_background_play_hint">Музика продовжує грати, коли ви повертаєтеся на головний екран.</string>
+    <string name="media_music_while_browsing">Продовжувати відтворення під час перегляду розділів</string>
+    <string name="media_browse_hint">Музика призупиняється, коли починається відео. Вимкніть, щоб вона призупинялася після виходу з розділу «Музика».</string>
+    <string name="media_music_enabled">Музика</string>
+    <string name="media_music_hint">Переглядайте пісні, альбоми та плейлисти або слухайте музику з USB та особистих серверів.</string>
+    <string name="media_music_loading">Відкривається «Музика»…</string>
+    <string name="media_personal_library">Файли</string>
 </resources>
