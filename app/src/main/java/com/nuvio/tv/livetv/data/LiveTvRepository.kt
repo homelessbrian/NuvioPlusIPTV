@@ -1001,51 +1001,82 @@ class LiveTvRepository @Inject constructor(
         val epgTargets = collectEpgTargets()
         // Files saved by earlier versions, unzipped: zipped once (see download()).
         (epgTargets.map { epgFile(it.fileId) } + playlists.map { playlistFile(it.id) }).forEach { zipInPlace(it) }
+        class Due(val target: EpgTarget, val file: File, val full: Boolean)
+        suspend fun fetch(due: Due): Result<Boolean> {
+            val target = due.target
+            val file = due.file
+            setStatus(loading = true, message = statusText(R.string.iptv_repository_status_downloading_guide, target.name))
+            LIVE_REPORT.add("Downloading guide \"${target.name}\" (user agent: ${target.userAgent.ifBlank { "app default" }})")
+            return runCatching {
+                if (target.url.startsWith("stalker:")) {
+                    val source = playlists.firstOrNull { it.id == target.playlistId }
+                        ?: throw com.nuvio.stalker.StalkerException(com.nuvio.stalker.StalkerError.STALE_SESSION)
+                    downloadStalkerGuide(source, file, settings)
+                } else if (target.url.startsWith("addon:")) {
+                    // As saved now: the list may have just been found at a new address above.
+                    val source = prefs.currentPlaylists().firstOrNull { it.id == target.playlistId }
+                        ?: throw AddonChannels.AddonLinkException(statusText(R.string.iptv_repository_addon_list_removed))
+                    downloadAddonGuide(source, file, settings)
+                } else downloadGuide(target, file, full = due.full)
+            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        }
+        suspend fun record(due: Due, result: Result<Boolean>) {
+            if (result.getOrNull() == true) changed = true
+            val target = due.target
+            val isStalkerGuide = target.url.startsWith("stalker:")
+            val isAddonGuide = target.url.startsWith("addon:")
+            val err = result.exceptionOrNull()?.let {
+                if (isStalkerGuide) com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateError(it) else it.message ?: it.javaClass.simpleName
+            }
+            if (target.sourceId != null) {
+                prefs.updateEpgSources { list ->
+                    list.map { if (it.id == target.sourceId) it.copy(lastUpdatedMs = if (err == null) now else it.lastUpdatedMs, lastError = err) else it }
+                }
+            }
+            if (err != null) {
+                // Stored lastError stays English (reports); the notice shows the user's language.
+                val noticeErr = if (isStalkerGuide) result.exceptionOrNull()?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateErrorRes(it).resolve(context.withAppLocale()) } ?: err else err
+                LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide || isAddonGuide) noticeErr else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()), retry = true)
+                Log.w(TAG, "EPG ${target.name} failed: $err")
+                LIVE_REPORT.add("Guide \"${target.name}\" failed: $err")
+            }
+        }
+
+        val waiting = ArrayDeque<Due>()
         for (target in epgTargets) {
-            waitForUpdateWindow(automatic)
             val file = epgFile(target.fileId)
             val stale = !file.exists() ||
                 now - file.lastModified() > settings.epgRefreshHours.coerceAtLeast(1) * HOUR
             // A playlist saved again (its login, user agent…): its own guide is downloaded again too.
             val forcedHere = target.sourceId in forceIds || target.playlistId in forceIds || target.alsoFor.any { it in forceIds }
             if (forceEpg || stale || forcedHere || guideHoles || (target.sourceId == null && changed && !file.exists())) {
-                setStatus(loading = true, message = statusText(R.string.iptv_repository_status_downloading_guide, target.name))
-                LIVE_REPORT.add("Downloading guide \"${target.name}\" (user agent: ${target.userAgent.ifBlank { "app default" }})")
-                val result = runCatching {
-                    if (target.url.startsWith("stalker:")) {
-                        val source = playlists.firstOrNull { it.id == target.playlistId }
-                            ?: throw com.nuvio.stalker.StalkerException(com.nuvio.stalker.StalkerError.STALE_SESSION)
-                        downloadStalkerGuide(source, file, settings)
-                    } else if (target.url.startsWith("addon:")) {
-                        // As saved now: the list may have just been found at a new address above.
-                        val source = prefs.currentPlaylists().firstOrNull { it.id == target.playlistId }
-                            ?: throw AddonChannels.AddonLinkException(statusText(R.string.iptv_repository_addon_list_removed))
-                        downloadAddonGuide(source, file, settings)
-                    } else downloadGuide(
-                        target, file,
-                        // Also whole when the guide has gone stale: a provider that keeps answering
-                        // "not changed" to the short check left channels without listings overnight.
-                        full = forceEpg || forcedHere || stale || guideHoles
-                    )
-                }
-                if (result.getOrNull() == true) changed = true
-                val isStalkerGuide = target.url.startsWith("stalker:")
-                val isAddonGuide = target.url.startsWith("addon:")
-                val err = result.exceptionOrNull()?.let {
-                    if (isStalkerGuide) com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateError(it) else it.message ?: it.javaClass.simpleName
-                }
-                if (target.sourceId != null) {
-                    prefs.updateEpgSources { list ->
-                        list.map { if (it.id == target.sourceId) it.copy(lastUpdatedMs = if (err == null) now else it.lastUpdatedMs, lastError = err) else it }
-                    }
-                }
-                if (err != null) {
-                    // Stored lastError stays English (reports); the notice shows the user's language.
-                    val noticeErr = if (isStalkerGuide) result.exceptionOrNull()?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateErrorRes(it).resolve(context.withAppLocale()) } ?: err else err
-                    LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide || isAddonGuide) noticeErr else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()), retry = true)
-                    Log.w(TAG, "EPG ${target.name} failed: $err")
-                    LIVE_REPORT.add("Guide \"${target.name}\" failed: $err")
-                }
+                // Also whole when the guide has gone stale: a provider that keeps answering
+                // "not changed" to the short check left channels without listings overnight.
+                waiting += Due(target, file, full = forceEpg || forcedHere || stale || guideHoles)
+            }
+        }
+        // Stalker and add-on guides ask their server many things in one session: left on their own.
+        fun plain(due: Due) = !due.target.url.startsWith("stalker:") && !due.target.url.startsWith("addon:")
+        while (waiting.isNotEmpty()) {
+            waitForUpdateWindow(automatic)
+            val first = waiting.removeFirst()
+            val second = waiting.firstOrNull()?.takeIf { plain(first) && plain(it) && roomForSecondTask() }
+                ?.also { waiting.removeFirst() }
+            if (second == null) {
+                record(first, fetch(first))
+                continue
+            }
+            LIVE_REPORT.add("Guide update: downloading two guides at once")
+            val results = kotlinx.coroutines.coroutineScope {
+                listOf(first, second).map { due -> async { fetch(due) } }.map { it.await() }
+            }
+            listOf(first, second).zip(results).forEach { (due, result) ->
+                // A server that won't send two at once: the one turned down is asked again alone.
+                val again = if (result.isFailure) {
+                    LIVE_REPORT.add("Guide \"${due.target.name}\": failed beside another download, trying it by itself")
+                    fetch(due)
+                } else result
+                record(due, again)
             }
         }
 
@@ -3057,6 +3088,24 @@ class LiveTvRepository @Inject constructor(
 
     /** True while a routine update runs (see [refreshLocked], [rebuildLocked]): its progress isn't announced. */
     @Volatile private var routineRun = false
+
+    /** Whether part of a guide update may run beside another right now (see [GuideOverlap]). */
+    private fun roomForSecondTask(): Boolean = runCatching {
+        val manager = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val ram = android.app.ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        val heap = Runtime.getRuntime()
+        GuideOverlap.hasRoom(
+            lowRamTier = com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier || manager.isLowRamDevice,
+            lowMemory = ram.lowMemory,
+            availableBytes = ram.availMem,
+            thresholdBytes = ram.threshold,
+            heapUsedBytes = heap.totalMemory() - heap.freeMemory(),
+            heapMaxBytes = heap.maxMemory(),
+            playing = BackgroundWork.nuvioPlaying.value || BackgroundWork.liveHold.value ||
+                com.nuvio.tv.livetv.player.LiveWatching.active.value != null,
+            cores = heap.availableProcessors(),
+        )
+    }.getOrDefault(false)
 
     private fun setStatus(loading: Boolean, message: String?, quiet: Boolean = false, loud: Boolean = false) {
         _status.value = _status.value.copy(loading = loading, message = message, quiet = quiet, silent = routineRun && !loud)
