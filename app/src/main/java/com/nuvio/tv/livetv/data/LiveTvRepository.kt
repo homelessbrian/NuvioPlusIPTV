@@ -5129,17 +5129,9 @@ class LiveTvRepository @Inject constructor(
                 }
             } ?: if (info.has("user_info")) Unit else error(statusText(R.string.iptv_repository_not_xtream_response))
 
-            // 2. Categories (in the provider's order, kept for the guide's group list)
-            val categories = HashMap<String, String>()
-            val categoryOrder = ArrayList<String>()
-            runCatching {
-                val arr = org.json.JSONArray(getText("$api&action=get_live_categories", pl.userAgent))
-                for (i in 0 until arr.length()) {
-                    val c = arr.optJSONObject(i) ?: continue
-                    categories[c.optString("category_id")] = c.optString("category_name")
-                    c.optString("category_name").ifBlank { null }?.let { categoryOrder += it }
-                }
-            }
+            // 2. Categories (in the provider's order, kept for the guide's group list). Hidden and
+            // locked groups are known by name, so a failed request must not pass for "no categories".
+            val (categories, categoryOrder) = readXtreamCategories { getText("$api&action=get_live_categories", pl.userAgent) }
             if (categoryOrder.isNotEmpty()) runCatching {
                 groupOrderFile(pl.id).writeText(categoryOrder.joinToString("\n") { it.replace("\n", " ").replace("\"", "'").trim() })
             }
@@ -5959,4 +5951,17 @@ private fun java.io.InputStream.readNBytesCompat(n: Int): ByteArray {
         total += r
     }
     return buf.copyOf(total)
+}
+
+/** Category names by id, and the names in the provider's order. Throws when the request fails. */
+internal fun readXtreamCategories(fetch: () -> String): Pair<Map<String, String>, List<String>> {
+    val categories = HashMap<String, String>()
+    val order = ArrayList<String>()
+    val arr = org.json.JSONArray(fetch())
+    for (i in 0 until arr.length()) {
+        val c = arr.optJSONObject(i) ?: continue
+        categories[c.optString("category_id")] = c.optString("category_name")
+        c.optString("category_name").ifBlank { null }?.let { order += it }
+    }
+    return categories to order
 }

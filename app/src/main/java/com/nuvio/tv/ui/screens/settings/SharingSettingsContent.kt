@@ -45,6 +45,7 @@ private enum class SharingView { MAIN, COPY, REVIEW }
 private sealed interface SyncDialog {
     data class Confirm(val title: String, val message: String, val label: String, val action: () -> Unit) : SyncDialog
     data class LoginPin(val then: () -> Unit) : SyncDialog
+    data class ParentalPin(val then: () -> Unit) : SyncDialog
     data object DriveRestore : SyncDialog
     data object BackupPhone : SyncDialog
     data object BackupsOnTv : SyncDialog
@@ -142,6 +143,10 @@ internal fun SharingSettingsContent(
     fun confirm(title: String, message: String, label: String, action: () -> Unit) { dialog = SyncDialog.Confirm(title, message, label, action) }
     fun withLogins(go: () -> Unit) {
         if (com.nuvio.tv.livetv.parental.ParentalControls.loginsLocked(liveSettings)) { pinWrong = false; dialog = SyncDialog.LoginPin(go) } else go()
+    }
+    /** A restore can replace the PIN and the locks, so it asks for the PIN each time. */
+    fun withPin(go: () -> Unit) {
+        if (com.nuvio.tv.livetv.parental.ParentalControls.enabled(liveSettings)) { pinWrong = false; dialog = SyncDialog.ParentalPin(go) } else go()
     }
     fun toggle(key: String) { open = if (key in open) open - key else open + key }
     fun lastSynced(ms: Long) = context.getString(R.string.iptv_settings_last_synced_at, DateFormat.getTimeInstance(DateFormat.SHORT, context.settingsLocale).format(Date(ms)))
@@ -269,7 +274,7 @@ internal fun SharingSettingsContent(
                                     }
                                     item(key = "restore_prev") {
                                         SettingsActionRow(context.getString(R.string.iptv_settings_restore_earlier_copy), context.getString(R.string.iptv_settings_go_back_to_the_copy_saved_before_the), modifier = indent, onClick = {
-                                            confirm(context.getString(R.string.iptv_settings_restore_the_earlier_copy), context.getString(R.string.iptv_settings_this_tv_s_setup_is_replaced_with_the), context.getString(R.string.iptv_settings_restore)) { live.cloudSync.restorePrevious() }
+                                            withPin { confirm(context.getString(R.string.iptv_settings_restore_the_earlier_copy), context.getString(R.string.iptv_settings_this_tv_s_setup_is_replaced_with_the), context.getString(R.string.iptv_settings_restore)) { live.cloudSync.restorePrevious() } }
                                         })
                                     }
                                 }
@@ -322,7 +327,7 @@ internal fun SharingSettingsContent(
                                     })
                                 }
                                 item(key = "drive_restore") {
-                                    SettingsActionRow(context.getString(R.string.iptv_settings_restore_from_google_drive_2), context.getString(R.string.iptv_settings_replace_this_tv_s_setup_with_the_saved), onClick = { dialog = SyncDialog.DriveRestore }, modifier = indent)
+                                    SettingsActionRow(context.getString(R.string.iptv_settings_restore_from_google_drive_2), context.getString(R.string.iptv_settings_replace_this_tv_s_setup_with_the_saved), onClick = { withPin { dialog = SyncDialog.DriveRestore } }, modifier = indent)
                                 }
                                 item(key = "drive_disconnect") { DriveDisconnectRow(indent) { confirm(context.getString(R.string.iptv_settings_disconnect_google_drive), context.getString(R.string.iptv_settings_this_tv_stops_syncing_your_backup_stays_in), context.getString(R.string.iptv_settings_disconnect)) { live.driveSync.disconnect() } } }
                             }
@@ -347,10 +352,10 @@ internal fun SharingSettingsContent(
                             })
                         }
                         item(key = "backup_restore") {
-                            SettingsActionRow(context.getString(R.string.iptv_backup_restore_on_tv), context.getString(R.string.iptv_backup_restore_on_tv_description), onClick = { dialog = SyncDialog.BackupsOnTv }, modifier = indent)
+                            SettingsActionRow(context.getString(R.string.iptv_backup_restore_on_tv), context.getString(R.string.iptv_backup_restore_on_tv_description), onClick = { withPin { dialog = SyncDialog.BackupsOnTv } }, modifier = indent)
                         }
                         item(key = "backup_phone") {
-                            SettingsActionRow(context.getString(R.string.iptv_backup_with_phone), context.getString(R.string.iptv_backup_with_phone_description), onClick = { withLogins { dialog = SyncDialog.BackupPhone } }, modifier = indent)
+                            SettingsActionRow(context.getString(R.string.iptv_backup_with_phone), context.getString(R.string.iptv_backup_with_phone_description), onClick = { withPin { withLogins { dialog = SyncDialog.BackupPhone } } }, modifier = indent)
                         }
                     }
                     // ------------------------------------------------ Choices for each setting
@@ -441,6 +446,15 @@ internal fun SharingSettingsContent(
             onDismiss = close,
             onConfirm = {
                 if (com.nuvio.tv.livetv.parental.ParentalControls.unlockLogins(it, liveSettings)) { pinWrong = false; close(); d.then() }
+                else pinWrong = true
+            }
+        )
+        is SyncDialog.ParentalPin -> com.nuvio.tv.livetv.ui.TextInputDialog(
+            title = if (pinWrong) context.getString(R.string.iptv_settings_wrong_pin_try_again) else context.getString(R.string.iptv_settings_enter_your_current_pin),
+            initial = "", hint = "PIN", confirmLabel = context.getString(R.string.iptv_settings_next), numeric = true, secret = true,
+            onDismiss = close,
+            onConfirm = {
+                if (com.nuvio.tv.livetv.parental.ParentalControls.checkPin(it, liveSettings)) { pinWrong = false; close(); d.then() }
                 else pinWrong = true
             }
         )

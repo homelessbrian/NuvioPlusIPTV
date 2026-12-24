@@ -97,7 +97,8 @@ class ProfileDataStoreFactoryStartupIoTest {
         val key = stringPreferencesKey("test")
         store.edit { it[key] = "before" }
         val retained = listOf("debug_settings.preferences_pb", "debug_settings.preferences_pb.bak",
-            "debug_settings.preferences_pb.bak.tmp", "other.tmp")
+            "debug_settings.preferences_pb.bak.tmp", "other.tmp",
+            "live_tv.preferences_pb", "live_tv.preferences_pb.bak", "live_tv_device.preferences_pb")
         val removed = listOf("library.preferences_pb", "library.preferences_pb.bak",
             "library.preferences_pb.bak.tmp", "library_p3.preferences_pb.bak.tmp")
         (retained + removed).forEach { File(dir, it).writeText("existing") }
