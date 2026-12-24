@@ -137,7 +137,7 @@
     try {
       const response = await fetch('connect', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
         body: JSON.stringify({
           url: document.getElementById('url').value.trim(),
           username: document.getElementById('username').value.trim(),
