@@ -427,7 +427,9 @@ class SportsAddonSource @Inject constructor(
                 val info = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
                 // Some add-ons attach an HTTP URL even to a "No Sources Exist" notice.
                 // Counting it as a channel also stops the open game's automatic retry.
+                // Nor is a link to the add-on's own set-up page ("Please reinstall the addon").
                 if (NOT_A_STREAM.containsMatchIn(info) ||
+                    isSetupPage(link) ||
                     NO_SOURCES.containsMatchIn(s.name.orEmpty()) ||
                     NO_SOURCES.containsMatchIn(s.title.orEmpty()) ||
                     NO_SOURCES.containsMatchIn(s.description.orEmpty())
@@ -440,6 +442,10 @@ class SportsAddonSource @Inject constructor(
             else -> emptyList()
         }
     }
+
+    /** Add-ons are set up on their "/configure" page: a link to it is a notice, not a video. */
+    private fun isSetupPage(link: String): Boolean =
+        link.substringBefore('#').substringBefore('?').trimEnd('/').endsWith("/configure", ignoreCase = true)
 
     private fun channelFor(g: AddonGame, s: AddonStream, index: Int, name: String): LiveChannel = LiveChannel(
         key = "addon:" + Integer.toHexString(g.addon.baseUrl.hashCode()) + ":" + g.id + ":" + index,

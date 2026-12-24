@@ -83,6 +83,27 @@ class SportsAddonCatalogTest {
         coVerify(exactly = 2) { api.getStreams("$base/stream/sport/alternate.json") }
     }
 
+    @Test fun `a link to the add-on's set-up page is not listed as a channel`() = runBlocking {
+        val base = "https://sports.example.invalid"
+        val game = SportsEvent("game", "basketball/nba", System.currentTimeMillis(), true, GameState.LIVE,
+            "North Owls vs South Bears", null, null, null, null)
+        val catalog = CatalogDescriptor(ContentType.TV, "sport", "live", "Live")
+        val addon = Addon(id = "fixture", name = "Fixture", version = "1", description = null, logo = null,
+            baseUrl = base, catalogs = listOf(catalog), types = emptyList(), resources = emptyList())
+        val installed = mockk<AddonRepository>()
+        every { installed.getInstalledAddons() } returns flowOf(listOf(addon))
+        val api = mockk<AddonApi>()
+        val meta = MetaPreviewDto(id = "listed", type = "sport", name = game.title)
+        coEvery { api.getCatalog("$base/catalog/sport/live.json") } returns Response.success(CatalogResponseDto(listOf(meta)))
+        val notice = StreamDto(name = "Please reinstall the addon", url = "$base/configure")
+        val withSettings = StreamDto(name = "Update your link", url = "$base/abc/Configure/?from=player")
+        val stream = StreamDto(name = "Game feed", url = "$base/configure/live.m3u8")
+        coEvery { api.getStreams("$base/stream/sport/listed.json") } returns
+            Response.success(StreamResponseDto(listOf(notice, withSettings, stream)))
+        val source = SportsAddonSource(mockk(), api, installed)
+        assertEquals(listOf(stream.url), source.find(game).live.map { it.channel.url })
+    }
+
     private fun rank(id: String, name: String, sport: Sport, league: List<String>, days: Int?) =
         SportsAddonSource.catalogRank(id, name, sport, league.map { SportsAddonSource.words(it) }, days)
 
