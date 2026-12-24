@@ -149,7 +149,7 @@ internal fun LiveGamePanel(
         val moments = extras?.moments.orEmpty()
         val incidents = extras?.incidents.orEmpty()
         if (!settings.hideScores && (moments.isNotEmpty() || incidents.isNotEmpty() || plays.isNotEmpty()))
-            add(PanelTab(GamePanelTab.EVENTS, stringResource(R.string.iptv_sports_events), rows = { eventRows(moments, incidents, plays, home, away) }))
+            add(PanelTab(GamePanelTab.EVENTS, stringResource(R.string.iptv_sports_events), rows = { eventRows(moments, incidents, plays, home, away, sport) }))
         extrasTabs.forEach { (label, panel) ->
             // The live table already is the table; Events has its own tab here.
             if (panel.key == "table" && live != null || panel.key == "events") return@forEach
@@ -384,7 +384,7 @@ private fun LiveTableView(t: LiveTable, leagueId: String) {
 // ------------------------------------------------------------------ events
 
 @Composable
-internal fun EventsView(moments: List<GameMoment>, incidents: List<MatchIncident>, plays: List<ScoringPlay>, home: TeamInfo?, away: TeamInfo?) {
+internal fun EventsView(moments: List<GameMoment>, incidents: List<MatchIncident>, plays: List<ScoringPlay>, home: TeamInfo?, away: TeamInfo?, sport: Sport?) {
     if (moments.isNotEmpty()) {
         EventsHeading(stringResource(R.string.iptv_sports_newest_first))
         withExtraMoments(moments, incidents, home?.id).asReversed().forEach { m -> MomentRow(m, if (m.home == true) home else if (m.home == false) away else null) }
@@ -393,19 +393,19 @@ internal fun EventsView(moments: List<GameMoment>, incidents: List<MatchIncident
     // Hockey, basketball, baseball and the rest: what the feed reports (scores, penalties, subs…).
     if (incidents.isNotEmpty()) {
         EventsHeading(stringResource(R.string.iptv_sports_newest_first))
-        incidents.asReversed().take(MAX_EVENT_ROWS).forEach { i -> IncidentRow(i, teamOf(i, home, away)) }
+        incidents.asReversed().take(MAX_EVENT_ROWS).forEach { i -> IncidentRow(i, teamOf(i, home, away), sport) }
         return
     }
     // Other sports: the scoring plays (touchdowns, goals, runs…), newest first.
     EventsHeading(stringResource(R.string.iptv_sports_scoring_newest_first))
-    plays.asReversed().forEach { p -> PlayRow(p) }
+    plays.asReversed().forEach { p -> PlayRow(p, sport) }
 }
 
 /**
  * The game panel's Events tab as list rows, newest first, the same as [EventsView]. Each row is
  * keyed by its place counted from the oldest, so a refresh that adds new plays only builds those.
  */
-private fun LazyListScope.eventRows(moments: List<GameMoment>, incidents: List<MatchIncident>, plays: List<ScoringPlay>, home: TeamInfo?, away: TeamInfo?) {
+private fun LazyListScope.eventRows(moments: List<GameMoment>, incidents: List<MatchIncident>, plays: List<ScoringPlay>, home: TeamInfo?, away: TeamInfo?, sport: Sport?) {
     if (moments.isNotEmpty()) {
         val rows = withExtraMoments(moments, incidents, home?.id)
         item(key = "ev:head") { EventsHeading(stringResource(R.string.iptv_sports_newest_first)) }
@@ -418,11 +418,11 @@ private fun LazyListScope.eventRows(moments: List<GameMoment>, incidents: List<M
     if (incidents.isNotEmpty()) {
         val rows = incidents.takeLast(MAX_EVENT_ROWS)
         item(key = "ev:head") { EventsHeading(stringResource(R.string.iptv_sports_newest_first)) }
-        items(rows.size, key = { "ev:i" + (incidents.size - 1 - it) }) { i -> rows[rows.size - 1 - i].let { IncidentRow(it, teamOf(it, home, away)) } }
+        items(rows.size, key = { "ev:i" + (incidents.size - 1 - it) }) { i -> rows[rows.size - 1 - i].let { IncidentRow(it, teamOf(it, home, away), sport) } }
         return
     }
     item(key = "ev:head") { EventsHeading(stringResource(R.string.iptv_sports_scoring_newest_first)) }
-    items(plays.size, key = { "ev:p" + (plays.size - 1 - it) }) { i -> PlayRow(plays[plays.size - 1 - i]) }
+    items(plays.size, key = { "ev:p" + (plays.size - 1 - it) }) { i -> PlayRow(plays[plays.size - 1 - i], sport) }
 }
 
 private fun teamOf(i: MatchIncident, home: TeamInfo?, away: TeamInfo?): TeamInfo? =
@@ -434,7 +434,7 @@ private fun EventsHeading(text: String) {
 }
 
 @Composable
-private fun PlayRow(p: ScoringPlay) {
+private fun PlayRow(p: ScoringPlay, sport: Sport?) {
     val text = when (p.textCode) {
         "goal" -> stringResource(R.string.iptv_sports_moment_goal)
         "score" -> stringResource(R.string.iptv_sports_play_score)
@@ -447,7 +447,7 @@ private fun PlayRow(p: ScoringPlay) {
         LiveText(text, color = Color.White, size = 12.sp, maxLines = 2, modifier = Modifier.weight(1f))
         if (p.awayScore != null && p.homeScore != null) {
             Spacer(Modifier.width(6.dp))
-            LiveText("${p.awayScore}–${p.homeScore}", color = Color.White, size = 12.sp, weight = FontWeight.Black)
+            LiveText(sport.scoreText(p.awayScore, p.homeScore), color = Color.White, size = 12.sp, weight = FontWeight.Black)
         }
     }
 }
@@ -550,7 +550,7 @@ private fun minuteOf(clock: String): Double? {
 }
 
 @Composable
-private fun IncidentRow(i: MatchIncident, team: TeamInfo?) {
+private fun IncidentRow(i: MatchIncident, team: TeamInfo?, sport: Sport?) {
     val scored = i.kind == MatchIncidentKind.SCORE
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
@@ -575,7 +575,7 @@ private fun IncidentRow(i: MatchIncident, team: TeamInfo?) {
         LiveText(i.text, color = Color.White, size = 12.sp, weight = if (scored) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 2, modifier = Modifier.weight(1f))
         if (i.awayScore != null && i.homeScore != null) {
             Spacer(Modifier.width(6.dp))
-            LiveText("${i.awayScore}–${i.homeScore}", color = Color.White, size = 12.sp, weight = FontWeight.Black)
+            LiveText(sport.scoreText(i.awayScore, i.homeScore), color = Color.White, size = 12.sp, weight = FontWeight.Black)
         }
     }
 }

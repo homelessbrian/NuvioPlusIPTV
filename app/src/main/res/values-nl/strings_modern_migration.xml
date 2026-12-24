@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s losgemaakt</string>
     <string name="mui_league_pinned">%1$s vastgezet</string>
     <string name="mui_league_removed">%1$s verwijderd</string>
+    <string name="mui_in_the_bar">In de balk</string>
+    <string name="mui_not_in_the_bar">Niet in de balk</string>
+    <string name="mui_no_table_for">Geen stand voor %1$s</string>
+    <string name="mui_next_event">Volgend evenement</string>
+    <string name="mui_official_trailer">Officiële trailer</string>
+    <string name="mui_all_sport_leagues">Alle competities: %1$s</string>
+    <string name="mui_top_leagues">Topcompetities</string>
+    <string name="mui_international_cups">Internationale en continentale bekers</string>
+    <string name="mui_club_cups">Clubbekers</string>
+    <string name="mui_national_tournaments">Toernooien voor landenteams</string>
+    <string name="mui_top_domestic">Belangrijkste nationale competities en bekers</string>
+    <string name="mui_womens_football">Vrouwenvoetbal</string>
+    <string name="mui_show_all_competitions">Alle competities tonen</string>
+    <string name="mui_hide_all_competitions">Alle competities verbergen</string>
+    <string name="mui_mens_competitions">Mannencompetities</string>
+    <string name="mui_womens_competitions">Vrouwencompetities</string>
+    <string name="mui_all_mens_competitions">Alle mannencompetities</string>
+    <string name="mui_all_womens_competitions">Alle vrouwencompetities</string>
 </resources>

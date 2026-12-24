@@ -173,7 +173,8 @@ internal fun MuiUfcPage(
                         Spacer(Modifier.width(24.dp))
                         Column(Modifier.weight(1f)) {
                             val whenText = dayFmt.format(Date(next.startMs)).uppercase() + (if (hasRealTime(next)) " " + formatClock(next.startMs, use24h) else "")
-                            MuiText("NEXT EVENT · $whenText", size = 15, weight = FontWeight.Bold, color = Color(0xFFE6E8EC))
+                            val heading = stringResource(if (next.state == GameState.LIVE) R.string.mpb_live else R.string.mui_next_event).uppercase(Locale.getDefault())
+                            MuiText("$heading · $whenText", size = 15, weight = FontWeight.Bold, color = Color(0xFFE6E8EC))
                             MuiText(next.title, size = 36, strong = true, maxLines = 2, modifier = Modifier.padding(top = 4.dp))
                             val sub = listOfNotNull(next.subtitle, next.note).filter { it.isNotBlank() }.joinToString(" · ")
                             if (sub.isNotEmpty()) MuiText(sub, size = 17, color = Color(0xFFE6E8EC), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
@@ -217,7 +218,7 @@ internal fun MuiUfcPage(
                                     }
                                 }
                             }
-                            MuiText(shortName(ev.title) + " · " + (if (ev.state == GameState.POST) "Highlights" else "Official trailer"), size = 16, weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(top = 8.dp))
+                            MuiText(shortName(ev.title) + " · " + stringResource(if (ev.state == GameState.POST) R.string.msp_highlights else R.string.mui_official_trailer), size = 16, weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(top = 8.dp))
                         }
                     }
                 }
@@ -236,7 +237,13 @@ internal fun MuiUfcPage(
                             Box(Modifier.fillMaxSize()) {
                                 UfcPoster(arts[ev.id], ev, Modifier.fillMaxSize().alpha(if (over) 0.78f else 1f))
                                 if (featured) Box(Modifier.fillMaxSize().border(3.dp, Mui.accent, RoundedCornerShape(14.dp)))
-                                val tag = when { featured && sameDay(ev.startMs, now) -> "TODAY"; featured -> "NEXT"; over -> "REPLAY"; else -> null }
+                                val tag = when {
+                                    ev.state == GameState.LIVE -> R.string.mpb_live
+                                    featured && sameDay(ev.startMs, now) -> R.string.cw_airs_today_short
+                                    featured -> R.string.cw_next_up_short
+                                    over -> R.string.iptv_sports_video_replay
+                                    else -> null
+                                }?.let { stringResource(it).uppercase(Locale.getDefault()) }
                                 if (tag != null) Box(Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(if (featured) Mui.accent else Color(0xB3000000)).padding(horizontal = 7.dp, vertical = 2.dp)) {
                                     MuiText(tag, size = 11, weight = FontWeight.Black)
                                 }
@@ -348,7 +355,7 @@ internal fun MuiUfcEventPage(
                     }
                     if (ev.state == GameState.PRE) {
                         MuiPill(
-                            if (reminded) "Reminder on" else "Remind me", reminded, off = Mui.Raised,
+                            stringResource(if (reminded) R.string.mui7_reminder_on else R.string.mui7_reminder_set), reminded, off = Mui.Raised,
                             vector = if (reminded) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsNone,
                             onClick = { vm.repo.toggleReminder(ev) },
                         )
@@ -363,7 +370,15 @@ internal fun MuiUfcEventPage(
                 }
             } else {
                 item { MuiText(stringResource(R.string.mui_replays_and_highlights), size = 22, strong = true, modifier = Modifier.padding(top = 8.dp)) }
-                if (replays.isEmpty()) item { MuiText(stringResource(R.string.mui_looking_for_videos), size = 17, color = Mui.Dim) }
+                if (replays.isEmpty()) item {
+                    // Null until each search has answered; an empty answer means there is nothing yet.
+                    val looking = vod[ev.id] == null || vids[ev.id] == null
+                    MuiText(
+                        if (looking) stringResource(R.string.mui_looking_for_videos)
+                        else (stringResource(R.string.iptv_sports_no_replay_yet) + stringResource(R.string.iptv_sports_replays_added_later)).trim(),
+                        size = 17, color = Mui.Dim, maxLines = 4,
+                    )
+                }
                 items(replays.take(14)) { m ->
                     ChannelPlayRow(m, null, Mui.Dim, null) { onWatchHighlight(m) }
                 }

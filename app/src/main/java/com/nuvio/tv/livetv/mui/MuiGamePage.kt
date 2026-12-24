@@ -130,6 +130,7 @@ import com.nuvio.tv.livetv.sports.periodsAddUp
 import com.nuvio.tv.livetv.sports.rememberGameExtras
 import com.nuvio.tv.livetv.sports.rememberScoringPlays
 import com.nuvio.tv.livetv.sports.startLabel
+import com.nuvio.tv.livetv.sports.scoreText
 import com.nuvio.tv.livetv.sports.teamColor
 import com.nuvio.tv.livetv.sports.withExtraMoments
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
@@ -220,6 +221,8 @@ internal fun MuiGamePage(
     backReplay: String? = null,
     /** A finished game still on air (overtime, coverage running on): a channel picked from "Watch live channel". */
     onWatchChannel: (com.nuvio.tv.livetv.model.LiveChannel) -> Unit = {},
+    /** Full screen on what the video window already plays. */
+    onFullScreen: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -393,7 +396,11 @@ internal fun MuiGamePage(
             preview = {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().height(186.dp)) {
                     MuiFocusBox(Modifier.width(330.dp).fillMaxHeight(), shape = RoundedCornerShape(18.dp), scale = 1f, requester = previewReq,
-                        onClick = { matches.firstOrNull { it.channel.key == playingKey }?.let(onWatch) }) { _ ->
+                        onClick = {
+                            // The window can show another game's channel: full screen on that one, as the hint says.
+                            val own = matches.firstOrNull { it.channel.key == playingKey }
+                            if (own != null) onWatch(own) else onFullScreen()
+                        }) { _ ->
                         MuiSportsVideo(vm, Modifier.fillMaxSize())
                         val channel = vm.windowChannel(playingKey) ?: matches.firstOrNull { it.channel.key == playingKey }?.channel
                         val name = channel?.name?.ifBlank { channel.sourceName }?.takeIf { it.isNotBlank() }
@@ -1179,7 +1186,7 @@ private fun LazyListScope.overviewTab(
                         else -> null
                     }
                     EventLine(i.clock, badge, i.kind == MatchIncidentKind.SCORE, cardColor(i.kind), listOfNotNull(i.text, team?.name ?: i.teamAbbr).joinToString(" · "),
-                        if (i.awayScore != null && i.homeScore != null) "${i.awayScore}–${i.homeScore}" else null)
+                        if (i.awayScore != null && i.homeScore != null) sport.scoreText(i.awayScore, i.homeScore) else null)
                 }
             }
         }
@@ -1194,7 +1201,7 @@ private fun LazyListScope.overviewTab(
                         else -> p.text
                     } + (p.assist?.let { " " + stringResource(R.string.iptv_sports_moment_assist, it) } ?: "") +
                         (if (p.unassisted) " " + stringResource(R.string.iptv_sports_moment_unassisted) else "")
-                    EventLine(p.clock, p.teamAbbr, false, null, text, if (p.awayScore != null && p.homeScore != null) "${p.awayScore}–${p.homeScore}" else null)
+                    EventLine(p.clock, p.teamAbbr, false, null, text, if (p.awayScore != null && p.homeScore != null) sport.scoreText(p.awayScore, p.homeScore) else null)
                 }
             }
         }

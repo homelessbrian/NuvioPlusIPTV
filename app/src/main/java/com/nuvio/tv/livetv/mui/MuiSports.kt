@@ -375,6 +375,9 @@ internal fun MuiSportsScreen(
         if (!rowBack()) openSidebar()
     }
 
+    // Back while the game's channel is still being looked for: stay here instead of being taken to it.
+    BackHandler(enabled = autoplayGame != null) { autoplayGame = null }
+
     LaunchedEffect(autoplayGame) {
         val ev = autoplayGame ?: return@LaunchedEffect
         val candidates = matches[ev.id].orEmpty().ifEmpty {
@@ -655,14 +658,16 @@ internal fun MuiSportsScreen(
             MuiOrder.saveHidden(ctx, sportHidden)
             if (key in sportHidden && sportPick == key) { sportPick = null; leaguePick = null }
         }
+        val inTheBar = stringResource(R.string.mui_in_the_bar)
+        val notInTheBar = stringResource(R.string.mui_not_in_the_bar)
         MuiMenu(
             title = stringResource(R.string.mui_top_bar), subtitle = stringResource(R.string.mui_top_bar_hint), onClose = { manageOpen = false },
             items = buildList {
-                add(MuiItem(stringResource(R.string.mui_all_events), hint = if (showAll) "In the bar" else "Not in the bar", selected = showAll, icon = Icons.Filled.Schedule) { toggle(ALL_PILL) })
-                add(MuiItem("UFC", hint = if (showUfc) "In the bar" else "Not in the bar", selected = showUfc, icon = Icons.Filled.SportsMma) { toggle(UFC_PILL) })
+                add(MuiItem(stringResource(R.string.mui_all_events), hint = if (showAll) inTheBar else notInTheBar, selected = showAll, icon = Icons.Filled.Schedule) { toggle(ALL_PILL) })
+                add(MuiItem("UFC", hint = if (showUfc) inTheBar else notInTheBar, selected = showUfc, icon = Icons.Filled.SportsMma) { toggle(UFC_PILL) })
                 sportsActive.forEach { sp ->
                     val inBar = sp.name !in sportHidden
-                    add(MuiItem(stringResource(sp.labelRes), hint = if (inBar) "In the bar" else "Not in the bar", selected = inBar, icon = sportVector(sp)) { toggle(sp.name) })
+                    add(MuiItem(stringResource(sp.labelRes), hint = if (inBar) inTheBar else notInTheBar, selected = inBar, icon = sportVector(sp)) { toggle(sp.name) })
                 }
                 add(MuiItem(stringResource(R.string.mui_done), icon = Icons.Filled.Check) { manageOpen = false })
             },
@@ -733,7 +738,8 @@ internal fun MuiSportsScreen(
             onPlayRecording = { id -> SportsLaunch.openedFromSports(ev.id); onPlayRecording(id) },
             onOpenAddons = onOpenAddons,
             backReplay = returnReplay?.takeIf { ev.id == returnEvent },
-            onWatchChannel = { ch -> vm.watchChannel(ch); onOpenLive() })
+            onWatchChannel = { ch -> vm.watchChannel(ch); onOpenLive() },
+            onFullScreen = { backToFullscreen() })
     }
     if (followOpen) MuiFollowPage(vm, followTab, reserveNavPill, onClose = { followOpen = false; vm.repo.markSetUp() })
 }
@@ -1373,7 +1379,7 @@ private fun Sections(
                 }
             }
         } else if (groups.isEmpty()) item(key = "none") {
-            Note(problem ?: if (leagueObj != null) "No ${leagueObj.name} matches" else stringResource(R.string.mui_nothing_on_this_day))
+            Note(problem ?: if (leagueObj != null) stringResource(R.string.mui_no_league_matches, leagueObj.name) else stringResource(R.string.mui_nothing_on_this_day))
         }
         groups.forEachIndexed { rowIndex, (title, list) ->
             val rowKey = "h:$title"
@@ -2311,6 +2317,12 @@ internal fun ChannelPlayRow(m: ChannelMatch, tag: String?, tagColor: Color, requ
 
 // ------------------------------------------------------------------ tables
 
+/** The leagues along the top of Tables: yours, with the one [asked] for first when you don't follow it. */
+internal fun tableChoices(asked: String?, mine: List<League>): List<League> {
+    val league = asked?.let { SportsCatalog.league(it) }
+    return if (league == null || mine.any { it.id == league.id }) mine else listOf(league) + mine
+}
+
 @Composable
 private fun MuiTables(
     vm: SportsViewModel,
@@ -2321,11 +2333,12 @@ private fun MuiTables(
     onTeam: (String, com.nuvio.tv.livetv.sports.StandingsRow, com.nuvio.tv.livetv.sports.Standings) -> Unit = { _, _, _ -> },
     onSelect: (String) -> Unit,
 ) {
+    val asked = remember { selected }
     val leagues = remember(follows) {
-        vm.repo.tableLeagues(follows).ifEmpty { vm.repo.activeLeagues().filter { vm.repo.mayHaveTable(it) }.take(30) }
+        tableChoices(asked, vm.repo.tableLeagues(follows).ifEmpty { vm.repo.activeLeagues().filter { vm.repo.mayHaveTable(it) }.take(30) })
     }
     val current = selected?.takeIf { id -> leagues.any { it.id == id } } ?: leagues.firstOrNull()?.id
-    if (leagues.isEmpty()) { Note("No tables for your leagues yet. Follow a league or team first."); return }
+    if (leagues.isEmpty()) { Note(stringResource(R.string.iptv_sports_tables_follow_hint)); return }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(start = 4.dp, end = 48.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         itemsIndexed(leagues, key = { _, l -> l.id }) { i, l ->
             LeagueCircle(l.short, l, current == l.id, Modifier.stopAtSportsRowEnd(i == leagues.lastIndex),
@@ -2342,7 +2355,16 @@ private fun MuiTables(
     }
     MuiText(league?.name ?: "", size = 20, weight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
     val table = st.second
-    if (table == null) { Note(if (st.first) "No table for ${league?.name ?: "this league"}." else "Loading the table…"); return }
+    if (table == null) { 
+        val name = league?.name.orEmpty()
+        Note(when {
+            !st.first -> stringResource(R.string.iptv_sports_getting_league_table, name)
+            // The answer never came: not the same as a league without a table.
+            league != null && vm.repo.mayHaveTable(league) -> stringResource(R.string.iptv_sports_table_failed)
+            else -> stringResource(R.string.mui_no_table_for, name)
+        })
+        return
+    }
     val cols = table.columns.take(8)
     LazyColumn(Modifier.fillMaxSize().padding(end = 48.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         table.groups.forEach { g ->
