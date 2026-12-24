@@ -104,7 +104,12 @@ internal fun MusicWebDavScreen(
         browseUrl = config.url
     }
 
+    // The folder that entries belongs to.
+    var listedUrl by remember { mutableStateOf("") }
     LaunchedEffect(config, browseUrl, reload) {
+        // Play folder must not play the folder shown before, while this one loads or when it fails.
+        if (browseUrl != listedUrl) entries = emptyList()
+        listedUrl = browseUrl
         if (!config.configured || browseUrl.isBlank()) return@LaunchedEffect
         loading = true
         error = null

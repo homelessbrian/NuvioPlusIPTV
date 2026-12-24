@@ -605,9 +605,7 @@ fun MusicScreen(
                         },
                         onFilterChange = viewModel::setSearchFilter,
                         onTrackClick = { song ->
-                            val songs = state.search.songs
-                            val index = songs.indexOfFirst { it.videoId == song.videoId }
-                                .coerceAtLeast(0)
+                            val (songs, index) = state.search.queueFrom(song)
                             play(songs, index)
                         },
                         onBrowseClick = { item ->

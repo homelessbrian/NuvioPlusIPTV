@@ -86,6 +86,13 @@ data class MusicSearchState(
             }
         }
 
+    /** What OK on [song] plays, and where it starts: the results, or while still typing the songs shown for that. */
+    fun queueFrom(song: Song): Pair<List<Song>, Int> {
+        val shown = if (submitted) songs else copy(rows = typeahead).songs
+        val index = shown.indexOfFirst { it.videoId == song.videoId }
+        return if (index >= 0) shown to index else listOf(song) to 0
+    }
+
     /** The promoted card at the head of an unfiltered search, or a sensible fallback. */
     val topResult: SearchResult?
         get() = rows.firstOrNull { it is SearchResult.TopTrack }
