@@ -3535,12 +3535,11 @@ class LiveTvRepository @Inject constructor(
         val userNow = prefs.userState.first()
         // Built only when a copy spot has a guide of its own (a map of every channel otherwise).
         val byBaseKey by lazy { shownChannels.associateBy { it.key } }
+        // Taken from the picks themselves: those are shared by every profile, while the copies
+        // are each profile's own, and the stored guide is the same one for all of them.
         val spotChannels = buildList {
-            val spots = HashSet<String>()
-            userNow.channelCopies.values.forEach { spots += it }
-            userNow.customGroups.forEach { spots += it.channelKeys }
-            spots.forEach { spot ->
-                if (spot in userNow.epgOverrides) {
+            userNow.epgOverrides.keys.forEach { spot ->
+                if (ChannelPlacement.isPlacement(spot)) {
                     byBaseKey[ChannelPlacement.baseKeyOf(spot)]?.let { base ->
                         add(base.copy(key = spot, groupId = ChannelPlacement.groupOf(spot) ?: base.groupId))
                     }
