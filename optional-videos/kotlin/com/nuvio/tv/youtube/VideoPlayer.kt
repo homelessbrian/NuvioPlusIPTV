@@ -257,6 +257,7 @@ internal fun VideoPlayer(
             .setPreferredVideoMimeTypes(*mimeOrder.toTypedArray())
             .limitQuality(maxHeight, upright)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context))
+            .setPreferredTextLanguages(*feed.subtitleLanguages.toTypedArray())
             .build()
         player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
         if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(0.25f, 2f))

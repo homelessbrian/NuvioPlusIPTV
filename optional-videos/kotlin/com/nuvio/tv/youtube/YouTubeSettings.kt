@@ -74,7 +74,8 @@ object YouTubeSettings {
     fun videoPreviews(context: Context) = prefs(context, KEY_VIDEO_PREVIEWS).getBoolean(KEY_VIDEO_PREVIEWS, false)
     fun setVideoPreviews(context: Context, on: Boolean) = prefs(context, KEY_VIDEO_PREVIEWS).edit().putBoolean(KEY_VIDEO_PREVIEWS, on).apply()
 
-    fun autoSubtitles(context: Context) = prefs(context, KEY_AUTO_SUBTITLES).getBoolean(KEY_AUTO_SUBTITLES, true)
+    /** Subtitles come on by themselves, in your languages from Playback > Subtitles. Off until you turn it on. */
+    fun autoSubtitles(context: Context) = prefs(context, KEY_AUTO_SUBTITLES).getBoolean(KEY_AUTO_SUBTITLES, false)
     fun setAutoSubtitles(context: Context, on: Boolean) = prefs(context, KEY_AUTO_SUBTITLES).edit().putBoolean(KEY_AUTO_SUBTITLES, on).apply()
 
     /** The country whose videos show in News and Live; blank follows the device region. */

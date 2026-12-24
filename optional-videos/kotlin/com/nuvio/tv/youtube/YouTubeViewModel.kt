@@ -282,6 +282,9 @@ class YouTubeViewModel(
      * Only the subtitle preference, the device languages and English are kept; see
      * [YouTubeCaptionTracks]. Starts with the device languages so playback works before settings load.
      */
+    /** Your subtitle languages from Playback > Subtitles, best first: what "Automatically select subtitles" picks from. */
+    @Volatile var subtitleLanguages: List<String> = emptyList()
+        private set
     private val captionKeepLanguages = MutableStateFlow(YouTubeCaptionTracks.keepLanguages(null, null))
 
     val canGoBack: Boolean get() = backStack.isNotEmpty()
@@ -300,6 +303,10 @@ class YouTubeViewModel(
             runCatching {
                 playerSettingsDataStore.playerSettings.collect { settings ->
                     val subtitle = settings.subtitleStyle
+                    subtitleLanguages = YouTubeCaptionTracks.preferredLanguages(
+                        preferred = subtitle.preferredLanguage,
+                        secondary = subtitle.secondaryPreferredLanguage
+                    )
                     captionKeepLanguages.value = YouTubeCaptionTracks.keepLanguages(
                         preferred = subtitle.preferredLanguage,
                         secondary = subtitle.secondaryPreferredLanguage

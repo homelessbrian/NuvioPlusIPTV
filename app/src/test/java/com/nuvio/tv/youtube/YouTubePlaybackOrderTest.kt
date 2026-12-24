@@ -113,6 +113,17 @@ class YouTubePlaybackOrderTest {
         assertFalse(Tracks.EMPTY.hasUprightVideo())
     }
 
+    @Test fun `subtitles come on only once asked for, in the chosen languages`() {
+        assertFalse(YouTubeSettings.autoSubtitles(applicationWithTexts()))
+        fun languages(preferred: String?, secondary: String?) =
+            YouTubeCaptionTracks.preferredLanguages(preferred, secondary, device = listOf("nl"))
+
+        assertEquals(listOf("tr", "en"), languages("tr-TR", "en"))
+        assertEquals(listOf("nl"), languages("device", null))
+        assertEquals(listOf("en"), languages("en", "en-GB"))
+        assertEquals(emptyList<String>(), languages("none", "forced"))
+    }
+
     private fun tracks(width: Int, height: Int): Tracks {
         val format = Format.Builder().setSampleMimeType(MimeTypes.VIDEO_H264).setWidth(width).setHeight(height).build()
         return Tracks(listOf(Tracks.Group(TrackGroup(format), false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(true))))
