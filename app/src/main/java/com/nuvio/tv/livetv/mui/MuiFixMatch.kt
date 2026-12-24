@@ -1,6 +1,8 @@
 package com.nuvio.tv.livetv.mui
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -170,8 +172,15 @@ private fun MuiField(
     numeric: Boolean = false,
     onDone: () -> Unit,
 ) {
-    MuiFocusBox(modifier, shape = RoundedCornerShape(14.dp), scale = 1f) { _ ->
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Mui.Card).padding(horizontal = 16.dp, vertical = 13.dp)) {
+    // The box itself takes no highlight: it was a second stop on the way to the text, where typing did nothing.
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(14.dp)
+    Box(modifier) {
+        Box(
+            Modifier.fillMaxWidth().clip(shape).background(Mui.Card)
+                .then(if (focused) Modifier.border(2.5.dp, Mui.accent, shape) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 13.dp)
+        ) {
             if (value.isEmpty()) MuiText(hint, size = 16, color = Mui.Dim)
             BasicTextField(
                 value = value,
@@ -181,7 +190,8 @@ private fun MuiField(
                 cursorBrush = SolidColor(Mui.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text),
                 keyboardActions = KeyboardActions(onDone = { onDone() }),
-                modifier = Modifier.fillMaxWidth().then(if (requester != null) Modifier.focusRequester(requester) else Modifier),
+                modifier = Modifier.fillMaxWidth().then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
+                    .onFocusChanged { focused = it.isFocused },
             )
         }
     }
