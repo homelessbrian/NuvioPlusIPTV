@@ -45,6 +45,15 @@ internal fun liveTvChannelVisibility(
     return LiveTvChannelVisibility(notHidden, shown, lockedIds, visible)
 }
 
+/** Whether [channel]'s playlist group, or the group of yours this copy of it sits in, needs the PIN right now. */
+internal fun channelNeedsPin(channel: LiveChannel, settings: LiveTvSettings, user: LiveUserState): Boolean {
+    fun locked(id: String, name: String) =
+        com.nuvio.tv.livetv.parental.ParentalControls.isLocked(id, name, settings, user.lockedGroups)
+    if (locked(channel.groupId, channel.group)) return true
+    val spot = ChannelPlacement.groupOf(channel.key) ?: return false
+    return locked(spot, user.customGroups.firstOrNull { it.id == spot }?.name.orEmpty())
+}
+
 /**
  * Whether the list saved from last time may still be shown as it is (all of it, or none). Favorites
  * and your own groups keep their channels when the channel's playlist group is hidden, so a hidden

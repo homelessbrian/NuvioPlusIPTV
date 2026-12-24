@@ -2550,8 +2550,10 @@ class LiveTvViewModel @Inject constructor(
                     ChannelPlacement.keyFor(channel.key, g.id) !in userState.value.channelCopies[g.id].orEmpty())
         }
 
+    /** The channel before this one. None while it is in a group that needs the PIN. */
     fun previousChannel(): LiveChannel? =
         uiState.value.resolvePreviousChannel(userState.value.previousChannelKey, ::channelByKey)
+            ?.takeUnless { channelNeedsPin(it, settings.value, userState.value) }
 
     /** The channel to start in the preview when Live TV opens ("Resume last channel in preview"). */
     suspend fun resumeCandidate(): LiveChannel? {
