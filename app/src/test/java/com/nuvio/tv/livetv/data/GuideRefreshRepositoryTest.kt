@@ -43,6 +43,8 @@ class GuideRefreshRepositoryTest {
     private var title = "Fixture programme"
     private var transport = "first"
     private var guideDownloads = 0
+    /** Path -> what the server answers there instead of the usual fixture. */
+    private val bodies = java.util.concurrent.ConcurrentHashMap<String, () -> String>()
     private val prefs = mockk<LiveTvPreferences>(relaxed = true)
 
     @Before fun setup() {
@@ -65,7 +67,7 @@ class GuideRefreshRepositoryTest {
                     secondRequested?.countDown()
                     check(releaseSecond?.await(15, TimeUnit.SECONDS) != false)
                 }
-                val body = if (request.path == "/guide.xml") {
+                val body = bodies[request.path]?.invoke() ?: if (request.path == "/guide.xml") {
                     guideDownloads++
                     guide()
                 } else playlist(if (request.path == "/one.m3u") 0 else 20)
@@ -94,6 +96,26 @@ class GuideRefreshRepositoryTest {
     @Suppress("UNCHECKED_CAST") private fun <T> field(name: String): T =
         LiveTvRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as T
 
+    @Test fun pastShowsMoveWithAChangedGuideTimeShift() = runBlocking {
+        val hour = 3_600_000L
+        val old = show(0, fixtureNow - 5 * hour, fixtureNow - 4 * hour, "Aired")
+        val current = show(0, fixtureNow - 60_000, fixtureNow + 3 * hour, "Current")
+        fun times(name: String) = database.channelRange(repository.channels.value.first { it.tvgId == "c0" }.key, 0, Long.MAX_VALUE)
+            .filter { it.title == name }.map { Math.round((it.startMs - fixtureNow) / hour.toDouble()) }
+        bodies["/guide.xml"] = { "<tv>" + named(0..39) + old + current + "</tv>" }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-5L), times("Aired"))
+        // The same file, moved: listed once, at the new time.
+        guides = guides.map { it.copy(shiftMinutes = 120) }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-3L), times("Aired"))
+        // The provider's file no longer has it: carried over from the stored guide, and moved.
+        bodies["/guide.xml"] = { "<tv>" + named(0..39) + current + "</tv>" }
+        guides = guides.map { it.copy(shiftMinutes = 0) }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-5L), times("Aired"))
+    }
+
     @After fun cleanup() {
         releaseSecond?.countDown()
         BackgroundWork.nuvioPlaying.value = false
@@ -111,6 +133,12 @@ class GuideRefreshRepositoryTest {
             append("#EXTINF:-1 tvg-id=\"c$id\" group-title=\"Fixture\",Channel $id\n")
             append("http://stream.example.invalid/channel-$id.ts?token=$transport\n")
         }
+    }
+    private fun named(channels: Iterable<Int>) =
+        channels.joinToString("") { "<channel id=\"c$it\"><display-name>Channel $it</display-name></channel>" }
+    private fun show(channel: Int, start: Long, stop: Long, title: String): String {
+        val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        return "<programme channel=\"c$channel\" start=\"${fmt.format(Date(start))}\" stop=\"${fmt.format(Date(stop))}\"><title>$title</title></programme>"
     }
     private fun guide() = buildString {
         val fmt = SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }

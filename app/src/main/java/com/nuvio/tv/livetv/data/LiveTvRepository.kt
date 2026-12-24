@@ -2803,6 +2803,10 @@ class LiveTvRepository @Inject constructor(
         return t.fileId + ":" + f.length() + ":" + contentStamp(f) + (if (t.shiftMs != 0L) ":s=${t.shiftMs / 60_000L}" else "")
     }
 
+    /** The time shift in a stamp made by [targetStamp] (with the hours kept after it). */
+    private fun stampShiftMs(stamp: String): Long =
+        Regex(""":s=(-?\d+)(?:\||$)""").find(stamp)?.groupValues?.get(1)?.toLongOrNull()?.times(60_000L) ?: 0L
+
     /** The channels' tvg-shifts as the fingerprint sees them (null when no channel has one: older stamps stay valid). */
     private fun tvgShiftStamp(): String? {
         var h = 0L
@@ -3896,7 +3900,8 @@ class LiveTvRepository @Inject constructor(
                     return fallBack()
                 }
             }
-            val meta = runCatching { writer.finish(stamp, entries.map { Triple(it.id, it.names, it.icon) }, kept, listed, extraIds, keepFrom = windowStart, isPlaceholder = { isPlaceholder(it) }) }
+            val meta = runCatching { writer.finish(stamp, entries.map { Triple(it.id, it.names, it.icon) }, kept, listed, extraIds, keepFrom = windowStart,
+                movedBy = before?.let { target.shiftMs - stampShiftMs(it.stamp) } ?: 0L, isPlaceholder = { isPlaceholder(it) }) }
                 .onFailure {
                     writer.abort(); Log.w(TAG, "Couldn't store ${target.name}", it)
                     if (isStorageFull(it)) {

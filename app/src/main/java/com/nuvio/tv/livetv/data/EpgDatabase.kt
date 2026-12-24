@@ -1059,6 +1059,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             extraIds: Collection<String> = emptyList(),
             /** Start of the hours kept ("Past Shows Kept"): shows from before still in it are carried over. 0: none. */
             keepFrom: Long = 0L,
+            /** How much further this guide's shows are moved now than when they were stored (its time shift was changed), in ms. */
+            movedBy: Long = 0L,
             isPlaceholder: (String) -> Boolean = { false }
         ): Map<String, StagedMeta> {
             flushListings()
@@ -1085,7 +1087,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 // Shows that already aired and the new file no longer has (many guides start at
                 // "now", or put "No information" over yesterday): kept, so the guide and catch-up
                 // still show them for as long as Past Shows Kept says.
-                if (keepFrom > 0L) runCatching { carryPastShows(old, keepFrom, System.currentTimeMillis(), isPlaceholder) }
+                if (keepFrom > 0L) runCatching { carryPastShows(old, keepFrom, System.currentTimeMillis(), movedBy, isPlaceholder) }
                     .onFailure { if (it is android.database.sqlite.SQLiteFullException) throw it }
                 val move = db.compileStatement("UPDATE chan SET gid = ? WHERE gid = ?")
                 val drop = db.compileStatement("DELETE FROM chan WHERE gid = ?")
@@ -1185,9 +1187,10 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
          * For each guide channel the file had before and still has: the shows from before that
          * ended between [from] and [until] go to the new listings wherever the new file has no
          * real show at that time (a placeholder there gives way, unless it runs on past [until]).
+         * [movedBy]: added to their times, see [finish].
          * Inside the read's transaction, a few hundred guide channels at a time.
          */
-        private fun carryPastShows(old: List<Pair<Long, String>>, from: Long, until: Long, isPlaceholder: (String) -> Boolean) {
+        private fun carryPastShows(old: List<Pair<Long, String>>, from: Long, until: Long, movedBy: Long, isPlaceholder: (String) -> Boolean) {
             val pairs = old.mapNotNull { (oldGid, xid) ->
                 val now = gids[xid]
                 if (now == null || xid in countedOnly) null else oldGid to now
@@ -1195,7 +1198,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             if (pairs.isEmpty()) return
             // Moved, not copied: the old guide channels are thrown away right after (in the same
             // transaction), so there's no need to write each show a second time.
-            val copy = db.compileStatement("UPDATE listings SET gid = ? WHERE rowid = ?")
+            val copy = db.compileStatement("UPDATE listings SET gid = ?, start = start + ?, stop = stop + ? WHERE rowid = ?")
             val drop = db.compileStatement("DELETE FROM listings WHERE rowid = ?")
             try {
                 for (part in pairs.chunked(200)) {
@@ -1217,12 +1220,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     val moves = ArrayList<LongArray>()
                     db.rawQuery(
                         "SELECT gid, rowid, start, stop, title FROM listings WHERE gid IN (${part.joinToString(",") { it.first.toString() }}) AND stop > ? AND stop <= ? ORDER BY gid, start",
-                        arrayOf(from.toString(), until.toString())
+                        arrayOf((from - movedBy).toString(), (until - movedBy).toString())
                     ).use { c ->
                         while (c.moveToNext()) {
                             if (isPlaceholder(c.getString(4))) continue
                             val newGid = newOf[c.getLong(0)] ?: continue
-                            val start = c.getLong(2); val stop = c.getLong(3)
+                            val start = c.getLong(2) + movedBy; val stop = c.getLong(3) + movedBy
                             val rows = fresh.getOrPut(newGid) { ArrayList() }
                             // A real show then, or a placeholder still running after now: the new file wins.
                             if (rows.any { it[1] < stop && it[2] > start && (it[3] == 0L || it[2] > until) }) continue
@@ -1235,7 +1238,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                             rows += longArrayOf(0L, start, stop, 0L)
                         }
                     }
-                    for (m in moves) { copy.clearBindings(); copy.bindLong(1, m[0]); copy.bindLong(2, m[1]); copy.executeUpdateDelete() }
+                    for (m in moves) { copy.clearBindings(); copy.bindLong(1, m[0]); copy.bindLong(2, movedBy); copy.bindLong(3, movedBy); copy.bindLong(4, m[1]); copy.executeUpdateDelete() }
                 }
             } finally {
                 runCatching { copy.close() }; runCatching { drop.close() }
