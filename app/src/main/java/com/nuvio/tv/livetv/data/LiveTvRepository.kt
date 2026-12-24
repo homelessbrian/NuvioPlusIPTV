@@ -4137,9 +4137,14 @@ class LiveTvRepository @Inject constructor(
          */
         fun startAhead(target: EpgTarget): GuideAhead? = runCatching {
             val file = epgFile(target.fileId)
-            if (!needsRead(target) || !roomForSecondTask()) return null
+            if (!needsRead(target)) return null
+            fun skip(why: String): GuideAhead? {
+                LIVE_REPORT.add("Guide \"${target.name}\": not read ahead: $why")
+                return null
+            }
+            if (!roomForSecondTask()) return skip(if (somethingPlaying()) "something is playing" else "not enough free memory")
             aheadDir.mkdirs()
-            if (aheadDir.usableSpace < AHEAD_FREE_BYTES + file.length() * 10) return null
+            if (aheadDir.usableSpace < AHEAD_FREE_BYTES + file.length() * 10) return skip("too little storage")
             val pinned = overrides.values.filter { it.sourceId == target.fileId }.mapTo(HashSet()) { it.xmltvId }
             // Its own matchers: the ones above are in use on the reading thread.
             val matchers = GuideNameMatchers()
@@ -4155,6 +4160,8 @@ class LiveTvRepository @Inject constructor(
                     !somethingPlaying() && rt.totalMemory() - rt.freeMemory() < rt.maxMemory() * 0.85
                 },
             )
+        }.onFailure {
+            LIVE_REPORT.add("Guide \"${target.name}\": not read ahead: couldn't start (${it.javaClass.simpleName})")
         }.getOrNull()
 
         aheadDir.deleteRecursively()

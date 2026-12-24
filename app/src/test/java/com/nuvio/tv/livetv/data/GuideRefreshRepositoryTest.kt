@@ -207,7 +207,8 @@ class GuideRefreshRepositoryTest {
         assertTrue(reported("Guide \"Guide\": read and stored in turn"))
         assertFalse(reported("read while storing"))
         assertFalse(reported("downloading two guides at once"))
-        assertFalse(reported("read ahead"))
+        assertFalse(reported("\": read ahead"))
+        assertTrue(reported("Guide \"Other guide\": not read ahead: something is playing"))
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
@@ -247,7 +248,8 @@ class GuideRefreshRepositoryTest {
         })
         addSecondGuide()
         update(GuideRefreshRequest(forceEpg = true))
-        assertFalse(reported("read ahead"))
+        assertFalse(reported("\": read ahead"))
+        assertTrue(reported("Guide \"Other guide\": not read ahead: not enough free memory"))
         assertTrue(reported("Guide \"Other guide\": read and stored in turn"))
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
