@@ -58,6 +58,11 @@ object XmltvParser {
          * shows are split up arrives in more than one part. With it, the result has no programs.
          */
         onPrograms: ((String, List<EpgProgram>) -> Unit)? = null,
+        /**
+         * Some guides list each channel just before its own shows instead of all of them at the
+         * top: whether to keep the shows of a channel listed after [selectChannels] was asked.
+         */
+        selectLater: ((XmltvChannel) -> Boolean)? = null,
         selectChannels: (Map<String, XmltvChannel>) -> Set<String>?
     ): XmltvResult {
         val parser = Xml.newPullParser()
@@ -72,6 +77,7 @@ object XmltvParser {
         val providerIdentities = ProgrammeIdentityPool()
         var wanted: Set<String>? = null
         var wantedResolved = false
+        val wantedLater = HashSet<String>()
         val seenIds = HashSet<String>()
         val unlistedAnswers = HashMap<String, Boolean>()
         var bufId: String? = null
@@ -95,7 +101,11 @@ object XmltvParser {
             if (event == XmlPullParser.START_TAG) {
                 when (parser.name) {
                     "tv" -> if (parser.depth == 1) tvOpen = true
-                    "channel" -> readChannel(parser)?.let { channels[it.id] = it }
+                    "channel" -> readChannel(parser)?.let {
+                        val later = wanted != null && it.id !in channels
+                        channels[it.id] = it
+                        if (later && selectLater?.invoke(it) == true) wantedLater += it.id
+                    }
                     "programme" -> { // XMLTV's element name: keep this spelling
                         if (!wantedResolved) {
                             wanted = selectChannels(channels)
@@ -104,7 +114,7 @@ object XmltvParser {
                         val channelId = parser.getAttributeValue(null, "channel")
                         if (channelId != null) seenIds += channelId
                         val keep = channelId != null && when {
-                            wanted != null -> channelId in wanted!!
+                            wanted != null -> channelId in wanted!! || channelId in wantedLater
                             keepUnlisted != null -> unlistedAnswers.getOrPut(channelId) { keepUnlisted(channelId) }
                             else -> true
                         }

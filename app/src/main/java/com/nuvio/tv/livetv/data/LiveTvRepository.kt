@@ -3812,6 +3812,7 @@ class LiveTvRepository @Inject constructor(
                 .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull()
             if (writer == null) { LIVE_REPORT.add("Guide \"${target.name}\": couldn't be stored"); return fallBack() }
             var selected: Set<String>? = null
+            val selectedLater = HashSet<String>()
             var listed = 0
             // Guide channels no playlist channel used last time (another guide was the better
             // pick): their shows are only counted, not stored, so they aren't written and deleted
@@ -3836,6 +3837,12 @@ class LiveTvRepository @Inject constructor(
                                 Thread.sleep(4)
                             }
                             writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }, keepRows = xid !in countOnly)
+                        },
+                        // A channel listed after the first show is matched as it's read.
+                        selectLater = { c ->
+                            matchEntry(c.id, c.displayNames)
+                            listed++
+                            (c.id in idHits || c.id in nameHits || c.id in pinnedIds).also { if (it) selectedLater += c.id }
                         },
                         selectChannels = { xmlChannels ->
                             // Recovery reads the same file with the same playlist indexes. A
@@ -3882,7 +3889,7 @@ class LiveTvRepository @Inject constructor(
             // again just for a guide channel that has nothing.
             val listedIds = entries.mapTo(HashSet()) { it.id }
             val extraIds = if (selected == null) parsed.programChannelIds.filter { it !in listedIds } else emptyList()
-            val kept = selected ?: wantedUnlistedFrom(listedIds + extraIds)
+            val kept = selected?.let { it + selectedLater } ?: wantedUnlistedFrom(listedIds + extraIds)
             // A guide file broken part-way (cut off, bad characters) is still used for what it has,
             // but not when the listings stored from it before reach further ahead: a short broken
             // copy then replaced a good one, leaving channels with empty guides for days.
