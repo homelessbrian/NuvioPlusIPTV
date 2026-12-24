@@ -77,6 +77,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -160,6 +161,8 @@ import com.nuvio.tv.livetv.ui.LoadReportDialog
 import java.util.Date
 import kotlin.math.abs
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import coil3.compose.AsyncImage
 import com.nuvio.tv.core.qr.QrCodeGenerator
@@ -202,14 +205,16 @@ fun YouTubeScreen(
     // reload a stale feed when the app comes back instead of showing the same rows forever.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
+        // A new observer is told about the resume that already happened. That isn't the app coming back: it's this
+        // page returning after a video, which keeps the feed and your place in it.
+        var watching = false
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshIfStale()
+            if (event == Lifecycle.Event.ON_RESUME && watching) viewModel.refreshIfStale()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
+        watching = true
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    // Coming back to NuTube from another tab should refresh it too, if it has gone stale.
-    LaunchedEffect(Unit) { viewModel.refreshIfStale() }
 
     var query by remember { mutableStateOf("") }
     // NuTube sits slightly smaller than the rest of the app, so a 1080p TV shows more cards
@@ -914,7 +919,7 @@ private fun Content(
             // Take the remote back to the content once it loads, rather than leaving it on the
             // header after the button disappears.
             needsInitialFocus = true
-            viewModel.selectTab(state.tab)
+            viewModel.retry()
         }
 
         state.isEmpty && !state.signedIn && state.tab == YtTab.HOME && state.subTitle == null -> Message(
@@ -932,7 +937,7 @@ private fun Content(
             upFocusRequester = tabsFocus
         ) {
             needsInitialFocus = true
-            viewModel.selectTab(state.tab)
+            viewModel.retry()
         }
 
         state.rows.isNotEmpty() -> {
@@ -1045,10 +1050,7 @@ private fun Content(
             }
             // Keep loading as you near the end, like an endless feed.
             LaunchedEffect(gridState, state.canLoadMore, state.moreFailed) {
-                snapshotFlow {
-                    val info = gridState.layoutInfo
-                    (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 8
-                }.collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
+                gridState.nearEnd(8).collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
             }
             LaunchedEffect(gridState) {
                 snapshotFlow {
@@ -1065,17 +1067,26 @@ private fun Content(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                gridItemsIndexed(state.grid) { index, v ->
+                    ItemCard(v, viewModel, Modifier, requestInitialFocus = canRequestInitialFocus && index == targetGridIndex, upFocusRequester = if (index < gridColumnCount) tabsFocus else null, externalFocusRequester = if (index == firstGridCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, state.grid, onPlay) }
+                }
                 if (state.moreFailed) item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(stringResource(R.string.action_retry), color = Mui.accent,
                         modifier = Modifier.clickable { viewModel.loadMore() }.padding(12.dp))
-                }
-                gridItemsIndexed(state.grid) { index, v ->
-                    ItemCard(v, viewModel, Modifier, requestInitialFocus = canRequestInitialFocus && index == targetGridIndex, upFocusRequester = if (index < gridColumnCount) tabsFocus else null, externalFocusRequester = if (index == firstGridCardIndex) firstCardFocus else null, onInitialFocus = { needsInitialFocus = false }, onFocused = { viewModel.prefetch(v) }, onLongClick = { viewModel.openMenu(v) }) { viewModel.activate(v, state.grid, onPlay) }
                 }
             }
         }
     }
 }
+
+/**
+ * Whether one of the last [margin] items is showing. Said again whenever the list gets longer: when your filters hide
+ * most of a page, the end can still be on screen after more has loaded.
+ */
+private fun LazyGridState.nearEnd(margin: Int): Flow<Boolean> = snapshotFlow {
+    val info = layoutInfo
+    info.totalItemsCount to ((info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - margin)
+}.map { it.second }
 
 // A row sliding into view can otherwise land on the partly visible card at its far edge.
 // Remember only an index so scrolling a row off screen need not keep its cards alive.
@@ -1411,10 +1422,7 @@ private fun SubsAllFeed(
 ) {
     val gridState = rememberLazyGridState()
     LaunchedEffect(gridState, state.canLoadMore, state.moreFailed) {
-        snapshotFlow {
-            val info = gridState.layoutInfo
-            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 8
-        }.collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
+        gridState.nearEnd(8).collect { nearEnd -> if (nearEnd && !state.moreFailed) viewModel.loadMore() }
     }
     val restoredGrid = restoreId?.let { id -> state.grid.indexOfFirst { it.videoId == id } } ?: -1
     val headerCount = (if (subs.relevant.isNotEmpty()) 2 else 0) + (if (subs.shorts.isNotEmpty()) 2 else 0) + 1
@@ -1484,10 +1492,7 @@ private fun SubsChannelFeed(
     val gridState = rememberLazyGridState()
     LaunchedEffect(channel.channelKey()) { gridState.scrollToItem(0) }
     LaunchedEffect(gridState, preview.canLoadMore, preview.key, preview.moreFailed) {
-        snapshotFlow {
-            val info = gridState.layoutInfo
-            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 6
-        }.collect { nearEnd -> if (nearEnd && !preview.moreFailed) viewModel.previewMore() }
+        gridState.nearEnd(6).collect { nearEnd -> if (nearEnd && !preview.moreFailed) viewModel.previewMore() }
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {

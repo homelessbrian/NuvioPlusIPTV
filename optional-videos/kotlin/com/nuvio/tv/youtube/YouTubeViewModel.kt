@@ -247,13 +247,18 @@ class YouTubeViewModel(
     private val content: ContentService get() = service.contentService
 
     /** The page being shown: pages opened from it go on top, and Back takes them off. */
-    private class Page(val state: YtUiState, val group: MediaGroup?, val channelBlockOn: Boolean)
+    private class Page(
+        val state: YtUiState, val group: MediaGroup?, val filtersOn: Boolean, val channelBlockOn: Boolean,
+        val load: (suspend CoroutineScope.() -> Unit)?
+    )
     private val backStack = ArrayDeque<Page>()
     private var currentGroup: MediaGroup? = null
     /** The grid is a Shorts search: every card it loads is a Short. */
     private var gridShorts = false
     private var loadJob: Job? = null
     private var pageGeneration = 0L
+    /** What loads the page being shown, so "Try again" repeats it. */
+    private var pageLoad: (suspend CoroutineScope.() -> Unit)? = null
 
     // If the provider is unreachable, keep Back and retry usable. A slow second
     // batch must never discard the first one or replace another tab's results.
@@ -262,6 +267,9 @@ class YouTubeViewModel(
         pageGeneration++
         currentGroup = null
         gridShorts = false
+        pageLoad = block
+        // The page before this one may have been loading more; its answer is dropped, so it can't clear these itself.
+        _state.update { it.copy(loadingMore = false, moreFailed = false) }
         val request = viewModelScope.launch(block = block)
         loadJob = request
         val deadline = viewModelScope.launch {
@@ -368,9 +376,9 @@ class YouTubeViewModel(
 
     fun search(query: String) {
         if (query.isBlank()) return
+        pushPage()
         filtersOn = true
         channelBlockOn = true
-        pushPage()
         val search = YtSearch(query.trim())
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
@@ -476,9 +484,9 @@ class YouTubeViewModel(
                 _error.value = text(R.string.nutube_error_playlist)
                 return
             }
+            pushPage()
             filtersOn = true
             channelBlockOn = true
-            pushPage()
             _state.update {
                 it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
                     subTitle = item.title)
@@ -495,9 +503,9 @@ class YouTubeViewModel(
             }
             return
         }
+        pushPage()
         filtersOn = true
         channelBlockOn = item.kind != YtKind.CHANNEL
-        pushPage()
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
                 subTitle = item.title)
@@ -527,9 +535,9 @@ class YouTubeViewModel(
     /** Opens a pinned playlist straight from its id. */
     fun openPlaylistById(playlistId: String, title: String) {
         _error.value = null
+        pushPage()
         filtersOn = true
         channelBlockOn = true
-        pushPage()
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false, subTitle = title)
         }
@@ -538,22 +546,43 @@ class YouTubeViewModel(
 
     private fun pushPage() {
         // A page that's still loading has nothing to come back to.
-        if (!_state.value.loading) backStack.addLast(Page(_state.value, currentGroup, channelBlockOn))
-        // A channel or playlist opened from the results isn't a search page itself.
-        _state.update { it.copy(search = null) }
+        if (!_state.value.loading) backStack.addLast(Page(_state.value, currentGroup, filtersOn, channelBlockOn, pageLoad))
+        // A channel or playlist opened from the results isn't a search page itself, nor the Subscriptions page.
+        _state.update { it.copy(search = null, subs = null) }
     }
 
     /** Takes the top page off. Returns false when there's nothing to go back to. */
     fun back(): Boolean {
         _error.value = null
-        val page = backStack.removeLastOrNull() ?: return false
+        val page = backStack.removeLastOrNull()
+        if (page == null) {
+            if (_state.value.subTitle == null) return false
+            // Opened before the tab's feed had loaded, so there was no page to keep: load that feed now.
+            selectTab(_state.value.tab)
+            return true
+        }
         loadJob?.cancel()
         pageGeneration++
         currentGroup = page.group
         gridShorts = page.state.search?.filter == YtSearchFilter.SHORTS
+        filtersOn = page.filtersOn
         channelBlockOn = page.channelBlockOn
+        pageLoad = page.load
         _state.value = page.state.copy(loading = false, loadingMore = false)
         return true
+    }
+
+    /** Loads the page being shown again: a channel, playlist or search stays on that page. */
+    fun retry() {
+        val current = _state.value
+        val again = pageLoad
+        if (current.subTitle == null || again == null) {
+            selectTab(current.tab)
+            return
+        }
+        _error.value = null
+        _state.update { it.copy(loading = true, error = null) }
+        current.search?.let(::runSearch) ?: loadPage(again)
     }
 
     private val rowsLoading: MutableSet<MediaGroup> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -1309,8 +1338,9 @@ class YouTubeViewModel(
         if (!filtersOn) return true
         if (i.type == MediaItem.TYPE_CHANNEL || i.type == MediaItem.TYPE_PLAYLIST) return true
         if (i.isShorts && YouTubeSettings.hideShorts(context)) return false
-        // The Sports shelves come with Shorts in them; they aren't sports fixtures.
-        if (i.isShorts && _state.value.tab == YtTab.SPORTS) return false
+        // The Sports shelves come with Shorts in them; they aren't sports fixtures. A search or channel opened from
+        // the Sports tab keeps its Shorts.
+        if (i.isShorts && _state.value.let { it.tab == YtTab.SPORTS && it.subTitle == null }) return false
         if (i.isUpcoming && YouTubeSettings.hideUpcoming(context)) return false
         if (hiddenWords.isNotEmpty()) {
             val text = "${i.title.orEmpty()} ${i.author.orEmpty()}".lowercase()
