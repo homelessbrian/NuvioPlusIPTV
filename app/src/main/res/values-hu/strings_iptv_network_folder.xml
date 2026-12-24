@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Új mappa neve</string>
     <string name="iptv_network_find_new_folder_in">Itt jön létre: %1$s.</string>
     <string name="iptv_network_find_create">Létrehozás</string>
-    <string name="iptv_network_find_bad_folder_name">Írj be egy mappanevet \\ / : * ? " &lt; &gt; vagy | nélkül</string>
+    <string name="iptv_network_find_bad_folder_name">Írj be egy mappanevet \\ / : * ? \" &lt; &gt; vagy | nélkül</string>
     <string name="iptv_network_find_loading_folders">Mappák betöltése…</string>
     <string name="iptv_network_home_address">Otthoni cím</string>
     <string name="iptv_network_away_address">Távoli cím (opcionális)</string>

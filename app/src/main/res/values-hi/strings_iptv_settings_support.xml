@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">इस रिपोर्ट को बंद करें और गाइड, स्पोर्ट्स या मल्टीव्यू इस्तेमाल करें। फ्रेम और रुकावट माप देखने के लिए इसे फिर से खोलें। ऐप बैकग्राउंड में होने पर कैप्चर रुक जाता है।</string>
     <string name="iptv_settings_support_report_send">पूरी रिपोर्ट भेजें</string>
     <string name="iptv_settings_support_report_no_network">अपने फ़ोन से रिपोर्ट भेजने के लिए इस टीवी को Wi-Fi से जोड़ें।</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. अपने फ़ोन को इस टीवी वाले ही Wi-Fi पर रखें।\\n2. अपने फ़ोन के कैमरे से यह कोड स्कैन करें, या नीचे दिया पता लिखें।\\n3. Copy short report पर टैप करें (यह एक Discord संदेश में आ जाता है), फिर उसे अपने संदेश में पेस्ट करें।</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. अपने फ़ोन को इस टीवी वाले ही Wi-Fi पर रखें।\n2. अपने फ़ोन के कैमरे से यह कोड स्कैन करें, या नीचे दिया पता लिखें।\n3. Copy short report पर टैप करें (यह एक Discord संदेश में आ जाता है), फिर उसे अपने संदेश में पेस्ट करें।</string>
     <string name="iptv_poster_diag_no_addons">कोई ऐड-ऑन इंस्टॉल और चालू नहीं है, इसलिए खोजने को कुछ नहीं है।</string>
     <string name="iptv_poster_diag_no_searchable">आपके %1$d ऐड-ऑन में से किसी के पास खोजने लायक फ़िल्म या सीरीज़ सूची नहीं है। पोस्टर ऐड-ऑन खोज से आते हैं (Cinemeta, TMDB, AIOMetadata और इसी तरह)।</string>
     <string name="iptv_poster_diag_searching">\"%1$s\" को %2$d सूची में खोज रहे हैं (हर तरह के %3$d तक दिखा रहे हैं):</string>

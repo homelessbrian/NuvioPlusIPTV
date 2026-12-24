@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">تسجيل المسلسل</string>
     <string name="livetv_backups_watching">أشاهده الآن</string>
     <string name="livetv_backups_now">الآن: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">التبديل إلى هذه النسخة</string>
     <string name="livetv_backups_this_show">هذا العرض</string>
     <string name="livetv_backups_record_new_episodes">تسجيل الحلقات الجديدة فقط</string>

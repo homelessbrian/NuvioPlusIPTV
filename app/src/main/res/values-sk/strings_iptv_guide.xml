@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Pridať do obľúbených skupín\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Odstrániť z obľúbených skupín\"</string>
+    <string name="iptv_guide_add_favorite_group">"Pridať do obľúbených skupín"</string>
+    <string name="iptv_guide_remove_favorite_group">"Odstrániť z obľúbených skupín"</string>
     <string name="iptv_guide_add_to_group_title">Pridať „%1$s“ do…</string>
     <string name="iptv_guide_added_to_favorites">Pridané %1$d do Obľúbených</string>
     <string name="iptv_guide_all_guides">Všetky sprievodce</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Názov kanála</string>
     <string name="iptv_guide_channel_name_or_id">Názov alebo ID kanála</string>
     <string name="iptv_guide_channel_name_or_number">Názov alebo číslo kanála</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Vymazať nedávno sledované</string>
     <string name="iptv_guide_copied_channels_one">Skopírovaný %1$d kanál do %2$s</string>
     <string name="iptv_guide_copied_channels_other">Skopírovaných %1$d kanálov do %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logo z telefónu</string>
     <string name="iptv_guide_logo_libraries">Knižnice log</string>
     <string name="iptv_guide_logo_phone_prompt">Vložte webovú adresu loga (odkaz na obrázok končiaci na .png, .jpg, .svg…), potom klepnite na Poslať do TV.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Dajte telefón na rovnakú Wi-Fi ako tento televízor.\\n2. Naskenujte kód fotoaparátom telefónu.\\n3. Vložte webovú adresu loga a klepnite na Poslať do TV.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Dajte telefón na rovnakú Wi-Fi ako tento televízor.\n2. Naskenujte kód fotoaparátom telefónu.\n3. Vložte webovú adresu loga a klepnite na Poslať do TV.</string>
     <string name="iptv_guide_logo_sources">Zdroje log</string>
     <string name="iptv_guide_logo_sources_hint">Kde hľadá Zmeniť logo. Vypnite tie, ktoré nechcete v zozname.</string>
     <string name="iptv_guide_looking_in_libraries">Hľadá sa v knižniciach log a v TMDB…</string>

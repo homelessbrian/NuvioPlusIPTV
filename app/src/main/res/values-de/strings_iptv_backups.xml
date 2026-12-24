@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Serie aufnehmen</string>
     <string name="livetv_backups_watching">Wird angesehen</string>
     <string name="livetv_backups_now">Jetzt: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Zu dieser Kopie wechseln</string>
     <string name="livetv_backups_this_show">Diese Sendung</string>
     <string name="livetv_backups_record_new_episodes">Nur neue Folgen aufnehmen</string>

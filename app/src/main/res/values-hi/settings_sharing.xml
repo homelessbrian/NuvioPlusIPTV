@@ -240,7 +240,7 @@
     <string name="sharing_f_live_show_group_counts">@string/iptv_settings_show_channel_counts</string>
     <string name="sharing_f_live_show_import_progress">आयात प्रगति दिखाएँ</string>
     <string name="sharing_f_live_show_in_search">खोज में Live TV दिखाएँ</string>
-    <string name="sharing_f_live_show_now_line">\\\"अभी\\\" लाइन दिखाएँ</string>
+    <string name="sharing_f_live_show_now_line">\"अभी\" लाइन दिखाएँ</string>
     <string name="sharing_f_live_show_playlist_in_info">जानकारी में प्लेलिस्ट नाम दिखाएँ</string>
     <string name="sharing_f_live_show_posters">@string/iptv_settings_show_posters</string>
     <string name="sharing_f_live_show_preview">प्रिव्यू दिखाएँ</string>
@@ -690,7 +690,7 @@
     <string name="sharing_sec_playlists">प्लेलिस्ट</string>
     <string name="sharing_sec_backup_channels">बैकअप चैनल</string>
     <string name="sharing_sec_channel_list_look">चैनल सूची का रूप</string>
-    <string name="sharing_sec_play_bar">प्ले बार और \"क्विक चैनल\</string>
+    <string name="sharing_sec_play_bar">प्ले बार और \"क्विक चैनल\"</string>
     <string name="sharing_sec_search">खोज</string>
     <string name="sharing_sec_start_up">शुरुआत और चैनल बदलना</string>
     <string name="sharing_sec_tv_home_screen">टीवी होम स्क्रीन</string>

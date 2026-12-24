@@ -9,7 +9,7 @@
     <string name="iptv_drive_folder_drive_row">%1$s · %2$s prosto</string>
     <string name="iptv_drive_folder_here">Mapa: %1$s</string>
     <string name="iptv_drive_folder_save_here">✓  Shranite posnetke sem</string>
-    <string name="iptv_drive_folder_make">＋  Nova mapa \\\"%1$s\\\"</string>
+    <string name="iptv_drive_folder_make">＋  Nova mapa \"%1$s\"</string>
     <string name="iptv_drive_folder_default_name">Posnetki Nuvio</string>
     <string name="iptv_drive_folder_up">‹  Nazaj</string>
     <string name="iptv_drive_folder_cant_write">Ta naprava aplikaciji ne dovoli shranjevanja v to mapo. Poskusite z drugo mapo ali drugim pogonom. Pogon NTFS bo morda treba formatirati kot exFAT.</string>

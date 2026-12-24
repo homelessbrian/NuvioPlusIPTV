@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Zendernaam</string>
     <string name="iptv_guide_channel_name_or_id">Zendernaam of ID</string>
     <string name="iptv_guide_channel_name_or_number">Zendernaam of nummer</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Recent bekeken wissen</string>
     <string name="iptv_guide_copied_channels_one">%1$d zender gekopieerd naar %2$s</string>
     <string name="iptv_guide_copied_channels_other">%1$d zenders gekopieerd naar %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logo vanaf je telefoon</string>
     <string name="iptv_guide_logo_libraries">Logo-bibliotheken</string>
     <string name="iptv_guide_logo_phone_prompt">Plak het webadres van het logo (een afbeeldingslink die eindigt op .png, .jpg, .svg…), en tik daarna op Verzenden naar tv.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Zet je telefoon op dezelfde wifi als deze tv.\\n2. Scan de code met de camera van je telefoon.\\n3. Plak het webadres van het logo en tik op Verzenden naar tv.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Zet je telefoon op dezelfde wifi als deze tv.\n2. Scan de code met de camera van je telefoon.\n3. Plak het webadres van het logo en tik op Verzenden naar tv.</string>
     <string name="iptv_guide_logo_sources">Logobronnen</string>
     <string name="iptv_guide_logo_sources_hint">Waar Logo wijzigen zoekt. Schakel de bronnen uit die je niet in de lijst wilt.</string>
     <string name="iptv_guide_looking_in_libraries">Zoeken in de logo-bibliotheken en TMDB…</string>

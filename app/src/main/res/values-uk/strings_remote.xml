@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Назад до налаштувань Live TV</string>
     <string name="remote_guide_context">Під час використання</string>
     <string name="remote_screen_live_tv">Перегляд Live TV</string>
-    <string name="remote_screen_tv_guide">\"Телегід\"</string>
+    <string name="remote_screen_tv_guide">"Телегід"</string>
     <string name="remote_screen_sports">Спорт</string>
     <string name="remote_screen_multiview">Multi-view</string>
     <string name="remote_screen_movie">Перегляд фільму</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">Стрілка вниз</string>
     <string name="remote_button_left">Стрілка вліво</string>
     <string name="remote_button_right">Стрілка вправо</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">Назад</string>
     <string name="remote_button_menu">Меню</string>
     <string name="remote_button_info">Інформація</string>
-    <string name="remote_button_guide">\"Телегід\"</string>
+    <string name="remote_button_guide">"Телегід"</string>
     <string name="remote_button_play_pause">Відтворення / пауза</string>
     <string name="remote_button_play">Дивитися</string>
     <string name="remote_button_pause">Пауза</string>

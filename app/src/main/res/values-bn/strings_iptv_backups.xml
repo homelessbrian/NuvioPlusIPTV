@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">সিরিজ রেকর্ড করুন</string>
     <string name="livetv_backups_watching">দেখছি</string>
     <string name="livetv_backups_now">এখন: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">এই কপিতে বদলান</string>
     <string name="livetv_backups_this_show">এই শো</string>
     <string name="livetv_backups_record_new_episodes">শুধু নতুন পর্ব রেকর্ড করুন</string>

@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Όνομα νέου φακέλου</string>
     <string name="iptv_network_find_new_folder_in">Δημιουργείται μέσα στο %1$s.</string>
     <string name="iptv_network_find_create">Δημιουργία</string>
-    <string name="iptv_network_find_bad_folder_name">Πληκτρολογήστε όνομα φακέλου χωρίς \\ / : * ? " &lt; &gt; ή |</string>
+    <string name="iptv_network_find_bad_folder_name">Πληκτρολογήστε όνομα φακέλου χωρίς \\ / : * ? \" &lt; &gt; ή |</string>
     <string name="iptv_network_find_loading_folders">Φόρτωση φακέλων…</string>
     <string name="iptv_network_home_address">Διεύθυνση σπιτιού</string>
     <string name="iptv_network_away_address">Διεύθυνση εκτός σπιτιού (προαιρετικό)</string>

@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Zatvorte túto správu a použite Sprievodcu, Šport alebo Multiview. Znovu ju otvorte, aby ste videli merania snímok a zaseknutí. Zachytávanie sa zastaví, keď je aplikácia na pozadí.</string>
     <string name="iptv_settings_support_report_send">Odoslať celú správu</string>
     <string name="iptv_settings_support_report_no_network">Pripojte tento televízor k Wi-Fi, aby ste mohli správu odoslať z telefónu.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Pripojte telefón k rovnakej sieti Wi-Fi ako tento televízor.\\n2. Naskenujte tento kód fotoaparátom telefónu alebo zadajte adresu nižšie.\\n3. Ťuknite na Copy short report (zmestí sa do jednej správy na Discorde) a potom ju vložte do svojej správy.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Pripojte telefón k rovnakej sieti Wi-Fi ako tento televízor.\n2. Naskenujte tento kód fotoaparátom telefónu alebo zadajte adresu nižšie.\n3. Ťuknite na Copy short report (zmestí sa do jednej správy na Discorde) a potom ju vložte do svojej správy.</string>
     <string name="iptv_poster_diag_no_addons">Nie sú nainštalované a povolené žiadne doplnky, takže nie je čo hľadať.</string>
     <string name="iptv_poster_diag_no_searchable">Žiadny z vašich %1$d doplnkov nemá prehľadávateľný katalóg filmov alebo seriálov. Plagáty pochádzajú z vyhľadávania doplnkov (Cinemeta, TMDB, AIOMetadata a podobné).</string>
     <string name="iptv_poster_diag_searching">Hľadám „%1$s“ v %2$d katalógoch (zobrazuje sa až %3$d na typ):</string>

@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Emri i dosjes së re</string>
     <string name="iptv_network_find_new_folder_in">Krijohet brenda %1$s.</string>
     <string name="iptv_network_find_create">Krijo</string>
-    <string name="iptv_network_find_bad_folder_name">Shkruaj një emër dosjeje pa \\ / : * ? " &lt; &gt; ose |</string>
+    <string name="iptv_network_find_bad_folder_name">Shkruaj një emër dosjeje pa \\ / : * ? \" &lt; &gt; ose |</string>
     <string name="iptv_network_find_loading_folders">Duke ngarkuar dosjet…</string>
     <string name="iptv_network_home_address">Adresa shtëpiake</string>
     <string name="iptv_network_away_address">Adresa larg (opsionale)</string>

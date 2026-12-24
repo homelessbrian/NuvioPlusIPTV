@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Προσθήκη σε αγαπημένες ομάδες\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Αφαίρεση από ομάδες αγαπημένων\"</string>
+    <string name="iptv_guide_add_favorite_group">"Προσθήκη σε αγαπημένες ομάδες"</string>
+    <string name="iptv_guide_remove_favorite_group">"Αφαίρεση από ομάδες αγαπημένων"</string>
     <string name="iptv_guide_add_to_group_title">Προσθήκη του \"%1$s\" σε…</string>
     <string name="iptv_guide_added_to_favorites">Προστέθηκαν %1$d στα Αγαπημένα</string>
     <string name="iptv_guide_all_guides">Όλοι οι οδηγοί</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Όνομα καναλιού</string>
     <string name="iptv_guide_channel_name_or_id">Όνομα ή ID καναλιού</string>
     <string name="iptv_guide_channel_name_or_number">Όνομα ή αριθμός καναλιού</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Εκκαθάριση πρόσφατων προβολών</string>
     <string name="iptv_guide_copied_channels_one">Αντιγράφηκε %1$d κανάλι στο %2$s</string>
     <string name="iptv_guide_copied_channels_other">Αντιγράφηκαν %1$d κανάλια στο %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Λογότυπο από το τηλέφωνό σας</string>
     <string name="iptv_guide_logo_libraries">Βιβλιοθήκες λογοτύπων</string>
     <string name="iptv_guide_logo_phone_prompt">Επικολλήστε τη διεύθυνση ιστού του λογοτύπου (σύνδεσμος εικόνας που τελειώνει σε .png, .jpg, .svg…), και μετά πατήστε Αποστολή στην τηλεόραση.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Βάλτε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την τηλεόραση.\\n2. Σαρώστε τον κωδικό με την κάμερα του τηλεφώνου σας.\\n3. Επικολλήστε τη διεύθυνση ιστού του λογοτύπου και πατήστε Αποστολή στην τηλεόραση.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Βάλτε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την τηλεόραση.\n2. Σαρώστε τον κωδικό με την κάμερα του τηλεφώνου σας.\n3. Επικολλήστε τη διεύθυνση ιστού του λογοτύπου και πατήστε Αποστολή στην τηλεόραση.</string>
     <string name="iptv_guide_logo_sources">Πηγές λογοτύπων</string>
     <string name="iptv_guide_logo_sources_hint">Εκεί που ψάχνει η Αλλαγή λογοτύπου. Απενεργοποιήστε αυτές που δεν θέλετε στη λίστα.</string>
     <string name="iptv_guide_looking_in_libraries">Αναζήτηση στις βιβλιοθήκες λογοτύπων και στο TMDB…</string>

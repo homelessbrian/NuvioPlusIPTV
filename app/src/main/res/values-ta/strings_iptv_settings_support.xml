@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">இந்த அறிக்கையை மூடி வழிகாட்டி, விளையாட்டு அல்லது Multiview-ஐப் பயன்படுத்தவும். ஃபிரேம் மற்றும் தடை அளவீடுகளைக் காண மீண்டும் திறக்கவும். செயலி பின்னணியில் இருக்கும்போது பிடிப்பு நிற்கும்.</string>
     <string name="iptv_settings_support_report_send">முழு அறிக்கையையும் அனுப்பவும்</string>
     <string name="iptv_settings_support_report_no_network">உங்கள் தொலைபேசியிலிருந்து அறிக்கையை அனுப்ப இந்த TV-ஐ Wi-Fi-உடன் இணைக்கவும்.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. உங்கள் தொலைபேசியை இந்த TV-இன் அதே Wi-Fi-இல் வைக்கவும்.\\n2. உங்கள் தொலைபேசி கேமராவால் இந்தக் குறியீட்டை ஸ்கேன் செய்யவும், அல்லது கீழே உள்ள முகவரியைத் தட்டச்சு செய்யவும்.\\n3. Copy short report-ஐத் தட்டவும் (அது ஒரு Discord செய்தியில் பொருந்தும்), பின்னர் அதை உங்கள் செய்தியில் ஒட்டவும்.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. உங்கள் தொலைபேசியை இந்த TV-இன் அதே Wi-Fi-இல் வைக்கவும்.\n2. உங்கள் தொலைபேசி கேமராவால் இந்தக் குறியீட்டை ஸ்கேன் செய்யவும், அல்லது கீழே உள்ள முகவரியைத் தட்டச்சு செய்யவும்.\n3. Copy short report-ஐத் தட்டவும் (அது ஒரு Discord செய்தியில் பொருந்தும்), பின்னர் அதை உங்கள் செய்தியில் ஒட்டவும்.</string>
     <string name="iptv_poster_diag_no_addons">ஆட்-ஆன்கள் எதுவும் நிறுவப்பட்டு இயக்கப்படவில்லை, எனவே தேட எதுவும் இல்லை.</string>
     <string name="iptv_poster_diag_no_searchable">உங்கள் %1$d ஆட்-ஆன்களில் எதற்கும் தேடக்கூடிய திரைப்படம் அல்லது தொடர் பட்டியல் இல்லை. போஸ்டர்கள் ஆட்-ஆன் தேடலிலிருந்து வரும் (Cinemeta, TMDB, AIOMetadata மற்றும் போன்றவை).</string>
     <string name="iptv_poster_diag_searching">%2$d பட்டியல்களில் \"%1$s\"-ஐத் தேடுகிறது (ஒவ்வொரு வகைக்கும் %3$d வரை காட்டுகிறது):</string>

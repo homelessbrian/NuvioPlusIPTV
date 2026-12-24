@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Názov nového priečinka</string>
     <string name="iptv_network_find_new_folder_in">Vytvorí sa vnútri %1$s.</string>
     <string name="iptv_network_find_create">Vytvoriť</string>
-    <string name="iptv_network_find_bad_folder_name">Zadajte názov priečinka bez znakov \\ / : * ? " &lt; &gt; alebo |</string>
+    <string name="iptv_network_find_bad_folder_name">Zadajte názov priečinka bez znakov \\ / : * ? \" &lt; &gt; alebo |</string>
     <string name="iptv_network_find_loading_folders">Načítavajú sa priečinky…</string>
     <string name="iptv_network_home_address">Domáca adresa</string>
     <string name="iptv_network_away_address">Adresa mimo domova (voliteľné)</string>

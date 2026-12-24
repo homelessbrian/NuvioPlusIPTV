@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Snimi seriju</string>
     <string name="livetv_backups_watching">Gledam</string>
     <string name="livetv_backups_now">Sada: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Prebaci na ovu kopiju</string>
     <string name="livetv_backups_this_show">Ova serija</string>
     <string name="livetv_backups_record_new_episodes">Snimaj samo nove epizode</string>

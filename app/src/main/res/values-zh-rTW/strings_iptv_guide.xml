@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">來自手機的標誌</string>
     <string name="iptv_guide_logo_libraries">標誌庫</string>
     <string name="iptv_guide_logo_phone_prompt">請貼上標誌的網址（以 .png、.jpg、.svg… 結尾的圖片連結），然後點按“傳送到電視”。</string>
-    <string name="iptv_guide_logo_phone_steps">1. 將手機連線到與本電視相同的 Wi-Fi。\\n2. 用手機相機掃描二維碼。\\n3. 貼上標誌的網址並點按“傳送到電視”。</string>
+    <string name="iptv_guide_logo_phone_steps">1. 將手機連線到與本電視相同的 Wi-Fi。\n2. 用手機相機掃描二維碼。\n3. 貼上標誌的網址並點按“傳送到電視”。</string>
     <string name="iptv_guide_logo_sources">標誌來源</string>
     <string name="iptv_guide_logo_sources_hint">“更換標誌”的查詢位置。請關閉你不想在清單中看到的來源。</string>
     <string name="iptv_guide_looking_in_libraries">正在標誌庫和 TMDB 中查詢…</string>

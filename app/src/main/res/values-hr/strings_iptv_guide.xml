@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Dodaj u grupe omiljenih\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Ukloni iz grupa omiljenih\"</string>
+    <string name="iptv_guide_add_favorite_group">"Dodaj u grupe omiljenih"</string>
+    <string name="iptv_guide_remove_favorite_group">"Ukloni iz grupa omiljenih"</string>
     <string name="iptv_guide_add_to_group_title">Dodaj „%1$s“ u…</string>
     <string name="iptv_guide_added_to_favorites">Dodano %1$d u Omiljeno</string>
     <string name="iptv_guide_all_guides">Svi vodiči</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Naziv kanala</string>
     <string name="iptv_guide_channel_name_or_id">Naziv ili ID kanala</string>
     <string name="iptv_guide_channel_name_or_number">Naziv ili broj kanala</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Očisti nedavno gledano</string>
     <string name="iptv_guide_copied_channels_one">Kopiran %1$d kanal u %2$s</string>
     <string name="iptv_guide_copied_channels_other">Kopirano %1$d kanala u %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logotip s telefona</string>
     <string name="iptv_guide_logo_libraries">Biblioteke logotipa</string>
     <string name="iptv_guide_logo_phone_prompt">Zalijepi web adresu logotipa (poveznicu na sliku koja završava s .png, .jpg, .svg…), zatim dodirni Pošalji na TV.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Stavi telefon na isti Wi-Fi kao ovaj TV.\\n2. Skeniraj kod kamerom telefona.\\n3. Zalijepi web adresu logotipa i dodirni Pošalji na TV.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Stavi telefon na isti Wi-Fi kao ovaj TV.\n2. Skeniraj kod kamerom telefona.\n3. Zalijepi web adresu logotipa i dodirni Pošalji na TV.</string>
     <string name="iptv_guide_logo_sources">Izvori logotipa</string>
     <string name="iptv_guide_logo_sources_hint">Gdje Promijeni logotip traži. Isključi one koje ne želiš na popisu.</string>
     <string name="iptv_guide_looking_in_libraries">Pretražujem knjižnice logotipa i TMDB…</string>

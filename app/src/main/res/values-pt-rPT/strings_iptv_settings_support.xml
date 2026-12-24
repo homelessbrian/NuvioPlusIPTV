@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Feche este relatório e use o Guia, o Desporto ou o Multiview. Reabra-o para ver as medições de fotogramas e paragens. A captura para enquanto a app está em segundo plano.</string>
     <string name="iptv_settings_support_report_send">Enviar o relatório inteiro</string>
     <string name="iptv_settings_support_report_no_network">Ligue esta TV ao Wi-Fi para enviar o relatório a partir do seu telemóvel.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Coloque o seu telemóvel na mesma rede Wi-Fi que esta TV.\\n2. Digitalize este código com a câmara do seu telemóvel, ou escreva o endereço abaixo.\\n3. Toque em Copy short report (cabe numa mensagem do Discord) e depois cole-o na sua mensagem.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Coloque o seu telemóvel na mesma rede Wi-Fi que esta TV.\n2. Digitalize este código com a câmara do seu telemóvel, ou escreva o endereço abaixo.\n3. Toque em Copy short report (cabe numa mensagem do Discord) e depois cole-o na sua mensagem.</string>
     <string name="iptv_poster_diag_no_addons">Não há complementos instalados e ativados, por isso não há nada para pesquisar.</string>
     <string name="iptv_poster_diag_no_searchable">Nenhum dos seus %1$d complementos tem um catálogo de filmes ou séries pesquisável. Os pósteres vêm da pesquisa de complementos (Cinemeta, TMDB, AIOMetadata e semelhantes).</string>
     <string name="iptv_poster_diag_searching">A pesquisar \"%1$s\" em %2$d catálogos (a mostrar até %3$d por tipo):</string>

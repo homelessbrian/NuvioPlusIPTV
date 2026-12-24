@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Live TV 設定に戻る</string>
     <string name="remote_guide_context">使用中</string>
     <string name="remote_screen_live_tv">Live TV を視聴中</string>
-    <string name="remote_screen_tv_guide">\"番組表\"</string>
+    <string name="remote_screen_tv_guide">"番組表"</string>
     <string name="remote_screen_sports">スポーツ</string>
     <string name="remote_screen_multiview">マルチビュー</string>
     <string name="remote_screen_movie">映画を視聴中</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">下矢印</string>
     <string name="remote_button_left">左矢印</string>
     <string name="remote_button_right">右矢印</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">戻る</string>
     <string name="remote_button_menu">メニュー</string>
     <string name="remote_button_info">情報</string>
-    <string name="remote_button_guide">\"番組表\"</string>
+    <string name="remote_button_guide">"番組表"</string>
     <string name="remote_button_play_pause">再生 / 一時停止</string>
     <string name="remote_button_play">再生</string>
     <string name="remote_button_pause">一時停止</string>

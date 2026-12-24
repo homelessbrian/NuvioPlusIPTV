@@ -50,8 +50,8 @@
     <string name="iptv_drive_folder_access_message_legacy">Bir sürücüdeki herhangi bir klasöre kaydetmek için Android\'in bu uygulama için Depolama izninin açık olması gerekir. Sonraki ekranda İzinler\'i aç ve Nuvio + IPTV için Depolama\'yı aç, sonra Geri\'ye bas. Uygulama bunu yalnızca seçtiğin klasörler için kullanır.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Bu cihazda Depolama izni için ayarlar ekranı yok, bu yüzden burada bir sürücüdeki klasör seçilemez.</string>
     <string name="iptv_place_network_use">Ağ Klasörünü Kullan</string>
-    <string name="iptv_place_network_use_note">\"Yeni kayıtlar şuraya gider: %1$s\"</string>
-    <string name="iptv_place_network_change">\"Ağ klasörünü değiştir…\"</string>
+    <string name="iptv_place_network_use_note">"Yeni kayıtlar şuraya gider: %1$s"</string>
+    <string name="iptv_place_network_change">"Ağ klasörünü değiştir…"</string>
     <string name="iptv_place_network_change_note">Farklı bir bilgisayar, NAS veya paylaşılan klasör seç</string>
     <string name="iptv_place_network_remove">Ağ Klasörünü Kaldır</string>
     <string name="iptv_place_network_remove_note">Kurulmadan önceki haline dön</string>

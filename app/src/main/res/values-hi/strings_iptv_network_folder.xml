@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">नए फ़ोल्डर का नाम</string>
     <string name="iptv_network_find_new_folder_in">यह %1$s के अंदर बनाया जाता है।</string>
     <string name="iptv_network_find_create">बनाएँ</string>
-    <string name="iptv_network_find_bad_folder_name">फ़ोल्डर का नाम बिना \\ / : * ? " &lt; &gt; या |</string>
+    <string name="iptv_network_find_bad_folder_name">फ़ोल्डर का नाम बिना \\ / : * ? \" &lt; &gt; या |</string>
     <string name="iptv_network_find_loading_folders">फ़ोल्डर लोड हो रहे हैं…</string>
     <string name="iptv_network_home_address">होम पता</string>
     <string name="iptv_network_away_address">दूर का पता (वैकल्पिक)</string>
