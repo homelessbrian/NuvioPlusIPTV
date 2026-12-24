@@ -123,6 +123,36 @@ class GuideRefreshRepositoryTest {
     }
 
     private fun matchingPasses() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
+    /** Both playlists name the same guide link as their own; the second one has a guide time shift. */
+    private fun shareTheGuide(shiftMinutes: Int) {
+        val link = server.url("/guide.xml")
+        for ((path, first) in listOf("/one.m3u" to 0, "/two.m3u" to 20)) {
+            bodies[path] = { playlist(first).replaceFirst("#EXTM3U", "#EXTM3U url-tvg=\"$link\"") }
+        }
+        guides = emptyList()
+        sources = sources.map { it.copy(useEmbeddedEpg = true, guideShiftMinutes = if (it.id == "two") shiftMinutes else 0) }
+    }
+
+    @Test fun playlistsSharingABuiltInGuideEachKeepTheirOwnTimeShift() = runBlocking {
+        shareTheGuide(shiftMinutes = 60)
+        update(GuideRefreshRequest(forceEpg = true))
+        fun starts() = repository.channels.value.groupBy({ it.sourceId }) { database.channelRange(it.key, 0, Long.MAX_VALUE).single().startMs / 1000 }
+            .mapValues { it.value.toSet() }
+        val start = (fixtureNow - 60_000) / 1000
+        assertEquals(mapOf("one" to setOf(start), "two" to setOf(start + 3_600)), starts())
+        shareTheGuide(shiftMinutes = 120)
+        update(GuideRefreshRequest(download = false, rebuildChannels = true, quiet = true))
+        assertEquals(mapOf("one" to setOf(start), "two" to setOf(start + 7_200)), starts())
+    }
+
+    @Test fun updatingTheSecondPlaylistOfASharedGuideDownloadsTheGuideToo() = runBlocking {
+        shareTheGuide(shiftMinutes = 0)
+        update(GuideRefreshRequest(forceEpg = true))
+        val before = guideDownloads
+        update(GuideRefreshRequest(forceIds = setOf("two")))
+        assertEquals(before + 1, guideDownloads)
+    }
+
     private fun playlist(offset: Int) = buildString {
         append("#EXTM3U\n")
         repeat(20) { val id = offset + it
