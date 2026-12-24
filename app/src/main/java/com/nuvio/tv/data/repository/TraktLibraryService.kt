@@ -387,7 +387,15 @@ class TraktLibraryService @Inject constructor(
     }
 
     private suspend fun loadProfile(profileId: Int) = loadMutex.withLock {
-        if (loadedProfileId == profileId) return@withLock
+        if (loadedProfileId == profileId || profileId != profileManager.activeProfileId.value) return@withLock
+        // Still holding another profile's library (asked for before the switch was handled).
+        if (loadedProfileId != null) {
+            profileGeneration += 1L
+            loadedProfileId = null
+            storedContent = null
+            snapshotState.value = Snapshot()
+            lastRefreshMs = 0L
+        }
         val generation = profileGeneration
         val restored = try {
             storage.load(profileId)

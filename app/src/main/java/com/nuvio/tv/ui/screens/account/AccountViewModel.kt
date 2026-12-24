@@ -687,10 +687,11 @@ class AccountViewModel @Inject constructor(
             providerCredentialSyncService.syncFromRemote(profileId).getOrElse { throw it }
 
             addonRepository.isSyncingFromRemote = true
-            val remoteAddonUrls = addonSyncService.getRemoteAddonUrls().getOrElse { throw it }
+            val remote = addonSyncService.getRemoteAddonUrls().getOrElse { throw it }
             addonRepository.reconcileWithRemoteAddonUrls(
-                remoteUrls = remoteAddonUrls,
-                removeMissingLocal = true
+                remoteUrls = remote.urls,
+                removeMissingLocal = true,
+                target = remote.target
             )
             addonRepository.isSyncingFromRemote = false
 

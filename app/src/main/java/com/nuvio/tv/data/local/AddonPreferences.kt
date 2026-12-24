@@ -17,6 +17,12 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * The add-on list one sync works on, fixed when it starts so that switching profiles part way
+ * can't move it to another. [shared]: a profile using the primary's add-ons, which doesn't write them.
+ */
+data class AddonSyncTarget(val profileId: Int, val shared: Boolean)
+
 @Singleton
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddonPreferences @Inject constructor(
@@ -34,6 +40,11 @@ class AddonPreferences @Inject constructor(
 
     private fun store(profileId: Int = effectiveProfileId()) =
         factory.get(profileId, FEATURE)
+
+    fun syncTarget(): AddonSyncTarget {
+        val active = profileManager.activeProfile
+        return AddonSyncTarget(effectiveProfileId(), active != null && !active.isPrimary && active.usesPrimaryAddons)
+    }
 
     private val effectiveProfileIdFlow: Flow<Int> = combine(
         profileManager.activeProfileId,
@@ -63,25 +74,15 @@ class AddonPreferences @Inject constructor(
         return cleanPath + query
     }
 
-    val installedAddonUrls: Flow<List<String>> = effectiveProfileIdFlow.flatMapLatest { pid ->
-        factory.get(pid, FEATURE).data.map { preferences ->
-            val json = preferences[orderedUrlsKey]
-            if (json != null) {
-                parseUrlList(json)
-            } else {
-                val legacySet = preferences[legacyUrlsKey] ?: getDefaultAddons()
-                legacySet.toList()
-            }
-        }
-    }
+    val installedAddonUrls: Flow<List<String>> = effectiveProfileIdFlow.flatMapLatest { installedAddonUrls(it) }
 
-    val addonEnabledStates: Flow<Map<String, Boolean>> = effectiveProfileIdFlow.flatMapLatest { pid ->
-        factory.get(pid, FEATURE).data.map { preferences ->
-            preferences[addonEnabledStatesKey]
-                ?.let(::parseEnabledStateMap)
-                .orEmpty()
-        }
-    }
+    fun installedAddonUrls(profileId: Int): Flow<List<String>> =
+        factory.get(profileId, FEATURE).data.map(::getCurrentList)
+
+    val addonEnabledStates: Flow<Map<String, Boolean>> = effectiveProfileIdFlow.flatMapLatest { addonEnabledStates(it) }
+
+    fun addonEnabledStates(profileId: Int): Flow<Map<String, Boolean>> =
+        factory.get(profileId, FEATURE).data.map(::getCurrentEnabledStates)
 
     suspend fun ensureMigrated() {
         val ds = store()
@@ -136,11 +137,10 @@ class AddonPreferences @Inject constructor(
         return changed
     }
 
-    suspend fun setAddonOrder(urls: List<String>): Boolean {
-            val active = profileManager.activeProfile
-            if (active != null && !active.isPrimary && active.usesPrimaryAddons) return false
+    suspend fun setAddonOrder(urls: List<String>, target: AddonSyncTarget = syncTarget()): Boolean {
+        if (target.shared) return false
         var changed = false
-        store().edit { preferences ->
+        store(target.profileId).edit { preferences ->
             val orderedUrls = urls.map(::canonicalizeUrl)
             val currentUrls = getCurrentList(preferences).map(::canonicalizeUrl)
             if (orderedUrls == currentUrls) return@edit
@@ -169,10 +169,9 @@ class AddonPreferences @Inject constructor(
         return changed
     }
 
-    suspend fun setAddonEnabledStates(states: Map<String, Boolean>) {
-        val active = profileManager.activeProfile
-        if (active != null && !active.isPrimary && active.usesPrimaryAddons) return
-        store().edit { preferences ->
+    suspend fun setAddonEnabledStates(states: Map<String, Boolean>, target: AddonSyncTarget = syncTarget()) {
+        if (target.shared) return
+        store(target.profileId).edit { preferences ->
             preferences[addonEnabledStatesKey] = gson.toJson(
                 states.mapKeys { (url, _) -> canonicalizeUrl(url) }
             )
@@ -198,15 +197,16 @@ class AddonPreferences @Inject constructor(
         }
     }
 
-    val userSetNames: Flow<Map<String, String>> = effectiveProfileIdFlow.flatMapLatest { pid ->
-        factory.get(pid, FEATURE).data.map { preferences ->
+    val userSetNames: Flow<Map<String, String>> = effectiveProfileIdFlow.flatMapLatest { userSetNames(it) }
+
+    fun userSetNames(profileId: Int): Flow<Map<String, String>> =
+        factory.get(profileId, FEATURE).data.map { preferences ->
             val json = preferences[userSetNamesKey]
             if (json != null) parseNameMap(json) else emptyMap()
         }
-    }
 
-    suspend fun setUserSetNames(names: Map<String, String>) {
-        store().edit { preferences ->
+    suspend fun setUserSetNames(names: Map<String, String>, target: AddonSyncTarget = syncTarget()) {
+        store(target.profileId).edit { preferences ->
             preferences[userSetNamesKey] = gson.toJson(
                 names.mapKeys { (url, _) -> canonicalizeUrl(url) }
             )

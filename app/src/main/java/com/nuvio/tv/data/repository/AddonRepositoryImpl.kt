@@ -7,6 +7,7 @@ import com.google.gson.reflect.TypeToken
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.network.safeApiCall
 import com.nuvio.tv.data.local.AddonPreferences
+import com.nuvio.tv.data.local.AddonSyncTarget
 import com.nuvio.tv.data.mapper.toDomain
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.domain.model.Addon
@@ -389,7 +390,8 @@ class AddonRepositoryImpl(
 
     suspend fun reconcileWithRemoteAddonUrls(
         remoteUrls: List<String>,
-        removeMissingLocal: Boolean = true
+        removeMissingLocal: Boolean = true,
+        target: AddonSyncTarget = preferences.syncTarget()
     ) {
         val normalizedRemote = remoteUrls
             .map { canonicalizeUrl(it) }
@@ -397,7 +399,7 @@ class AddonRepositoryImpl(
             .distinctBy { normalizeUrl(it) }
         val remoteSet = normalizedRemote.map { normalizeUrl(it) }.toSet()
 
-        val initialLocalUrls = preferences.installedAddonUrls.first()
+        val initialLocalUrls = preferences.installedAddonUrls(target.profileId).first()
         val initialLocalSet = initialLocalUrls.map { normalizeUrl(it) }.toSet()
         val shouldRemoveMissingLocal = if (removeMissingLocal && normalizedRemote.isEmpty() && initialLocalUrls.isNotEmpty()) {
             Log.w(
@@ -442,7 +444,7 @@ class AddonRepositoryImpl(
 
         val currentCanonical = initialLocalUrls.map { canonicalizeUrl(it) }
         if (finalList != currentCanonical) {
-            preferences.setAddonOrder(finalList)
+            preferences.setAddonOrder(finalList, target)
         }
     }
 

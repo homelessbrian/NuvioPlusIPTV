@@ -290,14 +290,14 @@ class TraktAuthService @Inject constructor(
                 val code = response.code()
                 if (code == 400 || code == 401 || code == 403) {
                     Log.w("TraktAuthService", "Token refresh rejected with HTTP $code; clearing credentials")
-                    invalidateCredentials(code)
+                    invalidateCredentials(code, state.profileId)
                 } else {
                     Log.w("TraktAuthService", "Token refresh failed with HTTP $code; keeping credentials")
                 }
                 return@withLock false
             }
 
-            traktAuthDataStore.saveToken(tokenBody)
+            traktAuthDataStore.saveToken(tokenBody, state.profileId)
             authSessionNoticeDataStore.markTraktAuthenticated()
             resetCircuit()
             trace("refreshTokenIfNeeded: success")
@@ -535,9 +535,9 @@ class TraktAuthService @Inject constructor(
         }
     }
 
-    private suspend fun invalidateCredentials(statusCode: Int) {
+    private suspend fun invalidateCredentials(statusCode: Int, profileId: Int?) {
         authSessionNoticeDataStore.markTraktReconnectRequired()
-        traktAuthDataStore.clearAuth()
+        traktAuthDataStore.clearAuth(profileId)
         tripCircuit("Token refresh returned $statusCode")
     }
 }
