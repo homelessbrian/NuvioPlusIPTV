@@ -644,11 +644,14 @@ internal fun MuiGuide(
     val groupListState = rememberLazyListState()
     val collapsed by vm.collapsedPlaylists.collectAsState()
     val playlistNames by vm.playlistNames.collectAsState()
-    val groupRows by remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
+    val lazyGroupRows = remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
         lazy(LazyThreadSafetyMode.NONE) {
             muiGroupEntries(groups, settings.groupPlaylistHeadings, collapsed, playlistNames)
         }
     }
+    val groupRows by lazyGroupRows
+    // Opening the list can unfold a playlist first: look the group up in the rows as they are by then.
+    val latestGroupRows by androidx.compose.runtime.rememberUpdatedState(lazyGroupRows)
     fun openGroups() {
         // Already showing (the highlight was taken away by a menu or panel): just bring the highlight back into it.
         if (!groupsOpen) {
@@ -660,7 +663,7 @@ internal fun MuiGuide(
         scope.launch {
             repeat(2) { withFrameNanos { } }
             // Search sits above the group list. While filtering, no list row owns groupReq.
-            val selectedIndex = muiSelectedIndex(groupRows, groupId, groups)
+            val selectedIndex = muiSelectedIndex(latestGroupRows.value, groupId, groups)
             val target = if (selectedIndex < 0) groupSearchReq else groupReq
             val at = selectedIndex.coerceAtLeast(0)
             if (groupListState.layoutInfo.visibleItemsInfo.none { it.index == at }) runCatching { groupListState.scrollToItem((at - 3).coerceAtLeast(0)) }
