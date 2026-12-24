@@ -183,6 +183,29 @@ class GuideRefreshRepositoryTest {
         assertEquals(1, matchingPasses())
         assertTrue(LiveTvLoadReport.lines.value.any { "0 of 1 guide files used as stored, 1 read" in it })
     }
+    @Test fun aSmallerGuideAtANewLinkIsUsedStraightAway() = runBlocking {
+        for ((path, first) in listOf("/one.m3u" to 0, "/two.m3u" to 30)) bodies[path] = {
+            "#EXTM3U\n" + (first until first + 30).joinToString("") {
+                "#EXTINF:-1 tvg-id=\"c$it\" group-title=\"Fixture\",Channel $it\nhttp://stream.example.invalid/channel-$it.ts\n"
+            }
+        }
+        fun serve(path: String, withShows: Int, name: String) {
+            bodies[path] = {
+                "<tv>" + named(0..59) + (0 until withShows).joinToString("") { show(it, fixtureNow - 60_000, fixtureNow + 3_600_000, name) } + "</tv>"
+            }
+        }
+        serve("/guide.xml", 60, "Old link")
+        serve("/small.xml", 5, "New link")
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(60, database.nowNext(fixtureNow).size)
+        coEvery { prefs.updateEpgSources(any()) } answers {
+            guides = firstArg<(List<EpgSource>) -> List<EpgSource>>()(guides)
+        }
+        repository.updateEpg(guides.single().copy(url = server.url("/small.xml").toString()))
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(setOf("New link"), database.nowNext(fixtureNow).values.map { it.first().title }.toSet())
+    }
+
     @Test fun aGuideFileStillBeingFilledInDoesNotReplaceTheStoredListings() = runBlocking {
         for ((path, first) in listOf("/one.m3u" to 0, "/two.m3u" to 30)) bodies[path] = {
             "#EXTM3U\n" + (first until first + 30).joinToString("") {

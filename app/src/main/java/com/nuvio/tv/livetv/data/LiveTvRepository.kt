@@ -530,6 +530,9 @@ class LiveTvRepository @Inject constructor(
     }
 
     suspend fun updateEpg(source: EpgSource) {
+        // Another guide at the new link: a smaller one isn't a copy still being filled in, so its first download is used.
+        val before = prefs.currentEpgSources().firstOrNull { it.id == source.id }
+        if (before != null && guideKey(before.url) != guideKey(source.url)) writeGuideShrunk(source.id, "", GUIDE_COLLAPSE_ACCEPT_AFTER - 1)
         prefs.updateEpgSources { list ->
             list.map { old ->
                 if (old.id != source.id) old
