@@ -120,7 +120,7 @@ class LiveTvRepository @Inject constructor(
     private val baseDir = File(context.filesDir, "livetv")
     private val playlistDir = File(baseDir, "playlists")
     private val epgDir = File(baseDir, "epg")
-    /** Where the next guide file's early read waits to be stored (see [GuideAhead]). */
+    /** Where earlier versions kept the next guide file's early read: emptied if one left anything. */
     private val aheadDir = File(context.cacheDir, "guide-ahead")
 
     private val _channels = MutableStateFlow<List<LiveChannel>>(emptyList())
@@ -3965,9 +3965,9 @@ class LiveTvRepository @Inject constructor(
             }
             setStatus(loading = true, message = readingGuideMessage(target.name, order + 1, targets.size))
             val readStart = System.currentTimeMillis()
-            // Waited for before the writer opens its transaction, so nothing else waits on it.
-            val early = ahead?.takeIf { it.await() }
-            if (ahead != null && early == null) LIVE_REPORT.add("Guide \"${target.name}\": reading ahead didn't finish (${ahead.failure ?: "file gone"})")
+            // Already being read while the guide before it was stored (see [GuideAhead]).
+            val early = ahead?.takeIf { it.attach() }
+            if (ahead != null && early == null) LIVE_REPORT.add("Guide \"${target.name}\": reading ahead didn't finish (${ahead.failure ?: "stopped"})")
             if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) {
                 LIVE_REPORT.add("Guide \"${target.name}\": starting XMLTV staging")
             }
@@ -4015,7 +4015,7 @@ class LiveTvRepository @Inject constructor(
                         if (xmlChannels.isEmpty()) null
                         else (idHits.keys + nameHits.keys + pinnedIds).also { selected = it; listed = xmlChannels.size }
                     }
-                    // Already read while the guide before it was stored: the same calls, from that.
+                    // Its reading started while the guide before it was stored: the same calls, from that.
                     early?.replay(keepUnlisted, store, selectLater, selectChannels)
                         ?: openMaybeGzip(file, showProgress(target, order, file)).use { input ->
                             XmltvParser.parse(
@@ -4177,9 +4177,10 @@ class LiveTvRepository @Inject constructor(
         }
         /**
          * Starts reading [target]'s file while the guide before it is stored, when there's room
-         * for that here and on disk. It keeps more channels than the matching may want.
+         * for that. It keeps more channels than the matching may want. [after] is the early read
+         * of the guide before it, which goes first.
          */
-        fun startAhead(target: EpgTarget): GuideAhead? = runCatching {
+        fun startAhead(target: EpgTarget, after: GuideAhead?): GuideAhead? = runCatching {
             val file = epgFile(target.fileId)
             if (!needsRead(target)) return null
             fun skip(why: String): GuideAhead? {
@@ -4187,15 +4188,13 @@ class LiveTvRepository @Inject constructor(
                 return null
             }
             if (!roomForSecondTask()) return skip(if (somethingPlaying()) "something is playing" else "not enough free memory")
-            aheadDir.mkdirs()
-            if (aheadDir.usableSpace < AHEAD_FREE_BYTES + file.length() * 10) return skip("too little storage")
             val pinned = overrides.values.filter { it.sourceId == target.fileId }.mapTo(HashSet()) { it.xmltvId }
             // Its own matchers: the ones above are in use on the reading thread.
             val matchers = GuideNameMatchers()
             fun wants(id: String): Boolean =
                 byTvgId.containsKey(id.lowercase()) || byName.containsKey(normalize(id, matchers)) || byName.containsKey(idName(id, matchers)) || id in pinned
             GuideAhead.start(
-                File(aheadDir, "next-${target.fileId.hashCode()}"), { openMaybeGzip(file) },
+                { openMaybeGzip(file) },
                 windowStart - target.shiftMs, windowEnd - target.shiftMs,
                 keepChannel = { c -> wants(c.id) || c.displayNames.any { byName.containsKey(normalize(it, matchers)) } },
                 keepUnlisted = { id -> wants(id) },
@@ -4203,6 +4202,7 @@ class LiveTvRepository @Inject constructor(
                     val rt = Runtime.getRuntime()
                     !somethingPlaying() && rt.totalMemory() - rt.freeMemory() < rt.maxMemory() * 0.85
                 },
+                after = after,
             )
         }.onFailure {
             LIVE_REPORT.add("Guide \"${target.name}\": not read ahead: couldn't start (${it.javaClass.simpleName})")
@@ -4215,10 +4215,10 @@ class LiveTvRepository @Inject constructor(
             for ((order, target) in targets.withIndex()) {
                 if (automatic) BackgroundWork.awaitRemoteIdle(manualQueued)
                 val mine = early[target.fileId]
-                // One guide is read ahead at a time: this one's is finished before the next starts.
-                mine?.await()
+                // One guide file is read at a time: the next one's reading starts when this one's
+                // file has been read to its end, which is some way before it is all stored.
                 targets.getOrNull(order + 1)?.let { next ->
-                    if (mine != null || needsRead(target)) startAhead(next)?.let { early[next.fileId] = it }
+                    if (mine != null || needsRead(target)) startAhead(next, after = mine)?.let { early[next.fileId] = it }
                 }
                 val read = readGuide(order, target, force = forceRead, ahead = mine)
                 early.remove(target.fileId)?.discard()
@@ -5945,8 +5945,6 @@ class LiveTvRepository @Inject constructor(
         private const val MAX_CONNECTION_USAGE_BYTES = 64L * 1024
         private const val TAG = "LiveTvRepository"
         /** A stored guide smaller than this isn't checked for a collapse (small guides change a lot). */
-        /** Free disk wanted, beyond the guide file's own need, before reading it ahead. */
-        private const val AHEAD_FREE_BYTES = 512L * 1024 * 1024
         private const val MIN_GUIDE_FOR_COLLAPSE_CHECK = 50
         /** A guide download that keeps losing most channels is taken on this many downloads in a row. */
         private const val GUIDE_COLLAPSE_ACCEPT_AFTER = 3
