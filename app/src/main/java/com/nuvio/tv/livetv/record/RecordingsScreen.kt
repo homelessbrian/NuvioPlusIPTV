@@ -139,6 +139,10 @@ class RecordingsViewModel @Inject constructor(
 ) : ViewModel() {
     val recordings = recorder.openRecordings
     internal val optimization = recorder.optimization
+    /** How many recordings the parental lock is holding back. */
+    val lockedCount: kotlinx.coroutines.flow.StateFlow<Int> =
+        kotlinx.coroutines.flow.combine(recorder.recordings, recorder.openRecordings) { all, open -> (all.size - open.size).coerceAtLeast(0) }
+            .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), 0)
     /** How far a move between drives has got (null when nothing is moving). */
     val move = recorder.move
 
@@ -636,6 +640,8 @@ fun RecordingsScreen(
     viewModel: RecordingsViewModel = hiltViewModel()
 ) {
     val recordings by viewModel.recordings.collectAsStateWithLifecycle()
+    val lockedCount by viewModel.lockedCount.collectAsStateWithLifecycle()
+    var askPin by remember { mutableStateOf(false) }
     val schedules by viewModel.schedules.collectAsStateWithLifecycle()
     val seriesRules by viewModel.series.collectAsStateWithLifecycle()
     val keywordRuleIds = remember(seriesRules) { seriesRules.filter { it.matchKeyword }.map { it.id }.toSet() }
@@ -842,6 +848,17 @@ fun RecordingsScreen(
                 )
             }
             Spacer(Modifier.height(if (modern) 18.dp else 20.dp))
+            if (lockedCount > 0 && com.nuvio.tv.livetv.parental.ParentalControls.enabled(liveSettings)) {
+                PillButton(
+                    androidx.compose.ui.res.stringResource(R.string.iptv_guide_locked) + " ($lockedCount) · " +
+                        androidx.compose.ui.res.stringResource(R.string.profile_pin_unlock_action),
+                    primary = false,
+                    onFocus = {},
+                    onClick = { askPin = true },
+                    onMenu = { askPin = true }
+                )
+                Spacer(Modifier.height(16.dp))
+            }
             if (recordings.isEmpty() && schedules.isEmpty() && seriesRules.isEmpty() && repeatRules.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1443,6 +1460,19 @@ fun RecordingsScreen(
                 recContext.getString(R.string.iptv_rec_delete_all) to { confirmDeleteShow = null; show.episodes.forEach { viewModel.delete(it) } }
             ),
             onDismiss = { confirmDeleteShow = null }
+        )
+    }
+    if (askPin) {
+        var wrongPins by remember { mutableStateOf(0) }
+        val pageName = androidx.compose.ui.res.stringResource(R.string.home_rows_recordings_title)
+        com.nuvio.tv.livetv.mui.MuiPinDialog(
+            title = androidx.compose.ui.res.stringResource(R.string.iptv_guide_pin_locked_title, pageName),
+            confirmLabel = androidx.compose.ui.res.stringResource(R.string.profile_pin_unlock_action),
+            wrongCount = wrongPins,
+            onDone = { pin ->
+                if (com.nuvio.tv.livetv.parental.ParentalControls.unlockRecordings(pin, liveSettings)) askPin = false else wrongPins++
+            },
+            onClose = { askPin = false },
         )
     }
     if (pickingChannel) ManualRecordingChannelPicker(

@@ -5,32 +5,30 @@ import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.parental.ParentalControls
 
 /**
- * The recordings that can be listed and played now: a locked group's channel keeps its recordings
- * out until the PIN is entered, as in the guide. A recording whose playlist has no channels read
- * yet waits for them. [playlistIds] are the saved playlists (null: not read yet).
+ * The recordings that can be listed and played now. With a PIN set, a locked group's recordings
+ * stay out until it is entered. The group is the channel's own; once the channel is gone, the one
+ * saved with the recording; with neither, the recording waits for the PIN.
+ * [unlocked]: the PIN was entered for recordings.
  */
 internal fun openRecordings(
     recordings: List<LiveTvRecording>,
     channels: List<LiveChannel>,
-    playlistIds: Set<String>?,
     settings: LiveTvSettings,
-    lockedGroups: Set<String>
+    lockedGroups: Set<String>,
+    unlocked: Boolean
 ): List<LiveTvRecording> {
-    if (!ParentalControls.enabled(settings) || recordings.isEmpty()) return recordings
-    val keys = recordings.mapTo(HashSet()) { it.channelKey }
-    val byKey = HashMap<String, LiveChannel>()
-    val readPlaylists = HashSet<String>()
-    for (channel in channels) {
-        readPlaylists += channel.sourceId
-        if (channel.key in keys) byKey[channel.key] = channel
-    }
+    if (unlocked || !ParentalControls.enabled(settings) || recordings.isEmpty()) return recordings
+    val byKey = channelsOf(recordings, channels)
     return recordings.filter { recording ->
         val channel = byKey[recording.channelKey]
-        if (channel != null) {
-            !ParentalControls.isLocked(channel.groupId, channel.group, settings, lockedGroups)
-        } else {
-            val playlist = recording.channelKey.substringBefore('|')
-            playlist in readPlaylists || (playlistIds != null && playlist !in playlistIds)
-        }
+        val groupId = channel?.groupId ?: recording.groupId
+        val group = channel?.group ?: recording.group
+        groupId != null && group != null && !ParentalControls.isLocked(groupId, group, settings, lockedGroups)
     }
+}
+
+/** The channels these recordings were made from that are still there, by key. */
+internal fun channelsOf(recordings: List<LiveTvRecording>, channels: List<LiveChannel>): Map<String, LiveChannel> {
+    val keys = recordings.mapTo(HashSet()) { it.channelKey }
+    return channels.asSequence().filter { it.key in keys }.associateBy { it.key }
 }

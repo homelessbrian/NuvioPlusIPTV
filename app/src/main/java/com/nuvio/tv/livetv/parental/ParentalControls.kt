@@ -79,6 +79,17 @@ object ParentalControls {
         return true
     }
 
+    // Recordings held back by the lock, all shown once the PIN is entered on the Recordings page.
+    private val _recordingsUnlocked = MutableStateFlow(false)
+    val recordingsUnlocked: StateFlow<Boolean> = _recordingsUnlocked.asStateFlow()
+
+    /** True (and recordings stay open) if [pin] is right. */
+    fun unlockRecordings(pin: String, s: LiveTvSettings): Boolean {
+        if (!checkPin(pin, s)) return false
+        _recordingsUnlocked.value = true
+        return true
+    }
+
     // Playlist logins (server, username, password, playlist and guide links, backups) behind the
     // PIN. Off unless the user turns it on; once the PIN is entered they stay open until the app
     // is closed, like locked groups.

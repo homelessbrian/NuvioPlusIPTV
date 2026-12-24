@@ -103,16 +103,31 @@ class LiveTvRecorder @Inject constructor(
         combine(
             _recordings,
             repository.get().channels,
-            prefs.playlists.map { list -> list.mapTo(HashSet()) { it.id } as Set<String> },
             prefs.settings,
-            combine(prefs.userState.map { it.lockedGroups }.distinctUntilChanged(), ParentalControls.unlocked) { locked, _ -> locked }
-        ) { list, channels, playlists, liveSettings, locked ->
-            openRecordings(list, channels, playlists, liveSettings, locked)
+            prefs.userState.map { it.lockedGroups }.distinctUntilChanged(),
+            combine(ParentalControls.unlocked, ParentalControls.recordingsUnlocked) { _, all -> all }
+        ) { list, channels, liveSettings, locked, all ->
+            openRecordings(list, channels, liveSettings, locked, all)
         }.stateIn(scope, SharingStarted.Eagerly, emptyList())
     }
 
     // Worked out from the start, so it is ready by the time a list or a player asks for it.
     init { scope.launch { runCatching { openRecordings } } }
+
+    /** Saves each recording's channel group while the channel is there to ask. */
+    @Synchronized
+    private fun rememberGroups(channels: List<LiveChannel>) {
+        // A recording under way gets it when it ends; its own job is writing until then.
+        val missing = _recordings.value.filter { it.groupId == null && !it.fromOtherTv && !it.isRecording }
+        if (missing.isEmpty() || channels.isEmpty() || _move.value != null) return
+        val byKey = channelsOf(missing, channels)
+        for (rec in missing) {
+            val channel = byKey[rec.channelKey] ?: continue
+            if (!File(rec.dir, "info.json").isFile || recordingFiles.isBusy(File(rec.dir))) continue
+            val known = rec.copy(groupId = channel.groupId, group = channel.group)
+            if (save(known)) update(known)
+        }
+    }
 
     /** The Recordings settings (where to save, what to do when space runs low), kept up to date. */
     @Volatile private var settings = com.nuvio.tv.livetv.model.LiveTvSettings()
@@ -150,6 +165,11 @@ class LiveTvRecorder @Inject constructor(
         NetworkFolderStore.init(context)
         // The network folder follows Live TV sync (set up once, every TV and phone gets it).
         NetworkFolderStore.bindSync(context, prefs, scope)
+        scope.launch {
+            runCatching {
+                combine(_recordings, repository.get().channels) { _, channels -> channels }.collect { rememberGroups(it) }
+            }
+        }
         scope.launch {
             settings = runCatching { prefs.currentSettings() }.getOrDefault(settings)
             load()
