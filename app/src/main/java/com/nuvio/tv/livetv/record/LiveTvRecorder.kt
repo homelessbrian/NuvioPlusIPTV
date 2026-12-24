@@ -7,6 +7,7 @@ import com.nuvio.tv.livetv.data.BackgroundWork
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
+import com.nuvio.tv.livetv.model.redactReportText
 import com.nuvio.tv.livetv.stalker.StalkerPlayback
 import com.nuvio.tv.livetv.stalker.StalkerMediaPolicy
 import com.nuvio.tv.livetv.stalker.StalkerMimeProbe
@@ -15,6 +16,7 @@ import com.nuvio.tv.livetv.stalker.StalkerGateway
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.player.TsSegmenter
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -95,6 +97,11 @@ class LiveTvRecorder @Inject constructor(
     /** The Recordings settings (where to save, what to do when space runs low), kept up to date. */
     @Volatile private var settings = com.nuvio.tv.livetv.model.LiveTvSettings()
 
+    private val settingsRead = CompletableDeferred<Unit>()
+
+    /** Returns once the saved settings (where to record) have been read. */
+    suspend fun awaitSettings() = settingsRead.await()
+
     private val _move = MutableStateFlow<MoveProgress?>(null)
     val move: StateFlow<MoveProgress?> = _move.asStateFlow()
 
@@ -130,6 +137,7 @@ class LiveTvRecorder @Inject constructor(
         NetworkFolderStore.bindSync(context, prefs, scope)
         scope.launch {
             settings = runCatching { prefs.currentSettings() }.getOrDefault(settings)
+            settingsRead.complete(Unit)
             load()
             optimizationWorker.changed()
             clearOld()
@@ -1021,7 +1029,7 @@ class LiveTvRecorder @Inject constructor(
                                 break
                             }
                         }
-                        problem = dropped(if (resolveStream != null) context.getString(R.string.iptv_rec_problem_stalker_dropped) else context.getString(R.string.iptv_rec_problem_connection_dropped, e.message ?: e.javaClass.simpleName)) + context.getString(R.string.iptv_rec_problem_reconnected)
+                        problem = dropped(if (resolveStream != null) context.getString(R.string.iptv_rec_problem_stalker_dropped) else context.getString(R.string.iptv_rec_problem_connection_dropped, redactReportText(e.message ?: e.javaClass.simpleName))) + context.getString(R.string.iptv_rec_problem_reconnected)
                         // A plain connection drop with no link to refresh from is offline; a
                         // Stalker drop is re-resolved, so it carries no code (it may come back).
                         problemCode = if (resolveStream != null) null else RecordingProblemCode.OFFLINE
@@ -1039,7 +1047,7 @@ class LiveTvRecorder @Inject constructor(
         } catch (e: kotlinx.coroutines.CancellationException) {
             // Stopped by hand: finish below.
         } catch (e: Exception) {
-            problem = if (resolveStream != null) StalkerGateway.failureMessage(e) else e.message ?: e.javaClass.simpleName
+            problem = if (resolveStream != null) StalkerGateway.failureMessage(e) else redactReportText(e.message ?: e.javaClass.simpleName)
             // Classify the raw failure, not the wording above: the Stalker sentence and the
             // exception text are both English at this point, and the code is what the
             // scheduler matches on from now on.
@@ -1180,7 +1188,24 @@ class LiveTvRecorder @Inject constructor(
             com.nuvio.tv.livetv.player.LiveHttp.open(address, requestHeaders, 30_000, policy)
         }
         val hls = com.nuvio.tv.livetv.player.HlsPieces
-        val (firstText, firstUrl) = com.nuvio.tv.livetv.player.LiveHttp.fetch(url, headers, policy)
+        // A live channel that can't be reached yet is tried again until the stop time, like a TS
+        // one; a catch-up save fails at once and is tried again by the scheduler.
+        suspend fun <T> reached(connectOnce: () -> T): T {
+            while (true) {
+                try {
+                    return connectOnce()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (finite || rec.id in stopRequested || System.currentTimeMillis() + RECONNECT_MS >= currentStop(rec.id)) throw e
+                    val what = context.getString(R.string.iptv_rec_problem_connection_dropped, redactReportText(e.message ?: e.javaClass.simpleName))
+                    noteProblem(rec, dropped(what) + context.getString(R.string.iptv_rec_problem_reconnected),
+                        if (resolveStream != null) null else RecordingProblemCode.OFFLINE)
+                    delay(RECONNECT_MS)
+                }
+            }
+        }
+        val (firstText, firstUrl) = reached { com.nuvio.tv.livetv.player.LiveHttp.fetch(url, headers, policy) }
         val choice = if (hls.isMaster(firstText)) {
             hls.pick(firstUrl, firstText, null) ?: return context.getString(R.string.iptv_rec_problem_stream_unreadable) to null
         } else null
@@ -1213,8 +1238,8 @@ class LiveTvRecorder @Inject constructor(
         val playlist = playlistFileOf(dir)
         val videoFile = if (audio != null) File(dir, "video.m3u8") else playlist
         val audioFile = File(dir, "audio.m3u8")
-        var vm = if (choice == null) hls.parseMedia(firstText, recordCommercialCues = true) else video.fetch()
-        var am = audio?.fetch()
+        var vm = if (choice == null) hls.parseMedia(firstText, recordCommercialCues = true) else reached { video.fetch() }
+        var am = audio?.let { track -> reached { track.fetch() } }
         if (vm.encrypted || am?.encrypted == true) return context.getString(R.string.iptv_rec_problem_encrypted) to null
         var masterWritten = false
         var masterHasAudio = false
@@ -1298,7 +1323,7 @@ class LiveTvRecorder @Inject constructor(
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                problem = dropped(if (resolveStream != null) context.getString(R.string.iptv_rec_problem_stalker_dropped) else context.getString(R.string.iptv_rec_problem_connection_dropped, e.message ?: e.javaClass.simpleName)) + context.getString(R.string.iptv_rec_problem_reconnected)
+                problem = dropped(if (resolveStream != null) context.getString(R.string.iptv_rec_problem_stalker_dropped) else context.getString(R.string.iptv_rec_problem_connection_dropped, redactReportText(e.message ?: e.javaClass.simpleName))) + context.getString(R.string.iptv_rec_problem_reconnected)
                 // As in the TS loop: a plain drop with no link to refresh from is offline.
                 problemCode = if (resolveStream != null) null else RecordingProblemCode.OFFLINE
                 // A live channel's list moves on while it's away, so it starts again at the newest
@@ -1334,6 +1359,8 @@ class LiveTvRecorder @Inject constructor(
             (if (NetworkFolderStore.isNetworkDir(dir)) NetworkMarker.bytes(dir) else 0L)
 
     private fun save(rec: LiveTvRecording): Boolean {
+        // Deleted while its job was still ending: writing it would make its folder again.
+        if (rec.id in deletedIds) return false
         return runCatching {
             val dir = File(rec.dir).apply { mkdirs() }
             val tmp = File(dir, "info.json.tmp")
@@ -1344,6 +1371,7 @@ class LiveTvRecorder @Inject constructor(
     }
 
     private fun update(rec: LiveTvRecording) {
+        if (rec.id in deletedIds) return
         _recordings.update { list -> (list.filterNot { it.id == rec.id } + rec).sortedByDescending { it.startedAtMs } }
     }
 
@@ -1469,6 +1497,7 @@ class LiveTvRecorder @Inject constructor(
         const val MOVE_SYNC_BYTES = 8L * 1024 * 1024
         /** A live HLS recording starts this far before now (the newest pieces), not at the channel's look-back start. */
         const val LIVE_LEAD_MS = 30_000L
+        const val RECONNECT_MS = 3_000L
         /** A catch-up HLS replay that's saved nothing after this long: switch to the TS link. */
         const val HLS_GIVE_UP_MS = 20_000L
         /** A catch-up download this much shorter than asked for was cut off (links go by the minute). */
