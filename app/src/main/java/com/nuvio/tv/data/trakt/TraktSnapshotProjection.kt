@@ -69,7 +69,11 @@ internal class TraktSnapshotProjection private constructor(
             .forEach { playback ->
                 val season = playback.season ?: return@forEach
                 val episode = playback.episode ?: return@forEach
-                result[season to episode] = playback
+                // A pause older than the recorded watch is stale: the episode was finished elsewhere.
+                val watched = result[season to episode]
+                if (watched == null || playback.lastWatched >= watched.lastWatched - 1_000L) {
+                    result[season to episode] = playback
+                }
             }
         return result
     }
