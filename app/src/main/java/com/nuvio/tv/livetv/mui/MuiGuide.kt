@@ -842,6 +842,11 @@ internal fun MuiGuide(
 
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
         header()
+        // Time runs left to right here in every language. Mirrored, in Arabic and Hebrew, the shows ran the other way
+        // from the times over them, the now line and what Left and Right do. Text still follows its own direction.
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+        ) {
         Row(Modifier.weight(1f).fillMaxWidth()) {
         if (groupsW > 1.dp) GuideGroupColumn(
             width = groupsW, rulerHeight = rulerH, rows = groupRows, groups = groups, selectedId = groupId,
@@ -1281,6 +1286,7 @@ internal fun MuiGuide(
                     drawRect(Mui.Live, Offset(x - 1.dp.toPx(), 0f), Size(2.dp.toPx(), size.height))
                 }
             }
+        }
         }
         }
         }
