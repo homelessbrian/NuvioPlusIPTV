@@ -4332,6 +4332,7 @@ class LiveTvRepository @Inject constructor(
             val lists = sourceListsFromDb(targets)
             if (lists.isEmpty()) return@withContext false
             val chans = _channels.value.filter { it.key in autoBack }
+            val noNameMatch = nameMatchOff()
             targets.forEachIndexed { order, t ->
                 val list = lists.firstOrNull { it.sourceId == t.fileId } ?: return@forEachIndexed
                 chans.forEach { c ->
@@ -4340,7 +4341,8 @@ class LiveTvRepository @Inject constructor(
                     val names = listOfNotNull(c.tvgName, c.name).map { normalize(it) }.filter { it.isNotEmpty() }.toSet()
                     list.channels.forEach { e ->
                         val idMatch = tvg != null && e.id.lowercase() == tvg
-                        val nameMatch = !idMatch && names.isNotEmpty() && (e.names + e.id).any { normalize(it) in names }
+                        val nameMatch = !idMatch && names.isNotEmpty() && quickNameMatchAllowed(c, e.id, noNameMatch) &&
+                            (e.names + e.id).any { normalize(it) in names }
                         if (idMatch || nameMatch) cands.getOrPut(c.key) { ArrayList() } += Cand(order, t.fileId, e.id, idMatch)
                     }
                 }
@@ -5763,6 +5765,10 @@ class LiveTvRepository @Inject constructor(
                 else -> CountryFilteredHits(list, area, matching)
             }
         }
+
+        /** The full match's rules for matching by name: not switched off for the list, and not another country's. */
+        internal fun quickNameMatchAllowed(channel: LiveChannel, guideId: String, noNameMatch: Set<String>): Boolean =
+            channel.sourceId !in noNameMatch && guideCountry(guideId).let { it == null || acceptsCountry(channel, it) }
 
         private fun Regex.matcher(input: String, matchers: GuideNameMatchers?): java.util.regex.Matcher =
             matchers?.match(this, input) ?: toPattern().matcher(input)
