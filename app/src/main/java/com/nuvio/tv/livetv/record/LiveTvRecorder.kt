@@ -223,6 +223,21 @@ class LiveTvRecorder @Inject constructor(
         }
     }
 
+    private val resumeNotes by lazy { RecordingResumeNotes(File(File(context.filesDir, "livetv"), "recording_resume")) }
+
+    /** Recordings cut off when the app last closed. Each one is handed out once. */
+    @Synchronized
+    fun takeInterrupted(): List<InterruptedRecording> = resumeNotes.ids().filter { it !in jobs.keys }.mapNotNull { id ->
+        resumeNotes.read(id).also { resumeNotes.remove(id) }
+    }
+
+    /** Keeps the schedule a running catch-up save came from, so it can be set again if cut off. */
+    @Synchronized
+    fun noteSchedule(id: String, schedule: String) {
+        val note = resumeNotes.read(id) ?: return
+        resumeNotes.write(note.recording, note.channel, schedule)
+    }
+
     /** The recording running on [channelKey] on this TV, if any. */
     fun activeFor(channelKey: String): LiveTvRecording? =
         _recordings.value.firstOrNull { it.channelKey == com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey) && it.isRecording && !it.fromOtherTv }
@@ -386,6 +401,7 @@ class LiveTvRecorder @Inject constructor(
         }
         save(rec)
         update(rec)
+        resumeNotes.write(rec, ChannelSnapshot.of(channel))
         LiveTvRecordingService.start(context)
         if (finite) channel.sourceId?.let { catchupSources[id] = it }
         recordingFiles.track(dir)
@@ -433,6 +449,7 @@ class LiveTvRecorder @Inject constructor(
             return
         }
         stopRequested += id
+        resumeNotes.remove(id)
         val job = jobs[id]
         job?.cancel()
         // A recording stuck waiting on a dead connection (or one whose job was lost) can ignore
@@ -458,6 +475,7 @@ class LiveTvRecorder @Inject constructor(
             problemCode = null
         )
         forced += id
+        resumeNotes.remove(id)
         stopReasons.remove(id)
         save(done); update(done)
         optimizationWorker.request(done)
@@ -898,6 +916,7 @@ class LiveTvRecorder @Inject constructor(
         val rec = _recordings.value.firstOrNull { it.id == id } ?: return
         val r = rec.copy(stopAtMs = stopAtMs)
         save(r); update(r)
+        synchronized(this) { resumeNotes.read(id)?.let { resumeNotes.write(r, it.channel, it.schedule) } }
     }
 
     // ------------------------------------------------------------------ recording
@@ -1140,6 +1159,7 @@ class LiveTvRecorder @Inject constructor(
                     if (!listed) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" had dropped out of the list while it recorded: its final state is saved and it's listed again")
                 }
                 deletedIds.remove(done.id)
+                resumeNotes.remove(rec.id)
                 jobs.remove(rec.id)
                 optimizationWorker.changed()
                 stopRequested.remove(rec.id)

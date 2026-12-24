@@ -346,12 +346,52 @@ class LiveTvRecordingScheduler @Inject constructor(
         }
         scope.launch {
             load()
+            // Before the alarms: a show cut off part way goes on ahead of the one after it.
+            runCatching { resumeInterrupted() }.onFailure { Log.w(TAG, "Couldn't carry on a cut off recording", it) }
             armAll()
             expandRepeats()
             watchNetwork()
             scope.launch { forgetDeletedPlaylists() }
             // New guide listings: look for new airings of series.
             repository.guideContentChanges.debounce(10_000).collect { if (_series.value.isNotEmpty()) expandSeries() }
+        }
+    }
+
+    // ------------------------------------------------------------------ after a restart
+
+    /**
+     * Recordings cut off by the app closing or the TV turning off. A live one still in its time
+     * carries on as a second recording (what was saved stays as it is). A catch-up save is set
+     * to download again while the provider still keeps the show.
+     */
+    suspend fun resumeInterrupted() {
+        load()
+        for (cut in recorder.takeInterrupted()) {
+            val rec = cut.recording
+            val now = System.currentTimeMillis()
+            if (rec.fromCatchup) {
+                saveAgain(cut, now)
+            } else if (rec.stopAtMs - now > MIN_RESUME_MS) {
+                val channel = freshChannel(cut.channel)
+                recorder.awaitSettings()
+                recorder.start(channel, channel.url, rec.title, rec.episode, rec.description,
+                    rec.programStartMs, rec.programStopMs, rec.stopAtMs,
+                    onFinished = { rec.seriesId?.let { keepOnlyNewest(it) } }, seriesId = rec.seriesId)
+            }
+        }
+    }
+
+    private suspend fun saveAgain(cut: InterruptedRecording, now: Long) {
+        val s = cut.schedule?.let { runCatching { RecordingSchedule.fromJson(JSONObject(it)) }.getOrNull() } ?: return
+        // Cut off counts as a try, so a download that brings the app down doesn't go round for good.
+        if (s.attempts >= MAX_TRIES) return
+        val days = (s.channel.catchup?.days ?: 1).coerceAtLeast(1)
+        if (s.stopMs + days * 24 * 60 * 60_000L <= now) return
+        val again = s.copy(attempts = s.attempts + 1, nextTryMs = now)
+        mutex.withLock {
+            if (_schedules.value.any { it.channel.key == again.channel.key && it.startMs == again.startMs }) return@withLock
+            val next = (_schedules.value + again).sortedBy { it.startMs }
+            if (persistChange(schedules = next) { _schedules.value = next }) arm(again)
         }
     }
 
@@ -864,7 +904,9 @@ class LiveTvRecordingScheduler @Inject constructor(
             // Only finished recordings count: a failed one must not push out a good one.
             .filter { it.seriesId == seriesId && it.status == RecordingStatus.DONE && !it.fromOtherTv }
             .sortedByDescending { it.programStartMs.takeIf { s -> s > 0 } ?: it.startedAtMs }
-            .drop(keep)
+            // By airing: a show cut off and carried on is two recordings of one episode.
+            .groupBy { if (it.programStartMs > 0) "${it.channelKey}@${it.programStartMs}" else it.id }
+            .values.drop(keep).flatten()
             .filterNot { it.keepForever }
             .forEach { recorder.delete(it.id) }
     }
@@ -1048,6 +1090,14 @@ class LiveTvRecordingScheduler @Inject constructor(
         runCatching { am.cancel(pending(s)) }
     }
 
+    /** An alarm may be the first thing to wake the app after it was closed. */
+    fun resumeAndFire(id: String) {
+        scope.launch {
+            runCatching { resumeInterrupted() }.onFailure { Log.w(TAG, "Couldn't carry on a cut off recording", it) }
+            fire(id)
+        }
+    }
+
     /** An alarm went off (or a time already passed): start the recording or the download. */
     fun fire(id: String) {
         scope.launch {
@@ -1210,6 +1260,7 @@ class LiveTvRecordingScheduler @Inject constructor(
                 stalkerStream = stalkerArchive,
             )
             }
+            started?.let { recorder.noteSchedule(it.id, s.toJson().toString()) }
             if (started == null) {
                 // Another download from this provider first: check again in a minute (not a try used up).
                 val wait = s.copy(nextTryMs = System.currentTimeMillis() + QUEUE_WAIT_MS)
@@ -1426,6 +1477,8 @@ class LiveTvRecordingScheduler @Inject constructor(
         const val MAX_TRIES = 3
         private const val KEYWORD_LOOKAHEAD_MS = 7 * 24 * 60 * 60_000L
         private const val KEYWORD_LIVE_RETRY_MS = 5_000L
+        /** Less than this left of a cut off recording isn't worth carrying on. */
+        private const val MIN_RESUME_MS = 60_000L
 
         private val SE = Regex("""(?i)\bS(?:eason)?\s*0*(\d{1,3})\s*[\-.:,x]?\s*E(?:p(?:isode)?)?\s*0*(\d{1,4})\b""")
         private val SXE = Regex("""\b0*(\d{1,2})\s*x\s*0*(\d{1,4})\b""")
@@ -1467,10 +1520,15 @@ class RecordingAlarmReceiver : BroadcastReceiver() {
                 // Keep the app awake long enough for the recording service to take over.
                 val pending = goAsync()
                 LiveTvRecordingService.start(context.applicationContext)
-                scheduler.fire(id)
+                scheduler.resumeAndFire(id)
                 android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ runCatching { pending.finish() } }, 8_000)
             }
-            else -> scheduler.start() // boot: set the alarms again
+            else -> {
+                // boot: set the alarms again, and give a cut off recording time to carry on.
+                val pending = goAsync()
+                scheduler.start()
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ runCatching { pending.finish() } }, 8_000)
+            }
         }
     }
 }
