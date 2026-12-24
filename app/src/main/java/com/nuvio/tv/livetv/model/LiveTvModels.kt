@@ -310,7 +310,10 @@ data class PlaylistSource(
             val query = raw.substringAfter('?', "")
             if (query.isEmpty()) return null
             val params = query.split('&').associate {
-                it.substringBefore('=').lowercase() to java.net.URLDecoder.decode(it.substringAfter('=', ""), "UTF-8")
+                val value = it.substringAfter('=', "")
+                // A "%" that isn't an escape (a password can have one) is read as it is.
+                it.substringBefore('=').lowercase() to
+                    runCatching { java.net.URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
             }
             val user = params["username"].orEmpty()
             val pass = params["password"].orEmpty()

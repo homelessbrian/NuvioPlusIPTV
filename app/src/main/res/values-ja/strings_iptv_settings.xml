@@ -940,4 +940,5 @@
     <string name="iptv_multiview_make_primary">メインにする</string>
     <string name="iptv_settings_detailed_guide_rows">詳細な行</string>
     <string name="iptv_settings_detailed_guide_rows_desc">フィード名とチャンネル番号の上に対戦カードを表示します。長いタイトルはハイライトするとスクロールします。</string>
+    <string name="iptv_settings_enter_the_address">"先にアドレスを入力してください。"</string>
 </resources>

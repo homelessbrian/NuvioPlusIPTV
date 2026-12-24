@@ -940,4 +940,5 @@
     <string name="iptv_multiview_make_primary">Nastavi kot glavno</string>
     <string name="iptv_settings_detailed_guide_rows">Podrobne vrstice</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Prikaže tekme nad imeni prenosov in številkami kanalov. Označite dolg naslov, da se pomika.</string>
+    <string name="iptv_settings_enter_the_address">"Najprej vnesite naslov."</string>
 </resources>

@@ -40,4 +40,5 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Não foi possível carregar a lista M3U. Usando a lista salva, se houver.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Nenhum canal M3U correspondeu. Mostrando a lista do Xtream.</string>
     <string name="iptv_multiview_make_primary">Tornar principal</string>
+    <string name="iptv_settings_enter_the_address">"Digite o endereço primeiro."</string>
 </resources>

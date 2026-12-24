@@ -941,4 +941,5 @@
     <string name="iptv_multiview_make_primary">Maak hoofdvenster</string>
     <string name="iptv_settings_detailed_guide_rows">Gedetailleerde rijen</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Toont wedstrijden boven feednamen en zendernummers. Markeer een lange titel om hem te laten scrollen.</string>
+    <string name="iptv_settings_enter_the_address">"Voer eerst het adres in."</string>
 </resources>

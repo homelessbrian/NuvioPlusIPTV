@@ -938,4 +938,5 @@
     <string name="iptv_multiview_make_primary">Legyen a fő</string>
     <string name="iptv_settings_detailed_guide_rows">Részletes sorok</string>
     <string name="iptv_settings_detailed_guide_rows_desc">A párosítások a műsorfolyam-nevek és csatornaszámok fölött jelennek meg. Jelölj ki egy hosszú címet a görgetéséhez.</string>
+    <string name="iptv_settings_enter_the_address">"Először adja meg a címet."</string>
 </resources>

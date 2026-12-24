@@ -942,4 +942,5 @@
     <string name="iptv_multiview_make_primary">Tornar principal</string>
     <string name="iptv_settings_detailed_guide_rows">Linhas detalhadas</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Mostra os confrontos acima dos nomes das transmissões e dos números dos canais. Destaque um título longo para rolá-lo.</string>
+    <string name="iptv_settings_enter_the_address">"Introduza primeiro o endereço."</string>
 </resources>

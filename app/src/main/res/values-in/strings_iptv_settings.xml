@@ -940,4 +940,5 @@
     <string name="iptv_multiview_make_primary">Jadikan utama</string>
     <string name="iptv_settings_detailed_guide_rows">Baris terperinci</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Tampilkan pertandingan di atas nama feed dan nomor saluran. Sorot judul panjang untuk menggulirnya.</string>
+    <string name="iptv_settings_enter_the_address">"Masukkan alamatnya dulu."</string>
 </resources>

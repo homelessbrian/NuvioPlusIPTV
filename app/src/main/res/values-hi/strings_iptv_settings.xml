@@ -938,4 +938,5 @@
     <string name="iptv_multiview_make_primary">मुख्य बनाएँ</string>
     <string name="iptv_settings_detailed_guide_rows">विस्तृत पंक्तियाँ</string>
     <string name="iptv_settings_detailed_guide_rows_desc">फ़ीड नामों और चैनल नंबरों के ऊपर मुकाबले दिखाएँ। लंबे शीर्षक को स्क्रॉल करने के लिए उसे हाइलाइट करें।</string>
+    <string name="iptv_settings_enter_the_address">"पहले पता दर्ज करें।"</string>
 </resources>

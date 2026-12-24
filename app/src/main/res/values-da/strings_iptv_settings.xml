@@ -938,4 +938,5 @@
     <string name="iptv_multiview_make_primary">Gør til primær</string>
     <string name="iptv_settings_detailed_guide_rows">Detaljerede rækker</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Vis kampe over feednavne og kanalnumre. Markér en lang titel for at rulle den.</string>
+    <string name="iptv_settings_enter_the_address">"Indtast adressen først."</string>
 </resources>

@@ -942,4 +942,5 @@
     <string name="iptv_multiview_make_primary">הפוך לראשי</string>
     <string name="iptv_settings_detailed_guide_rows">שורות מפורטות</string>
     <string name="iptv_settings_detailed_guide_rows_desc">הצגת המשחקים מעל שמות השידור ומספרי הערוצים. סמנו כותרת ארוכה כדי לגלול אותה.</string>
+    <string name="iptv_settings_enter_the_address">"יש להזין קודם את הכתובת."</string>
 </resources>

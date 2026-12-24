@@ -938,4 +938,5 @@
     <string name="iptv_multiview_make_primary">প্রধান করুন</string>
     <string name="iptv_settings_detailed_guide_rows">বিস্তারিত সারি</string>
     <string name="iptv_settings_detailed_guide_rows_desc">ফিডের নাম ও চ্যানেল নম্বরের উপরে ম্যাচ দেখান। লম্বা শিরোনাম স্ক্রল করতে সেটি হাইলাইট করুন।</string>
+    <string name="iptv_settings_enter_the_address">"আগে ঠিকানাটি লিখুন।"</string>
 </resources>

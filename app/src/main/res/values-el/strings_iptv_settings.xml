@@ -938,4 +938,5 @@
     <string name="iptv_multiview_make_primary">Ορισμός ως κύριο</string>
     <string name="iptv_settings_detailed_guide_rows">Αναλυτικές γραμμές</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Εμφανίζει τους αγώνες πάνω από τα ονόματα μετάδοσης και τους αριθμούς καναλιών. Επισημάνετε έναν μεγάλο τίτλο για να κυλήσει.</string>
+    <string name="iptv_settings_enter_the_address">"Εισαγάγετε πρώτα τη διεύθυνση."</string>
 </resources>

@@ -940,4 +940,5 @@
     <string name="iptv_multiview_make_primary">Nastaviť ako hlavný</string>
     <string name="iptv_settings_detailed_guide_rows">Podrobné riadky</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Zobrazí zápasy nad názvami prenosov a číslami kanálov. Dlhý názov sa po zvýraznení posúva.</string>
+    <string name="iptv_settings_enter_the_address">"Najprv zadajte adresu."</string>
 </resources>

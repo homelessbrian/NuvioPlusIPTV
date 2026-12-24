@@ -941,4 +941,5 @@
     <string name="iptv_multiview_make_primary">Ana yap</string>
     <string name="iptv_settings_detailed_guide_rows">Ayrıntılı satırlar</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Maçları yayın adlarının ve kanal numaralarının üstünde gösterir. Uzun bir başlığı kaydırmak için vurgulayın.</string>
+    <string name="iptv_settings_enter_the_address">"Önce adresi girin."</string>
 </resources>
