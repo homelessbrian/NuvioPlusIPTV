@@ -339,7 +339,7 @@ internal class XmltvQuickReader(
     private fun <T> carefully(from: Int, to: Int, name: String, work: (XmlPullParser) -> T): T {
         val result: T
         try {
-            val parser = XmltvParser.openParser(Rest(doctype, TV_OPEN, 0, buf, from, to, TV_CLOSE, null, null))
+            val parser = oneElementParser(from, to)
             if (parser.next() != XmlPullParser.START_TAG || parser.name != "tv") throw Doubt
             if (parser.next() != XmlPullParser.START_TAG || parser.name != name || parser.depth != 2) throw Doubt
             result = work(parser)
@@ -352,6 +352,35 @@ internal class XmltvQuickReader(
             throw Doubt
         }
         return result
+    }
+
+    // One parser serves every element read this way. A new one each time cost about 20 KB of
+    // buffers per show, which made a guide with many unusual shows slower than it is today.
+    private var oneParser: XmlPullParser? = null
+    private var oneBytes = ByteArray(4096)
+    private var oneChars = CharArray(4096)
+    private val oneDecoder = Charsets.UTF_8.newDecoder()
+        .onMalformedInput(java.nio.charset.CodingErrorAction.REPLACE)
+        .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPLACE)
+
+    /** The parser, about to read [doctype], `<tv>`, the bytes [from]..[to] and `</tv>`, decoded as a stream of UTF-8 is. */
+    private fun oneElementParser(from: Int, to: Int): XmlPullParser {
+        val head = doctype?.size ?: 0
+        val size = head + TV_OPEN.size + (to - from) + TV_CLOSE.size
+        if (oneBytes.size < size) oneBytes = ByteArray(size + size / 2)
+        if (oneChars.size < size) oneChars = CharArray(size + size / 2)
+        var at = 0
+        doctype?.let { System.arraycopy(it, 0, oneBytes, 0, head); at = head }
+        System.arraycopy(TV_OPEN, 0, oneBytes, at, TV_OPEN.size); at += TV_OPEN.size
+        System.arraycopy(buf, from, oneBytes, at, to - from); at += to - from
+        System.arraycopy(TV_CLOSE, 0, oneBytes, at, TV_CLOSE.size)
+        val out = java.nio.CharBuffer.wrap(oneChars)
+        oneDecoder.reset()
+        oneDecoder.decode(java.nio.ByteBuffer.wrap(oneBytes, 0, size), out, true)
+        oneDecoder.flush(out)
+        val parser = oneParser ?: XmltvParser.newParser().also { oneParser = it }
+        parser.setInput(java.io.CharArrayReader(oneChars, 0, out.position()))
+        return parser
     }
 
     // ---- Tags and text -----------------------------------------------------------------------

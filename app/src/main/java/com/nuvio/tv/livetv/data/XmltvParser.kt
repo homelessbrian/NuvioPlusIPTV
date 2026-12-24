@@ -117,13 +117,15 @@ object XmltvParser {
         return XmltvResult(reading.channels, sorted, error, reading.seenIds)
     }
 
-    internal fun openParser(input: InputStream): XmlPullParser {
+    internal fun openParser(input: InputStream): XmlPullParser = newParser().also { it.setInput(input, null) }
+
+    /** A parser set up the way guides are read, with nothing to read yet. */
+    internal fun newParser(): XmlPullParser {
         val parser = Xml.newPullParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
         // Forgiving mode, like other IPTV apps: a stray "&" in a title, an HTML entity such as
         // &nbsp; or an unclosed tag no longer stops the whole guide from being read.
         runCatching { parser.setFeature("http://xmlpull.org/v1/doc/features.html#relaxed", true) }
-        parser.setInput(input, null)
         return parser
     }
 
