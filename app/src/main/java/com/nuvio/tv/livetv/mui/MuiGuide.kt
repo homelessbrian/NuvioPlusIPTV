@@ -1907,6 +1907,9 @@ internal fun GuideCell(
     }
 }
 
+/** The show the highlight should be on after its row's listings were read again. */
+internal fun guideSelectionAfterUpdate(row: List<EpgProgram>, selected: EpgProgram, at: Long, start: Long, end: Long): EpgProgram? = selected
+
 /**
  * Short guide listings have no description in memory: a moment after a show is highlighted (no lookup for every
  * show passed while moving quickly), its description and cast are read from the stored guide; for a 24/7 channel
