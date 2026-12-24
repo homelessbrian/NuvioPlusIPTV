@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Shfaq titujt e gjatë në dy rreshta kur oraret janë të fshehura në udhëzues.</string>
     <string name="msp_sections_hint_ok_plays">OK: Shiko drejtpërdrejt  ·  Mbaj shtypur OK: Kanale dhe informacione  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Në %1$d nga kanalet tuaja  ·  Mbaj shtypur OK: Kanale dhe informacione</string>
+    <string name="mui_tools_groups">Menaxho grupet</string>
+    <string name="mui_tools_groups_hint">Zgjidh cilat grupe shfaqen</string>
+    <string name="mui_tools_channels">Menaxho kanalet</string>
+    <string name="mui_tools_channels_hint">Zgjidh cilat shfaqen te %1$s</string>
 </resources>

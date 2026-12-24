@@ -98,4 +98,8 @@
     <string name="mui_past_catchup_days">catch-up %1$d days</string>
     <string name="mui_past_loading">Loading past shows…</string>
     <string name="mui_past_hint">OK: play it from the start · Hold OK: record or find it · ▲ / ▼ through the days</string>
+    <string name="mui_tools_groups">Manage groups</string>
+    <string name="mui_tools_groups_hint">Choose which groups show</string>
+    <string name="mui_tools_channels">Manage channels</string>
+    <string name="mui_tools_channels_hint">Choose which show in %1$s</string>
 </resources>

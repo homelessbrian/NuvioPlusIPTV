@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Αναδίπλωση μεγάλων τίτλων όταν οι ώρες εκπομπών είναι κρυφές στον οδηγό.</string>
     <string name="msp_sections_hint_ok_plays">OK: Ζωντανή προβολή  ·  Κρατήστε το OK: Κανάλια και πληροφορίες  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Σε %1$d από τα κανάλια σας  ·  Κρατήστε το OK: Κανάλια και πληροφορίες</string>
+    <string name="mui_tools_groups">Διαχείριση ομάδων</string>
+    <string name="mui_tools_groups_hint">Επιλέξτε ποιες ομάδες εμφανίζονται</string>
+    <string name="mui_tools_channels">Διαχείριση καναλιών</string>
+    <string name="mui_tools_channels_hint">Επιλέξτε ποια εμφανίζονται στην ομάδα %1$s</string>
 </resources>

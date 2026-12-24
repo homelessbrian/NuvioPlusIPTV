@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Mostrar títulos longos em duas linhas quando os horários estiverem ocultos na grade.</string>
     <string name="msp_sections_hint_ok_plays">OK: Assistir ao vivo  ·  Segure OK: Canais e informações  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Em %1$d dos seus canais  ·  Segure OK: Canais e informações</string>
+    <string name="mui_tools_groups">Gerenciar grupos</string>
+    <string name="mui_tools_groups_hint">Escolha quais grupos aparecem</string>
+    <string name="mui_tools_channels">Gerenciar canais</string>
+    <string name="mui_tools_channels_hint">Escolha quais aparecem em %1$s</string>
 </resources>

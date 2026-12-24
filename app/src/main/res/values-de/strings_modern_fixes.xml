@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Lange Titel umbrechen, wenn die Sendezeiten im Programm ausgeblendet sind.</string>
     <string name="msp_sections_hint_ok_plays">OK: Live ansehen  ·  OK halten: Sender und Infos  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Auf %1$d deiner Sender  ·  OK halten: Sender und Infos</string>
+    <string name="mui_tools_groups">Gruppen verwalten</string>
+    <string name="mui_tools_groups_hint">Wähle, welche Gruppen angezeigt werden</string>
+    <string name="mui_tools_channels">Sender verwalten</string>
+    <string name="mui_tools_channels_hint">Wähle, welche in %1$s angezeigt werden</string>
 </resources>

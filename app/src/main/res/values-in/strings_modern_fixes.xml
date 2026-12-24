@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Tampilkan judul panjang dalam dua baris saat waktu acara disembunyikan di panduan.</string>
     <string name="msp_sections_hint_ok_plays">OK: Tonton langsung  ·  Tahan OK: Saluran dan info  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Di %1$d saluran Anda  ·  Tahan OK: Saluran dan info</string>
+    <string name="mui_tools_groups">Kelola grup</string>
+    <string name="mui_tools_groups_hint">Pilih grup yang ditampilkan</string>
+    <string name="mui_tools_channels">Kelola saluran</string>
+    <string name="mui_tools_channels_hint">Pilih yang ditampilkan di %1$s</string>
 </resources>

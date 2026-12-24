@@ -50,6 +50,10 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Rect
@@ -859,24 +863,37 @@ internal fun MuiLiveTvScreen(
             }
         }
         if (toolsOpen) {
-            MuiMenu(
-                title = stringResource(R.string.mui_live_tv), subtitle = stringResource(R.string.mui_tools), onClose = {
-                    toolsOpen = false
-                    restoreFocus(toolsFocus)
-                },
-                items = listOf(
-                    MuiItem(stringResource(R.string.mui_search), hint = stringResource(R.string.mui_search_hint), icon = Icons.Filled.Search) {
-                        toolsOpen = false
-                        com.nuvio.tv.livetv.ui.LiveTvSearchBridge.origin.value = com.nuvio.tv.livetv.ui.LiveTvSearchBridge.GUIDE
-                        onFindInNuvio("")
+            // Manage groups / Manage channels open in place of the menu; Back returns to their line.
+            var managing by remember { mutableStateOf<String?>(null) }
+            var toolsLine by remember { mutableIntStateOf(0) }
+            val closeTools = { toolsOpen = false; restoreFocus(toolsFocus) }
+            val group = ui.groups.firstOrNull { it.id == ui.selectedGroupId && it.id != ChannelGroup.SEARCH }
+            when (managing) {
+                "groups" -> MuiGroupVisibility(vm, onBack = { managing = null }, onDone = closeTools)
+                "channels" -> MuiChannelVisibility(vm, onBack = { managing = null }, onDone = closeTools)
+                else -> MuiMenu(
+                    title = stringResource(R.string.mui_live_tv), subtitle = stringResource(R.string.mui_tools), onClose = closeTools,
+                    focusIndex = toolsLine,
+                    items = buildList {
+                        add(MuiItem(stringResource(R.string.mui_search), hint = stringResource(R.string.mui_search_hint), icon = Icons.Filled.Search) {
+                            toolsOpen = false
+                            com.nuvio.tv.livetv.ui.LiveTvSearchBridge.origin.value = com.nuvio.tv.livetv.ui.LiveTvSearchBridge.GUIDE
+                            onFindInNuvio("")
+                        })
+                        add(MuiItem(stringResource(R.string.mui_disp_title), hint = stringResource(R.string.mui_disp_hint), icon = Icons.Filled.Tune) { toolsOpen = false; displayOpen = true })
+                        if (ui.hasSources) {
+                            add(MuiItem(stringResource(R.string.mui_tools_groups), hint = stringResource(R.string.mui_tools_groups_hint), icon = Icons.Filled.Visibility) { toolsLine = 2; managing = "groups" })
+                            if (group != null) {
+                                add(MuiItem(stringResource(R.string.mui_tools_channels), hint = stringResource(R.string.mui_tools_channels_hint, group.title), icon = Icons.Filled.Visibility) { toolsLine = 3; managing = "channels" })
+                            }
+                        }
+                        add(MuiItem(stringResource(R.string.mui_live_tv_settings), icon = Icons.Filled.Settings) { toolsOpen = false; onOpenSettings() })
+                        add(MuiItem(stringResource(R.string.mui_recordings), icon = Icons.Filled.RadioButtonChecked) { toolsOpen = false; onOpenRecordings() })
+                        add(MuiItem(stringResource(R.string.mui_multiview), icon = Icons.Filled.GridView) { toolsOpen = false; onOpenMultiview() })
+                        add(MuiItem(stringResource(R.string.mui_refresh_playlists_and_guide), icon = Icons.Filled.Refresh) { toolsOpen = false; vm.refresh() })
                     },
-                    MuiItem(stringResource(R.string.mui_disp_title), hint = stringResource(R.string.mui_disp_hint), icon = Icons.Filled.Tune) { toolsOpen = false; displayOpen = true },
-                    MuiItem(stringResource(R.string.mui_live_tv_settings)) { toolsOpen = false; onOpenSettings() },
-                    MuiItem(stringResource(R.string.mui_recordings)) { toolsOpen = false; onOpenRecordings() },
-                    MuiItem(stringResource(R.string.mui_multiview)) { toolsOpen = false; onOpenMultiview() },
-                    MuiItem(stringResource(R.string.mui_refresh_playlists_and_guide)) { toolsOpen = false; vm.refresh() },
-                ),
-            )
+                )
+            }
         }
     }
     }

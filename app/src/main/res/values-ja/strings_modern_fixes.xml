@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">番組表で時刻を非表示にすると、長い番組名を折り返して表示します。</string>
     <string name="msp_sections_hint_ok_plays">OK: ライブ視聴  ·  OK 長押し: チャンネルと詳細  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">あなたの %1$d チャンネルで放送  ·  OK 長押し: チャンネルと詳細</string>
+    <string name="mui_tools_groups">グループを管理</string>
+    <string name="mui_tools_groups_hint">表示するグループを選択</string>
+    <string name="mui_tools_channels">チャンネルを管理</string>
+    <string name="mui_tools_channels_hint">%1$sで表示するチャンネルを選択</string>
 </resources>

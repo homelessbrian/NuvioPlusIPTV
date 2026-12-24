@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Ilgus pavadinimus rodyti dviem eilutėmis, kai programoje paslėptas laidų laikas.</string>
     <string name="msp_sections_hint_ok_plays">OK: Žiūrėti tiesiogiai  ·  Laikyti OK: Kanalai ir informacija  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Per %1$d jūsų kanalus  ·  Laikyti OK: Kanalai ir informacija</string>
+    <string name="mui_tools_groups">Tvarkyti grupes</string>
+    <string name="mui_tools_groups_hint">Pasirinkite, kurios grupės rodomos</string>
+    <string name="mui_tools_channels">Tvarkyti kanalus</string>
+    <string name="mui_tools_channels_hint">Pasirinkite, kurie rodomi grupėje %1$s</string>
 </resources>

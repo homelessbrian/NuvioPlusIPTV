@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Bryt lange titler over to linjer når sendetidene er skjult i guiden.</string>
     <string name="msp_sections_hint_ok_plays">OK: Se direkte  ·  Hold OK inne: Kanaler og info  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">På %1$d av kanalene dine  ·  Hold OK inne: Kanaler og info</string>
+    <string name="mui_tools_groups">Administrer grupper</string>
+    <string name="mui_tools_groups_hint">Velg hvilke grupper som vises</string>
+    <string name="mui_tools_channels">Administrer kanaler</string>
+    <string name="mui_tools_channels_hint">Velg hvilke som vises i %1$s</string>
 </resources>

@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Prelomi dolge naslove, ko so časi oddaj v sporedu skriti.</string>
     <string name="msp_sections_hint_ok_plays">OK: Glej v živo  ·  Pridrži OK: Kanali in informacije  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Na %1$d vaših kanalih  ·  Pridrži OK: Kanali in informacije</string>
+    <string name="mui_tools_groups">Upravljaj skupine</string>
+    <string name="mui_tools_groups_hint">Izberi, katere skupine se prikažejo</string>
+    <string name="mui_tools_channels">Upravljaj kanale</string>
+    <string name="mui_tools_channels_hint">Izberi, kateri se prikažejo v skupini %1$s</string>
 </resources>

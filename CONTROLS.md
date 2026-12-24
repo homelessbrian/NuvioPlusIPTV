@@ -128,6 +128,8 @@ A playlist or guide update that fails shows a card in the top right with a **Ret
 
 In the Modern Live TV's ⚙ menu (both tabs), **Live TV display** opens a panel on the right with three pages (**Groups & channels**, **Guide**, **Look & filters**; it opens on the page for the tab you are on). **OK** on a switch turns it on or off and on a choice steps to the next one; the change shows behind the panel at once. **Built-in groups** and **Info panel parts** open a page of their own: **Back** returns to the panel, **Back** again closes it. Look & filters holds the Channel filters (**Clear filters** resets them) and **All Live TV settings**.
 
+Also in the ⚙ menu, **Manage groups** and **Manage channels** (the group you are in) open the Manage visibility lists: **OK** shows or hides · **◀** none · **▶** all · **Back** saves and returns to the ⚙ menu.
+
 In **Live TV display → Groups & channels → Channel rows**, use **Favorite star** and **Catch-up icon** to show or hide each symbol in the Modern Guide. Both start on. **Quality badges** keeps its own setting. With names off, hiding badges gives the programme grid more room without resizing logos.
 
 In **Live TV display → Guide → Layout**, open **Visible time slots** to keep **Auto** or choose 3, 4, 5 or 6 half-hour slots. Fewer slots give each programme more room. **Two-line programme titles** starts off. Turn it on to wrap long titles when programme times are hidden in the grid.

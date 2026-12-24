@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">在節目表中隱藏播出時間時，較長的標題會自動換行。</string>
     <string name="msp_sections_hint_ok_plays">OK: 觀看直播  ·  長按 OK: 頻道和詳情  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">在你的 %1$d 個頻道上  ·  長按 OK: 頻道和詳情</string>
+    <string name="mui_tools_groups">管理群組</string>
+    <string name="mui_tools_groups_hint">選擇要顯示的群組</string>
+    <string name="mui_tools_channels">管理頻道</string>
+    <string name="mui_tools_channels_hint">選擇在「%1$s」中顯示的頻道</string>
 </resources>

@@ -139,20 +139,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
             onConfirm = { vm.deleteGroup(group.id); onClose() },
             onClose = back,
         )
-        GroupSheet.VISIBILITY -> {
-            val all = remember { vm.groupsWithHidden() }
-            val hiddenNow = vm.userState.value.hiddenGroups
-            MuiChecklist(
-                title = stringResource(R.string.mui7_manage_visibility), subtitle = stringResource(R.string.mui7_manage_visibility_hint),
-                rows = all.map { it.id to it.title },
-                // "Checked" here means shown.
-                checked0 = all.map { it.id }.filter { it !in hiddenNow }.toSet(),
-                onLabel = stringResource(R.string.mui7_shown), offLabel = stringResource(R.string.mui7_hidden),
-                onIcon = Icons.Filled.Visibility, offIcon = Icons.Filled.VisibilityOff,
-                onSave = { shown -> vm.applyGroupVisibility(all, all.map { it.id }.filter { it !in shown }.toSet()) },
-                onClose = onClose, onBack = back,
-            )
-        }
+        GroupSheet.VISIBILITY -> MuiGroupVisibility(vm, onBack = back, onDone = onClose)
         GroupSheet.FAVORITES -> {
             val all = remember(group.id) { vm.channelsInGroup(group.id) }
             val favs = vm.userState.value.favorites
@@ -228,6 +215,23 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
             )
         }
     }
+}
+
+/** Which groups show (the group menu's Manage visibility and the ⚙ menu's Manage groups). */
+@Composable
+internal fun MuiGroupVisibility(vm: LiveTvViewModel, onBack: () -> Unit, onDone: () -> Unit) {
+    val all = remember { vm.groupsWithHidden() }
+    val hiddenNow = vm.userState.value.hiddenGroups
+    MuiChecklist(
+        title = stringResource(R.string.mui7_manage_visibility), subtitle = stringResource(R.string.mui7_manage_visibility_hint),
+        rows = all.map { it.id to it.title },
+        // "Checked" here means shown.
+        checked0 = all.map { it.id }.filter { it !in hiddenNow }.toSet(),
+        onLabel = stringResource(R.string.mui7_shown), offLabel = stringResource(R.string.mui7_hidden),
+        onIcon = Icons.Filled.Visibility, offIcon = Icons.Filled.VisibilityOff,
+        onSave = { shown -> vm.applyGroupVisibility(all, all.map { it.id }.filter { it !in shown }.toSet()) },
+        onClose = onDone, onBack = onBack,
+    )
 }
 
 @Composable

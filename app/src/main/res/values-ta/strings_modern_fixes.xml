@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">வழிகாட்டியில் நிகழ்ச்சி நேரங்கள் மறைக்கப்பட்டால் நீண்ட தலைப்புகளை இரு வரிகளில் காட்டவும்.</string>
     <string name="msp_sections_hint_ok_plays">OK: நேரலையில் காண்க  ·  OK அழுத்திப் பிடிக்கவும்: சேனல்களும் தகவலும்  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">உங்கள் %1$d சேனல்களில்  ·  OK அழுத்திப் பிடிக்கவும்: சேனல்களும் தகவலும்</string>
+    <string name="mui_tools_groups">குழுக்களை நிர்வகி</string>
+    <string name="mui_tools_groups_hint">எந்தக் குழுக்கள் தோன்ற வேண்டும் எனத் தேர்வுசெய்க</string>
+    <string name="mui_tools_channels">சேனல்களை நிர்வகி</string>
+    <string name="mui_tools_channels_hint">%1$s குழுவில் எவை தோன்ற வேண்டும் எனத் தேர்வுசெய்க</string>
 </resources>

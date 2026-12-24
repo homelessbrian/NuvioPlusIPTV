@@ -114,3 +114,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - NuTube (bArKEr): Back, Try again, Previous and Next work properly, louder volume choices are really louder, and a refused video waits longer for a working link. Automatic subtitles now start switched off, and only the newest 500 videos keep their place.
 - Music (bArKEr): fixes for a crash, wrong songs, playlists over 100 songs, autoplay and Radio, and all Now playing buttons fit at big sizes. NuTube and Music settings are translated.
 - Signing out keeps your Downloads list (bArKEr).
+- Live TV's ⚙ menu has Manage groups and Manage channels, for hiding or showing many at once, and every line now has an icon.

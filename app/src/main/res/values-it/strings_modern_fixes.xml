@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Mostra i titoli lunghi su due righe quando gli orari sono nascosti nella guida.</string>
     <string name="msp_sections_hint_ok_plays">OK: Guarda in diretta  ·  Tieni premuto OK: Canali e info  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Su %1$d dei tuoi canali  ·  Tieni premuto OK: Canali e info</string>
+    <string name="mui_tools_groups">Gestisci gruppi</string>
+    <string name="mui_tools_groups_hint">Scegli quali gruppi mostrare</string>
+    <string name="mui_tools_channels">Gestisci canali</string>
+    <string name="mui_tools_channels_hint">Scegli quali mostrare in %1$s</string>
 </resources>

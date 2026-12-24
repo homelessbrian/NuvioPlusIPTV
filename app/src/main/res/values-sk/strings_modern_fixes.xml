@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">Zalomiť dlhé názvy, keď sú časy relácií v programe skryté.</string>
     <string name="msp_sections_hint_ok_plays">OK: Sledovať naživo  ·  Podržať OK: Kanály a informácie  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">Na %1$d vašich kanáloch  ·  Podržať OK: Kanály a informácie</string>
+    <string name="mui_tools_groups">Spravovať skupiny</string>
+    <string name="mui_tools_groups_hint">Vyberte, ktoré skupiny sa zobrazia</string>
+    <string name="mui_tools_channels">Spravovať kanály</string>
+    <string name="mui_tools_channels_hint">Vyberte, ktoré sa zobrazia v skupine %1$s</string>
 </resources>

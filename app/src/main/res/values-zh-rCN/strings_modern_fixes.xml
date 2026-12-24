@@ -96,4 +96,8 @@
     <string name="mui_disp_two_line_program_titles_note">在节目表中隐藏播出时间时，较长的标题会自动换行。</string>
     <string name="msp_sections_hint_ok_plays">OK: 观看直播  ·  长按 OK: 频道和详情  ·  ◀ ▶</string>
     <string name="msp_on_n_channels_ok_plays">在你的 %1$d 个频道上  ·  长按 OK: 频道和详情</string>
+    <string name="mui_tools_groups">管理分组</string>
+    <string name="mui_tools_groups_hint">选择要显示的分组</string>
+    <string name="mui_tools_channels">管理频道</string>
+    <string name="mui_tools_channels_hint">选择在“%1$s”中显示的频道</string>
 </resources>
