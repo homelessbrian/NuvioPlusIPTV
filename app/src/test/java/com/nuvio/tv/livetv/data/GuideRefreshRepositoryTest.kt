@@ -181,6 +181,20 @@ class GuideRefreshRepositoryTest {
         assertTrue(shows.all { it.title == title })
     }
 
+    @Test fun aGuideLeftOutForMemoryIsTriedAgainAfterARestart() = runBlocking {
+        update(GuideRefreshRequest(forceEpg = true))
+        suspend fun startUp() {
+            val load = LiveTvRepository::class.java.getDeclaredMethod("loadFromCache", kotlin.coroutines.Continuation::class.java).apply { isAccessible = true }
+            kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn<Any?> { load.invoke(repository, it) }
+        }
+        startUp()
+        assertNull(field<Job?>("skippedGuideRetry"))
+        // What an earlier run of the app that ran short of memory leaves behind.
+        File(RuntimeEnvironment.getApplication().filesDir, "livetv/guide_left_out").writeText("")
+        startUp()
+        assertTrue(field<Job?>("skippedGuideRetry")?.isActive == true)
+    }
+
     @Test fun explicitRepairStillParsesUnchangedGuideAndCachedRebuildDoesNotDownload() = runBlocking {
         update(GuideRefreshRequest(forceEpg = true))
         val before = guideDownloads
