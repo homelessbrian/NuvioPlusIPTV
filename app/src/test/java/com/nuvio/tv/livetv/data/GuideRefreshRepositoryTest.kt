@@ -43,6 +43,8 @@ class GuideRefreshRepositoryTest {
     private var title = "Fixture programme"
     private var transport = "first"
     private var guideDownloads = 0
+    /** Path -> what the server answers there instead of the usual fixture. */
+    private val bodies = java.util.concurrent.ConcurrentHashMap<String, () -> String>()
     private val prefs = mockk<LiveTvPreferences>(relaxed = true)
 
     @Before fun setup() {
@@ -65,7 +67,7 @@ class GuideRefreshRepositoryTest {
                     secondRequested?.countDown()
                     check(releaseSecond?.await(15, TimeUnit.SECONDS) != false)
                 }
-                val body = if (request.path == "/guide.xml") {
+                val body = bodies[request.path]?.invoke() ?: if (request.path == "/guide.xml") {
                     guideDownloads++
                     guide()
                 } else playlist(if (request.path == "/one.m3u") 0 else 20)
@@ -104,6 +106,20 @@ class GuideRefreshRepositoryTest {
     }
 
     private suspend fun update(request: GuideRefreshRequest) = withTimeout(25_000) { queue.submit(request) }
+    @Test fun aChannelGivenADeletedGuideIsMatchedAutomaticallyAgain() = runBlocking {
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
+        bodies["/guide.xml?other"] = { guide().replace(title, "Other listing") }
+        update(GuideRefreshRequest(forceEpg = true))
+        val key = repository.channels.value.first().key
+        every { prefs.userState } returns MutableStateFlow(LiveUserState(epgOverrides = mapOf(key to EpgAssignment("other", "c3"))))
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals("Other listing", database.nowNext(fixtureNow).getValue(key).first().title)
+        guides = guides.filter { it.id != "other" }
+        update(GuideRefreshRequest(download = false, rebuildChannels = true, quiet = true))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertEquals(title, database.nowNext(fixtureNow).getValue(key).first().title)
+    }
+
     private fun matchingPasses() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
     private fun playlist(offset: Int) = buildString {
         append("#EXTM3U\n")
