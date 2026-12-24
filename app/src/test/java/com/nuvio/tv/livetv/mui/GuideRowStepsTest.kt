@@ -113,6 +113,12 @@ class GuideRowStepsTest {
         }
     }
 
+    @Test fun aLongPressWithoutRepeatsCountsAsAHold() {
+        assertEquals(false, guideKeyWasHeld(downTime = 1_000L, eventTime = 1_120L))
+        assertEquals(false, guideKeyWasHeld(downTime = 1_000L, eventTime = 1_499L))
+        assertEquals(true, guideKeyWasHeld(downTime = 1_000L, eventTime = 1_500L))
+    }
+
     @Test fun horizontalStepsSkipGapsAndNeverJumpToPinnedShowsOffThePage() {
         val clipped = EpgProgram(15, 35, "Long show")
         val current = EpgProgram(40, 50, "Current")

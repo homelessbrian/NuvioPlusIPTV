@@ -904,6 +904,18 @@ internal fun MuiGuide(
                 if (left && e.type == KeyEventType.KeyUp) {
                     if (!leftTap) return@onPreviewKeyEvent false
                     leftTap = false
+                    val pressed = selected
+                    if (pressed != null && !onName && guideKeyWasHeld(e.nativeKeyEvent.downTime, e.nativeKeyEvent.eventTime) &&
+                        canStepLeft(pressed.second, now, pressed.first.catchup != null, held = true)
+                    ) {
+                        val (ch, p) = pressed
+                        val target = p?.let { neighbor(ch, it.startMs, false) }
+                        if (target != null) {
+                            revealStart(target)
+                            focusNeighbor(pressed, target)
+                        } else if ((p?.startMs ?: now) > earliestFor(ch)) stepAcrossPage(ch, p, false)
+                        return@onPreviewKeyEvent true
+                    }
                     // Browse by channel name: a tap of Left from the shows goes to the channel's name; on the name, the groups.
                     val on = selected?.first
                     if (settings.browseByChannelName && !onName && on != null) {
@@ -919,6 +931,11 @@ internal fun MuiGuide(
                     val to = endTap ?: return@onPreviewKeyEvent false
                     endTap = null
                     steps.cancel()
+                    // Held, on a remote that sends no repeats: stay here, and Up goes on to the tabs.
+                    if (guideKeyWasHeld(e.nativeKeyEvent.downTime, e.nativeKeyEvent.eventTime)) {
+                        if (up) onUpToTabs()
+                        return@onPreviewKeyEvent true
+                    }
                     // A tap at the end goes round to the other end.
                     scope.launch {
                         if (onName) {
@@ -1497,6 +1514,12 @@ internal fun adjacentGuideShow(
     }
     return nearest
 }
+
+/**
+ * Many remotes send no repeats while a button is held. When the key comes back up without one, how long it was down
+ * tells a hold from a tap (the same half second as holding Back).
+ */
+internal fun guideKeyWasHeld(downTime: Long, eventTime: Long): Boolean = eventTime - downTime >= 500L
 
 /** A tap at live opens groups. Once in catch-up, taps and repeats both step one show. */
 internal fun canStepLeft(show: EpgProgram?, now: Long, catchup: Boolean, held: Boolean): Boolean =
