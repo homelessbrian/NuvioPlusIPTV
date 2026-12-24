@@ -54,4 +54,10 @@ class ParentalRelockTest {
         assertFalse(ParentalControls.isLocked("XXX::Films", "Films", pin, emptySet()))
         assertFalse(ParentalControls.isLocked("one::XXX", "Late Night", pin.copy(lockAdultContent = false), emptySet()))
     }
+
+    @Test fun `adult channels stay out of Recently Watched`() {
+        assertFalse(ParentalControls.listedAsRecent("Channel 1", "XXX"))
+        assertFalse(ParentalControls.listedAsRecent("XXX 1", "Films"))
+        assertTrue(ParentalControls.listedAsRecent("News", "Live"))
+    }
 }

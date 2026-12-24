@@ -45,6 +45,9 @@ object ParentalControls {
     fun isAdultTitle(name: String, genre: String?, known: Boolean = false): Boolean =
         (!known && ADULT_TITLE.containsMatchIn(name)) || (!genre.isNullOrBlank() && isAdult(genre))
 
+    /** Whether a watched channel is listed under Recently Watched: adult ones never are. */
+    fun listedAsRecent(name: String, group: String): Boolean = !isAdult(name) && !isAdult(group)
+
     fun enabled(s: LiveTvSettings): Boolean = s.parentalPin.length >= 4
 
     /** Whether [id] (named [name]) needs the PIN right now. */
