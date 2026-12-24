@@ -101,21 +101,6 @@ class LiveTvRecorder @Inject constructor(
     /** Returns once the saved settings (where to record) have been read. */
     suspend fun awaitSettings() = settingsRead.await()
 
-    private val resumeNotes by lazy { RecordingResumeNotes(File(File(context.filesDir, "livetv"), "recording_resume")) }
-
-    /** Recordings cut off when the app last closed. Each one is handed out once. */
-    @Synchronized
-    fun takeInterrupted(): List<InterruptedRecording> = resumeNotes.ids().filter { it !in jobs.keys }.mapNotNull { id ->
-        resumeNotes.read(id).also { resumeNotes.remove(id) }
-    }
-
-    /** Keeps the schedule a running catch-up save came from, so it can be set again if cut off. */
-    @Synchronized
-    fun noteSchedule(id: String, schedule: String) {
-        val note = resumeNotes.read(id) ?: return
-        resumeNotes.write(note.recording, note.channel, schedule)
-    }
-
     private val _move = MutableStateFlow<MoveProgress?>(null)
     val move: StateFlow<MoveProgress?> = _move.asStateFlow()
 
@@ -193,6 +178,21 @@ class LiveTvRecorder @Inject constructor(
             }
             androidx.core.content.ContextCompat.registerReceiver(context, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         }
+    }
+
+    private val resumeNotes by lazy { RecordingResumeNotes(File(File(context.filesDir, "livetv"), "recording_resume")) }
+
+    /** Recordings cut off when the app last closed. Each one is handed out once. */
+    @Synchronized
+    fun takeInterrupted(): List<InterruptedRecording> = resumeNotes.ids().filter { it !in jobs.keys }.mapNotNull { id ->
+        resumeNotes.read(id).also { resumeNotes.remove(id) }
+    }
+
+    /** Keeps the schedule a running catch-up save came from, so it can be set again if cut off. */
+    @Synchronized
+    fun noteSchedule(id: String, schedule: String) {
+        val note = resumeNotes.read(id) ?: return
+        resumeNotes.write(note.recording, note.channel, schedule)
     }
 
     /** The recording running on [channelKey] on this TV, if any. */
