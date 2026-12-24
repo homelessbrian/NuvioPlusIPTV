@@ -2,11 +2,13 @@ package com.nuvio.tv.livetv.home
 
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
 import com.nuvio.tv.livetv.parental.ParentalControls
+import com.nuvio.tv.livetv.record.LiveTvRecording
 import com.nuvio.tv.livetv.ui.LiveTvViewModel.HomeRowEntry
 import com.nuvio.tv.livetv.ui.buildUi
 import kotlinx.coroutines.CoroutineDispatcher
@@ -26,6 +28,21 @@ internal fun homeRowGroup(s: LiveTvSettings): String = when (s.homeRowSource) {
     "favorites", "" -> ChannelGroup.FAVORITES
     "recent" -> ChannelGroup.RECENT
     else -> s.homeRowSource
+}
+
+/**
+ * A recording holding a connection of [channel]'s provider on another channel. A copy of a channel
+ * in one of your own groups is that channel, not another one.
+ */
+internal fun recordingElsewhere(
+    recordings: List<LiveTvRecording>, channel: LiveChannel, channels: List<LiveChannel>,
+): LiveTvRecording? {
+    val playing = ChannelPlacement.baseKeyOf(channel.key)
+    return recordings.firstOrNull { rec ->
+        val recorded = ChannelPlacement.baseKeyOf(rec.channelKey)
+        rec.isRecording && recorded != playing &&
+            channels.firstOrNull { it.key == recorded }?.sourceId == channel.sourceId
+    }
 }
 
 /** Keep the copy on the card while reading from the same guide key used to load its listings. */

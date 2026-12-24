@@ -926,7 +926,7 @@ class LiveTvViewModel @Inject constructor(
             .filter { it != currentKey }
             .mapNotNull { channelByKey(it) }
             .filter { ch ->
-                !isAdultChannel(ch) &&
+                shownInPanel(ch, user) && !isAdultChannel(ch) &&
                     !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups)
             }
             .take(limit)
@@ -965,7 +965,8 @@ class LiveTvViewModel @Inject constructor(
             com.nuvio.tv.livetv.model.PanelRowLists.FAVORITES -> user.favorites.asSequence()
                 .mapNotNull { channelByKey(it) }
                 .filter { ch ->
-                    !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups) &&
+                    shownInPanel(ch, user) &&
+                        !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, s, user.lockedGroups) &&
                         ChannelPlacement.groupOf(ch.key)?.let { it !in user.lockedGroups } != false
                 }
                 .take(ROW_LIST_MAX)
@@ -2635,6 +2636,11 @@ class LiveTvViewModel @Inject constructor(
             liveTvChannelVisibility(listOf(channel), user, settings).visible.isNotEmpty()
     }
 }
+
+/** Hidden channels and playlists this profile doesn't show stay out of the player's lists. */
+internal fun shownInPanel(ch: LiveChannel, user: LiveUserState): Boolean =
+    ch.key !in user.hiddenChannels && ChannelPlacement.baseKeyOf(ch.key) !in user.hiddenChannels &&
+        !user.hidesPlaylistOf(ch)
 
 /** The most channels one Channel Row list shows (a huge group would otherwise mean thousands of tiles). */
 private const val ROW_LIST_MAX = 300
