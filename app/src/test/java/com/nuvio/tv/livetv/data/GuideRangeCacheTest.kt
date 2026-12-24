@@ -185,6 +185,20 @@ class GuideRangeCacheTest {
         assertTrue(cache.covers("channel", 0, 20))
     }
 
+    @Test fun `a new read replaces the shows on screen that it overlaps and keeps the rest`() {
+        val cache = GuideRangeCache()
+        cache.record(listOf("channel"), 0, 60)
+        val aired = EpgProgram(0, 10, "Aired, no longer listed")
+        val later = EpgProgram(40, 50, "Not read again yet")
+        val old = listOf(aired, EpgProgram(10, 22, "Old now"), EpgProgram(22, 30, "Old next"), later)
+        val read = listOf(EpgProgram(12, 20, "New now"), EpgProgram(20, 28, "New next"))
+        val untouched = listOf(EpgProgram(10, 22, "Not read yet"))
+        val result = cache.mergeBase(mapOf("channel" to read), mapOf("channel" to old, "other" to untouched),
+            GuideRangeCache.Window(12, 28), setOf("channel", "other"), GuideRangeCache.Window(0, 60))
+        assertEquals(listOf(aired) + read + later, result.programs.getValue("channel"))
+        assertSame(untouched, result.programs.getValue("other"))
+    }
+
     @Test fun `archive rows do not claim that a complete window was read`() {
         val cache = GuideRangeCache()
         cache.track("archive")
