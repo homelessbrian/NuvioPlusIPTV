@@ -709,7 +709,12 @@ class LiveTvViewModel @Inject constructor(
 
     fun isGroupLockSet(groupId: String) = groupId in userState.value.lockedGroups
 
-    fun setGroupLocked(groupId: String, locked: Boolean) = viewModelScope.launch { prefs.setGroupLocked(groupId, locked) }
+    fun setGroupLocked(groupId: String, locked: Boolean) = viewModelScope.launch {
+        prefs.setGroupLocked(groupId, locked)
+        // The channel on screen stops when its group becomes locked.
+        val playing = playback.playingChannel
+        if (locked && playing != null && lockStopsPlaying(playing, groupId, settings.value)) playback.stop()
+    }
 
     fun isGroupFavorite(groupId: String) = groupId in userState.value.favoriteGroups
 
@@ -1128,7 +1133,7 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun playRecording(recordingId: String, fromStart: Boolean, poster: String? = null): Boolean {
-        val rec = recorder.recordings.value.firstOrNull { it.id == recordingId } ?: return false
+        val rec = recorder.openRecordings.value.firstOrNull { it.id == recordingId } ?: return false
         val file = recorder.playlistFile(rec)
         if (!file.isFile) return false
         cancelWaitingReplay()
@@ -1177,7 +1182,7 @@ class LiveTvViewModel @Inject constructor(
 
     /** The episode after [recordingId] in its show's folder (Recordings' order), or null. */
     private fun nextInFolder(recordingId: String): RecordingUpNext? {
-        val done = recorder.recordings.value.filter { !it.isRecording }
+        val done = recorder.openRecordings.value.filter { !it.isRecording }
         val show = com.nuvio.tv.livetv.record.groupRecorded(done)
             .filterIsInstance<com.nuvio.tv.livetv.record.RecordedShow>()
             .firstOrNull { sh -> sh.episodes.any { it.id == recordingId } } ?: return null
@@ -2745,6 +2750,13 @@ internal fun retireGuideSnapshot(
     fromCatalog: Boolean, hasSources: Boolean, loadedOnce: Boolean, hasCatalog: Boolean,
     currentGroup: Boolean,
 ) = !hasSources || (loadedOnce && !hasCatalog) || (fromCatalog && currentGroup)
+
+/** Whether locking [groupId] closes it to [playing] right now (its own group, or the one it was copied into). */
+internal fun lockStopsPlaying(playing: LiveChannel, groupId: String, s: LiveTvSettings): Boolean =
+    (playing.groupId == groupId || ChannelPlacement.groupOf(playing.key) == groupId) &&
+        com.nuvio.tv.livetv.parental.ParentalControls.isLocked(
+            groupId, playing.group, s, setOf(groupId)
+        )
 
 /** The parts of the saved user state that [buildUi] reads; keep in step with it. */
 internal fun sameForLiveTvLists(a: LiveUserState, b: LiveUserState): Boolean =
