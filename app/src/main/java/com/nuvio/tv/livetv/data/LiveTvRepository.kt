@@ -4301,10 +4301,20 @@ class LiveTvRepository @Inject constructor(
         //   2. a tvg-id match beats a name match
         //   3. then the one that goes further ahead, then the earlier guide in the list
         // so a guide full of placeholders can't hide real listings from another guide.
-        data class Candidate(val score: Long, val sourceId: String, val xmltvId: String)
-        /** [storedOnly]: leave out guide channels whose listings aren't stored (only counted). */
+        data class Candidate(val score: Long, val sourceId: String, val xmltvId: String, val kind: Int = 0, val lastStop: Long = 0L, val stored: Boolean = true)
+        /**
+         * [storedOnly]: leave out guide channels whose listings aren't stored (only counted).
+         *
+         * A guide channel whose listings were only counted costs a second read of its whole file,
+         * so it's taken only when it's really better than the best stored one: real listings
+         * against placeholders, a tvg-id match against a name match, or at least half a day
+         * longer by the clock (or the stored one ends within six hours). The half-day lines of [guideRank] move with the time of day, so
+         * two guides ending a few hours apart swapped places at about every update, and three
+         * guide files were read twice each time.
+         */
         fun choose(storedOnly: Boolean = false): HashMap<String, Candidate> {
             val best = HashMap<String, Candidate>()
+            val bestStored = HashMap<String, Candidate>()
             for (read in reads.values) {
                 fun offer(xmlId: String, chans: Collection<LiveChannel>, idMatch: Boolean) {
                     val m = read.meta[xmlId] ?: return
@@ -4312,14 +4322,25 @@ class LiveTvRepository @Inject constructor(
                     val real = m.placeholders * 10 < m.count * 8
                     // Higher is better; then more days ahead, then the guide's position.
                     val score = guideRank(real, idMatch, m.lastStop, read.order)
+                    val kind = (if (real) 2 else 0) + (if (idMatch) 1 else 0)
                     chans.forEach { c ->
                         if (!guideFor(read.target.fileId, c.sourceId)) return@forEach // switched off for its playlist
                         val cur = best[c.key]
-                        if (cur == null || score > cur.score) best[c.key] = Candidate(score, read.target.fileId, xmlId)
+                        if (cur == null || score > cur.score) best[c.key] = Candidate(score, read.target.fileId, xmlId, kind, m.lastStop, m.hasRows)
+                        if (m.hasRows) {
+                            val kept = bestStored[c.key]
+                            if (kept == null || score > kept.score) bestStored[c.key] = Candidate(score, read.target.fileId, xmlId, kind, m.lastStop)
+                        }
                     }
                 }
                 read.idHits.forEach { (xmlId, chans) -> offer(xmlId, chans, idMatch = true) }
                 read.nameHits.forEach { (xmlId, chans) -> offer(xmlId, chans, idMatch = false) }
+            }
+            // A stored guide that's about to run out isn't held on to.
+            val soon = System.currentTimeMillis() + 6 * HOUR
+            bestStored.forEach { (key, kept) ->
+                val pick = best[key] ?: return@forEach
+                if (!pick.stored && pick.kind == kept.kind && kept.lastStop > soon && pick.lastStop - kept.lastStop < 12 * HOUR) best[key] = kept
             }
             return best
         }
