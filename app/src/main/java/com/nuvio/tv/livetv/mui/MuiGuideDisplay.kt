@@ -205,7 +205,13 @@ internal fun MuiGuideDisplayPanel(
     val first = remember { FocusRequester() }
     val tabReqs = remember { MuiDisplayTab.entries.associateWith { FocusRequester() } }
     LaunchedEffect(Unit) { muiTakeFocus(tabReqs[tab]) }
-    LaunchedEffect(sub) { if (sub != null) muiTakeFocus(first) }
+    // Back from one of those pages lands on the tile that opened it.
+    val subReqs = remember { mapOf("builtin" to FocusRequester(), "parts" to FocusRequester()) }
+    var lastSub by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(sub) {
+        if (sub != null) { lastSub = sub; muiTakeFocus(first) }
+        else lastSub?.let { muiTakeFocus(subReqs[it]) }
+    }
     fun flip(key: String) = vm.updateSettings {
         val cur = BarPart.parse(it.guideInfoHidden)
         it.copy(guideInfoHidden = BarPart.join(if (key in cur) cur - key else cur + key))
@@ -275,7 +281,7 @@ internal fun MuiGuideDisplayPanel(
                     stringResource(R.string.mui_disp_all_short).takeIf { settings.showAllChannelsGroup },
                 ).joinToString(", ").ifEmpty { off }
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_by_playlist), stringResource(R.string.mui_disp_by_playlist_note), settings.groupPlaylistHeadings, m) { vm.updateSettings { it.copy(groupPlaylistHeadings = !it.groupPlaylistHeadings) } } },
-                    { m -> ValueTile(stringResource(R.string.mui_disp_builtin), builtIns, m) { sub = "builtin" } })
+                    { m -> ValueTile(stringResource(R.string.mui_disp_builtin), builtIns, m, requester = subReqs["builtin"]) { sub = "builtin" } })
                 Heading(stringResource(R.string.mui_disp_channel_rows), stringResource(R.string.mui_disp_both_tabs))
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_numbers), null, settings.showChannelNumbers, m) { vm.updateSettings { it.copy(showChannelNumbers = !it.showChannelNumbers) } } },
                     { m -> SwitchTile(stringResource(R.string.mui_disp_sequential), stringResource(R.string.mui_disp_sequential_note), settings.sequentialNumbers, m) { vm.updateSettings { it.copy(sequentialNumbers = !it.sequentialNumbers) } } })
@@ -297,7 +303,7 @@ internal fun MuiGuideDisplayPanel(
                 val shownParts = listOf(GuideInfoPart.CHANNEL, GuideInfoPart.TAGS, GuideInfoPart.TITLE, GuideInfoPart.TIME, GuideInfoPart.LEFT,
                     GuideInfoPart.CATEGORY, GuideInfoPart.PROGRESS, GuideInfoPart.DESCRIPTION).count { it !in hidden }
                 Two({ m -> SwitchTile(stringResource(R.string.mui_disp_smaller_top), stringResource(R.string.mui_disp_smaller_top_note), settings.smallHeader, m) { vm.updateSettings { it.copy(smallHeader = !it.smallHeader) } } },
-                    { m -> ValueTile(stringResource(R.string.mui_disp_parts), if (shownParts == 8) stringResource(R.string.mui_disp_all_8) else "$shownParts / 8", m) { sub = "parts" } })
+                    { m -> ValueTile(stringResource(R.string.mui_disp_parts), if (shownParts == 8) stringResource(R.string.mui_disp_all_8) else "$shownParts / 8", m, requester = subReqs["parts"]) { sub = "parts" } })
                 Heading(stringResource(R.string.mui_disp_layout))
                 Two({ m ->
                     FilterDropdown(
