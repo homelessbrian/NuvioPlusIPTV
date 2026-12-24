@@ -2843,6 +2843,10 @@ class LiveTvRepository @Inject constructor(
         return t.fileId + ":" + f.length() + ":" + contentStamp(f) + (if (t.shiftMs != 0L) ":s=${t.shiftMs / 60_000L}" else "")
     }
 
+    /** The time shift in a stamp made by [targetStamp] (with the hours kept after it). */
+    private fun stampShiftMs(stamp: String): Long =
+        Regex(""":s=(-?\d+)(?:\||$)""").find(stamp)?.groupValues?.get(1)?.toLongOrNull()?.times(60_000L) ?: 0L
+
     /** The channels' tvg-shifts as the fingerprint sees them (null when no channel has one: older stamps stay valid). */
     private fun tvgShiftStamp(): String? {
         var h = 0L
@@ -4013,7 +4017,8 @@ class LiveTvRepository @Inject constructor(
                     return fallBack()
                 }
             }
-            val meta = runCatching { writer.finish(stamp, entries.map { Triple(it.id, it.names, it.icon) }, kept, listed, extraIds, keepFrom = windowStart, isPlaceholder = { isPlaceholder(it) }) }
+            val meta = runCatching { writer.finish(stamp, entries.map { Triple(it.id, it.names, it.icon) }, kept, listed, extraIds, keepFrom = windowStart,
+                movedBy = before?.let { target.shiftMs - stampShiftMs(it.stamp) } ?: 0L, isPlaceholder = { isPlaceholder(it) }) }
                 .onFailure {
                     writer.abort(); Log.w(TAG, "Couldn't store ${target.name}", it)
                     if (isStorageFull(it)) {
@@ -4111,12 +4116,13 @@ class LiveTvRepository @Inject constructor(
         //   3. then the one that goes further ahead, then the earlier guide in the list
         // so a guide full of placeholders can't hide real listings from another guide.
         data class Candidate(val score: Long, val sourceId: String, val xmltvId: String)
-        fun choose(): HashMap<String, Candidate> {
+        /** [storedOnly]: leave out guide channels whose listings aren't stored (only counted). */
+        fun choose(storedOnly: Boolean = false): HashMap<String, Candidate> {
             val best = HashMap<String, Candidate>()
             for (read in reads.values) {
                 fun offer(xmlId: String, chans: Collection<LiveChannel>, idMatch: Boolean) {
                     val m = read.meta[xmlId] ?: return
-                    if (m.count <= 0) return
+                    if (m.count <= 0 || (storedOnly && !m.hasRows)) return
                     val real = m.placeholders * 10 < m.count * 8
                     // Higher is better; then more days ahead, then the guide's position.
                     val score = guideRank(real, idMatch, m.lastStop, read.order)
@@ -4163,7 +4169,8 @@ class LiveTvRepository @Inject constructor(
                     }
                     LIVE_REPORT.add("Guide recovery: heap $startMb to ${usedBytes() / 1048576} MB")
                 }
-                best = choose()
+                // One that couldn't be read again has nothing to show: the next best guide is used.
+                best = choose(storedOnly = true)
             }
         }
 

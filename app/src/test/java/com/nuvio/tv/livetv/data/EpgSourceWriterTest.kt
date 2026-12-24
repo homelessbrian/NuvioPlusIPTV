@@ -262,6 +262,20 @@ class EpgSourceWriterTest {
         assertClean()
     }
 
+    @Test fun `a guide channel picked while the clean-up runs keeps its listings`() {
+        val db = database.writableDatabase
+        // More than one batch of guide channels nobody uses (state 2), each with a listing.
+        repeat(60) { i ->
+            db.execSQL("INSERT INTO guide_ch (gid, src, xid, state) VALUES (${i + 1}, '$source', 'unused-$i', 2)")
+            db.execSQL("INSERT INTO listings (gid, start, stop, title) VALUES (${i + 1}, 1, 2, 'Show $i')")
+        }
+        // While the first batch goes, the last one is picked again (state 1) with its listings stored.
+        db.execSQL("CREATE TRIGGER picked AFTER DELETE ON listings WHEN OLD.gid = 1 BEGIN UPDATE guide_ch SET state = 1 WHERE gid = 60; END")
+        EpgDatabase::class.java.getDeclaredMethod("emptyOutNow").apply { isAccessible = true }.invoke(database)
+        assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
+        assertEquals(60L, scalar("SELECT gid FROM listings"))
+    }
+
     @Test fun `gapped archive replacement keeps complete shifted shows between returned rows`() {
         val old = List(5) { program(it) }
         val shift = 10_000L

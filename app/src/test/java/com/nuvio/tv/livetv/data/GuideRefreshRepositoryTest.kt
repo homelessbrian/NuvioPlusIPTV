@@ -93,8 +93,49 @@ class GuideRefreshRepositoryTest {
         BackgroundWork.liveHold.value = false
     }
 
+    @Test fun aGuideThatCannotBeReadAgainLeavesTheNextBestOneInUse() = runBlocking {
+        val hour = 3_600_000L
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24, epgFutureDays = 4)
+        fun serve(path: String, hoursAhead: Int, name: String) {
+            bodies[path] = { "<tv>" + named(0..39) + (0..39).joinToString("") { show(it, fixtureNow - 60_000, fixtureNow + hoursAhead * hour, name) } + "</tv>" }
+        }
+        guides = listOf("first", "second").map { EpgSource(it, it, server.url("/$it.xml").toString()) }
+        fun titles() = database.nowNext(fixtureNow).values.map { it.first().title }.toSet()
+        // The first guide goes further ahead, so the second one's listings are only counted.
+        serve("/first.xml", 72, "First guide"); serve("/second.xml", 40, "Second guide")
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(setOf("First guide"), titles())
+        // Now the second one does, but storing its listings fails.
+        serve("/first.xml", 6, "First guide")
+        database.writableDatabase.execSQL("""CREATE TRIGGER reject BEFORE INSERT ON listings
+            WHEN NEW.title = 'Second guide' BEGIN SELECT RAISE(ABORT, 'fixture insert failure'); END""")
+        update(GuideRefreshRequest(forceIds = setOf("first")))
+        assertEquals(setOf("First guide"), titles())
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
     @Suppress("UNCHECKED_CAST") private fun <T> field(name: String): T =
         LiveTvRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as T
+
+    @Test fun pastShowsMoveWithAChangedGuideTimeShift() = runBlocking {
+        val hour = 3_600_000L
+        val old = show(0, fixtureNow - 5 * hour, fixtureNow - 4 * hour, "Aired")
+        val current = show(0, fixtureNow - 60_000, fixtureNow + 3 * hour, "Current")
+        fun times(name: String) = database.channelRange(repository.channels.value.first { it.tvgId == "c0" }.key, 0, Long.MAX_VALUE)
+            .filter { it.title == name }.map { Math.round((it.startMs - fixtureNow) / hour.toDouble()) }
+        bodies["/guide.xml"] = { "<tv>" + named(0..39) + old + current + "</tv>" }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-5L), times("Aired"))
+        // The same file, moved: listed once, at the new time.
+        guides = guides.map { it.copy(shiftMinutes = 120) }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-3L), times("Aired"))
+        // The provider's file no longer has it: carried over from the stored guide, and moved.
+        bodies["/guide.xml"] = { "<tv>" + named(0..39) + current + "</tv>" }
+        guides = guides.map { it.copy(shiftMinutes = 0) }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-5L), times("Aired"))
+    }
 
     @After fun cleanup() {
         releaseSecond?.countDown()
