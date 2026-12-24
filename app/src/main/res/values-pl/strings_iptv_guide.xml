@@ -51,7 +51,7 @@
     <string name="iptv_guide_hide_all_groups">Ukryć wszystkie grupy?</string>
     <string name="iptv_guide_hide_arrange">Ukryj i ułóż</string>
     <string name="iptv_guide_hide_group">Ukryj grupę</string>
-    <string name="iptv_guide_hide_group_title">Ukryj grupę „%1$s”\"</string>
+    <string name="iptv_guide_hide_group_title">Ukryj grupę „%1$s”</string>
     <string name="iptv_guide_hint_back_cancel">Wstecz: anuluj</string>
     <string name="iptv_guide_hint_back_choose_group">Wstecz: wybierz grupę</string>
     <string name="iptv_guide_hint_back_save">Wstecz: zapisz</string>
@@ -111,7 +111,7 @@
     <string name="iptv_guide_new_group_menu">Nowa grupa…</string>
     <string name="iptv_guide_no_channels_in">Brak kanałów w %1$s</string>
     <string name="iptv_guide_no_channels_in_group">Brak kanałów w tej grupie</string>
-    <string name="iptv_guide_no_channels_match">Brak kanałów pasujących do „%1$s”\"</string>
+    <string name="iptv_guide_no_channels_match">Brak kanałów pasujących do „%1$s”</string>
     <string name="iptv_guide_no_description">Brak dostępnego opisu.</string>
     <string name="iptv_guide_no_guide_channels_match">Brak pasujących kanałów przewodnika.</string>
     <string name="iptv_guide_no_guides_loaded">Nie wczytano przewodników. Dodaj źródło EPG w ustawieniach Live TV.</string>
@@ -202,11 +202,11 @@
     <string name="iptv_guide_not_in_group">Tego kanału nie ma już w tej grupie, więc nie można go przenieść.</string>
     <string name="iptv_guide_already_top_group">Już na górze tej grupy.</string>
     <string name="iptv_guide_already_bottom_group">Już na dole tej grupy.</string>
-    <string name="iptv_guide_stopped_recording_series">Zatrzymano nagrywanie „%1$s”\"</string>
+    <string name="iptv_guide_stopped_recording_series">Zatrzymano nagrywanie „%1$s”</string>
     <string name="iptv_guide_recording_stopped">Nagrywanie zatrzymane. Jest w Nagraniach.</string>
     <string name="iptv_guide_already_recording">Ten kanał już nagrywa</string>
     <string name="iptv_guide_recording_starting">To nagranie się rozpoczyna</string>
-    <string name="iptv_guide_starting_recording_title">Rozpoczynanie nagrywania „%1$s”\"</string>
+    <string name="iptv_guide_starting_recording_title">Rozpoczynanie nagrywania „%1$s”</string>
     <string name="iptv_guide_recording_until_stop">Nagrywanie „%1$s”, dopóki nie zatrzymasz</string>
     <string name="iptv_guide_recording_until_time">Nagrywanie „%1$s” do %2$s</string>
     <string name="iptv_guide_recording_until_stop_low">Nagrywanie „%1$s”, dopóki nie zatrzymasz. Mało miejsca, więc może zatrzymać się wcześniej.</string>

@@ -32,6 +32,11 @@ class TranslatedTextEscapesTest {
         return backslashes || aroundAll
     }
 
+    /** A mark that opens but never closes, or a backslash at the very end, where the closing mark was lost. */
+    private fun unfinished(english: List<String>, text: String): Boolean =
+        text.takeLastWhile { it == '\\' }.length % 2 == 1 ||
+            marks(text) % 2 == 1 && english.none { marks(it) % 2 == 1 }
+
     @Test fun translationsAreEscapedOnce() {
         var checked = 0
         val wrong = res.flatMap { folder ->
@@ -41,13 +46,13 @@ class TranslatedTextEscapesTest {
                 language.listFiles { f -> f.extension == "xml" }.orEmpty().flatMap { file ->
                     texts(file).filter { (name, texts) ->
                         checked++
-                        english[name]?.let { source -> texts.any { escapedTwice(source, it) } } == true
+                        english[name]?.let { source -> texts.any { escapedTwice(source, it) || unfinished(source, it) } } == true
                     }.map { "${language.name}/${file.name}: ${it.key}" }
                 }
             }
         }
         assertTrue("No translations found", checked > 1000)
-        assertEquals("${wrong.size} texts are escaped twice", emptyList<String>(), wrong.take(20))
+        assertEquals("${wrong.size} texts are escaped wrongly", emptyList<String>(), wrong.take(20))
     }
 
     private companion object {

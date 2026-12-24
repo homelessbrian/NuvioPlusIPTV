@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Navn på ny mappe</string>
     <string name="iptv_network_find_new_folder_in">Den lages inne i %1$s.</string>
     <string name="iptv_network_find_create">Opprett</string>
-    <string name="iptv_network_find_bad_folder_name">Skriv et mappenavn uten \\ / : * ? " &lt; &gt; eller |</string>
+    <string name="iptv_network_find_bad_folder_name">Skriv et mappenavn uten \\ / : * ? \" &lt; &gt; eller |</string>
     <string name="iptv_network_find_loading_folders">Laster mapper…</string>
     <string name="iptv_network_home_address">Hjemmeadresse</string>
     <string name="iptv_network_away_address">Borteadresse (valgfritt)</string>

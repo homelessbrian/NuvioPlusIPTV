@@ -233,7 +233,7 @@
     <string name="iptv_guide_fix_match_scope">Gäller överallt där den här titeln sänds, på alla kanaler, och för dess inspelningar</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s av %3$s. Inspelningar som redan flyttats stannar flyttade; resten stannar där de är.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d av %3$d) · %4$s av %5$s. Inspelningar som redan flyttats stannar flyttade; resten stannar där de är.</string>
-    <string name="iptv_rec_moving_detail_network">\" Till eller från nätverksmappen avbryts flytten när inspelningen som flyttas nu är klar.</string>
+    <string name="iptv_rec_moving_detail_network">" Till eller från nätverksmappen avbryts flytten när inspelningen som flyttas nu är klar."</string>
     <string name="iptv_rec_move_title_one">Flytta \"%1$s\"</string>
     <string name="iptv_rec_move_title_many">Flytta %1$d inspelningar</string>
     <string name="iptv_rec_move_detail">Kopierar till platsen du väljer, kontrollerar kopian och tar sedan bort den där den var. Låt appen vara öppen tills det är klart.</string>
