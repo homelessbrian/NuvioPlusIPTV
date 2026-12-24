@@ -2235,7 +2235,7 @@ class LiveTvPreferences @Inject internal constructor(
     private val keyListMaps = setOf("channel_order", "channel_copies")
     private val keyMaps = setOf(
         "channel_names", "channel_logos", "channel_numbers", "epg_overrides",
-        "picture_shapes", "channel_audio", "channel_quality", "channel_captions"
+        "picture_shapes", "channel_audio", "channel_quality", "channel_captions", "recent_groups"
     )
 
     suspend fun renamedChannelsChecked(): Boolean = deviceStore.data.first()[Keys.renamedChannelsChecked] == true
