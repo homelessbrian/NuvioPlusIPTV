@@ -118,8 +118,12 @@ internal fun MuiProgramInfoDialog(
                     onClick = { vm.toggleReminder(channel, program); onBack() })
             }
             if (!past) {
-                MuiPill(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_record), selected = false, off = Mui.Raised, vector = Icons.Filled.FiberManualRecord, height = 46.dp,
-                    onClick = { vm.toggleRecording(channel) { LiveTvNotice.show(it) }; onCloseAll() })
+                MuiPill(androidx.compose.ui.res.stringResource(if (upcoming && vm.scheduler.isScheduled(channel.key, program)) com.nuvio.tv.R.string.livetv_backups_cancel_recording else com.nuvio.tv.R.string.livetv_backups_record), selected = false, off = Mui.Raised, vector = Icons.Filled.FiberManualRecord, height = 46.dp,
+                    onClick = {
+                        // A show later on is scheduled, as in the guide's own menu; this used to record what's on now.
+                        if (upcoming) vm.toggleScheduled(channel, program) else vm.toggleRecording(channel) { LiveTvNotice.show(it) }
+                        onCloseAll()
+                    })
                 MuiPill(androidx.compose.ui.res.stringResource(if (series) com.nuvio.tv.R.string.livetv_backups_stop_recording_series else com.nuvio.tv.R.string.livetv_backups_record_series), selected = false, off = Mui.Raised, vector = Icons.Filled.Subscriptions, height = 46.dp,
                     onClick = { LiveTvNotice.show(vm.toggleSeries(channel, program)); onCloseAll() })
                 if (!series) MuiPill(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_record_new_episodes), selected = false, off = Mui.Raised, vector = Icons.Filled.Subscriptions, height = 46.dp,
