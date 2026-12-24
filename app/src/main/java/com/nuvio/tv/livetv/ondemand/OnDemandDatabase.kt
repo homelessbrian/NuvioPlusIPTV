@@ -630,7 +630,14 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
      * few had changed. The first import of a catalog writes with the search indexes off and builds
      * them once at the end, which is much quicker than keeping them up to date title by title.
      */
-    fun replace(playlistId: String, kind: VodKind, categories: List<Pair<String, String>>, items: Sequence<VodItem>): Int {
+    fun replace(
+        playlistId: String,
+        kind: VodKind,
+        categories: List<Pair<String, String>>,
+        items: Sequence<VodItem>,
+        /** Asked after the last item: false when the list wasn't the whole catalog, so nothing is removed. */
+        complete: () -> Boolean = { true }
+    ): Int {
         val db = writableDatabase
         val existing = HashMap<String, ImportedItem>()
         db.rawQuery("SELECT id, h FROM items WHERE pl = ? AND kind = ?", arrayOf(playlistId, kind.key)).use { c ->
@@ -694,7 +701,7 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                 written++
             }
             // Titles the provider no longer lists.
-            if (unseen > 0) {
+            if (unseen > 0 && complete()) {
                 db.compileStatement("DELETE FROM items WHERE pl = ? AND kind = ? AND id = ?").use { del ->
                     existing.forEach { (id, state) ->
                         if (!state.seen) {

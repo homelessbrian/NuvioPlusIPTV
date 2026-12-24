@@ -641,7 +641,7 @@ class OnDemandRepository @Inject constructor(
         // Nothing at all because the request failed: the saved catalog stays as it is.
         var saved = 0
         if (full.hasNext() || stoppedEarly == null) {
-            saved = db.replace(pl.id, kind, categories, full.asSequence())
+            saved = db.replace(pl.id, kind, categories, full.asSequence()) { stoppedEarly == null }
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
                 "On Demand \"${pl.name}\": ${"%,d".format(saved)} $what, ${categories.size} categories; " +
                     "${"%,d".format(db.lastChanges.first)} new or changed, ${"%,d".format(db.lastChanges.second)} removed"
@@ -679,11 +679,13 @@ class OnDemandRepository @Inject constructor(
         val received = parts.hasNext()
         // Neither way gave a single title: keep the saved catalog.
         if (!received && saved == 0) throw firstProblem
-        val total = if (received) db.replace(pl.id, kind, categories, parts.asSequence()) else 0
+        // A category that didn't answer keeps the titles saved for it.
+        val total = if (received) db.replace(pl.id, kind, categories, parts.asSequence()) { failedCategories == 0 } else 0
         if (total < saved) {
             // Category by category did worse: go back to what the full list gave.
-            val again = streamItems(pl, kind, "$api&action=$listAction", onStop = {}, onItem = {}).iterator()
-            if (again.hasNext()) db.replace(pl.id, kind, categories, again.asSequence())
+            var againStopped = false
+            val again = streamItems(pl, kind, "$api&action=$listAction", onStop = { againStopped = true }, onItem = {}).iterator()
+            if (again.hasNext()) db.replace(pl.id, kind, categories, again.asSequence()) { !againStopped }
             reportStop(pl, kind, saved, firstProblem)
         } else if (failedCategories > 0) {
             lastProblem = text(
@@ -1222,11 +1224,9 @@ class OnDemandRepository @Inject constructor(
         }
         if (season == null || episode == null) return null
         val episodes = runCatching { info(item)?.episodes }.getOrNull().orEmpty()
-        // Exact season and episode; if the provider lists the show as a single season
-        // (common for daily shows), match the episode number alone.
+        // Exact season and episode, else by episode number alone for a flat list (daily shows).
         val ep = episodes.firstOrNull { it.season == season && it.episode == episode }
-            ?: episodes.takeIf { list -> list.map { it.season }.distinct().size == 1 }
-                ?.firstOrNull { it.episode == episode }
+            ?: episodes.takeIf { flatListCovers(it, season) }?.firstOrNull { it.episode == episode }
             ?: return null
         return OnDemandSource(
             "${pl.name} · S${season}E${episode} · ${ep.ext.uppercase()}", episodeUrl(ep) ?: return null, headers,
@@ -1234,6 +1234,17 @@ class OnDemandRepository @Inject constructor(
             episodeTag = "S%02dE%02d".format(season, episode),
             uid = item.uid, season = ep.season, episode = ep.episode, episodeId = ep.id
         )
+    }
+
+    /**
+     * Whether a provider's single-season list can stand for [season]. A list labelled by year can;
+     * one labelled 0 or 1 only when it runs far past a normal season, as a daily show's does, since
+     * a short one is just the first season. A list that's plainly another season can't.
+     */
+    private fun flatListCovers(episodes: List<VodEpisode>, season: Int): Boolean {
+        val only = episodes.map { it.season }.distinct().singleOrNull() ?: return false
+        if (only >= 100) return true
+        return only <= 1 && (season == 1 || episodes.maxOf { it.episode } > LONGEST_USUAL_SEASON)
     }
 
     /** 4 = 4K … 1 = SD, 0 = unknown: the file's own picture size when known, else its name. */
@@ -1307,6 +1318,7 @@ class OnDemandRepository @Inject constructor(
 
         /** Titles read from an M3U playlist's own entries: the movie's link, or the show's key, follows. */
         const val M3U_ID = "m3u:"
+        private const val LONGEST_USUAL_SEASON = 30
         private val M3U_EXT = Regex("""\.([A-Za-z0-9]{2,4})(?:\?.*)?$""")
         private val STREAM_ID = Regex("""/(\d+)\.[A-Za-z0-9]+(?:\?.*)?$""")
         /** "S01E02", "S1 E2", "S01.E02". */
