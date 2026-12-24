@@ -54,7 +54,7 @@ internal fun untilLabel(context: Context, startMs: Long, now: Long, dayEnd: Long
 internal fun cornerStatus(context: Context, ev: SportsEvent, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
     GameState.LIVE -> if (!hideScores && displayStatus(context, ev) != null && ev.source != EventSource.GUIDE && ev.hasScore) displayStatus(context, ev)!!
     else context.getString(R.string.iptv_sports_started_at, formatClock(ev.startMs, use24h))
-    GameState.POST -> if (ev.source == EventSource.GUIDE) context.getString(R.string.iptv_sports_status_ended) else (displayStatus(context, ev) ?: context.getString(R.string.iptv_sports_status_final))
+    GameState.POST -> if (ev.source == EventSource.GUIDE) context.getString(R.string.iptv_sports_status_ended) else (displayStatus(context, ev, hideScores) ?: context.getString(R.string.iptv_sports_status_final))
     GameState.OFF -> displayStatus(context, ev) ?: context.getString(R.string.iptv_sports_postponed)
     GameState.PRE -> startLabel(context, ev, use24h)
 }
@@ -62,9 +62,10 @@ internal fun cornerStatus(context: Context, ev: SportsEvent, use24h: Boolean, hi
 /**
  * A game's status in the language on screen, from its [SportsEvent.statusCode]. A clock ("72'"),
  * a score detail ("3rd · 4:12") and anything the feed words its own way have no code and show as
- * stored; old saved games without a code do the same. Null when there is no code and no stored text.
+ * stored; old saved games without a code do the same. Null when there is no code and no stored text,
+ * or when scores are hidden and the text would tell how the game stands ([statusTellsScore]).
  */
-internal fun displayStatus(context: Context, ev: SportsEvent): String? = when (ev.statusCode) {
+internal fun displayStatus(context: Context, ev: SportsEvent, hideScores: Boolean = false): String? = when (ev.statusCode) {
     "final", "ft" -> context.getString(R.string.iptv_sports_status_final)
     "live" -> context.getString(R.string.iptv_sports_status_live)
     "postponed" -> context.getString(R.string.iptv_sports_postponed)
@@ -72,7 +73,26 @@ internal fun displayStatus(context: Context, ev: SportsEvent): String? = when (e
     "half1" -> context.getString(R.string.iptv_sports_first_half)
     "half2" -> context.getString(R.string.iptv_sports_second_half)
     "ended" -> context.getString(R.string.iptv_sports_status_ended)
-    else -> ev.status
+    else -> ev.status?.takeUnless { hideScores && statusTellsScore(ev) }
+}
+
+// A finished game's own wording that adds how it was settled: "Final/OT", "FT-Pens", "AET".
+private val SETTLED_LATE = Regex("""^(final|ft|f)\b|\b(aet|ot|so|pens?|penalties)\b""", RegexOption.IGNORE_CASE)
+
+/**
+ * True when the feed's own status text gives away how the game stands or ended. Cricket's says it
+ * outright ("India need 45 runs", "Australia won by 5 wickets"); elsewhere an ending in overtime
+ * or on penalties says it was level. A clock and the statuses with a code never do.
+ */
+internal fun statusTellsScore(ev: SportsEvent): Boolean {
+    val status = ev.status
+    if (ev.statusCode != null || status.isNullOrBlank()) return false
+    val cricket = SportsCatalog.league(ev.leagueId)?.sport == Sport.CRICKET
+    return when (ev.state) {
+        GameState.LIVE -> cricket
+        GameState.POST -> cricket || SETTLED_LATE.containsMatchIn(status.trim())
+        else -> false
+    }
 }
 
 /** A game's short note in the language on screen, from its [SportsEvent.noteCode]. Null when there is no code and no stored note. */
