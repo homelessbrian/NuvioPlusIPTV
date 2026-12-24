@@ -5122,6 +5122,9 @@ private fun epgKey(s: String): String = s.lowercase().trim()
     .replace(EPG_KEY_COUNTRY, "")
     .filter { it.isLetterOrDigit() }
 
+/** The guide picked under "Show channels from", while it's one of [guides]: the next channel's playlist may not use it. */
+internal fun epgGuideFilter(picked: String?, guides: Collection<String>): String? = picked?.takeIf { it in guides }
+
 /** The guide channel whose name or id is closest to the playlist channel's, or null if none is close. */
 internal fun epgClosestRow(entries: List<com.nuvio.tv.livetv.model.EpgChannelEntry>, name: String, tvgName: String?): Int? {
     val keys = listOfNotNull(name, tvgName).map { epgKey(it) }.filter { it.isNotEmpty() }.distinct()
