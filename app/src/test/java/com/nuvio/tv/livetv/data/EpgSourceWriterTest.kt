@@ -155,6 +155,22 @@ class EpgSourceWriterTest {
         assertClean()
     }
 
+    @Test fun `a finished read leaves removing the old listings for later`() {
+        val old = seedLive()
+        database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
+        assertEquals(old.size.toLong(), scalar("SELECT COUNT(*) FROM listings WHERE gid IN (SELECT gid FROM guide_ch WHERE state = 3)"))
+        assertEquals(listOf(program(500)), database.channelRange(channel, -1, Long.MAX_VALUE))
+        database.clearUpNow()
+        assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
+    }
+
+    @Test fun `the next guide read clears what the last one left`() {
+        seedLive()
+        database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
+        database.startSource("other").abort()
+        assertEquals(0L, scalar("SELECT COUNT(*) FROM guide_ch WHERE state = 3"))
+    }
+
     @Test fun `abort removes an already committed staging chunk and keeps the old live guide`() {
         val old = seedLive()
         val oldState = database.sourceState(source)!!
@@ -424,6 +440,7 @@ class EpgSourceWriterTest {
     private fun channels() = listOf(Triple(xid, listOf("Fixture", "Alias"), "https://fixture.invalid/icon"))
 
     private fun assertClean() {
+        database.clearUpNow()
         assertFalse(database.writableDatabase.inTransaction())
         assertEquals(0L, scalar("SELECT COUNT(*) FROM guide_ch WHERE state IN (0,3)"))
         assertEquals(0L, scalar("SELECT COUNT(*) FROM listings l LEFT JOIN guide_ch g ON g.gid = l.gid WHERE g.gid IS NULL"))

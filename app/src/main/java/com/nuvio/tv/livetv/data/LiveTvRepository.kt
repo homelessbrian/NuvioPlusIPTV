@@ -3531,7 +3531,11 @@ class LiveTvRepository @Inject constructor(
         val t0 = System.currentTimeMillis()
         guideSkippedForMemory = false
         BackgroundWork.guideBuilding.value = true
-        try { BackgroundWork.heavy { buildProgramsInner(settings, targets, forceRead) } } finally { BackgroundWork.guideBuilding.value = false }
+        try { BackgroundWork.heavy { buildProgramsInner(settings, targets, forceRead) } } finally {
+            BackgroundWork.guideBuilding.value = false
+            // Also when the update stopped early and never got as far as storing the match.
+            guideDb.clearUpSoon()
+        }
         LIVE_REPORT.add("Guide matched and stored: ${_programs.value.size} channels in ${System.currentTimeMillis() - t0} ms")
         runCatching { if (guideSkippedForMemory) guideLeftOutFile.writeText("") else guideLeftOutFile.delete() }
         if (guideSkippedForMemory) scheduleSkippedGuideRetry()
