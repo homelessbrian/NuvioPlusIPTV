@@ -11,8 +11,8 @@
     <string name="vpn_ready_to_connect">Захист усього застосунку запускається автоматично, поки Nuvio відкрито, після надання дозволу Android на VPN.</string>
     <string name="vpn_active_app_detail">Цей застосунок використовує VPN для інтернет-трафіку.</string>
     <string name="vpn_wireguard_no_reply">Сервер VPN не відповідає. Файл WireGuard працює лише на одному пристрої за раз: якщо він також використовується на іншому ТБ чи телефоні, отримайте окремий файл для кожного пристрою у свого провайдера VPN.</string>
-    <string name="vpn_verification_pending">Підключення VPN ще не підтверджено. Залиште його ввімкненим для повторної спроби або від\\'єднайтеся.</string>
-    <string name="vpn_connection_error_detail">Захист VPN не підтверджено. Від\\'єднайтеся, перш ніж пробувати ще раз.</string>
+    <string name="vpn_verification_pending">Підключення VPN ще не підтверджено. Залиште його ввімкненим для повторної спроби або від\'єднайтеся.</string>
+    <string name="vpn_connection_error_detail">Захист VPN не підтверджено. Від\'єднайтеся, перш ніж пробувати ще раз.</string>
     <string name="vpn_connection_limits">Імпортуйте автономний профіль OpenVPN або WireGuard. Провайдери OpenVPN можуть вимагати окремих службових облікових даних.</string>
     <string name="vpn_connection_traffic">Отримано %1$s · Надіслано %2$s</string>
     <string name="vpn_egress_address">IP VPN: %1$s</string>
@@ -74,7 +74,7 @@
     <string name="vpn_ready_web">Підключається автоматично для відтворення HTTP і HTTPS, оновлень плейлистів і телегіда.</string>
     <string name="vpn_profiles_description">Імпортувати конфігурації OpenVPN і WireGuard</string>
     <string name="vpn_service_credentials">Службові облікові дані OpenVPN</string>
-    <string name="vpn_service_username">Службове ім\\'я користувача</string>
+    <string name="vpn_service_username">Службове ім\'я користувача</string>
     <string name="vpn_service_password">Службовий пароль</string>
     <string name="vpn_save_credentials">Зберегти облікові дані</string>
     <string name="vpn_credentials_saved">Службові облікові дані збережено.</string>

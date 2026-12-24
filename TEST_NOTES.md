@@ -131,3 +131,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Music is now translated into every language.
 - NuTube is now translated into every language.
 - The built-in VPN screens are now translated into every language.
+- Ukrainian: fixed words with an apostrophe, which stopped the last test build and could show a stray backslash.

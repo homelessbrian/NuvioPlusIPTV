@@ -25,7 +25,7 @@
     <string name="sharing_nutube_hidden_channels">Приховані канали</string>
     <string name="sharing_nutube_hide_watched">Ховати переглянуті відео</string>
     <string name="sharing_nutube_hide_upcoming">Ховати майбутні відео</string>
-    <string name="sharing_nutube_video_previews">Прев\\'ю відео</string>
+    <string name="sharing_nutube_video_previews">Прев\'ю відео</string>
     <string name="sharing_nutube_content_region">Регіон контенту</string>
     <string name="sharing_nutube_poster_columns">Колонки постерів</string>
     <string name="sharing_nutube_show_clock">Показувати годинник</string>
@@ -36,7 +36,7 @@
     <string name="sharing_media_tabs">Вкладки</string>
     <string name="sharing_nutube_hidden_tabs">Приховані вкладки</string>
     <string name="sharing_nutube_tab_order">Порядок вкладок</string>
-    <string name="sharing_nutube_remember_last_tab">Запам\\'ятовувати останню вкладку</string>
+    <string name="sharing_nutube_remember_last_tab">Запам\'ятовувати останню вкладку</string>
     <string name="sharing_media_sponsorblock">SponsorBlock</string>
     <string name="sharing_nutube_sponsorblock_enabled">Увімкнути SponsorBlock</string>
     <string name="sharing_nutube_sponsorblock_categories">Категорії для пропускання</string>

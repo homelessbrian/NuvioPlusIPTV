@@ -4,7 +4,7 @@
     <string name="webhook_summary">Надсилати події відтворення до Home Assistant або іншого сервісу автоматизації.</string>
     <string name="webhook_local">Лише на цьому ТБ. Діє для всіх профілів. Використовуйте надійну адресу.</string>
     <string name="webhook_enable">Надсилати події відтворення</string>
-    <string name="webhook_privacy">Передає назви, час відтворення та деталі вибраного розділу. Очистьте URL, щоб від\\'єднатися.</string>
+    <string name="webhook_privacy">Передає назви, час відтворення та деталі вибраного розділу. Очистьте URL, щоб від\'єднатися.</string>
     <string name="webhook_url">URL вебхука</string>
     <string name="webhook_prompt">Введіть приватний URL свого вебхука</string>
     <string name="webhook_configured">Збережено на цьому ТБ. Виберіть, щоб замінити або очистити.</string>
@@ -12,7 +12,7 @@
     <string name="webhook_movies">Фільми</string>
     <string name="webhook_episodes">Серії</string>
     <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Включає назву каналу. Прев\\'ю телегіда та Multiview не враховуються.</string>
+    <string name="webhook_live_detail">Включає назву каналу. Прев\'ю телегіда та Multiview не враховуються.</string>
     <string name="webhook_chapters">Зміна розділу</string>
     <string name="webhook_credits">Початок титрів</string>
     <string name="webhook_credits_detail">Потрібна розпізнана мітка титрів. Сам лише час відтворення ніколи не використовується.</string>

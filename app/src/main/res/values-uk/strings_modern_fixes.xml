@@ -101,5 +101,5 @@
     <string name="mui_tools_channels">Керувати каналами</string>
     <string name="mui_tools_channels_hint">Виберіть, які показувати в групі %1$s</string>
     <string name="mui_disp_artwork">Зображення на панелі інформації</string>
-    <string name="mui_disp_artwork_note">Вимкніть для більшого прев\\'ю</string>
+    <string name="mui_disp_artwork_note">Вимкніть для більшого прев\'ю</string>
 </resources>
