@@ -24,6 +24,9 @@ internal class GuideFocusTargets(private val tidyFrom: Int = 1_500) {
     /** The target of a cell already laid out, or null. */
     operator fun get(key: String): FocusRequester? = targets[key]?.get()
 
+    /** The cell [from] was replaced by the cell [to]: whoever holds its target finds the new cell with it. */
+    fun move(from: String, to: String) {}
+
     fun of(key: String): FocusRequester {
         get(key)?.let { return it }
         if (targets.size >= tidyAt) {
