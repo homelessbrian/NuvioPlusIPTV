@@ -245,11 +245,8 @@ internal fun MuiGuide(
     }
     val scope = rememberCoroutineScope()
     // One focus requester per cell, so Up and Down can land on a chosen cell (the one at the same time).
-    val reqs = remember(day) { HashMap<String, FocusRequester>() }
-    fun reqFor(k: String): FocusRequester {
-        if (reqs.size > 1500) reqs.clear()
-        return reqs.getOrPut(k) { FocusRequester() }
-    }
+    val reqs = remember(day) { GuideFocusTargets() }
+    fun reqFor(k: String): FocusRequester = reqs.of(k)
     fun cellKey(ch: LiveChannel, p: EpgProgram?) = ch.key + "|" + (p?.startMs ?: -1L)
     fun nameKey(ch: LiveChannel) = ch.key + "|name"
     // Favourite channels get a star after their name (as in the classic guide and the Channels tab).
