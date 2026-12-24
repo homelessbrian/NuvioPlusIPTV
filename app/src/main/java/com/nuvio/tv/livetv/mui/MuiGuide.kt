@@ -210,7 +210,7 @@ internal fun MuiGuide(
     val baseStart = remember(day) {
         // Leave room to show the beginning of a live broadcast when returning to it.
         // rowStart still excludes finished programmes on channels without catch-up.
-        if (day == today) now / HALF_HOUR * HALF_HOUR - LIVE_LOOKBACK else dayStart
+        if (day == today) guideSlot(now) - LIVE_LOOKBACK else dayStart
     }
     val focusTime = if (day == today) now else dayStart
     // Forward paging and local weekday labels contributed by ghbarker (2026) for Nuvio + IPTV.
@@ -380,7 +380,7 @@ internal fun MuiGuide(
      * so the guide stays hugged to the left with whole half hours across the top.
      */
     fun slotScrollPx(t: Long, start: Long): Int =
-        with(density) { (((t / HALF_HOUR * HALF_HOUR - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
+        with(density) { (((guideSlot(t) - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
 
     fun liveScrollPx(show: EpgProgram?, start: Long): Int {
         val width = with(density) { ((wDp - nameW) / ppm).toInt() }
@@ -482,7 +482,7 @@ internal fun MuiGuide(
         if (!forward && at <= earliest) return
         // Live-only rows may return from a future page to live. They never request history.
         val next = if (forward) timeline.later(from?.stopMs ?: return)
-            else timeline.earlier(earliest / HALF_HOUR * HALF_HOUR)
+            else timeline.earlier(guideSlot(earliest))
         if (next == timeline && (forward || ch.catchup == null)) return
         if (from != null && from.startMs >= next.end) return
         pendingStep = GuidePageStep(ch.key, at, forward, jump)
@@ -1468,7 +1468,7 @@ private const val ARCHIVE_PREFETCH_DELAY_MS = 250L
 internal fun guideHistoryStart(now: Long, catchupDays: Int?, keptHours: Int): Long {
     if (catchupDays == null) return now
     val hours = minOf(catchupDays.coerceIn(1, 14) * 24, keptHours.coerceAtLeast(1))
-    return (now - hours * 3_600_000L) / HALF_HOUR * HALF_HOUR
+    return guideSlot(now - hours * 3_600_000L)
 }
 
 internal fun guideRowShows(shows: List<EpgProgram>, start: Long, end: Long) =

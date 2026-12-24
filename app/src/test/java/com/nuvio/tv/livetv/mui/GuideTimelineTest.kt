@@ -28,6 +28,28 @@ class GuideTimelineTest {
         assertEquals(23 * hour + 30 * minute, guideLiveSlot(24 * hour + 10 * minute, 23 * hour + 30 * minute, 195))
     }
 
+    @Test fun slotsStartOnTheLocalHalfHourWhereTheClockIsAQuarterHourOff() {
+        val before = java.util.TimeZone.getDefault()
+        try {
+            for (id in listOf("Asia/Kathmandu", "Asia/Kolkata", "Pacific/Chatham", "America/New_York")) {
+                java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(id))
+                val zone = ZoneId.of(id)
+                val at = LocalDate.of(2026, 7, 14).atTime(20, 10).atZone(zone).toInstant().toEpochMilli()
+                val slot = LocalDate.of(2026, 7, 14).atTime(20, 0).atZone(zone).toInstant().toEpochMilli()
+                assertEquals(id, slot, guideLiveSlot(at, null, 195))
+                assertEquals(id, slot - 24 * hour, guideHistoryStart(at, 1, 24))
+                // Paging on keeps the left edge on a local half hour too.
+                val midnight = LocalDate.of(2026, 7, 15).atStartOfDay(zone).toInstant().toEpochMilli()
+                var window = GuideTimeline.open(slot - 2 * hour, midnight, at, today = true, daysAhead = 3)
+                repeat(4) { window = window.later(window.end) }
+                assertTrue(id, window.start > slot)
+                assertEquals(id, 0, java.time.Instant.ofEpochMilli(window.start).atZone(zone).minute % 30)
+            }
+        } finally {
+            java.util.TimeZone.setDefault(before)
+        }
+    }
+
     @Test fun longBroadcastsKeepNowInViewAndDoNotExpandTheArchive() {
         val at = 13 * hour + 25 * 60_000L
         assertEquals(11 * hour, guideLiveSlot(at, 2 * hour, 195))
