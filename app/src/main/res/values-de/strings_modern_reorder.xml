@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">Hoch / Runter: zusammen verschieben</string>
+    <string name="mui_reorder_pick_up_several">OK: zum Verschieben aufnehmen</string>
+    <string name="mui_reorder_several_hint">Einzeln oder mehrere auf einmal verschieben</string>
+</resources>

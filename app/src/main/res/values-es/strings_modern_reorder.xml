@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">Arriba / Abajo: moverlos juntos</string>
+    <string name="mui_reorder_pick_up_several">OK: cogerlos para moverlos</string>
+    <string name="mui_reorder_several_hint">Mueve uno o varios a la vez</string>
+</resources>

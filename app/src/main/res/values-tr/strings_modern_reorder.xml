@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">Yukarı / Aşağı: birlikte taşı</string>
+    <string name="mui_reorder_pick_up_several">OK: taşımak için al</string>
+    <string name="mui_reorder_several_hint">Birini veya birkaçını aynı anda taşı</string>
+</resources>

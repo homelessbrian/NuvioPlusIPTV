@@ -31,4 +31,10 @@ class CategoryOrderTest {
     @Test fun flatListStillAllowsGlobalMoves() {
         assertEquals(listOf("b3", "a1", "b1", "b2", "c1"), CategoryOrder(groups, false, "b3").moveTo(0))
     }
+
+    @Test fun arrangingKeepsOtherPlaylistsAndNewGroups() {
+        val order = CategoryOrder(groups, true, "b2")
+        assertEquals(listOf("a1", "b3", "b1", "b2", "c1"), order.arrange(listOf("b3", "b1", "b2")))
+        assertEquals(listOf("a1", "b3", "b1", "b2", "c1"), order.arrange(listOf("b3", "gone", "b1")))
+    }
 }

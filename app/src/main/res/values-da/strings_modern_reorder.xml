@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">Op / Ned: flyt dem sammen</string>
+    <string name="mui_reorder_pick_up_several">OK: tag dem op for at flytte dem</string>
+    <string name="mui_reorder_several_hint">Flyt én eller flere på én gang</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">Lart / Poshtë: zhvendosi së bashku</string>
+    <string name="mui_reorder_pick_up_several">OK: merri për t’i zhvendosur</string>
+    <string name="mui_reorder_several_hint">Zhvendos një ose disa njëherësh</string>
+</resources>

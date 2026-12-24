@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
@@ -37,7 +38,7 @@ import com.nuvio.tv.livetv.model.GroupSorting
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 
-private enum class GroupSheet { MENU, RENAME, SORT, COPY, NEW, DELETE, VISIBILITY, FAVORITES, PIN }
+private enum class GroupSheet { MENU, RENAME, SORT, COPY, NEW, DELETE, VISIBILITY, FAVORITES, PIN, REORDER }
 
 /**
  * Category options (long press OK on a category): the things a channel's options offer that fit a whole
@@ -153,6 +154,21 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                 onClose = onClose, onBack = back,
             )
         }
+        GroupSheet.REORDER -> {
+            // Only this playlist's groups while the list has playlist headings, as with Move up / down.
+            val peers = remember { CategoryOrder(ui.groups, settings.groupPlaylistHeadings, group.id).peers }
+            val titles = remember { ui.groups.associateBy { it.id } }
+            MuiReorderPanel(
+                title = stringResource(R.string.iptv_guide_reorder_groups), subtitle = group.title,
+                rows = peers.map { id -> ReorderRow(id, titles[id]?.title ?: id) },
+                startKey = group.id, logos = false,
+                moveOneHint = stringResource(R.string.iptv_guide_hint_up_down_move_group),
+                onDone = { ids ->
+                    if (ids != null) vm.saveGroupOrder(CategoryOrder(ui.groups, settings.groupPlaylistHeadings, group.id).arrange(ids))
+                    onClose()
+                },
+            )
+        }
         GroupSheet.MENU -> {
             val fav = vm.isGroupFavorite(group.id)
             val order = remember(ui.groups, settings.groupPlaylistHeadings, group.id) {
@@ -192,6 +208,9 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                         add(MuiItem(stringResource(R.string.mui_move_to_bottom), hint = if (at == orderable.lastIndex) last else null, icon = Icons.Filled.VerticalAlignBottom) {
                             if (at < orderable.lastIndex) vm.saveGroupOrder(order.moveTo(orderable.lastIndex))
                         })
+                    }
+                    if (canMove && orderable.size > 1) {
+                        add(MuiItem(stringResource(R.string.iptv_guide_reorder_groups_menu), hint = stringResource(R.string.mui_reorder_several_hint), icon = Icons.Filled.SwapVert) { sheet = GroupSheet.REORDER })
                     }
                     add(MuiItem(stringResource(R.string.mui7_cat_sort), hint = labelOfSort(settings.groupSort), icon = Icons.Filled.Sort) { sheet = GroupSheet.SORT })
                     if (group.id != ChannelGroup.SEARCH && group.id != ChannelGroup.RECENT) {

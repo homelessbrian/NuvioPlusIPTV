@@ -23,4 +23,9 @@ internal class CategoryOrder(groups: List<ChannelGroup>, headings: Boolean, id: 
             if (ids !== peers) ids else ids.toMutableList().apply { add(target, removeAt(index)) }
         }
     }
+
+    /** The whole order with this playlist's groups arranged as [arranged]. Groups it doesn't name stay after them. */
+    fun arrange(arranged: List<String>): List<String> = sections.flatMap { ids ->
+        if (ids !== peers) ids else arranged.filter { it in ids } + ids.filter { it !in arranged }
+    }
 }

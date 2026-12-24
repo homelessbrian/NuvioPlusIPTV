@@ -84,7 +84,8 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **OK** on a group | Shows that group from its first channel and puts the list away (a locked group asks for the PIN first) |
 | **▶** in the group list | Puts the list away: back on the show you were on, or on the first channel if you moved to another group |
 | **◀** in the group list | From a group further down: up to **Search**. On **Search**: Nuvio's menu |
-| Hold **OK** on a group | The group's menu (rename, move up/down, sort, copy, manage visibility, lock, hide…) |
+| Hold **OK** on a group | The group's menu (rename, move up/down, **Reorder groups…**, sort, copy, manage visibility, lock, hide…) |
+| **Reorder channels…** / **Reorder groups…** (from the hold **OK** menus) | Hold **OK**: tick or untick, to move several together · **OK**: pick up the ticked ones (or the highlighted one), **OK** again puts them down · **▲ / ▼** while holding: move them, **CH+ / CH−** 8 places · **◀ / ▶**: straight to the top / bottom · **Back**: save |
 | **OK** on a playlist heading in the group list | Folds or unfolds that playlist's groups |
 | **Back** in the group list | Nuvio's menu (Back again goes to Home). The same from the Channels tab's categories and the top bar |
 | **OK** on the group name above the times | The group list |
