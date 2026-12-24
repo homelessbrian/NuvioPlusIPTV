@@ -1651,7 +1651,7 @@ private fun PreviewInfo(
         }
         val list = programs[playing.key]
         val cur = list?.firstOrNull { now >= it.startMs && now < it.stopMs }
-        val next = list?.firstOrNull { it.startMs >= now && it !== cur }
+        val next = if (replayTitle != null) null else list?.firstOrNull { it.startMs >= now && it !== cur }
         if (replayTitle != null) {
             // What's on the channel now isn't what the picture shows.
             Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
@@ -1684,7 +1684,7 @@ private fun PreviewInfo(
                 }
             }
         }
-        if (next != null && replayTitle == null) {
+        if (next != null) {
             Box(Modifier.padding(top = 14.dp, bottom = 14.dp, start = 75.dp).fillMaxWidth().height(1.dp).background(Mui.Line))
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.width(75.dp)) {
