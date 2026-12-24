@@ -151,7 +151,7 @@ private class ShortsSession(context: Context) {
                     selector.setParameters(
                         selector.buildUponParameters()
                             .setPreferredVideoMimeTypes(*mimes.toTypedArray())
-                            .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
+                            .limitQuality(maxHeight, upright = true)
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                             .build()
                     )

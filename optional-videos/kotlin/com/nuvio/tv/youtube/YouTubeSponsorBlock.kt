@@ -81,6 +81,12 @@ class SponsorBlockSession(context: Context, private val videoId: String) {
     /** The parts this video skips (start, end), for the play bar's seek line. Empty until they have loaded. */
     fun shownSegments(): List<Pair<Long, Long>> = segments.map { it.startMs to it.endMs }
 
+    /** The video begins again (Loop): its segments are skipped again too. */
+    fun startOver() {
+        skipped.clear()
+        SponsorBlockUi.clear()
+    }
+
     /**
      * Called as playback moves. If [positionMs] is inside a segment you've chosen to skip, [seek] jumps to its
      * end, or in ask mode a card is shown until you press OK or the segment passes. Each segment is skipped

@@ -1699,6 +1699,8 @@ class YouTubeViewModel(
             lookup(target).await().fold(
                 onSuccess = {
                     history.removeAll { it.videoId == currentVideoId }
+                    // Next goes back to the one you came from.
+                    played -= currentVideoId
                     onReady(it)
                 },
                 onFailure = { onNone() }

@@ -116,6 +116,8 @@ internal fun VideoPlayer(
     var time by remember { mutableStateOf(BarTimeline(0L, 0L, 0L)) }
     var speed by remember { mutableFloatStateOf(1f) }
     var videoHeight by remember { mutableIntStateOf(0) }
+    /** An upright video: its quality limit counts the width. Known once its tracks are. */
+    var upright by remember { mutableStateOf(false) }
     var quality by remember { mutableIntStateOf(YouTubeSettings.preferredHeight(context)) }
     val rootFocus = remember { FocusRequester() }
     val canSeek = !video.isLive
@@ -199,6 +201,15 @@ internal fun VideoPlayer(
                         (0 until group.length).firstOrNull(group::isTrackSelected)?.let { group.getTrackFormat(it).language }
                 }?.takeIf { YouTubeMpdServer.hasTranslatedTrack(video.videoId, it) }
                 tracksVersion++
+                val nowUpright = tracks.hasUprightVideo()
+                if (active && !tracks.isEmpty && nowUpright != upright) {
+                    upright = nowUpright
+                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                        .limitQuality(YouTubeSettings.effectivePreferredHeight(context), upright).build()
+                }
+            }
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) sponsor?.startOver()
             }
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                 videoHeight = videoSize.height
@@ -244,7 +255,7 @@ internal fun VideoPlayer(
         player.setVideoFrameMetadataListener(report)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setPreferredVideoMimeTypes(*mimeOrder.toTypedArray())
-            .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
+            .limitQuality(maxHeight, upright)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context))
             .build()
         player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
@@ -602,9 +613,8 @@ internal fun VideoPlayer(
                             YouTubeSettings.onUserSelectedQuality(context, h)
                             YouTubeSettings.setPreferredHeight(context, h)
                             quality = h
-                            val limit = YouTubeSettings.effectivePreferredHeight(context).takeIf { it > 0 } ?: Int.MAX_VALUE
                             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                                .setMaxVideoSize(Int.MAX_VALUE, limit).build()
+                                .limitQuality(YouTubeSettings.effectivePreferredHeight(context), upright).build()
                         }
                     }) { sheet = PlayerSheet.NONE }
                 }
