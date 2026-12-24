@@ -77,6 +77,7 @@ import android.view.KeyEvent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import androidx.compose.ui.platform.LocalContext
@@ -169,6 +170,7 @@ fun StreamScreen(
     var pendingPlaybackInfo by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
     var showP2pConsentDialog by remember { mutableStateOf(false) }
     var pendingTorrentPlaybackInfo by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
+    var pendingTorrentAsksPlayer by remember { mutableStateOf(false) }
     val p2pEnabled by viewModel.p2pEnabled.collectAsStateWithLifecycle(initialValue = false)
     val streamBadgeSettings by viewModel.streamBadgeSettings.collectAsStateWithLifecycle(
         initialValue = StreamBadgeSettings()
@@ -240,12 +242,18 @@ fun StreamScreen(
         }
     }
 
-    fun routePlayback(playbackInfo: StreamPlaybackInfo) {
+    /** [askPlayer]: ask which player to use for this one source (hold OK), whatever the player setting is. */
+    fun routePlayback(playbackInfo: StreamPlaybackInfo, askPlayer: Boolean = false) {
         if (openExternalInBrowser(playbackInfo)) {
             return
         }
-        val preference = if (playbackInfo.forcesInternalPlayer) PlayerPreference.INTERNAL else playerPreference ?: return
+        val preference = when {
+            playbackInfo.forcesInternalPlayer -> PlayerPreference.INTERNAL
+            askPlayer -> PlayerPreference.ASK_EVERY_TIME
+            else -> playerPreference ?: return
+        }
         if (playbackInfo.isTorrent && !p2pEnabled) {
+            pendingTorrentAsksPlayer = askPlayer
             pendingTorrentPlaybackInfo = playbackInfo
             showP2pConsentDialog = true
             return
@@ -262,6 +270,37 @@ fun StreamScreen(
             PlayerPreference.ASK_EVERY_TIME -> {
                 pendingPlaybackInfo = playbackInfo
                 showPlayerChoiceDialog = true
+            }
+        }
+    }
+
+    fun openStream(stream: Stream, askPlayer: Boolean) {
+        val currentIndex = uiState.filteredStreams.indexOfFirst {
+            it.url == stream.url &&
+                it.infoHash == stream.infoHash &&
+                it.ytId == stream.ytId &&
+                it.serverTarget == stream.serverTarget &&
+                it.addonName == stream.addonName
+        }
+        if (currentIndex >= 0) {
+            focusedStreamIndex = currentIndex
+        }
+        if (downloadAction != null) {
+            val onDemandPick = viewModel.onDemandDownloadPick(stream)
+            if (onDemandPick != null) onDemandDownloadAction?.invoke(onDemandPick)
+            else viewModel.catalogDownloadPick(stream)?.let(downloadAction)
+        } else {
+            scope.coroutineLaunch {
+                val playbackInfo = viewModel.resolveStreamForPlayback(
+                    stream = stream,
+                    progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
+                )
+                if (playbackInfo != null) {
+                    viewModel.persistBingeGroupForStream(stream)
+                    pendingRestoreOnResume = true
+                    routePlayback(playbackInfo, askPlayer)
+                    viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+                }
             }
         }
     }
@@ -537,36 +576,11 @@ fun StreamScreen(
                             }
                         }
                     },
-                    onStreamSelected = { stream ->
-                        val currentIndex = uiState.filteredStreams.indexOfFirst {
-                            it.url == stream.url &&
-                                it.infoHash == stream.infoHash &&
-                                it.ytId == stream.ytId &&
-                                it.serverTarget == stream.serverTarget &&
-                                it.addonName == stream.addonName
-                        }
-                        if (currentIndex >= 0) {
-                            focusedStreamIndex = currentIndex
-                        }
-                        if (downloadAction != null) {
-                            val onDemandPick = viewModel.onDemandDownloadPick(stream)
-                            if (onDemandPick != null) onDemandDownloadAction?.invoke(onDemandPick)
-                            else viewModel.catalogDownloadPick(stream)?.let(downloadAction)
-                        } else {
-                            scope.coroutineLaunch {
-                                val playbackInfo = viewModel.resolveStreamForPlayback(
-                                    stream = stream,
-                                    progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
-                                )
-                                if (playbackInfo != null) {
-                                    viewModel.persistBingeGroupForStream(stream)
-                                    pendingRestoreOnResume = true
-                                    routePlayback(playbackInfo)
-                                    viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
-                                }
-                            }
-                        }
-                    },
+                    onStreamSelected = { stream -> openStream(stream, askPlayer = false) },
+                    // Hold OK: pick the player for this one source, whatever the player setting is.
+                    onStreamHeld = if (downloadAction == null) {
+                        { stream -> openStream(stream, askPlayer = true) }
+                    } else null,
                     focusedStreamIndex = focusedStreamIndex,
                     shouldRestoreFocusedStream = restoreFocusedStream,
                     onRestoreFocusedStreamHandled = {
@@ -624,11 +638,14 @@ fun StreamScreen(
                     showP2pConsentDialog = false
                     val info = pendingTorrentPlaybackInfo!!
                     pendingTorrentPlaybackInfo = null
-                    routePlayback(info)
+                    val askPlayer = pendingTorrentAsksPlayer
+                    pendingTorrentAsksPlayer = false
+                    routePlayback(info, askPlayer)
                 },
                 onDismiss = {
                     showP2pConsentDialog = false
                     pendingTorrentPlaybackInfo = null
+                    pendingTorrentAsksPlayer = false
                     // Cancelled P2P consent — fall back to manual stream selection
                     viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
                 }
@@ -846,6 +863,7 @@ private fun RightStreamSection(
     partySource: PartySource?,
     onSharedStreamSelected: (Stream) -> Unit,
     onStreamSelected: (Stream) -> Unit,
+    onStreamHeld: ((Stream) -> Unit)?,
     focusedStreamIndex: Int,
     shouldRestoreFocusedStream: Boolean,
     onRestoreFocusedStreamHandled: () -> Unit,
@@ -1063,6 +1081,7 @@ private fun RightStreamSection(
                                 partySource = partySource,
                                 onSharedStreamSelected = onSharedStreamSelected,
                                 onStreamSelected = onStreamSelected,
+                                onStreamHeld = onStreamHeld,
                                 focusedStreamIndex = focusedStreamIndex,
                                 shouldRestoreFocusedStream = shouldRestoreFocusedStream,
                                 onRestoreFocusedStreamHandled = onRestoreFocusedStreamHandled,
@@ -1190,6 +1209,7 @@ private fun StreamsList(
     partySource: PartySource?,
     onSharedStreamSelected: (Stream) -> Unit,
     onStreamSelected: (Stream) -> Unit,
+    onStreamHeld: ((Stream) -> Unit)? = null,
     focusedStreamIndex: Int = 0,
     shouldRestoreFocusedStream: Boolean = false,
     onRestoreFocusedStreamHandled: () -> Unit = {},
@@ -1405,6 +1425,7 @@ private fun StreamsList(
                     reserveBadgeSpace = hasBadgeRules && stream.badges.isEmpty(),
                     label = partySourceLabel.takeIf { isPartySource },
                     onClick = { onStreamSelected(stream) },
+                    onLongClick = onStreamHeld?.let { held -> { held(stream) } },
                     focusRequester = when {
                         shouldRestoreFocusedStream && index == focusedStreamIndex.coerceIn(0, (streams.lastIndex).coerceAtLeast(0)) -> restoreFocusRequester
                         else -> streamFocusRequesters.getOrPut(streamKeys[index]) { FocusRequester() }
@@ -1452,6 +1473,7 @@ private fun StreamCard(
     badgePlacement: StreamBadgePlacement,
     reserveBadgeSpace: Boolean = false,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
     onFocusChanged: ((Boolean) -> Unit)? = null,
     onUpKey: (() -> Unit)? = null,
@@ -1491,6 +1513,7 @@ private fun StreamCard(
 
     Card(
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -1646,6 +1669,8 @@ internal fun PlayerChoiceDialog(
     onDismiss: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
+    // Opened by holding OK, the rest of that press lands in here: wait for a new one before choosing.
+    var freshPress by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -1656,6 +1681,13 @@ internal fun PlayerChoiceDialog(
             modifier = Modifier
                 .clip(RoundedCornerShape(NuvioTheme.radii.xl))
                 .background(NuvioTheme.colors.BackgroundCard)
+                .onPreviewKeyEvent { event ->
+                    val isOk = event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (isOk && event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN && event.nativeKeyEvent.repeatCount == 0) {
+                        freshPress = true
+                    }
+                    isOk && !freshPress
+                }
         ) {
             Column(
                 modifier = Modifier

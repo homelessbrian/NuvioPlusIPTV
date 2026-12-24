@@ -191,6 +191,12 @@ The same as overlay mode, with the channels and the show's details as cards over
 
 With the **Modern Interface**, the Backups list (**▶** twice in full screen, or the play bar's **Backups** button) is a card above the play bar on the right: **▲ / ▼** move through the copies (**▲** from the first copy reaches the **Edit order** pill, which opens Channel Order; **OK** on it opens it, **Back** returns to the list), **OK** switches to the highlighted copy, hold **OK** for its options, **◀** or **Back** closes it.
 
+### Choosing a source for a movie or episode
+| Button | Action |
+|---|---|
+| **OK** on a source | Play it with the player chosen in Settings |
+| **Hold OK** on a source | Choose **Internal** or **External** player just for this one (server and protected streams always use the internal player) |
+
 ### On Demand
 | Button | Action |
 |---|---|

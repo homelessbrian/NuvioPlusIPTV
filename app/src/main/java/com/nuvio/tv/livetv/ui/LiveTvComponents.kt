@@ -109,15 +109,23 @@ internal fun LiveText(
     marquee: Boolean = false,
     /** A soft dark shadow, for text over the picture (the info panel). */
     shadow: Boolean = false,
-    lineHeight: TextUnit = TextUnit.Unspecified
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    /** The start of the line in a style of its own (the show's title on the play bar), before [text]. */
+    lead: String = "",
+    leadStyle: androidx.compose.ui.text.SpanStyle = androidx.compose.ui.text.SpanStyle()
 ) {
     val scroll = marquee && maxLines == 1
     val repeat = scroll && LocalRepeatLiveTextMarquee.current
     // A different title starts a fresh pass even if it measures to the same width.
-    key(if (scroll && !repeat) text else null) {
+    key(if (scroll && !repeat) lead + text else null) {
         Text(
             style = if (shadow) androidx.compose.material3.LocalTextStyle.current.copy(shadow = TEXT_OVER_PICTURE) else androidx.compose.material3.LocalTextStyle.current,
-            text = text,
+            text = remember(lead, leadStyle, text) {
+                androidx.compose.ui.text.buildAnnotatedString {
+                    if (lead.isNotEmpty()) { pushStyle(leadStyle); append(lead); pop() }
+                    append(text)
+                }
+            },
             modifier = if (scroll && !repeat) {
                 modifier.revealGuideTitle()
             } else if (scroll) {

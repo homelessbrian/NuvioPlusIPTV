@@ -194,12 +194,17 @@ internal fun ModernPlayBar(
                         val head = if (showChannel) ((if (showNumber) "${channel.number}  " else "") + channel.name) else marks.title
                         LiveText(head, size = 15.sp, weight = FontWeight.Bold, color = colors.TextPrimary, maxLines = 1)
                         val times = timeline?.takeIf { mode == PanelMode.LIVE }?.let { it.leftLabel + " – " + it.rightLabel }
-                        val second = listOfNotNull(
-                            marks.title.takeIf { showChannel },
-                            times,
-                            meta.takeIf { it.isNotBlank() },
-                        ).joinToString("  ·  ")
-                        if (second.isNotEmpty()) LiveText(second, size = 12.sp, color = colors.TextSecondary, maxLines = 1, marquee = true)
+                        // The show's title stands out from its times: as big as the channel's name, in the same colour.
+                        val show = if (showChannel) marks.title else ""
+                        val rest = listOfNotNull(times, meta.takeIf { it.isNotBlank() }).joinToString("  ·  ")
+                        if (show.isNotEmpty() || rest.isNotEmpty()) LiveText(
+                            if (show.isNotEmpty() && rest.isNotEmpty()) "  ·  $rest" else rest,
+                            size = 12.sp, color = colors.TextSecondary, maxLines = 1, marquee = true,
+                            lead = show,
+                            leadStyle = androidx.compose.ui.text.SpanStyle(
+                                color = colors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold
+                            )
+                        )
                     }
                     if (showTags) {
                         Spacer(Modifier.width(10.dp))
