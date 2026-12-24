@@ -112,6 +112,9 @@ internal object SportsHighlights {
     /** Vertical clips and reaction snippets are not what the row is for. */
     private fun isShort(title: String) = title.contains("#shorts", true)
 
+    /** With scores hidden, a clip's own title and picture stay hidden ("Bears beat Lions 24-17"); only a preview's can't tell anything. */
+    fun nameHidden(kind: ClipKind, hideScores: Boolean): Boolean = hideScores && kind != ClipKind.PROMO
+
     /** What a title says it is, in the row's four words. */
     fun kindOf(title: String): ClipKind {
         val t = YtMatch.fold(title)

@@ -122,6 +122,7 @@ import com.nuvio.tv.livetv.sports.TeamInfo
 import com.nuvio.tv.livetv.sports.VideoKind
 import com.nuvio.tv.livetv.sports.FixChannelDialog
 import com.nuvio.tv.livetv.sports.cornerStatus
+import com.nuvio.tv.livetv.sports.displayStatus
 import com.nuvio.tv.livetv.sports.guideColor
 import com.nuvio.tv.livetv.sports.guideLine
 import com.nuvio.tv.livetv.sports.isRecording
@@ -129,6 +130,7 @@ import com.nuvio.tv.livetv.sports.periodHeading
 import com.nuvio.tv.livetv.sports.periodsAddUp
 import com.nuvio.tv.livetv.sports.rememberGameExtras
 import com.nuvio.tv.livetv.sports.rememberScoringPlays
+import com.nuvio.tv.livetv.sports.replayName
 import com.nuvio.tv.livetv.sports.startLabel
 import com.nuvio.tv.livetv.sports.teamColor
 import com.nuvio.tv.livetv.sports.withExtraMoments
@@ -553,7 +555,7 @@ internal fun MuiGamePage(
                     onReplay = onWatchHighlight,
                     onRecording = onPlayRecording,
                     onOpenAddons = onOpenAddons,
-                    backKey = backReplay,
+                    backKey = backReplay, hideScores = hideScores,
                 )
                 TAB_OVERVIEW -> overviewTab(ev, x, plays, sides, sport, hideScores, use24h, lineups) { lineups = !lineups }
                 TAB_FORM -> formTab(x, sides, tableRows)
@@ -678,7 +680,7 @@ private fun GameHeader(
             MuiTeamLogo(sides[0].team, if (compact) 64.dp else 80.dp)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (ev.state) {
-                    GameState.LIVE -> MuiLiveTag(text = listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), ev.status).filter { !it.isNullOrBlank() }.joinToString(" · "))
+                    GameState.LIVE -> MuiLiveTag(text = listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · "))
                     GameState.PRE -> MuiText(startLabel(ctx, ev, use24h), size = 17, weight = FontWeight.SemiBold, color = Color(0xFFE6E8EC))
                     else -> MuiText(cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault()), size = 15, strong = true, color = Color(0xFFE6E8EC))
                 }
@@ -1054,6 +1056,7 @@ private fun LazyListScope.replaysTab(
     onRecording: (String) -> Unit,
     onOpenAddons: () -> Unit,
     backKey: String? = null,
+    hideScores: Boolean = false,
 ) {
     item(key = "rp:head") { SectionHead(stringResource(R.string.msp_watch_it_again)) }
     // Back from one of the replays: the page's first highlight goes on that one instead of the first row.
@@ -1077,7 +1080,8 @@ private fun LazyListScope.replaysTab(
                 VideoKind.CONDENSED, VideoKind.CONDENSED_GAME -> stringResource(R.string.msp_condensed) to stringResource(R.string.msp_tag_condensed)
                 VideoKind.RECAP -> stringResource(R.string.msp_recap) to stringResource(R.string.msp_tag_recap)
                 VideoKind.HIGHLIGHTS -> stringResource(R.string.msp_highlights) to stringResource(R.string.msp_tag_highlights)
-                VideoKind.PLAY -> m.channel.name to stringResource(R.string.msp_tag_play)
+                // A single play is named after what happened in it ("Kane's winner").
+                VideoKind.PLAY -> replayName(m, hideScores) to stringResource(R.string.msp_tag_play)
                 null -> m.channel.name to null
             }
             val sub = listOfNotNull(v?.from?.takeIf { it.isNotBlank() }, v?.clock).joinToString(" · ").ifBlank { m.channel.sourceName }

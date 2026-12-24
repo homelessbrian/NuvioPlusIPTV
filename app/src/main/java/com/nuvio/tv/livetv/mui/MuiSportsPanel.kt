@@ -40,6 +40,7 @@ import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.SportsFollows
 import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.sports.cornerStatus
+import com.nuvio.tv.livetv.sports.displayStatus
 import com.nuvio.tv.livetv.sports.rememberScoringPlays
 import com.nuvio.tv.livetv.sports.startLabel
 import com.nuvio.tv.livetv.ui.formatClock
@@ -190,7 +191,7 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
         if (two) MuiTeamLogo(sides[0].team, 56.dp)
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val status = when (ev.state) {
-                GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), ev.status).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · ")
                 GameState.PRE -> listOfNotNull(
                     startLabel(ctx, ev, use24h).takeIf { !ev.hasTime || !sameDay(ev.startMs, now) },
                     com.nuvio.tv.livetv.sports.countdownLabel(ctx, ev.startMs, now).takeIf { ev.hasTime && ev.startMs - now < 24 * 3_600_000L },

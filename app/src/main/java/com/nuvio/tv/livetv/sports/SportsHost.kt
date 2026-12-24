@@ -479,7 +479,7 @@ fun SportsPosterCard(ev: SportsEvent, modifier: Modifier = Modifier) {
                     LiveText(stringResource(R.string.iptv_calendar_vs), color = Color.White, size = (h.value * 0.10f).sp, weight = FontWeight.Black, maxLines = 1, shadow = true)
                 }
                 if (!tiny) {
-                    val status = displayStatus(context, ev)?.takeIf { it.isNotBlank() }
+                    val status = displayStatus(context, ev, hideScores)?.takeIf { it.isNotBlank() }
                     val live = ev.state == GameState.LIVE
                     if (live || status != null) {
                         Spacer(Modifier.height(2.dp))

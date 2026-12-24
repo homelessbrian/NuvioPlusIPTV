@@ -778,7 +778,7 @@ private fun TallGameCard(
                 upcoming != null -> ""
                 ev.state == GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
                 ev.state == GameState.PRE -> if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
-                else -> displayStatus(context, ev).orEmpty()
+                else -> displayStatus(context, ev, hideScores).orEmpty()
             }
             if (clock.isNotBlank()) LiveText(clock, color = Color.White, size = 11.sp, weight = FontWeight.Black)
             // No channel yet (a game coming up): the TV networks showing it, when known.
