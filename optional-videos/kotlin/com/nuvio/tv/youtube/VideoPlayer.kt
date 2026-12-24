@@ -26,8 +26,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -546,6 +548,8 @@ internal fun VideoPlayer(
             ) {
                 if (sheet == PlayerSheet.NONE && !bar) SponsorSkipCard()
                 if (sheet == PlayerSheet.NONE && timeline.duration > 0L) YouTubeUpNext(video.videoId, feed, timeline, looping = looping)
+                // The bar runs left to right in every language: Right goes forward, and to the button on the right.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 if (bar) {
                     val about = info.info
                     NuTubePlayBar(
@@ -575,6 +579,7 @@ internal fun VideoPlayer(
                     )
                 } else if (jumpShown) {
                     NuTubeJumpTag(jumpTotal, time)
+                }
                 }
                 if (failure != null || navigation.waiting || refreshing) Text(
                     if (failure != null) "Playback stopped ($failure). Press OK to retry or Back to return." else "Loading…",

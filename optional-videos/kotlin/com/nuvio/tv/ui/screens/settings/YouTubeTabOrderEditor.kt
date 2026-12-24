@@ -8,7 +8,6 @@ package com.nuvio.tv.ui.screens.settings
 
 import com.nuvio.tv.livetv.mui.Mui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -53,15 +52,13 @@ import com.nuvio.tv.youtube.YtTab
 internal fun TabOrderEditor(
     order: List<YtTab>,
     hidden: Set<String>,
-    onChange: (List<YtTab>) -> Unit,
-    onDone: () -> Unit
+    onChange: (List<YtTab>) -> Unit
 ) {
     val focus = remember { FocusRequester() }
     var selected by remember { mutableIntStateOf(0) }
     var grabbed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    BackHandler { onDone() }
 
     Column(
         Modifier

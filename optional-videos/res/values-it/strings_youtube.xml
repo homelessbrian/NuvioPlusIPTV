@@ -190,4 +190,11 @@
     <string name="nutube_subs_subscribed">Iscritto</string>
     <string name="nutube_search_all">Tutti</string>
     <string name="nutube_search_videos">Video</string>
+    <string name="nutube_playlist_create_failed">"Impossibile creare la playlist."</string>
+    <string name="nutube_skipped">"Saltato: %1$s"</string>
+    <string name="nutube_set_add_word">"Aggiungi una parola o una frase"</string>
+    <string name="nutube_set_add_word_sub">"Premi OK per scriverla"</string>
+    <string name="nutube_set_order">"Cambia l'ordine"</string>
+    <string name="nutube_set_order_sub">"Scegli una scheda, poi spostala su o giù"</string>
+    <string name="nutube_set_drawer_sub">"Account, riproduzione e cosa vedi"</string>
 </resources>

@@ -247,13 +247,18 @@ class YouTubeViewModel(
     private val content: ContentService get() = service.contentService
 
     /** The page being shown: pages opened from it go on top, and Back takes them off. */
-    private class Page(val state: YtUiState, val group: MediaGroup?, val channelBlockOn: Boolean)
+    private class Page(
+        val state: YtUiState, val group: MediaGroup?, val filtersOn: Boolean, val channelBlockOn: Boolean,
+        val load: (suspend CoroutineScope.() -> Unit)?
+    )
     private val backStack = ArrayDeque<Page>()
     private var currentGroup: MediaGroup? = null
     /** The grid is a Shorts search: every card it loads is a Short. */
     private var gridShorts = false
     private var loadJob: Job? = null
     private var pageGeneration = 0L
+    /** What loads the page being shown, so "Try again" repeats it. */
+    private var pageLoad: (suspend CoroutineScope.() -> Unit)? = null
 
     // If the provider is unreachable, keep Back and retry usable. A slow second
     // batch must never discard the first one or replace another tab's results.
@@ -262,6 +267,9 @@ class YouTubeViewModel(
         pageGeneration++
         currentGroup = null
         gridShorts = false
+        pageLoad = block
+        // The page before this one may have been loading more; its answer is dropped, so it can't clear these itself.
+        _state.update { it.copy(loadingMore = false, moreFailed = false) }
         val request = viewModelScope.launch(block = block)
         loadJob = request
         val deadline = viewModelScope.launch {
@@ -283,6 +291,16 @@ class YouTubeViewModel(
      * [YouTubeCaptionTracks]. Starts with the device languages so playback works before settings load.
      */
     private val captionKeepLanguages = MutableStateFlow(YouTubeCaptionTracks.keepLanguages(null, null))
+
+    // The first page sets these from init, so they have to be declared before it.
+    /** Feed filters apply everywhere except History, which is meant to show what you've watched. */
+    private var filtersOn = true
+    /** Hidden channels are left out of feeds, but not out of that channel's own page. */
+    private var channelBlockOn = true
+    /** Your hidden words and channels, read again for every page. */
+    private var hiddenWords: List<String> = emptyList()
+    private var hiddenChannelIds: Set<String> = emptySet()
+    private var hiddenChannelNames: Set<String> = emptySet()
 
     val canGoBack: Boolean get() = backStack.isNotEmpty()
 
@@ -368,9 +386,9 @@ class YouTubeViewModel(
 
     fun search(query: String) {
         if (query.isBlank()) return
+        pushPage()
         filtersOn = true
         channelBlockOn = true
-        pushPage()
         val search = YtSearch(query.trim())
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
@@ -476,9 +494,9 @@ class YouTubeViewModel(
                 _error.value = text(R.string.nutube_error_playlist)
                 return
             }
+            pushPage()
             filtersOn = true
             channelBlockOn = true
-            pushPage()
             _state.update {
                 it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
                     subTitle = item.title)
@@ -495,9 +513,9 @@ class YouTubeViewModel(
             }
             return
         }
+        pushPage()
         filtersOn = true
         channelBlockOn = item.kind != YtKind.CHANNEL
-        pushPage()
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
                 subTitle = item.title)
@@ -527,9 +545,9 @@ class YouTubeViewModel(
     /** Opens a pinned playlist straight from its id. */
     fun openPlaylistById(playlistId: String, title: String) {
         _error.value = null
+        pushPage()
         filtersOn = true
         channelBlockOn = true
-        pushPage()
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false, subTitle = title)
         }
@@ -538,22 +556,43 @@ class YouTubeViewModel(
 
     private fun pushPage() {
         // A page that's still loading has nothing to come back to.
-        if (!_state.value.loading) backStack.addLast(Page(_state.value, currentGroup, channelBlockOn))
-        // A channel or playlist opened from the results isn't a search page itself.
-        _state.update { it.copy(search = null) }
+        if (!_state.value.loading) backStack.addLast(Page(_state.value, currentGroup, filtersOn, channelBlockOn, pageLoad))
+        // A channel or playlist opened from the results isn't a search page itself, nor the Subscriptions page.
+        _state.update { it.copy(search = null, subs = null) }
     }
 
     /** Takes the top page off. Returns false when there's nothing to go back to. */
     fun back(): Boolean {
         _error.value = null
-        val page = backStack.removeLastOrNull() ?: return false
+        val page = backStack.removeLastOrNull()
+        if (page == null) {
+            if (_state.value.subTitle == null) return false
+            // Opened before the tab's feed had loaded, so there was no page to keep: load that feed now.
+            selectTab(_state.value.tab)
+            return true
+        }
         loadJob?.cancel()
         pageGeneration++
         currentGroup = page.group
         gridShorts = page.state.search?.filter == YtSearchFilter.SHORTS
+        filtersOn = page.filtersOn
         channelBlockOn = page.channelBlockOn
+        pageLoad = page.load
         _state.value = page.state.copy(loading = false, loadingMore = false)
         return true
+    }
+
+    /** Loads the page being shown again: a channel, playlist or search stays on that page. */
+    fun retry() {
+        val current = _state.value
+        val again = pageLoad
+        if (current.subTitle == null || again == null) {
+            selectTab(current.tab)
+            return
+        }
+        _error.value = null
+        _state.update { it.copy(loading = true, error = null) }
+        current.search?.let(::runSearch) ?: loadPage(again)
     }
 
     private val rowsLoading: MutableSet<MediaGroup> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -957,16 +996,11 @@ class YouTubeViewModel(
         }
     }
 
-    /** Feed filters apply everywhere except History, which is meant to show what you've watched. */
-    private var filtersOn = true
-    /** Hidden channels are left out of feeds, but not out of that channel's own page. */
-    private var channelBlockOn = true
-    private var hiddenWords: List<String> = emptyList()
-    private var hiddenChannelIds: Set<String> = emptySet()
-
     private fun refreshHidden() {
         hiddenWords = YouTubeSettings.hiddenKeywords(context)
-        hiddenChannelIds = YouTubeSettings.hiddenChannels(context).map { it.first }.toSet()
+        val channels = YouTubeSettings.hiddenChannels(context)
+        hiddenChannelIds = channels.map { it.first }.toSet()
+        hiddenChannelNames = channels.map { youtubeChannelKey(it.second) }.filter { it.isNotEmpty() }.toSet()
     }
 
     // ---- card menu ----
@@ -1067,7 +1101,7 @@ class YouTubeViewModel(
                 } else {
                     current.copy(
                         busy = false,
-                        message = if (ok) "Saved to $trimmed" else "Couldn't create the playlist."
+                        message = if (ok) text(R.string.nutube_saved_to, trimmed) else text(R.string.nutube_playlist_create_failed)
                     )
                 }
             }
@@ -1229,13 +1263,20 @@ class YouTubeViewModel(
         YouTubeSettings.hideChannel(context, channelId, name)
         refreshHidden()
         closeMenu()
-        // Take the channel's cards off what's on screen right away.
+        // Take the channel's cards off what's on screen right away. Home and search cards usually have no channel id, so
+        // those go by the channel's name.
+        val ids = setOf(channelId)
+        val names = setOf(youtubeChannelKey(item.author)) - ""
+        fun List<YtItem>.kept() = filterNot {
+            fromHiddenChannel(it.channelId, it.author, ids, names) || (it.videoId != null && it.videoId == item.videoId)
+        }
         _state.update { st ->
             st.copy(
                 rows = st.rows
-                    .map { row -> row.copy(items = row.items.filter { it.channelId != channelId }) }
+                    .map { row -> row.copy(items = row.items.kept()) }
                     .filter { it.items.isNotEmpty() },
-                grid = st.grid.filter { it.channelId != channelId }
+                grid = st.grid.kept(),
+                subs = st.subs?.let { it.copy(relevant = it.relevant.kept(), shorts = it.shorts.kept()) }
             )
         }
     }
@@ -1309,14 +1350,15 @@ class YouTubeViewModel(
         if (!filtersOn) return true
         if (i.type == MediaItem.TYPE_CHANNEL || i.type == MediaItem.TYPE_PLAYLIST) return true
         if (i.isShorts && YouTubeSettings.hideShorts(context)) return false
-        // The Sports shelves come with Shorts in them; they aren't sports fixtures.
-        if (i.isShorts && _state.value.tab == YtTab.SPORTS) return false
+        // The Sports shelves come with Shorts in them; they aren't sports fixtures. A search or channel opened from
+        // the Sports tab keeps its Shorts.
+        if (i.isShorts && _state.value.let { it.tab == YtTab.SPORTS && it.subTitle == null }) return false
         if (i.isUpcoming && YouTubeSettings.hideUpcoming(context)) return false
         if (hiddenWords.isNotEmpty()) {
             val text = "${i.title.orEmpty()} ${i.author.orEmpty()}".lowercase()
             if (hiddenWords.any { it in text }) return false
         }
-        if (channelBlockOn && i.channelId != null && i.channelId in hiddenChannelIds) return false
+        if (channelBlockOn && fromHiddenChannel(i.channelId, i.author, hiddenChannelIds, hiddenChannelNames)) return false
         if (YouTubeSettings.hideWatched(context)) {
             val watched = maxOf(i.percentWatched, YouTubeProgress.localPercent(context, i.videoId))
             if (watched >= WATCHED_PERCENT) return false
