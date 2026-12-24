@@ -862,8 +862,10 @@ private fun MusicTopNavigation(
                     onClick = { onTabSelected(tab) },
                 )
             }
-            Spacer(Modifier.weight(1f))
-            if (playback.song != null) NowPlayingChip(playback = playback, onClick = onOpenNowPlaying)
+            // The small player takes only the room that is left, so the clock is never cut off.
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                if (playback.song != null) NowPlayingChip(playback = playback, onClick = onOpenNowPlaying)
+            }
             // Party stays filled in the theme colour while a party is running.
             MuiTopRound(Icons.Default.Groups, stringResource(R.string.music_sidebar_party), selected = partyRunning, onClick = onOpenParty)
             MusicAccountButton(name = accountName, avatar = accountAvatar, onClick = onOpenAccount)
