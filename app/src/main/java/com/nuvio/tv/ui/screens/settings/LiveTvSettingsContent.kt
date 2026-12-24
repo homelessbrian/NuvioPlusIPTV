@@ -2223,7 +2223,7 @@ internal fun LiveTvSettingsContent(
                 if (d.source.isXtream) context.getString(
                     if (d.source.lineupM3uUrl.isNullOrBlank()) R.string.iptv_settings_xtream_lineup_provider else R.string.iptv_settings_xtream_lineup_m3u
                 ) to { withLogins { dialog = LiveDialog.XtreamLineup(d.source) } } else null,
-                context.getString(R.string.iptv_settings_update_now) to { viewModel.updatePlaylistNow(d.source); close() },
+                context.getString(R.string.iptv_settings_update_now) to { viewModel.updatePlaylistNow(playlists.latest(d.source)); close() },
                 if (d.source.liveEnabled) context.getString(
                     R.string.iptv_settings_sports_only_value,
                     context.getString(if (d.source.sportsOnly) R.string.iptv_settings_on else R.string.iptv_settings_off)
@@ -2251,7 +2251,7 @@ internal fun LiveTvSettingsContent(
                     "ts" -> "TS"; "m3u8" -> "HLS (m3u8)"; else -> if (d.source.isXtream) context.getString(R.string.iptv_settings_auto) else context.getString(R.string.iptv_settings_as_in_playlist)
                 }) to {
                     val next = when (d.source.streamFormat) { "auto" -> "ts"; "ts" -> "m3u8"; else -> "auto" }
-                    viewModel.savePlaylist(d.source.copy(streamFormat = next))
+                    viewModel.savePlaylist(playlists.latest(d.source).copy(streamFormat = next))
                     close()
                 } else null,
                 // Which clock replay links are written in. Automatic: the one the provider's
@@ -2336,13 +2336,13 @@ internal fun LiveTvSettingsContent(
                     fields = listOf(FormField(context.getString(R.string.iptv_settings_name), "", src.name)),
                     onDismiss = close,
                     onSave = { v, _ ->
-                        if (v[0].isNotBlank() && v[0] != src.name) viewModel.savePlaylist(src.copy(name = v[0].trim()))
+                        if (v[0].isNotBlank() && v[0] != src.name) viewModel.savePlaylist(playlists.latest(src).copy(name = v[0].trim()))
                         close()
                     }
                 )
             } else if (src.isStalker) {
                 StalkerSourceDialog(src, hidePassword = com.nuvio.tv.livetv.parental.ParentalControls.hideLogins(s), onDismiss = close, onSave = { name, config, guide, vod, live, _, sports ->
-                    viewModel.savePlaylist(src.copy(name = name, sourceType = "stalker", stalkerConfig = config,
+                    viewModel.savePlaylist(playlists.latest(src).copy(name = name, sourceType = "stalker", stalkerConfig = config,
                         useEmbeddedEpg = guide, importVod = vod, importLive = live, sportsOnly = sports))
                     close()
                 })
@@ -2370,7 +2370,7 @@ internal fun LiveTvSettingsContent(
                     sportsOnly = src.sportsOnly,
                     onSaveAll = { v, t, vod, live, sports ->
                         viewModel.savePlaylist(
-                            src.copy(
+                            playlists.latest(src).copy(
                                 name = v[0], xtreamServer = v[1], xtreamUsername = v[2], xtreamPassword = v[3],
                                 userAgent = v[4], useEmbeddedEpg = t, importVod = vod, importLive = live, sportsOnly = sports,
                                 xtreamBackupHosts = checkNotNull(com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(v[5], v[1]))
@@ -2394,9 +2394,9 @@ internal fun LiveTvSettingsContent(
                     sportsOnly = src.sportsOnly,
                     onSaveAll = { v, t, vod, _, sports ->
                         viewModel.savePlaylist(
-                            src.copy(
+                            playlists.latest(src).copy(
                                 name = v[0], url = v[1], userAgent = v[2], useEmbeddedEpg = t, importVod = vod,
-                                sportsOnly = sports, vodSwitchSet = src.vodSwitchSet || vod != src.importVod
+                                sportsOnly = sports, vodSwitchSet = playlists.latest(src).vodSwitchSet || vod != src.importVod
                             )
                         )
                         close()
@@ -2408,7 +2408,7 @@ internal fun LiveTvSettingsContent(
             title = d.source.name,
             actions = listOf(
                 context.getString(R.string.iptv_settings_edit) to { withLogins { dialog = LiveDialog.EditEpg(d.source) } },
-                context.getString(R.string.iptv_settings_update_now) to { viewModel.saveEpg(d.source); close() },
+                context.getString(R.string.iptv_settings_update_now) to { viewModel.saveEpg(epgs.latest(d.source)); close() },
                 (context.getString(R.string.iptv_settings_time_shift_value, offsetLabel(context, d.source.shiftMinutes))) to { dialog = LiveDialog.EpgSourceShift(d.source) },
                 (if (d.source.enabled) context.getString(R.string.iptv_settings_disable) else context.getString(R.string.iptv_settings_enable)) to { viewModel.setEpgEnabled(d.source.id, !d.source.enabled); close() },
                 context.getString(R.string.iptv_settings_delete_epg_source) to { dialog = LiveDialog.ConfirmDeleteEpg(d.source) }
@@ -2572,7 +2572,7 @@ internal fun LiveTvSettingsContent(
                 FormField(context.getString(R.string.iptv_settings_user_agent_optional), "", d.source.userAgent)
             ),
             onDismiss = close,
-            onSave = { v, _ -> viewModel.saveEpg(d.source.copy(name = v[0], url = v[1], userAgent = v[2])); close() }
+            onSave = { v, _ -> viewModel.saveEpg(epgs.latest(d.source).copy(name = v[0], url = v[1], userAgent = v[2])); close() }
         )
         LiveDialog.HiddenChannels -> UnhideDialog(
             title = context.getString(R.string.iptv_settings_hidden_channels_2),
