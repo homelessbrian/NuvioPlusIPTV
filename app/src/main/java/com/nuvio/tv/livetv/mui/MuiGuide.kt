@@ -1931,11 +1931,12 @@ private fun GuideInfoPanel(
                 val marks = p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title) }
                 val liveText = stringResource(R.string.home_hero_live)
                 val newText = stringResource(R.string.iptv_panel_new)
+                val catchupText = stringResource(R.string.iptv_guide_catch_up).uppercase()
                 val tags = if (small || GuideInfoPart.TAGS in hid) emptyList() else listOfNotNull(
                     // The title's own LIVE / NEW marks, as tags (as in the classic guide).
                     (liveText to Mui.Live).takeIf { marks?.live == true && p != null && p.stopMs > now },
                     (newText to Mui.accent).takeIf { marks?.isNew == true },
-                    ("CATCH-UP" to Mui.Text).takeIf { ch.catchup != null },
+                    (catchupText to Mui.Text).takeIf { ch.catchup != null },
                     full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid }?.uppercase()?.let { it to Mui.Text },
                 )
                 @Composable
