@@ -39,6 +39,7 @@ class OnDemandLibraryBugsTest {
     private var full = ""
     private var byCategory = mapOf<String, MockResponse>()
     private var seriesSeason = "1"
+    private var seriesEpisodes = 2
 
     private fun movie(id: Int, cat: String) = """{"stream_id":$id,"name":"Film $id","category_id":"$cat"}"""
 
@@ -59,9 +60,10 @@ class OnDemandLibraryBugsTest {
                 return when {
                     action.endsWith("_categories") -> MockResponse().setBody("""[{"category_id":"a","category_name":"A"},{"category_id":"b","category_name":"B"}]""")
                     action == "get_vod_streams" -> url.queryParameter("category_id")?.let { byCategory[it] } ?: MockResponse().setBody(full)
-                    action == "get_series_info" -> MockResponse().setBody(
-                        """{"info":{},"episodes":{"$seriesSeason":[{"id":"1","episode_num":1,"title":"One","season":$seriesSeason},{"id":"2","episode_num":2,"title":"Two","season":$seriesSeason}]}}"""
-                    )
+                    action == "get_series_info" -> {
+                        val list = (1..seriesEpisodes).joinToString(",") { """{"id":"$it","episode_num":$it,"title":"E$it","season":$seriesSeason}""" }
+                        MockResponse().setBody("""{"info":{},"episodes":{"$seriesSeason":[$list]}}""")
+                    }
                     else -> MockResponse().setBody("[]")
                 }
             }
@@ -126,8 +128,18 @@ class OnDemandLibraryBugsTest {
         assertEquals(0, offered(1, 2))
     }
 
-    @Test fun `a show listed as one flat season still matches by episode number`() {
-        seriesSeason = "1"
+    @Test fun `a long flat list, a daily show's, still matches by episode number`() {
+        seriesEpisodes = 40
+        assertEquals(1, offered(4, 2))
+    }
+
+    @Test fun `a show with only its first season doesn't offer it as a later one`() {
+        seriesEpisodes = 10
+        assertEquals(0, offered(2, 3))
+    }
+
+    @Test fun `a flat list labelled by year still matches by episode number`() {
+        seriesSeason = "2024"
         assertEquals(1, offered(4, 2))
     }
 
