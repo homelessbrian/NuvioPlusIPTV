@@ -109,12 +109,14 @@ import com.nuvio.tv.youtube.YouTubeAccountViewModel
 import com.nuvio.tv.LocalOpenSidebar
 import com.nuvio.tv.LocalSidebarExpanded
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 
 /** One density scale for the whole Music section. */
 private const val MUSIC_UI_SCALE = 0.88f
 
-private data class MusicVideoRequest(val video: Song, val startPositionMs: Long)
+/** [songId] is the queue song that [video] stands in for. */
+private data class MusicVideoRequest(val video: Song, val startPositionMs: Long, val songId: String?)
 
 /** A queue item that can open the full-screen video player instead of audio-only. */
 private fun Song.hasMusicVideo(): Boolean =
@@ -267,9 +269,14 @@ fun MusicScreen(
             withContext(Dispatchers.IO) { YtMusicRepository.resolveVideo(track) }
         }) { video ->
             if (musicVideo != null && MusicPlayer.state.value.song?.videoId == song.videoId) {
-                musicVideo = MusicVideoRequest(video, startMs)
+                musicVideo = MusicVideoRequest(video, startMs, song.videoId)
             }
         }
+    }
+
+    // A video still being looked up when the sleep timer runs out must not start afterwards.
+    LaunchedEffect(Unit) {
+        MusicPlayer.sleepTimerEnds.drop(1).collect { videoLookup.cancel() }
     }
 
     fun selectVideoQueue(index: Int) {
@@ -306,7 +313,13 @@ fun MusicScreen(
     fun closeVideo(videoPositionMs: Long) {
         val request = musicVideo ?: return
         videoLookup.cancel()
-        val mapped = MusicPlayer.audioPositionForVideo(request.video.videoId, videoPositionMs)
+        // After Next, the old video stays up until the new one is found: its position isn't the new song's.
+        val current = MusicPlayer.state.value.song?.videoId
+        val mapped = if (request.songId == null || request.songId == current) {
+            MusicPlayer.audioPositionForVideo(request.video.videoId, videoPositionMs)
+        } else {
+            0L
+        }
         musicVideo = null
         showNowPlaying = true
         MusicPlayer.jumpTo(MusicPlayer.state.value.index, mapped, play = true)
@@ -636,7 +649,7 @@ fun MusicScreen(
                     viewModel.cancelPendingDetailNavigation()
                     videoLookup.cancel()
                     MusicPlayer.pause()
-                    musicVideo = MusicVideoRequest(video, startPositionMs)
+                    musicVideo = MusicVideoRequest(video, startPositionMs, MusicPlayer.state.value.song?.videoId)
                     showNowPlaying = false
                 },
                 onOpenArtist = { song ->
