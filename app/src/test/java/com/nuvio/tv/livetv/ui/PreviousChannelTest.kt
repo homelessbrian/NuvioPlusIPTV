@@ -108,4 +108,16 @@ class PreviousChannelTest {
             assertEquals(BackupGuideReturn(1, "backup", id, b.key), ui.backupReturnFor(1, b.key, "backup", null))
         }
     }
+
+    @Test fun aChannelFromALockedGroupNeedsThePinUntilItIsUnlocked() {
+        val settings = LiveTvSettings(parentalPin = "4821")
+        val channel = a.copy(groupId = "previous-test/locked")
+        val copy = b.copy(key = spotB)
+        assertEquals(false, channelNeedsPin(channel, settings, user))
+        assertEquals(true, channelNeedsPin(channel, settings, user.copy(lockedGroups = setOf(channel.groupId))))
+        assertEquals(true, channelNeedsPin(copy, settings, user.copy(lockedGroups = setOf(group))))
+        assertEquals(false, channelNeedsPin(channel, LiveTvSettings(), user.copy(lockedGroups = setOf(channel.groupId))))
+        com.nuvio.tv.livetv.parental.ParentalControls.unlock(channel.groupId, "4821", settings)
+        assertEquals(false, channelNeedsPin(channel, settings, user.copy(lockedGroups = setOf(channel.groupId))))
+    }
 }

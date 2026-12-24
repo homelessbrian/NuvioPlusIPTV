@@ -31,7 +31,9 @@ internal fun liveTvChannelVisibility(
     val shown = if (user.hiddenGroups.isEmpty()) notHidden else notHidden.filterOrSame { it.groupId !in user.hiddenGroups }
     val lockedIds = HashSet<String>()
     val seenGroups = HashSet<String>()
-    notHidden.forEach { channel ->
+    // Hidden channels count too: a locked group stays locked when every channel in it is hidden,
+    // or copies of them in other groups would open without the PIN.
+    channels.forEach { channel ->
         if (seenGroups.add(channel.groupId) && ParentalControls.isLocked(channel.groupId, channel.group, settings, user.lockedGroups)) {
             lockedIds += channel.groupId
         }
@@ -41,6 +43,15 @@ internal fun liveTvChannelVisibility(
     }
     val visible = if (lockedIds.isEmpty()) shown else shown.filterOrSame { it.groupId !in lockedIds }
     return LiveTvChannelVisibility(notHidden, shown, lockedIds, visible)
+}
+
+/** Whether [channel]'s playlist group, or the group of yours this copy of it sits in, needs the PIN right now. */
+internal fun channelNeedsPin(channel: LiveChannel, settings: LiveTvSettings, user: LiveUserState): Boolean {
+    fun locked(id: String, name: String) =
+        com.nuvio.tv.livetv.parental.ParentalControls.isLocked(id, name, settings, user.lockedGroups)
+    if (locked(channel.groupId, channel.group)) return true
+    val spot = ChannelPlacement.groupOf(channel.key) ?: return false
+    return locked(spot, user.customGroups.firstOrNull { it.id == spot }?.name.orEmpty())
 }
 
 /**

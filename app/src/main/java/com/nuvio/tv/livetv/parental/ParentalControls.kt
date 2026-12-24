@@ -1,14 +1,18 @@
 package com.nuvio.tv.livetv.parental
 
+import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.LiveTvSettings
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 
 /**
  * Parental controls: groups (and On Demand categories) that need the PIN. Adult groups can be
  * locked automatically by name. Once unlocked with the PIN, a group stays open until the app is
- * closed.
+ * opened again, the profile or the PIN changes, or the group is locked again.
  */
 object ParentalControls {
     private val ADULT = Regex(
@@ -41,6 +45,9 @@ object ParentalControls {
     fun isAdultTitle(name: String, genre: String?, known: Boolean = false): Boolean =
         (!known && ADULT_TITLE.containsMatchIn(name)) || (!genre.isNullOrBlank() && isAdult(genre))
 
+    /** Whether a watched channel is listed under Recently Watched: adult ones never are. */
+    fun listedAsRecent(name: String, group: String): Boolean = !isAdult(name) && !isAdult(group)
+
     fun enabled(s: LiveTvSettings): Boolean = s.parentalPin.length >= 4
 
     /** Whether [id] (named [name]) needs the PIN right now. */
@@ -53,7 +60,29 @@ object ParentalControls {
 
     /** Whether [id] is a locked one, entered PIN or not: for places outside the app. */
     fun needsPin(id: String, name: String, s: LiveTvSettings, lockedIds: Set<String>): Boolean =
-        enabled(s) && (id in lockedIds || (s.lockAdultContent && isAdult(name)))
+        enabled(s) && (id in lockedIds || (s.lockAdultContent && (isAdult(name) || isAdultGroupId(id))))
+
+    /**
+     * A playlist group's id holds the provider's own name ("playlist::name" with several
+     * playlists), which stays when the group is renamed.
+     */
+    private fun isAdultGroupId(id: String): Boolean =
+        !id.startsWith("vod:") && !id.startsWith(ChannelGroup.CUSTOM_PREFIX) && isAdult(id.substringAfter("::"))
+
+    /** Locks [id] again, if it was opened with the PIN. */
+    fun relock(id: String) { _unlocked.value = _unlocked.value - id }
+
+    /** Locks everything opened with the PIN again. */
+    fun relockAll() {
+        _unlocked.value = emptySet()
+        _adultUnlocked.value = false
+        _loginsUnlocked.value = false
+    }
+
+    /** [relockAll] each time [keys] changes (the profile, the PIN), but not for its first value. */
+    suspend fun relockOnChange(keys: Flow<Any>) {
+        keys.distinctUntilChanged().drop(1).collect { relockAll() }
+    }
 
     /** True (and the group stays open) if [pin] is right. */
     fun unlock(id: String, pin: String, s: LiveTvSettings): Boolean {

@@ -96,6 +96,13 @@ class CalendarRepository @Inject constructor(
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
+    private val liveUser = prefs.userState
+        .stateIn(scope, SharingStarted.Eagerly, com.nuvio.tv.livetv.model.LiveUserState())
+
+    /** The channels the Calendar may offer and play: none hidden on this profile, or locked. */
+    private fun offeredChannels(): List<com.nuvio.tv.livetv.model.LiveChannel> =
+        com.nuvio.tv.livetv.ui.liveTvChannelVisibility(liveRepo.channels.value, liveUser.value, settings.value).visible
+
     private val _state = MutableStateFlow(CalendarState())
     val state: StateFlow<CalendarState> = _state.asStateFlow()
 
@@ -1139,7 +1146,7 @@ class CalendarRepository @Inject constructor(
     }
 
     /** Every channel you have, to set one for a show. */
-    fun channelsForPicker(): List<com.nuvio.tv.livetv.model.LiveChannel> = liveRepo.channels.value
+    fun channelsForPicker(): List<com.nuvio.tv.livetv.model.LiveChannel> = offeredChannels()
 
     /** The channel remembered for [network], if any. */
     fun pickedChannel(network: String?): String? = pickKey(network)?.let { channelPicks.value[it] }
@@ -1184,7 +1191,7 @@ class CalendarRepository @Inject constructor(
      * network, your favorites, HD), so you can choose.
      */
     private suspend fun withGuide(entries: List<CalendarEntry>, s: LiveTvSettings): List<CalendarEntry> {
-        val channels = liveRepo.channels.value
+        val channels = offeredChannels()
         if (channels.isEmpty()) return entries.map { it.withGuideTime() }
         val now = System.currentTimeMillis()
         val wanted = entries.filter { e ->
@@ -1351,7 +1358,7 @@ class CalendarRepository @Inject constructor(
     }
 
     /** The channel of [hit], to tune Live TV to. */
-    fun channelOf(hit: CalendarGuideHit) = liveRepo.channels.value.firstOrNull { it.key == hit.channelKey }
+    fun channelOf(hit: CalendarGuideHit) = offeredChannels().firstOrNull { it.key == hit.channelKey }
 
     /** Sets the episode to record from your guide. Returns a message to show. */
     fun record(entry: CalendarEntry): String {
@@ -1365,7 +1372,7 @@ class CalendarRepository @Inject constructor(
     }
 
     /** The channel for [entry], to tune Live TV to. */
-    fun channelFor(entry: CalendarEntry) = entry.guide?.let { g -> liveRepo.channels.value.firstOrNull { it.key == g.channelKey } }
+    fun channelFor(entry: CalendarEntry) = entry.guide?.let { g -> offeredChannels().firstOrNull { it.key == g.channelKey } }
 
     // ------------------------------------------------------------------ Live TV plans
 
