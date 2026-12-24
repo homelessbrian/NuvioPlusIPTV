@@ -39,6 +39,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.translate
+import com.nuvio.tv.livetv.mui.LocalPageCoat
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -546,12 +548,18 @@ internal fun ModernHeroGradientLayer(
     modifier: Modifier
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Live TV fork: in On Demand the picture fades into that page's own background (null on Home).
+    val pageCoat = LocalPageCoat.current
+    var coatSpot by remember(pageCoat) { mutableStateOf<Pair<Offset, Size>?>(null) }
     Box(
         modifier = modifier
+            .then(if (pageCoat == null) Modifier else Modifier.onGloballyPositioned { coatSpot = pageCoat.spotOf(it) })
             .graphicsLayer {
                 compositingStrategy = CompositingStrategy.Offscreen
             }
             .drawWithCache {
+                val coatAt = coatSpot?.first ?: Offset.Zero
+                val paintCoat = pageCoat?.painter(coatSpot?.second ?: size)
                 val fullScreen = isFullScreen()
                 val horizontalFadeEndX = size.width * if (fullScreen) 0.65f else 0.45f
                 val colorStops = if (fullScreen) {
@@ -621,6 +629,7 @@ internal fun ModernHeroGradientLayer(
                         topLeft = Offset(0f, bottomStripStartY),
                         size = Size(size.width, size.height - bottomStripStartY)
                     )
+                    if (paintCoat != null) translate(-coatAt.x, -coatAt.y) { paintCoat(true) }
                 }
             }
     )

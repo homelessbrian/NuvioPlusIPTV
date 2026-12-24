@@ -1,5 +1,10 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.livetv.mui.BackdropPage
+import com.nuvio.tv.livetv.mui.LocalPageCoat
+import com.nuvio.tv.livetv.mui.pageCoatEdges
+import com.nuvio.tv.livetv.mui.rememberPageCoat
+import androidx.compose.ui.layout.onPlaced
 import com.nuvio.tv.livetv.ui.muiRowFocus
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusRequester
@@ -452,10 +457,20 @@ fun OnDemandHomeScreen(
             }
         )
     }
-    androidx.compose.runtime.CompositionLocalProvider(com.nuvio.tv.core.player.LocalTrailerPlayerPool provides ownPool) {
+    // The same background as the other Modern pages, also behind Home's layouts.
+    val pagePlace = remember { BackdropPage() }
+    val pageCoat = rememberPageCoat(pagePlace)
+    // Tidy View's cards are the size Home's are (Settings > Layout), not the guide's Interface size.
+    val tidyCards = tidyCardSize(ui.homeLayout, ui.posterCardWidthDp, ui.posterCardCornerRadiusDp, com.nuvio.tv.ui.components.LocalLandscapePosterMode.current)
+    val realDensity = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.nuvio.tv.core.player.LocalTrailerPlayerPool provides ownPool,
+        LocalPageCoat provides pageCoat,
+    ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .onPlaced { pagePlace.place = it }
             .onPreviewKeyEvent { e ->
                 // Menu button: Manage VOD Groups, from anywhere on the page.
                 if (e.type == KeyEventType.KeyDown && e.key == Key.Menu) {
@@ -489,13 +504,13 @@ fun OnDemandHomeScreen(
                         onSettings = { showManage = true },
                     )
                     val stillLoading = (state.loading || !state.tidyKnown || state.pendingKinds.isNotEmpty()) && rows.isEmpty() && collections.isEmpty()
-                    if (stillLoading) MuiTidyPlaceholder()
+                    if (stillLoading) TidyAtHomeSize(realDensity, tidyCards) { MuiTidyPlaceholder() }
                     else if (rows.isEmpty() && collections.isEmpty()) Column(Modifier.fillMaxWidth().padding(top = 80.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         LiveText(stringResource(R.string.iptv_od_nothing_yet), size = 20.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextPrimary)
                         Spacer(Modifier.height(6.dp))
                         LiveText(stringResource(R.string.iptv_od_nothing_yet_hint), size = 14.sp, color = NuvioTheme.colors.TextSecondary)
                     }
-                    else MuiTidyBody(
+                    else TidyAtHomeSize(realDensity, tidyCards) { MuiTidyBody(
                         rows = rows.filter { it.type == wantedType },
                         // Directors are movies only: not on the Series tab.
                         collections = collections.filter { shownKind == VodKind.MOVIE || it.id != TidyIds.DIRECTORS },
@@ -512,18 +527,18 @@ fun OnDemandHomeScreen(
                         onLoadMore = { viewModel.loadMoreHome(it) },
                         onFolder = openFolder,
                         onFolderLong = folderLongPress,
-                    )
+                    ) }
                 }
             } }
             (state.loading || (!tidyOn && shownKind in state.pendingKinds) || (tidyOn && state.pendingKinds.isNotEmpty())) && rows.isEmpty() && collections.isEmpty() && seeAllUid == null ->
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+                Box(Modifier.fillMaxSize().muiScreenBackground(), contentAlignment = Alignment.Center) { LoadingIndicator() }
             // A folder's page while its rows are read (or, read and empty, saying so).
-            inFolder && rows.isEmpty() && seeAllUid == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            inFolder && rows.isEmpty() && seeAllUid == null -> Box(Modifier.fillMaxSize().muiScreenBackground(), contentAlignment = Alignment.Center) {
                 if (folderRowIds.isNotEmpty() && folderRowIds.all { it in state.emptyFolders }) LiveText(
                     stringResource(R.string.iptv_od_folder_empty), size = 18.sp, color = NuvioTheme.colors.TextSecondary
                 ) else LoadingIndicator()
             }
-            rows.isEmpty() && collections.isEmpty() && seeAllUid == null -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            rows.isEmpty() && collections.isEmpty() && seeAllUid == null -> Column(Modifier.fillMaxSize().muiScreenBackground(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 LiveText(stringResource(R.string.iptv_od_nothing_yet), size = 20.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextPrimary)
                 Spacer(Modifier.height(6.dp))
                 LiveText(
@@ -531,7 +546,7 @@ fun OnDemandHomeScreen(
                     size = 14.sp, color = NuvioTheme.colors.TextSecondary
                 )
             }
-            seeAllUid != null -> Box(Modifier.fillMaxSize().onDemandEdgeFade(NuvioTheme.colors.Background)) {
+            seeAllUid != null -> Box(Modifier.fillMaxSize().pageCoatEdges(pageCoat, side = 36.dp, bottom = 56.dp)) {
                 val seeAllRow = state.rows.firstOrNull { it.catalogId == seeAllUid }
                 LaunchedEffect(seeAllUid, seeAllRow?.items?.size) { seeAllUid?.let { viewModel.enrichSeeAll(it) } }
                 val trendSeeAll = seeAllUid?.let { TidyIds.isListUid(it) } == true
@@ -555,7 +570,7 @@ fun OnDemandHomeScreen(
                     onLongPress = longPress
                 )
             }
-            else -> Box(Modifier.fillMaxSize().onDemandEdgeFade(NuvioTheme.colors.Background)) { androidx.compose.runtime.key(focusEpoch, folderId) { when (ui.homeLayout) {
+            else -> Box(Modifier.fillMaxSize().pageCoatEdges(pageCoat, side = 36.dp, bottom = 56.dp)) { androidx.compose.runtime.key(focusEpoch, folderId) { when (ui.homeLayout) {
                 HomeLayout.CLASSIC -> ClassicHomeContent(
                     uiState = ui,
                     posterCardStyle = posterCardStyle,
@@ -1061,26 +1076,3 @@ internal fun splitFixYear(text: String): Pair<String, Int?> {
 }
 
 private val FIX_YEAR = Regex("\\s*\\(?((?:19|20)\\d{2})\\)?\\s*$")
-
-/**
- * Cards running off the left, right or bottom of the page fade into the page background instead of looking cut off.
- * Drawn over the edges in the background colour (no extra layer). The fades are narrower than the rows' own start
- * padding, so the card you're on is never covered.
- */
-private fun Modifier.onDemandEdgeFade(background: Color): Modifier = drawWithContent {
-    drawContent()
-    val side = 36.dp.toPx().coerceAtMost(size.width / 4f)
-    val bottom = 56.dp.toPx().coerceAtMost(size.height / 4f)
-    drawRect(
-        androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(background, Color.Transparent), startX = 0f, endX = side),
-        size = androidx.compose.ui.geometry.Size(side, size.height),
-    )
-    drawRect(
-        androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, background), startX = size.width - side, endX = size.width),
-        topLeft = androidx.compose.ui.geometry.Offset(size.width - side, 0f), size = androidx.compose.ui.geometry.Size(side, size.height),
-    )
-    drawRect(
-        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, background), startY = size.height - bottom, endY = size.height),
-        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - bottom), size = androidx.compose.ui.geometry.Size(size.width, bottom),
-    )
-}

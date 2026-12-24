@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.livetv.mui.LocalPageCoat
+import com.nuvio.tv.livetv.mui.pageCoatShape
+import com.nuvio.tv.livetv.mui.homeLayoutBackground
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -381,7 +384,7 @@ fun GridHomeContent(
         return
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+    Box(modifier = Modifier.fillMaxSize().homeLayoutBackground()) {
         val contentFocusRequester = LocalContentFocusRequester.current
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gridWidth = maxWidth
@@ -937,6 +940,8 @@ private fun StickyCategoryHeader(
     modifier: Modifier = Modifier
 ) {
     val bgColor = NuvioTheme.colors.Background
+    // Live TV fork: On Demand's own background (null on Home).
+    val pageCoat = LocalPageCoat.current
     val headerGradient = remember(bgColor) {
         Brush.verticalGradient(
             colorStops = arrayOf(
@@ -950,7 +955,7 @@ private fun StickyCategoryHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(headerGradient)
+            .then(if (pageCoat == null) Modifier.background(headerGradient) else Modifier.pageCoatShape(pageCoat) { drawRect(headerGradient) })
             .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.md)
     ) {
         Text(

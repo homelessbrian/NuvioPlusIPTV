@@ -6,6 +6,7 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.mui.Mui
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Folder
@@ -396,7 +397,7 @@ fun MusicScreen(
         Column(
             Modifier
                 .fillMaxSize()
-                .background(MusicPalette.background)
+                .muiScreenBackground()
         ) {
             MusicTopNavigation(
                 selectedTab = state.tab,

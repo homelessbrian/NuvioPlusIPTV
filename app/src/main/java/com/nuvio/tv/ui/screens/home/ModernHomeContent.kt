@@ -6,6 +6,8 @@
 
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.livetv.mui.LocalPageCoat
+import com.nuvio.tv.livetv.mui.pageCoat
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -750,6 +752,8 @@ fun ModernHomeContent(
 
     val backgroundTrailerController = LocalBackgroundTrailerController.current
     val rootBackgroundColor = NuvioTheme.colors.Background
+    // Live TV fork: On Demand's own background (null on Home).
+    val pageCoat = LocalPageCoat.current
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -759,9 +763,13 @@ fun ModernHomeContent(
                     true
                 } else false
             }
-            .drawBehind {
-                if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) drawRect(rootBackgroundColor)
-            }
+            .then(
+                if (pageCoat == null) Modifier.drawBehind {
+                    if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) drawRect(rootBackgroundColor)
+                } else Modifier.pageCoat(pageCoat) {
+                    if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) 1f else 0f
+                }
+            )
     ) {
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }
             val rowHorizontalPadding = 52.dp

@@ -6,6 +6,7 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import kotlin.math.abs
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -230,24 +231,27 @@ internal fun MusicNowPlayingScreen(
         runCatching { playFocus.requestFocus() }
     }
 
-    Box(modifier.fillMaxSize().background(MusicPalette.background)) {
-        MusicAuroraBackground(
-            seed = song?.thumbnailUrl ?: song?.title,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            MusicPalette.background.copy(alpha = 0.33f),
-                            MusicPalette.background.copy(alpha = 0.8f),
-                            MusicPalette.background
+    Box(modifier.fillMaxSize().muiScreenBackground()) {
+        // With a background colour the page is already tinted; the soft wash is for the flat look.
+        if (!com.nuvio.tv.livetv.mui.Mui.backdropOn) {
+            MusicAuroraBackground(
+                seed = song?.thumbnailUrl ?: song?.title,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                MusicPalette.background.copy(alpha = 0.33f),
+                                MusicPalette.background.copy(alpha = 0.8f),
+                                MusicPalette.background
+                            )
                         )
                     )
-                )
-        )
+            )
+        }
 
         Column(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 14.dp)) {
             Row(

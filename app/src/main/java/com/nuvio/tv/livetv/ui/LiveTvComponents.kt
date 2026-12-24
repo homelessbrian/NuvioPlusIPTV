@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 
@@ -371,8 +372,8 @@ internal fun resolveBackdrop(style: String): String {
 /** Paints the backdrop; scales with the screen (fixed-pixel sizes looked tiny on 4K, huge at 720p). */
 @Composable
 internal fun Modifier.guideBackdrop(styleKey: String, modern: Boolean = ModernLook.on): Modifier {
-    // Modern Interface: one flat charcoal, no colored glow (unless a background colour is picked: see MuiLiveTvScreen).
-    if (modern) return this.background(ModernLook.Background)
+    // Modern Interface: the same background as every Modern page.
+    if (modern) return this.muiScreenBackground()
     val style = resolveBackdrop(styleKey)
     if (style == GuideColors.BLACK_BACKDROP) return this.background(Color.Black)
     // One modifier per style, kept across redraws. Built fresh on every pass, its picture was

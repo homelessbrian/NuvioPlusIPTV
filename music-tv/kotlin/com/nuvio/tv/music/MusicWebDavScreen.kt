@@ -6,6 +6,7 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.core.util.withAppLocale
 import androidx.compose.ui.res.pluralStringResource
 import com.nuvio.tv.livetv.mui.Mui
@@ -124,7 +125,7 @@ internal fun MusicWebDavScreen(
 
     BackHandler(onBack = onClose)
 
-    Box(Modifier.fillMaxSize().background(MusicPalette.background)) {
+    Box(Modifier.fillMaxSize().muiScreenBackground()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 20.dp)) {
             Row(
                 Modifier.fillMaxWidth(),

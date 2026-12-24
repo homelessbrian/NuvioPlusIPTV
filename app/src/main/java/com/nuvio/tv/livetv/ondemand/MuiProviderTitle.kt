@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -49,6 +50,11 @@ import com.nuvio.tv.livetv.mui.MuiItem
 import com.nuvio.tv.livetv.mui.MuiMenu
 import com.nuvio.tv.livetv.mui.MuiPill
 import com.nuvio.tv.livetv.mui.MuiScale
+import com.nuvio.tv.livetv.mui.muiScreenBackground
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import com.nuvio.tv.livetv.mui.MuiText
 import com.nuvio.tv.livetv.mui.MuiTheme
 import kotlinx.coroutines.delay
@@ -93,19 +99,16 @@ internal fun MuiProviderTitle(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         MuiTheme {
             MuiScale(1280f) {
-                Box(Modifier.fillMaxSize().background(Mui.Bg)) {
+                Box(Modifier.fillMaxSize().muiScreenBackground()) {
                     val picture = info?.backdrop?.takeIf { it.isNotBlank() } ?: poster?.takeIf { it.isNotBlank() } ?: info?.cover?.takeIf { it.isNotBlank() }
-                    if (picture != null) AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    Box(
-                        Modifier.fillMaxSize().background(
-                            Brush.horizontalGradient(listOf(Mui.Bg.copy(alpha = 0.95f), Mui.Bg.copy(alpha = 0.6f), Mui.Bg.copy(alpha = 0.2f)))
-                        )
-                    )
-                    Box(
-                        Modifier.fillMaxSize().background(
-                            Brush.verticalGradient(listOf(Mui.Bg.copy(alpha = 0f), Mui.Bg.copy(alpha = 0.85f)), startY = 300f)
-                        )
-                    )
+                    if (picture != null) AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
+                        // Fades into the page's background on the left and at the bottom, where the text sits.
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.95f), Color.Black.copy(alpha = 0.6f), Color.Black.copy(alpha = 0.2f))), blendMode = BlendMode.DstOut)
+                            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)), startY = 300f), blendMode = BlendMode.DstOut)
+                        })
                     Column(Modifier.padding(start = 56.dp, top = 48.dp).width(600.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         MuiText(OnDemandDatabase.displayTitle(item.name), size = 40, strong = true, maxLines = 2)
                         val meta = listOfNotNull(

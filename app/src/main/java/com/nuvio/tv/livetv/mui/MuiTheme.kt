@@ -58,7 +58,7 @@ import okhttp3.Request
  * focus-move sound, the animated "playing" bars, league colours and logo colours.
  */
 
-/** Only the colours of [MuiTheme] (accent, AMOLED): for screens with a look of their own (Music, NuTube) whose highlights follow the accent. */
+/** Only the colours of [MuiTheme] (accent, AMOLED, the theme's background): for screens with a look of their own (Music, NuTube) whose highlights follow the accent. */
 @Composable
 internal fun MuiSyncColors() {
     val c = NuvioTheme.colors
@@ -68,17 +68,6 @@ internal fun MuiSyncColors() {
     val accent = c.Secondary
     val onAccent = c.OnSecondary
     remember(amoled, deep, accent, onAccent) { Mui.sync(amoled, deep, accent, onAccent) }
-}
-
-/**
- * Wraps a Modern screen so its colours follow the app's Appearance settings: AMOLED turns the
- * background pure black, Super AMOLED also darkens the cards, and the accent colour drives the
- * focus ring, selected pills, progress and icons. Reads the real app theme (not the legacy guide's).
- */
-@Composable
-internal fun MuiTheme(content: @Composable () -> Unit) {
-    MuiSyncColors()
-    val c = NuvioTheme.colors
     // Match theme: the Modern background that goes with the app's theme.
     val appTheme = com.nuvio.tv.ui.theme.LocalAppTheme.current
     remember(appTheme, c) {
@@ -94,6 +83,16 @@ internal fun MuiTheme(content: @Composable () -> Unit) {
             else -> com.nuvio.tv.livetv.ui.GuideColors.backdrop("auto", c)
         }
     }
+}
+
+/**
+ * Wraps a Modern screen so its colours follow the app's Appearance settings: AMOLED turns the
+ * background pure black, Super AMOLED also darkens the cards, and the accent colour drives the
+ * focus ring, selected pills, progress and icons. Reads the real app theme (not the legacy guide's).
+ */
+@Composable
+internal fun MuiTheme(content: @Composable () -> Unit) {
+    MuiSyncColors()
     // The app's own font (Settings > Appearance > Fonts): every Text in the redesigned screens and their
     // menus inherits it, instead of the platform default.
     val family = androidx.tv.material3.MaterialTheme.typography.bodyMedium.fontFamily

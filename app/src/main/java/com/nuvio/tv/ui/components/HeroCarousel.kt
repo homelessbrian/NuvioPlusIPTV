@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -514,6 +515,8 @@ internal fun HeroCarouselBackdrop(
             .build()
     }
     val bgColor = NuvioTheme.colors.Background
+    // Live TV fork: in On Demand the picture itself fades out, onto that page's own background.
+    val fadeMode = if (com.nuvio.tv.livetv.mui.LocalPageCoat.current == null) BlendMode.SrcOver else BlendMode.DstOut
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Box(
@@ -571,12 +574,14 @@ internal fun HeroCarouselBackdrop(
                 drawRect(
                     brush = bottomGradient,
                     topLeft = Offset(0f, bottomStartY),
-                    size = Size(size.width, size.height - bottomStartY)
+                    size = Size(size.width, size.height - bottomStartY),
+                    blendMode = fadeMode
                 )
                 drawRect(
                     brush = leftGradient,
                     topLeft = Offset(if (isRtl) size.width - leftEndX else 0f, 0f),
-                    size = Size(leftEndX, size.height)
+                    size = Size(leftEndX, size.height),
+                    blendMode = fadeMode
                 )
             }
         }

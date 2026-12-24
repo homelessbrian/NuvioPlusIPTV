@@ -118,3 +118,5 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Signing out keeps your Downloads list (bArKEr).
 - Live TV's ⚙ menu has Manage groups and Manage channels, for hiding or showing many at once, and every line now has an icon.
 - Live TV's channel and group menus are now translated into every language.
+- On Demand's Tidy View posters now follow Home's card size, corners and landscape posters, not the guide's Interface size.
+- The background that goes with your theme now also shows on On Demand (Tidy View on or off, folders and See all), Downloads, Multiview, NuTube, Music, a recorded show's page, and Search opened from the guide or On Demand.

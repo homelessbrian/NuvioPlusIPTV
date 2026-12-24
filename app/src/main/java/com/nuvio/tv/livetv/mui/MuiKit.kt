@@ -11,6 +11,8 @@ import androidx.compose.ui.semantics.onLongClick as accessibilityLongClick
 
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.drawscope.translate
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
@@ -257,10 +259,12 @@ internal class BackdropCoat(t: Color, private val page: Size) {
         center = Offset(page.width, page.height), radius = (big * 0.56f).coerceAtLeast(1f),
     )
 
-    fun paint(on: DrawScope) = with(on) {
-        drawRect(base, size = page)
-        drawRect(topLeft, size = page)
-        drawRect(bottomRight, size = page)
+    /** [within]: only where something is drawn already, keeping how see-through it is. */
+    fun paint(on: DrawScope, within: Boolean = false) = with(on) {
+        val glow = if (within) BlendMode.SrcAtop else BlendMode.SrcOver
+        drawRect(base, size = page, blendMode = if (within) BlendMode.SrcIn else BlendMode.SrcOver)
+        drawRect(topLeft, size = page, blendMode = glow)
+        drawRect(bottomRight, size = page, blendMode = glow)
     }
 }
 
@@ -286,6 +290,8 @@ internal val LocalBackdropPage = androidx.compose.runtime.staticCompositionLocal
  */
 @Composable
 internal fun Modifier.muiScreenBackground(): Modifier {
+    // Also right on a page outside MuiTheme (NuTube, Music, Multiview).
+    MuiSyncColors()
     if (!Mui.backdropOn) return this.background(Mui.Bg)
     val t = Mui.tint ?: return this.background(Color.Black)
     // One modifier per colour, kept across redraws (the picture is painted once per size, not on every change).
@@ -297,6 +303,102 @@ internal fun Modifier.muiScreenBackground(): Modifier {
         }
     }
     return this.then(painter)
+}
+
+/**
+ * The Modern background for Home's own layouts when On Demand draws its page with them: they paint this instead of the
+ * theme's flat colour, and what they fade out (hero pictures, card rows) fades to exactly what is behind it.
+ * [page] is where the whole page sits. Not provided on Home itself, which keeps the theme's flat colour.
+ */
+internal class PageCoat(private val tint: Color?, private val flat: Color, private val page: BackdropPage) {
+    /** Paints the whole page's background, for a page this big. See [BackdropCoat.paint] for the flag. */
+    fun painter(whole: Size): DrawScope.(Boolean) -> Unit {
+        val coat = tint?.let { BackdropCoat(it, whole) }
+        return { within ->
+            if (coat != null) coat.paint(this, within)
+            else drawRect(flat, size = whole, blendMode = if (within) BlendMode.SrcIn else BlendMode.SrcOver)
+        }
+    }
+
+    /** Where something sits on the page, and how big the page is. */
+    fun spotOf(part: androidx.compose.ui.layout.LayoutCoordinates): Pair<Offset, Size>? =
+        page.place?.takeIf { it.isAttached }?.let {
+            it.localPositionOf(part, Offset.Zero) to Size(it.size.width.toFloat(), it.size.height.toFloat())
+        }
+}
+
+internal val LocalPageCoat = androidx.compose.runtime.staticCompositionLocalOf<PageCoat?> { null }
+
+/** The [PageCoat] for the background picked now. */
+@Composable
+internal fun rememberPageCoat(page: BackdropPage): PageCoat {
+    MuiSyncColors()
+    val tint = Mui.tint
+    val flat = if (Mui.backdropOn) Color.Black else Mui.Bg
+    return remember(tint, flat, page) { PageCoat(tint, flat, page) }
+}
+
+/** The background of Home's layouts: the theme's colour, or the Modern background on a page that provides one. */
+@Composable
+internal fun Modifier.homeLayoutBackground(): Modifier =
+    if (LocalPageCoat.current != null) muiScreenBackground()
+    else background(com.nuvio.tv.ui.theme.NuvioTheme.colors.Background)
+
+/** Paints the page's background behind a page-sized box, as strongly as [alpha] says right now (0 = not at all). */
+internal fun Modifier.pageCoat(coat: PageCoat, alpha: () -> Float): Modifier = drawWithCache {
+    val whole = size
+    val paint = coat.painter(whole)
+    val picture = obtainGraphicsLayer().keep(this, IntSize(whole.width.roundToInt(), whole.height.roundToInt())) { paint(false) }
+    onDrawBehind {
+        val a = alpha()
+        if (a > 0f) {
+            picture.alpha = a
+            drawRecorded(picture)
+        }
+    }
+}
+
+/** Draws [shape] (any colour, only how solid it is counts) in the page's own background, as it is at this spot. */
+@Composable
+internal fun Modifier.pageCoatShape(coat: PageCoat, shape: DrawScope.() -> Unit): Modifier {
+    var spot by remember(coat) { mutableStateOf<Pair<Offset, Size>?>(null) }
+    return onGloballyPositioned { spot = coat.spotOf(it) }.drawWithCache {
+        val (at, whole) = spot ?: (Offset.Zero to size)
+        val paint = coat.painter(whole)
+        val picture = obtainGraphicsLayer().keep(this, IntSize(size.width.roundToInt(), size.height.roundToInt())) {
+            shape()
+            translate(-at.x, -at.y) { paint(true) }
+        }
+        onDrawBehind { drawRecorded(picture) }
+    }
+}
+
+/**
+ * Whatever runs off the left, right or bottom edge of a page-sized box fades into the page's background: strips of that
+ * background, painted once and laid over the edges (no layer around the whole page).
+ */
+internal fun Modifier.pageCoatEdges(coat: PageCoat, side: Dp, bottom: Dp): Modifier = drawWithCache {
+    val wide = size.width.roundToInt()
+    val tall = size.height.roundToInt()
+    val w = side.toPx().coerceAtMost(size.width / 4f).roundToInt()
+    val h = bottom.toPx().coerceAtMost(size.height / 4f).roundToInt()
+    if (w <= 0 || h <= 0) return@drawWithCache onDrawWithContent { drawContent() }
+    val paint = coat.painter(size)
+    val density: Density = this
+    fun strip(area: IntSize, x: Int, y: Int, mask: Brush): GraphicsLayer = obtainGraphicsLayer().keep(density, area) {
+        translate(-x.toFloat(), -y.toFloat()) { paint(false) }
+        drawRect(mask, blendMode = BlendMode.DstIn)
+    }
+    val fade = listOf(Color.Transparent, Color.Black)
+    val left = strip(IntSize(w, tall), 0, 0, Brush.horizontalGradient(fade.reversed(), startX = 0f, endX = w.toFloat()))
+    val right = strip(IntSize(w, tall), wide - w, 0, Brush.horizontalGradient(fade, startX = 0f, endX = w.toFloat()))
+    val below = strip(IntSize(wide, h), 0, tall - h, Brush.verticalGradient(fade, startY = 0f, endY = h.toFloat()))
+    onDrawWithContent {
+        drawContent()
+        drawRecorded(left)
+        translate((wide - w).toFloat(), 0f) { drawRecorded(right) }
+        translate(0f, (tall - h).toFloat()) { drawRecorded(below) }
+    }
 }
 
 internal fun Modifier.muiCard(radius: Dp = 26.dp): Modifier {

@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.livetv.mui.homeLayoutBackground
 import com.nuvio.tv.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
@@ -122,7 +123,7 @@ internal fun OnDemandSeeAll(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(NuvioTheme.colors.Background)
+            .homeLayoutBackground()
             .padding(vertical = NuvioTheme.spacing.xl)
     ) {
         androidx.compose.foundation.layout.Row(
@@ -157,7 +158,8 @@ internal fun OnDemandSeeAll(
 
         LazyVerticalGrid(
             state = gridState,
-            columns = GridCells.Adaptive(minSize = posterCardStyle.width),
+            // Wide cards with landscape posters on, as in Home's See all.
+            columns = GridCells.Adaptive(minSize = if (com.nuvio.tv.ui.components.LocalLandscapePosterMode.current) posterCardStyle.height else posterCardStyle.width),
             contentPadding = PaddingValues(
                 start = NuvioTheme.spacing.xxxl,
                 end = NuvioTheme.spacing.xl,

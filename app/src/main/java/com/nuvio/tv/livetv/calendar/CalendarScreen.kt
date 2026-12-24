@@ -392,7 +392,8 @@ fun CalendarScreen(
         viewModel.repo.canWaitForGuide(e), handlers(e, close)
     )
 
-    Box(Modifier.fillMaxSize().guideBackdrop(settings.guideBackdrop).onFocusChanged { screenFocused = it.hasFocus }) {
+    // The Modern page paints its own background.
+    Box(Modifier.fillMaxSize().then(if (ModernLook.on) Modifier else Modifier.guideBackdrop(settings.guideBackdrop)).onFocusChanged { screenFocused = it.hasFocus }) {
         if (ModernLook.on) {
             var gear by remember { mutableStateOf(false) }
             var dayDrawer by remember { mutableStateOf<Pair<LocalDate, List<CalendarEntry>>?>(null) }
