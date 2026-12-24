@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">الأولى بالفعل</string>
+    <string name="mui7_already_last">الأخيرة بالفعل</string>
+    <string name="mui7_cat_move_down">نقل لأسفل</string>
+    <string name="mui7_cat_move_up">نقل لأعلى</string>
+    <string name="mui7_cat_sort">ترتيب المجموعات</string>
+    <string name="mui7_cat_sort_title">ترتيب المجموعات</string>
+    <string name="mui7_copied_n">تم نسخ %1$d من القنوات إلى %2$s</string>
+    <string name="mui7_copied_none">لا يوجد جديد لنسخه هناك</string>
+    <string name="mui7_copy_to_group">نسخ القنوات إلى مجموعة</string>
+    <string name="mui7_copy_to_group_hint">كل قنوات هذه المجموعة</string>
+    <string name="mui7_delete">حذف</string>
+    <string name="mui7_delete_group">حذف المجموعة</string>
+    <string name="mui7_delete_group_q">حذف \"%1$s\"؟ تبقى قنواتها في قوائم التشغيل.</string>
+    <string name="mui7_favorite">مفضلة</string>
+    <string name="mui7_group_dupes">تجميع القنوات المكررة</string>
+    <string name="mui7_hidden">مخفية</string>
+    <string name="mui7_lock_removed">تمت إزالة القفل</string>
+    <string name="mui7_manage_visibility">إدارة الظهور</string>
+    <string name="mui7_manage_visibility_hint">اختر المجموعات التي تظهر</string>
+    <string name="mui7_new_group">مجموعة جديدة</string>
+    <string name="mui7_new_group_name">اسم المجموعة الجديدة</string>
+    <string name="mui7_not_favorite">ليست في المفضلة</string>
+    <string name="mui7_off">إيقاف</string>
+    <string name="mui7_on">تشغيل</string>
+    <string name="mui7_pick_favs">اختر المفضلة</string>
+    <string name="mui7_pick_favs_hint">أضف نجمة لعدة قنوات دفعة واحدة</string>
+    <string name="mui7_position_of">الموضع %1$d من %2$d</string>
+    <string name="mui7_remove_lock">إزالة القفل الأبوي</string>
+    <string name="mui7_save">حفظ</string>
+    <string name="mui7_shown">معروضة</string>
+    <string name="mui7_sort_ch_name">حسب الاسم</string>
+    <string name="mui7_sort_ch_number">حسب الرقم</string>
+    <string name="mui7_sort_ch_playlist">ترتيب قائمة التشغيل</string>
+    <string name="mui7_sort_channels">ترتيب القنوات</string>
+    <string name="mui7_sort_current">قيد الاستخدام</string>
+    <string name="mui7_sort_custom">ترتيبي (يدوي)</string>
+    <string name="mui7_sort_manual_hint">استخدم نقل لأعلى / نقل لأسفل لضبطه</string>
+    <string name="mui7_sort_name">الاسم (أ–ي)</string>
+    <string name="mui7_sort_name_desc">الاسم (ي–أ)</string>
+    <string name="mui7_sort_playlist">ترتيب قائمة التشغيل</string>
+    <string name="mui7_sort_region">المنطقة (البلد)</string>
+    <string name="mui7_sort_size">الأكثر قنوات أولاً</string>
+    <string name="mui7_sort_size_asc">الأقل قنوات أولاً</string>
+    <string name="mui7_sort_type">النوع: رياضة، أخبار، أفلام…</string>
+    <string name="mui_rename_category">إعادة تسمية المجموعة</string>
+    <string name="mui_hide_category">إخفاء المجموعة</string>
+    <string name="mui_empty_puts_the_original_name_back">تركه فارغًا يعيد الاسم الأصلي</string>
+    <string name="mui_category_options">خيارات المجموعة</string>
+</resources>

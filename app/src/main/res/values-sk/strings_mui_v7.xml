@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Už je prvá</string>
+    <string name="mui7_already_last">Už je posledná</string>
+    <string name="mui7_cat_move_down">Presunúť nadol</string>
+    <string name="mui7_cat_move_up">Presunúť nahor</string>
+    <string name="mui7_cat_sort">Zoradiť skupiny</string>
+    <string name="mui7_cat_sort_title">Zoradiť skupiny</string>
+    <string name="mui7_copied_n">Skopírované kanály: %1$d do %2$s</string>
+    <string name="mui7_copied_none">Nie je čo nové kopírovať</string>
+    <string name="mui7_copy_to_group">Kopírovať kanály do skupiny</string>
+    <string name="mui7_copy_to_group_hint">Všetky kanály tejto skupiny</string>
+    <string name="mui7_delete">Odstrániť</string>
+    <string name="mui7_delete_group">Odstrániť skupinu</string>
+    <string name="mui7_delete_group_q">Odstrániť „%1$s“? Jej kanály zostanú vo svojich playlistoch.</string>
+    <string name="mui7_favorite">Obľúbený</string>
+    <string name="mui7_group_dupes">Zoskupiť duplicitné kanály</string>
+    <string name="mui7_hidden">Skryté</string>
+    <string name="mui7_lock_removed">Zámok odstránený</string>
+    <string name="mui7_manage_visibility">Spravovať viditeľnosť</string>
+    <string name="mui7_manage_visibility_hint">Vyberte, ktoré skupiny sa zobrazia</string>
+    <string name="mui7_new_group">Nová skupina</string>
+    <string name="mui7_new_group_name">Názov novej skupiny</string>
+    <string name="mui7_not_favorite">Nie je obľúbený</string>
+    <string name="mui7_off">Vypnuté</string>
+    <string name="mui7_on">Zapnuté</string>
+    <string name="mui7_pick_favs">Vybrať obľúbené</string>
+    <string name="mui7_pick_favs_hint">Označte hviezdičkou viac kanálov naraz</string>
+    <string name="mui7_position_of">Pozícia %1$d z %2$d</string>
+    <string name="mui7_remove_lock">Odstrániť rodičovský zámok</string>
+    <string name="mui7_save">Uložiť</string>
+    <string name="mui7_shown">Zobrazené</string>
+    <string name="mui7_sort_ch_name">Podľa názvu</string>
+    <string name="mui7_sort_ch_number">Podľa čísla</string>
+    <string name="mui7_sort_ch_playlist">Poradie playlistu</string>
+    <string name="mui7_sort_channels">Zoradiť kanály</string>
+    <string name="mui7_sort_current">Používa sa</string>
+    <string name="mui7_sort_custom">Moje poradie (ručné)</string>
+    <string name="mui7_sort_manual_hint">Nastavíte pomocou Presunúť nahor / Presunúť nadol</string>
+    <string name="mui7_sort_name">Názov (A–Z)</string>
+    <string name="mui7_sort_name_desc">Názov (Z–A)</string>
+    <string name="mui7_sort_playlist">Poradie playlistu</string>
+    <string name="mui7_sort_region">Región (krajina)</string>
+    <string name="mui7_sort_size">Najprv s najviac kanálmi</string>
+    <string name="mui7_sort_size_asc">Najprv s najmenej kanálmi</string>
+    <string name="mui7_sort_type">Typ: šport, správy, filmy…</string>
+    <string name="mui_rename_category">Premenovať skupinu</string>
+    <string name="mui_hide_category">Skryť skupinu</string>
+    <string name="mui_empty_puts_the_original_name_back">Prázdne pole vráti pôvodný názov</string>
+    <string name="mui_category_options">Možnosti skupiny</string>
+</resources>

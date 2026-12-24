@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Уже первая</string>
+    <string name="mui7_already_last">Уже последняя</string>
+    <string name="mui7_cat_move_down">Переместить вниз</string>
+    <string name="mui7_cat_move_up">Переместить вверх</string>
+    <string name="mui7_cat_sort">Сортировка групп</string>
+    <string name="mui7_cat_sort_title">Сортировка групп</string>
+    <string name="mui7_copied_n">Скопировано каналов: %1$d в %2$s</string>
+    <string name="mui7_copied_none">Там нечего добавить</string>
+    <string name="mui7_copy_to_group">Копировать каналы в группу</string>
+    <string name="mui7_copy_to_group_hint">Все каналы этой группы</string>
+    <string name="mui7_delete">Удалить</string>
+    <string name="mui7_delete_group">Удалить группу</string>
+    <string name="mui7_delete_group_q">Удалить «%1$s»? Её каналы останутся в плейлистах.</string>
+    <string name="mui7_favorite">В избранное</string>
+    <string name="mui7_group_dupes">Объединять одинаковые каналы</string>
+    <string name="mui7_hidden">Скрыты</string>
+    <string name="mui7_lock_removed">Блокировка снята</string>
+    <string name="mui7_manage_visibility">Управление видимостью</string>
+    <string name="mui7_manage_visibility_hint">Выберите, какие группы показывать</string>
+    <string name="mui7_new_group">Новая группа</string>
+    <string name="mui7_new_group_name">Название новой группы</string>
+    <string name="mui7_not_favorite">Не в избранном</string>
+    <string name="mui7_off">Выкл.</string>
+    <string name="mui7_on">Вкл.</string>
+    <string name="mui7_pick_favs">Выбрать избранное</string>
+    <string name="mui7_pick_favs_hint">Отметьте сразу несколько каналов</string>
+    <string name="mui7_position_of">Позиция %1$d из %2$d</string>
+    <string name="mui7_remove_lock">Снять родительскую блокировку</string>
+    <string name="mui7_save">Сохранить</string>
+    <string name="mui7_shown">Отображаются</string>
+    <string name="mui7_sort_ch_name">По названию</string>
+    <string name="mui7_sort_ch_number">По номеру</string>
+    <string name="mui7_sort_ch_playlist">Порядок плейлиста</string>
+    <string name="mui7_sort_channels">Сортировать каналы</string>
+    <string name="mui7_sort_current">Используется</string>
+    <string name="mui7_sort_custom">Мой порядок (вручную)</string>
+    <string name="mui7_sort_manual_hint">Задаётся через Переместить вверх / Переместить вниз</string>
+    <string name="mui7_sort_name">Название (А–Я)</string>
+    <string name="mui7_sort_name_desc">Название (Я–А)</string>
+    <string name="mui7_sort_playlist">Порядок плейлиста</string>
+    <string name="mui7_sort_region">Регион (страна)</string>
+    <string name="mui7_sort_size">Сначала больше каналов</string>
+    <string name="mui7_sort_size_asc">Сначала меньше каналов</string>
+    <string name="mui7_sort_type">Тип: спорт, новости, фильмы…</string>
+    <string name="mui_rename_category">Переименовать группу</string>
+    <string name="mui_hide_category">Скрыть группу</string>
+    <string name="mui_empty_puts_the_original_name_back">Пустое поле вернёт исходное название</string>
+    <string name="mui_category_options">Параметры группы</string>
+</resources>

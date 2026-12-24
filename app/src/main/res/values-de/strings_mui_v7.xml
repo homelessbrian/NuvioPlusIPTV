@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Schon ganz vorn</string>
+    <string name="mui7_already_last">Schon ganz hinten</string>
+    <string name="mui7_cat_move_down">Nach unten</string>
+    <string name="mui7_cat_move_up">Nach oben</string>
+    <string name="mui7_cat_sort">Gruppen sortieren</string>
+    <string name="mui7_cat_sort_title">Gruppen sortieren</string>
+    <string name="mui7_copied_n">%1$d Sender nach %2$s kopiert</string>
+    <string name="mui7_copied_none">Dort gibt es nichts Neues zu kopieren</string>
+    <string name="mui7_copy_to_group">Sender in Gruppe kopieren</string>
+    <string name="mui7_copy_to_group_hint">Alle Sender dieser Gruppe</string>
+    <string name="mui7_delete">Löschen</string>
+    <string name="mui7_delete_group">Gruppe löschen</string>
+    <string name="mui7_delete_group_q">„%1$s“ löschen? Die Sender bleiben in ihren Playlists.</string>
+    <string name="mui7_favorite">Favorit</string>
+    <string name="mui7_group_dupes">Doppelte Sender zusammenfassen</string>
+    <string name="mui7_hidden">Ausgeblendet</string>
+    <string name="mui7_lock_removed">Sperre entfernt</string>
+    <string name="mui7_manage_visibility">Sichtbarkeit verwalten</string>
+    <string name="mui7_manage_visibility_hint">Wählen, welche Gruppen angezeigt werden</string>
+    <string name="mui7_new_group">Neue Gruppe</string>
+    <string name="mui7_new_group_name">Name der neuen Gruppe</string>
+    <string name="mui7_not_favorite">Kein Favorit</string>
+    <string name="mui7_off">Aus</string>
+    <string name="mui7_on">An</string>
+    <string name="mui7_pick_favs">Favoriten wählen</string>
+    <string name="mui7_pick_favs_hint">Mehrere Sender auf einmal markieren</string>
+    <string name="mui7_position_of">Position %1$d von %2$d</string>
+    <string name="mui7_remove_lock">Jugendschutz entfernen</string>
+    <string name="mui7_save">Speichern</string>
+    <string name="mui7_shown">Gezeigt</string>
+    <string name="mui7_sort_ch_name">Nach Name</string>
+    <string name="mui7_sort_ch_number">Nach Nummer</string>
+    <string name="mui7_sort_ch_playlist">Playlist-Reihenfolge</string>
+    <string name="mui7_sort_channels">Sender sortieren</string>
+    <string name="mui7_sort_current">In Verwendung</string>
+    <string name="mui7_sort_custom">Meine Reihenfolge (manuell)</string>
+    <string name="mui7_sort_manual_hint">Mit Nach oben / Nach unten festlegen</string>
+    <string name="mui7_sort_name">Name (A–Z)</string>
+    <string name="mui7_sort_name_desc">Name (Z–A)</string>
+    <string name="mui7_sort_playlist">Playlist-Reihenfolge</string>
+    <string name="mui7_sort_region">Region (Land)</string>
+    <string name="mui7_sort_size">Meiste Sender zuerst</string>
+    <string name="mui7_sort_size_asc">Wenigste Sender zuerst</string>
+    <string name="mui7_sort_type">Art: Sport, Nachrichten, Filme…</string>
+    <string name="mui_rename_category">Gruppe umbenennen</string>
+    <string name="mui_hide_category">Gruppe ausblenden</string>
+    <string name="mui_empty_puts_the_original_name_back">Leer lassen stellt den ursprünglichen Namen wieder her</string>
+    <string name="mui_category_options">Gruppenoptionen</string>
+</resources>

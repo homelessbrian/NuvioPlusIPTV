@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Đã ở đầu</string>
+    <string name="mui7_already_last">Đã ở cuối</string>
+    <string name="mui7_cat_move_down">Xuống dưới</string>
+    <string name="mui7_cat_move_up">Lên trên</string>
+    <string name="mui7_cat_sort">Sắp xếp nhóm</string>
+    <string name="mui7_cat_sort_title">Sắp xếp nhóm</string>
+    <string name="mui7_copied_n">Đã sao chép %1$d kênh vào %2$s</string>
+    <string name="mui7_copied_none">Không có gì mới để sao chép</string>
+    <string name="mui7_copy_to_group">Sao chép kênh tới nhóm</string>
+    <string name="mui7_copy_to_group_hint">Tất cả kênh của nhóm này</string>
+    <string name="mui7_delete">Xóa</string>
+    <string name="mui7_delete_group">Xóa nhóm</string>
+    <string name="mui7_delete_group_q">Xóa “%1$s”? Các kênh vẫn còn trong danh sách phát.</string>
+    <string name="mui7_favorite">Yêu thích</string>
+    <string name="mui7_group_dupes">Gộp kênh trùng</string>
+    <string name="mui7_hidden">Ẩn</string>
+    <string name="mui7_lock_removed">Đã gỡ khóa</string>
+    <string name="mui7_manage_visibility">Quản lý hiển thị</string>
+    <string name="mui7_manage_visibility_hint">Chọn nhóm được hiển thị</string>
+    <string name="mui7_new_group">Nhóm mới</string>
+    <string name="mui7_new_group_name">Tên nhóm mới</string>
+    <string name="mui7_not_favorite">Không phải yêu thích</string>
+    <string name="mui7_off">Tắt</string>
+    <string name="mui7_on">Bật</string>
+    <string name="mui7_pick_favs">Chọn mục yêu thích</string>
+    <string name="mui7_pick_favs_hint">Gắn sao nhiều kênh cùng lúc</string>
+    <string name="mui7_position_of">Vị trí %1$d / %2$d</string>
+    <string name="mui7_remove_lock">Gỡ khóa trẻ em</string>
+    <string name="mui7_save">Lưu</string>
+    <string name="mui7_shown">Hiển thị</string>
+    <string name="mui7_sort_ch_name">Theo tên</string>
+    <string name="mui7_sort_ch_number">Theo số</string>
+    <string name="mui7_sort_ch_playlist">Thứ tự danh sách phát</string>
+    <string name="mui7_sort_channels">Sắp xếp kênh</string>
+    <string name="mui7_sort_current">Đang dùng</string>
+    <string name="mui7_sort_custom">Thứ tự của tôi (thủ công)</string>
+    <string name="mui7_sort_manual_hint">Dùng Lên trên / Xuống dưới để đặt</string>
+    <string name="mui7_sort_name">Tên (A–Z)</string>
+    <string name="mui7_sort_name_desc">Tên (Z–A)</string>
+    <string name="mui7_sort_playlist">Thứ tự danh sách phát</string>
+    <string name="mui7_sort_region">Khu vực (quốc gia)</string>
+    <string name="mui7_sort_size">Nhiều kênh nhất trước</string>
+    <string name="mui7_sort_size_asc">Ít kênh nhất trước</string>
+    <string name="mui7_sort_type">Loại: thể thao, tin tức, phim…</string>
+    <string name="mui_rename_category">Đổi tên nhóm</string>
+    <string name="mui_hide_category">Ẩn nhóm</string>
+    <string name="mui_empty_puts_the_original_name_back">Để trống để dùng lại tên gốc</string>
+    <string name="mui_category_options">Tùy chọn nhóm</string>
+</resources>

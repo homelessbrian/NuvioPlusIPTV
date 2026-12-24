@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Zaten ilk sırada</string>
+    <string name="mui7_already_last">Zaten son sırada</string>
+    <string name="mui7_cat_move_down">Aşağı taşı</string>
+    <string name="mui7_cat_move_up">Yukarı taşı</string>
+    <string name="mui7_cat_sort">Grupları sırala</string>
+    <string name="mui7_cat_sort_title">Grupları sırala</string>
+    <string name="mui7_copied_n">%1$d kanal %2$s grubuna kopyalandı</string>
+    <string name="mui7_copied_none">Oraya kopyalanacak yeni bir şey yok</string>
+    <string name="mui7_copy_to_group">Kanalları gruba kopyala</string>
+    <string name="mui7_copy_to_group_hint">Bu grubun tüm kanalları</string>
+    <string name="mui7_delete">Sil</string>
+    <string name="mui7_delete_group">Grubu sil</string>
+    <string name="mui7_delete_group_q">\"%1$s\" silinsin mi? Kanalları oynatma listelerinde kalır.</string>
+    <string name="mui7_favorite">Favori</string>
+    <string name="mui7_group_dupes">Yinelenen kanalları grupla</string>
+    <string name="mui7_hidden">Gizlenen</string>
+    <string name="mui7_lock_removed">Kilit kaldırıldı</string>
+    <string name="mui7_manage_visibility">Görünürlüğü yönet</string>
+    <string name="mui7_manage_visibility_hint">Hangi grupların görüneceğini seçin</string>
+    <string name="mui7_new_group">Yeni grup</string>
+    <string name="mui7_new_group_name">Yeni grubun adı</string>
+    <string name="mui7_not_favorite">Favori değil</string>
+    <string name="mui7_off">Kapalı</string>
+    <string name="mui7_on">Açık</string>
+    <string name="mui7_pick_favs">Favorileri seç</string>
+    <string name="mui7_pick_favs_hint">Birkaç kanala aynı anda yıldız ekleyin</string>
+    <string name="mui7_position_of">Sıra %1$d / %2$d</string>
+    <string name="mui7_remove_lock">Ebeveyn kilidini kaldır</string>
+    <string name="mui7_save">Kaydet</string>
+    <string name="mui7_shown">Gösterilen</string>
+    <string name="mui7_sort_ch_name">Ada göre</string>
+    <string name="mui7_sort_ch_number">Numaraya göre</string>
+    <string name="mui7_sort_ch_playlist">Oynatma listesi sırası</string>
+    <string name="mui7_sort_channels">Kanalları sırala</string>
+    <string name="mui7_sort_current">Kullanımda</string>
+    <string name="mui7_sort_custom">Benim sıram (elle)</string>
+    <string name="mui7_sort_manual_hint">Ayarlamak için Yukarı taşı / Aşağı taşı kullanın</string>
+    <string name="mui7_sort_name">Ad (A–Z)</string>
+    <string name="mui7_sort_name_desc">Ad (Z–A)</string>
+    <string name="mui7_sort_playlist">Oynatma listesi sırası</string>
+    <string name="mui7_sort_region">Bölge (ülke)</string>
+    <string name="mui7_sort_size">Önce en çok kanal</string>
+    <string name="mui7_sort_size_asc">Önce en az kanal</string>
+    <string name="mui7_sort_type">Tür: spor, haber, film…</string>
+    <string name="mui_rename_category">Grubu yeniden adlandır</string>
+    <string name="mui_hide_category">Grubu gizle</string>
+    <string name="mui_empty_puts_the_original_name_back">Boş bırakırsanız özgün ad geri gelir</string>
+    <string name="mui_category_options">Grup seçenekleri</string>
+</resources>

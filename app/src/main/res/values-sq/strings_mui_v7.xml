@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Është tashmë i pari</string>
+    <string name="mui7_already_last">Është tashmë i fundit</string>
+    <string name="mui7_cat_move_down">Zhvendose poshtë</string>
+    <string name="mui7_cat_move_up">Zhvendose lart</string>
+    <string name="mui7_cat_sort">Rendit grupet</string>
+    <string name="mui7_cat_sort_title">Rendit grupet</string>
+    <string name="mui7_copied_n">%1$d kanale u kopjuan te %2$s</string>
+    <string name="mui7_copied_none">Nuk ka asgjë të re për të kopjuar</string>
+    <string name="mui7_copy_to_group">Kopjo kanalet te grupi</string>
+    <string name="mui7_copy_to_group_hint">Të gjitha kanalet e këtij grupi</string>
+    <string name="mui7_delete">Fshi</string>
+    <string name="mui7_delete_group">Fshi grupin</string>
+    <string name="mui7_delete_group_q">Të fshihet “%1$s”? Kanalet mbeten në listat e tyre.</string>
+    <string name="mui7_favorite">I preferuar</string>
+    <string name="mui7_group_dupes">Grupo kanalet e dyfishta</string>
+    <string name="mui7_hidden">Fshehur</string>
+    <string name="mui7_lock_removed">Kyçja u hoq</string>
+    <string name="mui7_manage_visibility">Menaxho dukshmërinë</string>
+    <string name="mui7_manage_visibility_hint">Zgjidhni cilat grupe shfaqen</string>
+    <string name="mui7_new_group">Grup i ri</string>
+    <string name="mui7_new_group_name">Emri i grupit të ri</string>
+    <string name="mui7_not_favorite">Jo i preferuar</string>
+    <string name="mui7_off">Joaktiv</string>
+    <string name="mui7_on">Aktiv</string>
+    <string name="mui7_pick_favs">Zgjidhni të preferuarat</string>
+    <string name="mui7_pick_favs_hint">Shënoni disa kanale njëherësh</string>
+    <string name="mui7_position_of">Pozicioni %1$d nga %2$d</string>
+    <string name="mui7_remove_lock">Hiq kyçjen prindërore</string>
+    <string name="mui7_save">Ruaj</string>
+    <string name="mui7_shown">Shfaqur</string>
+    <string name="mui7_sort_ch_name">Sipas emrit</string>
+    <string name="mui7_sort_ch_number">Sipas numrit</string>
+    <string name="mui7_sort_ch_playlist">Renditja e listës së kanaleve</string>
+    <string name="mui7_sort_channels">Rendit kanalet</string>
+    <string name="mui7_sort_current">Në përdorim</string>
+    <string name="mui7_sort_custom">Renditja ime (manuale)</string>
+    <string name="mui7_sort_manual_hint">Përdorni Zhvendose lart / Zhvendose poshtë për ta caktuar</string>
+    <string name="mui7_sort_name">Emri (A–Z)</string>
+    <string name="mui7_sort_name_desc">Emri (Z–A)</string>
+    <string name="mui7_sort_playlist">Renditja e listës së kanaleve</string>
+    <string name="mui7_sort_region">Rajoni (shteti)</string>
+    <string name="mui7_sort_size">Më shumë kanale në fillim</string>
+    <string name="mui7_sort_size_asc">Më pak kanale në fillim</string>
+    <string name="mui7_sort_type">Lloji: sport, lajme, filma…</string>
+    <string name="mui_rename_category">Riemërto grupin</string>
+    <string name="mui_hide_category">Fshih grupin</string>
+    <string name="mui_empty_puts_the_original_name_back">Bosh kthen emrin origjinal</string>
+    <string name="mui_category_options">Opsionet e grupit</string>
+</resources>

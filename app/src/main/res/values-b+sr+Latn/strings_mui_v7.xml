@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Već je prva</string>
+    <string name="mui7_already_last">Već je poslednja</string>
+    <string name="mui7_cat_move_down">Pomeri dole</string>
+    <string name="mui7_cat_move_up">Pomeri gore</string>
+    <string name="mui7_cat_sort">Sortiraj grupe</string>
+    <string name="mui7_cat_sort_title">Sortiraj grupe</string>
+    <string name="mui7_copied_n">Kopirano kanala: %1$d u %2$s</string>
+    <string name="mui7_copied_none">Nema ništa novo za kopiranje</string>
+    <string name="mui7_copy_to_group">Kopiraj kanale u grupu</string>
+    <string name="mui7_copy_to_group_hint">Svi kanali ove grupe</string>
+    <string name="mui7_delete">Obriši</string>
+    <string name="mui7_delete_group">Obriši grupu</string>
+    <string name="mui7_delete_group_q">Obrisati „%1$s“? Njeni kanali ostaju u plejlistama.</string>
+    <string name="mui7_favorite">Omiljeno</string>
+    <string name="mui7_group_dupes">Grupiši duple kanale</string>
+    <string name="mui7_hidden">Sakriveno</string>
+    <string name="mui7_lock_removed">Zaključavanje je uklonjeno</string>
+    <string name="mui7_manage_visibility">Upravljajte vidljivošću</string>
+    <string name="mui7_manage_visibility_hint">Izaberite koje se grupe prikazuju</string>
+    <string name="mui7_new_group">Nova grupa</string>
+    <string name="mui7_new_group_name">Naziv nove grupe</string>
+    <string name="mui7_not_favorite">Nije omiljen</string>
+    <string name="mui7_off">Isključeno</string>
+    <string name="mui7_on">Uključeno</string>
+    <string name="mui7_pick_favs">Izaberite omiljene</string>
+    <string name="mui7_pick_favs_hint">Označite više kanala odjednom</string>
+    <string name="mui7_position_of">Pozicija %1$d od %2$d</string>
+    <string name="mui7_remove_lock">Ukloni roditeljsko zaključavanje</string>
+    <string name="mui7_save">Sačuvaj</string>
+    <string name="mui7_shown">Prikazano</string>
+    <string name="mui7_sort_ch_name">Po nazivu</string>
+    <string name="mui7_sort_ch_number">Po broju</string>
+    <string name="mui7_sort_ch_playlist">Redosled plejliste</string>
+    <string name="mui7_sort_channels">Poređaj kanale</string>
+    <string name="mui7_sort_current">U upotrebi</string>
+    <string name="mui7_sort_custom">Moj redosled (ručno)</string>
+    <string name="mui7_sort_manual_hint">Podesite pomoću Pomeri gore / Pomeri dole</string>
+    <string name="mui7_sort_name">Naziv (A–Z)</string>
+    <string name="mui7_sort_name_desc">Naziv (Z–A)</string>
+    <string name="mui7_sort_playlist">Redosled plejliste</string>
+    <string name="mui7_sort_region">Region (zemlja)</string>
+    <string name="mui7_sort_size">Prvo sa najviše kanala</string>
+    <string name="mui7_sort_size_asc">Prvo sa najmanje kanala</string>
+    <string name="mui7_sort_type">Vrsta: sport, vesti, filmovi…</string>
+    <string name="mui_rename_category">Preimenuj grupu</string>
+    <string name="mui_hide_category">Sakrij grupu</string>
+    <string name="mui_empty_puts_the_original_name_back">Prazno vraća prvobitni naziv</string>
+    <string name="mui_category_options">Opcije grupe</string>
+</resources>

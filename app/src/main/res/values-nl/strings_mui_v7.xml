@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Staat al vooraan</string>
+    <string name="mui7_already_last">Staat al achteraan</string>
+    <string name="mui7_cat_move_down">Omlaag</string>
+    <string name="mui7_cat_move_up">Omhoog</string>
+    <string name="mui7_cat_sort">Groepen sorteren</string>
+    <string name="mui7_cat_sort_title">Groepen sorteren</string>
+    <string name="mui7_copied_n">%1$d zenders gekopieerd naar %2$s</string>
+    <string name="mui7_copied_none">Daar valt niets nieuws te kopiëren</string>
+    <string name="mui7_copy_to_group">Zenders kopiëren naar groep</string>
+    <string name="mui7_copy_to_group_hint">Alle zenders van deze groep</string>
+    <string name="mui7_delete">Verwijderen</string>
+    <string name="mui7_delete_group">Groep verwijderen</string>
+    <string name="mui7_delete_group_q">“%1$s” verwijderen? De zenders blijven in hun afspeellijsten.</string>
+    <string name="mui7_favorite">Favoriet</string>
+    <string name="mui7_group_dupes">Dubbele zenders samenvoegen</string>
+    <string name="mui7_hidden">Verborgen</string>
+    <string name="mui7_lock_removed">Vergrendeling verwijderd</string>
+    <string name="mui7_manage_visibility">Zichtbaarheid beheren</string>
+    <string name="mui7_manage_visibility_hint">Kies welke groepen zichtbaar zijn</string>
+    <string name="mui7_new_group">Nieuwe groep</string>
+    <string name="mui7_new_group_name">Naam van de nieuwe groep</string>
+    <string name="mui7_not_favorite">Geen favoriet</string>
+    <string name="mui7_off">Uit</string>
+    <string name="mui7_on">Aan</string>
+    <string name="mui7_pick_favs">Favorieten kiezen</string>
+    <string name="mui7_pick_favs_hint">Geef meerdere zenders tegelijk een ster</string>
+    <string name="mui7_position_of">Positie %1$d van %2$d</string>
+    <string name="mui7_remove_lock">Ouderlijk slot verwijderen</string>
+    <string name="mui7_save">Opslaan</string>
+    <string name="mui7_shown">Getoond</string>
+    <string name="mui7_sort_ch_name">Op naam</string>
+    <string name="mui7_sort_ch_number">Op nummer</string>
+    <string name="mui7_sort_ch_playlist">Playlistvolgorde</string>
+    <string name="mui7_sort_channels">Zenders sorteren</string>
+    <string name="mui7_sort_current">In gebruik</string>
+    <string name="mui7_sort_custom">Mijn volgorde (handmatig)</string>
+    <string name="mui7_sort_manual_hint">Stel in met Omhoog / Omlaag</string>
+    <string name="mui7_sort_name">Naam (A–Z)</string>
+    <string name="mui7_sort_name_desc">Naam (Z–A)</string>
+    <string name="mui7_sort_playlist">Playlistvolgorde</string>
+    <string name="mui7_sort_region">Regio (land)</string>
+    <string name="mui7_sort_size">Meeste zenders eerst</string>
+    <string name="mui7_sort_size_asc">Minste zenders eerst</string>
+    <string name="mui7_sort_type">Soort: sport, nieuws, films…</string>
+    <string name="mui_rename_category">Groep hernoemen</string>
+    <string name="mui_hide_category">Groep verbergen</string>
+    <string name="mui_empty_puts_the_original_name_back">Leeg laten zet de oorspronkelijke naam terug</string>
+    <string name="mui_category_options">Groepsopties</string>
+</resources>

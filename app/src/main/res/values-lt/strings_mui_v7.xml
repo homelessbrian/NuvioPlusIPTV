@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The category options menu (MuiCategoryOptions). -->
+<resources>
+    <string name="mui7_already_first">Jau pirma</string>
+    <string name="mui7_already_last">Jau paskutinė</string>
+    <string name="mui7_cat_move_down">Perkelti žemyn</string>
+    <string name="mui7_cat_move_up">Perkelti aukštyn</string>
+    <string name="mui7_cat_sort">Rikiuoti grupes</string>
+    <string name="mui7_cat_sort_title">Rikiuoti grupes</string>
+    <string name="mui7_copied_n">Nukopijuota kanalų: %1$d į %2$s</string>
+    <string name="mui7_copied_none">Nėra nieko naujo kopijuoti</string>
+    <string name="mui7_copy_to_group">Kopijuoti kanalus į grupę</string>
+    <string name="mui7_copy_to_group_hint">Visi šios grupės kanalai</string>
+    <string name="mui7_delete">Ištrinti</string>
+    <string name="mui7_delete_group">Ištrinti grupę</string>
+    <string name="mui7_delete_group_q">Ištrinti „%1$s“? Jos kanalai liks grojaraščiuose.</string>
+    <string name="mui7_favorite">Mėgstamas</string>
+    <string name="mui7_group_dupes">Grupuoti pasikartojančius kanalus</string>
+    <string name="mui7_hidden">Paslėpta</string>
+    <string name="mui7_lock_removed">Užraktas pašalintas</string>
+    <string name="mui7_manage_visibility">Tvarkyti matomumą</string>
+    <string name="mui7_manage_visibility_hint">Pasirinkite, kurios grupės rodomos</string>
+    <string name="mui7_new_group">Nauja grupė</string>
+    <string name="mui7_new_group_name">Naujos grupės pavadinimas</string>
+    <string name="mui7_not_favorite">Ne mėgstamas</string>
+    <string name="mui7_off">Išjungta</string>
+    <string name="mui7_on">Įjungta</string>
+    <string name="mui7_pick_favs">Pasirinkti mėgstamus</string>
+    <string name="mui7_pick_favs_hint">Pažymėkite kelis kanalus iš karto</string>
+    <string name="mui7_position_of">Vieta %1$d iš %2$d</string>
+    <string name="mui7_remove_lock">Pašalinti tėvų užraktą</string>
+    <string name="mui7_save">Išsaugoti</string>
+    <string name="mui7_shown">Rodoma</string>
+    <string name="mui7_sort_ch_name">Pagal pavadinimą</string>
+    <string name="mui7_sort_ch_number">Pagal numerį</string>
+    <string name="mui7_sort_ch_playlist">Grojaraščio tvarka</string>
+    <string name="mui7_sort_channels">Rikiuoti kanalus</string>
+    <string name="mui7_sort_current">Naudojama</string>
+    <string name="mui7_sort_custom">Mano tvarka (rankinė)</string>
+    <string name="mui7_sort_manual_hint">Nustatykite su Perkelti aukštyn / Perkelti žemyn</string>
+    <string name="mui7_sort_name">Pavadinimas (A–Z)</string>
+    <string name="mui7_sort_name_desc">Pavadinimas (Z–A)</string>
+    <string name="mui7_sort_playlist">Grojaraščio tvarka</string>
+    <string name="mui7_sort_region">Regionas (šalis)</string>
+    <string name="mui7_sort_size">Pirma daugiausia kanalų</string>
+    <string name="mui7_sort_size_asc">Pirma mažiausiai kanalų</string>
+    <string name="mui7_sort_type">Tipas: sportas, naujienos, filmai…</string>
+    <string name="mui_rename_category">Pervadinti grupę</string>
+    <string name="mui_hide_category">Slėpti grupę</string>
+    <string name="mui_empty_puts_the_original_name_back">Palikus tuščią grąžinamas pradinis pavadinimas</string>
+    <string name="mui_category_options">Grupės parinktys</string>
+</resources>
