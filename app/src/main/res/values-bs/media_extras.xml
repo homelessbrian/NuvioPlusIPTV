@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube i Muzika prilagođeni su iz originalnih TV video i muzičkih funkcija autora zoga2o3-ops, samde i saradnika Nuvio One. Njihov originalni kod licenciran je pod GPLv3. YouTube je zaštitni znak kompanije Google LLC. Ova aplikacija je nezavisna i Google je ne podržava.</string>
+    <string name="media_bitchord_credit">Biblioteka muzike, tekstovi pjesama, podudaranje i dizajn reprodukcije iz BitChord-a autora Kushagra Singh i saradnika, prilagođeno putem Nuvio One (GPLv3). Izvori tekstova pjesama uključuju LRCLIB, Better Lyrics, Bini Lyrics i YouTube Music.</string>
+    <string name="media_smarttube_credit">Zajednički medijski motor dolazi iz SmartTube-a autora Yurii Liskov i saradnika, putem Nuvio One. MediaServiceCore i SharedModules koriste MIT licencu. Motor uključuje Apache Commons IO, EclipseSource J2V8 i V8 JavaScript motor.</string>
+    <string name="media_sponsorblock_credit">Podaci o segmentima iz SponsorBlock-a autora Ajay Ramachandran i saradnika iz zajednice (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternativni naslovi i sličice iz DeArrow-a autora Ajay Ramachandran i saradnika iz zajednice (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Muzika koristi Schibsted Grotesk autora Schibsted-Grotesk Project Authors pod SIL Open Font License 1.1.</string>
+</resources>

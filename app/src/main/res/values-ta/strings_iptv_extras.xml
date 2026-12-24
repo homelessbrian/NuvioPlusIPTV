@@ -1561,4 +1561,5 @@
     <string name="iptv_sports_jump_cards_hint">சறுக்காமல் தேர்வு மாறும்</string>
     <string name="iptv_sports_source_filter_all">அனைத்தும்</string>
     <string name="iptv_sports_source_filter_addons">ஆடான்கள்</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

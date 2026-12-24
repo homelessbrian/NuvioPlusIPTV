@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV di Beranda Modern</string>
+    <string name="home_live_keep">Tetap putar Live TV di Beranda</string>
+    <string name="home_live_keep_hint">Pertahankan pratinjau Panduan di kanan saat Anda menjelajahi film dan acara.</string>
+    <string name="home_live_rows">Saluran pratinjau di Beranda</string>
+    <string name="home_live_rows_hint">Tekan OK pada saluran untuk pratinjau. Tekan OK lagi untuk layar penuh. Kembali ke Panduan.</string>
+    <string name="home_live_mute">Bisukan pratinjau Beranda</string>
+    <string name="home_live_mute_hint">Pulihkan suara saat Anda kembali ke Live TV.</string>
+    <string name="home_live_timeout">Batas waktu pratinjau Beranda</string>
+    <string name="home_live_timeout_hint">Hentikan siaran langsung setelah waktu ini di Beranda.</string>
+    <string name="home_live_never">Tidak pernah</string>
+    <string name="home_live_error">Saluran tidak tersedia. Pilih saluran lagi untuk mencoba ulang.</string>
+</resources>

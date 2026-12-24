@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Niciun canal sau emisiune găsită</string>
     <string name="search_no_results_on_demand">Nimic găsit în On Demand</string>
     <string name="search_no_results_live_on_demand">Niciun canal, emisiune sau On Demand găsit</string>
+    <string name="livetv_guide_filter_unknown_help">Activează Include limbile necunoscute în Filtre de canale pentru a afișa fluxurile fără etichetă de limbă.</string>
 </resources>

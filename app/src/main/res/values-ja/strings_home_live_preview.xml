@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Modern ホームの Live TV</string>
+    <string name="home_live_keep">ホームで Live TV の再生を続ける</string>
+    <string name="home_live_keep_hint">映画や番組を見ている間、右側に番組表のプレビューを表示し続けます。</string>
+    <string name="home_live_rows">ホームでチャンネルをプレビュー</string>
+    <string name="home_live_rows_hint">チャンネルで OK を押すとプレビュー、もう一度 OK で全画面になります。戻るで番組表に戻ります。</string>
+    <string name="home_live_mute">ホームのプレビューをミュート</string>
+    <string name="home_live_mute_hint">Live TV に戻ると音声が復帰します。</string>
+    <string name="home_live_timeout">ホームのプレビューのタイムアウト</string>
+    <string name="home_live_timeout_hint">ホームでこの時間が経過するとライブ配信を停止します。</string>
+    <string name="home_live_never">なし</string>
+    <string name="home_live_error">チャンネルを利用できません。チャンネルをもう一度選択して再試行してください。</string>
+</resources>

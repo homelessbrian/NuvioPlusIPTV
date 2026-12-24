@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">اختر المجموعات التي تظهر</string>
     <string name="mui_tools_channels">إدارة القنوات</string>
     <string name="mui_tools_channels_hint">اختر القنوات التي تظهر في %1$s</string>
+    <string name="mui_disp_artwork">صورة لوحة المعلومات</string>
+    <string name="mui_disp_artwork_note">عطّله لمعاينة أكبر</string>
 </resources>

@@ -940,4 +940,23 @@
     <string name="iptv_settings_detailed_guide_rows">Linhas detalhadas</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Mostra os jogos por cima dos nomes das emissões e dos números dos canais. Realce um título longo para o deslocar.</string>
     <string name="iptv_settings_enter_the_address">"Introduza primeiro o endereço."</string>
+    <string name="iptv_settings_modern_interface">"Interface moderna"</string>
+    <string name="iptv_settings_modern_motion">"Movimento e desempenho"</string>
+    <string name="iptv_settings_modern_motion_summary">"Suave: zoom de foco e desvanecimentos. Leve: apenas desvanecimentos. Desligado: sem animação, mais leve em boxes de TV mais lentas."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Suave"</string>
+    <string name="iptv_settings_modern_motion_light">"Leve"</string>
+    <string name="iptv_settings_modern_motion_off">"Desligado"</string>
+    <string name="iptv_settings_modern_card_gradient">"Brilho com as cores das equipas nos cartões de jogos"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Cada cartão de jogo brilha com as cores das suas duas equipas. Desligue para cartões simples."</string>
+    <string name="iptv_settings_modern_full_bar">"Barra de informações em ecrã inteiro"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Desvanecer: aparece e desaparece sobre a imagem. Painel: um painel arredondado. Largura total: uma barra em todo o ecrã."</string>
+    <string name="iptv_settings_modern_bar_fade">"Desvanecer"</string>
+    <string name="iptv_settings_modern_bar_panel">"Painel"</string>
+    <string name="iptv_settings_modern_bar_full">"Largura total"</string>
+    <string name="iptv_settings_modern_flags">"Bandeiras de países nos grupos"</string>
+    <string name="iptv_settings_modern_flags_summary">"Mostre uma bandeira antes de cada grupo de canais que indica um país."</string>
+    <string name="iptv_settings_modern_interface_summary">"Um aspeto simples em cinzento-escuro para o guia de TV e o Hub de Desporto: cinzentos neutros, cartões mais arredondados e sem fundo colorido. A cor do tema continua a marcar o que está selecionado."</string>
+    <string name="iptv_settings_sports_only">Apenas no Hub de Desporto</string>
+    <string name="iptv_settings_sports_only_value">Apenas no Hub de Desporto: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Oculte estes canais da TV em direto. O Hub de Desporto continua a encontrá-los e a reproduzi-los.</string>
 </resources>

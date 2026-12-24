@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Δεν βρέθηκαν κανάλια ή εκπομπές</string>
     <string name="search_no_results_on_demand">Δεν βρέθηκε τίποτα στο On Demand</string>
     <string name="search_no_results_live_on_demand">Δεν βρέθηκαν κανάλια, εκπομπές ή On Demand</string>
+    <string name="livetv_guide_filter_unknown_help">Ενεργοποιήστε το Συμπερίληψη άγνωστων γλωσσών στα Φίλτρα καναλιών για εμφάνιση ροών χωρίς ετικέτα γλώσσας.</string>
 </resources>

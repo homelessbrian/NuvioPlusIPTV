@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">選擇要顯示的群組</string>
     <string name="mui_tools_channels">管理頻道</string>
     <string name="mui_tools_channels_hint">選擇在「%1$s」中顯示的頻道</string>
+    <string name="mui_disp_artwork">資訊面板圖片</string>
+    <string name="mui_disp_artwork_note">關閉可獲得更大的預覽</string>
 </resources>

@@ -1563,4 +1563,5 @@
     <string name="iptv_sports_jump_cards_hint">Zaznaczenie zmienia się bez animacji przesuwania</string>
     <string name="iptv_sports_source_filter_all">Wszystkie</string>
     <string name="iptv_sports_source_filter_addons">Dodatki</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

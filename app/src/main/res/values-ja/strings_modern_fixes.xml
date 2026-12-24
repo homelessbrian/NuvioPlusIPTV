@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">表示するグループを選択</string>
     <string name="mui_tools_channels">チャンネルを管理</string>
     <string name="mui_tools_channels_hint">%1$sで表示するチャンネルを選択</string>
+    <string name="mui_disp_artwork">情報パネルのアートワーク</string>
+    <string name="mui_disp_artwork_note">オフにするとプレビューが大きくなります</string>
 </resources>

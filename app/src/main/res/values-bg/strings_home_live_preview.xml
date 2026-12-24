@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV на модерния начален екран</string>
+    <string name="home_live_keep">Запазване на Live TV на началния екран</string>
+    <string name="home_live_keep_hint">Запазете прегледа от програмния водач вдясно, докато разглеждате филми и сериали.</string>
+    <string name="home_live_rows">Преглед на канали на началния екран</string>
+    <string name="home_live_rows_hint">Натиснете OK върху канал, за да го прегледате. Натиснете OK отново за цял екран. Назад връща към програмния водач.</string>
+    <string name="home_live_mute">Заглушаване на прегледа на началния екран</string>
+    <string name="home_live_mute_hint">Възстановете звука, когато се върнете към Live TV.</string>
+    <string name="home_live_timeout">Време за изчакване на прегледа на началния екран</string>
+    <string name="home_live_timeout_hint">Спрете потока на живо след толкова време на началния екран.</string>
+    <string name="home_live_never">Никога</string>
+    <string name="home_live_error">Каналът не е наличен. Изберете канала отново, за да опитате пак.</string>
+</resources>

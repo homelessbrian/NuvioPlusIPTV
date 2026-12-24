@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Избери кои групи да се показват</string>
     <string name="mui_tools_channels">Управление на каналите</string>
     <string name="mui_tools_channels_hint">Избери кои да се показват в %1$s</string>
+    <string name="mui_disp_artwork">Картинка в информационния панел</string>
+    <string name="mui_disp_artwork_note">Изключете за по-голям преглед</string>
 </resources>

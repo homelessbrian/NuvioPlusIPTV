@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">A NuTube és a Music a zoga2o3-ops, samde és a Nuvio One közreműködői által készített eredeti TV-s videó- és zenei funkciók átdolgozása. Az eredeti kódjuk GPLv3 licenc alatt áll. A YouTube a Google LLC védjegye. Ez az alkalmazás független, és a Google nem támogatja.</string>
+    <string name="media_bitchord_credit">A zenei könyvtár, a dalszövegek, a párosítás és a lejátszás kialakítása Kushagra Singh és közreműködői BitChord alkalmazásából származik, a Nuvio One-on keresztül átdolgozva (GPLv3). A dalszövegforrások között szerepel az LRCLIB, a Better Lyrics, a Bini Lyrics és a YouTube Music.</string>
+    <string name="media_smarttube_credit">A közös médiamotor Yurii Liskov és közreműködői SmartTube alkalmazásából származik, a Nuvio One-on keresztül. A MediaServiceCore és a SharedModules MIT licencet használ. A motor tartalmazza az Apache Commons IO-t, az EclipseSource J2V8-at és a V8 JavaScript motort.</string>
+    <string name="media_sponsorblock_credit">Szakaszadatok a SponsorBlocktól, Ajay Ramachandrantól és a közösségi közreműködőktől (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternatív címek és bélyegképek a DeArrowtól, Ajay Ramachandrantól és a közösségi közreműködőktől (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">A Music a Schibsted-Grotesk Project Authors Schibsted Grotesk betűtípusát használja az SIL Open Font License 1.1 alatt.</string>
+</resources>

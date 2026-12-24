@@ -208,4 +208,7 @@
     <string name="iptv_od_header">"On Demand"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">تعذّر فتح مجلد التنزيل.</string>
+    <string name="iptv_od_err_link">أعاد المصدر HTTP %1$d. اختر المصدر مرة أخرى للحصول على رابط جديد.</string>
+    <string name="iptv_od_err_transfer">انقطع الاتصال. أعد محاولة التنزيل أو اختر مصدرًا آخر.</string>
+    <string name="iptv_od_err_write">تعذّر حفظ التنزيل. تحقق من المساحة الحرة وأعد توصيل القرص أو مجلد الشبكة.</string>
 </resources>

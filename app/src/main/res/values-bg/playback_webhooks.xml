@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Уебхукове за възпроизвеждане</string>
+    <string name="webhook_summary">Изпращайте събития за възпроизвеждане до Home Assistant или друга услуга за автоматизация.</string>
+    <string name="webhook_local">Само на този телевизор. Важи за всички профили. Използвайте доверена крайна точка.</string>
+    <string name="webhook_enable">Изпращане на събития за възпроизвеждане</string>
+    <string name="webhook_privacy">Споделя заглавия, времена на възпроизвеждане и подробности за избраната глава. Изчистете URL адреса, за да прекъснете връзката.</string>
+    <string name="webhook_url">URL на уебхука</string>
+    <string name="webhook_prompt">Въведете личния си URL на уебхука</string>
+    <string name="webhook_configured">Запазено на този телевизор. Изберете, за да замените или изчистите.</string>
+    <string name="webhook_invalid">Използвайте HTTPS или локален HTTP адрес като http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Филми</string>
+    <string name="webhook_episodes">Телевизионни епизоди</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">Включва името на канала. Прегледите в програмния водач и Multiview са изключени.</string>
+    <string name="webhook_chapters">Смяна на глава</string>
+    <string name="webhook_credits">Начало на надписите</string>
+    <string name="webhook_credits_detail">Изисква разпознат маркер за надписи. Времето на възпроизвеждане никога не се използва само.</string>
+    <string name="webhook_continuous">Запазване на епизодите заедно</string>
+    <string name="webhook_continuous_detail">Изпращайте смяна на епизод вместо спиране и стартиране по време на автоматично възпроизвеждане.</string>
+    <string name="webhook_test">Тестване на уебхука</string>
+    <string name="webhook_test_detail">Изпращайте тестово събитие без подробности за гледането, дори ако събитията за възпроизвеждане са изключени.</string>
+    <string name="webhook_sending">Изпращане на теста…</string>
+    <string name="webhook_sent">Тестът е доставен</string>
+    <string name="webhook_failed">Тестът не успя. Проверете URL адреса, мрежата и достъпа на VPN до локалните устройства.</string>
+</resources>

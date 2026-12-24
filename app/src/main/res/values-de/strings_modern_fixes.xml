@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Wähle, welche Gruppen angezeigt werden</string>
     <string name="mui_tools_channels">Sender verwalten</string>
     <string name="mui_tools_channels_hint">Wähle, welche in %1$s angezeigt werden</string>
+    <string name="mui_disp_artwork">Bild im Info-Panel</string>
+    <string name="mui_disp_artwork_note">Ausschalten für eine größere Vorschau</string>
 </resources>

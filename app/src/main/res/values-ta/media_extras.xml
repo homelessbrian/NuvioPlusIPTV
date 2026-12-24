@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube மற்றும் Music ஆகியவை zoga2o3-ops, samde மற்றும் Nuvio One பங்களிப்பாளர்களின் அசல் TV வீடியோ மற்றும் இசை அம்சங்களிலிருந்து தழுவப்பட்டவை. அவர்களின் அசல் குறியீடு GPLv3 உரிமத்தின் கீழ் உள்ளது. YouTube என்பது Google LLC-இன் வர்த்தக முத்திரை. இந்தச் செயலி தனித்தது, Google-ஆல் ஆதரிக்கப்படவில்லை.</string>
+    <string name="media_bitchord_credit">Music நூலகம், பாடல் வரிகள், பொருத்தம் மற்றும் இயக்க வடிவமைப்பு Kushagra Singh மற்றும் பங்களிப்பாளர்களின் BitChord-இலிருந்து, Nuvio One வழியாகத் தழுவப்பட்டது (GPLv3). பாடல் வரி மூலங்களில் LRCLIB, Better Lyrics, Bini Lyrics மற்றும் YouTube Music அடங்கும்.</string>
+    <string name="media_smarttube_credit">பகிரப்பட்ட ஊடக இயந்திரம் Yurii Liskov மற்றும் பங்களிப்பாளர்களின் SmartTube-இலிருந்து, Nuvio One வழியாக வருகிறது. MediaServiceCore மற்றும் SharedModules MIT உரிமத்தைப் பயன்படுத்துகின்றன. இயந்திரத்தில் Apache Commons IO, EclipseSource J2V8 மற்றும் V8 JavaScript இயந்திரம் அடங்கும்.</string>
+    <string name="media_sponsorblock_credit">பகுதித் தரவு Ajay Ramachandran மற்றும் சமூகப் பங்களிப்பாளர்களின் SponsorBlock-இலிருந்து (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">மாற்றுத் தலைப்புகளும் சிறுபடங்களும் Ajay Ramachandran மற்றும் சமூகப் பங்களிப்பாளர்களின் DeArrow-இலிருந்து (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music, Schibsted-Grotesk Project Authors-இன் Schibsted Grotesk-ஐ SIL Open Font License 1.1-இன் கீழ் பயன்படுத்துகிறது.</string>
+</resources>

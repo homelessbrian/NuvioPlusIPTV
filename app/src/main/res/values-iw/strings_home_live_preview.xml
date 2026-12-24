@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV במסך הבית המודרני</string>
+    <string name="home_live_keep">השארת Live TV מתנגן במסך הבית</string>
+    <string name="home_live_keep_hint">השארת התצוגה המקדימה מהמדריך בצד ימין בזמן עיון בסרטים ובסדרות.</string>
+    <string name="home_live_rows">ערוצי תצוגה מקדימה במסך הבית</string>
+    <string name="home_live_rows_hint">לחצו OK על ערוץ כדי לצפות בו בתצוגה מקדימה. לחצו OK שוב למסך מלא. חזרה מחזירה למדריך.</string>
+    <string name="home_live_mute">השתקת התצוגה המקדימה במסך הבית</string>
+    <string name="home_live_mute_hint">החזרת הקול כשחוזרים ל-Live TV.</string>
+    <string name="home_live_timeout">פסק זמן לתצוגה מקדימה במסך הבית</string>
+    <string name="home_live_timeout_hint">עצירת השידור החי אחרי זמן כזה במסך הבית.</string>
+    <string name="home_live_never">אף פעם</string>
+    <string name="home_live_error">הערוץ אינו זמין. בחרו את הערוץ שוב כדי לנסות שוב.</string>
+</resources>

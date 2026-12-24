@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube и «Музыка» адаптированы из исходных функций видео и музыки для телевизора, созданных zoga2o3-ops, samde и участниками Nuvio One. Их исходный код распространяется по лицензии GPLv3. YouTube — товарный знак Google LLC. Это приложение независимо, и Google его не одобряет.</string>
+    <string name="media_bitchord_credit">Библиотека «Музыки», тексты песен, сопоставление и оформление воспроизведения взяты из BitChord от Kushagra Singh и участников, адаптировано через Nuvio One (GPLv3). Источники текстов песен включают LRCLIB, Better Lyrics, Bini Lyrics и YouTube Music.</string>
+    <string name="media_smarttube_credit">Общий медиа-движок взят из SmartTube от Yurii Liskov и участников через Nuvio One. MediaServiceCore и SharedModules используют лицензию MIT. Движок включает Apache Commons IO, EclipseSource J2V8 и движок JavaScript V8.</string>
+    <string name="media_sponsorblock_credit">Данные о фрагментах — от SponsorBlock, Ajay Ramachandran и участников сообщества (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Альтернативные названия и миниатюры — от DeArrow, Ajay Ramachandran и участников сообщества (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">«Музыка» использует шрифт Schibsted Grotesk от авторов проекта Schibsted-Grotesk по лицензии SIL Open Font License 1.1.</string>
+</resources>

@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Inga kanaler eller program hittades</string>
     <string name="search_no_results_on_demand">Inget hittades i On Demand</string>
     <string name="search_no_results_live_on_demand">Inga kanaler, program eller On Demand hittades</string>
+    <string name="livetv_guide_filter_unknown_help">Slå på Inkludera okända språk i Kanalfilter för att visa strömmar utan språkmärkning.</string>
 </resources>

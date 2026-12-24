@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Няма намерени канали или предавания</string>
     <string name="search_no_results_on_demand">Нищо не е намерено в On Demand</string>
     <string name="search_no_results_live_on_demand">Няма намерени канали, предавания или On Demand</string>
+    <string name="livetv_guide_filter_unknown_help">Включете „Включване на неизвестни езици“ във Филтрите за канали, за да показвате потоци без езиков етикет.</string>
 </resources>

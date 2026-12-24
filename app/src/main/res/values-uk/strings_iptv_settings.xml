@@ -944,4 +944,23 @@
     <string name="iptv_settings_detailed_guide_rows">Детальні рядки</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Показує матчі над назвами трансляцій і номерами каналів. Виділіть довгу назву, щоб вона прокручувалася.</string>
     <string name="iptv_settings_enter_the_address">"Спочатку введіть адресу."</string>
+    <string name="iptv_settings_modern_interface">"Сучасний інтерфейс"</string>
+    <string name="iptv_settings_modern_motion">"Рух і продуктивність"</string>
+    <string name="iptv_settings_modern_motion_summary">"Плавно: збільшення у фокусі та згасання. Легко: лише згасання. Вимкнено: без анімації, найлегше для повільніших ТВ-приставок."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Плавно"</string>
+    <string name="iptv_settings_modern_motion_light">"Легко"</string>
+    <string name="iptv_settings_modern_motion_off">"Вимкнено"</string>
+    <string name="iptv_settings_modern_card_gradient">"Світіння кольорів команд на картках матчів"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Кожна картка матчу світиться кольорами двох команд. Вимкніть для плоских карток."</string>
+    <string name="iptv_settings_modern_full_bar">"Інформаційна панель на весь екран"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Згасання: з\\'являється і зникає поверх зображення. Панель: заокруглена панель. На всю ширину: смуга через увесь екран."</string>
+    <string name="iptv_settings_modern_bar_fade">"Згасання"</string>
+    <string name="iptv_settings_modern_bar_panel">"Панель"</string>
+    <string name="iptv_settings_modern_bar_full">"На всю ширину"</string>
+    <string name="iptv_settings_modern_flags">"Прапори країн на групах"</string>
+    <string name="iptv_settings_modern_flags_summary">"Показувати прапор перед кожною групою каналів, у назві якої є країна."</string>
+    <string name="iptv_settings_modern_interface_summary">"Плоский вугільно-сірий вигляд телегіда та Sports hub: нейтральні сірі тони, заокругленіші картки й жодного кольорового тла. Колір вашої теми й надалі позначає вибране."</string>
+    <string name="iptv_settings_sports_only">Лише Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">Лише Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Приховати ці канали з Live TV. Sports Hub і надалі зможе знаходити й відтворювати їх.</string>
 </resources>

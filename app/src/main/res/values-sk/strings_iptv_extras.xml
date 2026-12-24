@@ -1563,4 +1563,5 @@
     <string name="iptv_sports_jump_cards_hint">Výber sa mení bez posúvania</string>
     <string name="iptv_sports_source_filter_all">Všetky</string>
     <string name="iptv_sports_source_filter_addons">Doplnky</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

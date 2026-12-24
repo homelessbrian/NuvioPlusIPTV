@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Webhooks de lecture</string>
+    <string name="webhook_summary">Envoyer les événements de lecture à Home Assistant ou à un autre service d’automatisation.</string>
+    <string name="webhook_local">Uniquement sur ce téléviseur. S’applique à tous les profils. Utilisez un point de terminaison de confiance.</string>
+    <string name="webhook_enable">Envoyer les événements de lecture</string>
+    <string name="webhook_privacy">Partage les titres, les temps de lecture et les détails du chapitre sélectionné. Effacez l’URL pour vous déconnecter.</string>
+    <string name="webhook_url">URL du webhook</string>
+    <string name="webhook_prompt">Saisissez l’URL privée de votre webhook</string>
+    <string name="webhook_configured">Enregistrée sur ce téléviseur. Sélectionnez pour la remplacer ou l’effacer.</string>
+    <string name="webhook_invalid">Utilisez HTTPS ou une adresse HTTP locale comme http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Films</string>
+    <string name="webhook_episodes">Épisodes TV</string>
+    <string name="webhook_live">TV en direct</string>
+    <string name="webhook_live_detail">Comprend le nom de la chaîne. Les aperçus du guide et Multiview sont exclus.</string>
+    <string name="webhook_chapters">Changements de chapitre</string>
+    <string name="webhook_credits">Début du générique</string>
+    <string name="webhook_credits_detail">Nécessite un repère de générique reconnu. Le temps de lecture seul n’est jamais utilisé.</string>
+    <string name="webhook_continuous">Garder les épisodes ensemble</string>
+    <string name="webhook_continuous_detail">Envoyer un changement d’épisode au lieu d’un arrêt et d’un démarrage pendant la lecture automatique.</string>
+    <string name="webhook_test">Tester le webhook</string>
+    <string name="webhook_test_detail">Envoyer un événement de test sans détails de visionnage, même si les événements de lecture sont désactivés.</string>
+    <string name="webhook_sending">Envoi du test…</string>
+    <string name="webhook_sent">Test livré</string>
+    <string name="webhook_failed">Échec du test. Vérifiez l’URL, le réseau et l’accès du VPN aux appareils locaux.</string>
+</resources>

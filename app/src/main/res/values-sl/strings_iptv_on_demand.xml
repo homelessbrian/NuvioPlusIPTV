@@ -208,4 +208,7 @@
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Mape za prenose ni bilo mogoče odpreti.</string>
+    <string name="iptv_od_err_link">Vir je vrnil HTTP %1$d. Znova izberite vir za novo povezavo.</string>
+    <string name="iptv_od_err_transfer">Povezava je bila prekinjena. Ponovite prenos ali izberite drug vir.</string>
+    <string name="iptv_od_err_write">Prenosa ni bilo mogoče shraniti. Preverite prosti prostor in znova povežite pogon ali omrežno mapo.</string>
 </resources>

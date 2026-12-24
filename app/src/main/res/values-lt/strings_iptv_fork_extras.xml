@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Kanalų ar laidų nerasta</string>
     <string name="search_no_results_on_demand">On Demand nieko nerasta</string>
     <string name="search_no_results_live_on_demand">Kanalų, laidų ar On Demand nerasta</string>
+    <string name="livetv_guide_filter_unknown_help">Įjunkite „Įtraukti nežinomas kalbas“ kanalų filtruose, kad būtų rodomi srautai be kalbos žymos.</string>
 </resources>

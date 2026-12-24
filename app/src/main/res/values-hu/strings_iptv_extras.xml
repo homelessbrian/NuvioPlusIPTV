@@ -1561,4 +1561,5 @@
     <string name="iptv_sports_jump_cards_hint">A kijelölés csúsztatás nélkül vált</string>
     <string name="iptv_sports_source_filter_all">Összes</string>
     <string name="iptv_sports_source_filter_addons">Kiegészítők</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

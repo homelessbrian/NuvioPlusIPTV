@@ -941,4 +941,23 @@
     <string name="iptv_settings_detailed_guide_rows">Podrobne vrstice</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Prikaže tekme nad imeni prenosov in številkami kanalov. Označite dolg naslov, da se pomika.</string>
     <string name="iptv_settings_enter_the_address">"Najprej vnesite naslov."</string>
+    <string name="iptv_settings_modern_interface">"Sodobni vmesnik"</string>
+    <string name="iptv_settings_modern_motion">"Gibanje in zmogljivost"</string>
+    <string name="iptv_settings_modern_motion_summary">"Gladko: povečava fokusa in zbleditve. Lahko: samo zbleditve. Izklopljeno: brez animacije, najlažje za počasnejše TV sprejemnike."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Gladko"</string>
+    <string name="iptv_settings_modern_motion_light">"Lahko"</string>
+    <string name="iptv_settings_modern_motion_off">"Izklopljeno"</string>
+    <string name="iptv_settings_modern_card_gradient">"Sij barv ekip na karticah tekem"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Vsaka kartica tekme žari v barvah obeh ekip. Izklopite za ploščate kartice."</string>
+    <string name="iptv_settings_modern_full_bar">"Informacijska vrstica čez cel zaslon"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Zbleditev: zbledi čez sliko in nazaj. Plošča: zaobljena plošča. Polna širina: vrstica čez cel zaslon."</string>
+    <string name="iptv_settings_modern_bar_fade">"Zbleditev"</string>
+    <string name="iptv_settings_modern_bar_panel">"Plošča"</string>
+    <string name="iptv_settings_modern_bar_full">"Polna širina"</string>
+    <string name="iptv_settings_modern_flags">"Zastave držav na skupinah"</string>
+    <string name="iptv_settings_modern_flags_summary">"Prikaži zastavo pred vsako skupino kanalov, ki imenuje državo."</string>
+    <string name="iptv_settings_modern_interface_summary">"Ploščat videz v barvi oglja za TV vodnik in središče Sports: nevtralne sive, bolj zaobljene kartice in brez barvnega ozadja. Barva vaše teme še vedno označuje izbrano."</string>
+    <string name="iptv_settings_sports_only">Samo središče Sports</string>
+    <string name="iptv_settings_sports_only_value">Samo središče Sports: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skrij te kanale v Live TV. Središče Sports jih še vedno najde in predvaja.</string>
 </resources>

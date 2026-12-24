@@ -164,4 +164,7 @@
     <string name="iptv_od_hide">Ocultar</string>
     <string name="stream_notice_addons_retrying">Los complementos no respondieron, así que solo se muestra On Demand. Intentando de nuevo…</string>
     <string name="stream_notice_addons_failed">Los complementos no respondieron, así que solo se muestra On Demand. Presiona Actualizar para intentarlo de nuevo.</string>
+    <string name="iptv_od_err_link">La fuente devolvió HTTP %1$d. Elige la fuente otra vez para obtener un enlace nuevo.</string>
+    <string name="iptv_od_err_transfer">La conexión se interrumpió. Reintenta la descarga o elige otra fuente.</string>
+    <string name="iptv_od_err_write">No se pudo guardar la descarga. Revisa el espacio libre y vuelve a conectar la unidad o la carpeta de red.</string>
 </resources>

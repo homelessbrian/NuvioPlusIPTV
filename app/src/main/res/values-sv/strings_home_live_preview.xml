@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV på Modern Hem</string>
+    <string name="home_live_keep">Fortsätt spela Live TV på Hem</string>
+    <string name="home_live_keep_hint">Behåll guidens förhandsvisning till höger medan du bläddrar bland filmer och serier.</string>
+    <string name="home_live_rows">Förhandsvisa kanaler på Hem</string>
+    <string name="home_live_rows_hint">Tryck på OK på en kanal för att förhandsvisa den. Tryck på OK igen för helskärm. Tillbaka återgår till guiden.</string>
+    <string name="home_live_mute">Stäng av ljudet i förhandsvisningen på Hem</string>
+    <string name="home_live_mute_hint">Återställ ljudet när du återgår till Live TV.</string>
+    <string name="home_live_timeout">Tidsgräns för förhandsvisningen på Hem</string>
+    <string name="home_live_timeout_hint">Stoppa liveströmmen efter så här lång tid på Hem.</string>
+    <string name="home_live_never">Aldrig</string>
+    <string name="home_live_error">Kanalen är inte tillgänglig. Välj kanalen igen för att försöka på nytt.</string>
+</resources>

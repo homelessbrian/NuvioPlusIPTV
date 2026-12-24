@@ -1563,4 +1563,5 @@
     <string name="iptv_sports_jump_cards_hint">Pasirinkimas keičiasi be slinkimo</string>
     <string name="iptv_sports_source_filter_all">Visi</string>
     <string name="iptv_sports_source_filter_addons">Priedai</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

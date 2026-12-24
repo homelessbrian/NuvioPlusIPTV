@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Izberi, katere skupine se prikažejo</string>
     <string name="mui_tools_channels">Upravljaj kanale</string>
     <string name="mui_tools_channels_hint">Izberi, kateri se prikažejo v skupini %1$s</string>
+    <string name="mui_disp_artwork">Slika informacijske plošče</string>
+    <string name="mui_disp_artwork_note">Izklopite za večji predogled</string>
 </resources>

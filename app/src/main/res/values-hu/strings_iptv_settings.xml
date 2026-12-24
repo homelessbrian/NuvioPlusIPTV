@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">Részletes sorok</string>
     <string name="iptv_settings_detailed_guide_rows_desc">A párosítások a műsorfolyam-nevek és csatornaszámok fölött jelennek meg. Jelölj ki egy hosszú címet a görgetéséhez.</string>
     <string name="iptv_settings_enter_the_address">"Először adja meg a címet."</string>
+    <string name="iptv_settings_modern_interface">"Modern felület"</string>
+    <string name="iptv_settings_modern_motion">"Mozgás és teljesítmény"</string>
+    <string name="iptv_settings_modern_motion_summary">"Sima: fókusznagyítás és áttűnések. Könnyű: csak áttűnések. Ki: nincs animáció, a legkönnyebb a lassabb TV-boxokon."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Sima"</string>
+    <string name="iptv_settings_modern_motion_light">"Könnyű"</string>
+    <string name="iptv_settings_modern_motion_off">"Ki"</string>
+    <string name="iptv_settings_modern_card_gradient">"Csapatszín-ragyogás a meccskártyákon"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Minden meccskártya a két csapat színeiben ragyog. Kapcsold ki a lapos kártyákhoz."</string>
+    <string name="iptv_settings_modern_full_bar">"Teljes képernyős információs sáv"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Áttűnés: áttűnéssel jelenik meg és tűnik el a kép felett. Panel: lekerekített panel. Teljes szélesség: sáv a képernyő teljes szélességében."</string>
+    <string name="iptv_settings_modern_bar_fade">"Áttűnés"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Teljes szélesség"</string>
+    <string name="iptv_settings_modern_flags">"Országzászlók a csoportokon"</string>
+    <string name="iptv_settings_modern_flags_summary">"Zászló megjelenítése minden olyan csatornacsoport előtt, amely országot nevez meg."</string>
+    <string name="iptv_settings_modern_interface_summary">"Lapos, antracitszürke megjelenés a TV-műsorújsághoz és a Sports hubhoz: semleges szürkék, lekerekítettebb kártyák és színes háttér nélkül. A témaszíned továbbra is jelöli a kiválasztott elemet."</string>
+    <string name="iptv_settings_sports_only">Csak Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">Csak Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ezeknek a csatornáknak az elrejtése a Live TV-ben. A Sports Hub továbbra is megtalálhatja és lejátszhatja őket.</string>
 </resources>

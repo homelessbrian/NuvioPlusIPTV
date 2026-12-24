@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Chọn những nhóm được hiển thị</string>
     <string name="mui_tools_channels">Quản lý kênh</string>
     <string name="mui_tools_channels_hint">Chọn những kênh hiển thị trong %1$s</string>
+    <string name="mui_disp_artwork">Hình ảnh bảng thông tin</string>
+    <string name="mui_disp_artwork_note">Tắt để xem trước lớn hơn</string>
 </resources>

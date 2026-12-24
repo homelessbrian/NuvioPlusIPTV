@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">Rreshta të detajuar</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Shfaq ndeshjet mbi emrat e transmetimeve dhe numrat e kanaleve. Theksoni një titull të gjatë që të lëvizë.</string>
     <string name="iptv_settings_enter_the_address">"Së pari shkruani adresën."</string>
+    <string name="iptv_settings_modern_interface">"Ndërfaqja Moderne"</string>
+    <string name="iptv_settings_modern_motion">"Lëvizja dhe performanca"</string>
+    <string name="iptv_settings_modern_motion_summary">"E butë: zmadhim fokusi dhe zbehje. E lehtë: vetëm zbehje. Fikur: pa animacion, më e lehta në kutitë TV më të ngadalta."</string>
+    <string name="iptv_settings_modern_motion_smooth">"E butë"</string>
+    <string name="iptv_settings_modern_motion_light">"E lehtë"</string>
+    <string name="iptv_settings_modern_motion_off">"Fikur"</string>
+    <string name="iptv_settings_modern_card_gradient">"Shkëlqimi me ngjyrat e skuadrave te kartat e ndeshjeve"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Çdo kartë ndeshjeje shkëlqen me ngjyrat e dy skuadrave të saj. Fike për karta të sheshta."</string>
+    <string name="iptv_settings_modern_full_bar">"Shiriti i informacionit në ekran të plotë"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Zbehje: shfaqet dhe zhduket mbi figurë. Panel: një panel i rrumbullakosur. Gjerësi e plotë: një shirit në të gjithë ekranin."</string>
+    <string name="iptv_settings_modern_bar_fade">"Zbehje"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Gjerësi e plotë"</string>
+    <string name="iptv_settings_modern_flags">"Flamujt e vendeve te grupet"</string>
+    <string name="iptv_settings_modern_flags_summary">"Shfaq një flamur para çdo grupi kanalesh që emërton një vend."</string>
+    <string name="iptv_settings_modern_interface_summary">"Një pamje e sheshtë qymyri për udhëzuesin TV dhe qendrën e sportit: gri neutrale, karta më të rrumbullakosura dhe pa sfond me ngjyra. Ngjyra jote e temës ende shënon çfarë është zgjedhur."</string>
+    <string name="iptv_settings_sports_only">Vetëm qendra e sportit</string>
+    <string name="iptv_settings_sports_only_value">Vetëm qendra e sportit: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Fshihi këto kanale nga TV live. Qendra e sportit ende mund t\'i gjejë dhe t\'i luajë.</string>
 </resources>

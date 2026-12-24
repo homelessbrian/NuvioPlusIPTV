@@ -944,4 +944,23 @@
     <string name="iptv_settings_detailed_guide_rows">Szczegółowe wiersze</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Pokazuje mecze nad nazwami transmisji i numerami kanałów. Zaznacz długi tytuł, aby go przewinąć.</string>
     <string name="iptv_settings_enter_the_address">"Najpierw wpisz adres."</string>
+    <string name="iptv_settings_modern_interface">"Nowoczesny interfejs"</string>
+    <string name="iptv_settings_modern_motion">"Ruch i wydajność"</string>
+    <string name="iptv_settings_modern_motion_summary">"Płynnie: powiększenie fokusu i zanikanie. Lekko: tylko zanikanie. Wyłączone: brak animacji, najlżej na wolniejszych przystawkach TV."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Płynnie"</string>
+    <string name="iptv_settings_modern_motion_light">"Lekko"</string>
+    <string name="iptv_settings_modern_motion_off">"Wyłączone"</string>
+    <string name="iptv_settings_modern_card_gradient">"Poświata w kolorach drużyn na kartach meczów"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Każda karta meczu świeci kolorami swoich dwóch drużyn. Wyłącz, aby uzyskać płaskie karty."</string>
+    <string name="iptv_settings_modern_full_bar">"Pasek informacji na cały ekran"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Zanikanie: pojawia się i znika nad obrazem. Panel: zaokrąglony panel. Pełna szerokość: pasek przez cały ekran."</string>
+    <string name="iptv_settings_modern_bar_fade">"Zanikanie"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Pełna szerokość"</string>
+    <string name="iptv_settings_modern_flags">"Flagi krajów przy grupach"</string>
+    <string name="iptv_settings_modern_flags_summary">"Pokaż flagę przed każdą grupą kanałów nazwaną od kraju."</string>
+    <string name="iptv_settings_modern_interface_summary">"Płaski grafitowy wygląd przewodnika TV i sekcji Sport: neutralne szarości, bardziej zaokrąglone karty i brak kolorowego tła. Kolor motywu nadal oznacza zaznaczenie."</string>
+    <string name="iptv_settings_sports_only">Tylko sekcja Sport</string>
+    <string name="iptv_settings_sports_only_value">Tylko sekcja Sport: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ukryj te kanały w Live TV. Sekcja Sport nadal może je znaleźć i odtwarzać.</string>
 </resources>

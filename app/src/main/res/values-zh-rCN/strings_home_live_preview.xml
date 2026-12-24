@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">现代主页上的 Live TV</string>
+    <string name="home_live_keep">在主页保持 Live TV 播放</string>
+    <string name="home_live_keep_hint">浏览电影和剧集时，在右侧保留节目指南预览。</string>
+    <string name="home_live_rows">主页预览频道</string>
+    <string name="home_live_rows_hint">在频道上按 OK 预览。再按一次 OK 全屏。返回键回到节目指南。</string>
+    <string name="home_live_mute">将主页预览静音</string>
+    <string name="home_live_mute_hint">回到 Live TV 时恢复声音。</string>
+    <string name="home_live_timeout">主页预览超时</string>
+    <string name="home_live_timeout_hint">在主页停留这么久后停止直播流。</string>
+    <string name="home_live_never">从不</string>
+    <string name="home_live_error">频道不可用。重新选择该频道重试。</string>
+</resources>

@@ -1561,4 +1561,5 @@
     <string name="iptv_sports_jump_cards_hint">Markeringen flyttes uden glidende bevægelse</string>
     <string name="iptv_sports_source_filter_all">Alle</string>
     <string name="iptv_sports_source_filter_addons">Addons</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

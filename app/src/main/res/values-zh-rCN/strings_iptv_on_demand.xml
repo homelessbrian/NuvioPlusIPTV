@@ -208,4 +208,7 @@
     <string name="iptv_od_header">"On Demand"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">无法打开下载文件夹。</string>
+    <string name="iptv_od_err_link">来源返回了 HTTP %1$d。重新选择来源以获取新链接。</string>
+    <string name="iptv_od_err_transfer">连接已中断。请重试下载或选择其他来源。</string>
+    <string name="iptv_od_err_write">无法保存下载。请检查可用空间，并重新连接驱动器或网络文件夹。</string>
 </resources>

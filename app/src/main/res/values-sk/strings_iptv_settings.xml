@@ -941,4 +941,23 @@
     <string name="iptv_settings_detailed_guide_rows">Podrobné riadky</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Zobrazí zápasy nad názvami prenosov a číslami kanálov. Dlhý názov sa po zvýraznení posúva.</string>
     <string name="iptv_settings_enter_the_address">"Najprv zadajte adresu."</string>
+    <string name="iptv_settings_modern_interface">"Moderné rozhranie"</string>
+    <string name="iptv_settings_modern_motion">"Pohyb a výkon"</string>
+    <string name="iptv_settings_modern_motion_summary">"Plynulé: priblíženie pri zameraní a prelínanie. Ľahké: len prelínanie. Vypnuté: žiadna animácia, najľahšie pre pomalšie TV boxy."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Plynulé"</string>
+    <string name="iptv_settings_modern_motion_light">"Ľahké"</string>
+    <string name="iptv_settings_modern_motion_off">"Vypnuté"</string>
+    <string name="iptv_settings_modern_card_gradient">"Žiara vo farbách tímov na kartách zápasov"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Každá karta zápasu žiari vo farbách svojich dvoch tímov. Vypnite pre ploché karty."</string>
+    <string name="iptv_settings_modern_full_bar">"Informačný panel na celú obrazovku"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Prelínanie: zobrazí a skryje sa nad obrazom. Panel: zaoblený panel. Celá šírka: panel cez celú obrazovku."</string>
+    <string name="iptv_settings_modern_bar_fade">"Prelínanie"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Celá šírka"</string>
+    <string name="iptv_settings_modern_flags">"Vlajky krajín pri kategóriách"</string>
+    <string name="iptv_settings_modern_flags_summary">"Zobraziť vlajku pred každou kategóriou kanálov, ktorá uvádza krajinu."</string>
+    <string name="iptv_settings_modern_interface_summary">"Plochý tmavosivý vzhľad TV sprievodcu a Športového centra: neutrálne sivé odtiene, zaoblenejšie karty a žiadne farebné pozadie. Farba vašej témy stále označuje výber."</string>
+    <string name="iptv_settings_sports_only">Len Športové centrum</string>
+    <string name="iptv_settings_sports_only_value">Len Športové centrum: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skryť tieto kanály z Live TV. Športové centrum ich stále nájde a prehrá.</string>
 </resources>

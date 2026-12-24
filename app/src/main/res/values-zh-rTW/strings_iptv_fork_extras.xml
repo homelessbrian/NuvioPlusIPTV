@@ -45,4 +45,5 @@
     <string name="search_no_results_live">沒有找到頻道或節目</string>
     <string name="search_no_results_on_demand">在 On Demand 中沒有找到內容</string>
     <string name="search_no_results_live_on_demand">沒有找到頻道、節目或 On Demand 內容</string>
+    <string name="livetv_guide_filter_unknown_help">在頻道篩選中開啟「包含未知語言」，即可顯示沒有語言標籤的頻道。</string>
 </resources>

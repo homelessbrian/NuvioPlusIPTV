@@ -1561,4 +1561,5 @@
     <string name="iptv_sports_jump_cards_hint">Selecția se schimbă fără glisare</string>
     <string name="iptv_sports_source_filter_all">Toate</string>
     <string name="iptv_sports_source_filter_addons">Addon-uri</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

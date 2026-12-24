@@ -1562,4 +1562,5 @@
     <string name="iptv_sports_jump_cards_hint">Odabir se pomiče bez klizanja</string>
     <string name="iptv_sports_source_filter_all">Sve</string>
     <string name="iptv_sports_source_filter_addons">Dodaci</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

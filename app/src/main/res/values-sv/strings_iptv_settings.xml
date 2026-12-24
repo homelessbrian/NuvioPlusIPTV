@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">Detaljerade rader</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Visar matcher ovanför flödesnamn och kanalnummer. Markera en lång titel för att rulla den.</string>
     <string name="iptv_settings_enter_the_address">"Ange adressen först."</string>
+    <string name="iptv_settings_modern_interface">"Modernt gränssnitt"</string>
+    <string name="iptv_settings_modern_motion">"Rörelse och prestanda"</string>
+    <string name="iptv_settings_modern_motion_summary">"Mjuk: fokuszoom och toningar. Lätt: bara toningar. Av: ingen animering, lättast för långsammare TV-boxar."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Mjuk"</string>
+    <string name="iptv_settings_modern_motion_light">"Lätt"</string>
+    <string name="iptv_settings_modern_motion_off">"Av"</string>
+    <string name="iptv_settings_modern_card_gradient">"Lagfärgsglöd på matchkort"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Varje matchkort glöder i de två lagens färger. Stäng av för platta kort."</string>
+    <string name="iptv_settings_modern_full_bar">"Infopanel i helskärm"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Toning: tonar in och ut över bilden. Panel: en rundad panel. Full bredd: en list över hela skärmen."</string>
+    <string name="iptv_settings_modern_bar_fade">"Toning"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Full bredd"</string>
+    <string name="iptv_settings_modern_flags">"Landsflaggor på grupper"</string>
+    <string name="iptv_settings_modern_flags_summary">"Visa en flagga före varje kanalgrupp som anger ett land."</string>
+    <string name="iptv_settings_modern_interface_summary">"Ett platt kolgrått utseende för TV-guiden och Sportsidan: neutrala gråtoner, rundare kort och ingen färgad bakgrund. Din temafärg markerar fortfarande det som är valt."</string>
+    <string name="iptv_settings_sports_only">Endast Sportsidan</string>
+    <string name="iptv_settings_sports_only_value">Endast Sportsidan: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Dölj de här kanalerna från Live TV. Sportsidan kan fortfarande hitta och spela dem.</string>
 </resources>

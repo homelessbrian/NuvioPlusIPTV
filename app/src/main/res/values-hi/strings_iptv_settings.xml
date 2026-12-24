@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">विस्तृत पंक्तियाँ</string>
     <string name="iptv_settings_detailed_guide_rows_desc">फ़ीड नामों और चैनल नंबरों के ऊपर मुकाबले दिखाएँ। लंबे शीर्षक को स्क्रॉल करने के लिए उसे हाइलाइट करें।</string>
     <string name="iptv_settings_enter_the_address">"पहले पता दर्ज करें।"</string>
+    <string name="iptv_settings_modern_interface">"मॉडर्न इंटरफ़ेस"</string>
+    <string name="iptv_settings_modern_motion">"गति और प्रदर्शन"</string>
+    <string name="iptv_settings_modern_motion_summary">"स्मूद: फ़ोकस ज़ूम और फ़ेड। लाइट: केवल फ़ेड। बंद: कोई एनिमेशन नहीं, धीमे टीवी बॉक्स पर सबसे हल्का।"</string>
+    <string name="iptv_settings_modern_motion_smooth">"स्मूद"</string>
+    <string name="iptv_settings_modern_motion_light">"लाइट"</string>
+    <string name="iptv_settings_modern_motion_off">"बंद"</string>
+    <string name="iptv_settings_modern_card_gradient">"गेम कार्ड पर टीम रंग की चमक"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"हर गेम कार्ड अपनी दो टीमों के रंगों में चमकता है। सपाट कार्ड के लिए बंद करें।"</string>
+    <string name="iptv_settings_modern_full_bar">"पूर्ण स्क्रीन जानकारी बार"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"फ़ेड: तस्वीर पर फ़ेड इन और आउट होता है। पैनल: गोल पैनल। पूरी चौड़ाई: पूरी स्क्रीन पर बार।"</string>
+    <string name="iptv_settings_modern_bar_fade">"फ़ेड"</string>
+    <string name="iptv_settings_modern_bar_panel">"पैनल"</string>
+    <string name="iptv_settings_modern_bar_full">"पूरी चौड़ाई"</string>
+    <string name="iptv_settings_modern_flags">"श्रेणियों पर देश के झंडे"</string>
+    <string name="iptv_settings_modern_flags_summary">"देश का नाम बताने वाली हर चैनल श्रेणी से पहले झंडा दिखाएँ।"</string>
+    <string name="iptv_settings_modern_interface_summary">"टीवी गाइड और स्पोर्ट्स हब के लिए सपाट चारकोल रूप: तटस्थ ग्रे, अधिक गोल कार्ड और कोई रंगीन पृष्ठभूमि नहीं। आपका थीम रंग अब भी चयनित चीज़ को दर्शाता है।"</string>
+    <string name="iptv_settings_sports_only">केवल स्पोर्ट्स हब</string>
+    <string name="iptv_settings_sports_only_value">केवल स्पोर्ट्स हब: %1$s</string>
+    <string name="iptv_settings_sports_only_help">इन चैनलों को Live TV से छिपाएँ। स्पोर्ट्स हब अब भी इन्हें खोज और चला सकता है।</string>
 </resources>

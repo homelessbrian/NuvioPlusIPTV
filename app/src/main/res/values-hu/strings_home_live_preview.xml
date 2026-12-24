@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV a Modern kezdőlapon</string>
+    <string name="home_live_keep">Live TV továbbjátszása a kezdőlapon</string>
+    <string name="home_live_keep_hint">Tartsd meg a műsorújság-előnézetet jobb oldalt, miközben filmek és sorozatok között böngészel.</string>
+    <string name="home_live_rows">Csatornák előnézete a kezdőlapon</string>
+    <string name="home_live_rows_hint">Nyomj OK-t egy csatornán az előnézethez. Nyomj újra OK-t a teljes képernyőhöz. A Vissza gombbal visszatérsz a műsorújsághoz.</string>
+    <string name="home_live_mute">Kezdőlapi előnézet némítása</string>
+    <string name="home_live_mute_hint">A hang visszaáll, amikor visszatérsz a Live TV-hez.</string>
+    <string name="home_live_timeout">Kezdőlapi előnézet időkorlátja</string>
+    <string name="home_live_timeout_hint">Az élő stream leállítása ennyi kezdőlapon töltött idő után.</string>
+    <string name="home_live_never">Soha</string>
+    <string name="home_live_error">A csatorna nem érhető el. Válaszd ki újra a csatornát az újpróbáláshoz.</string>
+</resources>

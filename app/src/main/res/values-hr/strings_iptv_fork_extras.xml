@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Nema pronađenih kanala ni emisija</string>
     <string name="search_no_results_on_demand">Ništa pronađeno u On Demandu</string>
     <string name="search_no_results_live_on_demand">Nema pronađenih kanala, emisija ni On Demanda</string>
+    <string name="livetv_guide_filter_unknown_help">Uključi Uključi nepoznate jezike u Filtrima kanala za prikaz feedova bez oznake jezika.</string>
 </resources>

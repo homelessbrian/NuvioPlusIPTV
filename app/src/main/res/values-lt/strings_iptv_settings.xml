@@ -941,4 +941,23 @@
     <string name="iptv_settings_detailed_guide_rows">Išsamios eilutės</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Rodo rungtynes virš transliacijų pavadinimų ir kanalų numerių. Pažymėkite ilgą pavadinimą, kad jis slinktų.</string>
     <string name="iptv_settings_enter_the_address">"Pirmiausia įveskite adresą."</string>
+    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_motion">"Judėjimas ir našumas"</string>
+    <string name="iptv_settings_modern_motion_summary">"Sklandu: fokusavimo didinimas ir išblukimai. Lengva: tik išblukimai. Išjungta: jokios animacijos, lengviausia lėtesniems TV priedėliams."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Sklandu"</string>
+    <string name="iptv_settings_modern_motion_light">"Lengva"</string>
+    <string name="iptv_settings_modern_motion_off">"Išjungta"</string>
+    <string name="iptv_settings_modern_card_gradient">"Komandų spalvų švytėjimas rungtynių kortelėse"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Kiekviena rungtynių kortelė švyti dviejų komandų spalvomis. Išjunkite, kad kortelės būtų plokščios."</string>
+    <string name="iptv_settings_modern_full_bar">"Viso ekrano informacijos juosta"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Išblukimas: išblunka ant vaizdo. Skydelis: suapvalintas skydelis. Per visą plotį: juosta per visą ekraną."</string>
+    <string name="iptv_settings_modern_bar_fade">"Išblukimas"</string>
+    <string name="iptv_settings_modern_bar_panel">"Skydelis"</string>
+    <string name="iptv_settings_modern_bar_full">"Per visą plotį"</string>
+    <string name="iptv_settings_modern_flags">"Šalių vėliavos prie grupių"</string>
+    <string name="iptv_settings_modern_flags_summary">"Rodyti vėliavą prieš kiekvieną kanalų grupę, kurioje minima šalis."</string>
+    <string name="iptv_settings_modern_interface_summary">"Plokščia anglies pilkumo išvaizda TV gidui ir sporto centrui: neutralūs pilki tonai, apvalesnės kortelės ir jokio spalvoto fono. Jūsų temos spalva vis tiek žymi pasirinktą elementą."</string>
+    <string name="iptv_settings_sports_only">Tik sporto centrui</string>
+    <string name="iptv_settings_sports_only_value">Tik sporto centrui: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Slėpti šiuos kanalus iš Live TV. Sporto centras vis tiek galės juos rasti ir leisti.</string>
 </resources>

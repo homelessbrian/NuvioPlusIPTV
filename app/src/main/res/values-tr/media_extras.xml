@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube ve Music, zoga2o3-ops, samde ve Nuvio One katkıda bulunanlarının özgün TV video ve müzik özelliklerinden uyarlanmıştır. Özgün kodları GPLv3 lisanslıdır. YouTube, Google LLC\'nin ticari markasıdır. Bu uygulama bağımsızdır ve Google tarafından onaylanmamıştır.</string>
+    <string name="media_bitchord_credit">Music kitaplığı, şarkı sözleri, eşleştirme ve oynatma tasarımı, Kushagra Singh ve katkıda bulunanların BitChord\'undan, Nuvio One aracılığıyla uyarlanmıştır (GPLv3). Şarkı sözü kaynakları arasında LRCLIB, Better Lyrics, Bini Lyrics ve YouTube Music bulunur.</string>
+    <string name="media_smarttube_credit">Paylaşılan medya motoru, Yurii Liskov ve katkıda bulunanların SmartTube\'undan, Nuvio One aracılığıyla gelir. MediaServiceCore ve SharedModules MIT lisansını kullanır. Motor; Apache Commons IO, EclipseSource J2V8 ve V8 JavaScript motorunu içerir.</string>
+    <string name="media_sponsorblock_credit">Bölüm verileri, Ajay Ramachandran ve topluluk katkıda bulunanlarının SponsorBlock\'undan (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternatif başlıklar ve küçük resimler, Ajay Ramachandran ve topluluk katkıda bulunanlarının DeArrow\'undan (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music, Schibsted-Grotesk Project Authors\'ın SIL Open Font License 1.1 lisanslı Schibsted Grotesk yazı tipini kullanır.</string>
+</resources>

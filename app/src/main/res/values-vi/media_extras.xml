@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube và Music được chuyển thể từ tính năng video và nhạc TV gốc của zoga2o3-ops, samde và các cộng tác viên Nuvio One. Mã gốc của họ được cấp phép theo GPLv3. YouTube là nhãn hiệu của Google LLC. Ứng dụng này độc lập và không được Google chứng thực.</string>
+    <string name="media_bitchord_credit">Thiết kế thư viện nhạc, lời bài hát, đối chiếu và phát nhạc từ BitChord của Kushagra Singh và các cộng tác viên, chuyển thể qua Nuvio One (GPLv3). Nguồn lời bài hát gồm LRCLIB, Better Lyrics, Bini Lyrics và YouTube Music.</string>
+    <string name="media_smarttube_credit">Bộ máy đa phương tiện dùng chung đến từ SmartTube của Yurii Liskov và các cộng tác viên, qua Nuvio One. MediaServiceCore và SharedModules dùng giấy phép MIT. Bộ máy gồm Apache Commons IO, EclipseSource J2V8 và bộ máy JavaScript V8.</string>
+    <string name="media_sponsorblock_credit">Dữ liệu đoạn từ SponsorBlock của Ajay Ramachandran và các cộng tác viên cộng đồng (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Tiêu đề và hình thu nhỏ thay thế từ DeArrow của Ajay Ramachandran và các cộng tác viên cộng đồng (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music dùng Schibsted Grotesk của các tác giả dự án Schibsted-Grotesk theo Giấy phép phông chữ mở SIL 1.1.</string>
+</resources>

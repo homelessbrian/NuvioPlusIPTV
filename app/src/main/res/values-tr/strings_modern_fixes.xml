@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Hangi grupların görüneceğini seç</string>
     <string name="mui_tools_channels">Kanalları yönet</string>
     <string name="mui_tools_channels_hint">%1$s grubunda hangilerinin görüneceğini seç</string>
+    <string name="mui_disp_artwork">Bilgi paneli görseli</string>
+    <string name="mui_disp_artwork_note">Daha büyük önizleme için kapat</string>
 </resources>

@@ -208,4 +208,7 @@
     <string name="iptv_od_header">"On Demand"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Nie udało się otworzyć folderu pobierania.</string>
+    <string name="iptv_od_err_link">Źródło zwróciło HTTP %1$d. Wybierz źródło ponownie, aby uzyskać nowy link.</string>
+    <string name="iptv_od_err_transfer">Połączenie zostało przerwane. Ponów pobieranie lub wybierz inne źródło.</string>
+    <string name="iptv_od_err_write">Nie udało się zapisać pobranego pliku. Sprawdź wolne miejsce i podłącz ponownie dysk lub folder sieciowy.</string>
 </resources>

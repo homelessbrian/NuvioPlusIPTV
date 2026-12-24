@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">விரிவான வரிசைகள்</string>
     <string name="iptv_settings_detailed_guide_rows_desc">ஊட்டப் பெயர்கள் மற்றும் சேனல் எண்களுக்கு மேலே போட்டிகளைக் காட்டும். நீண்ட தலைப்பை உருட்ட அதை முன்னிலைப்படுத்தவும்.</string>
     <string name="iptv_settings_enter_the_address">"முதலில் முகவரியை உள்ளிடவும்."</string>
+    <string name="iptv_settings_modern_interface">\"நவீன இடைமுகம்\"</string>
+    <string name="iptv_settings_modern_motion">\"அசைவு மற்றும் செயல்திறன்\"</string>
+    <string name="iptv_settings_modern_motion_summary">\"மென்மையானது: கவனப் பெரிதாக்கமும் மங்கலும். இலகுவானது: மங்கல் மட்டும். அணை: அனிமேஷன் இல்லை, மெதுவான TV பெட்டிகளுக்கு மிக இலகுவானது.\"</string>
+    <string name="iptv_settings_modern_motion_smooth">\"மென்மையானது\"</string>
+    <string name="iptv_settings_modern_motion_light">\"இலகுவானது\"</string>
+    <string name="iptv_settings_modern_motion_off">\"அணை\"</string>
+    <string name="iptv_settings_modern_card_gradient">\"விளையாட்டு அட்டைகளில் அணி நிற ஒளி\"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">\"ஒவ்வொரு விளையாட்டு அட்டையும் அதன் இரு அணிகளின் நிறங்களில் ஒளிரும். தட்டையான அட்டைகளுக்கு அணைக்கவும்.\"</string>
+    <string name="iptv_settings_modern_full_bar">\"முழுத்திரை தகவல் பட்டை\"</string>
+    <string name="iptv_settings_modern_full_bar_summary">\"மங்கல்: படத்தின் மேல் மங்கி வந்து மறையும். பலகை: வட்டமான பலகை. முழு அகலம்: திரை முழுவதும் பட்டை.\"</string>
+    <string name="iptv_settings_modern_bar_fade">\"மங்கல்\"</string>
+    <string name="iptv_settings_modern_bar_panel">\"பலகை\"</string>
+    <string name="iptv_settings_modern_bar_full">\"முழு அகலம்\"</string>
+    <string name="iptv_settings_modern_flags">\"குழுக்களில் நாட்டுக் கொடிகள்\"</string>
+    <string name="iptv_settings_modern_flags_summary">\"நாட்டைக் குறிப்பிடும் ஒவ்வொரு சேனல் குழுவிற்கும் முன் கொடியைக் காட்டவும்.\"</string>
+    <string name="iptv_settings_modern_interface_summary">\"TV வழிகாட்டி மற்றும் விளையாட்டு மையத்திற்கான தட்டையான கரி நிறத் தோற்றம்: நடுநிலை சாம்பல் நிறங்கள், வட்டமான அட்டைகள், வண்ணப் பின்னணி இல்லை. உங்கள் தீம் நிறம் தேர்ந்ததைக் குறிக்கும்.\"</string>
+    <string name="iptv_settings_sports_only">விளையாட்டு மையம் மட்டும்</string>
+    <string name="iptv_settings_sports_only_value">விளையாட்டு மையம் மட்டும்: %1$s</string>
+    <string name="iptv_settings_sports_only_help">இந்தச் சேனல்களை Live TV-இலிருந்து மறைக்கவும். விளையாட்டு மையம் அவற்றை இன்னும் கண்டறிந்து இயக்க முடியும்.</string>
 </resources>

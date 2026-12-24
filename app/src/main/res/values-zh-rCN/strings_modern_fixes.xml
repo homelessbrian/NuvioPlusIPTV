@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">选择要显示的分组</string>
     <string name="mui_tools_channels">管理频道</string>
     <string name="mui_tools_channels_hint">选择在“%1$s”中显示的频道</string>
+    <string name="mui_disp_artwork">信息面板美术图</string>
+    <string name="mui_disp_artwork_note">关闭可获得更大的预览</string>
 </resources>

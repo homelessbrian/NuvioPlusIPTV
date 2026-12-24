@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV na nowoczesnym ekranie głównym</string>
+    <string name="home_live_keep">Zostaw odtwarzanie Live TV na ekranie głównym</string>
+    <string name="home_live_keep_hint">Zostaw podgląd przewodnika po prawej, gdy przeglądasz filmy i seriale.</string>
+    <string name="home_live_rows">Kanały podglądu na ekranie głównym</string>
+    <string name="home_live_rows_hint">Naciśnij OK na kanale, aby go podejrzeć. Naciśnij OK ponownie, aby przejść na pełny ekran. Wstecz wraca do przewodnika.</string>
+    <string name="home_live_mute">Wycisz podgląd na ekranie głównym</string>
+    <string name="home_live_mute_hint">Przywróć dźwięk po powrocie do Live TV.</string>
+    <string name="home_live_timeout">Limit czasu podglądu na ekranie głównym</string>
+    <string name="home_live_timeout_hint">Zatrzymaj transmisję na żywo po tym czasie na ekranie głównym.</string>
+    <string name="home_live_never">Nigdy</string>
+    <string name="home_live_error">Kanał niedostępny. Wybierz kanał ponownie, aby spróbować jeszcze raz.</string>
+</resources>

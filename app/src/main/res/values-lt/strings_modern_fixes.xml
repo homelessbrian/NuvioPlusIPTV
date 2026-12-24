@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Pasirinkite, kurios grupės rodomos</string>
     <string name="mui_tools_channels">Tvarkyti kanalus</string>
     <string name="mui_tools_channels_hint">Pasirinkite, kurie rodomi grupėje %1$s</string>
+    <string name="mui_disp_artwork">Informacijos skydelio iliustracija</string>
+    <string name="mui_disp_artwork_note">Išjunkite, kad peržiūra būtų didesnė</string>
 </resources>

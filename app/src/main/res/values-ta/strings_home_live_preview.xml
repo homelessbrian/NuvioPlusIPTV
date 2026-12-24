@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">நவீன முகப்பில் Live TV</string>
+    <string name="home_live_keep">முகப்பில் Live TV-ஐ இயங்க வை</string>
+    <string name="home_live_keep_hint">திரைப்படங்களையும் நிகழ்ச்சிகளையும் உலாவும்போது வழிகாட்டி முன்னோட்டத்தை வலதுபுறம் வைக்கவும்.</string>
+    <string name="home_live_rows">முகப்பில் சேனல்களை முன்னோட்டமிடு</string>
+    <string name="home_live_rows_hint">முன்னோட்டத்திற்குச் சேனலில் OK அழுத்தவும். முழுத்திரைக்கு மீண்டும் OK அழுத்தவும். Back வழிகாட்டிக்குத் திரும்பும்.</string>
+    <string name="home_live_mute">முகப்பு முன்னோட்டத்தை மௌனமாக்கு</string>
+    <string name="home_live_mute_hint">Live TV-க்குத் திரும்பும்போது ஒலியை மீட்டமைக்கவும்.</string>
+    <string name="home_live_timeout">முகப்பு முன்னோட்ட நேர வரம்பு</string>
+    <string name="home_live_timeout_hint">முகப்பில் இந்த நேரத்திற்குப் பிறகு நேரடி ஸ்ட்ரீமை நிறுத்தவும்.</string>
+    <string name="home_live_never">ஒருபோதும் இல்லை</string>
+    <string name="home_live_error">சேனல் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கச் சேனலை மீண்டும் தேர்ந்தெடுக்கவும்.</string>
+</resources>

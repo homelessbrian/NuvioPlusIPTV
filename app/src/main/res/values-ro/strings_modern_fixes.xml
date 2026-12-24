@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Alege ce grupuri se afișează</string>
     <string name="mui_tools_channels">Gestionează canalele</string>
     <string name="mui_tools_channels_hint">Alege care se afișează în %1$s</string>
+    <string name="mui_disp_artwork">Imaginea panoului de informații</string>
+    <string name="mui_disp_artwork_note">Oprește pentru o previzualizare mai mare</string>
 </resources>

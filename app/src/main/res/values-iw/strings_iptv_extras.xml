@@ -1562,4 +1562,5 @@
     <string name="iptv_sports_jump_cards_hint">הבחירה משתנה ללא החלקה</string>
     <string name="iptv_sports_source_filter_all">הכול</string>
     <string name="iptv_sports_source_filter_addons">תוספים</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

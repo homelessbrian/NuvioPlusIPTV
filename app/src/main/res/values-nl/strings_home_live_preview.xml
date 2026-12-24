@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV op Modern Home</string>
+    <string name="home_live_keep">Live TV laten doorspelen op Home</string>
+    <string name="home_live_keep_hint">Houd het gidsvoorbeeld rechts in beeld terwijl je door films en series bladert.</string>
+    <string name="home_live_rows">Zendervoorbeelden op Home</string>
+    <string name="home_live_rows_hint">Druk op OK op een zender voor een voorbeeld. Nogmaals OK voor volledig scherm. Terug keert terug naar de Gids.</string>
+    <string name="home_live_mute">Voorbeeld op Home dempen</string>
+    <string name="home_live_mute_hint">Zet het geluid weer aan als je terugkeert naar Live TV.</string>
+    <string name="home_live_timeout">Time-out van voorbeeld op Home</string>
+    <string name="home_live_timeout_hint">Stop de livestream na deze tijd op Home.</string>
+    <string name="home_live_never">Nooit</string>
+    <string name="home_live_error">Zender niet beschikbaar. Kies de zender opnieuw om het nog eens te proberen.</string>
+</resources>

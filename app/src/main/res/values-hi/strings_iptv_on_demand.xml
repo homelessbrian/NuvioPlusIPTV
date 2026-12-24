@@ -208,4 +208,7 @@
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">डाउनलोड फ़ोल्डर खुल नहीं सका।</string>
+    <string name="iptv_od_err_link">स्रोत ने HTTP %1$d लौटाया। नया लिंक पाने के लिए स्रोत फिर चुनें।</string>
+    <string name="iptv_od_err_transfer">कनेक्शन बाधित हुआ। डाउनलोड फिर कोशिश करें या दूसरा स्रोत चुनें।</string>
+    <string name="iptv_od_err_write">डाउनलोड सहेजा नहीं जा सका। खाली जगह जाँचें और ड्राइव या नेटवर्क फ़ोल्डर फिर जोड़ें।</string>
 </resources>

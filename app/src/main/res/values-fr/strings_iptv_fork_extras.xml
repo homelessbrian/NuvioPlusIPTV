@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Aucune chaîne ou émission trouvée</string>
     <string name="search_no_results_on_demand">Rien trouvé dans On Demand</string>
     <string name="search_no_results_live_on_demand">Aucune chaîne, émission ou On Demand trouvée</string>
+    <string name="livetv_guide_filter_unknown_help">Activez Inclure les langues inconnues dans les filtres de chaînes pour afficher les flux sans étiquette de langue.</string>
 </resources>

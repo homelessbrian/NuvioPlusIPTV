@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">चुनें कि कौन से ग्रुप दिखें</string>
     <string name="mui_tools_channels">चैनल प्रबंधित करें</string>
     <string name="mui_tools_channels_hint">चुनें कि %1$s में कौन से दिखें</string>
+    <string name="mui_disp_artwork">जानकारी पैनल आर्टवर्क</string>
+    <string name="mui_disp_artwork_note">बड़े प्रिव्यू के लिए बंद करें</string>
 </resources>

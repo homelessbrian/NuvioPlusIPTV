@@ -45,4 +45,5 @@
     <string name="search_no_results_live">No se encontraron canales ni programas</string>
     <string name="search_no_results_on_demand">Nada encontrado en A la carta</string>
     <string name="search_no_results_live_on_demand">No se encontraron canales, programas ni A la carta</string>
+    <string name="livetv_guide_filter_unknown_help">Activa Incluir idiomas desconocidos en Filtros de canales para mostrar señales sin etiqueta de idioma.</string>
 </resources>

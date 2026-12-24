@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">Τα NuTube και Music είναι προσαρμογές των αρχικών λειτουργιών βίντεο και μουσικής για TV των zoga2o3-ops, samde και των συνεισφερόντων του Nuvio One. Ο αρχικός τους κώδικας διατίθεται με άδεια GPLv3. Το YouTube είναι εμπορικό σήμα της Google LLC. Αυτή η εφαρμογή είναι ανεξάρτητη και δεν έχει την έγκριση της Google.</string>
+    <string name="media_bitchord_credit">Η βιβλιοθήκη μουσικής, οι στίχοι, η αντιστοίχιση και ο σχεδιασμός αναπαραγωγής προέρχονται από το BitChord του Kushagra Singh και των συνεισφερόντων, προσαρμοσμένα μέσω του Nuvio One (GPLv3). Οι πηγές στίχων περιλαμβάνουν τα LRCLIB, Better Lyrics, Bini Lyrics και YouTube Music.</string>
+    <string name="media_smarttube_credit">Η κοινή μηχανή πολυμέσων προέρχεται από το SmartTube του Yurii Liskov και των συνεισφερόντων, μέσω του Nuvio One. Τα MediaServiceCore και SharedModules χρησιμοποιούν την άδεια MIT. Η μηχανή περιλαμβάνει τα Apache Commons IO, EclipseSource J2V8 και τη μηχανή JavaScript V8.</string>
+    <string name="media_sponsorblock_credit">Δεδομένα τμημάτων από το SponsorBlock του Ajay Ramachandran και συνεισφέροντες της κοινότητας (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Εναλλακτικοί τίτλοι και μικρογραφίες από το DeArrow του Ajay Ramachandran και συνεισφέροντες της κοινότητας (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Το Music χρησιμοποιεί τη γραμματοσειρά Schibsted Grotesk των Schibsted-Grotesk Project Authors με την άδεια SIL Open Font License 1.1.</string>
+</resources>

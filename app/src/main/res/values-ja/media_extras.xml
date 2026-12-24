@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube と音楽は、zoga2o3-ops、samde、Nuvio One の貢献者によるオリジナルのテレビ動画・音楽機能を基にしています。元のコードは GPLv3 でライセンスされています。YouTube は Google LLC の商標です。本アプリは独立したもので、Google の承認を受けたものではありません。</string>
+    <string name="media_bitchord_credit">音楽のライブラリ、歌詞、マッチング、再生のデザインは、Kushagra Singh と貢献者による BitChord を基に、Nuvio One 経由で取り入れています（GPLv3）。歌詞の提供元には LRCLIB、Better Lyrics、Bini Lyrics、YouTube Music が含まれます。</string>
+    <string name="media_smarttube_credit">共通のメディアエンジンは、Yurii Liskov と貢献者による SmartTube を基に、Nuvio One 経由で取り入れています。MediaServiceCore と SharedModules は MIT ライセンスです。エンジンには Apache Commons IO、EclipseSource J2V8、V8 JavaScript エンジンが含まれます。</string>
+    <string name="media_sponsorblock_credit">セグメントデータは Ajay Ramachandran とコミュニティ貢献者による SponsorBlock から提供されています（CC BY-NC-SA 4.0）。</string>
+    <string name="media_dearrow_credit">代替タイトルとサムネイルは Ajay Ramachandran とコミュニティ貢献者による DeArrow から提供されています（CC BY-NC-SA 4.0）。</string>
+    <string name="media_music_font_credit">音楽では、Schibsted-Grotesk Project Authors による Schibsted Grotesk を SIL Open Font License 1.1 の下で使用しています。</string>
+</resources>

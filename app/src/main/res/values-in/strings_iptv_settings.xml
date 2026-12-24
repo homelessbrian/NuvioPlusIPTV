@@ -941,4 +941,23 @@
     <string name="iptv_settings_detailed_guide_rows">Baris terperinci</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Tampilkan pertandingan di atas nama feed dan nomor saluran. Sorot judul panjang untuk menggulirnya.</string>
     <string name="iptv_settings_enter_the_address">"Masukkan alamatnya dulu."</string>
+    <string name="iptv_settings_modern_interface">"Antarmuka Modern"</string>
+    <string name="iptv_settings_modern_motion">"Gerakan dan performa"</string>
+    <string name="iptv_settings_modern_motion_summary">"Halus: zoom fokus dan memudar. Ringan: hanya memudar. Mati: tanpa animasi, paling ringan di TV box lambat."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Halus"</string>
+    <string name="iptv_settings_modern_motion_light">"Ringan"</string>
+    <string name="iptv_settings_modern_motion_off">"Mati"</string>
+    <string name="iptv_settings_modern_card_gradient">"Cahaya warna tim pada kartu pertandingan"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Setiap kartu pertandingan bercahaya dengan warna kedua timnya. Matikan untuk kartu polos."</string>
+    <string name="iptv_settings_modern_full_bar">"Bilah info layar penuh"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Memudar: muncul dan hilang di atas gambar. Panel: panel membulat. Lebar penuh: bilah selebar layar."</string>
+    <string name="iptv_settings_modern_bar_fade">"Memudar"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Lebar penuh"</string>
+    <string name="iptv_settings_modern_flags">"Bendera negara pada grup"</string>
+    <string name="iptv_settings_modern_flags_summary">"Tampilkan bendera sebelum setiap grup saluran yang menyebut negara."</string>
+    <string name="iptv_settings_modern_interface_summary">"Tampilan arang polos untuk panduan TV dan hub Olahraga: abu-abu netral, kartu lebih membulat, dan tanpa latar berwarna. Warna tema Anda tetap menandai yang dipilih."</string>
+    <string name="iptv_settings_sports_only">Hanya Hub Olahraga</string>
+    <string name="iptv_settings_sports_only_value">Hanya Hub Olahraga: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Sembunyikan saluran ini dari Live TV. Hub Olahraga tetap bisa menemukan dan memutarnya.</string>
 </resources>

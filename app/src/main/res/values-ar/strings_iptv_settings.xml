@@ -946,4 +946,23 @@
     <string name="iptv_settings_detailed_guide_rows">صفوف مفصّلة</string>
     <string name="iptv_settings_detailed_guide_rows_desc">اعرض المباريات فوق أسماء البث وأرقام القنوات. حدّد عنوانًا طويلًا لتمريره.</string>
     <string name="iptv_settings_enter_the_address">"أدخل العنوان أولاً."</string>
+    <string name="iptv_settings_modern_interface">"الواجهة الحديثة"</string>
+    <string name="iptv_settings_modern_motion">"الحركة والأداء"</string>
+    <string name="iptv_settings_modern_motion_summary">"سلسة: تكبير التركيز والتلاشي. خفيفة: التلاشي فقط. معطّلة: بلا حركة، الأخف على أجهزة التلفاز الأبطأ."</string>
+    <string name="iptv_settings_modern_motion_smooth">"سلسة"</string>
+    <string name="iptv_settings_modern_motion_light">"خفيفة"</string>
+    <string name="iptv_settings_modern_motion_off">"معطّلة"</string>
+    <string name="iptv_settings_modern_card_gradient">"توهّج بألوان الفريقين على بطاقات المباريات"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"تتوهّج كل بطاقة مباراة بألوان فريقيها. عطّله لبطاقات مسطّحة."</string>
+    <string name="iptv_settings_modern_full_bar">"شريط معلومات بملء الشاشة"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"تلاشٍ: يظهر ويختفي فوق الصورة. لوحة: لوحة مستديرة. عرض كامل: شريط عبر الشاشة كلها."</string>
+    <string name="iptv_settings_modern_bar_fade">"تلاشٍ"</string>
+    <string name="iptv_settings_modern_bar_panel">"لوحة"</string>
+    <string name="iptv_settings_modern_bar_full">"عرض كامل"</string>
+    <string name="iptv_settings_modern_flags">"أعلام الدول على المجموعات"</string>
+    <string name="iptv_settings_modern_flags_summary">"إظهار علم قبل كل مجموعة قنوات تحمل اسم دولة."</string>
+    <string name="iptv_settings_modern_interface_summary">"مظهر فحمي مسطّح لدليل التلفاز ومركز الرياضة: رماديات محايدة وبطاقات أكثر استدارة وبدون خلفية ملوّنة. يبقى لون السمة يميّز العنصر المحدد."</string>
+    <string name="iptv_settings_sports_only">لمركز الرياضة فقط</string>
+    <string name="iptv_settings_sports_only_value">لمركز الرياضة فقط: %1$s</string>
+    <string name="iptv_settings_sports_only_help">إخفاء هذه القنوات من Live TV. يمكن لمركز الرياضة العثور عليها وتشغيلها.</string>
 </resources>

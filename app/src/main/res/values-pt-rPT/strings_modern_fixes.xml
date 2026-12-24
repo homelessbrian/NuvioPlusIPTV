@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Escolha os grupos que aparecem</string>
     <string name="mui_tools_channels">Gerir canais</string>
     <string name="mui_tools_channels_hint">Escolha os que aparecem em %1$s</string>
+    <string name="mui_disp_artwork">Imagem do painel de informações</string>
+    <string name="mui_disp_artwork_note">Desligue para uma pré-visualização maior</string>
 </resources>

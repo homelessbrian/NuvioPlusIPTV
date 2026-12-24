@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Επιλέξτε ποιες ομάδες εμφανίζονται</string>
     <string name="mui_tools_channels">Διαχείριση καναλιών</string>
     <string name="mui_tools_channels_hint">Επιλέξτε ποια εμφανίζονται στην ομάδα %1$s</string>
+    <string name="mui_disp_artwork">Εικόνα πάνελ πληροφοριών</string>
+    <string name="mui_disp_artwork_note">Απενεργοποιήστε για μεγαλύτερη προεπισκόπηση</string>
 </resources>

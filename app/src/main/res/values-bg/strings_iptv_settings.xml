@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">Подробни редове</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Показва срещите над имената на излъчванията и номерата на каналите. Маркирайте дълго заглавие, за да се превърти.</string>
     <string name="iptv_settings_enter_the_address">"Първо въведете адреса."</string>
+    <string name="iptv_settings_modern_interface">"Модерен интерфейс"</string>
+    <string name="iptv_settings_modern_motion">"Движение и производителност"</string>
+    <string name="iptv_settings_modern_motion_summary">"Плавно: увеличение при фокус и затихвания. Леко: само затихвания. Изключено: без анимация, най-леко за по-бавни телевизионни приставки."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Плавно"</string>
+    <string name="iptv_settings_modern_motion_light">"Леко"</string>
+    <string name="iptv_settings_modern_motion_off">"Изключено"</string>
+    <string name="iptv_settings_modern_card_gradient">"Сияние в цветовете на отборите върху картите на мачовете"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Всяка карта на мач свети в цветовете на двата си отбора. Изключете за плоски карти."</string>
+    <string name="iptv_settings_modern_full_bar">"Информационна лента на цял екран"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Затихване: появява се и изчезва върху картината. Панел: заоблен панел. Цяла ширина: лента през целия екран."</string>
+    <string name="iptv_settings_modern_bar_fade">"Затихване"</string>
+    <string name="iptv_settings_modern_bar_panel">"Панел"</string>
+    <string name="iptv_settings_modern_bar_full">"Цяла ширина"</string>
+    <string name="iptv_settings_modern_flags">"Знамена на държави при групите"</string>
+    <string name="iptv_settings_modern_flags_summary">"Показвайте знаме пред всяка група канали, която назовава държава."</string>
+    <string name="iptv_settings_modern_interface_summary">"Плосък въгленов вид за телевизионния програмен водач и спортния център: неутрални сиви тонове, по-заоблени карти и без цветен фон. Цветът на темата ви все още отбелязва избраното."</string>
+    <string name="iptv_settings_sports_only">Само за спортния център</string>
+    <string name="iptv_settings_sports_only_value">Само за спортния център: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Скрийте тези канали от Live TV. Спортният център все още може да ги намира и възпроизвежда.</string>
 </resources>

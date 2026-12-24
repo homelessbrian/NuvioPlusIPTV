@@ -944,4 +944,23 @@
     <string name="iptv_settings_detailed_guide_rows">Подробные строки</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Показывает матчи над названиями трансляций и номерами каналов. Выделите длинное название, чтобы оно прокручивалось.</string>
     <string name="iptv_settings_enter_the_address">"Сначала введите адрес."</string>
+    <string name="iptv_settings_modern_interface">"Современный интерфейс"</string>
+    <string name="iptv_settings_modern_motion">"Анимация и производительность"</string>
+    <string name="iptv_settings_modern_motion_summary">"Плавный: увеличение при фокусе и затухания. Лёгкий: только затухания. Выкл.: без анимации, легче всего для слабых ТВ-приставок."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Плавный"</string>
+    <string name="iptv_settings_modern_motion_light">"Лёгкий"</string>
+    <string name="iptv_settings_modern_motion_off">"Выкл."</string>
+    <string name="iptv_settings_modern_card_gradient">"Свечение карточек матчей в цветах команд"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Каждая карточка матча светится цветами двух его команд. Выключите для плоских карточек."</string>
+    <string name="iptv_settings_modern_full_bar">"Инфопанель во весь экран"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Затухание: появляется и исчезает поверх изображения. Панель: скруглённая панель. Во всю ширину: полоса через весь экран."</string>
+    <string name="iptv_settings_modern_bar_fade">"Затухание"</string>
+    <string name="iptv_settings_modern_bar_panel">"Панель"</string>
+    <string name="iptv_settings_modern_bar_full">"Во всю ширину"</string>
+    <string name="iptv_settings_modern_flags">"Флаги стран у групп"</string>
+    <string name="iptv_settings_modern_flags_summary">"Показывать флаг перед каждой группой каналов, в названии которой есть страна."</string>
+    <string name="iptv_settings_modern_interface_summary">"Плоское тёмно-серое оформление телегида и раздела «Спорт»: нейтральные серые тона, более скруглённые карточки и без цветного фона. Цвет вашей темы по-прежнему отмечает выбранное."</string>
+    <string name="iptv_settings_sports_only">Только в разделе «Спорт»</string>
+    <string name="iptv_settings_sports_only_value">Только в разделе «Спорт»: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Скрыть эти каналы в Live TV. В разделе «Спорт» их по-прежнему можно найти и смотреть.</string>
 </resources>

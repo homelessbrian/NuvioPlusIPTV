@@ -941,4 +941,23 @@
     <string name="iptv_settings_detailed_guide_rows">詳細な行</string>
     <string name="iptv_settings_detailed_guide_rows_desc">フィード名とチャンネル番号の上に対戦カードを表示します。長いタイトルはハイライトするとスクロールします。</string>
     <string name="iptv_settings_enter_the_address">"先にアドレスを入力してください。"</string>
+    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_motion">"動きとパフォーマンス"</string>
+    <string name="iptv_settings_modern_motion_summary">"なめらか：フォーカスのズームとフェード。軽量：フェードのみ。オフ：アニメーションなしで、遅いテレビボックスでも最も軽くなります。"</string>
+    <string name="iptv_settings_modern_motion_smooth">"なめらか"</string>
+    <string name="iptv_settings_modern_motion_light">"軽量"</string>
+    <string name="iptv_settings_modern_motion_off">"オフ"</string>
+    <string name="iptv_settings_modern_card_gradient">"試合カードにチームカラーの光"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"各試合カードが両チームの色で光ります。フラットなカードにするにはオフにしてください。"</string>
+    <string name="iptv_settings_modern_full_bar">"全画面情報バー"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"フェード：映像の上でフェードイン／アウトします。パネル：角の丸いパネル。全幅：画面全体に広がるバー。"</string>
+    <string name="iptv_settings_modern_bar_fade">"フェード"</string>
+    <string name="iptv_settings_modern_bar_panel">"パネル"</string>
+    <string name="iptv_settings_modern_bar_full">"全幅"</string>
+    <string name="iptv_settings_modern_flags">"グループに国旗を表示"</string>
+    <string name="iptv_settings_modern_flags_summary">"国名のある各チャンネルグループの前に国旗を表示します。"</string>
+    <string name="iptv_settings_modern_interface_summary">"番組表と Sports ハブ向けのフラットなチャコール調デザイン：ニュートラルなグレー、丸みのあるカード、色付きの背景なし。テーマカラーは選択中の項目に使われます。"</string>
+    <string name="iptv_settings_sports_only">Sports ハブのみ</string>
+    <string name="iptv_settings_sports_only_value">Sports ハブのみ：%1$s</string>
+    <string name="iptv_settings_sports_only_help">これらのチャンネルを Live TV から隠します。Sports ハブでは引き続き検索して再生できます。</string>
 </resources>

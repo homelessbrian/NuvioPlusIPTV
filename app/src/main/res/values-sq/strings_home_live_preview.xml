@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">TV live në faqen kryesore moderne</string>
+    <string name="home_live_keep">Mbaje TV live duke luajtur në faqen kryesore</string>
+    <string name="home_live_keep_hint">Mbaje parapamjen e udhëzuesit në të djathtë ndërsa shfleton filma dhe seriale.</string>
+    <string name="home_live_rows">Kanalet e parapamjes në faqen kryesore</string>
+    <string name="home_live_rows_hint">Shtyp OK te një kanal për ta parë paraprakisht. Shtyp OK sërish për ekran të plotë. Prapa të kthen te udhëzuesi.</string>
+    <string name="home_live_mute">Hesht parapamjen e faqes kryesore</string>
+    <string name="home_live_mute_hint">Kthe zërin kur kthehesh te TV live.</string>
+    <string name="home_live_timeout">Kufiri kohor i parapamjes së faqes kryesore</string>
+    <string name="home_live_timeout_hint">Ndalo transmetimin live pas kësaj kohe në faqen kryesore.</string>
+    <string name="home_live_never">Kurrë</string>
+    <string name="home_live_error">Kanali nuk është i disponueshëm. Zgjidh kanalin sërish për të provuar përsëri.</string>
+</resources>

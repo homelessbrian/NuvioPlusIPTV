@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">কোন গ্রুপগুলো দেখাবে তা বেছে নিন</string>
     <string name="mui_tools_channels">চ্যানেল পরিচালনা করুন</string>
     <string name="mui_tools_channels_hint">%1$s-এ কোনগুলো দেখাবে তা বেছে নিন</string>
+    <string name="mui_disp_artwork">ইনফো প্যানেলের আর্টওয়ার্ক</string>
+    <string name="mui_disp_artwork_note">বড় প্রিভিউর জন্য বন্ধ করুন</string>
 </resources>

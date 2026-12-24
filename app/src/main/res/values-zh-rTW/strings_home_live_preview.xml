@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Modern 首頁上的 Live TV</string>
+    <string name="home_live_keep">在首頁保持 Live TV 播放</string>
+    <string name="home_live_keep_hint">瀏覽電影與節目時，在右側保留節目表預覽。</string>
+    <string name="home_live_rows">首頁預覽頻道</string>
+    <string name="home_live_rows_hint">在頻道上按 OK 預覽。再按一次 OK 全螢幕。按返回回到節目表。</string>
+    <string name="home_live_mute">將首頁預覽靜音</string>
+    <string name="home_live_mute_hint">回到 Live TV 時恢復聲音。</string>
+    <string name="home_live_timeout">首頁預覽逾時</string>
+    <string name="home_live_timeout_hint">在首頁停留這麼久後，停止直播串流。</string>
+    <string name="home_live_never">永不</string>
+    <string name="home_live_error">頻道無法使用。請再次選取頻道重試。</string>
+</resources>

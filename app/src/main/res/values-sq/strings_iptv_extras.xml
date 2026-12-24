@@ -1561,4 +1561,5 @@
     <string name="iptv_sports_jump_cards_hint">Përzgjedhja ndryshon pa rrëshqitje</string>
     <string name="iptv_sports_source_filter_all">Të gjitha</string>
     <string name="iptv_sports_source_filter_addons">Shtesa</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">TV in diretta nella Home moderna</string>
+    <string name="home_live_keep">Mantieni la TV in diretta in riproduzione nella Home</string>
+    <string name="home_live_keep_hint">Mantieni l\'anteprima della Guida a destra mentre sfogli film e serie.</string>
+    <string name="home_live_rows">Canali in anteprima nella Home</string>
+    <string name="home_live_rows_hint">Premi OK su un canale per vederne l\'anteprima. Premi di nuovo OK per lo schermo intero. Indietro torna alla Guida.</string>
+    <string name="home_live_mute">Silenzia l\'anteprima nella Home</string>
+    <string name="home_live_mute_hint">Ripristina l\'audio quando torni alla TV in diretta.</string>
+    <string name="home_live_timeout">Timeout dell\'anteprima nella Home</string>
+    <string name="home_live_timeout_hint">Interrompi lo stream in diretta dopo questo tempo nella Home.</string>
+    <string name="home_live_never">Mai</string>
+    <string name="home_live_error">Canale non disponibile. Seleziona di nuovo il canale per riprovare.</string>
+</resources>

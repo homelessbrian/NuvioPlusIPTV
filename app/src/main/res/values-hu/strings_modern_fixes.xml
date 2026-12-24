@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Válaszd ki, mely csoportok jelenjenek meg</string>
     <string name="mui_tools_channels">Csatornák kezelése</string>
     <string name="mui_tools_channels_hint">Válaszd ki, melyek jelenjenek meg itt: %1$s</string>
+    <string name="mui_disp_artwork">Információs panel képe</string>
+    <string name="mui_disp_artwork_note">Kapcsold ki a nagyobb előnézethez</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube 與 Music 改編自 zoga2o3-ops、samde 與 Nuvio One 貢獻者的原版電視影片與音樂功能。其原始程式碼採用 GPLv3 授權。YouTube 為 Google LLC 的商標。本應用程式為獨立產品，未獲 Google 背書。</string>
+    <string name="media_bitchord_credit">Music 的音樂庫、歌詞、配對與播放設計來自 Kushagra Singh 與貢獻者的 BitChord，經 Nuvio One 改編（GPLv3）。歌詞來源包括 LRCLIB、Better Lyrics、Bini Lyrics 與 YouTube Music。</string>
+    <string name="media_smarttube_credit">共用媒體引擎來自 Yurii Liskov 與貢獻者的 SmartTube，經 Nuvio One 引入。MediaServiceCore 與 SharedModules 採用 MIT 授權。引擎包含 Apache Commons IO、EclipseSource J2V8 與 V8 JavaScript 引擎。</string>
+    <string name="media_sponsorblock_credit">片段資料來自 Ajay Ramachandran 與社群貢獻者的 SponsorBlock（CC BY-NC-SA 4.0）。</string>
+    <string name="media_dearrow_credit">替代標題與縮圖來自 Ajay Ramachandran 與社群貢獻者的 DeArrow（CC BY-NC-SA 4.0）。</string>
+    <string name="media_music_font_credit">Music 使用 Schibsted-Grotesk Project Authors 的 Schibsted Grotesk 字型，採用 SIL Open Font License 1.1。</string>
+</resources>

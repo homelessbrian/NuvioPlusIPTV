@@ -940,4 +940,23 @@
     <string name="iptv_settings_detailed_guide_rows">Rânduri detaliate</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Afișează meciurile deasupra numelor fluxurilor și numerelor canalelor. Evidențiază un titlu lung pentru a-l derula.</string>
     <string name="iptv_settings_enter_the_address">"Introduceți mai întâi adresa."</string>
+    <string name="iptv_settings_modern_interface">"Interfață modernă"</string>
+    <string name="iptv_settings_modern_motion">"Mișcare și performanță"</string>
+    <string name="iptv_settings_modern_motion_summary">"Fluid: zoom la focalizare și estompări. Ușor: doar estompări. Oprit: fără animație, cel mai ușor pentru boxurile TV mai lente."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Fluid"</string>
+    <string name="iptv_settings_modern_motion_light">"Ușor"</string>
+    <string name="iptv_settings_modern_motion_off">"Oprit"</string>
+    <string name="iptv_settings_modern_card_gradient">"Strălucire în culorile echipei pe cardurile de meci"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Fiecare card de meci strălucește în culorile celor două echipe. Oprește pentru carduri plate."</string>
+    <string name="iptv_settings_modern_full_bar">"Bara de informații pe tot ecranul"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Estompare: apare și dispare treptat peste imagine. Panou: un panou rotunjit. Lățime completă: o bară pe tot ecranul."</string>
+    <string name="iptv_settings_modern_bar_fade">"Estompare"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panou"</string>
+    <string name="iptv_settings_modern_bar_full">"Lățime completă"</string>
+    <string name="iptv_settings_modern_flags">"Steaguri de țară pe grupuri"</string>
+    <string name="iptv_settings_modern_flags_summary">"Afișează un steag înaintea fiecărui grup de canale care numește o țară."</string>
+    <string name="iptv_settings_modern_interface_summary">"Un aspect plat, gri-antracit, pentru ghidul TV și hubul Sports: griuri neutre, carduri mai rotunjite și fără fundal colorat. Culoarea temei tale marchează în continuare ce este selectat."</string>
+    <string name="iptv_settings_sports_only">Doar Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">Doar Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ascunde aceste canale din Live TV. Sports Hub le poate găsi și reda în continuare.</string>
 </resources>

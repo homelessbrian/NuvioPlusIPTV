@@ -941,4 +941,23 @@
     <string name="iptv_settings_detailed_guide_rows">Hàng chi tiết</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Hiện các trận đấu phía trên tên luồng và số kênh. Chọn một tiêu đề dài để cuộn.</string>
     <string name="iptv_settings_enter_the_address">"Hãy nhập địa chỉ trước."</string>
+    <string name="iptv_settings_modern_interface">"Giao diện Hiện đại"</string>
+    <string name="iptv_settings_modern_motion">"Chuyển động và hiệu năng"</string>
+    <string name="iptv_settings_modern_motion_summary">"Mượt: phóng to khi chọn và mờ dần. Nhẹ: chỉ mờ dần. Tắt: không hoạt ảnh, nhẹ nhất trên hộp TV chậm."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Mượt"</string>
+    <string name="iptv_settings_modern_motion_light">"Nhẹ"</string>
+    <string name="iptv_settings_modern_motion_off">"Tắt"</string>
+    <string name="iptv_settings_modern_card_gradient">"Ánh màu đội trên thẻ trận đấu"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Mỗi thẻ trận đấu phát sáng theo màu của hai đội. Tắt để thẻ phẳng."</string>
+    <string name="iptv_settings_modern_full_bar">"Thanh thông tin toàn màn hình"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Mờ dần: hiện và ẩn dần trên hình. Bảng: một bảng bo góc. Toàn chiều rộng: thanh ngang khắp màn hình."</string>
+    <string name="iptv_settings_modern_bar_fade">"Mờ dần"</string>
+    <string name="iptv_settings_modern_bar_panel">"Bảng"</string>
+    <string name="iptv_settings_modern_bar_full">"Toàn chiều rộng"</string>
+    <string name="iptv_settings_modern_flags">"Cờ quốc gia trên danh mục"</string>
+    <string name="iptv_settings_modern_flags_summary">"Hiện cờ trước mỗi danh mục kênh có tên quốc gia."</string>
+    <string name="iptv_settings_modern_interface_summary">"Diện mạo than chì phẳng cho lịch TV và trung tâm Thể thao: xám trung tính, thẻ bo tròn hơn và không nền màu. Màu chủ đề của bạn vẫn đánh dấu mục đã chọn."</string>
+    <string name="iptv_settings_sports_only">Chỉ Trung tâm Thể thao</string>
+    <string name="iptv_settings_sports_only_value">Chỉ Trung tâm Thể thao: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ẩn các kênh này khỏi Live TV. Trung tâm Thể thao vẫn có thể tìm và phát chúng.</string>
 </resources>

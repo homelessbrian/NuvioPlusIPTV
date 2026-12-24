@@ -1561,4 +1561,5 @@
     <string name="iptv_sports_jump_cards_hint">Die Auswahl wechselt ohne Gleitanimation</string>
     <string name="iptv_sports_source_filter_all">Alle</string>
     <string name="iptv_sports_source_filter_addons">Add-ons</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

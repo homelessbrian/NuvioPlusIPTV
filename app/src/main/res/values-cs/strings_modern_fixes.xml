@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Vyberte, které skupiny se zobrazí</string>
     <string name="mui_tools_channels">Spravovat kanály</string>
     <string name="mui_tools_channels_hint">Vyberte, které se zobrazí ve skupině %1$s</string>
+    <string name="mui_disp_artwork">Obrázek v informačním panelu</string>
+    <string name="mui_disp_artwork_note">Vypněte pro větší náhled</string>
 </resources>

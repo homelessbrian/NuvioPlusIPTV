@@ -4,4 +4,5 @@
     <string name="iptv_sports_jump_cards">Saltar entre tarjetas</string>
     <string name="iptv_sports_jump_cards_hint">El foco cambia sin deslizamiento</string>
     <string name="iptv_sports_source_filter_addons">Addons</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

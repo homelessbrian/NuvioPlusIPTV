@@ -70,3 +70,4 @@ uses the box instead and leaves this file alone.
 - The Live TV play bar's Pause button can be switched off (More › Play bar layout › Play or pause). It still shows when the channel is paused or behind live.
 - Settings › Downloads has a switch to hide the Download button on movie pages.
 - New Black Screen While Changing Channels switch, in Live TV › Playback under Reverse Channel Up / Down (off by default).
+- Sharing, webhooks, Home live preview and the newest Live TV settings are now translated into every language.

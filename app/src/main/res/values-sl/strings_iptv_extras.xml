@@ -1561,4 +1561,5 @@
     <string name="iptv_sports_jump_cards_hint">Izbira se spremeni brez drsenja</string>
     <string name="iptv_sports_source_filter_all">Vse</string>
     <string name="iptv_sports_source_filter_addons">Dodatki</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

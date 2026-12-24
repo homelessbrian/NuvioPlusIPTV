@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Zgjidh cilat grupe shfaqen</string>
     <string name="mui_tools_channels">Menaxho kanalet</string>
     <string name="mui_tools_channels_hint">Zgjidh cilat shfaqen te %1$s</string>
+    <string name="mui_disp_artwork">Ilustrimi i panelit të informacionit</string>
+    <string name="mui_disp_artwork_note">Fike për një parapamje më të madhe</string>
 </resources>

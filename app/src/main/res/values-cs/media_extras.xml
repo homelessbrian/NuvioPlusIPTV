@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube a Hudba jsou upraveny z původních TV funkcí videa a hudby od zoga2o3-ops, samde a přispěvatelů Nuvio One. Jejich původní kód je licencován pod GPLv3. YouTube je ochranná známka společnosti Google LLC. Tato aplikace je nezávislá a není schválena společností Google.</string>
+    <string name="media_bitchord_credit">Návrh hudební knihovny, textů, párování a přehrávání pochází z BitChord od Kushagra Singha a přispěvatelů, upraveno přes Nuvio One (GPLv3). Zdroje textů zahrnují LRCLIB, Better Lyrics, Bini Lyrics a YouTube Music.</string>
+    <string name="media_smarttube_credit">Sdílený mediální engine pochází ze SmartTube od Yurii Liskova a přispěvatelů, přes Nuvio One. MediaServiceCore a SharedModules používají licenci MIT. Engine zahrnuje Apache Commons IO, EclipseSource J2V8 a JavaScriptový engine V8.</string>
+    <string name="media_sponsorblock_credit">Data o segmentech od SponsorBlock od Ajay Ramachandrana a přispěvatelů z komunity (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternativní názvy a miniatury od DeArrow od Ajay Ramachandrana a přispěvatelů z komunity (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Hudba používá Schibsted Grotesk od autorů projektu Schibsted-Grotesk pod licencí SIL Open Font License 1.1.</string>
+</resources>

@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Geen zenders of programma\'s gevonden</string>
     <string name="search_no_results_on_demand">Niets gevonden in On Demand</string>
     <string name="search_no_results_live_on_demand">Geen zenders, programma\'s of On Demand gevonden</string>
+    <string name="livetv_guide_filter_unknown_help">Zet Onbekende talen meenemen aan in Zenderfilters om feeds zonder taallabel te tonen.</string>
 </resources>

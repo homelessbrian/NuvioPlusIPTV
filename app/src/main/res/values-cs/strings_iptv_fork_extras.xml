@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Žádné kanály ani pořady nenalezeny</string>
     <string name="search_no_results_on_demand">V On Demand nic nenalezeno</string>
     <string name="search_no_results_live_on_demand">Žádné kanály, pořady ani On Demand nenalezeny</string>
+    <string name="livetv_guide_filter_unknown_help">Zapněte Zahrnout neznámé jazyky ve Filtrech kanálů, aby se zobrazily streamy bez označení jazyka.</string>
 </resources>

@@ -208,4 +208,7 @@
     <string name="iptv_od_header">"À la demande"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Impossible d\'ouvrir le dossier de téléchargement.</string>
+    <string name="iptv_od_err_link">La source a renvoyé HTTP %1$d. Choisissez de nouveau la source pour obtenir un nouveau lien.</string>
+    <string name="iptv_od_err_transfer">La connexion a été interrompue. Réessayez le téléchargement ou choisissez une autre source.</string>
+    <string name="iptv_od_err_write">Impossible d’enregistrer le téléchargement. Vérifiez l’espace libre et reconnectez le disque ou le dossier réseau.</string>
 </resources>

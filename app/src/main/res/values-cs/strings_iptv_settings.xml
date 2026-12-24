@@ -944,4 +944,23 @@
     <string name="iptv_settings_detailed_guide_rows">Podrobné řádky</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Zobrazí zápasy nad názvy přenosů a čísly kanálů. Dlouhý název se po zvýraznění posouvá.</string>
     <string name="iptv_settings_enter_the_address">"Nejprve zadejte adresu."</string>
+    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_motion">"Pohyb a výkon"</string>
+    <string name="iptv_settings_modern_motion_summary">"Plynulé: přiblížení při zaměření a prolínání. Lehké: jen prolínání. Vypnuto: žádná animace, nejlehčí pro pomalejší TV boxy."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Plynulé"</string>
+    <string name="iptv_settings_modern_motion_light">"Lehké"</string>
+    <string name="iptv_settings_modern_motion_off">"Vypnuto"</string>
+    <string name="iptv_settings_modern_card_gradient">"Záře v barvách týmů na kartách zápasů"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Každá karta zápasu září v barvách obou týmů. Vypněte pro ploché karty."</string>
+    <string name="iptv_settings_modern_full_bar">"Informační lišta přes celou obrazovku"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Prolínání: objeví se a zmizí nad obrazem. Panel: zaoblený panel. Celá šířka: lišta přes celou obrazovku."</string>
+    <string name="iptv_settings_modern_bar_fade">"Prolínání"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Celá šířka"</string>
+    <string name="iptv_settings_modern_flags">"Vlajky zemí u skupin"</string>
+    <string name="iptv_settings_modern_flags_summary">"Zobrazit vlajku před každou skupinou kanálů, která uvádí zemi."</string>
+    <string name="iptv_settings_modern_interface_summary">"Plochý vzhled v barvě dřevěného uhlí pro TV průvodce a Sports hub: neutrální šedé, zaoblenější karty a žádné barevné pozadí. Barva vašeho motivu stále označuje výběr."</string>
+    <string name="iptv_settings_sports_only">Jen Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">Jen Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skrýt tyto kanály v Live TV. Sports Hub je stále najde a přehraje.</string>
 </resources>

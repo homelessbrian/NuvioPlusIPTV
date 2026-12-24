@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Pilih grup yang ditampilkan</string>
     <string name="mui_tools_channels">Kelola saluran</string>
     <string name="mui_tools_channels_hint">Pilih yang ditampilkan di %1$s</string>
+    <string name="mui_disp_artwork">Karya seni panel info</string>
+    <string name="mui_disp_artwork_note">Matikan untuk pratinjau lebih besar</string>
 </resources>

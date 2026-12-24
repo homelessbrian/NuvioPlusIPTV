@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Modern Ana Sayfa\'da Canlı TV</string>
+    <string name="home_live_keep">Canlı TV\'yi Ana Sayfa\'da oynatmaya devam et</string>
+    <string name="home_live_keep_hint">Film ve dizilere göz atarken Rehber önizlemesini sağda tut.</string>
+    <string name="home_live_rows">Ana Sayfa\'da kanalları önizle</string>
+    <string name="home_live_rows_hint">Önizlemek için bir kanalda OK\'e bas. Tam ekran için tekrar OK\'e bas. Geri, Rehber\'e döndürür.</string>
+    <string name="home_live_mute">Ana Sayfa önizlemesinin sesini kapat</string>
+    <string name="home_live_mute_hint">Canlı TV\'ye döndüğünde sesi geri getir.</string>
+    <string name="home_live_timeout">Ana Sayfa önizleme zaman aşımı</string>
+    <string name="home_live_timeout_hint">Ana Sayfa\'da bu süre geçince canlı yayını durdur.</string>
+    <string name="home_live_never">Asla</string>
+    <string name="home_live_error">Kanal kullanılamıyor. Yeniden denemek için kanalı tekrar seç.</string>
+</resources>

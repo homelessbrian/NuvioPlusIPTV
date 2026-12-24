@@ -943,4 +943,23 @@
     <string name="iptv_settings_detailed_guide_rows">שורות מפורטות</string>
     <string name="iptv_settings_detailed_guide_rows_desc">הצגת המשחקים מעל שמות השידור ומספרי הערוצים. סמנו כותרת ארוכה כדי לגלול אותה.</string>
     <string name="iptv_settings_enter_the_address">"יש להזין קודם את הכתובת."</string>
+    <string name="iptv_settings_modern_interface">"הממשק המודרני"</string>
+    <string name="iptv_settings_modern_motion">"תנועה וביצועים"</string>
+    <string name="iptv_settings_modern_motion_summary">"חלק: התקרבות במוקד ודעיכות. קל: דעיכות בלבד. כבוי: בלי אנימציה, הכי קל על קופסאות טלוויזיה איטיות יותר."</string>
+    <string name="iptv_settings_modern_motion_smooth">"חלק"</string>
+    <string name="iptv_settings_modern_motion_light">"קל"</string>
+    <string name="iptv_settings_modern_motion_off">"כבוי"</string>
+    <string name="iptv_settings_modern_card_gradient">"זוהר בצבעי הקבוצות על כרטיסי משחק"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"כל כרטיס משחק זוהר בצבעי שתי הקבוצות שלו. כבו לכרטיסים שטוחים."</string>
+    <string name="iptv_settings_modern_full_bar">"סרגל מידע במסך מלא"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"דעיכה: נכנס ויוצא בדעיכה מעל התמונה. לוח: לוח מעוגל. רוחב מלא: סרגל לרוחב כל המסך."</string>
+    <string name="iptv_settings_modern_bar_fade">"דעיכה"</string>
+    <string name="iptv_settings_modern_bar_panel">"לוח"</string>
+    <string name="iptv_settings_modern_bar_full">"רוחב מלא"</string>
+    <string name="iptv_settings_modern_flags">"דגלי מדינות על קבוצות"</string>
+    <string name="iptv_settings_modern_flags_summary">"הצגת דגל לפני כל קבוצת ערוצים ששמה מציין מדינה."</string>
+    <string name="iptv_settings_modern_interface_summary">"מראה פחם שטוח למדריך הטלוויזיה ולמרכז הספורט: אפורים ניטרליים, כרטיסים מעוגלים יותר ובלי רקע צבעוני. צבע הערכה שלכם עדיין מסמן את הנבחר."</string>
+    <string name="iptv_settings_sports_only">מרכז הספורט בלבד</string>
+    <string name="iptv_settings_sports_only_value">מרכז הספורט בלבד: %1$s</string>
+    <string name="iptv_settings_sports_only_help">הסתרת הערוצים האלה מ-Live TV. מרכז הספורט עדיין יכול למצוא ולנגן אותם.</string>
 </resources>

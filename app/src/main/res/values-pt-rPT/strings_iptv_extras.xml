@@ -1562,4 +1562,5 @@
     <string name="iptv_sports_jump_cards_hint">A seleção muda sem animação de deslize</string>
     <string name="iptv_sports_source_filter_all">Todos</string>
     <string name="iptv_sports_source_filter_addons">Extensões</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

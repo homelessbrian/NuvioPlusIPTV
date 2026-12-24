@@ -942,4 +942,23 @@
     <string name="iptv_settings_detailed_guide_rows">Ayrıntılı satırlar</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Maçları yayın adlarının ve kanal numaralarının üstünde gösterir. Uzun bir başlığı kaydırmak için vurgulayın.</string>
     <string name="iptv_settings_enter_the_address">"Önce adresi girin."</string>
+    <string name="iptv_settings_modern_interface">"Modern Arayüz"</string>
+    <string name="iptv_settings_modern_motion">"Animasyon ve performans"</string>
+    <string name="iptv_settings_modern_motion_summary">"Akıcı: odak yakınlaştırması ve solmalar. Hafif: yalnızca solmalar. Kapalı: animasyon yok, yavaş TV kutularında en hafif."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Akıcı"</string>
+    <string name="iptv_settings_modern_motion_light">"Hafif"</string>
+    <string name="iptv_settings_modern_motion_off">"Kapalı"</string>
+    <string name="iptv_settings_modern_card_gradient">"Maç kartlarında takım rengi parlaması"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Her maç kartı iki takımının renklerinde parlar. Düz kartlar için kapat."</string>
+    <string name="iptv_settings_modern_full_bar">"Tam ekran bilgi çubuğu"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Solma: görüntünün üzerinde belirip kaybolur. Panel: yuvarlak bir panel. Tam genişlik: tüm ekran boyunca bir çubuk."</string>
+    <string name="iptv_settings_modern_bar_fade">"Solma"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Tam genişlik"</string>
+    <string name="iptv_settings_modern_flags">"Gruplarda ülke bayrakları"</string>
+    <string name="iptv_settings_modern_flags_summary">"Ülke adı taşıyan her kanal grubunun önünde bir bayrak göster."</string>
+    <string name="iptv_settings_modern_interface_summary">"TV rehberi ve Spor merkezi için düz antrasit görünüm: nötr griler, daha yuvarlak kartlar ve renkli arka plan yok. Tema rengin seçili olanı yine işaretler."</string>
+    <string name="iptv_settings_sports_only">Yalnızca Spor Merkezi</string>
+    <string name="iptv_settings_sports_only_value">Yalnızca Spor Merkezi: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Bu kanalları Canlı TV\'den gizle. Spor Merkezi onları yine bulup oynatabilir.</string>
 </resources>

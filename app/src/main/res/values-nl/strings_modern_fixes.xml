@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Kies welke groepen worden getoond</string>
     <string name="mui_tools_channels">Zenders beheren</string>
     <string name="mui_tools_channels_hint">Kies welke in %1$s worden getoond</string>
+    <string name="mui_disp_artwork">Afbeelding op het infopaneel</string>
+    <string name="mui_disp_artwork_note">Zet uit voor een groter voorbeeld</string>
 </resources>

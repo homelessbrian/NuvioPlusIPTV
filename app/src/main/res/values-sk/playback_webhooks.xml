@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Webhooky prehrávania</string>
+    <string name="webhook_summary">Odosielať udalosti prehrávania do Home Assistant alebo inej automatizačnej služby.</string>
+    <string name="webhook_local">Len na tomto TV. Platí pre všetky profily. Použite dôveryhodný koncový bod.</string>
+    <string name="webhook_enable">Odosielať udalosti prehrávania</string>
+    <string name="webhook_privacy">Zdieľa názvy, časy prehrávania a vybrané podrobnosti o kapitolách. Vymazaním URL sa odpojíte.</string>
+    <string name="webhook_url">URL webhooku</string>
+    <string name="webhook_prompt">Zadajte svoju súkromnú URL webhooku</string>
+    <string name="webhook_configured">Uložené na tomto TV. Vyberte na nahradenie alebo vymazanie.</string>
+    <string name="webhook_invalid">Použite HTTPS alebo miestnu HTTP adresu, napr. http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Filmy</string>
+    <string name="webhook_episodes">TV epizódy</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">Zahŕňa názov kanála. Náhľady sprievodcu a Multiview sú vylúčené.</string>
+    <string name="webhook_chapters">Zmeny kapitol</string>
+    <string name="webhook_credits">Začiatok titulkov</string>
+    <string name="webhook_credits_detail">Vyžaduje rozpoznanú značku titulkov. Samotný čas prehrávania sa nikdy nepoužíva.</string>
+    <string name="webhook_continuous">Nechať epizódy spolu</string>
+    <string name="webhook_continuous_detail">Počas automatického prehrávania odoslať zmenu epizódy namiesto zastavenia a spustenia.</string>
+    <string name="webhook_test">Otestovať webhook</string>
+    <string name="webhook_test_detail">Odoslať testovaciu udalosť bez podrobností o sledovaní, aj keď sú udalosti prehrávania vypnuté.</string>
+    <string name="webhook_sending">Odosiela sa test…</string>
+    <string name="webhook_sent">Test doručený</string>
+    <string name="webhook_failed">Test zlyhal. Skontrolujte URL, sieť a prístup VPN k miestnym zariadeniam.</string>
+</resources>

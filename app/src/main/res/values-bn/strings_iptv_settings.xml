@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">বিস্তারিত সারি</string>
     <string name="iptv_settings_detailed_guide_rows_desc">ফিডের নাম ও চ্যানেল নম্বরের উপরে ম্যাচ দেখান। লম্বা শিরোনাম স্ক্রল করতে সেটি হাইলাইট করুন।</string>
     <string name="iptv_settings_enter_the_address">"আগে ঠিকানাটি লিখুন।"</string>
+    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_motion">"গতি ও পারফরম্যান্স"</string>
+    <string name="iptv_settings_modern_motion_summary">"মসৃণ: ফোকাস জুম ও ফেড। হালকা: শুধু ফেড। বন্ধ: অ্যানিমেশন নেই, ধীর টিভি বক্সে সবচেয়ে হালকা।"</string>
+    <string name="iptv_settings_modern_motion_smooth">"মসৃণ"</string>
+    <string name="iptv_settings_modern_motion_light">"হালকা"</string>
+    <string name="iptv_settings_modern_motion_off">"বন্ধ"</string>
+    <string name="iptv_settings_modern_card_gradient">"খেলার কার্ডে দলের রঙের আভা"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"প্রতিটি খেলার কার্ড তার দুই দলের রঙে জ্বলে। সমতল কার্ডের জন্য বন্ধ করুন।"</string>
+    <string name="iptv_settings_modern_full_bar">"পূর্ণ স্ক্রিনের তথ্য বার"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"ফেড: ছবির ওপর ফেড হয়ে আসে ও যায়। প্যানেল: গোলাকার প্যানেল। পূর্ণ প্রস্থ: পুরো স্ক্রিন জুড়ে বার।"</string>
+    <string name="iptv_settings_modern_bar_fade">"ফেড"</string>
+    <string name="iptv_settings_modern_bar_panel">"প্যানেল"</string>
+    <string name="iptv_settings_modern_bar_full">"পূর্ণ প্রস্থ"</string>
+    <string name="iptv_settings_modern_flags">"গ্রুপে দেশের পতাকা"</string>
+    <string name="iptv_settings_modern_flags_summary">"যে চ্যানেল গ্রুপে দেশের নাম আছে, তার আগে একটি পতাকা দেখান।"</string>
+    <string name="iptv_settings_modern_interface_summary">"টিভি গাইড ও স্পোর্টস হাবের জন্য সমতল কাঠকয়লা রঙের লুক: নিরপেক্ষ ধূসর, বেশি গোলাকার কার্ড ও রঙিন পেছনের অংশ নেই। আপনার থিমের রঙই বেছে নেওয়া জিনিস চিহ্নিত করে।"</string>
+    <string name="iptv_settings_sports_only">শুধু স্পোর্টস হাব</string>
+    <string name="iptv_settings_sports_only_value">শুধু স্পোর্টস হাব: %1$s</string>
+    <string name="iptv_settings_sports_only_help">এই চ্যানেলগুলো Live TV থেকে লুকান। স্পোর্টস হাব তবু সেগুলো খুঁজে চালাতে পারবে।</string>
 </resources>

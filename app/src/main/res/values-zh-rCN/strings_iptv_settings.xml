@@ -941,4 +941,23 @@
     <string name="iptv_settings_detailed_guide_rows">详细行</string>
     <string name="iptv_settings_detailed_guide_rows_desc">在源名称和频道号上方显示对阵。高亮长标题即可滚动显示。</string>
     <string name="iptv_settings_enter_the_address">"请先输入地址。"</string>
+    <string name="iptv_settings_modern_interface">"现代界面"</string>
+    <string name="iptv_settings_modern_motion">"动效与性能"</string>
+    <string name="iptv_settings_modern_motion_summary">"流畅：焦点缩放和淡入淡出。轻量：仅淡入淡出。关闭：无动画，在较慢的电视盒子上最轻量。"</string>
+    <string name="iptv_settings_modern_motion_smooth">"流畅"</string>
+    <string name="iptv_settings_modern_motion_light">"轻量"</string>
+    <string name="iptv_settings_modern_motion_off">"关闭"</string>
+    <string name="iptv_settings_modern_card_gradient">"比赛卡片上的球队颜色光晕"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"每张比赛卡片都会以两支球队的颜色发光。关闭后为纯色卡片。"</string>
+    <string name="iptv_settings_modern_full_bar">"全屏信息栏"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"淡入淡出：在画面上淡入淡出。面板：圆角面板。全宽：横贯整个屏幕的横条。"</string>
+    <string name="iptv_settings_modern_bar_fade">"淡入淡出"</string>
+    <string name="iptv_settings_modern_bar_panel">"面板"</string>
+    <string name="iptv_settings_modern_bar_full">"全宽"</string>
+    <string name="iptv_settings_modern_flags">"分组上的国家/地区旗帜"</string>
+    <string name="iptv_settings_modern_flags_summary">"在每个以国家/地区命名的频道分组前显示旗帜。"</string>
+    <string name="iptv_settings_modern_interface_summary">"电视节目指南和体育中心的扁平炭灰外观：中性灰色、更圆润的卡片、无彩色背景。你的主题色仍会标记选中项。"</string>
+    <string name="iptv_settings_sports_only">仅体育中心</string>
+    <string name="iptv_settings_sports_only_value">仅体育中心：%1$s</string>
+    <string name="iptv_settings_sports_only_help">从 Live TV 中隐藏这些频道。体育中心仍可找到并播放它们。</string>
 </resources>

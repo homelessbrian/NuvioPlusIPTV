@@ -1560,4 +1560,5 @@
     <string name="iptv_sports_jump_cards_hint">Vùng chọn đổi ngay mà không trượt</string>
     <string name="iptv_sports_source_filter_all">Tất cả</string>
     <string name="iptv_sports_source_filter_addons">Tiện ích</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

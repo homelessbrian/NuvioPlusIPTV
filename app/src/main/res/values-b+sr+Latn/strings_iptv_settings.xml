@@ -940,4 +940,23 @@
     <string name="iptv_settings_detailed_guide_rows">Detaljni redovi</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Prikaži mečeve iznad naziva prenosa i brojeva kanala. Označite dug naslov da se pomera.</string>
     <string name="iptv_settings_enter_the_address">"Prvo unesite adresu."</string>
+    <string name="iptv_settings_modern_interface">"Moderni interfejs"</string>
+    <string name="iptv_settings_modern_motion">"Kretanje i performanse"</string>
+    <string name="iptv_settings_modern_motion_summary">"Glatko: zumiranje fokusa i pretapanja. Lagano: samo pretapanja. Isključeno: bez animacije, najlakše za sporije TV uređaje."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Glatko"</string>
+    <string name="iptv_settings_modern_motion_light">"Lagano"</string>
+    <string name="iptv_settings_modern_motion_off">"Isključeno"</string>
+    <string name="iptv_settings_modern_card_gradient">"Sjaj boja timova na karticama utakmica"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Svaka kartica utakmice sija u bojama svoja dva tima. Isključite za ravne kartice."</string>
+    <string name="iptv_settings_modern_full_bar">"Info traka preko celog ekrana"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Pretapanje: pojavljuje se i nestaje preko slike. Panel: zaobljen panel. Puna širina: traka preko celog ekrana."</string>
+    <string name="iptv_settings_modern_bar_fade">"Pretapanje"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Puna širina"</string>
+    <string name="iptv_settings_modern_flags">"Zastave zemalja na grupama"</string>
+    <string name="iptv_settings_modern_flags_summary">"Prikaži zastavu ispred svake grupe kanala koja imenuje zemlju."</string>
+    <string name="iptv_settings_modern_interface_summary">"Ravan izgled u boji uglja za TV vodič i Sport: neutralne sive, zaobljenije kartice i bez pozadine u boji. Boja vaše teme i dalje označava šta je izabrano."</string>
+    <string name="iptv_settings_sports_only">Samo Sport</string>
+    <string name="iptv_settings_sports_only_value">Samo Sport: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Sakrijte ove kanale iz Live TV-a. Sport ih i dalje može pronaći i puštati.</string>
 </resources>

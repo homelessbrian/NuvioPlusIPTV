@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Tidak ada channel atau acara yang ditemukan</string>
     <string name="search_no_results_on_demand">Tidak ada yang ditemukan di On Demand</string>
     <string name="search_no_results_live_on_demand">Tidak ada channel, acara, atau On Demand yang ditemukan</string>
+    <string name="livetv_guide_filter_unknown_help">Aktifkan Sertakan bahasa tidak dikenal di Filter saluran untuk menampilkan siaran tanpa label bahasa.</string>
 </resources>

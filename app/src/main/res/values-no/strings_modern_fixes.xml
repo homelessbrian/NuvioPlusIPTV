@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">Velg hvilke grupper som vises</string>
     <string name="mui_tools_channels">Administrer kanaler</string>
     <string name="mui_tools_channels_hint">Velg hvilke som vises i %1$s</string>
+    <string name="mui_disp_artwork">Bilde i infopanelet</string>
+    <string name="mui_disp_artwork_note">Slå av for større forhåndsvisning</string>
 </resources>

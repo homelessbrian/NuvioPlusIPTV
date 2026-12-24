@@ -1561,4 +1561,5 @@
     <string name="iptv_sports_jump_cards_hint">Изборът се мести без плъзгане</string>
     <string name="iptv_sports_source_filter_all">Всички</string>
     <string name="iptv_sports_source_filter_addons">Добавки</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

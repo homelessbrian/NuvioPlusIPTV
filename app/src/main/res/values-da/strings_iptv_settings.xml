@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">Detaljerede rækker</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Vis kampe over feednavne og kanalnumre. Markér en lang titel for at rulle den.</string>
     <string name="iptv_settings_enter_the_address">"Indtast adressen først."</string>
+    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_motion">"Bevægelse og ydeevne"</string>
+    <string name="iptv_settings_modern_motion_summary">"Blød: fokuszoom og udtoninger. Let: kun udtoninger. Fra: ingen animation, lettest på langsommere TV-bokse."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Blød"</string>
+    <string name="iptv_settings_modern_motion_light">"Let"</string>
+    <string name="iptv_settings_modern_motion_off">"Fra"</string>
+    <string name="iptv_settings_modern_card_gradient">"Holdfarveglød på kampkort"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Hvert kampkort gløder i dets to holds farver. Slå fra for flade kort."</string>
+    <string name="iptv_settings_modern_full_bar">"Infobjælke i fuld skærm"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Udtoning: toner ind og ud over billedet. Panel: et afrundet panel. Fuld bredde: en bjælke over hele skærmen."</string>
+    <string name="iptv_settings_modern_bar_fade">"Udtoning"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Fuld bredde"</string>
+    <string name="iptv_settings_modern_flags">"Landflag på grupper"</string>
+    <string name="iptv_settings_modern_flags_summary">"Vis et flag før hver kanalgruppe, der nævner et land."</string>
+    <string name="iptv_settings_modern_interface_summary">"Et fladt kulgråt look til TV-guiden og Sports Hub: neutrale gråtoner, rundere kort og ingen farvet baggrund. Din temafarve markerer stadig det valgte."</string>
+    <string name="iptv_settings_sports_only">Kun Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">Kun Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skjul disse kanaler fra Live TV. Sports Hub kan stadig finde og afspille dem.</string>
 </resources>

@@ -939,4 +939,23 @@
     <string name="iptv_settings_detailed_guide_rows">Αναλυτικές γραμμές</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Εμφανίζει τους αγώνες πάνω από τα ονόματα μετάδοσης και τους αριθμούς καναλιών. Επισημάνετε έναν μεγάλο τίτλο για να κυλήσει.</string>
     <string name="iptv_settings_enter_the_address">"Εισαγάγετε πρώτα τη διεύθυνση."</string>
+    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_motion">"Κίνηση και απόδοση"</string>
+    <string name="iptv_settings_modern_motion_summary">"Ομαλή: μεγέθυνση εστίασης και ξεθωριάσματα. Ελαφριά: μόνο ξεθωριάσματα. Απενεργοποιημένη: χωρίς κινούμενα σχέδια, η ελαφρύτερη για πιο αργά TV box."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Ομαλή"</string>
+    <string name="iptv_settings_modern_motion_light">"Ελαφριά"</string>
+    <string name="iptv_settings_modern_motion_off">"Απενεργοποιημένη"</string>
+    <string name="iptv_settings_modern_card_gradient">"Λάμψη χρώματος ομάδας στις κάρτες αγώνων"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Κάθε κάρτα αγώνα λάμπει στα χρώματα των δύο ομάδων της. Απενεργοποιήστε για επίπεδες κάρτες."</string>
+    <string name="iptv_settings_modern_full_bar">"Γραμμή πληροφοριών πλήρους οθόνης"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Ξεθώριασμα: εμφανίζεται και εξαφανίζεται πάνω στην εικόνα. Πάνελ: στρογγυλεμένο πάνελ. Πλήρες πλάτος: γραμμή σε όλη την οθόνη."</string>
+    <string name="iptv_settings_modern_bar_fade">"Ξεθώριασμα"</string>
+    <string name="iptv_settings_modern_bar_panel">"Πάνελ"</string>
+    <string name="iptv_settings_modern_bar_full">"Πλήρες πλάτος"</string>
+    <string name="iptv_settings_modern_flags">"Σημαίες χωρών στις ομάδες"</string>
+    <string name="iptv_settings_modern_flags_summary">"Εμφάνιση σημαίας πριν από κάθε ομάδα καναλιών που ονομάζει χώρα."</string>
+    <string name="iptv_settings_modern_interface_summary">"Επίπεδη ανθρακί εμφάνιση για τον οδηγό TV και το Sports hub: ουδέτερα γκρι, πιο στρογγυλεμένες κάρτες και χωρίς έγχρωμο φόντο. Το χρώμα θέματός σας εξακολουθεί να σημειώνει την επιλογή."</string>
+    <string name="iptv_settings_sports_only">Μόνο Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">Μόνο Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Απόκρυψη αυτών των καναλιών από το Live TV. Το Sports Hub μπορεί ακόμη να τα βρει και να τα αναπαράγει.</string>
 </resources>

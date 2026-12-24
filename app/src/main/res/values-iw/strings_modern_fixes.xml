@@ -100,4 +100,6 @@
     <string name="mui_tools_groups_hint">בחירת הקבוצות שיוצגו</string>
     <string name="mui_tools_channels">ניהול ערוצים</string>
     <string name="mui_tools_channels_hint">בחירת הערוצים שיוצגו בקבוצה %1$s</string>
+    <string name="mui_disp_artwork">גרפיקה בלוח המידע</string>
+    <string name="mui_disp_artwork_note">כבו לתצוגה מקדימה גדולה יותר</string>
 </resources>

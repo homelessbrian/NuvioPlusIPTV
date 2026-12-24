@@ -45,4 +45,5 @@
     <string name="search_no_results_live">チャンネルや番組が見つかりませんでした</string>
     <string name="search_no_results_on_demand">On Demandで何も見つかりませんでした</string>
     <string name="search_no_results_live_on_demand">チャンネル、番組、On Demandが見つかりませんでした</string>
+    <string name="livetv_guide_filter_unknown_help">言語ラベルのないフィードを表示するには、チャンネルフィルターで「不明な言語を含む」をオンにしてください。</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube und Music sind von den ursprünglichen TV-Video- und Musikfunktionen von zoga2o3-ops, samde und den Mitwirkenden von Nuvio One abgeleitet. Ihr Originalcode steht unter der GPLv3. YouTube ist eine Marke von Google LLC. Diese App ist unabhängig und wird von Google nicht unterstützt.</string>
+    <string name="media_bitchord_credit">Musikbibliothek, Songtexte, Zuordnung und Wiedergabe-Design von BitChord von Kushagra Singh und Mitwirkenden, angepasst über Nuvio One (GPLv3). Zu den Quellen für Songtexte gehören LRCLIB, Better Lyrics, Bini Lyrics und YouTube Music.</string>
+    <string name="media_smarttube_credit">Die gemeinsame Medien-Engine stammt von SmartTube von Yurii Liskov und Mitwirkenden, über Nuvio One. MediaServiceCore und SharedModules nutzen die MIT-Lizenz. Die Engine enthält Apache Commons IO, EclipseSource J2V8 und die V8-JavaScript-Engine.</string>
+    <string name="media_sponsorblock_credit">Segmentdaten von SponsorBlock von Ajay Ramachandran und Mitwirkenden aus der Community (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternative Titel und Vorschaubilder von DeArrow von Ajay Ramachandran und Mitwirkenden aus der Community (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music verwendet Schibsted Grotesk von den Autoren des Schibsted-Grotesk-Projekts unter der SIL Open Font License 1.1.</string>
+</resources>

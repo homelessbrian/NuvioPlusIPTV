@@ -942,4 +942,23 @@
     <string name="iptv_settings_detailed_guide_rows">Gedetailleerde rijen</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Toont wedstrijden boven feednamen en zendernummers. Markeer een lange titel om hem te laten scrollen.</string>
     <string name="iptv_settings_enter_the_address">"Voer eerst het adres in."</string>
+    <string name="iptv_settings_modern_interface">"Moderne interface"</string>
+    <string name="iptv_settings_modern_motion">"Beweging en prestaties"</string>
+    <string name="iptv_settings_modern_motion_summary">"Vloeiend: focuszoom en vervagingen. Licht: alleen vervagingen. Uit: geen animatie, het lichtst op tragere tv-boxen."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Vloeiend"</string>
+    <string name="iptv_settings_modern_motion_light">"Licht"</string>
+    <string name="iptv_settings_modern_motion_off">"Uit"</string>
+    <string name="iptv_settings_modern_card_gradient">"Teamkleurengloed op wedstrijdkaarten"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Elke wedstrijdkaart gloeit in de kleuren van de twee teams. Zet uit voor vlakke kaarten."</string>
+    <string name="iptv_settings_modern_full_bar">"Infobalk op volledig scherm"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Vervagen: vervaagt in en uit over het beeld. Paneel: een afgerond paneel. Volle breedte: een balk over het hele scherm."</string>
+    <string name="iptv_settings_modern_bar_fade">"Vervagen"</string>
+    <string name="iptv_settings_modern_bar_panel">"Paneel"</string>
+    <string name="iptv_settings_modern_bar_full">"Volle breedte"</string>
+    <string name="iptv_settings_modern_flags">"Landvlaggen bij groepen"</string>
+    <string name="iptv_settings_modern_flags_summary">"Toon een vlag voor elke zendergroep die een land noemt."</string>
+    <string name="iptv_settings_modern_interface_summary">"Een vlakke antracieten look voor de tv-gids en de Sporthub: neutrale grijstinten, rondere kaarten en geen gekleurde achtergrond. Je themakleur markeert nog steeds wat is geselecteerd."</string>
+    <string name="iptv_settings_sports_only">Alleen Sporthub</string>
+    <string name="iptv_settings_sports_only_value">Alleen Sporthub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Verberg deze zenders in Live TV. De Sporthub kan ze nog vinden en afspelen.</string>
 </resources>
