@@ -255,11 +255,18 @@ class GuideRefreshRepositoryTest {
     @Test fun aFailureStoringAGuideReadAheadKeepsTheOtherAndLeavesNoFile() = runBlocking {
         plentyOfMemory()
         addSecondGuide()
-        bodies["/guide.xml?other"] = { guide().replace(title, "Rejected listing") }
+        // Enough shows that storing fails while the file is still coming in, not only at the end.
+        bodies["/guide.xml?other"] = {
+            "<tv>" + named(0..39) + (0..39).joinToString("") { c ->
+                (0..2).joinToString("") { h -> show(c, fixtureNow + h * 3_600_000L, fixtureNow + (h + 1) * 3_600_000L, "Rejected listing") }
+            } + "</tv>"
+        }
         database.writableDatabase.execSQL("""CREATE TRIGGER reject BEFORE INSERT ON listings
             WHEN NEW.title = 'Rejected listing' BEGIN SELECT RAISE(ABORT, 'fixture insert failure'); END""")
         update(GuideRefreshRequest(forceEpg = true))
-        assertTrue(reported("Guide \"Other guide\": couldn't be read"))
+        // Once from what was read ahead, then once more from the file itself.
+        assertEquals(2, LiveTvLoadReport.lines.value.count { "Guide \"Other guide\" couldn't be read" in it },
+            LiveTvLoadReport.lines.value.joinToString("\n"))
         assertEquals(40, database.nowNext(fixtureNow).size)
         assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
         assertEquals(emptyList<File>(), aheadFiles())
