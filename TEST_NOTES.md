@@ -132,3 +132,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - NuTube is now translated into every language.
 - The built-in VPN screens are now translated into every language.
 - Ukrainian: fixed words with an apostrophe, which stopped the last test build and could show a stray backslash.
+- Search: fixed a mistake in the Search page's code that stopped the last test build.
