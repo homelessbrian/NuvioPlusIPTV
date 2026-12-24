@@ -36,6 +36,16 @@ class XmltvParserDocumentTest {
         assertEquals("Local news", result.programs.getValue("station").single().title)
     }
 
+    @Test fun `years and title languages read the same when repeated`() {
+        fun show(hour: Int, titles: String, desc: String) =
+            """<programme channel="a" start="20261212${hour}0000 +0000" stop="20261212${hour + 1}0000 +0000">$titles<desc>$desc</desc></programme>"""
+        val english = """<title lang="fr">Le film</title><title lang=" EN-us ">The film</title>"""
+        val shows = parse("<tv>" + show(10, english, "No year") + show(11, english, "A classic (1990).") +
+            show(12, "<title>Another (1985)</title>", "1999 was not in brackets") + "</tv>").programs.getValue("a")
+        assertEquals(listOf("The film", "The film", null), shows.map { it.englishTitle })
+        assertEquals(listOf(null, 1990, 1985), shows.map { it.year })
+    }
+
     @Test fun `a complete guide keeps its listings and has no error`() {
         val result = parse("<tv>$programme</tv>")
         assertNull(result.error)
