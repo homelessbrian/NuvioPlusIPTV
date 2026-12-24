@@ -1538,7 +1538,7 @@ class SportsRepository @Inject constructor(
                     // froze for a moment on a fresh install). It's fetched the moment it's on screen.
                     if (!useDirect && feeds.sharedDead(now)) {
                         checkedAt[l.id] = System.currentTimeMillis()
-                        noteSkipped()
+                        noteSkipped(noShared = true)
                         return@withPermit
                     }
                     // Leagues nobody is looking at wait while the guide is being built or channels
@@ -1796,10 +1796,15 @@ class SportsRepository @Inject constructor(
 
     @Volatile private var skipNotedAt = 0L
 
-    private fun noteSkipped() {
+    /** [noShared]: left out because this build has no shared score files, not for want of memory. */
+    private fun noteSkipped(noShared: Boolean = false) {
         val now = System.currentTimeMillis()
         if (now - skipNotedAt < HOUR) return
         skipNotedAt = now
+        if (noShared) {
+            LiveTvLoadReport.add("Sports: no shared score files in this build, other leagues' scores wait until you open them")
+            return
+        }
         val rt = Runtime.getRuntime()
         LiveTvLoadReport.add("Sports: memory nearly full (${(rt.totalMemory() - rt.freeMemory()) / 1048576} of ${rt.maxMemory() / 1048576} MB), other leagues' scores put off for now")
     }
@@ -1836,7 +1841,7 @@ class SportsRepository @Inject constructor(
                 // No shared week files in this build: not fetched in the background unless it's yours or on screen.
                 if (!useDirect && feeds.sharedDead(now)) {
                     checkedAt["wk|" + l.id] = System.currentTimeMillis()
-                    noteSkipped()
+                    noteSkipped(noShared = true)
                     return@withPermit
                 }
                 if (!useDirect) com.nuvio.tv.livetv.data.BackgroundWork.awaitNoHeavy()

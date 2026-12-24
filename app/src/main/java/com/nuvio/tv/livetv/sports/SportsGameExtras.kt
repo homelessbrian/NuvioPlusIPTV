@@ -142,7 +142,7 @@ internal fun gameExtrasTabs(
     if (x.stats.isNotEmpty()) out += stringResource(R.string.iptv_sports_tab_stats) to ExtrasPanel("stats") { StatsPanel(x, sides, awayColor, homeColor) }
     // Cards, substitutions, injuries, tactical changes (and every sport's reported events).
     if (!settings.hideScores && (x.moments.isNotEmpty() || x.incidents.isNotEmpty()))
-        out += stringResource(R.string.iptv_sports_events) to ExtrasPanel("events") { EventsView(x.moments, x.incidents, emptyList(), ev.home?.team, ev.away?.team) }
+        out += stringResource(R.string.iptv_sports_events) to ExtrasPanel("events") { EventsView(x.moments, x.incidents, emptyList(), ev.home?.team, ev.away?.team, SportsCatalog.league(ev.leagueId)?.sport) }
     if (x.lineups.isNotEmpty()) out += stringResource(R.string.iptv_sports_tab_lineups) to ExtrasPanel("lineups") { LineupsPanel(x) }
     if (x.performers.isNotEmpty()) out += stringResource(R.string.iptv_sports_tab_top_players) to ExtrasPanel("leaders") { TopPlayersPanel(x, ev, sides, awayColor, homeColor, viewModel, scrollsItself = !inPanel) }
     listOfNotNull(table).forEach { out += it }

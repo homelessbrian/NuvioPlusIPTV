@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s desafixada</string>
     <string name="mui_league_pinned">%1$s fixada</string>
     <string name="mui_league_removed">%1$s removida</string>
+    <string name="mui_in_the_bar">Na barra</string>
+    <string name="mui_not_in_the_bar">Fora da barra</string>
+    <string name="mui_no_table_for">Sem classificação para %1$s</string>
+    <string name="mui_next_event">Próximo evento</string>
+    <string name="mui_official_trailer">Trailer oficial</string>
+    <string name="mui_all_sport_leagues">Todas as ligas: %1$s</string>
+    <string name="mui_top_leagues">Principais ligas</string>
+    <string name="mui_international_cups">Copas internacionais e continentais</string>
+    <string name="mui_club_cups">Copas de clubes</string>
+    <string name="mui_national_tournaments">Torneios de seleções</string>
+    <string name="mui_top_domestic">Principais ligas e copas nacionais</string>
+    <string name="mui_womens_football">Futebol feminino</string>
+    <string name="mui_show_all_competitions">Mostrar todas as competições</string>
+    <string name="mui_hide_all_competitions">Ocultar todas as competições</string>
+    <string name="mui_mens_competitions">Competições masculinas</string>
+    <string name="mui_womens_competitions">Competições femininas</string>
+    <string name="mui_all_mens_competitions">Todas as competições masculinas</string>
+    <string name="mui_all_womens_competitions">Todas as competições femininas</string>
 </resources>

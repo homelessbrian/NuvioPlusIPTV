@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s sbloccato</string>
     <string name="mui_league_pinned">%1$s fissato</string>
     <string name="mui_league_removed">%1$s rimosso</string>
+    <string name="mui_in_the_bar">Nella barra</string>
+    <string name="mui_not_in_the_bar">Non nella barra</string>
+    <string name="mui_no_table_for">Nessuna classifica per %1$s</string>
+    <string name="mui_next_event">Prossimo evento</string>
+    <string name="mui_official_trailer">Trailer ufficiale</string>
+    <string name="mui_all_sport_leagues">Tutti i campionati: %1$s</string>
+    <string name="mui_top_leagues">Campionati principali</string>
+    <string name="mui_international_cups">Coppe internazionali e continentali</string>
+    <string name="mui_club_cups">Coppe per club</string>
+    <string name="mui_national_tournaments">Tornei per nazionali</string>
+    <string name="mui_top_domestic">Principali campionati e coppe nazionali</string>
+    <string name="mui_womens_football">Calcio femminile</string>
+    <string name="mui_show_all_competitions">Mostra tutte le competizioni</string>
+    <string name="mui_hide_all_competitions">Nascondi tutte le competizioni</string>
+    <string name="mui_mens_competitions">Competizioni maschili</string>
+    <string name="mui_womens_competitions">Competizioni femminili</string>
+    <string name="mui_all_mens_competitions">Tutte le competizioni maschili</string>
+    <string name="mui_all_womens_competitions">Tutte le competizioni femminili</string>
 </resources>

@@ -153,7 +153,9 @@ private fun ColumnScope.PanelHighlight(
         if (st != null) {
             SpotlightTable(ev, st, follows, Modifier.fillMaxWidth().weight(1f, fill = false))
         } else {
-            ChannelsCard(vm, ev, mine, now, use24h, Modifier.fillMaxWidth())
+            // Hidden scores hide the table too, and one can still be on its way: only a league without one says so.
+            val noTable = !hideScores && league != null && !vm.repo.mayHaveTable(league)
+            ChannelsCard(vm, ev, mine, now, use24h, noTable, Modifier.fillMaxWidth())
         }
 }
 
@@ -222,7 +224,7 @@ private fun sameDay(a: Long, b: Long): Boolean {
  * game at its time or has something else on now, with its quality.
  */
 @Composable
-private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<ChannelMatch>, now: Long, use24h: Boolean, modifier: Modifier) {
+private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<ChannelMatch>, now: Long, use24h: Boolean, noTable: Boolean, modifier: Modifier) {
     if (mine.isEmpty()) return
     val shown = mine.distinctBy { it.channel.key }.take(5)
     val onNow by produceState<Map<String, EpgProgram?>>(emptyMap(), ev.id, now / 300_000L) {
@@ -249,7 +251,7 @@ private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<Channe
                 }
             }
         }
-        MuiText(stringResource(R.string.msp_no_table_note), size = 12, color = Mui.Dim, maxLines = 2)
+        if (noTable) MuiText(stringResource(R.string.msp_no_table_note), size = 12, color = Mui.Dim, maxLines = 2)
     }
 }
 
