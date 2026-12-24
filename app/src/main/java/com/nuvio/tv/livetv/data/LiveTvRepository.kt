@@ -1059,13 +1059,26 @@ class LiveTvRepository @Inject constructor(
     private fun laterDaysDue(state: EpgDatabase.SourceState, futureMs: Long, now: Long): Boolean =
         now - state.made > REUSE_MAX_AGE_MS && (state.meta.values.maxOfOrNull { it.lastStop } ?: 0L) >= state.made + futureMs - HOUR
 
+    /** When a guide was last read again for its later days: one that can't be read isn't tried at every check. */
+    @Volatile private var laterDaysTriedAt = 0L
+
     private suspend fun laterDaysDue(settings: LiveTvSettings, targets: List<EpgTarget>): Boolean = withContext(Dispatchers.IO) {
         val futureMs = settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
         val now = System.currentTimeMillis()
-        targets.any { t ->
-            epgFile(t.fileId).exists() && runCatching { guideDb.sourceState(t.fileId) }.getOrNull()?.let { laterDaysDue(it, futureMs, now) } == true
+        if (now - laterDaysTriedAt < LATER_DAYS_RETRY_MS) return@withContext false
+        val due = targets.any { t ->
+            // Only the file the stored listings came from: a newer copy that was refused (broken, or
+            // nearly empty) would be refused again, after reading all of it.
+            epgFile(t.fileId).exists() && runCatching { guideDb.sourceState(t.fileId) }.getOrNull()?.let {
+                laterDaysDue(it, futureMs, now) && it.stamp == targetStamp(t) + guideWindowStamp(settings)
+            } == true
         }
+        if (due) laterDaysTriedAt = now
+        due
     }
+
+    /** What a guide's stored listings depend on besides the file itself: the hours kept. */
+    private fun guideWindowStamp(settings: LiveTvSettings): String = "|${settings.epgPastHours}|${settings.epgFutureDays}"
 
     private suspend fun finishGuideRefresh(forceMatch: Boolean, forceRead: Boolean, automatic: Boolean) {
         val settings = prefs.currentSettings()
@@ -3738,8 +3751,7 @@ class LiveTvRepository @Inject constructor(
             needed.forEach { id -> read.meta[id]?.let { meta[id] = it } }
             return GuideRead(read.target, read.order, emptyList(), meta, read.idHits, read.nameHits, read.reused, read.matchStamp, icons)
         }
-        // What a guide's stored listings depend on besides the file itself: the hours kept.
-        val windowStamp = "|${settings.epgPastHours}|${settings.epgFutureDays}"
+        val windowStamp = guideWindowStamp(settings)
 
         // A guide that shrank was taken after being refused twice: the whole match shrinks with it.
         var shrunkAccepted = false
@@ -5775,6 +5787,8 @@ class LiveTvRepository @Inject constructor(
          * the file itself hasn't changed, so its later days come in (see buildProgramsInner).
          */
         private const val REUSE_MAX_AGE_MS = 20 * HOUR
+        /** At least this long between two reads of the guides for their later days. */
+        private const val LATER_DAYS_RETRY_MS = 6 * HOUR
         private const val MAX_SAVED_LISTINGS = 300_000
         /** Titles guides use when they have no real listing. */
         private val PLACEHOLDER_TITLES = Regex(
