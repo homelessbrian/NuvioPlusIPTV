@@ -254,9 +254,9 @@ internal fun settingsSearchCatalogue(
     }
     if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) group(SettingsCategory.NUTUBE) {
         row(R.string.media_videos_enabled, R.string.media_videos_hint)
-        row("Sign in", "Get a code to enter at youtube.com/activate")
-        row("Default quality", "The video size to start at")
-        row("Hide Shorts", "Short vertical videos")
+        row(R.string.nutube_sign_in, R.string.nutube_set_sign_in_sub)
+        row(R.string.nutube_set_quality, R.string.nutube_set_quality_sub)
+        row(R.string.nutube_set_hide_shorts, R.string.nutube_set_hide_shorts_sub)
     }
     group(SettingsCategory.SIDE_MENU) {
         row(R.string.iptv_settings_open_the_app_on, R.string.iptv_settings_open_the_app_on_subtitle)
