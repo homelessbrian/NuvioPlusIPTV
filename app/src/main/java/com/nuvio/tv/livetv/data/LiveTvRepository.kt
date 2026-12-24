@@ -987,7 +987,7 @@ class LiveTvRepository @Inject constructor(
             val stale = !file.exists() ||
                 now - file.lastModified() > settings.epgRefreshHours.coerceAtLeast(1) * HOUR
             // A playlist saved again (its login, user agent…): its own guide is downloaded again too.
-            val forcedHere = target.sourceId in forceIds || target.playlistId in forceIds
+            val forcedHere = target.sourceId in forceIds || target.playlistId in forceIds || target.alsoFor.any { it in forceIds }
             if (forceEpg || stale || forcedHere || guideHoles || (target.sourceId == null && changed && !file.exists())) {
                 setStatus(loading = true, message = statusText(R.string.iptv_repository_status_downloading_guide, target.name))
                 LIVE_REPORT.add("Downloading guide \"${target.name}\" (user agent: ${target.userAgent.ifBlank { "app default" }})")
@@ -2789,6 +2789,7 @@ class LiveTvRepository @Inject constructor(
         sb.append('|').append(overrides.hashCode())
         sb.append('|').append(guideChannelSignature(_channels.value))
         guideUsersStamp()?.let { sb.append("|gu=").append(it) }
+        sharedShiftStamp()?.let { sb.append("|gs=").append(it) }
         nameMatchOff().takeIf { it.isNotEmpty() }?.let { sb.append("|nm=").append(it.sorted().joinToString(",")) }
         return sb.toString()
     }
@@ -2830,7 +2831,7 @@ class LiveTvRepository @Inject constructor(
         return JSONObject()
             .put("fp", fingerprint)
             .put("base", "$GUIDE_CACHE_VERSION|${settings.epgPastHours}|${settings.epgFutureDays}|${overrides.hashCode()}" +
-                (tvgShiftStamp()?.let { "|tvg=$it" } ?: ""))
+                (tvgShiftStamp()?.let { "|tvg=$it" } ?: "") + (sharedShiftStamp()?.let { "|gs=$it" } ?: ""))
             .put("targets", org.json.JSONArray(targets.map { targetStamp(it) }))
             .put("playlists", playlists)
             .toString()
@@ -3086,12 +3087,26 @@ class LiveTvRepository @Inject constructor(
         /** How far this guide's listings are moved (its own time shift), in ms. */
         val shiftMs: Long = 0L,
         /** No user agent typed in for it (or its playlist): turned away, it's asked again as a media player. */
-        val autoAgent: Boolean = false
+        val autoAgent: Boolean = false,
+        /** Other playlists whose own (built-in) guide is this same one. */
+        val alsoFor: Set<String> = emptySet()
     )
 
     /** Each guide file's time shift (ms), and each playlist's built-in guide shift, as last collected. */
     @Volatile private var targetShifts: Map<String, Long> = emptyMap()
     @Volatile private var playlistGuideShifts: Map<String, Long> = emptyMap()
+
+    /**
+     * A built-in guide several playlists share is stored once, with the first one's time shift.
+     * Guide file id -> how much further the others' channels are moved (ms), by playlist.
+     */
+    @Volatile private var sharedGuideShifts: Map<String, Map<String, Long>> = emptyMap()
+
+    private fun sharedShift(guideId: String, playlistId: String): Long = sharedGuideShifts[guideId]?.get(playlistId) ?: 0L
+
+    /** [sharedGuideShifts] as the fingerprint sees them (null when there are none: older stamps stay valid). */
+    private fun sharedShiftStamp(): String? = sharedGuideShifts.takeIf { it.isNotEmpty() }?.toSortedMap()?.entries
+        ?.joinToString(";") { (id, m) -> id + "=" + m.toSortedMap().entries.joinToString(",") { "${it.key}:${it.value}" } }?.hashCode()?.toString()
 
     /**
      * How far a channel's stored listings were moved: the time shift of the guide it's matched to
@@ -3104,7 +3119,7 @@ class LiveTvRepository @Inject constructor(
         val picked = overrides[channel.key] ?: overrides[base]
         val a = picked?.takeUnless { it.isNone } ?: _autoMatches.value[base]
         val source = a?.let { targetShifts[it.sourceId] } ?: playlistGuideShifts[channel.sourceId] ?: 0L
-        return source + channel.tvgShiftMinutes * 60_000L
+        return source + (a?.let { sharedShift(it.sourceId, channel.sourceId) } ?: 0L) + channel.tvgShiftMinutes * 60_000L
     }
 
     private fun List<EpgProgram>.shiftedBy(ms: Long): List<EpgProgram> =
@@ -3160,6 +3175,9 @@ class LiveTvRepository @Inject constructor(
                 val existing = targets.firstOrNull { !it.url.startsWith("stalker:") && !it.url.startsWith("addon:") && it.url.isNotBlank() && guideKey(it.url) == guideKey(link) }
                 val url = existing?.url ?: link
                 ownersByUrl.getOrPut(url) { HashSet() } += pl.id
+                if (existing != null && existing.playlistId != pl.id) {
+                    targets[targets.indexOf(existing)] = existing.copy(alsoFor = existing.alsoFor + pl.id)
+                }
                 if (existing == null) {
                     targets += EpgTarget(
                         "auto_" + sha1(url), null, statusText(R.string.iptv_repository_built_in_guide_name, pl.name), url, pl.effectiveUserAgent,
@@ -3188,6 +3206,10 @@ class LiveTvRepository @Inject constructor(
         guideUsers = users.filter { (id, set) -> set != everyone && targets.any { it.fileId == id } }
         targetShifts = targets.associate { it.fileId to it.shiftMs }
         playlistGuideShifts = allPlaylists.associate { it.id to it.guideShiftMinutes * 60_000L }
+        // Not for a guide added on its own: that one has a time shift of its own.
+        sharedGuideShifts = targets.filter { it.sourceId == null && it.alsoFor.isNotEmpty() }.associate { t ->
+            t.fileId to t.alsoFor.associateWith { (playlistGuideShifts[it] ?: 0L) - t.shiftMs }.filterValues { it != 0L }
+        }.filterValues { it.isNotEmpty() }
         return targets
     }
 
@@ -4119,8 +4141,10 @@ class LiveTvRepository @Inject constructor(
         val tvgShifts = channels.filter { it.tvgShiftMinutes != 0 }.associate { it.key to it.tvgShiftMinutes * 60_000L }
         if (tvgShifts.isNotEmpty()) LIVE_REPORT.add("Guide: ${tvgShifts.size} channels moved by the playlist's tvg-shift")
         val links = HashMap<String, EpgDatabase.GuideLink>(auto.size + overrides.size)
-        auto.forEach { (key, a) -> links[key] = EpgDatabase.GuideLink(a.sourceId, a.xmltvId, tvgShifts[key] ?: 0L) }
-        overrides.forEach { (key, a) -> if (!a.isNone) links[key] = EpgDatabase.GuideLink(a.sourceId, a.xmltvId, tvgShifts[key] ?: 0L) }
+        // (Every channel key starts with its playlist's id and "|".)
+        fun shiftFor(key: String, guideId: String): Long = (tvgShifts[key] ?: 0L) + sharedShift(guideId, key.substringBefore('|'))
+        auto.forEach { (key, a) -> links[key] = EpgDatabase.GuideLink(a.sourceId, a.xmltvId, shiftFor(key, a.sourceId)) }
+        overrides.forEach { (key, a) -> if (!a.isNone) links[key] = EpgDatabase.GuideLink(a.sourceId, a.xmltvId, shiftFor(key, a.sourceId)) }
         val storeStart = System.currentTimeMillis()
         val stored = runCatching {
             val fp = guideFingerprint(settings, targets)
@@ -4374,11 +4398,12 @@ class LiveTvRepository @Inject constructor(
         val newListings = HashMap<String, List<EpgProgram>>()
         val tvgShiftOf = _channels.value.filter { it.tvgShiftMinutes != 0 }
             .associate { it.key to it.tvgShiftMinutes * 60_000L }
-        fun tvgShiftFor(key: String): Long = tvgShiftOf[key] ?: tvgShiftOf[ChannelPlacement.baseKeyOf(key)] ?: 0L
+        fun shiftFor(key: String, guideId: String): Long =
+            (tvgShiftOf[key] ?: tvgShiftOf[ChannelPlacement.baseKeyOf(key)] ?: 0L) + sharedShift(guideId, key.substringBefore('|'))
         assigned.forEach { (key, a) ->
             val listings = cleanListings(programsBySource[a.sourceId]?.get(a.xmltvId).orEmpty())
-            newPrograms[key] = listings.shiftedBy(tvgShiftFor(key))
-            newLinks[key] = EpgDatabase.GuideLink(a.sourceId, a.xmltvId, tvgShiftFor(key))
+            newPrograms[key] = listings.shiftedBy(shiftFor(key, a.sourceId))
+            newLinks[key] = EpgDatabase.GuideLink(a.sourceId, a.xmltvId, shiftFor(key, a.sourceId))
             newListings[a.sourceId + "\u0000" + a.xmltvId] = listings
             iconsBySource[a.sourceId]?.get(a.xmltvId)?.let { newIcons[key] = it }
         }
@@ -4395,8 +4420,8 @@ class LiveTvRepository @Inject constructor(
                 if (score > bestScore) { bestScore = score; best = c to listings }
             }
             best?.let { (c, listings) ->
-                newPrograms[key] = listings.shiftedBy(tvgShiftOf[key] ?: 0L)
-                newLinks[key] = EpgDatabase.GuideLink(c.sourceId, c.xmltvId, tvgShiftOf[key] ?: 0L)
+                newPrograms[key] = listings.shiftedBy(shiftFor(key, c.sourceId))
+                newLinks[key] = EpgDatabase.GuideLink(c.sourceId, c.xmltvId, shiftFor(key, c.sourceId))
                 newListings[c.sourceId + "\u0000" + c.xmltvId] = listings
                 newAuto[key] = EpgAssignment(c.sourceId, c.xmltvId)
                 iconsBySource[c.sourceId]?.get(c.xmltvId)?.let { newIcons[key] = it }
