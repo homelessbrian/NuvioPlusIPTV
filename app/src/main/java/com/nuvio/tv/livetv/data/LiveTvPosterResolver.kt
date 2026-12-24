@@ -978,6 +978,29 @@ class LiveTvPosterResolver @Inject constructor(
             return program.stopMs - program.startMs >= 6 * 60 * 60_000L
         }
 
+        /** A title that opens with an episode number: "S4.E26 · The Maid", "S04E26 - The Maid", "4x26 The Maid". */
+        private val EPISODE_FIRST = Regex(
+            """(?i)^\s*(?:(?:new|live|premiere|repeat)\s*[:!\-–]\s*)?(?:s\s*\d{1,3}\s*[.\-:,]?\s*ep?\.?\s*\d{1,4}|\d{1,2}x\d{2,3})\b"""
+        )
+
+        /**
+         * True when a listing's title starts with an episode number, so what follows is the
+         * episode's name and not the show's. Looking that name up finds some other title
+         * ("The Maid", an episode of My Wife and Kids, got the poster of a show called The Maid).
+         */
+        fun isEpisodeTitle(title: String): Boolean =
+            EPISODE_FIRST.containsMatchIn(com.nuvio.tv.livetv.ui.LiveTvSearchBridge.withoutSmallMarks(title))
+
+        /** The guide says it's a film, or it's as long as one with nothing saying it's an episode. */
+        fun looksLikeFilm(program: EpgProgram): Boolean {
+            if (!program.episode.isNullOrBlank() || isEpisodeTitle(program.title)) return false
+            program.category?.let { cat ->
+                if (movieWords.containsMatchIn(cat)) return true
+                if (seriesWords.containsMatchIn(cat)) return false
+            }
+            return program.stopMs - program.startMs >= 80 * 60_000L
+        }
+
         /** How much "it's a show" counts on 24/7 channels (enough to beat obscure same-named films). */
         const val SHOW_247_WEIGHT = 80.0
 
