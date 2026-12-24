@@ -1172,7 +1172,7 @@ private fun MuiBrowse(
     val guide = tab == 1
     val panelHeight = if (settings.smallHeader) 104.dp else 156.dp
     val previewWidth = if (guide && settings.showPreview) {
-        (panelHeight + MuiTopBarRowHeight + 44.dp) * (16f / 9f)
+        (panelHeight + MuiTopBarRowHeight + 23.dp + guidePreviewDrop(LocalLayoutDirection.current)) * (16f / 9f)
     } else 0.dp
     val endInset = if (previewWidth > 0.dp) previewWidth + 20.dp else 0.dp
     // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up and
