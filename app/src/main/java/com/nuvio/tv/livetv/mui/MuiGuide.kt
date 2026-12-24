@@ -1965,7 +1965,8 @@ internal fun currentListing(show: EpgProgram?, shows: List<EpgProgram>): EpgProg
     if (show == null) null else shows.firstOrNull { it.startMs == show.startMs } ?: show
 
 /** The show a menu opened on [show] is about, now that its row reads [row]. */
-internal fun guideMenuShow(row: List<EpgProgram>, show: EpgProgram, now: Long): EpgProgram = show
+internal fun guideMenuShow(row: List<EpgProgram>, show: EpgProgram, now: Long): EpgProgram =
+    if (show in row) show else guideSelectionAfterUpdate(row, show, now, show.startMs, show.stopMs) ?: show
 
 internal data class MuiShowInfo(val program: EpgProgram?, val description: String?, val about: String?)
 

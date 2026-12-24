@@ -787,7 +787,9 @@ internal fun MuiLiveTvScreen(
                 onFindSearch = { q -> pastShowsFor = null; onFindInNuvio(q) },
             )
         }
-        guideShowMenu?.let { (ch, p) ->
+        guideShowMenu?.let { (ch, opened) ->
+            // A guide update can replace the show while its menu is open: Record and Remind me are for the new one.
+            val p = opened?.let { guideMenuShow(programs[ch.key].orEmpty(), it, now) }
             MuiGuideShowMenu(
                 vm, ch, p, now, settings.use24HourClock,
                 onWatch = { c -> goFull(c) },
