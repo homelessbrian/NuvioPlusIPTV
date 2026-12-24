@@ -294,6 +294,16 @@ class GuideRefreshRepositoryTest {
         assertTrue(now.all { it.title == "Updated programme" })
     }
 
+    @Test fun aGuidePickedForAnotherProfilesCopyIsKeptForIt() = runBlocking {
+        update(GuideRefreshRequest(forceEpg = true))
+        // Copies belong to a profile, guide picks to all of them: the profile in use has no such copy.
+        val copy = ChannelPlacement.keyFor(repository.channels.value.first().key, "custom:other-profile")
+        every { prefs.userState } returns MutableStateFlow(LiveUserState(epgOverrides = mapOf(copy to EpgAssignment("guide", "c7"))))
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(41, database.nowNext(fixtureNow).size)
+        assertTrue(database.channelRange(copy, fixtureNow, fixtureNow + 1).isNotEmpty())
+    }
+
     @Test fun manualUpdateWakesAutomaticCheckWaitingBehindPlayback() = runBlocking {
         BackgroundWork.nuvioPlaying.value = true
         val automatic = async(Dispatchers.Default) { update(GuideRefreshRequest(automatic = true, quiet = true)) }
