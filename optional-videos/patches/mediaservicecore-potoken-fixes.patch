@@ -1148,33 +1148,8 @@ index 475f87d..23a7641 100644
 +        else -> ConnectionErrors.describe(error) ?: error.javaClass.simpleName
 +    }
 +}
-diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
-index 9fc5dfd..b98c7ff 100644
---- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
-+++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
-@@ -336,17 +336,17 @@ internal class PoTokenV8 private constructor(
-             null
-         )
- 
--        val httpCode = response.code
-+        val httpCode = response.code()
- 
-         if (httpCode != 200) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
-         }
- 
--        if (response.body == null) {
-+        if (response.body() == null) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
-         }
- 
--        return response.body?.string()
-+        return response.body()?.string()
-     }
- 
-     /**
 diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
-index 489b197..9fafd90 100644
+index 489b197..1db3f3b 100644
 --- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
 +++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
 @@ -9,15 +9,19 @@ import android.webkit.WebView
@@ -1318,26 +1293,10 @@ index 489b197..9fafd90 100644
                      }""",
                  null
              )
-@@ -319,17 +363,38 @@ internal class PoTokenWebView private constructor(
-             null
-         )
+@@ -332,13 +376,36 @@ internal class PoTokenWebView private constructor(
+         return response.body?.string()
+     }
  
--        val httpCode = response.code
-+        val httpCode = response.code()
- 
-         if (httpCode != 200) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
-         }
- 
--        if (response.body == null) {
-+        if (response.body() == null) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
-         }
- 
--        return response.body?.string()
-+        return response.body()?.string()
-+    }
-+
 +    /**
 +     * What a method the page's script calls threw is the init error. Thrown back into the WebView, it was only "Error invoking
 +     * downloadAndRunBotguard: Java exception was raised during method invocation" (FARAJV5R #60), whatever failed: e.g. a request
@@ -1357,10 +1316,11 @@ index 489b197..9fafd90 100644
 +                    else BadWebViewException("${e::class.simpleName}: ${e.message}", e))
 +            }
 +        }
-     }
- 
++    }
++
      /**
-@@ -338,7 +403,9 @@ internal class PoTokenWebView private constructor(
+      * Handles any error happening during initialization, releasing resources and sending the error
+      * to [generatorEmitter].
       */
      private fun onInitializationErrorCloseAndCancel(error: Throwable) {
          initError = error
@@ -1393,7 +1353,9 @@ index 489b197..9fafd90 100644
      }
      //endregion
  
-@@ -371,6 +434,8 @@ internal class PoTokenWebView private constructor(
+@@ -369,8 +432,10 @@ internal class PoTokenWebView private constructor(
+         // Public API key used by BotGuard, which has been got by looking at BotGuard requests
+         private const val GOOGLE_API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw" // NOSONAR
          private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
 -        private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
 -            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.3"
@@ -1404,58 +1366,8 @@ index 489b197..9fafd90 100644
          private const val JS_INTERFACE = "PoTokenWebView"
  
          override fun newPoTokenGenerator(context: Context): PoTokenGenerator {
-diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
-index ac36f4f..f0da764 100644
---- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
-+++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
-@@ -346,17 +346,17 @@ internal class PoTokenWebView2 private constructor(
-             null
-         )
- 
--        val httpCode = response.code
-+        val httpCode = response.code()
- 
-         if (httpCode != 200) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
-         }
- 
--        if (response.body == null) {
-+        if (response.body() == null) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
-         }
- 
--        return response.body?.string()
-+        return response.body()?.string()
-     }
- 
-     /**
-diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
-index 79e537e..a0f50a1 100644
---- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
-+++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
-@@ -351,17 +351,17 @@ internal class PoTokenWebView3 private constructor(
-             null
-         )
- 
--        val httpCode = response.code
-+        val httpCode = response.code()
- 
-         if (httpCode != 200) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
-         }
- 
--        if (response.body == null) {
-+        if (response.body() == null) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
-         }
- 
--        return response.body?.string()
-+        return response.body()?.string()
-     }
- 
-     /**
 diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
-index f334db7..fc80b58 100644
+index f334db7..3daa911 100644
 --- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
 +++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
 @@ -9,15 +9,20 @@ import android.webkit.WebView
@@ -1572,26 +1484,10 @@ index f334db7..fc80b58 100644
          val latch = CountDownLatch(1)
          lateinit var pot: String
  
-@@ -433,17 +476,38 @@ internal class PoTokenWebView4 private constructor(
-             null
-         )
+@@ -446,13 +489,36 @@ internal class PoTokenWebView4 private constructor(
+         return response.body?.string()
+     }
  
--        val httpCode = response.code
-+        val httpCode = response.code()
- 
-         if (httpCode != 200) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
-         }
- 
--        if (response.body == null) {
-+        if (response.body() == null) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
-         }
- 
--        return response.body?.string()
-+        return response.body()?.string()
-+    }
-+
 +    /**
 +     * What a method the page's script calls threw is the init error. Thrown back into the WebView, it was only "Error invoking
 +     * downloadAndRunBotguard: Java exception was raised during method invocation" (FARAJV5R #60), whatever failed: e.g. a request
@@ -1611,10 +1507,11 @@ index f334db7..fc80b58 100644
 +                    else BadWebViewException("${e::class.simpleName}: ${e.message}", e))
 +            }
 +        }
-     }
- 
++    }
++
      /**
-@@ -452,7 +516,9 @@ internal class PoTokenWebView4 private constructor(
+      * Handles any error happening during initialization, releasing resources and sending the error
+      * to [generatorEmitter].
       */
      private fun onInitializationErrorCloseAndCancel(error: Throwable) {
          initError = error
@@ -1647,7 +1544,9 @@ index f334db7..fc80b58 100644
      }
      //endregion
  
-@@ -485,7 +547,9 @@ internal class PoTokenWebView4 private constructor(
+@@ -483,9 +545,11 @@ internal class PoTokenWebView4 private constructor(
+         // Public API key used by BotGuard, which has been got by looking at BotGuard requests
+         private const val GOOGLE_API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw" // NOSONAR
          private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
 -        private const val USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
 -        //private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
@@ -1661,7 +1560,7 @@ index f334db7..fc80b58 100644
          private const val BASE_URL = "https://jnn-pa.googleapis.com"
  
 diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
-index cb87bff..dce203a 100644
+index cb87bff..b32e2be 100644
 --- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
 +++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
 @@ -1,6 +1,10 @@
@@ -1846,26 +1745,10 @@ index cb87bff..dce203a 100644
          val latch = CountDownLatch(1)
          lateinit var pot: String
  
-@@ -437,17 +521,38 @@ internal class TvPoTokenWebView4 private constructor(
-             null
-         )
+@@ -450,13 +534,36 @@ internal class TvPoTokenWebView4 private constructor(
+         return response.body?.string()
+     }
  
--        val httpCode = response.code
-+        val httpCode = response.code()
- 
-         if (httpCode != 200) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Invalid response code: $httpCode"))
-         }
- 
--        if (response.body == null) {
-+        if (response.body() == null) {
-             onInitializationErrorCloseAndCancel(PoTokenException("Response body is empty. Response code: $httpCode"))
-         }
- 
--        return response.body?.string()
-+        return response.body()?.string()
-+    }
-+
 +    /**
 +     * What a method the page's script calls threw is the init error. Thrown back into the WebView, it was only "Error invoking
 +     * downloadAndRunBotguard: Java exception was raised during method invocation" (FARAJV5R #60), whatever failed: e.g. a request
@@ -1885,10 +1768,11 @@ index cb87bff..dce203a 100644
 +                    else BadWebViewException("${e::class.simpleName}: ${e.message}", e))
 +            }
 +        }
-     }
- 
++    }
++
      /**
-@@ -456,7 +561,9 @@ internal class TvPoTokenWebView4 private constructor(
+      * Handles any error happening during initialization, releasing resources and sending the error
+      * to [generatorEmitter].
       */
      private fun onInitializationErrorCloseAndCancel(error: Throwable) {
          initError = error
@@ -1921,7 +1805,9 @@ index cb87bff..dce203a 100644
      }
      //endregion
  
-@@ -489,19 +592,24 @@ internal class TvPoTokenWebView4 private constructor(
+@@ -487,21 +590,26 @@ internal class TvPoTokenWebView4 private constructor(
+         // Public API key used by BotGuard, which has been got by looking at BotGuard requests
+         private const val GOOGLE_API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw" // NOSONAR
          private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
 -        private const val USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36(KHTML, like Gecko)"
 -        //private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
@@ -2046,18 +1932,9 @@ index 0000000..c7ce773
 +        webViewUserAgent.replaceFirst(SYSTEM_PART, "Mozilla/5.0 (Linux; $DEVICE; wv)")
 +}
 diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/JavaScriptUtil.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/JavaScriptUtil.kt
-index fe12794..91b91ba 100644
+index fe12794..d87d5ff 100644
 --- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/JavaScriptUtil.kt
 +++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/misc/JavaScriptUtil.kt
-@@ -69,7 +69,7 @@ internal fun parseDescrambledChallengeData(rawChallengeData: String): String {
-         .getObject("interpreterUrl")
-         .getString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue")
-     val privateDoNotAccessOrElseSafeScriptWrappedValue =
--        OkHttpManager.instance().doGetRequest("https:$privateDoNotAccessOrElseTrustedResourceUrlWrappedValue").body?.string()
-+        OkHttpManager.instance().doGetRequest("https:$privateDoNotAccessOrElseTrustedResourceUrlWrappedValue").body()?.string()
-             ?: throw PoTokenException("Empty response body")
- 
-     return JsonWriter.string(
 @@ -186,6 +186,13 @@ private fun quoteJson(value: String): String =
   */
  internal fun parseIntegrityTokenData(rawIntegrityTokenData: String): Pair<String, Long> {
@@ -2140,14 +2017,14 @@ index 0cfff7b..ddda7c8 100644
   * Runs [runnable] on the main thread. If already on the main thread, it runs immediately
   * and synchronously; otherwise it is posted via `Handler(Looper.getMainLooper()).post()`.
 diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
-index f2a14a9..2106bcc 100644
+index f2a14a9..a552626 100644
 --- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
 +++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/helpers/AppClient.kt
 @@ -3,6 +3,7 @@ package com.liskovsoft.youtubeapi.common.helpers
  import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders
  import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
  import com.liskovsoft.sharedutils.helpers.Helpers
-+import com.liskovsoft.youtubeapi.app.potokennp2.BotGuardIdentity
++import com.liskovsoft.youtubeapi.app.potokennp2.misc.BotGuardIdentity
  import com.liskovsoft.youtubeapi.innertube.utils.CLIENTS
  import com.liskovsoft.youtubeapi.innertube.utils.CLIENT_NAME_IDS
  
