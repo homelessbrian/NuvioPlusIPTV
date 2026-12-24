@@ -1959,7 +1959,8 @@ private fun GuideInfoPanel(
                         // Another day's show says which day ("Tue 8:00 PM – 9:00 PM"), as in the classic guide.
                         "${infoDays.dayClock(p.startMs, now, use24h)} – ${formatClock(p.stopMs, use24h)}".takeIf { GuideInfoPart.TIME !in hid },
                         left,
-                        full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid },
+                        // Only here when it isn't already a tag beside the title.
+                        full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid && (small || GuideInfoPart.TAGS in hid) },
                         // The small top has no channel line: the channel (and playlist) go here.
                         ch.name.takeIf { small && GuideInfoPart.CHANNEL !in hid },
                         playlist.takeIf { small && GuideInfoPart.CHANNEL !in hid },
