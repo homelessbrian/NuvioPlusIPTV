@@ -117,8 +117,6 @@ private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
 private const val GUIDE_STEP_ROWS = 3
-/** How long a typed channel number waits for its group's rows. */
-private const val JUMP_WAIT_MS = 3_000L
 
 /**
  * The Guide tab: a detail card for the show you are on, a time ruler, and one row per channel with
@@ -375,19 +373,11 @@ internal fun MuiGuide(
         if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
         if (!ok) nav.vertical = false
     }
-    var rowsFocused by remember { mutableStateOf(false) }
     // A channel number typed on the remote: the highlight goes to that channel (its group is already showing).
     LaunchedEffect(jumpKey, channels) {
         val k = jumpKey ?: return@LaunchedEffect
         val idx = channels.indexOfFirst { it.key == k }
-        if (idx < 0) {
-            // Its group is on its way. If the channel isn't in there after all (hidden by a filter), let the jump go
-            // instead of leaving the highlight nowhere and going there much later.
-            delay(JUMP_WAIT_MS)
-            if (channels.isNotEmpty() && !rowsFocused && !groupsOpen) focusNow(0)
-            onJumpUsed()
-            return@LaunchedEffect
-        }
+        if (idx < 0) return@LaunchedEffect
         delay(80)
         focusNow(idx)
         onJumpUsed()
@@ -635,6 +625,7 @@ internal fun MuiGuide(
     var endTap by remember { mutableStateOf<Int?>(null) }
 
     // ---- the group list, as in the classic guide: hidden off the left edge, it slides in and pushes the guide over.
+    var rowsFocused by remember { mutableStateOf(false) }
 
     // Both media keys and D-pad repeats can arrive just before a newly read
     // cell is attached. Never let a delayed focus request follow a new selection.

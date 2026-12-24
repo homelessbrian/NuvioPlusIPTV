@@ -129,8 +129,6 @@ import kotlinx.coroutines.flow.first
 private val SIDE = 40.dp
 /** "Today" as the guide's picked day: it stays today when midnight passes. */
 private const val GUIDE_TODAY = Long.MIN_VALUE
-/** How long a typed channel number waits for its group's list. */
-private const val FOCUS_GROUP_WAIT_MS = 2_000L
 
 /**
  * Modern Live TV (Settings > Live TV > Look > Modern Interface). Written from scratch for this
@@ -257,8 +255,6 @@ internal fun MuiLiveTvScreen(
     // Set by the category list: the group whose first channel should take the focus once it has loaded.
     var jumpGroup by remember { mutableStateOf<String?>(null) }
     var focusKey by remember { mutableStateOf<String?>(null) }
-    // A channel number typed for another group: that channel, and the group whose list has to be showing first.
-    var focusInGroup by remember { mutableStateOf<Pair<String, String>?>(null) }
     var groupFocusTick by remember { mutableIntStateOf(0) }
     var groupRestoreTick by remember { mutableIntStateOf(0) }
     var focusTick by remember { mutableIntStateOf(0) }
@@ -269,10 +265,8 @@ internal fun MuiLiveTvScreen(
         numberBuffer = ""
         if (n == null) return@LaunchedEffect
         val target = ui.channels.firstOrNull { it.number == n } ?: vm.channelByNumber(n) ?: return@LaunchedEffect
-        val group = ui.groupToReach(target)
-        if (group != null) vm.selectGroup(group)
-        if (tab == 1) guideJumpKey = target.key
-        else { focusKey = target.key; focusInGroup = group?.let { target.key to it }; focusTick++ }
+        ui.groupToReach(target)?.let(vm::selectGroup)
+        if (tab == 1) guideJumpKey = target.key else { focusKey = target.key; focusTick++ }
     }
     LaunchedEffect(pb.channelKey, pb.catchupTitle, settings.keepLiveOnHome, settings.showPreview, full) {
         vm.playback.guidePreview = pb.channelKey?.takeIf {
@@ -614,7 +608,6 @@ internal fun MuiLiveTvScreen(
                     fromMenu = fullEnteredOn == null,
                     opening = !openedForFull && !wasFull,
                     focusKey = focusKey?.let { ui.rowKey(it) }, onFocusKeyUsed = { focusKey = null },
-                    focusGroup = focusInGroup?.takeIf { it.first == focusKey }?.second,
                     jumpGroup = jumpGroup, onJumpUsed = { jumpGroup = null },
                     groupFocusTick = groupFocusTick,
                     groupRestoreTick = groupRestoreTick,
@@ -636,7 +629,7 @@ internal fun MuiLiveTvScreen(
                     settings = settings,
                     toolsFocus = toolsFocus,
                     onTools = { toolsOpen = true },
-                    onFocusRestored = { focusKey = null; focusInGroup = null },
+                    onFocusRestored = { focusKey = null },
                     onPickGroup = { g ->
                         if (g.locked) pinFor = g else { vm.selectGroup(g.id); jumpGroup = g.id }
                     },
@@ -906,8 +899,6 @@ private fun MuiBrowse(
     /** Live TV was just opened: "Open Live TV On" picks the group. */
     opening: Boolean,
     focusKey: String?,
-    /** The group [focusKey] is in, when it is still loading (null: the group showing). */
-    focusGroup: String? = null,
     onFocusKeyUsed: () -> Unit,
     jumpGroup: String?,
     onJumpUsed: () -> Unit,
@@ -1096,10 +1087,8 @@ private fun MuiBrowse(
     LaunchedEffect(jumpGroup) { if (jumpGroup != null) channelState.scrollToItem(0) }
     // Focus a given channel (the playing one on arrival, the one you were on after a menu closes).
     // Falls back to the category list and then the tabs, so the focus is never left nowhere.
-    LaunchedEffect(focusKey, focusTick, ui.channels, ui.selectedGroupId == focusGroup) {
+    LaunchedEffect(focusKey, focusTick, ui.channels) {
         val key = focusKey ?: return@LaunchedEffect
-        // Still the list of the group before: the channel isn't missing, its own list is on its way.
-        if (focusGroup != null && ui.selectedGroupId != focusGroup) delay(FOCUS_GROUP_WAIT_MS)
         val idx = ui.channels.indexOfFirst { it.key == key }
         if (idx >= 0) {
             val shown = channelState.layoutInfo.visibleItemsInfo.any { it.index == idx }
