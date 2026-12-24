@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Αναπαραγωγή στο παρασκήνιο</string>
     <string name="media_music_background_play_hint">Η μουσική συνεχίζει να παίζει όταν επιστρέφετε στην αρχική οθόνη.</string>
+    <string name="media_music_while_browsing">Συνέχεια αναπαραγωγής κατά την περιήγηση</string>
+    <string name="media_browse_hint">Η μουσική σταματά προσωρινά όταν ξεκινά ένα βίντεο. Απενεργοποιήστε το για παύση όταν φεύγετε από τη Μουσική.</string>
+    <string name="media_music_enabled">Μουσική</string>
+    <string name="media_music_hint">Περιηγηθείτε σε τραγούδια, άλμπουμ και λίστες ή παίξτε μουσική από USB και προσωπικούς διακομιστές.</string>
+    <string name="media_music_loading">Άνοιγμα Μουσικής…</string>
+    <string name="media_personal_library">Αρχεία</string>
 </resources>

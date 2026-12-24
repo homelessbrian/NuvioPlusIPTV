@@ -1089,12 +1089,12 @@ private fun LyricsPanel(
                     modifier = Modifier.size(26.dp)
                 )
             }
-            is MusicLyricsViewModel.State.Unavailable -> Box(
+            MusicLyricsViewModel.State.Unavailable -> Box(
                 Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.TopStart
             ) {
                 Text(
-                    text = state.message,
+                    text = stringResource(R.string.music_lyrics_none),
                     color = MusicPalette.textMuted,
                     fontSize = 13.sp
                 )

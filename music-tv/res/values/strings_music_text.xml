@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 ghbarker
+  Originally developed for Nuvio + IPTV
+  https://github.com/homelessbrian/NuvioPlusIPTV
+
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+<resources>
+    <string name="music_settings_group_playback">"Playback"</string>
+    <string name="music_settings_group_sound">"Sound"</string>
+    <string name="music_settings_group_timer">"Timer"</string>
+    <string name="music_settings_gapless">"Gapless"</string>
+    <string name="music_settings_fade">"Fade %1$ds"</string>
+    <string name="music_quality_low">"Low"</string>
+    <string name="music_quality_medium">"Medium"</string>
+    <string name="music_quality_high">"High"</string>
+    <string name="music_quality_low_detail">"~96 kbps · saves data"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Best available"</string>
+    <string name="music_equalizer_flat">"Flat"</string>
+    <string name="music_equalizer_bass">"Bass"</string>
+    <string name="music_equalizer_vocal">"Vocal"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Folder"</string>
+    <string name="music_webdav_root">"Music library"</string>
+    <string name="music_webdav_folder_failed">"Couldn't read that folder."</string>
+    <string name="music_notification_ready">"Ready to play"</string>
+    <string name="music_mix_daily">"Daily Mix %1$d"</string>
+    <string name="music_mix_because">"Because you listened to %1$s"</string>
+    <string name="music_lyrics_none">"No lyrics found for this track."</string>
+    <string name="music_track_age_restricted">"This track is age-restricted and can't be played here."</string>
+    <string name="music_track_not_in_country">"This track isn't available in your country."</string>
+    <string name="music_track_private">"This track is private."</string>
+    <string name="music_track_copyright">"This track was removed over a copyright claim."</string>
+    <string name="music_track_removed">"This track has been removed or isn't available."</string>
+    <string name="music_track_sign_in">"Sign in to play this track."</string>
+    <string name="music_track_cannot_play">"This track can't be played."</string>
+    <string name="music_track_no_stream">"The music service didn't return an audio stream for this track."</string>
+    <string name="music_download_cannot">"This song can't be downloaded."</string>
+    <string name="music_download_live">"Live streams can't be downloaded."</string>
+    <string name="music_download_failed">"Couldn't download this track."</string>
+    <string name="music_output_lossless_via">"Lossless-capable output: %1$s"</string>
+    <string name="music_output_lossless">"Lossless-capable output"</string>
+    <string name="music_output_lossy">"Current output can't carry lossless audio"</string>
+    <string name="music_output_usb">"USB audio"</string>
+    <string name="music_output_wired">"wired output"</string>
+    <string name="music_output_dock">"dock"</string>
+    <string name="music_playlist_numbered">"My Playlist %1$d"</string>
+    <string name="music_playlist_imported">"Imported playlist"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d folder"</item>
+        <item quantity="other">"%1$d folders"</item>
+    </plurals>
+</resources>

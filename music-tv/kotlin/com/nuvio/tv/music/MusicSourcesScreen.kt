@@ -136,7 +136,7 @@ internal fun MusicSourcesScreen(onClose: () -> Unit) {
 
             Spacer(Modifier.height(6.dp))
             Text(
-                text = lossless.label,
+                text = lossless.label(),
                 color = if (lossless.capable) MusicPalette.accentTeal else MusicPalette.textMuted,
                 fontSize = 10.sp,
                 modifier = Modifier.padding(start = 4.dp)

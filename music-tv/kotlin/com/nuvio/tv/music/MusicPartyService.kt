@@ -92,7 +92,7 @@ class MusicPartyService : Service() {
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .addAction(
             android.R.drawable.ic_menu_close_clear_cancel,
-            "End party",
+            withAppLocale().getString(R.string.music_party_end),
             PendingIntent.getService(
                 this,
                 1,

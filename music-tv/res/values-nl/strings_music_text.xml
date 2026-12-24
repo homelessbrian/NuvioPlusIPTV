@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 ghbarker
+  Originally developed for Nuvio + IPTV
+  https://github.com/homelessbrian/NuvioPlusIPTV
+
+  SPDX-License-Identifier: GPL-3.0-only
+-->
+<resources>
+    <string name="music_settings_group_playback">"Afspelen"</string>
+    <string name="music_settings_group_sound">"Geluid"</string>
+    <string name="music_settings_group_timer">"Timer"</string>
+    <string name="music_settings_gapless">"Zonder pauze"</string>
+    <string name="music_settings_fade">"Vervagen %1$d s"</string>
+    <string name="music_quality_low">"Laag"</string>
+    <string name="music_quality_medium">"Gemiddeld"</string>
+    <string name="music_quality_high">"Hoog"</string>
+    <string name="music_quality_low_detail">"~96 kbps · bespaart data"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Best beschikbare"</string>
+    <string name="music_equalizer_flat">"Vlak"</string>
+    <string name="music_equalizer_bass">"Bas"</string>
+    <string name="music_equalizer_vocal">"Zang"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Map"</string>
+    <string name="music_webdav_root">"Muziekbibliotheek"</string>
+    <string name="music_webdav_folder_failed">"Kan die map niet lezen."</string>
+    <string name="music_notification_ready">"Klaar om af te spelen"</string>
+    <string name="music_mix_daily">"Dagelijkse mix %1$d"</string>
+    <string name="music_mix_because">"Omdat je naar %1$s hebt geluisterd"</string>
+    <string name="music_lyrics_none">"Geen songtekst gevonden voor dit nummer."</string>
+    <string name="music_track_age_restricted">"Dit nummer heeft een leeftijdsbeperking en kan hier niet worden afgespeeld."</string>
+    <string name="music_track_not_in_country">"Dit nummer is niet beschikbaar in jouw land."</string>
+    <string name="music_track_private">"Dit nummer is privé."</string>
+    <string name="music_track_copyright">"Dit nummer is verwijderd vanwege een auteursrechtclaim."</string>
+    <string name="music_track_removed">"Dit nummer is verwijderd of niet beschikbaar."</string>
+    <string name="music_track_sign_in">"Log in om dit nummer af te spelen."</string>
+    <string name="music_track_cannot_play">"Dit nummer kan niet worden afgespeeld."</string>
+    <string name="music_track_no_stream">"De muziekdienst gaf geen audiostream voor dit nummer."</string>
+    <string name="music_download_cannot">"Dit nummer kan niet worden gedownload."</string>
+    <string name="music_download_live">"Livestreams kunnen niet worden gedownload."</string>
+    <string name="music_download_failed">"Kan dit nummer niet downloaden."</string>
+    <string name="music_output_lossless_via">"Uitvoer geschikt voor lossless: %1$s"</string>
+    <string name="music_output_lossless">"Uitvoer geschikt voor lossless"</string>
+    <string name="music_output_lossy">"De huidige uitvoer ondersteunt geen lossless audio"</string>
+    <string name="music_output_usb">"USB-audio"</string>
+    <string name="music_output_wired">"bedrade uitvoer"</string>
+    <string name="music_output_dock">"dock"</string>
+    <string name="music_playlist_numbered">"Mijn afspeellijst %1$d"</string>
+    <string name="music_playlist_imported">"Geïmporteerde afspeellijst"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d map"</item>
+        <item quantity="other">"%1$d mappen"</item>
+    </plurals>
+</resources>

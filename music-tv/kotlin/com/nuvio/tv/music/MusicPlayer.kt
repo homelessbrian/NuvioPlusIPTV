@@ -835,7 +835,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                     MusicLibrary.recordPlayed(song)
                 }
                 _state.update {
-                    it.copy(isBuffering = false, playbackSource = "Download")
+                    it.copy(isBuffering = false, playbackSource = appContext?.withAppLocale()?.getString(R.string.music_downloads_title) ?: "Downloads")
                 }
                 prefetchNext()
                 return@launch
@@ -885,7 +885,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         return when {
             id.startsWith("webdav:") -> "WebDAV"
             id.startsWith("navidrome:") -> "Navidrome"
-            id.startsWith("local:") || song.localUri != null -> "This device"
+            id.startsWith("local:") || song.localUri != null ->
+                appContext?.withAppLocale()?.getString(R.string.music_p2_this_device) ?: "This device"
             MusicAddonRegistry.isAddonTrack(id) -> MusicAddonRegistry.sourceName(id) ?: "Addon"
             else -> "YouTube"
         }

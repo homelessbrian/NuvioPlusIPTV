@@ -146,7 +146,7 @@ class MusicPlaybackService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_music_notification)
             .setContentTitle(state.song?.title ?: "Nuvio Music")
-            .setContentText(state.song?.artist ?: "Ready to play")
+            .setContentText(state.song?.artist ?: withAppLocale().getString(R.string.music_notification_ready))
             .setContentIntent(openAppIntent())
             .setDeleteIntent(serviceIntent(ACTION_STOP, 4))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

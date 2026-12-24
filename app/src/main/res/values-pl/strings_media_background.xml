@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Odtwarzanie w tle</string>
     <string name="media_music_background_play_hint">Muzyka gra dalej po powrocie do ekranu głównego.</string>
+    <string name="media_music_while_browsing">Odtwarzaj dalej podczas przeglądania</string>
+    <string name="media_browse_hint">Muzyka zatrzymuje się, gdy zaczyna się film. Wyłącz, aby zatrzymywała się po wyjściu z Muzyki.</string>
+    <string name="media_music_enabled">Muzyka</string>
+    <string name="media_music_hint">Przeglądaj utwory, albumy i playlisty lub odtwarzaj muzykę z USB i własnych serwerów.</string>
+    <string name="media_music_loading">Otwieranie Muzyki…</string>
+    <string name="media_personal_library">Pliki</string>
 </resources>

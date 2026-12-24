@@ -23,7 +23,7 @@ class MusicLyricsViewModel @Inject constructor() : ViewModel() {
         data object Idle : State
         data object Loading : State
         data class Ready(val lyrics: MusicLyricsRepository.Lyrics) : State
-        data class Unavailable(val message: String) : State
+        data object Unavailable : State
     }
 
     private val _state = MutableStateFlow<State>(State.Idle)
@@ -48,7 +48,7 @@ class MusicLyricsViewModel @Inject constructor() : ViewModel() {
             _state.value = if (result != null) {
                 State.Ready(result)
             } else {
-                State.Unavailable("No lyrics found for this track.")
+                State.Unavailable
             }
         }
     }
