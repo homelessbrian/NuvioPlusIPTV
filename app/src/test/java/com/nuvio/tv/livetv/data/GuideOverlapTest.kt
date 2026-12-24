@@ -8,6 +8,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import kotlin.test.assertEquals
 
 class GuideOverlapTest {
     private val mb = 1024L * 1024
@@ -18,6 +19,13 @@ class GuideOverlapTest {
     ) = GuideOverlap.hasRoom(lowRamDevice, lowMemory, total, available, 200 * mb, heapUsed, heapMax, playing, cores)
 
     private fun shows(n: Int) = List(n) { EpgProgram(startMs = it.toLong(), stopMs = it + 1L, title = "Show $it") }
+
+    @Test fun aSecondReaderGivesWayToTheScreenWithoutBeingStarved() {
+        assertEquals(4, GuideOverlap.helperPriority(0))
+        assertEquals(9, GuideOverlap.helperPriority(7))
+        assertEquals(10, GuideOverlap.helperPriority(10))
+        assertEquals(2, GuideOverlap.helperPriority(-2))
+    }
 
     @Test fun `a box with a 384 MB app limit and plenty free may overlap`() =
         assertTrue(room(heapMax = 384 * mb, cores = 8))
