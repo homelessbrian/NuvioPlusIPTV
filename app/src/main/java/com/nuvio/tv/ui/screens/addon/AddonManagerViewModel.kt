@@ -84,6 +84,20 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
+/** The entries of [hiddenKeys] that belong to catalogs of add-ons that are turned off. */
+internal fun hiddenKeysOfTurnedOffAddons(addons: List<Addon>, hiddenKeys: Set<String>): List<String> =
+    addons.filterNot { it.enabled }
+        .flatMap { addon ->
+            addon.catalogs.flatMap { catalog ->
+                listOf(
+                    homeCatalogKey(addon.id, catalog.apiType, catalog.id),
+                    homeLegacyDisabledCatalogKey(addon.baseUrl, catalog.apiType, catalog.id, catalog.name)
+                )
+            }
+        }
+        .filter { it in hiddenKeys }
+        .distinct()
+
 @HiltViewModel
 class AddonManagerViewModel @Inject constructor(
     private val addonRepository: AddonRepository,
@@ -960,9 +974,14 @@ class AddonManagerViewModel @Inject constructor(
             .filter { it in availableDisableKeys || it in liveKeys }
             .distinct()
             .toList()
+        // The page lists no catalogs of a turned off add-on, so what the viewer hid there is kept as it was.
+        val hiddenWhileOff = hiddenKeysOfTurnedOffAddons(
+            addons = _uiState.value.installedAddons.filter { normalizeUrlForComparison(it.baseUrl) in validUrlSet },
+            hiddenKeys = disabledHomeCatalogKeys
+        ).filterNot { it in availableDisableKeys }
 
         layoutPreferenceDataStore.setHomeCatalogOrderKeys(validCatalogOrder)
-        layoutPreferenceDataStore.setDisabledHomeCatalogKeys(validDisabledCatalogs)
+        layoutPreferenceDataStore.setDisabledHomeCatalogKeys((validDisabledCatalogs + hiddenWhileOff).distinct())
         homeCatalogSettingsSyncService.triggerPush()
     }
 
