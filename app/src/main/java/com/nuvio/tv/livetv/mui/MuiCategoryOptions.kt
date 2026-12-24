@@ -24,7 +24,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
@@ -37,7 +36,6 @@ import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.GroupSorting
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
-import kotlinx.coroutines.launch
 
 private enum class GroupSheet { MENU, RENAME, SORT, COPY, NEW, DELETE, VISIBILITY, FAVORITES, PIN }
 
@@ -49,7 +47,6 @@ private enum class GroupSheet { MENU, RENAME, SORT, COPY, NEW, DELETE, VISIBILIT
 @Composable
 internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClose: () -> Unit) {
     var sheet by remember { mutableStateOf(GroupSheet.MENU) }
-    val scope = rememberCoroutineScope()
     val back = { sheet = GroupSheet.MENU }
     val ui by vm.uiState.collectAsState()
     val settings by vm.settings.collectAsState()
@@ -152,7 +149,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                 checked0 = all.map { it.id }.filter { it !in hiddenNow }.toSet(),
                 onLabel = stringResource(R.string.mui7_shown), offLabel = stringResource(R.string.mui7_hidden),
                 onIcon = Icons.Filled.Visibility, offIcon = Icons.Filled.VisibilityOff,
-                onSave = { shown -> scope.launch { vm.saveGroupVisibility(all, all.map { it.id }.filter { it !in shown }.toSet()) } },
+                onSave = { shown -> vm.applyGroupVisibility(all, all.map { it.id }.filter { it !in shown }.toSet()) },
                 onClose = onClose, onBack = back,
             )
         }
