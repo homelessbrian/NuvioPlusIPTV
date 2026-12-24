@@ -238,6 +238,36 @@ class GuideRefreshRepositoryTest {
     }
     private fun reported(text: String) = LiveTvLoadReport.lines.value.any { text in it }
 
+    private fun backgroundJob() = RuntimeEnvironment.getApplication()
+        .getSystemService(android.app.job.JobScheduler::class.java).getPendingJob(GuideUpdateJob.ID)
+
+    /** Runs a hand-started update, doing [during] while the guide downloads; returns the job seen then. */
+    private fun jobDuringUpdate(during: () -> Unit = {}): Boolean {
+        var held = false
+        bodies["/guide.xml"] = {
+            during()
+            val until = System.currentTimeMillis() + 2_000
+            while (backgroundJob() == null && System.currentTimeMillis() < until) Thread.sleep(20)
+            held = backgroundJob() != null
+            guide()
+        }
+        runBlocking { update(GuideRefreshRequest(forceEpg = true)) }
+        return held
+    }
+
+    @Test fun anUpdateAsksToCarryOnWhenTheAppLeavesTheScreen() {
+        BackgroundWork.appResumed.value = true
+        try {
+            assertTrue(jobDuringUpdate { BackgroundWork.appResumed.value = false })
+            assertTrue("given back when the update is over", backgroundJob() == null)
+        } finally { BackgroundWork.appResumed.value = false }
+    }
+
+    @Test fun anUpdateOnScreenAsksForNothing() {
+        BackgroundWork.appResumed.value = true
+        try { assertFalse(jobDuringUpdate()) } finally { BackgroundWork.appResumed.value = false }
+    }
+
     @Test fun anUpdateReadsAGuideWhileStoringItWhenThereIsRoom() = runBlocking {
         plentyOfMemory()
         update(GuideRefreshRequest(forceEpg = true))
