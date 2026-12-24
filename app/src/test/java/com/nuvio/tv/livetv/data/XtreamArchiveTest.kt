@@ -109,6 +109,15 @@ class XtreamArchiveTest {
         verify(exactly = 2) { call.execute() }
     }
 
+    @Test fun finishedLookupNotYetClearedDoesNotSwallowTheNextVisit() = runBlocking {
+        @Suppress("UNCHECKED_CAST")
+        val lookups = field("archiveFetched").get(repository) as MutableMap<String, Job>
+        lookups[channel.key] = Job().apply { complete() }
+        every { call.execute() } returns answer()
+        visit()
+        assertEquals("News", repository.programs.value[channel.key]?.single()?.title)
+    }
+
     @Test fun removedPlaylistCannotPublishALateGuideResponse() = runBlocking {
         every { call.execute() } answers {
             coEvery { prefs.currentPlaylists() } returns emptyList()

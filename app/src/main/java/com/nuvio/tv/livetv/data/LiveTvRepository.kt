@@ -2401,7 +2401,7 @@ class LiveTvRepository @Inject constructor(
     internal suspend fun fillGuideHistory(channel: LiveChannel, from: Long, before: Long) {
         if (channel.catchup == null || from >= before) return
         val key = ChannelPlacement.baseKeyOf(channel.key)
-        if (key in archiveFetched || guideKeyFor(channel.key) != key) return
+        if (archiveFetched[key]?.isCompleted == false || guideKeyFor(channel.key) != key) return
         val generation = guideShowing.get()
         val profile = prefs.activeProfileId.value
         if (listingsBetween(key, from, before).isNotEmpty()) return
@@ -2445,7 +2445,8 @@ class LiveTvRepository @Inject constructor(
             if (missingOnly) ch.stalkerRef == null && _programs.value[ch.key].isNullOrEmpty()
             else ch.catchup != null
         }
-        val pending = candidates.filterNot { it.key in archiveFetched }
+        // A finished lookup stays listed until its completion handler has run, on another thread.
+        val pending = candidates.filterNot { archiveFetched[it.key]?.isCompleted == false }
         if (pending.isEmpty()) return candidates.singleOrNull()?.let { archiveFetched[it.key] }
 
         val profile = prefs.activeProfileId.value
@@ -2592,7 +2593,10 @@ class LiveTvRepository @Inject constructor(
         }
         pending.forEach { archiveFetched[it.key] = job }
         job.invokeOnCompletion {
-            synchronized(archiveFetched) { pending.forEach { archiveFetched.remove(it.key) } }
+            synchronized(archiveFetched) {
+                // A newer lookup may already hold the entry.
+                pending.forEach { if (archiveFetched[it.key] === job) archiveFetched.remove(it.key) }
+            }
         }
         job.start()
         job
