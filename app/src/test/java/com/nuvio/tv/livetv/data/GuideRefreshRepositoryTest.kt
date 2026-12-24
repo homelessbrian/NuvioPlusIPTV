@@ -259,7 +259,7 @@ class GuideRefreshRepositoryTest {
         BackgroundWork.appResumed.value = true
         try {
             assertTrue(jobDuringUpdate { BackgroundWork.appResumed.value = false })
-            assertTrue("given back when the update is over", backgroundJob() == null)
+            assertTrue(backgroundJob() == null, "given back when the update is over")
         } finally { BackgroundWork.appResumed.value = false }
     }
 
