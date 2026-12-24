@@ -215,6 +215,8 @@ class MuiSportsNavigationTest {
     fun cricketScoresLeaveOutTheOvers() {
         fun score(left: String, right: String) =
             finishedCardScore(GameState.POST, listOf(side(true, left), side(false, right)), false)
+        assertEquals("191/8 – 161/7", score("191/8", "161/7 (20 ov, target 192)"))
+        assertEquals("76/1 – 191/8", score("76/1 (6.4/20 ov, target 192)", "191/8"))
         assertEquals("245/6 – 187/9", score("245/6 (20 ov)", "187/9 (20/20 ov, target 246)"))
         assertEquals("312 & 245/6d – 280 & 151", score("312 & 245/6d", "280 & 151 (48.2 ov, target 278)"))
         // Penalties stay.
