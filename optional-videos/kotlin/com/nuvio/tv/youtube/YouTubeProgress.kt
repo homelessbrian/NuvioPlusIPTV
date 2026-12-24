@@ -59,6 +59,9 @@ object YouTubeProgress {
     /** A video this close to its end counts as watched. */
     internal const val FINISHED_MARGIN_MS = 20_000L
 
+    /** How many videos are remembered for each profile. The ones played longest ago go first. */
+    internal const val MAX_VIDEOS = 500
+
     private const val KEY_POSITION = "p"
     private const val KEY_DURATION = "d"
     private const val KEY_LAST_WATCHED = "at"
@@ -136,8 +139,18 @@ object YouTubeProgress {
                 (poster?.takeIf { it.isNotBlank() } ?: previous?.poster)
                     ?.let { put(KEY_POSTER, it) }
             }
-            prefs.edit().putString(videoId, json.toString()).apply()
+            val edit = prefs.edit().putString(videoId, json.toString())
+            // The whole file is written again on every save, so it can't keep growing. Only a new video can make it longer.
+            if (!prefs.contains(videoId)) oldest(prefs.all, MAX_VIDEOS - 1).forEach(edit::remove)
+            edit.apply()
         }.onFailure { Log.w(TAG, "couldn't save $videoId locally", it) }
+    }
+
+    /** The saved videos to drop so that only the [keep] played most recently are left. */
+    private fun oldest(saved: Map<String, *>, keep: Int): List<String> {
+        if (saved.size <= keep) return emptyList()
+        return saved.keys.map { it to (parse(it, saved[it] as? String)?.lastWatched ?: -1L) }
+            .sortedByDescending { it.second }.drop(keep).map { it.first }
     }
 
     /** How much of the video you've watched, 0 to 100, from this device. */
