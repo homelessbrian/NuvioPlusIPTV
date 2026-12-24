@@ -129,6 +129,16 @@ class GuideRefreshRepositoryTest {
         append("</tv>")
     }
 
+    @Test fun aGuideTimeShiftDoesNotCutOffShowsItMovesIntoTheHoursKept() = runBlocking {
+        val hour = 3_600_000L
+        coEvery { prefs.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24, epgPastHours = 1)
+        guides = guides.map { it.copy(shiftMinutes = 180) }
+        // Hours ago by the file's own times, on now once the guide's shift is added.
+        bodies["/guide.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") { show(it, fixtureNow - 3 * hour - 60_000, fixtureNow - 2 * hour, "Moved show") } + "</tv>" }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
     @Test fun changesDuringDownloadsAreIncludedBeforeOneFinalPublication() = runBlocking {
         secondRequested = CountDownLatch(1); releaseSecond = CountDownLatch(1)
         val first = async(Dispatchers.Default) { update(GuideRefreshRequest(forcePlaylists = true)) }

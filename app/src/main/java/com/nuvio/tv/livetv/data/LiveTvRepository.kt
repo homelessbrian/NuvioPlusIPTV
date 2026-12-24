@@ -3829,7 +3829,9 @@ class LiveTvRepository @Inject constructor(
             val parsed = runCatching {
                 openMaybeGzip(file, showProgress).use { input ->
                     XmltvParser.parse(
-                        input, windowStart, windowEnd,
+                        // The hours kept, in the file's own times: its shows are moved by the
+                        // guide's time shift only after this.
+                        input, windowStart - target.shiftMs, windowEnd - target.shiftMs,
                         // No channel list in this guide: keep only shows for channels the matching
                         // can use (the same id / name test) or picked by hand.
                         keepUnlisted = { id -> wantedUnlisted(id) },
@@ -4414,7 +4416,7 @@ class LiveTvRepository @Inject constructor(
             if (!file.exists()) continue
             setStatus(loading = true, message = readingGuideMessage(target.name))
             val parsed = openMaybeGzip(file).use { input ->
-                XmltvParser.parse(input, windowStart, windowEnd) { wanted }
+                XmltvParser.parse(input, windowStart - target.shiftMs, windowEnd - target.shiftMs) { wanted }
             }
             programsBySource[sourceId] = if (target.shiftMs == 0L) parsed.programs
                 else parsed.programs.mapValues { (_, l) -> l.shiftedBy(target.shiftMs) }
