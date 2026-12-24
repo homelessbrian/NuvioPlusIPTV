@@ -310,7 +310,17 @@ class LiveTvPlaybackController @Inject constructor(
         val url = currentUrl
         stopShift()
         currentUrl = null
-        play(ch, overrideUrl = url.takeIf { it != ch.url })
+        keepingAddon { play(ch, overrideUrl = url.takeIf { it != ch.url }) }
+    }
+
+    /**
+     * Plays the channel already on again with the link it has. An add-on channel stays one, so a
+     * later retry still asks its add-on for a new link instead of repeating an expired one.
+     */
+    private inline fun keepingAddon(replay: () -> Unit) {
+        val addon = activeAddonChannel?.takeIf { it.key == currentChannel?.key }
+        replay()
+        if (addon != null && currentChannel?.key == addon.key) activeAddonChannel = addon
     }
 
     /** Going full screen with Rewind Anytime on: switch the channel over to the buffer. */
@@ -790,7 +800,7 @@ class LiveTvPlaybackController @Inject constructor(
         _recordingPlayback.value = null
         val ch = currentChannel ?: return
         currentUrl = null
-        play(ch)
+        keepingAddon { play(ch) }
     }
 
     /**
@@ -999,7 +1009,7 @@ class LiveTvPlaybackController @Inject constructor(
         stopShift()
         if (ch != null) {
             currentUrl = null
-            play(ch, overrideUrl = url.takeIf { it != ch.url })
+            keepingAddon { play(ch, overrideUrl = url.takeIf { it != ch.url }) }
         }
     }
 
@@ -1072,9 +1082,13 @@ class LiveTvPlaybackController @Inject constructor(
             val url = currentUrl
             val title = _state.value.catchupTitle
             val providerRef = activeStalkerRef
+            val addon = activeAddonChannel
             val wasPlaying = p.playWhenReady
             release()
-            if (ch != null && wasPlaying) play(ch, overrideUrl = url.takeIf { it != ch.url }, catchupTitle = title, stalkerStream = providerRef)
+            if (ch != null && wasPlaying) {
+                play(ch, overrideUrl = url.takeIf { it != ch.url }, catchupTitle = title, stalkerStream = providerRef)
+                activeAddonChannel = addon?.takeIf { it.key == ch.key }
+            }
         }
 
     var audioPassthrough: Boolean = true
@@ -1086,9 +1100,13 @@ class LiveTvPlaybackController @Inject constructor(
             val url = currentUrl
             val title = _state.value.catchupTitle
             val providerRef = activeStalkerRef
+            val addon = activeAddonChannel
             val wasPlaying = p.playWhenReady
             release()
-            if (ch != null && wasPlaying) play(ch, overrideUrl = url.takeIf { it != ch.url }, catchupTitle = title, stalkerStream = providerRef)
+            if (ch != null && wasPlaying) {
+                play(ch, overrideUrl = url.takeIf { it != ch.url }, catchupTitle = title, stalkerStream = providerRef)
+                activeAddonChannel = addon?.takeIf { it.key == ch.key }
+            }
         }
 
     @Volatile private var watchingFullscreen = false
@@ -1288,6 +1306,8 @@ class LiveTvPlaybackController @Inject constructor(
         stalkerResolveJob = scope.launch {
             try {
                 val resolved = stalker.prepare(channel.sourceId, ref)
+                // Left the app while the link was being made: start it on the way back.
+                awaitForeground()
                 if (generation != stalkerGeneration) { resolved.policy.retire(); return@launch }
                 stalkerMediaPolicy = resolved.policy
                 stalkerMimeType = resolved.mimeType
@@ -1334,6 +1354,7 @@ class LiveTvPlaybackController @Inject constructor(
                 // Every link tried once: ask the add-on again (links from some add-ons expire).
                 if (reconnectAttempt > 0 && reconnectAttempt % 3 == 0) com.nuvio.tv.livetv.data.AddonChannels.forget(channel)
                 val link = com.nuvio.tv.livetv.data.AddonChannels.pick(channel, reconnectAttempt)
+                awaitForeground()
                 if (generation != stalkerGeneration) return@launch
                 playResolved(channel.copy(url = link.url, headers = link.headers), fallback = fallback, fallbacks = fallbacks,
                     previousChannelKey = previousChannelKey, reconnectAttempt = reconnectAttempt,
@@ -1698,11 +1719,16 @@ class LiveTvPlaybackController @Inject constructor(
         val at = System.currentTimeMillis() + minutes * 60_000L
         _sleepAtMs.value = at
         sleepJob = scope.launch {
-            delay(at - System.currentTimeMillis())
-            _sleepAtMs.value = null
-            stop()
-            _sleepFired.value++
+            // In short steps: one long wait doesn't count the time the TV is in standby.
+            while (System.currentTimeMillis() < at) delay((at - System.currentTimeMillis()).coerceIn(1L, SLEEP_CHECK_MS))
+            sleepNow()
         }
+    }
+
+    private fun sleepNow() {
+        _sleepAtMs.value = null
+        stop()
+        _sleepFired.value++
     }
 
     fun stop() {
@@ -1730,6 +1756,9 @@ class LiveTvPlaybackController @Inject constructor(
         if (_recordingPlayback.value != null) { _recordingPlayback.value = null; shiftJob?.cancel() }
         _player?.stop()
         _player?.clearMediaItems()
+        // Stopped while the app is away (the sleep timer): coming back doesn't start it again.
+        resumeAfterBackground = null
+        pausedForBackground = false
         guidePreview = null
         currentChannel = null
         LiveWatching.sourceId = null
@@ -1936,6 +1965,11 @@ class LiveTvPlaybackController @Inject constructor(
     private var pausedForBackground = false
     private var appInBackground = false
 
+    /** A link that arrives while the app is away must not start playing behind the launcher. */
+    private suspend fun awaitForeground() {
+        while (appInBackground) delay(500)
+    }
+
     private var backgroundJob: Job? = null
     /** Set when the channel's connection was let go in the background: how to pick it up again. */
     private var resumeAfterBackground: (() -> Unit)? = null
@@ -1973,6 +2007,7 @@ class LiveTvPlaybackController @Inject constructor(
         val start = archiveStartWallMs
         val pos = p.currentPosition
         val clip = playingClip()
+        val addon = activeAddonChannel?.takeIf { it.key == ch.key && title == null }
         val stoppedVideoMime = p.videoFormat?.sampleMimeType
         resumeAfterBackground = {
             if (decoderFallback.retryAfterBackgroundStop(ch.key, stoppedVideoMime)) {
@@ -1988,7 +2023,11 @@ class LiveTvPlaybackController @Inject constructor(
                 }
             } else {
                 currentUrl = null
-                play(ch, overrideUrl = url.takeIf { it != ch.url })
+                if (addon != null) {
+                    // Its link may have expired while you were away: ask the add-on again.
+                    com.nuvio.tv.livetv.data.AddonChannels.forget(addon)
+                    play(addon)
+                } else play(ch, overrideUrl = url.takeIf { it != ch.url })
                 // A replay or highlight: back where it was, and still paused if it was.
                 if (clip) {
                     if (!wasPlaying) _player?.playWhenReady = false
@@ -2015,6 +2054,8 @@ class LiveTvPlaybackController @Inject constructor(
         adaptiveBuffer.setForeground(true)
         backgroundJob?.cancel()
         backgroundJob = null
+        // The sleep time passed while the TV was away: stop now rather than play on until noticed.
+        _sleepAtMs.value?.let { if (System.currentTimeMillis() >= it) { sleepJob?.cancel(); sleepNow() } }
         resumeAfterBackground?.let { r ->
             resumeAfterBackground = null
             pausedForBackground = false
@@ -3269,6 +3310,7 @@ class LiveTvPlaybackController @Inject constructor(
         reconnectJob?.cancel()
         reconnectJob = scope.launch {
             delay((attempt * 2_000L).coerceAtMost(10_000L))
+            awaitForeground()
             val ch = currentChannel ?: return@launch
             if (activeStalkerRef != null) {
                 restartStalker(if (_state.value.catchupTitle != null) _player?.currentPosition ?: 0L else 0L)
@@ -3485,6 +3527,8 @@ class LiveTvPlaybackController @Inject constructor(
         /** This much further behind live than it normally plays counts as "behind live" in a sports addon game. */
         private const val OWN_BEHIND_MS = 8_000L
         private const val MAX_RECONNECTS = 8
+        /** How often the sleep timer looks at the clock. */
+        private const val SLEEP_CHECK_MS = 15_000L
         /** Media3 keeps its network and read errors in the 2000s. */
         private val IO_ERRORS = 2000..2999
         /** A recording from Recordings: reloads after an error or a freeze before saying it stopped. */
