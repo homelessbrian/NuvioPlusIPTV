@@ -1221,12 +1221,9 @@ class OnDemandRepository @Inject constructor(
         }
         if (season == null || episode == null) return null
         val episodes = runCatching { info(item)?.episodes }.getOrNull().orEmpty()
-        // Exact season and episode; if the provider lists the show as a single flat season
-        // (common for daily shows), match the episode number alone. A list that's plainly
-        // another season (only season 5, say) isn't this one.
+        // Exact season and episode, else by episode number alone for a flat list (daily shows).
         val ep = episodes.firstOrNull { it.season == season && it.episode == episode }
-            ?: episodes.takeIf { list -> list.map { it.season }.distinct().singleOrNull()?.let { it !in 2..99 } == true }
-                ?.firstOrNull { it.episode == episode }
+            ?: episodes.takeIf { flatListCovers(it, season) }?.firstOrNull { it.episode == episode }
             ?: return null
         return OnDemandSource(
             "${pl.name} · S${season}E${episode} · ${ep.ext.uppercase()}", episodeUrl(ep) ?: return null, headers,
@@ -1234,6 +1231,17 @@ class OnDemandRepository @Inject constructor(
             episodeTag = "S%02dE%02d".format(season, episode),
             uid = item.uid, season = ep.season, episode = ep.episode, episodeId = ep.id
         )
+    }
+
+    /**
+     * Whether a provider's single-season list can stand for [season]. A list labelled by year can;
+     * one labelled 0 or 1 only when it runs far past a normal season, as a daily show's does, since
+     * a short one is just the first season. A list that's plainly another season can't.
+     */
+    private fun flatListCovers(episodes: List<VodEpisode>, season: Int): Boolean {
+        val only = episodes.map { it.season }.distinct().singleOrNull() ?: return false
+        if (only >= 100) return true
+        return only <= 1 && (season == 1 || episodes.maxOf { it.episode } > LONGEST_USUAL_SEASON)
     }
 
     /** 4 = 4K … 1 = SD, 0 = unknown: the file's own picture size when known, else its name. */
@@ -1307,6 +1315,7 @@ class OnDemandRepository @Inject constructor(
 
         /** Titles read from an M3U playlist's own entries: the movie's link, or the show's key, follows. */
         const val M3U_ID = "m3u:"
+        private const val LONGEST_USUAL_SEASON = 30
         private val M3U_EXT = Regex("""\.([A-Za-z0-9]{2,4})(?:\?.*)?$""")
         private val STREAM_ID = Regex("""/(\d+)\.[A-Za-z0-9]+(?:\?.*)?$""")
         /** "S01E02", "S1 E2", "S01.E02". */
