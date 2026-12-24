@@ -34,6 +34,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -1736,11 +1737,22 @@ class LiveTvViewModel @Inject constructor(
         scheduleEpgCommit()
     }
 
-    fun setChannelEpg(channel: LiveChannel, sourceId: String, xmltvId: String) = viewModelScope.launch {
-        val a = com.nuvio.tv.livetv.model.EpgAssignment(sourceId, xmltvId)
-        prefs.setEpgOverride(channel.key, a)
-        notePendingEpg(channel.key, a)
+    /**
+     * Saves a pick and has it applied, also when Live TV is closed while it's being saved: the pick
+     * was stored then, but the guide went on showing the old listings.
+     */
+    private fun saveEpgPick(key: String, pick: suspend () -> com.nuvio.tv.livetv.model.EpgAssignment?) = viewModelScope.launch {
+        withContext(kotlinx.coroutines.NonCancellable) {
+            val a = pick()
+            prefs.setEpgOverride(key, a)
+            notePendingEpg(key, a)
+            // Closed meanwhile: nothing is left to apply it a moment later.
+            if (!viewModelScope.isActive) commitEpgChanges()
+        }
     }
+
+    fun setChannelEpg(channel: LiveChannel, sourceId: String, xmltvId: String) =
+        saveEpgPick(channel.key) { com.nuvio.tv.livetv.model.EpgAssignment(sourceId, xmltvId) }
 
     private var epgCommitJob: kotlinx.coroutines.Job? = null
 
@@ -1778,21 +1790,16 @@ class LiveTvViewModel @Inject constructor(
     /** Re-downloads every guide and rebuilds the assignable channel lists. */
     fun fullEpgScan() = repository.refreshEpgOnly()
 
-    fun resetChannelEpg(channel: LiveChannel) = viewModelScope.launch {
-        prefs.setEpgOverride(channel.key, null)
-        notePendingEpg(channel.key, null)
-    }
+    fun resetChannelEpg(channel: LiveChannel) = saveEpgPick(channel.key) { null }
 
     /**
      * "Unassign" in Assign EPG: the channel shows no guide at all (it used to only undo a
      * hand-picked guide, so automatically matched channels didn't change). Pressed again on an
      * unassigned channel, it goes back to automatic matching.
      */
-    fun unassignChannelEpg(channel: LiveChannel) = viewModelScope.launch {
+    fun unassignChannelEpg(channel: LiveChannel) = saveEpgPick(channel.key) {
         val cur = prefs.userState.first().epgOverrides[channel.key]
-        val next = if (cur?.isNone == true) null else com.nuvio.tv.livetv.model.EpgAssignment.None
-        prefs.setEpgOverride(channel.key, next)
-        notePendingEpg(channel.key, next)
+        if (cur?.isNone == true) null else com.nuvio.tv.livetv.model.EpgAssignment.None
     }
 
     // ------------------------------------------------------------ Fix match (guide)

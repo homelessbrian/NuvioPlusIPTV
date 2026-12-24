@@ -718,7 +718,10 @@ private fun MuiEpgPicker(vm: LiveTvViewModel, opened: LiveChannel, channels: Lis
     val current = vm.pickedEpg(channel.key, user)
     val automatic = autoMatches[channel.key] ?: autoMatches[baseKey]
     var query by remember { mutableStateOf("") }
-    var sourceFilter by remember { mutableStateOf<String?>(null) }
+    var pickedGuide by remember { mutableStateOf<String?>(null) }
+    // Next / Previous channel can lead to another playlist, whose guides don't include the picked one:
+    // the list was empty then, with nothing to say why.
+    val sourceFilter = com.nuvio.tv.livetv.ui.epgGuideFilter(pickedGuide, sources.map { it.sourceId })
     var unassignedOnly by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
     var pickingGuide by remember { mutableStateOf(false) }
@@ -772,9 +775,9 @@ private fun MuiEpgPicker(vm: LiveTvViewModel, opened: LiveChannel, channels: Lis
             onClose = { pickingGuide = false },
             focusIndex = 1 + sources.indexOfFirst { it.sourceId == sourceFilter }.coerceAtLeast(-1),
             items = buildList {
-                add(MuiItem(allGuides, selected = sourceFilter == null) { sourceFilter = null; pickingGuide = false })
+                add(MuiItem(allGuides, selected = sourceFilter == null) { pickedGuide = null; pickingGuide = false })
                 sources.forEach { s ->
-                    add(MuiItem(s.name, hint = s.label, selected = sourceFilter == s.sourceId) { sourceFilter = s.sourceId; pickingGuide = false })
+                    add(MuiItem(s.name, hint = s.label, selected = sourceFilter == s.sourceId) { pickedGuide = s.sourceId; pickingGuide = false })
                 }
             },
         )
