@@ -1661,7 +1661,7 @@ private fun PreviewInfo(
                 MuiText(listOfNotNull(cur?.category, playing.name).joinToString(" · "), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp))
                 if (cur != null) {
                     MuiProgress(cur.progress(now), Modifier.padding(top = 10.dp), height = 4.dp)
-                    MuiText("${((cur.stopMs - now) / 60_000L).coerceAtLeast(0)} min left", size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp))
+                    MuiText(stringResource(R.string.home_hero_min_left, ((cur.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp))
                 }
             }
         }

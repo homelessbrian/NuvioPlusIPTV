@@ -3177,7 +3177,7 @@ class LiveTvRepository @Inject constructor(
         // A guide picked for this spot alone wins; otherwise the original's guide (picked or automatic).
         val base = ChannelPlacement.baseKeyOf(channel.key)
         val picked = (overrides[channel.key] ?: overrides[base])?.takeIf { it.isNone || it.sourceId in targetShifts }
-        val a = picked?.takeUnless { it.isNone } ?: _autoMatches.value[base]
+        val a = picked?.takeUnless { it.isNone } ?: _autoMatches.value[channel.key] ?: _autoMatches.value[base]
         val source = a?.let { targetShifts[it.sourceId] } ?: playlistGuideShifts[channel.sourceId] ?: 0L
         return source + (a?.let { sharedShift(it.sourceId, channel.sourceId) } ?: 0L) + channel.tvgShiftMinutes * 60_000L
     }
@@ -4476,16 +4476,19 @@ class LiveTvRepository @Inject constructor(
         val now = System.currentTimeMillis()
         val windowStart = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
         val windowEnd = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
-        val assigned = changes.filterValues { it != null && !it.isNone }.mapValues { it.value!! }
+        val assigned = changes.filterValues { it != null && !it.isNone && !it.isAutomatic }.mapValues { it.value!! }
 
         // Back to automatic: possible matches, from the guides' channel lists.
         data class Cand(val order: Int, val sourceId: String, val xmltvId: String, val idMatch: Boolean)
-        val autoBack = changes.filterValues { it == null }.keys
+        val autoBack = changes.filterValues { it == null || it.isAutomatic }.keys
         val cands = HashMap<String, MutableList<Cand>>()
         if (autoBack.isNotEmpty()) {
             val lists = sourceListsFromDb(targets)
             if (lists.isEmpty()) return@withContext false
-            val chans = _channels.value.filter { it.key in autoBack }
+            // A copied channel is matched like its original, under its own key.
+            val copies = changes.filterValues { it?.isAutomatic == true }.keys.groupBy { ChannelPlacement.baseKeyOf(it) }
+            val chans = _channels.value.filter { it.key in autoBack } +
+                (if (copies.isEmpty()) emptyList() else _channels.value.flatMap { c -> copies[c.key].orEmpty().map { c.copy(key = it) } })
             val noNameMatch = nameMatchOff()
             targets.forEachIndexed { order, t ->
                 val list = lists.firstOrNull { it.sourceId == t.fileId } ?: return@forEachIndexed

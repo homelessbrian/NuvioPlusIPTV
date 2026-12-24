@@ -78,9 +78,9 @@ internal fun MuiFixMatchPanel(
 
     LaunchedEffect(tick, series) {
         val q = query.trim()
-        if (q.isEmpty()) { results = emptyList(); searched = false; return@LaunchedEffect }
+        if (q.isEmpty()) { results = emptyList(); searching = false; searched = false; return@LaunchedEffect }
         searching = true
-        val found = runCatching { search(q, series, yearText.trim().toIntOrNull()) }.getOrDefault(emptyList())
+        val found = foundOrNone { search(q, series, yearText.trim().toIntOrNull()) }
         results = found
         searching = false
         searched = true
@@ -160,6 +160,19 @@ internal fun MuiFixMatchPanel(
         }
     }
 }
+
+/**
+ * What [search] found, or nothing when it failed. A search replaced by a newer one stops here: its empty list was
+ * written over what the newer one had found.
+ */
+internal suspend fun <T> foundOrNone(search: suspend () -> List<T>): List<T> =
+    try {
+        search()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        emptyList()
+    }
 
 /** A text box in the Modern look. */
 @Composable

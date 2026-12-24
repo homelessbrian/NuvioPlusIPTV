@@ -417,6 +417,26 @@ class GuideRefreshRepositoryTest {
         assertTrue(database.channelRange(copy, fixtureNow, fixtureNow + 1).isNotEmpty())
     }
 
+    @Test fun aCopySetToAutomaticIsMatchedWhileItsOriginalStaysUnassigned() = runBlocking {
+        update(GuideRefreshRequest(forceEpg = true))
+        val key = repository.channels.value.first().key
+        val copy = ChannelPlacement.keyFor(key, "custom:mine")
+        every { prefs.userState } returns MutableStateFlow(LiveUserState(
+            epgOverrides = mapOf(key to EpgAssignment.None, copy to EpgAssignment.Automatic)))
+        fun check() {
+            val now = database.nowNext(fixtureNow)
+            assertTrue(now[key].isNullOrEmpty())
+            assertEquals(title, now.getValue(copy).first().title)
+        }
+        // Straight after the pick, then again after a full update.
+        LiveTvLoadReport.lines.value = emptyList()
+        repository.applyEpgChanges(mapOf(key to EpgAssignment.None, copy to EpgAssignment.Automatic))
+        withTimeout(10_000) { LiveTvLoadReport.lines.first { lines -> lines.any { "Assign EPG: 2 channel(s) updated" in it } } }
+        check()
+        update(GuideRefreshRequest(forceEpg = true))
+        check()
+    }
+
     @Test fun manualUpdateWakesAutomaticCheckWaitingBehindPlayback() = runBlocking {
         BackgroundWork.nuvioPlaying.value = true
         val automatic = async(Dispatchers.Default) { update(GuideRefreshRequest(automatic = true, quiet = true)) }

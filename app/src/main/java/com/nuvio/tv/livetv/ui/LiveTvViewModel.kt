@@ -1725,7 +1725,7 @@ class LiveTvViewModel @Inject constructor(
     /** The guide channel you picked, unless its guide is gone: the channel uses its automatic match then. */
     internal fun pickedEpg(channelKey: String, user: LiveUserState): com.nuvio.tv.livetv.model.EpgAssignment? =
         (user.epgOverrides[channelKey] ?: user.epgOverrides[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(channelKey)])
-            ?.takeUnless { !it.isNone && repository.guideIsGone(it.sourceId) }
+            ?.takeUnless { it.isAutomatic || (!it.isNone && repository.guideIsGone(it.sourceId)) }
 
     val epgAutoMatches: StateFlow<Map<String, com.nuvio.tv.livetv.model.EpgAssignment>> = repository.autoMatches
 
@@ -1794,7 +1794,9 @@ class LiveTvViewModel @Inject constructor(
     /** Re-downloads every guide and rebuilds the assignable channel lists. */
     fun fullEpgScan() = repository.refreshEpgOnly()
 
-    fun resetChannelEpg(channel: LiveChannel) = saveEpgPick(channel.key) { null }
+    fun resetChannelEpg(channel: LiveChannel) = saveEpgPick(channel.key) {
+        com.nuvio.tv.livetv.model.EpgAssignment.automaticFor(channel.key, prefs.userState.first().epgOverrides)
+    }
 
     /**
      * "Unassign" in Assign EPG: the channel shows no guide at all (it used to only undo a
@@ -1802,8 +1804,7 @@ class LiveTvViewModel @Inject constructor(
      * unassigned channel, it goes back to automatic matching.
      */
     fun unassignChannelEpg(channel: LiveChannel) = saveEpgPick(channel.key) {
-        val cur = prefs.userState.first().epgOverrides[channel.key]
-        if (cur?.isNone == true) null else com.nuvio.tv.livetv.model.EpgAssignment.None
+        com.nuvio.tv.livetv.model.EpgAssignment.toggleUnassigned(channel.key, prefs.userState.first().epgOverrides)
     }
 
     // ------------------------------------------------------------ Fix match (guide)
