@@ -1560,4 +1560,6 @@
     <string name="iptv_sports_plain_rows_hint">Noms et scores uniquement, sans images</string>
     <string name="iptv_sports_jump_cards">Passer directement entre les cartes</string>
     <string name="iptv_sports_jump_cards_hint">La sélection change sans défilement animé</string>
+    <string name="iptv_sports_source_filter_all">Tous</string>
+    <string name="iptv_sports_source_filter_addons">Addons</string>
 </resources>

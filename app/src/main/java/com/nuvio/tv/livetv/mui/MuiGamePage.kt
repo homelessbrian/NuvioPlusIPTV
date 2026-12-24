@@ -78,6 +78,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.focus.focusRequester
@@ -106,6 +107,8 @@ import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.MomentKind
 import com.nuvio.tv.livetv.sports.Side
 import com.nuvio.tv.livetv.sports.Sport
+import com.nuvio.tv.livetv.sports.GameSourceChoice
+import com.nuvio.tv.livetv.sports.GameSourceFilter
 import com.nuvio.tv.livetv.sports.SportsAddonSource
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsEvent
@@ -116,6 +119,9 @@ import com.nuvio.tv.livetv.sports.SportsMatcher
 import com.nuvio.tv.livetv.sports.SportsVideos
 import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.sports.SportsWindow
+import com.nuvio.tv.livetv.sports.effectiveSourceFilter
+import com.nuvio.tv.livetv.sports.filterBySource
+import com.nuvio.tv.livetv.sports.hasMixedSources
 import com.nuvio.tv.livetv.sports.Standings
 import com.nuvio.tv.livetv.sports.StandingsRow
 import com.nuvio.tv.livetv.sports.TeamInfo
@@ -272,18 +278,27 @@ internal fun MuiGamePage(
     // ---- the game's channels: the classic page's order, checks and regions
     val matches = matchesAll[ev.id].orEmpty()
     val ownChannels = remember(matches) { matches.filter { it.channel.sourceId != SportsAddonSource.SOURCE_ID } }
+    // All / IPTV / Add-ons, when the game has both: applied before anything else is worked out from the list.
+    var sourceFilter by remember(ev.id) { mutableStateOf(GameSourceChoice.open(ev.id, vm.profile.value)) }
+    val showSourceFilter = remember(matches) { matches.hasMixedSources() }
+    val activeSourceFilter = remember(matches, sourceFilter) { matches.effectiveSourceFilter(sourceFilter) }
+    val sourceMatches = remember(matches, activeSourceFilter) { matches.filterBySource(activeSourceFilter) }
+    fun pickSource(choice: GameSourceFilter) {
+        GameSourceChoice.set(ev.id, choice, vm.profile.value)
+        sourceFilter = choice
+    }
     val regionChoice = settings.channelRegion
     var otherRegions by remember(ev.id, regionChoice) { mutableStateOf(false) }
-    val regionCodes = remember(matches) { matches.map { SportsMatcher.channelRegionCode(it.channel) } }
-    val inRegion = if (regionChoice.isBlank()) matches else matches.filterIndexed { i, m ->
+    val regionCodes = remember(sourceMatches) { sourceMatches.map { SportsMatcher.channelRegionCode(it.channel) } }
+    val inRegion = if (regionChoice.isBlank()) sourceMatches else sourceMatches.filterIndexed { i, m ->
         m.score >= 150 || m.channel.sourceId == SportsAddonSource.SOURCE_ID || playingKey == m.channel.key || ChannelRegions.includes(regionCodes[i], regionChoice)
     }
-    val noneInRegion = regionChoice.isNotBlank() && matches.isNotEmpty() && inRegion.isEmpty()
-    val shown = if (regionChoice.isBlank() || otherRegions || noneInRegion) matches else inRegion
-    val elsewhere = remember(matches, inRegion) {
-        if (inRegion === matches) 0 else {
+    val noneInRegion = regionChoice.isNotBlank() && sourceMatches.isNotEmpty() && inRegion.isEmpty()
+    val shown = if (regionChoice.isBlank() || otherRegions || noneInRegion) sourceMatches else inRegion
+    val elsewhere = remember(sourceMatches, inRegion) {
+        if (inRegion === sourceMatches) 0 else {
             val keep = inRegion.mapTo(HashSet()) { it.channel.key }
-            SportsMatcher.groupCopies(matches.filter { it.channel.key !in keep }).size
+            SportsMatcher.groupCopies(sourceMatches.filter { it.channel.key !in keep }).size
         }
     }
     val shownRows = remember(shown, playingKey, channelSort.enabled) {
@@ -565,6 +580,7 @@ internal fun MuiGamePage(
                         if (manuallyChecked && checksPaused) stringResource(R.string.iptv_sports_recheck_paused) to Mui.Dim
                         else checkSummary((if (manuallyChecked) probeChannels.map { it.key } else displayRows.map { it.first().channel.key }).map { channelChecks[it] }, now)
                     } else null },
+                    showSourceFilter = showSourceFilter, sourceFilter = activeSourceFilter, onSourceFilter = ::pickSource,
                     noneInRegion = noneInRegion, regionChoice = regionChoice, elsewhere = elsewhere, otherRegions = otherRegions,
                     onOtherRegions = { otherRegions = !otherRegions },
                     entry = if (rowsFirst) entry else null,
@@ -922,13 +938,66 @@ internal fun Modifier.gamePageFocus(childOpen: Boolean): Modifier =
         }
     }.focusGroup()
 
+/**
+ * The count at the start and Sort at the end. When the game has both kinds of source, All / IPTV / Add-ons sit in the
+ * middle between them, or on a line below where a language's words leave no room.
+ */
 @Composable
-internal fun GameChannelHeader(title: String, onSort: () -> Unit) {
-    // The button sits at the far right. Give it the whole row as a vertical focus target.
-    Row(Modifier.focusGroup(), verticalAlignment = Alignment.CenterVertically) {
-        SectionHead(title, Modifier.weight(1f))
-        MuiPill(stringResource(R.string.msp_sort_recheck), false, height = 38.dp, off = Mui.Raised, vector = Icons.Filled.SwapVert, onClick = onSort)
+internal fun GameChannelHeader(
+    title: String,
+    source: GameSourceFilter? = null,
+    onSource: (GameSourceFilter) -> Unit = {},
+    onSort: () -> Unit,
+) {
+    val pillFocus = remember { GameSourceFilter.entries.associateWith { FocusRequester() } }
+    // The whole row is the vertical focus target: Sort alone sits too far right to be found from below. With the
+    // source buttons there, Up and Down stop at the chosen one and Left / Right go on from it.
+    Layout(
+        modifier = Modifier.fillMaxWidth().focusProperties {
+            onEnter = {
+                val vertical = requestedFocusDirection == FocusDirection.Up || requestedFocusDirection == FocusDirection.Down
+                if (vertical) source?.let { pillFocus.getValue(it).requestFocus() }
+            }
+        }.focusGroup(),
+        content = {
+            SectionHead(title)
+            MuiPill(stringResource(R.string.msp_sort_recheck), false, height = 38.dp, off = Mui.Raised, vector = Icons.Filled.SwapVert, onClick = onSort)
+            if (source != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GameSourceFilter.entries.forEach { choice ->
+                    MuiPill(
+                        stringResource(choice.label), choice == source, requester = pillFocus.getValue(choice),
+                        height = 38.dp, off = Mui.Raised, onClick = { onSource(choice) },
+                    )
+                }
+            }
+        },
+    ) { parts, limits ->
+        val loose = limits.copy(minWidth = 0, minHeight = 0)
+        val gap = 12.dp.roundToPx()
+        val sort = parts[1].measure(loose)
+        val pills = parts.getOrNull(2)?.measure(loose)
+        val wanted = parts[0].maxIntrinsicWidth(limits.maxHeight)
+        val pillsX = pills?.let { sourcePillsX(limits.maxWidth, wanted, it.width, sort.width, gap) }
+        val head = parts[0].measure(loose.copy(maxWidth = ((pillsX ?: (limits.maxWidth - sort.width)) - gap).coerceAtLeast(0)))
+        val pillsHeight = pills?.height ?: 0
+        val line = maxOf(head.height, sort.height, if (pillsX != null) pillsHeight else 0)
+        val below = if (pills != null && pillsX == null) 8.dp.roundToPx() + pillsHeight else 0
+        layout(limits.maxWidth, line + below) {
+            head.placeRelative(0, (line - head.height) / 2)
+            sort.placeRelative(limits.maxWidth - sort.width, (line - sort.height) / 2)
+            pills?.placeRelative(pillsX ?: 0, if (pillsX != null) (line - pillsHeight) / 2 else line + below - pillsHeight)
+        }
     }
+}
+
+/**
+ * Where the source buttons start on the header's own line: the middle of the row, moved over when the count or Sort
+ * reaches that far. Null when the three don't fit beside each other.
+ */
+internal fun sourcePillsX(row: Int, title: Int, pills: Int, sort: Int, gap: Int): Int? {
+    val from = title + gap
+    val to = row - sort - gap - pills
+    return if (to < from) null else ((row - pills) / 2).coerceIn(from, to)
 }
 
 private fun LazyListScope.channelsTab(
@@ -944,6 +1013,9 @@ private fun LazyListScope.channelsTab(
     matching: Boolean,
     sortedBest: Boolean,
     summary: @Composable () -> Pair<String, Color>?,
+    showSourceFilter: Boolean,
+    sourceFilter: GameSourceFilter,
+    onSourceFilter: (GameSourceFilter) -> Unit,
     noneInRegion: Boolean,
     regionChoice: String,
     elsewhere: Int,
@@ -957,7 +1029,7 @@ private fun LazyListScope.channelsTab(
         Column {
             val count = pluralStringResource(R.plurals.iptv_settings_channel_count, rows.size, rows.size)
             val order = if (sortedBest) stringResource(R.string.msp_best_first) else stringResource(R.string.msp_your_order)
-            GameChannelHeader(if (rows.isEmpty()) stringResource(R.string.mpb_channels) else "$count · $order", onSort)
+            GameChannelHeader(if (rows.isEmpty()) stringResource(R.string.mpb_channels) else "$count · $order", if (showSourceFilter) sourceFilter else null, onSourceFilter, onSort)
             summary()?.let { (text, color) ->
                 Row(Modifier.padding(top = 6.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(color))

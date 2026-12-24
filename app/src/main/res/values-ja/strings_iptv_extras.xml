@@ -1558,4 +1558,6 @@
     <string name="iptv_sports_plain_rows_hint">画像なしで名前とスコアのみ表示</string>
     <string name="iptv_sports_jump_cards">カード間を瞬時に移動</string>
     <string name="iptv_sports_jump_cards_hint">スライドせずに選択が切り替わります</string>
+    <string name="iptv_sports_source_filter_all">すべて</string>
+    <string name="iptv_sports_source_filter_addons">アドオン</string>
 </resources>

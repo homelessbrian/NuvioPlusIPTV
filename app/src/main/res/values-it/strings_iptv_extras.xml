@@ -1560,4 +1560,6 @@
     <string name="iptv_sports_plain_rows_hint">Solo nomi e punteggi, senza immagini</string>
     <string name="iptv_sports_jump_cards">Salta tra le schede</string>
     <string name="iptv_sports_jump_cards_hint">La selezione cambia senza scorrimento animato</string>
+    <string name="iptv_sports_source_filter_all">Tutto</string>
+    <string name="iptv_sports_source_filter_addons">Addon</string>
 </resources>

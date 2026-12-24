@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Nur Namen und Spielstände ohne Bilder</string>
     <string name="iptv_sports_jump_cards">Zwischen Karten springen</string>
     <string name="iptv_sports_jump_cards_hint">Die Auswahl wechselt ohne Gleitanimation</string>
+    <string name="iptv_sports_source_filter_all">Alle</string>
+    <string name="iptv_sports_source_filter_addons">Add-ons</string>
 </resources>

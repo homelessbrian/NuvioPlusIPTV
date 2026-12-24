@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">শুধু নাম ও স্কোর, ছবি নেই</string>
     <string name="iptv_sports_jump_cards">কার্ড বদলান সরাসরি</string>
     <string name="iptv_sports_jump_cards_hint">স্লাইড ছাড়াই নির্বাচন বদলায়</string>
+    <string name="iptv_sports_source_filter_all">সব</string>
+    <string name="iptv_sports_source_filter_addons">অ্যাডনসমূহ</string>
 </resources>

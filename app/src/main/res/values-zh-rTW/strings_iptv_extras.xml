@@ -1558,4 +1558,6 @@
     <string name="iptv_sports_plain_rows_hint">只顯示名稱和比分，不顯示圖片</string>
     <string name="iptv_sports_jump_cards">在卡片間跳轉</string>
     <string name="iptv_sports_jump_cards_hint">直接切換選取項目，無滑動動畫</string>
+    <string name="iptv_sports_source_filter_all">全部</string>
+    <string name="iptv_sports_source_filter_addons">擴充套件</string>
 </resources>

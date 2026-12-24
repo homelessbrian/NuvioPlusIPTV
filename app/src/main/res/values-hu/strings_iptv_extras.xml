@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Csak nevek és eredmények, képek nélkül</string>
     <string name="iptv_sports_jump_cards">Ugrás a kártyák között</string>
     <string name="iptv_sports_jump_cards_hint">A kijelölés csúsztatás nélkül vált</string>
+    <string name="iptv_sports_source_filter_all">Összes</string>
+    <string name="iptv_sports_source_filter_addons">Kiegészítők</string>
 </resources>

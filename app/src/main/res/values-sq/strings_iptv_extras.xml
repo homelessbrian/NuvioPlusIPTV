@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Vetëm emra dhe rezultate pa figura</string>
     <string name="iptv_sports_jump_cards">Kalo direkt mes kartave</string>
     <string name="iptv_sports_jump_cards_hint">Përzgjedhja ndryshon pa rrëshqitje</string>
+    <string name="iptv_sports_source_filter_all">Të gjitha</string>
+    <string name="iptv_sports_source_filter_addons">Shtesa</string>
 </resources>

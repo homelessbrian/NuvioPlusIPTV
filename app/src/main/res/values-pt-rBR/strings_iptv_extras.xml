@@ -3,4 +3,5 @@
     <string name="iptv_sports_plain_rows_hint">Apenas nomes e placares, sem imagens</string>
     <string name="iptv_sports_jump_cards">Pular entre cartões</string>
     <string name="iptv_sports_jump_cards_hint">A seleção muda sem animação de deslize</string>
+    <string name="iptv_sports_source_filter_addons">Addons</string>
 </resources>

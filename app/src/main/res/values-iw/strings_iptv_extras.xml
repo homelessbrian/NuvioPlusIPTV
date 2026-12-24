@@ -1560,4 +1560,6 @@
     <string name="iptv_sports_plain_rows_hint">שמות ותוצאות בלבד ללא תמונות</string>
     <string name="iptv_sports_jump_cards">דילוג בין כרטיסים</string>
     <string name="iptv_sports_jump_cards_hint">הבחירה משתנה ללא החלקה</string>
+    <string name="iptv_sports_source_filter_all">הכול</string>
+    <string name="iptv_sports_source_filter_addons">תוספים</string>
 </resources>

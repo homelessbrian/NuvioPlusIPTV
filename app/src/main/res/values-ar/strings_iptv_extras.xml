@@ -1563,4 +1563,6 @@
     <string name="iptv_sports_plain_rows_hint">الأسماء والنتائج فقط دون صور</string>
     <string name="iptv_sports_jump_cards">التنقل الفوري بين البطاقات</string>
     <string name="iptv_sports_jump_cards_hint">ينتقل التحديد دون انزلاق</string>
+    <string name="iptv_sports_source_filter_all">الكل</string>
+    <string name="iptv_sports_source_filter_addons">إضافات</string>
 </resources>

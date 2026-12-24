@@ -1559,4 +1559,6 @@
     <string name="iptv_sports_plain_rows_hint">Kun navne og resultater uden billeder</string>
     <string name="iptv_sports_jump_cards">Hop mellem kort</string>
     <string name="iptv_sports_jump_cards_hint">Markeringen flyttes uden glidende bevægelse</string>
+    <string name="iptv_sports_source_filter_all">Alle</string>
+    <string name="iptv_sports_source_filter_addons">Addons</string>
 </resources>
