@@ -189,7 +189,7 @@ class GuideRefreshRepositoryTest {
     @Test fun anUpdateReadsAGuideWhileStoringItWhenThereIsRoom() = runBlocking {
         plentyOfMemory()
         update(GuideRefreshRequest(forceEpg = true))
-        assertTrue(LiveTvLoadReport.lines.value.joinToString("\n"), reported("Guide \"Guide\": read while storing"))
+        assertTrue(reported("Guide \"Guide\": read while storing"), LiveTvLoadReport.lines.value.joinToString("\n"))
         assertEquals(40, database.nowNext(fixtureNow).size)
         assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
     }
