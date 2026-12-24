@@ -5091,10 +5091,11 @@ class LiveTvRepository @Inject constructor(
         } finally { tmp.delete() }
     }
 
-    private suspend fun downloadXtream(pl: PlaylistSource, target: File) = withContext(Dispatchers.IO) {
+    internal suspend fun downloadXtream(pl: PlaylistSource, target: File) = withContext(Dispatchers.IO) {
         require(pl.xtreamBase().isNotBlank()) { "No server set" }
         require(pl.xtreamUsername.isNotBlank() && pl.xtreamPassword.isNotBlank()) { "Username and password are required" }
         val api = pl.xtreamApiUrl()
+        var categoriesFailed = false
         val apiResult = runCatching {
             // 1. Account
             val info = JSONObject(getText(api, pl.userAgent))
@@ -5131,7 +5132,12 @@ class LiveTvRepository @Inject constructor(
 
             // 2. Categories (in the provider's order, kept for the guide's group list). Hidden and
             // locked groups are known by name, so a failed request must not pass for "no categories".
-            val (categories, categoryOrder) = readXtreamCategories { getText("$api&action=get_live_categories", pl.userAgent) }
+            val (categories, categoryOrder) = try {
+                readXtreamCategories { getText("$api&action=get_live_categories", pl.userAgent) }
+            } catch (e: Exception) {
+                categoriesFailed = true
+                throw e
+            }
             if (categoryOrder.isNotEmpty()) runCatching {
                 groupOrderFile(pl.id).writeText(categoryOrder.joinToString("\n") { it.replace("\n", " ").replace("\"", "'").trim() })
             }
@@ -5141,11 +5147,17 @@ class LiveTvRepository @Inject constructor(
         }
         val error = apiResult.exceptionOrNull() ?: return@withContext
         if (error is XtreamLoginError) throw error
-        if (error is HttpStatusException && (error.code == 401 || error.code == 403)) throw error
+        // A refused category request alone doesn't mean the login is refused.
+        if (!categoriesFailed && error is HttpStatusException && (error.code == 401 || error.code == 403)) throw error
         Log.w(TAG, "Xtream API failed for ${pl.name}, trying get.php: ${error.message}")
         // Fallback: the classic one-shot playlist. If that fails too, report the API error.
         runCatching { download(pl.resolvedUrl(), target, pl.userAgent, checkPlaylist = true) }
-            .onFailure { throw IllegalStateException(error.message ?: it.message) }
+            .onFailure {
+                // With no saved list to protect, channels without their categories beat none.
+                if (categoriesFailed && target.length() == 0L) {
+                    writeXtreamPlaylist(pl, "$api&action=get_live_streams", emptyMap(), target)
+                } else throw IllegalStateException(error.message ?: it.message)
+            }
     }
 
     private class XtreamLoginError(message: String) : Exception(message)
