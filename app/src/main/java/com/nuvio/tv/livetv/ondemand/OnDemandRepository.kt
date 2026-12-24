@@ -1173,15 +1173,7 @@ class OnDemandRepository @Inject constructor(
                 picked.forEach { candidates.putIfAbsent(it.uid, it) }
             }
         }
-        // Titles in categories you hid (or that are locked) never show up in Nuvio.
-        val user = prefs.userState.first()
-        val settings = prefs.settings.first()
-        val allowed = candidates.values.filter { item ->
-            val uid = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
-            if (user.hidesVodCategory(uid)) return@filter false
-            val name = runCatching { db.categoryName(item.playlistId, item.kind, item.categoryId) }.getOrNull().orEmpty()
-            !com.nuvio.tv.livetv.parental.ParentalControls.isLocked("vod:$uid", name, settings, user.lockedGroups)
-        }
+        val allowed = shownInNuvio(candidates.values)
         // Best copies first: by the quality in the name here (so a 4K copy isn't cut by the limit),
         // then by what the provider reports about each file below.
         val picked = allowed.sortedByDescending { qualityRank(qualityOf(it.name).orEmpty()) }.take(6)
@@ -1200,6 +1192,18 @@ class OnDemandRepository @Inject constructor(
         }
         // Highest quality first (4K, 1080p, 720p, SD); copies with no hint keep their order, last.
         out.sortedByDescending { sourceRank(it) }
+    }
+
+    /** Titles in categories you hid (or that are locked) never show up in Nuvio. */
+    suspend fun shownInNuvio(items: Collection<VodItem>): List<VodItem> = withContext(Dispatchers.IO) {
+        val user = prefs.userState.first()
+        val settings = prefs.settings.first()
+        items.filter { item ->
+            val uid = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
+            if (user.hidesVodCategory(uid)) return@filter false
+            val name = runCatching { db.categoryName(item.playlistId, item.kind, item.categoryId) }.getOrNull().orEmpty()
+            !com.nuvio.tv.livetv.parental.ParentalControls.isLocked("vod:$uid", name, settings, user.lockedGroups)
+        }
     }
 
     /** One provider copy for the stream list, or null when it doesn't have that movie or episode. */
