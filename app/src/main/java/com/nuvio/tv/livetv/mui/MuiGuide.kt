@@ -1197,6 +1197,9 @@ internal fun MuiGuide(
                                     val old = from?.second
                                     if (from != null && old != null) {
                                         val next = guideSelectionAfterUpdate(list, old, nav.anchor, start, windowEnd)
+                                        // A menu opened on the old cell holds its focus target, to hand the highlight
+                                        // back when it closes: the new cell takes that target over.
+                                        if (next?.startMs != old.startMs) reqs.move(cellKey(ch, old), cellKey(ch, next))
                                         // The same start time is the same cell: the highlight is still on it.
                                         val move = next?.startMs != old.startMs && !onName && !groupsOpen && rowsFocused
                                         val requester = if (move) reqFor(cellKey(ch, next)) else null

@@ -25,7 +25,10 @@ internal class GuideFocusTargets(private val tidyFrom: Int = 1_500) {
     operator fun get(key: String): FocusRequester? = targets[key]?.get()
 
     /** The cell [from] was replaced by the cell [to]: whoever holds its target finds the new cell with it. */
-    fun move(from: String, to: String) {}
+    fun move(from: String, to: String) {
+        val target = targets.remove(from) ?: return
+        targets[to] = target
+    }
 
     fun of(key: String): FocusRequester {
         get(key)?.let { return it }
