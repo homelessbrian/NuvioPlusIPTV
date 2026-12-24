@@ -722,6 +722,23 @@ class LiveTvDriveSync @Inject constructor(
                 }
                 shell.put("v", out.toString())
             }
+            "epg_overrides" -> {
+                // Guides picked in Assign EPG, channel by channel: a pick made, changed or taken back
+                // on this device since the last sync is kept, the others come from the other device.
+                fun map(e: JSONObject?) = JSONObject(e?.optString("v").orEmpty().ifBlank { "{}" })
+                val bm = map(b); val lm = map(l)
+                val out = map(r)
+                (bm.keys().asSequence() + lm.keys().asSequence()).toSet().forEach { channel ->
+                    val here = lm.optString(channel)
+                    when {
+                        here == bm.optString(channel) -> Unit
+                        here.isEmpty() -> out.remove(channel)
+                        // Nothing synced before: a pick the other device has too stays as it is there.
+                        b != null || !out.has(channel) -> out.put(channel, here)
+                    }
+                }
+                shell.put("v", out.toString())
+            }
             "custom_groups" -> {
                 fun groups(e: JSONObject?) = readSources(e?.optString("v"))
                 fun keys(o: JSONObject?) = o?.optJSONArray("keys")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
@@ -955,7 +972,7 @@ class LiveTvDriveSync @Inject constructor(
         /** Settings that are lists of sources, merged source by source. */
         val SOURCE_LISTS = setOf("playlists", "epg_sources")
         val SET_ITEM_KEYS = setOf("hidden_channels", "hidden_groups", "vod_hidden_categories", "favorite_groups", "own_order_lists", "hidden_playlists")
-        val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "recording_watched", SportsFollowsSync.KEY)
+        val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "epg_overrides", "recording_watched", SportsFollowsSync.KEY)
         val PROFILE_SUFFIX = Regex("""_p\d+$""")
         const val MODE_APPDATA = "appdata"
         const val MODE_FILE = "file"
