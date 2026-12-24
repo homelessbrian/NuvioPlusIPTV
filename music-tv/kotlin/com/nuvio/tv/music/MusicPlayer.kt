@@ -986,6 +986,14 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         }
 
         private fun showPlaybackError(error: PlaybackException) {
+            val pos = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+            val status = error.mediaHttpStatus()?.toString() ?: "none"
+            val client = onlineTrack?.clientName ?: onlineTrack?.sourceName ?: "local"
+            val cause = generateSequence<Throwable>(error) { it.cause }.take(12).lastOrNull()
+                ?.javaClass?.simpleName ?: "unknown"
+            LiveTvLoadReport.add(
+                "Music: error ${error.errorCodeName}, HTTP $status, position ${pos}ms, client $client, cause $cause"
+            )
             _state.update {
                 it.copy(
                     isPlaying = false,

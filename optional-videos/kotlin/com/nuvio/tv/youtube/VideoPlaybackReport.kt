@@ -24,8 +24,13 @@ import com.nuvio.tv.livetv.model.LiveTvLoadReport
 
 /** Per player. A preference, a rendered track and the display's capabilities can all differ. */
 @androidx.annotation.OptIn(UnstableApi::class)
-internal class VideoPlaybackReport(preference: String, firstMime: String, display: Display?) :
-    AnalyticsListener, VideoFrameMetadataListener {
+internal class VideoPlaybackReport(
+    preference: String,
+    firstMime: String,
+    display: Display?,
+    initialClient: String? = null,
+) : AnalyticsListener, VideoFrameMetadataListener {
+    @Volatile var clientName: String = initialClient?.takeIf { SAFE_NAME.matches(it) } ?: "unknown"
     private val choice = when (preference) {
         "avc" -> "H.264"
         "av1" -> "AV1"
@@ -88,8 +93,8 @@ internal class VideoPlaybackReport(preference: String, firstMime: String, displa
             .replace(Regex("[^A-Za-z0-9 _./-]"), "_").take(80)
         LiveTvLoadReport.add(
             "NuTube: error ${error.errorCodeName}, HTTP $status, position ${eventTime.currentPlaybackPositionMs}ms, " +
-                "input $inputPicture, decoder $initializedDecoder, cause $cause, codec diagnostic $codecDiagnostic, " +
-                "preference $choice, device $device API ${Build.VERSION.SDK_INT}"
+                "client $clientName, input $inputPicture, decoder $initializedDecoder, cause $cause, " +
+                "codec diagnostic $codecDiagnostic, preference $choice, device $device API ${Build.VERSION.SDK_INT}"
         )
     }
 
@@ -99,7 +104,7 @@ internal class VideoPlaybackReport(preference: String, firstMime: String, displa
 
     private fun publish() {
         val decoder = renderedDecoder ?: return
-        val line = "NuTube: preference $choice, playing ${picture ?: "unknown"}, decoder $decoder, " +
+        val line = "NuTube: preference $choice, client $clientName, playing ${picture ?: "unknown"}, decoder $decoder, " +
             "display HDR support ${displayTypes(displayHdr)}"
         if (line == lastLine && LiveTvLoadReport.lines.value.any { it.endsWith(line) }) return
         LiveTvLoadReport.add(line)

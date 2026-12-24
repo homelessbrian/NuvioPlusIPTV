@@ -27,7 +27,9 @@ data class ResolvedMusicStream(
     /** The addon that served this stream, when it came from one; null for YouTube. */
     val sourceName: String? = null,
     val lookedUpAt: Long = SystemClock.elapsedRealtime(),
-    val refreshable: Boolean = false
+    val refreshable: Boolean = false,
+    /** InnerTube playback client that produced this stream (used to switch away on 403). */
+    val clientName: String? = null,
 ) {
     /** YouTube's stream links stop working after a few hours. */
     val isFresh: Boolean get() = SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
@@ -101,23 +103,38 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
     internal fun refreshPlayback(stream: ResolvedMusicStream): ResolvedMusicStream? {
         if (!stream.refreshable || !library.job.isActive) return null
         cache.remove(stream.videoId, stream)
-        return resolveYouTube(stream.videoId, refresh = true).takeIf { it.refreshable }
+        return resolveYouTube(stream.videoId, refresh = true, avoidClient = stream.clientName).takeIf { it.refreshable }
     }
 
-    private fun resolveYouTube(videoId: String, refresh: Boolean): ResolvedMusicStream {
+    private fun resolveYouTube(videoId: String, refresh: Boolean, avoidClient: String? = null): ResolvedMusicStream {
         val context = appContext ?: error("MusicStreamResolver.init() has not been called")
         // Music has its own YouTube sign-in. Make the engine hold Music's profiles before asking
         // for the stream; otherwise it resolves with whichever profile NuTube used last.
         val manager = YouTubeAccountScopes.engine(context, library.account)
 
         if (refresh) PlaybackFormats.forgetLastFormat()
-        runCatching { manager.resetPlaybackClient() }
+        if (avoidClient != null) runCatching { manager.switchNextClientNow() }
+        else runCatching { manager.resetPlaybackClient() }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
+        var fallbackSameClient: MediaItemFormatInfo? = null
         var attempts = 0
-        while (!playable(info) && attempts++ < MAX_CLIENT_SWITCHES) {
-            Log.i(TAG, "client ${info.clientInfo?.clientName} gave no playable formats for $videoId; switching")
+        while (attempts < MAX_CLIENT_SWITCHES) {
+            val ok = playable(info)
+            val avoided = ok && avoidClient != null && info.clientInfo?.clientName == avoidClient
+            if (avoided && fallbackSameClient == null) fallbackSameClient = info
+            if (ok && !avoided) break
+            attempts++
+            Log.i(TAG, "client ${info.clientInfo?.clientName} unusable for $videoId (avoid=$avoidClient); switching")
             runCatching { manager.switchNextClientNow() }
             info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
+        }
+        if ((!playable(info) || (avoidClient != null && info.clientInfo?.clientName == avoidClient)) && fallbackSameClient != null) {
+            info = fallbackSameClient
+        }
+        if (avoidClient != null) {
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "Music: switched client from $avoidClient to ${info.clientInfo?.clientName ?: "unknown"}"
+            )
         }
         if (info.isUnplayable) {
             error(friendlyReason(info.playabilityReason))
@@ -151,7 +168,11 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         // The temporary media cache keys generated MPDs by URI, even when their signed
         // segment URLs have changed. The in-memory server reads only the path.
         val address = if (refresh && localDashUrl != null) "$url?refresh=${SystemClock.elapsedRealtime()}" else url
-        val resolved = ResolvedMusicStream(videoId, address, headers, mimeType, refreshable = !info.isLive)
+        val resolved = ResolvedMusicStream(
+            videoId, address, headers, mimeType,
+            refreshable = !info.isLive,
+            clientName = info.clientInfo?.clientName,
+        )
         if (cache.size >= 64) cache.clear()
         cache[videoId] = resolved
         return resolved

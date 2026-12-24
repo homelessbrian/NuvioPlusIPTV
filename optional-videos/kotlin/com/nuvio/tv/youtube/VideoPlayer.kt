@@ -185,6 +185,9 @@ internal fun VideoPlayer(
         player.playWhenReady = true
     }
     DisposableEffect(player) {
+        val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
+        val mimeOrder = YouTubeSettings.codecMimeOrder(context)
+        val report = VideoPlaybackReport(YouTubeSettings.codecPreference(context), mimeOrder.first(), display, video.clientName)
         val listener = object : Player.Listener {
             override fun onPlaybackParametersChanged(parameters: androidx.media3.common.PlaybackParameters) {
                 speed = parameters.speed
@@ -216,6 +219,7 @@ internal fun VideoPlayer(
                     refresh = { feed.refreshPlayback(video) },
                     current = { active && !navigation.waiting },
                     resume = { fresh, position ->
+                        report.clientName = fresh.clientName ?: "unknown"
                         val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                             .createMediaSource(MediaItem.fromUri(fresh.url))
                         player.setMediaSource(source, position)
@@ -236,9 +240,6 @@ internal fun VideoPlayer(
         }
         lifecycle.addObserver(observer)
         player.addListener(listener)
-        val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
-        val mimeOrder = YouTubeSettings.codecMimeOrder(context)
-        val report = VideoPlaybackReport(YouTubeSettings.codecPreference(context), mimeOrder.first(), display)
         player.addAnalyticsListener(report)
         player.setVideoFrameMetadataListener(report)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()

@@ -14,9 +14,12 @@ internal fun <T : Any> lookupVideoFormats(
     read: (Long) -> T?,
     playable: (T) -> Boolean,
     switchClient: () -> Unit,
+    clientName: (T) -> String? = { null },
+    avoidClient: String? = null,
 ): T? {
     var switched = 0
     var retried = false
+    var sameClientFallback: T? = null
     while (true) {
         val remaining = remainingMs()
         if (remaining <= 0) throw TimeoutException()
@@ -32,10 +35,15 @@ internal fun <T : Any> lookupVideoFormats(
         }
         if (info == null) {
             // One recovery attempt for the entire lookup, including later client switches.
-            if (retried) return null
+            if (retried) return sameClientFallback
             retried = true
         } else {
-            if (playable(info) || switched >= maxSwitches) return info
+            val ok = playable(info)
+            val avoided = ok && avoidClient != null && clientName(info) == avoidClient
+            if (avoided && sameClientFallback == null) sameClientFallback = info
+            if ((ok && !avoided) || switched >= maxSwitches) {
+                return if (ok && !avoided) info else sameClientFallback ?: info
+            }
             switched++
         }
         if (remainingMs() <= 0) throw TimeoutException()
