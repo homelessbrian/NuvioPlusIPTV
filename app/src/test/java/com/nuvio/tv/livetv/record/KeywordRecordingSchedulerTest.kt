@@ -57,6 +57,7 @@ class KeywordRecordingSchedulerTest {
         coEvery { prefs.currentSettings() } returns LiveTvSettings()
         every { recorder.recordings } returns MutableStateFlow(emptyList())
         every { recorder.stopServiceIfIdle() } returns Unit
+        coEvery { recorder.awaitSettings() } returns Unit
         every { repository.channels } returns MutableStateFlow(listOf(channel, otherChannel))
         coEvery { repository.upcomingListings(any(), 7) } coAnswers { listings[firstArg<String>()].orEmpty() }
         scheduler = LiveTvRecordingScheduler(context, recorder, repository, prefs)

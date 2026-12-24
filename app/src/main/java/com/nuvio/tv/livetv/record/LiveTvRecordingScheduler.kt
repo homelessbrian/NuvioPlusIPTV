@@ -520,17 +520,22 @@ class LiveTvRecordingScheduler @Inject constructor(
         )
         if (startImmediately && !useCatchup && now >= program.startMs) {
             // On now, no catch-up: record from now.
-            if (recorder.activeFor(channel.key) == null) {
+            val running = recorder.activeFor(channel.key)
+            if (running == null) {
                 scope.launch {
                     val full = s.withGuideDetails()
+                    recorder.awaitSettings()
                     runCatching {
                         recorder.start(channel, channel.url, title, full.episode, full.description,
                             program.startMs, program.stopMs, program.stopMs + padPost,
                             onFinished = { seriesId?.let { keepOnlyNewest(it) } }, seriesId = seriesId)
                     }.onFailure { LiveTvNotice.show(context.getString(R.string.iptv_rec_couldnt_start_recording, title, it.message ?: context.getString(R.string.iptv_rec_start_failure_storage))) }
                 }
+                return null to context.getString(R.string.iptv_rec_starting_recording_now, title)
             }
-            return null to context.getString(R.string.iptv_rec_starting_recording_now, title)
+            if (running.programStartMs == program.startMs) return null to context.getString(R.string.iptv_guide_already_recording)
+            // The channel is still recording something else (the extra time after the show before):
+            // set this one like any other, and it starts when that recording ends.
         }
         val clash = clashWith(s)
         val whenText = timeLabel(program.startMs)
@@ -887,10 +892,12 @@ class LiveTvRecordingScheduler @Inject constructor(
                 expandKeyword(rule, channel, listings, now, keywordGuideOffset)
                 continue
             }
+            val airings = listings.filter { LiveTvRepository.normalize(cleanTitle(it.title)) == rule.norm && it.stopMs > now }
+            dropMovedAirings(rule, listings, airings, now)
             // Episodes set in this pass (and the ones set before it, which are in the list now:
             // each one is put in the list before the next airing is looked at).
             val setNow = mutableSetOf<String>()
-            listings.filter { LiveTvRepository.normalize(cleanTitle(it.title)) == rule.norm && it.stopMs > now }.forEach { p ->
+            airings.forEach { p ->
                 // New episodes only: repeats (airings without the guide's NEW mark) are left out.
                 if (rule.newOnly && !isNew(p)) return@forEach
                 // The episode by its season and episode number from the guide, however the guide
@@ -914,6 +921,29 @@ class LiveTvRecordingScheduler @Inject constructor(
             }
         }
     }
+
+    /**
+     * A series episode still waiting whose time now holds something else in the guide, while the
+     * same episode is listed at another time: it has moved, so the old time goes and the pass sets
+     * the new one. An old time with no listing at all is left alone (the guide may be incomplete).
+     */
+    private suspend fun dropMovedAirings(rule: SeriesRule, listings: List<EpgProgram>, airings: List<EpgProgram>, now: Long) =
+        mutex.withLock {
+            val moved = _schedules.value.filter { s ->
+                val ep = episodeKey(s.episode)
+                s.seriesId == rule.id && ep != null && s.channel.key == rule.channel.key && s.startMs > now &&
+                    s.attempts == 0 && s.nextTryMs == 0L && s.tried.isEmpty() &&
+                    airings.none { it.startMs == s.startMs } &&
+                    listings.any { it.startMs <= s.startMs && s.startMs < it.stopMs } &&
+                    airings.any { it.startMs > now && episodeKey(it.episode) == ep && (!rule.newOnly || isNew(it)) }
+            }
+            if (moved.isEmpty()) return@withLock
+            val schedules = _schedules.value - moved.toSet()
+            persistChange(schedules = schedules) {
+                _schedules.value = schedules
+                moved.forEach { disarm(it) }
+            }
+        }
 
     private suspend fun expandKeyword(
         rule: SeriesRule,
@@ -1038,6 +1068,7 @@ class LiveTvRecordingScheduler @Inject constructor(
                     arm(s); recorder.stopServiceIfIdle(); return@launch
                 }
                 val channel = freshChannel(s.channel)
+                recorder.awaitSettings()
                 val recording = recorder.start(channel, channel.url, s.title, s.episode, s.description, s.startMs, s.stopMs, s.stopMs + s.post,
                     onFinished = { rec -> s.seriesId?.let { keepOnlyNewest(it) } }, seriesId = s.seriesId)
                 if (recording.isRecording && recording.programStartMs != s.startMs) {
@@ -1056,7 +1087,9 @@ class LiveTvRecordingScheduler @Inject constructor(
                 }
                 if (!matchKeyword) markSeen(s)
                 remove(s)
-                LiveTvNotice.show(context.getString(R.string.iptv_rec_recording_on_channel, s.title, channel.name))
+                if (recording.status != RecordingStatus.FAILED) {
+                    LiveTvNotice.show(context.getString(R.string.iptv_rec_recording_on_channel, s.title, channel.name))
+                }
                 if (_repeats.value.any { it.id == s.seriesId }) expandRepeats()
                 return@launch
             }
@@ -1103,6 +1136,7 @@ class LiveTvRecordingScheduler @Inject constructor(
                 if (!tryBackup(s)) drop(s, context.getString(R.string.iptv_rec_couldnt_save_no_catchup, s.title))
                 return@launch
             }
+            recorder.awaitSettings()
             // One catch-up download per provider at a time, oldest show first: most accounts allow
             // one connection, and a second download made the provider close the first part way
             // (back-to-back shows of a series each came out a few minutes short).
