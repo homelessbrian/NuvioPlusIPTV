@@ -190,4 +190,6 @@
     <string name="nutube_subs_subscribed">Вы подписаны</string>
     <string name="nutube_search_all">Все</string>
     <string name="nutube_search_videos">Видео</string>
+    <string name="nutube_playlist_create_failed">"Не удалось создать плейлист."</string>
+    <string name="nutube_skipped">"Пропущено: %1$s"</string>
 </resources>

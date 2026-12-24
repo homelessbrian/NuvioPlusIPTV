@@ -409,12 +409,13 @@ class YouTubePlayerViewModel(
             // An answer for an order you've since left isn't wanted.
             if (gen != commentsGen) return@launch
             val group = result.getOrNull()
-            nextCommentsKey = group?.nextCommentsKey
+            // A page that failed can be asked for again.
+            nextCommentsKey = if (result.isFailure) key else group?.nextCommentsKey
             _state.update { s ->
                 s.copy(
                     commentsLoading = false,
                     comments = s.comments + group?.comments.orEmpty().filter { !it.isEmpty }.map(::toComment),
-                    canLoadMoreComments = group?.nextCommentsKey != null,
+                    canLoadMoreComments = nextCommentsKey != null,
                     message = if (result.isFailure) text(R.string.nutube_comments_failed) else null
                 )
             }
@@ -523,12 +524,13 @@ class YouTubePlayerViewModel(
             val result = withContext(Dispatchers.IO) { runCatching { service.commentsService.getCommentsObserve(key).blockingFirst() } }
             if (gen != repliesGen) return@launch
             val group = result.getOrNull()
-            nextRepliesKey = group?.nextCommentsKey
+            // A page that failed can be asked for again.
+            nextRepliesKey = if (result.isFailure) key else group?.nextCommentsKey
             _state.update { s ->
                 s.copy(
                     repliesLoading = false,
                     replies = s.replies + group?.comments.orEmpty().filter { !it.isEmpty }.map(::toComment),
-                    canLoadMoreReplies = group?.nextCommentsKey != null,
+                    canLoadMoreReplies = nextRepliesKey != null,
                     message = if (result.isFailure) text(R.string.nutube_replies_failed) else null
                 )
             }

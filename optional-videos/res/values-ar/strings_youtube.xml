@@ -190,4 +190,6 @@
     <string name="nutube_subs_subscribed">مشترك</string>
     <string name="nutube_search_all">الكل</string>
     <string name="nutube_search_videos">الفيديوهات</string>
+    <string name="nutube_playlist_create_failed">"تعذر إنشاء قائمة التشغيل."</string>
+    <string name="nutube_skipped">"تم التخطي: %1$s"</string>
 </resources>

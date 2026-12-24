@@ -127,16 +127,18 @@ internal fun VideoScreen(profile: Int, pauseMusic: () -> Unit) {
         else -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
           // The NuTube page stays drawn behind its settings panel (it used to go black).
           CompositionLocalProvider(LocalForkPageInset provides 0.dp) {
-            YouTubeScreen(onPlay = ::play, onOpenSettings = { settings = true }, viewModel = feed, accountViewModel = account)
+            YouTubeScreen(onPlay = ::play, onOpenSettings = { settings = true }, viewModel = feed, accountViewModel = account, settingsOpen = settings)
           }
           if (settings) {
             val first = remember { FocusRequester() }
+            // The tab order or the new-word box is open: Back closes that first.
+            val inner = remember { mutableStateOf<(() -> Unit)?>(null) }
             com.nuvio.tv.livetv.mui.MuiSidePanel(
                 title = stringResource(R.string.media_videos_enabled),
                 subtitle = "Account, playback and what you see",
-                onClose = { settings = false },
+                onClose = { inner.value?.invoke() ?: run { settings = false } },
             ) {
-                YouTubeSettingsContent(account, initialFocusRequester = first, drawer = true)
+                YouTubeSettingsContent(account, initialFocusRequester = first, drawer = true, drawerBack = inner)
                 // The problem report used to be a bug button in the top bar.
                 com.nuvio.tv.livetv.mui.MuiSettingsGroup {
                     com.nuvio.tv.livetv.mui.MuiActionRow(

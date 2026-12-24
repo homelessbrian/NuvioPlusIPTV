@@ -190,4 +190,6 @@
     <string name="nutube_subs_subscribed">Abonné</string>
     <string name="nutube_search_all">Tout</string>
     <string name="nutube_search_videos">Vidéos</string>
+    <string name="nutube_playlist_create_failed">"Impossible de créer la playlist."</string>
+    <string name="nutube_skipped">"Passé : %1$s"</string>
 </resources>

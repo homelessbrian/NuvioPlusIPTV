@@ -7,6 +7,7 @@
 package com.nuvio.tv.youtube
 
 import com.nuvio.tv.livetv.mui.muiBackRow
+import com.nuvio.tv.livetv.mui.muiRememberFocus
 import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.LocalMuiK
 import com.nuvio.tv.livetv.mui.LocalMuiScaled
@@ -195,7 +196,9 @@ fun YouTubeScreen(
     onPlay: (YtPlayable) -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: YouTubeViewModel,
-    accountViewModel: YouTubeAccountViewModel
+    accountViewModel: YouTubeAccountViewModel,
+    /** The settings panel is open over this page. */
+    settingsOpen: Boolean = false
 ) {
     val state by viewModel.state.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -281,17 +284,21 @@ fun YouTubeScreen(
         }
     }
 
-    // The tabs you've left on in Settings. Read each time you come to the page.
+    // The tabs you've left on in Settings. Read each time you come to the page, or close its settings panel.
     val appContext = androidx.compose.ui.platform.LocalContext.current
     // The centred logo needs room either side of it; on a narrower TV the account chip steps
     // aside while the search box is open instead of colliding with the title.
     val compactHeader = appContext.resources.configuration.screenWidthDp < 1100
-    val tabs = remember { YouTubeSettings.visibleTabs(appContext) }
+    val tabs = remember(settingsOpen) { YouTubeSettings.visibleTabs(appContext) }
     var pinnedPlaylists by remember { mutableStateOf(YouTubeSettings.pinnedPlaylists(appContext)) }
     // Pinning or unpinning happens in the card menu; refresh the row when that closes.
     LaunchedEffect(cardMenu) {
         if (cardMenu == null) pinnedPlaylists = YouTubeSettings.pinnedPlaylists(appContext)
     }
+    // The pinned playlists sit between the top bar and the cards, so Up and Down stop there on the way.
+    val pinnedFocus = remember { FocusRequester() }
+    val firstPinnedFocus = remember { FocusRequester() }
+    val pinnedShown = pinnedPlaylists.isNotEmpty() && state.subTitle == null
     LaunchedEffect(tabs) {
         // A tab you've since turned off can't stay open.
         if (state.tab !in tabs) viewModel.selectTab(tabs.first())
@@ -406,9 +413,11 @@ fun YouTubeScreen(
                 // and the clock on the right. Drawn at the new look's scale, so it matches those pages.
                 NuTubeMuiScale {
                     val downToFeed = Modifier
-                        .focusProperties { if (tabsDownFocus != null) down = tabsDownFocus }
+                        .focusProperties {
+                            if (pinnedShown) down = pinnedFocus else if (tabsDownFocus != null) down = tabsDownFocus
+                        }
                         .onPreviewKeyEvent { event ->
-                            if (tabsDownFocus != null && event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                            if (!pinnedShown && tabsDownFocus != null && event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
                                 focusFeedFromTabs(); true
                             } else false
                         }
@@ -664,19 +673,20 @@ fun YouTubeScreen(
         }
 
         // Playlists pinned from their card menu, so they're one press away from the top of the page.
-        if (pinnedPlaylists.isNotEmpty() && state.subTitle == null) {
+        if (pinnedShown) {
             LazyRow(
-                Modifier.padding(bottom = 10.dp),
+                Modifier.padding(bottom = 10.dp).focusRequester(pinnedFocus).muiRememberFocus(firstPinnedFocus),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 item {
                     Text(stringResource(R.string.nutube_pinned), color = Color.Gray, fontSize = 14.sp)
                 }
-                items(pinnedPlaylists) { (id, title) ->
+                itemsIndexed(pinnedPlaylists) { index, (id, title) ->
                     TabChip(
                         title,
                         selected = false,
+                        focusRequester = if (index == 0) firstPinnedFocus else null,
                         upFocusRequester = if (!headerHidden) selectedTabFocus else null,
                         downFocusRequester = tabsDownFocus,
                         onDownKey = focusFeedFromTabs
@@ -776,8 +786,8 @@ fun YouTubeScreen(
             },
             // Up from the first row should land on the tab that's actually selected, not
             // whichever tab happens to sit under the card by geometry. A channel or playlist
-            // has no selected tab, so there is nothing to point at then.
-            tabsFocus = if (!headerHidden && state.subTitle == null) selectedTabFocus else null,
+            // has no selected tab, so there is nothing to point at then. Pinned playlists come first.
+            tabsFocus = if (pinnedShown) pinnedFocus else if (!headerHidden && state.subTitle == null) selectedTabFocus else null,
             firstCardFocus = firstCardFocus,
             feedScrollToTopTick = feedScrollToTopTick,
             // The top bar stays put while scrolling, like the other new-look pages.
@@ -1883,7 +1893,7 @@ private fun YouTubeItemMenuDialog(
     val firstRow = remember { FocusRequester() }
     val nameFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(menuKey, creatingPlaylist) {
+    LaunchedEffect(menuKey, creatingPlaylist, confirmingDelete) {
         kotlinx.coroutines.yield()
         if (creatingPlaylist) {
             runCatching { nameFocus.requestFocus() }
@@ -2098,6 +2108,20 @@ private fun youtubeInfoSegments(meta: String): List<String> =
 private fun youtubeInfoKey(value: String): String =
     value.lowercase().filter { it.isLetterOrDigit() }
 
+/**
+ * The channel in a card's channel line, for telling channels apart by name. Some feeds add the handle, views and time
+ * to that line; those are left out. Empty when there is no name.
+ */
+internal fun youtubeChannelKey(author: String?): String {
+    val parts = youtubeInfoSegments(author.orEmpty()).filterNot { it.startsWith("@") }
+    val name = parts.take(1) + parts.drop(1).takeWhile { !looksLikeYouTubeCount(it) && !looksLikeYouTubeTime(it) }
+    return youtubeInfoKey(name.joinToString(""))
+}
+
+/** Whether a card is from a hidden channel: by its channel id, or by the channel's name when the card has no id. */
+internal fun fromHiddenChannel(channelId: String?, author: String?, ids: Set<String>, names: Set<String>): Boolean =
+    if (channelId != null) channelId in ids else names.isNotEmpty() && youtubeChannelKey(author) in names
+
 /** A views line rather than a channel name. */
 private fun looksLikeYouTubeCount(value: String): Boolean =
     value.any { it.isDigit() } && (
@@ -2290,7 +2314,7 @@ private fun ItemCard(item: YtItem, viewModel: YouTubeViewModel, modifier: Modifi
                 }
             }
             val badge = when {
-                item.isLive -> "LIVE"
+                item.isLive -> stringResource(R.string.nutube_live_badge)
                 item.kind == YtKind.CHANNEL -> stringResource(R.string.nutube_channel_tag)
                 item.kind == YtKind.PLAYLIST -> stringResource(R.string.nutube_playlist_tag)
                 else -> item.badge

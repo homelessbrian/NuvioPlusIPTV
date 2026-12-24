@@ -190,4 +190,6 @@
     <string name="nutube_subs_subscribed">Abone olundu</string>
     <string name="nutube_search_all">Tümü</string>
     <string name="nutube_search_videos">Videolar</string>
+    <string name="nutube_playlist_create_failed">"Oynatma listesi oluşturulamadı."</string>
+    <string name="nutube_skipped">"Atlandı: %1$s"</string>
 </resources>

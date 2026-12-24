@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.nuvio.tv.R
+import kotlinx.coroutines.delay
 
 private enum class PanelMode { HOME, MAIN, PLAYLISTS, COMMENTS, REPLIES, RELATED }
 
@@ -287,7 +288,8 @@ fun BoxScope.YouTubePlayerPanel(
                         viewModel.toggleSubscribe()
                     })
                     add(PanelEntry(stringResource(R.string.nutube_save_to_playlist), null) {
-                        mode = PanelMode.PLAYLISTS
+                        // Signed out, there are no playlists to wait for: this only says to sign in.
+                        if (state.signedIn) mode = PanelMode.PLAYLISTS
                         viewModel.loadPlaylists()
                     })
                     add(PanelEntry(stringResource(R.string.nutube_comments), null) {
@@ -694,6 +696,17 @@ private fun NavigableList(
     // OK is held down on a row (and whether that already counted as a long press).
     var pressed by remember { mutableStateOf(false) }
     var longFired by remember { mutableStateOf(false) }
+
+    // Some remotes never repeat a held OK, so time it here instead of waiting for a repeat.
+    LaunchedEffect(pressed) {
+        if (!pressed || onHeader) return@LaunchedEffect
+        val onLong = entries.getOrNull(selected)?.onLongClick ?: return@LaunchedEffect
+        delay(550)
+        if (!longFired) {
+            longFired = true
+            onLong()
+        }
+    }
 
     // This list keeps the remote for as long as it's showing.
     LaunchedEffect(Unit) { com.nuvio.tv.livetv.mui.muiTakeFocus(focus) }

@@ -292,11 +292,15 @@ class YouTubeViewModel(
      */
     private val captionKeepLanguages = MutableStateFlow(YouTubeCaptionTracks.keepLanguages(null, null))
 
-    // The first page sets these two from init, so they have to be declared before it.
+    // The first page sets these from init, so they have to be declared before it.
     /** Feed filters apply everywhere except History, which is meant to show what you've watched. */
     private var filtersOn = true
     /** Hidden channels are left out of feeds, but not out of that channel's own page. */
     private var channelBlockOn = true
+    /** Your hidden words and channels, read again for every page. */
+    private var hiddenWords: List<String> = emptyList()
+    private var hiddenChannelIds: Set<String> = emptySet()
+    private var hiddenChannelNames: Set<String> = emptySet()
 
     val canGoBack: Boolean get() = backStack.isNotEmpty()
 
@@ -992,12 +996,11 @@ class YouTubeViewModel(
         }
     }
 
-    private var hiddenWords: List<String> = emptyList()
-    private var hiddenChannelIds: Set<String> = emptySet()
-
     private fun refreshHidden() {
         hiddenWords = YouTubeSettings.hiddenKeywords(context)
-        hiddenChannelIds = YouTubeSettings.hiddenChannels(context).map { it.first }.toSet()
+        val channels = YouTubeSettings.hiddenChannels(context)
+        hiddenChannelIds = channels.map { it.first }.toSet()
+        hiddenChannelNames = channels.map { youtubeChannelKey(it.second) }.filter { it.isNotEmpty() }.toSet()
     }
 
     // ---- card menu ----
@@ -1098,7 +1101,7 @@ class YouTubeViewModel(
                 } else {
                     current.copy(
                         busy = false,
-                        message = if (ok) "Saved to $trimmed" else "Couldn't create the playlist."
+                        message = if (ok) text(R.string.nutube_saved_to, trimmed) else text(R.string.nutube_playlist_create_failed)
                     )
                 }
             }
@@ -1260,13 +1263,20 @@ class YouTubeViewModel(
         YouTubeSettings.hideChannel(context, channelId, name)
         refreshHidden()
         closeMenu()
-        // Take the channel's cards off what's on screen right away.
+        // Take the channel's cards off what's on screen right away. Home and search cards usually have no channel id, so
+        // those go by the channel's name.
+        val ids = setOf(channelId)
+        val names = setOf(youtubeChannelKey(item.author)) - ""
+        fun List<YtItem>.kept() = filterNot {
+            fromHiddenChannel(it.channelId, it.author, ids, names) || (it.videoId != null && it.videoId == item.videoId)
+        }
         _state.update { st ->
             st.copy(
                 rows = st.rows
-                    .map { row -> row.copy(items = row.items.filter { it.channelId != channelId }) }
+                    .map { row -> row.copy(items = row.items.kept()) }
                     .filter { it.items.isNotEmpty() },
-                grid = st.grid.filter { it.channelId != channelId }
+                grid = st.grid.kept(),
+                subs = st.subs?.let { it.copy(relevant = it.relevant.kept(), shorts = it.shorts.kept()) }
             )
         }
     }
@@ -1348,7 +1358,7 @@ class YouTubeViewModel(
             val text = "${i.title.orEmpty()} ${i.author.orEmpty()}".lowercase()
             if (hiddenWords.any { it in text }) return false
         }
-        if (channelBlockOn && i.channelId != null && i.channelId in hiddenChannelIds) return false
+        if (channelBlockOn && fromHiddenChannel(i.channelId, i.author, hiddenChannelIds, hiddenChannelNames)) return false
         if (YouTubeSettings.hideWatched(context)) {
             val watched = maxOf(i.percentWatched, YouTubeProgress.localPercent(context, i.videoId))
             if (watched >= WATCHED_PERCENT) return false

@@ -33,6 +33,7 @@ import com.nuvio.tv.livetv.mui.MuiActionRow
 import com.nuvio.tv.livetv.mui.MuiSettingsGroup
 import com.nuvio.tv.livetv.mui.MuiSwitchRow
 import com.nuvio.tv.livetv.mui.MuiText
+import com.nuvio.tv.livetv.mui.muiTakeFocus
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.youtube.YouTubeContentRegion
 import com.nuvio.tv.youtube.YouTubeSettings
@@ -45,7 +46,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -64,13 +68,29 @@ internal fun YouTubeSettingsContent(
     initialFocusRequester: FocusRequester? = null,
     /** True in the drawer from the right on the NuTube page (Modern rows); false inline in Settings (Nuvio rows). */
     drawer: Boolean = false,
+    /** The drawer takes Back itself; while something in here is open, this holds what closes it. */
+    drawerBack: MutableState<(() -> Unit)?>? = null,
 ) {
-    CompositionLocalProvider(LocalNtDrawer provides drawer) {
+    CompositionLocalProvider(LocalNtDrawer provides drawer, LocalNtDrawerBack provides drawerBack) {
         YouTubeSettingsBody(viewModel, initialFocusRequester)
     }
 }
 
 private val LocalNtDrawer = compositionLocalOf { false }
+private val LocalNtDrawerBack = compositionLocalOf<MutableState<(() -> Unit)?>?> { null }
+
+/** Back closes what is open inside the settings, in the drawer too. */
+@Composable
+private fun NtBackHandler(onBack: () -> Unit) {
+    val current by rememberUpdatedState(onBack)
+    BackHandler { current() }
+    val drawerBack = LocalNtDrawerBack.current ?: return
+    DisposableEffect(drawerBack) {
+        val close = { current() }
+        drawerBack.value = close
+        onDispose { if (drawerBack.value === close) drawerBack.value = null }
+    }
+}
 
 @Composable
 private fun NtGroup(title: String? = null, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
@@ -398,12 +418,19 @@ private fun YouTubeSettingsBody(
             title = "Hidden words and channels",
             subtitle = "Videos with these words in the title or channel name, and these channels, stay off the $section page"
         ) {
+            // The highlight goes back to the row that opened the field once it's put away.
+            val addWordFocus = remember { FocusRequester() }
+            var wordAsked by remember { mutableStateOf(false) }
+            LaunchedEffect(addingWord) {
+                if (addingWord) wordAsked = true else if (wordAsked) muiTakeFocus(addWordFocus)
+            }
             // The keyboard only opens once you choose to type, not when you scroll past the field.
             if (!addingWord) {
                 NtAction(
                     title = "Add a word or phrase",
                     subtitle = "Press OK to type one",
-                    onClick = { addingWord = true }
+                    onClick = { addingWord = true },
+                    modifier = Modifier.focusRequester(addWordFocus)
                 )
             } else {
                 val wordFocus = remember { FocusRequester() }
@@ -413,7 +440,7 @@ private fun YouTubeSettingsBody(
                     keyboard?.show()
                 }
                 // Back puts the box away without adding anything.
-                BackHandler {
+                NtBackHandler {
                     newWord = ""
                     addingWord = false
                 }
@@ -483,20 +510,26 @@ private fun YouTubeSettingsBody(
                     YouTubeSettings.setRememberLastTab(context, rememberTab)
                 }
             )
+            val orderFocus = remember { FocusRequester() }
+            var orderAsked by remember { mutableStateOf(false) }
+            LaunchedEffect(reordering) {
+                if (reordering) orderAsked = true else if (orderAsked) muiTakeFocus(orderFocus)
+            }
             NtAction(
                 title = "Change the order",
                 subtitle = "Pick a tab, then move it up or down",
-                onClick = { reordering = true }
+                onClick = { reordering = true },
+                modifier = Modifier.focusRequester(orderFocus)
             )
             if (reordering) {
+                NtBackHandler { reordering = false }
                 TabOrderEditor(
                     order = tabOrder,
                     hidden = hiddenTabs,
                     onChange = {
                         tabOrder = it
                         YouTubeSettings.setTabOrder(context, it)
-                    },
-                    onDone = { reordering = false }
+                    }
                 )
             }
             // The switches show in your order, except while you're moving tabs around.
