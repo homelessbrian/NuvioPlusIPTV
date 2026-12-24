@@ -31,7 +31,9 @@ internal fun liveTvChannelVisibility(
     val shown = if (user.hiddenGroups.isEmpty()) notHidden else notHidden.filterOrSame { it.groupId !in user.hiddenGroups }
     val lockedIds = HashSet<String>()
     val seenGroups = HashSet<String>()
-    notHidden.forEach { channel ->
+    // Hidden channels count too: a locked group stays locked when every channel in it is hidden,
+    // or copies of them in other groups would open without the PIN.
+    channels.forEach { channel ->
         if (seenGroups.add(channel.groupId) && ParentalControls.isLocked(channel.groupId, channel.group, settings, user.lockedGroups)) {
             lockedIds += channel.groupId
         }
