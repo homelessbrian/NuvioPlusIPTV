@@ -292,6 +292,12 @@ class YouTubeViewModel(
      */
     private val captionKeepLanguages = MutableStateFlow(YouTubeCaptionTracks.keepLanguages(null, null))
 
+    // The first page sets these two from init, so they have to be declared before it.
+    /** Feed filters apply everywhere except History, which is meant to show what you've watched. */
+    private var filtersOn = true
+    /** Hidden channels are left out of feeds, but not out of that channel's own page. */
+    private var channelBlockOn = true
+
     val canGoBack: Boolean get() = backStack.isNotEmpty()
 
     init {
@@ -986,10 +992,6 @@ class YouTubeViewModel(
         }
     }
 
-    /** Feed filters apply everywhere except History, which is meant to show what you've watched. */
-    private var filtersOn = true
-    /** Hidden channels are left out of feeds, but not out of that channel's own page. */
-    private var channelBlockOn = true
     private var hiddenWords: List<String> = emptyList()
     private var hiddenChannelIds: Set<String> = emptySet()
 
