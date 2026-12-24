@@ -949,7 +949,7 @@
     <string name="iptv_settings_modern_card_gradient">"Sjaj boja timova na karticama utakmica"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Svaka kartica utakmice svijetli u bojama svoja dva tima. Isključite za ravne kartice."</string>
     <string name="iptv_settings_modern_full_bar">"Info traka preko cijelog ekrana"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Blijedjenje: pojavljuje se i nestaje preko slike. Panel: zaobljeni panel. Puna širina: traka preko cijelog ekrana."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Blijedjenje: pojavljuje se i nestaje preko slike. Panel: zaobljeni panel."</string>
     <string name="iptv_settings_modern_bar_fade">"Blijedjenje"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Puna širina"</string>

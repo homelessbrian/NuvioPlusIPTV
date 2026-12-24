@@ -150,6 +150,7 @@ import com.nuvio.tv.livetv.sports.probe.probeDetailText
 import com.nuvio.tv.livetv.sports.probe.sportsGameChannelRows
 import com.nuvio.tv.livetv.sports.probe.sportsRowQuality
 import com.nuvio.tv.livetv.ui.formatClock
+import com.nuvio.tv.livetv.ui.keptTogether
 import com.nuvio.tv.ui.screens.settings.BackupOrderDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -736,7 +737,8 @@ private fun GameHeader(
                 }
                 if (ev.hasScore && !hideScores) {
                     Text(
-                        text = "${sides[0].score} – ${sides[1].score}",
+                        // A cricket score has words in it ("161/7 (20 ov, target 192)").
+                        text = "${keptTogether(sides[0].score.orEmpty())} – ${keptTogether(sides[1].score.orEmpty())}",
                         modifier = Modifier.fillMaxWidth(),
                         color = Mui.Text,
                         fontWeight = FontWeight.Normal,

@@ -1177,7 +1177,7 @@ private fun MuiBrowse(
     }
     if (tab == 0) PrefetchLogos(channelState, remember(ui.channels) { ui.channels.map { it.logo } })
     val clock = remember(now / 60_000L, use24h) {
-        SimpleDateFormat(if (use24h) "EEE d MMM · HH:mm" else "EEE d MMM · h:mm a", Locale.getDefault()).format(Date(now))
+        SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(now)) + " · " + formatClock(now, use24h)
     }
     val zone = ZoneId.systemDefault()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()

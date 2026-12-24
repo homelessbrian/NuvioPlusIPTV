@@ -50,7 +50,7 @@
     <string name="iptv_settings_modern_card_gradient">"Brilho com as cores dos times nos cartões de jogos"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Cada cartão de jogo brilha nas cores dos seus dois times. Desative para cartões planos."</string>
     <string name="iptv_settings_modern_full_bar">"Barra de informações em tela cheia"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Transição: aparece e some sobre a imagem. Painel: um painel arredondado. Largura total: uma barra por toda a tela."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Transição: aparece e some sobre a imagem. Painel: um painel arredondado."</string>
     <string name="iptv_settings_modern_bar_fade">"Transição"</string>
     <string name="iptv_settings_modern_bar_panel">"Painel"</string>
     <string name="iptv_settings_modern_bar_full">"Largura total"</string>

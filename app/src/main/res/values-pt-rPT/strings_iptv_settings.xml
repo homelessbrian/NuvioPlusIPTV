@@ -949,7 +949,7 @@
     <string name="iptv_settings_modern_card_gradient">"Brilho com as cores das equipas nos cartões de jogos"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Cada cartão de jogo brilha com as cores das suas duas equipas. Desligue para cartões simples."</string>
     <string name="iptv_settings_modern_full_bar">"Barra de informações em ecrã inteiro"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Desvanecer: aparece e desaparece sobre a imagem. Painel: um painel arredondado. Largura total: uma barra em todo o ecrã."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Desvanecer: aparece e desaparece sobre a imagem. Painel: um painel arredondado."</string>
     <string name="iptv_settings_modern_bar_fade">"Desvanecer"</string>
     <string name="iptv_settings_modern_bar_panel">"Painel"</string>
     <string name="iptv_settings_modern_bar_full">"Largura total"</string>

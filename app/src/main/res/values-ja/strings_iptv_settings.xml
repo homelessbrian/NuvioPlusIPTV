@@ -950,7 +950,7 @@
     <string name="iptv_settings_modern_card_gradient">"試合カードにチームカラーの光"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"各試合カードが両チームの色で光ります。フラットなカードにするにはオフにしてください。"</string>
     <string name="iptv_settings_modern_full_bar">"全画面情報バー"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"フェード：映像の上でフェードイン／アウトします。パネル：角の丸いパネル。全幅：画面全体に広がるバー。"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"フェード：映像の上でフェードイン／アウトします。パネル：角の丸いパネル。"</string>
     <string name="iptv_settings_modern_bar_fade">"フェード"</string>
     <string name="iptv_settings_modern_bar_panel">"パネル"</string>
     <string name="iptv_settings_modern_bar_full">"全幅"</string>

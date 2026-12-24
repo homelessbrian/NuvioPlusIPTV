@@ -23,8 +23,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.asImageBitmap
@@ -81,6 +83,11 @@ private fun cssBrush(angle: Float, stops: List<Stop>, size: Size): Brush {
 }
 
 internal fun DrawScope.drawLayer(layer: Layer) {
+    // In Arabic and Hebrew the crests swap sides, so the colours behind them do too.
+    if (layoutDirection == LayoutDirection.Rtl) scale(-1f, 1f) { drawUnmirrored(layer) } else drawUnmirrored(layer)
+}
+
+private fun DrawScope.drawUnmirrored(layer: Layer) {
     when (layer) {
         is Layer.Linear -> {
             val brush = cssBrush(layer.angle, layer.stops, size)
@@ -102,9 +109,9 @@ internal fun DrawScope.drawLayer(layer: Layer) {
     }
 }
 
-private fun polyShape(p: Poly) = GenericShape { size, _ ->
+private fun polyShape(p: Poly) = GenericShape { size, direction ->
     p.forEachIndexed { i, (x, y) ->
-        val px = x / 100f * size.width; val py = y / 100f * size.height
+        val px = (if (direction == LayoutDirection.Rtl) 100f - x else x) / 100f * size.width; val py = y / 100f * size.height
         if (i == 0) moveTo(px, py) else lineTo(px, py)
     }
     close()

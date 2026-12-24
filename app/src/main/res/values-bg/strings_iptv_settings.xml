@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"Сияние в цветовете на отборите върху картите на мачовете"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Всяка карта на мач свети в цветовете на двата си отбора. Изключете за плоски карти."</string>
     <string name="iptv_settings_modern_full_bar">"Информационна лента на цял екран"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Затихване: появява се и изчезва върху картината. Панел: заоблен панел. Цяла ширина: лента през целия екран."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Затихване: появява се и изчезва върху картината. Панел: заоблен панел."</string>
     <string name="iptv_settings_modern_bar_fade">"Затихване"</string>
     <string name="iptv_settings_modern_bar_panel">"Панел"</string>
     <string name="iptv_settings_modern_bar_full">"Цяла ширина"</string>

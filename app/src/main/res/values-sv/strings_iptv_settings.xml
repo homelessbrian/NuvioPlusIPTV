@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"Lagfärgsglöd på matchkort"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Varje matchkort glöder i de två lagens färger. Stäng av för platta kort."</string>
     <string name="iptv_settings_modern_full_bar">"Infopanel i helskärm"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Toning: tonar in och ut över bilden. Panel: en rundad panel. Full bredd: en list över hela skärmen."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Toning: tonar in och ut över bilden. Panel: en rundad panel."</string>
     <string name="iptv_settings_modern_bar_fade">"Toning"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Full bredd"</string>

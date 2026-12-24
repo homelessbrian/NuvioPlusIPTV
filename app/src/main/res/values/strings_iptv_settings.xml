@@ -270,7 +270,7 @@
     <string name="iptv_settings_modern_card_gradient">"Team color glow on game cards"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Each game card glows in the colors of its two teams. Turn off for flat cards."</string>
     <string name="iptv_settings_modern_full_bar">"Full screen info bar"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Fade: fades in and out over the picture. Panel: a rounded panel. Full width: a bar across the whole screen."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Fade: fades in and out over the picture. Panel: a rounded panel."</string>
     <string name="iptv_settings_modern_bar_fade">"Fade"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Full width"</string>

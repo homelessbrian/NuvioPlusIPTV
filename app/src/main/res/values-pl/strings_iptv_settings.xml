@@ -953,7 +953,7 @@
     <string name="iptv_settings_modern_card_gradient">"Poświata w kolorach drużyn na kartach meczów"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Każda karta meczu świeci kolorami swoich dwóch drużyn. Wyłącz, aby uzyskać płaskie karty."</string>
     <string name="iptv_settings_modern_full_bar">"Pasek informacji na cały ekran"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Zanikanie: pojawia się i znika nad obrazem. Panel: zaokrąglony panel. Pełna szerokość: pasek przez cały ekran."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Zanikanie: pojawia się i znika nad obrazem. Panel: zaokrąglony panel."</string>
     <string name="iptv_settings_modern_bar_fade">"Zanikanie"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Pełna szerokość"</string>

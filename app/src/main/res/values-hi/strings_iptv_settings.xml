@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"गेम कार्ड पर टीम रंग की चमक"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"हर गेम कार्ड अपनी दो टीमों के रंगों में चमकता है। सपाट कार्ड के लिए बंद करें।"</string>
     <string name="iptv_settings_modern_full_bar">"पूर्ण स्क्रीन जानकारी बार"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"फ़ेड: तस्वीर पर फ़ेड इन और आउट होता है। पैनल: गोल पैनल। पूरी चौड़ाई: पूरी स्क्रीन पर बार।"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"फ़ेड: तस्वीर पर फ़ेड इन और आउट होता है। पैनल: गोल पैनल।"</string>
     <string name="iptv_settings_modern_bar_fade">"फ़ेड"</string>
     <string name="iptv_settings_modern_bar_panel">"पैनल"</string>
     <string name="iptv_settings_modern_bar_full">"पूरी चौड़ाई"</string>

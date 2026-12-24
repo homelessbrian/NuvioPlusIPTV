@@ -948,7 +948,7 @@
     <string name="iptv_settings_modern_card_gradient">"Csapatszín-ragyogás a meccskártyákon"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Minden meccskártya a két csapat színeiben ragyog. Kapcsold ki a lapos kártyákhoz."</string>
     <string name="iptv_settings_modern_full_bar">"Teljes képernyős információs sáv"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Áttűnés: áttűnéssel jelenik meg és tűnik el a kép felett. Panel: lekerekített panel. Teljes szélesség: sáv a képernyő teljes szélességében."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Áttűnés: áttűnéssel jelenik meg és tűnik el a kép felett. Panel: lekerekített panel."</string>
     <string name="iptv_settings_modern_bar_fade">"Áttűnés"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Teljes szélesség"</string>
