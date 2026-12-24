@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -97,6 +98,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import kotlinx.coroutines.flow.collectLatest
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.modern.ModernPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -988,7 +990,7 @@ private fun logoInitials(name: String): String {
 }
 
 @Composable
-internal fun MuiLiveTag(modifier: Modifier = Modifier, text: String = "LIVE", dot: Boolean = false, solid: Boolean = false, pill: Boolean = false) {
+internal fun MuiLiveTag(modifier: Modifier = Modifier, text: String = stringResource(R.string.home_hero_live), dot: Boolean = false, solid: Boolean = false, pill: Boolean = false) {
     if (pill) {
         // The match card's tag (the design spec): a small pill, black at 68%, red text, top left.
         Box(modifier.clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 9.dp, vertical = 2.dp)) {
@@ -1012,7 +1014,7 @@ internal fun MuiLiveTag(modifier: Modifier = Modifier, text: String = "LIVE", do
 @Composable
 internal fun MuiNextTag(modifier: Modifier = Modifier) {
     Box(modifier.clip(RoundedCornerShape(6.dp)).background(Mui.Raised).padding(horizontal = 9.dp, vertical = 3.dp)) {
-        MuiText("NEXT", size = 13, weight = FontWeight.Bold, color = Mui.Dim)
+        MuiText(stringResource(R.string.home_hero_next), size = 13, weight = FontWeight.Bold, color = Mui.Dim)
     }
 }
 

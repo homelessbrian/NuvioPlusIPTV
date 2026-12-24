@@ -133,12 +133,7 @@ internal fun MuiScheduleRecording(vm: LiveTvViewModel, channel: LiveChannel, onC
         R.string.iptv_manual_recording_repeat_custom -> customDays
         else -> emptySet()
     }
-    fun startMs(): Long = Calendar.getInstance().apply {
-        timeInMillis = now
-        add(Calendar.DAY_OF_YEAR, dayOffset)
-        set(Calendar.HOUR_OF_DAY, minuteOfDay / 60); set(Calendar.MINUTE, minuteOfDay % 60)
-        set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
+    fun startMs(): Long = recordingStartMs(now, dayOffset, minuteOfDay)
     fun nextAiring(days: Set<Int>): Long {
         for (ahead in 0..7) {
             val c = Calendar.getInstance().apply {
@@ -223,7 +218,7 @@ internal fun MuiScheduleRecording(vm: LiveTvViewModel, channel: LiveChannel, onC
                 StepRow(stringResource(R.string.iptv_manual_recording_day), when (dayOffset) {
                     0 -> stringResource(R.string.iptv_manual_recording_today)
                     1 -> stringResource(R.string.iptv_manual_recording_tomorrow)
-                    else -> dayFmt.format(Date(now + dayOffset * 86_400_000L))
+                    else -> dayFmt.format(Date(startMs()))
                 }) { d ->
                     dayOffset = (dayOffset + d).coerceIn(0, 30); problem = null
                 }
@@ -273,6 +268,14 @@ internal fun MuiScheduleRecording(vm: LiveTvViewModel, channel: LiveChannel, onC
         }
     }
 }
+
+/** [minuteOfDay] on the day [dayOffset] days from [now], by the calendar: a day is not 24 hours when the clocks change. */
+internal fun recordingStartMs(now: Long, dayOffset: Int, minuteOfDay: Int): Long = Calendar.getInstance().apply {
+    timeInMillis = now
+    add(Calendar.DAY_OF_YEAR, dayOffset)
+    set(Calendar.HOUR_OF_DAY, minuteOfDay / 60); set(Calendar.MINUTE, minuteOfDay % 60)
+    set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+}.timeInMillis
 
 /** A column of rows with a small gap. */
 @Composable
