@@ -9,7 +9,7 @@ import org.w3c.dom.Element
 
 /** Translated texts that were escaped twice show quotation marks, backslashes or "\n" that aren't in the English. */
 class TranslatedTextEscapesTest {
-    private val res = listOf("src/main/res", "src/full/res").map(::File)
+    private val res = listOf("src/main/res", "src/full/res", "../music-tv/res", "../optional-videos/res", "../vpn-android/src/main/res").map(::File)
 
     private fun texts(file: File): Map<String, List<String>> {
         val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
