@@ -9,7 +9,8 @@ opens when someone visits an enabled section.
 Use the TV project's existing SDK, Go and signing configuration. The first online
 build requires Git with sparse checkout support. Gradle checks out the media
 engine from [Nuvio One at 54951ad](https://github.com/zoga2o3-ops/Nuvio-One/tree/54951ad0aca957299fea1d38f13b76e08097ff60/mediaservicecore)
-under the Gradle user cache. Subsequent builds can reuse it.
+under the Gradle user cache, stages a patched copy with the audited upstream
+MediaServiceCore fixes in `optional-videos/patches/`, and reuses it on subsequent builds.
 
 ```sh
 ./gradlew :app:assembleFullDebug
