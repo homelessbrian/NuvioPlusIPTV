@@ -990,6 +990,10 @@ class LiveTvViewModel @Inject constructor(
         prefs.updateHiddenGroups(show = ids - hidden, hide = hidden intersect ids)
     }
 
+    /** [saveGroupVisibility] for a menu that closes as it saves: the save outlives the menu. */
+    fun applyGroupVisibility(inList: List<ChannelGroup>, hidden: Set<String>) =
+        viewModelScope.launch { saveGroupVisibility(inList, hidden) }
+
     /** Saves Manage visibility: [hidden] is the full set of hidden keys among [inList]. */
     fun saveVisibility(inList: List<LiveChannel>, hidden: Set<String>) = viewModelScope.launch {
         val keys = inList.map { it.key }.toSet()
