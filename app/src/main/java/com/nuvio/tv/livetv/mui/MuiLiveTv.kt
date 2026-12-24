@@ -1019,6 +1019,7 @@ private fun MuiBrowse(
         val target = jumpGroup ?: return@LaunchedEffect
         if (ui.selectedGroupId == target && ui.channels.isNotEmpty()) {
             onFocusKeyUsed() // a stale "focus this channel" would leave the first row without the focus target
+            wrapKey = null // so would having gone round the end of the list onto it
             channelState.scrollToItem(0)
             withFrameNanos { }
             withFrameNanos { }
