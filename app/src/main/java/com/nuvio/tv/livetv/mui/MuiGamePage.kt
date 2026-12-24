@@ -211,6 +211,8 @@ internal fun MuiGamePage(
     hideScores: Boolean,
     onClose: () -> Unit,
     onWatch: (ChannelMatch) -> Unit,
+    /** The game's catch-up is handed over ([SportsViewModel.watchFromStart]): Live TV only has to open and start it. */
+    onOpenCatchup: () -> Unit,
     onWatchHighlight: (ChannelMatch) -> Unit,
     /** A finished game's recording, played full screen. */
     onPlayRecording: (String) -> Unit,
@@ -380,6 +382,11 @@ internal fun MuiGamePage(
     val previewReq = remember { FocusRequester() }
     val keepWindow = settings.videoWindow && hasChannels && !finished && windowInUse
     // Keep the list and remote focus on the selected channel while its preview plays.
+    // As on the classic page: tuning the channel here as well started it live first.
+    fun playFromStart(m: ChannelMatch) {
+        if (vm.watchFromStart(ev, m)) { SportsLaunch.openedFromSports(ev.id); onOpenCatchup() }
+        else LiveTvNotice.show(ctx.getString(R.string.iptv_sports_cant_replay_from_start, m.channel.name))
+    }
     MuiScale {
     Box(Modifier.fillMaxSize().background(Mui.Veil).muiOwnsRemote(onClose)) {
         GamePageColumn(
@@ -464,7 +471,7 @@ internal fun MuiGamePage(
                         val fromStart = matches.firstOrNull { it.catchup }
                         if (fromStart != null && ev.state == GameState.LIVE) item {
                             GameAction(stringResource(R.string.mui_from_the_start), false, off = Mui.Raised, height = 46.dp, vector = Icons.Filled.Replay, onClick = {
-                                if (vm.watchFromStart(ev, fromStart)) { SportsLaunch.openedFromSports(ev.id); onWatch(fromStart) }
+                                playFromStart(fromStart)
                             })
                         }
                         if (!finished && two && !hideScores && !vm.repo.alertsFromFollows(ev, follows)) item {
@@ -549,7 +556,7 @@ internal fun MuiGamePage(
                     ev = ev, catchups = catchups, replays = replays, recording = recording, use24h = use24h,
                     looking = vod[ev.id] == null || vids[ev.id] == null, vodAddons = vodAddonsAll[ev.id], suggestNuvio = suggestNuvioSports,
                     entry = if (rowsFirst) entry else null,
-                    onCatchup = { m -> if (vm.watchFromStart(ev, m)) { SportsLaunch.openedFromSports(ev.id); onWatch(m) } },
+                    onCatchup = { m -> playFromStart(m) },
                     onReplay = onWatchHighlight,
                     onRecording = onPlayRecording,
                     onOpenAddons = onOpenAddons,
