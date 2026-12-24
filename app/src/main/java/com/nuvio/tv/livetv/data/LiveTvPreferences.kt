@@ -1127,7 +1127,7 @@ class LiveTvPreferences @Inject internal constructor(
         noteRemovedSources(removed)
     }
 
-    suspend fun updateEpgSources(transform: (List<EpgSource>) -> List<EpgSource>) {
+    suspend fun updateEpgSources(transform: (List<EpgSource>) -> List<EpgSource>) = sourceMutations.withLock {
         var removed = emptySet<String>()
         store.edit { p ->
             val before = decodeEpgs(p[Keys.epgs])
