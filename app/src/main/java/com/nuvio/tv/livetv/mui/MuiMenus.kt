@@ -255,9 +255,10 @@ internal fun MuiMenu(
                                 Spacer(Modifier.width(20.dp))
                             }
                             Column(Modifier.weight(1f)) {
-                                MuiText(it.label, size = 19, weight = FontWeight.SemiBold,
+                                // Two lines: other languages often need more room than the English.
+                                MuiText(it.label, size = 19, weight = FontWeight.SemiBold, maxLines = 2,
                                     color = if (it.danger) Mui.Live else Mui.Text)
-                                if (it.hint != null) MuiText(it.hint, size = 14, color = Mui.Dim)
+                                if (it.hint != null) MuiText(it.hint, size = 14, color = Mui.Dim, maxLines = 2)
                             }
                             if (it.selected) Icon(Icons.Filled.Check, null, tint = Mui.accent, modifier = Modifier.size(20.dp))
                         }
