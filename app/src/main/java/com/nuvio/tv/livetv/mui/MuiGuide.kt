@@ -852,12 +852,13 @@ internal fun MuiGuide(
                                     .widthIn(max = slotWidth)
                                 // Keep the midnight highlight, with the weekday and time in the same slot.
                                 val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
-                                if (midnight) {
+                                val clear = rulerTimeClear(t, now, now in windowStart until windowEnd, ppm.value)
+                                if (midnight && clear) {
                                     Box(
                                         mark.padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
                                             .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
                                     ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
-                                } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
+                                } else if (clear) {
                                     MuiText(
                                         label, size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
                                         modifier = mark.padding(bottom = 8.dp),

@@ -48,6 +48,10 @@ internal fun guideLiveSlot(now: Long, showStart: Long?, visibleMinutes: Int): Lo
     return start.coerceIn(maxOf(current - LIVE_LOOKBACK, firstVisibleSlot).coerceAtMost(current), current)
 }
 
+/** False while a time on the ruler would sit under the clock for now ([shown]: now is on this page). */
+internal fun rulerTimeClear(t: Long, now: Long, shown: Boolean, dpPerMinute: Float): Boolean =
+    !shown || kotlin.math.abs((t - now) / 60_000f) * dpPerMinute > 40f
+
 private const val PAGE = 8 * HOUR
 private const val SPAN = 2 * PAGE
 private const val LEFT_MARGIN = 2 * HOUR
