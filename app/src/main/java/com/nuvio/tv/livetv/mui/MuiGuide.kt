@@ -1964,6 +1964,9 @@ internal fun guideSelectionAfterUpdate(row: List<EpgProgram>, selected: EpgProgr
 internal fun currentListing(show: EpgProgram?, shows: List<EpgProgram>): EpgProgram? =
     if (show == null) null else shows.firstOrNull { it.startMs == show.startMs } ?: show
 
+/** The show a menu opened on [show] is about, now that its row reads [row]. */
+internal fun guideMenuShow(row: List<EpgProgram>, show: EpgProgram, now: Long): EpgProgram = show
+
 internal data class MuiShowInfo(val program: EpgProgram?, val description: String?, val about: String?)
 
 @Composable

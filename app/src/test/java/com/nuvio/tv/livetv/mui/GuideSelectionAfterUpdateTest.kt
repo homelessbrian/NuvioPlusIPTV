@@ -44,4 +44,22 @@ class GuideSelectionAfterUpdateTest {
         val elsewhere = EpgProgram(2_000, 2_060, "Another day")
         assertEquals(elsewhere, after(listOf(old), at = 110, selected = elsewhere))
     }
+
+    @Test fun `an open menu is about the show that replaced the one it was opened on`() {
+        val first = EpgProgram(65, 125, "New first")
+        val second = EpgProgram(125, 185, "New second")
+        // Before it starts: the one on when the old show was due to.
+        assertSame(first, guideMenuShow(listOf(first, second), old, now = 0))
+        // Already on: the one on now.
+        assertSame(second, guideMenuShow(listOf(first, second), old, now = 140))
+        val renamed = EpgProgram(100, 160, "Renamed")
+        assertSame(renamed, guideMenuShow(listOf(renamed), old, now = 0))
+    }
+
+    @Test fun `an open menu keeps its show while it is listed or nothing took its place`() {
+        assertSame(old, guideMenuShow(listOf(EpgProgram(100, 130, "Twin"), old), old, now = 0))
+        // Rows can hold only the hours on screen: shows elsewhere say nothing about this one.
+        assertSame(old, guideMenuShow(listOf(EpgProgram(160, 220, "Next"), EpgProgram(40, 100, "Before")), old, now = 0))
+        assertSame(old, guideMenuShow(emptyList(), old, now = 0))
+    }
 }
