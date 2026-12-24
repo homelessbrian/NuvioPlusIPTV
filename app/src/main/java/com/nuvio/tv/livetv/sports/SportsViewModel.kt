@@ -128,6 +128,7 @@ class SportsViewModel @Inject constructor(
     val known: StateFlow<List<SportsEvent>> = knownGames
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), emptyList())
     val listingSourceLeagues = repo.listingSourceLeagues
+    val extraVersion = repo.extraVersion
     fun eventById(eventId: String): SportsEvent? = repo.eventById(eventId)
     val matches = repo.matches
     val loading = repo.loading

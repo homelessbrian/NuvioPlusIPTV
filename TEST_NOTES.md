@@ -40,6 +40,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Cancelling a recording is saved before its alarm is removed.
 
 ## Sports
+- Pick Your Teams lists every league again, including the ones without teams: Boxing, MotoGP, Darts, Snooker, WWE, AEW, Cricket, Formula E and more (Discord #254, #256). Leagues you already follow show up by themselves. Holding OK on a league in Edit League List can now follow it, and Follow a name, Exclude titles and the choice between scheduled events and TV guide listings are back. To test: Racing, Fighting, Darts and Snooker in Pick Your Teams, follow and unfollow Boxing from both pages, add and remove a name and an excluded title, and check that the highlight comes back after each pop-up.
 - In Modern All Events, press Down from Today to reach the games and Back from a game row to open the side menu.
 - A manual channel search takes priority over an automatic scan for the same game.
 - Open team selection or rearrange sports from Settings. Press Back and check that the highlight returns to the setting you opened.

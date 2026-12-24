@@ -205,6 +205,9 @@ class SportsRepository @Inject constructor(
         SportsCatalog.all.filter(SportsEventListings::hasSourceChoice).mapTo(HashSet()) { it.id }.toSet()
     )
     val listingSourceLeagues: StateFlow<Set<String>> = _listingSourceLeagues.asStateFlow()
+    /** Goes up each time the leagues that come with the data ([SportsCatalog.extra]) are read, for screens listing every league. */
+    private val _extraVersion = MutableStateFlow(0)
+    val extraVersion: StateFlow<Int> = _extraVersion.asStateFlow()
 
     /**
      * Some guide/fixture cards are replaced before `known`. Restore only an explicitly chosen
@@ -2263,6 +2266,7 @@ class SportsRepository @Inject constructor(
         _listingSourceLeagues.value = SportsCatalog.all.filter(SportsEventListings::hasSourceChoice)
             .mapTo(HashSet()) { it.id }.apply { addAll(tsdbAlias.keys) }
         SportsCatalog.setExtra(list.filterNot { it.alias }.map { it.league })
+        _extraVersion.update { it + 1 }
         return true
     }
 

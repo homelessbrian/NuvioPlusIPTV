@@ -32,8 +32,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,9 +61,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.sports.FollowedTeam
 import com.nuvio.tv.livetv.sports.League
+import com.nuvio.tv.livetv.sports.LeagueKind
 import com.nuvio.tv.livetv.sports.Sport
 import com.nuvio.tv.livetv.sports.SportsCatalog
+import com.nuvio.tv.livetv.sports.SportsEventListings
 import com.nuvio.tv.livetv.sports.SportsFollows
+import com.nuvio.tv.livetv.sports.SportsListingSource
 import com.nuvio.tv.livetv.sports.SportsSettings
 import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.sports.TeamInfo
@@ -70,10 +75,11 @@ import kotlinx.coroutines.delay
 /*
  * Pick Your Teams and Edit League List (board 17): one full page with the two side by side as tabs.
  *   - Pick Your Teams: the sports on the left, the chosen sport's leagues across the top, the league's teams below.
+ *     Every league in Edit League List is here too: those without teams (Boxing, MotoGP, darts...) are followed whole.
  *     OK on a team follows it (or stops). "Following" at the top of the left side lists everything you follow,
  *     plus teams suggested from the leagues you follow. Not a search screen: everything is reached by moving.
  *   - Edit League List: the same sports on the left, the sport's leagues as rows with a switch (on = shown in
- *     Sports). Hold OK on a league to move it up or down (its place in Sports).
+ *     Sports). Hold OK on a league to move it up or down (its place in Sports), or to follow it.
  */
 
 internal enum class MuiFollowTab { TEAMS, LEAGUES }
@@ -88,15 +94,18 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
     var tab by remember { mutableStateOf(start) }
     BackHandler(onBack = onClose)
 
-    // The sports on the left: those with leagues to pick teams from (Pick Your Teams), or every sport with a league (the list).
-    val order = remember(settings) { SportsCatalog.sportsOrder(settings) }
-    val teamLeagues = remember(settings, follows) { teamLeaguesBySport(vm, settings, follows, order) }
-    val listLeagues = remember(settings) {
+    // The sports on the left: the same ones, with the same leagues, on both tabs. Worked out again when the
+    // leagues that come with the data arrive (on a new install that can be after the page opened).
+    val extraVersion by vm.extraVersion.collectAsStateWithLifecycle()
+    val order = remember(settings, extraVersion) { SportsCatalog.sportsOrder(settings) }
+    val teamLeagues = remember(settings, follows, extraVersion) { teamLeaguesBySport(vm, settings, follows, order) }
+    val listLeagues = remember(settings, extraVersion) {
         SportsCatalog.ordered(settings).groupBy { it.sport }.toList()
             .sortedBy { order.indexOf(it.first).let { i -> if (i < 0) 99 else i } }
     }
     val startSport = remember { if (start == MuiFollowTab.TEAMS && !follows.isEmpty) FOLLOWING_KEY else (teamLeagues.firstOrNull()?.first?.name ?: FOLLOWING_KEY) }
     var railKey by remember { mutableStateOf(startSport) }
+    var sheet by remember { mutableStateOf<FollowSheet?>(null) }
     // The list has no "Following" entry: it starts on the first sport.
     val listKey = railKey.takeIf { k -> listLeagues.any { it.first.name == k } } ?: listLeagues.firstOrNull()?.first?.name
     val entry = remember { FocusRequester() }
@@ -170,11 +179,21 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
                             val pair = listLeagues.firstOrNull { it.first.name == listKey }
                             if (pair != null) LeagueListPane(vm, pair.first, pair.second, settings, follows)
                         }
-                        railKey == FOLLOWING_KEY -> FollowingPane(vm, follows, teamLeagues, entry)
+                        railKey == FOLLOWING_KEY -> FollowingPane(vm, follows, teamLeagues, entry) { sheet = it }
                         else -> {
                             val pair = teamLeagues.firstOrNull { it.first.name == railKey }
-                            if (pair != null) TeamsPane(vm, pair.first, pair.second, follows)
+                            if (pair != null) TeamsPane(vm, pair.first, pair.second, follows) { sheet = it }
                         }
+                    }
+                    when (sheet) {
+                        FollowSheet.NAME -> MuiTextPrompt(
+                            title = stringResource(R.string.iptv_sports_follow_a_name_title), initial = "",
+                            hint = stringResource(R.string.iptv_sports_follow_a_name_hint),
+                            onDone = { name -> sheet = null; vm.repo.addWord(name) },
+                            onClose = { sheet = null },
+                        )
+                        FollowSheet.TITLES -> ExcludedTitles(vm, follows) { sheet = null }
+                        null -> Unit
                     }
                 }
             }
@@ -182,13 +201,13 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
     }
 }
 
-/** Each sport's leagues that have teams to follow: the ones on in Sports first, women's after men's; football's big ones first. */
+/** Each sport's leagues, all of them: the ones on in Sports first, women's after men's; football's big ones first. */
 private fun teamLeaguesBySport(vm: SportsViewModel, settings: SportsSettings, follows: SportsFollows, order: List<Sport>): List<Pair<Sport, List<League>>> {
     val onNow = vm.repo.activeLeagues(settings, follows).mapTo(HashSet()) { it.id }
     val ordered = SportsCatalog.ordered(settings)
     val rank = ordered.withIndex().associate { (i, l) -> l.id to i }
     val custom = settings.leagueOrder.toSet()
-    return vm.repo.allEspnLeagues().filter { !it.guideOnly }.groupBy { it.sport }.toList()
+    return ordered.groupBy { it.sport }.toList()
         .sortedBy { order.indexOf(it.first).let { i -> if (i < 0) 99 else i } }
         .map { (sport, list) ->
             sport to list.sortedWith(compareBy(
@@ -226,8 +245,18 @@ private fun RailItem(icon: ImageVector, label: String, count: String?, selected:
 
 // ------------------------------------------------------------------ Pick Your Teams
 
+/** Whether [league] is followed whole, not just through one of its teams. */
+private fun followsWhole(league: League, follows: SportsFollows): Boolean = league.id in follows.pins || league.id in follows.leagues
+
+/** Follows the whole [league], or stops. */
+private fun toggleWhole(vm: SportsViewModel, league: League, follows: SportsFollows) {
+    // Followed with the old "every game" (league) switch: turned off there; otherwise the pin.
+    if (league.id in follows.leagues) vm.repo.toggleLeague(league.id)
+    if (league.id in follows.pins || league.id !in follows.leagues) vm.repo.togglePin(league.id)
+}
+
 @Composable
-private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, follows: SportsFollows) {
+private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, follows: SportsFollows, onSheet: (FollowSheet) -> Unit) {
     var leagueId by remember(sport) { mutableStateOf(leagues.firstOrNull()?.id) }
     val league = leagues.firstOrNull { it.id == leagueId } ?: leagues.firstOrNull() ?: return
     val pillReq = remember(sport) { FocusRequester() }
@@ -245,7 +274,7 @@ private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, 
         }
         Spacer(Modifier.height(14.dp))
         // ---- the league: follow every game
-        val every = league.id in follows.pins || league.id in follows.leagues
+        val every = followsWhole(league, follows)
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             val origin = remember(league.id) { leagueOrigin(league) }
             if (origin.label.isNotEmpty()) {
@@ -256,17 +285,21 @@ private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, 
             MuiPill(
                 if (every) stringResource(R.string.mfo_following_every_game) else stringResource(R.string.mfo_follow_every_game), every,
                 height = 40.dp, vector = if (every) Icons.Filled.Check else Icons.Filled.Add,
-                onClick = {
-                    // Followed with the old "every game" (league) switch: turned off there; otherwise the pin.
-                    if (league.id in follows.leagues) vm.repo.toggleLeague(league.id)
-                    if (league.id in follows.pins || league.id !in follows.leagues) vm.repo.togglePin(league.id)
-                },
+                onClick = { toggleWhole(vm, league, follows) },
             )
         }
         Spacer(Modifier.height(12.dp))
+        // ---- a league of events or guide shows: names to look for, titles to leave out, and which listings it shows
+        if (league.guideOnly || league.kind == LeagueKind.EVENT) {
+            NamesAndTitles(onSheet)
+            Spacer(Modifier.height(16.dp))
+        }
+        ListingSourceRow(vm, league, follows)
         // ---- its teams
         val teams by produceState<List<TeamInfo>?>(null, league.id) {
             value = null
+            // Found in the guide: there's no list of teams to ask for.
+            if (league.guideOnly) { value = emptyList(); return@produceState }
             // A short wait, so moving along the leagues doesn't fetch every one passed.
             delay(300)
             value = runCatching { vm.teams(league) }.getOrDefault(emptyList()).sortedBy { it.name.lowercase() }
@@ -355,10 +388,98 @@ private fun LeaguePill(league: League, selected: Boolean, followed: Boolean, req
     }
 }
 
+// ------------------------------------------------------------------ names, titles and listings
+
+/** What the two buttons of [NamesAndTitles] open, over the right side of the page (as the league menu does). */
+private enum class FollowSheet { NAME, TITLES }
+
+/** "Follow a name" (a player, a driver) and "Exclude titles". */
+@Composable
+private fun NamesAndTitles(onSheet: (FollowSheet) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        MuiPill(stringResource(R.string.iptv_sports_follow_a_name_title), false, height = 40.dp, vector = Icons.Filled.Add, onClick = { onSheet(FollowSheet.NAME) })
+        MuiPill(stringResource(R.string.iptv_sports_exclude_titles), false, height = 40.dp, vector = Icons.Filled.VisibilityOff, onClick = { onSheet(FollowSheet.TITLES) })
+    }
+}
+
+/** The guide titles left out of Sports: add one, or pick one to edit or remove it. */
+@Composable
+private fun ExcludedTitles(vm: SportsViewModel, follows: SportsFollows, onClose: () -> Unit) {
+    var picked by remember { mutableStateOf<String?>(null) }
+    var typing by remember { mutableStateOf(false) }
+    val title = picked
+    when {
+        typing -> MuiTextPrompt(
+            title = stringResource(if (title == null) R.string.iptv_sports_exclude_a_title else R.string.iptv_sports_edit_excluded_title),
+            initial = title.orEmpty(), hint = stringResource(R.string.iptv_sports_exclude_title_hint),
+            onDone = { text ->
+                vm.repo.updateFollows { it.withExcludedGuideTitle(title, text) }
+                typing = false; picked = null
+            },
+            onClose = { typing = false },
+        )
+        title != null -> MuiMenu(
+            title = title, onClose = { picked = null },
+            items = listOf(
+                MuiItem(stringResource(R.string.home_rows_edit), icon = Icons.Filled.Edit) { typing = true },
+                MuiItem(stringResource(R.string.iptv_network_remove), icon = Icons.Filled.Close) {
+                    vm.repo.updateFollows { it.withoutExcludedGuideTitle(title) }
+                    picked = null
+                },
+            ),
+        )
+        else -> MuiMenu(
+            title = stringResource(R.string.iptv_sports_excluded_guide_titles),
+            subtitle = stringResource(R.string.iptv_sports_excluded_guide_titles_hint), onClose = onClose,
+            items = listOf(MuiItem(stringResource(R.string.iptv_sports_add_a_title), icon = Icons.Filled.Add) { typing = true }) +
+                follows.excludedGuideTitles.map { t -> MuiItem(t) { picked = t } },
+        )
+    }
+}
+
+/** Which event cards a league found in the guide shows: the schedule's, the guide's, or both. */
+@Composable
+private fun ListingSourceRow(vm: SportsViewModel, league: League, follows: SportsFollows) {
+    val scheduled by vm.listingSourceLeagues.collectAsStateWithLifecycle()
+    val available = SportsEventListings.hasSourceChoice(league) || (league.guideOnly && league.id in scheduled) || league.id in follows.listingSources
+    // Going back to Both must not take away the button that has the highlight.
+    var seen by remember(league.id) { mutableStateOf(available) }
+    LaunchedEffect(league.id, available) { if (available) seen = true }
+    if (!available && !seen) return
+    val source = follows.listingSource(league.id)
+    Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 16.dp)) {
+        MuiText(stringResource(R.string.iptv_sports_event_listings), size = 16, strong = true)
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            listOf(
+                SportsListingSource.SCHEDULE to stringResource(R.string.iptv_sports_scheduled_events),
+                SportsListingSource.GUIDE to stringResource(R.string.iptv_sports_tv_guide_listings),
+                SportsListingSource.BOTH to stringResource(R.string.iptv_sports_both),
+            ).forEach { (choice, label) ->
+                MuiPill(label, source == choice, height = 40.dp,
+                    onClick = { vm.repo.updateFollows { it.withListingSource(league.id, choice) } })
+            }
+        }
+        MuiText(stringResource(R.string.iptv_sports_event_listings_hint), size = 14, color = Mui.Dim, maxLines = 4, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
 // ------------------------------------------------------------------ Following
 
 @Composable
 private fun FollowingPane(
+    vm: SportsViewModel, follows: SportsFollows, teamLeagues: List<Pair<Sport, List<League>>>,
+    railFocus: FocusRequester, onSheet: (FollowSheet) -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        Spacer(Modifier.height(4.dp))
+        NamesAndTitles(onSheet)
+        Spacer(Modifier.height(10.dp))
+        FollowingList(vm, follows, teamLeagues, railFocus)
+    }
+}
+
+@Composable
+private fun FollowingList(
     vm: SportsViewModel, follows: SportsFollows, teamLeagues: List<Pair<Sport, List<League>>>,
     railFocus: FocusRequester
 ) {
@@ -545,6 +666,14 @@ private fun LeagueListPane(vm: SportsViewModel, sport: Sport, leagues: List<Leag
             canBack = i > 0, canForward = i in 0 until leagues.lastIndex,
             onMove = { by -> vm.repo.updateSettings { SportsCatalog.moveLeague(l, by, leagues, it) } },
             onClose = { moving = null },
+            // On in Sports and followed are two things: following is offered here too.
+            extra = listOf(
+                if (followsWhole(l, follows)) MuiItem(stringResource(R.string.mui_stop_following_league, l.short), hint = stringResource(R.string.mui_league_off_hint), icon = Icons.Filled.Star) {
+                    toggleWhole(vm, l, follows); moving = null
+                } else MuiItem(stringResource(R.string.mfo_follow_every_game), icon = Icons.Filled.StarBorder) {
+                    toggleWhole(vm, l, follows); moving = null
+                },
+            ),
         )
     }
 }
