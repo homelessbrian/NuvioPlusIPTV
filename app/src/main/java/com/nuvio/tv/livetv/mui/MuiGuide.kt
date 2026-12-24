@@ -117,6 +117,8 @@ private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
 private const val GUIDE_STEP_ROWS = 3
+/** How long a typed channel number waits for its group's rows. */
+private const val JUMP_WAIT_MS = 3_000L
 
 /**
  * The Guide tab: a detail card for the show you are on, a time ruler, and one row per channel with
@@ -212,8 +214,11 @@ internal fun MuiGuide(
     val ppmPx = with(density) { ppm.toPx() }
     // The current day opens around now. Other days open at local midnight, including DST changes.
     val zone = ZoneId.systemDefault()
-    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-    val day = pickedDate ?: today
+    val calendarToday = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    // Midnight passing is no reason to start again at now and at the first channel: see [GuideToday].
+    val todayShown = remember { GuideToday(calendarToday, groupId) }
+    val today = todayShown.on(calendarToday, pickedDate, groupId)
+    val day = pickedDate?.takeIf { it != calendarToday } ?: today
     val dayStart = day.atStartOfDay(zone).toInstant().toEpochMilli()
     val baseStart = remember(day) {
         // Leave room to show the beginning of a live broadcast when returning to it.
@@ -370,11 +375,19 @@ internal fun MuiGuide(
         if (!ok) { withFrameNanos { }; ok = runCatching { reqFor(cellKey(ch, target)).requestFocus() }.getOrDefault(false) }
         if (!ok) nav.vertical = false
     }
+    var rowsFocused by remember { mutableStateOf(false) }
     // A channel number typed on the remote: the highlight goes to that channel (its group is already showing).
     LaunchedEffect(jumpKey, channels) {
         val k = jumpKey ?: return@LaunchedEffect
         val idx = channels.indexOfFirst { it.key == k }
-        if (idx < 0) return@LaunchedEffect
+        if (idx < 0) {
+            // Its group is on its way. If the channel isn't in there after all (hidden by a filter), let the jump go
+            // instead of leaving the highlight nowhere and going there much later.
+            delay(JUMP_WAIT_MS)
+            if (channels.isNotEmpty() && !rowsFocused && !groupsOpen) focusNow(0)
+            onJumpUsed()
+            return@LaunchedEffect
+        }
         delay(80)
         focusNow(idx)
         onJumpUsed()
@@ -392,6 +405,8 @@ internal fun MuiGuide(
         return slotScrollPx(guideLiveSlot(now, show?.startMs, width), start)
     }
 
+    // Back to what's on now from another day: the row the highlight goes to once that day is showing.
+    var pendingNowRow by remember { mutableStateOf<Int?>(null) }
     var guideOpened by remember { mutableStateOf(false) }
     var seenGroup by remember { mutableStateOf(groupId) }
     // The first layout can be empty. Wait for a real, placed row, not a timer that
@@ -400,7 +415,8 @@ internal fun MuiGuide(
         if (wPx == 0 || channels.isEmpty()) return@LaunchedEffect
         hScroll.scrollTo(slotScrollPx(focusTime, windowStart))
         // Selecting a date keeps the highlight on its toolbar control.
-        if (guideOpened && pickedDate != null) return@LaunchedEffect
+        // Back to now and a new group each pick the row themselves.
+        if (guideOpened && (pickedDate != null || pendingNowRow != null || groupId != seenGroup)) return@LaunchedEffect
         guideOpened = true
         seenGroup = groupId
         if (groupsOpen || jumpKey != null) return@LaunchedEffect
@@ -619,7 +635,6 @@ internal fun MuiGuide(
     var endTap by remember { mutableStateOf<Int?>(null) }
 
     // ---- the group list, as in the classic guide: hidden off the left edge, it slides in and pushes the guide over.
-    var rowsFocused by remember { mutableStateOf(false) }
 
     // Both media keys and D-pad repeats can arrive just before a newly read
     // cell is attached. Never let a delayed focus request follow a new selection.
@@ -738,7 +753,6 @@ internal fun MuiGuide(
     }
     // Back on a show that isn't on now (later today, earlier, or another day): back to what's on now on the same
     // channel, as in the classic guide. Back on the show on now: the group list (Back there goes on to Nuvio's menu).
-    var pendingNowRow by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(pendingNowRow, day) {
         val r = pendingNowRow ?: return@LaunchedEffect
         if (day != today) return@LaunchedEffect
@@ -780,6 +794,7 @@ internal fun MuiGuide(
         if (day != today || timeline.start > baseStart || timeline.end <= now) {
             pendingNowRow = row
             timeline = opening
+            todayShown.follow(calendarToday)
             if (day != today) onBackToToday()
             return true
         }
@@ -788,6 +803,12 @@ internal fun MuiGuide(
         val wasExtended = timeline.start != baseStart
         val toName = settings.browseByChannelName && !onName
         if (!toName && !wasExtended && (p == null || p.isLive(now))) return false
+        if (today != calendarToday) {
+            // Midnight has passed since: back to now means the new day's page.
+            pendingNowRow = row
+            todayShown.follow(calendarToday)
+            return true
+        }
         resetToNow(row, toName)
         return true
     }
@@ -889,7 +910,7 @@ internal fun MuiGuide(
                         for (t in first..last step HALF_HOUR) {
                             androidx.compose.runtime.key(t) {
                                 val x = ppm * ((t - windowStart) / 60_000L).toInt()
-                                val label = remember(dayLabels, t, today, use24h) { dayLabels.dayClock(t, now, use24h) }
+                                val label = remember(dayLabels, t, calendarToday, use24h) { dayLabels.dayClock(t, now, use24h) }
                                 val slotWidth = ppm * 30 - 4.dp
                                 val mark = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x)
                                     .widthIn(max = slotWidth)
@@ -1654,6 +1675,24 @@ internal class GuideRowSteps {
         job?.cancel()
         job = null
     }
+}
+
+/**
+ * The date the guide's page for "today" was opened on. When midnight passes, that page stays as it is (it already runs
+ * on into the next day), with the highlight and the times where they are. The new date is taken over the next time the
+ * page starts again anyway: another group, another day, or Back to what's on now.
+ */
+internal class GuideToday(opened: LocalDate, private var group: String) {
+    private var date by mutableStateOf(opened)
+
+    fun on(calendar: LocalDate, picked: LocalDate?, groupId: String): LocalDate {
+        val restarts = groupId != group || (picked != null && picked != calendar)
+        group = groupId
+        if (restarts && date != calendar) date = calendar
+        return date
+    }
+
+    fun follow(calendar: LocalDate) { date = calendar }
 }
 
 /** What the guide remembers between key presses: the time Up and Down should land on. */

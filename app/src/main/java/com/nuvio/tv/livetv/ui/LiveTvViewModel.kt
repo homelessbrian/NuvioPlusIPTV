@@ -124,6 +124,12 @@ data class LiveTvUiState(
     internal fun alternatives(key: String): List<LiveChannel> =
         stations?.let { selectedRows?.alternatives?.get(it.station(ChannelPlacement.baseKeyOf(key))) }.orEmpty()
 
+    /** The group to switch to for [channel], or null when its row is showing already (its own, or the one it is folded into). */
+    internal fun groupToReach(channel: LiveChannel): String? {
+        val row = rowKey(channel.key)
+        return if (channels.any { it.key == row }) null else groupFor(channel)
+    }
+
     /** The group to switch to so [channel] is in the list. */
     fun groupFor(channel: LiveChannel): String =
         if (groups.any { it.id == ChannelGroup.ALL }) ChannelGroup.ALL else channel.groupId
