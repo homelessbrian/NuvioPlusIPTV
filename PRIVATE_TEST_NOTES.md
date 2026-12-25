@@ -9,6 +9,7 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Posters in the guide, play bar, overlay and Recordings now come from your custom poster source like the rest of the app, also for titles your add-ons don't have, titles picked with Fix match, and 24/7 channels that play one show or film. Changing the source changes them without clearing posters, and a title the source has no picture for keeps its normal poster. To test: Matilda in the guide, a title with Fix match, a 24/7 channel, then change or remove the poster source and open the guide again.
 
 ## Rewind Anytime
 

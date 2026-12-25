@@ -18,6 +18,18 @@ class CustomPosterFallbackInterceptor : Interceptor {
 
     companion object {
         const val FALLBACK_URL_KEY = "custom_poster_fallback_url"
+
+        /** Custom poster -> the title's own, for screens that only pass the picture's address (Live TV). */
+        private val originals = object : LinkedHashMap<String, String>(64, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>) = size > 1_000
+        }
+
+        fun remember(customUrl: String, originalUrl: String) {
+            if (customUrl != originalUrl) synchronized(originals) { originals[customUrl] = originalUrl }
+        }
+
+        private fun originalOf(data: Any): String? =
+            (data as? String)?.let { url -> synchronized(originals) { originals[url] } }
     }
 
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
@@ -25,6 +37,7 @@ class CustomPosterFallbackInterceptor : Interceptor {
 
         if (result is ErrorResult) {
             val fallbackUrl = chain.request.memoryCacheKeyExtras[FALLBACK_URL_KEY]
+                ?: originalOf(chain.request.data)
             if (!fallbackUrl.isNullOrBlank()) {
                 val fallbackRequest = chain.request.newBuilder()
                     .data(fallbackUrl)

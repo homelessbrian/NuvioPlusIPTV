@@ -274,7 +274,7 @@ class RecordingsViewModel @Inject constructor(
 
     private suspend fun posterOf(ask: TitleAsk): String? {
         if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(ask.channelName, ask.title)) return null
-        pickedHit(ask.title, ask.channelName, ask.series)?.meta?.let { m -> (m.rawPosterUrl ?: m.poster)?.let { return it } }
+        pickedHit(ask.title, ask.channelName, ask.series)?.let { hit -> posterResolver.posterOf(hit)?.let { return it } }
         return posterResolver.posterFor(
             ask.title, hintFor(ask.series),
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.Clues(description = ask.description), urgent = false

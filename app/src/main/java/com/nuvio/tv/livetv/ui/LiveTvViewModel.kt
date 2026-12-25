@@ -1850,7 +1850,12 @@ class LiveTvViewModel @Inject constructor(
         titleFixes.fixes.value[com.nuvio.tv.livetv.data.TitleMatchFixes.recordingKey(title)]
 
     /** The poster of the title picked with Fix match for this name, if one is set. */
-    private fun fixedPoster(title: String): String? = fixFor(title)?.meta?.let { it.rawPosterUrl ?: it.poster }
+    private suspend fun fixedPoster(title: String): String? = fixFor(title)?.let { posterResolver.posterOf(it) }
+
+    /** A 24/7 match's poster: your poster provider's for a show or film; collections and people keep TMDB's. */
+    private suspend fun posterOf(match: com.nuvio.tv.livetv.data.LiveTv247Matcher.Match): String =
+        if (match.tmdbId <= 0) match.poster
+        else posterResolver.withProvider(match.poster, "tmdb:${match.tmdbId}", null, match.kind)
 
     /** Shows and movies for the Fix match search. */
     suspend fun searchMatches(text: String, series: Boolean?, year: Int?) = titleFixes.search(text, series, year)
@@ -1889,7 +1894,7 @@ class LiveTvViewModel @Inject constructor(
         val full = if (program != null && channel != null) details(channel.key, program) else program
         val show = if (full != null && channel != null) channelShow(channel, full) else null
         // A 24/7 channel named after a show, with only episode names in its guide: the show's poster.
-        if (show != null) show.poster
+        if (show != null) posterOf(show)
         // "S4.E26 · The Maid": an episode's name, never looked up as a title. The channel's show if it's
         // a 24/7 channel; otherwise none, and the guide's own image is used.
         else if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isEpisodeTitle(programTitle)) channel?.let { channelPoster(it, urgent = urgent) }
@@ -2009,7 +2014,7 @@ class LiveTvViewModel @Inject constructor(
         if (!com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(channel)) return null
         // TMDB first (a show, a film series' collection cover, an actor's photo or a film);
         // your addons' catalogs if TMDB has nothing by that name.
-        matcher247.match(channel, showNames247(channel, program?.title))?.let { return it.poster }
+        matcher247.match(channel, showNames247(channel, program?.title))?.let { return posterOf(it) }
         val hint = com.nuvio.tv.livetv.data.LiveTvPosterResolver.TypeHint(
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.Kind.SERIES,
             strong = false,

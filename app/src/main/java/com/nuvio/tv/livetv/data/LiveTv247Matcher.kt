@@ -46,7 +46,9 @@ class LiveTv247Matcher @Inject constructor(
         /** A person match only: what they're known for, for the overview wording. */
         val knownFor: List<String> = emptyList(),
         /** A person match only: true when they're a director ("Films directed by …"). */
-        val directing: Boolean = false
+        val directing: Boolean = false,
+        /** A show's or film's TMDB id, for your poster provider's picture; 0 for the rest. */
+        val tmdbId: Int = 0
     )
 
     private val memory = ConcurrentHashMap<String, Match>()
@@ -61,8 +63,8 @@ class LiveTv247Matcher @Inject constructor(
     suspend fun match(channel: LiveChannel, names: List<String>): Match? {
         if (names.isEmpty() || com.nuvio.tv.BuildConfig.TMDB_API_KEY.isBlank()) return null
         val lean = leanOf(channel)
-        // "247tmdb3": matches from before collections won over a single film are looked up again.
-        val key = "247tmdb3|" + lean.code + "|" + norm(names.first())
+        // "247tmdb4": matches saved without the title's TMDB id are looked up again.
+        val key = "247tmdb4|" + lean.code + "|" + norm(names.first())
         memory[key]?.let { return it }
         if (key in misses) return null
         withContext(Dispatchers.IO) { store.get(key) }?.let { saved ->
@@ -168,7 +170,8 @@ class LiveTv247Matcher @Inject constructor(
                                 backdrop = r.optString("backdrop_path").takeIf { it.startsWith("/") }?.let { BACKDROP + it },
                                 overview = r.optString("overview").takeIf { it.isNotBlank() },
                                 year = (if (type == "tv") r.optString("first_air_date") else r.optString("release_date")).take(4).takeIf { it.length == 4 },
-                                rating = r.optDouble("vote_average", 0.0).toFloat().takeIf { it > 0f }
+                                rating = r.optDouble("vote_average", 0.0).toFloat().takeIf { it > 0f },
+                                tmdbId = r.optInt("id", 0)
                             ),
                             base + prior + popularity + votes,
                             movieId = if (type == "movie") r.optInt("id", 0) else 0
@@ -295,6 +298,7 @@ class LiveTv247Matcher @Inject constructor(
         .put("b", m.backdrop ?: "").put("o", m.overview ?: "").put("y", m.year ?: "")
         .put("r", m.rating?.toDouble() ?: 0.0)
         .put("kf", org.json.JSONArray(m.knownFor)).put("d", m.directing)
+        .put("i", m.tmdbId)
         .toString()
 
     private fun decode(s: String): Match? = runCatching {
@@ -310,7 +314,8 @@ class LiveTv247Matcher @Inject constructor(
             knownFor = o.optJSONArray("kf")?.let { a ->
                 (0 until a.length()).mapNotNull { a.optString(it).takeIf { v -> v.isNotBlank() } }
             }.orEmpty(),
-            directing = o.optBoolean("d", false)
+            directing = o.optBoolean("d", false),
+            tmdbId = o.optInt("i", 0)
         )
     }.getOrNull()
 
