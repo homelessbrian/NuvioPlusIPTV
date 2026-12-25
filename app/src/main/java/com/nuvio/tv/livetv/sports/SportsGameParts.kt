@@ -90,6 +90,9 @@ internal fun guideLine(context: Context, ev: SportsEvent, m: ChannelMatch, onNow
         // A channel named after its game often has just that name in its guide.
         nowTitle != null && ev.state == GameState.LIVE && m.how == MatchReason.ChannelName && SportsMatcher.repeatsName(m.channel, nowTitle) ->
             GuideLine(GuideKind.NOW, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_showing_now), nowTitle)
+        // Found by its name, or from last time, before the guide search got to it: the programme on now can still be the game.
+        nowTitle != null && onNow != null && ev.state == GameState.LIVE && SportsMatcher.isGame(ev, onNow) ->
+            GuideLine(GuideKind.NOW, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_showing_now), nowTitle)
         nowTitle != null -> GuideLine(
             if (ev.state == GameState.LIVE) GuideKind.OTHER else GuideKind.UNKNOWN,
             context.getString(com.nuvio.tv.R.string.iptv_sports_guide_not_in_guide), context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now, nowTitle)

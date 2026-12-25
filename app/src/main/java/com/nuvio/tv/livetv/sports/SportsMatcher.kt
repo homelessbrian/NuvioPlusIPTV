@@ -1798,15 +1798,7 @@ internal class SportsMatcher(
         val leagueWords = league?.guideWords.orEmpty().map { norm(it).trim() }.filter { it.length >= 2 }
         val away = ev.away
         val home = ev.home
-        if (league != null && away != null && home != null) {
-            val (a, aw) = SportsCatalog.teamNames(away.team, league)
-            val (b, bw) = SportsCatalog.teamNames(home.team, league)
-            fun ab(t: TeamInfo) = norm(t.abbr).trim().takeIf { it.length in 2..4 }
-            val college = league.takeIf { it.schoolNames }
-            return Terms(a, aw, b, bw, ab(away.team), ab(home.team), leagueWords, emptyList(), (a + b).distinct(), college = college,
-                notA = if (college != null) SportsSchools.longerNames(a) else emptyList(),
-                notB = if (college != null) SportsSchools.longerNames(b) else emptyList())
-        }
+        if (league != null && away != null && home != null) return teamTerms(league, away.team, home.team, leagueWords)
         // A wrestling show: its own name ("RAW #1743" -> "raw", "SmackDown", "NXT"), so a channel
         // called "LIVE EVENT 01 - WWE Monday Night RAW" is found.
         if (league?.sport == Sport.WRESTLING) {
@@ -2109,6 +2101,35 @@ internal class SportsMatcher(
 
         /** The listing is just the channel's own name. */
         fun repeatsName(ch: LiveChannel, title: String): Boolean = norm(title) == norm(ch.name)
+
+        /**
+         * [p] is this game by its own words: on around the start, naming both teams, and not a replay or another day's
+         * game. For a channel the guide search hasn't read yet, which has no listing of its own.
+         */
+        fun isGame(ev: SportsEvent, p: EpgProgram): Boolean {
+            if (!ev.hasTime || p.startMs !in (ev.startMs - 100 * MINUTE)..(ev.startMs + 60 * MINUTE) || p.stopMs < ev.startMs + 15 * MINUTE) return false
+            val league = SportsCatalog.league(ev.leagueId) ?: return false
+            val away = ev.away ?: return false
+            val home = ev.home ?: return false
+            val category = norm(p.category.orEmpty())
+            if (hasWord(category, "sports non event") || hasWord(category, "classic sport event")) return false
+            // The teams can be in the episode's title, which is the description's first line here.
+            val episode = p.description?.takeIf { '\n' in it }?.substringBefore('\n')?.takeIf { it.length <= 90 }.orEmpty()
+            val text = norm(SportsSchools.sayWhose(p.title) + " " + episode)
+            return SportsCatalog.NOT_LIVE_WORDS.none { hasWord(text, it) } && !SportsSchools.namesAnotherDay(text, ev.startMs) &&
+                teamTerms(league, away.team, home.team, emptyList()).inName(text)
+        }
+
+        /** The names two teams go by. */
+        private fun teamTerms(league: League, away: TeamInfo, home: TeamInfo, leagueWords: List<String>): Terms {
+            val (a, aw) = SportsCatalog.teamNames(away, league)
+            val (b, bw) = SportsCatalog.teamNames(home, league)
+            fun ab(t: TeamInfo) = norm(t.abbr).trim().takeIf { it.length in 2..4 }
+            val college = league.takeIf { it.schoolNames }
+            return Terms(a, aw, b, bw, ab(away), ab(home), leagueWords, emptyList(), (a + b).distinct(), college = college,
+                notA = if (college != null) SportsSchools.longerNames(a) else emptyList(),
+                notB = if (college != null) SportsSchools.longerNames(b) else emptyList())
+        }
 
         fun nameQuality(name: String): String? = reportedSportsQuality(name)?.label
 
