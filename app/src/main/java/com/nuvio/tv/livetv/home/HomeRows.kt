@@ -198,7 +198,7 @@ internal inline fun homeRowSummary(row: HomeLiveRow, text: (id: Int, args: Array
             HomeLiveRow.KIND_VOD -> R.string.home_rows_desc_vod
             else -> R.string.home_rows_desc_channels
         },
-        arrayOf(what, row.limit)
+        arrayOf<Any>(what, row.limit)
     )
 }
 
