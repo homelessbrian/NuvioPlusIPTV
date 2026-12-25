@@ -135,3 +135,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Ukrainian: fixed words with an apostrophe, which stopped the last test build and could show a stray backslash.
 - Search: fixed a mistake in the Search page's code that stopped the last test build.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
+- Building the app gets more memory, because the last test build took twice as long as usual. Nothing changes in the app.
