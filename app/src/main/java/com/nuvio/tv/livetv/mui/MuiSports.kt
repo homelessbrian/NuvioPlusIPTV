@@ -284,7 +284,7 @@ internal fun MuiSportsScreen(
             androidx.compose.runtime.snapshotFlow { pageFocused }.first { it }
         } else androidx.compose.runtime.withFrameNanos { }
         if (ReturnCard.id == leftOn.card) ReturnCard.id = null
-        if (!pageFocused) runCatching { pageFocus.requestFocus() }
+        if (!pageFocused) runCatching { (if (rightToLeft) firstPill else pageFocus).requestFocus() }
     }
 
     DisposableEffect(Unit) {
@@ -488,12 +488,13 @@ internal fun MuiSportsScreen(
             // While a drawer (or the follow list) is open nothing on the page behind can take focus, however focus got lost.
             .focusProperties {
                 enter = { from ->
-                    // A page that gets the highlight as a whole gives it to the item nearest the top left. In Arabic and
-                    // Hebrew that is the settings button at the end of the bar, so there it goes to My Sports by name.
-                    val pressed = from == FocusDirection.Left || from == FocusDirection.Right || from == FocusDirection.Up || from == FocusDirection.Down
+                    // When whatever had the highlight goes away (the side menu, a game's drawer), Android asks for the item
+                    // nearest the top left, as if Down was pressed. In Arabic and Hebrew that is the settings button at the
+                    // end of the bar, so there it goes to My Sports by name. A card asked for by name (Enter) still gets it.
+                    val byName = from == FocusDirection.Enter
                     when {
                         drawer != null || followOpen -> FocusRequester.Cancel
-                        rightToLeft && !pressed -> firstPill
+                        rightToLeft && !byName -> firstPill
                         else -> FocusRequester.Default
                     }
                 }
