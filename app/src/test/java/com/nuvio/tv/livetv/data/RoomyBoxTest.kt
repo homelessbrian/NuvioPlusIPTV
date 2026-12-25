@@ -3,6 +3,7 @@ package com.nuvio.tv.livetv.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.launch
 import org.junit.Test
 
 class RoomyBoxTest {
@@ -72,5 +73,35 @@ class RoomyBoxTest {
         assertTrue(RoomyBox.oneLeagueAtATime(smallMemory = true, roomy = true, videoPlaying = true))
         assertTrue(RoomyBox.oneLeagueAtATime(smallMemory = true, roomy = false, videoPlaying = false))
         assertFalse(RoomyBox.oneLeagueAtATime(smallMemory = false, roomy = false, videoPlaying = true))
+    }
+
+    @Test
+    fun moreAddonsAreAskedAtOnceOnARoomyBoxWhileNothingPlays() {
+        assertEquals(6, RoomyBox.addonsAtOnce(roomy = true, videoPlaying = false))
+        assertEquals(2, RoomyBox.addonsAtOnce(roomy = true, videoPlaying = true))
+        assertEquals(2, RoomyBox.addonsAtOnce(roomy = false, videoPlaying = false))
+        assertTrue(RoomyBox.addonSlots(lowTier = false) == null)
+    }
+
+    @Test
+    fun addonSlotsFollowTheLimitAsItChanges() = kotlinx.coroutines.test.runTest {
+        var limit = 2
+        val slots = PacedSlots { limit }
+        var started = 0
+        val jobs = List(8) { launch { slots.acquire(); started++ } }
+        testScheduler.runCurrent()
+        assertEquals(2, started)
+        limit = 6
+        slots.release()
+        testScheduler.runCurrent()
+        assertEquals(7, started)
+        limit = 2
+        repeat(4) { slots.release() }
+        testScheduler.runCurrent()
+        assertEquals(7, started)
+        repeat(1) { slots.release() }
+        testScheduler.runCurrent()
+        assertEquals(8, started)
+        jobs.forEach { it.cancel() }
     }
 }
