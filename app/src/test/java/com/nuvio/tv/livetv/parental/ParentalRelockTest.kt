@@ -1,9 +1,13 @@
 package com.nuvio.tv.livetv.parental
 
 import com.nuvio.tv.livetv.model.LiveTvSettings
+import java.io.IOException
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,6 +48,23 @@ class ParentalRelockTest {
         ParentalControls.relockOnChange(listOf<Any>(1 to "0000", 1 to "0000").asFlow())
         assertFalse(groupLocked())
         ParentalControls.relockOnChange(listOf<Any>(1 to "0000", 2 to "0000").asFlow())
+        assertTrue(groupLocked())
+    }
+
+    @Test fun `settings that can't be read for a moment don't stop the locking`() = runTest {
+        openEverything()
+        var reads = 0
+        ParentalControls.relockOnChange(flow<Any> {
+            emit(1 to "0000")
+            if (reads++ == 0) throw IOException("made-up read error")
+        })
+        assertEquals(2, reads)
+        assertFalse(groupLocked())
+        reads = 0
+        ParentalControls.relockOnChange(flow<Any> {
+            emit((if (reads == 0) 1 else 2) to "0000")
+            if (reads++ == 0) throw IOException("made-up read error")
+        })
         assertTrue(groupLocked())
     }
 
