@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -32,10 +31,8 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.sports.ChannelMatch
@@ -195,16 +192,16 @@ private fun PanelPlays(ev: SportsEvent, plays: List<ScoringPlay>) {
                 MuiText(listOfNotNull(p.clock.takeIf { it.isNotBlank() }, p.teamAbbr, p.text.takeIf { it.isNotBlank() }).joinToString(" · "), size = 13, modifier = Modifier.weight(1f))
                 if (p.awayScore != null && p.homeScore != null) {
                     // Never cut: in Arabic the letters can come out a hair wider than the width measured for them.
-                    Text(
+                    androidx.compose.material3.Text(
                         text = if (sport.homeFirst) "${p.homeScore}–${p.awayScore}" else "${p.awayScore}–${p.homeScore}",
                         modifier = Modifier.padding(start = 8.dp),
                         color = Mui.Text,
-                        fontSize = 13.sp,
+                        fontSize = androidx.compose.ui.unit.TextUnit(13f, androidx.compose.ui.unit.TextUnitType.Sp),
                         fontFamily = com.nuvio.tv.ui.theme.MuiStrongFamily,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Visible,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
                     )
                 }
             }
