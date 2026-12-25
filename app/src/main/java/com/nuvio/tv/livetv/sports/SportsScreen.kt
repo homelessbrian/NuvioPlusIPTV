@@ -807,6 +807,8 @@ fun SportsScreen(
             }.collectAsStateWithLifecycle(initialValue = LiveSubtitleAppearance())
             VideoLayer(
                 slot, root, playerRef, subtitleAppearance, playing = playingKey != null, backdrop = backdrop,
+                channelChanging = com.nuvio.tv.livetv.ui.rememberChannelChanging(viewModel.windowPlayback),
+                message = { SportsWindowMessage(viewModel) },
                 onAttached = { viewModel.onSurfaceAttached() },
                 onHidden = { viewModel.setPictureHidden(it) }
             )
@@ -858,6 +860,7 @@ private fun VideoSlot(modifier: Modifier, onBounds: (Rect?) -> Unit) {
 private fun VideoLayer(
     slot: Rect?, root: Rect?, player: androidx.media3.common.Player?, subtitleAppearance: LiveSubtitleAppearance,
     playing: Boolean, backdrop: String,
+    channelChanging: Boolean, message: @Composable () -> Unit,
     onAttached: () -> Unit, onHidden: (Boolean) -> Unit
 ) {
     val density = LocalDensity.current
@@ -883,7 +886,8 @@ private fun VideoLayer(
             .size(slot!!.width.toDp(), slot.height.toDp())
     } else Modifier.size(1.dp)
     if (!hidden || placed) LivePlayerSurface(
-        player = player, subtitleAppearance = subtitleAppearance, useSurfaceView = true, modifier = place, onAttached = onAttached
+        player = player, subtitleAppearance = subtitleAppearance, useSurfaceView = true, modifier = place, onAttached = onAttached,
+        channelChanging = channelChanging
     )
     if (!placed) return
     val bg = NuvioTheme.colors.Background
@@ -917,7 +921,7 @@ private fun VideoLayer(
                 LiveText(stringResource(R.string.iptv_sports_pick_game_here), color = Color.White, size = 14.sp, weight = FontWeight.Bold)
                 LiveText(stringResource(R.string.iptv_sports_pick_game_hint), color = SportsLook.Dim, size = 11.sp)
             }
-        }
+        } else message()
     }
 }
 
@@ -994,6 +998,7 @@ private fun SportsHub(
     onOpenMultiview: () -> Unit,
     onWatchChannel: (LiveChannel) -> Unit
 ) {
+    val onAir by viewModel.onAir.collectAsStateWithLifecycle()
     // Back opens the side menu first, like the guide and On Demand (it used to go straight to
     // Home). With the menu open, Back is left to the app. A game page, Pick Your Teams and the
     // pop-ups handle Back themselves first.
@@ -1299,7 +1304,7 @@ private fun SportsHub(
             use24h = use24h,
             loading = !pageReady || ((loading || leaguePending) && events.value.isEmpty()),
             hasChannels = hasChannels,
-            playingKey = playingKey,
+            playingKey = playingKey.takeIf { onAir },
             listState = listState,
             firstContent = firstContent,
             requesterFor = requesterFor,
@@ -1375,7 +1380,7 @@ private fun SportsHub(
                 matches = matches,
                 now = now,
                 use24h = use24h,
-                playingKey = playingKey,
+                playingKey = playingKey.takeIf { onAir },
                 videoOn = videoOn,
                 videoSlot = videoSlot,
                 windowInUse = windowInUse,
@@ -1951,6 +1956,7 @@ private fun GamePage(
     onStripFocused: () -> Unit = {},
     onOpenFromStrip: (SportsEvent) -> Unit = {}
 ) {
+    val onAir by viewModel.onAir.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val sportsFallback = stringResource(R.string.remote_screen_sports)
     val backText = backLabel ?: sportsFallback
@@ -2340,7 +2346,7 @@ private fun GamePage(
                         SportsChannelRow(
                             m = m,
                             finished = ev.state == GameState.POST,
-                            playing = videoOn && playingKey == m.channel.key && (SportsLaunch.pickedGame(playingKey) ?: ev.id) == ev.id,
+                            playing = videoOn && onAir && playingKey == m.channel.key && (SportsLaunch.pickedGame(playingKey) ?: ev.id) == ev.id,
                             now = now,
                             eventStartMs = ev.startMs,
                             use24h = use24h,

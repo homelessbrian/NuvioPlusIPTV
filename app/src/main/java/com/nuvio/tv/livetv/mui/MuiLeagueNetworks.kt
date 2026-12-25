@@ -293,5 +293,6 @@ internal fun MuiSportsVideo(vm: SportsViewModel, modifier: Modifier) {
         LivePlayerSurface(player = playerRef, subtitleAppearance = subtitleAppearance, useSurfaceView = true, modifier = Modifier.fillMaxSize(),
             onAttached = { vm.onSurfaceAttached() }, cornerRadiusPx = radius,
             channelChanging = com.nuvio.tv.livetv.ui.rememberChannelChanging(vm.windowPlayback))
+        Box(Modifier.align(Alignment.Center)) { com.nuvio.tv.livetv.sports.SportsWindowMessage(vm) }
     }
 }
