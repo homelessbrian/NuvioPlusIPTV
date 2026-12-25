@@ -235,7 +235,8 @@ class GuideStationsTest {
         )
         val station = GuideStations.build(channels, options, sources)
         assertEquals(8, station.rows(channels).channels.size)
-        for (channel in channels.take(10)) assertEquals(2, station.backups(channel.key)?.size)
+        // Fox Sports 1 also has the British copy, listed under its own country.
+        for ((i, channel) in channels.take(10).withIndex()) assertEquals(if (i == 4 || i == 5) 3 else 2, station.backups(channel.key)?.size)
         // The British feeds are copies too (listed under their own country), but never share the US row.
         for (channel in channels.drop(10)) assertTrue(station.rows(channels).channels.contains(channel))
     }
@@ -389,7 +390,8 @@ class GuideStationsTest {
         val list = listOf(first, other, abroad) + singles + backup
         val index = GuideStations.build(list, options, sources)
         assertEquals(listOf(backup, other, abroad) + singles, index.rows(list).channels)
-        assertEquals(listOf(backup, first), index.backups(first.key))
+        // The British feed is a copy too; only the Canadian ones share a row.
+        assertEquals(listOf(backup, abroad, first), index.backups(first.key))
         assertNull(index.backups(other.key))
     }
 

@@ -39,7 +39,8 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
         private val coastSuffix = Regex("""\(\s*([ew])\s*\)""")
         /** "IT| MOVIES" may not be Italy; "ITALY MOVIES" is. */
         private val ambiguousCode = Regex("""^[^\p{L}]*(?:ar|es|it|in)(?![\p{L}])""")
-        private val leadingZeros = Regex("""\b0+(?=\d)""")
+        // "01" is 1; a longer run ("001") numbers a slot and stays.
+        private val leadingZeros = Regex("""\b0(?=\d\b)""")
         private val beforeDirection = setOf("middle", "far", "big", "north", "south", "mid")
     }
 
