@@ -3834,6 +3834,39 @@ class LiveTvRepository @Inject constructor(
         }
 
         /**
+         * Stores the listings of guide channels [ids], which weren't stored when [old] was read (only counted, or not wanted then),
+         * from the same file: the rest of what's stored from that guide is left as it is. Null when
+         * the file has changed since or can't be read through: then all of it has to be read again.
+         */
+        fun readMissing(old: GuideRead, ids: Set<String>): GuideRead? {
+            val target = old.target
+            val file = epgFile(target.fileId)
+            val stamp = targetStamp(target) + windowStamp
+            fun unchanged() = old.matchStamp == "$stamp|${file.lastModified()}"
+            if (!unchanged()) return null
+            val writer = runCatching { guideDb.startSource(target.fileId, only = ids) }
+                .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull() ?: return null
+            setStatus(loading = true, message = readingGuideMessage(target.name, old.order + 1, targets.size))
+            val meta = runCatching {
+                val parsed = openMaybeGzip(file, showProgress(target, old.order, file)).use { input ->
+                    XmltvParser.parse(
+                        input, windowStart - target.shiftMs, windowEnd - target.shiftMs,
+                        onPrograms = { xid, list -> writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }) },
+                        selectLater = { it.id in ids },
+                        selectChannels = { ids }
+                    )
+                }
+                check(parsed.error == null && unchanged()) { "The guide file changed or is broken" }
+                writer.finish(stamp, emptyList(), ids, keepFrom = windowStart, isPlaceholder = { isPlaceholder(it) })
+            }.onFailure {
+                writer.abort()
+                Log.w(TAG, "Reading ${target.name}'s missing channels failed", it)
+            }.getOrNull() ?: return null
+            LIVE_REPORT.add("Guide recovery: read ${ids.size} of ${old.meta.size} channels")
+            return GuideRead(target, old.order, emptyList(), old.meta + meta, old.idHits, old.nameHits, old.reused, old.matchStamp, old.icons)
+        }
+
+        /**
          * A guide file's listings, in the guide database: used as they are when the file was
          * already read in and nothing it depends on has changed, otherwise read in now. Not a
          * suspending function on purpose: a read is written in one go, on one thread.
@@ -3938,6 +3971,16 @@ class LiveTvRepository @Inject constructor(
                             LIVE_REPORT.add("Guide \"${target.name}\": file unchanged, used the listings stored before (${state.meta.count { it.value.count > 0 }} guide channels)")
                             if (state.listed > 0) matchStamp = fileVersion
                             return done(entries, state.meta, reused = true)
+                        }
+                        // Only those are read from the file: what's stored from it stays as it is.
+                        if (state.listed > 0) {
+                            matchStamp = fileVersion
+                            val more = wanted.filterTo(HashSet()) { it !in state.meta }
+                            readMissing(done(entries, state.meta, reused = true), more)?.let { filled ->
+                                LIVE_REPORT.add("Guide \"${target.name}\": file unchanged, read only the $missing more of its channels needed now")
+                                return done(entries, filled.meta, reused = false)
+                            }
+                            matchStamp = null
                         }
                         LIVE_REPORT.add("Guide \"${target.name}\": file unchanged, but $missing more of its channels are needed now: reading it again")
                     } else if (old) {
@@ -4133,39 +4176,6 @@ class LiveTvRepository @Inject constructor(
             )
             if (listed > 0 && parsed.error == null) matchStamp = fileVersion
             return done(entries, meta, reused = false)
-        }
-
-        /**
-         * Stores the listings of guide channels [ids], which were only counted when [old] was read,
-         * from the same file: the rest of what's stored from that guide is left as it is. Null when
-         * the file has changed since or can't be read through: then all of it has to be read again.
-         */
-        fun readMissing(old: GuideRead, ids: Set<String>): GuideRead? {
-            val target = old.target
-            val file = epgFile(target.fileId)
-            val stamp = targetStamp(target) + windowStamp
-            fun unchanged() = old.matchStamp == "$stamp|${file.lastModified()}"
-            if (!unchanged()) return null
-            val writer = runCatching { guideDb.startSource(target.fileId, only = ids) }
-                .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull() ?: return null
-            setStatus(loading = true, message = readingGuideMessage(target.name, old.order + 1, targets.size))
-            val meta = runCatching {
-                val parsed = openMaybeGzip(file, showProgress(target, old.order, file)).use { input ->
-                    XmltvParser.parse(
-                        input, windowStart - target.shiftMs, windowEnd - target.shiftMs,
-                        onPrograms = { xid, list -> writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }) },
-                        selectLater = { it.id in ids },
-                        selectChannels = { ids }
-                    )
-                }
-                check(parsed.error == null && unchanged()) { "The guide file changed or is broken" }
-                writer.finish(stamp, emptyList(), ids, keepFrom = windowStart, isPlaceholder = { isPlaceholder(it) })
-            }.onFailure {
-                writer.abort()
-                Log.w(TAG, "Reading ${target.name}'s missing channels failed", it)
-            }.getOrNull() ?: return null
-            LIVE_REPORT.add("Guide recovery: read ${ids.size} of ${old.meta.size} channels")
-            return GuideRead(target, old.order, emptyList(), old.meta + meta, old.idHits, old.nameHits, old.reused, old.matchStamp, old.icons)
         }
 
         /** Whether guide [target]'s file will be read (rather than its stored listings used). */
