@@ -125,7 +125,7 @@
     <string name="music_p2_on_your_computer_open">Sur votre ordinateur, ouvrez :</string>
     <string name="music_p2_open">Ouvrir</string>
     <string name="music_p2_open_album">Ouvrir l\'album</string>
-    <string name="music_p2_open_artist">Artiste ouvert</string>
+    <string name="music_p2_open_artist">Ouvrir l\'artiste</string>
     <string name="music_p2_open_first">Ouvrir en premier</string>
     <string name="music_p2_open_the_address_in_a">Ouvrez l\'adresse dans un navigateur sur le même réseau Wi-Fi ou Ethernet.</string>
     <string name="music_p2_pause">Pause</string>
@@ -490,4 +490,6 @@
         <item quantity="one">"%1$d piste"</item>
         <item quantity="other">"%1$d pistes"</item>
     </plurals>
+    <string name="music_downloads_channel_name">Téléchargements de Music</string>
+    <string name="music_party_channel_name">Soirée Music</string>
 </resources>

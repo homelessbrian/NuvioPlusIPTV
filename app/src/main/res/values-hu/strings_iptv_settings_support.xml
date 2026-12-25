@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_capture_hint">Zárd be ezt a jelentést, és használd a Műsorújságot, a Sportot vagy a Multiview-t. Nyisd meg újra a képkocka- és akadásmérések megtekintéséhez. A rögzítés megáll, amíg az alkalmazás a háttérben van.</string>
     <string name="iptv_settings_support_report_send">Teljes jelentés küldése</string>
     <string name="iptv_settings_support_report_no_network">Csatlakoztasd ezt a TV-t Wi-Fi-hez, hogy telefonról küldhesd el a jelentést.</string>
-    <string name="iptv_settings_support_report_phone_instructions">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ez a TV.\\n2. Olvasd be ezt a kódot a telefonod kamerájával, vagy írd be az alábbi címet.\\n3. Koppints a Rövid jelentés másolása gombra (elfér egy Discord-üzenetben), majd illeszd be az üzenetedbe.</string>
+    <string name="iptv_settings_support_report_phone_instructions">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ez a TV.\n2. Olvasd be ezt a kódot a telefonod kamerájával, vagy írd be az alábbi címet.\n3. Koppints a Rövid jelentés másolása gombra (elfér egy Discord-üzenetben), majd illeszd be az üzenetedbe.</string>
     <string name="iptv_poster_diag_no_addons">Nincsenek telepített és engedélyezett bővítmények, ezért nincs mit keresni.</string>
     <string name="iptv_poster_diag_no_searchable">Egyik %1$d bővítményednek sincs kereshető film- vagy sorozatkatalógusa. A poszterek a bővítménykeresésből jönnek (Cinemeta, TMDB, AIOMetadata és hasonlók).</string>
     <string name="iptv_poster_diag_searching">„%1$s” keresése %2$d katalógusban (típusonként legfeljebb %3$d megjelenítése):</string>

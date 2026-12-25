@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Prehrávanie"</string>
+    <string name="music_settings_group_sound">"Zvuk"</string>
+    <string name="music_settings_group_timer">"Časovač"</string>
+    <string name="music_settings_gapless">"Plynulé"</string>
+    <string name="music_settings_fade">"Prelínanie %1$ds"</string>
+    <string name="music_quality_low">"Nízka"</string>
+    <string name="music_quality_medium">"Stredná"</string>
+    <string name="music_quality_high">"Vysoká"</string>
+    <string name="music_quality_low_detail">"~96 kb/s · šetrí dáta"</string>
+    <string name="music_quality_medium_detail">"~192 kb/s"</string>
+    <string name="music_quality_high_detail">"Najlepšia dostupná"</string>
+    <string name="music_equalizer_flat">"Plochý"</string>
+    <string name="music_equalizer_bass">"Basy"</string>
+    <string name="music_equalizer_vocal">"Vokál"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Priečinok"</string>
+    <string name="music_webdav_root">"Hudobná knižnica"</string>
+    <string name="music_webdav_folder_failed">"Ten priečinok sa nepodarilo prečítať."</string>
+    <string name="music_notification_ready">"Pripravené na prehranie"</string>
+    <string name="music_mix_daily">"Denný mix %1$d"</string>
+    <string name="music_mix_because">"Pretože ste počúvali %1$s"</string>
+    <string name="music_lyrics_none">"Pre túto skladbu sa nenašiel text."</string>
+    <string name="music_track_age_restricted">"Táto skladba má vekové obmedzenie a nedá sa tu prehrať."</string>
+    <string name="music_track_not_in_country">"Táto skladba nie je dostupná vo vašej krajine."</string>
+    <string name="music_track_private">"Táto skladba je súkromná."</string>
+    <string name="music_track_copyright">"Táto skladba bola odstránená pre nárok na autorské práva."</string>
+    <string name="music_track_removed">"Táto skladba bola odstránená alebo nie je dostupná."</string>
+    <string name="music_track_sign_in">"Prihláste sa na prehranie tejto skladby."</string>
+    <string name="music_track_cannot_play">"Túto skladbu sa nedá prehrať."</string>
+    <string name="music_track_no_stream">"Hudobná služba nevrátila zvukový prenos pre túto skladbu."</string>
+    <string name="music_download_cannot">"Túto pieseň sa nedá stiahnuť."</string>
+    <string name="music_download_live">"Živé prenosy sa nedajú stiahnuť."</string>
+    <string name="music_download_failed">"Túto skladbu sa nepodarilo stiahnuť."</string>
+    <string name="music_output_lossless_via">"Výstup schopný bezstratového zvuku: %1$s"</string>
+    <string name="music_output_lossless">"Výstup schopný bezstratového zvuku"</string>
+    <string name="music_output_lossy">"Aktuálny výstup nedokáže preniesť bezstratový zvuk"</string>
+    <string name="music_output_usb">"Zvuk USB"</string>
+    <string name="music_output_wired">"káblový výstup"</string>
+    <string name="music_output_dock">"dok"</string>
+    <string name="music_playlist_numbered">"Môj playlist %1$d"</string>
+    <string name="music_playlist_imported">"Importovaný playlist"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d priečinok"</item>
+        <item quantity="few">"%1$d priečinky"</item>
+        <item quantity="other">"%1$d priečinkov"</item>
+    </plurals>
+</resources>

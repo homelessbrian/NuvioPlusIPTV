@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Пісні</string>
+    <string name="music_lib_albums">Альбоми</string>
+    <string name="music_lib_artists">Виконавці</string>
+    <string name="music_lib_playlist">Плейлист</string>
+    <string name="music_lib_recent">Недавня активність</string>
+    <string name="music_lib_az">А–Я</string>
+    <string name="music_lib_most">Найбільше відтворювалося</string>
+    <string name="music_lib_show_list">Показувати списком</string>
+    <string name="music_lib_show_grid">Показувати сіткою</string>
+    <string name="music_lib_liked_where">YouTube Music + цей ТБ</string>
+    <string name="music_lib_offline">грає без інтернету</string>
+    <string name="music_lib_history">Історія</string>
+    <string name="music_lib_history_sub">Усе, що ви відтворювали останнім часом</string>
+    <string name="music_lib_empty">Тут ще нічого немає. Вподобайте пісні, створюйте плейлисти чи відтворюйте музику — і вони з\'являться тут.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">ТБ</string>
+    <string name="music_lib_all">Усі</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Цей ТБ</string>
+    <string name="music_lib_download_all">Завантажити все</string>
+    <string name="music_lib_search">Шукати в цьому списку</string>
+    <string name="music_lib_sort">Сортувати</string>
+    <string name="music_lib_sort_added">Недавно додано</string>
+    <string name="music_lib_sort_title">Назва А–Я</string>
+    <string name="music_lib_sort_artist">Виконавець А–Я</string>
+    <string name="music_lib_sorted_by">Відсортовано за %s</string>
+    <string name="music_lib_no_match">Жодна пісня не відповідає</string>
+    <string name="music_lib_open">Відкрити</string>
+    <string name="music_lib_finding">Пошук пісень…</string>
+    <string name="music_lib_downloading_n">Завантаження пісень: %d</string>
+    <string name="music_lib_none_found">Пісень не знайдено</string>
+</resources>

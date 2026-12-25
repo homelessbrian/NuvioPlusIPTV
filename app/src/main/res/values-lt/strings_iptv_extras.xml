@@ -27,7 +27,7 @@
     <string name="iptv_backup_restore_confirm_button">Atkurti</string>
     <string name="iptv_backup_not_a_backup">Tai nėra Nuvio + IPTV atsarginės kopijos failas (.nptv).</string>
     <string name="iptv_backup_private_note">Atsarginės kopijos faile yra jūsų grojaraščių prisijungimo duomenys. Saugokite jį privačiai.</string>
-    <string name="iptv_backup_phone_steps">1. Prijunkite telefoną prie to paties Wi-Fi kaip šis televizorius.\\n2. Nuskaitykite kodą telefono kamera.\\n3. Išsaugokite atsarginę kopiją arba pasirinkite atsarginės kopijos failą siųsti čia.</string>
+    <string name="iptv_backup_phone_steps">1. Prijunkite telefoną prie to paties Wi-Fi kaip šis televizorius.\n2. Nuskaitykite kodą telefono kamera.\n3. Išsaugokite atsarginę kopiją arba pasirinkite atsarginės kopijos failą siųsti čia.</string>
     <string name="iptv_backup_phone_check_tv">Išsiųsta. Norėdami baigti, televizoriuje pasirinkite „Atkurti“.</string>
     <string name="iptv_backup_phone_title">Nuvio + IPTV atsarginė kopija</string>
     <string name="iptv_backup_phone_save_heading">Išsaugoti atsarginę kopiją</string>
@@ -195,7 +195,7 @@
     <string name="iptv_rec_keep_all">Palikti visas</string>
     <string name="iptv_rec_optimization_cancel_hint">Norėdami atšaukti, laikykite OK ant šio įrašo</string>
     <string name="iptv_rec_moving_title">Įrašai perkeliami</string>
-    <string name="iptv_rec_moving_count">\" (%1$d iš %2$d)\"</string>
+    <string name="iptv_rec_moving_count">" (%1$d iš %2$d)"</string>
     <string name="iptv_rec_size_of">%1$s iš %2$s</string>
     <string name="iptv_rec_moving_stops_when_done">Sustabdoma, kai šis įrašymas baigsis</string>
     <string name="iptv_rec_moving_stopping_ellipsis">Stabdoma…</string>
@@ -233,7 +233,7 @@
     <string name="iptv_guide_fix_match_scope">Taikoma visur, kur rodomas šis pavadinimas, visuose kanaluose, ir jo įrašams</string>
     <string name="iptv_rec_moving_detail">„%1$s“ · %2$s iš %3$s. Jau perkelti įrašai lieka perkelti, likusieji lieka, kur yra.</string>
     <string name="iptv_rec_moving_detail_count">„%1$s“ (%2$d iš %3$d) · %4$s iš %5$s. Jau perkelti įrašai lieka perkelti, likusieji lieka, kur yra.</string>
-    <string name="iptv_rec_moving_detail_network">\" Į tinklo aplanką arba iš jo perkėlimas sustoja, kai baigiamas dabar perkeliamas įrašas.\"</string>
+    <string name="iptv_rec_moving_detail_network">" Į tinklo aplanką arba iš jo perkėlimas sustoja, kai baigiamas dabar perkeliamas įrašas."</string>
     <string name="iptv_rec_move_title_one">Perkelti „%1$s“</string>
     <string name="iptv_rec_move_title_many">Perkelti %1$d įrašus</string>
     <string name="iptv_rec_move_detail">Nukopijuoja į pasirinktą vietą, patikrina kopiją, tada pašalina iš pradinės vietos. Palikite programą atidarytą, kol baigsis.</string>
@@ -276,7 +276,7 @@
     <string name="iptv_sports_pick_game_hint">Laikykite OK ant rungtynių arba atidarykite jas ir pasirinkite kanalą</string>
     <string name="iptv_sports_showing_one_league">Rodoma 1 lyga</string>
     <string name="iptv_sports_showing_leagues">Rodoma %1$d lygų</string>
-    <string name="iptv_sports_leagues_hidden">\"  ·  paslėpta: %1$d\"</string>
+    <string name="iptv_sports_leagues_hidden">"  ·  paslėpta: %1$d"</string>
     <string name="iptv_sports_finding_channels_today">Ieškoma kanalų šiandienos rungtynėms…</string>
     <string name="iptv_sports_league_next_days">%1$s · artimiausios 7 dienos</string>
     <string name="iptv_sports_my_sports">Mano sportas</string>
@@ -331,12 +331,12 @@
     <string name="iptv_sports_nothing_on_day">Šią dieną nieko nėra.</string>
     <string name="iptv_sports_see_everything">Žiūrėti viską</string>
     <string name="iptv_sports_follow_teams_leagues_action">✎  Stebėti komandas ir lygas</string>
-    <string name="iptv_sports_nuvio_sports_tip">\" Patarimas: %1$s (%2$s) turi daugumos rungtynių pakartojimus: pridėkite jį Prieduose.\"</string>
+    <string name="iptv_sports_nuvio_sports_tip">" Patarimas: %1$s (%2$s) turi daugumos rungtynių pakartojimus: pridėkite jį Prieduose."</string>
     <string name="iptv_sports_replays_highlights">PAKARTOJIMAI IR GERIAUSI MOMENTAI</string>
     <string name="iptv_sports_looking_for_replays">Ieškoma pakartojimų ir geriausių momentų…</string>
     <string name="iptv_sports_replays_from_addons">Pakartojimai ir geriausi momentai gaunami iš sporto priedų, kurie juos siūlo (HighFly Premium, StremVerse…). Jūsų priedai to dar nedaro: įdiekite vieną Prieduose, ir jie atsiras čia.</string>
-    <string name="iptv_sports_no_replay_in_addons">\"Šių rungtynių pakartojimo %1$s dar nėra. \"</string>
-    <string name="iptv_sports_no_replay_yet">\"Šių rungtynių pakartojimo jūsų sporto prieduose dar nėra. \"</string>
+    <string name="iptv_sports_no_replay_in_addons">"Šių rungtynių pakartojimo %1$s dar nėra. "</string>
+    <string name="iptv_sports_no_replay_yet">"Šių rungtynių pakartojimo jūsų sporto prieduose dar nėra. "</string>
     <string name="iptv_sports_replays_added_later">Jie dažnai pridedami praėjus kelioms valandoms po rungtynių pabaigos.</string>
     <string name="iptv_sports_your_channels">JŪSŲ KANALAI</string>
     <string name="iptv_sports_none_in_region">Nė vienas jūsų %1$s kanalas nerodo šių rungtynių, todėl čia pateikiami visi.</string>
@@ -345,8 +345,8 @@
     <string name="iptv_sports_looking_through_channels">Peržiūrimi jūsų kanalai…</string>
     <string name="iptv_sports_no_playlist_add_one">Grojaraščio dar nėra. Pridėkite jį Nustatymai › Live TV › Grojaraščiai ir programos.</string>
     <string name="iptv_sports_channels_checked_from">Jūsų kanalai šių rungtynių ieškomi nuo %1$s. Norėdami ieškoti dabar, atidarykite „Taisyti kanalą“ ir pasirinkite „Rasti kanalus“.</string>
-    <string name="iptv_sports_not_found_yet">\"Jūsų kanaluose dar nerasta. Tikrinama kas minutę, kol šis puslapis atidarytas. \"</string>
-    <string name="iptv_sports_not_in_guides">\"Šiuo metu jūsų kanalų programose nėra. Programos atnaujinamos dienos metu, todėl patikrinkite arčiau pradžios. \"</string>
+    <string name="iptv_sports_not_found_yet">"Jūsų kanaluose dar nerasta. Tikrinama kas minutę, kol šis puslapis atidarytas. "</string>
+    <string name="iptv_sports_not_in_guides">"Šiuo metu jūsų kanalų programose nėra. Programos atnaujinamos dienos metu, todėl patikrinkite arčiau pradžios. "</string>
     <string name="iptv_sports_know_where_on">Žinote, kur rodoma? Pasirinkite kanalą, ir jis bus įsimintas.</string>
     <string name="iptv_sports_watch_live_channel">Žiūrėti tiesioginį kanalą</string>
     <string name="iptv_sports_from_start">⏮  Nuo pradžių</string>
@@ -386,7 +386,7 @@
     <string name="iptv_sports_period_total">T</string>
     <string name="iptv_sports_saved_game_on_channel">Išsaugota: %1$s per %2$s</string>
     <string name="iptv_sports_use_channel_for_more">Naudoti %1$s daugiau rungtynių?</string>
-    <string name="iptv_sports_game_is_on">\"%1$s rodoma per %2$s. \"</string>
+    <string name="iptv_sports_game_is_on">"%1$s rodoma per %2$s. "</string>
     <string name="iptv_sports_pick_network_or_team">Pasirinkite tinklą ar komandą, ir jų rungtynės nuo šiol taip pat bus rodomos per %1$s (pvz., komandos nuosavą kanalą).</string>
     <string name="iptv_sports_yes_every_game">Taip, visos %1$s rungtynės</string>
     <string name="iptv_sports_saved_games_use_channel">Išsaugota: %1$s rungtynės rodomos per %2$s</string>
@@ -501,7 +501,7 @@
     <string name="iptv_sports_your_teams">Jūsų komandos</string>
     <string name="iptv_sports_teams_leagues_follow">Komandos ir lygos, kurias stebiu</string>
     <string name="iptv_sports_follow_none">Kol kas nieko. Stebėkite komandas ir lygas, kad matytumėte jas „Mano sportas“.</string>
-    <string name="iptv_sports_follow_more">\" ir dar %1$d\"</string>
+    <string name="iptv_sports_follow_more">" ir dar %1$d"</string>
     <string name="iptv_sports_arrange_my_sports">Tvarkyti „Mano sportas“</string>
     <string name="iptv_sports_arrange_my_sports_hint">Jūsų komandų ir lygų eilučių tvarka „Mano sportas“ puslapyje</string>
     <string name="iptv_sports_your_region">Jūsų regionas</string>
@@ -599,8 +599,8 @@
     <string name="iptv_player_screen_size_set">Ekrano dydis: %1$s</string>
     <string name="iptv_player_backups">Atsarginės kopijos</string>
     <string name="iptv_player_shape">Forma</string>
-    <string name="iptv_player_shape_ignored">\"  (srauto forma nepaisoma: teigiama, kad %1$s)\"</string>
-    <string name="iptv_player_shape_stream">\"  (srauto forma)\"</string>
+    <string name="iptv_player_shape_ignored">"  (srauto forma nepaisoma: teigiama, kad %1$s)"</string>
+    <string name="iptv_player_shape_stream">"  (srauto forma)"</string>
     <string name="iptv_player_frame_rate">Kadrų dažnis</string>
     <string name="iptv_player_video_bitrate">Vaizdo sparta</string>
     <string name="iptv_player_not_known_yet">Dar nežinoma</string>
@@ -639,9 +639,9 @@
     <string name="iptv_sports_badge_score">REZULTATAS</string>
     <string name="iptv_sports_goal_team">ĮVARTIS · %1$s</string>
     <string name="iptv_sports_team_scores">%1$s ĮMUŠA!</string>
-    <string name="iptv_sports_table_up_to">\" ▲ pakilo į %1$s\"</string>
-    <string name="iptv_sports_table_down_to">\" ▼ nukrito į %1$s\"</string>
-    <string name="iptv_sports_table_stays">\" lieka %1$s\"</string>
+    <string name="iptv_sports_table_up_to">" ▲ pakilo į %1$s"</string>
+    <string name="iptv_sports_table_down_to">" ▼ nukrito į %1$s"</string>
+    <string name="iptv_sports_table_stays">" lieka %1$s"</string>
     <string name="iptv_sports_live_table_line">Tiesioginė lentelė: %1$s%2$s</string>
     <string name="iptv_sports_ok_live_table">OK · Tiesioginė lentelė</string>
     <string name="iptv_sports_ok_game_info">OK · Rungtynių informacija</string>
@@ -839,10 +839,10 @@
     <string name="iptv_sports_pick_game_see_here">Pasirinkite rungtynes, kad matytumėte jas čia</string>
     <string name="iptv_sports_hold_ok_watch_here">Laikykite OK ant rungtynių, kad žiūrėtumėte jas čia naršydami.</string>
     <string name="iptv_sports_no_playlist_watch_here">Grojaraščio dar nėra: pridėkite jį Nustatymai › Live TV › Grojaraščiai ir programos, kad žiūrėtumėte rungtynes čia</string>
-    <string name="iptv_sports_finished_ok_results">\"Baigta  ·  OK: rezultatai, geriausi momentai ir pakartojimai\"</string>
-    <string name="iptv_sports_not_found_ok_page">\"Jūsų kanaluose dar nerasta  ·  OK: rungtynių puslapis\"</string>
-    <string name="iptv_sports_on_channel_hold_ok">\"Per %1$s  ·  Laikykite OK, kad žiūrėtumėte čia\"</string>
-    <string name="iptv_sports_on_channels_hold_ok">\"%1$d jūsų kanalų  ·  Laikykite OK, kad žiūrėtumėte čia\"</string>
+    <string name="iptv_sports_finished_ok_results">"Baigta  ·  OK: rezultatai, geriausi momentai ir pakartojimai"</string>
+    <string name="iptv_sports_not_found_ok_page">"Jūsų kanaluose dar nerasta  ·  OK: rungtynių puslapis"</string>
+    <string name="iptv_sports_on_channel_hold_ok">"Per %1$s  ·  Laikykite OK, kad žiūrėtumėte čia"</string>
+    <string name="iptv_sports_on_channels_hold_ok">"%1$d jūsų kanalų  ·  Laikykite OK, kad žiūrėtumėte čia"</string>
     <string name="iptv_sports_getting_league_table">Gaunama %1$s lentelė…</string>
     <string name="iptv_sports_not_found_on_channels">Jūsų kanaluose dar nerasta</string>
     <string name="iptv_sports_on_your_channels">JŪSŲ KANALUOSE</string>
@@ -914,8 +914,8 @@
     <string name="iptv_sports_no_matched_channel_notice">Šioms rungtynėms tinkamo kanalo nėra. Pirmiausia pasirinkite transliaciją Sporto puslapyje.</string>
     <string name="iptv_sports_no_other_streams_notice">Šiuo metu kitų šių rungtynių srautų nėra.</string>
     <string name="iptv_sports_this_view">šis rodinys</string>
-    <string name="iptv_sports_hold_ok_one_other_stream">\" · Laikykite OK: 1 kitas srautas\"</string>
-    <string name="iptv_sports_hold_ok_other_streams">\" · Laikykite OK: dar %1$d srautų\"</string>
+    <string name="iptv_sports_hold_ok_one_other_stream">" · Laikykite OK: 1 kitas srautas"</string>
+    <string name="iptv_sports_hold_ok_other_streams">" · Laikykite OK: dar %1$d srautų"</string>
     <string name="iptv_sports_hint_play_stream_in">OK: leisti šį srautą %1$s · Atgal: grįžti į rungtynes</string>
     <string name="iptv_sports_hint_play_in">OK: leisti %1$s%2$s · Aukštyn / Žemyn: sporto eilutės · Atgal: uždaryti</string>
     <string name="iptv_sports_guess_reason">Spėjimas: %1$s</string>
@@ -933,10 +933,10 @@
     <string name="iptv_sports_network_saved_uses">Išsaugota: %1$s naudoja %2$s</string>
     <string name="iptv_sports_network_not_found_choose">Nerasta. OK – pasirinkti kanalą</string>
     <string name="iptv_sports_network_subtitle">Kiekvienos lygos nuosavas kanalas, randamas jūsų grojaraščiuose pagal pavadinimą.</string>
-    <string name="iptv_sports_network_hint_video">\"OK: leisti čia, dar kartą OK: visas ekranas  ·  Laikykite OK: kitos kopijos, pasirinkite kanalą\"</string>
-    <string name="iptv_sports_network_hint_watch">\"OK: žiūrėti  ·  Laikykite OK: kitos kopijos, pasirinkite kanalą\"</string>
+    <string name="iptv_sports_network_hint_video">"OK: leisti čia, dar kartą OK: visas ekranas  ·  Laikykite OK: kitos kopijos, pasirinkite kanalą"</string>
+    <string name="iptv_sports_network_hint_watch">"OK: žiūrėti  ·  Laikykite OK: kitos kopijos, pasirinkite kanalą"</string>
     <string name="iptv_sports_network_plus_more">+%1$d daugiau</string>
-    <string name="iptv_sports_network_other_copies_of">\"Kitos %1$s kopijos\"</string>
+    <string name="iptv_sports_network_other_copies_of">"Kitos %1$s kopijos"</string>
     <string name="iptv_sports_network_ok_uses_copy">OK naudoja tą kopiją.</string>
     <string name="iptv_sports_network_other_copies">Kitos kopijos…</string>
     <string name="iptv_sports_network_pick_different_channel">Pasirinkite kitą kanalą…</string>
@@ -1557,4 +1557,11 @@
     <string name="iptv_sports_hint_autoplay">Tiesioginės rungtynės  ·  OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija</string>
     <string name="iptv_sports_hint_autoplay_rows">Tiesioginės rungtynės  ·  OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija  ·  ◀ ▶ per eilutę</string>
     <string name="iptv_sports_hub_live_autoplay">OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija</string>
+    <string name="iptv_sports_plain_rows">Paprastos rungtynių eilutės</string>
+    <string name="iptv_sports_plain_rows_hint">Tik pavadinimai ir rezultatai be vaizdų</string>
+    <string name="iptv_sports_jump_cards">Šokti tarp kortelių</string>
+    <string name="iptv_sports_jump_cards_hint">Pasirinkimas keičiasi be slinkimo</string>
+    <string name="iptv_sports_source_filter_all">Visi</string>
+    <string name="iptv_sports_source_filter_addons">Priedai</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

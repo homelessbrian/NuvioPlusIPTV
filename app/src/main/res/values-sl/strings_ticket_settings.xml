@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Prikaži gumb Prenesi</string>
+    <string name="dls_show_button_hint">Na strani filma. Izklopite, da nihče pomotoma ne začne prenosa</string>
+    <string name="still_watching_needs_auto_play">Za uporabo vklopite »%1$s«.</string>
+</resources>

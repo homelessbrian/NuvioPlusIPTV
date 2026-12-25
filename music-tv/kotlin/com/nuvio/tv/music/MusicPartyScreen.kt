@@ -6,6 +6,7 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.mui.Mui
 
 import android.graphics.Bitmap
@@ -107,7 +108,7 @@ internal fun MusicPartyScreen(onClose: () -> Unit) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MusicPalette.background)) {
+    Box(Modifier.fillMaxSize().muiScreenBackground()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 20.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -422,7 +423,7 @@ private fun PartyActiveContent(
                                 MusicPlayer.jumpTo(playback.index + 1 + index)
                             },
                             onRemove = {
-                                if (MusicPlayer.removeUpcoming(song.videoId)) {
+                                if (MusicPlayer.removeUpcomingAt(playback.index + 1 + index)) {
                                     MusicPartyManager.forgetAddition(song.videoId)
                                 }
                             }
@@ -758,10 +759,8 @@ private fun PartyQueueRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = buildString {
-                    append(song.artist)
-                    if (!addedBy.isNullOrBlank()) append(" · added by $addedBy")
-                },
+                text = if (addedBy.isNullOrBlank()) song.artist
+                else song.artist + " · " + stringResource(R.string.music_party_added_by, addedBy),
                 color = MusicPalette.textSecondary,
                 fontSize = 10.sp,
                 maxLines = 1,

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">பதிவிறக்கு</string>
+    <string name="nutube_downloaded">பதிவிறக்கப்பட்டது</string>
+    <string name="nutube_dl_where_shown">பதிவிறக்கங்கள் › வீடியோக்களில் சேமிக்கப்பட்டது</string>
+    <string name="nutube_dl_saved">பதிவிறக்கங்களில் சேமிக்கப்பட்டது</string>
+    <string name="nutube_dl_in_progress">பதிவிறக்குகிறது…</string>
+    <string name="nutube_dl_finding">தரங்களைக் கண்டறிகிறது…</string>
+    <string name="nutube_dl_save_to">இங்கே சேமி</string>
+    <string name="nutube_dl_save_videos_to">YouTube வீடியோக்களை இங்கே சேமி</string>
+    <string name="nutube_dl_save_videos_hint">NuTube பதிவிறக்கங்கள் செல்லும் இடம். அவற்றுக்குத் தனிக் கோப்புறையைத் தேர்ந்தெடுக்காவிட்டால், உங்கள் பிற பதிவிறக்கங்களுடன் செல்லும்.</string>
+    <string name="nutube_dl_same_as_downloads">பிற பதிவிறக்கங்களைப் போலவே</string>
+    <string name="nutube_dl_same_as_downloads_in">பிற பதிவிறக்கங்களைப் போலவே (%1$s)</string>
+    <string name="nutube_dl_own_folder">அவற்றுக்குத் தனிக் கோப்புறை</string>
+    <string name="nutube_dl_downloads">பதிவிறக்கங்கள்</string>
+    <string name="nutube_dl_not_chosen">இன்னும் தேர்ந்தெடுக்கவில்லை</string>
+    <string name="nutube_dl_save_downloads_to">பதிவிறக்கங்களை இங்கே சேமி</string>
+    <string name="nutube_dl_videos">வீடியோக்கள்</string>
+    <string name="nutube_dl_none_saved">இன்னும் வீடியோக்கள் பதிவிறக்கப்படவில்லை. NuTube இயக்கியில் பதிவிறக்கு என்பதைப் பயன்படுத்தவும்.</string>
+    <string name="nutube_dl_watched">பார்த்தது %1$d%%</string>
+    <string name="nutube_dl_resume">தொடர்</string>
+    <string name="nutube_dl_play_from_start">தொடக்கத்திலிருந்து இயக்கு</string>
+    <string name="nutube_dl_open_channel">சேனலைத் திற</string>
+    <string name="nutube_dl_err_expired">இந்த வீடியோவின் பதிவிறக்க இணைப்பு காலாவதியானது. NuTube-இல் திறந்து மீண்டும் பதிவிறக்கு என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="nutube_dl_err_sound">சேமிக்க இந்த வீடியோவில் ஒலிக் கோப்பு இல்லை.</string>
+    <string name="nutube_dl_err_live">நேரடி ஸ்ட்ரீம்களைப் பதிவிறக்க முடியாது.</string>
+    <string name="nutube_dl_err_none">இந்த வீடியோவைப் பதிவிறக்க முடியாது.</string>
+</resources>

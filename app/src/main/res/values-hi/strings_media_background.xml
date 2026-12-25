@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">बैकग्राउंड प्ले</string>
     <string name="media_music_background_play_hint">होम स्क्रीन पर लौटने पर भी संगीत चलता रहेगा।</string>
+    <string name="media_music_while_browsing">ब्राउज़ करते समय संगीत चलता रहे</string>
+    <string name="media_browse_hint">वीडियो शुरू होने पर संगीत रुक जाता है। संगीत से बाहर जाने पर उसे रोकने के लिए इसे बंद करें।</string>
+    <string name="media_music_enabled">संगीत</string>
+    <string name="media_music_hint">गाने, एल्बम और प्लेलिस्ट देखें, या USB और अपने सर्वर से संगीत चलाएं।</string>
+    <string name="media_music_loading">संगीत खुल रहा है…</string>
+    <string name="media_personal_library">फ़ाइलें</string>
 </resources>

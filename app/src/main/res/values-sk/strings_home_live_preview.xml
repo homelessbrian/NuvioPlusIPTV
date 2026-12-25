@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV na Modernom Domove</string>
+    <string name="home_live_keep">Nechať Live TV hrať na Domove</string>
+    <string name="home_live_keep_hint">Nechajte náhľad sprievodcu vpravo, kým prehliadate filmy a seriály.</string>
+    <string name="home_live_rows">Náhľad kanálov na Domove</string>
+    <string name="home_live_rows_hint">Stlačením OK na kanáli zobrazíte náhľad. Ďalším OK prepnete na celú obrazovku. Späť vás vráti do sprievodcu.</string>
+    <string name="home_live_mute">Stlmiť náhľad na Domove</string>
+    <string name="home_live_mute_hint">Po návrate do Live TV obnovte zvuk.</string>
+    <string name="home_live_timeout">Časový limit náhľadu na Domove</string>
+    <string name="home_live_timeout_hint">Zastaviť živý prenos po tomto čase na Domove.</string>
+    <string name="home_live_never">Nikdy</string>
+    <string name="home_live_error">Kanál nie je dostupný. Vyberte kanál znova a skúste to ešte raz.</string>
+</resources>

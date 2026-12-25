@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Nuk u gjetën kanale ose emisione</string>
     <string name="search_no_results_on_demand">Asgjë nuk u gjet në On Demand</string>
     <string name="search_no_results_live_on_demand">Nuk u gjetën kanale, emisione ose On Demand</string>
+    <string name="livetv_guide_filter_unknown_help">Aktivizo Përfshi gjuhët e panjohura te Filtrat e kanaleve për të shfaqur transmetimet pa etiketë gjuhe.</string>
 </resources>

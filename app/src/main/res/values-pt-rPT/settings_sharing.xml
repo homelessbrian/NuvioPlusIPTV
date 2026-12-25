@@ -691,7 +691,7 @@
     <string name="sharing_sec_playlists">Listas</string>
     <string name="sharing_sec_backup_channels">Canais de reserva</string>
     <string name="sharing_sec_channel_list_look">Aspeto da lista de canais</string>
-    <string name="sharing_sec_play_bar">Barra de reprodução e \"Canais rápidos\</string>
+    <string name="sharing_sec_play_bar">Barra de reprodução e \"Canais rápidos\"</string>
     <string name="sharing_sec_search">Pesquisa</string>
     <string name="sharing_sec_start_up">Arranque e mudança de canal</string>
     <string name="sharing_sec_tv_home_screen">Ecrã inicial da TV</string>
@@ -717,4 +717,6 @@
     <string name="sharing_f_live_search_start_guide">Separador de pesquisa a partir do guia</string>
     <string name="sharing_f_live_search_start_ondemand">Separador de pesquisa a partir de A pedido</string>
     <string name="sharing_f_live_search_everything_catalog">Tudo inclui filmes e séries</string>
+    <string name="sharing_f_live_sports_plaingamerows">Linhas de jogos simples</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Saltar entre cartões</string>
 </resources>

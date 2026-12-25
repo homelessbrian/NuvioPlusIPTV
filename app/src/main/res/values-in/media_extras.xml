@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube dan Music diadaptasi dari fitur video dan musik TV asli oleh zoga2o3-ops, samde, dan kontributor Nuvio One. Kode aslinya berlisensi GPLv3. YouTube adalah merek dagang Google LLC. Aplikasi ini independen dan tidak didukung oleh Google.</string>
+    <string name="media_bitchord_credit">Desain pustaka musik, lirik, pencocokan, dan pemutaran dari BitChord oleh Kushagra Singh dan kontributor, diadaptasi melalui Nuvio One (GPLv3). Sumber lirik meliputi LRCLIB, Better Lyrics, Bini Lyrics, dan YouTube Music.</string>
+    <string name="media_smarttube_credit">Mesin media bersama berasal dari SmartTube oleh Yurii Liskov dan kontributor, melalui Nuvio One. MediaServiceCore dan SharedModules menggunakan lisensi MIT. Mesin ini mencakup Apache Commons IO, EclipseSource J2V8, dan mesin JavaScript V8.</string>
+    <string name="media_sponsorblock_credit">Data segmen dari SponsorBlock oleh Ajay Ramachandran dan kontributor komunitas (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Judul dan thumbnail alternatif dari DeArrow oleh Ajay Ramachandran dan kontributor komunitas (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music menggunakan Schibsted Grotesk oleh Penulis Proyek Schibsted-Grotesk di bawah SIL Open Font License 1.1.</string>
+</resources>

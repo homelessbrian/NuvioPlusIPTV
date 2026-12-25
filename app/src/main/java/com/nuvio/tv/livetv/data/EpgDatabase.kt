@@ -609,8 +609,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         channels.forEachIndexed { i, k -> order.putIfAbsent(k, i) }
         val out = ArrayList<Pair<String, EpgProgram>>()
         val identities = ProgrammeIdentityPool()
-        // LIKE narrows it down inside SQLite (letters A-Z without case); contains() decides.
-        val like = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        // LIKE narrows it down inside SQLite; contains() decides.
+        val like = likePattern(query)
         for (group in groups(links(channels))) {
             val from = fromMs - group.shiftMs
             for (part in group.byGid.keys.chunked(GID_CHUNK)) {
@@ -731,21 +731,54 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         toMs: Long,
         minStopMs: Long,
         onRow: (channels: List<String>, start: Long, stop: Long, title: String, descr: String?, cat: String?) -> Unit
+    ) = scanListingsGrouped(fromMs, toMs, minStopMs) { channels, start, stop, text ->
+        onRow(channels, start, stop, text.title(), text.description(), text.category())
+    }
+
+    /**
+     * The same read, with each show's text left in [ListingText] for the caller to look at: most shows in a
+     * big guide are looked at once and dropped, and making strings of them all was most of the garbage.
+     *
+     * Android hands rows over 2 MB at a time, and for every further 2 MB runs the query again from its first
+     * row. So each query asks for few enough guide channels to fit (three days of [SCAN_GIDS] of them is
+     * about 1 MB) and is always the same statement, which SQLite then only has to work out once.
+     */
+    fun scanListingsGrouped(
+        fromMs: Long,
+        toMs: Long,
+        minStopMs: Long,
+        onRow: (channels: List<String>, start: Long, stop: Long, text: ListingText) -> Unit
     ) {
+        val sql = "SELECT gid, start, stop, title, descr, cat FROM listings WHERE gid IN (${List(SCAN_GIDS) { "?" }.joinToString(",")}) " +
+            "AND start >= ? AND start < ? AND stop > ?"
+        val text = ListingText()
         for (group in allGroups()) {
             val sh = group.shiftMs
-            val args = arrayOf((fromMs - sh).toString(), (toMs - sh).toString(), (minStopMs - sh).toString())
-            group.byGid.keys.chunked(GID_CHUNK).forEach { part ->
-                val sql = "SELECT gid, start, stop, title, descr, cat FROM listings WHERE gid IN (${part.joinToString(",")}) AND start >= ? AND start < ? AND stop > ?"
+            // In the order the listings are stored, so the file is read from front to back.
+            val gids = group.byGid.keys.toLongArray().apply { sort() }
+            for (first in gids.indices step SCAN_GIDS) {
+                // (The last few are filled up with a repeat, which finds nothing twice.)
+                val args = Array(SCAN_GIDS + 3) { i ->
+                    when (i) {
+                        SCAN_GIDS -> fromMs - sh
+                        SCAN_GIDS + 1 -> toMs - sh
+                        SCAN_GIDS + 2 -> minStopMs - sh
+                        else -> gids[minOf(first + i, gids.lastIndex)]
+                    }.toString()
+                }
                 readableDatabase.rawQuery(sql, args).use { c ->
+                    // Going forward only: no need to keep the rows before the one asked for in each refill.
+                    if (android.os.Build.VERSION.SDK_INT >= 28) (c as? android.database.sqlite.SQLiteCursor)?.setFillWindowForwardOnly(true)
+                    var gid = -1L
+                    var channels: List<String>? = null
                     while (c.moveToNext()) {
-                        val chans = group.byGid[c.getLong(0)] ?: continue
-                        val start = c.getLong(1) + sh
-                        val stop = c.getLong(2) + sh
-                        val title = c.getString(3)
-                        val descr = if (c.isNull(4)) null else c.getString(4)
-                        val cat = if (c.isNull(5)) null else c.getString(5)
-                        onRow(chans, start, stop, title, descr, cat)
+                        val at = c.getLong(0)
+                        if (at != gid) {
+                            gid = at
+                            channels = group.byGid[at]
+                        }
+                        text.read(c, 3)
+                        onRow(channels ?: continue, c.getLong(1) + sh, c.getLong(2) + sh, text)
                     }
                 }
             }
@@ -803,6 +836,25 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         return findByWordsOnce(fromMs, toMs, minStopMs, clean, inDescription, limit)
     }
 
+    /**
+     * [text] anywhere in a value, as a LIKE pattern. SQLite only ignores case for A-Z ("é" doesn't
+     * find "É"), so every other character matches anything here and the caller checks the value.
+     */
+    private fun likePattern(text: String): String = buildString {
+        append('%')
+        var i = 0
+        while (i < text.length) {
+            val c = text.codePointAt(i)
+            when {
+                c >= 128 -> append('_')
+                c == '\\'.code || c == '%'.code || c == '_'.code -> append('\\').append(c.toChar())
+                else -> append(c.toChar())
+            }
+            i += Character.charCount(c)
+        }
+        append('%')
+    }
+
     private fun findByWordsOnce(
         fromMs: Long,
         toMs: Long,
@@ -813,13 +865,14 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     ): List<Pair<String, EpgProgram>> {
         val out = ArrayList<Pair<String, EpgProgram>>()
         val seen = HashSet<String>()
-        fun like(w: String) = "%" + w.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         val all = allGroups()
         clean.chunked(if (inDescription) 180 else 360).forEach { part ->
             val conds = part.flatMap { w ->
                 if (inDescription) listOf("title LIKE ? ESCAPE '\\'", "descr LIKE ? ESCAPE '\\'") else listOf("title LIKE ? ESCAPE '\\'")
             }.joinToString(" OR ")
-            val wordArgs = part.flatMap { w -> if (inDescription) listOf(like(w), like(w)) else listOf(like(w)) }
+            val wordArgs = part.flatMap { w -> if (inDescription) listOf(likePattern(w), likePattern(w)) else listOf(likePattern(w)) }
+            // LIKE alone settles plain words; the others are looked at again below.
+            val check = part.any { w -> w.any { it.code >= 128 } }
             for (group in all) {
                 val sh = group.shiftMs
                 val args = (listOf((fromMs - sh).toString(), (toMs - sh).toString(), (minStopMs - sh).toString()) + wordArgs).toTypedArray()
@@ -830,6 +883,10 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     readableDatabase.rawQuery(sql, args).use { c ->
                         while (c.moveToNext() && out.size < limit) {
                             val chans = group.byGid[c.getLong(0)] ?: continue
+                            if (check && part.none { w ->
+                                    c.getString(3).contains(w, ignoreCase = true) ||
+                                        (inDescription && !c.isNull(4) && c.getString(4).contains(w, ignoreCase = true))
+                                }) continue
                             val start = c.getLong(1) + sh
                             var program: EpgProgram? = null
                             for (ch in chans) {
@@ -895,8 +952,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      */
     class SourceState(val stamp: String, val made: Long, val meta: Map<String, StagedMeta>, val listed: Int)
 
-    /** One guide file being read in: [add] each guide channel's shows, then [finish] (or [abort]). */
-    inner class SourceWriter internal constructor(private val src: String) {
+    /**
+     * One guide file being read in: [add] each guide channel's shows, then [finish] (or [abort]).
+     * [only]: see [startSource].
+     */
+    inner class SourceWriter internal constructor(private val src: String, private val only: Set<String>? = null) {
         private val db = writableDatabase
         private var fullStatement: android.database.sqlite.SQLiteStatement? = null
         private var tailStatement: android.database.sqlite.SQLiteStatement? = null
@@ -918,7 +978,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         init {
             // A read that never finished (the app was closed part-way): what it left goes first.
             markUnfinishedDead(db, src)
-            purgeDead()
+            // A few channels more take little room: what's waiting to be deleted can wait on.
+            if (only == null) purgeDead()
             db.beginTransaction()
         }
 
@@ -981,8 +1042,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             return count to lastStop
         }
 
+        /** How many shows this read has found for guide channel [xid], stored or only counted. */
+        fun found(xid: String): Long = meta[xid]?.get(0) ?: 0L
+
         fun add(xid: String, programs: List<EpgProgram>, isPlaceholder: (String) -> Boolean, keepRows: Boolean = true) {
-            if (programs.isEmpty()) return
+            if (programs.isEmpty() || (only != null && xid !in only)) return
             check(open) { "Guide source is closed" }
             if (keepRows && meta[xid]?.let { it[0] > 0 } == true) repeated += xid
             val gid = gidFor(xid)
@@ -1016,7 +1080,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
          * read was meant to keep, with or without listings in the hours kept (so next time it's
          * clear they were looked for). [listed]: see [SourceState]. [extraIds]: channel ids its
          * shows mention that aren't in its channel list. Returns what was read for each guide
-         * channel.
+         * channel. With [only], the stamp and the channel lists given here aren't used.
          */
         fun finish(
             stamp: String,
@@ -1026,6 +1090,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             extraIds: Collection<String> = emptyList(),
             /** Start of the hours kept ("Past Shows Kept"): shows from before still in it are carried over. 0: none. */
             keepFrom: Long = 0L,
+            /** How much further this guide's shows are moved now than when they were stored (its time shift was changed), in ms. */
+            movedBy: Long = 0L,
             isPlaceholder: (String) -> Boolean = { false }
         ): Map<String, StagedMeta> {
             flushListings()
@@ -1047,12 +1113,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 // the new ones (or at nothing, when the file no longer has that guide channel).
                 val old = ArrayList<Pair<Long, String>>()
                 db.rawQuery("SELECT gid, xid FROM guide_ch WHERE src = ? AND state IN ($LIVE, $EMPTIED)", arrayOf(src)).use { c ->
-                    while (c.moveToNext()) old += c.getLong(0) to c.getString(1)
+                    while (c.moveToNext()) if (only == null || c.getString(1) in only) old += c.getLong(0) to c.getString(1)
                 }
                 // Shows that already aired and the new file no longer has (many guides start at
                 // "now", or put "No information" over yesterday): kept, so the guide and catch-up
                 // still show them for as long as Past Shows Kept says.
-                if (keepFrom > 0L) runCatching { carryPastShows(old, keepFrom, System.currentTimeMillis(), isPlaceholder) }
+                if (keepFrom > 0L) runCatching { carryPastShows(old, keepFrom, System.currentTimeMillis(), movedBy, isPlaceholder) }
                     .onFailure { if (it is android.database.sqlite.SQLiteFullException) throw it }
                 val move = db.compileStatement("UPDATE chan SET gid = ? WHERE gid = ?")
                 val drop = db.compileStatement("DELETE FROM chan WHERE gid = ?")
@@ -1062,29 +1128,15 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     else { drop.clearBindings(); drop.bindLong(1, oldGid); drop.executeUpdateDelete() }
                 }
                 move.close(); drop.close()
-                db.execSQL("UPDATE guide_ch SET state = $DEAD WHERE src = ? AND state IN ($LIVE, $EMPTIED)", arrayOf<Any>(src))
+                if (only == null) db.execSQL("UPDATE guide_ch SET state = $DEAD WHERE src = ? AND state IN ($LIVE, $EMPTIED)", arrayOf<Any>(src))
+                else old.chunked(500).forEach { part ->
+                    db.execSQL("UPDATE guide_ch SET state = $DEAD WHERE gid IN (${part.joinToString(",") { it.first.toString() }})")
+                }
                 db.execSQL("UPDATE guide_ch SET state = $LIVE WHERE src = ? AND state = $PENDING", arrayOf<Any>(src))
                 countedOnly.forEach { xid ->
                     db.execSQL("UPDATE guide_ch SET state = $EMPTIED WHERE gid = ?", arrayOf<Any>(gids.getValue(xid)))
                 }
-                db.delete("guide_src_channels", "src = ?", arrayOf(src))
-                val ch = db.compileStatement("INSERT INTO guide_src_channels (src, xid, names, icon) VALUES (?,?,?,?)")
-                channels.forEach { (id, names, icon) ->
-                    ch.clearBindings()
-                    ch.bindString(1, src); ch.bindString(2, id)
-                    if (names.isEmpty()) ch.bindNull(3) else ch.bindString(3, names.joinToString("\u001F"))
-                    icon?.let { ch.bindString(4, it) } ?: ch.bindNull(4)
-                    ch.executeInsert()
-                }
-                ch.close()
-                if (extraIds.isNotEmpty()) {
-                    val ex = db.compileStatement("INSERT INTO guide_src_channels (src, xid, extra) VALUES (?,?,1)")
-                    extraIds.forEach { id -> ex.clearBindings(); ex.bindString(1, src); ex.bindString(2, id); ex.executeInsert() }
-                    ex.close()
-                }
-                db.insertWithOnConflict("guide_src", null, ContentValues().apply {
-                    put("src", src); put("stamp", stamp); put("made", System.currentTimeMillis()); put("listed", listed)
-                }, SQLiteDatabase.CONFLICT_REPLACE)
+                if (only == null) saveSourceInfo(stamp, channels, listed, extraIds)
                 putRevision(db, listOfNotNull(previousStarts, linkedSourceStarts(db, src)))
                 db.setTransactionSuccessful()
                 ok = true
@@ -1095,12 +1147,34 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             // Only once the save really went through (it can still fail here when storage is full).
             stored = ok
             closeStatements()
-            // The listings this file had before, a batch at a time.
-            runCatching { purgeDead() }
+            // The listings this file had before are left for [clearUpSoon], or for the next guide
+            // read: the new guide doesn't have to wait for them to be deleted.
             return gids.keys.associateWith { xid ->
                 val m = meta[xid]
                 StagedMeta(m?.get(0)?.toInt() ?: 0, m?.get(1) ?: 0L, m?.get(2)?.toInt() ?: 0, hasRows = xid !in countedOnly)
             }
+        }
+
+        /** The file's stamp and channel list, for [finish]. */
+        private fun saveSourceInfo(stamp: String, channels: List<Triple<String, List<String>, String?>>, listed: Int, extraIds: Collection<String>) {
+            db.delete("guide_src_channels", "src = ?", arrayOf(src))
+            val ch = db.compileStatement("INSERT INTO guide_src_channels (src, xid, names, icon) VALUES (?,?,?,?)")
+            channels.forEach { (id, names, icon) ->
+                ch.clearBindings()
+                ch.bindString(1, src); ch.bindString(2, id)
+                if (names.isEmpty()) ch.bindNull(3) else ch.bindString(3, names.joinToString("\u001F"))
+                icon?.let { ch.bindString(4, it) } ?: ch.bindNull(4)
+                ch.executeInsert()
+            }
+            ch.close()
+            if (extraIds.isNotEmpty()) {
+                val ex = db.compileStatement("INSERT INTO guide_src_channels (src, xid, extra) VALUES (?,?,1)")
+                extraIds.forEach { id -> ex.clearBindings(); ex.bindString(1, src); ex.bindString(2, id); ex.executeInsert() }
+                ex.close()
+            }
+            db.insertWithOnConflict("guide_src", null, ContentValues().apply {
+                put("src", src); put("stamp", stamp); put("made", System.currentTimeMillis()); put("listed", listed)
+            }, SQLiteDatabase.CONFLICT_REPLACE)
         }
 
         /**
@@ -1152,9 +1226,10 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
          * For each guide channel the file had before and still has: the shows from before that
          * ended between [from] and [until] go to the new listings wherever the new file has no
          * real show at that time (a placeholder there gives way, unless it runs on past [until]).
+         * [movedBy]: added to their times, see [finish].
          * Inside the read's transaction, a few hundred guide channels at a time.
          */
-        private fun carryPastShows(old: List<Pair<Long, String>>, from: Long, until: Long, isPlaceholder: (String) -> Boolean) {
+        private fun carryPastShows(old: List<Pair<Long, String>>, from: Long, until: Long, movedBy: Long, isPlaceholder: (String) -> Boolean) {
             val pairs = old.mapNotNull { (oldGid, xid) ->
                 val now = gids[xid]
                 if (now == null || xid in countedOnly) null else oldGid to now
@@ -1162,7 +1237,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             if (pairs.isEmpty()) return
             // Moved, not copied: the old guide channels are thrown away right after (in the same
             // transaction), so there's no need to write each show a second time.
-            val copy = db.compileStatement("UPDATE listings SET gid = ? WHERE rowid = ?")
+            val copy = db.compileStatement("UPDATE listings SET gid = ?, start = start + ?, stop = stop + ? WHERE rowid = ?")
             val drop = db.compileStatement("DELETE FROM listings WHERE rowid = ?")
             try {
                 for (part in pairs.chunked(200)) {
@@ -1184,12 +1259,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     val moves = ArrayList<LongArray>()
                     db.rawQuery(
                         "SELECT gid, rowid, start, stop, title FROM listings WHERE gid IN (${part.joinToString(",") { it.first.toString() }}) AND stop > ? AND stop <= ? ORDER BY gid, start",
-                        arrayOf(from.toString(), until.toString())
+                        arrayOf((from - movedBy).toString(), (until - movedBy).toString())
                     ).use { c ->
                         while (c.moveToNext()) {
                             if (isPlaceholder(c.getString(4))) continue
                             val newGid = newOf[c.getLong(0)] ?: continue
-                            val start = c.getLong(2); val stop = c.getLong(3)
+                            val start = c.getLong(2) + movedBy; val stop = c.getLong(3) + movedBy
                             val rows = fresh.getOrPut(newGid) { ArrayList() }
                             // A real show then, or a placeholder still running after now: the new file wins.
                             if (rows.any { it[1] < stop && it[2] > start && (it[3] == 0L || it[2] > until) }) continue
@@ -1202,7 +1277,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                             rows += longArrayOf(0L, start, stop, 0L)
                         }
                     }
-                    for (m in moves) { copy.clearBindings(); copy.bindLong(1, m[0]); copy.bindLong(2, m[1]); copy.executeUpdateDelete() }
+                    for (m in moves) { copy.clearBindings(); copy.bindLong(1, m[0]); copy.bindLong(2, movedBy); copy.bindLong(3, movedBy); copy.bindLong(4, m[1]); copy.executeUpdateDelete() }
                 }
             } finally {
                 runCatching { copy.close() }; runCatching { drop.close() }
@@ -1223,7 +1298,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
     }
 
-    fun startSource(src: String): SourceWriter = SourceWriter(src)
+    /**
+     * [only]: store just these guide channels, from the same file [src] was last read from. The
+     * rest of what's stored from it (other guide channels, its stamp, its channel list) stays.
+     */
+    fun startSource(src: String, only: Set<String>? = null): SourceWriter = SourceWriter(src, only)
 
     /** Guide channel rows a read of [src] wrote but never finished: marked for deleting. */
     private fun markUnfinishedDead(db: SQLiteDatabase, src: String) {
@@ -1632,7 +1711,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             if (i > 0) Thread.sleep(PURGE_PAUSE_MS)
             db.beginTransaction()
             try {
-                db.execSQL("DELETE FROM listings WHERE gid IN (${part.joinToString(",")})")
+                // Asked again here: one of them may have been picked in Assign EPG, and its
+                // listings stored, since the list above was made.
+                db.execSQL("DELETE FROM listings WHERE gid IN (SELECT gid FROM guide_ch WHERE gid IN (${part.joinToString(",")}) AND state = $EMPTIED)")
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()
@@ -1687,6 +1768,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             }
         }.onFailure { clearUpQueued.set(false) }
     }
+
+    /** A guide update is over: what its last read replaced is deleted in the background. */
+    fun clearUpSoon() = clearUpLater()
+
+    /** The clear-up [clearUpSoon] leaves for later, done now. For tests. */
+    internal fun clearUpNow() = purgeDead()
 
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking
@@ -1854,6 +1941,22 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
 
     fun startSportsRows(): SportsRowsWriter = SportsRowsWriter()
 
+    /** Removes the sports-shows table an earlier test build left behind, finished or not (up to 200,000 shows). */
+    fun dropSportsRows() {
+        val db = writableDatabase
+        val there = db.rawQuery("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sports_rows'", null).use { it.moveToFirst() }
+        if (!there) return
+        db.beginTransaction()
+        try {
+            db.delete("meta", "k = ?", arrayOf("sports_rows"))
+            db.execSQL("DROP TABLE sports_rows")
+            db.execSQL("DROP TABLE IF EXISTS sports_words")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     /** [scanListings] over the sports-shows table, with each show's cleaned-up title and description. */
     fun scanSportsRows(
         fromMs: Long,
@@ -1952,6 +2055,8 @@ private const val SOURCE_INSERT_ROWS = 999 / LISTING_COLUMNS
 
 /** Guide channels asked for in one query. */
 private const val GID_CHUNK = 400
+/** Guide channels per query when whole descriptions are read (see [EpgDatabase.scanListingsGrouped]). */
+private const val SCAN_GIDS = 32
 
 /** Guide channels whose listings are deleted in one step. */
 private const val PURGE_BATCH = 40

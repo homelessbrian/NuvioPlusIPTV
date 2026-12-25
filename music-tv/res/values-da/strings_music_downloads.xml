@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Gem sange i</string>
+    <string name="music_dl_save_songs_hint">Hvor downloadede sange havner. Medmindre du vælger en mappe til dem, havner de sammen med dine andre downloads.</string>
+    <string name="music_dl_downloaded">Downloadet</string>
+    <string name="music_dl_downloading_pct">Downloader %1$d%%</string>
+    <string name="music_dl_on_this_tv">På dette TV</string>
+    <string name="music_dl_remove_album">Fjerner de %1$d downloadede sange fra %2$s.</string>
+    <string name="music_dl_local_subtitle">Sange, du har downloadet, og musik på dette TV og USB-drev</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d sang</item>
+        <item quantity="other">%d sange</item>
+    </plurals>
+</resources>

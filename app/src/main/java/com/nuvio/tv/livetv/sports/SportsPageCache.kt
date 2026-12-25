@@ -27,6 +27,14 @@ internal class SportsPageInputs(
     val profile: Int,
     val now: Long
 ) {
+    val clockStamp: Long by lazy { SportsClock.pageStamp(events, known, matches, now) }
+
+    /** Nothing that goes into the page's lists differs from [other]. */
+    fun sameLists(other: SportsPageInputs): Boolean =
+        query == other.query && events === other.events && known === other.known && matches === other.matches &&
+            follows == other.follows && settings == other.settings && hasChannels == other.hasChannels &&
+            profile == other.profile && clockStamp == other.clockStamp
+
     fun prediction(): SportsPageQuery? = when {
         events.isEmpty() -> null
         query.rowsPage -> SportsPageQuery(query.day, CHIP_ALL, query.allSportPick, null, query.leaguePick)
@@ -40,8 +48,8 @@ internal class SportsPageInputs(
     // event objects, including cases where the same ID has two different presentations.
     fun replacements(previous: SportsPageInputs): SportsUpdates? {
         if (profile != previous.profile || settings != previous.settings || follows != previous.follows ||
-            hasChannels != previous.hasChannels || now / 60_000 != previous.now / 60_000 ||
-            matches !== previous.matches) return null
+            hasChannels != previous.hasChannels || matches !== previous.matches ||
+            clockStamp != previous.clockStamp) return null
         val changes = SportsUpdates()
         fun compare(before: List<SportsEvent>, after: List<SportsEvent>, updates: MutableMap<String, SportsEvent>): Boolean {
             if (before === after) return true

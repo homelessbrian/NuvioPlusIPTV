@@ -83,6 +83,7 @@ import com.nuvio.tv.livetv.sports.probe.sportsRowQuality
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 /*
  * The Sports look, shared by every Sports page and pop-up so they all match: dark cards with a
@@ -433,7 +434,7 @@ internal fun StatusColumn(ev: SportsEvent, playing: Boolean, now: Long, use24h: 
             GameState.LIVE -> cornerStatus(context, ev, use24h, hideScores)
             GameState.POST -> if (ev.statusCode in setOf("final", "ft") || ev.status in setOf("Final", "FT")) {
                 if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
-            } else displayStatus(context, ev) ?: if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
+            } else displayStatus(context, ev, hideScores) ?: if (ev.hasTime) formatClock(ev.startMs, use24h) else ""
             GameState.PRE -> (if (ev.hasTime && ev.startMs - now < 6 * 3_600_000L) untilLabel(context, ev.startMs, now, Long.MAX_VALUE) else "").ifBlank { displayNote(context, ev).orEmpty() }
             GameState.OFF -> ""
         }
@@ -1333,7 +1334,7 @@ internal fun Modifier.steadyRowKeys(
         if (target >= count) return@onPreviewKeyEvent true
         if (target < 0) return@onPreviewKeyEvent e.nativeKeyEvent.repeatCount > 0
         if (state.layoutInfo.visibleItemsInfo.any { it.index == target }) {
-            runCatching { requesterAt(target).requestFocus() }.isSuccess
+            requesterAt(target).tryRequestFocus()
         } else {
             scope.launch {
                 state.scrollToItem(target)

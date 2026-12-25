@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.record
 
+import com.nuvio.tv.livetv.mui.muiStep
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.Settings
@@ -137,13 +138,18 @@ class RecordingsViewModel @Inject constructor(
     private val matchFixes: com.nuvio.tv.livetv.data.TitleMatchFixes,
     private val tmdbApi: com.nuvio.tv.data.remote.api.TmdbApi
 ) : ViewModel() {
-    val recordings = recorder.recordings
+    val recordings = recorder.openRecordings
     internal val optimization = recorder.optimization
+    /** How many recordings the parental lock is holding back. */
+    val lockedCount: kotlinx.coroutines.flow.StateFlow<Int> =
+        kotlinx.coroutines.flow.combine(recorder.recordings, recorder.openRecordings) { all, open -> (all.size - open.size).coerceAtLeast(0) }
+            .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), 0)
     /** How far a move between drives has got (null when nothing is moving). */
     val move = recorder.move
 
     // Other TVs' recordings on the network folder show up as soon as the page opens.
-    init { recorder.refreshLibrary() }
+    // The channel list is needed to tell which recordings are of a locked group.
+    init { recorder.refreshLibrary(); liveRepository.ensureLoaded(updateCheckDelayMs = 20_000) }
 
     /**
      * The drives and folders recordings can be on, looked up in the background: a sleeping hard
@@ -268,7 +274,7 @@ class RecordingsViewModel @Inject constructor(
 
     private suspend fun posterOf(ask: TitleAsk): String? {
         if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSportsRecording(ask.channelName, ask.title)) return null
-        pickedHit(ask.title, ask.channelName, ask.series)?.meta?.let { m -> (m.rawPosterUrl ?: m.poster)?.let { return it } }
+        pickedHit(ask.title, ask.channelName, ask.series)?.let { hit -> posterResolver.posterOf(hit)?.let { return it } }
         return posterResolver.posterFor(
             ask.title, hintFor(ask.series),
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.Clues(description = ask.description), urgent = false
@@ -635,6 +641,8 @@ fun RecordingsScreen(
     viewModel: RecordingsViewModel = hiltViewModel()
 ) {
     val recordings by viewModel.recordings.collectAsStateWithLifecycle()
+    val lockedCount by viewModel.lockedCount.collectAsStateWithLifecycle()
+    var askPin by remember { mutableStateOf(false) }
     val schedules by viewModel.schedules.collectAsStateWithLifecycle()
     val seriesRules by viewModel.series.collectAsStateWithLifecycle()
     val keywordRuleIds = remember(seriesRules) { seriesRules.filter { it.matchKeyword }.map { it.id }.toSet() }
@@ -758,7 +766,6 @@ fun RecordingsScreen(
     }
     val tabReqs = remember { List(3) { FocusRequester() } }
     // Watch on the Recording now strip (Up from the list lands there).
-    val nowWatchReq = remember { FocusRequester() }
     // Posters for the shows set to record (the recordings' own are looked up above).
     val titlePosters by viewModel.titlePosters.collectAsStateWithLifecycle()
     LaunchedEffect(schedules, seriesRules, repeatRules) {
@@ -807,7 +814,10 @@ fun RecordingsScreen(
                 }
                 .then(if (modern) Modifier.muiPageFrame() else Modifier.padding(start = 56.dp, end = 48.dp, top = 32.dp))
         ) {
-            if (modern) com.nuvio.tv.livetv.record.MuiRecordingsHeader(
+            // Up and Down take the page's rows one at a time: the top bar, Locked, each Recording now strip, the list
+            // (the strip's Watch / Stop are at the far right, so the highlight used to jump over them).
+            val steps = com.nuvio.tv.livetv.mui.rememberMuiSteps()
+            if (modern) Box(Modifier.muiStep(steps, 0)) { com.nuvio.tv.livetv.record.MuiRecordingsHeader(
                 tab = tab,
                 doneCount = done.size,
                 scheduledCount = schedules.size,
@@ -818,7 +828,7 @@ fun RecordingsScreen(
                 onTab = { pickedTab = it },
                 onSettings = onOpenSettings,
                 onNew = { pickingChannel = true },
-            ) else Row(verticalAlignment = Alignment.Bottom) {
+            ) } else Row(verticalAlignment = Alignment.Bottom) {
                 // Recordings settings; Up or Left from the page reaches it, the page keeps the first highlight.
                 RecordingsGearButton(onClick = onOpenSettings)
                 Spacer(Modifier.width(14.dp))
@@ -841,6 +851,19 @@ fun RecordingsScreen(
                 )
             }
             Spacer(Modifier.height(if (modern) 18.dp else 20.dp))
+            if (lockedCount > 0 && com.nuvio.tv.livetv.parental.ParentalControls.enabled(liveSettings)) {
+                Box(Modifier.muiStep(steps, 1)) {
+                    PillButton(
+                        androidx.compose.ui.res.stringResource(R.string.iptv_guide_locked) + " ($lockedCount) · " +
+                            androidx.compose.ui.res.stringResource(R.string.profile_pin_unlock_action),
+                        primary = false,
+                        onFocus = {},
+                        onClick = { askPin = true },
+                        onMenu = { askPin = true }
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+            }
             if (recordings.isEmpty() && schedules.isEmpty() && seriesRules.isEmpty() && repeatRules.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -858,17 +881,14 @@ fun RecordingsScreen(
             // ---- Recording now: a thin strip each, above the tabs.
             if (now.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    now.take(2).forEach { rec ->
-                        if (modern) MuiRecordingNow(
+                    now.take(2).forEachIndexed { i, rec ->
+                        if (modern) Box(Modifier.muiStep(steps, 2 + i)) { MuiRecordingNow(
                             rec = rec,
                             nowMs = nowMs,
                             onWatch = { playNow(rec) },
                             onStop = { viewModel.stop(rec) },
                             onMenu = { menuFor = rec },
-                            // The last strip takes Up from the list; Up from a strip goes to the tab you're on.
-                            watchRequester = if (rec === now.take(2).last()) nowWatchReq else null,
-                            upTo = if (rec === now.first()) tabReqs[tab] else null,
-                        ) else RecordingNowCard(
+                        ) } else RecordingNowCard(
                             rec = rec,
                             nowMs = nowMs,
                             onWatch = { playNow(rec) },
@@ -897,12 +917,7 @@ fun RecordingsScreen(
             }
             if (!modern) Spacer(Modifier.height(18.dp))
 
-            // Up out of the list: the Recording now strip right above it (the tabs and buttons are further up and
-            // nearer the list's left edge, so the highlight used to jump over the strip's Watch / Stop at the right).
-            val leaveUp = if (modern && now.isNotEmpty()) Modifier.focusProperties {
-                exit = { d -> if (d == androidx.compose.ui.focus.FocusDirection.Up) nowWatchReq else FocusRequester.Default }
-            }.focusGroup() else Modifier
-            Box(Modifier.fillMaxWidth().weight(1f).then(leaveUp)) {
+            Box(Modifier.fillMaxWidth().weight(1f).then(if (modern) Modifier.muiStep(steps, 4, free = true) else Modifier)) {
                 when (tab) {
                     TAB_RECORDED -> {
                         if (done.isEmpty()) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_recorded))
@@ -1442,6 +1457,19 @@ fun RecordingsScreen(
                 recContext.getString(R.string.iptv_rec_delete_all) to { confirmDeleteShow = null; show.episodes.forEach { viewModel.delete(it) } }
             ),
             onDismiss = { confirmDeleteShow = null }
+        )
+    }
+    if (askPin) {
+        var wrongPins by remember { mutableStateOf(0) }
+        val pageName = androidx.compose.ui.res.stringResource(R.string.home_rows_recordings_title)
+        com.nuvio.tv.livetv.mui.MuiPinDialog(
+            title = androidx.compose.ui.res.stringResource(R.string.iptv_guide_pin_locked_title, pageName),
+            confirmLabel = androidx.compose.ui.res.stringResource(R.string.profile_pin_unlock_action),
+            wrongCount = wrongPins,
+            onDone = { pin ->
+                if (com.nuvio.tv.livetv.parental.ParentalControls.unlockRecordings(pin, liveSettings)) askPin = false else wrongPins++
+            },
+            onClose = { askPin = false },
         )
     }
     if (pickingChannel) ManualRecordingChannelPicker(

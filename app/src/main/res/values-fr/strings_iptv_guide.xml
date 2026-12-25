@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Nom de la chaîne</string>
     <string name="iptv_guide_channel_name_or_id">Nom ou identifiant de la chaîne</string>
     <string name="iptv_guide_channel_name_or_number">Nom ou numéro de la chaîne</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Effacer les récemment regardés</string>
     <string name="iptv_guide_copied_channels_one">%1$d chaîne copiée vers %2$s</string>
     <string name="iptv_guide_copied_channels_other">%1$d chaînes copiées vers %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logo depuis le téléphone</string>
     <string name="iptv_guide_logo_libraries">Bibliothèques de logos</string>
     <string name="iptv_guide_logo_phone_prompt">Collez l\'adresse web du logo (un lien d\'image se terminant par .png, .jpg, .svg…), puis touchez Envoyer au téléviseur.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Mettez votre téléphone sur le même Wi-Fi que ce téléviseur.\\n2. Scannez le code avec l\'appareil photo de votre téléphone.\\n3. Collez l\'adresse web du logo et touchez Envoyer au téléviseur.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Mettez votre téléphone sur le même Wi-Fi que ce téléviseur.\n2. Scannez le code avec l\'appareil photo de votre téléphone.\n3. Collez l\'adresse web du logo et touchez Envoyer au téléviseur.</string>
     <string name="iptv_guide_logo_sources">Sources de logos</string>
     <string name="iptv_guide_logo_sources_hint">Où Chercher le logo regarde. Désactivez celles que vous ne voulez pas dans la liste.</string>
     <string name="iptv_guide_looking_in_libraries">Recherche dans les bibliothèques de logos et TMDB…</string>

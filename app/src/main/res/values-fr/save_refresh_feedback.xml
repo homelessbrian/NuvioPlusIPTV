@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profil enregistré sur cet appareil. Échec de la synchronisation avec le cloud. Vérifiez la connexion et enregistrez à nouveau.</string>
+    <string name="profile_update_failed">Impossible d’enregistrer le profil. Réessayez.</string>
+    <string name="iptv_rec_schedule_save_failed">Impossible de sauvegarder la programmation des enregistrements. Vérifiez l’espace de stockage et réessayez.</string>
+    <string name="iptv_rec_schedule_saving">Sauvegarde de la programmation des enregistrements…</string>
+    <string name="trakt_library_refresh_failed">Impossible d’actualiser la bibliothèque Trakt. Réessayez.</string>
+</resources>

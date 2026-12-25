@@ -131,7 +131,7 @@ class CalendarViewModel @Inject constructor(
     fun watchLive(hit: CalendarGuideHit): Boolean {
         val ch = repo.channelOf(hit) ?: return false
         playback.play(ch)
-        viewModelScope.launch { runCatching { livePrefs.recordWatched(ch.key) } }
+        viewModelScope.launch { runCatching { livePrefs.recordWatched(ch.key, addToRecent = com.nuvio.tv.livetv.parental.ParentalControls.listedAsRecent(ch.name, ch.group)) } }
         return true
     }
 
@@ -212,7 +212,7 @@ class CalendarViewModel @Inject constructor(
     fun watchLive(e: CalendarEntry): Boolean {
         val ch = repo.channelFor(e) ?: return false
         playback.play(ch)
-        viewModelScope.launch { runCatching { livePrefs.recordWatched(ch.key) } }
+        viewModelScope.launch { runCatching { livePrefs.recordWatched(ch.key, addToRecent = com.nuvio.tv.livetv.parental.ParentalControls.listedAsRecent(ch.name, ch.group)) } }
         return true
     }
 }

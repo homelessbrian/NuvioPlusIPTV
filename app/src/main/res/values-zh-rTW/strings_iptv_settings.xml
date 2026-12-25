@@ -940,4 +940,24 @@
     <string name="iptv_multiview_make_primary">設為主畫面</string>
     <string name="iptv_settings_detailed_guide_rows">詳細列</string>
     <string name="iptv_settings_detailed_guide_rows_desc">在來源名稱與頻道號碼上方顯示對戰。選取長標題即可捲動顯示。</string>
+    <string name="iptv_settings_enter_the_address">"請先輸入網址。"</string>
+    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_motion">"動態與效能"</string>
+    <string name="iptv_settings_modern_motion_summary">"流暢：焦點縮放與淡入淡出。輕量：僅淡入淡出。關閉：無動畫，對較慢的電視盒最輕量。"</string>
+    <string name="iptv_settings_modern_motion_smooth">"流暢"</string>
+    <string name="iptv_settings_modern_motion_light">"輕量"</string>
+    <string name="iptv_settings_modern_motion_off">"關閉"</string>
+    <string name="iptv_settings_modern_card_gradient">"比賽卡片的隊伍顏色光暈"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"每張比賽卡片會以兩支隊伍的顏色發光。關閉則為平面卡片。"</string>
+    <string name="iptv_settings_modern_full_bar">"全螢幕資訊列"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"淡入淡出：在畫面上淡入淡出。面板：圓角面板。全寬：橫跨整個畫面的列。"</string>
+    <string name="iptv_settings_modern_bar_fade">"淡入淡出"</string>
+    <string name="iptv_settings_modern_bar_panel">"面板"</string>
+    <string name="iptv_settings_modern_bar_full">"全寬"</string>
+    <string name="iptv_settings_modern_flags">"群組上的國旗"</string>
+    <string name="iptv_settings_modern_flags_summary">"在每個標明國家的頻道群組前顯示國旗。"</string>
+    <string name="iptv_settings_modern_interface_summary">"電視節目表與 Sports 中心的扁平炭灰外觀：中性灰階、更圓的卡片、無彩色背景。你的主題色仍會標示所選項目。"</string>
+    <string name="iptv_settings_sports_only">"僅限 Sports 中心"</string>
+    <string name="iptv_settings_sports_only_value">"僅限 Sports 中心：%1$s"</string>
+    <string name="iptv_settings_sports_only_help">"在 Live TV 中隱藏這些頻道。Sports 中心仍可找到並播放。"</string>
 </resources>

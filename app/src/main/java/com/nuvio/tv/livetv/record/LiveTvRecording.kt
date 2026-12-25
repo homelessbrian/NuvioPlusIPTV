@@ -89,7 +89,10 @@ data class LiveTvRecording(
     /** Breaks the last commercial check found (-1: never checked, or checked before this was kept). */
     val commercialBreakCount: Int = -1,
     /** The last commercial check couldn't finish (the detector failed every try). */
-    val commercialScanFailed: Boolean = false
+    val commercialScanFailed: Boolean = false,
+    /** The channel's group when last seen, so the parental lock still applies once the channel is gone. */
+    val groupId: String? = null,
+    val group: String? = null
 ) {
     val isRecording: Boolean get() = status == RecordingStatus.RECORDING
 
@@ -111,6 +114,8 @@ data class LiveTvRecording(
         detectedCommercials?.let { put("detectedCommercials", it) }
         if (commercialBreakCount >= 0) put("commercialBreakCount", commercialBreakCount)
         if (commercialScanFailed) put("commercialScanFailed", true)
+        groupId?.let { put("groupId", it) }
+        group?.let { put("group", it) }
     }
 
     companion object {
@@ -142,7 +147,9 @@ data class LiveTvRecording(
                 detectedCommercials = if (o.isNull("detectedCommercials")) null else
                     o.optString("detectedCommercials").takeIf { it.length <= RecordingCommercials.MAX_EDL_BYTES },
                 commercialBreakCount = o.optInt("commercialBreakCount", -1).coerceAtLeast(-1),
-                commercialScanFailed = o.optBoolean("commercialScanFailed", false)
+                commercialScanFailed = o.optBoolean("commercialScanFailed", false),
+                groupId = if (o.has("groupId")) o.optString("groupId") else null,
+                group = if (o.has("group")) o.optString("group") else null
             )
         }.getOrNull()
     }

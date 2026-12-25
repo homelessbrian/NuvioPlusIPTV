@@ -45,4 +45,5 @@
     <string name="search_no_results_live">কোনো চ্যানেল বা শো পাওয়া যায়নি</string>
     <string name="search_no_results_on_demand">On Demand-এ কিছু পাওয়া যায়নি</string>
     <string name="search_no_results_live_on_demand">কোনো চ্যানেল, শো বা On Demand পাওয়া যায়নি</string>
+    <string name="livetv_guide_filter_unknown_help">ভাষার লেবেল ছাড়া ফিড দেখাতে চ্যানেল ফিল্টারে অজানা ভাষা অন্তর্ভুক্ত করুন চালু করুন।</string>
 </resources>

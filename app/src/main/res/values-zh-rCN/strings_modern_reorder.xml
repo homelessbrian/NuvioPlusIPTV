@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">上 / 下：一起移动</string>
+    <string name="mui_reorder_pick_up_several">OK：拿起以移动</string>
+    <string name="mui_reorder_several_hint">移动一个，或同时移动多个</string>
+</resources>

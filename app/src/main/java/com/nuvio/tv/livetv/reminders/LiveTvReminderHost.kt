@@ -100,7 +100,14 @@ fun LiveTvReminderHost(navController: NavController) {
     fun watch() {
         val channel = entry.liveTvRepository().channels.value.firstOrNull { it.key == r.channelKey }
         finish()
-        if (channel != null) {
+        scope.launch {
+            if (channel == null) return@launch
+            val prefs = entry.liveTvPreferences()
+            // A locked group's channel asks for its PIN in the guide.
+            if (com.nuvio.tv.livetv.ui.channelNeedsPin(channel, prefs.currentSettings(), prefs.userState.first())) {
+                navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
+                return@launch
+            }
             entry.liveTvPlayback().play(channel)
             navController.navigate(Screen.LiveTv.route) {
                 popUpTo(navController.graph.startDestinationId) { saveState = true }

@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">कैच-अप %1$d दिन</string>
     <string name="mui_past_loading">पिछले शो लोड हो रहे हैं…</string>
     <string name="mui_past_hint">OK: शुरू से चलाएँ · OK दबाए रखें: रिकॉर्ड करें या खोजें · ▲ / ▼ दिनों में</string>
+    <string name="mui_disp_time_slots">दिखने वाले समय खंड</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 मिनट</string>
+    <string name="mui_disp_two_line_program_titles">दो पंक्तियों में शीर्षक</string>
+    <string name="mui_disp_two_line_program_titles_note">गाइड में कार्यक्रम का समय छिपा होने पर लंबे शीर्षक दो पंक्तियों में दिखाएँ।</string>
+    <string name="msp_sections_hint_ok_plays">OK: लाइव देखें  ·  OK दबाए रखें: चैनल और जानकारी  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">आपके %1$d चैनलों पर  ·  OK दबाए रखें: चैनल और जानकारी</string>
+    <string name="mui_tools_groups">ग्रुप प्रबंधित करें</string>
+    <string name="mui_tools_groups_hint">चुनें कि कौन से ग्रुप दिखें</string>
+    <string name="mui_tools_channels">चैनल प्रबंधित करें</string>
+    <string name="mui_tools_channels_hint">चुनें कि %1$s में कौन से दिखें</string>
+    <string name="mui_disp_artwork">जानकारी पैनल आर्टवर्क</string>
+    <string name="mui_disp_artwork_note">बड़े प्रिव्यू के लिए बंद करें</string>
 </resources>

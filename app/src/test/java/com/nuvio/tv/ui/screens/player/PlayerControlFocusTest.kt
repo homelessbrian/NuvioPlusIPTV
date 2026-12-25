@@ -4,6 +4,25 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlayerControlFocusTest {
+    @Test fun okThatPausedDoesNotAlsoClickPlay() {
+        val pending = PlayerControlFocus()
+        assertFalse(pending.ownsConfirm(23, released = true, repeatCount = 0))
+        pending.beginConfirm(23)
+        // Showing the controls resets focus while OK is still down.
+        pending.reset()
+        assertFalse(pending.ownsConfirm(22, released = true, repeatCount = 0))
+        assertTrue(pending.ownsConfirm(23, released = false, repeatCount = 1))
+        assertTrue(pending.ownsConfirm(23, released = true, repeatCount = 0))
+        assertFalse(pending.ownsConfirm(23, released = true, repeatCount = 0))
+    }
+
+    @Test fun aNewOkPressWorksWhenTheEarlierReleaseWasLost() {
+        val pending = PlayerControlFocus()
+        pending.beginConfirm(23)
+        assertFalse(pending.ownsConfirm(23, released = false, repeatCount = 0))
+        assertFalse(pending.ownsConfirm(23, released = true, repeatCount = 0))
+    }
+
     @Test fun menuBackOwnsOneReleaseAndDoesNotLeakToTheNextPanel() {
         val pending = PlayerControlFocus()
         pending.beginMenuBack(4)

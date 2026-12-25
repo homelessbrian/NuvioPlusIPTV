@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Rekam serial</string>
     <string name="livetv_backups_watching">Sedang Ditonton</string>
     <string name="livetv_backups_now">Sekarang: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Beralih ke salinan ini</string>
     <string name="livetv_backups_this_show">Acara ini</string>
     <string name="livetv_backups_record_new_episodes">Rekam episode baru saja</string>

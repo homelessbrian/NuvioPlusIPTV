@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Shfaq butonin Shkarko</string>
+    <string name="dls_show_button_hint">Në faqen e një filmi. Çaktivizoje që askush të mos nisë një shkarkim pa dashje</string>
+    <string name="still_watching_needs_auto_play">Aktivizoni “%1$s” për ta përdorur këtë.</string>
+</resources>

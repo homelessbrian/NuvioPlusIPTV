@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">后台播放</string>
     <string name="media_music_background_play_hint">返回主屏幕后继续播放音乐。</string>
+    <string name="media_music_while_browsing">浏览时继续播放</string>
+    <string name="media_browse_hint">视频开始播放时音乐会暂停。关闭后，离开音乐页面时也会暂停。</string>
+    <string name="media_music_enabled">音乐</string>
+    <string name="media_music_hint">浏览歌曲、专辑和播放列表，或播放 USB 和个人服务器上的音乐。</string>
+    <string name="media_music_loading">正在打开音乐…</string>
+    <string name="media_personal_library">文件</string>
 </resources>

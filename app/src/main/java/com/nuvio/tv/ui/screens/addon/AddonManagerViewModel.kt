@@ -534,7 +534,7 @@ class AddonManagerViewModel @Inject constructor(
                 LiveRowInfo(
                     id = r.id, key = r.key, kind = r.kind, source = r.source, title = r.title,
                     name = liveNames[r.id] ?: r.title, sort = r.sort, limit = r.limit,
-                    showNext = r.showNext, hidePlaceholders = r.hidePlaceholders, opensGuide = r.opensGuide,
+                    showNext = r.showNext, showNumber = r.showNumber, hidePlaceholders = r.hidePlaceholders, opensGuide = r.opensGuide,
                     playsGame = r.playsGame, startingSoon = r.startingSoon, shape = r.shape,
                     after = r.after, label = r.label, hiddenEmpty = r.id in empty
                 )

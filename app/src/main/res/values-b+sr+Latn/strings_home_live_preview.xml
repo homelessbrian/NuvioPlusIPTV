@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV na Modernom početnom ekranu</string>
+    <string name="home_live_keep">Zadrži Live TV da se pušta na Početnoj</string>
+    <string name="home_live_keep_hint">Zadržite pregled vodiča sa desne strane dok pregledate filmove i emisije.</string>
+    <string name="home_live_rows">Kanali za pregled na Početnoj</string>
+    <string name="home_live_rows_hint">Pritisnite OK na kanalu da ga pogledate u pregledu. Pritisnite OK ponovo za ceo ekran. Nazad vas vraća u vodič.</string>
+    <string name="home_live_mute">Isključi zvuk pregleda na Početnoj</string>
+    <string name="home_live_mute_hint">Vratite zvuk kada se vratite na Live TV.</string>
+    <string name="home_live_timeout">Vremensko ograničenje pregleda na Početnoj</string>
+    <string name="home_live_timeout_hint">Zaustavite strim uživo posle ovog vremena na Početnoj.</string>
+    <string name="home_live_never">Nikad</string>
+    <string name="home_live_error">Kanal nije dostupan. Izaberite kanal ponovo da pokušate opet.</string>
+</resources>

@@ -21,6 +21,7 @@ import com.nuvio.tv.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -115,6 +116,18 @@ class MetaRepositoryImpl @Inject constructor(
         val detail: String
     )
 
+    private data class AddonCacheKey(
+        val title: String,
+        val source: String?,
+        val direct: Boolean = false
+    )
+
+    private data class AddonMetaRequestKey(
+        val cacheKey: String,
+        val sourceAddonKey: String?,
+        val candidatePaths: List<Pair<String, String>>
+    )
+
     /** Wrapper for cached meta with an expiration timestamp. */
     private data class CachedMeta(
         val meta: Meta,
@@ -128,21 +141,50 @@ class MetaRepositoryImpl @Inject constructor(
     // In-memory cache: "addonBaseUrl|type:id" -> CachedMeta with TTL.
     // Respects Cache-Control max-age from addon responses.
     private val metaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
-    // Separate cache for full meta fetched from addons (bypasses catalog-level cache)
-    private val addonMetaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
+    // A lookup with a catalog source may stop before trying that addon. Keep its results separate.
+    private val addonMetaCache = createLruCacheMap<AddonCacheKey, CachedMeta>(MAX_META_CACHE_ENTRIES)
     private val primaryAddonMetaCache = createLruCacheMap<String, CachedMeta>(MAX_PRIMARY_META_CACHE_ENTRIES)
     private val serverMetaCache = createLruCacheMap<String, CachedMeta>(MAX_META_CACHE_ENTRIES)
 
     // In-flight deduplication: prevents concurrent coroutines from firing duplicate requests
     private val inFlightMeta = ConcurrentHashMap<String, Deferred<Meta?>>()
-    private val inFlightAddonMeta = ConcurrentHashMap<String, Deferred<MetaLookupResult>>()
-    private val inFlightPrimaryMeta = ConcurrentHashMap<String, Deferred<Meta?>>()
+    private val inFlightAddonMeta = ConcurrentHashMap<AddonMetaRequestKey, Deferred<MetaLookupResult>>()
+    private val inFlightPrimaryMeta = ConcurrentHashMap<Pair<String, String>, Deferred<Meta?>>()
+
+    // Only registration and cache mutations share this lock. Network calls run outside it.
+    private val cacheLock = Any()
+    @Volatile private var cacheGeneration = 0L
+
+    private inline fun saveIfCurrent(generation: Long, write: () -> Unit) {
+        synchronized(cacheLock) {
+            if (generation == cacheGeneration) write()
+        }
+    }
+
+    private fun <K, V> ConcurrentHashMap<K, Deferred<V>>.sharedLookup(
+        generation: Long,
+        key: K,
+        block: suspend CoroutineScope.() -> V
+    ): Deferred<V> = synchronized(cacheLock) {
+        // A clear may have happened while resolving addons or emitting Loading.
+        // Serve the original caller without registering its work in the new generation.
+        if (generation != cacheGeneration) {
+            return@synchronized repositoryScope.async(start = CoroutineStart.LAZY, block = block)
+        }
+        get(key) ?: repositoryScope.async(start = CoroutineStart.LAZY, block = block).also { request ->
+            // The first await starts the request after registration. Cleanup only removes
+            // this request, even if clearCache has already let a replacement take its key.
+            put(key, request)
+            request.invokeOnCompletion { remove(key, request) }
+        }
+    }
 
     override fun getMeta(
         addonBaseUrl: String,
         type: String,
         id: String
     ): Flow<NetworkResult<Meta>> = flow {
+        val generation = cacheGeneration
         ServerItemRef.parse(id)?.let { ref ->
             emitAll(serverMeta(ref))
             return@flow
@@ -164,12 +206,9 @@ class MetaRepositoryImpl @Inject constructor(
             .distinct()
         probeTypes.forEach { probeType ->
             val probeKey = addonMetaCacheKey(addonBaseUrl, probeType, id)
-            metaCache[probeKey]?.let { cached ->
-                if (!cached.isExpired()) {
-                    emit(NetworkResult.Success(cached.meta))
-                    return@flow
-                }
-                metaCache.remove(probeKey)
+            metaCache[probeKey]?.takeUnless { it.isExpired() }?.let { cached ->
+                emit(NetworkResult.Success(cached.meta))
+                return@flow
             }
         }
 
@@ -203,30 +242,32 @@ class MetaRepositoryImpl @Inject constructor(
         emit(NetworkResult.Loading)
 
         val url = buildMetaUrl(addonBaseUrl, effectiveType, id)
-        val deferred = inFlightMeta.getOrPut(cacheKey) {
-            repositoryScope.async {
-                try {
-                    val response = api.getMeta(url)
-                    if (response.isSuccessful) {
-                        val metaDto = response.body()?.meta ?: return@async null
-                        val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
-                        val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
-                        val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                        metaCache[cacheKey] = cached
-                        addonMetaCache[metaLookupCacheKey(requestedType, id)] = cached
-                        meta
-                    } else {
-                        null
-                    }
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w(TAG, "getMeta failed for $url: ${e.message}")
-                    null
-                } finally {
-                    inFlightMeta.remove(cacheKey)
-                }
+        val deferred = inFlightMeta.sharedLookup(generation, cacheKey) {
+            metaCache[cacheKey]?.takeUnless { it.isExpired() }?.let {
+                return@sharedLookup it.meta
             }
+        try {
+            val response = api.getMeta(url)
+            if (response.isSuccessful) {
+                val metaDto = response.body()?.meta ?: return@sharedLookup null
+                val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
+                val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
+                val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
+                saveIfCurrent(generation) {
+                    metaCache[cacheKey] = cached
+                    val title = metaLookupCacheKey(requestedType, id)
+                    addonMetaCache[AddonCacheKey(title, normalizedAddonKey(addonBaseUrl), direct = true)] = cached
+                }
+                meta
+            } else {
+                null
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "getMeta failed for $url: ${e.message}")
+            null
+        }
         }
 
         val meta = deferred.await()
@@ -242,17 +283,17 @@ class MetaRepositoryImpl @Inject constructor(
         id: String,
         sourceAddonBaseUrl: String?
     ): Flow<NetworkResult<Meta>> = flow {
+        val generation = cacheGeneration
         ServerItemRef.parse(id)?.let { ref ->
             emitAll(serverMeta(ref))
             return@flow
         }
         val cacheKey = metaLookupCacheKey(type, id)
-        addonMetaCache[cacheKey]?.let { cached ->
-            if (!cached.isExpired()) {
-                emit(NetworkResult.Success(cached.meta))
-                return@flow
-            }
-            addonMetaCache.remove(cacheKey)
+        val normalizedSourceUrl = sourceAddonBaseUrl?.let(::normalizedAddonKey)
+        val sourceKey = AddonCacheKey(cacheKey, normalizedSourceUrl)
+        addonMetaCache[sourceKey]?.takeUnless { it.isExpired() }?.let { cached ->
+            emit(NetworkResult.Success(cached.meta))
+            return@flow
         }
 
         val addons = installedAddonsOrEmpty()
@@ -264,29 +305,11 @@ class MetaRepositoryImpl @Inject constructor(
         val prioritizedCandidates = prioritizedMetaCandidates(addons, requestedType, inferredType, id)
 
         val topCandidateAddon = prioritizedCandidates.firstOrNull()?.first
-        if (sourceAddonBaseUrl != null && topCandidateAddon != null &&
-            normalizedAddonKey(topCandidateAddon.baseUrl) == normalizedAddonKey(sourceAddonBaseUrl)
+        if (normalizedSourceUrl != null && topCandidateAddon != null &&
+            normalizedAddonKey(topCandidateAddon.baseUrl) == normalizedSourceUrl
         ) {
             emit(NetworkResult.Error("Source addon sufficient", NetworkResult.SOURCE_SUFFICIENT_CODE))
             return@flow
-        }
-
-        inFlightAddonMeta[cacheKey]?.let { existingDeferred ->
-            when (val lookupResult = existingDeferred.await()) {
-                is MetaLookupResult.Found -> {
-                    emit(NetworkResult.Success(lookupResult.meta))
-                    return@flow
-                }
-                is MetaLookupResult.SourceSufficient -> {
-                    if (sourceAddonBaseUrl != null) {
-                        emit(NetworkResult.Error("Source addon sufficient", NetworkResult.SOURCE_SUFFICIENT_CODE))
-                        return@flow
-                    }
-                }
-                is MetaLookupResult.NotFound -> {
-                    // Fall through — the in-flight request failed, try ourselves
-                }
-            }
         }
 
         emit(NetworkResult.Loading)
@@ -307,8 +330,10 @@ class MetaRepositoryImpl @Inject constructor(
                             val meta = metaDto.toDomain(episodeLabel)
                             val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                             val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                            addonMetaCache[cacheKey] = cached
-                            metaCache[addonMetaCacheKey(addon.baseUrl, requestedType, id)] = cached
+                            saveIfCurrent(generation) {
+                                addonMetaCache[sourceKey] = cached
+                                metaCache[addonMetaCacheKey(addon.baseUrl, requestedType, id)] = cached
+                            }
                             emit(NetworkResult.Success(meta))
                             return@flow
                         } else {
@@ -355,106 +380,114 @@ class MetaRepositoryImpl @Inject constructor(
             return@flow
         }
 
-        val deferred = inFlightAddonMeta.getOrPut(cacheKey) {
-            repositoryScope.async {
+        // The cache folds aliases together, but lookup plans can try different addons or types.
+        val requestKey = AddonMetaRequestKey(
+            cacheKey = cacheKey,
+            sourceAddonKey = normalizedSourceUrl,
+            candidatePaths = prioritizedCandidates.map { (addon, candidateType) ->
+                normalizedAddonKey(addon.baseUrl) to candidateType
+            }
+        )
+        val deferred = inFlightAddonMeta.sharedLookup(generation, requestKey) {
+            addonMetaCache[sourceKey]?.takeUnless { it.isExpired() }?.let {
+                return@sharedLookup MetaLookupResult.Found(it.meta)
+            }
+            // Kept here rather than in the enclosing flow's lists: this
+            // Deferred is shared, so only its creator would see those, and
+            // everyone else would report "no addon found" for addons tried.
+            val loopAddonNames = linkedSetOf<String>()
+            val loopFailures = mutableListOf<MetaAttemptFailure>()
+            var attempted = 0
+            var allMissing = true
+
+            val isSeries = inferredType.equals("series", ignoreCase = true)
+            var metaWithoutEpisodes: CachedMeta? = null
+            val addonsWithoutEpisodes = mutableSetOf<String>()
+
+            for ((addon, candidateType) in prioritizedCandidates) {
+                if (normalizedAddonKey(addon.baseUrl) in addonsWithoutEpisodes) continue
+                // If this candidate is the same addon that provided the catalog
+                // data for this item, the item already carries its meta —
+                // return immediately without making a request and without
+                // trying further addons.
+                if (normalizedSourceUrl != null && metaWithoutEpisodes == null) {
+                    if (normalizedAddonKey(addon.baseUrl) == normalizedSourceUrl) {
+                        Log.d(TAG, "Source addon matched, catalog meta is sufficient addon=${addon.name} type=$candidateType id=$id")
+                        return@sharedLookup MetaLookupResult.SourceSufficient
+                    }
+                }
+
+                val url = buildMetaUrl(addon.baseUrl, candidateType, id)
+                Log.d(TAG, "Trying meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id url=$url")
+                loopAddonNames += addon.displayName
+                attempted++
                 try {
-                    // Kept here rather than in the enclosing flow's lists: this
-                    // Deferred is shared, so only its creator would see those, and
-                    // everyone else would report "no addon found" for addons tried.
-                    val loopAddonNames = linkedSetOf<String>()
-                    val loopFailures = mutableListOf<MetaAttemptFailure>()
-                    var attempted = 0
-                    var allMissing = true
-
-                    // Normalize source addon URL for comparison so we can detect
-                    // when the candidate is the same addon that served the catalog.
-                    val normalizedSourceUrl = sourceAddonBaseUrl?.let(::normalizedAddonKey)
-                    val isSeries = inferredType.equals("series", ignoreCase = true)
-                    var metaWithoutEpisodes: CachedMeta? = null
-                    val addonsWithoutEpisodes = mutableSetOf<String>()
-
-                    for ((addon, candidateType) in prioritizedCandidates) {
-                        if (normalizedAddonKey(addon.baseUrl) in addonsWithoutEpisodes) continue
-                        // If this candidate is the same addon that provided the catalog
-                        // data for this item, the item already carries its meta —
-                        // return immediately without making a request and without
-                        // trying further addons.
-                        if (normalizedSourceUrl != null && metaWithoutEpisodes == null) {
-                            if (normalizedAddonKey(addon.baseUrl) == normalizedSourceUrl) {
-                                Log.d(TAG, "Source addon matched, catalog meta is sufficient addon=${addon.name} type=$candidateType id=$id")
-                                return@async MetaLookupResult.SourceSufficient
+                    val response = api.getMeta(url)
+                    if (response.isSuccessful) {
+                        val metaDto = response.body()?.meta
+                        if (metaDto != null) {
+                            val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
+                            val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
+                            val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
+                            saveIfCurrent(generation) {
+                                metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
                             }
-                        }
-
-                        val url = buildMetaUrl(addon.baseUrl, candidateType, id)
-                        Log.d(TAG, "Trying meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id url=$url")
-                        loopAddonNames += addon.displayName
-                        attempted++
-                        try {
-                            val response = api.getMeta(url)
-                            if (response.isSuccessful) {
-                                val metaDto = response.body()?.meta
-                                if (metaDto != null) {
-                                    val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
-                                    val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
-                                    val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                                    metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
-                                    if (isSeries && !meta.hasNumberedEpisodes()) {
-                                        Log.d(TAG, "Meta has no episodes, trying next addon addonId=${addon.id} type=$candidateType id=$id")
-                                        if (metaWithoutEpisodes == null) metaWithoutEpisodes = cached
-                                        addonsWithoutEpisodes += normalizedAddonKey(addon.baseUrl)
-                                        continue
-                                    }
-                                    val resolved = metaWithoutEpisodes?.let { preferred ->
-                                        CachedMeta(
-                                            preferred.meta.withEpisodesFrom(meta),
-                                            minOf(preferred.expiresAtMs, cached.expiresAtMs)
-                                        )
-                                    } ?: cached
-                                    addonMetaCache[cacheKey] = resolved
-                                    Log.d(TAG, "Meta fetch success addonId=${addon.id} type=$candidateType id=$id ttl=${ttlMs}ms")
-                                    return@async MetaLookupResult.Found(resolved.meta)
-                                }
-                                Log.d(TAG, "Meta response was null addonId=${addon.id} type=$candidateType id=$id")
-                                loopFailures += buildMissingMetaFailure(addon)
-                            } else {
-                                loopFailures += MetaAttemptFailure(
-                                    addonName = addon.displayName,
-                                    kind = if (response.code() == 404) MetaFailureKind.MISSING else MetaFailureKind.REQUEST_FAILED,
-                                    detail = response.message() ?: "HTTP ${response.code()}"
+                            if (isSeries && !meta.hasNumberedEpisodes()) {
+                                Log.d(TAG, "Meta has no episodes, trying next addon addonId=${addon.id} type=$candidateType id=$id")
+                                if (metaWithoutEpisodes == null) metaWithoutEpisodes = cached
+                                addonsWithoutEpisodes += normalizedAddonKey(addon.baseUrl)
+                                continue
+                            }
+                            val resolved = metaWithoutEpisodes?.let { preferred ->
+                                CachedMeta(
+                                    preferred.meta.withEpisodesFrom(meta),
+                                    minOf(preferred.expiresAtMs, cached.expiresAtMs)
                                 )
-                                if (response.code() != 404) allMissing = false
+                            } ?: cached
+                            saveIfCurrent(generation) {
+                                addonMetaCache[sourceKey] = resolved
                             }
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.d(TAG, "Meta fetch failed addonId=${addon.id} type=$candidateType id=$id: ${e.message}")
-                            loopFailures += MetaAttemptFailure(
-                                addonName = addon.displayName,
-                                kind = MetaFailureKind.REQUEST_FAILED,
-                                detail = e.message ?: context.getString(R.string.network_error_unknown)
-                            )
-                            allMissing = false
-                            /* try next */
+                            Log.d(TAG, "Meta fetch success addonId=${addon.id} type=$candidateType id=$id ttl=${ttlMs}ms")
+                            return@sharedLookup MetaLookupResult.Found(resolved.meta)
                         }
+                        Log.d(TAG, "Meta response was null addonId=${addon.id} type=$candidateType id=$id")
+                        loopFailures += buildMissingMetaFailure(addon)
+                    } else {
+                        loopFailures += MetaAttemptFailure(
+                            addonName = addon.displayName,
+                            kind = if (response.code() == 404) MetaFailureKind.MISSING else MetaFailureKind.REQUEST_FAILED,
+                            detail = response.message() ?: "HTTP ${response.code()}"
+                        )
+                        if (response.code() != 404) allMissing = false
                     }
-                    metaWithoutEpisodes?.let { cached ->
-                        addonMetaCache[cacheKey] = cached
-                        return@async MetaLookupResult.Found(cached.meta)
-                    }
-                    // Comparing against the candidate list makes "every candidate was attempted"
-                    // explicit rather than implied by the loop never breaking early.
-                    MetaLookupResult.NotFound(
-                        attemptedAddonNames = loopAddonNames.toList(),
-                        failures = loopFailures,
-                        allAttemptsMissing = attempted > 0 &&
-                            attempted == prioritizedCandidates.size &&
-                            allMissing
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.d(TAG, "Meta fetch failed addonId=${addon.id} type=$candidateType id=$id: ${e.message}")
+                    loopFailures += MetaAttemptFailure(
+                        addonName = addon.displayName,
+                        kind = MetaFailureKind.REQUEST_FAILED,
+                        detail = e.message ?: context.getString(R.string.network_error_unknown)
                     )
-                } finally {
-                    inFlightAddonMeta.remove(cacheKey)
+                    allMissing = false
+                    /* try next */
                 }
             }
+            metaWithoutEpisodes?.let { cached ->
+                saveIfCurrent(generation) {
+                    addonMetaCache[sourceKey] = cached
+                }
+                return@sharedLookup MetaLookupResult.Found(cached.meta)
+            }
+            // Comparing against the candidate list makes "every candidate was attempted"
+            // explicit rather than implied by the loop never breaking early.
+            MetaLookupResult.NotFound(
+                attemptedAddonNames = loopAddonNames.toList(),
+                failures = loopFailures,
+                allAttemptsMissing = attempted > 0 &&
+                    attempted == prioritizedCandidates.size &&
+                    allMissing
+            )
         }
 
         when (val lookupResult = deferred.await()) {
@@ -490,21 +523,11 @@ class MetaRepositoryImpl @Inject constructor(
         type: String,
         id: String
     ): Flow<NetworkResult<Meta>> = flow {
+        val generation = cacheGeneration
         ServerItemRef.parse(id)?.let { ref ->
             emitAll(serverMeta(ref))
             return@flow
         }
-        val cacheKey = metaLookupCacheKey(type, id)
-        primaryAddonMetaCache[cacheKey]?.let { cached ->
-            if (!cached.isExpired()) {
-                emit(NetworkResult.Success(cached.meta))
-                return@flow
-            }
-            primaryAddonMetaCache.remove(cacheKey)
-        }
-
-        emit(NetworkResult.Loading)
-
         val addons = installedAddonsOrEmpty()
         val requestedType = type.trim()
         val inferredType = inferCanonicalType(requestedType, id)
@@ -515,41 +538,48 @@ class MetaRepositoryImpl @Inject constructor(
         )
 
         if (candidate == null) {
+            emit(NetworkResult.Loading)
             emit(NetworkResult.Error(context.getString(R.string.error_meta_no_supported_addon, requestedType)))
             return@flow
         }
 
         val (addon, candidateType) = candidate
         val url = buildMetaUrl(addon.baseUrl, candidateType, id)
+        primaryAddonMetaCache[url]?.takeUnless { it.isExpired() }?.let {
+            emit(NetworkResult.Success(it.meta))
+            return@flow
+        }
+        emit(NetworkResult.Loading)
         Log.d(
             TAG,
             "Trying primary meta addonId=${addon.id} addonName=${addon.name} type=$candidateType id=$id url=$url"
         )
 
-        val deferred = inFlightPrimaryMeta.getOrPut(cacheKey) {
-            repositoryScope.async {
-                try {
-                    val response = api.getMeta(url)
-                    if (response.isSuccessful) {
-                        val metaDto = response.body()?.meta ?: return@async null
-                        val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
-                        val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
-                        val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                        primaryAddonMetaCache[cacheKey] = cached
-                        metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
-                        meta
-                    } else {
-                        null
-                    }
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w(TAG, "Primary meta fetch failed for $url: ${e.message}")
-                    null
-                } finally {
-                    inFlightPrimaryMeta.remove(cacheKey)
-                }
+        val deferred = inFlightPrimaryMeta.sharedLookup(generation, metaLookupCacheKey(type, id) to url) {
+            primaryAddonMetaCache[url]?.takeUnless { it.isExpired() }?.let {
+                return@sharedLookup it.meta
             }
+        try {
+            val response = api.getMeta(url)
+            if (response.isSuccessful) {
+                val metaDto = response.body()?.meta ?: return@sharedLookup null
+                val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
+                val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
+                val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
+                saveIfCurrent(generation) {
+                    primaryAddonMetaCache[url] = cached
+                    metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
+                }
+                meta
+            } else {
+                null
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Primary meta fetch failed for $url: ${e.message}")
+            null
+        }
         }
 
         val meta = deferred.await()
@@ -848,7 +878,8 @@ class MetaRepositoryImpl @Inject constructor(
         return maxOf(ttlMs, MIN_META_TTL_MS)
     }
 
-    override fun clearCache() {
+    override fun clearCache() = synchronized(cacheLock) {
+        cacheGeneration++
         metaCache.clear()
         addonMetaCache.clear()
         primaryAddonMetaCache.clear()
@@ -859,6 +890,7 @@ class MetaRepositoryImpl @Inject constructor(
     }
 
     private fun serverMeta(ref: ServerItemRef): Flow<NetworkResult<Meta>> = flow {
+        val generation = cacheGeneration
         val key = ref.encode()
         serverMetaCache[key]?.takeIf { !it.isExpired() }?.let { cached ->
             emit(NetworkResult.Success(cached.meta))
@@ -873,14 +905,22 @@ class MetaRepositoryImpl @Inject constructor(
             emit(NetworkResult.Error(context.getString(error.serverFailure().messageRes())))
             return@flow
         }
-        serverMetaCache[key] = CachedMeta(meta, System.currentTimeMillis() + SERVER_META_TTL_MS)
+        saveIfCurrent(generation) {
+            serverMetaCache[key] = CachedMeta(meta, System.currentTimeMillis() + SERVER_META_TTL_MS)
+        }
         emit(NetworkResult.Success(meta))
     }
 
     override fun getCachedMeta(type: String, id: String): Meta? {
         if (ServerItemRef.isServerId(id)) return serverMetaCache[id]?.takeIf { !it.isExpired() }?.meta
         val cacheKey = metaLookupCacheKey(type, id)
-        return addonMetaCache[cacheKey]?.takeIf { !it.isExpired() }?.meta
+        // Source-agnostic previews can still use the most recently accessed result
+        // from any route. Never feed this fallback into a source-specific lookup.
+        return synchronized(addonMetaCache) {
+            addonMetaCache.entries.lastOrNull { (key, value) ->
+                key.title == cacheKey && !value.isExpired()
+            }?.value?.meta
+        }
     }
 }
 

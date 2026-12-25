@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV na sodobnem začetnem zaslonu</string>
+    <string name="home_live_keep">Ohrani predvajanje Live TV na Domov</string>
+    <string name="home_live_keep_hint">Predogled vodnika ohrani na desni, medtem ko brskate po filmih in serijah.</string>
+    <string name="home_live_rows">Predogled kanalov na Domov</string>
+    <string name="home_live_rows_hint">Pritisnite OK na kanalu za predogled. Znova pritisnite OK za cel zaslon. Nazaj vrne v vodnik.</string>
+    <string name="home_live_mute">Utišaj predogled na Domov</string>
+    <string name="home_live_mute_hint">Ob vrnitvi v Live TV obnovi zvok.</string>
+    <string name="home_live_timeout">Časovna omejitev predogleda na Domov</string>
+    <string name="home_live_timeout_hint">Ustavi tok v živo po tem času na Domov.</string>
+    <string name="home_live_never">Nikoli</string>
+    <string name="home_live_error">Kanal ni na voljo. Znova izberite kanal za ponovni poskus.</string>
+</resources>

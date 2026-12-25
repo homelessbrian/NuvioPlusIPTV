@@ -6,6 +6,9 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.R
+import androidx.annotation.StringRes
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
@@ -27,7 +30,9 @@ data class ResolvedMusicStream(
     /** The addon that served this stream, when it came from one; null for YouTube. */
     val sourceName: String? = null,
     val lookedUpAt: Long = SystemClock.elapsedRealtime(),
-    val refreshable: Boolean = false
+    val refreshable: Boolean = false,
+    /** InnerTube playback client that produced this stream (used to switch away on 403). */
+    val clientName: String? = null,
 ) {
     /** YouTube's stream links stop working after a few hours. */
     val isFresh: Boolean get() = SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
@@ -101,23 +106,38 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
     internal fun refreshPlayback(stream: ResolvedMusicStream): ResolvedMusicStream? {
         if (!stream.refreshable || !library.job.isActive) return null
         cache.remove(stream.videoId, stream)
-        return resolveYouTube(stream.videoId, refresh = true).takeIf { it.refreshable }
+        return resolveYouTube(stream.videoId, refresh = true, avoidClient = stream.clientName).takeIf { it.refreshable }
     }
 
-    private fun resolveYouTube(videoId: String, refresh: Boolean): ResolvedMusicStream {
+    private fun resolveYouTube(videoId: String, refresh: Boolean, avoidClient: String? = null): ResolvedMusicStream {
         val context = appContext ?: error("MusicStreamResolver.init() has not been called")
         // Music has its own YouTube sign-in. Make the engine hold Music's profiles before asking
         // for the stream; otherwise it resolves with whichever profile NuTube used last.
         val manager = YouTubeAccountScopes.engine(context, library.account)
 
         if (refresh) PlaybackFormats.forgetLastFormat()
-        runCatching { manager.resetPlaybackClient() }
+        if (avoidClient != null) runCatching { manager.switchNextClientNow() }
+        else runCatching { manager.resetPlaybackClient() }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
+        var fallbackSameClient: MediaItemFormatInfo? = null
         var attempts = 0
-        while (!playable(info) && attempts++ < MAX_CLIENT_SWITCHES) {
-            Log.i(TAG, "client ${info.clientInfo?.clientName} gave no playable formats for $videoId; switching")
+        while (attempts < com.nuvio.tv.youtube.maxClientSwitches(avoidClient)) {
+            val ok = playable(info)
+            val avoided = ok && avoidClient != null && info.clientInfo?.clientName == avoidClient
+            if (avoided && fallbackSameClient == null) fallbackSameClient = info
+            if (ok && !avoided) break
+            attempts++
+            Log.i(TAG, "client ${info.clientInfo?.clientName} unusable for $videoId (avoid=$avoidClient); switching")
             runCatching { manager.switchNextClientNow() }
             info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
+        }
+        if ((!playable(info) || (avoidClient != null && info.clientInfo?.clientName == avoidClient)) && fallbackSameClient != null) {
+            info = fallbackSameClient
+        }
+        if (avoidClient != null) {
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "Music: switched client from $avoidClient to ${info.clientInfo?.clientName ?: "unknown"}"
+            )
         }
         if (info.isUnplayable) {
             error(friendlyReason(info.playabilityReason))
@@ -129,7 +149,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             ?: hlsUrl
             ?: info.dashManifestUrl
             ?: info.urlFormats?.firstOrNull()?.url
-            ?: error("The music service didn't return an audio stream for this track.")
+            ?: error(text(R.string.music_track_no_stream))
         val mimeType = when {
             localDashUrl != null || url == info.dashManifestUrl -> "application/dash+xml"
             hlsUrl != null || url.contains(".m3u8", ignoreCase = true) -> "application/x-mpegURL"
@@ -151,7 +171,11 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         // The temporary media cache keys generated MPDs by URI, even when their signed
         // segment URLs have changed. The in-memory server reads only the path.
         val address = if (refresh && localDashUrl != null) "$url?refresh=${SystemClock.elapsedRealtime()}" else url
-        val resolved = ResolvedMusicStream(videoId, address, headers, mimeType, refreshable = !info.isLive)
+        val resolved = ResolvedMusicStream(
+            videoId, address, headers, mimeType,
+            refreshable = !info.isLive,
+            clientName = info.clientInfo?.clientName,
+        )
         if (cache.size >= 64) cache.clear()
         cache[videoId] = resolved
         return resolved
@@ -172,7 +196,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
                 mime == "audio/ogg" -> "ogg"
                 mime == "audio/wav" -> "wav"
                 else -> null
-            } ?: error("This song can't be downloaded.")
+            } ?: error(text(R.string.music_download_cannot))
             return com.nuvio.tv.livetv.ondemand.CatalogDownloadSource.Song(
                 videoId, com.nuvio.tv.livetv.ondemand.VideoStreamPart(stream.url), ext,
             )
@@ -187,7 +211,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         }
         if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
-        if (info.isLive) error("Live streams can't be downloaded.")
+        if (info.isLive) error(text(R.string.music_download_live))
         fun com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.link(): String? =
             url?.takeIf { it.startsWith("https://") && formatType == com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.FORMAT_TYPE_DASH }
         fun com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.kbps(): Int = (bitrate?.toLongOrNull() ?: 0L).div(1000L).toInt()
@@ -199,7 +223,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         fun best(list: List<com.liskovsoft.mediaserviceinterfaces.data.MediaFormat>) =
             list.filter { maxKbps <= 0 || it.kbps() <= maxKbps }.maxByOrNull { it.kbps() } ?: list.minByOrNull { it.kbps() }
         val aac = own.filter { "mp4a" in it.mimeType.orEmpty().lowercase() }
-        val pick = best(aac) ?: best(own) ?: error("This song can't be downloaded.")
+        val pick = best(aac) ?: best(own) ?: error(text(R.string.music_download_cannot))
         val ext = if (pick.mimeType.orEmpty().lowercase().startsWith("audio/mp4")) "m4a" else "webm"
         return com.nuvio.tv.livetv.ondemand.CatalogDownloadSource.Song(
             videoId = videoId,
@@ -253,19 +277,22 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         return runCatching { YouTubeMpdServer.publish(videoId, mpd, info.visitorCookie) }.getOrNull()
     }
 
+    private fun text(@StringRes id: Int): String =
+        checkNotNull(appContext) { "MusicStreamResolver.init() has not been called" }.withAppLocale().getString(id)
+
     private fun friendlyReason(reason: String?): String {
         val r = reason.orEmpty().lowercase()
         return when {
             "age" in r || "confirm your age" in r || "inappropriate" in r ->
-                "This track is age-restricted and can't be played here."
+                text(R.string.music_track_age_restricted)
             "country" in r || "region" in r || "location" in r ->
-                "This track isn't available in your country."
-            "private" in r -> "This track is private."
-            "copyright" in r -> "This track was removed over a copyright claim."
+                text(R.string.music_track_not_in_country)
+            "private" in r -> text(R.string.music_track_private)
+            "copyright" in r -> text(R.string.music_track_copyright)
             "removed" in r || "terminated" in r || "no longer available" in r || "unavailable" in r ->
-                "This track has been removed or isn't available."
-            "sign in" in r -> "Sign in to play this track."
-            reason.isNullOrBlank() -> "This track can't be played."
+                text(R.string.music_track_removed)
+            "sign in" in r -> text(R.string.music_track_sign_in)
+            reason.isNullOrBlank() -> text(R.string.music_track_cannot_play)
             else -> reason
         }
     }

@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d dni</string>
     <string name="mui_past_loading">Nalaganje preteklih oddaj…</string>
     <string name="mui_past_hint">OK: predvajaj od začetka · Držite OK: posnemi ali najdi · ▲ / ▼ po dnevih</string>
+    <string name="mui_disp_time_slots">Vidni časovni intervali</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Naslovi v dveh vrsticah</string>
+    <string name="mui_disp_two_line_program_titles_note">Prelomi dolge naslove, ko so časi oddaj v sporedu skriti.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Glej v živo  ·  Pridrži OK: Kanali in informacije  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Na %1$d vaših kanalih  ·  Pridrži OK: Kanali in informacije</string>
+    <string name="mui_tools_groups">Upravljaj skupine</string>
+    <string name="mui_tools_groups_hint">Izberi, katere skupine se prikažejo</string>
+    <string name="mui_tools_channels">Upravljaj kanale</string>
+    <string name="mui_tools_channels_hint">Izberi, kateri se prikažejo v skupini %1$s</string>
+    <string name="mui_disp_artwork">Slika informacijske plošče</string>
+    <string name="mui_disp_artwork_note">Izklopite za večji predogled</string>
 </resources>

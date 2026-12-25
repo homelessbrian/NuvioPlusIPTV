@@ -66,7 +66,7 @@
     <string name="sharing_cat_channels">Live TV e canali</string>
     <string name="sharing_cat_guide">Guida e catch-up</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_on_demand">"On Demand"</string>
     <string name="sharing_cat_home">Home, menu e Calendario</string>
     <string name="sharing_cat_playback">Riproduzione</string>
     <string name="sharing_cat_appearance">Aspetto e accessibilità</string>
@@ -89,7 +89,7 @@
     <string name="sharing_sec_home_discovery">Home e scoperta</string>
     <string name="sharing_sec_home_menu_calendar">Home, menu e Calendario</string>
     <string name="sharing_sec_image_memory_rendering">Memoria immagini e rendering</string>
-    <string name="sharing_sec_live_tv">\"Live TV\"</string>
+    <string name="sharing_sec_live_tv">"Live TV"</string>
     <string name="sharing_sec_live_tv_playback">Riproduzione Live TV</string>
     <string name="sharing_sec_memory">Memoria</string>
     <string name="sharing_sec_multiview">Multiview</string>
@@ -353,7 +353,7 @@
     <string name="sharing_f_live_home_row_limit">Lunghezza riga Live TV</string>
     <string name="sharing_f_live_home_row_opens_guide">Riga Live TV apre la guida</string>
     <string name="sharing_f_live_home_row_playlist_names">Nomi playlist su riga Live TV</string>
-    <string name="sharing_f_live_home_row_show_next">\"Mostra cosa viene dopo\"</string>
+    <string name="sharing_f_live_home_row_show_next">"Mostra cosa viene dopo"</string>
     <string name="sharing_f_live_home_row_sort">Ordine riga Live TV</string>
     <string name="sharing_f_live_home_row_source">Fonte riga Live TV</string>
     <string name="sharing_f_live_home_row_title">@string/iptv_settings_home_row_title</string>
@@ -445,7 +445,7 @@
     <string name="sharing_f_profile_player_settings_audio_amplification_db">Aumento volume (dB)</string>
     <string name="sharing_f_profile_player_settings_audio_output_channels">Canali uscita audio</string>
     <string name="sharing_f_profile_player_settings_back_buffer_duration_ms">Buffer riavvolgimento (ms)</string>
-    <string name="sharing_f_profile_player_settings_buffer_budget_managed">\"Lascia che l’app regoli il buffer\"</string>
+    <string name="sharing_f_profile_player_settings_buffer_budget_managed">"Lascia che l’app regoli il buffer"</string>
     <string name="sharing_f_profile_player_settings_buffer_engine_enabled">Motore buffer</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_ms">Buffer prima della riproduzione (ms)</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_after_rebuffer_ms">Buffer dopo un blocco (ms)</string>
@@ -480,7 +480,7 @@
     <string name="sharing_f_profile_player_settings_stream_low_quality_groups">Gruppi stream bassa qualità</string>
     <string name="sharing_f_profile_player_settings_stream_quality_rules">Regole qualità stream</string>
     <string name="sharing_f_profile_player_settings_stream_reuse_last_link_cache_hours">Riutilizza ultimo link per (ore)</string>
-    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">\"Rimuovi dati HDR10+\"</string>
+    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"Rimuovi dati HDR10+"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Memoria buffer target</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">Riempimento superficie tunnel</string>
     <string name="sharing_f_profile_player_settings_tunneling_enabled">Tunneling</string>
@@ -717,4 +717,6 @@
     <string name="sharing_f_live_search_start_guide">Scheda di ricerca dalla guida</string>
     <string name="sharing_f_live_search_start_ondemand">Scheda di ricerca da On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Tutto include film e serie</string>
+    <string name="sharing_f_live_sports_plaingamerows">Righe partite semplici</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Salta tra le schede</string>
 </resources>

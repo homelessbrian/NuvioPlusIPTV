@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Nessun canale o programma trovato</string>
     <string name="search_no_results_on_demand">Niente trovato in On Demand</string>
     <string name="search_no_results_live_on_demand">Nessun canale, programma o On Demand trovato</string>
+    <string name="livetv_guide_filter_unknown_help">Attiva Includi lingue sconosciute nei Filtri canali per mostrare i feed senza etichetta lingua.</string>
 </resources>

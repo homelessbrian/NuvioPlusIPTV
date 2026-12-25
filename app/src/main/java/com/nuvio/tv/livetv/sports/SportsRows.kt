@@ -44,11 +44,21 @@ internal class SportsRow(
     }
 }
 
-/** [heroes]: the big card's games (on now first, then the next ones); left and right go through them. */
+/** [heroes]: the games on now or starting today (on now first). They're in the Live & Upcoming row too; see [splitToday]. */
 internal class MyTeamsPage(val heroes: List<SportsEvent>, val rows: List<SportsRow>) {
     // Built with the page off the main thread. Moving focus only needs one lookup.
     val byId = buildMap<String, SportsEvent> {
         for (row in rows) for (event in row.events) putIfAbsent(event.id, event)
+    }
+
+    /** For a page that shows [heroes] in a row of their own: the Live & Upcoming row becomes [upcomingTitle], without them. */
+    fun splitToday(upcomingTitle: String): MyTeamsPage {
+        val today = heroes.mapTo(HashSet()) { it.id }
+        return MyTeamsPage(heroes, rows.mapNotNull { row ->
+            if (row.kind != SportsRow.Kind.UPCOMING) row
+            else row.events.filter { it.id !in today }.takeIf { it.isNotEmpty() }
+                ?.let { SportsRow(row.key, upcomingTitle, row.kind, events = it) }
+        })
     }
 }
 
@@ -61,6 +71,20 @@ internal object SportsRows {
     private const val LEAGUE_RESULTS = 16
     /** Results kept in an event league's row (races, fight cards, tournaments): a whole season. */
     private const val SEASON_RESULTS = 80
+
+    /** Games kept in Live & Upcoming besides the ones on now or starting today. */
+    private const val LATER = 24
+
+    /** Midnight at the end of today, on this device's clock. */
+    fun endOfDay(now: Long): Long = java.util.Calendar.getInstance().run {
+        timeInMillis = now
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+        add(java.util.Calendar.DAY_OF_MONTH, 1)
+        timeInMillis
+    }
 
     /** The keys of My Sports' rows (not Live & Upcoming), in your order (see [SportsFollows.order]). */
     fun rowKeys(f: SportsFollows): List<String> {
@@ -100,12 +124,16 @@ internal object SportsRows {
         val rows = ArrayList<SportsRow>()
 
         // ---- Live & Upcoming: everything you follow, on now or in the next week
+        val dayEnd = endOfDay(now)
+        // On now or starting today, at a set time (not a week-long tournament).
+        fun today(ev: SportsEvent) = ev.hasTime && (ev.state == GameState.LIVE || ev.startMs < dayEnd)
+        var later = 0
         val soon = known.filter { ev ->
             // A league on your top bar counts too: its live games belong up here, not only in its own row.
             (isMine(ev) || ev.leagueId in follows.pins) && (ev.state == GameState.LIVE ||
                 (ev.state == GameState.PRE && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY)))
         }.sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }.thenBy { it.startMs })
-            .take(24)
+            .filter { today(it) || later++ < LATER }
         if (soon.isNotEmpty()) rows += SportsRow("up", liveUpcomingTitle, SportsRow.Kind.UPCOMING, events = soon)
 
         // Only the followed rows, for this build. The same team id in unrelated sports stays separate.
@@ -176,8 +204,7 @@ internal object SportsRows {
             rows += timeline("w:$w", "“$w”", SportsRow.Kind.WORD, games, now)
         }
 
-        // The big card: games and events at a set time (not a week-long tournament).
-        val heroes = soon.filter { it.hasTime && (it.state == GameState.LIVE || (it.state == GameState.PRE && it.startMs >= now - HOUR)) }.take(8)
+        val heroes = soon.filter { today(it) }
         // Your order (Arrange My Sports); Live & Upcoming always first.
         val rank = rowKeys(follows).withIndex().associate { (i, k) -> k to i }
         val sorted = rows.filter { it.kind == SportsRow.Kind.UPCOMING } +

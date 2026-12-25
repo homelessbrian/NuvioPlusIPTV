@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Salvar músicas em</string>
+    <string name="music_dl_save_songs_hint">Para onde vão as músicas baixadas. Sem uma pasta própria, elas ficam com seus outros downloads.</string>
+    <string name="music_dl_downloaded">Baixadas</string>
+    <string name="music_dl_downloading_pct">Baixando %1$d%%</string>
+    <string name="music_dl_on_this_tv">Nesta TV</string>
+    <string name="music_dl_remove_album">Remove as %1$d músicas baixadas de %2$s.</string>
+    <string name="music_dl_local_subtitle">Músicas que você baixou e músicas nesta TV e em unidades USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d música</item>
+        <item quantity="other">%d músicas</item>
+    </plurals>
+</resources>

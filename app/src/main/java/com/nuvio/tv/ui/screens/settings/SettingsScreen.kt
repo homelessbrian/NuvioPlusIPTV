@@ -206,7 +206,6 @@ private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec
 fun SettingsScreen(
     showBuiltInHeader: Boolean = true,
     onNavigateToLiveTv: () -> Unit = {},
-    onNavigateToSportsTeams: () -> Unit = {},
     onNavigateToAddons: () -> Unit = {},
     onNavigateToPlugins: () -> Unit = {},
     onNavigateToCatalogOrder: () -> Unit = {},
@@ -816,8 +815,7 @@ fun SettingsScreen(
                                 onNavigateToAuthQrSignIn = onNavigateToAuthQrSignIn,
                                 onNavigateToSupportersContributors = onNavigateToSupportersContributors,
                                 onNavigateToLicensesAttributions = onNavigateToLicensesAttributions,
-                                onNavigateToWatchParty = onNavigateToWatchParty,
-                                onNavigateToSportsTeams = onNavigateToSportsTeams
+                                onNavigateToWatchParty = onNavigateToWatchParty
                             )
                         }
                     }
@@ -984,8 +982,7 @@ fun SettingsScreen(
                         onNavigateToAuthQrSignIn = onNavigateToAuthQrSignIn,
                         onNavigateToSupportersContributors = onNavigateToSupportersContributors,
                         onNavigateToLicensesAttributions = onNavigateToLicensesAttributions,
-                        onNavigateToWatchParty = onNavigateToWatchParty,
-                        onNavigateToSportsTeams = onNavigateToSportsTeams
+                        onNavigateToWatchParty = onNavigateToWatchParty
                     )
                 }
             }
@@ -1023,7 +1020,6 @@ private fun SettingsDetailPane(
     onNavigateToSupportersContributors: () -> Unit,
     onNavigateToLicensesAttributions: () -> Unit,
     onNavigateToWatchParty: () -> Unit,
-    onNavigateToSportsTeams: () -> Unit = {}
 ) {
     CompositionLocalProvider(LocalSettingsSearchJump provides searchJump) {
     when (selectedCategory) {
@@ -1232,7 +1228,6 @@ private fun SettingsDetailPane(
             }
         )
         SettingsCategory.SPORTS -> SportsSettingsContent(
-            onOpenTeams = onNavigateToSportsTeams,
             initialFocusRequester = if (allowDetailAutofocus) {
                 contentFocusRequesters[SettingsCategory.SPORTS]
             } else {

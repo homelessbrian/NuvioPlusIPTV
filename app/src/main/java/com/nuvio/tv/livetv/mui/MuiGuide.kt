@@ -44,6 +44,8 @@ import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
@@ -114,7 +116,6 @@ import com.nuvio.tv.livetv.model.descriptionText
 import kotlinx.coroutines.delay
 
 private const val HALF_HOUR = 30 * 60_000L
-private val PPM = 5.5.dp        // width of one minute (design: 165 px per half hour)
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
 private const val GUIDE_STEP_ROWS = 3
@@ -184,12 +185,19 @@ internal fun MuiGuide(
     onJumpUsed: () -> Unit = {},
     /** Hold OK on a playlist heading in the group list: that playlist's menu. */
     onPlaylistMenu: (String) -> Unit = {},
+    /** Goes up each time a group's menu closes: the group may be gone from the list, and the highlight with it. */
+    groupRestoreTick: Int = 0,
+    /** The search box or the PIN prompt is showing. */
+    promptOpen: Boolean = false,
+    /** A search was sent and its results don't have the highlight yet; [searchReady] once they are the channels shown. */
+    searchSent: Boolean = false,
+    searchReady: Boolean = false,
+    onSearchShown: () -> Unit = {},
 ) {
     val settings by vm.settings.collectAsState()
     val okChannel: (LiveChannel) -> Unit = onChannelOk ?: onWatch
     val replayUnavailable = stringResource(R.string.mui_guide_replay_unavailable)
-    // The guide fits whatever room it gets: the channel column is about a quarter of the width and the
-    // timeline shows roughly three hours, on a 32" TV, a 4K screen or a monitor alike, with nothing cut off.
+    // The guide sizes its channel column and timeline from the available width.
     // Use the last measured width on return from Home so the first frame does not have
     // to lay out every cell at the fallback width. onSizeChanged still handles resizing.
     var wPx by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -198,26 +206,24 @@ internal fun MuiGuide(
     val detailed = settings.showChannelNames && settings.detailedGuideRows
     val nameW = when {
         wDp <= 0.dp -> NAME_W
-        // Numbers and logos only: room for them plus the favourite star, catch-up mark and quality badge,
-        // so nothing at the end of the row gets cut off.
-        !settings.showChannelNames -> (30.dp +
-            (if (settings.showChannelNumbers) 56.dp else 0.dp) +
-            (if (settings.showChannelLogos) LOGO_ONLY_H * LOGO_ONLY_WIDE else 0.dp) +
-            44.dp + // star + catch-up mark
-            (if (settings.showQualityBadges) QUALITY_SLOT + 6.dp else 0.dp)).coerceAtLeast(90.dp)
+        !settings.showChannelNames -> guideWidthWithoutNames(settings)
         detailed -> (wDp * 0.34f).coerceIn(230.dp, 420.dp)
         else -> (wDp * 0.26f).coerceIn(190.dp, 330.dp)
     }
-    val ppm = if (wDp > 0.dp) ((wDp - nameW) / 195f).coerceIn(3.4.dp, 6.5.dp) else PPM
+    val ppm = guidePixelsPerMinute((wDp - nameW).value, settings.guideTimeSlots).dp
+    val ppmPx = with(density) { ppm.toPx() }
     // The current day opens around now. Other days open at local midnight, including DST changes.
     val zone = ZoneId.systemDefault()
-    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-    val day = pickedDate ?: today
+    val calendarToday = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    // Midnight passing is no reason to start again at now and at the first channel: see [GuideToday].
+    val todayShown = remember { GuideToday(calendarToday, groupId) }
+    val today = todayShown.on(calendarToday, pickedDate, groupId)
+    val day = pickedDate?.takeIf { it != calendarToday } ?: today
     val dayStart = day.atStartOfDay(zone).toInstant().toEpochMilli()
     val baseStart = remember(day) {
         // Leave room to show the beginning of a live broadcast when returning to it.
         // rowStart still excludes finished programmes on channels without catch-up.
-        if (day == today) now / HALF_HOUR * HALF_HOUR - LIVE_LOOKBACK else dayStart
+        if (day == today) guideSlot(now) - LIVE_LOOKBACK else dayStart
     }
     val focusTime = if (day == today) now else dayStart
     // Forward paging and local weekday labels contributed by ghbarker (2026) for Nuvio + IPTV.
@@ -232,6 +238,13 @@ internal fun MuiGuide(
     var hScroll by androidx.compose.runtime.saveable.rememberSaveable(stateSaver = ScrollState.Saver) {
         mutableStateOf(ScrollState(0))
     }
+    // Preserve the time at the left edge when the display setting or screen scale changes.
+    var previousPpmPx by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0f) }
+    LaunchedEffect(ppmPx) {
+        val offset = guideRescaleOffset(hScroll.value, previousPpmPx, ppmPx)
+        previousPpmPx = ppmPx
+        if (offset != hScroll.value) hScroll = ScrollState(offset)
+    }
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
     // reversal. The cache is bounded in rows regardless of the size of the playlist.
     val listState = rememberLazyListState(
@@ -245,18 +258,16 @@ internal fun MuiGuide(
     }
     val scope = rememberCoroutineScope()
     // One focus requester per cell, so Up and Down can land on a chosen cell (the one at the same time).
-    val reqs = remember(day) { HashMap<String, FocusRequester>() }
-    fun reqFor(k: String): FocusRequester {
-        if (reqs.size > 1500) reqs.clear()
-        return reqs.getOrPut(k) { FocusRequester() }
-    }
+    val reqs = remember(day) { GuideFocusTargets() }
+    fun reqFor(k: String): FocusRequester = reqs.of(k)
     fun cellKey(ch: LiveChannel, p: EpgProgram?) = ch.key + "|" + (p?.startMs ?: -1L)
     fun nameKey(ch: LiveChannel) = ch.key + "|name"
     // Favourite channels get a star after their name (as in the classic guide and the Channels tab).
     val userNow = vm.userState.collectAsState().value
     val favoriteList = userNow.favorites
     // Quality badges (Settings › Quality badges): what the channel last played at, else what its name announces.
-    val qualityMap = if (settings.showQualityBadges) userNow.channelQuality else emptyMap()
+    val showQuality = settings.showQualityBadges
+    val qualityMap = if (showQuality) userNow.channelQuality else emptyMap()
     val favoriteKeys = remember(favoriteList) { favoriteList.toHashSet() }
     // Browse by channel name: true while the highlight is on a channel's name (Up / Down move between names).
     var onName by remember { mutableStateOf(false) }
@@ -379,13 +390,15 @@ internal fun MuiGuide(
      * so the guide stays hugged to the left with whole half hours across the top.
      */
     fun slotScrollPx(t: Long, start: Long): Int =
-        with(density) { (((t / HALF_HOUR * HALF_HOUR - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
+        with(density) { (((guideSlot(t) - start) / 60_000f) * ppm.toPx()).toInt().coerceAtLeast(0) }
 
     fun liveScrollPx(show: EpgProgram?, start: Long): Int {
         val width = with(density) { ((wDp - nameW) / ppm).toInt() }
         return slotScrollPx(guideLiveSlot(now, show?.startMs, width), start)
     }
 
+    // Back to what's on now from another day: the row the highlight goes to once that day is showing.
+    var pendingNowRow by remember { mutableStateOf<Int?>(null) }
     var guideOpened by remember { mutableStateOf(false) }
     var seenGroup by remember { mutableStateOf(groupId) }
     // The first layout can be empty. Wait for a real, placed row, not a timer that
@@ -394,7 +407,8 @@ internal fun MuiGuide(
         if (wPx == 0 || channels.isEmpty()) return@LaunchedEffect
         hScroll.scrollTo(slotScrollPx(focusTime, windowStart))
         // Selecting a date keeps the highlight on its toolbar control.
-        if (guideOpened && pickedDate != null) return@LaunchedEffect
+        // Back to now and a new group each pick the row themselves.
+        if (guideOpened && (pickedDate != null || pendingNowRow != null || groupId != seenGroup)) return@LaunchedEffect
         guideOpened = true
         seenGroup = groupId
         if (groupsOpen || jumpKey != null) return@LaunchedEffect
@@ -481,7 +495,7 @@ internal fun MuiGuide(
         if (!forward && at <= earliest) return
         // Live-only rows may return from a future page to live. They never request history.
         val next = if (forward) timeline.later(from?.stopMs ?: return)
-            else timeline.earlier(earliest / HALF_HOUR * HALF_HOUR)
+            else timeline.earlier(guideSlot(earliest))
         if (next == timeline && (forward || ch.catchup == null)) return
         if (from != null && from.startMs >= next.end) return
         pendingStep = GuidePageStep(ch.key, at, forward, jump)
@@ -509,7 +523,8 @@ internal fun MuiGuide(
             selection
         }
         val lookupDelay = if (holdingLeft) 500L else 250L
-        GuideInfoPanel(vm, settings, panel, now, use24h, playing, previewWidth, onPreviewRect,
+        val shownPanel = panel?.let { (ch, show) -> ch to currentListing(show, listings(ch)) }
+        GuideInfoPanel(vm, settings, shownPanel, now, use24h, playing, previewWidth, onPreviewRect,
             showSelectionHint = channels.isNotEmpty(), lookupDelay = lookupDelay)
 
         val edgeChannel = selection?.first
@@ -588,7 +603,6 @@ internal fun MuiGuide(
         }
     }
 
-    val ppmPx = with(density) { ppm.toPx() }
     val nameWPx = with(density) { nameW.toPx() }
     // Keep the full focus path for long jumps, but avoid measuring titles for hours beyond the
     // visible guide. Accessibility services still get the full text of every programme.
@@ -640,11 +654,14 @@ internal fun MuiGuide(
     val groupListState = rememberLazyListState()
     val collapsed by vm.collapsedPlaylists.collectAsState()
     val playlistNames by vm.playlistNames.collectAsState()
-    val groupRows by remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
+    val lazyGroupRows = remember(groups, collapsed, playlistNames, settings.groupPlaylistHeadings) {
         lazy(LazyThreadSafetyMode.NONE) {
             muiGroupEntries(groups, settings.groupPlaylistHeadings, collapsed, playlistNames)
         }
     }
+    val groupRows by lazyGroupRows
+    // Opening the list can unfold a playlist first: look the group up in the rows as they are by then.
+    val latestGroupRows by androidx.compose.runtime.rememberUpdatedState(lazyGroupRows)
     fun openGroups() {
         // Already showing (the highlight was taken away by a menu or panel): just bring the highlight back into it.
         if (!groupsOpen) {
@@ -656,7 +673,7 @@ internal fun MuiGuide(
         scope.launch {
             repeat(2) { withFrameNanos { } }
             // Search sits above the group list. While filtering, no list row owns groupReq.
-            val selectedIndex = muiSelectedIndex(groupRows, groupId, groups)
+            val selectedIndex = muiSelectedIndex(latestGroupRows.value, groupId, groups)
             val target = if (selectedIndex < 0) groupSearchReq else groupReq
             val at = selectedIndex.coerceAtLeast(0)
             if (groupListState.layoutInfo.visibleItemsInfo.none { it.index == at }) runCatching { groupListState.scrollToItem((at - 3).coerceAtLeast(0)) }
@@ -680,6 +697,39 @@ internal fun MuiGuide(
         delay(400)
         groupsOpen = false
     }
+    // Hiding or deleting a group from its menu takes away the row the menu hands the highlight back to.
+    var groupsFocused by remember { mutableStateOf(false) }
+    val restoredTick = remember { intArrayOf(groupRestoreTick) }
+    LaunchedEffect(groupRestoreTick) {
+        if (groupRestoreTick == restoredTick[0]) return@LaunchedEffect
+        restoredTick[0] = groupRestoreTick
+        // The menu tries its opener twice, the second time after 90 ms.
+        delay(200)
+        if (groupsOpen && !groupsFocused && !rowsFocused) openGroups()
+    }
+    // Search and the PIN prompt put the list away as they open. Closed without a new group, they would hand the
+    // highlight back to a row that is no longer there: show the list again instead.
+    var promptFrom by remember { mutableStateOf<String?>(null) }
+    val latestGroupId by androidx.compose.runtime.rememberUpdatedState(groupId)
+    LaunchedEffect(promptOpen) {
+        val from = promptFrom
+        if (promptOpen || from == null) return@LaunchedEffect
+        promptFrom = null
+        // Searching again from the results keeps the group: the new results take the highlight, not the list.
+        if (searchSent) return@LaunchedEffect
+        delay(200)
+        if (latestGroupId == from && !groupsFocused && !rowsFocused) openGroups()
+    }
+    LaunchedEffect(searchReady, channels.firstOrNull()?.key) {
+        if (!searchReady) return@LaunchedEffect
+        delay(200)
+        when {
+            groupsFocused || rowsFocused && selected?.first?.key == channels.firstOrNull()?.key -> Unit
+            channels.isEmpty() -> openGroups()
+            else -> { listState.scrollToItem(0); focusNow(0) }
+        }
+        onSearchShown()
+    }
     /** Puts the list away; the highlight goes to the first channel of a new group, or back to the show you were on. */
     fun closeGroups() {
         if (!groupsOpen) return
@@ -696,7 +746,6 @@ internal fun MuiGuide(
     }
     // Back on a show that isn't on now (later today, earlier, or another day): back to what's on now on the same
     // channel, as in the classic guide. Back on the show on now: the group list (Back there goes on to Nuvio's menu).
-    var pendingNowRow by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(pendingNowRow, day) {
         val r = pendingNowRow ?: return@LaunchedEffect
         if (day != today) return@LaunchedEffect
@@ -738,6 +787,7 @@ internal fun MuiGuide(
         if (day != today || timeline.start > baseStart || timeline.end <= now) {
             pendingNowRow = row
             timeline = opening
+            todayShown.follow(calendarToday)
             if (day != today) onBackToToday()
             return true
         }
@@ -746,6 +796,12 @@ internal fun MuiGuide(
         val wasExtended = timeline.start != baseStart
         val toName = settings.browseByChannelName && !onName
         if (!toName && !wasExtended && (p == null || p.isLive(now))) return false
+        if (today != calendarToday) {
+            // Midnight has passed since: back to now means the new day's page.
+            pendingNowRow = row
+            todayShown.follow(calendarToday)
+            return true
+        }
         resetToNow(row, toName)
         return true
     }
@@ -779,6 +835,11 @@ internal fun MuiGuide(
 
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
         header()
+        // Time runs left to right here in every language. Mirrored, in Arabic and Hebrew, the shows ran the other way
+        // from the times over them, the now line and what Left and Right do. Text still follows its own direction.
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+        ) {
         Row(Modifier.weight(1f).fillMaxWidth()) {
         if (groupsW > 1.dp) GuideGroupColumn(
             width = groupsW, rulerHeight = rulerH, rows = groupRows, groups = groups, selectedId = groupId,
@@ -793,7 +854,7 @@ internal fun MuiGuide(
             },
             onPick = { g ->
                 when {
-                    g.locked -> { closeGroups(); onPickLocked(g) }
+                    g.locked -> { promptFrom = groupId; closeGroups(); onPickLocked(g) }
                     else -> {
                         if (g.id != groupId) vm.selectGroup(g.id)
                         if (g.count > 0) closeGroups()
@@ -803,8 +864,9 @@ internal fun MuiGuide(
             onGroupMenu = onGroupMenu,
             onToggleHeading = { vm.togglePlaylistCollapsed(it) },
             onPlaylistMenu = onPlaylistMenu,
-            onSearch = { groupsOpen = false; onSearch() },
+            onSearch = { promptFrom = groupId; groupsOpen = false; onSearch() },
             onRight = { if (channels.isNotEmpty()) closeGroups() },
+            onFocusChange = { groupsFocused = it },
         )
         Column(Modifier.weight(1f).fillMaxHeight()) {
         // ---- ruler (the red chip is now); the line below it runs down through every row
@@ -846,18 +908,19 @@ internal fun MuiGuide(
                         for (t in first..last step HALF_HOUR) {
                             androidx.compose.runtime.key(t) {
                                 val x = ppm * ((t - windowStart) / 60_000L).toInt()
-                                val label = remember(dayLabels, t, today, use24h) { dayLabels.dayClock(t, now, use24h) }
+                                val label = remember(dayLabels, t, calendarToday, use24h) { dayLabels.dayClock(t, now, use24h) }
                                 val slotWidth = ppm * 30 - 4.dp
                                 val mark = Modifier.align(Alignment.BottomStart).offset(x = x - 22.dp).hiddenPastEdge(x)
                                     .widthIn(max = slotWidth)
                                 // Keep the midnight highlight, with the weekday and time in the same slot.
                                 val midnight = Instant.ofEpochMilli(t).atZone(zone).let { it.hour == 0 && it.minute == 0 }
-                                if (midnight) {
+                                val clear = rulerTimeClear(t, now, now in windowStart until windowEnd, ppm.value)
+                                if (midnight && clear) {
                                     Box(
                                         mark.padding(bottom = 6.dp).clip(RoundedCornerShape(8.dp))
                                             .background(Mui.Focus).border(1.dp, Mui.accent, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 2.dp)
                                     ) { MuiText(label, size = 13, weight = FontWeight.Bold, color = Mui.Text) }
-                                } else if (now !in windowStart until windowEnd || kotlin.math.abs((x - nowX).value) > 40f) {
+                                } else if (clear) {
                                     MuiText(
                                         label, size = 15, color = Mui.Dim, weight = FontWeight.SemiBold,
                                         modifier = mark.padding(bottom = 8.dp),
@@ -904,6 +967,18 @@ internal fun MuiGuide(
                 if (left && e.type == KeyEventType.KeyUp) {
                     if (!leftTap) return@onPreviewKeyEvent false
                     leftTap = false
+                    val pressed = selected
+                    if (pressed != null && !onName && guideKeyWasHeld(e.nativeKeyEvent.downTime, e.nativeKeyEvent.eventTime) &&
+                        canStepLeft(pressed.second, now, pressed.first.catchup != null, held = true)
+                    ) {
+                        val (ch, p) = pressed
+                        val target = p?.let { neighbor(ch, it.startMs, false) }
+                        if (target != null) {
+                            revealStart(target)
+                            focusNeighbor(pressed, target)
+                        } else if ((p?.startMs ?: now) > earliestFor(ch)) stepAcrossPage(ch, p, false)
+                        return@onPreviewKeyEvent true
+                    }
                     // Browse by channel name: a tap of Left from the shows goes to the channel's name; on the name, the groups.
                     val on = selected?.first
                     if (settings.browseByChannelName && !onName && on != null) {
@@ -919,14 +994,14 @@ internal fun MuiGuide(
                     val to = endTap ?: return@onPreviewKeyEvent false
                     endTap = null
                     steps.cancel()
-                    // A tap at the end goes round to the other end.
-                    scope.launch {
-                        if (onName) {
-                            listState.scrollToItem(if (to == 0) 0 else (to - 2).coerceAtLeast(0))
-                            withFrameNanos { }
-                            runCatching { reqFor(nameKey(channels[to])).requestFocus() }
-                        } else focusNow(to, centre = false)
+                    // Held, on a remote that sends no repeats: stay here, and Up goes on to the tabs.
+                    if (guideKeyWasHeld(e.nativeKeyEvent.downTime, e.nativeKeyEvent.eventTime)) {
+                        if (up) onUpToTabs()
+                        return@onPreviewKeyEvent true
                     }
+                    // A tap at the end goes round to the other end.
+                    // At the time you are on, like every other Up / Down.
+                    scope.launch { jumpRow(to) }
                     return@onPreviewKeyEvent true
                 }
                 // CH+ / CH- and Page Up / Down: eight channels at a time. Fast-forward / rewind: about two hours along the row.
@@ -1055,8 +1130,9 @@ internal fun MuiGuide(
                             // Browse by channel name: the name takes the highlight; OK plays the channel, Right goes to its shows.
                             MuiFocusBox(
                                 Modifier.width(nameW).fillMaxHeight().focusProperties {
-                                    right = ((overrideOf(ch) ?: programs[ch.key]).orEmpty().firstOrNull { it.isLive(now) && it.stopMs > windowStart }
-                                        ?.let { reqFor(cellKey(ch, it)) }) ?: FocusRequester.Default
+                                    // The show on now, or on a page without it (another day) the nearest one on screen.
+                                    val shows = inWindow(ch)
+                                    right = reqFor(cellKey(ch, shows.firstOrNull { it.isLive(now) } ?: nearestShown(shows)))
                                 },
                                 shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
                                 requester = reqFor(nameKey(ch)),
@@ -1069,11 +1145,11 @@ internal fun MuiGuide(
                                     }
                                 },
                                 onClick = { okChannel(ch) }, onLong = { onChannelMenu(ch) },
-                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges)) }
+                            ) { focused -> GuideNameCell(ch, settings, rowSel, nameW, focused, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, showQuality)) }
                         } else {
                             // Only the channel label observes row highlighting, not its programme list.
                             val label: @Composable () -> Unit = {
-                                GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, settings.showQualityBadges))
+                                GuideNameCell(ch, settings, rowSel, nameW, favorite = ch.key in favoriteKeys, playing = ch.key == playingKey, quality = guideQuality(ch, qualityMap, showQuality))
                             }
                             label()
                         }
@@ -1160,6 +1236,7 @@ internal fun MuiGuide(
                                         x = x, w = w, title = marks.title, live = live, past = p.stopMs <= now,
                                         render = drawRange == null || (s <= drawRange.last && e >= drawRange.first),
                                         liveTag = schedule == null && marks.live && p.stopMs > now, newTag = schedule == null && marks.isNew,
+                                        twoLineTitle = settings.twoLineProgramTitles,
                                         times = scheduleText ?: if (settings.showProgramTimes && w > 64.dp) com.nuvio.tv.livetv.ui.formatRange(p.startMs, p.stopMs, settings.use24HourClock) else null,
                                         // The bar runs to the now line: measured across the part of the show that's on screen
                                         // (the block is cut at the window's left edge), not the whole show.
@@ -1202,6 +1279,7 @@ internal fun MuiGuide(
                     drawRect(Mui.Live, Offset(x - 1.dp.toPx(), 0f), Size(2.dp.toPx(), size.height))
                 }
             }
+        }
         }
         }
         }
@@ -1260,9 +1338,9 @@ internal fun MuiGuideShowMenu(
                 })
             }
             if (p != null) {
-                add(MuiItem(stringResource(R.string.iptv_guide_program_info)) { onHandOff(); onProgramInfo(p) })
+                add(MuiItem(stringResource(R.string.iptv_guide_program_info), icon = Icons.Filled.Info) { onHandOff(); onProgramInfo(p) })
                 if (real && vm.canFixMatch(p, ch)) {
-                    add(MuiItem(stringResource(R.string.iptv_od_fix_match)) { onHandOff(); onFixMatch(p) })
+                    add(MuiItem(stringResource(R.string.iptv_od_fix_match), icon = Icons.Filled.Image) { onHandOff(); onFixMatch(p) })
                 }
                 val record = if (vm.scheduler.isScheduled(ch.key, p)) R.string.livetv_backups_cancel_recording else R.string.mui_record
                 if (real && p.stopMs > now) add(MuiItem(stringResource(record), icon = Icons.Filled.FiberManualRecord) {
@@ -1317,7 +1395,7 @@ internal fun GuideProgramDescription(vm: LiveTvViewModel, channel: LiveChannel, 
  * long names on two lines, or detailed rows (the matchup above the feed name and number).
  */
 @Composable
-private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false, quality: String? = null) {
+internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSettings, rowSel: Boolean, nameW: androidx.compose.ui.unit.Dp, focused: Boolean = false, favorite: Boolean = false, playing: Boolean = false, quality: String? = null) {
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
@@ -1342,13 +1420,23 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
     ) {
         val numberAside = s.showChannelNumbers && (!s.showChannelNames || (s.twoLineChannelNames && !s.detailedGuideRows))
         if (numberAside) {
-            MuiText("${ch.number}", size = if (s.showChannelNames) 15 else 17, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.width(if (s.showChannelNames) 46.dp else 56.dp))
+            val numberWidth = if (s.showChannelNames) {
+                Modifier.widthIn(min = 28.dp).padding(end = 6.dp)
+            } else Modifier.width(56.dp)
+            MuiText("${ch.number}", size = if (s.showChannelNames) 15 else 17, weight = FontWeight.SemiBold,
+                color = Mui.Dim, modifier = numberWidth)
         }
         if (s.showChannelLogos) {
             // Wider slots so wide logos read at a glance; bigger still when names are off.
             if (s.showChannelNames) MuiLogo(ch.logo, 44.dp, wide = 1.5f, name = ch.name)
             else MuiLogo(ch.logo, LOGO_ONLY_H, wide = LOGO_ONLY_WIDE, name = ch.name)
-            if (s.showChannelNames) Spacer(Modifier.width(13.dp))
+            if (s.showChannelNames) Spacer(Modifier.width(if (numberAside) 8.dp else 13.dp))
+        }
+        // In the standard two-row layout the number has room beside it for quality.
+        // Keep the separate badge position when the channel column is very narrow.
+        val numberBadge = quality?.takeIf {
+            s.showQualityBadges && s.showChannelNames && s.showChannelNumbers &&
+                !s.twoLineChannelNames && !s.detailedGuideRows && (nameW >= 260.dp || !s.showChannelLogos)
         }
         if (s.showChannelNames) Column(Modifier.weight(1f)) {
             when {
@@ -1361,19 +1449,23 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 s.twoLineChannelNames -> MuiText(ch.name, size = 16, weight = FontWeight.Bold, color = nameColor, maxLines = 2)
                 else -> {
                     MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = nameColor, marquee = focused)
-                    if (s.showChannelNumbers) MuiText("${ch.number}", size = 15, color = Mui.Dim)
+                    if (numberBadge != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            MuiText("${ch.number}", size = 15, color = Mui.Dim, modifier = Modifier.weight(1f))
+                            MuiQualityBadge(numberBadge, rowSel, Modifier.padding(start = 6.dp))
+                        }
+                    } else if (s.showChannelNumbers) MuiText("${ch.number}", size = 15, color = Mui.Dim)
                 }
             }
         }
+
         // Names off: the marks sit at the right end of the column.
         if (!s.showChannelNames) Spacer(Modifier.weight(1f))
-        // The star, catch-up mark and quality badge each keep a fixed spot, so they line up from row to row
-        // whether or not a channel has the others.
-        Box(Modifier.padding(start = 6.dp).size(16.dp)) {
+        // Let names use the space of absent badges. Keep the fixed slots in logo-only mode.
+        if (s.showGuideFavoriteBadge && (favorite || !s.showChannelNames)) Box(Modifier.padding(start = 6.dp).size(16.dp)) {
             if (favorite) androidx.compose.material3.Icon(Icons.Filled.Star, null, tint = Mui.Star, modifier = Modifier.fillMaxSize())
         }
-        // Catch-up on this channel: the same mark as the classic guide and the Channels tab.
-        Box(Modifier.padding(start = 6.dp).size(16.dp)) {
+        if (s.showGuideCatchupBadge && (ch.catchup != null || !s.showChannelNames)) Box(Modifier.padding(start = 6.dp).size(16.dp)) {
             if (ch.catchup != null) androidx.compose.material3.Icon(
                 Icons.Filled.History,
                 stringResource(R.string.iptv_guide_catch_up),
@@ -1381,12 +1473,26 @@ private fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvSe
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        // Quality badge, last so they line up (as in the classic guide and the Channels tab).
-        if (s.showQualityBadges) Box(Modifier.padding(start = 6.dp).width(QUALITY_SLOT), contentAlignment = Alignment.CenterStart) {
-            if (quality != null) MuiQualityBadge(quality, rowSel)
+        if (s.showQualityBadges && numberBadge == null) {
+            if (!s.showChannelNames) {
+                Box(Modifier.padding(start = 6.dp).width(QUALITY_SLOT), contentAlignment = Alignment.CenterStart) {
+                    if (quality != null) MuiQualityBadge(quality, rowSel)
+                }
+            } else if (quality != null) {
+                MuiQualityBadge(quality, rowSel, Modifier.padding(start = 6.dp))
+            }
         }
     }
 }
+
+// Reserve the same enabled slots for every channel so the programme grid stays aligned.
+internal fun guideWidthWithoutNames(s: com.nuvio.tv.livetv.model.LiveTvSettings): Dp =
+    (30.dp + // cell padding
+        (if (s.showChannelNumbers) 56.dp else 0.dp) +
+        (if (s.showChannelLogos) LOGO_ONLY_H * LOGO_ONLY_WIDE else 0.dp) +
+        (if (s.showGuideFavoriteBadge) 22.dp else 0.dp) +
+        (if (s.showGuideCatchupBadge) 22.dp else 0.dp) +
+        (if (s.showQualityBadges) QUALITY_SLOT + 6.dp else 0.dp)).coerceAtLeast(90.dp)
 
 /** Logo size in the guide's channel column when channel names are off (height, and width as a multiple of it). */
 private val LOGO_ONLY_H = 46.dp
@@ -1439,7 +1545,7 @@ private const val ARCHIVE_PREFETCH_DELAY_MS = 250L
 internal fun guideHistoryStart(now: Long, catchupDays: Int?, keptHours: Int): Long {
     if (catchupDays == null) return now
     val hours = minOf(catchupDays.coerceIn(1, 14) * 24, keptHours.coerceAtLeast(1))
-    return (now - hours * 3_600_000L) / HALF_HOUR * HALF_HOUR
+    return guideSlot(now - hours * 3_600_000L)
 }
 
 internal fun guideRowShows(shows: List<EpgProgram>, start: Long, end: Long) =
@@ -1468,6 +1574,12 @@ internal fun adjacentGuideShow(
     }
     return nearest
 }
+
+/**
+ * Many remotes send no repeats while a button is held. When the key comes back up without one, how long it was down
+ * tells a hold from a tap (the same half second as holding Back).
+ */
+internal fun guideKeyWasHeld(downTime: Long, eventTime: Long): Boolean = eventTime - downTime >= 500L
 
 /** A tap at live opens groups. Once in catch-up, taps and repeats both step one show. */
 internal fun canStepLeft(show: EpgProgram?, now: Long, catchup: Boolean, held: Boolean): Boolean =
@@ -1564,6 +1676,24 @@ internal class GuideRowSteps {
     }
 }
 
+/**
+ * The date the guide's page for "today" was opened on. When midnight passes, that page stays as it is (it already runs
+ * on into the next day), with the highlight and the times where they are. The new date is taken over the next time the
+ * page starts again anyway: another group, another day, or Back to what's on now.
+ */
+internal class GuideToday(opened: LocalDate, private var group: String) {
+    private var date by mutableStateOf(opened)
+
+    fun on(calendar: LocalDate, picked: LocalDate?, groupId: String): LocalDate {
+        val restarts = groupId != group || (picked != null && picked != calendar)
+        group = groupId
+        if (restarts && date != calendar) date = calendar
+        return date
+    }
+
+    fun follow(calendar: LocalDate) { date = calendar }
+}
+
 /** What the guide remembers between key presses: the time Up and Down should land on. */
 private class GuideNav(var anchor: Long) {
     /** True while a vertical move we started is landing, so it does not reset [anchor]. */
@@ -1643,11 +1773,31 @@ private fun GuideEdgeScroll(slotPx: Float, content: @Composable () -> Unit) {
     )
 }
 
+// The grid scrolls the full programme, including its focus bounds and progress line.
+// Lay out all labels together in just the part remaining on screen. Reading scroll
+// in measure avoids recomposing the row on every pixel of horizontal movement.
+private fun Modifier.guideVisibleContent(x: Dp, scrollPx: () -> Int): Modifier =
+    layout { measurable, constraints ->
+        val hidden = (scrollPx() - x.roundToPx() - 3.dp.roundToPx()).coerceIn(0, constraints.maxWidth)
+        val visible = constraints.maxWidth - hidden
+        // Keep normal spacing on wide cells, but give compact cells the text area first.
+        val inset = minOf(16.dp.roundToPx(), visible / 6, maxOf(4.dp.roundToPx(), (visible - 108.dp.roundToPx()) / 2))
+        val child = measurable.measure(constraints.copy(minWidth = 0, maxWidth = visible - 2 * inset))
+        layout(constraints.maxWidth, child.height) { child.placeRelative(hidden + inset, 0) }
+    }
+
+// A badge must not displace the programme title in a narrow remainder.
+private fun Modifier.guideTitleAccessory(): Modifier = layout { measurable, constraints ->
+    val child = measurable.measure(constraints)
+    if (constraints.maxWidth - child.width < 72.dp.roundToPx()) layout(0, 0) {}
+    else layout(child.width, child.height) { child.placeRelative(0, 0) }
+}
+
 /** A small LIVE / NEW tag after a show's title. */
 @Composable
-internal fun GuideTitleTag(text: String, color: Color) {
+internal fun GuideTitleTag(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
-        Modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.18f))
+        modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.18f))
             .padding(horizontal = 6.dp, vertical = 1.dp),
     ) {
         MuiText(text, size = 11, weight = FontWeight.Black, color = color, maxLines = 1)
@@ -1668,7 +1818,7 @@ private fun GuideGap(x: androidx.compose.ui.unit.Dp, w: androidx.compose.ui.unit
 }
 
 @Composable
-private fun GuideCell(
+internal fun GuideCell(
     x: androidx.compose.ui.unit.Dp,
     w: androidx.compose.ui.unit.Dp,
     title: String,
@@ -1680,6 +1830,8 @@ private fun GuideCell(
     /** The title marks the show as live / new (shown as tags after the title, as in the classic guide). */
     liveTag: Boolean = false,
     newTag: Boolean = false,
+    /** Allow a second title line when there is no time or schedule label under it. */
+    twoLineTitle: Boolean = false,
     /** The show's start and end under its title (Settings › Live TV › Show program times). */
     times: String? = null,
     render: Boolean = true,
@@ -1728,7 +1880,7 @@ private fun GuideCell(
                         drawRect(accent.copy(alpha = 0.85f), Offset(0f, size.height - 3.dp.toPx()), Size(size.width * progress.coerceIn(0f, 1f), 3.dp.toPx()))
                     }
                 }
-                .padding(horizontal = 16.dp),
+                .guideVisibleContent(x, scrollPx),
             contentAlignment = Alignment.CenterStart,
         ) {
             // Marquee starts after 1.2 s. Only the focused cell needs to observe
@@ -1739,27 +1891,17 @@ private fun GuideCell(
             if (replay) {
                 androidx.compose.material3.Icon(
                     Icons.Filled.Replay, null, tint = if (focused) Mui.accent else Mui.Dim,
-                    modifier = Modifier.padding(end = 6.dp).size(16.dp),
+                    modifier = Modifier.guideTitleAccessory().padding(end = 6.dp).size(16.dp),
                 )
             }
             MuiText(
                 title, size = 17, weight = FontWeight.SemiBold, marquee = marquee,
+                maxLines = if (twoLineTitle && times == null) 2 else 1,
                 color = if (past && !focused) Mui.Dim else Mui.Text,
-                // A show that began before the part you are looking at keeps its title in view: the title
-                // slides along with the left edge instead of scrolling away with the cell.
-                // Shrinks first, so the LIVE / NEW tags after it stay in view.
-                modifier = Modifier.weight(1f, fill = false).layout { measurable, constraints ->
-                    val cellX = x.roundToPx()
-                    val room = (constraints.maxWidth - 72.dp.roundToPx()).coerceAtLeast(0)
-                    val shift = (scrollPx() - cellX).coerceIn(0, room)
-                    val placeable = measurable.measure(
-                        constraints.copy(minWidth = 0, maxWidth = (constraints.maxWidth - shift).coerceAtLeast(0)),
-                    )
-                    layout(placeable.width + shift, placeable.height) { placeable.placeRelative(shift, 0) }
-                },
+                modifier = Modifier.weight(1f, fill = false),
             )
-            if (liveTag) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live)
-            if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent)
+            if (liveTag) GuideTitleTag(stringResource(R.string.home_hero_live), Mui.Live, Modifier.guideTitleAccessory())
+            if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent, Modifier.guideTitleAccessory())
             }
             if (times != null) MuiText(times, size = 13, color = Mui.Dim, maxLines = 1, marquee = marquee)
             }
@@ -1773,6 +1915,10 @@ private fun GuideCell(
  * with no real listing, what the channel plays (its show's description from TMDB or your add-ons), as the classic
  * guide does.
  */
+/** [show] as the guide lists it now. An update can replace it with another that starts at the same time. */
+internal fun currentListing(show: EpgProgram?, shows: List<EpgProgram>): EpgProgram? =
+    if (show == null) null else shows.firstOrNull { it.startMs == show.startMs } ?: show
+
 internal data class MuiShowInfo(val program: EpgProgram?, val description: String?, val about: String?)
 
 @Composable
@@ -1829,11 +1975,11 @@ private fun GuideInfoPanel(
         val p = selected?.second
         if (details) {
             if (BarPart.POSTER !in hid) {
-                val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs, settings.showPosters, vm.matchFixes.collectAsState().value) {
+                val poster by androidx.compose.runtime.produceState<String?>(null, ch?.key, p?.startMs to p?.title, settings.showPosters, vm.matchFixes.collectAsState().value) {
                     value = null
                     if (ch == null || !settings.showPosters) return@produceState
                     if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isChannelFiller(ch, p)) {
-                        delay(lookupDelay); value = vm.channelPoster(ch, p); return@produceState
+                        delay(lookupDelay); com.nuvio.tv.RemoteMotion.awaitIdle(); value = vm.channelPoster(ch, p); return@produceState
                     }
                     if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
                     delay(lookupDelay)
@@ -1889,11 +2035,12 @@ private fun GuideInfoPanel(
                 val marks = p?.let { com.nuvio.tv.livetv.ui.titleMarks(it.title) }
                 val liveText = stringResource(R.string.home_hero_live)
                 val newText = stringResource(R.string.iptv_panel_new)
+                val catchupText = stringResource(R.string.iptv_guide_catch_up).uppercase()
                 val tags = if (small || GuideInfoPart.TAGS in hid) emptyList() else listOfNotNull(
                     // The title's own LIVE / NEW marks, as tags (as in the classic guide).
                     (liveText to Mui.Live).takeIf { marks?.live == true && p != null && p.stopMs > now },
                     (newText to Mui.accent).takeIf { marks?.isNew == true },
-                    ("CATCH-UP" to Mui.Text).takeIf { ch.catchup != null },
+                    (catchupText to Mui.Text).takeIf { ch.catchup != null },
                     full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid }?.uppercase()?.let { it to Mui.Text },
                 )
                 @Composable
@@ -1916,7 +2063,8 @@ private fun GuideInfoPanel(
                         // Another day's show says which day ("Tue 8:00 PM – 9:00 PM"), as in the classic guide.
                         "${infoDays.dayClock(p.startMs, now, use24h)} – ${formatClock(p.stopMs, use24h)}".takeIf { GuideInfoPart.TIME !in hid },
                         left,
-                        full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid },
+                        // Only here when it isn't already a tag beside the title.
+                        full?.category?.takeIf { it.isNotBlank() && GuideInfoPart.CATEGORY !in hid && (small || GuideInfoPart.TAGS in hid) },
                         // The small top has no channel line: the channel (and playlist) go here.
                         ch.name.takeIf { small && GuideInfoPart.CHANNEL !in hid },
                         playlist.takeIf { small && GuideInfoPart.CHANNEL !in hid },
@@ -1946,6 +2094,7 @@ private fun GuideInfoPanel(
             // Use the space reserved at the end of the toolbar above. Keep the bottom
             // on the info panel baseline so the timeline never loses a channel row.
             Modifier.width(previewWidth).fillMaxHeight().wrapContentHeight(Alignment.Bottom, unbounded = true)
+                .offset(y = 21.dp)
                 .aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
                 .onGloballyPositioned { onPreviewRect(it.boundsInWindow()) }
         ) {
@@ -1989,6 +2138,7 @@ private fun GuideGroupColumn(
     onPlaylistMenu: (String) -> Unit = {},
     onSearch: () -> Unit,
     onRight: () -> Unit,
+    onFocusChange: (Boolean) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var searchFocused by remember { mutableStateOf(false) }
@@ -1997,7 +2147,7 @@ private fun GuideGroupColumn(
     val towardList = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) Key.DirectionLeft else Key.DirectionRight
     val towardEdge = if (towardList == Key.DirectionRight) Key.DirectionLeft else Key.DirectionRight
     Column(
-        Modifier.width(width).fillMaxHeight().padding(end = 10.dp)
+        Modifier.width(width).fillMaxHeight().padding(end = 10.dp).onFocusChanged { onFocusChange(it.hasFocus) }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent e.key == towardList
                 when {

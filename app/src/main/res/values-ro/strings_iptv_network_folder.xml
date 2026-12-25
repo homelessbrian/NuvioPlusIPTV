@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Numele dosarului nou</string>
     <string name="iptv_network_find_new_folder_in">Se creează în %1$s.</string>
     <string name="iptv_network_find_create">Creează</string>
-    <string name="iptv_network_find_bad_folder_name">Scrie un nume de dosar fără \\ / : * ? " &lt; &gt; sau |</string>
+    <string name="iptv_network_find_bad_folder_name">Scrie un nume de dosar fără \\ / : * ? \" &lt; &gt; sau |</string>
     <string name="iptv_network_find_loading_folders">Se încarcă dosarele…</string>
     <string name="iptv_network_home_address">Adresă de acasă</string>
     <string name="iptv_network_away_address">Adresă din afară (opțional)</string>

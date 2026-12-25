@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Wiedergabe-Webhooks</string>
+    <string name="webhook_summary">Sende Wiedergabeereignisse an Home Assistant oder einen anderen Automatisierungsdienst.</string>
+    <string name="webhook_local">Nur auf diesem TV. Gilt für alle Profile. Verwende einen vertrauenswürdigen Endpunkt.</string>
+    <string name="webhook_enable">Wiedergabeereignisse senden</string>
+    <string name="webhook_privacy">Teilt Titel, Wiedergabezeiten und Details ausgewählter Kapitel. Lösche die URL, um die Verbindung zu trennen.</string>
+    <string name="webhook_url">Webhook-URL</string>
+    <string name="webhook_prompt">Gib deine private Webhook-URL ein</string>
+    <string name="webhook_configured">Auf diesem TV gespeichert. Auswählen, um zu ersetzen oder zu löschen.</string>
+    <string name="webhook_invalid">Verwende HTTPS oder eine lokale HTTP-Adresse wie http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Filme</string>
+    <string name="webhook_episodes">TV-Folgen</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">Enthält den Sendernamen. Guide-Vorschauen und Multiview sind ausgeschlossen.</string>
+    <string name="webhook_chapters">Kapitelwechsel</string>
+    <string name="webhook_credits">Beginn des Abspanns</string>
+    <string name="webhook_credits_detail">Erfordert eine erkannte Abspann-Markierung. Die Wiedergabezeit allein wird nie verwendet.</string>
+    <string name="webhook_continuous">Folgen zusammenhalten</string>
+    <string name="webhook_continuous_detail">Sende bei Autoplay einen Folgenwechsel statt Stopp und Start.</string>
+    <string name="webhook_test">Webhook testen</string>
+    <string name="webhook_test_detail">Sende ein Testereignis ohne Details zum Angesehenen, auch wenn Wiedergabeereignisse aus sind.</string>
+    <string name="webhook_sending">Test wird gesendet…</string>
+    <string name="webhook_sent">Test zugestellt</string>
+    <string name="webhook_failed">Test fehlgeschlagen. Prüfe URL, Netzwerk und VPN-Zugriff auf lokale Geräte.</string>
+</resources>

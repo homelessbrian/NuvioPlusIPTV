@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">個人資料已儲存在此裝置上，但雲端同步失敗。請檢查網路連線並重新儲存。</string>
+    <string name="profile_update_failed">無法儲存個人資料。請再試一次。</string>
+    <string name="iptv_rec_schedule_save_failed">無法儲存錄影排程。請檢查儲存空間後再試一次。</string>
+    <string name="iptv_rec_schedule_saving">正在儲存錄影排程…</string>
+    <string name="trakt_library_refresh_failed">無法更新 Trakt 媒體庫。請再試一次。</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">Góra / Dół: przenieś je razem</string>
+    <string name="mui_reorder_pick_up_several">OK: podnieś je, aby przenieść</string>
+    <string name="mui_reorder_several_hint">Przenieś jeden lub kilka naraz</string>
+</resources>

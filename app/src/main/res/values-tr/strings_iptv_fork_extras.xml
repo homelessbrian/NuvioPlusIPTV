@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Kanal veya program bulunamadı</string>
     <string name="search_no_results_on_demand">On Demand\'da bir şey bulunamadı</string>
     <string name="search_no_results_live_on_demand">Kanal, program veya On Demand bulunamadı</string>
+    <string name="livetv_guide_filter_unknown_help">Dil etiketi olmayan yayınları göstermek için Kanal filtrelerinde Bilinmeyen dilleri ekle\'yi aç.</string>
 </resources>

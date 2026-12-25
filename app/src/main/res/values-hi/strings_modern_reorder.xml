@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">ऊपर / नीचे: इन्हें एक साथ ले जाएँ</string>
+    <string name="mui_reorder_pick_up_several">OK: ले जाने के लिए इन्हें उठाएँ</string>
+    <string name="mui_reorder_several_hint">एक या एक साथ कई ले जाएँ</string>
+</resources>

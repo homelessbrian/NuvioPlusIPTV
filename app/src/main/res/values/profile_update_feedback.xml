@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_update_local_only">Profile saved on this device, but cloud sync failed. Check your connection and try saving again.</string>
+    <string name="profile_update_failed">Could not save the profile. Please try again.</string>
+</resources>

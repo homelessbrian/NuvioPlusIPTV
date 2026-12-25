@@ -26,10 +26,17 @@ internal fun Throwable.mediaHttpStatus(): Int? =
         .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
         .firstOrNull()?.responseCode
 
+/**
+ * How long a refused stream may take to be replaced. The first switch to another YouTube client after the app opens also
+ * makes that client's security token, which alone can take over 10 seconds on a TV; giving up then throws that work away.
+ * A later switch takes a few seconds.
+ */
+internal const val STREAM_RECOVERY_TIMEOUT_MS = 40_000L
+
 /** Main-thread state for one item. Never reset the budget on buffering, seeking or STATE_READY. */
 internal class HttpStreamRecovery(
     private val section: String,
-    private val timeoutMs: Long = 15_000L,
+    private val timeoutMs: Long = STREAM_RECOVERY_TIMEOUT_MS,
     private val report: (String) -> Unit = { LiveTvLoadReport.add(it) }
 ) {
     private var used = false
@@ -52,12 +59,16 @@ internal class HttpStreamRecovery(
         val status = error.mediaHttpStatus() ?: return false
         val position = positionMs.coerceAtLeast(0L)
         // HTTP 403/410 can mean stale playback URLs. A new manifest may also fix a stale byte range.
-        // Never retry login errors, throttling, or failures before playback has progressed.
-        val retry = eligible && !used && position > 0 && status in setOf(403, 410, 416)
+        // A signed URL can already be expired at the first request. Retry transient
+        // gateway errors once too. Authentication, missing content and throttling stay terminal.
+        val retry = eligible && !used &&
+            (status in setOf(403, 410, 502, 503, 504) || (status == 416 && position > 0))
         val prefix = "$section: HTTP $status at ${position}ms"
         report(if (retry) "$prefix, refreshing stream once" else "$prefix, no automatic refresh")
         if (!retry) return false
         used = true
+        val startedAt = System.nanoTime()
+        fun took() = "after ${(System.nanoTime() - startedAt) / 1_000_000}ms"
         job = scope.launch {
             // Leave the Media3 error callback before touching the player, even on a cache hit.
             yield()
@@ -77,7 +88,7 @@ internal class HttpStreamRecovery(
                 if (!isActive || !current()) return@launch
                 if (stream != null) {
                     resume(stream, position)
-                    report("$prefix, replacement prepared")
+                    report("$prefix, replacement prepared ${took()}")
                     return@launch
                 }
             } catch (e: CancellationException) {
@@ -89,7 +100,7 @@ internal class HttpStreamRecovery(
                 lookup.cancel()
             }
             if (isActive && current()) {
-                report("$prefix, refresh failed")
+                report("$prefix, refresh failed ${took()}")
                 failed()
             }
         }

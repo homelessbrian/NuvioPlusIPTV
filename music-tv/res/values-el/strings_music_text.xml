@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Αναπαραγωγή"</string>
+    <string name="music_settings_group_sound">"Ήχος"</string>
+    <string name="music_settings_group_timer">"Χρονοδιακόπτης"</string>
+    <string name="music_settings_gapless">"Χωρίς κενά"</string>
+    <string name="music_settings_fade">"Ξεθώριασμα %1$ds"</string>
+    <string name="music_quality_low">"Χαμηλή"</string>
+    <string name="music_quality_medium">"Μεσαία"</string>
+    <string name="music_quality_high">"Υψηλή"</string>
+    <string name="music_quality_low_detail">"~96 kbps · εξοικονομεί δεδομένα"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Η καλύτερη διαθέσιμη"</string>
+    <string name="music_equalizer_flat">"Επίπεδος"</string>
+    <string name="music_equalizer_bass">"Μπάσα"</string>
+    <string name="music_equalizer_vocal">"Φωνητικά"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Φάκελος"</string>
+    <string name="music_webdav_root">"Βιβλιοθήκη μουσικής"</string>
+    <string name="music_webdav_folder_failed">"Δεν ήταν δυνατή η ανάγνωση αυτού του φακέλου."</string>
+    <string name="music_notification_ready">"Έτοιμο για αναπαραγωγή"</string>
+    <string name="music_mix_daily">"Καθημερινή μίξη %1$d"</string>
+    <string name="music_mix_because">"Επειδή ακούσατε %1$s"</string>
+    <string name="music_lyrics_none">"Δεν βρέθηκαν στίχοι για αυτό το κομμάτι."</string>
+    <string name="music_track_age_restricted">"Αυτό το κομμάτι έχει περιορισμό ηλικίας και δεν μπορεί να αναπαραχθεί εδώ."</string>
+    <string name="music_track_not_in_country">"Αυτό το κομμάτι δεν είναι διαθέσιμο στη χώρα σας."</string>
+    <string name="music_track_private">"Αυτό το κομμάτι είναι ιδιωτικό."</string>
+    <string name="music_track_copyright">"Αυτό το κομμάτι αφαιρέθηκε λόγω αξίωσης πνευματικών δικαιωμάτων."</string>
+    <string name="music_track_removed">"Αυτό το κομμάτι έχει αφαιρεθεί ή δεν είναι διαθέσιμο."</string>
+    <string name="music_track_sign_in">"Συνδεθείτε για αναπαραγωγή αυτού του κομματιού."</string>
+    <string name="music_track_cannot_play">"Αυτό το κομμάτι δεν μπορεί να αναπαραχθεί."</string>
+    <string name="music_track_no_stream">"Η υπηρεσία μουσικής δεν επέστρεψε ροή ήχου για αυτό το κομμάτι."</string>
+    <string name="music_download_cannot">"Αυτό το τραγούδι δεν μπορεί να κατέβει."</string>
+    <string name="music_download_live">"Οι ζωντανές ροές δεν μπορούν να κατέβουν."</string>
+    <string name="music_download_failed">"Δεν ήταν δυνατή η λήψη αυτού του κομματιού."</string>
+    <string name="music_output_lossless_via">"Έξοδος ικανή για lossless: %1$s"</string>
+    <string name="music_output_lossless">"Έξοδος ικανή για lossless"</string>
+    <string name="music_output_lossy">"Η τρέχουσα έξοδος δεν μπορεί να μεταφέρει ήχο lossless"</string>
+    <string name="music_output_usb">"Ήχος USB"</string>
+    <string name="music_output_wired">"ενσύρματη έξοδος"</string>
+    <string name="music_output_dock">"βάση σύνδεσης"</string>
+    <string name="music_playlist_numbered">"Η λίστα αναπαραγωγής μου %1$d"</string>
+    <string name="music_playlist_imported">"Εισαγόμενη λίστα αναπαραγωγής"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d φάκελος"</item>
+        <item quantity="other">"%1$d φάκελοι"</item>
+    </plurals>
+</resources>

@@ -40,4 +40,24 @@
     <string name="iptv_repository_xtream_lineup_failed">%1$s: Não foi possível carregar a lista M3U. Usando a lista salva, se houver.</string>
     <string name="iptv_repository_xtream_lineup_no_matches">%1$s: Nenhum canal M3U correspondeu. Mostrando a lista do Xtream.</string>
     <string name="iptv_multiview_make_primary">Tornar principal</string>
+    <string name="iptv_settings_enter_the_address">"Digite o endereço primeiro."</string>
+    <string name="iptv_settings_modern_interface">"Interface moderna"</string>
+    <string name="iptv_settings_modern_motion">"Movimento e desempenho"</string>
+    <string name="iptv_settings_modern_motion_summary">"Suave: zoom de foco e transições. Leve: só transições. Desativado: sem animação, mais leve em TVs mais lentas."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Suave"</string>
+    <string name="iptv_settings_modern_motion_light">"Leve"</string>
+    <string name="iptv_settings_modern_motion_off">"Desativado"</string>
+    <string name="iptv_settings_modern_card_gradient">"Brilho com as cores dos times nos cartões de jogos"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Cada cartão de jogo brilha nas cores dos seus dois times. Desative para cartões planos."</string>
+    <string name="iptv_settings_modern_full_bar">"Barra de informações em tela cheia"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Transição: aparece e some sobre a imagem. Painel: um painel arredondado. Largura total: uma barra por toda a tela."</string>
+    <string name="iptv_settings_modern_bar_fade">"Transição"</string>
+    <string name="iptv_settings_modern_bar_panel">"Painel"</string>
+    <string name="iptv_settings_modern_bar_full">"Largura total"</string>
+    <string name="iptv_settings_modern_flags">"Bandeiras de países nos grupos"</string>
+    <string name="iptv_settings_modern_flags_summary">"Mostre uma bandeira antes de cada grupo de canais que menciona um país."</string>
+    <string name="iptv_settings_modern_interface_summary">"Um visual plano em tons de carvão para o guia de TV e Esportes: cinzas neutros, cartões mais arredondados e sem fundo colorido. A cor do seu tema ainda marca o que está selecionado."</string>
+    <string name="iptv_settings_sports_only">Somente em Esportes</string>
+    <string name="iptv_settings_sports_only_value">Somente em Esportes: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Oculte estes canais da TV ao vivo. Esportes ainda pode encontrá-los e reproduzi-los.</string>
 </resources>

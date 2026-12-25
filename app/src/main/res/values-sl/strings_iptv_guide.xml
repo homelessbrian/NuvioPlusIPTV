@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Dodajte v priljubljene skupine\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Odstranite iz priljubljenih skupin\"</string>
+    <string name="iptv_guide_add_favorite_group">"Dodajte v priljubljene skupine"</string>
+    <string name="iptv_guide_remove_favorite_group">"Odstranite iz priljubljenih skupin"</string>
     <string name="iptv_guide_add_to_group_title">Dodaj »%1$s« v …</string>
     <string name="iptv_guide_added_to_favorites">Dodanih %1$d v Priljubljene</string>
     <string name="iptv_guide_all_guides">Vsi vodniki</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Ime kanala</string>
     <string name="iptv_guide_channel_name_or_id">Ime ali ID kanala</string>
     <string name="iptv_guide_channel_name_or_number">Ime ali številka kanala</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Počisti nedavno gledano</string>
     <string name="iptv_guide_copied_channels_one">Kopiran %1$d kanal v %2$s</string>
     <string name="iptv_guide_copied_channels_other">Kopiranih %1$d kanalov v %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logotip s telefona</string>
     <string name="iptv_guide_logo_libraries">Knjižnice logotipov</string>
     <string name="iptv_guide_logo_phone_prompt">Prilepite spletni naslov logotipa (povezava do slike, ki se konča z .png, .jpg, .svg …), nato tapnite Pošlji na TV.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Povežite telefon na isto Wi-Fi omrežje kot ta televizor.\\n2. Skenirajte kodo s kamero telefona.\\n3. Prilepite spletni naslov logotipa in tapnite Pošlji na TV.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Povežite telefon na isto Wi-Fi omrežje kot ta televizor.\n2. Skenirajte kodo s kamero telefona.\n3. Prilepite spletni naslov logotipa in tapnite Pošlji na TV.</string>
     <string name="iptv_guide_logo_sources">Viri logotipov</string>
     <string name="iptv_guide_logo_sources_hint">Kje Spremeni logotip išče. Izklopite tiste, ki jih ne želite na seznamu.</string>
     <string name="iptv_guide_looking_in_libraries">Iskanje po knjižnicah logotipov in TMDB …</string>

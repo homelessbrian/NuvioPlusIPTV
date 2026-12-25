@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">Naziv nove fascikle</string>
     <string name="iptv_network_find_new_folder_in">Pravi se unutar %1$s.</string>
     <string name="iptv_network_find_create">Kreiraj</string>
-    <string name="iptv_network_find_bad_folder_name">Unesite naziv fascikle bez \\ / : * ? " &lt; &gt; ili |</string>
+    <string name="iptv_network_find_bad_folder_name">Unesite naziv fascikle bez \\ / : * ? \" &lt; &gt; ili |</string>
     <string name="iptv_network_find_loading_folders">Učitavanje fascikli…</string>
     <string name="iptv_network_home_address">Kućna adresa</string>
     <string name="iptv_network_away_address">Adresa u odsustvu (opciono)</string>

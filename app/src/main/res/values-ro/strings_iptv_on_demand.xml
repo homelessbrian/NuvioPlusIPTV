@@ -180,14 +180,14 @@
     <string name="iptv_od_move_not_connected">%1$s nu e conectat sau nu se poate scrie pe el.</string>
     <string name="iptv_od_move_source_missing">Fișierele salvate nu pot fi găsite. Reconectează %1$s și încearcă din nou.</string>
     <string name="iptv_od_move_no_space">Spațiu insuficient: e nevoie de %1$s, dar %2$s are %3$s liber.</string>
-    <string name="iptv_od_move_too_big_one">\\\"%1$s\\\" e prea mare pentru %2$s. Această unitate (FAT32) nu poate conține fișiere de 4 GB sau mai mari.</string>
+    <string name="iptv_od_move_too_big_one">\"%1$s\" e prea mare pentru %2$s. Această unitate (FAT32) nu poate conține fișiere de 4 GB sau mai mari.</string>
     <string name="iptv_od_move_too_big_n">%1$d dintre acestea sunt prea mari pentru %2$s. Această unitate (FAT32) nu poate conține fișiere de 4 GB sau mai mari.</string>
-    <string name="iptv_od_move_file_missing">Fișierul salvat pentru \\\"%1$s\\\" nu poate fi găsit.</string>
-    <string name="iptv_od_move_copy_check">Copia lui \\\"%1$s\\\" nu a coincis cu originalul, așa că a fost lăsată unde era.</string>
+    <string name="iptv_od_move_file_missing">Fișierul salvat pentru \"%1$s\" nu poate fi găsit.</string>
+    <string name="iptv_od_move_copy_check">Copia lui \"%1$s\" nu a coincis cu originalul, așa că a fost lăsată unde era.</string>
     <string name="iptv_od_move_failed">Mutarea nu a putut fi terminată: %1$s S-au mutat %2$d din %3$d.</string>
     <string name="iptv_od_move_stopped_none">Mutare oprită. Nu s-a mutat nimic.</string>
     <string name="iptv_od_move_stopped">Mutare oprită. S-au mutat %1$d din %2$d în %3$s; restul sunt unde erau.</string>
-    <string name="iptv_od_move_done_one">\\\"%1$s\\\" a fost mutat în %2$s.</string>
+    <string name="iptv_od_move_done_one">\"%1$s\" a fost mutat în %2$s.</string>
     <string name="iptv_od_move_done_n">S-au mutat %1$d descărcări în %2$s.</string>
     <string name="iptv_od_moving_title">Se mută descărcările</string>
     <string name="iptv_od_moving_stopping">Se oprește</string>
@@ -208,4 +208,7 @@
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Nu s-a putut deschide dosarul de descărcare.</string>
+    <string name="iptv_od_err_link">Sursa a returnat HTTP %1$d. Alege din nou sursa pentru a obține un link nou.</string>
+    <string name="iptv_od_err_transfer">Conexiunea a fost întreruptă. Reîncearcă descărcarea sau alege altă sursă.</string>
+    <string name="iptv_od_err_write">Nu s-a putut salva descărcarea. Verifică spațiul liber și reconectează unitatea sau folderul de rețea.</string>
 </resources>

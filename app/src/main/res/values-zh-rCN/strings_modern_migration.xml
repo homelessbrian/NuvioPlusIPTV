@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">已取消固定 %1$s</string>
     <string name="mui_league_pinned">已固定 %1$s</string>
     <string name="mui_league_removed">已移除 %1$s</string>
+    <string name="mui_in_the_bar">已在栏中</string>
+    <string name="mui_not_in_the_bar">不在栏中</string>
+    <string name="mui_no_table_for">%1$s暂无积分榜</string>
+    <string name="mui_next_event">下一场赛事</string>
+    <string name="mui_official_trailer">官方预告片</string>
+    <string name="mui_all_sport_leagues">所有联赛：%1$s</string>
+    <string name="mui_top_leagues">顶级联赛</string>
+    <string name="mui_international_cups">国际和洲际杯赛</string>
+    <string name="mui_club_cups">俱乐部杯赛</string>
+    <string name="mui_national_tournaments">国家队赛事</string>
+    <string name="mui_top_domestic">顶级国内联赛和杯赛</string>
+    <string name="mui_womens_football">女子足球</string>
+    <string name="mui_show_all_competitions">显示所有赛事</string>
+    <string name="mui_hide_all_competitions">隐藏所有赛事</string>
+    <string name="mui_mens_competitions">男子赛事</string>
+    <string name="mui_womens_competitions">女子赛事</string>
+    <string name="mui_all_mens_competitions">所有男子赛事</string>
+    <string name="mui_all_womens_competitions">所有女子赛事</string>
 </resources>

@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -49,6 +50,11 @@ import com.nuvio.tv.livetv.mui.MuiItem
 import com.nuvio.tv.livetv.mui.MuiMenu
 import com.nuvio.tv.livetv.mui.MuiPill
 import com.nuvio.tv.livetv.mui.MuiScale
+import com.nuvio.tv.livetv.mui.muiScreenBackground
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import com.nuvio.tv.livetv.mui.MuiText
 import com.nuvio.tv.livetv.mui.MuiTheme
 import kotlinx.coroutines.delay
@@ -71,11 +77,14 @@ internal fun MuiProviderTitle(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val downloadButton = downloadButtonShown()
     val canDownload by produceState(false, item.uid) {
         value = runCatching { vodDownloads(context).canSave(item) }.getOrDefault(false)
     }
     val download = rememberPlaylistDownloadAction()
-    val info by produceState<VodInfo?>(initialValue = null, item.uid) { value = viewModel.info(item) }
+    // Asked and answered, so a provider that gave nothing doesn't read "Loading details…" for good.
+    var asked by remember(item.uid) { mutableStateOf(false) }
+    val info by produceState<VodInfo?>(initialValue = null, item.uid) { value = viewModel.info(item); asked = true }
     val poster by produceState<String?>(initialValue = item.icon, item.uid) { viewModel.posterFor(item)?.let { value = it } }
     val isMovie = item.kind == VodKind.MOVIE
     val versions by produceState(emptyList<OnDemandRepository.Version>(), item.uid) {
@@ -91,19 +100,16 @@ internal fun MuiProviderTitle(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         MuiTheme {
             MuiScale(1280f) {
-                Box(Modifier.fillMaxSize().background(Mui.Bg)) {
+                Box(Modifier.fillMaxSize().muiScreenBackground()) {
                     val picture = info?.backdrop?.takeIf { it.isNotBlank() } ?: poster?.takeIf { it.isNotBlank() } ?: info?.cover?.takeIf { it.isNotBlank() }
-                    if (picture != null) AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    Box(
-                        Modifier.fillMaxSize().background(
-                            Brush.horizontalGradient(listOf(Mui.Bg.copy(alpha = 0.95f), Mui.Bg.copy(alpha = 0.6f), Mui.Bg.copy(alpha = 0.2f)))
-                        )
-                    )
-                    Box(
-                        Modifier.fillMaxSize().background(
-                            Brush.verticalGradient(listOf(Mui.Bg.copy(alpha = 0f), Mui.Bg.copy(alpha = 0.85f)), startY = 300f)
-                        )
-                    )
+                    if (picture != null) AsyncImage(model = picture, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
+                        // Fades into the page's background on the left and at the bottom, where the text sits.
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.95f), Color.Black.copy(alpha = 0.6f), Color.Black.copy(alpha = 0.2f))), blendMode = BlendMode.DstOut)
+                            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)), startY = 300f), blendMode = BlendMode.DstOut)
+                        })
                     Column(Modifier.padding(start = 56.dp, top = 48.dp).width(600.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         MuiText(OnDemandDatabase.displayTitle(item.name), size = 40, strong = true, maxLines = 2)
                         val meta = listOfNotNull(
@@ -114,7 +120,7 @@ internal fun MuiProviderTitle(
                         ).joinToString("  ·  ")
                         if (meta.isNotBlank()) MuiText(meta, size = 15, color = Mui.Dim)
                         MuiText(
-                            info?.plot ?: if (info == null) stringResource(R.string.iptv_od_loading_details) else "",
+                            info?.plot ?: if (info == null && !asked) stringResource(R.string.iptv_od_loading_details) else "",
                             size = 15, color = Mui.Dim, maxLines = 4,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp)) {
@@ -129,7 +135,7 @@ internal fun MuiProviderTitle(
                                         }
                                     },
                                 )
-                                if (canDownload) MuiPill(
+                                if (canDownload && downloadButton) MuiPill(
                                     text = stringResource(R.string.iptv_od_download), selected = false, height = 46.dp,
                                     onClick = { download(PlaylistDownloadPick(chosen.uid)) },
                                 )
@@ -163,7 +169,7 @@ internal fun MuiProviderTitle(
                                 }
                                 val list = episodes.filter { it.season == current }
                                 LazyRow(Modifier.keepFocusIn(right = true), contentPadding = PaddingValues(horizontal = 56.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    items(list, key = { it.id }) { ep ->
+                                    items(list, key = { it.listKey }) { ep ->
                                         MuiFocusBox(
                                             Modifier.width(262.dp).then(if (ep == list.firstOrNull()) Modifier.focusRequester(first) else Modifier),
                                             shape = RoundedCornerShape(14.dp), scale = 1f, fill = Mui.Raised,
@@ -187,7 +193,7 @@ internal fun MuiProviderTitle(
                                     }
                                 }
                                 if (canDownload) MuiText(stringResource(R.string.mui_od_hold_download), size = 12, color = Mui.Dim, modifier = Modifier.padding(horizontal = 56.dp))
-                            } else if (info != null) {
+                            } else if (asked) {
                                 MuiText(stringResource(R.string.iptv_od_no_episodes), size = 15, color = Mui.Dim, modifier = Modifier.padding(horizontal = 56.dp))
                             }
                         }

@@ -192,20 +192,36 @@ int decode_at(Reader *r, int64_t ms, bool precise) {
     }
     ff.avcodec_flush_buffers(r->dec);
     // On a black keyframe retry, decode reference frames up to the requested time.
-    // Keep the packet cap and check the deadline even for already buffered packets.
+    // Count video packets separately from audio/subtitle packets so multi-track movies don't
+    // hit the cap before reaching the target keyframe or timestamp.
     r->dec->skip_frame = precise ? AVDISCARD_NONREF : AVDISCARD_NONKEY;
-    for (int n = 0; n < 600; n++) {
+    int video_packets = 0;
+    int total_packets = 0;
+    const int max_video_packets = precise ? 600 : 32;
+    const int max_total_packets = 4000;
+    while (video_packets < max_video_packets && total_packets < max_total_packets) {
         if (interrupt_cb(r)) return -3;
         int err = ff.av_read_frame(r->fmt, r->pkt);
-        bool drain = precise && err == AVERROR_EOF;
+        bool drain = err == AVERROR_EOF;
         if (err < 0 && !drain) return err;
-        if (!drain && (r->pkt->stream_index != r->vidx || (!precise && !(r->pkt->flags & AV_PKT_FLAG_KEY)))) {
-            ff.av_packet_unref(r->pkt);
-            continue;
+        total_packets++;
+        if (!drain) {
+            if (r->pkt->stream_index != r->vidx) {
+                ff.av_packet_unref(r->pkt);
+                continue;
+            }
+            if (!precise && video_packets == 0 && !(r->pkt->flags & AV_PKT_FLAG_KEY)) {
+                ff.av_packet_unref(r->pkt);
+                continue;
+            }
+            video_packets++;
         }
         err = ff.avcodec_send_packet(r->dec, drain ? nullptr : r->pkt);
         ff.av_packet_unref(r->pkt);
-        if (err < 0) return err;
+        if (err < 0 && err != AVERROR(EAGAIN)) {
+            if (drain) return err;
+            continue;
+        }
         if (precise) {
             while ((err = ff.avcodec_receive_frame(r->dec, r->frame)) == 0) {
                 if (r->frame->best_effort_timestamp >= ts) return 0;
@@ -214,9 +230,29 @@ int decode_at(Reader *r, int64_t ms, bool precise) {
             if (err == AVERROR(EAGAIN) && !drain) continue;
             return err;
         }
-        // Drain: the decoder hands back the keyframe now instead of waiting for the frames after it.
-        ff.avcodec_send_packet(r->dec, nullptr);
+        // Keyframe mode: receive immediately if available; on Open-GOP HEVC/H.264/AV1 where the
+        // first keyframe needs an additional packet or flush before producing a picture, feed
+        // one more video packet before draining.
         err = ff.avcodec_receive_frame(r->dec, r->frame);
+        if (err == 0) {
+            ff.avcodec_flush_buffers(r->dec);
+            return 0;
+        }
+        if (err == AVERROR(EAGAIN) && !drain) {
+            if (video_packets >= 2) {
+                ff.avcodec_send_packet(r->dec, nullptr);
+                err = ff.avcodec_receive_frame(r->dec, r->frame);
+                ff.avcodec_flush_buffers(r->dec);
+                if (err == 0) return 0;
+            }
+            continue;
+        }
+        ff.avcodec_flush_buffers(r->dec);
+        return err;
+    }
+    if (!precise && video_packets > 0) {
+        ff.avcodec_send_packet(r->dec, nullptr);
+        int err = ff.avcodec_receive_frame(r->dec, r->frame);
         ff.avcodec_flush_buffers(r->dec);
         return err;
     }
@@ -267,7 +303,8 @@ Java_com_nuvio_tv_livetv_thumbs_NativeThumbs_nativeOpen(JNIEnv *env, jclass, jst
         return 0;
     }
     r->vidx = ff.av_find_best_stream(r->fmt, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
-    if (r->vidx >= 0 && r->fmt->streams[r->vidx]->codecpar->width <= 0) {
+    if (r->vidx >= 0 && (r->fmt->streams[r->vidx]->codecpar->width <= 0 ||
+                         r->fmt->streams[r->vidx]->codecpar->format == AV_PIX_FMT_NONE)) {
         ff.avformat_find_stream_info(r->fmt, nullptr);
         r->vidx = ff.av_find_best_stream(r->fmt, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
     }

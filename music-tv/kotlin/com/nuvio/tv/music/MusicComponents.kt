@@ -348,11 +348,13 @@ internal fun MusicArtwork(
 internal fun MusicCard(
     item: ShelfItem,
     modifier: Modifier = Modifier,
+    /** The songs of a mix made on this TV, for its hold menu. */
+    songs: List<Song>? = null,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
     // Hold OK: the song's menu, or an album/playlist's (Open, Download all).
-    val holdKeys = rememberShelfItemHold(item.title, item.subtitle, item.thumbnailUrl, item.videoId, item.browseId, item.isVideo, onClick)
+    val holdKeys = rememberShelfItemHold(item.title, item.subtitle, item.thumbnailUrl, item.videoId, item.browseId, item.isVideo, songs, onClick)
     val cardScale by animateFloatAsState(
         targetValue = if (focused) 1.035f else 1f,
         animationSpec = tween(140),
@@ -644,7 +646,7 @@ internal fun MusicBrowseRow(
     browseId: String? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val holdKeys = rememberShelfItemHold(title, subtitle, thumbnailUrl, null, browseId?.takeIf { type != BrowseType.ARTIST }, false, onClick)
+    val holdKeys = rememberShelfItemHold(title, subtitle, thumbnailUrl, null, browseId?.takeIf { type != BrowseType.ARTIST }, false, onOpen = onClick)
     Row(
         modifier
             .fillMaxWidth()

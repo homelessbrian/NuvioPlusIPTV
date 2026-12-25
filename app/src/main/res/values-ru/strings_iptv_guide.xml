@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Название канала</string>
     <string name="iptv_guide_channel_name_or_id">Название или ID канала</string>
     <string name="iptv_guide_channel_name_or_number">Название или номер канала</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Очистить недавно просмотренное</string>
     <string name="iptv_guide_copied_channels_one">Канал скопирован в %2$s: %1$d</string>
     <string name="iptv_guide_copied_channels_other">Каналов скопировано в %2$s: %1$d</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Логотип с телефона</string>
     <string name="iptv_guide_logo_libraries">Библиотеки логотипов</string>
     <string name="iptv_guide_logo_phone_prompt">Вставьте веб-адрес логотипа (ссылку на картинку, заканчивающуюся на .png, .jpg, .svg…), затем нажмите «Отправить на ТВ».</string>
-    <string name="iptv_guide_logo_phone_steps">1. Подключите телефон к той же сети Wi-Fi, что и этот ТВ.\\n2. Отсканируйте код камерой телефона.\\n3. Вставьте веб-адрес логотипа и нажмите «Отправить на ТВ».</string>
+    <string name="iptv_guide_logo_phone_steps">1. Подключите телефон к той же сети Wi-Fi, что и этот ТВ.\n2. Отсканируйте код камерой телефона.\n3. Вставьте веб-адрес логотипа и нажмите «Отправить на ТВ».</string>
     <string name="iptv_guide_logo_sources">Источники логотипов</string>
     <string name="iptv_guide_logo_sources_hint">Где ищет «Сменить логотип». Выключите те, что не нужны в списке.</string>
     <string name="iptv_guide_looking_in_libraries">Ищем в библиотеках логотипов и TMDB…</string>

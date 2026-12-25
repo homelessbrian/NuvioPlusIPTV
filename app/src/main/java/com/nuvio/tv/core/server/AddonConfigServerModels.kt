@@ -162,6 +162,7 @@ data class LiveRowInfo(
     val sort: String,
     val limit: Int,
     val showNext: Boolean,
+    val showNumber: Boolean = true,
     val hidePlaceholders: Boolean,
     val opensGuide: Boolean,
     val playsGame: Boolean,

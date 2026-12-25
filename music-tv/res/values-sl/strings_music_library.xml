@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Pesmi</string>
+    <string name="music_lib_albums">Albumi</string>
+    <string name="music_lib_artists">Izvajalci</string>
+    <string name="music_lib_playlist">Seznam predvajanja</string>
+    <string name="music_lib_recent">Nedavna dejavnost</string>
+    <string name="music_lib_az">A–Ž</string>
+    <string name="music_lib_most">Največkrat predvajano</string>
+    <string name="music_lib_show_list">Prikaži kot seznam</string>
+    <string name="music_lib_show_grid">Prikaži kot mrežo</string>
+    <string name="music_lib_liked_where">YouTube Music + ta televizor</string>
+    <string name="music_lib_offline">predvaja brez interneta</string>
+    <string name="music_lib_history">Zgodovina</string>
+    <string name="music_lib_history_sub">Vse, kar ste predvajali v zadnjem času</string>
+    <string name="music_lib_empty">Tukaj še ni ničesar. Všečkajte pesmi, naredite sezname predvajanja ali predvajajte glasbo in prikazali se bodo tukaj.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Vse</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Ta televizor</string>
+    <string name="music_lib_download_all">Prenesi vse</string>
+    <string name="music_lib_search">Išči na tem seznamu</string>
+    <string name="music_lib_sort">Razvrsti</string>
+    <string name="music_lib_sort_added">Nedavno dodano</string>
+    <string name="music_lib_sort_title">Naslov A–Ž</string>
+    <string name="music_lib_sort_artist">Izvajalec A–Ž</string>
+    <string name="music_lib_sorted_by">Razvrščeno po %s</string>
+    <string name="music_lib_no_match">Nobena pesem ne ustreza</string>
+    <string name="music_lib_open">Odpri</string>
+    <string name="music_lib_finding">Iskanje pesmi…</string>
+    <string name="music_lib_downloading_n">Prenašanje pesmi: %d</string>
+    <string name="music_lib_none_found">Pesmi ni najdenih</string>
+</resources>

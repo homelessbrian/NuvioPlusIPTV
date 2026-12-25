@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Melodii</string>
+    <string name="music_lib_albums">Albume</string>
+    <string name="music_lib_artists">Artiști</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Activitate recentă</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Cele mai redate</string>
+    <string name="music_lib_show_list">Afișează ca listă</string>
+    <string name="music_lib_show_grid">Afișează ca grilă</string>
+    <string name="music_lib_liked_where">YouTube Music + acest TV</string>
+    <string name="music_lib_offline">se redă fără internet</string>
+    <string name="music_lib_history">Istoric</string>
+    <string name="music_lib_history_sub">Tot ce ai redat în ultima vreme</string>
+    <string name="music_lib_empty">Încă nimic aici. Apreciază melodii, fă playlisturi sau redă muzică și vor apărea aici.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Toate</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Acest TV</string>
+    <string name="music_lib_download_all">Descarcă tot</string>
+    <string name="music_lib_search">Caută în această listă</string>
+    <string name="music_lib_sort">Sortează</string>
+    <string name="music_lib_sort_added">Adăugate recent</string>
+    <string name="music_lib_sort_title">Titlu A–Z</string>
+    <string name="music_lib_sort_artist">Artist A–Z</string>
+    <string name="music_lib_sorted_by">Sortat după %s</string>
+    <string name="music_lib_no_match">Nicio melodie nu se potrivește</string>
+    <string name="music_lib_open">Deschide</string>
+    <string name="music_lib_finding">Se caută melodii…</string>
+    <string name="music_lib_downloading_n">Se descarcă %d melodii</string>
+    <string name="music_lib_none_found">Nu s-au găsit melodii</string>
+</resources>

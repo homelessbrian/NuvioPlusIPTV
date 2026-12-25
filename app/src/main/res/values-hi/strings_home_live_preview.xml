@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">मॉडर्न होम पर Live TV</string>
+    <string name="home_live_keep">होम पर Live TV चलता रखें</string>
+    <string name="home_live_keep_hint">फ़िल्में और शो देखते समय गाइड प्रिव्यू दाईं ओर रखें।</string>
+    <string name="home_live_rows">होम पर प्रिव्यू चैनल</string>
+    <string name="home_live_rows_hint">प्रिव्यू के लिए किसी चैनल पर OK दबाएँ। पूर्ण स्क्रीन के लिए फिर OK दबाएँ। Back गाइड पर लौटता है।</string>
+    <string name="home_live_mute">होम प्रिव्यू म्यूट करें</string>
+    <string name="home_live_mute_hint">Live TV पर लौटने पर आवाज़ बहाल करें।</string>
+    <string name="home_live_timeout">होम प्रिव्यू समय-सीमा</string>
+    <string name="home_live_timeout_hint">होम पर इतने समय के बाद लाइव स्ट्रीम रोकें।</string>
+    <string name="home_live_never">कभी नहीं</string>
+    <string name="home_live_error">चैनल उपलब्ध नहीं है। फिर कोशिश के लिए चैनल फिर चुनें।</string>
+</resources>

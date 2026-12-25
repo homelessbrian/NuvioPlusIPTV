@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Pokaż przycisk Pobierz</string>
+    <string name="dls_show_button_hint">Na stronie filmu. Wyłącz, aby nikt przypadkiem nie rozpoczął pobierania</string>
+    <string name="still_watching_needs_auto_play">Aby tego użyć, włącz „%1$s”.</string>
+</resources>

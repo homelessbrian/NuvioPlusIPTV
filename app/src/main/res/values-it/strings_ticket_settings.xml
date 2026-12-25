@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Mostra il pulsante Scarica</string>
+    <string name="dls_show_button_hint">Nella pagina di un film. Disattivalo perché nessuno avvii un download per sbaglio</string>
+    <string name="still_watching_needs_auto_play">Attiva “%1$s” per usare questa opzione.</string>
+</resources>

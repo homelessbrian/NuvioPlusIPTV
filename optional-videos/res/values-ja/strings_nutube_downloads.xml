@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">ダウンロード</string>
+    <string name="nutube_downloaded">ダウンロード済み</string>
+    <string name="nutube_dl_where_shown">ダウンロード › 動画 に保存済み</string>
+    <string name="nutube_dl_saved">ダウンロードに保存済み</string>
+    <string name="nutube_dl_in_progress">ダウンロード中…</string>
+    <string name="nutube_dl_finding">画質を検索中…</string>
+    <string name="nutube_dl_save_to">保存先</string>
+    <string name="nutube_dl_save_videos_to">YouTube 動画の保存先</string>
+    <string name="nutube_dl_save_videos_hint">NuTube のダウンロードの保存場所です。専用フォルダーを選ばない限り、他のダウンロードと一緒に保存されます。</string>
+    <string name="nutube_dl_same_as_downloads">他のダウンロードと同じ</string>
+    <string name="nutube_dl_same_as_downloads_in">他のダウンロードと同じ (%1$s)</string>
+    <string name="nutube_dl_own_folder">専用フォルダー</string>
+    <string name="nutube_dl_downloads">ダウンロード</string>
+    <string name="nutube_dl_not_chosen">まだ選ばれていません</string>
+    <string name="nutube_dl_save_downloads_to">ダウンロードの保存先</string>
+    <string name="nutube_dl_videos">動画</string>
+    <string name="nutube_dl_none_saved">ダウンロードした動画はまだありません。NuTube プレーヤーで「ダウンロード」を使ってください。</string>
+    <string name="nutube_dl_watched">%1$d%% 視聴済み</string>
+    <string name="nutube_dl_resume">続きから再生</string>
+    <string name="nutube_dl_play_from_start">最初から再生</string>
+    <string name="nutube_dl_open_channel">チャンネルを開く</string>
+    <string name="nutube_dl_err_expired">この動画のダウンロードリンクの期限が切れています。NuTube で開いて、もう一度「ダウンロード」を選んでください。</string>
+    <string name="nutube_dl_err_sound">この動画には保存できる音声ファイルがありません。</string>
+    <string name="nutube_dl_err_live">ライブ配信はダウンロードできません。</string>
+    <string name="nutube_dl_err_none">この動画はダウンロードできません。</string>
+</resources>

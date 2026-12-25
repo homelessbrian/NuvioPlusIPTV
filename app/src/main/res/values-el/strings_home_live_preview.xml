@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV στην αρχική Modern</string>
+    <string name="home_live_keep">Διατήρηση αναπαραγωγής Live TV στην Αρχική</string>
+    <string name="home_live_keep_hint">Διατηρήστε την προεπισκόπηση οδηγού στα δεξιά όσο περιηγείστε σε ταινίες και σειρές.</string>
+    <string name="home_live_rows">Κανάλια προεπισκόπησης στην Αρχική</string>
+    <string name="home_live_rows_hint">Πατήστε OK σε ένα κανάλι για προεπισκόπηση. Πατήστε OK ξανά για πλήρη οθόνη. Το Πίσω επιστρέφει στον Οδηγό.</string>
+    <string name="home_live_mute">Σίγαση προεπισκόπησης Αρχικής</string>
+    <string name="home_live_mute_hint">Επαναφορά ήχου όταν επιστρέφετε στο Live TV.</string>
+    <string name="home_live_timeout">Χρονικό όριο προεπισκόπησης Αρχικής</string>
+    <string name="home_live_timeout_hint">Διακοπή της ζωντανής ροής μετά από αυτόν τον χρόνο στην Αρχική.</string>
+    <string name="home_live_never">Ποτέ</string>
+    <string name="home_live_error">Το κανάλι δεν είναι διαθέσιμο. Επιλέξτε ξανά το κανάλι για νέα προσπάθεια.</string>
+</resources>

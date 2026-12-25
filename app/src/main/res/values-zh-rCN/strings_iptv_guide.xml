@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">来自手机的标志</string>
     <string name="iptv_guide_logo_libraries">标志库</string>
     <string name="iptv_guide_logo_phone_prompt">请粘贴标志的网址（以 .png、.jpg、.svg… 结尾的图片链接），然后点按“发送到电视”。</string>
-    <string name="iptv_guide_logo_phone_steps">1. 将手机连接到与本电视相同的 Wi-Fi。\\n2. 用手机相机扫描二维码。\\n3. 粘贴标志的网址并点按“发送到电视”。</string>
+    <string name="iptv_guide_logo_phone_steps">1. 将手机连接到与本电视相同的 Wi-Fi。\n2. 用手机相机扫描二维码。\n3. 粘贴标志的网址并点按“发送到电视”。</string>
     <string name="iptv_guide_logo_sources">标志来源</string>
     <string name="iptv_guide_logo_sources_hint">“更换标志”的查找位置。请关闭你不想在列表中看到的来源。</string>
     <string name="iptv_guide_looking_in_libraries">正在标志库和 TMDB 中查找…</string>

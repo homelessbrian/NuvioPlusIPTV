@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d dana</string>
     <string name="mui_past_loading">Učitavanje prošlih emisija…</string>
     <string name="mui_past_hint">OK: pusti od početka · Drži OK: snimi ili pronađi · ▲ / ▼ kroz dane</string>
+    <string name="mui_disp_time_slots">Vidljivi termini</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Naslovi u dva reda</string>
+    <string name="mui_disp_two_line_program_titles_note">Prelomi duge naslove kada su vremena emisija skrivena u vodiču.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Gledaj uživo  ·  Drži OK: Kanali i detalji  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Na %1$d vaših kanala  ·  Drži OK: Kanali i detalji</string>
+    <string name="mui_tools_groups">Upravljaj grupama</string>
+    <string name="mui_tools_groups_hint">Odaberi koje se grupe prikazuju</string>
+    <string name="mui_tools_channels">Upravljaj kanalima</string>
+    <string name="mui_tools_channels_hint">Odaberi koji se prikazuju u grupi %1$s</string>
+    <string name="mui_disp_artwork">Slika na info panelu</string>
+    <string name="mui_disp_artwork_note">Isključite za veći pregled</string>
 </resources>

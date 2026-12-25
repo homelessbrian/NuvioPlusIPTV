@@ -125,7 +125,7 @@
     <string name="music_p2_on_your_computer_open">На своем компьютере откройте:</string>
     <string name="music_p2_open">Открыть</string>
     <string name="music_p2_open_album">Открыть альбом</string>
-    <string name="music_p2_open_artist">Открытый художник</string>
+    <string name="music_p2_open_artist">Открыть исполнителя</string>
     <string name="music_p2_open_first">Открыть первым</string>
     <string name="music_p2_open_the_address_in_a">Откройте адрес в браузере в той же сети Wi-Fi или Ethernet.</string>
     <string name="music_p2_pause">Пауза</string>
@@ -494,4 +494,6 @@
         <item quantity="many">"%1$d треков"</item>
         <item quantity="other">"%1$d трека"</item>
     </plurals>
+    <string name="music_downloads_channel_name">Загрузки музыки</string>
+    <string name="music_party_channel_name">Музыкальная вечеринка</string>
 </resources>

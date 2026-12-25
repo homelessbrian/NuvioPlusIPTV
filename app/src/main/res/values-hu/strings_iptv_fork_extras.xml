@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Nem található csatorna vagy műsor</string>
     <string name="search_no_results_on_demand">Semmi nem található az On Demandban</string>
     <string name="search_no_results_live_on_demand">Nem található csatorna, műsor vagy On Demand</string>
+    <string name="livetv_guide_filter_unknown_help">Kapcsold be az Ismeretlen nyelvek belefoglalása lehetőséget a Csatornaszűrőkben a nyelvcímke nélküli streamek megjelenítéséhez.</string>
 </resources>

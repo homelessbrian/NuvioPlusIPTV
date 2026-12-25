@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">הורדה</string>
+    <string name="nutube_downloaded">הורד</string>
+    <string name="nutube_dl_where_shown">נשמר בהורדות › סרטונים</string>
+    <string name="nutube_dl_saved">נשמר בהורדות</string>
+    <string name="nutube_dl_in_progress">מוריד…</string>
+    <string name="nutube_dl_finding">מחפש איכויות…</string>
+    <string name="nutube_dl_save_to">שמירה ב</string>
+    <string name="nutube_dl_save_videos_to">שמירת סרטוני YouTube ב</string>
+    <string name="nutube_dl_save_videos_hint">לאן הורדות NuTube הולכות. אלא אם תבחרו להן תיקייה משלהן, הן הולכות עם ההורדות האחרות שלכם.</string>
+    <string name="nutube_dl_same_as_downloads">כמו הורדות אחרות</string>
+    <string name="nutube_dl_same_as_downloads_in">כמו הורדות אחרות (%1$s)</string>
+    <string name="nutube_dl_own_folder">תיקייה משלהן</string>
+    <string name="nutube_dl_downloads">הורדות</string>
+    <string name="nutube_dl_not_chosen">עדיין לא נבחר</string>
+    <string name="nutube_dl_save_downloads_to">שמירת הורדות ב</string>
+    <string name="nutube_dl_videos">סרטונים</string>
+    <string name="nutube_dl_none_saved">אין עדיין סרטונים שהורדו. השתמשו בהורדה בנגן NuTube.</string>
+    <string name="nutube_dl_watched">נצפה %1$d%%</string>
+    <string name="nutube_dl_resume">המשך</string>
+    <string name="nutube_dl_play_from_start">ניגון מההתחלה</string>
+    <string name="nutube_dl_open_channel">פתיחת ערוץ</string>
+    <string name="nutube_dl_err_expired">קישור ההורדה של הסרטון הזה פג. פתחו אותו ב-NuTube ובחרו הורדה שוב.</string>
+    <string name="nutube_dl_err_sound">לסרטון הזה אין קובץ קול לשמירה.</string>
+    <string name="nutube_dl_err_live">לא ניתן להוריד שידורים חיים.</string>
+    <string name="nutube_dl_err_none">לא ניתן להוריד את הסרטון הזה.</string>
+</resources>

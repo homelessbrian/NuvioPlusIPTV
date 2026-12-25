@@ -12,6 +12,7 @@ import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.os.Build
 import androidx.media3.common.MimeTypes
+import com.nuvio.tv.R
 import java.util.Locale
 
 private const val GB = 1024L * 1024L * 1024L
@@ -56,15 +57,13 @@ internal data class YouTubeDeviceProfile(
             else -> 1080
         }
 
-    /** A short explanation for the settings screen and diagnostics. */
-    val reason: String
-        get() = when {
-            !hasHardwareAvc -> "Limited hardware decoding"
-            !hasHardwareVp9 -> "No hardware VP9 decoder"
-            maxVp9Height != null && maxVp9Height < 1080 -> "VP9 limited to ${maxVp9Height}p"
-            lowRamDevice || totalRamBytes in 1L..ONE_AND_HALF_GB -> "Low memory"
-            else -> "Full hardware decoding"
-        }
+    /** Why [needsCompatibility] is on, for the settings screen. */
+    fun reason(context: Context): String = when {
+        !hasHardwareAvc -> context.getString(R.string.nutube_set_reason_decoding)
+        !hasHardwareVp9 -> context.getString(R.string.nutube_set_reason_no_vp9)
+        maxVp9Height != null && maxVp9Height < 1080 -> context.getString(R.string.nutube_set_reason_vp9_limit, maxVp9Height)
+        else -> context.getString(R.string.nutube_set_reason_memory)
+    }
 }
 
 internal object YouTubeCompatibility {

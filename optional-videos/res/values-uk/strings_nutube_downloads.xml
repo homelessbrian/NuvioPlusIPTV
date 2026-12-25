@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Завантажити</string>
+    <string name="nutube_downloaded">Завантажено</string>
+    <string name="nutube_dl_where_shown">Збережено в «Завантаження › Відео»</string>
+    <string name="nutube_dl_saved">Збережено в «Завантаження»</string>
+    <string name="nutube_dl_in_progress">Завантаження…</string>
+    <string name="nutube_dl_finding">Пошук якостей…</string>
+    <string name="nutube_dl_save_to">Зберегти в</string>
+    <string name="nutube_dl_save_videos_to">Зберігати відео YouTube у</string>
+    <string name="nutube_dl_save_videos_hint">Куди потрапляють завантаження NuTube. Якщо ви не виберете для них власну папку, вони будуть разом з іншими вашими завантаженнями.</string>
+    <string name="nutube_dl_same_as_downloads">Так само, як інші завантаження</string>
+    <string name="nutube_dl_same_as_downloads_in">Так само, як інші завантаження (%1$s)</string>
+    <string name="nutube_dl_own_folder">Власна папка</string>
+    <string name="nutube_dl_downloads">Завантаження</string>
+    <string name="nutube_dl_not_chosen">Ще не вибрано</string>
+    <string name="nutube_dl_save_downloads_to">Зберігати завантаження в</string>
+    <string name="nutube_dl_videos">Відео</string>
+    <string name="nutube_dl_none_saved">Ще немає завантажених відео. Використовуйте «Завантажити» у програвачі NuTube.</string>
+    <string name="nutube_dl_watched">Переглянуто %1$d%%</string>
+    <string name="nutube_dl_resume">Продовжити</string>
+    <string name="nutube_dl_play_from_start">Відтворити з початку</string>
+    <string name="nutube_dl_open_channel">Відкрити канал</string>
+    <string name="nutube_dl_err_expired">Термін дії посилання на завантаження цього відео минув. Відкрийте його в NuTube і знову виберіть «Завантажити».</string>
+    <string name="nutube_dl_err_sound">У цього відео немає звукового файла для збереження.</string>
+    <string name="nutube_dl_err_live">Прямі трансляції не можна завантажити.</string>
+    <string name="nutube_dl_err_none">Це відео не можна завантажити.</string>
+</resources>

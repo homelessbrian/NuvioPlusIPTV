@@ -27,7 +27,7 @@
     <string name="iptv_backup_restore_confirm_button">Възстановяване</string>
     <string name="iptv_backup_not_a_backup">Това не е файл за резервно копие на Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Файлът за резервно копие съдържа данните Ви за вход в плейлистите. Пазете го на сигурно място.</string>
-    <string name="iptv_backup_phone_steps">1. Свържете телефона си към същата Wi-Fi мрежа като този телевизор.\\n2. Сканирайте кода с камерата на телефона си.\\n3. Запазете резервното копие или изберете файл за резервно копие, който да изпратите тук.</string>
+    <string name="iptv_backup_phone_steps">1. Свържете телефона си към същата Wi-Fi мрежа като този телевизор.\n2. Сканирайте кода с камерата на телефона си.\n3. Запазете резервното копие или изберете файл за резервно копие, който да изпратите тук.</string>
     <string name="iptv_backup_phone_check_tv">Изпратено. Изберете Възстановяване на телевизора, за да завършите.</string>
     <string name="iptv_backup_phone_title">Резервно копие на Nuvio + IPTV</string>
     <string name="iptv_backup_phone_save_heading">Запазване на резервно копие</string>
@@ -936,7 +936,7 @@
     <string name="iptv_sports_network_hint_video">OK: пусни тук, OK отново: цял екран  ·  Задръж OK: други копия, избери канал</string>
     <string name="iptv_sports_network_hint_watch">OK: гледай  ·  Задръж OK: други копия, избери канал</string>
     <string name="iptv_sports_network_plus_more">още +%1$d</string>
-    <string name="iptv_sports_network_other_copies_of">\"Други копия на %1$s\"</string>
+    <string name="iptv_sports_network_other_copies_of">"Други копия на %1$s"</string>
     <string name="iptv_sports_network_ok_uses_copy">OK използва това копие.</string>
     <string name="iptv_sports_network_other_copies">Други копия…</string>
     <string name="iptv_sports_network_pick_different_channel">Избери друг канал…</string>
@@ -1555,4 +1555,11 @@
     <string name="iptv_sports_hint_autoplay">Мачове на живо: OK за гледане на цял екран  ·  Задръжте OK за информация за мача</string>
     <string name="iptv_sports_hint_autoplay_rows">Мачове на живо: OK за гледане на цял екран  ·  Задръжте OK за информация за мача  ·  ◀ ▶ през реда</string>
     <string name="iptv_sports_hub_live_autoplay">OK за гледане на цял екран  ·  Задръжте OK за информация за мача</string>
+    <string name="iptv_sports_plain_rows">Опростени редове с мачове</string>
+    <string name="iptv_sports_plain_rows_hint">Само имена и резултати без снимки</string>
+    <string name="iptv_sports_jump_cards">Прескачане между картите</string>
+    <string name="iptv_sports_jump_cards_hint">Изборът се мести без плъзгане</string>
+    <string name="iptv_sports_source_filter_all">Всички</string>
+    <string name="iptv_sports_source_filter_addons">Добавки</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

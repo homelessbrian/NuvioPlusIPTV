@@ -204,8 +204,11 @@
     <string name="iptv_ondemand_episode_number">Episodio %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min</string>
     <string name="iptv_od_provider_more_than_once">Tu proveedor tiene este título más de una vez.</string>
-    <string name="iptv_od_on_demand">\"A la carta\"</string>
-    <string name="iptv_od_header">\"A la carta\"</string>
+    <string name="iptv_od_on_demand">"A la carta"</string>
+    <string name="iptv_od_header">"A la carta"</string>
     <string name="iptv_od_header_playlist">A la carta - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">No se pudo abrir la carpeta de descargas.</string>
+    <string name="iptv_od_err_link">La fuente devolvió HTTP %1$d. Elige la fuente otra vez para obtener un enlace nuevo.</string>
+    <string name="iptv_od_err_transfer">La conexión se interrumpió. Reintenta la descarga o elige otra fuente.</string>
+    <string name="iptv_od_err_write">No se pudo guardar la descarga. Comprueba el espacio libre y vuelve a conectar la unidad o la carpeta de red.</string>
 </resources>

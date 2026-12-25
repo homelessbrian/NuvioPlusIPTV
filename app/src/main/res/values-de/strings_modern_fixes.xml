@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">Catch-up %1$d Tage</string>
     <string name="mui_past_loading">Vergangene Sendungen werden geladen…</string>
     <string name="mui_past_hint">OK: von Anfang an abspielen · OK halten: aufnehmen oder suchen · ▲ / ▼ durch die Tage</string>
+    <string name="mui_disp_time_slots">Sichtbare Zeitblöcke</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 Min.</string>
+    <string name="mui_disp_two_line_program_titles">Zweizeilige Sendungstitel</string>
+    <string name="mui_disp_two_line_program_titles_note">Lange Titel umbrechen, wenn die Sendezeiten im Programm ausgeblendet sind.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Live ansehen  ·  OK halten: Sender und Infos  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Auf %1$d deiner Sender  ·  OK halten: Sender und Infos</string>
+    <string name="mui_tools_groups">Gruppen verwalten</string>
+    <string name="mui_tools_groups_hint">Wähle, welche Gruppen angezeigt werden</string>
+    <string name="mui_tools_channels">Sender verwalten</string>
+    <string name="mui_tools_channels_hint">Wähle, welche in %1$s angezeigt werden</string>
+    <string name="mui_disp_artwork">Bild im Info-Panel</string>
+    <string name="mui_disp_artwork_note">Ausschalten für eine größere Vorschau</string>
 </resources>

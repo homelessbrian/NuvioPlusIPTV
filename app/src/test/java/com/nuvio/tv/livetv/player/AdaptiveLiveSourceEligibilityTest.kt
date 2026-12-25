@@ -8,6 +8,7 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.SinglePeriodTimeline
+import com.nuvio.tv.applicationWithTexts
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.sports.SportsAddonSource
 import com.nuvio.tv.livetv.stalker.StalkerGateway
@@ -44,7 +45,7 @@ class AdaptiveLiveSourceEligibilityTest {
 
     @Before fun createController() {
         directory = Files.createTempDirectory("adaptive-live-source").toFile()
-        val context = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
+        val context = object : ContextWrapper(applicationWithTexts()) {
             override fun getCacheDir(): File = directory
         }
         // Construct the real controller without retaining its application-lifetime VPN observer.

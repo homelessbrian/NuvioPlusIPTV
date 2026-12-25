@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Pesme</string>
+    <string name="music_lib_albums">Albumi</string>
+    <string name="music_lib_artists">Izvođači</string>
+    <string name="music_lib_playlist">Plejlista</string>
+    <string name="music_lib_recent">Nedavna aktivnost</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Najviše puštano</string>
+    <string name="music_lib_show_list">Prikaži kao listu</string>
+    <string name="music_lib_show_grid">Prikaži kao mrežu</string>
+    <string name="music_lib_liked_where">YouTube Music + ovaj TV</string>
+    <string name="music_lib_offline">pušta se bez interneta</string>
+    <string name="music_lib_history">Istorija</string>
+    <string name="music_lib_history_sub">Sve što ste nedavno puštali</string>
+    <string name="music_lib_empty">Još nema ničega ovde. Označite pesme da vam se sviđaju, pravite plejliste ili puštajte muziku i pojaviće se ovde.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Sve</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Ovaj TV</string>
+    <string name="music_lib_download_all">Preuzmi sve</string>
+    <string name="music_lib_search">Pretraži ovu listu</string>
+    <string name="music_lib_sort">Sortiraj</string>
+    <string name="music_lib_sort_added">Nedavno dodato</string>
+    <string name="music_lib_sort_title">Naslov A–Z</string>
+    <string name="music_lib_sort_artist">Izvođač A–Z</string>
+    <string name="music_lib_sorted_by">Sortirano po: %s</string>
+    <string name="music_lib_no_match">Nijedna pesma se ne poklapa</string>
+    <string name="music_lib_open">Otvori</string>
+    <string name="music_lib_finding">Traženje pesama…</string>
+    <string name="music_lib_downloading_n">Preuzimanje %d pesama</string>
+    <string name="music_lib_none_found">Pesme nisu pronađene</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">歌曲</string>
+    <string name="music_lib_albums">专辑</string>
+    <string name="music_lib_artists">艺人</string>
+    <string name="music_lib_playlist">播放列表</string>
+    <string name="music_lib_recent">最近活动</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">播放最多</string>
+    <string name="music_lib_show_list">以列表显示</string>
+    <string name="music_lib_show_grid">以网格显示</string>
+    <string name="music_lib_liked_where">YouTube Music + 此电视</string>
+    <string name="music_lib_offline">无需互联网即可播放</string>
+    <string name="music_lib_history">历史记录</string>
+    <string name="music_lib_history_sub">你最近播放的全部内容</string>
+    <string name="music_lib_empty">这里还什么都没有。喜欢歌曲、创建播放列表或播放一些音乐，它们就会显示在这里。</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">全部</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">此电视</string>
+    <string name="music_lib_download_all">全部下载</string>
+    <string name="music_lib_search">在此列表中搜索</string>
+    <string name="music_lib_sort">排序</string>
+    <string name="music_lib_sort_added">最近添加</string>
+    <string name="music_lib_sort_title">标题 A–Z</string>
+    <string name="music_lib_sort_artist">艺人 A–Z</string>
+    <string name="music_lib_sorted_by">按 %s 排序</string>
+    <string name="music_lib_no_match">没有匹配的歌曲</string>
+    <string name="music_lib_open">打开</string>
+    <string name="music_lib_finding">正在查找歌曲…</string>
+    <string name="music_lib_downloading_n">正在下载 %d 首歌曲</string>
+    <string name="music_lib_none_found">未找到歌曲</string>
+</resources>

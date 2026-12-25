@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"播放"</string>
+    <string name="music_settings_group_sound">"声音"</string>
+    <string name="music_settings_group_timer">"定时器"</string>
+    <string name="music_settings_gapless">"无间隙"</string>
+    <string name="music_settings_fade">"淡入淡出 %1$d 秒"</string>
+    <string name="music_quality_low">"低"</string>
+    <string name="music_quality_medium">"中"</string>
+    <string name="music_quality_high">"高"</string>
+    <string name="music_quality_low_detail">"约 96 kbps · 节省数据"</string>
+    <string name="music_quality_medium_detail">"约 192 kbps"</string>
+    <string name="music_quality_high_detail">"最佳可用"</string>
+    <string name="music_equalizer_flat">"平直"</string>
+    <string name="music_equalizer_bass">"低音"</string>
+    <string name="music_equalizer_vocal">"人声"</string>
+    <string name="music_equalizer_rock">"摇滚"</string>
+    <string name="music_webdav_folder">"文件夹"</string>
+    <string name="music_webdav_root">"音乐媒体库"</string>
+    <string name="music_webdav_folder_failed">"无法读取该文件夹。"</string>
+    <string name="music_notification_ready">"准备播放"</string>
+    <string name="music_mix_daily">"每日混音 %1$d"</string>
+    <string name="music_mix_because">"因为你听了 %1$s"</string>
+    <string name="music_lyrics_none">"未找到此曲目的歌词。"</string>
+    <string name="music_track_age_restricted">"此曲目有年龄限制，无法在此播放。"</string>
+    <string name="music_track_not_in_country">"此曲目在你的国家/地区不可用。"</string>
+    <string name="music_track_private">"此曲目为私密。"</string>
+    <string name="music_track_copyright">"此曲目因版权申诉已被移除。"</string>
+    <string name="music_track_removed">"此曲目已被移除或不可用。"</string>
+    <string name="music_track_sign_in">"登录后播放此曲目。"</string>
+    <string name="music_track_cannot_play">"无法播放此曲目。"</string>
+    <string name="music_track_no_stream">"音乐服务未返回此曲目的音频流。"</string>
+    <string name="music_download_cannot">"无法下载此歌曲。"</string>
+    <string name="music_download_live">"无法下载直播流。"</string>
+    <string name="music_download_failed">"无法下载此曲目。"</string>
+    <string name="music_output_lossless_via">"支持无损的输出：%1$s"</string>
+    <string name="music_output_lossless">"支持无损的输出"</string>
+    <string name="music_output_lossy">"当前输出无法传输无损音频"</string>
+    <string name="music_output_usb">"USB 音频"</string>
+    <string name="music_output_wired">"有线输出"</string>
+    <string name="music_output_dock">"底座"</string>
+    <string name="music_playlist_numbered">"我的播放列表 %1$d"</string>
+    <string name="music_playlist_imported">"导入的播放列表"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d 个文件夹"</item>
+        <item quantity="other">"%1$d 个文件夹"</item>
+    </plurals>
+</resources>

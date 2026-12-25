@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d hari</string>
     <string name="mui_past_loading">Memuat acara sebelumnya…</string>
     <string name="mui_past_hint">OK: putar dari awal · Tahan OK: rekam atau cari · ▲ / ▼ antar hari</string>
+    <string name="mui_disp_time_slots">Slot waktu terlihat</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 menit</string>
+    <string name="mui_disp_two_line_program_titles">Judul dua baris</string>
+    <string name="mui_disp_two_line_program_titles_note">Tampilkan judul panjang dalam dua baris saat waktu acara disembunyikan di panduan.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Tonton langsung  ·  Tahan OK: Saluran dan info  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Di %1$d saluran Anda  ·  Tahan OK: Saluran dan info</string>
+    <string name="mui_tools_groups">Kelola grup</string>
+    <string name="mui_tools_groups_hint">Pilih grup yang ditampilkan</string>
+    <string name="mui_tools_channels">Kelola saluran</string>
+    <string name="mui_tools_channels_hint">Pilih yang ditampilkan di %1$s</string>
+    <string name="mui_disp_artwork">Karya seni panel info</string>
+    <string name="mui_disp_artwork_note">Matikan untuk pratinjau lebih besar</string>
 </resources>

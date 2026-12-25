@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui8_day_at">%1$s lúc %2$s</string>
+    <string name="mui8_ends_at">%1$s – %2$s</string>
+    <string name="mui8_min_left">Còn %1$d phút</string>
+    <string name="mui8_remind_at_start">Tôi sẽ nhắc bạn %1$s, khi chương trình bắt đầu.</string>
+    <string name="mui8_remind_when">Tôi sẽ nhắc bạn %1$s, trước khi bắt đầu %2$d phút.</string>
+    <string name="mui8_today_at">hôm nay lúc %1$s</string>
+</resources>

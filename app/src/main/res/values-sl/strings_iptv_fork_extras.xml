@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Ni najdenih kanalov ali oddaj</string>
     <string name="search_no_results_on_demand">V On Demand ni ničesar najdenega</string>
     <string name="search_no_results_live_on_demand">Ni najdenih kanalov, oddaj ali On Demand</string>
+    <string name="livetv_guide_filter_unknown_help">Vklopite Vključi neznane jezike v filtrih kanalov, da prikažete tokove brez oznake jezika.</string>
 </resources>

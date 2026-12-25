@@ -190,4 +190,11 @@
     <string name="nutube_subs_subscribed">Вы подписаны</string>
     <string name="nutube_search_all">Все</string>
     <string name="nutube_search_videos">Видео</string>
+    <string name="nutube_playlist_create_failed">"Не удалось создать плейлист."</string>
+    <string name="nutube_skipped">"Пропущено: %1$s"</string>
+    <string name="nutube_set_add_word">"Добавить слово или фразу"</string>
+    <string name="nutube_set_add_word_sub">"Нажмите ОК, чтобы ввести"</string>
+    <string name="nutube_set_order">"Изменить порядок"</string>
+    <string name="nutube_set_order_sub">"Выберите вкладку и переместите её вверх или вниз"</string>
+    <string name="nutube_set_drawer_sub">"Аккаунт, воспроизведение и что вы видите"</string>
 </resources>

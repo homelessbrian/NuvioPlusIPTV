@@ -6,7 +6,11 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
+import com.nuvio.tv.core.util.withAppLocale
+import androidx.compose.ui.res.pluralStringResource
 import com.nuvio.tv.livetv.mui.Mui
+import com.nuvio.tv.livetv.mui.muiWideRow
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -96,30 +100,33 @@ internal fun MusicWebDavScreen(
         runCatching { closeFocus.requestFocus() }
     }
 
-    LaunchedEffect(config.configured) {
-        if (!config.configured) {
-            editing = true
-            browseUrl = ""
-        } else {
-            editing = false
-            if (browseUrl.isBlank()) browseUrl = config.url
-        }
+    // Another server or user: start at its top folder, with nothing listed from the old one.
+    LaunchedEffect(config) {
+        entries = emptyList()
+        error = null
+        editing = !config.configured
+        browseUrl = config.url
     }
 
-    LaunchedEffect(config.configured, browseUrl, reload) {
+    // The folder that entries belongs to.
+    var listedUrl by remember { mutableStateOf("") }
+    LaunchedEffect(config, browseUrl, reload) {
+        // Play folder must not play the folder shown before, while this one loads or when it fails.
+        if (browseUrl != listedUrl) entries = emptyList()
+        listedUrl = browseUrl
         if (!config.configured || browseUrl.isBlank()) return@LaunchedEffect
         loading = true
         error = null
         MusicWebDav.list(context, browseUrl).fold(
             onSuccess = { entries = it },
-            onFailure = { error = it.message ?: "Couldn't read that folder." }
+            onFailure = { error = it.message ?: context.withAppLocale().getString(R.string.music_webdav_folder_failed) }
         )
         loading = false
     }
 
     BackHandler(onBack = onClose)
 
-    Box(Modifier.fillMaxSize().background(MusicPalette.background)) {
+    Box(Modifier.fillMaxSize().muiScreenBackground()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 20.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -371,7 +378,7 @@ private fun WebDavBrowser(
     val audio = entries.filter { !it.isDirectory && MusicWebDav.isAudio(it.name) }
     Column(modifier) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        Modifier.muiWideRow().padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -392,7 +399,8 @@ private fun WebDavBrowser(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${entries.count { it.isDirectory }} folders · ${audio.size} tracks",
+                text = entries.count { it.isDirectory }.let { pluralStringResource(R.plurals.music_webdav_folder_count, it, it) } +
+                    " · " + pluralStringResource(R.plurals.music_track_count, audio.size, audio.size),
                 color = MusicPalette.textMuted,
                 fontSize = 11.sp
             )
@@ -481,13 +489,13 @@ private fun WebDavRow(entry: WebDavEntry, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = if (entry.isDirectory) "Folder" else formatDownloadBytes(entry.size),
+                text = if (entry.isDirectory) stringResource(R.string.music_webdav_folder) else formatDownloadBytes(entry.size),
                 color = MusicPalette.textMuted,
                 fontSize = 10.sp
             )
         }
         Text(
-            text = if (entry.isDirectory) "Open" else "Play",
+            text = stringResource(if (entry.isDirectory) R.string.music_lib_open else R.string.music_action_play),
             color = MusicPalette.textSecondary,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold
@@ -582,10 +590,11 @@ private fun webDavSong(entry: WebDavEntry): Song = Song(
     localUri = entry.url
 )
 
+@Composable
 private fun folderLabel(url: String, rootUrl: String): String {
-    if (url == rootUrl) return "Music library"
+    if (url == rootUrl) return stringResource(R.string.music_webdav_root)
     val decoded = runCatching { java.net.URLDecoder.decode(url, "UTF-8") }.getOrDefault(url)
-    return decoded.trimEnd('/').substringAfterLast('/').ifBlank { "Folder" }
+    return decoded.trimEnd('/').substringAfterLast('/').ifBlank { stringResource(R.string.music_webdav_folder) }
 }
 
 private fun parentUrl(url: String): String {

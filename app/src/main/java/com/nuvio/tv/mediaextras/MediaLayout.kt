@@ -7,6 +7,7 @@
  */
 package com.nuvio.tv.mediaextras
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,7 +34,7 @@ internal fun MediaPage(
     val first = remember { FocusRequester() }
     val sidebar = LocalSidebarExpanded.current
     Column(
-        Modifier.fillMaxSize().background(NuvioTheme.colors.Background)
+        Modifier.fillMaxSize().muiScreenBackground()
             .padding(horizontal = 36.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {

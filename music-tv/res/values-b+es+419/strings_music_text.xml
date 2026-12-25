@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Reproducción"</string>
+    <string name="music_settings_group_sound">"Sonido"</string>
+    <string name="music_settings_group_timer">"Temporizador"</string>
+    <string name="music_settings_gapless">"Sin pausas"</string>
+    <string name="music_settings_fade">"Fundido %1$d s"</string>
+    <string name="music_quality_low">"Baja"</string>
+    <string name="music_quality_medium">"Media"</string>
+    <string name="music_quality_high">"Alta"</string>
+    <string name="music_quality_low_detail">"~96 kbps · ahorra datos"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"La mejor disponible"</string>
+    <string name="music_equalizer_flat">"Plano"</string>
+    <string name="music_equalizer_bass">"Graves"</string>
+    <string name="music_equalizer_vocal">"Voz"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Carpeta"</string>
+    <string name="music_webdav_root">"Biblioteca de música"</string>
+    <string name="music_webdav_folder_failed">"No se pudo leer esa carpeta."</string>
+    <string name="music_notification_ready">"Listo para reproducir"</string>
+    <string name="music_mix_daily">"Mix diario %1$d"</string>
+    <string name="music_mix_because">"Porque escuchaste %1$s"</string>
+    <string name="music_lyrics_none">"No se encontró la letra de esta canción."</string>
+    <string name="music_track_age_restricted">"Esta canción tiene restricción de edad y no se puede reproducir aquí."</string>
+    <string name="music_track_not_in_country">"Esta canción no está disponible en tu país."</string>
+    <string name="music_track_private">"Esta canción es privada."</string>
+    <string name="music_track_copyright">"Esta canción se retiró por una reclamación de derechos de autor."</string>
+    <string name="music_track_removed">"Esta canción se eliminó o no está disponible."</string>
+    <string name="music_track_sign_in">"Inicia sesión para reproducir esta canción."</string>
+    <string name="music_track_cannot_play">"Esta canción no se puede reproducir."</string>
+    <string name="music_track_no_stream">"El servicio de música no devolvió audio para esta canción."</string>
+    <string name="music_download_cannot">"Esta canción no se puede descargar."</string>
+    <string name="music_download_live">"Las transmisiones en vivo no se pueden descargar."</string>
+    <string name="music_download_failed">"No se pudo descargar esta canción."</string>
+    <string name="music_output_lossless_via">"Salida compatible con audio sin pérdida: %1$s"</string>
+    <string name="music_output_lossless">"Salida compatible con audio sin pérdida"</string>
+    <string name="music_output_lossy">"La salida actual no admite audio sin pérdida"</string>
+    <string name="music_output_usb">"Audio por USB"</string>
+    <string name="music_output_wired">"salida con cable"</string>
+    <string name="music_output_dock">"base"</string>
+    <string name="music_playlist_numbered">"Mi lista %1$d"</string>
+    <string name="music_playlist_imported">"Lista importada"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d carpeta"</item>
+        <item quantity="many">"%1$d carpetas"</item>
+        <item quantity="other">"%1$d carpetas"</item>
+    </plurals>
+</resources>

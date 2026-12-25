@@ -66,8 +66,17 @@ internal val MuiTopFootball = listOf(
 
 private val US_LEAGUE = Regex("(^|/)(nfl|nba|wnba|mlb|nhl|mls|college|womens-college|mens-college|ncaa|xfl|usfl)", RegexOption.IGNORE_CASE)
 
+/** Basketball outside the US, by league id. */
+private val BASKETBALL_ORIGINS = mapOf(
+    "basketball/nbl" to LeagueOrigin("aus", "Australia", "au"),
+    "tsdb/4546" to LeagueOrigin("uefa", "Europe", "eu"), // EuroLeague
+    "tsdb/4547" to LeagueOrigin("uefa", "Europe", "eu"), // EuroCup
+    "tsdb/4408" to LeagueOrigin("esp", "Spain", "es"), // Liga ACB
+)
+
 internal fun leagueOrigin(l: League): LeagueOrigin {
     val id = l.id
+    BASKETBALL_ORIGINS[id]?.let { return it }
     if (l.sport == Sport.FOOTBALL && id.startsWith("soccer/")) {
         val code = id.removePrefix("soccer/").substringBefore('.')
         COUNTRIES[code]?.let { (name, flag) -> return LeagueOrigin(code, name, flag) }
@@ -87,10 +96,13 @@ internal fun leagueOrigin(l: League): LeagueOrigin {
 private fun isCup(l: League): Boolean =
     Regex("(?i)\\b(cup|copa|coupe|pokal|coppa|taca|taça|trophy|shield|supercopa|super cup|supercup|reina|charity)\\b").containsMatchIn(l.name)
 
+/** A women's competition. The leagues that come with the data don't say so: CONCACAF's W Champions Cup is named here. */
+private fun isWomens(l: League): Boolean = l.women || l.id == "tsdb/5640"
+
 private class CountryBlock(val origin: LeagueOrigin, val leagues: List<League>, val cups: List<League>)
 
 internal fun MuiCountryRank(key: String): Int =
-    COUNTRY_PRIORITY.indexOf(key).let { i -> if (i >= 0) i else if (key in setOf("uefa", "conmebol", "concacaf", "caf", "afc", "world")) 900 else 100 }
+    COUNTRY_PRIORITY.indexOf(key).let { i -> if (i >= 0) i else if (key == "other") 950 else if (key in setOf("uefa", "conmebol", "concacaf", "caf", "afc", "world")) 900 else 100 }
 
 private fun countryBlocks(list: List<League>): List<CountryBlock> =
     list.groupBy { leagueOrigin(it).key }.map { (_, ls) ->
@@ -124,11 +136,12 @@ private fun LeagueNameRow(l: League, modifier: Modifier, onLong: () -> Unit, onC
 private const val COLUMNS = 3
 
 /** Flat grid rows of [COLUMNS] leagues; the last row is padded so the columns line up. */
-private fun androidx.compose.foundation.lazy.LazyListScope.leagueGrid(prefix: String, list: List<League>, onMenu: (League) -> Unit, onOpen: (League) -> Unit) {
+private fun androidx.compose.foundation.lazy.LazyListScope.leagueGrid(prefix: String, list: List<League>, grid: MuiGridRows, count: MuiRowCount, onMenu: (League) -> Unit, onOpen: (League) -> Unit) {
     list.chunked(COLUMNS).forEach { row ->
+        val at = count.next()
         item(key = "$prefix:${row.first().id}") {
             Row(Modifier.fillMaxWidth().padding(end = 48.dp, top = 2.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                row.forEach { l -> LeagueNameRow(l, Modifier.weight(1f), onLong = { onMenu(l) }) { onOpen(l) } }
+                row.forEachIndexed { col, l -> LeagueNameRow(l, Modifier.weight(1f).muiGridCell(grid, at, col, row.size), onLong = { onMenu(l) }) { onOpen(l) } }
                 repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -136,7 +149,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.leagueGrid(prefix: St
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.countrySection(
-    prefix: String, blocks: List<CountryBlock>, onMenu: (League) -> Unit, onOpen: (League) -> Unit,
+    prefix: String, blocks: List<CountryBlock>, grid: MuiGridRows, count: MuiRowCount, onMenu: (League) -> Unit, onOpen: (League) -> Unit,
 ) {
     blocks.forEach { b ->
         item(key = "$prefix:c:${b.origin.key}") {
@@ -145,13 +158,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.countrySection(
                     LeagueRowFlag(b.origin, 26.dp)
                     Spacer(Modifier.width(12.dp))
                     MuiText(b.origin.label, size = 20, strong = true)
-                }
+                } else MuiText(stringResource(R.string.iptv_od_other), size = 20, strong = true)
             }
         }
         if (b.leagues.isNotEmpty() && b.cups.isNotEmpty()) item(key = "$prefix:${b.origin.key}:L") { MuiText(stringResource(R.string.home_rows_leagues_heading), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(bottom = 2.dp)) }
-        leagueGrid("$prefix:${b.origin.key}:l", b.leagues, onMenu, onOpen)
+        leagueGrid("$prefix:${b.origin.key}:l", b.leagues, grid, count, onMenu, onOpen)
         if (b.leagues.isNotEmpty() && b.cups.isNotEmpty()) item(key = "$prefix:${b.origin.key}:C") { MuiText(stringResource(R.string.mui_cups), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)) }
-        leagueGrid("$prefix:${b.origin.key}:c", b.cups, onMenu, onOpen)
+        leagueGrid("$prefix:${b.origin.key}:c", b.cups, grid, count, onMenu, onOpen)
     }
 }
 
@@ -184,11 +197,13 @@ internal fun MuiLeagueList(
     onOpen: (League) -> Unit,
 ) {
     var showAll by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val grid = rememberMuiGridRows()
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = PaddingValues(bottom = 60.dp)) {
+        val count = MuiRowCount()
         bySport.forEachIndexed { si, (sport, all) ->
             item(key = "s:${sport.name}") {
                 val sportName = androidx.compose.ui.res.stringResource(sport.labelRes)
-                val title = if (single) "All ${sportName.lowercase()} leagues" else sportName
+                val title = if (single) stringResource(R.string.mui_all_sport_leagues, sportName) else sportName
                 Row(Modifier.fillMaxWidth().padding(top = if (si == 0) 2.dp else 22.dp, bottom = 2.dp, end = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     MuiText(title, size = 28, strong = true, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.weight(1f))
@@ -202,43 +217,44 @@ internal fun MuiLeagueList(
                 val byId = all.associateBy { it.id }
                 fun pick(ids: List<String>) = ids.mapNotNull { byId[it] }
                 val top = pick(FootballMenu.TOP)
-                if (top.isNotEmpty()) { item(key = "top:h") { Heading("Top leagues") }; leagueGrid("top", top, onMenu, onOpen) }
+                if (top.isNotEmpty()) { item(key = "top:h") { Heading(stringResource(R.string.mui_top_leagues)) }; leagueGrid("top", top, grid, count, onMenu, onOpen) }
                 val clubCups = pick(FootballMenu.CLUB_CUPS)
                 val national = pick(FootballMenu.NATIONAL_TOURNAMENTS) + all.filter { it.id.startsWith(FootballMenu.QUALIFIER_PREFIX) && !it.women }
                 if (clubCups.isNotEmpty() || national.isNotEmpty()) {
-                    item(key = "intl:h") { Heading("International and continental cups") }
-                    if (clubCups.isNotEmpty()) { item(key = "intl:club") { SubHeading("Club cups") }; leagueGrid("club", clubCups, onMenu, onOpen) }
-                    if (national.isNotEmpty()) { item(key = "intl:nat") { SubHeading("National team tournaments") }; leagueGrid("nat", national, onMenu, onOpen) }
+                    item(key = "intl:h") { Heading(stringResource(R.string.mui_international_cups)) }
+                    if (clubCups.isNotEmpty()) { item(key = "intl:club") { SubHeading(stringResource(R.string.mui_club_cups)) }; leagueGrid("club", clubCups, grid, count, onMenu, onOpen) }
+                    if (national.isNotEmpty()) { item(key = "intl:nat") { SubHeading(stringResource(R.string.mui_national_tournaments)) }; leagueGrid("nat", national, grid, count, onMenu, onOpen) }
                 }
                 val domestic = FootballMenu.DOMESTIC.mapNotNull { (code, ids) -> pick(ids).takeIf { it.isNotEmpty() }?.let { code to it } }
                 if (domestic.isNotEmpty()) {
-                    item(key = "dom:h") { Heading("Top domestic leagues and cups") }
-                    countrySection("dom", domestic.map { (code, ls) -> val o = leagueOrigin(ls.first()); CountryBlock(o, ls.filter { !isCup(it) }, ls.filter { isCup(it) }) }, onMenu, onOpen)
+                    item(key = "dom:h") { Heading(stringResource(R.string.mui_top_domestic)) }
+                    countrySection("dom", domestic.map { (code, ls) -> val o = leagueOrigin(ls.first()); CountryBlock(o, ls.filter { !isCup(it) }, ls.filter { isCup(it) }) }, grid, count, onMenu, onOpen)
                 }
                 val women = pick(FootballMenu.WOMEN)
-                if (women.isNotEmpty()) { item(key = "women:h") { Heading("Women's football") }; leagueGrid("women", women, onMenu, onOpen) }
+                if (women.isNotEmpty()) { item(key = "women:h") { Heading(stringResource(R.string.mui_womens_football)) }; leagueGrid("women", women, grid, count, onMenu, onOpen) }
                 // Lower tiers and everything else: one toggle at the bottom, then the full list by country (men's, then women's).
+                val toggleAt = count.next()
                 item(key = "all:toggle") {
                     Row(Modifier.padding(top = 22.dp, bottom = 6.dp)) {
-                        MuiPill(if (showAll) "Hide all competitions" else "Show all competitions", showAll, onClick = { showAll = !showAll })
+                        MuiPill(stringResource(if (showAll) R.string.mui_hide_all_competitions else R.string.mui_show_all_competitions), showAll, modifier = Modifier.muiGridCell(grid, toggleAt, 0, 1), onClick = { showAll = !showAll })
                     }
                 }
                 if (showAll) {
                     val shown = top.toSet() + clubCups + national + domestic.flatMap { it.second } + women
                     val rest = all.filter { it !in shown }
-                    val men = rest.filter { !it.women }
-                    val womenRest = rest.filter { it.women }
-                    if (men.isNotEmpty()) { item(key = "men:h") { Heading("All men's competitions") }; countrySection("men", countryBlocks(men), onMenu, onOpen) }
-                    if (womenRest.isNotEmpty()) { item(key = "womenall:h") { Heading("All women's competitions") }; countrySection("womenall", countryBlocks(womenRest), onMenu, onOpen) }
+                    val men = rest.filter { !isWomens(it) }
+                    val womenRest = rest.filter { isWomens(it) }
+                    if (men.isNotEmpty()) { item(key = "men:h") { Heading(stringResource(R.string.mui_all_mens_competitions)) }; countrySection("men", countryBlocks(men), grid, count, onMenu, onOpen) }
+                    if (womenRest.isNotEmpty()) { item(key = "womenall:h") { Heading(stringResource(R.string.mui_all_womens_competitions)) }; countrySection("womenall", countryBlocks(womenRest), grid, count, onMenu, onOpen) }
                 }
             } else {
                 if (men.isNotEmpty()) {
-                    if (women.isNotEmpty()) item(key = "${sport.name}:men:h") { Heading("Men's competitions") }
-                    leagueGrid("${sport.name}:m", men, onMenu, onOpen)
+                    if (women.isNotEmpty()) item(key = "${sport.name}:men:h") { Heading(stringResource(R.string.mui_mens_competitions)) }
+                    leagueGrid("${sport.name}:m", men, grid, count, onMenu, onOpen)
                 }
                 if (women.isNotEmpty()) {
-                    item(key = "${sport.name}:women:h") { Heading("Women's competitions") }
-                    leagueGrid("${sport.name}:w", women, onMenu, onOpen)
+                    item(key = "${sport.name}:women:h") { Heading(stringResource(R.string.mui_womens_competitions)) }
+                    leagueGrid("${sport.name}:w", women, grid, count, onMenu, onOpen)
                 }
             }
         }

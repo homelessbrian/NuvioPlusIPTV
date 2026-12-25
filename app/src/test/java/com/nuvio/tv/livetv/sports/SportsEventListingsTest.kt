@@ -72,11 +72,11 @@ class SportsEventListingsTest {
     }
 
     @Test fun `source filtering happens before live upcoming and hero caps`() {
-        val guides = List(26) { event("guide-$it", EventSource.GUIDE, at = now + it * 60_000L) }
+        val guides = List(26) { event("guide-$it", EventSource.GUIDE, at = now + day + it * 60_000L) }
         val scheduled = List(4) { event("scheduled-$it", EventSource.FIXTURES, at = now + hour + it * 60_000L) }
         val known = guides + scheduled
         val default = SportsRows.build(known, SportsFollows(pins = listOf(moto)), now) { true }
-        assertEquals(24, default.rows.single { it.kind == SportsRow.Kind.UPCOMING }.events.size)
+        assertEquals(28, default.rows.single { it.kind == SportsRow.Kind.UPCOMING }.events.size)
         val actual = SportsRows.build(known, choice(SportsListingSource.SCHEDULE), now) { true }
         assertEquals(scheduled.map { it.id }, actual.rows.single { it.kind == SportsRow.Kind.UPCOMING }.events.map { it.id })
         assertEquals(scheduled.map { it.id }, actual.heroes.map { it.id })

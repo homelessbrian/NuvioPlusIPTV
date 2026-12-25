@@ -3,7 +3,7 @@
     <string name="iptv_rec_rename_title">Renomear gravação</string>
     <string name="iptv_rec_rename">Renomear</string>
     <string name="iptv_rec_rename_hint">Nome da gravação</string>
-    <string name="iptv_rec_rename_saving">\"Salvando…\"</string>
+    <string name="iptv_rec_rename_saving">"Salvando…"</string>
     <string name="settings_home_screen_rows">Linhas da tela inicial</string>
     <string name="settings_home_screen_rows_subtitle">Escolha a ordem das linhas na sua tela inicial</string>
     <string name="playback_buffer_adaptive">Limite de Buffer Adaptativo (Experimental)</string>
@@ -12,11 +12,11 @@
     <string name="livetv_guide_filtered">Filtrado</string>
     <string name="livetv_guide_filter_language">Idioma</string>
     <string name="livetv_guide_filter_listings">Programação do provedor</string>
-    <string name="livetv_guide_filter_all">\"Todos\"</string>
+    <string name="livetv_guide_filter_all">"Todos"</string>
     <string name="livetv_guide_filter_unknown">Idioma desconhecido</string>
     <string name="livetv_guide_filter_include_unknown">Incluir idiomas desconhecidos</string>
-    <string name="livetv_guide_filter_on">\"Ativado\"</string>
-    <string name="livetv_guide_filter_off">\"Desativado\"</string>
+    <string name="livetv_guide_filter_on">"Ativado"</string>
+    <string name="livetv_guide_filter_off">"Desativado"</string>
     <string name="livetv_guide_filter_has_listings">Com programação</string>
     <string name="livetv_guide_filter_no_listings">Sem programação</string>
     <string name="livetv_guide_filter_placeholder">Só nome do canal ou marcador</string>
@@ -31,7 +31,7 @@
     <string name="livetv_guide_channel_name_schedule">Do nome do canal</string>
     <string name="livetv_guide_channel_name_estimated">Do nome do canal · fim estimado</string>
     <string name="iptv_recording_optimization">Otimização de gravações</string>
-    <string name="iptv_recording_optimization_off">\"Desativado\"</string>
+    <string name="iptv_recording_optimization_off">"Desativado"</string>
     <string name="iptv_recording_optimization_note">Comprime gravações novas já concluídas neste dispositivo ou USB para HEVC. Esta escolha fica neste dispositivo. Alguns detalhes da imagem podem ser perdidos. Roda enquanto o app está aberto e a reprodução está parada. A tela fica acordada durante a conversão. Requer um codificador de hardware compatível e espaço livre temporário. O original é mantido se a conversão não for suportada ou não economizar espaço. Gravações em pastas compartilhadas ficam no formato original.</string>
     <string name="iptv_recording_optimization_cancel">Cancelar conversão HEVC</string>
     <string name="iptv_recording_optimization_heading">Otimização de gravações</string>
@@ -47,4 +47,5 @@
     <string name="search_no_results_live">Nenhum canal ou programa encontrado</string>
     <string name="search_no_results_on_demand">Nada encontrado em On Demand</string>
     <string name="search_no_results_live_on_demand">Nenhum canal, programa ou On Demand encontrado</string>
+    <string name="livetv_guide_filter_unknown_help">Ative Incluir idiomas desconhecidos em Filtros de canais para mostrar fontes sem rótulo de idioma.</string>
 </resources>

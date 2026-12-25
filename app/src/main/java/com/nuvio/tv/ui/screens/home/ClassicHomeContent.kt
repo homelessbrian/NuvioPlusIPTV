@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.livetv.mui.LocalPageCoat
+import com.nuvio.tv.livetv.mui.pageCoat
+import com.nuvio.tv.livetv.mui.homeLayoutBackground
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -391,6 +394,7 @@ fun ClassicHomeContent(
             if (item == null) return@collectLatest
             if (stableTrailerPreviewUrls.value.containsKey(item.id)) return@collectLatest
             delay(150)
+            com.nuvio.tv.RemoteMotion.awaitIdle()
             if (focusedCatalogItem?.id != item.id) return@collectLatest
             latestOnRequestTrailerPreview(item)
         }
@@ -497,6 +501,8 @@ fun ClassicHomeContent(
         derivedStateOf { immersiveBackdropAlpha.value > 0f }
     }
     val backgroundColor = NuvioTheme.colors.Background
+    // Live TV fork: On Demand's own background (null on Home).
+    val pageCoat = LocalPageCoat.current
     CompositionLocalProvider(
         LocalBringIntoViewSpec provides verticalBringIntoViewSpec,
         LocalFastScrollActive provides isFastScrollingState,
@@ -505,7 +511,7 @@ fun ClassicHomeContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(backgroundColor)
+            .homeLayoutBackground()
     ) {
     if (heroVisible) {
         ClassicImmersiveHeroBackdrop(
@@ -516,12 +522,17 @@ fun ClassicHomeContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .drawBehind {
-                val coverAlpha = 1f - immersiveBackdropAlpha.value
-                if (coverAlpha > 0f && coverAlpha < 1f) {
-                    drawRect(color = backgroundColor, alpha = coverAlpha)
+            .then(
+                if (pageCoat == null) Modifier.drawBehind {
+                    val coverAlpha = 1f - immersiveBackdropAlpha.value
+                    if (coverAlpha > 0f && coverAlpha < 1f) {
+                        drawRect(color = backgroundColor, alpha = coverAlpha)
+                    }
+                } else Modifier.pageCoat(pageCoat) {
+                    val coverAlpha = 1f - immersiveBackdropAlpha.value
+                    if (coverAlpha < 1f) coverAlpha else 0f
                 }
-            }
+            )
     )
     ClassicFocusGradientBackdrop(
         artworkProvider = { focusedArtwork },

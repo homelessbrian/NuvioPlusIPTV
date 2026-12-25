@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s odepnuto</string>
     <string name="mui_league_pinned">%1$s připnuto</string>
     <string name="mui_league_removed">%1$s odebráno</string>
+    <string name="mui_in_the_bar">Na liště</string>
+    <string name="mui_not_in_the_bar">Mimo lištu</string>
+    <string name="mui_no_table_for">Žádná tabulka pro %1$s</string>
+    <string name="mui_next_event">Další událost</string>
+    <string name="mui_official_trailer">Oficiální trailer</string>
+    <string name="mui_all_sport_leagues">Všechny ligy: %1$s</string>
+    <string name="mui_top_leagues">Nejlepší ligy</string>
+    <string name="mui_international_cups">Mezinárodní a kontinentální poháry</string>
+    <string name="mui_club_cups">Klubové poháry</string>
+    <string name="mui_national_tournaments">Turnaje reprezentací</string>
+    <string name="mui_top_domestic">Nejlepší domácí ligy a poháry</string>
+    <string name="mui_womens_football">Ženský fotbal</string>
+    <string name="mui_show_all_competitions">Zobrazit všechny soutěže</string>
+    <string name="mui_hide_all_competitions">Skrýt všechny soutěže</string>
+    <string name="mui_mens_competitions">Mužské soutěže</string>
+    <string name="mui_womens_competitions">Ženské soutěže</string>
+    <string name="mui_all_mens_competitions">Všechny mužské soutěže</string>
+    <string name="mui_all_womens_competitions">Všechny ženské soutěže</string>
 </resources>

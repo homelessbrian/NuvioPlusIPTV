@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">প্লেব্যাক ওয়েবহুক</string>
+    <string name="webhook_summary">প্লেব্যাকের ইভেন্ট Home Assistant বা অন্য অটোমেশন সার্ভিসে পাঠান।</string>
+    <string name="webhook_local">শুধু এই টিভিতে। সব প্রোফাইলে প্রযোজ্য। বিশ্বস্ত এন্ডপয়েন্ট ব্যবহার করুন।</string>
+    <string name="webhook_enable">প্লেব্যাকের ইভেন্ট পাঠান</string>
+    <string name="webhook_privacy">শিরোনাম, প্লেব্যাকের সময় ও বেছে নেওয়া অধ্যায়ের বিবরণ শেয়ার করে। সংযোগ বিচ্ছিন্ন করতে URL মুছে ফেলুন।</string>
+    <string name="webhook_url">ওয়েবহুক URL</string>
+    <string name="webhook_prompt">আপনার ব্যক্তিগত ওয়েবহুক URL লিখুন</string>
+    <string name="webhook_configured">এই টিভিতে সেভ করা আছে। বদলাতে বা মুছতে বেছে নিন।</string>
+    <string name="webhook_invalid">HTTPS বা স্থানীয় HTTP ঠিকানা ব্যবহার করুন, যেমন http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">মুভি</string>
+    <string name="webhook_episodes">টিভি পর্ব</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">চ্যানেলের নাম থাকে। গাইড প্রিভিউ ও Multiview বাদ।</string>
+    <string name="webhook_chapters">অধ্যায় বদল</string>
+    <string name="webhook_credits">ক্রেডিটের শুরু</string>
+    <string name="webhook_credits_detail">চেনা ক্রেডিট মার্কার লাগে। শুধু প্লেব্যাকের সময় কখনো ব্যবহার হয় না।</string>
+    <string name="webhook_continuous">পর্বগুলো একসাথে রাখুন</string>
+    <string name="webhook_continuous_detail">অটোপ্লের সময় বন্ধ ও শুরু না পাঠিয়ে পর্ব বদলের ইভেন্ট পাঠান।</string>
+    <string name="webhook_test">ওয়েবহুক পরীক্ষা করুন</string>
+    <string name="webhook_test_detail">দেখার বিবরণ ছাড়া একটি পরীক্ষামূলক ইভেন্ট পাঠান, প্লেব্যাকের ইভেন্ট বন্ধ থাকলেও।</string>
+    <string name="webhook_sending">পরীক্ষা পাঠানো হচ্ছে…</string>
+    <string name="webhook_sent">পরীক্ষা পৌঁছেছে</string>
+    <string name="webhook_failed">পরীক্ষা ব্যর্থ। URL, নেটওয়ার্ক ও স্থানীয় ডিভাইসে VPN-এর অ্যাক্সেস দেখুন।</string>
+</resources>

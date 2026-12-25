@@ -93,4 +93,26 @@ class GamePageColumnTest {
         preview.assertDoesNotExist()
         compose.runOnIdle { assertEquals(1, disposed) }
     }
+    @Test
+    fun startingAnotherPreviewKeepsTheChannelListPosition() {
+        val state = LazyListState()
+        val preview = mutableStateOf<String?>(null)
+        compose.setContent {
+            GamePageColumn(
+                modifier = Modifier.size(480.dp, 400.dp),
+                state = state,
+                showPreview = preview.value != null,
+                preview = { Box(Modifier.size(330.dp, 186.dp).testTag("preview")) },
+            ) {
+                items(60, key = { "channel-$it" }) { index ->
+                    Box(Modifier.fillMaxWidth().height(64.dp).testTag("channel-$index"))
+                }
+            }
+        }
+        compose.runOnIdle { state.requestScrollToItem(25); preview.value = "first" }
+        compose.onNodeWithTag("channel-25").assertIsDisplayed()
+        compose.runOnIdle { preview.value = "second" }
+        compose.onNodeWithTag("channel-25").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(25, state.firstVisibleItemIndex) }
+    }
 }

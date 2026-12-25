@@ -240,7 +240,7 @@
     <string name="sharing_f_live_show_group_counts">@string/iptv_settings_show_channel_counts</string>
     <string name="sharing_f_live_show_import_progress">இறக்குமதி முன்னேற்றத்தைக் காட்டவும்</string>
     <string name="sharing_f_live_show_in_search">தேடலில் Live TV ஐக் காட்டவும்</string>
-    <string name="sharing_f_live_show_now_line">\\\"இப்போது\\\" வரியைக் காட்டவும்</string>
+    <string name="sharing_f_live_show_now_line">\"இப்போது\" வரியைக் காட்டவும்</string>
     <string name="sharing_f_live_show_playlist_in_info">தகவலில் பிளேலிஸ்ட் பெயரைக் காட்டவும்</string>
     <string name="sharing_f_live_show_posters">@string/iptv_settings_show_posters</string>
     <string name="sharing_f_live_show_preview">முன்னோட்டத்தைக் காட்டவும்</string>
@@ -690,7 +690,7 @@
     <string name="sharing_sec_playlists">பிளேலிஸ்ட்கள்</string>
     <string name="sharing_sec_backup_channels">மாற்று சேனல்கள்</string>
     <string name="sharing_sec_channel_list_look">சேனல் பட்டியல் தோற்றம்</string>
-    <string name="sharing_sec_play_bar">பிளே பார் &amp; \"விரைவு சேனல்கள்\</string>
+    <string name="sharing_sec_play_bar">பிளே பார் &amp; \"விரைவு சேனல்கள்\"</string>
     <string name="sharing_sec_search">தேடல்</string>
     <string name="sharing_sec_start_up">தொடக்கம் &amp; சேனல் மாற்றம்</string>
     <string name="sharing_sec_tv_home_screen">டிவி முகப்புத் திரை</string>
@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">வழிகாட்டியிலிருந்து தேடல் தாவல்</string>
     <string name="sharing_f_live_search_start_ondemand">ஆன் டிமாண்டிலிருந்து தேடல் தாவல்</string>
     <string name="sharing_f_live_search_everything_catalog">அனைத்தும் என்பதில் திரைப்படங்கள் மற்றும் நிகழ்ச்சிகள் சேரும்</string>
+    <string name="sharing_f_live_sports_plaingamerows">எளிய போட்டி வரிசைகள்</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">அட்டைகளுக்கு இடையே தாவு</string>
 </resources>

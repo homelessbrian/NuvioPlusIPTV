@@ -216,15 +216,18 @@ fun MultiviewScreen(
         restore?.channels?.withIndex()?.filter { it.value != null }?.associate { it.index to it.value!! }?.toMutableMap()
     }
     var returnGame by remember { mutableStateOf(restore?.gameId) }
+    val exitFocus = remember { FocusRequester() }
     val lifecycleOwner = LocalLifecycleOwner.current
     var editorOpen by remember { mutableStateOf(true) }
     var layoutOpen by remember { mutableStateOf(false) }
+    var returnFocusToLayoutButton by remember { mutableStateOf(false) }
     var editedPane by remember {
         // Don't briefly offer to replace P1 while its allowed channel list loads.
         mutableIntStateOf(restore?.editedPane ?: initialChannels.keys.size.takeIf { it < state.layout.paneCount } ?: 0)
     }
     val paneFocus = remember { List(4) { FocusRequester() } }
     val editFocus = remember { FocusRequester() }
+    val layoutButtonFocus = remember { FocusRequester() }
     val focusScope = rememberCoroutineScope()
     val panelBackground by viewModel.panelBackground.collectAsStateWithLifecycle()
     val backdrop by viewModel.backdrop.collectAsStateWithLifecycle()
@@ -340,8 +343,8 @@ fun MultiviewScreen(
                 else -> Unit
             }
         }
+        // The observer receives ON_RESUME as soon as it joins an already resumed owner.
         lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) foreground()
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             session.release()
@@ -380,7 +383,13 @@ fun MultiviewScreen(
         }
     }
     LaunchedEffect(editorOpen, layoutOpen, state.layout) {
-        if (!editorOpen && !layoutOpen) paneFocus[state.focusedPane].requestFocus()
+        if (!editorOpen && !layoutOpen) {
+            val restoreLayoutFocus = returnFocusToLayoutButton
+            returnFocusToLayoutButton = false
+            if (!restoreLayoutFocus || !layoutButtonFocus.requestFocus()) {
+                paneFocus[state.focusedPane].requestFocus()
+            }
+        }
     }
     // One pane grown to fill the screen. The others keep playing (silently) underneath, so going
     // back to all panes is instant. Never saved: it is a temporary zoom, not a layout.
@@ -498,7 +507,11 @@ fun MultiviewScreen(
                 }
                 true
             }
-            RemoteAction.OPTIONS -> { layoutOpen = true; true }
+            RemoteAction.OPTIONS -> {
+                returnFocusToLayoutButton = false
+                layoutOpen = true
+                true
+            }
             RemoteAction.NONE -> true
             else -> false
         }
@@ -670,17 +683,34 @@ fun MultiviewScreen(
                     LiveText(stringResource(R.string.sharing_sec_multiview), size = 13.sp, weight = FontWeight.ExtraBold)
                 }
             }
-            MultiviewLayoutButton(stringResource(multiviewLayoutTitle(state.layout)), state.layout) { layoutOpen = true }
+            MultiviewLayoutButton(
+                stringResource(multiviewLayoutTitle(state.layout)),
+                state.layout,
+                Modifier.focusRequester(layoutButtonFocus),
+            ) {
+                returnFocusToLayoutButton = true
+                layoutOpen = true
+            }
             MultiviewBarDivider()
-            MultiviewChip(stringResource(R.string.iptv_multiview_streams), Modifier.focusRequester(editFocus)) {
+            val canToggleFullScreen = fullPane != null || paneHasVideo(state.focusedPane)
+            MultiviewChip(
+                stringResource(R.string.iptv_multiview_streams),
+                Modifier.focusRequester(editFocus)
+                    .focusProperties { if (!canToggleFullScreen) right = exitFocus },
+            ) {
                 editedPane = state.focusedPane
                 editorOpen = true
             }
             MultiviewChip(if (fullPane != null) stringResource(R.string.iptv_multiview_all_panes) else stringResource(R.string.iptv_multiview_full_screen),
-                enabled = fullPane != null || paneHasVideo(state.focusedPane)) {
+                enabled = canToggleFullScreen) {
                 showFullScreen(if (fullPane != null) null else state.focusedPane)
             }
-            MultiviewChip(stringResource(R.string.iptv_multiview_exit), onClick = ::exitMultiview)
+            MultiviewChip(
+                stringResource(R.string.iptv_multiview_exit),
+                Modifier.focusRequester(exitFocus)
+                    .focusProperties { if (!canToggleFullScreen) left = editFocus },
+                onClick = ::exitMultiview,
+            )
             MultiviewBarDivider()
             val soundText = if (soundPaused) stringResource(R.string.iptv_multiview_paused) else stringResource(R.string.iptv_multiview_sound_pane, state.focusedPane + 1)
             if (com.nuvio.tv.livetv.ui.ModernLook.on) {
@@ -808,7 +838,10 @@ fun MultiviewScreen(
         MultiviewLayoutPicker(
             current = state.layout,
             panelBackground = panelBackground,
-            onPick = { applyLayout(it) },
+            onPick = {
+                returnFocusToLayoutButton = false
+                applyLayout(it)
+            },
             onClose = { layoutOpen = false }
         )
     }

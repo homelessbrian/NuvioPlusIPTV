@@ -66,7 +66,7 @@
     <string name="sharing_cat_channels">Live-TV &amp; Sender</string>
     <string name="sharing_cat_guide">Programmführer &amp; Catch-up</string>
     <string name="sharing_cat_sports">Sports</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_on_demand">"On Demand"</string>
     <string name="sharing_cat_home">Startseite, Menü &amp; Kalender</string>
     <string name="sharing_cat_playback">Wiedergabe</string>
     <string name="sharing_cat_appearance">Aussehen &amp; Bedienungshilfen</string>
@@ -89,7 +89,7 @@
     <string name="sharing_sec_home_discovery">Startseite &amp; Entdecken</string>
     <string name="sharing_sec_home_menu_calendar">Startseite, Menü &amp; Kalender</string>
     <string name="sharing_sec_image_memory_rendering">Bildspeicher &amp; Rendering</string>
-    <string name="sharing_sec_live_tv">\"Live TV\"</string>
+    <string name="sharing_sec_live_tv">"Live TV"</string>
     <string name="sharing_sec_live_tv_playback">Live-TV-Wiedergabe</string>
     <string name="sharing_sec_memory">Speicher</string>
     <string name="sharing_sec_multiview">Multi-view</string>
@@ -240,7 +240,7 @@
     <string name="sharing_f_live_show_group_counts">@string/iptv_settings_show_channel_counts</string>
     <string name="sharing_f_live_show_import_progress">Importfortschritt anzeigen</string>
     <string name="sharing_f_live_show_in_search">Live-TV in der Suche anzeigen</string>
-    <string name="sharing_f_live_show_now_line">\\\"Jetzt\\\"-Linie anzeigen</string>
+    <string name="sharing_f_live_show_now_line">\"Jetzt\"-Linie anzeigen</string>
     <string name="sharing_f_live_show_playlist_in_info">Playlist-Namen in den Infos anzeigen</string>
     <string name="sharing_f_live_show_posters">@string/iptv_settings_show_posters</string>
     <string name="sharing_f_live_show_preview">Vorschau anzeigen</string>
@@ -353,7 +353,7 @@
     <string name="sharing_f_live_home_row_limit">Länge der Live-TV-Reihe</string>
     <string name="sharing_f_live_home_row_opens_guide">Live-TV-Reihe öffnet den Programmführer</string>
     <string name="sharing_f_live_home_row_playlist_names">Playlist-Namen in der Live-TV-Reihe</string>
-    <string name="sharing_f_live_home_row_show_next">\"Zeigen, was danach läuft\"</string>
+    <string name="sharing_f_live_home_row_show_next">"Zeigen, was danach läuft"</string>
     <string name="sharing_f_live_home_row_sort">Reihenfolge der Live-TV-Reihe</string>
     <string name="sharing_f_live_home_row_source">Quelle der Live-TV-Reihe</string>
     <string name="sharing_f_live_home_row_title">@string/iptv_settings_home_row_title</string>
@@ -445,7 +445,7 @@
     <string name="sharing_f_profile_player_settings_audio_amplification_db">Lautstärke-Boost (dB)</string>
     <string name="sharing_f_profile_player_settings_audio_output_channels">Audio-Ausgabekanäle</string>
     <string name="sharing_f_profile_player_settings_back_buffer_duration_ms">Rückspul-Puffer (ms)</string>
-    <string name="sharing_f_profile_player_settings_buffer_budget_managed">\"Puffergröße von der App bestimmen lassen\"</string>
+    <string name="sharing_f_profile_player_settings_buffer_budget_managed">"Puffergröße von der App bestimmen lassen"</string>
     <string name="sharing_f_profile_player_settings_buffer_engine_enabled">Puffer-Engine</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_ms">Puffer vor Wiedergabe (ms)</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_after_rebuffer_ms">Puffer nach Aussetzer (ms)</string>
@@ -480,7 +480,7 @@
     <string name="sharing_f_profile_player_settings_stream_low_quality_groups">Stream-Gruppen mit niedriger Qualität</string>
     <string name="sharing_f_profile_player_settings_stream_quality_rules">Regeln für Stream-Qualität</string>
     <string name="sharing_f_profile_player_settings_stream_reuse_last_link_cache_hours">Letzten Link wiederverwenden für (Stunden)</string>
-    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">\"HDR10+-Daten entfernen\"</string>
+    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"HDR10+-Daten entfernen"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Ziel-Pufferspeicher</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">Getunnelte Oberflächenfüllung</string>
     <string name="sharing_f_profile_player_settings_tunneling_enabled">Tunneling</string>
@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Such-Tab aus der Programmübersicht</string>
     <string name="sharing_f_live_search_start_ondemand">Such-Tab aus On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Alles enthält Filme und Serien</string>
+    <string name="sharing_f_live_sports_plaingamerows">Einfache Spielreihen</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Zwischen Karten springen</string>
 </resources>

@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s பின் நீக்கப்பட்டது</string>
     <string name="mui_league_pinned">%1$s பின் செய்யப்பட்டது</string>
     <string name="mui_league_removed">%1$s நீக்கப்பட்டது</string>
+    <string name="mui_in_the_bar">பட்டியில் உள்ளது</string>
+    <string name="mui_not_in_the_bar">பட்டியில் இல்லை</string>
+    <string name="mui_no_table_for">%1$s-க்கு அட்டவணை இல்லை</string>
+    <string name="mui_next_event">அடுத்த நிகழ்வு</string>
+    <string name="mui_official_trailer">அதிகாரப்பூர்வ டிரெய்லர்</string>
+    <string name="mui_all_sport_leagues">எல்லா லீக்குகளும்: %1$s</string>
+    <string name="mui_top_leagues">முன்னணி லீக்குகள்</string>
+    <string name="mui_international_cups">சர்வதேச மற்றும் கண்டக் கோப்பைகள்</string>
+    <string name="mui_club_cups">கிளப் கோப்பைகள்</string>
+    <string name="mui_national_tournaments">தேசிய அணிப் போட்டிகள்</string>
+    <string name="mui_top_domestic">முன்னணி உள்நாட்டு லீக்குகளும் கோப்பைகளும்</string>
+    <string name="mui_womens_football">மகளிர் கால்பந்து</string>
+    <string name="mui_show_all_competitions">எல்லாப் போட்டிகளையும் காட்டு</string>
+    <string name="mui_hide_all_competitions">எல்லாப் போட்டிகளையும் மறை</string>
+    <string name="mui_mens_competitions">ஆண்கள் போட்டிகள்</string>
+    <string name="mui_womens_competitions">மகளிர் போட்டிகள்</string>
+    <string name="mui_all_mens_competitions">எல்லா ஆண்கள் போட்டிகளும்</string>
+    <string name="mui_all_womens_competitions">எல்லா மகளிர் போட்டிகளும்</string>
 </resources>

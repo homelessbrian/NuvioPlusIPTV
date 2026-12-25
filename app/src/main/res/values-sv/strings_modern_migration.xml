@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s lossad</string>
     <string name="mui_league_pinned">%1$s fäst</string>
     <string name="mui_league_removed">%1$s borttagen</string>
+    <string name="mui_in_the_bar">I fältet</string>
+    <string name="mui_not_in_the_bar">Inte i fältet</string>
+    <string name="mui_no_table_for">Ingen tabell för %1$s</string>
+    <string name="mui_next_event">Nästa evenemang</string>
+    <string name="mui_official_trailer">Officiell trailer</string>
+    <string name="mui_all_sport_leagues">Alla ligor: %1$s</string>
+    <string name="mui_top_leagues">Toppligor</string>
+    <string name="mui_international_cups">Internationella och kontinentala cuper</string>
+    <string name="mui_club_cups">Klubbcuper</string>
+    <string name="mui_national_tournaments">Landslagsturneringar</string>
+    <string name="mui_top_domestic">Främsta inhemska ligor och cuper</string>
+    <string name="mui_womens_football">Damfotboll</string>
+    <string name="mui_show_all_competitions">Visa alla tävlingar</string>
+    <string name="mui_hide_all_competitions">Dölj alla tävlingar</string>
+    <string name="mui_mens_competitions">Herrtävlingar</string>
+    <string name="mui_womens_competitions">Damtävlingar</string>
+    <string name="mui_all_mens_competitions">Alla herrtävlingar</string>
+    <string name="mui_all_womens_competitions">Alla damtävlingar</string>
 </resources>

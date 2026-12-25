@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,6 +73,8 @@ fun BoxScope.YouTubeChatOverlay(viewModel: YouTubePlayerViewModel, appearance: C
             .clip(RoundedCornerShape(10.dp))
             .background(background)
             .padding(10.dp)
+            // Long messages can add up to more than the screen: the oldest go off the top, never the newest.
+            .wrapContentHeight(Alignment.Bottom, unbounded = true)
     ) {
         if (lines.isEmpty()) {
             Text(stringResource(R.string.nutube_waiting_chat), color = textColor.copy(alpha = 0.6f), fontSize = fontSize)

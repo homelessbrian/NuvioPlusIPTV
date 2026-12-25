@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Regjistro serialin</string>
     <string name="livetv_backups_watching">Duke shikuar</string>
     <string name="livetv_backups_now">Tani: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Kalo te kjo kopje</string>
     <string name="livetv_backups_this_show">Ky emision</string>
     <string name="livetv_backups_record_new_episodes">Regjistro vetëm episodet e reja</string>

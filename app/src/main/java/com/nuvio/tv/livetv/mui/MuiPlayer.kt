@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -742,7 +743,7 @@ private fun InlineLine(time: String, live: Boolean, title: String, dim: Boolean,
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
             MuiText(time, size = 19, weight = FontWeight.SemiBold, color = if (dim) Mui.Dim else Mui.Text, maxLines = 1, modifier = Modifier.width(timeWidth))
         }
-        Box(Modifier.width(66.dp), contentAlignment = Alignment.Center) { if (showTag) { if (live) MuiLiveTag() else MuiNextTag() } }
+        Box(Modifier.widthIn(min = 66.dp), contentAlignment = Alignment.Center) { if (showTag) { if (live) MuiLiveTag() else MuiNextTag() } }
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             MuiText(title, size = 19, weight = FontWeight.SemiBold, color = if (dim) Mui.Dim else Mui.Text, marquee = !dim, modifier = Modifier.weight(1f))
             if (guide != null) {

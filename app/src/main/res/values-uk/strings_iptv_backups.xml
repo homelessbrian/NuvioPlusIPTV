@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Записати серіал</string>
     <string name="livetv_backups_watching">Дивлюся</string>
     <string name="livetv_backups_now">Зараз: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Перейти до цієї копії</string>
     <string name="livetv_backups_this_show">Це шоу</string>
     <string name="livetv_backups_record_new_episodes">Записувати лише нові серії</string>

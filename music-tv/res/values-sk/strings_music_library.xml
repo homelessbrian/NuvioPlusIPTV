@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Piesne</string>
+    <string name="music_lib_albums">Albumy</string>
+    <string name="music_lib_artists">Interpreti</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Nedávna aktivita</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">Najhranejšie</string>
+    <string name="music_lib_show_list">Zobraziť ako zoznam</string>
+    <string name="music_lib_show_grid">Zobraziť ako mriežku</string>
+    <string name="music_lib_liked_where">YouTube Music + tento TV</string>
+    <string name="music_lib_offline">hrá bez internetu</string>
+    <string name="music_lib_history">História</string>
+    <string name="music_lib_history_sub">Všetko, čo ste nedávno hrali</string>
+    <string name="music_lib_empty">Zatiaľ tu nič nie je. Označte piesne ako obľúbené, vytvorte playlisty alebo prehrajte hudbu a zobrazia sa tu.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Všetko</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Tento TV</string>
+    <string name="music_lib_download_all">Stiahnuť všetko</string>
+    <string name="music_lib_search">Hľadať v tomto zozname</string>
+    <string name="music_lib_sort">Zoradiť</string>
+    <string name="music_lib_sort_added">Nedávno pridané</string>
+    <string name="music_lib_sort_title">Názov A–Z</string>
+    <string name="music_lib_sort_artist">Interpret A–Z</string>
+    <string name="music_lib_sorted_by">Zoradené podľa %s</string>
+    <string name="music_lib_no_match">Žiadne piesne nezodpovedajú</string>
+    <string name="music_lib_open">Otvoriť</string>
+    <string name="music_lib_finding">Hľadajú sa piesne…</string>
+    <string name="music_lib_downloading_n">Sťahuje sa %d piesní</string>
+    <string name="music_lib_none_found">Žiadne piesne sa nenašli</string>
+</resources>

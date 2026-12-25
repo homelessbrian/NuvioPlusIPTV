@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,6 +41,7 @@ import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.sports.ChannelMatch
 import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.SportsViewModel
+import com.nuvio.tv.livetv.sports.recordChoices
 import kotlinx.coroutines.delay
 
 private const val MIN_STEP = 15
@@ -71,19 +73,21 @@ internal fun MuiRecordGameDialog(
     onClose: () -> Unit,
     onRecorded: () -> Unit = {},
 ) {
-    val list = remember(matches) { matches.take(6) }
-    var picked by remember { mutableStateOf(0) }
+    // The channel itself, not its place in the list: a better one found meanwhile moves the places.
+    var picked by remember { mutableStateOf(matches.firstOrNull()) }
+    val list = remember(matches, picked) { recordChoices(matches, picked) }
+    val chosen = list.firstOrNull { it.channel.key == picked?.channel?.key } ?: list.firstOrNull()
     var minutes by remember { mutableStateOf(defaultMinutes.coerceIn(MIN_LENGTH, MAX_LENGTH)) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { muiTakeFocus(first) }
     MuiDialogFrame(title = stringResource(R.string.iptv_calendar_record_this_game), subtitle = ev.title, onClose = onClose, width = 560.dp) {
-        MuiText("CHANNEL", size = 13, weight = FontWeight.Bold, color = Mui.Dim, modifier = Modifier.padding(bottom = 8.dp))
+        MuiText(stringResource(R.string.iptv_sports_record_channel_heading), size = 13, weight = FontWeight.Bold, color = Mui.Dim, modifier = Modifier.padding(bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            list.forEachIndexed { i, m ->
-                val on = i == picked
+            list.forEachIndexed { i, m -> key(m.channel.key) {
+                val on = m === chosen
                 MuiFocusBox(
                     Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), scale = 1f, ring = false,
-                    requester = if (i == 0) first else null, fill = Mui.Focus, onClick = { picked = i },
+                    requester = if (i == 0) first else null, fill = Mui.Focus, onClick = { picked = m },
                 ) { _ ->
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Mui.Raised.copy(alpha = 0.6f))
@@ -107,12 +111,12 @@ internal fun MuiRecordGameDialog(
                                 .background(if (sure) Color(0x331FBF6B) else Color(0x33F5B041))
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            MuiText(if (sure) "SHOWING IT" else "MAYBE", size = 12, weight = FontWeight.Black,
+                            MuiText(stringResource(if (sure) R.string.iptv_sports_showing_it else R.string.iptv_sports_maybe_badge), size = 12, weight = FontWeight.Black,
                                 color = if (sure) Color(0xFF3DDC84) else Mui.Star)
                         }
                     }
                 }
-            }
+            } }
         }
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,7 +128,7 @@ internal fun MuiRecordGameDialog(
         Spacer(Modifier.height(22.dp))
         MuiDialogButtons {
             MuiPill(stringResource(R.string.livetv_backups_record), selected = true, vector = Icons.Filled.FiberManualRecord, onClick = {
-                list.getOrNull(picked)?.let { LiveTvNotice.show(vm.record(ev, it, minutes)) }
+                chosen?.let { LiveTvNotice.show(vm.record(ev, it, minutes)) }
                 onClose()
                 onRecorded()
             })

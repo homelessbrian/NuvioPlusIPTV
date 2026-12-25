@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Zobraziť tlačidlo Stiahnuť</string>
+    <string name="dls_show_button_hint">Na stránke filmu. Vypnite, aby nikto omylom nespustil sťahovanie</string>
+    <string name="still_watching_needs_auto_play">Ak to chcete použiť, zapnite „%1$s“.</string>
+</resources>

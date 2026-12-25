@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Quay lại cài đặt Live TV</string>
     <string name="remote_guide_context">Khi dùng</string>
     <string name="remote_screen_live_tv">Đang xem Live TV</string>
-    <string name="remote_screen_tv_guide">\"Hướng dẫn TV\"</string>
+    <string name="remote_screen_tv_guide">"Hướng dẫn TV"</string>
     <string name="remote_screen_sports">Thể thao</string>
     <string name="remote_screen_multiview">Đa khung hình</string>
     <string name="remote_screen_movie">Đang xem phim</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">Mũi tên xuống</string>
     <string name="remote_button_left">Mũi tên trái</string>
     <string name="remote_button_right">Mũi tên phải</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">Quay lại</string>
     <string name="remote_button_menu">Menu</string>
     <string name="remote_button_info">Thông tin</string>
-    <string name="remote_button_guide">\"Lịch phát sóng\"</string>
+    <string name="remote_button_guide">"Lịch phát sóng"</string>
     <string name="remote_button_play_pause">Phát / tạm dừng</string>
     <string name="remote_button_play">Xem</string>
     <string name="remote_button_pause">Tạm dừng</string>

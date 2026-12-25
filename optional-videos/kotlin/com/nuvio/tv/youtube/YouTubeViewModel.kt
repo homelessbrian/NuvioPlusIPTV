@@ -91,6 +91,7 @@ data class YtRow(
     /** Where this row's next page comes from, so scrolling to its end can load more. */
     internal val group: MediaGroup? = null,
     val canLoadMore: Boolean = false,
+    val moreFailed: Boolean = false,
 )
 
 /** The feeds along the top. Grid feeds are one long list; the others are rows of videos. */
@@ -131,6 +132,7 @@ data class YtUiState(
     val signedIn: Boolean = false,
     val loading: Boolean = true,
     val loadingMore: Boolean = false,
+    val moreFailed: Boolean = false,
     val error: String? = null,
     val rows: List<YtRow> = emptyList(),
     val grid: List<YtItem> = emptyList(),
@@ -179,6 +181,8 @@ data class YtPlayable(
     val saved: Boolean = false,
     /** Start at the beginning instead of where it was left. */
     val fromStart: Boolean = false,
+    /** InnerTube playback client that produced these URLs (used to switch away on 403). */
+    val clientName: String? = null,
 ) {
     /** Still safe to play from, without asking YouTube again. */
     val isFresh: Boolean get() = android.os.SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
@@ -194,7 +198,6 @@ class YouTubeViewModel(
 ) : ViewModel() {
     private companion object {
         const val TAG = "YouTubeVM"
-        const val MAX_CLIENT_SWITCHES = 5
         /** A single format lookup that takes longer than this is treated as stuck. */
         const val LOOKUP_TIMEOUT_MS = 30_000L
         /** Total time a video may spend switching clients before the user gets an error. */
@@ -220,6 +223,10 @@ class YouTubeViewModel(
         )
     }
 
+    /** Channels left since the page loaded, which its channel list still has. */
+    private val _unsubscribed = MutableStateFlow<Set<String>>(emptySet())
+    val unsubscribed: StateFlow<Set<String>> = _unsubscribed.asStateFlow()
+
     private val _state = MutableStateFlow(YtUiState())
     val state: StateFlow<YtUiState> = _state.asStateFlow()
 
@@ -243,19 +250,29 @@ class YouTubeViewModel(
     private val content: ContentService get() = service.contentService
 
     /** The page being shown: pages opened from it go on top, and Back takes them off. */
-    private class Page(val state: YtUiState, val group: MediaGroup?, val channelBlockOn: Boolean)
+    private class Page(
+        val state: YtUiState, val group: MediaGroup?, val filtersOn: Boolean, val channelBlockOn: Boolean,
+        val load: (suspend CoroutineScope.() -> Unit)?
+    )
     private val backStack = ArrayDeque<Page>()
     private var currentGroup: MediaGroup? = null
     /** The grid is a Shorts search: every card it loads is a Short. */
     private var gridShorts = false
     private var loadJob: Job? = null
+    private var pageGeneration = 0L
+    /** What loads the page being shown, so "Try again" repeats it. */
+    private var pageLoad: (suspend CoroutineScope.() -> Unit)? = null
 
     // If the provider is unreachable, keep Back and retry usable. A slow second
     // batch must never discard the first one or replace another tab's results.
     private fun loadPage(block: suspend CoroutineScope.() -> Unit) {
         loadJob?.cancel()
+        pageGeneration++
         currentGroup = null
         gridShorts = false
+        pageLoad = block
+        // The page before this one may have been loading more; its answer is dropped, so it can't clear these itself.
+        _state.update { it.copy(loadingMore = false, moreFailed = false) }
         val request = viewModelScope.launch(block = block)
         loadJob = request
         val deadline = viewModelScope.launch {
@@ -276,7 +293,20 @@ class YouTubeViewModel(
      * Only the subtitle preference, the device languages and English are kept; see
      * [YouTubeCaptionTracks]. Starts with the device languages so playback works before settings load.
      */
+    /** Your subtitle languages from Playback > Subtitles, best first: what "Automatically select subtitles" picks from. */
+    @Volatile var subtitleLanguages: List<String> = emptyList()
+        private set
     private val captionKeepLanguages = MutableStateFlow(YouTubeCaptionTracks.keepLanguages(null, null))
+
+    // The first page sets these from init, so they have to be declared before it.
+    /** Feed filters apply everywhere except History, which is meant to show what you've watched. */
+    private var filtersOn = true
+    /** Hidden channels are left out of feeds, but not out of that channel's own page. */
+    private var channelBlockOn = true
+    /** Your hidden words and channels, read again for every page. */
+    private var hiddenWords: List<String> = emptyList()
+    private var hiddenChannelIds: Set<String> = emptySet()
+    private var hiddenChannelNames: Set<String> = emptySet()
 
     val canGoBack: Boolean get() = backStack.isNotEmpty()
 
@@ -294,6 +324,10 @@ class YouTubeViewModel(
             runCatching {
                 playerSettingsDataStore.playerSettings.collect { settings ->
                     val subtitle = settings.subtitleStyle
+                    subtitleLanguages = YouTubeCaptionTracks.preferredLanguages(
+                        preferred = subtitle.preferredLanguage,
+                        secondary = subtitle.secondaryPreferredLanguage
+                    )
                     captionKeepLanguages.value = YouTubeCaptionTracks.keepLanguages(
                         preferred = subtitle.preferredLanguage,
                         secondary = subtitle.secondaryPreferredLanguage
@@ -305,8 +339,26 @@ class YouTubeViewModel(
 
     // ---- feeds ----
 
+    /** The account the feeds are for, once it's known. */
+    private var feedAccount: Int? = null
+    private var accountKnown = false
+
+    /** Says which account is in use now (null: signed out). The feeds load again when it isn't the one they are for. */
+    fun useAccount(id: Int?) {
+        val changed = accountKnown && id != feedAccount
+        accountKnown = true
+        feedAccount = id
+        // The page can open before the account is known; once it turns out you're signed in, load your feed.
+        if (changed || (id != null && !_state.value.signedIn)) selectTab(_state.value.tab)
+    }
+
+    /** The line picked in the Subscriptions channel list, kept while a video or another page is open. */
+    var subscriptionsPick: String? = null
+
     fun selectTab(tab: YtTab) {
         _error.value = null
+        subscriptionsPick = null
+        _unsubscribed.value = emptySet()
         YouTubeContentRegion.apply(context)
         backStack.clear()
         filtersOn = tab != YtTab.HISTORY && tab != YtTab.SHORTS
@@ -362,9 +414,9 @@ class YouTubeViewModel(
 
     fun search(query: String) {
         if (query.isBlank()) return
+        pushPage()
         filtersOn = true
         channelBlockOn = true
-        pushPage()
         val search = YtSearch(query.trim())
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
@@ -470,9 +522,9 @@ class YouTubeViewModel(
                 _error.value = text(R.string.nutube_error_playlist)
                 return
             }
+            pushPage()
             filtersOn = true
             channelBlockOn = true
-            pushPage()
             _state.update {
                 it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
                     subTitle = item.title)
@@ -489,9 +541,9 @@ class YouTubeViewModel(
             }
             return
         }
+        pushPage()
         filtersOn = true
         channelBlockOn = item.kind != YtKind.CHANNEL
-        pushPage()
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false,
                 subTitle = item.title)
@@ -521,9 +573,9 @@ class YouTubeViewModel(
     /** Opens a pinned playlist straight from its id. */
     fun openPlaylistById(playlistId: String, title: String) {
         _error.value = null
+        pushPage()
         filtersOn = true
         channelBlockOn = true
-        pushPage()
         _state.update {
             it.copy(loading = true, error = null, rows = emptyList(), grid = emptyList(), canLoadMore = false, subTitle = title)
         }
@@ -532,21 +584,43 @@ class YouTubeViewModel(
 
     private fun pushPage() {
         // A page that's still loading has nothing to come back to.
-        if (!_state.value.loading) backStack.addLast(Page(_state.value, currentGroup, channelBlockOn))
-        // A channel or playlist opened from the results isn't a search page itself.
-        _state.update { it.copy(search = null) }
+        if (!_state.value.loading) backStack.addLast(Page(_state.value, currentGroup, filtersOn, channelBlockOn, pageLoad))
+        // A channel or playlist opened from the results isn't a search page itself, nor the Subscriptions page.
+        _state.update { it.copy(search = null, subs = null) }
     }
 
     /** Takes the top page off. Returns false when there's nothing to go back to. */
     fun back(): Boolean {
         _error.value = null
-        val page = backStack.removeLastOrNull() ?: return false
+        val page = backStack.removeLastOrNull()
+        if (page == null) {
+            if (_state.value.subTitle == null) return false
+            // Opened before the tab's feed had loaded, so there was no page to keep: load that feed now.
+            selectTab(_state.value.tab)
+            return true
+        }
         loadJob?.cancel()
+        pageGeneration++
         currentGroup = page.group
         gridShorts = page.state.search?.filter == YtSearchFilter.SHORTS
+        filtersOn = page.filtersOn
         channelBlockOn = page.channelBlockOn
-        _state.value = page.state.copy(loading = false)
+        pageLoad = page.load
+        _state.value = page.state.copy(loading = false, loadingMore = false)
         return true
+    }
+
+    /** Loads the page being shown again: a channel, playlist or search stays on that page. */
+    fun retry() {
+        val current = _state.value
+        val again = pageLoad
+        if (current.subTitle == null || again == null) {
+            selectTab(current.tab)
+            return
+        }
+        _error.value = null
+        _state.update { it.copy(loading = true, error = null) }
+        current.search?.let(::runSearch) ?: loadPage(again)
     }
 
     private val rowsLoading: MutableSet<MediaGroup> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -556,31 +630,41 @@ class YouTubeViewModel(
         val row = _state.value.rows.getOrNull(index) ?: return
         val group = row.group ?: return
         if (!row.canLoadMore || !rowsLoading.add(group)) return
+        val generation = pageGeneration
+        _state.update { s -> s.copy(rows = s.rows.map { if (it.group === group) it.copy(moreFailed = false) else it }) }
         viewModelScope.launch {
-            val next = withContext(Dispatchers.IO) {
-                runCatching { content.continueGroupObserve(group).blockingFirst() }.getOrNull()
+            try {
+            val page = withContext(Dispatchers.IO) {
+                nextShownPage(group, ::toItems) { generation == pageGeneration }
             }
-            val more = next?.let(::toItems).orEmpty()
+            if (generation != pageGeneration) return@launch
+            val next = page.group
+            val more = page.items
             _state.update { s ->
                 s.copy(rows = s.rows.map { r ->
                     if (r.group === group) r.copy(
                         items = (r.items + more).distinctBy { item -> item.uniqueKey() },
-                        group = next ?: group,
-                        canLoadMore = next?.nextPageKey != null && more.isNotEmpty()
+                        group = next,
+                        canLoadMore = page.canLoadMore,
+                        moreFailed = page.failed
                     ) else r
                 })
             }
-            rowsLoading.remove(group)
             fetchDeArrow()
+            } finally {
+                rowsLoading.remove(group)
+            }
         }
     }
 
     /** The videos of the channel highlighted in the Channels list, shown beside it. */
     data class ChannelPreview(
+        val key: String = "",
         val title: String = "",
         val items: List<YtItem> = emptyList(),
         val loading: Boolean = false,
         val canLoadMore: Boolean = false,
+        val moreFailed: Boolean = false,
         internal val group: MediaGroup? = null
     )
 
@@ -592,20 +676,22 @@ class YouTubeViewModel(
     /** Shows [channel]'s videos beside the list. Waits a moment, so scrolling past channels doesn't ask for each one. */
     fun previewChannel(channel: YtItem) {
         previewJob?.cancel()
-        previews[channel.title]?.let { _preview.value = it; return }
-        _preview.value = ChannelPreview(title = channel.title, loading = true)
+        val key = channel.previewKey()
+        previews[key]?.let { _preview.value = it; return }
+        _preview.value = ChannelPreview(key = key, title = channel.title, loading = true)
         previewJob = viewModelScope.launch {
             delay(350)
             val group = withContext(Dispatchers.IO) {
                 runCatching { content.getGroupObserve(channel.source).blockingFirst() }.getOrNull()
             }
             val result = ChannelPreview(
+                key = key,
                 title = channel.title,
                 items = group?.let(::toItems).orEmpty(),
                 canLoadMore = group?.nextPageKey != null,
                 group = group
             )
-            if (group != null) previews[channel.title] = result
+            if (group != null) previews[key] = result
             _preview.value = result
             fetchDeArrow()
         }
@@ -615,20 +701,21 @@ class YouTubeViewModel(
         val cur = _preview.value
         val group = cur.group ?: return
         if (cur.loading || !cur.canLoadMore) return
-        _preview.value = cur.copy(loading = true)
+        _preview.value = cur.copy(loading = true, moreFailed = false)
         viewModelScope.launch {
-            val next = withContext(Dispatchers.IO) {
-                runCatching { content.continueGroupObserve(group).blockingFirst() }.getOrNull()
+            val page = withContext(Dispatchers.IO) {
+                nextShownPage(group, ::toItems) { _preview.value.key == cur.key }
             }
-            val more = next?.let(::toItems).orEmpty()
+            val more = page.items
             val merged = cur.copy(
                 items = (cur.items + more).distinctBy { item -> item.uniqueKey() },
                 loading = false,
-                canLoadMore = next?.nextPageKey != null && more.isNotEmpty(),
-                group = next ?: group
+                canLoadMore = page.canLoadMore,
+                moreFailed = page.failed,
+                group = page.group
             )
-            previews[cur.title] = merged
-            if (_preview.value.title == cur.title) _preview.value = merged
+            previews[cur.key] = merged
+            if (_preview.value.key == cur.key && _preview.value.group === group) _preview.value = merged
             fetchDeArrow()
         }
     }
@@ -637,23 +724,38 @@ class YouTubeViewModel(
         val group = currentGroup ?: return
         val s = _state.value
         if (s.loading || s.loadingMore || !s.canLoadMore) return
-        _state.update { it.copy(loadingMore = true) }
+        val generation = pageGeneration
+        val shorts = gridShorts
+        _state.update { it.copy(loadingMore = true, moreFailed = false) }
         viewModelScope.launch {
-            val next = withContext(Dispatchers.IO) {
-                runCatching { content.continueGroupObserve(group).blockingFirst() }.getOrNull()
+            val page = withContext(Dispatchers.IO) {
+                nextShownPage(group, { toItems(it, shorts) }) { generation == pageGeneration && currentGroup === group }
             }
-            val more = next?.let { toItems(it, gridShorts) }.orEmpty()
-            currentGroup = next ?: group
+            if (generation != pageGeneration || currentGroup !== group) return@launch
+            val more = page.items
+            currentGroup = page.group
             _state.update {
                 it.copy(
                     grid = (it.grid + more).distinctBy { item -> item.uniqueKey() },
                     loadingMore = false,
-                    canLoadMore = next?.nextPageKey != null && more.isNotEmpty()
+                    canLoadMore = page.canLoadMore,
+                    moreFailed = page.failed
                 )
             }
             fetchDeArrow()
         }
     }
+
+    /** The next page after [from] that has something left once your filters are applied. */
+    private fun nextShownPage(from: MediaGroup, shown: (MediaGroup) -> List<YtItem>, wanted: () -> Boolean) =
+        loadShownPage(
+            from = from,
+            fetch = { content.continueGroupObserve(it).blockingFirst() },
+            shown = shown,
+            hasItems = { !it.mediaItems.isNullOrEmpty() },
+            hasNext = { it.nextPageKey != null },
+            wanted = wanted
+        )
 
     /**
      * Runs a feed request, trying again if YouTube answers with nothing or an error. Right after a
@@ -784,31 +886,19 @@ class YouTubeViewModel(
             .onFailure { Log.w(TAG, "subscribed channels read failed", it) }
             .getOrNull()?.mediaItems.orEmpty()
             .mapNotNull { i -> toItem(i)?.copy(hasNew = i.hasNewContent()) }
-        fun channelKey(item: YtItem): String = item.channelId ?: item.title.lowercase()
-        fun fullList(fromPage: List<YtItem>): List<YtItem> {
-            val pageByKey = fromPage.associateBy(::channelKey)
-            val merged = LinkedHashMap<String, YtItem>()
-            allChannels.forEach { item ->
-                val key = channelKey(item)
-                val fromPageItem = pageByKey[key]
-                merged.putIfAbsent(key, if (fromPageItem != null) fromPageItem.copy(hasNew = fromPageItem.hasNew || item.hasNew) else item)
-            }
-            fromPage.forEach { merged.putIfAbsent(channelKey(it), it) }
-            return merged.values.sortedBy { it.title.lowercase() }
-        }
         val subs = if (page != null) {
             YtSubsPage(
                 relevantTitle = page.relevantTitle?.takeIf { it.isNotBlank() },
                 relevant = itemsOf(page.relevant),
                 shorts = itemsOf(page.shorts, true),
                 topChannels = page.topChannels.mapNotNull(::channel).distinctBy { it.channelId },
-                channels = fullList(page.allChannels.mapNotNull(::channel))
+                channels = mergeSubscribedChannels(allChannels, page.allChannels.mapNotNull(::channel))
             )
         } else {
             val shorts = runCatching { content.shortsObserve.blockingFirst() }.getOrNull()
             YtSubsPage(
                 shorts = shorts?.let { toItems(it, forceShorts = true) }.orEmpty().take(30),
-                channels = fullList(emptyList()).distinctBy { it.uniqueKey() }
+                channels = mergeSubscribedChannels(allChannels, emptyList()).distinctBy { it.uniqueKey() }
             )
         }
         if (latest == null) {
@@ -922,16 +1012,11 @@ class YouTubeViewModel(
         }
     }
 
-    /** Feed filters apply everywhere except History, which is meant to show what you've watched. */
-    private var filtersOn = true
-    /** Hidden channels are left out of feeds, but not out of that channel's own page. */
-    private var channelBlockOn = true
-    private var hiddenWords: List<String> = emptyList()
-    private var hiddenChannelIds: Set<String> = emptySet()
-
     private fun refreshHidden() {
         hiddenWords = YouTubeSettings.hiddenKeywords(context)
-        hiddenChannelIds = YouTubeSettings.hiddenChannels(context).map { it.first }.toSet()
+        val channels = YouTubeSettings.hiddenChannels(context)
+        hiddenChannelIds = channels.map { it.first }.toSet()
+        hiddenChannelNames = channels.map { youtubeChannelKey(it.second) }.filter { it.isNotEmpty() }.toSet()
     }
 
     // ---- card menu ----
@@ -1032,7 +1117,7 @@ class YouTubeViewModel(
                 } else {
                     current.copy(
                         busy = false,
-                        message = if (ok) "Saved to $trimmed" else "Couldn't create the playlist."
+                        message = if (ok) text(R.string.nutube_saved_to, trimmed) else text(R.string.nutube_playlist_create_failed)
                     )
                 }
             }
@@ -1089,9 +1174,13 @@ class YouTubeViewModel(
                     call.ignoreElements().blockingAwait()
                 }.isSuccess
             }
+            if (ok) markSubscribed(channelId, subscribe)
             done(ok)
         }
     }
+
+    private fun markSubscribed(channelId: String, subscribed: Boolean) =
+        _unsubscribed.update { if (subscribed) it - channelId else it + channelId }
 
     /** Subscribe to, or leave, the channel of the card whose menu is open. */
     fun menuToggleSubscribe() {
@@ -1110,6 +1199,7 @@ class YouTubeViewModel(
                     call.ignoreElements().blockingAwait()
                 }.isSuccess
             }
+            if (ok) markSubscribed(channelId, !wasSubscribed)
             _menu.update { current ->
                 if (current?.item?.channelId != channelId) {
                     current
@@ -1194,13 +1284,20 @@ class YouTubeViewModel(
         YouTubeSettings.hideChannel(context, channelId, name)
         refreshHidden()
         closeMenu()
-        // Take the channel's cards off what's on screen right away.
+        // Take the channel's cards off what's on screen right away. Home and search cards usually have no channel id, so
+        // those go by the channel's name.
+        val ids = setOf(channelId)
+        val names = setOf(youtubeChannelKey(item.author)) - ""
+        fun List<YtItem>.kept() = filterNot {
+            fromHiddenChannel(it.channelId, it.author, ids, names) || (it.videoId != null && it.videoId == item.videoId)
+        }
         _state.update { st ->
             st.copy(
                 rows = st.rows
-                    .map { row -> row.copy(items = row.items.filter { it.channelId != channelId }) }
+                    .map { row -> row.copy(items = row.items.kept()) }
                     .filter { it.items.isNotEmpty() },
-                grid = st.grid.filter { it.channelId != channelId }
+                grid = st.grid.kept(),
+                subs = st.subs?.let { it.copy(relevant = it.relevant.kept(), shorts = it.shorts.kept()) }
             )
         }
     }
@@ -1274,14 +1371,15 @@ class YouTubeViewModel(
         if (!filtersOn) return true
         if (i.type == MediaItem.TYPE_CHANNEL || i.type == MediaItem.TYPE_PLAYLIST) return true
         if (i.isShorts && YouTubeSettings.hideShorts(context)) return false
-        // The Sports shelves come with Shorts in them; they aren't sports fixtures.
-        if (i.isShorts && _state.value.tab == YtTab.SPORTS) return false
+        // The Sports shelves come with Shorts in them; they aren't sports fixtures. A search or channel opened from
+        // the Sports tab keeps its Shorts.
+        if (i.isShorts && _state.value.let { it.tab == YtTab.SPORTS && it.subTitle == null }) return false
         if (i.isUpcoming && YouTubeSettings.hideUpcoming(context)) return false
         if (hiddenWords.isNotEmpty()) {
             val text = "${i.title.orEmpty()} ${i.author.orEmpty()}".lowercase()
             if (hiddenWords.any { it in text }) return false
         }
-        if (channelBlockOn && i.channelId != null && i.channelId in hiddenChannelIds) return false
+        if (channelBlockOn && fromHiddenChannel(i.channelId, i.author, hiddenChannelIds, hiddenChannelNames)) return false
         if (YouTubeSettings.hideWatched(context)) {
             val watched = maxOf(i.percentWatched, YouTubeProgress.localPercent(context, i.videoId))
             if (watched >= WATCHED_PERCENT) return false
@@ -1331,7 +1429,7 @@ class YouTubeViewModel(
         if (video.isLive || !YouTubeAccountScopes.active(videoScope)) return null
         resolved.remove(video.videoId, video)
         PlaybackFormats.forgetLastFormat()
-        val replacement = resolveBlocking(video.videoId, video.title, video.poster)
+        val replacement = resolveBlocking(video.videoId, video.title, video.poster, avoidClient = video.clientName)
         if (replacement.isLive || !YouTubeAccountScopes.active(videoScope)) return null
         if (resolved.size >= MAX_CACHED) resolved.clear()
         resolved[video.videoId] = replacement
@@ -1340,11 +1438,11 @@ class YouTubeViewModel(
 
     /** Looks up the stream details for [videoId]; slow (several requests), so call off the main thread. */
     private fun resolveBlocking(
-        videoId: String, title: String, poster: String?, ensureActive: () -> Unit = {},
+        videoId: String, title: String, poster: String?, avoidClient: String? = null, ensureActive: () -> Unit = {},
     ): YtPlayable {
         val startedAt = android.os.SystemClock.elapsedRealtime()
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
-        val info = formatInfo(videoId, ensureActive)
+        val info = formatInfo(videoId, ensureActive, avoidClient)
         if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
         if (!info.isLive) {
             runCatching { info.createStoryboard() }.getOrNull()?.let { YouTubeStoryboards.put(videoId, it) }
@@ -1379,7 +1477,8 @@ class YouTubeViewModel(
             poster,
             videoId,
             headers,
-            isLive = info.isLive
+            isLive = info.isLive,
+            clientName = info.clientInfo?.clientName,
         )
     }
 
@@ -1387,18 +1486,23 @@ class YouTubeViewModel(
      * YouTube's answer for [videoId] from a client whose links play (see [playable]), switching clients when one
      * doesn't. Shared by playback and Download, so both get the same links.
      */
-    private fun formatInfo(videoId: String, ensureActive: () -> Unit = {}): MediaItemFormatInfo {
-        // Start from the default client every time. The TV client can spend 20+ seconds on its
-        // SABR/PO-token path before we switch; VISIONOS returns plain DASH quickly.
-        runCatching { service.resetPlaybackClient() }
+    private fun formatInfo(
+        videoId: String,
+        ensureActive: () -> Unit = {},
+        avoidClient: String? = null,
+    ): MediaItemFormatInfo {
+        // Start from the default client on normal lookups. On a 403 refresh, step off the
+        // failing client instead of resetting right back onto it.
+        if (avoidClient != null) runCatching { service.switchNextClientNow() }
+        else runCatching { service.resetPlaybackClient() }
         val startedAt = android.os.SystemClock.elapsedRealtime()
         val deadline = startedAt + LOOKUP_BUDGET_MS
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
         // Keep the engine's scheduler and VPN transport. Its default Rx adapter throws an
         // internal error for a null format. Carry the nullable payload inside a non-null reply.
         return try {
-            lookupVideoFormats(
-                maxSwitches = MAX_CLIENT_SWITCHES,
+            val result = lookupVideoFormats(
+                maxSwitches = maxClientSwitches(avoidClient),
                 remainingMs = { (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) },
                 read = { remaining ->
                     ensureActive()
@@ -1413,7 +1517,15 @@ class YouTubeViewModel(
                     Log.i(TAG, "Trying another playback client after ${since()}ms")
                     service.switchNextClientNow()
                 },
+                clientName = { it.clientInfo?.clientName },
+                avoidClient = avoidClient,
             ) ?: error(text(R.string.nutube_no_stream))
+            if (avoidClient != null) {
+                com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                    "NuTube: switched client from $avoidClient to ${result.clientInfo?.clientName ?: "unknown"}"
+                )
+            }
+            result
         } catch (_: TimeoutException) {
             error(text(R.string.nutube_lookup_timeout))
         }
@@ -1650,6 +1762,8 @@ class YouTubeViewModel(
             lookup(target).await().fold(
                 onSuccess = {
                     history.removeAll { it.videoId == currentVideoId }
+                    // Next goes back to the one you came from.
+                    played -= currentVideoId
                     onReady(it)
                 },
                 onFailure = { onNone() }
@@ -1800,4 +1914,25 @@ class YouTubeViewModel(
     }
 
     fun clearError() { _error.value = null }
+}
+
+internal fun YtItem.previewKey(): String = channelId?.takeIf { it.isNotBlank() }?.let { "id:$it" }
+    ?: source.reloadPageKey?.takeIf { it.isNotBlank() }?.let { "reload:$it" }
+    ?: "item:" + System.identityHashCode(source)
+
+/**
+ * Every channel you follow, A–Z: [all] from the engine's list, with [fromPage]'s version of a channel where the page has
+ * it. One of the two lists can leave out channel ids, so a channel without one is matched by its name.
+ */
+internal fun mergeSubscribedChannels(all: List<YtItem>, fromPage: List<YtItem>): List<YtItem> {
+    fun key(item: YtItem) = item.channelId ?: item.title.lowercase()
+    val left = fromPage.distinctBy(::key).toMutableList()
+    val merged = all.distinctBy(::key).map { item ->
+        val at = left.indexOfFirst {
+            if (item.channelId != null && it.channelId != null) it.channelId == item.channelId
+            else it.title.equals(item.title, ignoreCase = true)
+        }
+        if (at < 0) item else left.removeAt(at).let { it.copy(hasNew = it.hasNew || item.hasNew) }
+    }
+    return (merged + left).sortedBy { it.title.lowercase() }
 }

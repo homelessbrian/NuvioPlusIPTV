@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_guide_favorite_badge">お気に入りの星</string>
+    <string name="mui_guide_catchup_badge">見逃し視聴アイコン</string>
+</resources>

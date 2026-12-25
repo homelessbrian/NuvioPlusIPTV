@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_videos_hint">查找并播放 YouTube 视频。默认关闭，需手动启用。</string>
+</resources>

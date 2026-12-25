@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Το προφίλ αποθηκεύτηκε στη συσκευή. Ο συγχρονισμός με το cloud απέτυχε. Ελέγξτε τη σύνδεση και αποθηκεύστε ξανά.</string>
+    <string name="profile_update_failed">Αδύνατη η αποθήκευση προφίλ. Δοκιμάστε ξανά.</string>
+    <string name="iptv_rec_schedule_save_failed">Αδύνατη η αποθήκευση του προγράμματος εγγραφών. Ελέγξτε τον αποθηκευτικό χώρο και δοκιμάστε ξανά.</string>
+    <string name="iptv_rec_schedule_saving">Αποθήκευση προγράμματος εγγραφών…</string>
+    <string name="trakt_library_refresh_failed">Αδύνατη η ενημέρωση της βιβλιοθήκης Trakt. Δοκιμάστε ξανά.</string>
+</resources>

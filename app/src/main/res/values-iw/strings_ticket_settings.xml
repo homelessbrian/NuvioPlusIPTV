@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">הצגת לחצן ההורדה</string>
+    <string name="dls_show_button_hint">בעמוד של סרט. כבו אותו כדי שאף אחד לא יתחיל הורדה בטעות</string>
+    <string name="still_watching_needs_auto_play">כדי להשתמש באפשרות הזו, יש להפעיל את „%1$s”.</string>
+</resources>

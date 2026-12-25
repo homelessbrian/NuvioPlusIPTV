@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Prenesi</string>
+    <string name="nutube_downloaded">Preneseno</string>
+    <string name="nutube_dl_where_shown">Shranjeno v Prenosi › Videi</string>
+    <string name="nutube_dl_saved">Shranjeno v Prenose</string>
+    <string name="nutube_dl_in_progress">Prenašanje…</string>
+    <string name="nutube_dl_finding">Iskanje kakovosti…</string>
+    <string name="nutube_dl_save_to">Shrani v</string>
+    <string name="nutube_dl_save_videos_to">Shrani videe YouTube v</string>
+    <string name="nutube_dl_save_videos_hint">Kam gredo prenosi NuTube. Če ne izberete lastne mape, gredo z drugimi prenosi.</string>
+    <string name="nutube_dl_same_as_downloads">Enako kot drugi prenosi</string>
+    <string name="nutube_dl_same_as_downloads_in">Enako kot drugi prenosi (%1$s)</string>
+    <string name="nutube_dl_own_folder">Lastna mapa</string>
+    <string name="nutube_dl_downloads">Prenosi</string>
+    <string name="nutube_dl_not_chosen">Še ni izbrano</string>
+    <string name="nutube_dl_save_downloads_to">Shrani prenose v</string>
+    <string name="nutube_dl_videos">Videi</string>
+    <string name="nutube_dl_none_saved">Še ni prenesenih videov. Uporabite Prenesi v predvajalniku NuTube.</string>
+    <string name="nutube_dl_watched">Ogledano %1$d%%</string>
+    <string name="nutube_dl_resume">Nadaljuj</string>
+    <string name="nutube_dl_play_from_start">Predvajaj od začetka</string>
+    <string name="nutube_dl_open_channel">Odpri kanal</string>
+    <string name="nutube_dl_err_expired">Povezava za prenos tega videa je potekla. Odprite ga v NuTube in znova izberite Prenesi.</string>
+    <string name="nutube_dl_err_sound">Ta video nima zvočne datoteke za shranjevanje.</string>
+    <string name="nutube_dl_err_live">Tokov v živo ni mogoče prenesti.</string>
+    <string name="nutube_dl_err_none">Tega videa ni mogoče prenesti.</string>
+</resources>

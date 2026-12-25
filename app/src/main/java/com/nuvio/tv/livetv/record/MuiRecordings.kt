@@ -158,14 +158,9 @@ internal fun MuiRecordingNow(
     onWatch: () -> Unit,
     onStop: () -> Unit,
     onMenu: () -> Unit,
-    /** Watch's highlight handle, so Up from the list below lands here (not on the tabs above). */
-    watchRequester: FocusRequester? = null,
-    /** Up from Watch / Stop: the tab you're on. */
-    upTo: FocusRequester? = null,
 ) {
     val context = LocalContext.current
     val time = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
-    val upMod = if (upTo != null) Modifier.focusProperties { up = upTo } else Modifier
     val from = rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs
     val to = rec.programStopMs.takeIf { it > 0 } ?: rec.stopAtMs
     val status = when {
@@ -184,8 +179,8 @@ internal fun MuiRecordingNow(
             size = 15, color = Mui.Text.copy(alpha = 0.8f), modifier = Modifier.weight(1f),
         )
         MuiProgress(recordingProgress(rec, nowMs), Modifier.width(140.dp), color = Mui.Live)
-        MuiPill(stringResource(R.string.iptv_rec_watch), selected = true, modifier = upMod, requester = watchRequester, height = 32.dp, onLong = onMenu, onClick = onWatch)
-        MuiPill(stringResource(R.string.iptv_rec_stop), selected = false, modifier = upMod, height = 32.dp, onLong = onMenu, onClick = onStop)
+        MuiPill(stringResource(R.string.iptv_rec_watch), selected = true, height = 32.dp, onLong = onMenu, onClick = onWatch)
+        MuiPill(stringResource(R.string.iptv_rec_stop), selected = false, height = 32.dp, onLong = onMenu, onClick = onStop)
     }
 }
 

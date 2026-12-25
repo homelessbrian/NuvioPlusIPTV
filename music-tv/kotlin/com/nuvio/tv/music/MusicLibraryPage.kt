@@ -51,9 +51,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -418,6 +420,11 @@ private fun SongListPage(
             }
         }
     }
+    val firstFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { firstFocus.requestFocus() }
+    }
     val minutes = remember(songs) {
         songs.sumOf { s ->
             s.durationText?.split(':')?.mapNotNull { it.trim().toIntOrNull() }?.fold(0) { acc, n -> acc * 60 + n } ?: 0
@@ -425,7 +432,7 @@ private fun SongListPage(
     }
     Row(modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
         Column(Modifier.width(340.dp).fillMaxHeight().focusGroup(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            MuiTopRound(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.music_p2_back), onClick = onBack)
+            MuiTopRound(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.music_p2_back), requester = firstFocus, onClick = onBack)
             Box(Modifier.size(200.dp).clip(RoundedCornerShape(18.dp)).background(tint), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(80.dp))
             }

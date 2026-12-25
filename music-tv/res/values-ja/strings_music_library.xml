@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">曲</string>
+    <string name="music_lib_albums">アルバム</string>
+    <string name="music_lib_artists">アーティスト</string>
+    <string name="music_lib_playlist">プレイリスト</string>
+    <string name="music_lib_recent">最近のアクティビティ</string>
+    <string name="music_lib_az">A–Z</string>
+    <string name="music_lib_most">最も再生したもの</string>
+    <string name="music_lib_show_list">リストで表示</string>
+    <string name="music_lib_show_grid">グリッドで表示</string>
+    <string name="music_lib_liked_where">YouTube Music + このテレビ</string>
+    <string name="music_lib_offline">インターネットなしで再生できます</string>
+    <string name="music_lib_history">履歴</string>
+    <string name="music_lib_history_sub">最近再生したすべて</string>
+    <string name="music_lib_empty">まだ何もありません。曲を高く評価したり、プレイリストを作ったり、音楽を再生したりすると、ここに表示されます。</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">すべて</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">このテレビ</string>
+    <string name="music_lib_download_all">すべてダウンロード</string>
+    <string name="music_lib_search">このリストを検索</string>
+    <string name="music_lib_sort">並べ替え</string>
+    <string name="music_lib_sort_added">最近追加したもの</string>
+    <string name="music_lib_sort_title">タイトル A–Z</string>
+    <string name="music_lib_sort_artist">アーティスト A–Z</string>
+    <string name="music_lib_sorted_by">%s で並べ替え</string>
+    <string name="music_lib_no_match">一致する曲はありません</string>
+    <string name="music_lib_open">開く</string>
+    <string name="music_lib_finding">曲を検索中…</string>
+    <string name="music_lib_downloading_n">%d 曲をダウンロード中</string>
+    <string name="music_lib_none_found">曲が見つかりません</string>
+</resources>

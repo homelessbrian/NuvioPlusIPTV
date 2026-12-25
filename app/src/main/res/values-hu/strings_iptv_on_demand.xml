@@ -180,14 +180,14 @@
     <string name="iptv_od_move_not_connected">%1$s nincs csatlakoztatva, vagy nem írható.</string>
     <string name="iptv_od_move_source_missing">A mentett fájlok nem találhatók. Csatlakoztasd újra: %1$s, és próbáld újra.</string>
     <string name="iptv_od_move_no_space">Nincs elég hely: ehhez %1$s kell, de %2$s helyen %3$s szabad.</string>
-    <string name="iptv_od_move_too_big_one">\\\"%1$s\\\" túl nagy ehhez: %2$s. Ez a meghajtó (FAT32) nem tud 4 GB-os vagy nagyobb fájlokat tárolni.</string>
+    <string name="iptv_od_move_too_big_one">\"%1$s\" túl nagy ehhez: %2$s. Ez a meghajtó (FAT32) nem tud 4 GB-os vagy nagyobb fájlokat tárolni.</string>
     <string name="iptv_od_move_too_big_n">Ezek közül %1$d túl nagy ehhez: %2$s. Ez a meghajtó (FAT32) nem tud 4 GB-os vagy nagyobb fájlokat tárolni.</string>
-    <string name="iptv_od_move_file_missing">A mentett fájl ehhez: \\\"%1$s\\\" nem található.</string>
-    <string name="iptv_od_move_copy_check">A másolata ennek: \\\"%1$s\\\" nem egyezett az eredetivel, ezért ott maradt, ahol volt.</string>
+    <string name="iptv_od_move_file_missing">A mentett fájl ehhez: \"%1$s\" nem található.</string>
+    <string name="iptv_od_move_copy_check">A másolata ennek: \"%1$s\" nem egyezett az eredetivel, ezért ott maradt, ahol volt.</string>
     <string name="iptv_od_move_failed">Nem sikerült befejezni az áthelyezést: %1$s Áthelyezve %2$d/%3$d.</string>
     <string name="iptv_od_move_stopped_none">Áthelyezés leállítva. Semmi nem került áthelyezésre.</string>
     <string name="iptv_od_move_stopped">Áthelyezés leállítva. Áthelyezve %1$d/%2$d ide: %3$s; a többi ott maradt, ahol volt.</string>
-    <string name="iptv_od_move_done_one">Áthelyezve: \\\"%1$s\\\" ide: %2$s.</string>
+    <string name="iptv_od_move_done_one">Áthelyezve: \"%1$s\" ide: %2$s.</string>
     <string name="iptv_od_move_done_n">Áthelyezve %1$d letöltés ide: %2$s.</string>
     <string name="iptv_od_moving_title">Letöltések áthelyezése</string>
     <string name="iptv_od_moving_stopping">Leállítás</string>
@@ -208,4 +208,7 @@
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Nem sikerült megnyitni a letöltési mappát.</string>
+    <string name="iptv_od_err_link">A forrás HTTP %1$d választ adott. Válaszd ki újra a forrást új linkért.</string>
+    <string name="iptv_od_err_transfer">A kapcsolat megszakadt. Próbáld újra a letöltést, vagy válassz másik forrást.</string>
+    <string name="iptv_od_err_write">Nem sikerült menteni a letöltést. Ellenőrizd a szabad helyet, és csatlakoztasd újra a meghajtót vagy a hálózati mappát.</string>
 </resources>

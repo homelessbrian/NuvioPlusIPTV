@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV „Modern Home“ ekrane</string>
+    <string name="home_live_keep">Palikti Live TV grojant pradžios ekrane</string>
+    <string name="home_live_keep_hint">Palikite gido peržiūrą dešinėje, kol naršote filmus ir laidas.</string>
+    <string name="home_live_rows">Peržiūros kanalai pradžios ekrane</string>
+    <string name="home_live_rows_hint">Paspauskite OK ant kanalo, kad jį peržiūrėtumėte. Paspauskite OK dar kartą, kad būtų per visą ekraną. „Atgal“ grąžina į gidą.</string>
+    <string name="home_live_mute">Nutildyti pradžios ekrano peržiūrą</string>
+    <string name="home_live_mute_hint">Atkurkite garsą grįžę į Live TV.</string>
+    <string name="home_live_timeout">Pradžios ekrano peržiūros skirtasis laikas</string>
+    <string name="home_live_timeout_hint">Sustabdyti tiesioginį srautą po tiek laiko pradžios ekrane.</string>
+    <string name="home_live_never">Niekada</string>
+    <string name="home_live_error">Kanalas nepasiekiamas. Pasirinkite kanalą dar kartą, kad bandytumėte iš naujo.</string>
+</resources>

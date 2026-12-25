@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Luajtja"</string>
+    <string name="music_settings_group_sound">"Zëri"</string>
+    <string name="music_settings_group_timer">"Kohëmatësi"</string>
+    <string name="music_settings_gapless">"Pa ndërprerje"</string>
+    <string name="music_settings_fade">"Zbehje %1$ds"</string>
+    <string name="music_quality_low">"E ulët"</string>
+    <string name="music_quality_medium">"Mesatare"</string>
+    <string name="music_quality_high">"E lartë"</string>
+    <string name="music_quality_low_detail">"~96 kbps · kursen të dhëna"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Më e mira e disponueshme"</string>
+    <string name="music_equalizer_flat">"E sheshtë"</string>
+    <string name="music_equalizer_bass">"Bas"</string>
+    <string name="music_equalizer_vocal">"Vokal"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Dosja"</string>
+    <string name="music_webdav_root">"Biblioteka e muzikës"</string>
+    <string name="music_webdav_folder_failed">"Ajo dosje nuk mund të lexohej."</string>
+    <string name="music_notification_ready">"Gati për t\'u luajtur"</string>
+    <string name="music_mix_daily">"Miksim ditor %1$d"</string>
+    <string name="music_mix_because">"Sepse dëgjove %1$s"</string>
+    <string name="music_lyrics_none">"Nuk u gjetën tekste për këtë këngë."</string>
+    <string name="music_track_age_restricted">"Kjo këngë është e kufizuar sipas moshës dhe nuk mund të luhet këtu."</string>
+    <string name="music_track_not_in_country">"Kjo këngë nuk është e disponueshme në vendin tënd."</string>
+    <string name="music_track_private">"Kjo këngë është private."</string>
+    <string name="music_track_copyright">"Kjo këngë u hoq për shkak të një pretendimi për të drejtat e autorit."</string>
+    <string name="music_track_removed">"Kjo këngë është hequr ose nuk është e disponueshme."</string>
+    <string name="music_track_sign_in">"Kyçu për ta luajtur këtë këngë."</string>
+    <string name="music_track_cannot_play">"Kjo këngë nuk mund të luhet."</string>
+    <string name="music_track_no_stream">"Shërbimi i muzikës nuk ktheu një transmetim audio për këtë këngë."</string>
+    <string name="music_download_cannot">"Kjo këngë nuk mund të shkarkohet."</string>
+    <string name="music_download_live">"Transmetimet live nuk mund të shkarkohen."</string>
+    <string name="music_download_failed">"Kjo këngë nuk mund të shkarkohej."</string>
+    <string name="music_output_lossless_via">"Dalje me aftësi pa humbje: %1$s"</string>
+    <string name="music_output_lossless">"Dalje me aftësi pa humbje"</string>
+    <string name="music_output_lossy">"Dalja aktuale nuk mund të mbajë audio pa humbje"</string>
+    <string name="music_output_usb">"Audio USB"</string>
+    <string name="music_output_wired">"dalje me kabllo"</string>
+    <string name="music_output_dock">"stacion"</string>
+    <string name="music_playlist_numbered">"Lista ime %1$d"</string>
+    <string name="music_playlist_imported">"Listë e importuar"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d dosje"</item>
+        <item quantity="other">"%1$d dosje"</item>
+    </plurals>
+</resources>

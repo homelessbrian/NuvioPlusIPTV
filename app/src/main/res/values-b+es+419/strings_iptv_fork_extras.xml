@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_guide_filter_unknown_help">Activa Incluir idiomas desconocidos en Filtros de canales para mostrar señales sin etiqueta de idioma.</string>
+</resources>

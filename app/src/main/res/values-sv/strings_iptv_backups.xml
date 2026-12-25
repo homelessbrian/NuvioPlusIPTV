@@ -15,7 +15,7 @@
     <string name="livetv_backups_record_series">Spela in serie</string>
     <string name="livetv_backups_watching">Tittar</string>
     <string name="livetv_backups_now">Nu: %1$s</string>
-    <string name="livetv_backups_channel_title">\"%1$d  %2$s\"</string>
+    <string name="livetv_backups_channel_title">"%1$d  %2$s"</string>
     <string name="livetv_backups_switch_to_copy">Byt till den här kopian</string>
     <string name="livetv_backups_this_show">Det här programmet</string>
     <string name="livetv_backups_record_new_episodes">Spela bara in nya avsnitt</string>

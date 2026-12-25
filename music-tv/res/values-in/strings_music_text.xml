@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Pemutaran"</string>
+    <string name="music_settings_group_sound">"Suara"</string>
+    <string name="music_settings_group_timer">"Timer"</string>
+    <string name="music_settings_gapless">"Tanpa jeda"</string>
+    <string name="music_settings_fade">"Fade %1$ds"</string>
+    <string name="music_quality_low">"Rendah"</string>
+    <string name="music_quality_medium">"Sedang"</string>
+    <string name="music_quality_high">"Tinggi"</string>
+    <string name="music_quality_low_detail">"~96 kbps · hemat data"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Terbaik yang tersedia"</string>
+    <string name="music_equalizer_flat">"Datar"</string>
+    <string name="music_equalizer_bass">"Bass"</string>
+    <string name="music_equalizer_vocal">"Vokal"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Folder"</string>
+    <string name="music_webdav_root">"Pustaka musik"</string>
+    <string name="music_webdav_folder_failed">"Tidak bisa membaca folder itu."</string>
+    <string name="music_notification_ready">"Siap diputar"</string>
+    <string name="music_mix_daily">"Campuran Harian %1$d"</string>
+    <string name="music_mix_because">"Karena Anda mendengarkan %1$s"</string>
+    <string name="music_lyrics_none">"Tidak ada lirik ditemukan untuk lagu ini."</string>
+    <string name="music_track_age_restricted">"Lagu ini dibatasi usia dan tidak bisa diputar di sini."</string>
+    <string name="music_track_not_in_country">"Lagu ini tidak tersedia di negara Anda."</string>
+    <string name="music_track_private">"Lagu ini pribadi."</string>
+    <string name="music_track_copyright">"Lagu ini dihapus karena klaim hak cipta."</string>
+    <string name="music_track_removed">"Lagu ini telah dihapus atau tidak tersedia."</string>
+    <string name="music_track_sign_in">"Masuk untuk memutar lagu ini."</string>
+    <string name="music_track_cannot_play">"Lagu ini tidak bisa diputar."</string>
+    <string name="music_track_no_stream">"Layanan musik tidak mengembalikan siaran audio untuk lagu ini."</string>
+    <string name="music_download_cannot">"Lagu ini tidak bisa diunduh."</string>
+    <string name="music_download_live">"Siaran langsung tidak bisa diunduh."</string>
+    <string name="music_download_failed">"Tidak bisa mengunduh lagu ini."</string>
+    <string name="music_output_lossless_via">"Keluaran mendukung lossless: %1$s"</string>
+    <string name="music_output_lossless">"Keluaran mendukung lossless"</string>
+    <string name="music_output_lossy">"Keluaran saat ini tidak bisa membawa audio lossless"</string>
+    <string name="music_output_usb">"Audio USB"</string>
+    <string name="music_output_wired">"keluaran berkabel"</string>
+    <string name="music_output_dock">"dock"</string>
+    <string name="music_playlist_numbered">"Playlist Saya %1$d"</string>
+    <string name="music_playlist_imported">"Playlist terimpor"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d folder"</item>
+        <item quantity="other">"%1$d folder"</item>
+    </plurals>
+</resources>

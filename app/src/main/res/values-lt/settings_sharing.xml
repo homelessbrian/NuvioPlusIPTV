@@ -692,7 +692,7 @@
     <string name="sharing_sec_playlists">Grojaraščiai</string>
     <string name="sharing_sec_backup_channels">Atsarginiai kanalai</string>
     <string name="sharing_sec_channel_list_look">Kanalų sąrašo išvaizda</string>
-    <string name="sharing_sec_play_bar">Grojimo juosta ir \"Greitieji kanalai\</string>
+    <string name="sharing_sec_play_bar">Grojimo juosta ir \"Greitieji kanalai\"</string>
     <string name="sharing_sec_search">Paieška</string>
     <string name="sharing_sec_start_up">Paleidimas ir kanalų perjungimas</string>
     <string name="sharing_sec_tv_home_screen">Televizoriaus pradžios ekranas</string>
@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Paieškos skirtukas iš vadovo</string>
     <string name="sharing_f_live_search_start_ondemand">Paieškos skirtukas iš pagal pageidavimą</string>
     <string name="sharing_f_live_search_everything_catalog">Skirtuke Viskas yra filmai ir serialai</string>
+    <string name="sharing_f_live_sports_plaingamerows">Paprastos rungtynių eilutės</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Šokti tarp kortelių</string>
 </resources>

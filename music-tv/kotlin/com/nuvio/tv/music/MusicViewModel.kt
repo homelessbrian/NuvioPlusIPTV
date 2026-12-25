@@ -86,6 +86,13 @@ data class MusicSearchState(
             }
         }
 
+    /** What OK on [song] plays, and where it starts: the results, or while still typing the songs shown for that. */
+    fun queueFrom(song: Song): Pair<List<Song>, Int> {
+        val shown = if (submitted) songs else copy(rows = typeahead).songs
+        val index = shown.indexOfFirst { it.videoId == song.videoId }
+        return if (index >= 0) shown to index else listOf(song) to 0
+    }
+
     /** The promoted card at the head of an unfiltered search, or a sensible fallback. */
     val topResult: SearchResult?
         get() = rows.firstOrNull { it is SearchResult.TopTrack }
@@ -195,7 +202,9 @@ class MusicViewModel @Inject constructor(
     private var addonSearchJob: Job? = null
     private var suggestionJob: Job? = null
     private var detailJob: Job? = null
+    private var detailNavigationJob: Job? = null
     private var detailMoreJob: Job? = null
+    private var playRestJob: Job? = null
     private var exploreJob: Job? = null
     private var moodJob: Job? = null
     private var accountJob: Job? = null
@@ -248,6 +257,7 @@ class MusicViewModel @Inject constructor(
         val raw = error?.message.orEmpty()
         val lower = raw.lowercase()
         return when {
+            isMusicOffline(error) -> text(R.string.account_error_no_internet)
             raw.contains("403") || lower.contains("automated queries") ||
                 raw.contains("<html", ignoreCase = true) || lower.contains("unusual traffic") ->
                 text(R.string.music_error_limiting)
@@ -315,15 +325,23 @@ class MusicViewModel @Inject constructor(
             }
             _state.update { it.copy(home = it.home.copy(curationLoading = true)) }
             val built = withContext(Dispatchers.IO) {
-                runCatching { MusicCurator.build(liked, recents, playlists) }.getOrNull()
+                runCatching {
+                    MusicCurator.build(
+                        liked, recents, playlists,
+                        dailyMix = { text(R.string.music_mix_daily, it) },
+                        becauseOf = { text(R.string.music_mix_because, it) }
+                    )
+                }.getOrNull()
             }
-            if (built != null && (!built.isEmpty || cached == null)) {
-                MusicCurator.save(context, built)
+            val usable = built != null && !built.isEmpty && !built.offline
+            if (built != null && (usable || cached == null || cached.isEmpty)) {
+                // An offline build is shown only when there is nothing else, and never saved.
+                if (!built.offline) MusicCurator.save(context, built)
                 _state.update {
                     it.copy(home = it.home.copy(curation = built, curationLoading = false))
                 }
             } else {
-                // Throttled or empty build: keep the last good curation on screen.
+                // Offline, throttled or empty build: keep the last good curation on screen.
                 _state.update { it.copy(home = it.home.copy(curationLoading = false)) }
             }
         }
@@ -422,10 +440,14 @@ class MusicViewModel @Inject constructor(
         }
     }
 
-    /** Reloads both halves after a sign-in, sign-out or account switch. */
-    fun reloadForAccount() {
+    /**
+     * Reloads both halves after a sign-in, sign-out or account switch, and when Music opens.
+     * With [account], the library saved for that same account is kept, so it shows while loading.
+     */
+    fun reloadForAccount(account: String? = null) {
         MusicAccountRepository.invalidate()
-        MusicAccountRepository.forgetSavedLibrary()
+        if (account == null || !MusicAccountRepository.isSignedIn()) MusicAccountRepository.forgetSavedLibrary()
+        if (account != null) MusicAccountRepository.keepSavedLibraryOf(account)
         accountJob?.cancel()
         _state.update { it.copy(accountLibrary = MusicAccountLibraryState()) }
         loadHome()
@@ -513,8 +535,9 @@ class MusicViewModel @Inject constructor(
                             accountLibrary = MusicAccountLibraryState(
                                 signedIn = true,
                                 loading = false,
-                                liked = library.liked,
-                                playlists = library.playlists
+                                liked = if (library.complete || library.liked.isNotEmpty()) library.liked else it.accountLibrary.liked,
+                                playlists = if (library.complete || library.playlists.isNotEmpty()) library.playlists else it.accountLibrary.playlists,
+                                error = if (library.complete) null else text(R.string.music_error_library)
                             )
                         )
                     }
@@ -536,7 +559,9 @@ class MusicViewModel @Inject constructor(
     // ---- search ----
 
     fun onSearchQueryChanged(value: String) {
-        _state.update { it.copy(search = it.search.copy(query = value, submitted = false)) }
+        // A search still running is for the old text: its answer is dropped, so stop waiting for it.
+        searchJob?.cancel()
+        _state.update { it.copy(search = it.search.copy(query = value, submitted = false, loading = false)) }
         scheduleSuggestions(value)
     }
 
@@ -567,6 +592,8 @@ class MusicViewModel @Inject constructor(
                     rows = emptyList(),
                     addonRows = emptyList(),
                     continuation = null,
+                    // The page request cancelled above can no longer clear this itself.
+                    loadingMore = false,
                     error = null,
                     suggestions = emptyList()
                 )
@@ -712,6 +739,7 @@ class MusicViewModel @Inject constructor(
         type: BrowseType
     ) {
         if (browseId.isBlank()) return
+        detailNavigationJob?.cancel()
         if (browseId.startsWith("account:")) {
             openAccountDetail(browseId, title, subtitle, thumbnailUrl, type)
             return
@@ -801,8 +829,9 @@ class MusicViewModel @Inject constructor(
      * when no artist page exists.
      */
     fun openArtist(song: Song, onOpened: () -> Unit = {}) {
+        detailNavigationJob?.cancel()
         val name = song.artist.trim()
-        if (name.isEmpty()) return
+        if (name.isEmpty()) { showNavigationFailure(); return }
         val direct = song.artistId?.takeIf { it.isNotBlank() }
             ?: song.artists.firstOrNull { it.name.equals(name, ignoreCase = true) }
                 ?.browseId?.takeIf { it.isNotBlank() }
@@ -817,12 +846,14 @@ class MusicViewModel @Inject constructor(
             onOpened()
             return
         }
-        viewModelScope.launch {
+        detailNavigationJob = viewModelScope.launch {
             val id = withContext(Dispatchers.IO) {
                 runCatching { YtMusicRepository.findArtistPageId(name) }
                     .getOrNull()?.getOrNull()
             }
+            if (id.isNullOrBlank()) { showNavigationFailure(); return@launch }
             if (!id.isNullOrBlank()) {
+                detailNavigationJob = null
                 openDetail(
                     browseId = id,
                     title = name,
@@ -837,7 +868,8 @@ class MusicViewModel @Inject constructor(
 
     /** Opens [song]'s album page, looking the link up when the row didn't carry one. */
     fun openAlbum(song: Song, onOpened: () -> Unit = {}) {
-        if (song.localUri != null) return
+        detailNavigationJob?.cancel()
+        if (song.localUri != null) { showNavigationFailure(); return }
         val direct = song.albumId?.takeIf { it.isNotBlank() }
         if (direct != null) {
             openDetail(
@@ -850,12 +882,13 @@ class MusicViewModel @Inject constructor(
             onOpened()
             return
         }
-        viewModelScope.launch {
+        detailNavigationJob = viewModelScope.launch {
             val full = withContext(Dispatchers.IO) {
                 runCatching { YtMusicRepository.trackLinks(song.videoId) }
                     .getOrNull()?.getOrNull()
             }
-            val id = full?.albumId?.takeIf { it.isNotBlank() } ?: return@launch
+            val id = full?.albumId?.takeIf { it.isNotBlank() } ?: run { showNavigationFailure(); return@launch }
+            detailNavigationJob = null
             openDetail(
                 browseId = id,
                 title = full.albumName?.takeIf { it.isNotBlank() } ?: text(R.string.music_p2_album),
@@ -865,6 +898,10 @@ class MusicViewModel @Inject constructor(
             )
             onOpened()
         }
+    }
+
+    private fun showNavigationFailure() {
+        android.widget.Toast.makeText(context, text(R.string.music_error_page), android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun openAccountDetail(
@@ -953,7 +990,13 @@ class MusicViewModel @Inject constructor(
         }
     }
 
+    fun cancelPendingDetailNavigation() {
+        detailNavigationJob?.cancel()
+        detailNavigationJob = null
+    }
+
     fun closeDetail() {
+        detailNavigationJob?.cancel()
         detailJob?.cancel()
         detailMoreJob?.cancel()
         _state.update { it.copy(detail = MusicDetailState()) }
@@ -1100,12 +1143,50 @@ class MusicViewModel @Inject constructor(
         MusicPlayer.playQueue(songs, start)
     }
 
-    /** Plays the whole detail page from [startIndex]. */
+    /** Plays the whole detail page from [startIndex]. Pages not loaded yet join the queue when they arrive. */
     fun playDetail(startIndex: Int) {
         val detail = _state.value.detail
         if (detail.songs.isEmpty()) return
+        playRestJob?.cancel()
         MusicPlayer.playQueue(detail.songs, startIndex)
+        val token = detail.continuation ?: return
+        val queue = MusicPlayer.queueId
+        playRestJob = viewModelScope.launch {
+            val rest = withContext(Dispatchers.IO) { songsAfter(token) }
+            MusicPlayer.appendToQueue(queue, rest)
+        }
     }
+
+    /** Downloads the whole detail page, the pages not loaded yet included. */
+    fun downloadDetail() {
+        val detail = _state.value.detail
+        downloadMissing(detail.songs)
+        val token = detail.continuation ?: return
+        viewModelScope.launch {
+            downloadMissing(withContext(Dispatchers.IO) { songsAfter(token) })
+        }
+    }
+
+    private fun downloadMissing(songs: List<Song>) {
+        val downloads = MusicDownloads.state.value
+        MusicDownloads.downloadAll(
+            songs.filter { downloads.entry(it.videoId)?.status != MusicDownloadStatus.COMPLETE }
+        )
+    }
+
+    /** The songs on the pages from [token] on, with the same page limit as [YtMusicRepository.allSongs]. */
+    private suspend fun songsAfter(token: String): List<Song> {
+        val songs = mutableListOf<Song>()
+        val seen = HashSet<String>()
+        var next: String? = token
+        while (next != null && seen.size < YtMusicRepository.MAX_PAGES && seen.add(next)) {
+            val page = YtMusicRepository.moreSongs(next).getOrNull() ?: break
+            songs += page.songs
+            next = page.continuation
+        }
+        return songs
+    }
+
     private fun persistFeedCache() {
         val state = _state.value
         viewModelScope.launch(Dispatchers.IO) {

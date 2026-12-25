@@ -291,26 +291,30 @@ internal fun PlaybackUpNextSection(
         )
     }
 
-    if (settings.streamAutoPlayNextEpisodeEnabled) {
-        SettingsToggleRow(
-            title = stringResource(R.string.still_watching_setting_title),
-            subtitle = stringResource(R.string.still_watching_setting_sub),
-            checked = settings.stillWatchingEnabled,
-            onToggle = { onUpdate { setStillWatchingEnabled(!settings.stillWatchingEnabled) } }
-        )
+    // Only asked after auto-played episodes, so it is greyed out (not hidden) while auto-play is off.
+    SettingsToggleRow(
+        title = stringResource(R.string.still_watching_setting_title),
+        subtitle = if (settings.streamAutoPlayNextEpisodeEnabled) {
+            stringResource(R.string.still_watching_setting_sub)
+        } else {
+            stringResource(R.string.still_watching_needs_auto_play, stringResource(R.string.autoplay_next_episode))
+        },
+        checked = settings.stillWatchingEnabled,
+        onToggle = { onUpdate { setStillWatchingEnabled(!settings.stillWatchingEnabled) } },
+        enabled = settings.streamAutoPlayNextEpisodeEnabled
+    )
 
-        if (settings.stillWatchingEnabled) {
-            SliderSettingsItem(
-                title = stringResource(R.string.still_watching_threshold_title),
-                subtitle = stringResource(R.string.still_watching_threshold_sub),
-                value = settings.stillWatchingEpisodeThreshold,
-                valueText = "${settings.stillWatchingEpisodeThreshold}",
-                minValue = 2,
-                maxValue = 6,
-                step = 1,
-                onValueChange = { threshold -> onUpdate { setStillWatchingEpisodeThreshold(threshold) } }
-            )
-        }
+    if (settings.streamAutoPlayNextEpisodeEnabled && settings.stillWatchingEnabled) {
+        SliderSettingsItem(
+            title = stringResource(R.string.still_watching_threshold_title),
+            subtitle = stringResource(R.string.still_watching_threshold_sub),
+            value = settings.stillWatchingEpisodeThreshold,
+            valueText = "${settings.stillWatchingEpisodeThreshold}",
+            minValue = 2,
+            maxValue = 6,
+            step = 1,
+            onValueChange = { threshold -> onUpdate { setStillWatchingEpisodeThreshold(threshold) } }
+        )
     }
 
     SettingsToggleRow(

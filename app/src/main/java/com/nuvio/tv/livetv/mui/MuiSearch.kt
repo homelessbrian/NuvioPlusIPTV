@@ -46,7 +46,6 @@ import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.ui.LiveTvSearchBridge
 import com.nuvio.tv.livetv.ui.SearchScope
 import com.nuvio.tv.livetv.ui.parseSearchOrder
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The Modern Interface search: its tabs, what each one searches, and the settings that shape them. */
@@ -263,7 +262,7 @@ private val ORDERS = listOf(
 internal fun MuiSearchSettingsPanel(model: MuiSearchModel, onClose: () -> Unit) {
     val s = model.settings
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { muiTakeFocus(first, firstDelayMs = 60L) }
     val tabOptions = model.tabs.map { it to tabName(it) }
     val guideStart = muiSearchStartTab(LiveTvSearchBridge.GUIDE, s)
     val onDemandStart = muiSearchStartTab(LiveTvSearchBridge.ON_DEMAND, s)

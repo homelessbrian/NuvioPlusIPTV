@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Sanger</string>
+    <string name="music_lib_albums">Album</string>
+    <string name="music_lib_artists">Artister</string>
+    <string name="music_lib_playlist">Spilleliste</string>
+    <string name="music_lib_recent">Nylig aktivitet</string>
+    <string name="music_lib_az">A–Å</string>
+    <string name="music_lib_most">Mest spilt</string>
+    <string name="music_lib_show_list">Vis som liste</string>
+    <string name="music_lib_show_grid">Vis som rutenett</string>
+    <string name="music_lib_liked_where">YouTube Music + denne TV-en</string>
+    <string name="music_lib_offline">spiller uten internett</string>
+    <string name="music_lib_history">Historikk</string>
+    <string name="music_lib_history_sub">Alt du spilte i det siste</string>
+    <string name="music_lib_empty">Ingenting her ennå. Lik sanger, lag spillelister eller spill litt musikk, så vises de her.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Alle</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Denne TV-en</string>
+    <string name="music_lib_download_all">Last ned alle</string>
+    <string name="music_lib_search">Søk i denne listen</string>
+    <string name="music_lib_sort">Sorter</string>
+    <string name="music_lib_sort_added">Nylig lagt til</string>
+    <string name="music_lib_sort_title">Tittel A–Å</string>
+    <string name="music_lib_sort_artist">Artist A–Å</string>
+    <string name="music_lib_sorted_by">Sortert etter %s</string>
+    <string name="music_lib_no_match">Ingen sanger samsvarer</string>
+    <string name="music_lib_open">Åpne</string>
+    <string name="music_lib_finding">Finner sanger…</string>
+    <string name="music_lib_downloading_n">Laster ned %d sanger</string>
+    <string name="music_lib_none_found">Ingen sanger funnet</string>
+</resources>

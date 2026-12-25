@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">উপরে / নিচে: একসঙ্গে সরান</string>
+    <string name="mui_reorder_pick_up_several">OK: সরাতে এগুলো তুলুন</string>
+    <string name="mui_reorder_several_hint">একটি বা একসঙ্গে কয়েকটি সরান</string>
+</resources>

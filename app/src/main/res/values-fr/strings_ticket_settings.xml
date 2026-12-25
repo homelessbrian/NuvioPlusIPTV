@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Afficher le bouton Télécharger</string>
+    <string name="dls_show_button_hint">Sur la page d\'un film. Désactivez-le pour que personne ne lance un téléchargement par erreur</string>
+    <string name="still_watching_needs_auto_play">Activez « %1$s » pour utiliser cette option.</string>
+</resources>

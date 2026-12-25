@@ -91,6 +91,25 @@ class GuideBadgeSyncTest {
         assertTrue(upload.read("show_program_times"))
     }
 
+    @Test fun `guides picked on two devices are combined channel by channel`() {
+        fun picks(vararg picks: Pair<String, String>) = JSONObject().put("epg_overrides",
+            JSONObject().put("t", "str").put("v", JSONObject(picks.toMap()).toString()))
+        fun merged(base: JSONObject?, local: JSONObject, remote: JSONObject): Map<String, String> {
+            val result = LiveTvDriveSync(mockk(relaxed = true), mockk(), mockk()).merge(base, local, remote, false, emptySet())
+            val picks = JSONObject(result.getJSONObject("epg_overrides").getString("v"))
+            return picks.keys().asSequence().associateWith { picks.getString(it) }
+        }
+        val base = picks("same" to "g/1", "removed here" to "g/2", "removed there" to "g/3", "changed" to "g/4")
+        assertEquals(
+            mapOf("same" to "g/1", "changed" to "g/5", "added here" to "g/6", "added there" to "g/7"),
+            merged(base,
+                local = picks("same" to "g/1", "removed there" to "g/3", "changed" to "g/5", "added here" to "g/6"),
+                remote = picks("same" to "g/1", "removed here" to "g/2", "changed" to "g/4", "added there" to "g/7"))
+        )
+        // The first sync keeps both devices' picks.
+        assertEquals(mapOf("a" to "g/1", "b" to "g/2"), merged(null, picks("a" to "g/1"), picks("b" to "g/2")))
+    }
+
     @Test fun `a separately managed phone layout is never rewritten from a shared TV key`() {
         val saved = choice(true).put(alias, flag(false))
         val view = choice(true)

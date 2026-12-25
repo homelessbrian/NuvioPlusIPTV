@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"প্রিয় গ্রুপে যোগ করুন\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"প্রিয় গ্রুপ থেকে সরান\"</string>
+    <string name="iptv_guide_add_favorite_group">"প্রিয় গ্রুপে যোগ করুন"</string>
+    <string name="iptv_guide_remove_favorite_group">"প্রিয় গ্রুপ থেকে সরান"</string>
     <string name="iptv_guide_add_to_group_title">\"%1$s\" যোগ করুন…</string>
     <string name="iptv_guide_added_to_favorites">প্রিয়তে %1$dটি যোগ করা হয়েছে</string>
     <string name="iptv_guide_all_guides">সব গাইড</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">চ্যানেলের নাম</string>
     <string name="iptv_guide_channel_name_or_id">চ্যানেলের নাম বা ID</string>
     <string name="iptv_guide_channel_name_or_number">চ্যানেলের নাম বা নম্বর</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">সম্প্রতি দেখা মুছুন</string>
     <string name="iptv_guide_copied_channels_one">%1$dটি চ্যানেল %2$s-এ কপি হয়েছে</string>
     <string name="iptv_guide_copied_channels_other">%1$dটি চ্যানেল %2$s-এ কপি হয়েছে</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">আপনার ফোন থেকে লোগো</string>
     <string name="iptv_guide_logo_libraries">লোগো লাইব্রেরি</string>
     <string name="iptv_guide_logo_phone_prompt">লোগোর ওয়েব ঠিকানা পেস্ট করুন (.png, .jpg, .svg… দিয়ে শেষ হওয়া ছবির লিংক), তারপর টিভিতে পাঠান-এ ট্যাপ করুন।</string>
-    <string name="iptv_guide_logo_phone_steps">১. আপনার ফোনকে এই টিভির মতো একই Wi-Fi-তে রাখুন।\\n২. আপনার ফোনের ক্যামেরা দিয়ে কোডটি স্ক্যান করুন।\\n৩. লোগোর ওয়েব ঠিকানা পেস্ট করুন এবং টিভিতে পাঠান-এ ট্যাপ করুন।</string>
+    <string name="iptv_guide_logo_phone_steps">১. আপনার ফোনকে এই টিভির মতো একই Wi-Fi-তে রাখুন।\n২. আপনার ফোনের ক্যামেরা দিয়ে কোডটি স্ক্যান করুন।\n৩. লোগোর ওয়েব ঠিকানা পেস্ট করুন এবং টিভিতে পাঠান-এ ট্যাপ করুন।</string>
     <string name="iptv_guide_logo_sources">লোগোর উৎস</string>
     <string name="iptv_guide_logo_sources_hint">লোগো বদলান কোথায় খোঁজে। তালিকায় যেগুলো চান না সেগুলো বন্ধ করুন।</string>
     <string name="iptv_guide_looking_in_libraries">লোগো লাইব্রেরি ও TMDB-তে দেখা হচ্ছে…</string>

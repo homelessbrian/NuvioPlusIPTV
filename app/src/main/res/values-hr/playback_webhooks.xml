@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Webhookovi reprodukcije</string>
+    <string name="webhook_summary">Šalji događaje reprodukcije u Home Assistant ili drugu uslugu automatizacije.</string>
+    <string name="webhook_local">Samo na ovom TV-u. Vrijedi za sve profile. Koristi pouzdanu krajnju točku.</string>
+    <string name="webhook_enable">Šalji događaje reprodukcije</string>
+    <string name="webhook_privacy">Dijeli naslove, vremena reprodukcije i detalje odabranog poglavlja. Obriši URL za odspajanje.</string>
+    <string name="webhook_url">URL webhooka</string>
+    <string name="webhook_prompt">Unesi svoj privatni URL webhooka</string>
+    <string name="webhook_configured">Spremljeno na ovom TV-u. Odaberi za zamjenu ili brisanje.</string>
+    <string name="webhook_invalid">Koristi HTTPS ili lokalnu HTTP adresu poput http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Filmovi</string>
+    <string name="webhook_episodes">TV epizode</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">Uključuje naziv kanala. Pregledi vodiča i Multiview isključeni su.</string>
+    <string name="webhook_chapters">Promjene poglavlja</string>
+    <string name="webhook_credits">Početak odjavne špice</string>
+    <string name="webhook_credits_detail">Zahtijeva prepoznatu oznaku odjavne špice. Samo vrijeme reprodukcije nikad se ne koristi.</string>
+    <string name="webhook_continuous">Drži epizode zajedno</string>
+    <string name="webhook_continuous_detail">Pošalji promjenu epizode umjesto zaustavljanja i pokretanja tijekom automatske reprodukcije.</string>
+    <string name="webhook_test">Testiraj webhook</string>
+    <string name="webhook_test_detail">Pošalji testni događaj bez detalja gledanja, čak i ako su događaji reprodukcije isključeni.</string>
+    <string name="webhook_sending">Šalje se test…</string>
+    <string name="webhook_sent">Test isporučen</string>
+    <string name="webhook_failed">Test nije uspio. Provjeri URL, mrežu i VPN pristup lokalnim uređajima.</string>
+</resources>

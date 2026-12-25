@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui8_day_at">%1$s, %2$s மணிக்கு</string>
+    <string name="mui8_ends_at">%1$s – %2$s</string>
+    <string name="mui8_min_left">%1$d நிமிடங்கள் மீதம்</string>
+    <string name="mui8_remind_at_start">%1$s, அது தொடங்கும்போது உங்களுக்கு நினைவூட்டுவேன்.</string>
+    <string name="mui8_remind_when">%1$s, அது தொடங்குவதற்கு %2$d நிமிடங்களுக்கு முன் உங்களுக்கு நினைவூட்டுவேன்.</string>
+    <string name="mui8_today_at">இன்று %1$s மணிக்கு</string>
+</resources>

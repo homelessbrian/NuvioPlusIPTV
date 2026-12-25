@@ -121,6 +121,7 @@ internal fun ModernPlayBar(
     favoriteOn: Boolean,
     recordingOn: Boolean,
     playingRecording: Boolean,
+    seekPreviewUntilMs: Long = 0L,
 ) {
     val colors = NuvioTheme.colors
     fun on(part: String) = part !in hidden
@@ -193,17 +194,22 @@ internal fun ModernPlayBar(
                         val head = if (showChannel) ((if (showNumber) "${channel.number}  " else "") + channel.name) else marks.title
                         LiveText(head, size = 15.sp, weight = FontWeight.Bold, color = colors.TextPrimary, maxLines = 1)
                         val times = timeline?.takeIf { mode == PanelMode.LIVE }?.let { it.leftLabel + " – " + it.rightLabel }
-                        val second = listOfNotNull(
-                            marks.title.takeIf { showChannel },
-                            times,
-                            meta.takeIf { it.isNotBlank() },
-                        ).joinToString("  ·  ")
-                        if (second.isNotEmpty()) LiveText(second, size = 12.sp, color = colors.TextSecondary, maxLines = 1, marquee = true)
+                        // The show's title stands out from its times: as big as the channel's name, in the same colour.
+                        val show = if (showChannel) marks.title else ""
+                        val rest = listOfNotNull(times, meta.takeIf { it.isNotBlank() }).joinToString("  ·  ")
+                        if (show.isNotEmpty() || rest.isNotEmpty()) LiveText(
+                            if (show.isNotEmpty() && rest.isNotEmpty()) "  ·  $rest" else rest,
+                            size = 12.sp, color = colors.TextSecondary, maxLines = 1, marquee = true,
+                            lead = show,
+                            leadStyle = androidx.compose.ui.text.SpanStyle(
+                                color = colors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold
+                            )
+                        )
                     }
                     if (showTags) {
                         Spacer(Modifier.width(10.dp))
                         when (mode) {
-                            PanelMode.LIVE -> if (!browsing) LiveTag("● LIVE", LIVE_RED, Color.White)
+                            PanelMode.LIVE -> if (!browsing) LiveTag("● " + stringResource(R.string.home_hero_live), LIVE_RED, Color.White)
                             PanelMode.CATCHUP -> LiveTag(
                                 stringResource(if (playingRecording) R.string.mpb_recording else R.string.iptv_guide_catch_up).uppercase(),
                                 colors.Secondary, colors.OnSecondary,
@@ -211,10 +217,10 @@ internal fun ModernPlayBar(
                             PanelMode.SHIFT -> Unit // the line says how far behind live
                         }
                         if (mode == PanelMode.LIVE) com.nuvio.tv.livetv.sports.SportsScoreTag(channel.key)
-                        if (marks.isNew && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); ModernChip("NEW") }
+                        if (marks.isNew && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); ModernChip(stringResource(R.string.iptv_panel_new)) }
                         resolution?.let { Spacer(Modifier.width(6.dp)); ModernChip(qualityTag(it)) }
                         audioBadge?.let { Spacer(Modifier.width(6.dp)); ModernChip(it) }
-                        if (catchupAvailable && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); ModernChip("CATCH-UP") }
+                        if (catchupAvailable && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); ModernChip(stringResource(R.string.iptv_guide_catch_up).uppercase()) }
                     }
                     if (showClock) {
                         Spacer(Modifier.width(12.dp))
@@ -241,6 +247,7 @@ internal fun ModernPlayBar(
                         timeline, grabbed = focused == PanelControl.TIMELINE && !inRow,
                         canSeek = full && PanelControl.TIMELINE in controls, use24h = use24h, programAt = programAt,
                         elapsedTime = playingRecording && timeline.liveMs == null,
+                        seekPreviewUntilMs = seekPreviewUntilMs,
                     )
                 } else if (timeline != null) {
                     LiveText(timeline.leftLabel + " – " + timeline.rightLabel + "  ·  " + timeline.status, size = 12.sp, color = colors.TextSecondary)
@@ -400,13 +407,14 @@ private fun ModernPill(icon: ImageVector?, label: String, focused: Boolean, on: 
 }
 
 /**
- * The seek line. Idle: "Up to seek" (or how far behind live you are) at its end. Grabbed (Up): the
- * handle, and a card above it with the time you're at and where that is (how far behind, what was on).
+ * The seek line. Idle: "Up to seek" (or how far behind live you are) at its end. While seeking —
+ * the line grabbed (Up), or any seek jump with ◀ ▶ — the handle, and a card above it with the
+ * seek picture (or why there is none yet), the time you're at and where that is.
  */
 @Composable
 private fun ModernSeekLine(
     t: PanelTimeline, grabbed: Boolean, canSeek: Boolean, use24h: Boolean,
-    programAt: (Long) -> String?, elapsedTime: Boolean,
+    programAt: (Long) -> String?, elapsedTime: Boolean, seekPreviewUntilMs: Long = 0L,
 ) {
     val colors = NuvioTheme.colors
     val span = (t.endMs - t.startMs).coerceAtLeast(1L).toFloat()
@@ -434,7 +442,45 @@ private fun ModernSeekLine(
             t.liveMs?.let { l ->
                 Box(Modifier.align(Alignment.CenterStart).offset(x = (w * frac(l)) - 1.dp).width(2.dp).fillMaxHeight().background(LIVE_RED))
             }
-            if (grabbed || behind) {
+            // The seek preview card shows while the line is grabbed, and for a moment after any
+            // seek jump (◀ ▶ with the bar closed or just the banner up), like the main player's
+            // thumbnail does. A seek the player screen noted covers the first ◀ ▶ press, which
+            // brings the bar up already at the new spot, so no jump is seen here.
+            val lastThumbPos = androidx.compose.runtime.remember { longArrayOf(Long.MIN_VALUE) }
+            val lastThumbStart = androidx.compose.runtime.remember { longArrayOf(Long.MIN_VALUE) }
+            var seekingUntil by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+            var seekClock by androidx.compose.runtime.remember {
+                androidx.compose.runtime.mutableLongStateOf(android.os.SystemClock.elapsedRealtime())
+            }
+            androidx.compose.runtime.LaunchedEffect(t.positionMs, t.startMs, grabbed) {
+                val previous = lastThumbPos[0]
+                val previousStart = lastThumbStart[0]
+                lastThumbPos[0] = t.positionMs
+                lastThumbStart[0] = t.startMs
+                // Any jump of more than a few seconds is a seek. A new show or channel (the bar's
+                // start moved a long way) is not, even though the position jumps with it.
+                if (grabbed || (previous != Long.MIN_VALUE && kotlin.math.abs(t.startMs - previousStart) <= 6_000L &&
+                        kotlin.math.abs(t.positionMs - previous) > 6_000L)
+                ) {
+                    seekingUntil = android.os.SystemClock.elapsedRealtime() + 2_000L
+                }
+                seekClock = android.os.SystemClock.elapsedRealtime()
+                val wait = seekingUntil - seekClock
+                if (wait > 0) {
+                    kotlinx.coroutines.delay(wait + 50)
+                    seekClock = android.os.SystemClock.elapsedRealtime()
+                }
+            }
+            androidx.compose.runtime.LaunchedEffect(seekPreviewUntilMs) {
+                seekClock = android.os.SystemClock.elapsedRealtime()
+                val wait = seekPreviewUntilMs - seekClock
+                if (wait > 0) {
+                    kotlinx.coroutines.delay(wait + 50)
+                    seekClock = android.os.SystemClock.elapsedRealtime()
+                }
+            }
+            val recentSeek = seekClock < seekingUntil || seekClock < seekPreviewUntilMs
+            if (grabbed || behind || recentSeek) {
                 val knob: Dp = if (grabbed) 16.dp else 12.dp
                 Box(
                     Modifier.align(Alignment.CenterStart).offset(x = (w * frac(t.positionMs)) - knob / 2).size(knob)
@@ -442,55 +488,78 @@ private fun ModernSeekLine(
                         .border(if (grabbed) 3.dp else 0.dp, if (grabbed) colors.FocusRing else Color.Transparent, CircleShape)
                 )
             }
-            if (grabbed) {
-                // The seek preview card (board 4c): the picture at that spot when seek pictures have one, then the
-                // time you're at and where that is; a thin line points down to the marker.
+            if (grabbed || recentSeek) {
+                // The seek preview card (board 4c): the picture at that spot (or why there is none)
+                // when seek thumbnails are enabled, then the time you're at and where that is.
                 val thumbSettings by com.nuvio.tv.livetv.thumbs.SeekThumbSettings.values.collectAsState()
                 val version by com.nuvio.tv.livetv.thumbs.SeekThumbs.version.collectAsState()
+                val messages by com.nuvio.tv.livetv.thumbs.SeekThumbs.messages.collectAsState()
                 val owner = com.nuvio.tv.livetv.thumbs.SeekThumbs.Owner.LIVE
                 val origin = com.nuvio.tv.livetv.thumbs.SeekThumbs.origin(owner)
                 val thumbAt = if (origin != null) (t.positionMs - origin).coerceAtLeast(0L) else (t.positionMs - t.startMs).coerceAtLeast(0L)
-                // Asked for once the marker rests (moving quickly through, only the last spot is decoded).
                 androidx.compose.runtime.LaunchedEffect(thumbAt, thumbSettings.enabled) {
                     if (!thumbSettings.enabled) return@LaunchedEffect
-                    kotlinx.coroutines.delay(120)
                     com.nuvio.tv.livetv.thumbs.SeekThumbs.want(owner, thumbAt)
                 }
                 val picture = if (thumbSettings.enabled) androidx.compose.runtime.remember(thumbAt, version) { com.nuvio.tv.livetv.thumbs.SeekThumbs.frame(owner, thumbAt) } else null
-                val cardW = 204.dp
-                val x = (w * frac(t.positionMs) - cardW / 2).coerceIn(0.dp, (w - cardW).coerceAtLeast(0.dp))
-                val at = if (wallClock) formatClock(t.positionMs, use24h) else shortDuration(t.positionMs - t.startMs)
-                val where = listOfNotNull(
-                    behindText.takeIf { behind },
-                    if (wallClock) programAt(t.positionMs) else null,
-                ).joinToString(" · ").ifEmpty { t.status }
-                Column(
-                    Modifier.align(Alignment.BottomStart).offset(x = x, y = (-9).dp).width(cardW)
-                        .wrapContentSize(unbounded = true, align = Alignment.BottomStart),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                // No picture yet: say why (making them, paused, none for this kind of stream)
+                // instead of leaving the card silently pictureless.
+                val message = if (thumbSettings.enabled) {
+                    messages[owner]?.let { com.nuvio.tv.livetv.thumbs.seekThumbMessageText(context, it) }
+                        ?: stringResource(R.string.iptv_thumbs_msg_making)
+                } else null
+                val showCard = grabbed || (thumbSettings.enabled && (picture != null || message != null))
+                if (showCard) {
+                    val cardW = 204.dp
+                    val x = (w * frac(t.positionMs) - cardW / 2).coerceIn(0.dp, (w - cardW).coerceAtLeast(0.dp))
+                    val at = if (wallClock) formatClock(t.positionMs, use24h) else shortDuration(t.positionMs - t.startMs)
+                    val where = listOfNotNull(
+                        behindText.takeIf { behind },
+                        if (wallClock) programAt(t.positionMs) else null,
+                    ).joinToString(" · ").ifEmpty { t.status }
                     Column(
-                        Modifier.width(cardW)
-                            .background(colors.BackgroundCard.copy(alpha = 0.96f), RoundedCornerShape(12.dp))
-                            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
-                            .padding(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                        Modifier.align(Alignment.BottomStart).offset(x = x, y = (-9).dp).width(cardW)
+                            .wrapContentSize(unbounded = true, align = Alignment.BottomStart),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (picture != null) {
-                            androidx.compose.foundation.Image(
-                                bitmap = androidx.compose.runtime.remember(picture) { picture.asImageBitmap() },
-                                contentDescription = null,
-                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
-                            )
+                        Column(
+                            Modifier.width(cardW)
+                                .background(colors.BackgroundCard.copy(alpha = 0.96f), RoundedCornerShape(12.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+                                .padding(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            if (picture != null) {
+                                androidx.compose.foundation.Image(
+                                    bitmap = androidx.compose.runtime.remember(picture) { picture.asImageBitmap() },
+                                    contentDescription = null,
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
+                                )
+                            } else if (message != null) {
+                                Box(
+                                    Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
+                                        .background(Color.Black.copy(alpha = 0.55f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    androidx.tv.material3.Text(
+                                        message,
+                                        color = Color.White.copy(alpha = 0.78f),
+                                        fontSize = 12.sp,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 12.dp)
+                                    )
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 3.dp)) {
+                                LiveText(at, size = 13.sp, weight = FontWeight.ExtraBold, color = colors.TextPrimary)
+                                Spacer(Modifier.width(7.dp))
+                                LiveText(where, size = 10.sp, color = colors.TextSecondary, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                            }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 3.dp)) {
-                            LiveText(at, size = 13.sp, weight = FontWeight.ExtraBold, color = colors.TextPrimary)
-                            Spacer(Modifier.width(7.dp))
-                            LiveText(where, size = 10.sp, color = colors.TextSecondary, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                        }
+                        Box(Modifier.width(2.dp).height(10.dp).background(colors.TextPrimary))
                     }
-                    Box(Modifier.width(2.dp).height(10.dp).background(colors.TextPrimary))
                 }
             }
         }

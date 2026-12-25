@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music downloads saved as files (Music › Local, Save songs to). -->
+<resources>
+    <string name="music_dl_save_songs_to">Salvează melodiile în</string>
+    <string name="music_dl_save_songs_hint">Unde ajung melodiile descărcate. Dacă nu alegi un folder propriu pentru ele, ajung cu celelalte descărcări ale tale.</string>
+    <string name="music_dl_downloaded">Descărcat</string>
+    <string name="music_dl_downloading_pct">Se descarcă %1$d%%</string>
+    <string name="music_dl_on_this_tv">Pe acest TV</string>
+    <string name="music_dl_remove_album">Elimină cele %1$d melodii descărcate din %2$s.</string>
+    <string name="music_dl_local_subtitle">Melodii pe care le-ai descărcat și muzică de pe acest TV și unități USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d melodie</item>
+        <item quantity="other">%d de melodii</item>
+    </plurals>
+</resources>

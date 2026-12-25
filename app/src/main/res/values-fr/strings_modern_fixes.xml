@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">replay %1$d jours</string>
     <string name="mui_past_loading">Chargement des émissions passées…</string>
     <string name="mui_past_hint">OK : lire depuis le début · Maintenir OK : enregistrer ou rechercher · ▲ / ▼ entre les jours</string>
+    <string name="mui_disp_time_slots">Créneaux visibles</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Titres sur deux lignes</string>
+    <string name="mui_disp_two_line_program_titles_note">Afficher les titres longs sur deux lignes quand les horaires sont masqués dans la grille.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Voir en direct  ·  Maintenir OK: Chaînes et infos  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Sur %1$d de vos chaînes  ·  Maintenir OK: Chaînes et infos</string>
+    <string name="mui_tools_groups">Gérer les groupes</string>
+    <string name="mui_tools_groups_hint">Choisissez les groupes affichés</string>
+    <string name="mui_tools_channels">Gérer les chaînes</string>
+    <string name="mui_tools_channels_hint">Choisissez celles affichées dans %1$s</string>
+    <string name="mui_disp_artwork">Visuels du panneau d’infos</string>
+    <string name="mui_disp_artwork_note">Désactivez pour un aperçu plus grand</string>
 </resources>

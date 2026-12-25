@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">xem lại %1$d ngày</string>
     <string name="mui_past_loading">Đang tải chương trình đã phát…</string>
     <string name="mui_past_hint">OK: phát từ đầu · Giữ OK: ghi hoặc tìm · ▲ / ▼ qua các ngày</string>
+    <string name="mui_disp_time_slots">Khung giờ hiển thị</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 phút</string>
+    <string name="mui_disp_two_line_program_titles">Tiêu đề hai dòng</string>
+    <string name="mui_disp_two_line_program_titles_note">Hiển thị tiêu đề dài trên hai dòng khi ẩn giờ phát trong lịch chương trình.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Xem trực tiếp  ·  Giữ OK: Kênh và thông tin  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Trên %1$d kênh của bạn  ·  Giữ OK: Kênh và thông tin</string>
+    <string name="mui_tools_groups">Quản lý nhóm</string>
+    <string name="mui_tools_groups_hint">Chọn những nhóm được hiển thị</string>
+    <string name="mui_tools_channels">Quản lý kênh</string>
+    <string name="mui_tools_channels_hint">Chọn những kênh hiển thị trong %1$s</string>
+    <string name="mui_disp_artwork">Hình ảnh bảng thông tin</string>
+    <string name="mui_disp_artwork_note">Tắt để xem trước lớn hơn</string>
 </resources>

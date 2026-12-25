@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profilen er lagret på enheten. Synkronisering med skyen mislyktes. Sjekk tilkoblingen og lagre på nytt.</string>
+    <string name="profile_update_failed">Kunne ikke lagre profilen. Prøv igjen.</string>
+    <string name="iptv_rec_schedule_save_failed">Kunne ikke lagre opptaksplanen. Sjekk lagringsplassen og prøv igjen.</string>
+    <string name="iptv_rec_schedule_saving">Lagrer opptaksplan…</string>
+    <string name="trakt_library_refresh_failed">Kunne ikke oppdatere Trakt-biblioteket. Prøv igjen.</string>
+</resources>

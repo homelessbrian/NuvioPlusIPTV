@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Simpan lagu ke</string>
+    <string name="music_dl_save_songs_hint">Tempat lagu terunduh disimpan. Kecuali Anda memilih folder tersendiri, lagu digabung dengan unduhan lain Anda.</string>
+    <string name="music_dl_downloaded">Terunduh</string>
+    <string name="music_dl_downloading_pct">Mengunduh %1$d%%</string>
+    <string name="music_dl_on_this_tv">Di TV ini</string>
+    <string name="music_dl_remove_album">Menghapus %1$d lagu terunduh dari %2$s.</string>
+    <string name="music_dl_local_subtitle">Lagu yang Anda unduh, dan musik di TV ini serta drive USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d lagu</item>
+        <item quantity="other">%d lagu</item>
+    </plurals>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV på Modern Start</string>
+    <string name="home_live_keep">Hold Live TV kørende på Start</string>
+    <string name="home_live_keep_hint">Behold guideforhåndsvisningen til højre, mens du bladrer i film og serier.</string>
+    <string name="home_live_rows">Forhåndsvis kanaler på Start</string>
+    <string name="home_live_rows_hint">Tryk på OK på en kanal for at få vist den. Tryk på OK igen for fuld skærm. Tilbage fører tilbage til guiden.</string>
+    <string name="home_live_mute">Slå lyden fra på Start-forhåndsvisningen</string>
+    <string name="home_live_mute_hint">Gendan lyden, når du vender tilbage til Live TV.</string>
+    <string name="home_live_timeout">Tidsgrænse for Start-forhåndsvisning</string>
+    <string name="home_live_timeout_hint">Stop livestreamen efter så lang tid på Start.</string>
+    <string name="home_live_never">Aldrig</string>
+    <string name="home_live_error">Kanalen er ikke tilgængelig. Vælg kanalen igen for at prøve igen.</string>
+</resources>

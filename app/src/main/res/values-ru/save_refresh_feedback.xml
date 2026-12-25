@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Профиль сохранён на устройстве. Сбой синхронизации с облаком. Проверьте подключение и сохраните ещё раз.</string>
+    <string name="profile_update_failed">Не удалось сохранить профиль. Повторите попытку.</string>
+    <string name="iptv_rec_schedule_save_failed">Не удалось сохранить расписание записей. Проверьте свободное место и повторите попытку.</string>
+    <string name="iptv_rec_schedule_saving">Сохранение расписания записей…</string>
+    <string name="trakt_library_refresh_failed">Не удалось обновить библиотеку Trakt. Повторите попытку.</string>
+</resources>

@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">在 %1$s</string>
     <string name="msp_league_table" formatted="true">%1$s 积分榜</string>
     <string name="msp_your_teams_live_today">直播与今日</string>
+    <string name="msp_upcoming">即将开始</string>
 </resources>

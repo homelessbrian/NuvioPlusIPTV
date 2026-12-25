@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">上 / 下: まとめて移動</string>
+    <string name="mui_reorder_pick_up_several">OK: 持ち上げて移動</string>
+    <string name="mui_reorder_several_hint">1つ、または複数をまとめて移動</string>
+</resources>

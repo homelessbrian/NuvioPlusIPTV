@@ -94,7 +94,10 @@ object LiveTvBackupFile {
     }.getOrNull()
 
     /** The backups this app saved on this TV, newest first. */
-    fun listOnTv(context: Context): List<Saved> = runCatching {
+    fun listOnTv(context: Context): List<Saved> =
+        (listSaved(context) + listIn(autoDir(context))).sortedByDescending { it.modifiedMs }
+
+    private fun listSaved(context: Context): List<Saved> = runCatching {
         if (Build.VERSION.SDK_INT >= 29) {
             val out = ArrayList<Saved>()
             val projection = arrayOf(MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.DATE_MODIFIED)
@@ -123,16 +126,30 @@ object LiveTvBackupFile {
     private const val AUTO_KEEP = 3
 
     /**
-     * Saves an automatic backup on this TV (listed with the others under Restore), keeping only
-     * the newest few automatic ones. Made by sync before a change that could lose something, so
-     * one restore brings it back. Returns where it went, or null if it couldn't be saved.
+     * Saves an automatic backup, keeping only the newest few. Made by sync before a change that
+     * could lose something, so one restore brings it back (listed with the others under Restore).
+     * It holds playlist logins and the PIN, so it stays in the app's private storage, not in
+     * Downloads. Returns where it went, or null if it couldn't be saved.
      */
-    fun saveAuto(context: Context, data: JSONObject, now: Long = System.currentTimeMillis()): String? {
-        val name = "$AUTO_PREFIX${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(now))}.$EXTENSION"
-        val where = saveOnTv(context, encode(data, now), name) ?: return null
-        listOnTv(context).filter { it.name.startsWith(AUTO_PREFIX) }.drop(AUTO_KEEP).forEach { delete(context, it) }
-        return where
-    }
+    fun saveAuto(context: Context, data: JSONObject, now: Long = System.currentTimeMillis()): String? =
+        saveAutoIn(autoDir(context), encode(data, now), now)
+
+    private fun autoDir(context: Context) = File(context.filesDir, "iptv_auto_backups")
+
+    internal fun saveAutoIn(dir: File, bytes: ByteArray, now: Long): String? = runCatching {
+        dir.mkdirs()
+        val file = File(dir, "$AUTO_PREFIX${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(now))}.$EXTENSION")
+        file.writeBytes(bytes)
+        file.setLastModified(now)
+        listIn(dir).drop(AUTO_KEEP).forEach { File(dir, it.name).delete() }
+        file.absolutePath
+    }.getOrNull()
+
+    /** The backup files in [dir], newest first. */
+    internal fun listIn(dir: File): List<Saved> =
+        (dir.listFiles { f -> f.name.endsWith(".$EXTENSION", ignoreCase = true) } ?: emptyArray())
+            .sortedByDescending { it.lastModified() }
+            .map { Saved(it.name, it.lastModified(), Uri.fromFile(it).toString()) }
 
     private fun delete(context: Context, saved: Saved) {
         runCatching {

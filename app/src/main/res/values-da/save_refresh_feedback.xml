@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profilen er gemt på enheden. Synkronisering med skyen mislykkedes. Tjek forbindelsen, og gem igen.</string>
+    <string name="profile_update_failed">Profilen kunne ikke gemmes. Prøv igen.</string>
+    <string name="iptv_rec_schedule_save_failed">Optageplanen kunne ikke gemmes. Tjek lagerpladsen, og prøv igen.</string>
+    <string name="iptv_rec_schedule_saving">Gemmer optageplan…</string>
+    <string name="trakt_library_refresh_failed">Trakt-biblioteket kunne ikke opdateres. Prøv igen.</string>
+</resources>

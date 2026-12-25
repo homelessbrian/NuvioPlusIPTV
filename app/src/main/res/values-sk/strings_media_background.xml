@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Prehrávanie na pozadí</string>
     <string name="media_music_background_play_hint">Hudba hrá ďalej, keď sa vrátite na domovskú obrazovku.</string>
+    <string name="media_music_while_browsing">Hrať ďalej pri prehliadaní</string>
+    <string name="media_browse_hint">Hudba sa pozastaví, keď sa spustí video. Vypnite, aby sa pozastavila pri odchode z Hudby.</string>
+    <string name="media_music_enabled">Hudba</string>
+    <string name="media_music_hint">Prehliadajte skladby, albumy a playlisty alebo prehrávajte hudbu z USB a vlastných serverov.</string>
+    <string name="media_music_loading">Otvára sa Hudba…</string>
+    <string name="media_personal_library">Súbory</string>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV auf moderner Startseite</string>
+    <string name="home_live_keep">Live TV auf der Startseite weiterlaufen lassen</string>
+    <string name="home_live_keep_hint">Behalte die Guide-Vorschau rechts, während du Filme und Serien durchstöberst.</string>
+    <string name="home_live_rows">Vorschau-Sender auf der Startseite</string>
+    <string name="home_live_rows_hint">Drücke OK auf einem Sender für eine Vorschau. Drücke OK erneut für Vollbild. Zurück kehrt zum Guide zurück.</string>
+    <string name="home_live_mute">Vorschau auf der Startseite stummschalten</string>
+    <string name="home_live_mute_hint">Stelle den Ton wieder her, wenn du zu Live TV zurückkehrst.</string>
+    <string name="home_live_timeout">Zeitlimit für Startseiten-Vorschau</string>
+    <string name="home_live_timeout_hint">Stoppe den Live-Stream nach dieser Zeit auf der Startseite.</string>
+    <string name="home_live_never">Nie</string>
+    <string name="home_live_error">Sender nicht verfügbar. Wähle den Sender erneut, um es noch einmal zu versuchen.</string>
+</resources>

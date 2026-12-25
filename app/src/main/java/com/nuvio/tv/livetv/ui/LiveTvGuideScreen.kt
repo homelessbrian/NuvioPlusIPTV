@@ -132,6 +132,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withTimeoutOrNull
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 private const val SLOT_MS = 30L * 60L * 1000L
 private const val WINDOW_MS = 2L * 60L * 60L * 1000L
@@ -829,7 +830,7 @@ private fun LiveTvGuideScreenBody(
             for (attempt in 0 until 4) {
                 repeat(3) { androidx.compose.runtime.withFrameNanos { } }
                 if (fullscreenComing || fullscreen) break
-                if (runCatching { groupsFocus.requestFocus() }.isSuccess) break
+                if (groupsFocus.tryRequestFocus()) break
                 runCatching { groupsListState.scrollToItem((idx - 3).coerceAtLeast(0)) }
             }
         }
@@ -1471,7 +1472,7 @@ private fun LiveTvGuideScreenBody(
                 // otherwise to the top channel.
                 onGearDown = {
                     val toSearch = groupsOpen && ui.groups.any { it.id == ChannelGroup.SEARCH } &&
-                        runCatching { groupSearchFocus.requestFocus() }.isSuccess
+                        groupSearchFocus.tryRequestFocus()
                     if (!toSearch) runCatching { gridFocus.requestFocus() }
                 },
                 onRecordings = onOpenRecordings,
@@ -2173,6 +2174,7 @@ private fun LiveTvGuideScreenBody(
         LivePlayerSurface(
             player = viewModel.playback.player,
             subtitleAppearance = settings.subtitleAppearance,
+            channelChanging = rememberChannelChanging(viewModel.playback),
             useSurfaceView = true,
             modifier = videoModifier,
             onAttached = { viewModel.playback.onSurfaceAttached() },
@@ -2420,8 +2422,7 @@ private fun LiveTvGuideScreenBody(
                 channel = ch,
                 sources = chSources,
                 // This spot's own guide when it has one, otherwise the original's.
-                current = user.epgOverrides[ch.key]
-                    ?: user.epgOverrides[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)],
+                current = viewModel.pickedEpg(ch.key, user),
                 automatic = epgAutoMatches[ch.key]
                     ?: epgAutoMatches[com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(ch.key)],
                 loading = status.loading || epgListsLoading,
@@ -4029,7 +4030,7 @@ private fun GroupColumn(
         if (stepping[0]) return true
         val dir = if (down) androidx.compose.ui.focus.FocusDirection.Down else androidx.compose.ui.focus.FocusDirection.Up
         fun focusRow() {
-            if (runCatching { requesterFor(rowKeys[to]).requestFocus() }.isFailure) focusManager.moveFocus(dir)
+            if (!requesterFor(rowKeys[to]).tryRequestFocus()) focusManager.moveFocus(dir)
         }
         val info = listState.layoutInfo
         val full = info.visibleItemsInfo.filter { it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset }
@@ -4119,7 +4120,7 @@ private fun GroupColumn(
                     stepScope.launch {
                         runCatching { listState.scrollToItem(0) }
                         androidx.compose.runtime.withFrameNanos { }
-                        val toSearch = hasSearch && runCatching { searchFocusRequester!!.requestFocus() }.isSuccess
+                        val toSearch = hasSearch && searchFocusRequester?.tryRequestFocus() == true
                         if (!toSearch) rowKeys.firstOrNull()?.let { k ->
                             focusedKey = k
                             runCatching { requesterFor(k).requestFocus() }
@@ -5121,6 +5122,9 @@ private fun epgKey(s: String): String = s.lowercase().trim()
     .replace(EPG_KEY_COUNTRY, "")
     .filter { it.isLetterOrDigit() }
 
+/** The guide picked under "Show channels from", while it's one of [guides]: the next channel's playlist may not use it. */
+internal fun epgGuideFilter(picked: String?, guides: Collection<String>): String? = picked?.takeIf { it in guides }
+
 /** The guide channel whose name or id is closest to the playlist channel's, or null if none is close. */
 internal fun epgClosestRow(entries: List<com.nuvio.tv.livetv.model.EpgChannelEntry>, name: String, tvgName: String?): Int? {
     val keys = listOfNotNull(name, tvgName).map { epgKey(it) }.filter { it.isNotEmpty() }.distinct()
@@ -5436,17 +5440,20 @@ internal fun TextInputDialog(
     confirmLabel: String,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
-    numeric: Boolean = false
+    numeric: Boolean = false,
+    /** A PIN being checked: the digits are hidden, and a wrong one is cleared for the next try. */
+    secret: Boolean = false
 ) {
     var text by remember { mutableStateOf(initial) }
+    val confirm = { val typed = text; if (secret) text = ""; onConfirm(typed) }
     val fieldFocus = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
-        LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, numeric = numeric, onDone = { onConfirm(text) })
+        LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LiveFocusRow(onClick = { onConfirm(text) }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
+            LiveFocusRow(onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
             LiveFocusRow(onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
         }
     }

@@ -10,6 +10,7 @@ import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.host.RemoteActionHost
 import com.nuvio.tv.remote.host.RemoteHostDefaults
 
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.towardEnd
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.runtime.mutableStateMapOf
@@ -737,6 +738,15 @@ fun PlayerScreen(
                         }
                     }
                 }
+                // The rest of an OK press that already paused or resumed must not click Play.
+                if (controlFocus.ownsConfirm(
+                        key = arrow.keyCode,
+                        released = arrow.action == KeyEvent.ACTION_UP,
+                        repeatCount = arrow.repeatCount
+                    )
+                ) {
+                    return@onPreviewKeyEvent true
+                }
                 // Consume the confirm KEY_UP that opened the subtitle timing dialog before
                 // the newly focused "Sync" button can treat it as a second click. Preview
                 // is required: after open, focus moves into the dialog so onKeyEvent on
@@ -965,6 +975,7 @@ fun PlayerScreen(
                             KeyEvent.KEYCODE_NUMPAD_ENTER,
                             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                                 // Resume directly from pause overlay in one click.
+                                controlFocus.beginConfirm(keyEvent.nativeKeyEvent.keyCode)
                                 viewModel.onEvent(PlayerEvent.OnSetPlaybackPaused(paused = false))
                             }
                             KeyEvent.KEYCODE_MEDIA_PLAY -> viewModel.setRemotePaused(false)
@@ -979,6 +990,7 @@ fun PlayerScreen(
                     when (keyEvent.nativeKeyEvent.keyCode) {
                         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                             if (!uiState.showControls) {
+                                controlFocus.beginConfirm(keyEvent.nativeKeyEvent.keyCode)
                                 viewModel.onEvent(PlayerEvent.OnPlayPause)
                                 true
                             } else {
@@ -4445,7 +4457,7 @@ private fun ErrorOverlay(
                     else -> false
                 }
                 if (!isDirection || hasOverlayFocus) return@onPreviewKeyEvent false
-                runCatching { targetFocusRequester.requestFocus() }.isSuccess
+                targetFocusRequester.tryRequestFocus()
             },
         contentAlignment = Alignment.Center
     ) {

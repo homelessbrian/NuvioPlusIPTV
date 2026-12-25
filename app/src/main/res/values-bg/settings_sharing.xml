@@ -690,7 +690,7 @@
     <string name="sharing_sec_playlists">Плейлисти</string>
     <string name="sharing_sec_backup_channels">Резервни канали</string>
     <string name="sharing_sec_channel_list_look">Изглед на списъка с канали</string>
-    <string name="sharing_sec_play_bar">Лента за възпроизвеждане и \"Бързи канали\</string>
+    <string name="sharing_sec_play_bar">Лента за възпроизвеждане и \"Бързи канали\"</string>
     <string name="sharing_sec_search">Търсене</string>
     <string name="sharing_sec_start_up">Стартиране и смяна на канали</string>
     <string name="sharing_sec_tv_home_screen">Начален екран на телевизора</string>
@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Раздел за търсене от справочника</string>
     <string name="sharing_f_live_search_start_ondemand">Раздел за търсене от По поискване</string>
     <string name="sharing_f_live_search_everything_catalog">Всичко включва филми и сериали</string>
+    <string name="sharing_f_live_sports_plaingamerows">Опростени редове с мачове</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Прескачане между картите</string>
 </resources>

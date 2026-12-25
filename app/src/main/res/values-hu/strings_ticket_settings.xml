@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Letöltés gomb megjelenítése</string>
+    <string name="dls_show_button_hint">A filmek oldalán. Kapcsold ki, hogy senki ne indítson véletlenül letöltést</string>
+    <string name="still_watching_needs_auto_play">A használatához kapcsold be ezt: „%1$s”.</string>
+</resources>

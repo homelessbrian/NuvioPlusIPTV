@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Tải xuống</string>
+    <string name="nutube_downloaded">Đã tải xuống</string>
+    <string name="nutube_dl_where_shown">Đã lưu trong Tải xuống › Video</string>
+    <string name="nutube_dl_saved">Đã lưu trong Tải xuống</string>
+    <string name="nutube_dl_in_progress">Đang tải xuống…</string>
+    <string name="nutube_dl_finding">Đang tìm chất lượng…</string>
+    <string name="nutube_dl_save_to">Lưu tới</string>
+    <string name="nutube_dl_save_videos_to">Lưu video YouTube tới</string>
+    <string name="nutube_dl_save_videos_hint">Nơi bản tải xuống NuTube đi tới. Trừ khi bạn chọn thư mục riêng, chúng đi cùng các bản tải xuống khác.</string>
+    <string name="nutube_dl_same_as_downloads">Giống các bản tải xuống khác</string>
+    <string name="nutube_dl_same_as_downloads_in">Giống các bản tải xuống khác (%1$s)</string>
+    <string name="nutube_dl_own_folder">Thư mục riêng</string>
+    <string name="nutube_dl_downloads">Bản tải xuống</string>
+    <string name="nutube_dl_not_chosen">Chưa chọn</string>
+    <string name="nutube_dl_save_downloads_to">Lưu bản tải xuống tới</string>
+    <string name="nutube_dl_videos">Video</string>
+    <string name="nutube_dl_none_saved">Chưa tải video nào. Dùng Tải xuống trong trình phát NuTube.</string>
+    <string name="nutube_dl_watched">Đã xem %1$d%%</string>
+    <string name="nutube_dl_resume">Tiếp tục</string>
+    <string name="nutube_dl_play_from_start">Phát từ đầu</string>
+    <string name="nutube_dl_open_channel">Mở kênh</string>
+    <string name="nutube_dl_err_expired">Liên kết tải xuống của video này đã hết hạn. Mở nó trong NuTube và chọn Tải xuống lại.</string>
+    <string name="nutube_dl_err_sound">Video này không có tệp âm thanh để lưu.</string>
+    <string name="nutube_dl_err_live">Không thể tải luồng trực tiếp.</string>
+    <string name="nutube_dl_err_none">Không thể tải video này.</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Afspilnings-webhooks</string>
+    <string name="webhook_summary">Send afspilningsbegivenheder til Home Assistant eller en anden automatiseringstjeneste.</string>
+    <string name="webhook_local">Kun på dette TV. Gælder for alle profiler. Brug et betroet endepunkt.</string>
+    <string name="webhook_enable">Send afspilningsbegivenheder</string>
+    <string name="webhook_privacy">Deler titler, afspilningstider og oplysninger om valgte kapitler. Ryd URL\'en for at afbryde forbindelsen.</string>
+    <string name="webhook_url">Webhook-URL</string>
+    <string name="webhook_prompt">Indtast din private webhook-URL</string>
+    <string name="webhook_configured">Gemt på dette TV. Vælg for at erstatte eller rydde.</string>
+    <string name="webhook_invalid">Brug HTTPS eller en lokal HTTP-adresse som http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Film</string>
+    <string name="webhook_episodes">TV-afsnit</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">Omfatter kanalnavnet. Guideforhåndsvisninger og Multiview er udelukket.</string>
+    <string name="webhook_chapters">Kapitelskift</string>
+    <string name="webhook_credits">Start på rulletekster</string>
+    <string name="webhook_credits_detail">Kræver en genkendt markering af rulletekster. Afspilningstid alene bruges aldrig.</string>
+    <string name="webhook_continuous">Hold afsnit samlet</string>
+    <string name="webhook_continuous_detail">Send et afsnitsskift i stedet for stop og start under automatisk afspilning.</string>
+    <string name="webhook_test">Test webhook</string>
+    <string name="webhook_test_detail">Send en testbegivenhed uden visningsoplysninger, også selvom afspilningsbegivenheder er slået fra.</string>
+    <string name="webhook_sending">Sender test…</string>
+    <string name="webhook_sent">Test leveret</string>
+    <string name="webhook_failed">Testen mislykkedes. Tjek URL\'en, netværket og VPN-adgang til lokale enheder.</string>
+</resources>

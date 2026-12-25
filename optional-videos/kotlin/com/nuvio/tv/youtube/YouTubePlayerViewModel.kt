@@ -66,7 +66,7 @@ data class YtPlaylistRow(val id: String, val title: String, val contains: Boolea
 internal fun List<PlaylistInfo>.withoutDuplicatePlaylists(): List<PlaylistInfo> {
     val byTitle = LinkedHashMap<String, PlaylistInfo>()
     for (item in this) {
-        val key = item.title.orEmpty().trim().lowercase()
+        val key = item.playlistId?.takeIf { it.isNotBlank() } ?: "title:" + item.title.orEmpty().trim().lowercase()
         val existing = byTitle[key]
         if (existing == null || (!existing.isSelected && item.isSelected)) {
             byTitle[key] = item
@@ -153,6 +153,8 @@ class YouTubePlayerViewModel(
     fun load(id: String) {
         if (videoId == id) return
         videoId = id
+        commentsGen++
+        repliesGen++
         nextCommentsKey = null
         nextRepliesKey = null
         clearRelated()
@@ -176,10 +178,10 @@ class YouTubePlayerViewModel(
                 }
             }
             result.fold(
-                onSuccess = { (meta, signed) -> _state.update { it.copy(info = toInfo(id, meta), loading = false, signedIn = signed) } },
+                onSuccess = { (meta, signed) -> if (videoId == id) _state.update { it.copy(info = toInfo(id, meta), loading = false, signedIn = signed) } },
                 onFailure = {
                     Log.e(TAG, "couldn't load details for $id", it)
-                    _state.update { s -> s.copy(loading = false, message = text(R.string.nutube_details_failed)) }
+                    if (videoId == id) _state.update { s -> s.copy(loading = false, message = text(R.string.nutube_details_failed)) }
                 }
             )
         }
@@ -217,6 +219,7 @@ class YouTubePlayerViewModel(
         }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { call(info).ignoreElements().blockingAwait() } }
+            if (videoId != info.videoId) return@launch
             result.fold(
                 onSuccess = { _state.update { s -> s.copy(info = s.info?.let(apply), message = okMessage) } },
                 onFailure = {
@@ -293,6 +296,7 @@ class YouTubePlayerViewModel(
         _state.update { it.copy(playlists = null, loading = true, message = null) }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { media.getPlaylistsInfoObserve(info.videoId).blockingFirst() } }
+            if (videoId != info.videoId) return@launch
             _state.update { s ->
                 s.copy(
                     loading = false,
@@ -315,6 +319,7 @@ class YouTubePlayerViewModel(
                     call.ignoreElements().blockingAwait()
                 }
             }
+            if (videoId != info.videoId) return@launch
             _state.update { s ->
                 if (result.isSuccess) {
                     s.copy(
@@ -404,12 +409,13 @@ class YouTubePlayerViewModel(
             // An answer for an order you've since left isn't wanted.
             if (gen != commentsGen) return@launch
             val group = result.getOrNull()
-            nextCommentsKey = group?.nextCommentsKey
+            // A page that failed can be asked for again.
+            nextCommentsKey = if (result.isFailure) key else group?.nextCommentsKey
             _state.update { s ->
                 s.copy(
                     commentsLoading = false,
                     comments = s.comments + group?.comments.orEmpty().filter { !it.isEmpty }.map(::toComment),
-                    canLoadMoreComments = group?.nextCommentsKey != null,
+                    canLoadMoreComments = nextCommentsKey != null,
                     message = if (result.isFailure) text(R.string.nutube_comments_failed) else null
                 )
             }
@@ -518,12 +524,13 @@ class YouTubePlayerViewModel(
             val result = withContext(Dispatchers.IO) { runCatching { service.commentsService.getCommentsObserve(key).blockingFirst() } }
             if (gen != repliesGen) return@launch
             val group = result.getOrNull()
-            nextRepliesKey = group?.nextCommentsKey
+            // A page that failed can be asked for again.
+            nextRepliesKey = if (result.isFailure) key else group?.nextCommentsKey
             _state.update { s ->
                 s.copy(
                     repliesLoading = false,
                     replies = s.replies + group?.comments.orEmpty().filter { !it.isEmpty }.map(::toComment),
-                    canLoadMoreReplies = group?.nextCommentsKey != null,
+                    canLoadMoreReplies = nextRepliesKey != null,
                     message = if (result.isFailure) text(R.string.nutube_replies_failed) else null
                 )
             }

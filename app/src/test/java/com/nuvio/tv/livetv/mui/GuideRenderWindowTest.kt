@@ -23,6 +23,15 @@ class GuideRenderWindowTest {
         assertNull(archiveRenderWindow(start, 1800, 0, 5f, initialWidth = -1))
     }
 
+    @Test fun aTimeGivesWayToTheClockForNow() {
+        val minute = 60_000L
+        val hour = 60 * minute
+        assertEquals(false, rulerTimeClear(24 * hour, 24 * hour - 5 * minute, shown = true, dpPerMinute = 5f))
+        assertEquals(false, rulerTimeClear(24 * hour, 24 * hour + 8 * minute, shown = true, dpPerMinute = 5f))
+        assertEquals(true, rulerTimeClear(24 * hour, 24 * hour + 9 * minute, shown = true, dpPerMinute = 5f))
+        assertEquals(true, rulerTimeClear(24 * hour, 24 * hour, shown = false, dpPerMinute = 5f))
+    }
+
     @Test fun archiveKeepsTheSameTitlesReadyAcrossShortSteps() {
         val slot = 1_800_000L
         val start = 12 * slot

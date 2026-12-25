@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">নতুন ফোল্ডারের নাম</string>
     <string name="iptv_network_find_new_folder_in">এটি %1$s-এর ভিতরে তৈরি হয়।</string>
     <string name="iptv_network_find_create">তৈরি করুন</string>
-    <string name="iptv_network_find_bad_folder_name">\\ / : * ? " &lt; &gt; বা | ছাড়া একটি ফোল্ডারের নাম লিখুন</string>
+    <string name="iptv_network_find_bad_folder_name">\\ / : * ? \" &lt; &gt; বা | ছাড়া একটি ফোল্ডারের নাম লিখুন</string>
     <string name="iptv_network_find_loading_folders">ফোল্ডার লোড হচ্ছে…</string>
     <string name="iptv_network_home_address">হোম ঠিকানা</string>
     <string name="iptv_network_away_address">অ্যাওয়ে ঠিকানা (ঐচ্ছিক)</string>

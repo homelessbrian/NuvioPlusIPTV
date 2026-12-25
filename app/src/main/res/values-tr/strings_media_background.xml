@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Arka planda oynat</string>
     <string name="media_music_background_play_hint">Ana ekrana döndüğünüzde müzik çalmaya devam eder.</string>
+    <string name="media_music_while_browsing">Gezinirken çalmaya devam et</string>
+    <string name="media_browse_hint">Bir video başladığında müzik duraklar. Müzik bölümünden çıkınca duraklaması için kapatın.</string>
+    <string name="media_music_enabled">Müzik</string>
+    <string name="media_music_hint">Şarkılara, albümlere ve çalma listelerine göz atın veya USB ve kişisel sunuculardan müzik çalın.</string>
+    <string name="media_music_loading">Müzik açılıyor…</string>
+    <string name="media_personal_library">Dosyalar</string>
 </resources>

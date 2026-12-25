@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_modern_interface">"Interfaz moderna"</string>
+    <string name="iptv_settings_modern_motion">"Movimiento y rendimiento"</string>
+    <string name="iptv_settings_modern_motion_summary">"Suave: zoom de foco y fundidos. Ligero: solo fundidos. Desactivado: sin animación, lo más ligero en cajas de TV lentas."</string>
+    <string name="iptv_settings_modern_motion_smooth">"Suave"</string>
+    <string name="iptv_settings_modern_motion_light">"Ligero"</string>
+    <string name="iptv_settings_modern_motion_off">"Desactivado"</string>
+    <string name="iptv_settings_modern_card_gradient">"Brillo con los colores de los equipos en las tarjetas de partidos"</string>
+    <string name="iptv_settings_modern_card_gradient_summary">"Cada tarjeta de partido brilla con los colores de sus dos equipos. Desactívalo para tarjetas planas."</string>
+    <string name="iptv_settings_modern_full_bar">"Barra de información a pantalla completa"</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Fundido: aparece y desaparece sobre la imagen. Panel: un panel redondeado. Ancho completo: una barra en toda la pantalla."</string>
+    <string name="iptv_settings_modern_bar_fade">"Fundido"</string>
+    <string name="iptv_settings_modern_bar_panel">"Panel"</string>
+    <string name="iptv_settings_modern_bar_full">"Ancho completo"</string>
+    <string name="iptv_settings_modern_flags">"Banderas de países en los grupos"</string>
+    <string name="iptv_settings_modern_flags_summary">"Muestra una bandera antes de cada grupo de canales que nombre un país."</string>
+    <string name="iptv_settings_modern_interface_summary">"Un aspecto plano en gris carbón para la guía de TV y el Centro de deportes: grises neutros, tarjetas más redondeadas y sin fondo de color. El color de tu tema sigue marcando lo seleccionado."</string>
+    <string name="iptv_settings_sports_only">Solo Centro de deportes</string>
+    <string name="iptv_settings_sports_only_value">Solo Centro de deportes: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Oculta estos canales de TV en vivo. El Centro de deportes aún puede encontrarlos y reproducirlos.</string>
+</resources>

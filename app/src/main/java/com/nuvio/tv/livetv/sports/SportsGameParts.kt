@@ -87,6 +87,9 @@ internal fun guideLine(context: Context, ev: SportsEvent, m: ChannelMatch, onNow
             else GuideLine(GuideKind.LATER, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_shows_at, at), onNowTitle?.let { context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now, it) })
         }
         p != null -> GuideLine(GuideKind.ENDED, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_listing_ended), nowTitle?.let { context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now, it) })
+        // A channel named after its game often has just that name in its guide.
+        nowTitle != null && ev.state == GameState.LIVE && m.how == MatchReason.ChannelName && SportsMatcher.repeatsName(m.channel, nowTitle) ->
+            GuideLine(GuideKind.NOW, context.getString(com.nuvio.tv.R.string.iptv_sports_guide_showing_now), nowTitle)
         nowTitle != null -> GuideLine(
             if (ev.state == GameState.LIVE) GuideKind.OTHER else GuideKind.UNKNOWN,
             context.getString(com.nuvio.tv.R.string.iptv_sports_guide_not_in_guide), context.getString(com.nuvio.tv.R.string.iptv_sports_guide_on_now, nowTitle)

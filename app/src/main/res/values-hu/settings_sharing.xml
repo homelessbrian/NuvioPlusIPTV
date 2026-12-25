@@ -690,7 +690,7 @@
     <string name="sharing_sec_playlists">Lejátszási listák</string>
     <string name="sharing_sec_backup_channels">Tartalék csatornák</string>
     <string name="sharing_sec_channel_list_look">Csatornalista megjelenése</string>
-    <string name="sharing_sec_play_bar">Lejátszósáv és \"Gyorscsatornák\</string>
+    <string name="sharing_sec_play_bar">Lejátszósáv és \"Gyorscsatornák\"</string>
     <string name="sharing_sec_search">Keresés</string>
     <string name="sharing_sec_start_up">Indítás és csatornaváltás</string>
     <string name="sharing_sec_tv_home_screen">TV kezdőképernyő</string>
@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Keresési lap a műsorújságból</string>
     <string name="sharing_f_live_search_start_ondemand">Keresési lap az Igény szerint részből</string>
     <string name="sharing_f_live_search_everything_catalog">A Minden tartalmazza a filmeket és sorozatokat</string>
+    <string name="sharing_f_live_sports_plaingamerows">Egyszerű meccssorok</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Ugrás a kártyák között</string>
 </resources>

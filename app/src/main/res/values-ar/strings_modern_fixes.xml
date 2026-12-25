@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">الإعادة %1$d أيام</string>
     <string name="mui_past_loading">جارٍ تحميل العروض السابقة…</string>
     <string name="mui_past_hint">OK: تشغيله من البداية · اضغط مطولاً على OK: تسجيله أو البحث عنه · ▲ / ▼ عبر الأيام</string>
+    <string name="mui_disp_time_slots">الفترات الزمنية الظاهرة</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 دقيقة</string>
+    <string name="mui_disp_two_line_program_titles">عناوين البرامج على سطرين</string>
+    <string name="mui_disp_two_line_program_titles_note">عرض العناوين الطويلة على سطرين عند إخفاء أوقات البرامج في الجدول.</string>
+    <string name="msp_sections_hint_ok_plays">OK: شاهد مباشرة  ·  اضغط مطولاً على OK: القنوات والمعلومات  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">على %1$d من قنواتك  ·  اضغط مطولاً على OK: القنوات والمعلومات</string>
+    <string name="mui_tools_groups">إدارة المجموعات</string>
+    <string name="mui_tools_groups_hint">اختر المجموعات التي تظهر</string>
+    <string name="mui_tools_channels">إدارة القنوات</string>
+    <string name="mui_tools_channels_hint">اختر القنوات التي تظهر في %1$s</string>
+    <string name="mui_disp_artwork">صورة لوحة المعلومات</string>
+    <string name="mui_disp_artwork_note">عطّله لمعاينة أكبر</string>
 </resources>

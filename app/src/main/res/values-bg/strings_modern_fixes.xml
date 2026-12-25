@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d дни</string>
     <string name="mui_past_loading">Зареждане на минали предавания…</string>
     <string name="mui_past_hint">OK: пусни от началото · Задръж OK: запис или търсене · ▲ / ▼ през дните</string>
+    <string name="mui_disp_time_slots">Видими интервали</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 мин</string>
+    <string name="mui_disp_two_line_program_titles">Заглавия на два реда</string>
+    <string name="mui_disp_two_line_program_titles_note">Пренасяне на дългите заглавия на втори ред, когато часовете са скрити в програмата.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Гледай на живо  ·  Задръж OK: Канали и информация  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">По %1$d от вашите канали  ·  Задръж OK: Канали и информация</string>
+    <string name="mui_tools_groups">Управление на групите</string>
+    <string name="mui_tools_groups_hint">Избери кои групи да се показват</string>
+    <string name="mui_tools_channels">Управление на каналите</string>
+    <string name="mui_tools_channels_hint">Избери кои да се показват в %1$s</string>
+    <string name="mui_disp_artwork">Картинка в информационния панел</string>
+    <string name="mui_disp_artwork_note">Изключете за по-голям преглед</string>
 </resources>

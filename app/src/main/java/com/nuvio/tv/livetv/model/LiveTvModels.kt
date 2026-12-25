@@ -310,7 +310,10 @@ data class PlaylistSource(
             val query = raw.substringAfter('?', "")
             if (query.isEmpty()) return null
             val params = query.split('&').associate {
-                it.substringBefore('=').lowercase() to java.net.URLDecoder.decode(it.substringAfter('=', ""), "UTF-8")
+                val value = it.substringAfter('=', "")
+                // A "%" that isn't an escape (a password can have one) is read as it is.
+                it.substringBefore('=').lowercase() to
+                    runCatching { java.net.URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
             }
             val user = params["username"].orEmpty()
             val pass = params["password"].orEmpty()
@@ -514,6 +517,13 @@ data class LiveSubtitleAppearance(
     }
 }
 
+internal object GuideTimeSlots {
+    const val AUTO = 0
+    val choices = listOf(AUTO, 6, 5, 4, 3)
+
+    fun normalize(value: Int): Int = if (value in choices) value else AUTO
+}
+
 data class LiveTvSettings(
     val showInSidebar: Boolean = true,
     val showChannelNames: Boolean = true,
@@ -535,6 +545,9 @@ data class LiveTvSettings(
     val compactRows: Boolean = false,
     /** Each show's start and end time under its title in the guide (taller rows). */
     val showProgramTimes: Boolean = false,
+    /** Number of half-hour columns in the Modern Guide. Zero keeps automatic sizing. */
+    val guideTimeSlots: Int = GuideTimeSlots.AUTO,
+    val twoLineProgramTitles: Boolean = false,
     /** Episode numbers ("S2 E5") in the guide, show info and the player's banner. */
     val showEpisodeNumbers: Boolean = true,
     /** Guide Size: COMPACT, STANDARD, LARGE or XLARGE (blank = from the old Slimmer Rows switch). */
@@ -594,6 +607,8 @@ data class LiveTvSettings(
     val groupIcons: Boolean = true,
     /** Modern Interface: the tab Live TV opens on: "guide", "channels" or "last" (the one used last on this TV). */
     val openLiveTvTab: String = "guide",
+    /** The Download button on a movie's page (off so nobody starts a download by accident). */
+    val showDownloadButton: Boolean = true,
     /** Smaller info panel and preview at the top of the guide, so more channels fit. */
     val smallHeader: Boolean = false,
     /** Full-screen picture size, using Nuvio's own modes (Fit, Crop, Stretch, Cinema Zoom, …). */
@@ -859,7 +874,10 @@ data class LiveTvSettings(
     /** Rows on the launcher home screen: "sports", "favorites", "recent" (comma separated; empty = none). */
     val launcherRows: String = "",
     /** Passive progress banners for playlist, TV guide and On Demand imports. */
-    val showImportProgress: Boolean = true
+    val showImportProgress: Boolean = true,
+    /** Visibility only, independent of the Favorites group and catch-up playback. */
+    val showGuideFavoriteBadge: Boolean = true,
+    val showGuideCatchupBadge: Boolean = true,
 )
 
 data class LiveUserState(
@@ -939,9 +957,28 @@ data class EpgAssignment(val sourceId: String, val xmltvId: String) {
     /** "Unassign" in Assign EPG: the channel gets no guide at all (not even an automatic match). */
     val isNone: Boolean get() = sourceId == NONE
 
+    /**
+     * "Automatic" on a copied channel whose original is unassigned: matched automatically, instead of following the
+     * original. No guide has this id, so where it isn't known it counts as a pick from a guide that is gone, which is
+     * matched automatically too.
+     */
+    val isAutomatic: Boolean get() = sourceId == AUTOMATIC
+
     companion object {
         const val NONE = "__none__"
+        const val AUTOMATIC = "__auto__"
         val None = EpgAssignment(NONE, "none")
+        val Automatic = EpgAssignment(AUTOMATIC, "auto")
+
+        /** What to save for [key] so that it is matched automatically (null: nothing saved for it). */
+        fun automaticFor(key: String, picks: Map<String, EpgAssignment>): EpgAssignment? =
+            Automatic.takeIf { ChannelPlacement.isPlacement(key) && picks[ChannelPlacement.baseKeyOf(key)]?.isNone == true }
+
+        /** The Unassign / Automatic button in Assign EPG: what to save for [key], which follows its original until it has a pick of its own. */
+        fun toggleUnassigned(key: String, picks: Map<String, EpgAssignment>): EpgAssignment? {
+            val shown = picks[key] ?: picks[ChannelPlacement.baseKeyOf(key)]
+            return if (shown?.isNone == true) automaticFor(key, picks) else None
+        }
     }
 }
 
@@ -1210,7 +1247,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-21 20:39"
+    const val KIT_STAMP = "2026-12-25 01:15"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String
@@ -1220,9 +1257,19 @@ object LiveTvLoadReport {
     val lines = kotlinx.coroutines.flow.MutableStateFlow<List<String>>(emptyList())
     fun add(text: String) {
         val t = (System.currentTimeMillis() - startedAt) / 100 / 10.0
-        lines.update { (it + "+${t}s  $text").takeLast(160) }
+        val safe = redactReportText(text)
+        lines.update { (it + "+${t}s  $safe").takeLast(160) }
         // Also in the system log, so the timings can be read off the box (adb logcat -s LiveTvReport).
-        runCatching { android.util.Log.i("LiveTvReport", "+${t}s  $text") }
+        runCatching { android.util.Log.i("LiveTvReport", "+${t}s  $safe") }
+    }
+
+    /** How the last opening of Live TV went. At the top of every report, since the lines themselves roll off. */
+    @Volatile private var lastOpening: String? = null
+
+    /** Notes how Live TV opened (see [lastOpening]). */
+    fun opened(text: String) {
+        lastOpening = text
+        add(text)
     }
 
     /** The device, for the top of the short report. */
@@ -1236,13 +1283,13 @@ object LiveTvLoadReport {
      */
     fun shortText(limit: Int = 1_900): String = ReportShortener.shorten(
         header = (listOf("kit $KIT_STAMP · ${com.nuvio.tv.BuildConfig.VERSION_NAME} (${com.nuvio.tv.BuildConfig.VERSION_CODE}) · $deviceLine") +
-            settingsLines()).joinToString("\n"),
+            settingsLines() + listOfNotNull(lastOpening)).joinToString("\n"),
         lines = lines.value,
         limit = limit
     )
 
     /** The whole report, as it's opened from a phone: build, the settings lines, then every line. */
-    fun fullText(): String = (listOf(buildLine) + settingsLines() + lines.value).joinToString("\n")
+    fun fullText(): String = (listOf(buildLine) + settingsLines() + listOfNotNull(lastOpening) + lines.value).joinToString("\n")
 
     /**
      * Reads the settings that decide what's shown (profile, playlists, On Demand view), set up by

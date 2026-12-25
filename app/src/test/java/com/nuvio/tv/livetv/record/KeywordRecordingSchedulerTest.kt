@@ -57,6 +57,7 @@ class KeywordRecordingSchedulerTest {
         coEvery { prefs.currentSettings() } returns LiveTvSettings()
         every { recorder.recordings } returns MutableStateFlow(emptyList())
         every { recorder.stopServiceIfIdle() } returns Unit
+        coEvery { recorder.awaitSettings() } returns Unit
         every { repository.channels } returns MutableStateFlow(listOf(channel, otherChannel))
         coEvery { repository.upcomingListings(any(), 7) } coAnswers { listings[firstArg<String>()].orEmpty() }
         scheduler = LiveTvRecordingScheduler(context, recorder, repository, prefs)
@@ -178,6 +179,29 @@ class KeywordRecordingSchedulerTest {
         assertEquals(waiting, scheduler.schedules.value.single())
         val disk = JSONObject(File(files.root, "livetv/recording_schedules.json").readText())
         assertEquals(waiting, RecordingSchedule.fromJson(disk.getJSONArray("schedules").getJSONObject(0)))
+    }
+
+    @Test fun `a scheduled show waits when the previous recording on that channel is still active`() = runBlocking {
+        val start = System.currentTimeMillis() + 150_000L
+        val program = EpgProgram(start, start + 30 * 60_000L, "Second Show", description = "Fixture synopsis")
+        scheduler.add(channel, program)
+        awaitScheduledWork()
+        val pending = scheduler.schedules.value.single()
+        val previous = LiveTvRecording(
+            id = "previous", channelKey = channel.key, channelName = channel.name, channelLogo = null,
+            title = "First Show", programStartMs = start - 30 * 60_000L, programStopMs = start,
+            startedAtMs = start - 30 * 60_000L, stopAtMs = start + 5 * 60_000L, dir = files.root.absolutePath
+        )
+        every {
+            recorder.start(channel, channel.url, pending.title, pending.episode, pending.description,
+                pending.startMs, pending.stopMs, pending.stopMs + pending.post,
+                onFinished = any(), seriesId = pending.seriesId)
+        } returns previous
+
+        scheduler.fire(pending.id)
+        awaitScheduledWork()
+
+        assertEquals(pending.copy(nextTryMs = previous.stopAtMs), scheduler.schedules.value.single())
     }
 
     @Test fun `legacy series JSON has no keyword behavior and keyword skips round trip`() {

@@ -98,7 +98,7 @@ internal object NuTubeDownloadQuality {
     /** The choice to save without asking, or null to show the list. */
     fun pick(context: android.content.Context, list: List<YtDownloadChoice>): YtDownloadChoice? {
         val max = get(context).takeIf { it > 0 } ?: return null
-        return list.filter { it.height <= max }.maxByOrNull { it.height } ?: list.minByOrNull { it.height }
+        return list.filter { it.height <= max }.maxByOrNull { it.height }
     }
 }
 

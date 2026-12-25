@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d ημέρες</string>
     <string name="mui_past_loading">Φόρτωση προηγούμενων εκπομπών…</string>
     <string name="mui_past_hint">OK: αναπαραγωγή από την αρχή · Κρατήστε OK: εγγραφή ή εύρεση · ▲ / ▼ στις ημέρες</string>
+    <string name="mui_disp_time_slots">Ορατά διαστήματα</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 λεπτά</string>
+    <string name="mui_disp_two_line_program_titles">Τίτλοι σε δύο γραμμές</string>
+    <string name="mui_disp_two_line_program_titles_note">Αναδίπλωση μεγάλων τίτλων όταν οι ώρες εκπομπών είναι κρυφές στον οδηγό.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Ζωντανή προβολή  ·  Κρατήστε το OK: Κανάλια και πληροφορίες  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Σε %1$d από τα κανάλια σας  ·  Κρατήστε το OK: Κανάλια και πληροφορίες</string>
+    <string name="mui_tools_groups">Διαχείριση ομάδων</string>
+    <string name="mui_tools_groups_hint">Επιλέξτε ποιες ομάδες εμφανίζονται</string>
+    <string name="mui_tools_channels">Διαχείριση καναλιών</string>
+    <string name="mui_tools_channels_hint">Επιλέξτε ποια εμφανίζονται στην ομάδα %1$s</string>
+    <string name="mui_disp_artwork">Εικόνα πάνελ πληροφοριών</string>
+    <string name="mui_disp_artwork_note">Απενεργοποιήστε για μεγαλύτερη προεπισκόπηση</string>
 </resources>

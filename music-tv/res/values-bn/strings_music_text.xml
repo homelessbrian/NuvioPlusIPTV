@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"প্লেব্যাক"</string>
+    <string name="music_settings_group_sound">"শব্দ"</string>
+    <string name="music_settings_group_timer">"টাইমার"</string>
+    <string name="music_settings_gapless">"বিরতিহীন"</string>
+    <string name="music_settings_fade">"ফেড %1$ds"</string>
+    <string name="music_quality_low">"কম"</string>
+    <string name="music_quality_medium">"মাঝারি"</string>
+    <string name="music_quality_high">"উচ্চ"</string>
+    <string name="music_quality_low_detail">"~96 kbps · ডেটা বাঁচায়"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"সেরা উপলব্ধ"</string>
+    <string name="music_equalizer_flat">"সমতল"</string>
+    <string name="music_equalizer_bass">"বেস"</string>
+    <string name="music_equalizer_vocal">"কণ্ঠ"</string>
+    <string name="music_equalizer_rock">"রক"</string>
+    <string name="music_webdav_folder">"ফোল্ডার"</string>
+    <string name="music_webdav_root">"মিউজিক লাইব্রেরি"</string>
+    <string name="music_webdav_folder_failed">"ওই ফোল্ডার পড়া যায়নি।"</string>
+    <string name="music_notification_ready">"বাজাতে প্রস্তুত"</string>
+    <string name="music_mix_daily">"দৈনিক মিক্স %1$d"</string>
+    <string name="music_mix_because">"কারণ আপনি %1$s শুনেছেন"</string>
+    <string name="music_lyrics_none">"এই ট্র্যাকের গানের কথা পাওয়া যায়নি।"</string>
+    <string name="music_track_age_restricted">"এই ট্র্যাকে বয়সের সীমা আছে এবং এখানে বাজানো যাবে না।"</string>
+    <string name="music_track_not_in_country">"এই ট্র্যাক আপনার দেশে পাওয়া যায় না।"</string>
+    <string name="music_track_private">"এই ট্র্যাকটি ব্যক্তিগত।"</string>
+    <string name="music_track_copyright">"কপিরাইট দাবির কারণে এই ট্র্যাক সরানো হয়েছে।"</string>
+    <string name="music_track_removed">"এই ট্র্যাক সরানো হয়েছে বা পাওয়া যাচ্ছে না।"</string>
+    <string name="music_track_sign_in">"এই ট্র্যাক বাজাতে সাইন ইন করুন।"</string>
+    <string name="music_track_cannot_play">"এই ট্র্যাক বাজানো যাবে না।"</string>
+    <string name="music_track_no_stream">"মিউজিক সার্ভিস এই ট্র্যাকের অডিও স্ট্রিম ফেরত দেয়নি।"</string>
+    <string name="music_download_cannot">"এই গান ডাউনলোড করা যাবে না।"</string>
+    <string name="music_download_live">"লাইভ স্ট্রিম ডাউনলোড করা যাবে না।"</string>
+    <string name="music_download_failed">"এই ট্র্যাক ডাউনলোড করা যায়নি।"</string>
+    <string name="music_output_lossless_via">"লসলেস-সক্ষম আউটপুট: %1$s"</string>
+    <string name="music_output_lossless">"লসলেস-সক্ষম আউটপুট"</string>
+    <string name="music_output_lossy">"বর্তমান আউটপুট লসলেস অডিও বহন করতে পারে না"</string>
+    <string name="music_output_usb">"USB অডিও"</string>
+    <string name="music_output_wired">"তারযুক্ত আউটপুট"</string>
+    <string name="music_output_dock">"ডক"</string>
+    <string name="music_playlist_numbered">"আমার প্লেলিস্ট %1$d"</string>
+    <string name="music_playlist_imported">"আমদানি করা প্লেলিস্ট"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$dটি ফোল্ডার"</item>
+        <item quantity="other">"%1$dটি ফোল্ডার"</item>
+    </plurals>
+</resources>

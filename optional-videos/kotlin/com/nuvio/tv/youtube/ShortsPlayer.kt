@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,7 +93,6 @@ import com.nuvio.tv.livetv.mui.muiTakeFocus
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
-import kotlin.math.pow
 
 /*
  * The Shorts screen, drawn like YouTube's own Shorts on TV: the Short in a portrait frame over a blurred colour taken
@@ -132,6 +132,7 @@ private class ShortsSession(context: Context) {
 
     private val manager: DefaultPreloadManager
     val player: ExoPlayer
+    private val boost: android.media.audiofx.LoudnessEnhancer?
 
     init {
         val maxHeight = YouTubeSettings.effectivePreferredHeight(app)
@@ -150,7 +151,7 @@ private class ShortsSession(context: Context) {
                     selector.setParameters(
                         selector.buildUponParameters()
                             .setPreferredVideoMimeTypes(*mimes.toTypedArray())
-                            .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
+                            .limitQuality(maxHeight, upright = true)
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                             .build()
                     )
@@ -158,7 +159,7 @@ private class ShortsSession(context: Context) {
             }
         player = builder.buildExoPlayer(ExoPlayer.Builder(app).setAudioAttributes(AudioAttributes.DEFAULT, true))
         manager = builder.build()
-        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(app) / 20.0).coerceAtMost(1.0).toFloat()
+        boost = applyNuTubeVolume(app, player, YouTubeSettings.volumeOffsetDb(app))
         // A Short plays round and round until you move on, like on YouTube.
         player.repeatMode = Player.REPEAT_MODE_ONE
     }
@@ -211,6 +212,7 @@ private class ShortsSession(context: Context) {
     }
 
     fun release() {
+        boost?.release()
         player.release()
         manager.release()
     }
@@ -255,6 +257,24 @@ internal fun ShortsPlayer(
     // 1 while the Short is coming in: covers the picture until its first frame, and slides the details in.
     val enter = remember(current) { Animatable(1f) }
     var firstFrame by remember(current) { mutableStateOf(false) }
+
+    fun retryPlayback() {
+        if (refreshing) return
+        val position = player.currentPosition.coerceAtLeast(0L)
+        refreshing = true
+        scope.launch {
+            val fresh = feed.refreshForRetry(video)
+            if (!active) return@launch
+            refreshing = false
+            if (fresh == null) return@launch
+            val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
+                .createMediaSource(MediaItem.fromUri(fresh.url))
+            failure = null
+            player.setMediaSource(source, position)
+            player.prepare()
+            player.play()
+        }
+    }
 
     fun switch(next: YtPlayable) {
         if (active && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) onPlay(next)
@@ -307,7 +327,7 @@ internal fun ShortsPlayer(
             override fun onPlayerError(error: PlaybackException) {
                 fun showFailure() {
                     refreshing = false
-                    failure = error.errorCodeName
+                    failure = error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName
                 }
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
@@ -384,11 +404,7 @@ internal fun ShortsPlayer(
             KeyEvent.KEYCODE_INFO, KeyEvent.KEYCODE_MENU -> { if (fresh) sheet = ShortsSheet.MORE; return true }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (!fresh) return true
-                if (failure != null) {
-                    failure = null
-                    player.prepare()
-                    player.play()
-                } else press(spot)
+                if (failure != null) retryPlayback() else press(spot)
                 return true
             }
             KeyEvent.KEYCODE_DPAD_UP -> {

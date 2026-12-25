@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Visa knappen Ladda ned</string>
+    <string name="dls_show_button_hint">På en films sida. Stäng av så att ingen startar en nedladdning av misstag</string>
+    <string name="still_watching_needs_auto_play">Slå på ”%1$s” för att använda detta.</string>
+</resources>

@@ -373,6 +373,7 @@ private fun PlaybackNavHost(
                 }
             }
 
+            val onDemandResume = com.nuvio.tv.livetv.ondemand.rememberOnDemandContinueWatching(navController) // Live TV fork
             // Live TV fork: get Live TV ready in the background, so the guide is there when opened.
             androidx.compose.runtime.LaunchedEffect(Unit) {
                 runCatching { com.nuvio.tv.livetv.startup.LiveTvPreload.start(context) }
@@ -481,14 +482,14 @@ private fun PlaybackNavHost(
                         )
                     )
                 },
-                onContinueWatchingClick = onContinueWatchingClick@{ item ->
+                onContinueWatchingClick = onDemandResume.click onContinueWatchingClick@{ item ->
                     if (!playbackAvailability.canStream(item)) {
                         Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                         return@onContinueWatchingClick
                     }
                     navController.navigate(createContinueWatchingRoute(item))
                 },
-                onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning@{ item ->
+                onContinueWatchingStartFromBeginning = onDemandResume.startOver onContinueWatchingStartFromBeginning@{ item ->
                     if (!playbackAvailability.canStream(item)) {
                         Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                         return@onContinueWatchingStartFromBeginning
@@ -497,7 +498,7 @@ private fun PlaybackNavHost(
                         createContinueWatchingRoute(item, startFromBeginning = true)
                     )
                 },
-                onContinueWatchingPlayManually = onContinueWatchingPlayManually@{ item ->
+                onContinueWatchingPlayManually = onDemandResume.manual onContinueWatchingPlayManually@{ item ->
                     if (!playbackAvailability.canStream(item)) {
                         Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                         return@onContinueWatchingPlayManually
@@ -2121,13 +2122,6 @@ private fun PlaybackNavHost(
             SettingsScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToLiveTv = { navController.navigate(Screen.LiveTvSettings.route) },
-                onNavigateToSportsTeams = {
-                    com.nuvio.tv.livetv.sports.SportsLaunch.openPicker()
-                    navController.navigate(Screen.Sports.route) {
-                        popUpTo(navController.graph.startDestinationId) { saveState = true }
-                        launchSingleTop = true
-                    }
-                },
                 onNavigateToAddons = { navController.navigate(Screen.AddonManager.route) },
                 onNavigateToPlugins = { navController.navigate(Screen.Plugins.route) },
                 onNavigateToCatalogOrder = { navController.navigate(Screen.CatalogOrder.route) },

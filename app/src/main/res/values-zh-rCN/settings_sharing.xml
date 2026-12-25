@@ -66,7 +66,7 @@
     <string name="sharing_cat_channels">Live TV 与频道</string>
     <string name="sharing_cat_guide">节目指南与回看</string>
     <string name="sharing_cat_sports">运动</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_on_demand">"On Demand"</string>
     <string name="sharing_cat_home">主页、菜单与日历</string>
     <string name="sharing_cat_playback">播放</string>
     <string name="sharing_cat_appearance">外观与无障碍</string>
@@ -89,7 +89,7 @@
     <string name="sharing_sec_home_discovery">主页与发现</string>
     <string name="sharing_sec_home_menu_calendar">主页、菜单与日历</string>
     <string name="sharing_sec_image_memory_rendering">图像内存与渲染</string>
-    <string name="sharing_sec_live_tv">\"Live TV\"</string>
+    <string name="sharing_sec_live_tv">"Live TV"</string>
     <string name="sharing_sec_live_tv_playback">Live TV 播放</string>
     <string name="sharing_sec_memory">内存</string>
     <string name="sharing_sec_multiview">多画面</string>
@@ -353,7 +353,7 @@
     <string name="sharing_f_live_home_row_limit">Live TV 行长度</string>
     <string name="sharing_f_live_home_row_opens_guide">Live TV 行打开节目指南</string>
     <string name="sharing_f_live_home_row_playlist_names">Live TV 行上的播放列表名称</string>
-    <string name="sharing_f_live_home_row_show_next">\"显示下一个节目\"</string>
+    <string name="sharing_f_live_home_row_show_next">"显示下一个节目"</string>
     <string name="sharing_f_live_home_row_sort">Live TV 行顺序</string>
     <string name="sharing_f_live_home_row_source">Live TV 行来源</string>
     <string name="sharing_f_live_home_row_title">@string/iptv_settings_home_row_title</string>
@@ -445,7 +445,7 @@
     <string name="sharing_f_profile_player_settings_audio_amplification_db">音量增强（dB）</string>
     <string name="sharing_f_profile_player_settings_audio_output_channels">音频输出声道</string>
     <string name="sharing_f_profile_player_settings_back_buffer_duration_ms">倒回缓冲（毫秒）</string>
-    <string name="sharing_f_profile_player_settings_buffer_budget_managed">\"让应用决定缓冲区大小\"</string>
+    <string name="sharing_f_profile_player_settings_buffer_budget_managed">"让应用决定缓冲区大小"</string>
     <string name="sharing_f_profile_player_settings_buffer_engine_enabled">缓冲引擎</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_ms">播放前缓冲（毫秒）</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_after_rebuffer_ms">卡顿后缓冲（毫秒）</string>
@@ -480,7 +480,7 @@
     <string name="sharing_f_profile_player_settings_stream_low_quality_groups">低画质流分组</string>
     <string name="sharing_f_profile_player_settings_stream_quality_rules">流画质规则</string>
     <string name="sharing_f_profile_player_settings_stream_reuse_last_link_cache_hours">复用上次链接的时长（小时）</string>
-    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">\"移除 HDR10+ 数据\"</string>
+    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"移除 HDR10+ 数据"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">目标缓冲内存</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">隧道表面填充</string>
     <string name="sharing_f_profile_player_settings_tunneling_enabled">隧道模式</string>
@@ -715,4 +715,6 @@
     <string name="sharing_f_live_search_start_guide">从节目指南搜索的标签页</string>
     <string name="sharing_f_live_search_start_ondemand">从点播搜索的标签页</string>
     <string name="sharing_f_live_search_everything_catalog">“全部”包含电影和剧集</string>
+    <string name="sharing_f_live_sports_plaingamerows">简洁比赛列表</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">在卡片间跳转</string>
 </resources>

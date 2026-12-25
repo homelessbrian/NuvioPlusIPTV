@@ -294,8 +294,14 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
                     _state.value = _state.value.copy(uploaded = done)
                     continue
                 }
+                // A token lasts about an hour, which a big library can outlast.
+                val fresh = token()
+                if (fresh == null && !_state.value.connected) {
+                    _state.value = _state.value.copy(busy = false)
+                    return@launch
+                }
                 val ok = runCatching {
-                    val fileId = uploadTrack(token, folderId, track)
+                    val fileId = uploadTrack(fresh ?: error("no access token"), folderId, track)
                     uploadedMap.put(key, fileId)
                     saveUploaded(appContext ?: return@launch, uploadedMap)
                     true
@@ -386,7 +392,11 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
     private suspend fun ensureFolder(token: String): String {
         val app = appContext ?: error("not initialized")
         val prefs = prefs(app)
-        prefs.getString(KEY_FOLDER, null)?.takeIf { it.isNotBlank() }?.let { return it }
+        prefs.getString(KEY_FOLDER, null)?.takeIf { it.isNotBlank() }?.let { saved ->
+            if (!folderMissing(token, saved)) return saved
+            // Deleted, or made by another account: the songs recorded as uploaded aren't there either.
+            prefs.edit().remove(KEY_FOLDER).remove(KEY_UPLOADED).apply()
+        }
         val metadata = JSONObject()
             .put("name", FOLDER_NAME)
             .put("mimeType", "application/vnd.google-apps.folder")
@@ -406,6 +416,16 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
         )
         return id
     }
+
+    /** True only when Drive says so; any other failure keeps the saved folder. */
+    private suspend fun folderMissing(token: String, id: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val request = Request.Builder()
+                .url("https://www.googleapis.com/drive/v3/files/$id?fields=id")
+                .header("Authorization", "Bearer $token")
+                .build()
+            runCatching { http.newCall(request).execute().use { it.code == 404 } }.getOrDefault(false)
+        }
 
     private suspend fun uploadTrack(token: String, folderId: String, track: com.music.bitchord.data.model.Song): String {
         val app = appContext ?: error("not initialized")

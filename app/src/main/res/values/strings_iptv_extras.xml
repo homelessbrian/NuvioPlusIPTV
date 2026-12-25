@@ -519,6 +519,10 @@
     <string name="iptv_sports_goal_popups">Goal Pop-ups While Watching</string>
     <string name="iptv_sports_goal_popups_hint">Show score changes from other games during full-screen Live TV. The game you are watching stays silent.</string>
     <string name="iptv_sports_video_window">Video Window in Sports</string>
+    <string name="iptv_sports_plain_rows">Plain Game Rows</string>
+    <string name="iptv_sports_plain_rows_hint">Flat cards with team names and scores, no logos or artwork. Scrolls the most smoothly</string>
+    <string name="iptv_sports_jump_cards">Jump Between Cards</string>
+    <string name="iptv_sports_jump_cards_hint">The highlight moves in one step instead of the cards sliding</string>
     <string name="iptv_sports_video_window_hint">Games play in a window on the Sports page while you browse. Off: games open full screen, and the page uses the whole width</string>
     <string name="iptv_sports_only_my_channels">Only Games on My Channels</string>
     <string name="iptv_sports_only_my_channels_hint">Leaves out games none of your channels show. Games of teams you follow always show</string>
@@ -1555,4 +1559,7 @@
     <string name="iptv_sports_hint_autoplay">Live games: OK to watch full screen  ·  Hold OK for game info</string>
     <string name="iptv_sports_hint_autoplay_rows">Live games: OK to watch full screen  ·  Hold OK for game info  ·  ◀ ▶ through a row</string>
     <string name="iptv_sports_hub_live_autoplay">OK to watch full screen  ·  Hold OK for game info</string>
+    <string name="iptv_sports_source_filter_all">All</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Add-ons</string>
 </resources>

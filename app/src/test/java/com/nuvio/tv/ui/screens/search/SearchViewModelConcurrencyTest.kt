@@ -109,6 +109,41 @@ class SearchViewModelConcurrencyTest {
         coVerify(exactly = 1) { history.saveRecentSearch("Deep Cover", 8) }
     }
 
+    @Test
+    fun `done pressed while the results are still loading remembers the query`() = runTest {
+        val addon = searchableAddon()
+        val answer = CompletableDeferred<Unit>()
+        val history = mockk<SearchHistoryDataStore>(relaxed = true)
+        val viewModel = newViewModel(
+            addonRepository = GatedAddonRepository(addon, CompletableDeferred(Unit)),
+            catalogRepository = ImmediateCatalogRepository(addon, answer),
+            history = history
+        )
+
+        viewModel.onEvent(SearchEvent.QueryChanged("Deep Cover"))
+        advanceUntilIdle() // Live search has asked the add-on and is waiting for it.
+        viewModel.onEvent(SearchEvent.SubmitSearch)
+        runCurrent()
+        answer.complete(Unit)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { history.saveRecentSearch("Deep Cover", 8) }
+    }
+
+    @Test
+    fun `suggestions and live results use one first page request`() = runTest {
+        val addon = searchableAddon()
+        val repository = ImmediateCatalogRepository(addon)
+        val viewModel = newViewModel(GatedAddonRepository(addon, CompletableDeferred(Unit)), repository)
+
+        viewModel.onEvent(SearchEvent.QueryChanged("Deep Cover"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("Deep Cover"), repository.queries)
+        assertEquals(listOf("Deep Cover"), viewModel.uiState.value.suggestions)
+        assertEquals("Deep Cover", viewModel.uiState.value.catalogRows.single().items.single().name)
+    }
+
     private fun newViewModel(
         addonRepository: AddonRepository,
         catalogRepository: CatalogRepository,
@@ -168,7 +203,8 @@ class SearchViewModelConcurrencyTest {
     }
 
     private class ImmediateCatalogRepository(
-        private val addon: Addon
+        private val addon: Addon,
+        private val answer: CompletableDeferred<Unit>? = null
     ) : CatalogRepository {
         val queries = mutableListOf<String>()
 
@@ -188,6 +224,7 @@ class SearchViewModelConcurrencyTest {
             val query = extraArgs.getValue("search")
             queries += query
             emit(NetworkResult.Loading)
+            answer?.await()
             emit(NetworkResult.Success(row(addon, query)))
         }
 

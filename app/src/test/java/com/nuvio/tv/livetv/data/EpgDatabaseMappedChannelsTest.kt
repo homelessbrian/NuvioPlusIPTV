@@ -45,6 +45,26 @@ class EpgDatabaseMappedChannelsTest {
         }
     }
 
+    @Test fun searchIgnoresTheCaseOfLettersOutsideAToZ() {
+        val guide = EpgDatabase(RuntimeEnvironment.getApplication())
+        try {
+            val slot = 1_800_000L
+            val titles = listOf("ÉMISSION du soir", "Новости", "100% Ünal_1", "Emission du soir")
+            guide.putChannelRange("live", 0, titles.size * slot, titles.mapIndexed { i, t -> EpgProgram(i * slot, (i + 1) * slot, t) })
+            fun search(text: String) = guide.titleAirings(0, titles.size * slot, text, listOf("live"), 10).map { it.second.title }
+            fun words(vararg text: String) = guide.findByWords(0, titles.size * slot, 0, text.toList()).map { it.second.title }
+            for (find in listOf<(String) -> List<String>>({ search(it) }, { words(it) })) {
+                assertEquals(listOf(titles[0]), find("émission"))
+                assertEquals(listOf(titles[1]), find("НОВОСТИ"))
+                assertEquals(listOf(titles[2]), find("% üNAL_"))
+                assertEquals(listOf(titles[3]), find("EMISSION"))
+            }
+            assertEquals(listOf(titles[1], titles[3]), words("новости", "emission").sortedByDescending { it })
+        } finally {
+            guide.close()
+        }
+    }
+
     @Test fun expiredHitsDoNotCrowdOutLiveShowsOrHideAReplayOnASharedGuide() {
         val guide = EpgDatabase(RuntimeEnvironment.getApplication())
         try {

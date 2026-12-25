@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV на современном главном экране</string>
+    <string name="home_live_keep">Оставлять Live TV включённым на главном экране</string>
+    <string name="home_live_keep_hint">Оставлять предпросмотр телегида справа, пока вы просматриваете фильмы и сериалы.</string>
+    <string name="home_live_rows">Каналы предпросмотра на главном экране</string>
+    <string name="home_live_rows_hint">Нажмите OK на канале для предпросмотра. Нажмите OK ещё раз, чтобы открыть во весь экран. «Назад» возвращает в телегид.</string>
+    <string name="home_live_mute">Выключать звук предпросмотра на главном экране</string>
+    <string name="home_live_mute_hint">Включать звук обратно при возвращении в Live TV.</string>
+    <string name="home_live_timeout">Время предпросмотра на главном экране</string>
+    <string name="home_live_timeout_hint">Останавливать прямой эфир после этого времени на главном экране.</string>
+    <string name="home_live_never">Никогда</string>
+    <string name="home_live_error">Канал недоступен. Выберите канал ещё раз, чтобы повторить.</string>
+</resources>

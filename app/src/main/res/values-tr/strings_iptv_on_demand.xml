@@ -204,8 +204,11 @@
     <string name="iptv_ondemand_episode_number">Bölüm %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d dk</string>
     <string name="iptv_od_provider_more_than_once">Sağlayıcında bu başlık birden fazla var.</string>
-    <string name="iptv_od_on_demand">\"On Demand\"</string>
-    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_on_demand">"On Demand"</string>
+    <string name="iptv_od_header">"On Demand"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">İndirme klasörü açılamadı.</string>
+    <string name="iptv_od_err_link">Kaynak HTTP %1$d döndürdü. Yeni bir bağlantı almak için kaynağı tekrar seç.</string>
+    <string name="iptv_od_err_transfer">Bağlantı kesildi. İndirmeyi tekrar dene veya başka bir kaynak seç.</string>
+    <string name="iptv_od_err_write">İndirme kaydedilemedi. Boş alanı kontrol et ve sürücüyü veya ağ klasörünü yeniden bağla.</string>
 </resources>

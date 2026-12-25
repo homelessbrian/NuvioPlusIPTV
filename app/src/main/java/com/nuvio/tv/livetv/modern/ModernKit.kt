@@ -427,7 +427,7 @@ internal fun ModernMatchCard(
             }
         }
         val status = footer?.takeIf { it.isNotBlank() }
-            ?: ev.status?.takeIf { it.isNotBlank() && ev.state != GameState.PRE }
+            ?: com.nuvio.tv.livetv.sports.displayStatus(LocalContext.current, ev, hideScores)?.takeIf { it.isNotBlank() && ev.state != GameState.PRE }
         if (status != null) {
             LiveText(
                 status,

@@ -308,6 +308,8 @@ class LiveTvDriveSync @Inject constructor(
         emptyRefused = false
         _state.value = _state.value.copy(busy = true, message = if (force) text(R.string.iptv_status_backing_up) else null)
         val result = runCatching {
+            // This TV's setup as the merge below knows it (see withLaterEdits).
+            val read = projectXtreamBackupHosts(prefs.exportForSync())
             var data = projectXtreamBackupHosts(if (force) prefs.exportForBackup(includeNetworkFolder = explicitBackup) else prefs.exportForSync())
             if (!explicitBackup) data = DeviceSettingsBackup.withoutRecordingOptimization(data, stripDeviceSnapshot = true)
             val removedHere = prefs.removedSourceIds()
@@ -332,12 +334,15 @@ class LiveTvDriveSync @Inject constructor(
                 // An unreadable comparison cache uses the same merge as a first sync.
                 val base = readBase()
                 if (remoteData.toString() != base?.toString()) {
-                    val merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
+                    var merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
                     // Back up now means this TV's device choices, even when another TV saved
                     // different choices since our last agreed copy.
                     if (force) DeviceSettingsBackup.keepSaved(merged, data)
                     if (current !== connection) return@runCatching false
-                    if (merged.toString() != data.toString()) applyLocally(merged)
+                    if (merged.toString() != data.toString()) {
+                        merged = withLaterEdits(merged, read)
+                        applyLocally(merged)
+                    }
                     data = merged
                 }
             }
@@ -461,6 +466,16 @@ class LiveTvDriveSync @Inject constructor(
     }
 
     // ------------------------------------------------------------------ merging
+
+    /**
+     * [merged] was made from this TV's setup as it was at [read], and downloading the other copy
+     * takes a while: anything changed here since then is put on top, or applying it would undo it.
+     */
+    private suspend fun withLaterEdits(merged: JSONObject, read: JSONObject): JSONObject {
+        val now = projectXtreamBackupHosts(prefs.exportForSync())
+        if (now.toString() == read.toString()) return merged
+        return merge(read, local = now, remote = merged, localWinsWithoutBase = true, removedHere = prefs.removedSourceIds())
+    }
 
     internal suspend fun applyLocally(data: JSONObject, includeDeviceSettings: Boolean = false) {
         applying = true
@@ -707,6 +722,23 @@ class LiveTvDriveSync @Inject constructor(
                 }
                 shell.put("v", out.toString())
             }
+            "epg_overrides" -> {
+                // Guides picked in Assign EPG, channel by channel: a pick made, changed or taken back
+                // on this device since the last sync is kept, the others come from the other device.
+                fun map(e: JSONObject?) = JSONObject(e?.optString("v").orEmpty().ifBlank { "{}" })
+                val bm = map(b); val lm = map(l)
+                val out = map(r)
+                (bm.keys().asSequence() + lm.keys().asSequence()).toSet().forEach { channel ->
+                    val here = lm.optString(channel)
+                    when {
+                        here == bm.optString(channel) -> Unit
+                        here.isEmpty() -> out.remove(channel)
+                        // Nothing synced before: a pick the other device has too stays as it is there.
+                        b != null || !out.has(channel) -> out.put(channel, here)
+                    }
+                }
+                shell.put("v", out.toString())
+            }
             "custom_groups" -> {
                 fun groups(e: JSONObject?) = readSources(e?.optString("v"))
                 fun keys(o: JSONObject?) = o?.optJSONArray("keys")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
@@ -940,7 +972,7 @@ class LiveTvDriveSync @Inject constructor(
         /** Settings that are lists of sources, merged source by source. */
         val SOURCE_LISTS = setOf("playlists", "epg_sources")
         val SET_ITEM_KEYS = setOf("hidden_channels", "hidden_groups", "vod_hidden_categories", "favorite_groups", "own_order_lists", "hidden_playlists")
-        val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "recording_watched", SportsFollowsSync.KEY)
+        val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "epg_overrides", "recording_watched", SportsFollowsSync.KEY)
         val PROFILE_SUFFIX = Regex("""_p\d+$""")
         const val MODE_APPDATA = "appdata"
         const val MODE_FILE = "file"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Показване на бутона Изтегли</string>
+    <string name="dls_show_button_hint">На страницата на филм. Изключете го, за да не започне някой изтегляне по погрешка</string>
+    <string name="still_watching_needs_auto_play">Включете „%1$s“, за да използвате това.</string>
+</resources>

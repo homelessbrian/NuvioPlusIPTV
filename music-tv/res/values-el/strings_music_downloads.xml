@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Αποθήκευση τραγουδιών σε</string>
+    <string name="music_dl_save_songs_hint">Πού πηγαίνουν τα κατεβασμένα τραγούδια. Εκτός αν επιλέξετε δικό τους φάκελο, πηγαίνουν με τις άλλες λήψεις σας.</string>
+    <string name="music_dl_downloaded">Κατεβασμένο</string>
+    <string name="music_dl_downloading_pct">Γίνεται λήψη %1$d%%</string>
+    <string name="music_dl_on_this_tv">Σε αυτή την TV</string>
+    <string name="music_dl_remove_album">Αφαιρεί τα %1$d κατεβασμένα τραγούδια του %2$s.</string>
+    <string name="music_dl_local_subtitle">Τραγούδια που κατεβάσατε και μουσική σε αυτή την TV και μονάδες USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d τραγούδι</item>
+        <item quantity="other">%d τραγούδια</item>
+    </plurals>
+</resources>

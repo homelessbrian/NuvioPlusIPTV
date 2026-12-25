@@ -48,7 +48,7 @@
     <string name="iptv_network_find_new_folder_name">New Folder Name</string>
     <string name="iptv_network_find_new_folder_in">It\'s made inside %1$s.</string>
     <string name="iptv_network_find_create">Create</string>
-    <string name="iptv_network_find_bad_folder_name">Type a folder name without \\ / : * ? " &lt; &gt; or |</string>
+    <string name="iptv_network_find_bad_folder_name">Type a folder name without \\ / : * ? \" &lt; &gt; or |</string>
     <string name="iptv_network_find_loading_folders">Loading folders…</string>
     <string name="iptv_network_home_address">Home address</string>
     <string name="iptv_network_away_address">Away address (optional)</string>

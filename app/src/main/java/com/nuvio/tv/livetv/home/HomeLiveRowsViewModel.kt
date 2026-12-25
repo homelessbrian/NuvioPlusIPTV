@@ -62,7 +62,7 @@ class HomeLiveRowsViewModel @Inject constructor(
      * long is left, what's next) over the show's own backdrop from your addons when there is
      * one, else the channel's logo on its colour (drawn on the device, so there's always a picture).
      */
-    fun focusChannel(rowKey: String, entry: LiveTvViewModel.HomeRowEntry) {
+    fun focusChannel(rowKey: String, entry: LiveTvViewModel.HomeRowEntry, showNumber: Boolean = true) {
         val ch = entry.channel
         val p = entry.now
         val cardKey = rowKey + "|" + ch.key
@@ -72,7 +72,7 @@ class HomeLiveRowsViewModel @Inject constructor(
             val clock24 = use24h.value
             val now = System.currentTimeMillis()
             fun hero(backdrop: String, description: String?) =
-                channelHero(appContext, rowKey, entry, clock24, now, backdrop, description)
+                channelHero(appContext, rowKey, entry, clock24, now, backdrop, description, showNumber)
             // Straight away: the channel's own picture (drawn once, then kept).
             val drawn = LiveHeroArt.channel(appContext, ch.logo, ch.name, null)
             drawn?.let { LiveHomeHero.show(hero(it, null)) }
@@ -334,10 +334,7 @@ class HomeLiveRowsViewModel @Inject constructor(
     fun play(channel: LiveChannel, groupId: String?) {
         if (groupId != null) session.currentGroupId.value = groupId
         // Another channel from a provider that's recording: the recording holds a connection.
-        recorder.recordings.value.firstOrNull {
-            it.isRecording && it.channelKey != channel.key &&
-                repository.channels.value.firstOrNull { c -> c.key == it.channelKey }?.sourceId == channel.sourceId
-        }?.let { rec ->
+        recordingElsewhere(recorder.recordings.value, channel, repository.channels.value)?.let { rec ->
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
@@ -378,6 +375,7 @@ internal fun channelHero(
     now: Long,
     backdrop: String = "",
     description: String? = null,
+    showNumber: Boolean = true,
 ): LiveHero {
     val ch = entry.channel
     val p = entry.now
@@ -392,7 +390,7 @@ internal fun channelHero(
         rowKey = rowKey, cardKey = cardKey,
         title = p?.title?.takeIf { it.isNotBlank() } ?: ch.name,
         channelLogo = ch.logo?.takeIf { it.isNotBlank() },
-        channelNumber = ch.number.takeIf { it > 0 }?.toString(),
+        channelNumber = ch.number.takeIf { showNumber && it > 0 }?.toString(),
         channelName = ch.name,
         live = p != null,
         status = status,

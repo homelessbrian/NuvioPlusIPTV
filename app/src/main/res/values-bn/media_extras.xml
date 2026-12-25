@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube ও Music তৈরি হয়েছে zoga2o3-ops, samde এবং Nuvio One-এর অবদানকারীদের মূল টিভি ভিডিও ও মিউজিক ফিচার থেকে। তাঁদের মূল কোড GPLv3 লাইসেন্সের অধীনে। YouTube হলো Google LLC-র ট্রেডমার্ক। এই অ্যাপটি স্বাধীন এবং Google দ্বারা অনুমোদিত নয়।</string>
+    <string name="media_bitchord_credit">Music লাইব্রেরি, গানের কথা, ম্যাচিং ও প্লেব্যাকের নকশা এসেছে Kushagra Singh ও অবদানকারীদের BitChord থেকে, Nuvio One হয়ে মানিয়ে নেওয়া (GPLv3)। গানের কথার উৎসের মধ্যে আছে LRCLIB, Better Lyrics, Bini Lyrics ও YouTube Music।</string>
+    <string name="media_smarttube_credit">শেয়ার করা মিডিয়া ইঞ্জিনটি এসেছে Yurii Liskov ও অবদানকারীদের SmartTube থেকে, Nuvio One হয়ে। MediaServiceCore ও SharedModules MIT লাইসেন্স ব্যবহার করে। ইঞ্জিনে আছে Apache Commons IO, EclipseSource J2V8 ও V8 JavaScript ইঞ্জিন।</string>
+    <string name="media_sponsorblock_credit">সেগমেন্টের তথ্য SponsorBlock থেকে, Ajay Ramachandran ও কমিউনিটির অবদানকারীদের (CC BY-NC-SA 4.0)।</string>
+    <string name="media_dearrow_credit">বিকল্প শিরোনাম ও থাম্বনেইল DeArrow থেকে, Ajay Ramachandran ও কমিউনিটির অবদানকারীদের (CC BY-NC-SA 4.0)।</string>
+    <string name="media_music_font_credit">Music-এ Schibsted Grotesk ব্যবহার হয়েছে, Schibsted-Grotesk Project Authors-এর, SIL Open Font License 1.1-এর অধীনে।</string>
+</resources>

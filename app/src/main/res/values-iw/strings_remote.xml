@@ -13,7 +13,7 @@
     <string name="remote_guide_close">חזרה להגדרות Live TV</string>
     <string name="remote_guide_context">בזמן שימוש</string>
     <string name="remote_screen_live_tv">צפייה ב־Live TV</string>
-    <string name="remote_screen_tv_guide">\"מדריך הטלוויזיה\"</string>
+    <string name="remote_screen_tv_guide">"מדריך הטלוויזיה"</string>
     <string name="remote_screen_sports">ספורט</string>
     <string name="remote_screen_multiview">Multi-view</string>
     <string name="remote_screen_movie">צפייה בסרט</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">חץ למטה</string>
     <string name="remote_button_left">חץ שמאלה</string>
     <string name="remote_button_right">חץ ימינה</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">חזרה</string>
     <string name="remote_button_menu">תפריט</string>
     <string name="remote_button_info">מידע</string>
-    <string name="remote_button_guide">\"מדריך\"</string>
+    <string name="remote_button_guide">"מדריך"</string>
     <string name="remote_button_play_pause">ניגון / השהיה</string>
     <string name="remote_button_play">הפעלה</string>
     <string name="remote_button_pause">השהיה</string>

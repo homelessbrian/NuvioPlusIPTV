@@ -208,4 +208,7 @@
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Δεν ήταν δυνατό το άνοιγμα του φακέλου λήψεων.</string>
+    <string name="iptv_od_err_link">Η πηγή επέστρεψε HTTP %1$d. Επιλέξτε ξανά την πηγή για νέο σύνδεσμο.</string>
+    <string name="iptv_od_err_transfer">Η σύνδεση διακόπηκε. Δοκιμάστε ξανά τη λήψη ή επιλέξτε άλλη πηγή.</string>
+    <string name="iptv_od_err_write">Δεν ήταν δυνατή η αποθήκευση της λήψης. Ελέγξτε τον ελεύθερο χώρο και επανασυνδέστε τη μονάδα ή τον φάκελο δικτύου.</string>
 </resources>

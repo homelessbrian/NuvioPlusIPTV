@@ -123,7 +123,7 @@ fun seekThumbTime(ms: Long): String {
 }
 
 /** The seek bar's thumbnail messages in the app's language (anything not listed shows as is). */
-private fun seekThumbMessageText(context: android.content.Context, message: String): String {
+internal fun seekThumbMessageText(context: android.content.Context, message: String): String {
     val res = when (message) {
         SeekThumbs.MSG_MAKING -> R.string.iptv_thumbs_msg_making
         SeekThumbs.MSG_LOW_MEMORY -> R.string.iptv_thumbs_msg_low_memory

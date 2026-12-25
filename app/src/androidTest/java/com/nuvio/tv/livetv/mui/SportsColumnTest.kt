@@ -41,6 +41,7 @@ import com.nuvio.tv.livetv.sports.GameState
 import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 
@@ -154,6 +155,41 @@ class SportsColumnTest {
         compose.onNodeWithTag("game-1").assertIsFocused()
     }
 
+    @Test fun downFromTodayStartsAtFirstGameAndRestoresTheChosenCard() {
+        val games = List(12) {
+            SportsEvent("$it", "nhl", 0L, true, GameState.LIVE, "Game $it", null, null, null, null)
+        }
+        lateinit var state: LazyListState
+        lateinit var rowBack: () -> Boolean
+        compose.setContent {
+            rowBack = rememberMuiRowBack()
+            state = rememberLazyListState()
+            Column {
+                Box(Modifier.offset(x = 275.dp).size(96.dp, 36.dp).testTag("today").focusable())
+                LazyColumn {
+                    item {
+                        SportsEventRow(games, state, "h:Live", startOnLeading = true) { event, requester, _ ->
+                            Box(Modifier.size(200.dp, 110.dp).testTag(event.id).focusRequester(requester).focusable())
+                        }
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("today").performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.onNodeWithTag("today").performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithTag("0").assertIsFocused()
+        compose.runOnIdle {
+            assertEquals(0, state.firstVisibleItemIndex)
+            assertEquals(0, state.firstVisibleItemScrollOffset)
+        }
+        compose.onNodeWithTag("0").performKeyInput { pressKey(Key.DirectionRight) }
+        // Back must fall through to the sidebar without first rewinding the row.
+        compose.runOnIdle { assertFalse(rowBack()) }
+        compose.onNodeWithTag("1").assertIsFocused().performKeyInput { pressKey(Key.DirectionUp) }
+        compose.onNodeWithTag("today").assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithTag("1").assertIsFocused()
+    }
+
     @Test fun downFromFullScreenStartsOnFirstGameAndRemembersHorizontalMoves() {
         val games = mutableStateOf(List(20) {
             SportsEvent("$it", "nhl", 0L, true, GameState.LIVE, "Game $it", null, null, null, null)
@@ -163,7 +199,7 @@ class SportsColumnTest {
             state = rememberLazyListState()
             Column {
                 Box(Modifier.offset(x = 324.dp).size(110.dp, 36.dp).testTag("full").focusable())
-                LiveTodayRow(games.value, state) { event, requester, _ ->
+                SportsEventRow(games.value, state, "hero", startOnLeading = true, modifier = Modifier.muiBackRow()) { event, requester, _ ->
                     Box(Modifier.size(200.dp, 110.dp).testTag(event.id).focusRequester(requester).focusable())
                 }
             }

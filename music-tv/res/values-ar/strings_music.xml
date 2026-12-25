@@ -125,7 +125,7 @@
     <string name="music_p2_on_your_computer_open">على جهاز الكمبيوتر الخاص بك، افتح:</string>
     <string name="music_p2_open">فتح</string>
     <string name="music_p2_open_album">افتح الألبوم</string>
-    <string name="music_p2_open_artist">فنان مفتوح</string>
+    <string name="music_p2_open_artist">افتح صفحة الفنان</string>
     <string name="music_p2_open_first">افتح أولاً</string>
     <string name="music_p2_open_the_address_in_a">افتح العنوان في متصفح على نفس شبكة Wi-Fi أو شبكة Ethernet.</string>
     <string name="music_p2_pause">إيقاف مؤقت</string>
@@ -490,4 +490,6 @@
         <item quantity="one">"%1$d مقطع"</item>
         <item quantity="other">"%1$d مقاطع"</item>
     </plurals>
+    <string name="music_downloads_channel_name">تنزيلات Music</string>
+    <string name="music_party_channel_name">حفلة Music</string>
 </resources>

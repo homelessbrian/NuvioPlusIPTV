@@ -6,6 +6,15 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
+import kotlin.math.abs
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.foundation.layout.FlowRow
 import com.nuvio.tv.livetv.mui.Mui
 
 import androidx.compose.animation.core.LinearEasing
@@ -107,6 +116,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -115,6 +125,7 @@ import androidx.tv.material3.Text
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.Song
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
@@ -201,7 +212,6 @@ internal fun MusicNowPlayingScreen(
 
     LaunchedEffect(song?.videoId) {
         panels.lyricsExpanded = false
-        nowTab = NowPlayingTab.LYRICS
         lyricsViewModel.load(song)
         MusicPlayer.prepareVideoForCurrentTrack()
     }
@@ -215,32 +225,33 @@ internal fun MusicNowPlayingScreen(
 
     LaunchedEffect(windowInfo) {
         // A dialog's window receives focus after its content composes. Wait for that focus,
-        // then hand the remote to the play button.
-        snapshotFlow { windowInfo.isWindowFocused }.collect { isWindowFocused ->
-            if (isWindowFocused) {
-                runCatching { playFocus.requestFocus() }
-            }
-        }
+        // then hand the remote to the play button. Only once: a menu closing over this page
+        // focuses the window again, and the highlight should stay on the button that opened it.
+        snapshotFlow { windowInfo.isWindowFocused }.first { it }
+        runCatching { playFocus.requestFocus() }
     }
 
-    Box(modifier.fillMaxSize().background(MusicPalette.background)) {
-        MusicAuroraBackground(
-            seed = song?.thumbnailUrl ?: song?.title,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            MusicPalette.background.copy(alpha = 0.33f),
-                            MusicPalette.background.copy(alpha = 0.8f),
-                            MusicPalette.background
+    Box(modifier.fillMaxSize().muiScreenBackground()) {
+        // With a background colour the page is already tinted; the soft wash is for the flat look.
+        if (!com.nuvio.tv.livetv.mui.Mui.backdropOn) {
+            MusicAuroraBackground(
+                seed = song?.thumbnailUrl ?: song?.title,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                MusicPalette.background.copy(alpha = 0.33f),
+                                MusicPalette.background.copy(alpha = 0.8f),
+                                MusicPalette.background
+                            )
                         )
                     )
-                )
-        )
+            )
+        }
 
         Column(Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 14.dp)) {
             Row(
@@ -320,19 +331,23 @@ internal fun MusicNowPlayingScreen(
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
             } else {
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val artWidth = nowPlayingArtWidth(maxWidth)
+                // With a big Interface size a two-line title must leave room for the lyrics and Up next.
+                val titleSize = if (maxHeight < 440.dp) 30 else 42
                 Row(
-                    Modifier.weight(1f).fillMaxWidth(),
+                    Modifier.fillMaxSize(),
                     // Artwork and details sit together as one group, centred on the screen.
-                    horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(NOW_PLAYING_GAP, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     androidx.compose.foundation.layout.BoxWithConstraints(
-                        Modifier.width(320.dp).fillMaxHeight(),
+                        Modifier.width(artWidth).fillMaxHeight(),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        // With a big Interface size the artwork shrinks to fit the height instead of
+                        // With a big Interface size the artwork shrinks to fit its space instead of
                         // being cut off; at normal sizes it stays 300.
-                        val art = (if (constraints.hasBoundedHeight) minOf(300.dp, maxHeight - 12.dp) else 300.dp).coerceAtLeast(140.dp)
+                        val art = minOf(artWidth - 20.dp, if (constraints.hasBoundedHeight) maxHeight - 12.dp else 300.dp).coerceAtLeast(140.dp)
                         val f = art / 300.dp
                         Box(
                             Modifier.size(art),
@@ -356,7 +371,7 @@ internal fun MusicNowPlayingScreen(
                     }
 
                     Column(
-                        Modifier.widthIn(max = 560.dp).weight(1f, fill = false).fillMaxHeight(),
+                        Modifier.widthIn(max = NOW_PLAYING_DETAILS_WIDTH).weight(1f, fill = false).fillMaxHeight(),
                         verticalArrangement = Arrangement.Center
                     ) {
                         val source = song?.let {
@@ -381,8 +396,8 @@ internal fun MusicNowPlayingScreen(
                             text = song?.title ?: stringResource(R.string.music_p2_nothing_playing),
                             color = MusicPalette.text,
                             fontFamily = MusicDisplay,
-                            fontSize = 42.sp,
-                            lineHeight = 44.sp,
+                            fontSize = titleSize.sp,
+                            lineHeight = (titleSize + 2).sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -497,11 +512,14 @@ internal fun MusicNowPlayingScreen(
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        // Wraps to a second row when the buttons don't fit, instead of squeezing the last ones away.
+                        val places = remember { mutableMapOf<FocusRequester, Rect>() }
+                        val timeBar = remember { FocusRequester() }
+                        FlowRow(
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             modifier = if (canOpenArtist) {
-                                Modifier.onPreviewKeyEvent { event ->
+                                Modifier.onKeyEvent { event ->
                                     if (event.type == KeyEventType.KeyDown &&
                                         event.key == Key.DirectionUp
                                     ) {
@@ -516,6 +534,8 @@ internal fun MusicNowPlayingScreen(
                             }
                         ) {
                             MusicActionChip(
+                                places = places,
+                                timeBar = timeBar,
                                 icon = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                 label = if (isLiked) stringResource(R.string.music_p2_liked) else stringResource(R.string.music_p2_like),
                                 modifier = Modifier.focusRequester(likeFocus),
@@ -535,24 +555,32 @@ internal fun MusicNowPlayingScreen(
                                 }
                             )
                             MusicActionChip(
+                                places = places,
+                                timeBar = timeBar,
                                 icon = Icons.Default.PlaylistAdd,
                                 label = stringResource(R.string.music_screen_playlist),
                                 onClick = { if (song != null) panels.showPlaylistPicker = true }
                             )
                             if (song?.localUri == null) {
                                 MusicActionChip(
+                                    places = places,
+                                    timeBar = timeBar,
                                     icon = Icons.Default.Radio,
                                     label = stringResource(R.string.music_p2_radio),
                                     onClick = { song?.let { MusicPlayer.startRadio(it) } }
                                 )
                             }
                             MusicActionChip(
+                                places = places,
+                                timeBar = timeBar,
                                 icon = Icons.Default.Shuffle,
                                 label = if (state.shuffle) stringResource(R.string.music_p2_shuffle_on) else stringResource(R.string.music_p2_shuffle),
                                 active = state.shuffle,
                                 onClick = { MusicPlayer.setShuffle(!state.shuffle) }
                             )
                             MusicActionChip(
+                                places = places,
+                                timeBar = timeBar,
                                 icon = if (state.repeatMode == RepeatMode.ONE) {
                                     Icons.Default.RepeatOne
                                 } else {
@@ -568,6 +596,8 @@ internal fun MusicNowPlayingScreen(
                             )
                             if (state.videoAvailable && state.videoSong != null && song?.localUri == null) {
                                 MusicActionChip(
+                                    places = places,
+                                    timeBar = timeBar,
                                     icon = Icons.Default.Videocam,
                                     label = stringResource(R.string.music_p2_music_video),
                                     active = false,
@@ -588,7 +618,7 @@ internal fun MusicNowPlayingScreen(
                             onSeekFraction = { fraction ->
                                 MusicPlayer.seekTo((fraction * duration).toLong())
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().focusRequester(timeBar)
                         )
                         Spacer(Modifier.height(4.dp))
                         Row(
@@ -696,6 +726,7 @@ internal fun MusicNowPlayingScreen(
                         }
                     }
                 }
+                }
             }
         }
 
@@ -717,6 +748,42 @@ internal fun MusicNowPlayingScreen(
         }
     }
 }
+
+/**
+ * Where [key] leads from button [from], which can be on one of several rows, or null to leave it to the
+ * normal highlight search. That search goes past a second row with nothing right below or above the button,
+ * and from the first button it goes past the time bar to Pause. With no row below, Down is [NOW_TIME_BAR].
+ */
+internal fun nextNowButton(places: List<Rect>, from: Int, key: Key, rtl: Boolean): Int? {
+    val here = places.getOrNull(from) ?: return null
+    fun sameRow(a: Rect, b: Rect) = abs(a.top - b.top) < a.height / 2
+    val others = places.indices.filter { it != from }
+    val below = others.filter { !sameRow(places[it], here) && places[it].top > here.top }
+    val above = others.filter { !sameRow(places[it], here) && places[it].top < here.top }
+    val nextRow = below.minByOrNull { places[it].top }?.let { first -> below.filter { sameRow(places[it], places[first]) } }
+    val lastRow = above.maxByOrNull { places[it].top }?.let { last -> above.filter { sameRow(places[it], places[last]) } }
+    val row = others.filter { sameRow(places[it], here) }
+    fun List<Int>.nearest() = minByOrNull { abs(places[it].center.x - here.center.x) }
+    return when (key) {
+        Key.DirectionDown -> if (nextRow == null) NOW_TIME_BAR else nextRow.nearest()
+        Key.DirectionUp -> lastRow?.nearest()
+        // At the right end of a row: on to the next row, or back to the one before in a right-to-left language.
+        Key.DirectionRight -> if (row.any { places[it].left > here.left }) null
+        else (if (rtl) lastRow else nextRow)?.minByOrNull { places[it].left }
+        Key.DirectionLeft -> if (row.any { places[it].left < here.left }) null
+        else (if (rtl) nextRow else lastRow)?.maxByOrNull { places[it].left }
+        else -> null
+    }
+}
+
+internal const val NOW_TIME_BAR = -1
+
+private val NOW_PLAYING_GAP = 48.dp
+private val NOW_PLAYING_DETAILS_WIDTH = 560.dp
+
+/** The artwork column in Now playing: 320 wide, less where the details beside it need the room. */
+internal fun nowPlayingArtWidth(available: Dp): Dp =
+    (available - NOW_PLAYING_GAP - NOW_PLAYING_DETAILS_WIDTH).coerceIn(200.dp, 320.dp)
 
 @Composable
 private fun NowHeaderButton(
@@ -861,7 +928,8 @@ private fun QueuePanel(
     ) {
         itemsIndexed(
             items = state.upNext,
-            key = { index, item -> "${item.videoId}#$index" }
+            // The place in the whole queue, so a row keeps the highlight when the next song starts.
+            key = { index, item -> "${item.videoId}#${state.index + 1 + index}" }
         ) { index, item ->
             UpNextRow(
                 song = item,
@@ -871,7 +939,11 @@ private fun QueuePanel(
                 } else {
                     null
                 },
-                onClick = { MusicPlayer.jumpTo(state.index + 1 + index) }
+                onClick = {
+                    // The picked row leaves this list.
+                    runCatching { playFocus.requestFocus() }
+                    MusicPlayer.jumpTo(state.index + 1 + index)
+                }
             )
         }
     }
@@ -1021,12 +1093,12 @@ private fun LyricsPanel(
                     modifier = Modifier.size(26.dp)
                 )
             }
-            is MusicLyricsViewModel.State.Unavailable -> Box(
+            MusicLyricsViewModel.State.Unavailable -> Box(
                 Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.TopStart
             ) {
                 Text(
-                    text = state.message,
+                    text = stringResource(R.string.music_lyrics_none),
                     color = MusicPalette.textMuted,
                     fontSize = 13.sp
                 )
@@ -1175,6 +1247,8 @@ private fun LyricsPanel(
 
 @Composable
 private fun MusicActionChip(
+    places: MutableMap<FocusRequester, Rect>,
+    timeBar: FocusRequester,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     modifier: Modifier = Modifier,
@@ -1182,8 +1256,21 @@ private fun MusicActionChip(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
+    val requester = remember { FocusRequester() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    DisposableEffect(places) { onDispose { places.remove(requester) } }
     Row(
         modifier
+            .focusRequester(requester)
+            .onPlaced { places[requester] = it.boundsInParent() }
+            .onKeyEvent { event ->
+                val next = if (event.type == KeyEventType.KeyDown) {
+                    val all = places.toList()
+                    nextNowButton(all.map { it.second }, all.indexOfFirst { it.first === requester }, event.key, rtl)
+                        ?.let { if (it == NOW_TIME_BAR) timeBar else all[it].first }
+                } else null
+                next != null && runCatching { next.requestFocus() }.isSuccess
+            }
             .clip(RoundedCornerShape(50))
             .background(
                 when {

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Phát lại"</string>
+    <string name="music_settings_group_sound">"Âm thanh"</string>
+    <string name="music_settings_group_timer">"Hẹn giờ"</string>
+    <string name="music_settings_gapless">"Không khoảng trống"</string>
+    <string name="music_settings_fade">"Mờ dần %1$ds"</string>
+    <string name="music_quality_low">"Thấp"</string>
+    <string name="music_quality_medium">"Vừa"</string>
+    <string name="music_quality_high">"Cao"</string>
+    <string name="music_quality_low_detail">"~96 kbps · tiết kiệm dữ liệu"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Tốt nhất có sẵn"</string>
+    <string name="music_equalizer_flat">"Phẳng"</string>
+    <string name="music_equalizer_bass">"Âm trầm"</string>
+    <string name="music_equalizer_vocal">"Giọng hát"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Thư mục"</string>
+    <string name="music_webdav_root">"Thư viện nhạc"</string>
+    <string name="music_webdav_folder_failed">"Không thể đọc thư mục đó."</string>
+    <string name="music_notification_ready">"Sẵn sàng phát"</string>
+    <string name="music_mix_daily">"Bản phối hằng ngày %1$d"</string>
+    <string name="music_mix_because">"Vì bạn đã nghe %1$s"</string>
+    <string name="music_lyrics_none">"Không tìm thấy lời cho bài này."</string>
+    <string name="music_track_age_restricted">"Bài này bị giới hạn tuổi và không thể phát tại đây."</string>
+    <string name="music_track_not_in_country">"Bài này không khả dụng ở quốc gia của bạn."</string>
+    <string name="music_track_private">"Bài này ở chế độ riêng tư."</string>
+    <string name="music_track_copyright">"Bài này đã bị xóa vì khiếu nại bản quyền."</string>
+    <string name="music_track_removed">"Bài này đã bị xóa hoặc không khả dụng."</string>
+    <string name="music_track_sign_in">"Đăng nhập để phát bài này."</string>
+    <string name="music_track_cannot_play">"Không thể phát bài này."</string>
+    <string name="music_track_no_stream">"Dịch vụ nhạc không trả về luồng âm thanh cho bài này."</string>
+    <string name="music_download_cannot">"Không thể tải bài hát này."</string>
+    <string name="music_download_live">"Không thể tải luồng trực tiếp."</string>
+    <string name="music_download_failed">"Không thể tải bài này."</string>
+    <string name="music_output_lossless_via">"Đầu ra hỗ trợ lossless: %1$s"</string>
+    <string name="music_output_lossless">"Đầu ra hỗ trợ lossless"</string>
+    <string name="music_output_lossy">"Đầu ra hiện tại không thể mang âm thanh lossless"</string>
+    <string name="music_output_usb">"Âm thanh USB"</string>
+    <string name="music_output_wired">"đầu ra có dây"</string>
+    <string name="music_output_dock">"đế cắm"</string>
+    <string name="music_playlist_numbered">"Danh sách phát của tôi %1$d"</string>
+    <string name="music_playlist_imported">"Danh sách phát đã nhập"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d thư mục"</item>
+        <item quantity="other">"%1$d thư mục"</item>
+    </plurals>
+</resources>

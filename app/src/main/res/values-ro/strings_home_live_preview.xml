@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">TV live pe Acasă Modern</string>
+    <string name="home_live_keep">Păstrează TV live în redare pe Acasă</string>
+    <string name="home_live_keep_hint">Păstrează previzualizarea din Ghid în dreapta în timp ce răsfoiești filme și seriale.</string>
+    <string name="home_live_rows">Canale de previzualizare pe Acasă</string>
+    <string name="home_live_rows_hint">Apasă OK pe un canal pentru a-l previzualiza. Apasă din nou OK pentru ecran complet. Înapoi revine la Ghid.</string>
+    <string name="home_live_mute">Oprește sunetul previzualizării de pe Acasă</string>
+    <string name="home_live_mute_hint">Restabilește sunetul când revii la TV live.</string>
+    <string name="home_live_timeout">Oprirea previzualizării de pe Acasă</string>
+    <string name="home_live_timeout_hint">Oprește fluxul live după acest timp petrecut pe Acasă.</string>
+    <string name="home_live_never">Niciodată</string>
+    <string name="home_live_error">Canal indisponibil. Selectează din nou canalul pentru a reîncerca.</string>
+</resources>

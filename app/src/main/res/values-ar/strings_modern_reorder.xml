@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">أعلى / أسفل: نقلها معًا</string>
+    <string name="mui_reorder_pick_up_several">OK: التقاطها لنقلها</string>
+    <string name="mui_reorder_several_hint">انقل واحدًا أو عدة عناصر معًا</string>
+</resources>

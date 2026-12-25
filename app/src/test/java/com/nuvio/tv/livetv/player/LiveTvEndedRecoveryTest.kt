@@ -57,8 +57,10 @@ class LiveTvEndedRecoveryTest {
         val preferences = mockk<SharedPreferences>(relaxed = true)
         val context = mockk<Context> {
             every { cacheDir } returns temporary.root
+            every { getString(com.nuvio.tv.R.string.iptv_player_stream_ended) } returns "Stream ended"
             every { getSharedPreferences("livetv_start_guard", Context.MODE_PRIVATE) } returns preferences
             every { getSharedPreferences("livetv_audio_sync", Context.MODE_PRIVATE) } returns preferences
+            every { getString(com.nuvio.tv.R.string.iptv_player_stream_ended) } returns "Stream ended"
         }
         every { context.applicationContext } returns context
         controller = LiveTvPlaybackController(context, mockk(relaxed = true))

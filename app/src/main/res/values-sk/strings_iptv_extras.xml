@@ -27,7 +27,7 @@
     <string name="iptv_backup_restore_confirm_button">Obnoviť</string>
     <string name="iptv_backup_not_a_backup">Toto nie je súbor zálohy Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Súbor zálohy obsahuje prihlasovacie údaje k vašim playlistom. Uchovajte ho v súkromí.</string>
-    <string name="iptv_backup_phone_steps">1. Pripojte telefón k rovnakej sieti Wi-Fi ako tento televízor.\\n2. Naskenujte kód fotoaparátom telefónu.\\n3. Uložte zálohu alebo vyberte súbor zálohy na odoslanie sem.</string>
+    <string name="iptv_backup_phone_steps">1. Pripojte telefón k rovnakej sieti Wi-Fi ako tento televízor.\n2. Naskenujte kód fotoaparátom telefónu.\n3. Uložte zálohu alebo vyberte súbor zálohy na odoslanie sem.</string>
     <string name="iptv_backup_phone_check_tv">Odoslané. Na dokončenie vyberte v televízore možnosť Obnoviť.</string>
     <string name="iptv_backup_phone_title">Záloha Nuvio + IPTV</string>
     <string name="iptv_backup_phone_save_heading">Uložiť zálohu</string>
@@ -936,7 +936,7 @@
     <string name="iptv_sports_network_hint_video">OK: prehrať tu, znova OK: celá obrazovka  ·  Podržte OK: iné kópie, vybrať kanál</string>
     <string name="iptv_sports_network_hint_watch">OK: sledovať  ·  Podržte OK: iné kópie, vybrať kanál</string>
     <string name="iptv_sports_network_plus_more">ešte +%1$d</string>
-    <string name="iptv_sports_network_other_copies_of">\"Ďalšie kópie %1$s\"</string>
+    <string name="iptv_sports_network_other_copies_of">"Ďalšie kópie %1$s"</string>
     <string name="iptv_sports_network_ok_uses_copy">OK použije túto kópiu.</string>
     <string name="iptv_sports_network_other_copies">Iné kópie…</string>
     <string name="iptv_sports_network_pick_different_channel">Vybrať iný kanál…</string>
@@ -1557,4 +1557,11 @@
     <string name="iptv_sports_hint_autoplay">Živé zápasy: OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase</string>
     <string name="iptv_sports_hint_autoplay_rows">Živé zápasy: OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase  ·  ◀ ▶ po riadku</string>
     <string name="iptv_sports_hub_live_autoplay">OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase</string>
+    <string name="iptv_sports_plain_rows">Jednoduché riadky zápasov</string>
+    <string name="iptv_sports_plain_rows_hint">Iba názvy a skóre bez obrázkov</string>
+    <string name="iptv_sports_jump_cards">Preskakovať medzi kartami</string>
+    <string name="iptv_sports_jump_cards_hint">Výber sa mení bez posúvania</string>
+    <string name="iptv_sports_source_filter_all">Všetky</string>
+    <string name="iptv_sports_source_filter_addons">Doplnky</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

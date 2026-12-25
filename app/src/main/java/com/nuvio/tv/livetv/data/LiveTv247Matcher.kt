@@ -46,7 +46,9 @@ class LiveTv247Matcher @Inject constructor(
         /** A person match only: what they're known for, for the overview wording. */
         val knownFor: List<String> = emptyList(),
         /** A person match only: true when they're a director ("Films directed by …"). */
-        val directing: Boolean = false
+        val directing: Boolean = false,
+        /** A show's or film's TMDB id, for your poster provider's picture; 0 for the rest. */
+        val tmdbId: Int = 0
     )
 
     private val memory = ConcurrentHashMap<String, Match>()
@@ -61,8 +63,8 @@ class LiveTv247Matcher @Inject constructor(
     suspend fun match(channel: LiveChannel, names: List<String>): Match? {
         if (names.isEmpty() || com.nuvio.tv.BuildConfig.TMDB_API_KEY.isBlank()) return null
         val lean = leanOf(channel)
-        // "247tmdb3": matches from before collections won over a single film are looked up again.
-        val key = "247tmdb3|" + lean.code + "|" + norm(names.first())
+        // "247tmdb4": matches saved without the title's TMDB id are looked up again.
+        val key = "247tmdb4|" + lean.code + "|" + norm(names.first())
         memory[key]?.let { return it }
         if (key in misses) return null
         withContext(Dispatchers.IO) { store.get(key) }?.let { saved ->
@@ -71,6 +73,7 @@ class LiveTv247Matcher @Inject constructor(
             return m
         }
         var reached = false
+        var complete = true
         val tries = buildList {
             addAll(names)
             names.first().split(' ').filter { it.isNotBlank() }.let { w ->
@@ -82,12 +85,15 @@ class LiveTv247Matcher @Inject constructor(
             .filter { norm(it).length >= 2 && !LiveTvPosterResolver.isGenericName(it) }
         var found: Match? = null
         for (name in tries) {
-            val (m, ok) = search(name, lean)
+            val (m, ok, both) = search(name, lean)
             reached = reached || ok
+            complete = complete && both
             if (m != null) { found = m; break }
         }
         val result = found
         when {
+            // A request failed: this may be the wrong answer, so ask again next time.
+            !complete -> Unit
             result != null -> {
                 memory[key] = result
                 withContext(Dispatchers.IO) { store.put(key, encode(result)) }
@@ -107,8 +113,8 @@ class LiveTv247Matcher @Inject constructor(
         return result
     }
 
-    /** The match for one name, and whether TMDB answered at all. */
-    private suspend fun search(name: String, lean: Lean): Pair<Match?, Boolean> = coroutineScope {
+    /** The match for one name, whether TMDB answered at all, and whether both requests did. */
+    private suspend fun search(name: String, lean: Lean): Triple<Match?, Boolean, Boolean> = coroutineScope {
         val movies = lean.movies
         val apiKey = com.nuvio.tv.BuildConfig.TMDB_API_KEY
         val q = java.net.URLEncoder.encode(name, "UTF-8")
@@ -116,7 +122,8 @@ class LiveTv247Matcher @Inject constructor(
         val coll = async { get("https://api.themoviedb.org/3/search/collection?api_key=$apiKey&query=$q") }
         val multiJson = multi.await()
         val collJson = coll.await()
-        if (multiJson == null && collJson == null) return@coroutineScope null to false
+        if (multiJson == null && collJson == null) return@coroutineScope Triple(null, false, false)
+        val both = multiJson != null && collJson != null
         val wanted = norm(name)
         data class Scored(val m: Match, val score: Double, val exact: Boolean = false, val movieId: Int = 0)
         val all = ArrayList<Scored>()
@@ -163,7 +170,8 @@ class LiveTv247Matcher @Inject constructor(
                                 backdrop = r.optString("backdrop_path").takeIf { it.startsWith("/") }?.let { BACKDROP + it },
                                 overview = r.optString("overview").takeIf { it.isNotBlank() },
                                 year = (if (type == "tv") r.optString("first_air_date") else r.optString("release_date")).take(4).takeIf { it.length == 4 },
-                                rating = r.optDouble("vote_average", 0.0).toFloat().takeIf { it > 0f }
+                                rating = r.optDouble("vote_average", 0.0).toFloat().takeIf { it > 0f },
+                                tmdbId = r.optInt("id", 0)
                             ),
                             base + prior + popularity + votes,
                             movieId = if (type == "movie") r.optInt("id", 0) else 0
@@ -245,9 +253,9 @@ class LiveTv247Matcher @Inject constructor(
         // whole series, so use the collection that film belongs to, if it's in one ("BATMAN" ->
         // The Batman -> The Batman Collection). A film on its own keeps its poster. Not for shows.
         if (pick != null && pick.m.kind == "movie" && pick.movieId > 0) {
-            collectionOf(pick.movieId, apiKey)?.let { return@coroutineScope it to true }
+            collectionOf(pick.movieId, apiKey)?.let { return@coroutineScope Triple(it, true, both) }
         }
-        pick?.m to true
+        Triple(pick?.m, true, both)
     }
 
     /** The collection film [movieId] belongs to, as a match (poster, backdrop, overview). */
@@ -290,6 +298,7 @@ class LiveTv247Matcher @Inject constructor(
         .put("b", m.backdrop ?: "").put("o", m.overview ?: "").put("y", m.year ?: "")
         .put("r", m.rating?.toDouble() ?: 0.0)
         .put("kf", org.json.JSONArray(m.knownFor)).put("d", m.directing)
+        .put("i", m.tmdbId)
         .toString()
 
     private fun decode(s: String): Match? = runCatching {
@@ -305,7 +314,8 @@ class LiveTv247Matcher @Inject constructor(
             knownFor = o.optJSONArray("kf")?.let { a ->
                 (0 until a.length()).mapNotNull { a.optString(it).takeIf { v -> v.isNotBlank() } }
             }.orEmpty(),
-            directing = o.optBoolean("d", false)
+            directing = o.optBoolean("d", false),
+            tmdbId = o.optInt("i", 0)
         )
     }.getOrNull()
 

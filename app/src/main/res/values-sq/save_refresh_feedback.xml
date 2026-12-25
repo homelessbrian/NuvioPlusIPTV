@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profili u ruajt në pajisje. Sinkronizimi me renë kompjuterike dështoi. Kontrolloni lidhjen dhe ruajeni përsëri.</string>
+    <string name="profile_update_failed">Profili nuk u ruajt. Provoni përsëri.</string>
+    <string name="iptv_rec_schedule_save_failed">Orari i regjistrimeve nuk u ruajt. Kontrolloni hapësirën e lirë dhe provoni përsëri.</string>
+    <string name="iptv_rec_schedule_saving">Po ruhet orari i regjistrimeve…</string>
+    <string name="trakt_library_refresh_failed">Biblioteka Trakt nuk u përditësua. Provoni përsëri.</string>
+</resources>

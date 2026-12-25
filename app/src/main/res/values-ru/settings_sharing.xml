@@ -66,7 +66,7 @@
     <string name="sharing_cat_channels">Live TV и каналы</string>
     <string name="sharing_cat_guide">Телегид и архив передач</string>
     <string name="sharing_cat_sports">Спорт</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_on_demand">"On Demand"</string>
     <string name="sharing_cat_home">Главный экран, меню и календарь</string>
     <string name="sharing_cat_playback">Воспроизведение</string>
     <string name="sharing_cat_appearance">Внешний вид и доступность</string>
@@ -89,7 +89,7 @@
     <string name="sharing_sec_home_discovery">Главный экран и подборки</string>
     <string name="sharing_sec_home_menu_calendar">Главный экран, меню и календарь</string>
     <string name="sharing_sec_image_memory_rendering">Память изображений и отрисовка</string>
-    <string name="sharing_sec_live_tv">\"Live TV\"</string>
+    <string name="sharing_sec_live_tv">"Live TV"</string>
     <string name="sharing_sec_live_tv_playback">Воспроизведение Live TV</string>
     <string name="sharing_sec_memory">Память</string>
     <string name="sharing_sec_multiview">Мультипросмотр</string>
@@ -353,7 +353,7 @@
     <string name="sharing_f_live_home_row_limit">Длина ряда Live TV</string>
     <string name="sharing_f_live_home_row_opens_guide">Ряд Live TV открывает телегид</string>
     <string name="sharing_f_live_home_row_playlist_names">Названия плейлистов в ряде Live TV</string>
-    <string name="sharing_f_live_home_row_show_next">\"Показывать, что дальше\"</string>
+    <string name="sharing_f_live_home_row_show_next">"Показывать, что дальше"</string>
     <string name="sharing_f_live_home_row_sort">Порядок ряда Live TV</string>
     <string name="sharing_f_live_home_row_source">Источник ряда Live TV</string>
     <string name="sharing_f_live_home_row_title">@string/iptv_settings_home_row_title</string>
@@ -445,7 +445,7 @@
     <string name="sharing_f_profile_player_settings_audio_amplification_db">Усиление громкости (дБ)</string>
     <string name="sharing_f_profile_player_settings_audio_output_channels">Каналы аудиовыхода</string>
     <string name="sharing_f_profile_player_settings_back_buffer_duration_ms">Буфер перемотки назад (мс)</string>
-    <string name="sharing_f_profile_player_settings_buffer_budget_managed">\"Пусть приложение выберет буфер\"</string>
+    <string name="sharing_f_profile_player_settings_buffer_budget_managed">"Пусть приложение выберет буфер"</string>
     <string name="sharing_f_profile_player_settings_buffer_engine_enabled">Движок буфера</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_ms">Буфер перед воспроизведением (мс)</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_after_rebuffer_ms">Буфер после зависания (мс)</string>
@@ -480,7 +480,7 @@
     <string name="sharing_f_profile_player_settings_stream_low_quality_groups">Группы потоков низкого качества</string>
     <string name="sharing_f_profile_player_settings_stream_quality_rules">Правила качества потоков</string>
     <string name="sharing_f_profile_player_settings_stream_reuse_last_link_cache_hours">Повторно использовать последнюю ссылку (часов)</string>
-    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">\"Убрать данные HDR10+\"</string>
+    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"Убрать данные HDR10+"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Целевой размер буфера в памяти</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">Заполнение туннельной поверхности</string>
     <string name="sharing_f_profile_player_settings_tunneling_enabled">Туннелирование</string>
@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Вкладка поиска из программы передач</string>
     <string name="sharing_f_live_search_start_ondemand">Вкладка поиска из «По запросу»</string>
     <string name="sharing_f_live_search_everything_catalog">«Всё» включает фильмы и сериалы</string>
+    <string name="sharing_f_live_sports_plaingamerows">Простые ряды матчей</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Переход между карточками</string>
 </resources>

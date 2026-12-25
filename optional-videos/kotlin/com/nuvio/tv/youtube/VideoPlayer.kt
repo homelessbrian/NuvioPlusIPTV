@@ -26,8 +26,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -51,7 +53,7 @@ import com.nuvio.tv.ui.screens.player.PlaybackTimelineState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlin.math.pow
+import kotlinx.coroutines.launch
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun createVideoPlayerView(context: Context): PlayerView {
@@ -115,6 +117,8 @@ internal fun VideoPlayer(
     var time by remember { mutableStateOf(BarTimeline(0L, 0L, 0L)) }
     var speed by remember { mutableFloatStateOf(1f) }
     var videoHeight by remember { mutableIntStateOf(0) }
+    /** An upright video: its quality limit counts the width. Known once its tracks are. */
+    var upright by remember { mutableStateOf(false) }
     var quality by remember { mutableIntStateOf(YouTubeSettings.preferredHeight(context)) }
     val rootFocus = remember { FocusRequester() }
     val canSeek = !video.isLive
@@ -151,6 +155,30 @@ internal fun VideoPlayer(
             else feed.playNext(video.videoId, ::switch, unavailable)
         }
     }
+    fun retryPlayback() {
+        if (refreshing) return
+        if (video.saved || video.isLive) {
+            failure = null
+            player.prepare()
+            player.play()
+            return
+        }
+        val position = player.currentPosition.coerceAtLeast(0L)
+        refreshing = true
+        scope.launch {
+            val fresh = feed.refreshForRetry(video)
+            if (!active) return@launch
+            refreshing = false
+            if (fresh == null) return@launch
+            val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
+                .createMediaSource(MediaItem.fromUri(fresh.url))
+            failure = null
+            player.setMediaSource(source, position)
+            player.prepare()
+            player.play()
+        }
+    }
+
     fun prepare() {
         val item = MediaItem.Builder().setUri(video.url)
         if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
@@ -160,6 +188,9 @@ internal fun VideoPlayer(
         player.playWhenReady = true
     }
     DisposableEffect(player) {
+        val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
+        val mimeOrder = YouTubeSettings.codecMimeOrder(context)
+        val report = VideoPlaybackReport(YouTubeSettings.codecPreference(context), mimeOrder.first(), display, video.clientName)
         val listener = object : Player.Listener {
             override fun onPlaybackParametersChanged(parameters: androidx.media3.common.PlaybackParameters) {
                 speed = parameters.speed
@@ -171,6 +202,15 @@ internal fun VideoPlayer(
                         (0 until group.length).firstOrNull(group::isTrackSelected)?.let { group.getTrackFormat(it).language }
                 }?.takeIf { YouTubeMpdServer.hasTranslatedTrack(video.videoId, it) }
                 tracksVersion++
+                val nowUpright = tracks.hasUprightVideo()
+                if (active && !tracks.isEmpty && nowUpright != upright) {
+                    upright = nowUpright
+                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                        .limitQuality(YouTubeSettings.effectivePreferredHeight(context), upright).build()
+                }
+            }
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) sponsor?.startOver()
             }
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                 videoHeight = videoSize.height
@@ -183,7 +223,7 @@ internal fun VideoPlayer(
             override fun onPlayerError(error: PlaybackException) {
                 fun showFailure() {
                     refreshing = false
-                    failure = error.errorCodeName
+                    failure = error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName
                 }
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
@@ -191,6 +231,7 @@ internal fun VideoPlayer(
                     refresh = { feed.refreshPlayback(video) },
                     current = { active && !navigation.waiting },
                     resume = { fresh, position ->
+                        report.clientName = fresh.clientName ?: "unknown"
                         val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                             .createMediaSource(MediaItem.fromUri(fresh.url))
                         player.setMediaSource(source, position)
@@ -211,17 +252,15 @@ internal fun VideoPlayer(
         }
         lifecycle.addObserver(observer)
         player.addListener(listener)
-        val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
-        val mimeOrder = YouTubeSettings.codecMimeOrder(context)
-        val report = VideoPlaybackReport(YouTubeSettings.codecPreference(context), mimeOrder.first(), display)
         player.addAnalyticsListener(report)
         player.setVideoFrameMetadataListener(report)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setPreferredVideoMimeTypes(*mimeOrder.toTypedArray())
-            .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
+            .limitQuality(maxHeight, upright)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context))
+            .setPreferredTextLanguages(*feed.subtitleLanguages.toTypedArray())
             .build()
-        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
+        val boost = applyNuTubeVolume(context, player, YouTubeSettings.volumeOffsetDb(context))
         if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(0.25f, 2f))
         if (!video.isLive) YouTubeStoryboards.ensure(video.videoId)
         details.load(video.videoId)
@@ -237,6 +276,7 @@ internal fun VideoPlayer(
             save()
             details.stopChat()
             SponsorBlockUi.clear()
+            boost?.release()
             player.release()
             YouTubeStoryboards.clear(video.videoId)
         }
@@ -371,7 +411,7 @@ internal fun VideoPlayer(
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (!fresh) return true
                 when {
-                    failure != null -> { failure = null; player.prepare(); player.play() }
+                    failure != null -> retryPlayback()
                     !bar && SponsorBlockUi.isShowing -> SponsorBlockUi.accept()
                     !bar -> showBar()
                     onSeek -> pending?.let {
@@ -520,6 +560,8 @@ internal fun VideoPlayer(
             ) {
                 if (sheet == PlayerSheet.NONE && !bar) SponsorSkipCard()
                 if (sheet == PlayerSheet.NONE && timeline.duration > 0L) YouTubeUpNext(video.videoId, feed, timeline, looping = looping)
+                // The bar runs left to right in every language: Right goes forward, and to the button on the right.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 if (bar) {
                     val about = info.info
                     NuTubePlayBar(
@@ -550,6 +592,7 @@ internal fun VideoPlayer(
                 } else if (jumpShown) {
                     NuTubeJumpTag(jumpTotal, time)
                 }
+                }
                 if (failure != null || navigation.waiting || refreshing) Text(
                     if (failure != null) "Playback stopped ($failure). Press OK to retry or Back to return." else "Loading…",
                     color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color.Black).padding(16.dp)
@@ -576,9 +619,8 @@ internal fun VideoPlayer(
                             YouTubeSettings.onUserSelectedQuality(context, h)
                             YouTubeSettings.setPreferredHeight(context, h)
                             quality = h
-                            val limit = YouTubeSettings.effectivePreferredHeight(context).takeIf { it > 0 } ?: Int.MAX_VALUE
                             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                                .setMaxVideoSize(Int.MAX_VALUE, limit).build()
+                                .limitQuality(YouTubeSettings.effectivePreferredHeight(context), upright).build()
                         }
                     }) { sheet = PlayerSheet.NONE }
                 }

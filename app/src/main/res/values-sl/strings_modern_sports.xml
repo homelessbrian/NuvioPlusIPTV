@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">Na %1$s</string>
     <string name="msp_league_table" formatted="true">Lestvica: %1$s</string>
     <string name="msp_your_teams_live_today">V živo in danes</string>
+    <string name="msp_upcoming">Kmalu</string>
 </resources>

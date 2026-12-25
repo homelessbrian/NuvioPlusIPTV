@@ -391,7 +391,7 @@ object SportsCatalog {
             guideWords = listOf("Cricket", "Test Match", "The Ashes", "IPL", "T20", "The Hundred", "ODI"),
             regions = setOf("UK", "IE", "AU", "OTHER"), guideOnly = true, fixtureSlug = "cricket", kind = LeagueKind.EVENT, color = 0xFF0E5A3A),
         League("guide/darts", Sport.DARTS, "Darts", "DARTS", guideWords = listOf("Darts"),
-            regions = setOf("UK", "IE", "AU", "OTHER"), guideOnly = true, fixtureSlug = "darts", kind = LeagueKind.EVENT, color = 0xFF0F3D2E),
+            regions = setOf("UK", "IE", "AU", "OTHER"), guideOnly = true, fixtureSlug = "darts", kind = LeagueKind.EVENT, minutes = 300, color = 0xFF0F3D2E),
         League("guide/snooker", Sport.SNOOKER, "Snooker", "SNOOKER", guideWords = listOf("Snooker"),
             regions = setOf("UK", "IE", "OTHER"), guideOnly = true, fixtureSlug = "snooker", kind = LeagueKind.EVENT, color = 0xFF145A32),
         League("guide/horse-racing", Sport.OTHER, "Horse Racing", "RACING",
@@ -634,6 +634,10 @@ object SportsCatalog {
         // quick pass. The full way below, for letters with accents and the like, is much slower,
         // and Sports runs this for every show in the guide.
         if (s.all { it.code < 128 }) return asciiNorm(s)
+        return foldNorm(s) ?: fullNorm(s)
+    }
+
+    private fun fullNorm(s: String): String {
         val plain = Normalizer.normalize(plainSmall(s), Normalizer.Form.NFD).replace(MARKS, "")
         return " " + plain.lowercase(Locale.ROOT).replace("&", " and ").replace(NOT_WORD, " ").trim().replace(SPACES, " ") + " "
     }
@@ -673,6 +677,79 @@ object SportsCatalog {
             i++
         }
         return sb?.toString() ?: s
+    }
+
+    /**
+     * What [norm] makes of each character, for the native guide-text scan (sports_text.c), so it cleans up
+     * accented and foreign text exactly like [norm] without its slow steps. The low byte is the letter or digit
+     * it becomes, a space for anything that only separates words, '&', or 0 for an accent that just goes away.
+     * Above it: what kind of character it is. [FOLD_ASK] is one that only [norm] itself can judge.
+     */
+    @get:JvmName("folds")
+    internal val folds: CharArray by lazy {
+        // Every character on a line of its own, taken apart in one go.
+        val all = StringBuilder(2 * 65_536)
+        for (code in 0..0xFFFF) {
+            val c = code.toChar()
+            all.append(if (c == '\n' || c.isSurrogate() || c in SMALL) ' ' else c).append('\n')
+        }
+        val lines = Normalizer.normalize(all, Normalizer.Form.NFD)
+        val out = CharArray(65_536)
+        var at = 0
+        for (code in 0..0xFFFF) {
+            val c = code.toChar()
+            var to = 0.toChar()
+            var several = false
+            while (lines[at] != '\n') {
+                val part = lines[at++].lowercaseChar()
+                val means = part in 'a'..'z' || part in '0'..'9' || part == '&'
+                when (part.category) {
+                    CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK -> Unit
+                    else -> if (means && to != 0.toChar() && to != ' ') several = true
+                        else if (means) to = part else if (to == 0.toChar()) to = ' '
+                }
+            }
+            at++
+            val small = SMALL.indexOf(c)
+            if (small >= 0) to = PLAIN[small].takeIf { it != '+' } ?: ' '
+            var value = if (several || c.isSurrogate()) FOLD_ASK else to.code
+            if (c.isLetter()) value = value or FOLD_LETTER
+            if (c.isLetterOrDigit()) value = value or FOLD_WORD
+            if (small >= 0) value = value or FOLD_SMALL
+            out[code] = value.toChar()
+        }
+        out.also { foldsReady = it }
+    }
+    /** [folds] once something in the background has made them: too much work for the screen to wait on. */
+    @Volatile private var foldsReady: CharArray? = null
+    private const val FOLD_LETTER = 0x100
+    private const val FOLD_WORD = 0x200
+    private const val FOLD_SMALL = 0x400
+    private const val FOLD_ASK = 0x800
+
+    /** [norm] for accented and foreign text, a character at a time from [folds]; null when they aren't made yet or can't tell. */
+    private fun foldNorm(s: String): String? {
+        val folds = foldsReady ?: return null
+        val sb = StringBuilder(s.length + 8).append(' ')
+        var space = true
+        var small = false
+        for (c in s) {
+            val fold = folds[c.code].code
+            if (fold and FOLD_ASK != 0) return null
+            // Small raised letters are a word of their own.
+            if ((fold and FOLD_SMALL != 0) != small) {
+                small = !small
+                if (!space) { sb.append(' '); space = true }
+            }
+            when (val to = (fold and 0xFF).toChar()) {
+                0.toChar() -> Unit
+                ' ' -> if (!space) { sb.append(' '); space = true }
+                '&' -> { if (!space) sb.append(' '); sb.append("and "); space = true }
+                else -> { sb.append(to); space = false }
+            }
+        }
+        if (!space || sb.length == 1) sb.append(' ')
+        return sb.toString()
     }
 
     /** [norm] for text with no letters outside plain ASCII: the same result, without the slow steps. */
@@ -821,7 +898,7 @@ object SportsCatalog {
 
     /**
      * How a guide might name [team]: strong names (enough on their own, with the other team) and
-     * weak ones (a city: Detroit plays four sports). College teams go by their school.
+     * weak ones (a city: Detroit plays four sports). College teams go by their school, however it's written.
      */
     fun teamNames(team: TeamInfo, league: League): Pair<List<String>, List<String>> {
         val strong = LinkedHashSet<String>()
@@ -832,8 +909,8 @@ object SportsCatalog {
         val nick = n(team.name)
         val loc = n(team.location)
         if (league.schoolNames) {
-            loc?.let { strong += it }
-            nick?.let { if (loc == null || nick != loc) weak += it }
+            strong += SportsSchools.names(team)
+            nick?.let { weak += it }
         } else if (league.sport == Sport.FOOTBALL) {
             nick?.let { strong += it; strong += it.replace(CLUB_BITS, "").trim() }
             loc?.let { if (loc != nick) weak += it }

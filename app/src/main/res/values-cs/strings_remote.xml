@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Zpět do nastavení Live TV</string>
     <string name="remote_guide_context">Při používání</string>
     <string name="remote_screen_live_tv">Sledování Live TV</string>
-    <string name="remote_screen_tv_guide">\"TV program\"</string>
+    <string name="remote_screen_tv_guide">"TV program"</string>
     <string name="remote_screen_sports">Sport</string>
     <string name="remote_screen_multiview">Multi-view</string>
     <string name="remote_screen_movie">Sledování filmu</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">Šipka dolů</string>
     <string name="remote_button_left">Šipka doleva</string>
     <string name="remote_button_right">Šipka doprava</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">Zpět</string>
     <string name="remote_button_menu">Nabídka</string>
     <string name="remote_button_info">Info</string>
-    <string name="remote_button_guide">\"Průvodce\"</string>
+    <string name="remote_button_guide">"Průvodce"</string>
     <string name="remote_button_play_pause">Přehrát / pozastavit</string>
     <string name="remote_button_play">Přehrát</string>
     <string name="remote_button_pause">Pozastavit</string>

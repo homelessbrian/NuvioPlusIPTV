@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Spletni kavlji predvajanja</string>
+    <string name="webhook_summary">Pošiljajte dogodke predvajanja v Home Assistant ali drugo storitev za avtomatizacijo.</string>
+    <string name="webhook_local">Samo na tem televizorju. Velja za vse profile. Uporabite zaupanja vredno končno točko.</string>
+    <string name="webhook_enable">Pošiljaj dogodke predvajanja</string>
+    <string name="webhook_privacy">Deli naslove, čase predvajanja in podrobnosti izbranih poglavij. Za prekinitev povezave počistite URL.</string>
+    <string name="webhook_url">URL spletnega kavlja</string>
+    <string name="webhook_prompt">Vnesite svoj zasebni URL spletnega kavlja</string>
+    <string name="webhook_configured">Shranjeno na tem televizorju. Izberite za zamenjavo ali brisanje.</string>
+    <string name="webhook_invalid">Uporabite HTTPS ali lokalni naslov HTTP, na primer http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Filmi</string>
+    <string name="webhook_episodes">TV epizode</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">Vključuje ime kanala. Predogledi vodnika in Multiview so izključeni.</string>
+    <string name="webhook_chapters">Menjave poglavij</string>
+    <string name="webhook_credits">Začetek odjavne špice</string>
+    <string name="webhook_credits_detail">Zahteva prepoznan označevalec odjavne špice. Sam čas predvajanja se nikoli ne uporabi.</string>
+    <string name="webhook_continuous">Epizode ohrani skupaj</string>
+    <string name="webhook_continuous_detail">Med samodejnim predvajanjem pošlji menjavo epizode namesto ustavitve in zagona.</string>
+    <string name="webhook_test">Preizkusi spletni kavelj</string>
+    <string name="webhook_test_detail">Pošlji preizkusni dogodek brez podrobnosti ogleda, tudi če so dogodki predvajanja izklopljeni.</string>
+    <string name="webhook_sending">Pošiljanje preizkusa…</string>
+    <string name="webhook_sent">Preizkus dostavljen</string>
+    <string name="webhook_failed">Preizkus ni uspel. Preverite URL, omrežje in dostop VPN do lokalnih naprav.</string>
+</resources>

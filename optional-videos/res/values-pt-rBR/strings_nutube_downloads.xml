@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Baixar</string>
+    <string name="nutube_downloaded">Baixado</string>
+    <string name="nutube_dl_where_shown">Salvo em Downloads › Vídeos</string>
+    <string name="nutube_dl_saved">Salvo em Downloads</string>
+    <string name="nutube_dl_in_progress">Baixando…</string>
+    <string name="nutube_dl_finding">Buscando qualidades…</string>
+    <string name="nutube_dl_save_to">Salvar em</string>
+    <string name="nutube_dl_save_videos_to">Salvar vídeos do YouTube em</string>
+    <string name="nutube_dl_save_videos_hint">Para onde vão os downloads do NuTube. Sem uma pasta própria, eles ficam com seus outros downloads.</string>
+    <string name="nutube_dl_same_as_downloads">Igual aos outros downloads</string>
+    <string name="nutube_dl_same_as_downloads_in">Igual aos outros downloads (%1$s)</string>
+    <string name="nutube_dl_own_folder">Uma pasta própria</string>
+    <string name="nutube_dl_downloads">Downloads</string>
+    <string name="nutube_dl_not_chosen">Ainda não escolhida</string>
+    <string name="nutube_dl_save_downloads_to">Salvar downloads em</string>
+    <string name="nutube_dl_videos">Vídeos</string>
+    <string name="nutube_dl_none_saved">Ainda não há vídeos baixados. Use Baixar no reprodutor do NuTube.</string>
+    <string name="nutube_dl_watched">Visto %1$d%%</string>
+    <string name="nutube_dl_resume">Retomar</string>
+    <string name="nutube_dl_play_from_start">Reproduzir do início</string>
+    <string name="nutube_dl_open_channel">Abrir canal</string>
+    <string name="nutube_dl_err_expired">O link de download deste vídeo expirou. Abra-o no NuTube e escolha Baixar novamente.</string>
+    <string name="nutube_dl_err_sound">Este vídeo não tem arquivo de áudio para salvar.</string>
+    <string name="nutube_dl_err_live">Transmissões ao vivo não podem ser baixadas.</string>
+    <string name="nutube_dl_err_none">Este vídeo não pode ser baixado.</string>
+</resources>

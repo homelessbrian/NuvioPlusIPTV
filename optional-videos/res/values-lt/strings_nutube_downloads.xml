@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Atsisiųsti</string>
+    <string name="nutube_downloaded">Atsisiųsta</string>
+    <string name="nutube_dl_where_shown">Išsaugota: Atsisiuntimai › Vaizdo įrašai</string>
+    <string name="nutube_dl_saved">Išsaugota atsisiuntimuose</string>
+    <string name="nutube_dl_in_progress">Atsisiunčiama…</string>
+    <string name="nutube_dl_finding">Ieškoma kokybių…</string>
+    <string name="nutube_dl_save_to">Išsaugoti į</string>
+    <string name="nutube_dl_save_videos_to">Išsaugoti „YouTube“ vaizdo įrašus į</string>
+    <string name="nutube_dl_save_videos_hint">Kur keliauja NuTube atsisiuntimai. Jei nepasirinksite atskiro aplanko, jie bus su kitais jūsų atsisiuntimais.</string>
+    <string name="nutube_dl_same_as_downloads">Kaip kiti atsisiuntimai</string>
+    <string name="nutube_dl_same_as_downloads_in">Kaip kiti atsisiuntimai (%1$s)</string>
+    <string name="nutube_dl_own_folder">Atskiras aplankas</string>
+    <string name="nutube_dl_downloads">Atsisiuntimai</string>
+    <string name="nutube_dl_not_chosen">Dar nepasirinkta</string>
+    <string name="nutube_dl_save_downloads_to">Išsaugoti atsisiuntimus į</string>
+    <string name="nutube_dl_videos">Vaizdo įrašai</string>
+    <string name="nutube_dl_none_saved">Dar nėra atsisiųstų vaizdo įrašų. Naudokite „Atsisiųsti“ NuTube grotuve.</string>
+    <string name="nutube_dl_watched">Peržiūrėta %1$d%%</string>
+    <string name="nutube_dl_resume">Tęsti</string>
+    <string name="nutube_dl_play_from_start">Leisti nuo pradžių</string>
+    <string name="nutube_dl_open_channel">Atidaryti kanalą</string>
+    <string name="nutube_dl_err_expired">Šio vaizdo įrašo atsisiuntimo nuoroda nebegalioja. Atidarykite jį NuTube ir dar kartą pasirinkite „Atsisiųsti“.</string>
+    <string name="nutube_dl_err_sound">Šis vaizdo įrašas neturi garso failo, kurį būtų galima išsaugoti.</string>
+    <string name="nutube_dl_err_live">Tiesioginių transliacijų atsisiųsti negalima.</string>
+    <string name="nutube_dl_err_none">Šio vaizdo įrašo atsisiųsti negalima.</string>
+</resources>

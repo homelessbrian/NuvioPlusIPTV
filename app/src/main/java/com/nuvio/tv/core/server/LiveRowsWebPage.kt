@@ -141,6 +141,7 @@ internal object LiveRowsWebPage {
             put("sortNumber", s(R.string.home_rows_sort_number))
             put("sortEnding", s(R.string.home_rows_sort_ending))
             put("optNext", s(R.string.home_rows_option_next))
+            put("optNumber", s(R.string.iptv_settings_show_channel_numbers))
             put("optHideEmpty", s(R.string.home_rows_option_hide_empty))
             put("optHideEmptyHint", s(R.string.home_rows_option_hide_empty_hint))
             put("optOk", s(R.string.home_rows_option_ok))
@@ -374,7 +375,7 @@ function addLiveRow(kind, source, label) {
   var r = {
     id: newLiveId(), kind: kind, source: source, title: '', name: '',
     sort: 'yours', limit: kind === 'ondemand' ? 30 : 20,
-    showNext: false, hidePlaceholders: false, opensGuide: false, playsGame: false, startingSoon: true,
+    showNext: false, showNumber: true, hidePlaceholders: false, opensGuide: false, playsGame: false, startingSoon: true,
     shape: 'auto', after: '', label: label || '', hiddenEmpty: false
   };
   r.key = LIVE_KEY_PREFIX + r.id;
@@ -437,6 +438,7 @@ function openEditRow(index) {
   } else if (r.kind === 'channels') {
     h += liveField(liveI18n.optSort, liveSelect('liveSort', r.sort, [['yours', liveI18n.sortYours], ['number', liveI18n.sortNumber], ['ending', liveI18n.sortEnding]])) +
       liveSwitch('liveNext', r.showNext, liveI18n.optNext, '') +
+      liveSwitch('liveNumber', r.showNumber, liveI18n.optNumber, '') +
       liveSwitch('liveHideEmpty', r.hidePlaceholders, liveI18n.optHideEmpty, liveI18n.optHideEmptyHint) +
       liveField(liveI18n.optOk, liveSelect('liveOk', r.opensGuide ? 'guide' : 'full', [['full', liveI18n.okFull], ['guide', liveI18n.okGuide]]));
   }
@@ -471,6 +473,7 @@ function liveEditChanged() {
   } else if (r.kind === 'channels') {
     r.sort = liveVal('liveSort') || r.sort;
     r.showNext = liveChecked('liveNext', r.showNext);
+    r.showNumber = liveChecked('liveNumber', r.showNumber);
     r.hidePlaceholders = liveChecked('liveHideEmpty', r.hidePlaceholders);
     r.opensGuide = liveVal('liveOk') === 'guide';
   }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">மேல் / கீழ்: ஒன்றாக நகர்த்தவும்</string>
+    <string name="mui_reorder_pick_up_several">OK: நகர்த்த அவற்றை எடுக்கவும்</string>
+    <string name="mui_reorder_several_hint">ஒன்றை அல்லது பலவற்றை ஒரே நேரத்தில் நகர்த்தவும்</string>
+</resources>

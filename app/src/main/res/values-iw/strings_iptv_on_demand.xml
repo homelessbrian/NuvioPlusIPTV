@@ -204,8 +204,11 @@
     <string name="iptv_ondemand_episode_number">פרק %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d דק\'</string>
     <string name="iptv_od_provider_more_than_once">לספק שלכם יש את הכותרת הזו יותר מפעם אחת.</string>
-    <string name="iptv_od_on_demand">\"On Demand\"</string>
-    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_on_demand">"On Demand"</string>
+    <string name="iptv_od_header">"On Demand"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">לא ניתן היה לפתוח את תיקיית ההורדות.</string>
+    <string name="iptv_od_err_link">המקור החזיר HTTP %1$d. בחרו את המקור שוב כדי לקבל קישור חדש.</string>
+    <string name="iptv_od_err_transfer">החיבור הופסק. נסו שוב את ההורדה או בחרו מקור אחר.</string>
+    <string name="iptv_od_err_write">לא ניתן היה לשמור את ההורדה. בדקו מקום פנוי וחברו מחדש את הכונן או את תיקיית הרשת.</string>
 </resources>

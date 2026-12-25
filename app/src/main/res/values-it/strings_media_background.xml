@@ -2,4 +2,10 @@
 <resources>
     <string name="media_music_background_play">Riproduzione in background</string>
     <string name="media_music_background_play_hint">La musica continua quando torni alla schermata Home.</string>
+    <string name="media_music_while_browsing">Continua la riproduzione durante la navigazione</string>
+    <string name="media_browse_hint">La musica va in pausa quando parte un video. Disattiva per metterla in pausa quando esci da Musica.</string>
+    <string name="media_music_enabled">Musica</string>
+    <string name="media_music_hint">Sfoglia brani, album e playlist, o riproduci musica da USB e server personali.</string>
+    <string name="media_music_loading">Apertura di Musica…</string>
+    <string name="media_personal_library">File</string>
 </resources>

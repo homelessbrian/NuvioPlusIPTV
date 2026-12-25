@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Profil auf diesem Gerät gespeichert. Cloud-Synchronisierung fehlgeschlagen. Verbindung prüfen und erneut speichern.</string>
+    <string name="profile_update_failed">Profil konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
+    <string name="iptv_rec_schedule_save_failed">Aufnahmeplan konnte nicht gespeichert werden. Speicherplatz prüfen und erneut versuchen.</string>
+    <string name="iptv_rec_schedule_saving">Aufnahmeplan wird gespeichert…</string>
+    <string name="trakt_library_refresh_failed">Trakt-Bibliothek konnte nicht aktualisiert werden. Bitte erneut versuchen.</string>
+</resources>

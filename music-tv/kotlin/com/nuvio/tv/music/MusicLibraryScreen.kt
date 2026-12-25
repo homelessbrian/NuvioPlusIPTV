@@ -193,8 +193,7 @@ private fun LocalPlaylistTile(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "${playlist.songs.size} track" +
-                    if (playlist.songs.size == 1) "" else "s",
+                text = pluralStringResource(R.plurals.music_track_count, playlist.songs.size, playlist.songs.size),
                 color = MusicPalette.textSecondary,
                 fontSize = 10.5.sp,
                 maxLines = 1,
@@ -272,7 +271,7 @@ internal fun MusicLocalPlaylistScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${songs.size} track" + if (songs.size == 1) "" else "s",
+                    text = pluralStringResource(R.plurals.music_track_count, songs.size, songs.size),
                     color = MusicPalette.textMuted,
                     fontSize = 13.sp
                 )

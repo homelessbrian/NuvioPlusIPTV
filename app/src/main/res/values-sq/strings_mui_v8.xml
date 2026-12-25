@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui8_day_at">%1$s në %2$s</string>
+    <string name="mui8_ends_at">%1$s – %2$s</string>
+    <string name="mui8_min_left">%1$d min të mbetura</string>
+    <string name="mui8_remind_at_start">Do të ta kujtoj %1$s, kur të fillojë.</string>
+    <string name="mui8_remind_when">Do të ta kujtoj %1$s, %2$d min para se të fillojë.</string>
+    <string name="mui8_today_at">sot në %1$s</string>
+</resources>

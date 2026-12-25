@@ -45,4 +45,5 @@
     <string name="search_no_results_live">لم يتم العثور على قنوات أو عروض</string>
     <string name="search_no_results_on_demand">لم يتم العثور على شيء في On Demand</string>
     <string name="search_no_results_live_on_demand">لم يتم العثور على قنوات أو عروض أو On Demand</string>
+    <string name="livetv_guide_filter_unknown_help">فعّل «تضمين اللغات غير المعروفة» في فلاتر القنوات لإظهار البثوث دون تسمية لغة.</string>
 </resources>

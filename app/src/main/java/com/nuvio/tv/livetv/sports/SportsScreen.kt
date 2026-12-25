@@ -119,6 +119,7 @@ import com.nuvio.tv.livetv.ui.ThemeGlow
 import com.nuvio.tv.livetv.ui.drawThemeGlow
 import com.nuvio.tv.livetv.ui.formatClock
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.util.tryRequestFocus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collect
@@ -137,17 +138,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Asks the Sports page to do something when it opens (from Settings, a reminder…). */
+/** Asks the Sports page to do something when it opens (from a reminder, another page…). */
 object SportsLaunch {
-    @Volatile private var openPicker = false
     @Volatile private var openEvent: String? = null
 
-    fun openPicker() { openPicker = true }
-    @Volatile private var openArrange = false
-    /** Open Follow Teams & Leagues straight on Arrange My Sports (from Sports settings). */
-    fun openArrange() { openArrange = true; openPicker = true }
-    fun takeOpenArrange(): Boolean = openArrange.also { openArrange = false }
-    fun takeOpenPicker(): Boolean = openPicker.also { openPicker = false }
     /** Where a game was opened from (a page's route and its name), for Back on the game page. */
     data class Origin(val route: String, val label: String)
     /** An [Origin] route meaning "Live TV, full screen" (a game opened from the player's Games list). */
@@ -425,7 +419,7 @@ fun SportsScreen(
     LaunchedEffect(Unit) {
         // Back from watching a game: the highlight goes back on it.
         SportsLaunch.takeFocusEvent()?.let { if (openId == null) { returnTo = it; rowsReturning = true } }
-        if (SportsLaunch.takeOpenPicker() || viewModel.isFirstVisit()) picker = true
+        if (viewModel.isFirstVisit()) picker = true
     }
 
     // Hold OK can wait for the game's first channel in the background.
@@ -557,8 +551,8 @@ fun SportsScreen(
             if (listState.layoutInfo.totalItemsCount > 0) runCatching { listState.scrollToItem(0) }
             if (rowsState.layoutInfo.totalItemsCount > 0) runCatching { rowsState.scrollToItem(0) }
             repeat(2) { androidx.compose.runtime.withFrameNanos { } }
-            val done = (toPage && runCatching { sportsPageChip.requestFocus() }.isSuccess) ||
-                runCatching { sportsFirstChip.requestFocus() }.isSuccess
+            val done = (toPage && sportsPageChip.tryRequestFocus()) ||
+                sportsFirstChip.tryRequestFocus()
             if (!done) openSidebar()
         }
     }
@@ -2048,9 +2042,9 @@ private fun GamePage(
             if (back > 0) {
                 runCatching { replayList.scrollToItem(back) }
                 delay(50)
-                if (runCatching { backReplay.requestFocus() }.isSuccess) { replayFocused = true; return@LaunchedEffect }
+                if (backReplay.tryRequestFocus()) { replayFocused = true; return@LaunchedEffect }
             }
-            if (runCatching { firstReplay.requestFocus() }.isSuccess) replayFocused = true
+            if (firstReplay.tryRequestFocus()) replayFocused = true
         }
     }
     val plays = rememberScoringPlays(ev, settings.hideScores, viewModel)
@@ -2240,7 +2234,7 @@ private fun GamePage(
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
             ) {
                 itemsIndexed(replays, key = { _, m -> m.channel.key }) { i, m ->
-                    ChannelLine(m.channel, m.how.text(), teams = sides.takeIf { it.size == 2 }?.map { bandColor(teamColor(it.team)) }, modifier = when {
+                    ChannelLine(m.channel, m.how.text(), name = replayName(m, settings.hideScores), teams = sides.takeIf { it.size == 2 }?.map { bandColor(teamColor(it.team)) }, modifier = when {
                         i == 0 -> Modifier.focusRequester(firstReplay)
                         m.channel.key == backReplayKey -> Modifier.focusRequester(backReplay)
                         else -> Modifier
@@ -3063,6 +3057,7 @@ internal fun ChannelLine(
     modifier: Modifier = Modifier,
     /** A game's replay or highlight: the two teams' colours, split, beside its name. */
     teams: List<Color>? = null,
+    name: String = channel.name,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -3090,7 +3085,7 @@ internal fun ChannelLine(
             Spacer(Modifier.width(10.dp))
         }
         // Long names scroll on the highlighted line so the whole thing can be read.
-        LiveText(channel.name, color = Color.White, size = 14.sp, weight = FontWeight.SemiBold, marquee = focused, modifier = Modifier.weight(1f))
+        LiveText(name, color = Color.White, size = 14.sp, weight = FontWeight.SemiBold, marquee = focused, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(10.dp))
         LiveText(detail, color = SportsLook.Dim, size = 11.sp)
     }
@@ -3213,12 +3208,17 @@ internal fun clock(ms: Long, use24h: Boolean): String = formatClock(ms, use24h)
  * when the score changed could leave the newest goal out until the next one.)
  */
 @Composable
-internal fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean, viewModel: SportsViewModel): List<ScoringPlay> {
-    var plays by remember(ev.id) { mutableStateOf<List<ScoringPlay>>(emptyList()) }
+internal fun rememberScoringPlays(
+    ev: SportsEvent, hideScores: Boolean, viewModel: SportsViewModel,
+    /** While this is false nothing is asked for. */
+    onScreen: () -> Boolean = { true },
+): List<ScoringPlay> {
+    var plays by remember(ev.id) { mutableStateOf(if (hideScores) emptyList() else viewModel.knownPlays(ev)) }
     val latest = androidx.compose.runtime.rememberUpdatedState(ev)
     LaunchedEffect(ev.id, ev.state, ev.away?.score, ev.home?.score, hideScores) {
         if (hideScores) return@LaunchedEffect
         while (true) {
+            if (!onScreen()) snapshotFlow(onScreen).first { it }
             val e = latest.value
             if (e.state != GameState.PRE) plays = viewModel.plays(e)
             if (e.state != GameState.LIVE) break

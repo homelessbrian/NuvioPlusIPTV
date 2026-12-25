@@ -2,7 +2,6 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -21,6 +20,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -175,7 +175,7 @@ internal fun BackupOrderDialog(
                     OrderRow(
                         title = if (addon) BackupOrder.addonName(k) else names[k] ?: k,
                         subtitle = if (addon) addonTag else playlistTag,
-                        canUp = i > 0, canDown = i < sources.lastIndex,
+                        index = i, lastIndex = sources.lastIndex,
                         onMove = { by -> moved(sources, i, by)?.let { l -> onUpdate { BackupOrder.withSources(it, l) } } }
                     )
                 }
@@ -184,7 +184,7 @@ internal fun BackupOrderDialog(
                     OrderRow(
                         title = backupQualityLabel(q),
                         subtitle = null,
-                        canUp = i > 0, canDown = i < qualities.lastIndex,
+                        index = i, lastIndex = qualities.lastIndex,
                         onMove = { by -> moved(qualities, i, by)?.let { l -> onUpdate { BackupOrder.withQualities(it, l) } } }
                     )
                 }
@@ -193,7 +193,7 @@ internal fun BackupOrderDialog(
                     OrderRow(
                         title = g.name,
                         subtitle = names[g.sourceId] ?: playlistTag,
-                        canUp = i > 0, canDown = i < groups.lastIndex,
+                        index = i, lastIndex = groups.lastIndex,
                         onMove = { by -> moved(groups, i, by)?.let { l -> onUpdate { BackupOrder.withGroups(it, l) } } },
                         onRemove = { onUpdate { BackupOrder.withGroups(it, BackupOrder.groups(it) - g) } }
                     )
@@ -279,20 +279,25 @@ private fun Heading(text: String, hint: String?) {
 
 @Composable
 private fun OrderRow(
-    title: String, subtitle: String?, canUp: Boolean, canDown: Boolean, onMove: (Int) -> Unit,
+    title: String, subtitle: String?, index: Int, lastIndex: Int, onMove: (Int) -> Unit,
     onRemove: (() -> Unit)? = null
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SettingsActionRow(
-            title = title,
-            subtitle = subtitle,
-            // The arrows beside it move it; OK on the name does nothing.
-            onClick = {},
-            trailingIcon = androidx.compose.material.icons.Icons.Default.Reorder,
-            modifier = Modifier.weight(1f)
-        )
-        ArrowButton(up = true, enabled = canUp) { onMove(-1) }
-        ArrowButton(up = false, enabled = canDown) { onMove(1) }
+        Column(
+            modifier = Modifier.weight(1f).heightIn(min = 62.dp)
+                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = NuvioTheme.colors.TextPrimary,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        ReorderArrows(index, lastIndex, onMove) { up, enabled, modifier, onClick ->
+            ArrowButton(up, enabled, modifier, onClick)
+        }
         if (onRemove != null) SettingsDialogActionButton(text = stringResource(R.string.iptv_backup_order_remove), onClick = onRemove)
     }
 }

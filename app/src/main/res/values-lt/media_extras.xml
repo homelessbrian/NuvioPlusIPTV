@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube ir Music pritaikyti iš originalių TV vaizdo įrašų ir muzikos funkcijų, sukurtų zoga2o3-ops, samde ir Nuvio One bendradarbių. Originalus jų kodas licencijuojamas pagal GPLv3. YouTube yra „Google LLC“ prekės ženklas. Ši programa yra nepriklausoma ir „Google“ jos nepatvirtina.</string>
+    <string name="media_bitchord_credit">Muzikos biblioteka, dainų tekstai, atitikimas ir atkūrimo dizainas iš „BitChord“, sukurto Kushagra Singh ir bendradarbių, pritaikyta per Nuvio One (GPLv3). Dainų tekstų šaltiniai: LRCLIB, Better Lyrics, Bini Lyrics ir YouTube Music.</string>
+    <string name="media_smarttube_credit">Bendras medijos variklis iš „SmartTube“, sukurto Yurii Liskov ir bendradarbių, per Nuvio One. MediaServiceCore ir SharedModules naudoja MIT licenciją. Variklyje yra Apache Commons IO, EclipseSource J2V8 ir V8 JavaScript variklis.</string>
+    <string name="media_sponsorblock_credit">Segmentų duomenys iš SponsorBlock, sukurto Ajay Ramachandran ir bendruomenės bendradarbių (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternatyvūs pavadinimai ir miniatiūros iš DeArrow, sukurto Ajay Ramachandran ir bendruomenės bendradarbių (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music naudoja Schibsted Grotesk šriftą, sukurtą Schibsted-Grotesk Project Authors pagal SIL Open Font License 1.1.</string>
+</resources>

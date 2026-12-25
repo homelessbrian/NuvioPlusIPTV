@@ -2,6 +2,16 @@
 
 package com.nuvio.tv.livetv.ondemand
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import com.nuvio.tv.domain.model.HomeLayout
+import com.nuvio.tv.livetv.mui.LocalMuiK
+import com.nuvio.tv.ui.components.LocalAlwaysBackdropWithLogo
 import com.nuvio.tv.livetv.calendar.keepFocusIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -233,8 +243,9 @@ internal fun MuiTidyBody(
                             }
                             if (row.hasMore || row.items.size > 6) item(key = "seeall") {
                                 val key = "s:" + row.catalogId
-                                MuiFocusBox(requester = reqFor(key), shape = RoundedCornerShape(12.dp), onFocusChange = { if (it) MuiTidyFocus.key = key }, onClick = { seeAllIt(row.catalogId) }) { _ ->
-                                    Box(Modifier.width(132.dp).height(198.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Card), contentAlignment = Alignment.Center) {
+                                MuiFocusBox(requester = reqFor(key), shape = RoundedCornerShape(LocalTidyCard.current.radius), onFocusChange = { if (it) MuiTidyFocus.key = key }, onClick = { seeAllIt(row.catalogId) }) { _ ->
+                                    val at = LocalTidyCard.current
+                                    Box(Modifier.width(at.width).height(at.height).clip(RoundedCornerShape(at.radius)).background(Mui.Card), contentAlignment = Alignment.Center) {
                                         MuiText(stringResource(R.string.iptv_od_see_all), size = 15, strong = true)
                                     }
                                 }
@@ -266,6 +277,36 @@ internal fun MuiTidyBody(
     }
 }
 
+/**
+ * Tidy View's cards at Home's size. [scale] sizes the rows under the top bar as a whole (names, genres and directors go
+ * with the posters); the rest is in the page's own measure, where an upright poster is always 132 wide.
+ */
+internal class TidyCardSize(val scale: Float, val width: Dp, val height: Dp, val radius: Dp, val landscape: Boolean)
+
+private val LocalTidyCard = androidx.compose.runtime.compositionLocalOf { TidyCardSize(1f, 132.dp, 198.dp, 12.dp, false) }
+
+/** The card size of Home's layout [layout] with Home's card width, corner radius and landscape posters choice. */
+internal fun tidyCardSize(layout: HomeLayout, cardWidthDp: Int, radiusDp: Int, landscape: Boolean): TidyCardSize {
+    // Home's Modern layout draws its cards a little off the picked width (see ModernHomeContent).
+    val modern = layout == HomeLayout.MODERN
+    val upright = if (modern) cardWidthDp * 0.84f * 1.08f else cardWidthDp.toFloat()
+    val scale = (upright / 132f).coerceIn(0.4f, 2.4f)
+    if (!landscape) return TidyCardSize(scale, 132.dp, 198.dp, (radiusDp / scale).dp, false)
+    val wide = (if (modern) cardWidthDp * 1.24f * 1.34f else cardWidthDp * 1.5f) / scale
+    return TidyCardSize(scale, wide.dp, (wide * 9f / 16f).dp, (radiusDp / scale).dp, true)
+}
+
+/** Lays [content] out at [card]'s scale, from the TV's [real] density (not the Interface size the top bar follows). */
+@Composable
+internal fun TidyAtHomeSize(real: Density, card: TidyCardSize, content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalDensity provides Density(real.density * card.scale, real.fontScale),
+        LocalMuiK provides card.scale,
+        LocalTidyCard provides card,
+        content = content,
+    )
+}
+
 @Composable
 private fun MuiPosterCard(
     card: MetaPreview,
@@ -276,17 +317,30 @@ private fun MuiPosterCard(
     onClick: () -> Unit,
     onLong: () -> Unit,
 ) {
-    Column(Modifier.width(132.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val at = LocalTidyCard.current
+    val shape = RoundedCornerShape(at.radius)
+    Column(Modifier.width(at.width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         MuiFocusBox(
-            shape = RoundedCornerShape(12.dp), requester = requester, glow = true,
+            shape = shape, requester = requester, glow = true,
             onFocusChange = { if (it) onFocus() }, onLong = onLong, onClick = onClick,
         ) { _ ->
-            Box(Modifier.width(132.dp).height(198.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Card)) {
-                val poster = card.poster
+            Box(Modifier.width(at.width).height(at.height).clip(shape).background(Mui.Card)) {
+                // Landscape posters on: the wide picture, with the title's logo (or name) on it unless it's printed there.
+                val ready = card.landscapePoster?.takeIf { it.isNotBlank() && !LocalAlwaysBackdropWithLogo.current }
+                val poster = if (at.landscape) ready ?: card.background?.takeIf { it.isNotBlank() } ?: card.poster else card.poster
                 if (!poster.isNullOrBlank()) AsyncImage(model = poster, contentDescription = card.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else {
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Mui.Raised, Mui.Card))))
                     MuiText(card.name, size = 14, strong = true, maxLines = 3, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
+                }
+                if (at.landscape && ready == null && !poster.isNullOrBlank()) {
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
+                    var logoFailed by remember(card.logo) { mutableStateOf(false) }
+                    if (!card.logo.isNullOrBlank() && !logoFailed) AsyncImage(
+                        model = card.logo, contentDescription = null, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
+                        onError = { logoFailed = true },
+                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 8.dp).width(at.width * 0.62f).height(at.height * 0.3f),
+                    ) else MuiText(card.name, size = 15, strong = true, maxLines = 2, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).width(at.width * 0.62f))
                 }
                 if (watched) Box(
                     Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(Mui.accent),
@@ -356,12 +410,13 @@ private fun MuiDirector(
 /** While Tidy View's rows are read: the page's shape in quiet grey (two rows of posters), not the old page. */
 @Composable
 internal fun MuiTidyPlaceholder() {
+    val at = LocalTidyCard.current
     Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
         repeat(2) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.width(220.dp).height(22.dp).clip(RoundedCornerShape(8.dp)).background(Mui.Card))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    repeat(8) { Box(Modifier.width(132.dp).height(198.dp).clip(RoundedCornerShape(12.dp)).background(Mui.Card)) }
+                    repeat(12) { Box(Modifier.width(at.width).height(at.height).clip(RoundedCornerShape(at.radius)).background(Mui.Card)) }
                 }
             }
         }

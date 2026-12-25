@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Adicionar aos grupos favoritos\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Remover dos grupos favoritos\"</string>
+    <string name="iptv_guide_add_favorite_group">"Adicionar aos grupos favoritos"</string>
+    <string name="iptv_guide_remove_favorite_group">"Remover dos grupos favoritos"</string>
     <string name="iptv_guide_add_to_group_title">Adicionar \"%1$s\" a…</string>
     <string name="iptv_guide_added_to_favorites">Adicionado %1$d aos Favoritos</string>
     <string name="iptv_guide_all_guides">Todos os guias</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Nome do canal</string>
     <string name="iptv_guide_channel_name_or_id">Nome ou ID do canal</string>
     <string name="iptv_guide_channel_name_or_number">Nome ou número do canal</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Limpar vistos recentemente</string>
     <string name="iptv_guide_copied_channels_one">Copiado %1$d canal para %2$s</string>
     <string name="iptv_guide_copied_channels_other">Copiados %1$d canais para %2$s</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logótipo do telemóvel</string>
     <string name="iptv_guide_logo_libraries">Bibliotecas de logótipos</string>
     <string name="iptv_guide_logo_phone_prompt">Cole o endereço web do logótipo (uma ligação de imagem que termine em .png, .jpg, .svg…) e depois toque em Enviar para a TV.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Ponha o telemóvel na mesma rede Wi-Fi desta TV.\\n2. Leia o código com a câmara do telemóvel.\\n3. Cole o endereço web do logótipo e toque em Enviar para a TV.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Ponha o telemóvel na mesma rede Wi-Fi desta TV.\n2. Leia o código com a câmara do telemóvel.\n3. Cole o endereço web do logótipo e toque em Enviar para a TV.</string>
     <string name="iptv_guide_logo_sources">Fontes de logótipos</string>
     <string name="iptv_guide_logo_sources_hint">Onde o Mudar logótipo procura. Desligue os que não quer na lista.</string>
     <string name="iptv_guide_looking_in_libraries">A procurar nas bibliotecas de logótipos e no TMDB…</string>

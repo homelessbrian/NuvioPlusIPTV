@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Webhooks voor afspelen</string>
+    <string name="webhook_summary">Stuur afspeelevenementen naar Home Assistant of een andere automatiseringsdienst.</string>
+    <string name="webhook_local">Alleen op deze tv. Geldt voor alle profielen. Gebruik een vertrouwd eindpunt.</string>
+    <string name="webhook_enable">Afspeelevenementen sturen</string>
+    <string name="webhook_privacy">Deelt titels, afspeeltijden en details van gekozen hoofdstukken. Wis de URL om de verbinding te verbreken.</string>
+    <string name="webhook_url">Webhook-URL</string>
+    <string name="webhook_prompt">Voer je privé-webhook-URL in</string>
+    <string name="webhook_configured">Opgeslagen op deze tv. Kies om te vervangen of te wissen.</string>
+    <string name="webhook_invalid">Gebruik HTTPS of een lokaal HTTP-adres, zoals http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Films</string>
+    <string name="webhook_episodes">Tv-afleveringen</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">Inclusief de zendernaam. Gidsvoorbeelden en Multiview vallen erbuiten.</string>
+    <string name="webhook_chapters">Hoofdstukwissels</string>
+    <string name="webhook_credits">Begin van aftiteling</string>
+    <string name="webhook_credits_detail">Vereist een herkende aftitelingsmarkering. Alleen afspeeltijd wordt nooit gebruikt.</string>
+    <string name="webhook_continuous">Afleveringen bij elkaar houden</string>
+    <string name="webhook_continuous_detail">Stuur een afleveringswissel in plaats van stoppen en starten bij automatisch afspelen.</string>
+    <string name="webhook_test">Webhook testen</string>
+    <string name="webhook_test_detail">Stuur een testevenement zonder kijkdetails, ook als afspeelevenementen uit staan.</string>
+    <string name="webhook_sending">Test versturen…</string>
+    <string name="webhook_sent">Test bezorgd</string>
+    <string name="webhook_failed">Test mislukt. Controleer de URL, het netwerk en VPN-toegang tot lokale apparaten.</string>
+</resources>

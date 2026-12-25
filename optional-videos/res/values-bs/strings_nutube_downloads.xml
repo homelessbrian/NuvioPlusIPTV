@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">Preuzmi</string>
+    <string name="nutube_downloaded">Preuzeto</string>
+    <string name="nutube_dl_where_shown">Sačuvano u Preuzimanja › Videi</string>
+    <string name="nutube_dl_saved">Sačuvano u Preuzimanja</string>
+    <string name="nutube_dl_in_progress">Preuzimanje…</string>
+    <string name="nutube_dl_finding">Traženje kvaliteta…</string>
+    <string name="nutube_dl_save_to">Sačuvaj u</string>
+    <string name="nutube_dl_save_videos_to">Sačuvaj YouTube videe u</string>
+    <string name="nutube_dl_save_videos_hint">Gdje idu NuTube preuzimanja. Osim ako ne odaberete vlastitu mapu, idu s vašim ostalim preuzimanjima.</string>
+    <string name="nutube_dl_same_as_downloads">Isto kao ostala preuzimanja</string>
+    <string name="nutube_dl_same_as_downloads_in">Isto kao ostala preuzimanja (%1$s)</string>
+    <string name="nutube_dl_own_folder">Vlastita mapa</string>
+    <string name="nutube_dl_downloads">Preuzimanja</string>
+    <string name="nutube_dl_not_chosen">Još nije odabrano</string>
+    <string name="nutube_dl_save_downloads_to">Sačuvaj preuzimanja u</string>
+    <string name="nutube_dl_videos">Videi</string>
+    <string name="nutube_dl_none_saved">Još nema preuzetih videa. Koristite Preuzmi u NuTube plejeru.</string>
+    <string name="nutube_dl_watched">Odgledano %1$d%%</string>
+    <string name="nutube_dl_resume">Nastavi</string>
+    <string name="nutube_dl_play_from_start">Pusti od početka</string>
+    <string name="nutube_dl_open_channel">Otvori kanal</string>
+    <string name="nutube_dl_err_expired">Link za preuzimanje ovog videa je istekao. Otvorite ga u NuTube i ponovo odaberite Preuzmi.</string>
+    <string name="nutube_dl_err_sound">Ovaj video nema zvučnu datoteku za čuvanje.</string>
+    <string name="nutube_dl_err_live">Strimove uživo nije moguće preuzeti.</string>
+    <string name="nutube_dl_err_none">Ovaj video nije moguće preuzeti.</string>
+</resources>

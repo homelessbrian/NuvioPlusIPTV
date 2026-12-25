@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">TV en vivo en Inicio moderno</string>
+    <string name="home_live_keep">Mantener la TV en vivo reproduciéndose en Inicio</string>
+    <string name="home_live_keep_hint">Mantén la vista previa de la guía a la derecha mientras exploras películas y series.</string>
+    <string name="home_live_rows">Canales de vista previa en Inicio</string>
+    <string name="home_live_rows_hint">Presiona OK en un canal para verlo en vista previa. Presiona OK otra vez para pantalla completa. Atrás vuelve a la guía.</string>
+    <string name="home_live_mute">Silenciar la vista previa de Inicio</string>
+    <string name="home_live_mute_hint">Restablece el sonido cuando vuelvas a TV en vivo.</string>
+    <string name="home_live_timeout">Tiempo límite de la vista previa de Inicio</string>
+    <string name="home_live_timeout_hint">Detiene la señal en vivo tras este tiempo en Inicio.</string>
+    <string name="home_live_never">Nunca</string>
+    <string name="home_live_error">Canal no disponible. Selecciona el canal otra vez para reintentarlo.</string>
+</resources>

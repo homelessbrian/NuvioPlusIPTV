@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Lưu bài hát tới</string>
+    <string name="music_dl_save_songs_hint">Nơi bài đã tải xuống đi tới. Trừ khi bạn chọn thư mục riêng, chúng đi cùng các bản tải xuống khác.</string>
+    <string name="music_dl_downloaded">Đã tải xuống</string>
+    <string name="music_dl_downloading_pct">Đang tải xuống %1$d%%</string>
+    <string name="music_dl_on_this_tv">Trên TV này</string>
+    <string name="music_dl_remove_album">Xóa %1$d bài đã tải xuống của %2$s.</string>
+    <string name="music_dl_local_subtitle">Bài bạn đã tải xuống, và nhạc trên TV này và ổ USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d bài hát</item>
+        <item quantity="other">%d bài hát</item>
+    </plurals>
+</resources>

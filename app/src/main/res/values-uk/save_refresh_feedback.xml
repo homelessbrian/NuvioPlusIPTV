@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Профіль збережено на пристрої. Синхронізація з хмарою не вдалася. Перевірте підключення та збережіть ще раз.</string>
+    <string name="profile_update_failed">Не вдалося зберегти профіль. Спробуйте ще раз.</string>
+    <string name="iptv_rec_schedule_save_failed">Не вдалося зберегти розклад записів. Перевірте вільне місце та спробуйте ще раз.</string>
+    <string name="iptv_rec_schedule_saving">Збереження розкладу записів…</string>
+    <string name="trakt_library_refresh_failed">Не вдалося оновити бібліотеку Trakt. Спробуйте ще раз.</string>
+</resources>

@@ -52,10 +52,12 @@ internal fun sportsProbeChannelRows(
     val byHealth = compareBy<ChannelMatch> {
         probeHealthRank(checks[it.channel.key])
     }
+    // A sharper picture doesn't put a channel that's probably showing something else first.
+    val byDoubt = compareBy<ChannelMatch> { it.doubtful }
     val ranked = when {
-        automatic && bestChannelFirst -> candidates.sortedWith(byHealth.then(byQuality))
-        automatic -> candidates.sortedWith(byHealth)
-        bestChannelFirst -> candidates.sortedWith(byQuality)
+        automatic && bestChannelFirst -> candidates.sortedWith(byHealth.then(byDoubt).then(byQuality))
+        automatic -> candidates.sortedWith(byHealth.then(byDoubt))
+        bestChannelFirst -> candidates.sortedWith(byDoubt.then(byQuality))
         else -> candidates
     }
     // Show every feed separately and use health and quality as ties within the chosen priorities.

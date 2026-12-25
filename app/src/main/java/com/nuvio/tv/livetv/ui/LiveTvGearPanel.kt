@@ -848,8 +848,7 @@ private fun QuickChannelsPages(
                     }
                     Switch(l.on, focused)
                 }
-                GearArrow(Icons.Default.KeyboardArrowUp, stringResource(R.string.cd_move_up), enabled = index > 0) { move(-1) }
-                GearArrow(Icons.Default.KeyboardArrowDown, stringResource(R.string.cd_move_down), enabled = index < lists.lastIndex) { move(1) }
+                GearReorderArrows(index, lists.lastIndex, ::move)
             }
         } }
         GearRow(Modifier.fillMaxWidth(), onClick = onAdd) { focused ->
@@ -878,13 +877,24 @@ private fun QuickChannelsPages(
     }
 }
 
-/** A small ▲ / ▼ button beside a Quick Channels list (dimmed and does nothing at the ends). */
+@Composable
+private fun GearReorderArrows(index: Int, lastIndex: Int, onMove: (Int) -> Unit) {
+    com.nuvio.tv.ui.screens.settings.ReorderArrows(index, lastIndex, onMove) { up, enabled, modifier, onClick ->
+        GearArrow(
+            icon = if (up) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+            desc = stringResource(if (up) R.string.cd_move_up else R.string.cd_move_down),
+            enabled = enabled, modifier = modifier, onClick = onClick
+        )
+    }
+}
+
+/** A small ▲ / ▼ button beside an ordered row. Disabled arrows are skipped by the D-pad. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GearArrow(icon: ImageVector, desc: String, enabled: Boolean, onClick: () -> Unit) {
+private fun GearArrow(icon: ImageVector, desc: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Box(
-        Modifier
+        modifier
             .size(if (ModernLook.on) 40.dp else 34.dp)
             .clip(RoundedCornerShape(10.dp))
             .then(
@@ -892,7 +902,10 @@ private fun GearArrow(icon: ImageVector, desc: String, enabled: Boolean, onClick
                 else Modifier.background(if (focused) Color.White else Color.Transparent)
             )
             .onFocusChanged { focused = it.isFocused }
-            .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = { if (enabled) onClick() }),
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() }, indication = null,
+                enabled = enabled, onClick = onClick
+            ),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -941,14 +954,11 @@ private fun BackupOrderPage(
     @Composable
     fun orderRow(key: String, title: String, subtitle: String?, index: Int, size: Int, onMove: (Int) -> Unit) = androidx.compose.runtime.key(key) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            GearRow(Modifier.weight(1f), onClick = {}) { focused ->
-                Column(Modifier.weight(1f)) {
-                    LiveText(title, size = rowSp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused), maxLines = 1)
-                    subtitle?.let { LiveText(it, size = hintSp, color = gearText(focused, dim = true), maxLines = 1) }
-                }
+            Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 7.dp)) {
+                LiveText(title, size = rowSp, weight = FontWeight.Medium, color = gearText(false), maxLines = 1)
+                subtitle?.let { LiveText(it, size = hintSp, color = gearText(false, dim = true), maxLines = 1) }
             }
-            GearArrow(Icons.Default.KeyboardArrowUp, stringResource(R.string.cd_move_up), enabled = index > 0) { onMove(-1) }
-            GearArrow(Icons.Default.KeyboardArrowDown, stringResource(R.string.cd_move_down), enabled = index < size - 1) { onMove(1) }
+            GearReorderArrows(index, size - 1, onMove)
         }
     }
     fun <T> moved(l: List<T>, i: Int, by: Int): List<T>? {

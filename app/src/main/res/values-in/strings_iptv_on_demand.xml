@@ -180,14 +180,14 @@
     <string name="iptv_od_move_not_connected">%1$s tidak terhubung atau tidak dapat ditulis.</string>
     <string name="iptv_od_move_source_missing">File yang disimpan tidak ditemukan. Hubungkan kembali %1$s dan coba lagi.</string>
     <string name="iptv_od_move_no_space">Ruang tidak cukup: ini memerlukan %1$s tetapi %2$s memiliki %3$s kosong.</string>
-    <string name="iptv_od_move_too_big_one">\\\"%1$s\\\" terlalu besar untuk %2$s. Drive ini (FAT32) tidak dapat menyimpan file 4 GB atau lebih.</string>
+    <string name="iptv_od_move_too_big_one">\"%1$s\" terlalu besar untuk %2$s. Drive ini (FAT32) tidak dapat menyimpan file 4 GB atau lebih.</string>
     <string name="iptv_od_move_too_big_n">%1$d di antaranya terlalu besar untuk %2$s. Drive ini (FAT32) tidak dapat menyimpan file 4 GB atau lebih.</string>
-    <string name="iptv_od_move_file_missing">File tersimpan untuk \\\"%1$s\\\" tidak ditemukan.</string>
-    <string name="iptv_od_move_copy_check">Salinan \\\"%1$s\\\" tidak sama dengan aslinya, jadi dibiarkan di tempatnya.</string>
+    <string name="iptv_od_move_file_missing">File tersimpan untuk \"%1$s\" tidak ditemukan.</string>
+    <string name="iptv_od_move_copy_check">Salinan \"%1$s\" tidak sama dengan aslinya, jadi dibiarkan di tempatnya.</string>
     <string name="iptv_od_move_failed">Tidak dapat menyelesaikan pemindahan: %1$s Dipindahkan %2$d dari %3$d.</string>
     <string name="iptv_od_move_stopped_none">Pemindahan dihentikan. Tidak ada yang dipindahkan.</string>
     <string name="iptv_od_move_stopped">Pemindahan dihentikan. Dipindahkan %1$d dari %2$d ke %3$s; sisanya tetap di tempatnya.</string>
-    <string name="iptv_od_move_done_one">Memindahkan \\\"%1$s\\\" ke %2$s.</string>
+    <string name="iptv_od_move_done_one">Memindahkan \"%1$s\" ke %2$s.</string>
     <string name="iptv_od_move_done_n">Memindahkan %1$d unduhan ke %2$s.</string>
     <string name="iptv_od_moving_title">Memindahkan unduhan</string>
     <string name="iptv_od_moving_stopping">Menghentikan</string>
@@ -204,8 +204,11 @@
     <string name="iptv_ondemand_episode_number">Episode %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d mnt</string>
     <string name="iptv_od_provider_more_than_once">Penyediamu punya judul ini lebih dari sekali.</string>
-    <string name="iptv_od_on_demand">\"On Demand\"</string>
-    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_on_demand">"On Demand"</string>
+    <string name="iptv_od_header">"On Demand"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Folder unduhan tidak bisa dibuka.</string>
+    <string name="iptv_od_err_link">Sumber mengembalikan HTTP %1$d. Pilih sumber lagi untuk mendapat tautan baru.</string>
+    <string name="iptv_od_err_transfer">Koneksi terputus. Coba lagi unduhan atau pilih sumber lain.</string>
+    <string name="iptv_od_err_write">Tidak bisa menyimpan unduhan. Periksa ruang kosong dan sambungkan lagi drive atau folder jaringan.</string>
 </resources>

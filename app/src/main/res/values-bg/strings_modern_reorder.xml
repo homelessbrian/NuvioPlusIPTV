@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">Нагоре / Надолу: преместване заедно</string>
+    <string name="mui_reorder_pick_up_several">OK: вземете ги за преместване</string>
+    <string name="mui_reorder_several_hint">Преместете един или няколко наведнъж</string>
+</resources>

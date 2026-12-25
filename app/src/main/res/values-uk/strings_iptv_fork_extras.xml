@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Каналів чи шоу не знайдено</string>
     <string name="search_no_results_on_demand">Нічого не знайдено в On Demand</string>
     <string name="search_no_results_live_on_demand">Каналів, шоу чи On Demand не знайдено</string>
+    <string name="livetv_guide_filter_unknown_help">Увімкніть «Включати невідомі мови» у фільтрах каналів, щоб показувати трансляції без позначки мови.</string>
 </resources>

@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Keine Sender oder Sendungen gefunden</string>
     <string name="search_no_results_on_demand">In On Demand nichts gefunden</string>
     <string name="search_no_results_live_on_demand">Keine Sender, Sendungen oder On Demand gefunden</string>
+    <string name="livetv_guide_filter_unknown_help">Schalte in den Senderfiltern „Unbekannte Sprachen einschließen“ ein, um Feeds ohne Sprachlabel anzuzeigen.</string>
 </resources>

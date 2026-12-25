@@ -35,6 +35,9 @@ enum class Sport(@StringRes val labelRes: Int, val icon: String) {
     val homeFirst: Boolean get() = this == FOOTBALL || this == RUGBY || this == CRICKET || this == AUSSIE_RULES || this == HANDBALL
 }
 
+/** The score after a goal or play, its two sides in the order the teams are shown ([Sport.homeFirst]). */
+internal fun Sport?.scoreText(away: String, home: String): String = if (this?.homeFirst == true) "$home–$away" else "$away–$home"
+
 /** How a league's events look: two teams, or one event with many competitors (a race, a fight card). */
 enum class LeagueKind { TEAMS, EVENT }
 
@@ -187,9 +190,27 @@ data class ChannelMatch(
     val quality: String?,
     val catchup: Boolean,
     /** Original guide title in the saved match list, which omits full programme details. */
-    val cachedGuideTitle: String? = null
+    val cachedGuideTitle: String? = null,
+    /** Kept, but after every other channel: its guide names only one of the teams, or has moved on to something else. */
+    val doubtful: Boolean = false
 ) {
     val sure: Boolean get() = score >= 80
+}
+
+/** The [ChannelMatch.doubtful] channels after the rest, whatever put them in this order. The same list when nothing moves. */
+internal fun List<ChannelMatch>.doubtfulLast(): List<ChannelMatch> {
+    val first = indexOfFirst { it.doubtful }
+    if (first < 0 || (first until size).all { this[it].doubtful }) return this
+    return filterNot { it.doubtful } + filter { it.doubtful }
+}
+
+/** Marks the channels in [movedOn] (by game) as doubtful, and puts them after the game's others. */
+internal fun Map<String, List<ChannelMatch>>.withMovedOn(movedOn: Map<String, Set<String>>): Map<String, List<ChannelMatch>> {
+    if (movedOn.isEmpty()) return this
+    return mapValues { (id, list) ->
+        val keys = movedOn[id] ?: return@mapValues list
+        list.map { if (it.channel.key in keys && !it.doubtful) it.copy(doubtful = true) else it }.doubtfulLast()
+    }
 }
 
 /** What kind of replay or highlight a video is (shared by add-on lists and official videos). */
@@ -374,6 +395,10 @@ data class SportsSettings(
     val includeHiddenGroups: Boolean = false,
     /** The video window on the Sports page (games play there; off: the full-width layout). */
     val videoWindow: Boolean = true,
+    /** Game rows as flat text cards (MuiPlainCard), the quickest to draw. */
+    val plainGameRows: Boolean = false,
+    /** Moving between games goes in one step instead of sliding. */
+    val jumpBetweenCards: Boolean = false,
     /** The look of the match cards: "gradient" (the default), "split", "ghost" or "studio". */
     val cardDesign: String = "gradient",
     /** Which logo source is tried first: "auto", "tsdb", "footballlogos", "sdv" or "espn". The others stay fallbacks. */
@@ -432,6 +457,8 @@ data class SportsSettings(
         .put("onlyMyChannels", onlyOnMyChannels)
         .put("includeHiddenGroups", includeHiddenGroups)
         .put("videoWindow", videoWindow)
+        .put("plainGameRows", plainGameRows)
+        .put("jumpBetweenCards", jumpBetweenCards)
         .put("cardDesign", cardDesign)
         .put("logoProvider", logoProvider)
         .put("hiddenLeagues", JSONArray(hiddenLeagues.toList()))
@@ -477,6 +504,8 @@ data class SportsSettings(
                     onlyOnMyChannels = o.optBoolean("onlyMyChannels", d.onlyOnMyChannels),
                     includeHiddenGroups = o.optBoolean("includeHiddenGroups", d.includeHiddenGroups),
                     videoWindow = o.optBoolean("videoWindow", d.videoWindow),
+                    plainGameRows = o.optBoolean("plainGameRows", d.plainGameRows),
+                    jumpBetweenCards = o.optBoolean("jumpBetweenCards", d.jumpBetweenCards),
                     cardDesign = o.optString("cardDesign", d.cardDesign).ifBlank { d.cardDesign },
                     logoProvider = o.optString("logoProvider", d.logoProvider).ifBlank { d.logoProvider },
                     hiddenLeagues = o.optJSONArray("hiddenLeagues").strings().toSet(),

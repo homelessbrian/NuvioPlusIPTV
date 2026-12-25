@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube en Music zijn aangepast van de oorspronkelijke tv-video- en muziekfuncties door zoga2o3-ops, samde en bijdragers aan Nuvio One. Hun oorspronkelijke code valt onder GPLv3. YouTube is een handelsmerk van Google LLC. Deze app is onafhankelijk en wordt niet onderschreven door Google.</string>
+    <string name="media_bitchord_credit">Muziekbibliotheek, songteksten, matching en afspeelontwerp van BitChord door Kushagra Singh en bijdragers, aangepast via Nuvio One (GPLv3). Songtekstbronnen zijn onder meer LRCLIB, Better Lyrics, Bini Lyrics en YouTube Music.</string>
+    <string name="media_smarttube_credit">De gedeelde media-engine komt van SmartTube door Yurii Liskov en bijdragers, via Nuvio One. MediaServiceCore en SharedModules gebruiken de MIT-licentie. De engine bevat Apache Commons IO, EclipseSource J2V8 en de V8 JavaScript-engine.</string>
+    <string name="media_sponsorblock_credit">Segmentgegevens van SponsorBlock door Ajay Ramachandran en bijdragers uit de community (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternatieve titels en miniaturen van DeArrow door Ajay Ramachandran en bijdragers uit de community (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music gebruikt Schibsted Grotesk van de Schibsted-Grotesk Project Authors onder de SIL Open Font License 1.1.</string>
+</resources>

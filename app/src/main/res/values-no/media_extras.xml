@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube og Music er tilpasset fra de originale TV-funksjonene for video og musikk av zoga2o3-ops, samde og bidragsytere til Nuvio One. Den originale koden deres er lisensiert under GPLv3. YouTube er et varemerke for Google LLC. Denne appen er uavhengig og støttes ikke av Google.</string>
+    <string name="media_bitchord_credit">Musikkbibliotek, sangtekster, matching og avspillingsdesign fra BitChord av Kushagra Singh og bidragsytere, tilpasset via Nuvio One (GPLv3). Kilder for sangtekster omfatter LRCLIB, Better Lyrics, Bini Lyrics og YouTube Music.</string>
+    <string name="media_smarttube_credit">Den delte mediemotoren kommer fra SmartTube av Yurii Liskov og bidragsytere, via Nuvio One. MediaServiceCore og SharedModules bruker MIT-lisensen. Motoren omfatter Apache Commons IO, EclipseSource J2V8 og JavaScript-motoren V8.</string>
+    <string name="media_sponsorblock_credit">Segmentdata fra SponsorBlock av Ajay Ramachandran og bidragsytere fra fellesskapet (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Alternative titler og miniatyrbilder fra DeArrow av Ajay Ramachandran og bidragsytere fra fellesskapet (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Music bruker Schibsted Grotesk av Schibsted-Grotesk Project Authors under SIL Open Font License 1.1.</string>
+</resources>

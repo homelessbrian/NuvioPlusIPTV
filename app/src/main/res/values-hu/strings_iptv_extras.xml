@@ -27,7 +27,7 @@
     <string name="iptv_backup_restore_confirm_button">Visszaállítás</string>
     <string name="iptv_backup_not_a_backup">Ez nem Nuvio + IPTV biztonsági mentési fájl (.nptv).</string>
     <string name="iptv_backup_private_note">A biztonsági mentési fájl tartalmazza a lejátszási listáid bejelentkezéseit. Tartsd privátban.</string>
-    <string name="iptv_backup_phone_steps">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ez a TV.\\n2. Olvasd be a kódot a telefonod kamerájával.\\n3. Mentsd el a biztonsági mentést, vagy válassz ki egy biztonsági mentési fájlt, hogy ide küldhesd.</string>
+    <string name="iptv_backup_phone_steps">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ez a TV.\n2. Olvasd be a kódot a telefonod kamerájával.\n3. Mentsd el a biztonsági mentést, vagy válassz ki egy biztonsági mentési fájlt, hogy ide küldhesd.</string>
     <string name="iptv_backup_phone_check_tv">Elküldve. Válaszd a Visszaállítást a TV-den a befejezéshez.</string>
     <string name="iptv_backup_phone_title">Nuvio + IPTV biztonsági mentés</string>
     <string name="iptv_backup_phone_save_heading">Biztonsági mentés mentése</string>
@@ -195,7 +195,7 @@
     <string name="iptv_rec_keep_all">Összes megtartása</string>
     <string name="iptv_rec_optimization_cancel_hint">A megszakításhoz tartsd lenyomva az OK gombot ezen a felvételen</string>
     <string name="iptv_rec_moving_title">Felvétel mozgatása</string>
-    <string name="iptv_rec_moving_count">\" (%1$d / %2$d)\"</string>
+    <string name="iptv_rec_moving_count">" (%1$d / %2$d)"</string>
     <string name="iptv_rec_size_of">%1$s / %2$s</string>
     <string name="iptv_rec_moving_stops_when_done">Leáll, ha ez a felvétel kész</string>
     <string name="iptv_rec_moving_stopping_ellipsis">Leállítás…</string>
@@ -233,7 +233,7 @@
     <string name="iptv_guide_fix_match_scope">Mindenhol ezt használja, ahol ez a cím megy, minden csatornán, és a felvételeinél is</string>
     <string name="iptv_rec_moving_detail">„%1$s” · %2$s / %3$s. A már átmozgatott felvételek átmozgatva maradnak; a többi ott marad, ahol van.</string>
     <string name="iptv_rec_moving_detail_count">„%1$s” (%2$d / %3$d) · %4$s / %5$s. A már átmozgatott felvételek átmozgatva maradnak; a többi ott marad, ahol van.</string>
-    <string name="iptv_rec_moving_detail_network">\" Hálózati mappába vagy onnan mozgatáskor leáll, amint a most mozgatott felvétel kész.\"</string>
+    <string name="iptv_rec_moving_detail_network">" Hálózati mappába vagy onnan mozgatáskor leáll, amint a most mozgatott felvétel kész."</string>
     <string name="iptv_rec_move_title_one">„%1$s” mozgatása</string>
     <string name="iptv_rec_move_title_many">%1$d felvétel mozgatása</string>
     <string name="iptv_rec_move_detail">Átmásolja a kiválasztott helyre, ellenőrzi a másolatot, majd eltávolítja az eredeti helyéről. Hagyd nyitva az appot, amíg be nem fejeződik.</string>
@@ -276,7 +276,7 @@
     <string name="iptv_sports_pick_game_hint">Tartsd lenyomva az OK gombot egy meccsen, vagy nyisd meg, és válassz csatornát</string>
     <string name="iptv_sports_showing_one_league">1 liga megjelenítése</string>
     <string name="iptv_sports_showing_leagues">%1$d liga megjelenítése</string>
-    <string name="iptv_sports_leagues_hidden">\"  ·  %1$d elrejtve\"</string>
+    <string name="iptv_sports_leagues_hidden">"  ·  %1$d elrejtve"</string>
     <string name="iptv_sports_finding_channels_today">Csatornák keresése a mai meccsekhez…</string>
     <string name="iptv_sports_league_next_days">%1$s · a következő 7 nap</string>
     <string name="iptv_sports_my_sports">Sportjaim</string>
@@ -331,12 +331,12 @@
     <string name="iptv_sports_nothing_on_day">Ezen a napon semmi.</string>
     <string name="iptv_sports_see_everything">Mindet mutatja</string>
     <string name="iptv_sports_follow_teams_leagues_action">✎  Csapatok és ligák követése</string>
-    <string name="iptv_sports_nuvio_sports_tip">\" Tipp: %1$s (%2$s) a legtöbb meccs visszajátszását kínálja: add hozzá a Bővítményeknél.\"</string>
+    <string name="iptv_sports_nuvio_sports_tip">" Tipp: %1$s (%2$s) a legtöbb meccs visszajátszását kínálja: add hozzá a Bővítményeknél."</string>
     <string name="iptv_sports_replays_highlights">VISSZAJÁTSZÁSOK ÉS ÖSSZEFOGLALÓK</string>
     <string name="iptv_sports_looking_for_replays">Visszajátszások és összefoglalók keresése…</string>
     <string name="iptv_sports_replays_from_addons">A visszajátszások és összefoglalók olyan sportbővítményekből jönnek, amelyek kínálják őket (HighFly Premium, StremVerse…). Egyik bővítményed sem kínálja még: telepíts egyet a Bővítményeknél, és itt megjelennek.</string>
-    <string name="iptv_sports_no_replay_in_addons">\"Még nincs visszajátszása ennek a meccsnek a(z) %1$s szolgáltatásban. \"</string>
-    <string name="iptv_sports_no_replay_yet">\"Még nincs visszajátszása ennek a meccsnek a sportbővítményeidben. \"</string>
+    <string name="iptv_sports_no_replay_in_addons">"Még nincs visszajátszása ennek a meccsnek a(z) %1$s szolgáltatásban. "</string>
+    <string name="iptv_sports_no_replay_yet">"Még nincs visszajátszása ennek a meccsnek a sportbővítményeidben. "</string>
     <string name="iptv_sports_replays_added_later">Gyakran néhány órával a meccs vége után kerülnek fel.</string>
     <string name="iptv_sports_your_channels">A TE CSATORNÁID</string>
     <string name="iptv_sports_none_in_region">Egyik %1$s csatornád sem listázza ezt a meccset, ezért itt van mind.</string>
@@ -345,8 +345,8 @@
     <string name="iptv_sports_looking_through_channels">Csatornáid áttekintése…</string>
     <string name="iptv_sports_no_playlist_add_one">Még nincs lejátszási lista. Adj hozzá egyet a Beállítások › Live TV › Lejátszási listák és műsorújságok menüpontban.</string>
     <string name="iptv_sports_channels_checked_from">A csatornáidat %1$s óta ellenőrzik ehhez a meccshez. Azonnali kereséshez nyisd meg a Csatorna javítása lehetőséget, és válaszd a Csatornák keresése pontot.</string>
-    <string name="iptv_sports_not_found_yet">\"Még nem található a csatornáid között. Amíg ez az oldal nyitva van, percenként újra ellenőrzi. \"</string>
-    <string name="iptv_sports_not_in_guides">\"Jelenleg nincs benne a csatornáid műsorújságában. A műsorújságok napközben frissülnek, nézz vissza közelebb a kezdéshez. \"</string>
+    <string name="iptv_sports_not_found_yet">"Még nem található a csatornáid között. Amíg ez az oldal nyitva van, percenként újra ellenőrzi. "</string>
+    <string name="iptv_sports_not_in_guides">"Jelenleg nincs benne a csatornáid műsorújságában. A műsorújságok napközben frissülnek, nézz vissza közelebb a kezdéshez. "</string>
     <string name="iptv_sports_know_where_on">Tudod, hol adják? Válassz csatornát, és megjegyződik.</string>
     <string name="iptv_sports_watch_live_channel">Élő csatorna nézése</string>
     <string name="iptv_sports_from_start">⏮  Az elejétől</string>
@@ -386,7 +386,7 @@
     <string name="iptv_sports_period_total">Ö</string>
     <string name="iptv_sports_saved_game_on_channel">Mentve: %1$s a(z) %2$s csatornán</string>
     <string name="iptv_sports_use_channel_for_more">Használjuk a(z) %1$s csatornát több meccshez is?</string>
-    <string name="iptv_sports_game_is_on">\"%1$s a(z) %2$s csatornán megy. \"</string>
+    <string name="iptv_sports_game_is_on">"%1$s a(z) %2$s csatornán megy. "</string>
     <string name="iptv_sports_pick_network_or_team">Válassz egy csatornát vagy egy csapatot, és a meccseik ezentúl szintén a(z) %1$s csatornát használják (például egy csapat saját csatornáját).</string>
     <string name="iptv_sports_yes_every_game">Igen, minden %1$s meccs</string>
     <string name="iptv_sports_saved_games_use_channel">Mentve: a %1$s meccsek a(z) %2$s csatornát használják</string>
@@ -501,7 +501,7 @@
     <string name="iptv_sports_your_teams">A csapataid</string>
     <string name="iptv_sports_teams_leagues_follow">Követett csapatok és ligák</string>
     <string name="iptv_sports_follow_none">Még semmi. Követhetsz csapatokat és ligákat, hogy lásd őket a Saját Sportom oldalon.</string>
-    <string name="iptv_sports_follow_more">\" és még %1$d\"</string>
+    <string name="iptv_sports_follow_more">" és még %1$d"</string>
     <string name="iptv_sports_arrange_my_sports">Saját Sportom rendezése</string>
     <string name="iptv_sports_arrange_my_sports_hint">A csapataid és ligáid sorainak sorrendje a Saját Sportom oldalon</string>
     <string name="iptv_sports_your_region">A régiód</string>
@@ -599,8 +599,8 @@
     <string name="iptv_player_screen_size_set">Képernyőméret: %1$s</string>
     <string name="iptv_player_backups">Biztonsági mentések</string>
     <string name="iptv_player_shape">Képarány</string>
-    <string name="iptv_player_shape_ignored">\"  (a stream képaránya figyelmen kívül hagyva: azt mondja, %1$s)\"</string>
-    <string name="iptv_player_shape_stream">\"  (a stream képaránya)\"</string>
+    <string name="iptv_player_shape_ignored">"  (a stream képaránya figyelmen kívül hagyva: azt mondja, %1$s)"</string>
+    <string name="iptv_player_shape_stream">"  (a stream képaránya)"</string>
     <string name="iptv_player_frame_rate">Képkockasebesség</string>
     <string name="iptv_player_video_bitrate">Videó bitráta</string>
     <string name="iptv_player_not_known_yet">Még nem ismert</string>
@@ -639,9 +639,9 @@
     <string name="iptv_sports_badge_score">EREDMÉNY</string>
     <string name="iptv_sports_goal_team">GÓL · %1$s</string>
     <string name="iptv_sports_team_scores">%1$s GÓL!</string>
-    <string name="iptv_sports_table_up_to">\" ▲ fel %1$s-ig\"</string>
-    <string name="iptv_sports_table_down_to">\" ▼ le %1$s-ig\"</string>
-    <string name="iptv_sports_table_stays">\" marad %1$s\"</string>
+    <string name="iptv_sports_table_up_to">" ▲ fel %1$s-ig"</string>
+    <string name="iptv_sports_table_down_to">" ▼ le %1$s-ig"</string>
+    <string name="iptv_sports_table_stays">" marad %1$s"</string>
     <string name="iptv_sports_live_table_line">Élő tabella: %1$s%2$s</string>
     <string name="iptv_sports_ok_live_table">OK · Élő tabella</string>
     <string name="iptv_sports_ok_game_info">OK · Meccs infó</string>
@@ -839,10 +839,10 @@
     <string name="iptv_sports_pick_game_see_here">Válassz egy meccset, hogy itt lásd</string>
     <string name="iptv_sports_hold_ok_watch_here">Tartsd lenyomva az OK gombot egy meccsen, hogy itt nézd böngészés közben.</string>
     <string name="iptv_sports_no_playlist_watch_here">Még nincs lejátszási lista: adj hozzá egyet a Beállítások › Live TV › Lejátszási listák és műsorújságok menüpontban, hogy itt nézhess meccseket</string>
-    <string name="iptv_sports_finished_ok_results">\"Befejezve  ·  OK: eredmények, összefoglalók és visszajátszások\"</string>
-    <string name="iptv_sports_not_found_ok_page">\"Még nem található a csatornáidon  ·  OK: meccsoldal\"</string>
-    <string name="iptv_sports_on_channel_hold_ok">\"%1$s csatornán  ·  OK lenyomva: nézés itt\"</string>
-    <string name="iptv_sports_on_channels_hold_ok">\"%1$d csatornádon  ·  OK lenyomva: nézés itt\"</string>
+    <string name="iptv_sports_finished_ok_results">"Befejezve  ·  OK: eredmények, összefoglalók és visszajátszások"</string>
+    <string name="iptv_sports_not_found_ok_page">"Még nem található a csatornáidon  ·  OK: meccsoldal"</string>
+    <string name="iptv_sports_on_channel_hold_ok">"%1$s csatornán  ·  OK lenyomva: nézés itt"</string>
+    <string name="iptv_sports_on_channels_hold_ok">"%1$d csatornádon  ·  OK lenyomva: nézés itt"</string>
     <string name="iptv_sports_getting_league_table">A(z) %1$s tabella betöltése…</string>
     <string name="iptv_sports_not_found_on_channels">Még nem található a csatornáidon</string>
     <string name="iptv_sports_on_your_channels">A CSATORNÁIDON</string>
@@ -914,8 +914,8 @@
     <string name="iptv_sports_no_matched_channel_notice">Nincs illeszkedő csatorna ehhez a meccshez. Előbb válassz egy adást a Sport oldalon.</string>
     <string name="iptv_sports_no_other_streams_notice">Most nincsenek más streamek ehhez a meccshez.</string>
     <string name="iptv_sports_this_view">ez a nézet</string>
-    <string name="iptv_sports_hold_ok_one_other_stream">\" · OK lenyomva: 1 másik stream\"</string>
-    <string name="iptv_sports_hold_ok_other_streams">\" · OK lenyomva: %1$d másik stream\"</string>
+    <string name="iptv_sports_hold_ok_one_other_stream">" · OK lenyomva: 1 másik stream"</string>
+    <string name="iptv_sports_hold_ok_other_streams">" · OK lenyomva: %1$d másik stream"</string>
     <string name="iptv_sports_hint_play_stream_in">OK: ennek a streamnek a lejátszása itt: %1$s · Vissza: vissza a meccsekhez</string>
     <string name="iptv_sports_hint_play_in">OK: lejátszás itt: %1$s%2$s · Fel / Le: Sportsorok · Vissza: bezárás</string>
     <string name="iptv_sports_guess_reason">Tipp: %1$s</string>
@@ -933,10 +933,10 @@
     <string name="iptv_sports_network_saved_uses">Mentve: %1$s a(z) %2$s csatornát használja</string>
     <string name="iptv_sports_network_not_found_choose">Nem található. OK: csatorna választása</string>
     <string name="iptv_sports_network_subtitle">Minden liga saját csatornája, a lejátszási listáidban név alapján megtalálva.</string>
-    <string name="iptv_sports_network_hint_video">\"OK: lejátszás itt, OK újra: teljes képernyő  ·  OK lenyomva: más példányok, csatorna választása\"</string>
-    <string name="iptv_sports_network_hint_watch">\"OK: nézés  ·  OK lenyomva: más példányok, csatorna választása\"</string>
+    <string name="iptv_sports_network_hint_video">"OK: lejátszás itt, OK újra: teljes képernyő  ·  OK lenyomva: más példányok, csatorna választása"</string>
+    <string name="iptv_sports_network_hint_watch">"OK: nézés  ·  OK lenyomva: más példányok, csatorna választása"</string>
     <string name="iptv_sports_network_plus_more">+%1$d további</string>
-    <string name="iptv_sports_network_other_copies_of">\"%1$s további példányai\"</string>
+    <string name="iptv_sports_network_other_copies_of">"%1$s további példányai"</string>
     <string name="iptv_sports_network_ok_uses_copy">Az OK azt a példányt használja.</string>
     <string name="iptv_sports_network_other_copies">Más példányok…</string>
     <string name="iptv_sports_network_pick_different_channel">Másik csatorna választása…</string>
@@ -1555,4 +1555,11 @@
     <string name="iptv_sports_hint_autoplay">Élő meccsek  ·  OK: nézés teljes képernyőn  ·  OK nyomva tartása: meccsinfó</string>
     <string name="iptv_sports_hint_autoplay_rows">Élő meccsek  ·  OK: nézés teljes képernyőn  ·  OK nyomva tartása: meccsinfó  ·  ◀ ▶ soron végig</string>
     <string name="iptv_sports_hub_live_autoplay">OK: nézés teljes képernyőn  ·  OK nyomva tartása: meccsinfó</string>
+    <string name="iptv_sports_plain_rows">Egyszerű meccssorok</string>
+    <string name="iptv_sports_plain_rows_hint">Csak nevek és eredmények, képek nélkül</string>
+    <string name="iptv_sports_jump_cards">Ugrás a kártyák között</string>
+    <string name="iptv_sports_jump_cards_hint">A kijelölés csúsztatás nélkül vált</string>
+    <string name="iptv_sports_source_filter_all">Összes</string>
+    <string name="iptv_sports_source_filter_addons">Kiegészítők</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

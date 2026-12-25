@@ -155,6 +155,22 @@ class EpgSourceWriterTest {
         assertClean()
     }
 
+    @Test fun `a finished read leaves removing the old listings for later`() {
+        val old = seedLive()
+        database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
+        assertEquals(old.size.toLong(), scalar("SELECT COUNT(*) FROM listings WHERE gid IN (SELECT gid FROM guide_ch WHERE state = 3)"))
+        assertEquals(listOf(program(500)), database.channelRange(channel, -1, Long.MAX_VALUE))
+        database.clearUpNow()
+        assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
+    }
+
+    @Test fun `the next guide read clears what the last one left`() {
+        seedLive()
+        database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
+        database.startSource("other").abort()
+        assertEquals(0L, scalar("SELECT COUNT(*) FROM guide_ch WHERE state = 3"))
+    }
+
     @Test fun `abort removes an already committed staging chunk and keeps the old live guide`() {
         val old = seedLive()
         val oldState = database.sourceState(source)!!
@@ -260,6 +276,85 @@ class EpgSourceWriterTest {
         assertEquals(expected, database.channelRange(channel, -1, Long.MAX_VALUE))
         assertEquals("past-new", database.sourceState(source)!!.stamp)
         assertClean()
+    }
+
+    /** "a" stored with a show the file has and one that aired and it no longer has, "b" only counted. */
+    private fun seedCountedOnly(): Pair<List<EpgProgram>, Long> {
+        val hour = 3_600_000L
+        val now = System.currentTimeMillis()
+        val aired = program(1).copy(startMs = now - 24 * hour, stopMs = now - 23 * hour, title = "Yesterday")
+        val current = program(2).copy(startMs = now - hour, stopMs = now + hour, title = "Now")
+        database.startSource(source).apply {
+            add("a", listOf(aired, current), { false }); finish("before", twoChannels(), setOf("a", "b"))
+        }
+        database.startSource(source).apply {
+            add("a", listOf(current), { false }); add("b", listOf(program(3)), { false }, keepRows = false)
+            finish("same file", twoChannels(), setOf("a", "b"), keepFrom = now - 48 * hour)
+        }
+        assertEquals(listOf(aired, current), stored("a").sortedBy { it.startMs })
+        return listOf(aired, current) to gidOf("a")
+    }
+    private fun twoChannels() = listOf("a", "b").map { Triple(it, listOf("Name $it"), null) }
+    private fun gidOf(id: String) = scalar("SELECT gid FROM guide_ch WHERE src = '$source' AND xid = '$id' AND state IN (1,2)")
+    private fun storedState() = database.sourceState(source)!!.let { Triple(it.stamp, it.made, it.listed) } to database.sourceChannels(source)
+
+    @Test fun `a partial read replaces only its own guide channels`() {
+        val (shows, gid) = seedCountedOnly()
+        val state = storedState()
+        val counted = gidOf("b")
+        val meta = database.startSource(source, only = setOf("b")).run {
+            add("a", listOf(program(9)), { false }) // not asked for
+            add("b", listOf(program(3)), { false })
+            finish("ignored", emptyList(), setOf("b"), keepFrom = 1L)
+        }
+        assertEquals(setOf("b"), meta.keys)
+        assertTrue(meta.getValue("b").hasRows)
+        assertEquals(gid, gidOf("a"))
+        assertEquals(shows, stored("a").sortedBy { it.startMs })
+        assertEquals(listOf(program(3)), stored("b"))
+        assertNotEquals(counted, gidOf("b"))
+        assertTrue(database.sourceState(source)!!.meta.getValue("b").hasRows)
+        assertEquals(state, storedState())
+    }
+
+    @Test fun `a partial read moves the playlist channels of its own guide channels only`() {
+        seedCountedOnly()
+        val other = "playlist|other|Other"
+        database.applyGuide("fingerprint", mapOf(channel to EpgDatabase.GuideLink(source, "a"), other to EpgDatabase.GuideLink(source, "b")),
+            emptyMap(), null, listOf(source))
+        val before = database.channelRange(channel, -1, Long.MAX_VALUE)
+        database.startSource(source, only = setOf("b")).apply {
+            add("b", listOf(program(3)), { false }); finish("ignored", emptyList(), setOf("b"))
+        }
+        assertEquals(before, database.channelRange(channel, -1, Long.MAX_VALUE))
+        assertEquals(listOf(program(3)), database.channelRange(other, -1, Long.MAX_VALUE))
+    }
+
+    @Test fun `an aborted partial read changes nothing`() {
+        val (shows, gid) = seedCountedOnly()
+        val state = storedState()
+        val counted = gidOf("b")
+        database.startSource(source, only = setOf("b")).apply { add("b", listOf(program(3)), { false }); abort() }
+        assertEquals(gid, gidOf("a"))
+        assertEquals(shows, stored("a").sortedBy { it.startMs })
+        assertEquals(counted, gidOf("b"))
+        assertFalse(database.sourceState(source)!!.meta.getValue("b").hasRows)
+        assertEquals(state, storedState())
+        assertClean()
+    }
+
+    @Test fun `a guide channel picked while the clean-up runs keeps its listings`() {
+        val db = database.writableDatabase
+        // More than one batch of guide channels nobody uses (state 2), each with a listing.
+        repeat(60) { i ->
+            db.execSQL("INSERT INTO guide_ch (gid, src, xid, state) VALUES (${i + 1}, '$source', 'unused-$i', 2)")
+            db.execSQL("INSERT INTO listings (gid, start, stop, title) VALUES (${i + 1}, 1, 2, 'Show $i')")
+        }
+        // While the first batch goes, the last one is picked again (state 1) with its listings stored.
+        db.execSQL("CREATE TRIGGER picked AFTER DELETE ON listings WHEN OLD.gid = 1 BEGIN UPDATE guide_ch SET state = 1 WHERE gid = 60; END")
+        EpgDatabase::class.java.getDeclaredMethod("emptyOutNow").apply { isAccessible = true }.invoke(database)
+        assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
+        assertEquals(60L, scalar("SELECT gid FROM listings"))
     }
 
     @Test fun `gapped archive replacement keeps complete shifted shows between returned rows`() {
@@ -410,6 +505,7 @@ class EpgSourceWriterTest {
     private fun channels() = listOf(Triple(xid, listOf("Fixture", "Alias"), "https://fixture.invalid/icon"))
 
     private fun assertClean() {
+        database.clearUpNow()
         assertFalse(database.writableDatabase.inTransaction())
         assertEquals(0L, scalar("SELECT COUNT(*) FROM guide_ch WHERE state IN (0,3)"))
         assertEquals(0L, scalar("SELECT COUNT(*) FROM listings l LEFT JOIN guide_ch g ON g.gid = l.gid WHERE g.gid IS NULL"))

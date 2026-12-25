@@ -158,6 +158,7 @@ class LiveTvCloudSync @Inject constructor(
                 // "Start in Full Screen": the start-up check waits until the channel is playing.
                 kotlinx.coroutines.withTimeoutOrNull(60_000L) { com.nuvio.tv.livetv.data.BackgroundWork.awaitLiveHold() }
                 if (tokenFor(authState.userId) == null) return
+                askBeforeMixing(authState.userId)
                 val switched = userId != authState.userId
                 userId = authState.userId
                 val on = isEnabled(authState.userId)
@@ -174,6 +175,20 @@ class LiveTvCloudSync @Inject constructor(
             }
             AuthState.Loading -> Unit
         }
+    }
+
+    /**
+     * Signing out keeps the setup here. When another account signs in after that, its sync waits
+     * for an answer (see [decideFirstTime]) even if it was on here before: carrying on would save
+     * the last person's playlists into this account.
+     */
+    private fun askBeforeMixing(uid: String) {
+        val last = store.getString(KEY_LAST_USER, null)
+        if (last == uid) return
+        val owner = last ?: store.getString(KEY_BASE_USER, null)
+        val edit = store.edit().putString(KEY_LAST_USER, uid)
+        if (owner != null && owner != uid) edit.putBoolean(KEY_ENABLED + uid, false)
+        edit.apply()
     }
 
     // ------------------------------------------------------------------ what the settings screen does
@@ -537,6 +552,9 @@ class LiveTvCloudSync @Inject constructor(
                                 safetyBackup("the first sync after an update")
                         }
                         if (switches != SharingPolicy.current.switches) return@repeat
+                        // Something was changed here meanwhile (the backup takes a moment): look
+                        // again, or applying this would undo it.
+                        if (prefs.exportForSync().toString() != localFull.toString()) return@repeat
                         applyShared(uid, merged, localFull)
                     }
                     val news = if (changedHere) updatedText else null
@@ -828,6 +846,8 @@ class LiveTvCloudSync @Inject constructor(
         private const val KEY_ENABLED = "enabled_"
         private const val KEY_DECLINED = "declined_"
         private const val KEY_BASE_USER = "base_user"
+        /** The account last signed in on this TV: the setup here is that person's. */
+        private const val KEY_LAST_USER = "last_user"
         private const val KEY_LAST_SYNC = "last_sync"
         private const val KEY_LOCAL_HASH = "local_hash"
         private const val KEY_DEVICE_ID = "device_id"

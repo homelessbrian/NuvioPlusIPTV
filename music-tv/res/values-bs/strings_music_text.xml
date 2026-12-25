@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"Reprodukcija"</string>
+    <string name="music_settings_group_sound">"Zvuk"</string>
+    <string name="music_settings_group_timer">"Tajmer"</string>
+    <string name="music_settings_gapless">"Bez pauze"</string>
+    <string name="music_settings_fade">"Blijedjenje %1$ds"</string>
+    <string name="music_quality_low">"Nizak"</string>
+    <string name="music_quality_medium">"Srednji"</string>
+    <string name="music_quality_high">"Visok"</string>
+    <string name="music_quality_low_detail">"~96 kbps · štedi podatke"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"Najbolji dostupan"</string>
+    <string name="music_equalizer_flat">"Ravan"</string>
+    <string name="music_equalizer_bass">"Bas"</string>
+    <string name="music_equalizer_vocal">"Vokal"</string>
+    <string name="music_equalizer_rock">"Rock"</string>
+    <string name="music_webdav_folder">"Mapa"</string>
+    <string name="music_webdav_root">"Biblioteka muzike"</string>
+    <string name="music_webdav_folder_failed">"Nije moguće pročitati tu mapu."</string>
+    <string name="music_notification_ready">"Spremno za puštanje"</string>
+    <string name="music_mix_daily">"Dnevni miks %1$d"</string>
+    <string name="music_mix_because">"Jer ste slušali %1$s"</string>
+    <string name="music_lyrics_none">"Tekst pjesme nije pronađen za ovu numeru."</string>
+    <string name="music_track_age_restricted">"Ova numera je ograničena po godinama i ne može se pustiti ovdje."</string>
+    <string name="music_track_not_in_country">"Ova numera nije dostupna u vašoj državi."</string>
+    <string name="music_track_private">"Ova numera je privatna."</string>
+    <string name="music_track_copyright">"Ova numera je uklonjena zbog žalbe na autorska prava."</string>
+    <string name="music_track_removed">"Ova numera je uklonjena ili nije dostupna."</string>
+    <string name="music_track_sign_in">"Prijavite se da pustite ovu numeru."</string>
+    <string name="music_track_cannot_play">"Ovu numeru nije moguće pustiti."</string>
+    <string name="music_track_no_stream">"Muzički servis nije vratio audio strim za ovu numeru."</string>
+    <string name="music_download_cannot">"Ovu pjesmu nije moguće preuzeti."</string>
+    <string name="music_download_live">"Strimove uživo nije moguće preuzeti."</string>
+    <string name="music_download_failed">"Nije moguće preuzeti ovu numeru."</string>
+    <string name="music_output_lossless_via">"Izlaz koji podržava lossless: %1$s"</string>
+    <string name="music_output_lossless">"Izlaz koji podržava lossless"</string>
+    <string name="music_output_lossy">"Trenutni izlaz ne može prenositi lossless zvuk"</string>
+    <string name="music_output_usb">"USB zvuk"</string>
+    <string name="music_output_wired">"žičani izlaz"</string>
+    <string name="music_output_dock">"dock"</string>
+    <string name="music_playlist_numbered">"Moja plejlista %1$d"</string>
+    <string name="music_playlist_imported">"Uvezena plejlista"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d mapa"</item>
+        <item quantity="other">"%1$d mapa"</item>
+    </plurals>
+</resources>

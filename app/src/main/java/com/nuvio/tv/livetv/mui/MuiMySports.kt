@@ -17,14 +17,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,8 +49,10 @@ import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.sports.Standings
 import com.nuvio.tv.livetv.sports.StandingsRow
 import com.nuvio.tv.livetv.sports.cornerStatus
+import com.nuvio.tv.livetv.sports.displayStatus
 import com.nuvio.tv.livetv.sports.rememberScoringPlays
 import com.nuvio.tv.livetv.sports.startLabel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,30 +72,111 @@ internal val SPOTLIGHT_H: Dp = 160.dp
 internal fun MuiMySpotlight(
     vm: SportsViewModel,
     ev: SportsEvent,
+    /** The game [ev] is about to change to. */
+    next: SportsEvent,
     follows: SportsFollows,
     matches: Map<String, List<ChannelMatch>>,
-    now: Long,
     use24h: Boolean,
     hideScores: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val league = SportsCatalog.league(ev.leagueId)
-    val table = rememberSpotlightTable(vm, league, hideScores)
-    Row(modifier.fillMaxWidth().height(SPOTLIGHT_H), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        SpotlightCard(vm, ev, league, matches[ev.id].orEmpty(), now, use24h, hideScores, Modifier.weight(1f).fillMaxHeight())
-        table?.let { SpotlightTable(ev, it, follows, Modifier.width(360.dp).fillMaxHeight()) }
+    val copies = remember { SpotlightCopies(ev) }
+    val shown = copies.showing(ev)
+    SideEffect { copies.update(shown, ev, next) }
+    LaunchedEffect(ev.id, next.id) { copies.fill(ev, next) }
+    // The newest data for a game that is shown or about to be.
+    val live = { game: SportsEvent -> if (game.id == ev.id) ev else if (game.id == next.id) next else game }
+    Box(modifier.fillMaxWidth().height(SPOTLIGHT_H)) {
+        copies.all.forEach { copy ->
+            val card = copy.card
+            if (card != null) Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (copy === shown) 1f else 0f }) {
+                val details = copy.details?.let(live)
+                Spotlight(
+                    vm, live(card), details, copy.table?.let(live), follows, details?.let { matches[it.id] }.orEmpty(),
+                    use24h, hideScores, copy.onScreen,
+                )
+            }
+        }
     }
 }
 
-/** A new league starts with an empty table. Never pair its artwork with the previous standings. */
+/** One game across the top of My Sports; its details and its table may still be another game's while it is out of sight. */
+@Composable
+private fun Spotlight(
+    vm: SportsViewModel, ev: SportsEvent, detailsOf: SportsEvent?, tableOf: SportsEvent?, follows: SportsFollows,
+    channels: List<ChannelMatch>, use24h: Boolean, hideScores: Boolean, onScreen: () -> Boolean,
+) {
+    val table = tableOf?.let { rememberSpotlightTable(vm, SportsCatalog.league(it.leagueId), hideScores, onScreen) }
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        SpotlightCard(vm, ev, detailsOf, channels, use24h, hideScores, onScreen, Modifier.weight(1f).fillMaxHeight())
+        if (tableOf != null && table != null) SpotlightTable(tableOf, table, follows, Modifier.width(360.dp).fillMaxHeight())
+    }
+}
+
+/**
+ * The top of My Sports twice: one copy on screen and one out of sight, where the next game is put together a part at
+ * a time. The whole panel then changes in one frame, as it should, and that frame has next to nothing left to do.
+ */
+internal class SpotlightCopies(first: SportsEvent) {
+    inner class Copy {
+        var card by mutableStateOf<SportsEvent?>(null, referentialEqualityPolicy())
+        var details by mutableStateOf<SportsEvent?>(null, referentialEqualityPolicy())
+        var table by mutableStateOf<SportsEvent?>(null, referentialEqualityPolicy())
+
+        /** Nothing is downloaded for a copy that is out of sight: its game may never be shown. */
+        val onScreen: () -> Boolean = { card?.id == shownId }
+
+        fun holds(id: String) = card?.id == id && details?.id == id && table?.id == id
+    }
+
+    private var shownId by mutableStateOf(first.id)
+    val all = List(2) { Copy() }
+    private var front = all[0].apply { card = first; details = first; table = first }
+
+    /** The copy to have on screen: [ev]'s, or the one that is there until [ev]'s is complete. */
+    fun showing(ev: SportsEvent): Copy = all.firstOrNull { it.holds(ev.id) } ?: front
+
+    /** Remembers what is on screen, and the newest data for both games for when others take their place. */
+    fun update(shown: Copy, ev: SportsEvent, next: SportsEvent) {
+        front = shown
+        shown.card?.let { shownId = it.id }
+        for (game in if (next.id == ev.id) listOf(ev) else listOf(ev, next)) for (copy in all) {
+            if (copy.card?.id == game.id) copy.card = game
+            if (copy.details?.id == game.id) copy.details = game
+            if (copy.table?.id == game.id) copy.table = game
+        }
+    }
+
+    suspend fun fill(ev: SportsEvent, next: SportsEvent) {
+        fill(ev) { it !== front }
+        fill(next) { !it.holds(ev.id) }
+    }
+
+    private suspend fun fill(game: SportsEvent, free: (Copy) -> Boolean) {
+        if (all.any { it.holds(game.id) }) return
+        val copy = all.first(free)
+        copy.card = game
+        repeat(2) { withFrameNanos { } }
+        copy.details = game
+        repeat(2) { withFrameNanos { } }
+        copy.table = game
+    }
+}
+
+/**
+ * A new league starts with its own table if it was read before (the card beside it then keeps its width), otherwise
+ * with none. Never pair its artwork with the previous standings.
+ */
 @Composable
 internal fun rememberSpotlightTable(
-    vm: SportsViewModel, league: com.nuvio.tv.livetv.sports.League?, hideScores: Boolean,
+    vm: SportsViewModel, league: com.nuvio.tv.livetv.sports.League?, hideScores: Boolean, onScreen: () -> Boolean = { true },
 ): Standings? {
     if (hideScores || league == null) return null
     return androidx.compose.runtime.key(league.id) {
-        produceState<Standings?>(null, vm) {
+        produceState(remember(vm) { if (vm.repo.mayHaveTable(league)) vm.repo.standings.value[league.id] else null }, vm) {
             if (vm.repo.mayHaveTable(league)) {
+                if (!onScreen()) snapshotFlow(onScreen).first { it }
+                com.nuvio.tv.RemoteMotion.awaitIdle()
                 value = runCatching { vm.repo.standings(league.id) }.getOrNull()
             }
         }.value
@@ -94,17 +185,15 @@ internal fun rememberSpotlightTable(
 
 @Composable
 private fun SpotlightCard(
-    vm: SportsViewModel, ev: SportsEvent, league: com.nuvio.tv.livetv.sports.League?, channels: List<ChannelMatch>,
-    now: Long, use24h: Boolean, hideScores: Boolean, modifier: Modifier,
+    vm: SportsViewModel, ev: SportsEvent, detailsOf: SportsEvent?, channels: List<ChannelMatch>,
+    use24h: Boolean, hideScores: Boolean, onScreen: () -> Boolean, modifier: Modifier,
 ) {
-    val ctx = LocalContext.current
+    val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
     val two = sides.size == 2 && sport != Sport.TENNIS
     val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
     val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
-    // Scorers: the scoring plays of the game the highlight settled on.
-    val plays = rememberScoringPlays(ev, hideScores, vm)
     // One line across: both crests and the score on the left, the game's details beside them.
     Row(
         modifier.clip(RoundedCornerShape(20.dp)).sportsGradient(c1, c2).padding(horizontal = 24.dp, vertical = 14.dp),
@@ -118,28 +207,43 @@ private fun SpotlightCard(
                 MuiTeamLogo(sides[1].team, 66.dp)
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val status = when (ev.state) {
-                    GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), ev.status).filter { !it.isNullOrBlank() }.joinToString(" · ")
-                    GameState.PRE -> startLabel(ctx, ev, use24h)
-                    else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
-                }
-                if (ev.state == GameState.LIVE) MuiLiveTag(text = status) else SpotlightChip(status)
-                league?.let { SpotlightChip(it.name) }
+        if (detailsOf != null) SpotlightDetails(vm, detailsOf, channels, use24h, hideScores, onScreen, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun SpotlightDetails(
+    vm: SportsViewModel, ev: SportsEvent, channels: List<ChannelMatch>, use24h: Boolean, hideScores: Boolean,
+    onScreen: () -> Boolean, modifier: Modifier,
+) {
+    val ctx = LocalContext.current
+    val league = SportsCatalog.league(ev.leagueId)
+    val sport = league?.sport ?: Sport.OTHER
+    val sides = ev.ordered(sport)
+    val two = sides.size == 2 && sport != Sport.TENNIS
+    // Scorers: the scoring plays of the game the highlight settled on.
+    val plays = rememberScoringPlays(ev, hideScores, vm, onScreen)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val status = when (ev.state) {
+                GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                GameState.PRE -> startLabel(ctx, ev, use24h)
+                else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
             }
-            val title = if (sides.size == 2) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
-            MuiText(title, size = 22, strong = true, maxLines = if (two) 1 else 2)
-            if (plays.isNotEmpty()) {
-                val line = plays.asReversed().take(4).joinToString(" · ") { p -> listOfNotNull(p.text.takeIf { it.isNotBlank() }, p.clock.takeIf { it.isNotBlank() }).joinToString(" ") }
-                if (line.isNotBlank()) MuiText(line, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
-            } else if (sides.size != 2 && !ev.subtitle.isNullOrBlank()) MuiText(ev.subtitle, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
-            val mine = channels.sortedByDescending { it.score }
-            if (mine.isNotEmpty() && ev.state != GameState.POST) {
-                val first = stringResource(R.string.msp_on_channel, shortChannelName(mine[0].channel.name))
-                MuiText(if (mine.size > 1) "$first · " + stringResource(R.string.iptv_sports_network_plus_more, mine.size - 1) else first, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
-            } else if (ev.broadcasts.isNotEmpty()) MuiText(ev.broadcasts.joinToString(" · "), size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
+            if (ev.state == GameState.LIVE) MuiLiveTag(text = status) else SpotlightChip(status)
+            league?.let { SpotlightChip(it.name) }
         }
+        val title = if (sides.size == 2) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
+        MuiText(title, size = 22, strong = true, maxLines = if (two) 1 else 2)
+        if (plays.isNotEmpty()) {
+            val line = plays.asReversed().take(4).joinToString(" · ") { p -> listOfNotNull(p.text.takeIf { it.isNotBlank() }, p.clock.takeIf { it.isNotBlank() }).joinToString(" ") }
+            if (line.isNotBlank()) MuiText(line, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
+        } else if (sides.size != 2 && !ev.subtitle.isNullOrBlank()) MuiText(ev.subtitle, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
+        val mine = channels.sortedByDescending { it.score }
+        if (mine.isNotEmpty() && ev.state != GameState.POST) {
+            val first = stringResource(R.string.msp_on_channel, shortChannelName(mine[0].channel.name))
+            MuiText(if (mine.size > 1) "$first · " + stringResource(R.string.iptv_sports_network_plus_more, mine.size - 1) else first, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
+        } else if (ev.broadcasts.isNotEmpty()) MuiText(ev.broadcasts.joinToString(" · "), size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
     }
 }
 
@@ -228,7 +332,7 @@ internal fun MuiMyNowPlaying(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     MuiText(stringResource(R.string.msp_now_playing).uppercase(Locale.getDefault()), size = 12, strong = true, color = Color(0xFFCFD5DF))
                     val status = when (ev.state) {
-                        GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), ev.status).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                        GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · ")
                         GameState.PRE -> startLabel(ctx, ev, use24h)
                         else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
                     }

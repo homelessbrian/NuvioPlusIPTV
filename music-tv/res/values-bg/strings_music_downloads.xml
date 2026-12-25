@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Запазване на песните в</string>
+    <string name="music_dl_save_songs_hint">Къде отиват изтеглените песни. Освен ако не изберете собствена папка за тях, те отиват при другите ви изтегляния.</string>
+    <string name="music_dl_downloaded">Изтеглено</string>
+    <string name="music_dl_downloading_pct">Изтегляне %1$d%%</string>
+    <string name="music_dl_on_this_tv">На този телевизор</string>
+    <string name="music_dl_remove_album">Премахва %1$d изтеглени песни на %2$s.</string>
+    <string name="music_dl_local_subtitle">Песни, които сте изтеглили, и музика на този телевизор и USB устройства</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d песен</item>
+        <item quantity="other">%d песни</item>
+    </plurals>
+</resources>

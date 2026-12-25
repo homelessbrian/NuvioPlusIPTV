@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">डाउनलोड करें</string>
+    <string name="nutube_downloaded">डाउनलोड किया गया</string>
+    <string name="nutube_dl_where_shown">डाउनलोड › वीडियो में सहेजा गया</string>
+    <string name="nutube_dl_saved">डाउनलोड में सहेजा गया</string>
+    <string name="nutube_dl_in_progress">डाउनलोड हो रहा है…</string>
+    <string name="nutube_dl_finding">गुणवत्ताएँ खोज रहे हैं…</string>
+    <string name="nutube_dl_save_to">सहेजें</string>
+    <string name="nutube_dl_save_videos_to">YouTube वीडियो सहेजें</string>
+    <string name="nutube_dl_save_videos_hint">NuTube डाउनलोड कहाँ जाते हैं। जब तक आप उनका अपना फ़ोल्डर नहीं चुनते, वे आपके अन्य डाउनलोड के साथ जाते हैं।</string>
+    <string name="nutube_dl_same_as_downloads">अन्य डाउनलोड जैसा ही</string>
+    <string name="nutube_dl_same_as_downloads_in">अन्य डाउनलोड जैसा ही (%1$s)</string>
+    <string name="nutube_dl_own_folder">उनका अपना फ़ोल्डर</string>
+    <string name="nutube_dl_downloads">डाउनलोड</string>
+    <string name="nutube_dl_not_chosen">अभी चुना नहीं गया</string>
+    <string name="nutube_dl_save_downloads_to">डाउनलोड सहेजें</string>
+    <string name="nutube_dl_videos">वीडियो</string>
+    <string name="nutube_dl_none_saved">अभी कोई वीडियो डाउनलोड नहीं हुआ। NuTube प्लेयर में डाउनलोड उपयोग करें।</string>
+    <string name="nutube_dl_watched">%1$d%% देखा गया</string>
+    <string name="nutube_dl_resume">फिर शुरू करें</string>
+    <string name="nutube_dl_play_from_start">शुरुआत से चलाएँ</string>
+    <string name="nutube_dl_open_channel">चैनल खोलें</string>
+    <string name="nutube_dl_err_expired">इस वीडियो का डाउनलोड लिंक समाप्त हो गया है। इसे NuTube में खोलें और फिर डाउनलोड चुनें।</string>
+    <string name="nutube_dl_err_sound">इस वीडियो में सहेजने के लिए कोई आवाज़ फ़ाइल नहीं है।</string>
+    <string name="nutube_dl_err_live">लाइव स्ट्रीम डाउनलोड नहीं की जा सकतीं।</string>
+    <string name="nutube_dl_err_none">यह वीडियो डाउनलोड नहीं किया जा सकता।</string>
+</resources>

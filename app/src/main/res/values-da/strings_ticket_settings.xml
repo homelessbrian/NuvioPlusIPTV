@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Vis knappen Download</string>
+    <string name="dls_show_button_hint">På en films side. Slå fra, så ingen starter en download ved et uheld</string>
+    <string name="still_watching_needs_auto_play">Slå “%1$s” til for at bruge dette.</string>
+</resources>

@@ -26,14 +26,17 @@ class SportsGuideTextTest {
             if (cancel) throw CancellationException("fixture")
             if (fail) return null
             val kept = ArrayList<Int>()
-            val nt = ArrayList<String>()
-            val nd = ArrayList<String>()
+            val nt = ArrayList<String?>()
+            val nd = ArrayList<String?>()
             repeat(rows) { i ->
                 assertTrue(titles[i] + descriptions[i] <= 8_192)
                 assertTrue(offsets[i] + titles[i] + descriptions[i] <= used)
-                val title = SportsCatalog.norm(String(packed, offsets[i], titles[i]))
-                val description = SportsCatalog.norm(String(packed, offsets[i] + titles[i], descriptions[i]))
-                if (terms.any { SportsCatalog.hasWord(title, it) || SportsCatalog.hasWord(description, it) }) {
+                val raw = String(packed, offsets[i], titles[i] + descriptions[i])
+                val title = SportsCatalog.norm(raw.take(titles[i]))
+                val description = SportsCatalog.norm(raw.drop(titles[i]))
+                // As the native scan: it can't judge half a character pair, so it hands the show back.
+                if (raw.any { it.isSurrogate() }) { kept += i; nt += null; nd += null }
+                else if (terms.any { SportsCatalog.hasWord(title, it) || SportsCatalog.hasWord(description, it) }) {
                     kept += i; nt += title; nd += description
                 }
             }
@@ -55,8 +58,12 @@ class SportsGuideTextTest {
                 out += Seen(channels, start, stop, title, description, category, nt, nd)
         }
 
-    private fun SportsGuideText.add(row: Raw) = add(row.channels, row.id * 1_000L, row.id * 1_000L + 1_000,
-        row.title, row.description, row.category)
+    private fun SportsGuideText.add(row: Raw) {
+        // As the guide read hands them over: in longer arrays, with what an earlier show left behind them.
+        fun chars(text: String?) = (text.orEmpty() + " alpha left over").toCharArray()
+        add(row.channels, row.id * 1_000L, row.id * 1_000L + 1_000, chars(row.title), row.title.length,
+            chars(row.description), row.description?.length ?: -1, chars(row.category), row.category?.length ?: -1)
+    }
 
     @Test fun `mixed native Unicode and oversized rows preserve full metadata aliases and order`() {
         val rows = listOf(Raw(0), Raw(1, "Álpha event", "Unicode description"), Raw(2, "No match"),
@@ -68,7 +75,40 @@ class SportsGuideTextTest {
         }
         assertEquals(expected(rows), out)
         assertEquals(1, kernel.closed)
-        assertEquals(listOf(1, 1, 2), kernel.sizes.map { it.first })
+        assertEquals(listOf(3, 2), kernel.sizes.map { it.first })
+    }
+
+    @Test fun `shows the native scan cannot judge are cleaned up here in their own place`() {
+        val rows = listOf(Raw(0), Raw(1, "Alpha \uD83C\uDFC8"), Raw(2, "No match \uD83C\uDFC8"), Raw(3, "\uD83C\uDFC8", "alpha"), Raw(4))
+        for (wantDescription in listOf(true, false)) {
+            val out = ArrayList<Seen>()
+            SportsGuideText(listOf("alpha"), wantDescription, {}, consumer(out), open = { Kernel(it) }).use {
+                rows.forEach { row -> it.add(row) }; it.finish()
+            }
+            assertEquals(expected(rows, wantDescription), out)
+        }
+    }
+
+    @Test fun `every character is folded as the full clean-up does it`() {
+        val folds = SportsCatalog.folds
+        assertEquals(65_536, folds.size)
+        for (code in 0..0xFFFF) {
+            val c = code.toChar()
+            val fold = folds[code].code
+            assertEquals("ask about $code", c.isSurrogate(), fold and 0x800 != 0)
+            if (c.isSurrogate()) continue
+            assertEquals("letter $code", c.isLetter(), fold and 0x100 != 0)
+            assertEquals("word $code", c.isLetterOrDigit(), fold and 0x200 != 0)
+            // Between two words: gone (an accent), a gap, or a character of its own.
+            val small = fold and 0x400 != 0
+            val middle = when (val to = (fold and 0xFF).toChar()) {
+                0.toChar() -> ""
+                ' ' -> " "
+                '&' -> " and "
+                else -> if (small) " $to " else "$to"
+            }
+            assertEquals("character $code", " ax${middle}yb ", SportsCatalog.norm("ax${c}yb"))
+        }
     }
 
     @Test fun `ignored descriptions still count toward retained metadata and remain exactly empty normalized`() {
@@ -119,7 +159,7 @@ class SportsGuideTextTest {
 
     @Test fun `unavailable and unsupported dictionaries retain the complete managed query`() {
         val rows = listOf(Raw(0), Raw(1, "Álpha"))
-        for (words in listOf(listOf("alpha"), listOf("alpha", "東京"), List(4_097) { "alpha" }, listOf("alpha", "a".repeat(262_145)))) {
+        for (words in listOf(listOf("alpha"), listOf("alpha", "東京"), List(16_385) { "alpha" }, listOf("alpha", "a".repeat(262_145)))) {
             val out = ArrayList<Seen>()
             var opened = 0
             SportsGuideText(words, true, {}, consumer(out), open = { opened++; null }).use {

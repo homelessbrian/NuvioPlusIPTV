@@ -45,4 +45,5 @@
     <string name="search_no_results_live">Ingen kanaler eller programmer fundet</string>
     <string name="search_no_results_on_demand">Intet fundet i On Demand</string>
     <string name="search_no_results_live_on_demand">Ingen kanaler, programmer eller On Demand fundet</string>
+    <string name="livetv_guide_filter_unknown_help">Slå Medtag ukendte sprog til i Kanalfiltre for at vise feeds uden sprogetiket.</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">பதிவிறக்கு பொத்தானைக் காட்டு</string>
+    <string name="dls_show_button_hint">திரைப்படப் பக்கத்தில். யாரும் தவறுதலாகப் பதிவிறக்கத்தைத் தொடங்காமல் இருக்க இதை அணைக்கவும்</string>
+    <string name="still_watching_needs_auto_play">இதைப் பயன்படுத்த “%1$s” என்பதை இயக்கவும்.</string>
+</resources>

@@ -204,8 +204,11 @@
     <string name="iptv_ondemand_episode_number">Odcinek %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min</string>
     <string name="iptv_od_provider_more_than_once">Twój dostawca ma ten tytuł więcej niż raz.</string>
-    <string name="iptv_od_on_demand">\"On Demand\"</string>
-    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_on_demand">"On Demand"</string>
+    <string name="iptv_od_header">"On Demand"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Nie udało się otworzyć folderu pobierania.</string>
+    <string name="iptv_od_err_link">Źródło zwróciło HTTP %1$d. Wybierz źródło ponownie, aby uzyskać nowy link.</string>
+    <string name="iptv_od_err_transfer">Połączenie zostało przerwane. Ponów pobieranie lub wybierz inne źródło.</string>
+    <string name="iptv_od_err_write">Nie udało się zapisać pobranego pliku. Sprawdź wolne miejsce i podłącz ponownie dysk lub folder sieciowy.</string>
 </resources>

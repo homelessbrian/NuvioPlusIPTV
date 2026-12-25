@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui8_day_at">%1$s o %2$s</string>
+    <string name="mui8_ends_at">%1$s – %2$s</string>
+    <string name="mui8_min_left">Zostało %1$d min</string>
+    <string name="mui8_remind_at_start">Przypomnę Ci %1$s, gdy się zacznie.</string>
+    <string name="mui8_remind_when">Przypomnę Ci %1$s, %2$d min przed rozpoczęciem.</string>
+    <string name="mui8_today_at">dziś o %1$s</string>
+</resources>

@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">%1$s இல்</string>
     <string name="msp_league_table" formatted="true">%1$s அட்டவணை</string>
     <string name="msp_your_teams_live_today">நேரலையும் இன்றும்</string>
+    <string name="msp_upcoming">வரவிருப்பவை</string>
 </resources>

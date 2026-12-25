@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d d.</string>
     <string name="mui_past_loading">Įkeliamos ankstesnės laidos…</string>
     <string name="mui_past_hint">OK: leisti nuo pradžios · Laikykite OK: įrašyti arba rasti · ▲ / ▼ per dienas</string>
+    <string name="mui_disp_time_slots">Matomi laiko tarpai</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min.</string>
+    <string name="mui_disp_two_line_program_titles">Pavadinimai dviem eilutėmis</string>
+    <string name="mui_disp_two_line_program_titles_note">Ilgus pavadinimus rodyti dviem eilutėmis, kai programoje paslėptas laidų laikas.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Žiūrėti tiesiogiai  ·  Laikyti OK: Kanalai ir informacija  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Per %1$d jūsų kanalus  ·  Laikyti OK: Kanalai ir informacija</string>
+    <string name="mui_tools_groups">Tvarkyti grupes</string>
+    <string name="mui_tools_groups_hint">Pasirinkite, kurios grupės rodomos</string>
+    <string name="mui_tools_channels">Tvarkyti kanalus</string>
+    <string name="mui_tools_channels_hint">Pasirinkite, kurie rodomi grupėje %1$s</string>
+    <string name="mui_disp_artwork">Informacijos skydelio iliustracija</string>
+    <string name="mui_disp_artwork_note">Išjunkite, kad peržiūra būtų didesnė</string>
 </resources>

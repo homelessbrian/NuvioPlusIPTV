@@ -27,7 +27,7 @@
     <string name="iptv_backup_restore_confirm_button">மீட்டமைக்கவும்</string>
     <string name="iptv_backup_not_a_backup">அது Nuvio + IPTV காப்புப் பிரதி கோப்பு (.nptv) அல்ல.</string>
     <string name="iptv_backup_private_note">காப்புப் பிரதி கோப்பில் உங்கள் பிளேலிஸ்ட் உள்நுழைவுகள் உள்ளன. அதைத் தனிப்பட்டதாக வைத்திருக்கவும்.</string>
-    <string name="iptv_backup_phone_steps">1. உங்கள் தொலைபேசியை இந்த TV உள்ள அதே Wi-Fi இல் வைக்கவும்.\\n2. உங்கள் தொலைபேசியின் கேமராவால் குறியீட்டை ஸ்கேன் செய்யவும்.\\n3. காப்புப் பிரதியைச் சேமிக்கவும், அல்லது இங்கே அனுப்ப காப்புப் பிரதி கோப்பைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_backup_phone_steps">1. உங்கள் தொலைபேசியை இந்த TV உள்ள அதே Wi-Fi இல் வைக்கவும்.\n2. உங்கள் தொலைபேசியின் கேமராவால் குறியீட்டை ஸ்கேன் செய்யவும்.\n3. காப்புப் பிரதியைச் சேமிக்கவும், அல்லது இங்கே அனுப்ப காப்புப் பிரதி கோப்பைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="iptv_backup_phone_check_tv">அனுப்பப்பட்டது. முடிக்க உங்கள் TV இல் மீட்டமைக்கவும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="iptv_backup_phone_title">Nuvio + IPTV காப்புப் பிரதி</string>
     <string name="iptv_backup_phone_save_heading">காப்புப் பிரதியைச் சேமிக்கவும்</string>
@@ -195,7 +195,7 @@
     <string name="iptv_rec_keep_all">அனைத்தையும் வைக்கவும்</string>
     <string name="iptv_rec_optimization_cancel_hint">ரத்து செய்ய, இந்தப் பதிவின் மீது OK-ஐ அழுத்திப் பிடிக்கவும்</string>
     <string name="iptv_rec_moving_title">பதிவுகளை நகர்த்துகிறது</string>
-    <string name="iptv_rec_moving_count">\" (%1$d / %2$d)\"</string>
+    <string name="iptv_rec_moving_count">" (%1$d / %2$d)"</string>
     <string name="iptv_rec_size_of">%1$s / %2$s</string>
     <string name="iptv_rec_moving_stops_when_done">இந்தப் பதிவு முடிந்ததும் நிற்கும்</string>
     <string name="iptv_rec_moving_stopping_ellipsis">நிறுத்துகிறது…</string>
@@ -233,7 +233,7 @@
     <string name="iptv_guide_fix_match_scope">இந்தத் தலைப்பு ஒளிபரப்பாகும் எல்லா இடங்களிலும், ஒவ்வொரு சேனலிலும், அதன் பதிவுகளுக்கும் பயன்படுத்தப்படும்</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s / %3$s. ஏற்கனவே நகர்த்தப்பட்ட பதிவுகள் நகர்த்தப்பட்ட இடத்திலேயே இருக்கும்; மற்றவை அவை இருக்கும் இடத்திலேயே இருக்கும்.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d / %3$d) · %4$s / %5$s. ஏற்கனவே நகர்த்தப்பட்ட பதிவுகள் நகர்த்தப்பட்ட இடத்திலேயே இருக்கும்; மற்றவை அவை இருக்கும் இடத்திலேயே இருக்கும்.</string>
-    <string name="iptv_rec_moving_detail_network">\" நெட்வொர்க் கோப்புறைக்கு அல்லது அதிலிருந்து நகர்த்தும்போது, இப்போது நகர்த்தப்படும் பதிவு முடிந்ததும் நிற்கும்.\"</string>
+    <string name="iptv_rec_moving_detail_network">" நெட்வொர்க் கோப்புறைக்கு அல்லது அதிலிருந்து நகர்த்தும்போது, இப்போது நகர்த்தப்படும் பதிவு முடிந்ததும் நிற்கும்."</string>
     <string name="iptv_rec_move_title_one">\"%1$s\"-ஐ நகர்த்தவும்</string>
     <string name="iptv_rec_move_title_many">%1$d பதிவுகளை நகர்த்தவும்</string>
     <string name="iptv_rec_move_detail">நீங்கள் தேர்ந்தெடுக்கும் இடத்திற்கு நகலெடுத்து, நகலைச் சரிபார்த்து, பிறகு அது இருந்த இடத்திலிருந்து அகற்றும். அது முடியும் வரை செயலியைத் திறந்து வைக்கவும்.</string>
@@ -276,7 +276,7 @@
     <string name="iptv_sports_pick_game_hint">ஒரு விளையாட்டின் மீது OK-ஐ அழுத்திப் பிடிக்கவும், அல்லது அதைத் திறந்து சேனலைத் தேர்ந்தெடுக்கவும்</string>
     <string name="iptv_sports_showing_one_league">1 லீக் காட்டப்படுகிறது</string>
     <string name="iptv_sports_showing_leagues">%1$d லீக்குகள் காட்டப்படுகின்றன</string>
-    <string name="iptv_sports_leagues_hidden">\"  ·  %1$d மறைக்கப்பட்டுள்ளன\"</string>
+    <string name="iptv_sports_leagues_hidden">"  ·  %1$d மறைக்கப்பட்டுள்ளன"</string>
     <string name="iptv_sports_finding_channels_today">இன்றைய விளையாட்டுகளுக்கான சேனல்களைத் தேடுகிறது…</string>
     <string name="iptv_sports_league_next_days">%1$s · அடுத்த 7 நாட்கள்</string>
     <string name="iptv_sports_my_sports">எனது விளையாட்டு</string>
@@ -331,12 +331,12 @@
     <string name="iptv_sports_nothing_on_day">இந்த நாளில் எதுவும் இல்லை.</string>
     <string name="iptv_sports_see_everything">அனைத்தையும் பார்க்கவும்</string>
     <string name="iptv_sports_follow_teams_leagues_action">✎  அணிகள் &amp; லீக்குகளைப் பின்தொடரவும்</string>
-    <string name="iptv_sports_nuvio_sports_tip">\" குறிப்பு: %1$s (%2$s)-இல் பெரும்பாலான விளையாட்டுகளின் மறு ஒளிபரப்புகள் உள்ளன: ஆட்-ஆன்களில் சேர்க்கவும்.\"</string>
+    <string name="iptv_sports_nuvio_sports_tip">" குறிப்பு: %1$s (%2$s)-இல் பெரும்பாலான விளையாட்டுகளின் மறு ஒளிபரப்புகள் உள்ளன: ஆட்-ஆன்களில் சேர்க்கவும்."</string>
     <string name="iptv_sports_replays_highlights">மறு ஒளிபரப்புகள் &amp; முக்கியக் காட்சிகள்</string>
     <string name="iptv_sports_looking_for_replays">மறு ஒளிபரப்புகள் மற்றும் முக்கியக் காட்சிகளைத் தேடுகிறது…</string>
     <string name="iptv_sports_replays_from_addons">மறு ஒளிபரப்புகள் மற்றும் முக்கியக் காட்சிகள் அவற்றை வழங்கும் விளையாட்டு ஆட்-ஆன்களிலிருந்து வருகின்றன (HighFly Premium, StremVerse…). உங்கள் ஆட்-ஆன்கள் எதுவும் இன்னும் வழங்கவில்லை: ஆட்-ஆன்களில் ஒன்றை நிறுவவும், அவை இங்கே தோன்றும்.</string>
-    <string name="iptv_sports_no_replay_in_addons">\"இந்த விளையாட்டின் மறு ஒளிபரப்பு %1$s-இல் இன்னும் இல்லை. \"</string>
-    <string name="iptv_sports_no_replay_yet">\"இந்த விளையாட்டின் மறு ஒளிபரப்பு உங்கள் விளையாட்டு ஆட்-ஆன்களில் இன்னும் இல்லை. \"</string>
+    <string name="iptv_sports_no_replay_in_addons">"இந்த விளையாட்டின் மறு ஒளிபரப்பு %1$s-இல் இன்னும் இல்லை. "</string>
+    <string name="iptv_sports_no_replay_yet">"இந்த விளையாட்டின் மறு ஒளிபரப்பு உங்கள் விளையாட்டு ஆட்-ஆன்களில் இன்னும் இல்லை. "</string>
     <string name="iptv_sports_replays_added_later">விளையாட்டு முடிந்த சில மணி நேரங்களில் அவை அடிக்கடி சேர்க்கப்படுகின்றன.</string>
     <string name="iptv_sports_your_channels">உங்கள் சேனல்கள்</string>
     <string name="iptv_sports_none_in_region">உங்கள் %1$s சேனல்கள் எதுவும் இந்த விளையாட்டைப் பட்டியலிடவில்லை, எனவே அவை அனைத்தும் இங்கே உள்ளன.</string>
@@ -345,8 +345,8 @@
     <string name="iptv_sports_looking_through_channels">உங்கள் சேனல்களைப் பார்க்கிறது…</string>
     <string name="iptv_sports_no_playlist_add_one">இன்னும் பிளேலிஸ்ட் இல்லை. அமைப்புகள் › Live TV › பிளேலிஸ்ட்கள் &amp; வழிகாட்டிகள் என்பதில் ஒன்றைச் சேர்க்கவும்.</string>
     <string name="iptv_sports_channels_checked_from">இந்த விளையாட்டிற்காக உங்கள் சேனல்கள் %1$s-இலிருந்து சரிபார்க்கப்படுகின்றன. இப்போது தேட, சேனலைச் சரிசெய் என்பதைத் திறந்து, சேனல்களைக் கண்டறி என்பதைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="iptv_sports_not_found_yet">\"உங்கள் சேனல்களில் இன்னும் கிடைக்கவில்லை. இந்தப் பக்கம் திறந்திருக்கும் வரை ஒவ்வொரு நிமிடமும் மீண்டும் சரிபார்க்கப்படும். \"</string>
-    <string name="iptv_sports_not_in_guides">\"இப்போது உங்கள் சேனல்களின் வழிகாட்டிகளில் இல்லை. வழிகாட்டிகள் நாள் முழுவதும் புதுப்பிக்கப்படும், எனவே தொடக்கத்திற்கு நெருக்கமாக மீண்டும் பார்க்கவும். \"</string>
+    <string name="iptv_sports_not_found_yet">"உங்கள் சேனல்களில் இன்னும் கிடைக்கவில்லை. இந்தப் பக்கம் திறந்திருக்கும் வரை ஒவ்வொரு நிமிடமும் மீண்டும் சரிபார்க்கப்படும். "</string>
+    <string name="iptv_sports_not_in_guides">"இப்போது உங்கள் சேனல்களின் வழிகாட்டிகளில் இல்லை. வழிகாட்டிகள் நாள் முழுவதும் புதுப்பிக்கப்படும், எனவே தொடக்கத்திற்கு நெருக்கமாக மீண்டும் பார்க்கவும். "</string>
     <string name="iptv_sports_know_where_on">அது எங்கே ஒளிபரப்பாகிறது என்று தெரியுமா? ஒரு சேனலைத் தேர்ந்தெடுக்கவும், அது நினைவில் வைக்கப்படும்.</string>
     <string name="iptv_sports_watch_live_channel">நேரலை சேனலைப் பார்க்கவும்</string>
     <string name="iptv_sports_from_start">⏮  தொடக்கத்திலிருந்து</string>
@@ -386,7 +386,7 @@
     <string name="iptv_sports_period_total">T</string>
     <string name="iptv_sports_saved_game_on_channel">சேமிக்கப்பட்டது: %2$s-இல் %1$s</string>
     <string name="iptv_sports_use_channel_for_more">மேலும் விளையாட்டுகளுக்கு %1$s-ஐப் பயன்படுத்தவா?</string>
-    <string name="iptv_sports_game_is_on">\"%1$s, %2$s-இல் உள்ளது. \"</string>
+    <string name="iptv_sports_game_is_on">"%1$s, %2$s-இல் உள்ளது. "</string>
     <string name="iptv_sports_pick_network_or_team">நெட்வொர்க் அல்லது அணியைத் தேர்ந்தெடுக்கவும், இனி அவர்களின் விளையாட்டுகளும் %1$s-ஐப் பயன்படுத்தும் (ஒரு அணியின் சொந்தச் சேனல் போல).</string>
     <string name="iptv_sports_yes_every_game">ஆம், ஒவ்வொரு %1$s விளையாட்டும்</string>
     <string name="iptv_sports_saved_games_use_channel">சேமிக்கப்பட்டது: %1$s விளையாட்டுகள் %2$s-ஐப் பயன்படுத்தும்</string>
@@ -501,7 +501,7 @@
     <string name="iptv_sports_your_teams">உங்கள் அணிகள்</string>
     <string name="iptv_sports_teams_leagues_follow">நான் பின்தொடரும் அணிகள் மற்றும் லீக்குகள்</string>
     <string name="iptv_sports_follow_none">இன்னும் எதுவும் இல்லை. என் விளையாட்டு பக்கத்தில் பார்க்க அணிகளையும் லீக்குகளையும் பின்தொடரவும்.</string>
-    <string name="iptv_sports_follow_more">\" மற்றும் %1$d மேலும்\"</string>
+    <string name="iptv_sports_follow_more">" மற்றும் %1$d மேலும்"</string>
     <string name="iptv_sports_arrange_my_sports">என் விளையாட்டை ஒழுங்கமைக்கவும்</string>
     <string name="iptv_sports_arrange_my_sports_hint">என் விளையாட்டு பக்கத்தில் உங்கள் அணிகள் மற்றும் லீக்குகளின் வரிசைகளின் வரிசை</string>
     <string name="iptv_sports_your_region">உங்கள் பகுதி</string>
@@ -599,8 +599,8 @@
     <string name="iptv_player_screen_size_set">திரை அளவு: %1$s</string>
     <string name="iptv_player_backups">காப்புப்பிரதிகள்</string>
     <string name="iptv_player_shape">வடிவம்</string>
-    <string name="iptv_player_shape_ignored">\"  (ஸ்ட்ரீமின் வடிவம் புறக்கணிக்கப்பட்டது: அது %1$s என்கிறது)\"</string>
-    <string name="iptv_player_shape_stream">\"  (ஸ்ட்ரீமின் வடிவம்)\"</string>
+    <string name="iptv_player_shape_ignored">"  (ஸ்ட்ரீமின் வடிவம் புறக்கணிக்கப்பட்டது: அது %1$s என்கிறது)"</string>
+    <string name="iptv_player_shape_stream">"  (ஸ்ட்ரீமின் வடிவம்)"</string>
     <string name="iptv_player_frame_rate">ஃபிரேம் வீதம்</string>
     <string name="iptv_player_video_bitrate">வீடியோ பிட்ரேட்</string>
     <string name="iptv_player_not_known_yet">இன்னும் தெரியவில்லை</string>
@@ -639,9 +639,9 @@
     <string name="iptv_sports_badge_score">மதிப்பெண்</string>
     <string name="iptv_sports_goal_team">கோல் · %1$s</string>
     <string name="iptv_sports_team_scores">%1$s மதிப்பெண்!</string>
-    <string name="iptv_sports_table_up_to">\" ▲ %1$s வரை மேலே\"</string>
-    <string name="iptv_sports_table_down_to">\" ▼ %1$s வரை கீழே\"</string>
-    <string name="iptv_sports_table_stays">\" %1$s-ஆகவே இருக்கிறது\"</string>
+    <string name="iptv_sports_table_up_to">" ▲ %1$s வரை மேலே"</string>
+    <string name="iptv_sports_table_down_to">" ▼ %1$s வரை கீழே"</string>
+    <string name="iptv_sports_table_stays">" %1$s-ஆகவே இருக்கிறது"</string>
     <string name="iptv_sports_live_table_line">நேரலை அட்டவணை: %1$s%2$s</string>
     <string name="iptv_sports_ok_live_table">OK · நேரலை அட்டவணை</string>
     <string name="iptv_sports_ok_game_info">OK · விளையாட்டு விவரம்</string>
@@ -839,10 +839,10 @@
     <string name="iptv_sports_pick_game_see_here">இங்கே பார்க்க ஒரு விளையாட்டைத் தேர்ந்தெடுக்கவும்</string>
     <string name="iptv_sports_hold_ok_watch_here">நீங்கள் உலாவும்போது இங்கே பார்க்க ஒரு விளையாட்டின் மீது OK-ஐ அழுத்திப் பிடிக்கவும்.</string>
     <string name="iptv_sports_no_playlist_watch_here">இன்னும் பிளேலிஸ்ட் இல்லை: இங்கே விளையாட்டுகளைப் பார்க்க அமைப்புகள் › Live TV › பிளேலிஸ்ட்கள் &amp; வழிகாட்டிகள் என்பதில் ஒன்றைச் சேர்க்கவும்</string>
-    <string name="iptv_sports_finished_ok_results">\"முடிந்தது  ·  OK: முடிவுகள், முக்கியக் காட்சிகள் மற்றும் மறு ஒளிபரப்புகள்\"</string>
-    <string name="iptv_sports_not_found_ok_page">\"உங்கள் சேனல்களில் இன்னும் கிடைக்கவில்லை  ·  OK: விளையாட்டுப் பக்கம்\"</string>
-    <string name="iptv_sports_on_channel_hold_ok">\"%1$s-இல்  ·  இங்கே பார்க்க OK-ஐ அழுத்திப் பிடிக்கவும்\"</string>
-    <string name="iptv_sports_on_channels_hold_ok">\"உங்கள் சேனல்களில் %1$d-இல்  ·  இங்கே பார்க்க OK-ஐ அழுத்திப் பிடிக்கவும்\"</string>
+    <string name="iptv_sports_finished_ok_results">"முடிந்தது  ·  OK: முடிவுகள், முக்கியக் காட்சிகள் மற்றும் மறு ஒளிபரப்புகள்"</string>
+    <string name="iptv_sports_not_found_ok_page">"உங்கள் சேனல்களில் இன்னும் கிடைக்கவில்லை  ·  OK: விளையாட்டுப் பக்கம்"</string>
+    <string name="iptv_sports_on_channel_hold_ok">"%1$s-இல்  ·  இங்கே பார்க்க OK-ஐ அழுத்திப் பிடிக்கவும்"</string>
+    <string name="iptv_sports_on_channels_hold_ok">"உங்கள் சேனல்களில் %1$d-இல்  ·  இங்கே பார்க்க OK-ஐ அழுத்திப் பிடிக்கவும்"</string>
     <string name="iptv_sports_getting_league_table">%1$s அட்டவணையைப் பெறுகிறது…</string>
     <string name="iptv_sports_not_found_on_channels">உங்கள் சேனல்களில் இன்னும் கிடைக்கவில்லை</string>
     <string name="iptv_sports_on_your_channels">உங்கள் சேனல்களில்</string>
@@ -914,8 +914,8 @@
     <string name="iptv_sports_no_matched_channel_notice">இந்த விளையாட்டிற்குப் பொருந்தும் சேனல் எதுவும் இல்லை. முதலில் விளையாட்டுப் பக்கத்தில் ஒரு ஒளிபரப்பைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="iptv_sports_no_other_streams_notice">இந்த விளையாட்டிற்கு இப்போது வேறு ஸ்ட்ரீம்கள் எதுவும் இல்லை.</string>
     <string name="iptv_sports_this_view">இந்தக் காட்சி</string>
-    <string name="iptv_sports_hold_ok_one_other_stream">\" · OK-ஐ அழுத்திப் பிடிக்கவும்: 1 வேறு ஸ்ட்ரீம்\"</string>
-    <string name="iptv_sports_hold_ok_other_streams">\" · OK-ஐ அழுத்திப் பிடிக்கவும்: %1$d வேறு ஸ்ட்ரீம்கள்\"</string>
+    <string name="iptv_sports_hold_ok_one_other_stream">" · OK-ஐ அழுத்திப் பிடிக்கவும்: 1 வேறு ஸ்ட்ரீம்"</string>
+    <string name="iptv_sports_hold_ok_other_streams">" · OK-ஐ அழுத்திப் பிடிக்கவும்: %1$d வேறு ஸ்ட்ரீம்கள்"</string>
     <string name="iptv_sports_hint_play_stream_in">OK: இந்த ஸ்ட்ரீமை %1$s-இல் இயக்கவும் · Back: விளையாட்டுகளுக்குத் திரும்பவும்</string>
     <string name="iptv_sports_hint_play_in">OK: %1$s%2$s-இல் இயக்கவும் · மேல் / கீழ்: விளையாட்டு வரிசைகள் · Back: மூடவும்</string>
     <string name="iptv_sports_guess_reason">யூகம்: %1$s</string>
@@ -933,10 +933,10 @@
     <string name="iptv_sports_network_saved_uses">சேமிக்கப்பட்டது: %1$s, %2$s-ஐப் பயன்படுத்துகிறது</string>
     <string name="iptv_sports_network_not_found_choose">கிடைக்கவில்லை. சேனலைத் தேர்ந்தெடுக்க OK</string>
     <string name="iptv_sports_network_subtitle">ஒவ்வொரு லீக்கின் சொந்தச் சேனல், உங்கள் பிளேலிஸ்ட்களில் பெயரால் கிடைத்தது.</string>
-    <string name="iptv_sports_network_hint_video">\"OK: இங்கே இயக்கவும், மீண்டும் OK: முழுத்திரை  ·  OK-ஐ அழுத்திப் பிடிக்கவும்: வேறு நகல்கள், சேனலைத் தேர்ந்தெடுக்கவும்\"</string>
-    <string name="iptv_sports_network_hint_watch">\"OK: பார்க்கவும்  ·  OK-ஐ அழுத்திப் பிடிக்கவும்: வேறு நகல்கள், சேனலைத் தேர்ந்தெடுக்கவும்\"</string>
+    <string name="iptv_sports_network_hint_video">"OK: இங்கே இயக்கவும், மீண்டும் OK: முழுத்திரை  ·  OK-ஐ அழுத்திப் பிடிக்கவும்: வேறு நகல்கள், சேனலைத் தேர்ந்தெடுக்கவும்"</string>
+    <string name="iptv_sports_network_hint_watch">"OK: பார்க்கவும்  ·  OK-ஐ அழுத்திப் பிடிக்கவும்: வேறு நகல்கள், சேனலைத் தேர்ந்தெடுக்கவும்"</string>
     <string name="iptv_sports_network_plus_more">+%1$d மேலும்</string>
-    <string name="iptv_sports_network_other_copies_of">\"%1$s இன் பிற நகல்கள்\"</string>
+    <string name="iptv_sports_network_other_copies_of">"%1$s இன் பிற நகல்கள்"</string>
     <string name="iptv_sports_network_ok_uses_copy">OK அந்த நகலைப் பயன்படுத்தும்.</string>
     <string name="iptv_sports_network_other_copies">வேறு நகல்கள்…</string>
     <string name="iptv_sports_network_pick_different_channel">வேறு சேனலைத் தேர்ந்தெடுக்கவும்…</string>
@@ -1555,4 +1555,11 @@
     <string name="iptv_sports_hint_autoplay">நேரலைப் போட்டிகள்: முழுத் திரையில் பார்க்க OK  ·  போட்டித் தகவலுக்கு OK-ஐ அழுத்திப் பிடிக்கவும்</string>
     <string name="iptv_sports_hint_autoplay_rows">நேரலைப் போட்டிகள்: முழுத் திரையில் பார்க்க OK  ·  போட்டித் தகவலுக்கு OK-ஐ அழுத்திப் பிடிக்கவும்  ·  ◀ ▶ வரிசையில் செல்லவும்</string>
     <string name="iptv_sports_hub_live_autoplay">முழுத் திரையில் பார்க்க OK  ·  போட்டித் தகவலுக்கு OK-ஐ அழுத்திப் பிடிக்கவும்</string>
+    <string name="iptv_sports_plain_rows">எளிய போட்டி வரிசைகள்</string>
+    <string name="iptv_sports_plain_rows_hint">படங்கள் இல்லாமல் பெயர்களும் ஸ்கோர்களும் மட்டும்</string>
+    <string name="iptv_sports_jump_cards">அட்டைகளுக்கு இடையே தாவு</string>
+    <string name="iptv_sports_jump_cards_hint">சறுக்காமல் தேர்வு மாறும்</string>
+    <string name="iptv_sports_source_filter_all">அனைத்தும்</string>
+    <string name="iptv_sports_source_filter_addons">ஆடான்கள்</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

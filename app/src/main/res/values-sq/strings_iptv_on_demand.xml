@@ -180,14 +180,14 @@
     <string name="iptv_od_move_not_connected">%1$s nuk është e lidhur ose nuk mund të shkruhet në të.</string>
     <string name="iptv_od_move_source_missing">Skedarët e ruajtur nuk gjenden. Rilidh %1$s dhe provo përsëri.</string>
     <string name="iptv_od_move_no_space">Nuk ka hapësirë të mjaftueshme: kjo kërkon %1$s por %2$s ka %3$s të lira.</string>
-    <string name="iptv_od_move_too_big_one">\\\"%1$s\\\" është shumë e madhe për %2$s. Ky disk (FAT32) nuk mund të mbajë skedarë prej 4 GB ose më shumë.</string>
+    <string name="iptv_od_move_too_big_one">\"%1$s\" është shumë e madhe për %2$s. Ky disk (FAT32) nuk mund të mbajë skedarë prej 4 GB ose më shumë.</string>
     <string name="iptv_od_move_too_big_n">%1$d prej këtyre janë shumë të mëdha për %2$s. Ky disk (FAT32) nuk mund të mbajë skedarë prej 4 GB ose më shumë.</string>
-    <string name="iptv_od_move_file_missing">Skedari i ruajtur për \\\"%1$s\\\" nuk gjendet.</string>
-    <string name="iptv_od_move_copy_check">Kopja e \\\"%1$s\\\" nuk përputhej me origjinalin, kështu që u la aty ku ishte.</string>
+    <string name="iptv_od_move_file_missing">Skedari i ruajtur për \"%1$s\" nuk gjendet.</string>
+    <string name="iptv_od_move_copy_check">Kopja e \"%1$s\" nuk përputhej me origjinalin, kështu që u la aty ku ishte.</string>
     <string name="iptv_od_move_failed">Zhvendosja nuk përfundoi: %1$s U zhvendosën %2$d nga %3$d.</string>
     <string name="iptv_od_move_stopped_none">Zhvendosja u ndalua. Asgjë nuk u zhvendos.</string>
     <string name="iptv_od_move_stopped">Zhvendosja u ndalua. U zhvendosën %1$d nga %2$d te %3$s; pjesa tjetër është aty ku ishte.</string>
-    <string name="iptv_od_move_done_one">U zhvendos \\\"%1$s\\\" te %2$s.</string>
+    <string name="iptv_od_move_done_one">U zhvendos \"%1$s\" te %2$s.</string>
     <string name="iptv_od_move_done_n">U zhvendosën %1$d shkarkime te %2$s.</string>
     <string name="iptv_od_moving_title">Duke zhvendosur shkarkimet</string>
     <string name="iptv_od_moving_stopping">Duke ndaluar</string>
@@ -208,4 +208,7 @@
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Dosja e shkarkimeve nuk u hap dot.</string>
+    <string name="iptv_od_err_link">Burimi ktheu HTTP %1$d. Zgjidh burimin sërish për të marrë një lidhje të re.</string>
+    <string name="iptv_od_err_transfer">Lidhja u ndërpre. Provo shkarkimin sërish ose zgjidh një burim tjetër.</string>
+    <string name="iptv_od_err_write">Shkarkimi nuk mund të ruhej. Kontrollo hapësirën e lirë dhe rilidh diskun ose dosjen e rrjetit.</string>
 </resources>

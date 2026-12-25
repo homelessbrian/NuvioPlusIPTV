@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV на сучасному головному екрані</string>
+    <string name="home_live_keep">Тримати Live TV увімкненим на головному екрані</string>
+    <string name="home_live_keep_hint">Залишати прев\'ю телегіда праворуч, поки ви переглядаєте фільми й серіали.</string>
+    <string name="home_live_rows">Канали прев\'ю на головному екрані</string>
+    <string name="home_live_rows_hint">Натисніть OK на каналі, щоб переглянути його. Натисніть OK ще раз для повного екрана. Назад повертає до телегіда.</string>
+    <string name="home_live_mute">Вимкнути звук прев\'ю на головному екрані</string>
+    <string name="home_live_mute_hint">Повернути звук, коли повернетеся до Live TV.</string>
+    <string name="home_live_timeout">Тайм-аут прев\'ю на головному екрані</string>
+    <string name="home_live_timeout_hint">Зупинити пряму трансляцію після цього часу на головному екрані.</string>
+    <string name="home_live_never">Ніколи</string>
+    <string name="home_live_error">Канал недоступний. Виберіть канал ще раз, щоб повторити.</string>
+</resources>

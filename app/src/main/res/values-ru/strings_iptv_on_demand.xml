@@ -204,8 +204,11 @@
     <string name="iptv_ondemand_episode_number">Серия %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d мин</string>
     <string name="iptv_od_provider_more_than_once">У вашего провайдера это название встречается больше одного раза.</string>
-    <string name="iptv_od_on_demand">\"On Demand\"</string>
-    <string name="iptv_od_header">\"On Demand\"</string>
+    <string name="iptv_od_on_demand">"On Demand"</string>
+    <string name="iptv_od_header">"On Demand"</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Не удалось открыть папку загрузок.</string>
+    <string name="iptv_od_err_link">Источник вернул HTTP %1$d. Выберите источник ещё раз, чтобы получить новую ссылку.</string>
+    <string name="iptv_od_err_transfer">Соединение было прервано. Повторите загрузку или выберите другой источник.</string>
+    <string name="iptv_od_err_write">Не удалось сохранить загрузку. Проверьте свободное место и переподключите диск или сетевую папку.</string>
 </resources>

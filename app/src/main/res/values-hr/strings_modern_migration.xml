@@ -27,4 +27,22 @@
     <string name="mui_league_unpinned">%1$s je otkvačen</string>
     <string name="mui_league_pinned">%1$s je prikvačen</string>
     <string name="mui_league_removed">%1$s je uklonjen</string>
+    <string name="mui_in_the_bar">Na traci</string>
+    <string name="mui_not_in_the_bar">Nije na traci</string>
+    <string name="mui_no_table_for">Nema ljestvice za %1$s</string>
+    <string name="mui_next_event">Sljedeći događaj</string>
+    <string name="mui_official_trailer">Službeni trailer</string>
+    <string name="mui_all_sport_leagues">Sve lige: %1$s</string>
+    <string name="mui_top_leagues">Najbolje lige</string>
+    <string name="mui_international_cups">Međunarodni i kontinentalni kupovi</string>
+    <string name="mui_club_cups">Klupski kupovi</string>
+    <string name="mui_national_tournaments">Turniri reprezentacija</string>
+    <string name="mui_top_domestic">Najbolje domaće lige i kupovi</string>
+    <string name="mui_womens_football">Ženski nogomet</string>
+    <string name="mui_show_all_competitions">Prikaži sva natjecanja</string>
+    <string name="mui_hide_all_competitions">Sakrij sva natjecanja</string>
+    <string name="mui_mens_competitions">Muška natjecanja</string>
+    <string name="mui_womens_competitions">Ženska natjecanja</string>
+    <string name="mui_all_mens_competitions">Sva muška natjecanja</string>
+    <string name="mui_all_womens_competitions">Sva ženska natjecanja</string>
 </resources>

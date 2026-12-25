@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d dias</string>
     <string name="mui_past_loading">A carregar programas anteriores…</string>
     <string name="mui_past_hint">OK: reproduzir do início · Mantenha OK: gravar ou procurar · ▲ / ▼ pelos dias</string>
+    <string name="mui_disp_time_slots">Intervalos visíveis</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Títulos em duas linhas</string>
+    <string name="mui_disp_two_line_program_titles_note">Mostrar títulos longos em duas linhas quando os horários estiverem ocultos na grade.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Assistir ao vivo  ·  Segure OK: Canais e informações  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Em %1$d dos seus canais  ·  Segure OK: Canais e informações</string>
+    <string name="mui_tools_groups">Gerenciar grupos</string>
+    <string name="mui_tools_groups_hint">Escolha quais grupos aparecem</string>
+    <string name="mui_tools_channels">Gerenciar canais</string>
+    <string name="mui_tools_channels_hint">Escolha quais aparecem em %1$s</string>
+    <string name="mui_disp_artwork">Arte do painel de informações</string>
+    <string name="mui_disp_artwork_note">Desligue para uma prévia maior</string>
 </resources>

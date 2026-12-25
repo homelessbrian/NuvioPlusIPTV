@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_reorder_move_several">Sus / Jos: mută-le împreună</string>
+    <string name="mui_reorder_pick_up_several">OK: ridică-le pentru mutare</string>
+    <string name="mui_reorder_several_hint">Mută unul sau mai multe odată</string>
+</resources>

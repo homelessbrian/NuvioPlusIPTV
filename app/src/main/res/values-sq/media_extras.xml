@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube dhe Muzika janë përshtatur nga veçoritë origjinale të videos dhe muzikës për TV nga zoga2o3-ops, samde dhe kontribuesit e Nuvio One. Kodi i tyre origjinal është i licencuar nën GPLv3. YouTube është markë tregtare e Google LLC. Ky aplikacion është i pavarur dhe nuk mbështetet nga Google.</string>
+    <string name="media_bitchord_credit">Biblioteka e muzikës, tekstet, përputhja dhe dizajni i luajtjes nga BitChord nga Kushagra Singh dhe kontribuesit, përshtatur përmes Nuvio One (GPLv3). Burimet e teksteve përfshijnë LRCLIB, Better Lyrics, Bini Lyrics dhe YouTube Music.</string>
+    <string name="media_smarttube_credit">Motori i përbashkët i medias vjen nga SmartTube nga Yurii Liskov dhe kontribuesit, përmes Nuvio One. MediaServiceCore dhe SharedModules përdorin licencën MIT. Motori përfshin Apache Commons IO, EclipseSource J2V8 dhe motorin JavaScript V8.</string>
+    <string name="media_sponsorblock_credit">Të dhënat e segmenteve nga SponsorBlock nga Ajay Ramachandran dhe kontribuesit e komunitetit (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">Tituj dhe miniatura alternative nga DeArrow nga Ajay Ramachandran dhe kontribuesit e komunitetit (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">Muzika përdor Schibsted Grotesk nga Autorët e Projektit Schibsted-Grotesk nën Licencën e Hapur të Fontit SIL 1.1.</string>
+</resources>

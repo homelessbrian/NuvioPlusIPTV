@@ -45,4 +45,5 @@
     <string name="search_no_results_live">சேனல்கள் அல்லது நிகழ்ச்சிகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="search_no_results_on_demand">On Demand-இல் எதுவும் கிடைக்கவில்லை</string>
     <string name="search_no_results_live_on_demand">சேனல்கள், நிகழ்ச்சிகள் அல்லது On Demand எதுவும் கிடைக்கவில்லை</string>
+    <string name="livetv_guide_filter_unknown_help">மொழி லேபிள் இல்லாத ஃபீடுகளைக் காட்ட சேனல் வடிகட்டிகளில் தெரியாத மொழிகளைச் சேர்க்கவும் என்பதை இயக்கவும்.</string>
 </resources>

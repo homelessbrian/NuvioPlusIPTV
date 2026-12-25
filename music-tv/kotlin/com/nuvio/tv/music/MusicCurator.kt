@@ -21,6 +21,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.IsoFields
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.exp
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
@@ -85,7 +86,9 @@ data class MusicCuration(
     val releaseRadar: List<MusicRelease> = emptyList(),
     val fansAlsoLike: List<MusicRelatedArtist> = emptyList(),
     val builtAtMs: Long = 0L,
-    val fingerprint: String = ""
+    val fingerprint: String = "",
+    /** True when no online request answered, so only the listener's own songs are here. Not saved. */
+    val offline: Boolean = false
 ) {
     val isEmpty: Boolean
         get() = quickPicks.isEmpty() && dailyMixes.isEmpty() && onRepeat.isEmpty() &&
@@ -232,19 +235,21 @@ internal object MusicCurator {
         playlists
     ).fingerprint
 
-    private suspend fun radio(seed: Song): List<Song> = radioGate.withPermit {
+    private suspend fun radio(seed: Song, reached: AtomicBoolean): List<Song> = radioGate.withPermit {
         YtMusicRepository.radio(seed.videoId)
+            .onSuccess { reached.set(true) }
             .getOrNull()
             .orEmpty()
             .filter { it.videoId != seed.videoId && it.isUsable() }
             .distinctBy { it.videoId }
     }
 
-    private suspend fun artistIdFor(name: String): String? {
+    private suspend fun artistIdFor(name: String, reached: AtomicBoolean): String? {
         val want = MusicFilters.normalizeArtistName(name)
         if (want.isBlank()) return null
         artistIdCache[want]?.let { return it }
-        val page = YtMusicRepository.searchPage(name, SearchFilter.ARTISTS).getOrNull() ?: return null
+        val page = YtMusicRepository.searchPage(name, SearchFilter.ARTISTS)
+            .onSuccess { reached.set(true) }.getOrNull() ?: return null
         val id = page.rows
             .filterIsInstance<SearchResult.Browse>()
             .map { it.item }
@@ -258,10 +263,11 @@ internal object MusicCurator {
         return id
     }
 
-    private suspend fun artistOverview(name: String, knownId: String?): ArtistOverview? =
+    private suspend fun artistOverview(name: String, knownId: String?, reached: AtomicBoolean): ArtistOverview? =
         pageGate.withPermit {
-            val id = knownId?.takeIf { it.startsWith("UC") } ?: artistIdFor(name) ?: return@withPermit null
-            val page = YtMusicRepository.artistLanding(id).getOrNull() ?: return@withPermit null
+            val id = knownId?.takeIf { it.startsWith("UC") } ?: artistIdFor(name, reached) ?: return@withPermit null
+            val page = YtMusicRepository.artistLanding(id)
+                .onSuccess { reached.set(true) }.getOrNull() ?: return@withPermit null
             val yearPattern = Regex("\\b(19|20)\\d{2}\\b")
             val releases = page.sections
                 .filter { shelf ->
@@ -331,7 +337,9 @@ internal object MusicCurator {
     internal suspend fun build(
         likedStored: List<StoredSong>,
         recentsStored: List<StoredSong>,
-        playlists: List<StoredPlaylist>
+        playlists: List<StoredPlaylist>,
+        dailyMix: (Int) -> String = { "Daily Mix $it" },
+        becauseOf: (String) -> String = { "Because you listened to $it" }
     ): MusicCuration = withContext(Dispatchers.IO) {
         val liked = likedStored.map { it.toSong() }
         val recents = recentsStored.map { it.toSong() }
@@ -360,14 +368,16 @@ internal object MusicCurator {
         }.shuffled(weekRandom).distinctBy(::artistKey).take(2)
         val radioSeeds = (quickSeeds + anchorSeeds + recentSeeds + edgeSeeds).distinctBy { it.videoId }
 
+        // Stays false when every online request fails, for example with no connection.
+        val reached = AtomicBoolean(false)
         val (radios, overviews) = coroutineScope {
             val radioJobs = radioSeeds.associate { seed ->
-                seed.videoId to async { runCatching { radio(seed) }.getOrDefault(emptyList()) }
+                seed.videoId to async { runCatching { radio(seed, reached) }.getOrDefault(emptyList()) }
             }
             val overviewJobs = taste.artists.take(6).map { artist ->
                 async {
                     runCatching {
-                        artistOverview(artist.name, taste.artistIds[artist.key])
+                        artistOverview(artist.name, taste.artistIds[artist.key], reached)
                     }.getOrNull()
                 }
             }
@@ -415,7 +425,7 @@ internal object MusicCurator {
                 .sortedByDescending { it.value }.map { it.key }
             MusicCuratedMix(
                 id = "daily-${index + 1}",
-                name = "Daily Mix ${index + 1}",
+                name = dailyMix(index + 1),
                 artists = (listOf(anchor.name) +
                     mixArtists.filter { MusicFilters.normalizeArtistName(it) != anchor.key })
                     .take(4),
@@ -423,7 +433,7 @@ internal object MusicCurator {
             )
         }.mapIndexed { index, mix ->
             // Number the mixes that made it, so a skipped anchor leaves no gap.
-            mix.copy(id = "daily-${index + 1}", name = "Daily Mix ${index + 1}")
+            mix.copy(id = "daily-${index + 1}", name = dailyMix(index + 1))
         }
 
         // ---- Home: On repeat. What the listener played most in the last month.
@@ -456,8 +466,7 @@ internal object MusicCurator {
                 null
             } else {
                 MusicCuratedFeed(
-                    "Because you listened to " +
-                        MusicFilters.cleanSongTitle(seed.title, seed.artist).ifBlank { seed.title },
+                    becauseOf(MusicFilters.cleanSongTitle(seed.title, seed.artist).ifBlank { seed.title }),
                     items
                 )
             }
@@ -517,7 +526,8 @@ internal object MusicCurator {
             releaseRadar = releaseRadar,
             fansAlsoLike = fansAlsoLike,
             builtAtMs = now,
-            fingerprint = taste.fingerprint
+            fingerprint = taste.fingerprint,
+            offline = !reached.get()
         )
     }
 

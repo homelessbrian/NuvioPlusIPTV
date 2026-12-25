@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 
@@ -37,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -108,15 +110,23 @@ internal fun LiveText(
     marquee: Boolean = false,
     /** A soft dark shadow, for text over the picture (the info panel). */
     shadow: Boolean = false,
-    lineHeight: TextUnit = TextUnit.Unspecified
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    /** The start of the line in a style of its own (the show's title on the play bar), before [text]. */
+    lead: String = "",
+    leadStyle: androidx.compose.ui.text.SpanStyle = androidx.compose.ui.text.SpanStyle()
 ) {
     val scroll = marquee && maxLines == 1
     val repeat = scroll && LocalRepeatLiveTextMarquee.current
     // A different title starts a fresh pass even if it measures to the same width.
-    key(if (scroll && !repeat) text else null) {
+    key(if (scroll && !repeat) lead + text else null) {
         Text(
             style = if (shadow) androidx.compose.material3.LocalTextStyle.current.copy(shadow = TEXT_OVER_PICTURE) else androidx.compose.material3.LocalTextStyle.current,
-            text = text,
+            text = remember(lead, leadStyle, text) {
+                androidx.compose.ui.text.buildAnnotatedString {
+                    if (lead.isNotEmpty()) { pushStyle(leadStyle); append(lead); pop() }
+                    append(text)
+                }
+            },
             modifier = if (scroll && !repeat) {
                 modifier.revealGuideTitle()
             } else if (scroll) {
@@ -371,8 +381,8 @@ internal fun resolveBackdrop(style: String): String {
 /** Paints the backdrop; scales with the screen (fixed-pixel sizes looked tiny on 4K, huge at 720p). */
 @Composable
 internal fun Modifier.guideBackdrop(styleKey: String, modern: Boolean = ModernLook.on): Modifier {
-    // Modern Interface: one flat charcoal, no colored glow (unless a background colour is picked: see MuiLiveTvScreen).
-    if (modern) return this.background(ModernLook.Background)
+    // Modern Interface: the same background as every Modern page.
+    if (modern) return this.muiScreenBackground()
     val style = resolveBackdrop(styleKey)
     if (style == GuideColors.BLACK_BACKDROP) return this.background(Color.Black)
     // One modifier per style, kept across redraws. Built fresh on every pass, its picture was
@@ -758,6 +768,21 @@ private class AboveAnchor(private val anchor: androidx.compose.ui.geometry.Rect,
     }
 }
 
+/**
+ * True from the moment another channel is picked until its first picture. The same channel starting
+ * again (a reconnect, back to live) isn't a change: its last picture stays up meanwhile.
+ */
+@Composable
+internal fun rememberChannelChanging(playback: com.nuvio.tv.livetv.player.LiveTvPlaybackController): Boolean {
+    val state by playback.state.collectAsStateWithLifecycle()
+    // The channel whose picture was on screen last.
+    var pictureOf by remember(playback) { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.channelKey, state.hasRenderedVideoFrame) {
+        if (state.hasRenderedVideoFrame) pictureOf = state.channelKey
+    }
+    return state.channelKey != null && !state.hasRenderedVideoFrame && state.channelKey != pictureOf
+}
+
 @Composable
 internal fun LivePlayerSurface(
     player: Player?,
@@ -772,7 +797,9 @@ internal fun LivePlayerSurface(
     /** How to treat the stream's pixel-shape flag (fixes 24/7 movies that come out tall). */
     pictureShape: com.nuvio.tv.livetv.player.PictureShape = com.nuvio.tv.livetv.player.PictureShape.AUTO,
     /** Rounded corners for the picture (the redesigned mini player); 0 keeps square corners. */
-    cornerRadiusPx: Float = 0f
+    cornerRadiusPx: Float = 0f,
+    /** Another channel is starting ([rememberChannelChanging]): black, not the last channel's picture. */
+    channelChanging: Boolean = false
 ) {
     val layout = if (useSurfaceView) R.layout.live_tv_surface_player_view else R.layout.live_tv_texture_player_view
     var viewRef by remember { mutableStateOf<PlayerView?>(null) }
@@ -787,6 +814,7 @@ internal fun LivePlayerSurface(
             (LayoutInflater.from(ctx).inflate(layout, null) as LiveTvPlayerView).also { viewRef = it }
         },
         update = { view ->
+            view.setKeepContentOnPlayerReset(!channelChanging)
             if (view.player !== player) {
                 (view.videoSurfaceView as? android.view.SurfaceView)?.let { sv ->
                     view.player?.let { com.nuvio.tv.livetv.player.LivePictureCheck.detach(it, sv) }

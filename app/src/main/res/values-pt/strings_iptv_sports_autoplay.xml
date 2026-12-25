@@ -3,7 +3,7 @@
     <string name="iptv_sports_watch_now">Assistir</string>
     <string name="iptv_sports_autoplay">Reprodução Automática de Jogos</string>
     <string name="iptv_sports_autoplay_hint">O que acontece quando você seleciona um jogo ao vivo.</string>
-    <string name="iptv_sports_autoplay_off">\"Desativado\"</string>
+    <string name="iptv_sports_autoplay_off">"Desativado"</string>
     <string name="iptv_sports_autoplay_off_hint">Abra o jogo e escolha Assistir ou um canal.</string>
     <string name="iptv_sports_autoplay_immediate">Reproduzir imediatamente</string>
     <string name="iptv_sports_autoplay_immediate_hint">Abre a fonte mais bem classificada em tela cheia.</string>

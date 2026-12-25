@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Hozzáadás a kedvenc csoportokhoz\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Eltávolítás a kedvenc csoportokból\"</string>
+    <string name="iptv_guide_add_favorite_group">"Hozzáadás a kedvenc csoportokhoz"</string>
+    <string name="iptv_guide_remove_favorite_group">"Eltávolítás a kedvenc csoportokból"</string>
     <string name="iptv_guide_add_to_group_title">„%1$s” hozzáadása ide…</string>
     <string name="iptv_guide_added_to_favorites">%1$d hozzáadva a Kedvencekhez</string>
     <string name="iptv_guide_all_guides">Minden műsorújság</string>
@@ -95,7 +95,7 @@
     <string name="iptv_guide_logo_from_phone">Logó a telefonodról</string>
     <string name="iptv_guide_logo_libraries">Logókönyvtárak</string>
     <string name="iptv_guide_logo_phone_prompt">Illeszd be a logó webcímét (egy képhivatkozást, amely .png, .jpg, .svg… végződésű), majd koppints a Küldés a tévére lehetőségre.</string>
-    <string name="iptv_guide_logo_phone_steps">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ezt a tévét.\\n2. Olvasd be a kódot a telefon kamerájával.\\n3. Illeszd be a logó webcímét, és koppints a Küldés a tévére lehetőségre.</string>
+    <string name="iptv_guide_logo_phone_steps">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ezt a tévét.\n2. Olvasd be a kódot a telefon kamerájával.\n3. Illeszd be a logó webcímét, és koppints a Küldés a tévére lehetőségre.</string>
     <string name="iptv_guide_logo_sources">Logóforrások</string>
     <string name="iptv_guide_logo_sources_hint">A Logó módosítása itt keres. Kapcsold ki azokat, amelyeket nem akarsz a listában.</string>
     <string name="iptv_guide_looking_in_libraries">Keresés a logókönyvtárakban és a TMDB-ben…</string>

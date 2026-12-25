@@ -21,15 +21,43 @@ import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
+/**
+ * Limited-range YUV black (Y=16), RGB_565 rounding, and JPEG compression leave blank/black
+ * frames with low non-zero channel values (e.g. #080808..#101010) rather than pure #000000.
+ */
+private const val NEAR_BLACK_CHANNEL_MAX = 16
+
+private fun isVisibleThumbnailPixel(pixel: Int): Boolean =
+    ((pixel ushr 16) and 0xff) > NEAR_BLACK_CHANNEL_MAX ||
+        ((pixel ushr 8) and 0xff) > NEAR_BLACK_CHANNEL_MAX ||
+        (pixel and 0xff) > NEAR_BLACK_CHANNEL_MAX
+
 /** Check the small software bitmap off the UI thread. Keep even very dark pictures with detail. */
+private fun Bitmap.look(): PictureLook {
+    val pixels = IntArray(width * height)
+    getPixels(pixels, 0, width, 0, 0, width, height)
+    return PictureLook.of(pixels)
+}
+
 private fun Bitmap.isBlackThumbnail(): Boolean {
-    if (getPixel(width / 2, height / 2) and 0xffffff != 0) return false
+    if (isVisibleThumbnailPixel(getPixel(width / 2, height / 2))) return false
     val row = IntArray(width)
     for (y in 0 until height) {
         getPixels(row, 0, width, 0, y, width, 1)
-        if (row.any { it and 0xffffff != 0 }) return false
+        if (row.any(::isVisibleThumbnailPixel)) return false
     }
     return true
+}
+
+/**
+ * Whether picture state [state] is worth making now. 3 is a piece the fast reader couldn't read
+ * while the video played: asked again once paused, when Android's reader may be used. A video
+ * with several of those and no picture at all isn't read further while it plays.
+ */
+internal fun seekThumbWanted(state: Byte, playing: Boolean, made: Int, waiting: Int): Boolean = when (state.toInt()) {
+    0 -> !playing || made > 0 || waiting < 8
+    3 -> !playing
+    else -> false
 }
 
 /** Takes ownership of a newly decoded thumbnail. Only a fresh read gets one more attempt. */
@@ -321,7 +349,7 @@ object SeekThumbs {
         // A recording still being made gets room to grow (4 hours more) before a new session is needed.
         private val count = ((durationMs + if (source is Source.Recording || source is Source.Buffer) 4 * 3_600_000L else 0L) / intervalMs + 1)
             .toInt().coerceAtMost(3_000)
-        /** 0: not tried, 1: saved, 2: tried, no picture. */
+        /** 0: not tried, 1: saved, 2: tried, no picture, 3: tried while playing (see [seekThumbWanted]). */
         private val state = ByteArray(count)
         private val dir = File(root(context), sha1(source.key + "|" + intervalMs))
         private val loading = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Int, Boolean>())
@@ -337,6 +365,12 @@ object SeekThumbs {
         private var misses = 0
         private var failures = 0
         private var lowMemoryNoted = false
+        private val diagnostics = SeekThumbDiagnostics(LiveTvLoadReport::add)
+        /** Which reader made the last picture, or why there is none. For the report. */
+        private var readerNote = ""
+        /** The last picture was left for a pause, and how many have been. */
+        private var leftForPause = false
+        private var waiting = 0
         private var pieceList: PieceList? = null
         private var hls: SeekThumbsHls? = null
         /** A downloaded file kept open while this video's pictures are made (content:// links). */
@@ -395,6 +429,7 @@ object SeekThumbs {
                     val remote = source is Source.Remote || source is Source.Local
                     val cached = if (remote) decoded?.usableThumbnail() else decoded
                     if (cached != null) {
+                        diagnostics.picture(seekThumbTime(i * intervalMs), "the saved folder", cached.look())
                         memory.put(memKey(i), cached)
                         _version.value++
                     } else if (remote && alive && state[i] == 1.toByte()) {
@@ -439,7 +474,7 @@ object SeekThumbs {
                 }
                 while (alive) {
                     val next = pick()
-                    if (next < 0) { waitFor(1_000); continue }
+                    if (next < 0) { diagnostics.totals(); waitFor(1_000); continue }
                     memoryTight(context)?.let { why -> lowMemory(why); waitFor(5_000); continue }
                     if (lowMemoryNoted) setMessage(owner, MSG_MAKING)
                     val urgent = next == target || abs(next - target) <= 2 && seeking()
@@ -457,6 +492,7 @@ object SeekThumbs {
                 Log.w(TAG, "thumbnails stopped: ${t.javaClass.simpleName}")
                 fail("Thumbnails stopped working for this video")
             } finally {
+                diagnostics.totals()
                 val r = retriever
                 retriever = null
                 runCatching { r?.release() }
@@ -478,11 +514,13 @@ object SeekThumbs {
         /** The next picture to make, or -1 when there's nothing to do right now. */
         private fun pick(): Int {
             val t = target
+            val playing = playback.isPlaying() || playback.isLoading()
+            fun wanted(i: Int) = seekThumbWanted(state[i], playing, made, waiting)
             if (t >= 0 && seeking()) {
                 // Where the user is seeking, then the pictures either side of it.
                 for (d in 0..3) {
-                    if (t + d < count && state[t + d] == 0.toByte()) return t + d
-                    if (d > 0 && t - d >= 0 && state[t - d] == 0.toByte()) return t - d
+                    if (t + d < count && wanted(t + d)) return t + d
+                    if (d > 0 && t - d >= 0 && wanted(t - d)) return t - d
                 }
             }
             // A commercial check under way gets the box to itself: only what's being sought is made.
@@ -503,7 +541,7 @@ object SeekThumbs {
             }
             if (!allowed) return -1
             if (mode == SeekThumbSettings.When.RIGHT_AWAY) {
-                for (i in 0 until count) if (state[i] == 0.toByte()) return i
+                for (i in 0 until count) if (wanted(i)) return i
                 return -1
             }
             // Outwards from where you are (or were seeking), nearer first: first one in every
@@ -512,15 +550,15 @@ object SeekThumbs {
             for (d in 0 until count) {
                 val a = from + d
                 val b = from - d
-                if (a < count && a % COARSE == 0 && state[a] == 0.toByte()) return a
-                if (d > 0 && b >= 0 && b % COARSE == 0 && state[b] == 0.toByte()) return b
+                if (a < count && a % COARSE == 0 && wanted(a)) return a
+                if (d > 0 && b >= 0 && b % COARSE == 0 && wanted(b)) return b
                 if (a >= count && b < 0) break
             }
             for (d in 0 until count) {
                 val a = from + d
                 val b = from - d
-                if (a < count && state[a] == 0.toByte()) return a
-                if (d > 0 && b >= 0 && state[b] == 0.toByte()) return b
+                if (a < count && wanted(a)) return a
+                if (d > 0 && b >= 0 && wanted(b)) return b
                 if (a >= count && b < 0) break
             }
             return -1
@@ -555,6 +593,8 @@ object SeekThumbs {
             }
             if (bufferMs != null && bufferMs < 0L) { state[i] = 2; return true }
             val s = source
+            readerNote = "no frame at that time"
+            leftForPause = false
             val bmp = try {
                 when (s) {
                     is Source.Remote -> remoteFrame(s, srcMs)
@@ -565,8 +605,10 @@ object SeekThumbs {
                 }
             } catch (e: IllegalArgumentException) {
                 failures++
+                readerNote = e.javaClass.simpleName
                 null
             } catch (e: RuntimeException) {
+                readerNote = e.javaClass.simpleName
                 failures++
                 null
             }
@@ -579,8 +621,16 @@ object SeekThumbs {
                     else waitFor(5_000)
                     return true
                 }
+                if (leftForPause) {
+                    // Not a miss: Android's reader hasn't had its turn.
+                    state[i] = 3
+                    waiting++
+                    diagnostics.missing(seekThumbTime(atMs), readerNote)
+                    return true
+                }
                 state[i] = 2
                 misses++
+                diagnostics.missing(seekThumbTime(atMs), readerNote)
                 if (!alive) return false
                 if (failures >= 3 && made == 0) { fail("The server didn't send thumbnail pictures"); return false }
                 if (misses >= 8 && made == 0) { fail("This video's format can't make thumbnails on this device"); return false }
@@ -606,6 +656,7 @@ object SeekThumbs {
             if (small == null) {
                 // A fade to black isn't a decoder failure. Leave room for a neighbouring picture.
                 state[i] = 2
+                diagnostics.dropped(seekThumbTime(atMs), readerNote)
                 if (made == 0 && state.all { it == 2.toByte() }) setMessage(owner, null)
                 return true
             }
@@ -617,6 +668,7 @@ object SeekThumbs {
             } catch (_: Throwable) {
             }
             state[i] = 1
+            diagnostics.picture(seekThumbTime(atMs), readerNote, small.look())
             memory.put(memKey(i), small)
             made++
             if (made % 50 == 0) runCatching { trim(context, dir) }
@@ -691,6 +743,7 @@ object SeekThumbs {
                     LiveTvLoadReport.add("Seek thumbnails: the fast reader couldn't open this video, using Android's")
                 } else {
                     val bmp = reader.frameAt(atMs, THUMB_W, THUMB_H, precise)
+                    readerNote = if (bmp != null) "the fast reader" else "fast reader error ${reader.lastError}"
                     if (precise) return bmp
                     if (bmp != null) { nativeMade++; return bmp }
                     if (!alive) return null
@@ -719,7 +772,9 @@ object SeekThumbs {
                 return null
             }
             val option = if (precise) MediaMetadataRetriever.OPTION_CLOSEST else MediaMetadataRetriever.OPTION_CLOSEST_SYNC
-            return grab(r, atMs * 1000L, option)
+            val bmp = grab(r, atMs * 1000L, option)
+            readerNote = if (bmp != null) "Android's reader" else "Android's reader gave no frame"
+            return bmp
         }
 
         // -------------------------------------------------------------- streamed links
@@ -747,13 +802,20 @@ object SeekThumbs {
             val tmp = File(dir, "piece.tmp")
             return try {
                 val within = (if (s.programStartMs != null) reader.pieceAt(null, s.programStartMs + srcMs, tmp)
-                    else reader.pieceAt(srcMs, null, tmp)) ?: return null
+                    else reader.pieceAt(srcMs, null, tmp))
+                if (within == null) {
+                    readerNote = "the stream has no piece at that time"
+                    return null
+                }
                 pieceFrame(tmp, within.coerceAtLeast(0L))
             } catch (e: SeekThumbsHls.Unsupported) {
                 fail(e.message ?: MSG_PROTECTED)
                 null
             } catch (e: java.io.IOException) {
                 failures++
+                // Only our own "HTTP 404" text: other network messages can contain the link.
+                readerNote = "piece download failed (" +
+                    (e.message?.takeIf { it.startsWith("HTTP ") } ?: e.javaClass.simpleName) + ")"
                 null
             } finally {
                 tmp.delete()
@@ -827,10 +889,20 @@ object SeekThumbs {
 
         /** A picture from one saved piece: the fast reader first (CPU), then Android's. */
         private fun pieceFrame(file: File, withinMs: Long): Bitmap? {
+            var fast = "not available"
             if (NativeThumbs.available) {
+                fast = "couldn't open the piece"
                 NativeThumbs.Reader.open(file.path)?.let { reader ->
                     try {
-                        (reader.frameAt(withinMs, THUMB_W, THUMB_H) ?: reader.frameAt(0L, THUMB_W, THUMB_H))?.let { return it }
+                        reader.frameAt(withinMs, THUMB_W, THUMB_H)?.let {
+                            readerNote = "the fast reader"
+                            return it
+                        }
+                        fast = "error ${reader.lastError}"
+                        reader.frameAt(0L, THUMB_W, THUMB_H)?.let {
+                            readerNote = "the fast reader (start of the piece instead, $fast)"
+                            return it
+                        }
                     } finally {
                         reader.close()
                     }
@@ -838,11 +910,18 @@ object SeekThumbs {
             }
             // Android's reader uses the TV's video decoder, the one playing the video: only while
             // paused, or on boxes where the fast reader isn't there at all. Otherwise skipped.
-            if (NativeThumbs.available && (playback.isPlaying() || playback.isLoading())) return null
+            if (NativeThumbs.available && (playback.isPlaying() || playback.isLoading())) {
+                readerNote = "fast reader $fast; Android's reader not used while the video plays"
+                leftForPause = true
+                return null
+            }
             val r = MediaMetadataRetriever()
             return try {
                 r.setDataSource(file.path)
-                grab(r, withinMs * 1000L) ?: grab(r, 0L) ?: r.frameAtTime
+                val bmp = grab(r, withinMs * 1000L) ?: grab(r, 0L) ?: r.frameAtTime
+                readerNote = if (bmp != null) "Android's reader (fast reader $fast)"
+                    else "Android's reader gave no frame (fast reader $fast)"
+                bmp
             } finally {
                 runCatching { r.release() }
             }

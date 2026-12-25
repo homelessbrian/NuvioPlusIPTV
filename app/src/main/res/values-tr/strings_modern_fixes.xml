@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d gün</string>
     <string name="mui_past_loading">Geçmiş programlar yükleniyor…</string>
     <string name="mui_past_hint">OK: baştan oynat · OK basılı tut: kaydet veya bul · ▲ / ▼ günler arasında</string>
+    <string name="mui_disp_time_slots">Görünen zaman dilimleri</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 dk</string>
+    <string name="mui_disp_two_line_program_titles">İki satırlı program adları</string>
+    <string name="mui_disp_two_line_program_titles_note">Rehberde yayın saatleri gizlendiğinde uzun adları iki satırda göster.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Canlı izle  ·  OK tuşunu basılı tut: Kanallar ve bilgiler  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">%1$d kanalınızda  ·  OK tuşunu basılı tut: Kanallar ve bilgiler</string>
+    <string name="mui_tools_groups">Grupları yönet</string>
+    <string name="mui_tools_groups_hint">Hangi grupların görüneceğini seç</string>
+    <string name="mui_tools_channels">Kanalları yönet</string>
+    <string name="mui_tools_channels_hint">%1$s grubunda hangilerinin görüneceğini seç</string>
+    <string name="mui_disp_artwork">Bilgi paneli görseli</string>
+    <string name="mui_disp_artwork_note">Daha büyük önizleme için kapat</string>
 </resources>

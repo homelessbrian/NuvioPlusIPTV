@@ -7,6 +7,7 @@
  */
 package com.nuvio.tv.youtube
 
+import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.Build
 import android.view.Display
@@ -18,12 +19,18 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime
 import androidx.media3.exoplayer.video.VideoFrameMetadataListener
+import androidx.media3.exoplayer.DecoderReuseEvaluation
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 
 /** Per player. A preference, a rendered track and the display's capabilities can all differ. */
 @androidx.annotation.OptIn(UnstableApi::class)
-internal class VideoPlaybackReport(preference: String, firstMime: String, display: Display?) :
-    AnalyticsListener, VideoFrameMetadataListener {
+internal class VideoPlaybackReport(
+    preference: String,
+    firstMime: String,
+    display: Display?,
+    initialClient: String? = null,
+) : AnalyticsListener, VideoFrameMetadataListener {
+    @Volatile var clientName: String = initialClient?.takeIf { SAFE_NAME.matches(it) } ?: "unknown"
     private val choice = when (preference) {
         "avc" -> "H.264"
         "av1" -> "AV1"
@@ -36,6 +43,7 @@ internal class VideoPlaybackReport(preference: String, firstMime: String, displa
         else display?.hdrCapabilities?.supportedHdrTypes
     }.getOrNull()
     private var initializedDecoder = "unknown"
+    private var inputPicture = "unknown"
     private var renderedDecoder: String? = null
     private var lastLine: String? = null
 
@@ -60,13 +68,34 @@ internal class VideoPlaybackReport(preference: String, firstMime: String, displa
         initializedDecoder = decoderName.takeIf { DECODER_NAME.matches(it) } ?: "unknown"
     }
 
+    override fun onVideoInputFormatChanged(eventTime: EventTime, format: Format, decoderReuseEvaluation: DecoderReuseEvaluation?) {
+        inputPicture = buildString {
+            append(codec(format.sampleMimeType))
+            if (format.width > 0 && format.height > 0) append(" ${format.width}x${format.height}")
+            if (format.frameRate > 0) append(" ${format.frameRate}fps")
+            append(" transfer ${transfer(format.colorInfo?.colorTransfer)}")
+        }
+    }
+
     override fun onRenderedFirstFrame(eventTime: EventTime, output: Any, renderTimeMs: Long) {
         renderedDecoder = initializedDecoder
         publish()
     }
 
     override fun onPlayerError(eventTime: EventTime, error: PlaybackException) {
-        LiveTvLoadReport.add("NuTube: preference $choice, decoder $initializedDecoder, error ${error.errorCode}")
+        // Error messages and media URLs can contain credentials or signed tokens.
+        val causes = generateSequence<Throwable>(error) { it.cause }.take(12).toList()
+        val cause = causes.lastOrNull()?.javaClass?.simpleName?.takeIf { SAFE_NAME.matches(it) } ?: "unknown"
+        val codecDiagnostic = causes.filterIsInstance<MediaCodec.CodecException>().firstOrNull()
+            ?.diagnosticInfo?.takeIf { SAFE_NAME.matches(it) } ?: "none"
+        val status = error.mediaHttpStatus()?.toString() ?: "none"
+        val device = listOf(Build.MANUFACTURER, Build.MODEL).joinToString("/")
+            .replace(Regex("[^A-Za-z0-9 _./-]"), "_").take(80)
+        LiveTvLoadReport.add(
+            "NuTube: error ${error.errorCodeName}, HTTP $status, position ${eventTime.currentPlaybackPositionMs}ms, " +
+                "client $clientName, input $inputPicture, decoder $initializedDecoder, cause $cause, " +
+                "codec diagnostic $codecDiagnostic, preference $choice, device $device API ${Build.VERSION.SDK_INT}"
+        )
     }
 
     // An adaptive switch can reuse the decoder without another first-frame event. Keep the last
@@ -75,7 +104,7 @@ internal class VideoPlaybackReport(preference: String, firstMime: String, displa
 
     private fun publish() {
         val decoder = renderedDecoder ?: return
-        val line = "NuTube: preference $choice, playing ${picture ?: "unknown"}, decoder $decoder, " +
+        val line = "NuTube: preference $choice, client $clientName, playing ${picture ?: "unknown"}, decoder $decoder, " +
             "display HDR support ${displayTypes(displayHdr)}"
         if (line == lastLine && LiveTvLoadReport.lines.value.any { it.endsWith(line) }) return
         LiveTvLoadReport.add(line)
@@ -83,6 +112,7 @@ internal class VideoPlaybackReport(preference: String, firstMime: String, displa
     }
 
     companion object {
+        private val SAFE_NAME = Regex("[A-Za-z0-9_.-]{1,120}")
         private val DECODER_NAME = Regex("[A-Za-z0-9_.-]{1,96}")
 
         private fun codec(mime: String?) = when (mime) {

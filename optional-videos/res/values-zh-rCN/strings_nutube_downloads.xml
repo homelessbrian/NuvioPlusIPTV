@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_download">下载</string>
+    <string name="nutube_downloaded">已下载</string>
+    <string name="nutube_dl_where_shown">保存在“下载 › 视频”中</string>
+    <string name="nutube_dl_saved">已保存在下载中</string>
+    <string name="nutube_dl_in_progress">正在下载…</string>
+    <string name="nutube_dl_finding">正在查找画质…</string>
+    <string name="nutube_dl_save_to">保存到</string>
+    <string name="nutube_dl_save_videos_to">将 YouTube 视频保存到</string>
+    <string name="nutube_dl_save_videos_hint">NuTube 下载的存放位置。除非为它们选择专属文件夹，否则会与你的其他下载放在一起。</string>
+    <string name="nutube_dl_same_as_downloads">与其他下载相同</string>
+    <string name="nutube_dl_same_as_downloads_in">与其他下载相同（%1$s）</string>
+    <string name="nutube_dl_own_folder">专属文件夹</string>
+    <string name="nutube_dl_downloads">下载</string>
+    <string name="nutube_dl_not_chosen">尚未选择</string>
+    <string name="nutube_dl_save_downloads_to">将下载保存到</string>
+    <string name="nutube_dl_videos">视频</string>
+    <string name="nutube_dl_none_saved">尚未下载视频。使用 NuTube 播放器中的“下载”。</string>
+    <string name="nutube_dl_watched">已观看 %1$d%%</string>
+    <string name="nutube_dl_resume">继续播放</string>
+    <string name="nutube_dl_play_from_start">从头播放</string>
+    <string name="nutube_dl_open_channel">打开频道</string>
+    <string name="nutube_dl_err_expired">此视频的下载链接已过期。在 NuTube 中打开它并重新选择“下载”。</string>
+    <string name="nutube_dl_err_sound">此视频没有可保存的声音文件。</string>
+    <string name="nutube_dl_err_live">无法下载直播流。</string>
+    <string name="nutube_dl_err_none">无法下载此视频。</string>
+</resources>

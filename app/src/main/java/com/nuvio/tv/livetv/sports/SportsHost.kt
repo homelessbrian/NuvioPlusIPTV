@@ -102,21 +102,27 @@ fun SportsHost(navController: NavController) {
 
     // ---- reminders
     var due by remember { mutableStateOf<Pair<SportsEvent, String>?>(null) }
-    // Switch automatically: the game and channel to switch to, and the countdown showing.
-    var armed by remember { mutableStateOf<Pair<SportsEvent, ChannelMatch>?>(null) }
+    // Switch automatically: the games and channels to switch to, and the countdown showing.
+    var armed by remember { mutableStateOf<List<Pair<SportsEvent, ChannelMatch>>>(emptyList()) }
     var countdown by remember { mutableStateOf<Pair<SportsEvent, ChannelMatch>?>(null) }
+    fun disarm(eventId: String) { armed = armed.filterNot { it.first.id == eventId } }
     fun switchNow(ev: SportsEvent, m: ChannelMatch) {
-        armed = null; countdown = null; due = null
+        countdown?.let { disarm(it.first.id) }
+        disarm(ev.id); countdown = null; due = null
         repo.dropReminder(ev.id)
         entry.sportsPlayback().play(m.channel)
         openLiveTvFullscreen(navController)
     }
     // A minute before the start: ten seconds' warning (Cancel stops it), then the switch.
-    LaunchedEffect(armed) {
-        val (ev, m) = armed ?: return@LaunchedEffect
+    val upNext = armed.minByOrNull { it.first.startMs }
+    LaunchedEffect(upNext) {
+        val (ev, m) = upNext ?: return@LaunchedEffect
         val at = maxOf(ev.startMs - 60_000L, System.currentTimeMillis() + 10_000L)
         delay((at - 10_000L - System.currentTimeMillis()).coerceAtLeast(0L))
-        if (armed?.first?.id != ev.id) return@LaunchedEffect
+        if (armed.none { it.first.id == ev.id }) return@LaunchedEffect
+        // Postponed or finished since it was set.
+        val current = repo.events.value.firstOrNull { it.id == ev.id } ?: ev
+        if (!SportsSwitches.stillOn(current, System.currentTimeMillis())) { disarm(ev.id); return@LaunchedEffect }
         due = null
         countdown = ev to m
     }
@@ -137,7 +143,7 @@ fun SportsHost(navController: NavController) {
                         (ev.leagueId in f.pins && SportsCatalog.league(ev.leagueId)?.kind == LeagueKind.EVENT))
             } else emptyList()
             val next = (manual + auto).distinctBy { it.id }.firstOrNull { ev ->
-                ev.id !in shown && ev.hasTime && now >= ev.startMs - lead - 30_000 && now < ev.startMs + 10 * 60_000L
+                ev.id !in shown && ev.hasTime && now >= ev.startMs - lead - 30_000 && SportsSwitches.stillOn(ev, now)
             } ?: run {
                 // A reminder whose game isn't in today's feed any more: still remind at its time.
                 f.reminders.firstOrNull { r -> r.eventId !in shown && events.none { it.id == r.eventId } && now >= r.startMs - lead && now < r.startMs + 10 * 60_000L }
@@ -149,7 +155,7 @@ fun SportsHost(navController: NavController) {
                 shown += next.id
                 // Switches by itself (this game's choice, or the setting) to a channel we're sure of.
                 val best = repo.bestChannel(next.id, requireSure = true)
-                if (best != null && repo.switchesFor(next)) armed = next to best
+                if (best != null && repo.switchesFor(next)) armed = SportsSwitches.add(armed, next to best)
                 val mins = ((next.startMs - now) / 60_000L).toInt()
                 due = next to when {
                     mins <= 0 -> context.getString(R.string.home_hero_starting)
@@ -165,25 +171,28 @@ fun SportsHost(navController: NavController) {
         }
     }
     countdown?.let { (ev, m) ->
-        SwitchCountdown(
+        // It can come due while the app is in the background, and would only show on the way back.
+        val late = remember(ev.id) { !SportsSwitches.stillOn(ev, System.currentTimeMillis()) }
+        if (late) LaunchedEffect(ev.id) { disarm(ev.id); countdown = null }
+        else SwitchCountdown(
             ev = ev, match = m,
             onSwitch = { switchNow(ev, m) },
-            onCancel = { armed = null; countdown = null; repo.dropReminder(ev.id) }
+            onCancel = { disarm(ev.id); countdown = null; repo.dropReminder(ev.id) }
         )
     }
     due?.let { (ev, heading) ->
-        val switching = armed?.takeIf { it.first.id == ev.id }
+        val switching = armed.firstOrNull { it.first.id == ev.id }
         ReminderDialog(
             ev = ev,
             heading = heading,
             best = repo.bestChannel(ev.id),
             switchingTo = switching?.second,
             switchAt = switching?.let { maxOf(ev.startMs - 60_000L, System.currentTimeMillis() + 10_000L) },
-            onDontSwitch = { armed = null },
+            onDontSwitch = { disarm(ev.id) },
             onWatch = { m -> switchNow(ev, m) },
             onOpen = {
                 due = null
-                armed = null
+                disarm(ev.id)
                 repo.dropReminder(ev.id)
                 // Back on the game: the page you were on when the reminder came up.
                 val from = when (navController.currentDestination?.route) {
@@ -202,7 +211,7 @@ fun SportsHost(navController: NavController) {
             onDismiss = {
                 due = null
                 // Still switching (closing the message doesn't cancel that): keep the reminder until then.
-                if (armed?.first?.id != ev.id) repo.dropReminder(ev.id)
+                if (armed.none { it.first.id == ev.id }) repo.dropReminder(ev.id)
             }
         )
     }
@@ -470,7 +479,7 @@ fun SportsPosterCard(ev: SportsEvent, modifier: Modifier = Modifier) {
                     LiveText(stringResource(R.string.iptv_calendar_vs), color = Color.White, size = (h.value * 0.10f).sp, weight = FontWeight.Black, maxLines = 1, shadow = true)
                 }
                 if (!tiny) {
-                    val status = displayStatus(context, ev)?.takeIf { it.isNotBlank() }
+                    val status = displayStatus(context, ev, hideScores)?.takeIf { it.isNotBlank() }
                     val live = ev.state == GameState.LIVE
                     if (live || status != null) {
                         Spacer(Modifier.height(2.dp))

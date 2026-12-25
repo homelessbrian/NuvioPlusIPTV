@@ -690,7 +690,7 @@
     <string name="sharing_sec_playlists">Spillelister</string>
     <string name="sharing_sec_backup_channels">Reservekanaler</string>
     <string name="sharing_sec_channel_list_look">Utseende på kanallisten</string>
-    <string name="sharing_sec_play_bar">Avspillingslinje og \"Hurtigkanaler\</string>
+    <string name="sharing_sec_play_bar">Avspillingslinje og \"Hurtigkanaler\"</string>
     <string name="sharing_sec_search">Søk</string>
     <string name="sharing_sec_start_up">Oppstart og kanalbytte</string>
     <string name="sharing_sec_tv_home_screen">TV-ens startskjerm</string>
@@ -716,4 +716,6 @@
     <string name="sharing_f_live_search_start_guide">Søkefane fra guiden</string>
     <string name="sharing_f_live_search_start_ondemand">Søkefane fra On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Alt inkluderer filmer og serier</string>
+    <string name="sharing_f_live_sports_plaingamerows">Enkle kamprader</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Hopp mellom kort</string>
 </resources>

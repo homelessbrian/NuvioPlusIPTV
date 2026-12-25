@@ -180,14 +180,14 @@
     <string name="iptv_od_move_not_connected">%1$s இணைக்கப்படவில்லை அல்லது அதில் எழுத முடியாது.</string>
     <string name="iptv_od_move_source_missing">சேமிக்கப்பட்ட கோப்புகளைக் கண்டறிய முடியவில்லை. %1$s ஐ மீண்டும் இணைத்து மீண்டும் முயற்சிக்கவும்.</string>
     <string name="iptv_od_move_no_space">போதுமான இடம் இல்லை: இதற்கு %1$s தேவை ஆனால் %2$s இல் %3$s காலி.</string>
-    <string name="iptv_od_move_too_big_one">\\\"%1$s\\\" %2$s க்கு மிகப் பெரியது. இந்த டிரைவ் (FAT32) 4 GB அல்லது அதற்கு மேற்பட்ட கோப்புகளை வைத்திருக்க முடியாது.</string>
+    <string name="iptv_od_move_too_big_one">\"%1$s\" %2$s க்கு மிகப் பெரியது. இந்த டிரைவ் (FAT32) 4 GB அல்லது அதற்கு மேற்பட்ட கோப்புகளை வைத்திருக்க முடியாது.</string>
     <string name="iptv_od_move_too_big_n">இவற்றில் %1$d %2$s க்கு மிகப் பெரியவை. இந்த டிரைவ் (FAT32) 4 GB அல்லது அதற்கு மேற்பட்ட கோப்புகளை வைத்திருக்க முடியாது.</string>
-    <string name="iptv_od_move_file_missing">\\\"%1$s\\\" க்கான சேமிக்கப்பட்ட கோப்பைக் கண்டறிய முடியவில்லை.</string>
-    <string name="iptv_od_move_copy_check">\\\"%1$s\\\" இன் நகல் அசலுடன் பொருந்தவில்லை, எனவே அது இருந்த இடத்திலேயே விடப்பட்டது.</string>
+    <string name="iptv_od_move_file_missing">\"%1$s\" க்கான சேமிக்கப்பட்ட கோப்பைக் கண்டறிய முடியவில்லை.</string>
+    <string name="iptv_od_move_copy_check">\"%1$s\" இன் நகல் அசலுடன் பொருந்தவில்லை, எனவே அது இருந்த இடத்திலேயே விடப்பட்டது.</string>
     <string name="iptv_od_move_failed">நகர்த்துவதை முடிக்க முடியவில்லை: %1$s %2$d / %3$d நகர்த்தப்பட்டது.</string>
     <string name="iptv_od_move_stopped_none">நகர்த்துவது நிறுத்தப்பட்டது. எதுவும் நகர்த்தப்படவில்லை.</string>
     <string name="iptv_od_move_stopped">நகர்த்துவது நிறுத்தப்பட்டது. %1$d / %2$d %3$s க்கு நகர்த்தப்பட்டது; மீதமுள்ளவை இருந்த இடத்திலேயே உள்ளன.</string>
-    <string name="iptv_od_move_done_one">\\\"%1$s\\\" %2$s க்கு நகர்த்தப்பட்டது.</string>
+    <string name="iptv_od_move_done_one">\"%1$s\" %2$s க்கு நகர்த்தப்பட்டது.</string>
     <string name="iptv_od_move_done_n">%1$d பதிவிறக்கங்கள் %2$s க்கு நகர்த்தப்பட்டது.</string>
     <string name="iptv_od_moving_title">பதிவிறக்கங்களை நகர்த்துகிறது</string>
     <string name="iptv_od_moving_stopping">நிறுத்துகிறது</string>
@@ -208,4 +208,7 @@
     <string name="iptv_od_header">On Demand</string>
     <string name="iptv_od_header_playlist">On Demand - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">பதிவிறக்கக் கோப்புறையைத் திறக்க முடியவில்லை.</string>
+    <string name="iptv_od_err_link">மூலம் HTTP %1$d திருப்பியது. புதிய இணைப்பைப் பெற மூலத்தை மீண்டும் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_od_err_transfer">இணைப்பு தடைபட்டது. பதிவிறக்கத்தை மீண்டும் முயற்சிக்கவும் அல்லது வேறு மூலத்தைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_od_err_write">பதிவிறக்கத்தைச் சேமிக்க முடியவில்லை. காலி இடத்தைச் சரிபார்த்து டிரைவ் அல்லது நெட்வொர்க் கோப்புறையை மீண்டும் இணைக்கவும்.</string>
 </resources>

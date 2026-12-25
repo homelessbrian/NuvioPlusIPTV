@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.data
 
+import com.nuvio.tv.livetv.model.EpgProgram
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -35,6 +36,16 @@ class XmltvParserDocumentTest {
         assertEquals("Local news", result.programs.getValue("station").single().title)
     }
 
+    @Test fun `years and title languages read the same when repeated`() {
+        fun show(hour: Int, titles: String, desc: String) =
+            """<programme channel="a" start="20261212${hour}0000 +0000" stop="20261212${hour + 1}0000 +0000">$titles<desc>$desc</desc></programme>"""
+        val english = """<title lang="fr">Le film</title><title lang=" EN-us ">The film</title>"""
+        val shows = parse("<tv>" + show(10, english, "No year") + show(11, english, "A classic (1990).") +
+            show(12, "<title>Another (1985)</title>", "1999 was not in brackets") + "</tv>").programs.getValue("a")
+        assertEquals(listOf("The film", "The film", null), shows.map { it.englishTitle })
+        assertEquals(listOf(null, 1990, 1985), shows.map { it.year })
+    }
+
     @Test fun `a complete guide keeps its listings and has no error`() {
         val result = parse("<tv>$programme</tv>")
         assertNull(result.error)
@@ -49,6 +60,38 @@ class XmltvParserDocumentTest {
         XmltvParser.parse(document.byteInputStream(), 0L, Long.MAX_VALUE,
             onPrograms = { _, shows -> titles += shows.map { it.title } }) { null }
         assertEquals(listOf("Local news", "Next show"), titles)
+    }
+
+    @Test fun `a show without an end runs until the channel's next one`() {
+        fun show(channel: String, hour: Int, title: String, stop: Int? = null) =
+            """<programme channel="$channel" start="20261212${hour}0000 +0000"${stop?.let { " stop=\"20261212${it}0000 +0000\"" }.orEmpty()}><title>$title</title></programme>"""
+        val hour = 3_600_000L
+        val first = XmltvParser.parseTime("20261212100000 +0000")!!
+        // Listed a channel at a time, and in time order with the channels mixed.
+        for (document in listOf(
+            show("a", 10, "One") + show("a", 12, "Two") + show("a", 13, "Three", 15) + show("a", 20, "Last") + show("b", 11, "Other"),
+            show("a", 10, "One") + show("b", 11, "Other") + show("a", 12, "Two") + show("a", 13, "Three", 15) + show("a", 20, "Last")
+        )) {
+            val shows = parse("<tv>$document</tv>").programs
+            assertEquals(listOf("One", "Two", "Three", "Last"), shows["a"].orEmpty().map { it.title })
+            assertEquals(listOf(2 * hour, 3 * hour, 5 * hour, 11 * hour), shows.getValue("a").map { it.stopMs - first })
+            assertEquals(listOf(2 * hour), shows["b"].orEmpty().map { it.stopMs - first })
+            val streamed = HashMap<String, MutableList<EpgProgram>>()
+            XmltvParser.parse("<tv>$document</tv>".byteInputStream(), 0L, Long.MAX_VALUE,
+                onPrograms = { id, list -> streamed.getOrPut(id) { ArrayList() } += list }) { null }
+            assertEquals(shows, streamed.mapValues { (_, list) -> list.sortedBy { it.startMs } })
+        }
+    }
+
+    @Test fun `an onscreen id does not erase the episode number`() {
+        fun episodeOf(onscreen: String) = parse(
+            "<tv>" + programme.replace("</programme>", """<episode-num system="xmltv_ns">1.4.</episode-num>
+                <episode-num system="onscreen">$onscreen</episode-num></programme>""") + "</tv>"
+        ).programs.getValue("station").single().episode
+
+        assertEquals("S2 E5", episodeOf("EP012345678"))
+        // A usable on-screen label still wins.
+        assertEquals("2x05", episodeOf("2x05"))
     }
 
     private fun parse(document: String): XmltvResult =

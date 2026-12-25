@@ -596,6 +596,12 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
             "SELECT name FROM categories WHERE pl = ? AND kind = ? AND id = ?", arrayOf(playlistId, kind.key, id)
         ).use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
+    /** The saved categories (id to name), in their order. */
+    fun categories(playlistId: String, kind: VodKind): List<Pair<String, String>> =
+        readableDatabase.rawQuery(
+            "SELECT id, name FROM categories WHERE pl = ? AND kind = ? ORDER BY position", arrayOf(playlistId, kind.key)
+        ).use { c -> buildList { while (c.moveToNext()) add(c.getString(0) to c.getString(1)) } }
+
     // ------------------------------------------------------------------ writing
 
     /** What the last [replace] actually changed: titles written, and titles removed. */
@@ -624,7 +630,14 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
      * few had changed. The first import of a catalog writes with the search indexes off and builds
      * them once at the end, which is much quicker than keeping them up to date title by title.
      */
-    fun replace(playlistId: String, kind: VodKind, categories: List<Pair<String, String>>, items: Sequence<VodItem>): Int {
+    fun replace(
+        playlistId: String,
+        kind: VodKind,
+        categories: List<Pair<String, String>>,
+        items: Sequence<VodItem>,
+        /** Asked after the last item: false when the list wasn't the whole catalog, so nothing is removed. */
+        complete: () -> Boolean = { true }
+    ): Int {
         val db = writableDatabase
         val existing = HashMap<String, ImportedItem>()
         db.rawQuery("SELECT id, h FROM items WHERE pl = ? AND kind = ?", arrayOf(playlistId, kind.key)).use { c ->
@@ -688,7 +701,7 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
                 written++
             }
             // Titles the provider no longer lists.
-            if (unseen > 0) {
+            if (unseen > 0 && complete()) {
                 db.compileStatement("DELETE FROM items WHERE pl = ? AND kind = ? AND id = ?").use { del ->
                     existing.forEach { (id, state) ->
                         if (!state.seen) {

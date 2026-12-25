@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Mostrar o botão Transferir</string>
+    <string name="dls_show_button_hint">Na página de um filme. Desative para que ninguém inicie uma transferência sem querer</string>
+    <string name="still_watching_needs_auto_play">Ative “%1$s” para usar esta opção.</string>
+</resources>

@@ -27,7 +27,7 @@
     <string name="iptv_backup_restore_confirm_button">Gendan</string>
     <string name="iptv_backup_not_a_backup">Det er ikke en Nuvio + IPTV-sikkerhedskopifil (.nptv).</string>
     <string name="iptv_backup_private_note">Sikkerhedskopifilen indeholder dine playliste-logins. Hold den privat.</string>
-    <string name="iptv_backup_phone_steps">1. Sæt din telefon på samme Wi-Fi som dette TV.\\n2. Scan koden med din telefons kamera.\\n3. Gem sikkerhedskopien, eller vælg en sikkerhedskopifil at sende hertil.</string>
+    <string name="iptv_backup_phone_steps">1. Sæt din telefon på samme Wi-Fi som dette TV.\n2. Scan koden med din telefons kamera.\n3. Gem sikkerhedskopien, eller vælg en sikkerhedskopifil at sende hertil.</string>
     <string name="iptv_backup_phone_check_tv">Sendt. Vælg Gendan på dit TV for at afslutte.</string>
     <string name="iptv_backup_phone_title">Nuvio + IPTV-sikkerhedskopi</string>
     <string name="iptv_backup_phone_save_heading">Gem en sikkerhedskopi</string>
@@ -195,7 +195,7 @@
     <string name="iptv_rec_keep_all">Behold alle</string>
     <string name="iptv_rec_optimization_cancel_hint">For at annullere skal du holde OK nede på denne optagelse</string>
     <string name="iptv_rec_moving_title">Flytter optagelser</string>
-    <string name="iptv_rec_moving_count">\" (%1$d af %2$d)\"</string>
+    <string name="iptv_rec_moving_count">" (%1$d af %2$d)"</string>
     <string name="iptv_rec_size_of">%1$s af %2$s</string>
     <string name="iptv_rec_moving_stops_when_done">Stopper, når denne optagelse er færdig</string>
     <string name="iptv_rec_moving_stopping_ellipsis">Stopper…</string>
@@ -233,7 +233,7 @@
     <string name="iptv_guide_fix_match_scope">Bruges overalt, hvor denne titel sendes, på alle kanaler, og til dens optagelser</string>
     <string name="iptv_rec_moving_detail">\"%1$s\" · %2$s of %3$s. Optagelser, der allerede er flyttet, bliver flyttet; resten bliver, hvor de er.</string>
     <string name="iptv_rec_moving_detail_count">\"%1$s\" (%2$d of %3$d) · %4$s af %5$s. Optagelser, der allerede er flyttet, bliver flyttet; resten bliver, hvor de er.</string>
-    <string name="iptv_rec_moving_detail_network">\" Til eller fra netværksmappen stopper den, når den optagelse, der flyttes nu, er færdig.\"</string>
+    <string name="iptv_rec_moving_detail_network">" Til eller fra netværksmappen stopper den, når den optagelse, der flyttes nu, er færdig."</string>
     <string name="iptv_rec_move_title_one">Flyt \"%1$s\"</string>
     <string name="iptv_rec_move_title_many">Flyt %1$d optagelser</string>
     <string name="iptv_rec_move_detail">Kopierer til det sted, du vælger, tjekker kopien og fjerner den derefter, hvor den var. Lad appen være åben, indtil det er færdigt.</string>
@@ -276,7 +276,7 @@
     <string name="iptv_sports_pick_game_hint">Hold OK nede på en kamp, eller åbn den og vælg en kanal</string>
     <string name="iptv_sports_showing_one_league">Viser 1 liga</string>
     <string name="iptv_sports_showing_leagues">Viser %1$d ligaer</string>
-    <string name="iptv_sports_leagues_hidden">\"  ·  %1$d skjult\"</string>
+    <string name="iptv_sports_leagues_hidden">"  ·  %1$d skjult"</string>
     <string name="iptv_sports_finding_channels_today">Finder kanaler til dagens kampe…</string>
     <string name="iptv_sports_league_next_days">%1$s · de næste 7 dage</string>
     <string name="iptv_sports_my_sports">Min Sport</string>
@@ -331,12 +331,12 @@
     <string name="iptv_sports_nothing_on_day">Intet denne dag.</string>
     <string name="iptv_sports_see_everything">Se det hele</string>
     <string name="iptv_sports_follow_teams_leagues_action">✎  Følg hold og ligaer</string>
-    <string name="iptv_sports_nuvio_sports_tip">\" Tip: %1$s (%2$s) har genudsendelser af de fleste kampe: tilføj den under Tilføjelser.\"</string>
+    <string name="iptv_sports_nuvio_sports_tip">" Tip: %1$s (%2$s) har genudsendelser af de fleste kampe: tilføj den under Tilføjelser."</string>
     <string name="iptv_sports_replays_highlights">GENUDSENDELSER OG HØJDEPUNKTER</string>
     <string name="iptv_sports_looking_for_replays">Leder efter genudsendelser og højdepunkter…</string>
     <string name="iptv_sports_replays_from_addons">Genudsendelser og højdepunkter kommer fra sportstilføjelser, der tilbyder dem (HighFly Premium, StremVerse…). Ingen af dine tilføjelser gør det endnu: installér én under Tilføjelser, så vises de her.</string>
-    <string name="iptv_sports_no_replay_in_addons">\"Ingen genudsendelse af denne kamp i %1$s endnu. \"</string>
-    <string name="iptv_sports_no_replay_yet">\"Ingen genudsendelse af denne kamp i dine sportstilføjelser endnu. \"</string>
+    <string name="iptv_sports_no_replay_in_addons">"Ingen genudsendelse af denne kamp i %1$s endnu. "</string>
+    <string name="iptv_sports_no_replay_yet">"Ingen genudsendelse af denne kamp i dine sportstilføjelser endnu. "</string>
     <string name="iptv_sports_replays_added_later">De tilføjes ofte et par timer efter, kampen er slut.</string>
     <string name="iptv_sports_your_channels">DINE KANALER</string>
     <string name="iptv_sports_none_in_region">Ingen af dine %1$s-kanaler viser denne kamp, så her er dem alle.</string>
@@ -345,8 +345,8 @@
     <string name="iptv_sports_looking_through_channels">Gennemgår dine kanaler…</string>
     <string name="iptv_sports_no_playlist_add_one">Ingen playlist endnu. Tilføj én i Indstillinger › Live TV › Playlister og guides.</string>
     <string name="iptv_sports_channels_checked_from">Dine kanaler tjekkes for denne kamp fra %1$s. For at søge nu skal du åbne Ret kanal og vælge Find kanaler.</string>
-    <string name="iptv_sports_not_found_yet">\"Ikke fundet i dine kanaler endnu. Det tjekkes igen hvert minut, mens denne side er åben. \"</string>
-    <string name="iptv_sports_not_in_guides">\"Ikke i dine kanalers guides lige nu. Guiderne opdateres i løbet af dagen, så tjek igen tættere på start. \"</string>
+    <string name="iptv_sports_not_found_yet">"Ikke fundet i dine kanaler endnu. Det tjekkes igen hvert minut, mens denne side er åben. "</string>
+    <string name="iptv_sports_not_in_guides">"Ikke i dine kanalers guides lige nu. Guiderne opdateres i løbet af dagen, så tjek igen tættere på start. "</string>
     <string name="iptv_sports_know_where_on">Ved du, hvor det vises? Vælg en kanal, så huskes den.</string>
     <string name="iptv_sports_watch_live_channel">Se livekanal</string>
     <string name="iptv_sports_from_start">⏮  Fra start</string>
@@ -386,7 +386,7 @@
     <string name="iptv_sports_period_total">T</string>
     <string name="iptv_sports_saved_game_on_channel">Gemt: %1$s på %2$s</string>
     <string name="iptv_sports_use_channel_for_more">Brug %1$s til flere kampe?</string>
-    <string name="iptv_sports_game_is_on">\"%1$s vises på %2$s. \"</string>
+    <string name="iptv_sports_game_is_on">"%1$s vises på %2$s. "</string>
     <string name="iptv_sports_pick_network_or_team">Vælg et netværk eller et hold, så bruger deres kampe fra nu af også %1$s (f.eks. et holds egen kanal).</string>
     <string name="iptv_sports_yes_every_game">Ja, alle %1$s-kampe</string>
     <string name="iptv_sports_saved_games_use_channel">Gemt: %1$s-kampe bruger %2$s</string>
@@ -501,7 +501,7 @@
     <string name="iptv_sports_your_teams">Dine hold</string>
     <string name="iptv_sports_teams_leagues_follow">Hold og ligaer, jeg følger</string>
     <string name="iptv_sports_follow_none">Intet endnu. Følg hold og ligaer for at se dem under Min Sport.</string>
-    <string name="iptv_sports_follow_more">\" og %1$d mere\"</string>
+    <string name="iptv_sports_follow_more">" og %1$d mere"</string>
     <string name="iptv_sports_arrange_my_sports">Arranger Min Sport</string>
     <string name="iptv_sports_arrange_my_sports_hint">Rækkefølgen af dine holds og ligaers rækker under Min Sport</string>
     <string name="iptv_sports_your_region">Din region</string>
@@ -599,8 +599,8 @@
     <string name="iptv_player_screen_size_set">Skærmstørrelse: %1$s</string>
     <string name="iptv_player_backups">Sikkerhedskopier</string>
     <string name="iptv_player_shape">Format</string>
-    <string name="iptv_player_shape_ignored">\"  (streamens format ignoreres: den siger %1$s)\"</string>
-    <string name="iptv_player_shape_stream">\"  (streamens format)\"</string>
+    <string name="iptv_player_shape_ignored">"  (streamens format ignoreres: den siger %1$s)"</string>
+    <string name="iptv_player_shape_stream">"  (streamens format)"</string>
     <string name="iptv_player_frame_rate">Billedhastighed</string>
     <string name="iptv_player_video_bitrate">Videobithastighed</string>
     <string name="iptv_player_not_known_yet">Ikke kendt endnu</string>
@@ -639,9 +639,9 @@
     <string name="iptv_sports_badge_score">SCORE</string>
     <string name="iptv_sports_goal_team">MÅL · %1$s</string>
     <string name="iptv_sports_team_scores">%1$s SCORER!</string>
-    <string name="iptv_sports_table_up_to">\" ▲ op til %1$s\"</string>
-    <string name="iptv_sports_table_down_to">\" ▼ ned til %1$s\"</string>
-    <string name="iptv_sports_table_stays">\" bliver %1$s\"</string>
+    <string name="iptv_sports_table_up_to">" ▲ op til %1$s"</string>
+    <string name="iptv_sports_table_down_to">" ▼ ned til %1$s"</string>
+    <string name="iptv_sports_table_stays">" bliver %1$s"</string>
     <string name="iptv_sports_live_table_line">Livetabel: %1$s%2$s</string>
     <string name="iptv_sports_ok_live_table">OK · Livetabel</string>
     <string name="iptv_sports_ok_game_info">OK · Kampinfo</string>
@@ -839,10 +839,10 @@
     <string name="iptv_sports_pick_game_see_here">Vælg en kamp for at se den her</string>
     <string name="iptv_sports_hold_ok_watch_here">Hold OK nede på en kamp for at se den her, mens du browser.</string>
     <string name="iptv_sports_no_playlist_watch_here">Ingen playlist endnu: tilføj én i Indstillinger › Live TV › Playlister og guides for at se kampe her</string>
-    <string name="iptv_sports_finished_ok_results">\"Færdig  ·  OK: resultater, højdepunkter og genudsendelser\"</string>
-    <string name="iptv_sports_not_found_ok_page">\"Ikke fundet på dine kanaler endnu  ·  OK: kampside\"</string>
-    <string name="iptv_sports_on_channel_hold_ok">\"På %1$s  ·  Hold OK nede for at se den her\"</string>
-    <string name="iptv_sports_on_channels_hold_ok">\"På %1$d af dine kanaler  ·  Hold OK nede for at se den her\"</string>
+    <string name="iptv_sports_finished_ok_results">"Færdig  ·  OK: resultater, højdepunkter og genudsendelser"</string>
+    <string name="iptv_sports_not_found_ok_page">"Ikke fundet på dine kanaler endnu  ·  OK: kampside"</string>
+    <string name="iptv_sports_on_channel_hold_ok">"På %1$s  ·  Hold OK nede for at se den her"</string>
+    <string name="iptv_sports_on_channels_hold_ok">"På %1$d af dine kanaler  ·  Hold OK nede for at se den her"</string>
     <string name="iptv_sports_getting_league_table">Henter %1$s-tabellen…</string>
     <string name="iptv_sports_not_found_on_channels">Ikke fundet på dine kanaler endnu</string>
     <string name="iptv_sports_on_your_channels">PÅ DINE KANALER</string>
@@ -914,8 +914,8 @@
     <string name="iptv_sports_no_matched_channel_notice">Ingen matchende kanal til denne kamp. Vælg først en udsendelse på sportsiden.</string>
     <string name="iptv_sports_no_other_streams_notice">Ingen andre streams til denne kamp lige nu.</string>
     <string name="iptv_sports_this_view">denne visning</string>
-    <string name="iptv_sports_hold_ok_one_other_stream">\" · Hold OK nede: 1 anden stream\"</string>
-    <string name="iptv_sports_hold_ok_other_streams">\" · Hold OK nede: %1$d andre streams\"</string>
+    <string name="iptv_sports_hold_ok_one_other_stream">" · Hold OK nede: 1 anden stream"</string>
+    <string name="iptv_sports_hold_ok_other_streams">" · Hold OK nede: %1$d andre streams"</string>
     <string name="iptv_sports_hint_play_stream_in">OK: afspil denne stream i %1$s · Tilbage: tilbage til kampe</string>
     <string name="iptv_sports_hint_play_in">OK: afspil i %1$s%2$s · Op / Ned: sportsrækker · Tilbage: luk</string>
     <string name="iptv_sports_guess_reason">Gæt: %1$s</string>
@@ -933,10 +933,10 @@
     <string name="iptv_sports_network_saved_uses">Gemt: %1$s bruger %2$s</string>
     <string name="iptv_sports_network_not_found_choose">Ikke fundet. OK for at vælge en kanal</string>
     <string name="iptv_sports_network_subtitle">Hver ligas egen kanal, fundet i dine playlister efter navn.</string>
-    <string name="iptv_sports_network_hint_video">\"OK: afspil her, OK igen: fuld skærm  ·  Hold OK nede: andre kopier, vælg en kanal\"</string>
-    <string name="iptv_sports_network_hint_watch">\"OK: se  ·  Hold OK nede: andre kopier, vælg en kanal\"</string>
+    <string name="iptv_sports_network_hint_video">"OK: afspil her, OK igen: fuld skærm  ·  Hold OK nede: andre kopier, vælg en kanal"</string>
+    <string name="iptv_sports_network_hint_watch">"OK: se  ·  Hold OK nede: andre kopier, vælg en kanal"</string>
     <string name="iptv_sports_network_plus_more">+%1$d mere</string>
-    <string name="iptv_sports_network_other_copies_of">\"Andre kopier af %1$s\"</string>
+    <string name="iptv_sports_network_other_copies_of">"Andre kopier af %1$s"</string>
     <string name="iptv_sports_network_ok_uses_copy">OK bruger den kopi.</string>
     <string name="iptv_sports_network_other_copies">Andre kopier…</string>
     <string name="iptv_sports_network_pick_different_channel">Vælg en anden kanal…</string>
@@ -1555,4 +1555,11 @@
     <string name="iptv_sports_hint_autoplay">Live-kampe: OK for at se i fuld skærm  ·  Hold OK nede for kampinfo</string>
     <string name="iptv_sports_hint_autoplay_rows">Live-kampe: OK for at se i fuld skærm  ·  Hold OK nede for kampinfo  ·  ◀ ▶ gennem en række</string>
     <string name="iptv_sports_hub_live_autoplay">OK for at se i fuld skærm  ·  Hold OK nede for kampinfo</string>
+    <string name="iptv_sports_plain_rows">Enkle kamprækker</string>
+    <string name="iptv_sports_plain_rows_hint">Kun navne og resultater uden billeder</string>
+    <string name="iptv_sports_jump_cards">Hop mellem kort</string>
+    <string name="iptv_sports_jump_cards_hint">Markeringen flyttes uden glidende bevægelse</string>
+    <string name="iptv_sports_source_filter_all">Alle</string>
+    <string name="iptv_sports_source_filter_addons">Addons</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
 </resources>

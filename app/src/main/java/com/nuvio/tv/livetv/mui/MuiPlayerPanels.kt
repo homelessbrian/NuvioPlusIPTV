@@ -205,7 +205,12 @@ internal fun MuiPlayerSheet(
         }
         PlayerSheet.QUICK -> {
             val user by vm.userState.collectAsState()
-            val list = remember(user.recent) { user.recent.mapNotNull { vm.channelByKey(it) }.filter { it.key != channel.key }.take(30) }
+            val settings by vm.settings.collectAsState()
+            val unlocked by com.nuvio.tv.livetv.parental.ParentalControls.unlocked.collectAsState()
+            val list = remember(user, settings, unlocked) {
+                user.recent.mapNotNull { vm.channelByKey(it) }
+                    .filter { it.key != channel.key && !com.nuvio.tv.livetv.ui.channelNeedsPin(it, settings, user) }.take(30)
+            }
             MuiMenu(
                 title = stringResource(R.string.mui7_quick), subtitle = null, onClose = close, wide = true,
                 items = if (list.isEmpty()) listOf(MuiItem(stringResource(R.string.mui7_quick_none), header = true))

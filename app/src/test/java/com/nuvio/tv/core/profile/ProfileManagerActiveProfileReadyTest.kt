@@ -52,4 +52,26 @@ class ProfileManagerActiveProfileReadyTest {
             assertEquals(persisted, manager.resolvedActiveProfileId.value)
         }
     }
+
+    @Test
+    fun `sync reads persisted profiles before the UI flow catches up`() = runTest {
+        val persisted = listOf(
+            com.nuvio.tv.domain.model.UserProfile(id = 1, name = "Updated", avatarColorHex = "#1E88E5"),
+            com.nuvio.tv.domain.model.UserProfile(id = 2, name = "Second", avatarColorHex = "#1E88E5")
+        )
+        val store = mockk<ProfileDataStore>(relaxed = true) {
+            every { activeProfileId } returns flowOf(1)
+            every { profilesList } returns flowOf(persisted)
+            every { hasEverSelectedProfile } returns flowOf(true)
+            every { rememberLastProfileEnabled } returns flowOf(true)
+            every { confirmExitEnabled } returns flowOf(false)
+            every { startupSplashEnabled } returns flowOf(true)
+        }
+        val manager = ProfileManager(store, mockk(relaxed = true), emptySet(), mockk(relaxed = true), StandardTestDispatcher(testScheduler))
+        assertFalse(manager.profiles.value == persisted)
+        assertEquals(persisted, manager.currentPersistedProfiles())
+        advanceUntilIdle()
+        assertEquals(persisted, manager.profiles.value)
+    }
+
 }

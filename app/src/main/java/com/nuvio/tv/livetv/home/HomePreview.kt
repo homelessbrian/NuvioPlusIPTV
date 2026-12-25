@@ -200,6 +200,7 @@ internal fun HomePreviewSurface(preview: HomePreview, modifier: Modifier) {
             useSurfaceView = true,
             cornerRadiusPx = with(LocalDensity.current) { 12.dp.toPx() },
             onAttached = { playback.onSurfaceAttached() },
+            channelChanging = com.nuvio.tv.livetv.ui.rememberChannelChanging(playback),
         )
         PreviewStatus(playback)
     }

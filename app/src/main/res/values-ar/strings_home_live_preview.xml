@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV في الرئيسية الحديثة</string>
+    <string name="home_live_keep">إبقاء Live TV يعمل في الرئيسية</string>
+    <string name="home_live_keep_hint">إبقاء معاينة الدليل على اليمين أثناء تصفح الأفلام والمسلسلات.</string>
+    <string name="home_live_rows">قنوات المعاينة في الرئيسية</string>
+    <string name="home_live_rows_hint">اضغط OK على قناة لمعاينتها. اضغط OK مرة أخرى لملء الشاشة. يعود زر الرجوع إلى الدليل.</string>
+    <string name="home_live_mute">كتم صوت معاينة الرئيسية</string>
+    <string name="home_live_mute_hint">استعادة الصوت عند العودة إلى Live TV.</string>
+    <string name="home_live_timeout">مهلة معاينة الرئيسية</string>
+    <string name="home_live_timeout_hint">إيقاف البث المباشر بعد هذه المدة في الرئيسية.</string>
+    <string name="home_live_never">أبدًا</string>
+    <string name="home_live_error">القناة غير متاحة. حدّد القناة مرة أخرى لإعادة المحاولة.</string>
+</resources>

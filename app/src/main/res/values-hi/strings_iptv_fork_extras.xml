@@ -45,4 +45,5 @@
     <string name="search_no_results_live">कोई चैनल या शो नहीं मिला</string>
     <string name="search_no_results_on_demand">On Demand में कुछ नहीं मिला</string>
     <string name="search_no_results_live_on_demand">कोई चैनल, शो या On Demand नहीं मिला</string>
+    <string name="livetv_guide_filter_unknown_help">भाषा लेबल के बिना फ़ीड दिखाने के लिए चैनल फ़िल्टर में अज्ञात भाषाएँ शामिल करें चालू करें।</string>
 </resources>

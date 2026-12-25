@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">ダウンロードボタンを表示</string>
+    <string name="dls_show_button_hint">映画のページに表示します。オフにすると、誤ってダウンロードを始めるのを防げます</string>
+    <string name="still_watching_needs_auto_play">使用するには「%1$s」をオンにしてください。</string>
+</resources>

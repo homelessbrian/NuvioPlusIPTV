@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_guide_add_favorite_group">\"Shto në grupet e preferuara\"</string>
-    <string name="iptv_guide_remove_favorite_group">\"Hiq nga grupet e preferuara\"</string>
+    <string name="iptv_guide_add_favorite_group">"Shto në grupet e preferuara"</string>
+    <string name="iptv_guide_remove_favorite_group">"Hiq nga grupet e preferuara"</string>
     <string name="iptv_guide_add_to_group_title">Shto \"%1$s\" te…</string>
     <string name="iptv_guide_added_to_favorites">U shtuan %1$d te të Preferuarat</string>
     <string name="iptv_guide_all_guides">Të gjithë udhëzuesit</string>
@@ -18,7 +18,7 @@
     <string name="iptv_guide_channel_name">Emri i kanalit</string>
     <string name="iptv_guide_channel_name_or_id">Emri ose ID-ja e kanalit</string>
     <string name="iptv_guide_channel_name_or_number">Emri ose numri i kanalit</string>
-    <string name="iptv_guide_channel_title">\"%1$d  %2$s\"</string>
+    <string name="iptv_guide_channel_title">"%1$d  %2$s"</string>
     <string name="iptv_guide_clear_recent">Pastro të shikuarat së fundi</string>
     <string name="iptv_guide_copied_channels_one">U kopjua %1$d kanal te %2$s</string>
     <string name="iptv_guide_copied_channels_other">U kopjuan %1$d kanale te %2$s</string>

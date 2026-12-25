@@ -1,5 +1,6 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Context
 import android.content.Intent
@@ -1233,8 +1234,10 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         if (!layoutChosen) return@LaunchedEffect
                         // Live TV fork: a launcher row's channel or game.
                         if (url.startsWith("nuvio://livetv")) {
-                            pendingDeepLinkUrl.value = null
+                            // Cleared only once it's open: clearing it restarts this effect, which would
+                            // cancel open() while it waits for channels or games.
                             runCatching { com.nuvio.tv.livetv.home.LiveTvLauncherRows.open(context, navController, url) }
+                            pendingDeepLinkUrl.compareAndSet(url, null)
                             return@LaunchedEffect
                         }
                         when (val deepLink = DeepLinkParser.parse(url)) {
@@ -1753,6 +1756,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         // Live TV fork: a fresh open of the app (not a rebuild of the same screen), so "Start in
         // Full Screen" runs again even if Android kept the app running in the background.
         if (freshOpen) com.nuvio.tv.livetv.ui.LiveTvAppOpens.count++
+        if (freshOpen) com.nuvio.tv.livetv.parental.ParentalControls.relockAll()
         // Keep the existing guide preload schedule relative to Home readiness.
         lifecycleScope.launch { runCatching { com.nuvio.tv.livetv.startup.LiveTvPreload.start(this@MainActivity) } }
         // Live TV fork: Home drawn (see AppSettled): Sports' first scores round and the Calendar's
@@ -1883,6 +1887,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        RemoteMotion.observe(event)
         // Live TV fork: remember when the remote was last used (the home screen's Live TV row
         // only claims the first highlight while nobody has pressed anything yet).
         if (event.action == KeyEvent.ACTION_DOWN) {
@@ -2930,7 +2935,7 @@ private fun ModernSidebarScaffold(
                                     // above Settings, too).
                                     val prev = drawerItems[focusedDrawerIndex - 1].route
                                     val requester = drawerItemFocusRequesters[prev]
-                                    if (requester == null || runCatching { requester.requestFocus() }.isFailure) {
+                                    if (requester == null || !requester.tryRequestFocus()) {
                                         focusManager.moveFocus(FocusDirection.Up)
                                     }
                                     true
@@ -2961,7 +2966,7 @@ private fun ModernSidebarScaffold(
                                     // focus "down" landed on the page behind instead.
                                     val next = drawerItems[focusedDrawerIndex + 1].route
                                     val requester = drawerItemFocusRequesters[next]
-                                    if (requester == null || runCatching { requester.requestFocus() }.isFailure) {
+                                    if (requester == null || !requester.tryRequestFocus()) {
                                         focusManager.moveFocus(FocusDirection.Down)
                                     }
                                     true

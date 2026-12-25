@@ -111,6 +111,8 @@ class ProfileManager internal constructor(
     val canCreateProfile: Boolean
         get() = profiles.value.size < MAX_PROFILES
 
+    suspend fun currentPersistedProfiles(): List<UserProfile> = profileDataStore.profilesList.first()
+
     suspend fun currentPersistedActiveProfileId(): Int = profileDataStore.activeProfileId.first()
 
     /**

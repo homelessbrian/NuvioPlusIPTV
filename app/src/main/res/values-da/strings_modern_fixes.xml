@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d dage</string>
     <string name="mui_past_loading">Indlæser tidligere programmer…</string>
     <string name="mui_past_hint">OK: afspil fra start · Hold OK: optag eller find · ▲ / ▼ gennem dagene</string>
+    <string name="mui_disp_time_slots">Synlige tidsrum</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min.</string>
+    <string name="mui_disp_two_line_program_titles">Titler på to linjer</string>
+    <string name="mui_disp_two_line_program_titles_note">Ombryd lange titler, når programtiderne er skjult i guiden.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Se live  ·  Hold OK nede: Kanaler og info  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">På %1$d af dine kanaler  ·  Hold OK nede: Kanaler og info</string>
+    <string name="mui_tools_groups">Administrer grupper</string>
+    <string name="mui_tools_groups_hint">Vælg, hvilke grupper der vises</string>
+    <string name="mui_tools_channels">Administrer kanaler</string>
+    <string name="mui_tools_channels_hint">Vælg, hvilke der vises i %1$s</string>
+    <string name="mui_disp_artwork">Illustration i infopanel</string>
+    <string name="mui_disp_artwork_note">Slå fra for en større forhåndsvisning</string>
 </resources>

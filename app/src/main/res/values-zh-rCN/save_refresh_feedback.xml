@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">个人资料已保存在此设备上，但云同步失败。请检查网络连接并重新保存。</string>
+    <string name="profile_update_failed">无法保存个人资料。请重试。</string>
+    <string name="iptv_rec_schedule_save_failed">无法保存录制计划。请检查存储空间后重试。</string>
+    <string name="iptv_rec_schedule_saving">正在保存录制计划…</string>
+    <string name="trakt_library_refresh_failed">无法刷新 Trakt 媒体库。请重试。</string>
+</resources>

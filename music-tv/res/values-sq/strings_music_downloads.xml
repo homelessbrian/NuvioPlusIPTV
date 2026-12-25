@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Ruaj këngët te</string>
+    <string name="music_dl_save_songs_hint">Ku shkojnë këngët e shkarkuara. Nëse nuk zgjedh një dosje të tyren, shkojnë me shkarkimet e tua të tjera.</string>
+    <string name="music_dl_downloaded">Shkarkuar</string>
+    <string name="music_dl_downloading_pct">Po shkarkohet %1$d%%</string>
+    <string name="music_dl_on_this_tv">Në këtë TV</string>
+    <string name="music_dl_remove_album">Heq %1$d këngët e shkarkuara të %2$s.</string>
+    <string name="music_dl_local_subtitle">Këngët që shkarkove, dhe muzika në këtë TV dhe disqet USB</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d këngë</item>
+        <item quantity="other">%d këngë</item>
+    </plurals>
+</resources>

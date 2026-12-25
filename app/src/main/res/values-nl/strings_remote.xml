@@ -13,7 +13,7 @@
     <string name="remote_guide_close">Terug naar Live TV-instellingen</string>
     <string name="remote_guide_context">Bij gebruik</string>
     <string name="remote_screen_live_tv">Live TV kijken</string>
-    <string name="remote_screen_tv_guide">\"Tv-gids\"</string>
+    <string name="remote_screen_tv_guide">"Tv-gids"</string>
     <string name="remote_screen_sports">Sport</string>
     <string name="remote_screen_multiview">Multi-view</string>
     <string name="remote_screen_movie">Een film kijken</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">Pijl omlaag</string>
     <string name="remote_button_left">Pijl links</string>
     <string name="remote_button_right">Pijl rechts</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">Terug</string>
     <string name="remote_button_menu">Menu</string>
     <string name="remote_button_info">Info</string>
-    <string name="remote_button_guide">\"Gids\"</string>
+    <string name="remote_button_guide">"Gids"</string>
     <string name="remote_button_play_pause">Afspelen / pauzeren</string>
     <string name="remote_button_play">Afspelen</string>
     <string name="remote_button_pause">Pauzeren</string>

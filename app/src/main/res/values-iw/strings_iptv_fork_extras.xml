@@ -45,4 +45,5 @@
     <string name="search_no_results_live">לא נמצאו ערוצים או תוכניות</string>
     <string name="search_no_results_on_demand">לא נמצא כלום ב-On Demand</string>
     <string name="search_no_results_live_on_demand">לא נמצאו ערוצים, תוכניות או On Demand</string>
+    <string name="livetv_guide_filter_unknown_help">הפעילו כולל שפות לא ידועות במסנני הערוצים כדי להציג שידורים בלי תווית שפה.</string>
 </resources>

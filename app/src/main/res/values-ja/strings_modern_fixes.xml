@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">見逃し %1$d日</string>
     <string name="mui_past_loading">過去の番組を読み込み中…</string>
     <string name="mui_past_hint">OK: 最初から再生 · OK長押し: 録画または検索 · ▲ / ▼ で日を移動</string>
+    <string name="mui_disp_time_slots">表示する時間枠</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 分</string>
+    <string name="mui_disp_two_line_program_titles">番組名を2行で表示</string>
+    <string name="mui_disp_two_line_program_titles_note">番組表で時刻を非表示にすると、長い番組名を折り返して表示します。</string>
+    <string name="msp_sections_hint_ok_plays">OK: ライブ視聴  ·  OK 長押し: チャンネルと詳細  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">あなたの %1$d チャンネルで放送  ·  OK 長押し: チャンネルと詳細</string>
+    <string name="mui_tools_groups">グループを管理</string>
+    <string name="mui_tools_groups_hint">表示するグループを選択</string>
+    <string name="mui_tools_channels">チャンネルを管理</string>
+    <string name="mui_tools_channels_hint">%1$sで表示するチャンネルを選択</string>
+    <string name="mui_disp_artwork">情報パネルのアートワーク</string>
+    <string name="mui_disp_artwork_note">オフにするとプレビューが大きくなります</string>
 </resources>

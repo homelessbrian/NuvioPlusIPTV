@@ -6,6 +6,10 @@
  */
 package com.nuvio.tv.music
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.nuvio.tv.R
+import androidx.annotation.StringRes
 import android.content.Context
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -27,24 +31,28 @@ import kotlinx.coroutines.flow.asStateFlow
  * lossless codec; plain A2DP (SBC/AAC) does not. TV speakers do not.
  */
 class MusicLosslessOutputStore internal constructor(private val library: MusicRuntime) {
-    enum class Kind(val label: String) {
-        HDMI("HDMI"),
-        USB("USB audio"),
-        WIRED("wired output"),
-        DOCK("dock"),
-        BLUETOOTH("Bluetooth")
+    enum class Kind(@StringRes val label: Int?) {
+        HDMI(null),
+        USB(R.string.music_output_usb),
+        WIRED(R.string.music_output_wired),
+        DOCK(R.string.music_output_dock),
+        BLUETOOTH(null)
     }
 
     data class State(
         val capable: Boolean = false,
         val via: Kind? = null
     ) {
-        val label: String
-            get() = when {
-                capable && via != null -> "Lossless-capable output: ${via.label}"
-                capable -> "Lossless-capable output"
-                else -> "Current output can't carry lossless audio"
-            }
+        @Composable
+        fun label(): String = when {
+            capable && via != null -> stringResource(
+                R.string.music_output_lossless_via,
+                // HDMI and Bluetooth are the same in every language.
+                via.label?.let { stringResource(it) } ?: if (via == Kind.HDMI) "HDMI" else "Bluetooth"
+            )
+            capable -> stringResource(R.string.music_output_lossless)
+            else -> stringResource(R.string.music_output_lossy)
+        }
     }
 
     private val _state = MutableStateFlow(State())

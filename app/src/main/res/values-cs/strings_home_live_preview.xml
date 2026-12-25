@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_live_heading">Live TV na moderním Domů</string>
+    <string name="home_live_keep">Nechávat Live TV hrát na Domů</string>
+    <string name="home_live_keep_hint">Nechte náhled průvodce vpravo, zatímco procházíte filmy a seriály.</string>
+    <string name="home_live_rows">Náhled kanálů na Domů</string>
+    <string name="home_live_rows_hint">Stiskněte OK na kanálu pro náhled. Dalším OK na celou obrazovku. Zpět se vrátíte do průvodce.</string>
+    <string name="home_live_mute">Ztlumit náhled na Domů</string>
+    <string name="home_live_mute_hint">Po návratu do Live TV obnovit zvuk.</string>
+    <string name="home_live_timeout">Časový limit náhledu na Domů</string>
+    <string name="home_live_timeout_hint">Po této době na Domů zastavit živý stream.</string>
+    <string name="home_live_never">Nikdy</string>
+    <string name="home_live_error">Kanál není dostupný. Vyberte kanál znovu pro opakování.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Perfil guardado en este dispositivo. Falló la sincronización con la nube. Comprueba la conexión y vuelve a guardar.</string>
+    <string name="profile_update_failed">No se pudo guardar el perfil. Inténtalo de nuevo.</string>
+    <string name="iptv_rec_schedule_save_failed">No se pudo guardar la programación de grabaciones. Comprueba el almacenamiento e inténtalo de nuevo.</string>
+    <string name="iptv_rec_schedule_saving">Guardando la programación de grabaciones…</string>
+    <string name="trakt_library_refresh_failed">No se pudo actualizar la biblioteca de Trakt. Inténtalo de nuevo.</string>
+</resources>

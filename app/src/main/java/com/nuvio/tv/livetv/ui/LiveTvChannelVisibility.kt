@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.livetv.model.ChannelGroup
+import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
@@ -29,7 +31,9 @@ internal fun liveTvChannelVisibility(
     val shown = if (user.hiddenGroups.isEmpty()) notHidden else notHidden.filterOrSame { it.groupId !in user.hiddenGroups }
     val lockedIds = HashSet<String>()
     val seenGroups = HashSet<String>()
-    notHidden.forEach { channel ->
+    // Hidden channels count too: a locked group stays locked when every channel in it is hidden,
+    // or copies of them in other groups would open without the PIN.
+    channels.forEach { channel ->
         if (seenGroups.add(channel.groupId) && ParentalControls.isLocked(channel.groupId, channel.group, settings, user.lockedGroups)) {
             lockedIds += channel.groupId
         }
@@ -39,6 +43,42 @@ internal fun liveTvChannelVisibility(
     }
     val visible = if (lockedIds.isEmpty()) shown else shown.filterOrSame { it.groupId !in lockedIds }
     return LiveTvChannelVisibility(notHidden, shown, lockedIds, visible)
+}
+
+/** Whether [channel]'s playlist group, or the group of yours this copy of it sits in, needs the PIN right now. */
+internal fun channelNeedsPin(channel: LiveChannel, settings: LiveTvSettings, user: LiveUserState): Boolean {
+    fun locked(id: String, name: String) =
+        com.nuvio.tv.livetv.parental.ParentalControls.isLocked(id, name, settings, user.lockedGroups)
+    if (locked(channel.groupId, channel.group)) return true
+    val spot = ChannelPlacement.groupOf(channel.key) ?: return false
+    return locked(spot, user.customGroups.firstOrNull { it.id == spot }?.name.orEmpty())
+}
+
+/**
+ * Whether the list saved from last time may still be shown as it is (all of it, or none). Favorites
+ * and your own groups keep their channels when the channel's playlist group is hidden, so a hidden
+ * group only counts against a row that isn't in that list any more. Hidden channels, hidden playlists
+ * and a parental PIN always count.
+ */
+internal fun openingRowsAllowed(
+    selectedGroupId: String,
+    rows: List<LiveChannel>,
+    user: LiveUserState,
+    settings: LiveTvSettings,
+): Boolean {
+    if (settings.parentalPin.isNotEmpty() || selectedGroupId in user.hiddenGroups) return false
+    val own: Set<String> = when {
+        selectedGroupId == ChannelGroup.FAVORITES -> user.favorites.toHashSet()
+        selectedGroupId.startsWith(ChannelGroup.CUSTOM_PREFIX) ->
+            user.customGroups.firstOrNull { it.id == selectedGroupId }?.channelKeys?.toHashSet() ?: return false
+        else -> emptySet()
+    }
+    return rows.all { row ->
+        row.key !in user.hiddenChannels &&
+            // Hiding a channel also takes its copies out of Favorites, but not out of your own groups.
+            (selectedGroupId != ChannelGroup.FAVORITES || ChannelPlacement.baseKeyOf(row.key) !in user.hiddenChannels) &&
+            !user.hidesPlaylistOf(row) && (row.groupId !in user.hiddenGroups || row.key in own)
+    }
 }
 
 /** [filter], but the list itself when every item passes (no copy of a huge channel list). */

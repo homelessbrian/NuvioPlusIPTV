@@ -692,7 +692,7 @@
     <string name="sharing_sec_playlists">Playlisty</string>
     <string name="sharing_sec_backup_channels">Záložné kanály</string>
     <string name="sharing_sec_channel_list_look">Vzhľad zoznamu kanálov</string>
-    <string name="sharing_sec_play_bar">Lišta prehrávania a \"Rýchle kanály\</string>
+    <string name="sharing_sec_play_bar">Lišta prehrávania a \"Rýchle kanály\"</string>
     <string name="sharing_sec_search">Hľadanie</string>
     <string name="sharing_sec_start_up">Spustenie a prepínanie kanálov</string>
     <string name="sharing_sec_tv_home_screen">Domovská obrazovka TV</string>
@@ -718,4 +718,6 @@
     <string name="sharing_f_live_search_start_guide">Karta vyhľadávania z programu</string>
     <string name="sharing_f_live_search_start_ondemand">Karta vyhľadávania z Na požiadanie</string>
     <string name="sharing_f_live_search_everything_catalog">Všetko zahŕňa filmy a seriály</string>
+    <string name="sharing_f_live_sports_plaingamerows">Jednoduché riadky zápasov</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Preskakovať medzi kartami</string>
 </resources>

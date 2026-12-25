@@ -13,7 +13,7 @@
     <string name="remote_guide_close">العودة إلى إعدادات Live TV</string>
     <string name="remote_guide_context">عند الاستخدام</string>
     <string name="remote_screen_live_tv">مشاهدة Live TV</string>
-    <string name="remote_screen_tv_guide">\"دليل التلفزيون\"</string>
+    <string name="remote_screen_tv_guide">"دليل التلفزيون"</string>
     <string name="remote_screen_sports">الرياضة</string>
     <string name="remote_screen_multiview">العرض المتعدد</string>
     <string name="remote_screen_movie">مشاهدة فيلم</string>
@@ -102,11 +102,11 @@
     <string name="remote_button_down">سهم لأسفل</string>
     <string name="remote_button_left">سهم لليسار</string>
     <string name="remote_button_right">سهم لليمين</string>
-    <string name="remote_button_ok">\"OK\"</string>
+    <string name="remote_button_ok">"OK"</string>
     <string name="remote_button_back">رجوع</string>
     <string name="remote_button_menu">القائمة</string>
     <string name="remote_button_info">معلومات</string>
-    <string name="remote_button_guide">\"الدليل\"</string>
+    <string name="remote_button_guide">"الدليل"</string>
     <string name="remote_button_play_pause">تشغيل / إيقاف مؤقت</string>
     <string name="remote_button_play">تشغيل</string>
     <string name="remote_button_pause">إيقاف مؤقت</string>

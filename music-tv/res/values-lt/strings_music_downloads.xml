@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_save_songs_to">Išsaugoti dainas į</string>
+    <string name="music_dl_save_songs_hint">Kur keliauja atsisiųstos dainos. Jei nepasirinksite atskiro aplanko, jos bus su kitais jūsų atsisiuntimais.</string>
+    <string name="music_dl_downloaded">Atsisiųsta</string>
+    <string name="music_dl_downloading_pct">Atsisiunčiama %1$d%%</string>
+    <string name="music_dl_on_this_tv">Šiame televizoriuje</string>
+    <string name="music_dl_remove_album">Pašalina %1$d atsisiųstas %2$s dainas.</string>
+    <string name="music_dl_local_subtitle">Dainos, kurias atsisiuntėte, ir muzika šiame televizoriuje bei USB diskuose</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d daina</item>
+        <item quantity="few">%d dainos</item>
+        <item quantity="many">%d dainos</item>
+        <item quantity="other">%d dainų</item>
+    </plurals>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_one_credit">NuTube ומוזיקה מותאמים מתכונות הווידאו והמוזיקה המקוריות לטלוויזיה של zoga2o3-ops, samde ותורמי Nuvio One. הקוד המקורי שלהם מורשה ב-GPLv3. YouTube הוא סימן מסחרי של Google LLC. האפליקציה הזו עצמאית ואינה נתמכת על ידי Google.</string>
+    <string name="media_bitchord_credit">ספריית המוזיקה, המילים, ההתאמה ועיצוב הניגון מ-BitChord של Kushagra Singh ותורמים, מותאמים דרך Nuvio One (GPLv3). מקורות המילים כוללים את LRCLIB, Better Lyrics, Bini Lyrics ו-YouTube Music.</string>
+    <string name="media_smarttube_credit">מנוע המדיה המשותף מגיע מ-SmartTube של Yurii Liskov ותורמים, דרך Nuvio One. MediaServiceCore ו-SharedModules משתמשים ברישיון MIT. המנוע כולל את Apache Commons IO, EclipseSource J2V8 ומנוע ה-JavaScript של V8.</string>
+    <string name="media_sponsorblock_credit">נתוני מקטעים מ-SponsorBlock של Ajay Ramachandran ותורמי הקהילה (CC BY-NC-SA 4.0).</string>
+    <string name="media_dearrow_credit">כותרות ותמונות ממוזערות חלופיות מ-DeArrow של Ajay Ramachandran ותורמי הקהילה (CC BY-NC-SA 4.0).</string>
+    <string name="media_music_font_credit">מוזיקה משתמשת ב-Schibsted Grotesk של מחברי פרויקט Schibsted-Grotesk תחת רישיון SIL Open Font License 1.1.</string>
+</resources>

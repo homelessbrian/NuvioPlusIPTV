@@ -6,6 +6,8 @@
  */
 package com.nuvio.tv.music
 
+import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.R
 import android.content.Context
 import android.content.SharedPreferences
 import com.music.bitchord.data.model.Song
@@ -90,8 +92,11 @@ class MusicLibraryStore internal constructor(private val library: MusicRuntime) 
     private val _playlists = MutableStateFlow<List<StoredPlaylist>>(emptyList())
     val playlists: StateFlow<List<StoredPlaylist>> = _playlists.asStateFlow()
 
+    private var app: Context? = null
+
     @Synchronized
     fun init(context: Context) {
+        app = context.applicationContext
         if (prefs != null) return
         val store = library.musicSecurePreferences.open(context, PREFS_NAME)
         prefs = store
@@ -128,7 +133,7 @@ class MusicLibraryStore internal constructor(private val library: MusicRuntime) 
 
     fun createPlaylist(name: String? = null): StoredPlaylist {
         val title = name?.trim()?.takeIf { it.isNotBlank() }
-            ?: "My Playlist ${_playlists.value.size + 1}"
+            ?: (_playlists.value.size + 1).let { app?.withAppLocale()?.getString(R.string.music_playlist_numbered, it) ?: "My Playlist $it" }
         val playlist = StoredPlaylist(
             id = UUID.randomUUID().toString(),
             name = title,
@@ -151,7 +156,8 @@ class MusicLibraryStore internal constructor(private val library: MusicRuntime) 
 
     /** Creates or replaces a local playlist by name; used by server imports. */
     fun importPlaylist(name: String, songs: List<Song>): StoredPlaylist {
-        val title = name.trim().takeIf { it.isNotBlank() } ?: "Imported playlist"
+        val title = name.trim().takeIf { it.isNotBlank() }
+            ?: app?.withAppLocale()?.getString(R.string.music_playlist_imported) ?: "Imported playlist"
         val existing = _playlists.value.firstOrNull { it.name.equals(title, ignoreCase = true) }
         val id = existing?.id ?: UUID.randomUUID().toString()
         val playlist = StoredPlaylist(

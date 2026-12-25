@@ -412,6 +412,21 @@ class StalkerSecuritySimulationTest {
     }
 
     @Test
+    fun oneRepeatedOrIdlessChannelRowDoesNotRejectTheWholeList() = runBlocking {
+        fun row(id: String?) = "{${if (id == null) "" else "\"id\":\"$id\","}\"name\":\"Fixture channel\",\"cmd\":\"ffmpeg http://localhost/ch/fixture\"}"
+        fun portal(vararg ids: String?) = Portal { request -> when (request.action) {
+            "handshake" -> token("fixture-token")
+            "get_profile" -> profile()
+            "get_all_channels" -> json("{\"data\":[${ids.joinToString(",") { row(it) }}]}")
+            else -> error("Unexpected synthetic operation")
+        } }
+        val channels = StalkerClient(config, portal("fixture-a", null, "fixture-a", "fixture-b"), { 0L }).liveChannels()
+        assertEquals(listOf("fixture-a", "fixture-b"), channels.map { it.id })
+        val error = failure { StalkerClient(config, portal(null, null), { 0L }).liveChannels() }
+        assertEquals(StalkerError.PAGINATION_FAILED, error.error)
+    }
+
+    @Test
     fun fullLargeChannelCatalogueIsPagedWithoutTruncationOrPerChannelAuthentication() = runBlocking {
         val channelCount = 16_001
         val pageSize = 500

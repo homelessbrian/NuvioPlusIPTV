@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">catch-up %1$d ditë</string>
     <string name="mui_past_loading">Po ngarkohen emisionet e kaluara…</string>
     <string name="mui_past_hint">OK: luaj nga fillimi · Mbaj OK: regjistro ose gjej · ▲ / ▼ nëpër ditë</string>
+    <string name="mui_disp_time_slots">Intervalet e dukshme</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_two_line_program_titles">Tituj në dy rreshta</string>
+    <string name="mui_disp_two_line_program_titles_note">Shfaq titujt e gjatë në dy rreshta kur oraret janë të fshehura në udhëzues.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Shiko drejtpërdrejt  ·  Mbaj shtypur OK: Kanale dhe informacione  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">Në %1$d nga kanalet tuaja  ·  Mbaj shtypur OK: Kanale dhe informacione</string>
+    <string name="mui_tools_groups">Menaxho grupet</string>
+    <string name="mui_tools_groups_hint">Zgjidh cilat grupe shfaqen</string>
+    <string name="mui_tools_channels">Menaxho kanalet</string>
+    <string name="mui_tools_channels_hint">Zgjidh cilat shfaqen te %1$s</string>
+    <string name="mui_disp_artwork">Ilustrimi i panelit të informacionit</string>
+    <string name="mui_disp_artwork_note">Fike për një parapamje më të madhe</string>
 </resources>

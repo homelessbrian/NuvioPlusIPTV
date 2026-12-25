@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_songs">Sange</string>
+    <string name="music_lib_albums">Album</string>
+    <string name="music_lib_artists">Kunstnere</string>
+    <string name="music_lib_playlist">Playlist</string>
+    <string name="music_lib_recent">Seneste aktivitet</string>
+    <string name="music_lib_az">A–Å</string>
+    <string name="music_lib_most">Mest spillede</string>
+    <string name="music_lib_show_list">Vis som liste</string>
+    <string name="music_lib_show_grid">Vis som gitter</string>
+    <string name="music_lib_liked_where">YouTube Music + dette TV</string>
+    <string name="music_lib_offline">spilles uden internet</string>
+    <string name="music_lib_history">Historik</string>
+    <string name="music_lib_history_sub">Alt, du har spillet på det seneste</string>
+    <string name="music_lib_empty">Intet her endnu. Synes godt om sange, lav playlister eller spil noget musik, så dukker de op her.</string>
+    <string name="music_lib_badge_yt">YT</string>
+    <string name="music_lib_badge_tv">TV</string>
+    <string name="music_lib_all">Alle</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_this_tv">Dette TV</string>
+    <string name="music_lib_download_all">Download alle</string>
+    <string name="music_lib_search">Søg i denne liste</string>
+    <string name="music_lib_sort">Sortér</string>
+    <string name="music_lib_sort_added">Senest tilføjet</string>
+    <string name="music_lib_sort_title">Titel A–Å</string>
+    <string name="music_lib_sort_artist">Kunstner A–Å</string>
+    <string name="music_lib_sorted_by">Sorteret efter %s</string>
+    <string name="music_lib_no_match">Ingen sange matcher</string>
+    <string name="music_lib_open">Åbn</string>
+    <string name="music_lib_finding">Finder sange…</string>
+    <string name="music_lib_downloading_n">Downloader %d sange</string>
+    <string name="music_lib_none_found">Ingen sange fundet</string>
+</resources>

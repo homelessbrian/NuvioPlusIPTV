@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">Hiện nút Tải xuống</string>
+    <string name="dls_show_button_hint">Trên trang phim. Tắt để không ai vô tình bắt đầu tải xuống</string>
+    <string name="still_watching_needs_auto_play">Bật “%1$s” để dùng tùy chọn này.</string>
+</resources>

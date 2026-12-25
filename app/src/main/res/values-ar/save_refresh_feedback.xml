@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">حُفظ الملف على هذا الجهاز فقط. تعذرت المزامنة السحابية. تحقق من الاتصال وأعد الحفظ.</string>
+    <string name="profile_update_failed">تعذر حفظ الملف الشخصي. حاول مجددًا.</string>
+    <string name="iptv_rec_schedule_save_failed">تعذر حفظ جدول التسجيل. تحقق من مساحة التخزين وحاول مجددًا.</string>
+    <string name="iptv_rec_schedule_saving">جارٍ حفظ جدول التسجيل…</string>
+    <string name="trakt_library_refresh_failed">تعذر تحديث مكتبة Trakt. حاول مجددًا.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_update_local_only">Perfil salvo neste dispositivo. Falha na sincronização com a nuvem. Verifique a conexão e salve novamente.</string>
+    <string name="profile_update_failed">Não foi possível salvar o perfil. Tente novamente.</string>
+    <string name="iptv_rec_schedule_save_failed">Não foi possível salvar a programação de gravações. Verifique o armazenamento e tente novamente.</string>
+    <string name="iptv_rec_schedule_saving">Salvando a programação de gravações…</string>
+    <string name="trakt_library_refresh_failed">Não foi possível atualizar a biblioteca do Trakt. Tente novamente.</string>
+</resources>

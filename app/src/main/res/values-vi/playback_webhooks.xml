@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webhook_title">Webhook phát lại</string>
+    <string name="webhook_summary">Gửi sự kiện phát lại tới Home Assistant hoặc dịch vụ tự động hóa khác.</string>
+    <string name="webhook_local">Chỉ trên TV này. Áp dụng cho mọi hồ sơ. Hãy dùng điểm cuối đáng tin cậy.</string>
+    <string name="webhook_enable">Gửi sự kiện phát lại</string>
+    <string name="webhook_privacy">Chia sẻ tiêu đề, thời gian phát và chi tiết chương đã chọn. Xóa URL để ngắt kết nối.</string>
+    <string name="webhook_url">URL webhook</string>
+    <string name="webhook_prompt">Nhập URL webhook riêng của bạn</string>
+    <string name="webhook_configured">Đã lưu trên TV này. Chọn để thay hoặc xóa.</string>
+    <string name="webhook_invalid">Dùng HTTPS hoặc địa chỉ HTTP nội bộ như http://homeassistant.local:8123/api/webhook/…</string>
+    <string name="webhook_movies">Phim</string>
+    <string name="webhook_episodes">Tập TV</string>
+    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live_detail">Gồm tên kênh. Không gồm bản xem trước lịch và Multiview.</string>
+    <string name="webhook_chapters">Thay đổi chương</string>
+    <string name="webhook_credits">Bắt đầu phần ghi công</string>
+    <string name="webhook_credits_detail">Cần dấu ghi công được nhận diện. Không bao giờ chỉ dùng thời gian phát.</string>
+    <string name="webhook_continuous">Giữ các tập liền nhau</string>
+    <string name="webhook_continuous_detail">Gửi thay đổi tập thay vì dừng rồi bắt đầu khi tự động phát.</string>
+    <string name="webhook_test">Kiểm tra webhook</string>
+    <string name="webhook_test_detail">Gửi sự kiện kiểm tra không có chi tiết xem, ngay cả khi sự kiện phát lại đang tắt.</string>
+    <string name="webhook_sending">Đang gửi kiểm tra…</string>
+    <string name="webhook_sent">Đã gửi kiểm tra</string>
+    <string name="webhook_failed">Kiểm tra thất bại. Kiểm tra URL, mạng và quyền VPN tới thiết bị nội bộ.</string>
+</resources>

@@ -66,7 +66,7 @@
     <string name="sharing_cat_channels">Live TV y canales</string>
     <string name="sharing_cat_guide">Guía y catch-up</string>
     <string name="sharing_cat_sports">Deportes</string>
-    <string name="sharing_cat_on_demand">\"A la carta\"</string>
+    <string name="sharing_cat_on_demand">"A la carta"</string>
     <string name="sharing_cat_home">Inicio, menú y Calendario</string>
     <string name="sharing_cat_playback">Reproducción</string>
     <string name="sharing_cat_appearance">Aspecto y accesibilidad</string>
@@ -89,7 +89,7 @@
     <string name="sharing_sec_home_discovery">Inicio y descubrimiento</string>
     <string name="sharing_sec_home_menu_calendar">Inicio, menú y Calendario</string>
     <string name="sharing_sec_image_memory_rendering">Memoria de imágenes y renderizado</string>
-    <string name="sharing_sec_live_tv">\"Live TV\"</string>
+    <string name="sharing_sec_live_tv">"Live TV"</string>
     <string name="sharing_sec_live_tv_playback">Reproducción de Live TV</string>
     <string name="sharing_sec_memory">Memoria</string>
     <string name="sharing_sec_multiview">Multiview</string>
@@ -353,7 +353,7 @@
     <string name="sharing_f_live_home_row_limit">Longitud de la fila de Live TV</string>
     <string name="sharing_f_live_home_row_opens_guide">La fila de Live TV abre la guía</string>
     <string name="sharing_f_live_home_row_playlist_names">Nombres de listas en la fila de Live TV</string>
-    <string name="sharing_f_live_home_row_show_next">\"Mostrar lo siguiente\"</string>
+    <string name="sharing_f_live_home_row_show_next">"Mostrar lo siguiente"</string>
     <string name="sharing_f_live_home_row_sort">Orden de la fila de Live TV</string>
     <string name="sharing_f_live_home_row_source">Fuente de la fila de Live TV</string>
     <string name="sharing_f_live_home_row_title">@string/iptv_settings_home_row_title</string>
@@ -445,7 +445,7 @@
     <string name="sharing_f_profile_player_settings_audio_amplification_db">Aumento de volumen (dB)</string>
     <string name="sharing_f_profile_player_settings_audio_output_channels">Canales de salida de audio</string>
     <string name="sharing_f_profile_player_settings_back_buffer_duration_ms">Búfer de retroceso (ms)</string>
-    <string name="sharing_f_profile_player_settings_buffer_budget_managed">\"Dejar que la app ajuste el búfer\"</string>
+    <string name="sharing_f_profile_player_settings_buffer_budget_managed">"Dejar que la app ajuste el búfer"</string>
     <string name="sharing_f_profile_player_settings_buffer_engine_enabled">Motor de búfer</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_ms">Búfer antes de reproducir (ms)</string>
     <string name="sharing_f_profile_player_settings_buffer_for_playback_after_rebuffer_ms">Búfer tras una pausa (ms)</string>
@@ -480,7 +480,7 @@
     <string name="sharing_f_profile_player_settings_stream_low_quality_groups">Grupos de streams de baja calidad</string>
     <string name="sharing_f_profile_player_settings_stream_quality_rules">Reglas de calidad de streams</string>
     <string name="sharing_f_profile_player_settings_stream_reuse_last_link_cache_hours">Reutilizar el último enlace durante (horas)</string>
-    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">\"Quitar datos HDR10+\"</string>
+    <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"Quitar datos HDR10+"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Memoria objetivo del búfer</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">Relleno de superficie canalizada</string>
     <string name="sharing_f_profile_player_settings_tunneling_enabled">Canalización</string>
@@ -717,4 +717,6 @@
     <string name="sharing_f_live_search_start_guide">Pestaña de búsqueda desde la guía</string>
     <string name="sharing_f_live_search_start_ondemand">Pestaña de búsqueda desde A la carta</string>
     <string name="sharing_f_live_search_everything_catalog">Todo incluye películas y series</string>
+    <string name="sharing_f_live_sports_plaingamerows">Filas de partidos simples</string>
+    <string name="sharing_f_live_sports_jumpbetweencards">Saltar entre tarjetas</string>
 </resources>

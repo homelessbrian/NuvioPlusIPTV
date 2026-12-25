@@ -18,6 +18,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
@@ -36,6 +38,7 @@ import java.util.concurrent.CountDownLatch
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE, application = Application::class)
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class HttpStreamRecoveryTest {
     private fun errorFor(code: Int): PlaybackException {
         val request = DataSpec.Builder().setUri("https://private.invalid/secret?token=secret").build()
@@ -107,17 +110,16 @@ class HttpStreamRecoveryTest {
     @Test fun logsOtherCodesWithoutRetryingOrGuessing() = runBlocking {
         val lines = mutableListOf<String>()
         val recovery = HttpStreamRecovery("Music") { lines.add(it) }
-        for (code in listOf(400, 401, 404, 429, 500, 503)) {
+        for (code in listOf(400, 401, 404, 429, 500)) {
             assertFalse(recovery.start(this, errorFor(code)))
             assertTrue(lines.last().contains("Music: HTTP $code "))
         }
-        assertFalse(recovery.start(this, position = 0))
-        assertFalse(recovery.start(this, position = -1))
+
         assertFalse(recovery.start(this, eligible = false))
         val generic = PlaybackException("HTTP 403", null, 2004)
         assertNull(generic.mediaHttpStatus())
         assertFalse(recovery.start(this, generic))
-        assertEquals(9, lines.size)
+        assertEquals(6, lines.size)
     }
 
     @Test fun closedPlayerOrNewTrackNeverReceivesLateResult() {
@@ -167,5 +169,36 @@ class HttpStreamRecoveryTest {
         } finally {
             release.countDown()
         }
+    }
+
+    @Test fun aSlowFirstClientSwitchIsStillWaitedFor() = runTest {
+        val recovery = HttpStreamRecovery("NuTube") {}
+        val release = CountDownLatch(1)
+        var failed = false
+        try {
+            assertTrue(recovery.start(this, refresh = {
+                release.await()
+                "new"
+            }, failed = { failed = true }))
+            // Making the first security token took longer than the 15 seconds allowed before.
+            advanceTimeBy(30_000)
+            assertFalse(failed)
+            advanceTimeBy(STREAM_RECOVERY_TIMEOUT_MS)
+            assertTrue(failed)
+        } finally {
+            release.countDown()
+        }
+    }
+
+    @Test fun refreshesAnExpiredInitialUrlOnceAtTheBeginning() = runBlocking {
+        for (status in listOf(403, 410, 502, 503, 504)) {
+            val recovery = HttpStreamRecovery("NuTube") {}
+            val result = CompletableDeferred<Long>()
+            assertTrue(recovery.start(this, errorFor(status), position = 0,
+                resume = { _, ms -> result.complete(ms) }))
+            assertEquals(0L, withTimeout(5_000) { result.await() })
+            assertFalse(recovery.start(this, errorFor(status), position = 0))
+        }
+        assertFalse(HttpStreamRecovery("NuTube") {}.start(this, errorFor(416), position = 0))
     }
 }

@@ -33,6 +33,26 @@ class YouTubeFormatLookupTest {
         switchClient = { switches++ },
     )
 
+    @Test fun aRefusedStreamIsReplacedPastSeveralClientsWhoseLinksDoNotPlay() {
+        val clients = listOf("WEB", "MWEB", "iOS", "WEB_REMIX", "WEB_CREATOR", "ANDROID_VR", "VISIONOS", "TVHTML5")
+        val playing = setOf("VISIONOS", "TVHTML5")
+        fun pick(avoid: String?): String? {
+            var at = 0
+            return lookupVideoFormats(
+                maxSwitches = maxClientSwitches(avoid),
+                remainingMs = { 75_000L },
+                read = { clients[at] },
+                playable = { it in playing },
+                switchClient = { at++ },
+                clientName = { it },
+                avoidClient = avoid,
+            )
+        }
+        assertEquals("TVHTML5", pick("VISIONOS"))
+        // An ordinary lookup of a video nothing can play still gives up quickly.
+        assertEquals("ANDROID_VR", pick(null))
+    }
+
     @Test fun validFirstResultDoesNotRetry() {
         assertEquals("stream", lookup("stream"))
         assertEquals(0, switches)
@@ -86,5 +106,39 @@ class YouTubeFormatLookupTest {
     @Test fun cancellationIsNotRetried() {
         assertThrows(CancellationException::class.java) { lookup(CancellationException()) }
         assertEquals(0, switches)
+    }
+
+    @Test fun avoidClientSkipsFailingClientAndPicksNextPlayableClient() {
+        val replies = listOf("VISIONOS" to true, "ANDROID" to false, "TV" to true)
+        var idx = 0
+        var switched = 0
+        val picked = lookupVideoFormats(
+            maxSwitches = 5,
+            remainingMs = { 60_000L },
+            read = { replies[idx++] },
+            playable = { it.second },
+            switchClient = { switched++ },
+            clientName = { it.first },
+            avoidClient = "VISIONOS",
+        )
+        assertEquals("TV" to true, picked)
+        assertEquals(2, switched)
+    }
+
+    @Test fun avoidClientFallsBackToSameClientIfNoOtherClientIsPlayable() {
+        val replies = listOf("VISIONOS" to true, "ANDROID" to false, "TV" to false)
+        var idx = 0
+        var switched = 0
+        val picked = lookupVideoFormats(
+            maxSwitches = 2,
+            remainingMs = { 60_000L },
+            read = { replies[idx++] },
+            playable = { it.second },
+            switchClient = { switched++ },
+            clientName = { it.first },
+            avoidClient = "VISIONOS",
+        )
+        assertEquals("VISIONOS" to true, picked)
+        assertEquals(2, switched)
     }
 }

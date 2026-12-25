@@ -90,4 +90,16 @@
     <string name="mui_past_catchup_days">архів %1$d дн.</string>
     <string name="mui_past_loading">Завантаження минулих передач…</string>
     <string name="mui_past_hint">OK: дивитися з початку · Утримуйте OK: запис або пошук · ▲ / ▼ по днях</string>
+    <string name="mui_disp_time_slots">Видимі проміжки часу</string>
+    <string name="mui_disp_half_hour_slots">%1$d × 30 хв</string>
+    <string name="mui_disp_two_line_program_titles">Назви у два рядки</string>
+    <string name="mui_disp_two_line_program_titles_note">Переносити довгі назви на другий рядок, коли час передач у телегіді приховано.</string>
+    <string name="msp_sections_hint_ok_plays">OK: Дивитися наживо  ·  Утримуйте OK: Канали й інформація  ·  ◀ ▶</string>
+    <string name="msp_on_n_channels_ok_plays">На %1$d ваших каналах  ·  Утримуйте OK: Канали й інформація</string>
+    <string name="mui_tools_groups">Керувати групами</string>
+    <string name="mui_tools_groups_hint">Виберіть, які групи показувати</string>
+    <string name="mui_tools_channels">Керувати каналами</string>
+    <string name="mui_tools_channels_hint">Виберіть, які показувати в групі %1$s</string>
+    <string name="mui_disp_artwork">Зображення на панелі інформації</string>
+    <string name="mui_disp_artwork_note">Вимкніть для більшого прев\'ю</string>
 </resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_settings_group_playback">"ניגון"</string>
+    <string name="music_settings_group_sound">"צליל"</string>
+    <string name="music_settings_group_timer">"טיימר"</string>
+    <string name="music_settings_gapless">"רציף"</string>
+    <string name="music_settings_fade">"דעיכה %1$d שנ׳"</string>
+    <string name="music_quality_low">"נמוכה"</string>
+    <string name="music_quality_medium">"בינונית"</string>
+    <string name="music_quality_high">"גבוהה"</string>
+    <string name="music_quality_low_detail">"~96 kbps · חוסך נתונים"</string>
+    <string name="music_quality_medium_detail">"~192 kbps"</string>
+    <string name="music_quality_high_detail">"הטובה ביותר הזמינה"</string>
+    <string name="music_equalizer_flat">"שטוח"</string>
+    <string name="music_equalizer_bass">"באס"</string>
+    <string name="music_equalizer_vocal">"קולי"</string>
+    <string name="music_equalizer_rock">"רוק"</string>
+    <string name="music_webdav_folder">"תיקייה"</string>
+    <string name="music_webdav_root">"ספריית מוזיקה"</string>
+    <string name="music_webdav_folder_failed">"לא ניתן היה לקרוא את התיקייה הזו."</string>
+    <string name="music_notification_ready">"מוכן לנגן"</string>
+    <string name="music_mix_daily">"מיקס יומי %1$d"</string>
+    <string name="music_mix_because">"כי האזנתם ל-%1$s"</string>
+    <string name="music_lyrics_none">"לא נמצאו מילים לרצועה הזו."</string>
+    <string name="music_track_age_restricted">"הרצועה הזו מוגבלת בגיל ולא ניתן לנגן אותה כאן."</string>
+    <string name="music_track_not_in_country">"הרצועה הזו אינה זמינה במדינה שלכם."</string>
+    <string name="music_track_private">"הרצועה הזו פרטית."</string>
+    <string name="music_track_copyright">"הרצועה הזו הוסרה בגלל טענת זכויות יוצרים."</string>
+    <string name="music_track_removed">"הרצועה הזו הוסרה או אינה זמינה."</string>
+    <string name="music_track_sign_in">"היכנסו כדי לנגן את הרצועה הזו."</string>
+    <string name="music_track_cannot_play">"לא ניתן לנגן את הרצועה הזו."</string>
+    <string name="music_track_no_stream">"שירות המוזיקה לא החזיר זרם שמע לרצועה הזו."</string>
+    <string name="music_download_cannot">"לא ניתן להוריד את השיר הזה."</string>
+    <string name="music_download_live">"לא ניתן להוריד שידורים חיים."</string>
+    <string name="music_download_failed">"לא ניתן היה להוריד את הרצועה הזו."</string>
+    <string name="music_output_lossless_via">"פלט שתומך באיכות ללא אובדן: %1$s"</string>
+    <string name="music_output_lossless">"פלט שתומך באיכות ללא אובדן"</string>
+    <string name="music_output_lossy">"הפלט הנוכחי לא יכול לשאת שמע ללא אובדן"</string>
+    <string name="music_output_usb">"שמע USB"</string>
+    <string name="music_output_wired">"פלט חוטי"</string>
+    <string name="music_output_dock">"תחנת עגינה"</string>
+    <string name="music_playlist_numbered">"הפלייליסט שלי %1$d"</string>
+    <string name="music_playlist_imported">"פלייליסט מיובא"</string>
+    <plurals name="music_webdav_folder_count">
+        <item quantity="one">"%1$d תיקייה"</item>
+        <item quantity="other">"%1$d תיקיות"</item>
+    </plurals>
+</resources>

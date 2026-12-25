@@ -63,4 +63,5 @@
     <string name="msp_on_channel" formatted="true">Em %1$s</string>
     <string name="msp_league_table" formatted="true">Tabela da %1$s</string>
     <string name="msp_your_teams_live_today">Em direto e hoje</string>
+    <string name="msp_upcoming">Próximos</string>
 </resources>
