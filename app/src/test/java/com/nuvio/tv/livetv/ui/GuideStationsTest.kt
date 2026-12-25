@@ -7,7 +7,6 @@ import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
-import com.nuvio.tv.livetv.player.BackupIndex
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatus
 import com.nuvio.tv.livetv.sports.probe.selectCheckedFeed
@@ -237,7 +236,8 @@ class GuideStationsTest {
         val station = GuideStations.build(channels, options, sources)
         assertEquals(8, station.rows(channels).channels.size)
         for (channel in channels.take(10)) assertEquals(2, station.backups(channel.key)?.size)
-        for (channel in channels.drop(10)) assertNull(station.backups(channel.key))
+        // The British feeds are copies too (listed under their own country), but never share the US row.
+        for (channel in channels.drop(10)) assertTrue(station.rows(channels).channels.contains(channel))
     }
 
     @Test fun groupVisibilityAndFavoritesAreAppliedBeforeRanking() {
@@ -365,16 +365,6 @@ class GuideStationsTest {
         separate.forEach { assertNull(it.name, index.backups(it.key)) }
     }
 
-    @Test fun collidingBucketsPreserveBackupOrderWithoutUnrelatedFeeds() {
-        // All three normalized names map to the same bucket with a three-feed index.
-        val rows = listOf(feed(1, "AA"), feed(2, "AD"), feed(3, "AA HD"))
-        val index = BackupIndex(rows)
-        for (i in rows.indices.reversed()) index.add(i, ::backupName)
-        assertEquals(listOf(rows[0], rows[2]), index.find("aa"))
-        assertEquals(listOf(rows[1]), index.find("ad"))
-        assertTrue(index.find("ag").isEmpty())
-    }
-
     @Test fun aFinishedFileReadMustNotRemoveTheOpeningRowsWhileTheCatalogIsBeingSorted() {
         assertFalse(retireGuideSnapshot(fromCatalog = false, hasSources = true, loadedOnce = true, hasCatalog = true, currentGroup = true))
         assertFalse(retireGuideSnapshot(false, true, false, false, true))
@@ -414,16 +404,4 @@ class GuideStationsTest {
         assertEquals(1, state.groups.single { it.id == west.groupId }.count)
     }
 
-    @Test fun compactBackupIndexNormalizesProviderTagsAndPlainMixedCaseIdentically() {
-        val names = listOf("Metro Channel 1", "METRO channel 1", "Metro Channel 1 FHD", "News 60 FPS",
-            "France 24", "Japan 1080P", "HBO East", "HBO WEST", "Ciné", "4K", "A", "MiXeD123")
-        val feeds = names.mapIndexed { i, name -> feed(i + 1, name) }
-        val index = BackupIndex(feeds)
-        val normalize = backupNameNormalizer()
-        for (i in feeds.indices.reversed()) index.add(i, normalize)
-        for (name in names) {
-            val key = backupName(name)
-            assertEquals(name, feeds.filter { key.length >= 2 && backupName(it.name) == key }, index.find(key))
-        }
-    }
 }

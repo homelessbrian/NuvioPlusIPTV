@@ -397,7 +397,7 @@ private fun OverlayModeContent(
     val actionFeeds = remember(modern, actionChannel?.key, ui.stations) {
         val c = actionChannel
         if (!modern || c == null) emptyList()
-        else ui.alternatives(c.key).takeIf { it.size > 1 } ?: runCatching { viewModel.backupsFor(c) }.getOrDefault(emptyList())
+        else runCatching { viewModel.backupsFor(c) }.getOrDefault(emptyList()).takeIf { it.size > 1 } ?: ui.alternatives(c.key)
     }
     val canRestart = remember(modern, actionChannel?.key, actionNow?.startMs) { modern && actionChannel != null && runCatching { viewModel.canWatchFromStart(actionChannel) }.getOrDefault(false) }
     val labelWatch = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mui_watch_now)
