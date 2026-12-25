@@ -2570,9 +2570,11 @@ private const val RETURN_WAIT_MS = 6_000L
 @Composable
 private fun ReturnFocusTo(id: String, opener: FocusRequester) {
     if (ReturnCard.id != id) return
+    // Scrolling to the game makes its card the row's first, and the first card takes over the row's own requester.
+    val target by androidx.compose.runtime.rememberUpdatedState(opener)
     LaunchedEffect(id) {
         delay(250)
-        if (ReturnCard.id == id) { ReturnCard.id = null; runCatching { opener.requestFocus() } }
+        if (ReturnCard.id == id) { ReturnCard.id = null; runCatching { target.requestFocus() } }
     }
 }
 
