@@ -4,6 +4,7 @@ import com.nuvio.tv.livetv.model.DrmInfo
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
+import com.nuvio.tv.livetv.parental.ParentalControls
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -160,6 +161,19 @@ class SportsWatchPolicyTest {
         assertFalse(rules(user, pin, manual, unlocked = setOf(hidden.groupId))
             .permits(hidden.copy(name = "Adults 18+")))
         assertFalse(rules(live = pin).permits(hidden.copy(group = "Adults")))
+    }
+
+    @Test fun `a renamed group follows the same lock rule as Live TV`() {
+        val pin = LiveTvSettings(parentalPin = "1234", lockAdultContent = true)
+        val renamed = channel("copy").copy(groupId = "one::Adults", group = "Late Night")
+        val ordinary = channel("other").copy(groupId = "one::Films", group = "Late Night")
+        for (ch in listOf(renamed, ordinary)) {
+            assertEquals(!ParentalControls.isLocked(ch.groupId, ch.group, pin, emptySet()), rules(live = pin).permits(ch))
+        }
+        assertFalse(rules(live = pin).permits(renamed))
+        assertTrue(rules(live = pin).permits(ordinary))
+        assertTrue(rules(live = pin, unlocked = setOf(renamed.groupId)).permits(renamed))
+        assertTrue(rules(live = pin.copy(lockAdultContent = false)).permits(renamed))
     }
 
     @Test fun `disabled PIN retains ordinary Sports behavior but not hidden channels`() {

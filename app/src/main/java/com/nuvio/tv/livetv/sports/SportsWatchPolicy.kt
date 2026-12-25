@@ -39,9 +39,9 @@ internal data class SportsWatchRules(
             (channel.key in user.hiddenChannels ||
                 (channel.groupId in user.hiddenGroups && !sports.includeHiddenGroups))) return false
         if (ParentalControls.enabled(live)) {
+            // The same group rule as Live TV, which also knows a renamed group by its playlist's name.
             if (channel.groupId !in unlockedGroups &&
-                (channel.groupId in user.lockedGroups ||
-                    (live.lockAdultContent && ParentalControls.isAdult(channel.group)))) return false
+                ParentalControls.needsPin(channel.groupId, channel.group, live, user.lockedGroups)) return false
             // Match Sports' existing adult-channel rule, including manually chosen channels.
             if (live.lockAdultContent && ParentalControls.isAdult(channel.name)) return false
         }
