@@ -141,5 +141,10 @@ class ChannelFamiliesTest {
         val tagged = feed(2, "US: Summit Arena")
         val index = families(event, tagged)
         assertEquals("us", index.members(event.key)!!.first { it.channel.key == event.key }.country)
+        for (group in listOf("|NA| USA XCBA", "|NA| USA SUMMIT+ ᴴᴰ")) {
+            val copy = feed(1, "Summit Court", group)
+            val both = families(copy, feed(2, "US: Summit Court"))
+            assertEquals(group, "us", both.members(copy.key)!!.first { it.channel.key == copy.key }.country)
+        }
     }
 }
