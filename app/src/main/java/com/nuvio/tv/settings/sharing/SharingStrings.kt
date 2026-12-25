@@ -679,6 +679,8 @@ internal object SharingStrings {
         "shared:usenet_performance/readAhead" to R.string.sharing_f_shared_usenet_performance_readahead,
         "shared:usenet_performance/searchUserAgent" to R.string.sharing_f_shared_usenet_performance_searchuseragent,
         "shared:usenet_performance/profile" to R.string.sharing_f_shared_usenet_performance_profile,
+        "live/sports#cardDesign" to R.string.mui_sports_card_design,
+        "live/sports#leagueOrder" to R.string.iptv_sports_arrange_my_sports,
         "live/sports#autoCheckChannels" to R.string.sharing_f_live_sports_autocheckchannels,
         "live/sports#autoSwitch" to R.string.sharing_f_live_sports_autoswitch,
         "live/sports#bestChannelFirst" to R.string.sharing_f_live_sports_bestchannelfirst,

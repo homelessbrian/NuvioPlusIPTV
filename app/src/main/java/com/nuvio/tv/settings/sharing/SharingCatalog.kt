@@ -567,6 +567,8 @@ internal object SharingCatalog {
         SharingField("live","sports_mine","Followed teams and leagues",SharingCategory.SPORTS,"Sports preferences",true,false,null,emptyList(),false,null,"str",false),
         SharingField("live","sports","Goal pop-ups",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("goalPopups"),true,null,null,false),
         SharingField("live","sports","Hidden leagues",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("hiddenLeagues"),true,null,null,false),
+        SharingField("live","sports","Match Card Design",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("cardDesign"),true,null,null,false),
+        SharingField("live","sports","Arrange my sports",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("leagueOrder"),true,null,null,false),
         SharingField("live","sports","Hide Scores",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("hideScores"),true,null,null,false),
         SharingField("live","sports","Include hidden groups",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("includeHiddenGroups"),true,null,null,false),
         SharingField("live","sports","League network channels",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("leagueNetworkChannels"),true,null,null,false),
