@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profilul nu a putut fi stocat în siguranță pe acest dispozitiv.</string>
     <string name="vpn_import_reason_other">Ceva neașteptat a mers prost în timpul salvării.</string>
     <string name="vpn_profiles_no_picker">Nu este disponibil niciun selector de documente. Instalează un manager de fișiere care suportă deschiderea documentelor, apoi încearcă din nou.</string>
+    <string name="vpn_profiles_open_with_hint">Poți deschide fișierul de configurare și cu Nuvio dintr-un manager de fișiere.</string>
     <string name="vpn_profiles_storage_failed">Nu s-a putut deschide stocarea criptată a profilurilor.</string>
     <string name="vpn_profiles_empty">Niciun profil salvat.</string>
     <string name="vpn_profiles_select">Folosește acest profil</string>

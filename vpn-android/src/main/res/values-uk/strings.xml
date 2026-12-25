@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Профіль не вдалося надійно зберегти на цьому пристрої.</string>
     <string name="vpn_import_reason_other">Щось несподіване пішло не так під час збереження.</string>
     <string name="vpn_profiles_no_picker">Немає доступного вибору документів. Встановіть файловий менеджер, який підтримує відкриття документів, і спробуйте ще раз.</string>
+    <string name="vpn_profiles_open_with_hint">Файл конфігурації також можна відкрити в Nuvio з файлового менеджера.</string>
     <string name="vpn_profiles_storage_failed">Не вдалося відкрити зашифроване сховище профілів.</string>
     <string name="vpn_profiles_empty">Немає збережених профілів.</string>
     <string name="vpn_profiles_select">Використовувати цей профіль</string>

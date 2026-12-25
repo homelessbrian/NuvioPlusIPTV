@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">לא ניתן היה לאחסן את הפרופיל בצורה מאובטחת במכשיר הזה.</string>
     <string name="vpn_import_reason_other">משהו בלתי צפוי השתבש בזמן השמירה שלו.</string>
     <string name="vpn_profiles_no_picker">אין בורר מסמכים זמין. התקינו מנהל קבצים שתומך בפתיחת מסמכים, ואז נסו שוב.</string>
+    <string name="vpn_profiles_open_with_hint">אפשר גם לפתוח את קובץ ההגדרות עם Nuvio מתוך מנהל קבצים.</string>
     <string name="vpn_profiles_storage_failed">לא ניתן היה לפתוח אחסון פרופילים מוצפן.</string>
     <string name="vpn_profiles_empty">אין פרופילים שמורים.</string>
     <string name="vpn_profiles_select">שימוש בפרופיל הזה</string>

@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Não foi possível guardar o perfil em segurança neste dispositivo.</string>
     <string name="vpn_import_reason_other">Algo inesperado correu mal ao guardá-lo.</string>
     <string name="vpn_profiles_no_picker">Não há nenhum seletor de documentos disponível. Instale um gestor de ficheiros que suporte abrir documentos e tente novamente.</string>
+    <string name="vpn_profiles_open_with_hint">Também pode abrir o ficheiro de configuração com o Nuvio a partir de um gestor de ficheiros.</string>
     <string name="vpn_profiles_storage_failed">Não foi possível abrir o armazenamento encriptado de perfis.</string>
     <string name="vpn_profiles_empty">Sem perfis guardados.</string>
     <string name="vpn_profiles_select">Usar este perfil</string>

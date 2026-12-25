@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profilen kunde inte lagras säkert på den här enheten.</string>
     <string name="vpn_import_reason_other">Något oväntat gick fel när den sparades.</string>
     <string name="vpn_profiles_no_picker">Ingen dokumentväljare är tillgänglig. Installera en filhanterare som stöder att öppna dokument och försök sedan igen.</string>
+    <string name="vpn_profiles_open_with_hint">Du kan också öppna konfigurationsfilen med Nuvio från en filhanterare.</string>
     <string name="vpn_profiles_storage_failed">Det gick inte att öppna krypterad profillagring.</string>
     <string name="vpn_profiles_empty">Inga sparade profiler.</string>
     <string name="vpn_profiles_select">Använd den här profilen</string>

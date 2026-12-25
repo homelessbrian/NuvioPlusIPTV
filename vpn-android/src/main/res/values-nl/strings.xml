@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Het profiel kon niet veilig worden opgeslagen op dit apparaat.</string>
     <string name="vpn_import_reason_other">Er ging iets onverwachts mis tijdens het opslaan.</string>
     <string name="vpn_profiles_no_picker">Er is geen documentkiezer beschikbaar. Installeer een bestandsbeheerder die documenten kan openen en probeer het opnieuw.</string>
+    <string name="vpn_profiles_open_with_hint">Je kunt het configuratiebestand ook vanuit een bestandsbeheerder met Nuvio openen.</string>
     <string name="vpn_profiles_storage_failed">Versleutelde profielopslag kon niet worden geopend.</string>
     <string name="vpn_profiles_empty">Geen opgeslagen profielen.</string>
     <string name="vpn_profiles_select">Dit profiel gebruiken</string>
