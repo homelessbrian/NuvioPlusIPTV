@@ -191,17 +191,10 @@ private fun PanelPlays(ev: SportsEvent, plays: List<ScoringPlay>) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 MuiText(listOfNotNull(p.clock.takeIf { it.isNotBlank() }, p.teamAbbr, p.text.takeIf { it.isNotBlank() }).joinToString(" · "), size = 13, modifier = Modifier.weight(1f))
                 if (p.awayScore != null && p.homeScore != null) {
-                    // Never cut: in Arabic the letters can come out a hair wider than the width measured for them.
-                    androidx.compose.material3.Text(
-                        text = if (sport.homeFirst) "${p.homeScore}–${p.awayScore}" else "${p.awayScore}–${p.homeScore}",
+                    MuiPlayScore(
+                        if (sport.homeFirst) "${p.homeScore}–${p.awayScore}" else "${p.awayScore}–${p.homeScore}",
+                        size = 13,
                         modifier = Modifier.padding(start = 8.dp),
-                        color = Mui.Text,
-                        fontSize = androidx.compose.ui.unit.TextUnit(13f, androidx.compose.ui.unit.TextUnitType.Sp),
-                        fontFamily = com.nuvio.tv.ui.theme.MuiStrongFamily,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
                     )
                 }
             }
