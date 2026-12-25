@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Нищо не е намерено. Опитайте по-кратко име, променете Всички / Сериали / Филми, изчистете годината или поставете IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Обратно към Автоматично</string>
     <string name="iptv_fix_match_current">Излъчва се</string>
-    <string name="iptv_fix_match_show">Показване</string>
+    <string name="iptv_fix_match_show">Сериал</string>
     <string name="iptv_fix_match_movie">Филм</string>
     <string name="iptv_sports_add_pane">Добави панел</string>
     <string name="iptv_sports_remove_pane">Премахни панела</string>
