@@ -1314,8 +1314,10 @@ internal fun Modifier.muiEdgeFade(start: androidx.compose.ui.unit.Dp, end: andro
             drawContent()
             val w = size.width
             if (w <= 0f) return@drawWithContent
-            val s = start.toPx().coerceAtMost(w / 2f)
-            val e = end.toPx().coerceAtMost(w / 2f)
+            // Rows start on the right in Arabic and Hebrew.
+            val turned = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+            val s = (if (turned) end else start).toPx().coerceAtMost(w / 2f)
+            val e = (if (turned) start else end).toPx().coerceAtMost(w / 2f)
             if (s > 0f) {
                 drawRect(
                     androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = s),
