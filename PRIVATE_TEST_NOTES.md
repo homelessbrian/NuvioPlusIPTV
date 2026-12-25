@@ -22,3 +22,4 @@ uses the box instead and leaves this file alone.
 - Building the app gets more memory, because the last test build took twice as long as usual. Nothing changes in the app.
 - Sports › All leagues: leagues like FIBA, EuroLeague, EuroCup, Liga ACB and non-league football are now listed, so you can hold OK to pin them. NBL (Australia) has its flag.
 - My Sports: leagues you follow no longer go missing from the row at the bottom when the page opens quickly.
+- Guide: "Program info" and "Fix match" now have icons in the menu you get when you hold OK on a show.
