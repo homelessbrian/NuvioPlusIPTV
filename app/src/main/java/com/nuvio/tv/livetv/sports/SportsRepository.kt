@@ -8,6 +8,7 @@ import com.nuvio.tv.livetv.data.EpgDatabase
 import com.nuvio.tv.livetv.data.LiveTvChannelStore
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
+import com.nuvio.tv.livetv.data.RoomyBox
 import com.nuvio.tv.livetv.data.isSmallLiveTvHeap
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
@@ -1518,7 +1519,7 @@ class SportsRepository @Inject constructor(
         try {
             val (from, to) = espnRange(now)
             val days = espnDays(now)
-            val gate = Semaphore(if (smallMemory) 1 else 4)
+            val gate = Semaphore(if (oneAtATime) 1 else 4)
             val failed = ArrayList<String>()
             val reasons = LinkedHashSet<String>()
             coroutineScopeFetch(due) { l ->
@@ -1787,6 +1788,10 @@ class SportsRepository @Inject constructor(
         isSmallLiveTvHeap(Runtime.getRuntime().maxMemory())
     }
 
+    /** A [RoomyBox] has the small app limit but can ask for several leagues at once while no video plays. */
+    private val oneAtATime: Boolean
+        get() = RoomyBox.oneLeagueAtATime(smallMemory, RoomyBox.roomy, RoomyBox.videoPlaying)
+
     /** Memory more than 70% used: leave leagues nobody is looking at for a later round. */
     private fun memoryTight(): Boolean {
         val rt = Runtime.getRuntime()
@@ -1833,7 +1838,7 @@ class SportsRepository @Inject constructor(
         if (due.isEmpty()) return
         val fmt = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }
         val singleDays = (2..DAYS_AHEAD).map { d -> fmt.format(java.util.Date(now + d * DAY)) }
-        val gate = Semaphore(if (smallMemory) 1 else 3)
+        val gate = Semaphore(if (oneAtATime) 1 else 3)
         coroutineScopeFetch(due) { l ->
             gate.withPermit {
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitOnDemandIdle()
@@ -2091,7 +2096,7 @@ class SportsRepository @Inject constructor(
         val from = fmt.format(java.util.Date(now - DAYS_BACK * DAY))
         val to = fmt.format(java.util.Date(now - 2 * DAY))
         val singleDays = (2..DAYS_BACK).map { d -> fmt.format(java.util.Date(now - d * DAY)) }
-        val gate = Semaphore(if (smallMemory) 1 else 3)
+        val gate = Semaphore(if (oneAtATime) 1 else 3)
         coroutineScopeFetch(due) { l ->
             gate.withPermit {
                 val answered = HashSet<String>()
@@ -2118,7 +2123,7 @@ class SportsRepository @Inject constructor(
         val keys = f.teams.map { it.key }.toSet()
         if (scheduleData.value.keys.any { it !in keys }) scheduleData.update { m -> m.filterKeys { it in keys } }
         // Followed teams' schedules a few at a time instead of one after another.
-        val gate = Semaphore(if (smallMemory) 1 else 3)
+        val gate = Semaphore(if (oneAtATime) 1 else 3)
         kotlinx.coroutines.coroutineScope {
             f.teams.map { t -> async { gate.withPermit { updateOneSchedule(t, now, force) } } }.awaitAll()
         }
