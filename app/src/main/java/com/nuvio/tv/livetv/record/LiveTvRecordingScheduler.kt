@@ -1036,6 +1036,22 @@ class LiveTvRecordingScheduler @Inject constructor(
         }
     }
 
+    /**
+     * [running] is an earlier show that holds [next]'s channel. If it only holds it for the extra
+     * time after its own end, it ends when [next] needs the channel, and never before its own
+     * show is over. A stop time picked by hand is left alone. Returns the new stop time, or null
+     * if nothing changed.
+     */
+    private fun giveWay(running: LiveTvRecording, next: RecordingSchedule): Long? {
+        if (running.fromCatchup || running.programStopMs <= 0L || running.programStartMs >= next.startMs) return null
+        val extra = running.stopAtMs - running.programStopMs
+        if (extra != paddingFor(running.seriesId).second && extra != next.post) return null
+        val needed = maxOf(running.programStopMs, next.startMs, System.currentTimeMillis())
+        if (needed >= running.stopAtMs) return null
+        recorder.extend(running.id, needed)
+        return needed
+    }
+
     // ------------------------------------------------------------------ alarms
 
     private fun fireTime(s: RecordingSchedule): Long =
@@ -1123,8 +1139,13 @@ class LiveTvRecordingScheduler @Inject constructor(
                     onFinished = { rec -> s.seriesId?.let { keepOnlyNewest(it) } }, seriesId = s.seriesId)
                 if (recording.isRecording && recording.programStartMs != s.startMs) {
                     // The recorder kept the channel's earlier airing, which may still have padding
-                    // left. Retry this airing when that recording ends, while it can still be recorded.
-                    val retryAt = minOf(s.stopMs, maxOf(recording.stopAtMs, System.currentTimeMillis() + KEYWORD_LIVE_RETRY_MS))
+                    // left. It gives that up for this one; retry when it ends, while this airing
+                    // can still be recorded.
+                    val shortened = giveWay(recording, s)
+                    val at = System.currentTimeMillis()
+                    val retryAt = minOf(s.stopMs,
+                        if (shortened != null) maxOf(shortened, at) + KEYWORD_LIVE_RETRY_MS
+                        else maxOf(recording.stopAtMs, at + KEYWORD_LIVE_RETRY_MS))
                     val retry = s.copy(nextTryMs = retryAt)
                     mutex.withLock {
                         if (pending !in _schedules.value) return@withLock
