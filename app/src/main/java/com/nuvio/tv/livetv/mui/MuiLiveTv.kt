@@ -376,9 +376,12 @@ internal fun MuiLiveTvScreen(
     // Leaving full screen lands in Live TV on the channel that is playing (its category selected, its row selected).
     // Anything opened from Sports (a game, a league channel, a highlight or replay) goes back to Sports instead, as in
     // the classic look; a video (highlight, replay) is stopped on the way, since it has no channel to keep playing.
+    val exit = remember { MuiFullScreenExit() }
     fun exitFull(viaBack: Boolean, stop: Boolean = false) {
         val isVideo = pb.channelKey?.startsWith("video:") == true
-        if (com.nuvio.tv.livetv.sports.SportsLaunch.takeReturnToSports()) {
+        val to = exit.leave(com.nuvio.tv.livetv.sports.SportsLaunch::takeReturnToSports)
+        if (to == MuiFullScreenExit.To.ALREADY_LEFT) return
+        if (to == MuiFullScreenExit.To.SPORTS) {
             if (isVideo || stop) vm.playback.stop()
             // Navigate while still full screen, and do not clear the full flag: the navigation pops Live TV,
             // so the screen is gone before the list could show. Clearing it first flashed the Live TV
@@ -406,15 +409,10 @@ internal fun MuiLiveTvScreen(
     BackHandler(enabled = full) { exitFull(true) }
 
     // A replay or highlight that played to its end goes back where it was opened (Sports), not Live TV.
-    // finishClip already stopped the player, so the channel key is gone and exitFull's video check
-    // cannot tell it was a video; takeReturnToSports is the signal that it was opened from Sports.
+    // finishClip already stopped the player, so there is nothing left for exitFull to stop.
     LaunchedEffect(Unit) {
         vm.playback.videoFinished.collect {
-            if (com.nuvio.tv.livetv.sports.SportsLaunch.takeReturnToSports()) {
-                onReturnToSports()
-            } else {
-                exitFull(true)
-            }
+            exitFull(true)
         }
     }
 
@@ -461,6 +459,7 @@ internal fun MuiLiveTvScreen(
     LaunchedEffect(requests) {
         if (requests > 0 && LiveTvFullscreen.pending) {
             LiveTvFullscreen.pending = false
+            exit.openedAgain()
             full = true
         }
     }
