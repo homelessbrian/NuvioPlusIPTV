@@ -739,7 +739,8 @@ private fun GameHeader(
                     Text(
                         // A cricket score has words in it ("161/7 (20 ov, target 192)").
                         text = "${keptTogether(sides[0].score.orEmpty())} – ${keptTogether(sides[1].score.orEmpty())}",
-                        modifier = Modifier.fillMaxWidth(),
+                        // A gap from the logos: beside the video window the score fills all the room between them.
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                         color = Mui.Text,
                         fontWeight = FontWeight.Normal,
                         textAlign = TextAlign.Center,
