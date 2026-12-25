@@ -492,7 +492,8 @@ private fun FollowingList(
     val teams = remember(follows.teams) { follows.teams.map { it.asTeam() } }
     val listState = rememberLazyListState()
     val leagueIds = remember(follows) { (follows.pins + follows.leagues).distinct() }
-    val leagues = remember(leagueIds) { leagueIds.mapNotNull { SportsCatalog.league(it) } }
+    val extraVersion by vm.extraVersion.collectAsStateWithLifecycle()
+    val leagues = remember(leagueIds, extraVersion) { leagueIds.mapNotNull { SportsCatalog.league(it) } }
     val keys = remember(teams, leagues, follows.words) {
         FollowingKeys(teams.map { "t:${it.key}" }, leagues.map { "l:${it.id}" }, follows.words.map { "w:$it" })
     }

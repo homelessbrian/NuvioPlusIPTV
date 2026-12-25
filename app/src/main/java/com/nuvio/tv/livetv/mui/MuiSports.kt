@@ -1840,7 +1840,9 @@ private fun MyRows(
     val dates = rememberCardDates(now)
     val window by vm.sportsWindow.collectAsStateWithLifecycle()
     // Followed leagues in the order of My Sports (move one with a long OK).
-    val followed = remember(follows) {
+    // Worked out again when the leagues that come with the data arrive: they can load after the page opens.
+    val extraVersion by vm.extraVersion.collectAsStateWithLifecycle()
+    val followed = remember(follows, extraVersion) {
         SportsRows.rowKeys(follows).filter { it.startsWith("l:") }.mapNotNull { SportsCatalog.league(it.drop(2)) }
     }
     val reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } }
@@ -2344,7 +2346,8 @@ private fun MuiTables(
     onSelect: (String) -> Unit,
 ) {
     val asked = remember { selected }
-    val leagues = remember(follows) {
+    val extraVersion by vm.extraVersion.collectAsStateWithLifecycle()
+    val leagues = remember(follows, extraVersion) {
         tableChoices(asked, vm.repo.tableLeagues(follows).ifEmpty { vm.repo.activeLeagues().filter { vm.repo.mayHaveTable(it) }.take(30) })
     }
     val current = selected?.takeIf { id -> leagues.any { it.id == id } } ?: leagues.firstOrNull()?.id
@@ -2422,12 +2425,14 @@ private fun MuiLeagues(
     onMenu: (League) -> Unit,
     onOpen: (League) -> Unit,
 ) {
-    val grouped = remember(settings, follows) {
+    val extraVersion by vm.extraVersion.collectAsStateWithLifecycle()
+    val grouped = remember(settings, follows, extraVersion) {
         val order = SportsCatalog.sportsOrder(settings)
         // Every league that has data, the ones your region shows first (so AFCON, the Algerian league and the rest of
         // the world's competitions are all reachable here, not only the ones switched on for your region).
         val onNow = vm.repo.activeLeagues(settings, follows).mapTo(HashSet()) { it.id }
-        SportsCatalog.ordered(settings).filter { it.espnPath != null && !it.guideOnly }
+        // The leagues that come with the data (FIBA, EuroLeague, non-league football) are in it too.
+        SportsCatalog.ordered(settings).filter { (it.espnPath != null || it.id.startsWith("tsdb/")) && !it.guideOnly }
             .sortedBy { if (it.id in onNow) 0 else 1 }
             .groupBy { it.sport }.toList()
             .sortedBy { order.indexOf(it.first).let { i -> if (i < 0) 99 else i } }

@@ -66,8 +66,17 @@ internal val MuiTopFootball = listOf(
 
 private val US_LEAGUE = Regex("(^|/)(nfl|nba|wnba|mlb|nhl|mls|college|womens-college|mens-college|ncaa|xfl|usfl)", RegexOption.IGNORE_CASE)
 
+/** Basketball outside the US, by league id. */
+private val BASKETBALL_ORIGINS = mapOf(
+    "basketball/nbl" to LeagueOrigin("aus", "Australia", "au"),
+    "tsdb/4546" to LeagueOrigin("uefa", "Europe", "eu"), // EuroLeague
+    "tsdb/4547" to LeagueOrigin("uefa", "Europe", "eu"), // EuroCup
+    "tsdb/4408" to LeagueOrigin("esp", "Spain", "es"), // Liga ACB
+)
+
 internal fun leagueOrigin(l: League): LeagueOrigin {
     val id = l.id
+    BASKETBALL_ORIGINS[id]?.let { return it }
     if (l.sport == Sport.FOOTBALL && id.startsWith("soccer/")) {
         val code = id.removePrefix("soccer/").substringBefore('.')
         COUNTRIES[code]?.let { (name, flag) -> return LeagueOrigin(code, name, flag) }
@@ -87,10 +96,13 @@ internal fun leagueOrigin(l: League): LeagueOrigin {
 private fun isCup(l: League): Boolean =
     Regex("(?i)\\b(cup|copa|coupe|pokal|coppa|taca|taça|trophy|shield|supercopa|super cup|supercup|reina|charity)\\b").containsMatchIn(l.name)
 
+/** A women's competition. The leagues that come with the data don't say so: CONCACAF's W Champions Cup is named here. */
+private fun isWomens(l: League): Boolean = l.women || l.id == "tsdb/5640"
+
 private class CountryBlock(val origin: LeagueOrigin, val leagues: List<League>, val cups: List<League>)
 
 internal fun MuiCountryRank(key: String): Int =
-    COUNTRY_PRIORITY.indexOf(key).let { i -> if (i >= 0) i else if (key in setOf("uefa", "conmebol", "concacaf", "caf", "afc", "world")) 900 else 100 }
+    COUNTRY_PRIORITY.indexOf(key).let { i -> if (i >= 0) i else if (key == "other") 950 else if (key in setOf("uefa", "conmebol", "concacaf", "caf", "afc", "world")) 900 else 100 }
 
 private fun countryBlocks(list: List<League>): List<CountryBlock> =
     list.groupBy { leagueOrigin(it).key }.map { (_, ls) ->
@@ -146,7 +158,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.countrySection(
                     LeagueRowFlag(b.origin, 26.dp)
                     Spacer(Modifier.width(12.dp))
                     MuiText(b.origin.label, size = 20, strong = true)
-                }
+                } else MuiText(stringResource(R.string.iptv_od_other), size = 20, strong = true)
             }
         }
         if (b.leagues.isNotEmpty() && b.cups.isNotEmpty()) item(key = "$prefix:${b.origin.key}:L") { MuiText(stringResource(R.string.home_rows_leagues_heading), size = 15, weight = FontWeight.SemiBold, color = Mui.Dim, modifier = Modifier.padding(bottom = 2.dp)) }
@@ -230,8 +242,8 @@ internal fun MuiLeagueList(
                 if (showAll) {
                     val shown = top.toSet() + clubCups + national + domestic.flatMap { it.second } + women
                     val rest = all.filter { it !in shown }
-                    val men = rest.filter { !it.women }
-                    val womenRest = rest.filter { it.women }
+                    val men = rest.filter { !isWomens(it) }
+                    val womenRest = rest.filter { isWomens(it) }
                     if (men.isNotEmpty()) { item(key = "men:h") { Heading(stringResource(R.string.mui_all_mens_competitions)) }; countrySection("men", countryBlocks(men), grid, count, onMenu, onOpen) }
                     if (womenRest.isNotEmpty()) { item(key = "womenall:h") { Heading(stringResource(R.string.mui_all_womens_competitions)) }; countrySection("womenall", countryBlocks(womenRest), grid, count, onMenu, onOpen) }
                 }

@@ -136,3 +136,5 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Search: fixed a mistake in the Search page's code that stopped the last test build.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
 - Building the app gets more memory, because the last test build took twice as long as usual. Nothing changes in the app.
+- Sports › All leagues: leagues like FIBA, EuroLeague, EuroCup, Liga ACB and non-league football are now listed, so you can hold OK to pin them. NBL (Australia) has its flag.
+- My Sports: leagues you follow no longer go missing from the row at the bottom when the page opens quickly.
