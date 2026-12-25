@@ -18,6 +18,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -271,6 +272,8 @@ internal fun MuiSportsScreen(
     androidx.compose.runtime.SideEffect { if (raw != null) LastShown.keep(known, data, profile) }
 
     val pageFocus = remember { FocusRequester() }
+    val firstPill = remember { FocusRequester() }
+    val rightToLeft = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     var pageFocused by remember { mutableStateOf(false) }
     val leftOn = rememberLeftOn { drawer?.id ?: if (pageFocused) ReturnCard.current.orEmpty() else null }
     remember(leftOn) { leftOn.card.also { if (it != null && returnEvent == null) ReturnCard.id = it } }
@@ -483,7 +486,18 @@ internal fun MuiSportsScreen(
                 }
             }
             // While a drawer (or the follow list) is open nothing on the page behind can take focus, however focus got lost.
-            .focusProperties { enter = { if (drawer != null || followOpen) FocusRequester.Cancel else FocusRequester.Default } }
+            .focusProperties {
+                enter = { from ->
+                    // A page that gets the highlight as a whole gives it to the item nearest the top left. In Arabic and
+                    // Hebrew that is the settings button at the end of the bar, so there it goes to My Sports by name.
+                    val pressed = from == FocusDirection.Left || from == FocusDirection.Right || from == FocusDirection.Up || from == FocusDirection.Down
+                    when {
+                        drawer != null || followOpen -> FocusRequester.Cancel
+                        rightToLeft && !pressed -> firstPill
+                        else -> FocusRequester.Default
+                    }
+                }
+            }
             .focusRequester(pageFocus).onFocusChanged { pageFocused = it.hasFocus }
             .focusGroup()) {
           // While a game's drawer is open the page behind it stays in place (and comes back as it was), seen
@@ -505,7 +519,7 @@ internal fun MuiSportsScreen(
                 // icons after them scroll, so these three are never pushed off the screen.
                 // Hold OK on My Sports: which buttons the top bar shows.
                 Row(Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, height = MuiTopBarHeight,
+                    MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, requester = firstPill, vector = Icons.Filled.Star, height = MuiTopBarHeight,
                         onLong = { manageOpen = true },
                         onClick = { chipSaved = CHIP_MINE; view = "home"; sportPick = null; leaguePick = null })
                     if (showAll) MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule, height = MuiTopBarHeight,
