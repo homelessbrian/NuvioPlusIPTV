@@ -64,7 +64,7 @@ class GuideStationsTest {
         assertFalse(file.exists())
         GuideStations.prime(catalog, file) { true }
         GuideStations.prime(catalog, file) { error("already prepared") }
-        assertEquals(espn, GuideStationCache.groups(file, catalog) { error("no saved groups") }.single())
+        assertEquals(espn, GuideStationCache.groups(file, catalog) { error("no saved groups") }.single().map { it.channel })
     }
 
     @Test fun startingPlaybackInterruptsHomePreparation() {
@@ -110,10 +110,10 @@ class GuideStationsTest {
     @Test fun onlyTheExactOrderedIdentityInputsCanReuseMembership() {
         val file = temp.newFile()
         val list = espn.take(2)
-        fun fill(rows: List<LiveChannel>) = GuideStationCache.groups(file, rows) { listOf(it.toMutableList()) }
+        fun fill(rows: List<LiveChannel>) = GuideStationCache.groups(file, rows) { listOf(it.map { ch -> FamilyMember(ch, "", false) }) }
         fill(list)
         val changedStreams = list.map { it.copy(url = "new stream") }
-        assertSame(changedStreams.first(), GuideStationCache.groups(file, changedStreams) { error("cache miss") }.single().first())
+        assertSame(changedStreams.first(), GuideStationCache.groups(file, changedStreams) { error("cache miss") }.single().first().channel)
         for (changed in listOf(list.reversed(), listOf(list[0].copy(name = "Other"), list[1]),
             listOf(list[0].copy(group = "Other"), list[1]), listOf(list[0].copy(tvgId = "Other"), list[1]),
             listOf(list[0].copy(key = "Other"), list[1]))) {

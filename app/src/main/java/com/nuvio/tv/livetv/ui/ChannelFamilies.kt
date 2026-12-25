@@ -102,15 +102,16 @@ internal class ChannelFamilies private constructor(private val families: List<Li
         private const val CACHE_MIN_CHANNELS = 1_000
 
         // Bare network labels need evidence of which affiliate the feed actually carries.
-        private val ambiguousName = Regex("""(?:(?:abc|cbs|nbc|fox|pbs|cw|the cw|my network tv|univision|telemundo|channel)(?:\s*\d+)?|\d+)""")
-        private val eventSlot = Regex("""(?:stream|event|match|ppv|live)(?:\s*\d+)?""")
+        internal val ambiguousName = Regex("""(?:(?:abc|cbs|nbc|fox|pbs|cw|the cw|my network tv|univision|telemundo|channel)(?:\s*\d+)?|\d+)""")
+        internal val eventSlot = Regex("""(?:stream|event|match|ppv|live)(?:\s*\d+)?""")
 
         fun load(channels: List<LiveChannel>, cache: File?, checkpoint: () -> Unit = {}): ChannelFamilies =
             ChannelFamilies(if (cache != null && channels.size >= CACHE_MIN_CHANNELS) {
                 GuideStationCache.groups(cache, channels) { match(it, checkpoint) }
             } else match(channels, checkpoint))
 
-        fun match(channels: List<LiveChannel>, checkpoint: () -> Unit = {}): List<List<FamilyMember>> {
+        /** Inline so a caller's checkpoint can abandon the whole pass. */
+        inline fun match(channels: List<LiveChannel>, checkpoint: () -> Unit = {}): List<List<FamilyMember>> {
             val matchers = ChannelNameMatchers()
             val identities = GuideStationIdentities(matchers)
             // A unique name needs only a pointer to its first feed. Parse that feed again on
