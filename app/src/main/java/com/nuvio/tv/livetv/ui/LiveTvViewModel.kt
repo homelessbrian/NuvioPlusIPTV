@@ -2195,7 +2195,11 @@ class LiveTvViewModel @Inject constructor(
         prefs.setChannelNumber(channel.key, number?.takeIf { it != original })
     }
 
-    fun renameGroup(groupId: String, name: String?) = viewModelScope.launch { prefs.setGroupName(groupId, name) }
+    fun renameGroup(groupId: String, name: String?) = viewModelScope.launch {
+        // A locked group stays locked under its new name.
+        if (renameNeedsOwnLock(groupId, name, settings.value, userState.value)) prefs.setGroupLocked(groupId, true)
+        prefs.setGroupName(groupId, name)
+    }
 
     /** Playlist id -> name, for the playlist headings in the group list. */
     val playlistNames: StateFlow<Map<String, String>> = prefs.playlists
