@@ -80,17 +80,18 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val applyRequester = remember { FocusRequester() }
     val wireGuardRequester = remember { FocusRequester() }
     val openVpnRequester = remember { FocusRequester() }
-    var pickerStartedAt by remember { mutableStateOf(0L) }
+    val pickerVisit = remember { PickerVisit() }
     val profileRequesters = remember { mutableMapOf<String, FocusRequester>() }
     // The row that opened the dialog now showing; focus goes back to it when the dialog closes.
     var returnFocus by remember { mutableStateOf<FocusRequester?>(null) }
     // Android's picker first, then any file manager; never the TV's "no app" placeholder.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val neverOpened = pickerVisit.end(SystemClock.elapsedRealtime())
         val uri = result.data?.data
         val picked = uri.takeIf { result.resultCode == Activity.RESULT_OK }
         if (picked != null) controller.importProfile(picked, pickingOpenVpn)
         // Closed at once with nothing: no file list was ever on screen, so say why.
-        else if (pickerNeverOpened(SystemClock.elapsedRealtime() - pickerStartedAt)) {
+        else if (neverOpened) {
             returnFocus = if (pickingOpenVpn) openVpnRequester else wireGuardRequester
             dialog = VpnDialog.NoPicker
         }
@@ -146,12 +147,15 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
             dialog = VpnDialog.NoPicker
             return
         }
+        // Two quick OKs would otherwise open the picker twice, one on top of the other.
+        if (!pickerVisit.start(SystemClock.elapsedRealtime())) return
         try {
-            pickerStartedAt = SystemClock.elapsedRealtime()
             picker.launch(intent)
         } catch (_: ActivityNotFoundException) {
+            pickerVisit.end(SystemClock.elapsedRealtime())
             dialog = VpnDialog.NoPicker
         } catch (_: SecurityException) {
+            pickerVisit.end(SystemClock.elapsedRealtime())
             dialog = VpnDialog.NoPicker
         }
     }
@@ -472,5 +476,21 @@ private fun modeDetail(mode: Int): Int = when (mode) {
     else -> VpnR.string.vpn_scope_off_detail
 }
 
-/** A picker that hands back nothing this soon is taken to have never shown a file list. */
-internal fun pickerNeverOpened(openForMs: Long): Boolean = openForMs < 1_500L
+/** One trip to the file picker: only one at a time, and one that's over at once never showed a list. */
+internal class PickerVisit {
+    private var startedAt: Long? = null
+
+    /** False while a picker is already open. */
+    fun start(now: Long): Boolean {
+        if (startedAt != null) return false
+        startedAt = now
+        return true
+    }
+
+    /** True when the picker closed so soon that it is taken to have never shown a file list. */
+    fun end(now: Long): Boolean {
+        val started = startedAt ?: return false
+        startedAt = null
+        return now - started < 1_500L
+    }
+}
