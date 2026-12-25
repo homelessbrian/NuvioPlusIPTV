@@ -243,6 +243,8 @@ internal object SharingStrings {
         "live/epg_overrides" to R.string.sharing_f_live_epg_overrides,
         "live/epg_past_hours" to R.string.sharing_f_live_epg_past_hours,
         "live/epg_refresh_hours" to R.string.sharing_f_live_epg_refresh_hours,
+        "live/detailed_guide_rows" to R.string.iptv_settings_detailed_guide_rows,
+        "live/clean_channel_names" to R.string.iptv_settings_auto_clean_channel_names,
         "live/modern_size" to R.string.iptv_settings_modern_size,
         "live/modern_full_bar" to R.string.iptv_settings_modern_full_bar,
         "live/modern_flags" to R.string.iptv_settings_modern_flags,
