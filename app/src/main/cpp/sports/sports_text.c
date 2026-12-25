@@ -16,13 +16,18 @@
 #define MAX_DENSE_NODES 2048
 /* What SportsCatalog.folds says about a character: what it is cleaned up to, and what kind it is. */
 #define FOLDS 65536
-#define FOLD_TO(f) ((uint8_t)(f))
-#define FOLD_LETTER 0x100
-#define FOLD_WORD 0x200
-#define FOLD_SMALL 0x400
-#define FOLD_ASK 0x800
+#define FOLD_TO(f) ((uint16_t)(f))
+#define FOLD_LETTER 0x10000
+#define FOLD_WORD 0x20000
+#define FOLD_SMALL 0x40000
+#define FOLD_ASK 0x80000
+/* A character of a script written without spaces: a word of its own. */
+#define FOLD_ALONE 0x100000
 /* A letter or digit that stays one, whatever is around it. */
-#define ORDINARY(f) (((f) & (FOLD_WORD | FOLD_SMALL | FOLD_ASK)) == FOLD_WORD && FOLD_TO(f) >= '0')
+#define ORDINARY(f) (((f) & (FOLD_WORD | FOLD_SMALL | FOLD_ASK | FOLD_ALONE)) == FOLD_WORD && FOLD_TO(f) >= '0')
+/* The longest thing Hebrew or Arabic writes onto the front of a name. Managed matching decides what counts. */
+#define LONGEST_PREFIX 3
+#define PREFIXED(c) ((c) >= 0x0590 && (c) <= 0x06FF)
 
 typedef struct { int edge, terminal, dense; } Node;
 typedef struct { int symbol, target, next; } Edge;
@@ -33,10 +38,11 @@ typedef struct Dictionary {
     Node *node;
     Edge *edge;
     int32_t *dense; /* flat dense_count * ALPHABET transition table for high-degree nodes */
-    jchar *fold;
+    int32_t *wide; /* the root's transitions for other alphabets, or NULL when no term uses one */
+    int32_t *fold;
     struct Dictionary *next;
 } Dictionary;
-typedef struct { int row, title_length, description_length; uint8_t *title, *description; } Result;
+typedef struct { int row, title_length, description_length; uint16_t *title, *description; } Result;
 
 static pthread_mutex_t registry_mutex = PTHREAD_MUTEX_INITIALIZER;
 static Dictionary *registry;
@@ -52,17 +58,20 @@ static void error(JNIEnv *env, const char *type, const char *message) {
 static void invalid(JNIEnv *env, const char *message) { error(env, "java/lang/IllegalArgumentException", message); }
 static void oom(JNIEnv *env) { error(env, "java/lang/OutOfMemoryError", "Bounded native Sports allocation failed"); }
 static void destroy_dictionary(Dictionary *d) {
-    if (d) { free(d->node); free(d->edge); free(d->dense); free(d->fold); free(d); }
+    if (d) { free(d->node); free(d->edge); free(d->dense); free(d->wide); free(d->fold); free(d); }
 }
-static inline int symbol_u8(uint8_t c) {
+/* Spaces and ASCII are numbered for the dense tables; other alphabets keep their own code. */
+static inline int symbol_of(uint16_t c) {
     if (c == ' ') return 0;
     if (c >= 'a' && c <= 'z') return 1 + (int)(c - 'a');
     if (c >= '0' && c <= '9') return 27 + (int)(c - '0');
-    return -1;
+    return c >= 128 ? (int)c : -1;
 }
 static inline int edge_target(const Dictionary *d, int node, int key) {
     int dense_idx = d->node[node].dense;
-    if (dense_idx >= 0) return d->dense[dense_idx * ALPHABET + key];
+    if (key < 0) return -1;
+    if (dense_idx >= 0 && key < ALPHABET) return d->dense[dense_idx * ALPHABET + key];
+    if (node == 0 && d->wide && key >= 128) return d->wide[key];
     for (int e = d->node[node].edge; e >= 0; e = d->edge[e].next)
         if (d->edge[e].symbol == key) return d->edge[e].target;
     return -1;
@@ -109,6 +118,18 @@ static int ensure_cached_classes(JNIEnv *env) {
     return 1;
 }
 
+static int build_wide_root(Dictionary *d) {
+    for (int e = d->node[0].edge; e >= 0; e = d->edge[e].next) {
+        if (d->edge[e].symbol < 128) continue;
+        if (!d->wide) {
+            d->wide = (int32_t *)malloc(FOLDS * sizeof(int32_t));
+            if (!d->wide) return 0;
+            memset(d->wide, 0xFF, FOLDS * sizeof(int32_t));
+        }
+        d->wide[d->edge[e].symbol] = d->edge[e].target;
+    }
+    return 1;
+}
 static int build_dense_tables(Dictionary *d) {
     int count = 0;
     for (int v = 0; v < d->nodes && count < MAX_DENSE_NODES; v++) {
@@ -128,13 +149,13 @@ static int build_dense_tables(Dictionary *d) {
         if (idx < 0) continue;
         int32_t *row = d->dense + idx * ALPHABET;
         for (int e = d->node[v].edge; e >= 0; e = d->edge[e].next) {
-            row[d->edge[e].symbol] = d->edge[e].target;
+            if (d->edge[e].symbol < ALPHABET) row[d->edge[e].symbol] = d->edge[e].target;
         }
     }
     return 1;
 }
 
-JNIEXPORT jlong JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_nativeCreate(JNIEnv *env, jclass cls, jobjectArray terms, jcharArray folds) {
+JNIEXPORT jlong JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_nativeCreate(JNIEnv *env, jclass cls, jobjectArray terms, jintArray folds) {
     (void)cls;
     if (!terms) { invalid(env, "Terms cannot be null"); return 0; }
     if (!folds || (*env)->GetArrayLength(env, folds) != FOLDS) { invalid(env, "Use one fold for each character"); return 0; }
@@ -154,9 +175,9 @@ JNIEXPORT jlong JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_nativeC
     d->capacity = total + 1;
     d->node = (Node *)malloc((size_t)d->capacity * sizeof(Node));
     d->edge = (Edge *)malloc((size_t)total * sizeof(Edge));
-    d->fold = (jchar *)malloc(FOLDS * sizeof(jchar));
+    d->fold = (int32_t *)malloc(FOLDS * sizeof(int32_t));
     if (!d->node || !d->edge || !d->fold) { destroy_dictionary(d); oom(env); return 0; }
-    (*env)->GetCharArrayRegion(env, folds, 0, FOLDS, d->fold);
+    (*env)->GetIntArrayRegion(env, folds, 0, FOLDS, d->fold);
     if ((*env)->ExceptionCheck(env)) { destroy_dictionary(d); return 0; }
     initialize_node(&d->node[0]); d->nodes = 1;
     int copied = 0;
@@ -173,8 +194,7 @@ JNIEXPORT jlong JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_nativeC
         if (!text) { (*env)->DeleteLocalRef(env, term); destroy_dictionary(d); return 0; }
         int current = 0, valid = 1;
         for (jsize p = 0; p < n; p++) {
-            if (text[p] >= 128) { valid = 0; break; }
-            int key = symbol_u8((uint8_t)text[p]);
+            int key = symbol_of(text[p]);
             if (key < 0 || (text[p] == ' ' && (p == 0 || p == n - 1 || text[p - 1] == ' '))) { valid = 0; break; }
             int child = edge_target(d, current, key);
             if (child < 0) {
@@ -189,11 +209,11 @@ JNIEXPORT jlong JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_nativeC
         (*env)->ReleaseStringChars(env, term, text); (*env)->DeleteLocalRef(env, term);
         if (!valid || d->node[current].terminal) {
             destroy_dictionary(d);
-            invalid(env, "Terms must be unique normalized lowercase ASCII words/phrases"); return 0;
+            invalid(env, "Terms must be unique normalized words/phrases"); return 0;
         }
         d->node[current].terminal = 1;
     }
-    if (!build_dense_tables(d)) { destroy_dictionary(d); oom(env); return 0; }
+    if (!build_dense_tables(d) || !build_wide_root(d)) { destroy_dictionary(d); oom(env); return 0; }
     pthread_mutex_lock(&registry_mutex);
     int live = 0; for (Dictionary *it = registry; it; it = it->next) live++;
     if (live >= 16 || next_handle > (uint64_t)INT64_MAX) {
@@ -225,7 +245,7 @@ JNIEXPORT void JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_nativeDe
 }
 
 /* One cleaned-up text being written. */
-typedef struct { uint8_t *out; int n, space, small; } Clean;
+typedef struct { uint16_t *out; int n, space, small; } Clean;
 
 /* Adds one character the way SportsCatalog.norm does. Small raised letters are a word of their own. */
 static inline void put(Clean *c, int fold) {
@@ -234,9 +254,13 @@ static inline void put(Clean *c, int fold) {
         c->small = small;
         if (!c->space) { c->out[c->n++] = ' '; c->space = 1; }
     }
-    uint8_t to = FOLD_TO(fold);
+    uint16_t to = FOLD_TO(fold);
     if (to == 0) return; /* an accent: the letter before it and the one after it stay joined */
-    if (to == ' ') {
+    if (fold & FOLD_ALONE) {
+        if (!c->space) c->out[c->n++] = ' ';
+        c->out[c->n++] = to; c->out[c->n++] = ' ';
+        c->space = 1;
+    } else if (to == ' ') {
         if (!c->space) { c->out[c->n++] = ' '; c->space = 1; }
     } else if (to == '&') {
         if (!c->space) c->out[c->n++] = ' ';
@@ -247,7 +271,7 @@ static inline void put(Clean *c, int fold) {
 
 /* The same text as SportsCatalog.norm(s), dotted single letters ("N.E.C.") joined first ("nec"),
  * into a caller-provided buffer. Returns its length, or -1 when only the managed code can judge it. */
-static inline int normalize_u8(const jchar *fold, const jchar *input, int length, uint8_t *out) {
+static inline int normalize(const int32_t *fold, const jchar *input, int length, uint16_t *out) {
     Clean c = { out, 1, 1, 0 };
     out[0] = ' ';
     int before = 0; /* the character before, as it was written */
@@ -292,15 +316,25 @@ static inline int normalize_u8(const jchar *fold, const jchar *input, int length
 
 /* Whether one of the terms is in a cleaned-up text (which begins and ends with a space) as whole words.
  * A term can only begin where a word does, so nothing else is tried, and most words are over after a letter or two. */
-static int scan_u8(const Dictionary *d, const uint8_t *text, int length) {
+static inline int term_at(const Dictionary *d, const uint16_t *text, int length, int p) {
+    int node = 0;
+    while (p < length) {
+        if (text[p] == ' ' && d->node[node].terminal) return 1;
+        node = edge_target(d, node, symbol_of(text[p]));
+        if (node < 0) break;
+        p++;
+    }
+    return 0;
+}
+
+static int scan(const Dictionary *d, const uint16_t *text, int length) {
     int word = 1;
     while (word < length) {
-        int node = 0, p = word;
-        while (p < length) {
-            if (text[p] == ' ' && d->node[node].terminal) return 1;
-            node = edge_target(d, node, symbol_u8(text[p]));
-            if (node < 0) break;
-            p++;
+        if (term_at(d, text, length, word)) return 1;
+        /* A Hebrew or Arabic name may have a short word written onto it. */
+        if (PREFIXED(text[word])) {
+            for (int p = word + 1; p <= word + LONGEST_PREFIX && p < length && text[p - 1] != ' '; p++)
+                if (text[p] != ' ' && term_at(d, text, length, p)) return 1;
         }
         while (word < length && text[word] != ' ') word++;
         word++;
@@ -310,11 +344,6 @@ static int scan_u8(const Dictionary *d, const uint8_t *text, int length) {
 
 static void free_results(Result *result, int rows) {
     for (int i = 0; i < rows; i++) { free(result[i].title); free(result[i].description); }
-}
-
-static jstring new_ascii_string(JNIEnv *env, const uint8_t *src, int len, jchar *widen_buf) {
-    for (int i = 0; i < len; i++) widen_buf[i] = (jchar)src[i];
-    return (*env)->NewString(env, widen_buf, len);
 }
 
 JNIEXPORT jobjectArray JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_nativeBatch(
@@ -349,8 +378,8 @@ JNIEXPORT jobjectArray JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_
 
     size_t cap_t = (size_t)max_title * 4 + 2;
     size_t cap_d = (size_t)max_desc * 4 + 2;
-    uint8_t *nt_buf = (uint8_t *)malloc(cap_t);
-    uint8_t *nd_buf = (uint8_t *)malloc(cap_d);
+    uint16_t *nt_buf = (uint16_t *)malloc(cap_t * sizeof(uint16_t));
+    uint16_t *nd_buf = (uint16_t *)malloc(cap_d * sizeof(uint16_t));
     if (!nt_buf || !nd_buf) { free(nt_buf); free(nd_buf); free(text); oom(env); return NULL; }
 
     /* Hold the mutex only to acquire a refcount; scan lock-free across cores. */
@@ -365,22 +394,20 @@ JNIEXPORT jobjectArray JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_
     pthread_mutex_unlock(&registry_mutex);
 
     Result result[MAX_ROWS]; memset(result, 0, sizeof(result));
-    int count = 0, failed = 0, max_out = 0;
+    int count = 0, failed = 0;
     for (int i = 0; i < rows; i++) {
-        int nt_len = normalize_u8(d->fold, text + start[i], titles[i], nt_buf);
-        int nd_len = nt_len < 0 ? -1 : normalize_u8(d->fold, text + start[i] + titles[i], descriptions[i], nd_buf);
+        int nt_len = normalize(d->fold, text + start[i], titles[i], nt_buf);
+        int nd_len = nt_len < 0 ? -1 : normalize(d->fold, text + start[i] + titles[i], descriptions[i], nd_buf);
         if (nd_len < 0) { result[count++].row = i; continue; } /* handed back without its text */
-        if (!scan_u8(d, nt_buf, nt_len) && !scan_u8(d, nd_buf, nd_len)) continue;
-        uint8_t *nt_copy = (uint8_t *)malloc((size_t)nt_len);
-        uint8_t *nd_copy = (uint8_t *)malloc((size_t)nd_len);
+        if (!scan(d, nt_buf, nt_len) && !scan(d, nd_buf, nd_len)) continue;
+        uint16_t *nt_copy = (uint16_t *)malloc((size_t)nt_len * sizeof(uint16_t));
+        uint16_t *nd_copy = (uint16_t *)malloc((size_t)nd_len * sizeof(uint16_t));
         if (!nt_copy || !nd_copy) { free(nt_copy); free(nd_copy); failed = 1; break; }
-        memcpy(nt_copy, nt_buf, (size_t)nt_len);
-        memcpy(nd_copy, nd_buf, (size_t)nd_len);
+        memcpy(nt_copy, nt_buf, (size_t)nt_len * sizeof(uint16_t));
+        memcpy(nd_copy, nd_buf, (size_t)nd_len * sizeof(uint16_t));
         Result *r = &result[count++];
         r->row = i; r->title = nt_copy; r->description = nd_copy;
         r->title_length = nt_len; r->description_length = nd_len;
-        if (nt_len > max_out) max_out = nt_len;
-        if (nd_len > max_out) max_out = nd_len;
     }
     release_dictionary(d);
     free(nt_buf); free(nd_buf); free(text);
@@ -396,25 +423,21 @@ JNIEXPORT jobjectArray JNICALL Java_com_nuvio_tv_livetv_sports_SportsTextNative_
     jobjectArray descs = (*env)->NewObjectArray(env, count, g_string_class, NULL);
     if (!descs) { free_results(result, count); return NULL; }
 
-    jchar *widen = count > 0 ? (jchar *)malloc((size_t)(max_out ? max_out : 1) * sizeof(jchar)) : NULL;
-    if (count > 0 && !widen) { free_results(result, count); oom(env); return NULL; }
-
     jint rows_out[MAX_ROWS];
     for (int i = 0; i < count; i++) {
         rows_out[i] = result[i].row;
         if (!result[i].title) continue;
-        jstring nt = new_ascii_string(env, result[i].title, result[i].title_length, widen);
-        if (!nt) { free(widen); free_results(result, count); return NULL; }
-        jstring nd = new_ascii_string(env, result[i].description, result[i].description_length, widen);
-        if (!nd) { (*env)->DeleteLocalRef(env, nt); free(widen); free_results(result, count); return NULL; }
+        jstring nt = (*env)->NewString(env, result[i].title, result[i].title_length);
+        if (!nt) { free_results(result, count); return NULL; }
+        jstring nd = (*env)->NewString(env, result[i].description, result[i].description_length);
+        if (!nd) { (*env)->DeleteLocalRef(env, nt); free_results(result, count); return NULL; }
         (*env)->SetObjectArrayElement(env, names, i, nt);
-        if ((*env)->ExceptionCheck(env)) { (*env)->DeleteLocalRef(env, nt); (*env)->DeleteLocalRef(env, nd); free(widen); free_results(result, count); return NULL; }
+        if ((*env)->ExceptionCheck(env)) { (*env)->DeleteLocalRef(env, nt); (*env)->DeleteLocalRef(env, nd); free_results(result, count); return NULL; }
         (*env)->SetObjectArrayElement(env, descs, i, nd);
-        if ((*env)->ExceptionCheck(env)) { (*env)->DeleteLocalRef(env, nt); (*env)->DeleteLocalRef(env, nd); free(widen); free_results(result, count); return NULL; }
+        if ((*env)->ExceptionCheck(env)) { (*env)->DeleteLocalRef(env, nt); (*env)->DeleteLocalRef(env, nd); free_results(result, count); return NULL; }
         (*env)->DeleteLocalRef(env, nt); (*env)->DeleteLocalRef(env, nd);
-        if ((*env)->ExceptionCheck(env)) { free(widen); free_results(result, count); return NULL; }
+        if ((*env)->ExceptionCheck(env)) { free_results(result, count); return NULL; }
     }
-    free(widen);
     (*env)->SetIntArrayRegion(env, ids, 0, count, rows_out);
     if ((*env)->ExceptionCheck(env)) { free_results(result, count); return NULL; }
     (*env)->SetObjectArrayElement(env, output, 0, ids);
