@@ -112,4 +112,34 @@ class ChannelFamiliesTest {
         }
         folder.deleteRecursively()
     }
+
+    @Test fun aLeagueOrPackageInFrontOfAStationNameIsNotPartOfIt() {
+        val plain = feed(1, "US: Summit TV", "US| SPORTS")
+        val league = feed(2, "NBA: Summit TV HD", "US| SPORTS")
+        val network = feed(3, "US: Summit Network", "US| SPORTS")
+        val dashed = feed(4, "NFL - Summit Network HD", "US| SPORTS")
+        val action = feed(5, "US: Summit Action (EAST)", "US| SPORTS")
+        val packaged = feed(6, "AT&T: Summit Action", "US| SPORTS")
+        val index = families(plain, league, network, dashed, action, packaged)
+        assertEquals(listOf(league), index.backups(plain.key))
+        assertEquals(listOf(dashed), index.backups(network.key))
+        assertEquals(listOf(packaged), index.backups(action.key))
+    }
+
+    @Test fun aLeagueTagStaysWhenWhatFollowsIsNotAStation() {
+        val tv = feed(1, "NBA: TV", "US| SPORTS")
+        val bare = feed(2, "US: TV", "US| SPORTS")
+        val team = feed(3, "NHL: Summit Hawks", "US| SPORTS")
+        val other = feed(4, "US: Summit Hawks", "US| SPORTS")
+        val index = families(tv, bare, team, other)
+        assertTrue(index.backups(tv.key).isEmpty())
+        assertTrue(index.backups(team.key).isEmpty())
+    }
+
+    @Test fun aNorthAmericaTagBeforeTheCountryStillNamesIt() {
+        val event = feed(1, "Summit Arena", "|NA| USA SPORTS EVENTS")
+        val tagged = feed(2, "US: Summit Arena")
+        val index = families(event, tagged)
+        assertEquals("us", index.members(event.key)!!.first { it.channel.key == event.key }.country)
+    }
 }

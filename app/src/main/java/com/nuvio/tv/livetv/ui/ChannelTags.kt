@@ -104,13 +104,14 @@ internal object ChannelTags {
     /** The country and language a channel group's name states. */
     fun group(folded: String, matchers: ChannelNameMatchers): Tag {
         val tag = strip(folded, matchers)
-        if (tag.country != null) return tag
+        // "|NA|" names a region only; the words after it may still name the country.
+        if (!tag.country.isNullOrEmpty()) return tag
         val parts = words(tag.rest)
         val first = parts.firstOrNull() ?: return tag
         val country = parts.getOrNull(1)?.let { names["$first $it"] }
             ?: names[first]?.takeIf { it.isNotEmpty() && (first.length > 3 || first in bareGroupWords) }
             ?: first.takeIf { it in bareGroupWords }?.let { countries[it] }
         val language = if (country != null) parts.getOrNull(1)?.let { languages[it] } else null
-        return Tag(tag.rest, country, language ?: tag.language)
+        return Tag(tag.rest, country ?: tag.country, language ?: tag.language)
     }
 }

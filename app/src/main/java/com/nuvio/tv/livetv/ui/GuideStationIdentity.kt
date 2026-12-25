@@ -22,6 +22,8 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
         private val attPrefix = Regex("""^at&t\s*:\s*""")
         private val attGroup = Regex("""^at&t(?:$|\s)""")
         private val sportsPrefix = Regex("""^sp\s+-\s+""")
+        // A TV package or league written in front of a station: "NBA: ...", "AT&T - ...".
+        private val packagePrefix = Regex("""^(at&t|nba|nfl|nhl|mlb)(?:\s*:|\s+-)\s+""")
         private val usaSportsGroup = Regex("""^(?:\|na\|\s*)?usa\s+sports(?:$|\s)""")
         private val cbsSportsNetworkGuideIds = setOf("cbssportsnetwork.us", "us-cbs sports network usa")
         private val slingGroup = Regex("""(?:^|\s)sling\s+sports(?:$|\s)""")
@@ -80,6 +82,7 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
             }
             else -> null
         }
+        label = withoutPackage(label)
         if (group.sling) label = matchers.forText(slingSuffix, label).replaceAll("")
 
         val guideId = channel.tvgId.orEmpty().trim().lowercase(Locale.ROOT)
@@ -175,6 +178,19 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
         // "(FR)" on a French channel says nothing new; on a Canadian one it is another feed.
         val name = if (language == null || language == mainLanguage(region)) base else "$base $language~"
         return GuideStationIdentity(name, region, timeFeed, guideId)
+    }
+
+    /** "NBA: Summit TV" is Summit TV; "NBA: TV" and "NHL: Summit Hawks" keep their tag. */
+    private fun withoutPackage(label: String): String {
+        if (':' !in label && '-' !in label) return label
+        val match = matchers.forText(packagePrefix, label)
+        if (!match.find()) return label
+        val rest = label.substring(match.end())
+        var plain = matchers.forText(quality, rest).replaceAll(" ")
+        plain = matchers.forText(brackets, plain).replaceAll(" ")
+        val words = plain.split(' ').filter { it.isNotEmpty() && it != "east" && it != "west" && it != "pacific" }
+        val station = words.size >= 2 && (match.group(1) == "at&t" || words.last() == "tv" || words.last() == "network")
+        return if (station) rest else label
     }
 
     private fun mainLanguage(country: String?): String? = when (country) {
