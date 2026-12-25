@@ -311,16 +311,9 @@ class SportsRepository @Inject constructor(
     init {
         SportsPosters.setUserKey(settings.value.tsdbKey)
         scope.launch { settings.map { it.tsdbKey }.distinctUntilChanged().collect { SportsPosters.setUserKey(it) } }
-        // The match card design and the logo provider reach the drawing code the same way.
+        // The match card design reaches the drawing code the same way.
         SportsLookPrefs.cardDesign = settings.value.cardDesign
-        SportsLookPrefs.logoProvider = settings.value.logoProvider
         scope.launch { settings.map { it.cardDesign }.distinctUntilChanged().collect { SportsLookPrefs.cardDesign = it } }
-        scope.launch {
-            settings.map { it.logoProvider }.distinctUntilChanged().collect {
-                SportsLookPrefs.logoProvider = it
-                SportsLogoResolver.providerChanged()
-            }
-        }
     }
 
     /** Score Delay (Sports settings), see [SportsScoreDelay]. */

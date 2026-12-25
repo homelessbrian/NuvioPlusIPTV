@@ -266,14 +266,14 @@ internal fun MuiGameStrip(
     // Pictures for the cards on screen and one beyond. Drawing only ever looks them up.
     val arrivals = remember { Arrivals() }
     // Pictures that could not be had: not asked for again on every press.
-    val missing = remember(SportsLogoResolver.generation) { HashSet<String>() }
+    val missing = remember { HashSet<String>() }
     val crestImages = remember { HashMap<String, ImageBitmap>() }
     val shadows = remember { HashMap<String, ImageBitmap>() }
     val pictures = remember { HashMap<String, ImageBitmap>() }
     val logoUrls = remember { HashMap<String, String>() }
     fun logoUrl(team: TeamInfo): String? = logoUrls[team.key] ?: SportsLogoResolver.peek(team) ?: team.logo
 
-    LaunchedEffect(events, crestPx, style, SportsLogoResolver.generation) {
+    LaunchedEffect(events, crestPx, style) {
         snapshotFlow { cursor.index }.collectLatest { index ->
             val from = (index - 1).coerceIn(0, events.lastIndex)
             val near = events.subList(from, minOf(events.size, index + 6))

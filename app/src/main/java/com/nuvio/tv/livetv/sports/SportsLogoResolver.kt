@@ -2,9 +2,6 @@ package com.nuvio.tv.livetv.sports
 
 import android.content.Context
 import android.graphics.BitmapFactory
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import com.nuvio.tv.livetv.data.ForkHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withPermit
@@ -27,8 +24,7 @@ import java.util.concurrent.TimeUnit
  *
  * Nothing is bundled: every logo stays on its own CDN. Every candidate is checked by what it really is (the bytes
  * decode to an image of a sensible size), never by HTTP status alone, because ESPN answers a missing logo with a
- * 1-byte body. Answers (hits and misses) are kept on disk with a time limit, so outdated badges refresh by themselves,
- * and are dropped when the provider choice changes.
+ * 1-byte body. Answers (hits and misses) are kept on disk with a time limit, so outdated badges refresh by themselves.
  */
 internal object SportsLogoResolver {
     enum class Provider(val id: String, val label: String) {
@@ -38,15 +34,8 @@ internal object SportsLogoResolver {
 
     class Hit(val url: String, val provider: Provider)
 
-    private val AUTO_ORDER = listOf(Provider.TSDB, Provider.ESPN)
-
-    /** Always the same order now (there is no Logo Source setting): TheSportsDB, then the ESPN crest the feed carries. */
-    @Suppress("UNUSED_PARAMETER")
-    fun orderFor(choice: String): List<Provider> = AUTO_ORDER
-
-    /** Bumped when the provider choice changes: composables that resolved a logo resolve it again. */
-    var generation by mutableIntStateOf(0)
-        private set
+    /** Always this order: TheSportsDB, then the ESPN crest the feed carries. */
+    private val ORDER = listOf(Provider.TSDB, Provider.ESPN)
 
     private const val HIT_TTL_MS = 14L * 24 * 3_600_000
     /** A confirmed "no such logo" is remembered for a few hours only (it used to be two days, which kept a late-added crest away). */
@@ -100,13 +89,6 @@ internal object SportsLogoResolver {
             }
             cacheFile(ctx).writeText(o.toString())
         }
-    }
-
-    /** The provider choice changed: forget the answers (they came from the old order) and tell the cards to ask again. */
-    fun providerChanged() {
-        synchronized(lock) { memory.clear(); dirty = false }
-        failedUntil.clear()
-        generation++
     }
 
     private fun cacheKey(t: TeamInfo) = "auto|${t.leagueId}|${t.id}|${norm(t.name)}"
@@ -211,7 +193,7 @@ internal object SportsLogoResolver {
 
     private suspend fun lookup(ctx: Context, team: TeamInfo): Any? {
         var anyFailed = false
-        for (p in orderFor(SportsLookPrefs.logoProvider)) {
+        for (p in ORDER) {
             val answer = runCatching {
                 when (p) {
                     Provider.TSDB -> fromTsdb(team)
