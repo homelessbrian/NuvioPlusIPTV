@@ -1,0 +1,62 @@
+package com.nuvio.tv.livetv.sports
+
+import com.nuvio.tv.livetv.model.LiveChannel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class SportsAddonRetryTest {
+    private val start = 1_800_000_000_000L
+    private val minute = 60_000L
+
+    private fun game(state: GameState = GameState.PRE, hasTime: Boolean = true) =
+        SportsEvent("game", "nfl", start, hasTime, state, "North Owls vs South Bears", null, null, null, null)
+
+    private fun wait(minutesToStart: Long, rounds: Int = 1, found: Boolean = false) =
+        SportsAddonRetry.nextDelayMs(game(), rounds, found, start - minutesToStart * minute)
+
+    @Test fun `a page opened early is still looking when the game starts, more often as it nears`() {
+        assertEquals(15 * minute, wait(300))
+        assertEquals(5 * minute, wait(58, rounds = 40))
+        assertEquals(90_000L, wait(20, rounds = 40))
+        assertEquals(90_000L, wait(-29, rounds = 40))
+        assertNull(wait(-31, rounds = 40))
+    }
+
+    @Test fun `after something is found it keeps looking, slowly, for the other add-ons`() {
+        assertEquals(5 * minute, wait(10, found = true))
+        assertEquals(15 * minute, wait(300, found = true))
+        assertNull(wait(-31, found = true))
+    }
+
+    @Test fun `a game long under way or with no time is looked for twenty times at most`() {
+        assertEquals(90_000L, wait(-90, rounds = 19))
+        assertNull(wait(-90, rounds = 20))
+        assertNull(SportsAddonRetry.nextDelayMs(game(hasTime = false), 20, false, start))
+        assertNull(SportsAddonRetry.nextDelayMs(game(GameState.POST), 1, false, start))
+    }
+
+    private fun stream(addon: String, index: Int, url: String) = ChannelMatch(
+        channel = LiveChannel(
+            key = "addon:$addon:game:$index", sourceId = SportsAddonSource.SOURCE_ID, sourceName = addon,
+            name = "Feed $index", tvgId = null, tvgName = null, logo = null,
+            groupId = SportsAddonSource.SOURCE_ID, group = addon, number = 0, url = url, headers = emptyMap()
+        ),
+        score = SportsAddonSource.ADDON_SCORE, how = MatchReason.FromAddon(addon), program = null,
+        quality = null, catchup = false
+    )
+
+    @Test fun `a later answer replaces that add-on's streams and keeps the others`() {
+        val earlier = listOf(stream("a", 0, "old"), stream("a", 1, "gone"), stream("b", 0, "kept"))
+        val merged = SportsAddonRetry.merge(earlier, listOf(stream("a", 0, "new")))
+        assertEquals(listOf("new", "kept"), merged.map { it.channel.url })
+        assertEquals(earlier, SportsAddonRetry.merge(earlier, emptyList()))
+    }
+
+    @Test fun `an add-on that was removed or switched off loses its streams`() {
+        val earlier = listOf(stream("a", 0, "quiet"), stream("b", 0, "removed"))
+        assertEquals(listOf("quiet"), SportsAddonRetry.merge(earlier, emptyList(), setOf("a")).map { it.channel.url })
+        assertEquals(emptyList<ChannelMatch>(), SportsAddonRetry.merge(earlier, emptyList(), emptySet()))
+        assertEquals(earlier, SportsAddonRetry.merge(earlier, emptyList(), null))
+    }
+}
