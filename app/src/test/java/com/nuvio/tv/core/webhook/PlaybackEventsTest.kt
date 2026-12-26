@@ -110,7 +110,7 @@ class PlaybackEventsTest {
             val item = movie.copy(key = title)
             start(item)
             events.update(on, item, true, false, 500000, 1000000, listOf(PlayerChapter(420000, title)))
-            assertEquals(title, "credits_started", log.last().event)
+            assertEquals("credits_started", log.last().event, title)
         }
     }
 
