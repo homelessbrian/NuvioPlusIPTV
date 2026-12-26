@@ -1196,7 +1196,9 @@
     <string name="iptv_sports_probe_checked_h_ago">перевірено %1$d год тому</string>
     <string name="iptv_sports_no_channel_found">Канал для %1$s не знайдено. Відкрийте його на сторінці «Спорт» і скористайтеся «Виправити канал», щоб вибрати один.</string>
     <plurals name="iptv_sports_extra_streams">
-        <item quantity="one">+1 потік</item>
+        <item quantity="one">+%1$d потік</item>
+        <item quantity="few">+%1$d потоки</item>
+        <item quantity="many">+%1$d потоків</item>
         <item quantity="other">+%1$d потоків</item>
     </plurals>
     <string name="iptv_rec_stop_early_network">Зупинено раніше: мережева папка не прийняла його (%1$s). Записане збережено</string>
