@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">לא נמצא דבר. יש לנסות שם קצר יותר, לשנות הכול / תוכניות / סרטים, לנקות את השנה, או להדביק את מזהה IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">חזרה לאוטומטי</string>
     <string name="iptv_fix_match_current">נוכחית</string>
-    <string name="iptv_fix_match_show">סדרה</string>
+    <string name="iptv_fix_match_show">הצגה</string>
     <string name="iptv_fix_match_movie">סרט</string>
     <string name="iptv_sports_add_pane">הוספת חלונית</string>
     <string name="iptv_sports_remove_pane">הסרת חלונית</string>

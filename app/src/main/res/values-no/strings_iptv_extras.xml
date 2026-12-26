@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Ingenting funnet. Prøv et kortere navn, bytt Alle / Serier / Filmer, fjern året, eller lim inn IMDb-ID-en.</string>
     <string name="iptv_fix_match_back_to_automatic">Tilbake til automatisk</string>
     <string name="iptv_fix_match_current">Gjeldende</string>
-    <string name="iptv_fix_match_show">Serie</string>
+    <string name="iptv_fix_match_show">Vis</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Legg til rute</string>
     <string name="iptv_sports_remove_pane">Fjern rute</string>

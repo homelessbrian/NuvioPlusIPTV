@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Nič sa nenašlo. Skúste kratší názov, zmeňte Všetko / Relácie / Filmy, vymažte rok alebo vložte IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Späť na Automaticky</string>
     <string name="iptv_fix_match_current">Aktuálne</string>
-    <string name="iptv_fix_match_show">Seriál</string>
+    <string name="iptv_fix_match_show">Zobraziť</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Pridať okno</string>
     <string name="iptv_sports_remove_pane">Odstrániť okno</string>

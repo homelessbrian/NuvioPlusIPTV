@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Nincs találat. Próbálj rövidebb nevet, változtasd meg az Összes / Sorozatok / Filmek szűrőt, töröld az évet, vagy illeszd be az IMDb ID-t.</string>
     <string name="iptv_fix_match_back_to_automatic">Vissza az Automatikushoz</string>
     <string name="iptv_fix_match_current">Aktuális</string>
-    <string name="iptv_fix_match_show">Sorozat</string>
+    <string name="iptv_fix_match_show">Megjelenítés</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Ablak hozzáadása</string>
     <string name="iptv_sports_remove_pane">Ablak eltávolítása</string>

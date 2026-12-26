@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Inget hittades. Prova ett kortare namn, byt Alla / Serier / Filmer, rensa året eller klistra in IMDb-ID:t.</string>
     <string name="iptv_fix_match_back_to_automatic">Tillbaka till Automatiskt</string>
     <string name="iptv_fix_match_current">Aktuell</string>
-    <string name="iptv_fix_match_show">Serie</string>
+    <string name="iptv_fix_match_show">Visa</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Lägg till ruta</string>
     <string name="iptv_sports_remove_pane">Ta bort ruta</string>

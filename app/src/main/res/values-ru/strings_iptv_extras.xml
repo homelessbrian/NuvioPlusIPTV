@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Ничего не найдено. Попробуйте более короткое название, измените Все / Шоу / Фильмы, очистите год или вставьте ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Назад к «Авто»</string>
     <string name="iptv_fix_match_current">Текущий</string>
-    <string name="iptv_fix_match_show">Сериал</string>
+    <string name="iptv_fix_match_show">Показывать</string>
     <string name="iptv_fix_match_movie">Фильм</string>
     <string name="iptv_sports_add_pane">Добавить панель</string>
     <string name="iptv_sports_remove_pane">Убрать панель</string>

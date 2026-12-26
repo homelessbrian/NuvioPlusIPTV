@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">কিছু পাওয়া যায়নি। ছোট নাম চেষ্টা করুন, All / Shows / Movies বদলান, বছর মুছুন, অথবা IMDb ID পেস্ট করুন।</string>
     <string name="iptv_fix_match_back_to_automatic">অটোমেটিকে ফিরুন</string>
     <string name="iptv_fix_match_current">বর্তমান</string>
-    <string name="iptv_fix_match_show">সিরিজ</string>
+    <string name="iptv_fix_match_show">দেখান</string>
     <string name="iptv_fix_match_movie">মুভি</string>
     <string name="iptv_sports_add_pane">প্যানেল যোগ করুন</string>
     <string name="iptv_sports_remove_pane">প্যানেল সরান</string>

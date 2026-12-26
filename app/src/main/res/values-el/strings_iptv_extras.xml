@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Δεν βρέθηκε τίποτα. Δοκιμάστε μικρότερο όνομα, αλλάξτε Όλα / Εκπομπές / Ταινίες, καθαρίστε το έτος ή επικολλήστε το IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Επιστροφή στο Αυτόματο</string>
     <string name="iptv_fix_match_current">Τρέχον</string>
-    <string name="iptv_fix_match_show">Σειρά</string>
+    <string name="iptv_fix_match_show">Εμφάνιση</string>
     <string name="iptv_fix_match_movie">Ταινία</string>
     <string name="iptv_sports_add_pane">Προσθήκη παραθύρου</string>
     <string name="iptv_sports_remove_pane">Αφαίρεση παραθύρου</string>

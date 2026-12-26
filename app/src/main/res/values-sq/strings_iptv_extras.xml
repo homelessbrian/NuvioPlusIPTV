@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Asgjë nuk u gjet. Provoni një emër më të shkurtër, ndryshoni Të gjitha / Emisionet / Filmat, hiqni vitin, ose ngjitni ID-në e IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Kthehu te Automatike</string>
     <string name="iptv_fix_match_current">Aktual</string>
-    <string name="iptv_fix_match_show">Serial</string>
+    <string name="iptv_fix_match_show">Shfaq</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Shto panel</string>
     <string name="iptv_sports_remove_pane">Hiq panelin</string>

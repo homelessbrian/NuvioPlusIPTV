@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Tidak ditemukan. Coba nama yang lebih pendek, ubah Semua / Acara / Film, kosongkan tahun, atau tempel ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Kembali ke Otomatis</string>
     <string name="iptv_fix_match_current">Saat Ini</string>
-    <string name="iptv_fix_match_show">Serial</string>
+    <string name="iptv_fix_match_show">Tampilkan</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Tambah panel</string>
     <string name="iptv_sports_remove_pane">Hapus panel</string>

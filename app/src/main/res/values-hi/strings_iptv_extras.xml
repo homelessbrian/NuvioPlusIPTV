@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">कुछ नहीं मिला। छोटा नाम आज़माएँ, सभी / शो / फ़िल्में बदलें, साल हटाएँ, या IMDb ID पेस्ट करें।</string>
     <string name="iptv_fix_match_back_to_automatic">ऑटोमैटिक पर वापस जाएँ</string>
     <string name="iptv_fix_match_current">वर्तमान</string>
-    <string name="iptv_fix_match_show">सीरीज़</string>
+    <string name="iptv_fix_match_show">दिखाएँ</string>
     <string name="iptv_fix_match_movie">फ़िल्म</string>
     <string name="iptv_sports_add_pane">पैन जोड़ें</string>
     <string name="iptv_sports_remove_pane">पैन हटाएँ</string>

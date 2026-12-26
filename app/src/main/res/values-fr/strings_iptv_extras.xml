@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Rien trouvé. Essayez un nom plus court, changez Tous / Séries / Films, effacez l’année, ou collez l’ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Retour à Automatique</string>
     <string name="iptv_fix_match_current">Actuelle</string>
-    <string name="iptv_fix_match_show">Série</string>
+    <string name="iptv_fix_match_show">Afficher</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Ajouter un volet</string>
     <string name="iptv_sports_remove_pane">Retirer un volet</string>
