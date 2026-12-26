@@ -878,7 +878,27 @@ object SportsCatalog {
             (WRESTLING_SHOWS + PREMIUM_EVENTS).any { hasWord(normTitle, norm(it).trim()) }
 
     /** Words that make a show a replay or a highlights show rather than the game itself. */
-    val NOT_LIVE_WORDS = listOf(
+    val NOT_LIVE_WORDS: List<String> by lazy { ENGLISH_NOT_LIVE_WORDS + clean(FOREIGN_NOT_LIVE_WORDS) }
+
+    /** "Live" in other alphabets. */
+    val FOREIGN_LIVE_WORDS: List<String> by lazy {
+        clean(listOf("שידור חי", "שידור ישיר", "בשידור חי", "مباشر", "بث مباشر", "پخش زنده", "прямая трансляция",
+            "прямой эфир", "пряма трансляція", "наживо", "на живо", "директно", "уживо", "директан пренос", "ζωντανα",
+            "απευθειασ", "直播", "生中継", "생중계", "ถ่ายทอดสด", "პირდაპირი", "ուղիղ", "लाइव", "सीधा प्रसारण"))
+    }
+
+    private fun clean(words: List<String>) = words.map { norm(it).trim() }.filter { it.isNotEmpty() }.distinct()
+
+    private val FOREIGN_NOT_LIVE_WORDS = listOf(
+        "תקציר", "תקצירים", "שידור חוזר", "היילייטס",
+        "ملخص", "ملخصات", "إعادة", "خلاصه", "تکرار", "بازپخش",
+        "повтор", "обзор", "лучшие моменты", "хайлайты", "огляд", "повторение", "реприза", "преглед",
+        "επαναληψη", "στιγμιοτυπα",
+        "重播", "集锦", "集錦", "回放", "精华", "再放送", "ハイライト", "録画", "재방송", "하이라이트",
+        "ไฮไลท์", "ย้อนหลัง", "გამეორება", "მიმოხილვა", "կրկնություն", "हाइलाइट्स", "पुनः प्रसारण",
+    )
+
+    private val ENGLISH_NOT_LIVE_WORDS = listOf(
         "highlights", "replay", "classic", "classics", "rewind", "recap", "review", "reaction",
         "condensed", "mini match", "extended", "best of", "in 60", "in 90", "encore", "re air", "reair",
         "magazine", "preview show", "goals", "match of the day", "motd", "uncut", "repeat",

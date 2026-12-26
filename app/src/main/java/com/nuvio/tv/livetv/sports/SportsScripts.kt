@@ -33,6 +33,9 @@ internal object SportsScripts {
         }
     }
 
+    /** Whether a word is long enough to look for in the guide: two letters will do in another alphabet ("다트"). */
+    fun worthLooking(word: String): Boolean = word.length >= 3 || word.length == 2 && isForeign(word[0])
+
     fun isAlone(c: Char): Boolean = isLongMark(c) || (c.code >= 0x0E00 && !c.isSurrogate() && UnicodeScript.of(c.code) in NO_SPACES)
 
     /** What a foreign character is cleaned up to: a letter or digit, a space between words, or 0 to leave it out. */
