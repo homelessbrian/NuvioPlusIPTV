@@ -1276,13 +1276,15 @@ private fun LazyListScope.overviewTab(
             ReadBlock {
                 SectionHead(stringResource(R.string.msp_whats_happened))
                 Spacer(Modifier.height(6.dp))
-                moments.asReversed().forEach { m -> MomentLine(m, if (m.home == null) null else (if (m.home) ev.home?.team else ev.away?.team)) }
+                val times = playTimeColumn(moments.map { it.clock })
+                moments.asReversed().forEach { m -> MomentLine(m, times, if (m.home == null) null else (if (m.home) ev.home?.team else ev.away?.team)) }
             }
         }
         !hideScores && x != null && x.incidents.isNotEmpty() -> item(key = "ov:incidents") {
             ReadBlock {
                 SectionHead(stringResource(R.string.msp_whats_happened))
                 Spacer(Modifier.height(6.dp))
+                val times = playTimeColumn(x.incidents.map { it.clock })
                 x.incidents.asReversed().forEach { i ->
                     val team = sides.firstOrNull { it.team.id == i.teamId }?.team
                     val badge = when (i.kind) {
@@ -1292,7 +1294,7 @@ private fun LazyListScope.overviewTab(
                         MatchIncidentKind.TACTICAL_CHANGE -> stringResource(R.string.iptv_sports_badge_tac)
                         else -> null
                     }
-                    EventLine(i.clock, badge, i.kind == MatchIncidentKind.SCORE, cardColor(i.kind), listOfNotNull(i.text, team?.name ?: i.teamAbbr).joinToString(" · "),
+                    EventLine(i.clock, times, badge, i.kind == MatchIncidentKind.SCORE, cardColor(i.kind), listOfNotNull(i.text, team?.name ?: i.teamAbbr).joinToString(" · "),
                         if (i.awayScore != null && i.homeScore != null) sport.scoreText(i.awayScore, i.homeScore) else null)
                 }
             }
@@ -1301,6 +1303,7 @@ private fun LazyListScope.overviewTab(
             ReadBlock {
                 SectionHead(stringResource(R.string.msp_whats_happened))
                 Spacer(Modifier.height(6.dp))
+                val times = playTimeColumn(plays.map { it.clock })
                 plays.asReversed().forEach { p ->
                     val text = when (p.textCode) {
                         "goal" -> stringResource(R.string.iptv_sports_moment_goal)
@@ -1308,7 +1311,7 @@ private fun LazyListScope.overviewTab(
                         else -> p.text
                     } + (p.assist?.let { " " + stringResource(R.string.iptv_sports_moment_assist, it) } ?: "") +
                         (if (p.unassisted) " " + stringResource(R.string.iptv_sports_moment_unassisted) else "")
-                    EventLine(p.clock, p.teamAbbr, false, null, text, if (p.awayScore != null && p.homeScore != null) sport.scoreText(p.awayScore, p.homeScore) else null)
+                    EventLine(p.clock, times, p.teamAbbr, false, null, text, if (p.awayScore != null && p.homeScore != null) sport.scoreText(p.awayScore, p.homeScore) else null)
                 }
             }
         }
@@ -1387,7 +1390,7 @@ private fun LazyListScope.overviewTab(
 }
 
 @Composable
-private fun MomentLine(m: GameMoment, team: TeamInfo?) {
+private fun MomentLine(m: GameMoment, times: Dp, team: TeamInfo?) {
     if (m.kind == MomentKind.BREAK) {
         val text = when (m.breakCode) {
             "halftime" -> stringResource(R.string.iptv_sports_break_halftime)
@@ -1419,7 +1422,7 @@ private fun MomentLine(m: GameMoment, team: TeamInfo?) {
         m.offPlayer?.let { stringResource(R.string.iptv_sports_moment_off, it) },
         m.detail,
     )
-    EventLine(m.clock, badge, m.kind == MomentKind.GOAL, card, (listOf(title) + detail + listOfNotNull(team?.name)).joinToString(" · "), null)
+    EventLine(m.clock, times, badge, m.kind == MomentKind.GOAL, card, (listOf(title) + detail + listOfNotNull(team?.name)).joinToString(" · "), null)
 }
 
 private fun cardColor(k: MatchIncidentKind): Color? = when (k) {
@@ -1429,11 +1432,29 @@ private fun cardColor(k: MatchIncidentKind): Color? = when (k) {
     else -> null
 }
 
+private const val PLAY_TIME_SIZE = 15
+
+/** The width of the time column in a list of what happened: every time whole ("2nd · 10:02"), and the texts after it in line. */
+@Composable
+private fun playTimeColumn(times: List<String>): Dp {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 0)
+    val style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = PLAY_TIME_SIZE.sp)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+    return remember(times, style, density, direction) {
+        val widest = times.distinct().maxOfOrNull { measurer.measure(it, style, maxLines = 1, layoutDirection = direction, density = density).size.width } ?: 0
+        playTimeColumnWidth(with(density) { widest.toDp() })
+    }
+}
+
+/** 62 dp is enough for "67'"; longer times get their own width and a gap. Past 150 dp a time ends in "…" rather than squeeze the text. */
+internal fun playTimeColumnWidth(widest: Dp): Dp = (widest + 14.dp).coerceIn(62.dp, 150.dp)
+
 /** "63'  GOAL  Saka · Arsenal": the minute, a badge (or a card), what happened, and the score then. */
 @Composable
-private fun EventLine(clock: String, badge: String?, goal: Boolean, card: Color?, text: String, score: String?) {
+private fun EventLine(clock: String, times: Dp, badge: String?, goal: Boolean, card: Color?, text: String, score: String?) {
     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        MuiText(clock, size = 15, color = Color(0xFFC9CCD6), modifier = Modifier.width(62.dp))
+        MuiText(clock, size = PLAY_TIME_SIZE, color = Color(0xFFC9CCD6), modifier = Modifier.width(times))
         Box(Modifier.width(64.dp), contentAlignment = Alignment.CenterStart) {
             when {
                 card != null -> Box(Modifier.padding(start = 4.dp).size(width = 13.dp, height = 18.dp).clip(RoundedCornerShape(2.dp)).background(card))
