@@ -321,21 +321,24 @@ internal fun liveChannelText(context: android.content.Context, ev: SportsEvent, 
 private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<ChannelMatch>, now: Long, use24h: Boolean, noTable: Boolean, modifier: Modifier) {
     if (mine.isEmpty()) return
     val shown = mine.distinctBy { it.channel.key }.take(5)
-    val onNow by produceState<Map<String, EpgProgram?>?>(null, ev.id, now / 300_000L) {
-        value = runCatching { vm.repo.nowAndNext(shown.map { it.channel.key }.toSet()).mapValues { it.value.first } }.getOrDefault(emptyMap())
+    // Read again when the channels shown change; until then a new one hasn't been looked up.
+    val keys = shown.map { it.channel.key }.toSet()
+    val guide by produceState<Pair<Set<String>, Map<String, EpgProgram?>>?>(null, ev.id, keys, now / 300_000L) {
+        value = keys to runCatching { vm.repo.nowAndNext(keys).mapValues { it.value.first } }.getOrDefault(emptyMap())
     }
     val ctx = LocalContext.current
     Column(modifier.clip(RoundedCornerShape(16.dp)).background(Mui.Card).padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelHeading(stringResource(R.string.msp_on_your_channels))
         shown.forEach { m ->
-            val p = onNow?.get(m.channel.key)
+            val p = guide?.second?.get(m.channel.key)
+            val read = guide?.first?.contains(m.channel.key) == true
             val showsIt = m.program != null || p == null || p.startMs >= ev.startMs - 30 * 60_000L
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     MuiText(m.channel.name, size = 15, weight = FontWeight.SemiBold)
                     MuiText(
                         when {
-                            ev.state == GameState.LIVE -> liveChannelText(ctx, ev, m, p, onNow != null, now, use24h)
+                            ev.state == GameState.LIVE -> liveChannelText(ctx, ev, m, p, read, now, use24h)
                             showsIt -> stringResource(R.string.msp_shows_it_at, formatClock(ev.startMs, use24h))
                             else -> stringResource(R.string.msp_something_else_now, p?.title ?: "")
                         },
