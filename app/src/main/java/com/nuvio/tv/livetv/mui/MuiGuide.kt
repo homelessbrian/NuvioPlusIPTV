@@ -1183,6 +1183,38 @@ internal fun MuiGuide(
                                         }
                                     }
                                 }
+                                // A guide update can replace the show the highlight is on. Its cell is gone, so
+                                // the highlight goes to the show that takes its place (and the info panel with
+                                // it), here in the same composition, before a toolbar button can take it.
+                                val replaced by remember(ch.key, list, start, windowEnd) {
+                                    androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+                                        selected?.let { (row, show) ->
+                                            row.key == ch.key && show != null &&
+                                                guideSelectionAfterUpdate(list, show, nav.anchor, start, windowEnd) != show
+                                        } == true
+                                    }
+                                }
+                                if (replaced) {
+                                    val from = selected
+                                    val old = from?.second
+                                    if (from != null && old != null) {
+                                        val next = guideSelectionAfterUpdate(list, old, nav.anchor, start, windowEnd)
+                                        // A menu opened on the old cell holds its focus target, to hand the highlight
+                                        // back when it closes: the new cell takes that target over.
+                                        if (next?.startMs != old.startMs) reqs.move(cellKey(ch, old), cellKey(ch, next))
+                                        // The same start time is the same cell: the highlight is still on it.
+                                        val move = next?.startMs != old.startMs && !onName && !groupsOpen && rowsFocused
+                                        val requester = if (move) reqFor(cellKey(ch, next)) else null
+                                        androidx.compose.runtime.SideEffect {
+                                            if (selected !== from) return@SideEffect
+                                            selected = from.first to next
+                                            if (requester != null) {
+                                                nav.vertical = true
+                                                if (!runCatching { requester.requestFocus() }.getOrDefault(false)) nav.vertical = false
+                                            }
+                                        }
+                                    }
+                                }
                                 if (inWindow.isEmpty()) {
                                     // Nothing listed: the channel's name, so you can see what the row is (as in the classic guide);
                                     // dimmed like a past show, except 24/7 channels, whose names say what's on.
@@ -1910,6 +1942,22 @@ internal fun GuideCell(
 }
 
 /**
+ * The show the highlight should be on after its row's listings were read again: [selected] itself while it is
+ * still listed (or belongs to hours not shown, between [start] and [end]), the new record of a show starting when
+ * it did, else the one taking its place: on at [at] (the time you were on, kept within the old show), or the
+ * nearest to it. Null when the row has nothing left in these hours.
+ */
+internal fun guideSelectionAfterUpdate(row: List<EpgProgram>, selected: EpgProgram, at: Long, start: Long, end: Long): EpgProgram? {
+    if (selected.stopMs <= start || selected.startMs >= end) return selected
+    val time = at.coerceIn(selected.startMs, maxOf(selected.startMs, selected.stopMs - 1))
+    // A show split in two starts when it did, but its first part may be over by the time you were on.
+    row.firstOrNull { it.startMs == selected.startMs && it.stopMs > time }?.let { return it }
+    val shown = row.filter { it.stopMs > start && it.startMs < end }
+    return shown.firstOrNull { time >= it.startMs && time < it.stopMs }
+        ?: shown.minByOrNull { if (time < it.startMs) it.startMs - time else time - it.stopMs }
+}
+
+/**
  * Short guide listings have no description in memory: a moment after a show is highlighted (no lookup for every
  * show passed while moving quickly), its description and cast are read from the stored guide; for a 24/7 channel
  * with no real listing, what the channel plays (its show's description from TMDB or your add-ons), as the classic
@@ -1918,6 +1966,10 @@ internal fun GuideCell(
 /** [show] as the guide lists it now. An update can replace it with another that starts at the same time. */
 internal fun currentListing(show: EpgProgram?, shows: List<EpgProgram>): EpgProgram? =
     if (show == null) null else shows.firstOrNull { it.startMs == show.startMs } ?: show
+
+/** The show a menu opened on [show] is about, now that its row reads [row]. */
+internal fun guideMenuShow(row: List<EpgProgram>, show: EpgProgram, now: Long): EpgProgram =
+    if (show in row) show else guideSelectionAfterUpdate(row, show, now, show.startMs, show.stopMs) ?: show
 
 internal data class MuiShowInfo(val program: EpgProgram?, val description: String?, val about: String?)
 

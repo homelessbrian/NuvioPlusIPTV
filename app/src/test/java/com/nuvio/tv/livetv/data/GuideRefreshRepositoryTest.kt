@@ -169,6 +169,24 @@ class GuideRefreshRepositoryTest {
     @Suppress("UNCHECKED_CAST") private fun <T> field(name: String): T =
         LiveTvRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as T
 
+    /** While an update runs, a browse can bring new listings to a row that still shows the old ones. */
+    @Test fun newListingsReplaceTheOnesOnScreenThatTheyOverlap() = runBlocking {
+        val hour = 3_600_000L
+        bodies["/guide.xml"] = {
+            "<tv>" + named(0..39) + show(0, fixtureNow - 2 * hour, fixtureNow - hour, "Aired") +
+                show(0, fixtureNow - 60_000, fixtureNow + 3 * hour, "Old listing") + "</tv>"
+        }
+        update(GuideRefreshRequest(forceEpg = true))
+        val key = repository.channels.value.first { it.tvgId == "c0" }.key
+        repository.ensureBrowseRange(fixtureNow - 3 * hour, fixtureNow + hour, listOf(key), rolling = false)!!.join()
+        assertEquals(listOf("Aired", "Old listing"), repository.programs.value.getValue(key).map { it.title })
+        // The new guide moves the show on now by half an hour.
+        database.writableDatabase.execSQL(
+            "UPDATE listings SET title = 'New listing', start = start - 1800000, stop = stop - 1800000 WHERE title = 'Old listing'")
+        repository.ensureBrowseRange(fixtureNow - 3 * hour, fixtureNow + 5 * hour, listOf(key), rolling = false)!!.join()
+        assertEquals(listOf("Aired", "New listing"), repository.programs.value.getValue(key).map { it.title })
+    }
+
     @Test fun pastShowsMoveWithAChangedGuideTimeShift() = runBlocking {
         val hour = 3_600_000L
         val old = show(0, fixtureNow - 5 * hour, fixtureNow - 4 * hour, "Aired")
