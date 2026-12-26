@@ -36,6 +36,23 @@ internal class SportsMatcher(
 ) {
     private var nativeTextEnabled = true
 
+    /** Other-alphabet team names, chosen by what the guide and channel list are written in. */
+    private var foreign = SportsForeignNames.NONE
+    private var foreignRevision = 0L
+    private var guideSample: List<String> = emptyList()
+    private var foreignChannels: List<String> = emptyList()
+
+    /** [channels] null: the ones of the last search. */
+    private fun chooseLanguages(channels: List<LiveChannel>?) {
+        val revision = db.revision()
+        if (revision != foreignRevision || revision == 0L) {
+            guideSample = db.sampleTitles(TITLE_SAMPLE)
+            foreignRevision = revision
+        }
+        if (channels != null) foreignChannels = channels.mapNotNull { ch -> ch.name.takeIf { n -> n.any(SportsScripts::isForeign) } }
+        foreign = SportsForeignNames.of(guideSample.asSequence() + foreignChannels.asSequence())
+    }
+
     /** A reference run uses the identical pipeline with the managed text path. */
     internal constructor(db: EpgDatabase, dir: File?, sportsTable: Boolean, checkpoint: () -> Unit,
         nativeTextEnabled: Boolean) : this(db = db, dir = dir, sportsTable = sportsTable, checkpoint = checkpoint) {
@@ -285,6 +302,7 @@ internal class SportsMatcher(
                 SportsCatalog.fightSides(ev.title) != null
         }
         val multiEvents = contextEvents.filter { it.id in noStart && it.source != EventSource.GUIDE }
+        chooseLanguages(input.channels)
         val terms = (teamEvents + guideFights + multiEvents).distinctBy { it.id }.associate { ev -> ev.id to termsFor(ev) }
         val fightCards = teamEvents.filter { it.id in input.requestedGames && SportsCatalog.league(it.leagueId)?.sport == Sport.FIGHTING }
             .associate { it.id to UFC_NUMBER.find(norm(it.title))?.groupValues?.get(1) }
@@ -1423,6 +1441,7 @@ internal class SportsMatcher(
     /** Every word a search might look for: each game's ([termsFor]), the listed sports' guide words, names you follow. */
     private fun tableWords(events: List<SportsEvent>, leagues: List<League>, followedWords: List<String>): Set<String> {
         val out = HashSet<String>()
+        chooseLanguages(null)
         for (ev in events) {
             val fight = ev.source == EventSource.GUIDE && SportsCatalog.league(ev.leagueId)?.sport == Sport.FIGHTING &&
                 SportsCatalog.fightSides(ev.title) != null
@@ -1799,12 +1818,18 @@ internal class SportsMatcher(
 
     private fun termsFor(ev: SportsEvent): Terms {
         val league = SportsCatalog.league(ev.leagueId)
-        val leagueWords = league?.guideWords.orEmpty().map { norm(it).trim() }.filter { it.length >= 2 }
+        val leagueWords = league?.guideWords.orEmpty().map { norm(it).trim() }.filter { it.length >= 2 } +
+            league?.let { foreign.league(it.id) }.orEmpty()
         val away = ev.away
         val home = ev.home
         if (league != null && away != null && home != null) {
-            val (a, aw) = SportsCatalog.teamNames(away.team, league)
-            val (b, bw) = SportsCatalog.teamNames(home.team, league)
+            fun both(t: TeamInfo): Pair<List<String>, List<String>> {
+                val (strong, weak) = SportsCatalog.teamNames(t, league)
+                val (more, moreWeak) = foreign.team(t, league)
+                return (strong + more).distinct() to (weak + moreWeak).distinct()
+            }
+            val (a, aw) = both(away.team)
+            val (b, bw) = both(home.team)
             fun ab(t: TeamInfo) = norm(t.abbr).trim().takeIf { it.length in 2..4 }
             val college = league.takeIf { it.schoolNames }
             return Terms(a, aw, b, bw, ab(away.team), ab(home.team), leagueWords, emptyList(), (a + b).distinct(), college = college,
@@ -1839,6 +1864,8 @@ internal class SportsMatcher(
 
     companion object {
         private const val MINUTE = 60_000L
+        /** How many guide titles are looked at to see which alphabets the guide is written in. */
+        private const val TITLE_SAMPLE = 2000
         private const val HOUR = 60 * MINUTE
         private val UFC_NUMBER = Regex("""\bufc\s+(\d{1,4})\b""")
         private val FIGHT_STUDIO_WORDS = listOf("weigh in", "weigh ins", "weighin", "countdown", "press conference")
@@ -1942,13 +1969,14 @@ internal class SportsMatcher(
 
         private fun isLive(nt: String, nd: String): Boolean =
             nt.startsWith(" live ") || hasWord(nt, "live") || nd.startsWith(" live ") ||
+                SportsCatalog.FOREIGN_LIVE_WORDS.any { hasWord(nt, it) || hasWord(nd, it) } ||
                 hasWord(nd, "live coverage") || hasWord(nd, "live action") || hasWord(nd, "coverage of")
 
         private val VERSUS = listOf("at", "vs", "v", "versus")
         /** A team's ranking in front of its name ("No. 7", "#7"), already through norm. */
         private val RANKING = Regex("""(?<= )(?:no )?\d{1,2} """)
         /** "x at y", "x vs y", "x v y" in a show title (text already through norm). */
-        private val MATCHUP = Regex("""\s(?:at|vs|v|versus)\s""")
+        private val MATCHUP = Regex("""\s(?:at|vs|v|versus|נגד|מול|ضد|против|проти|срещу|εναντιον|κοντρα|مقابل|对|對|対)\s""")
 
         private val LIVE_PREFIX = Regex("""^\s*(?:live\s*[:\-–|]?\s*)""", RegexOption.IGNORE_CASE)
         // Guides mark first showings: "New: AEW Collision", "AEW Collision (New)", "… - NEW". Only

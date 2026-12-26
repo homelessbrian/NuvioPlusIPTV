@@ -193,6 +193,23 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
 
     private fun newRevision(): Long = kotlin.random.Random.nextLong().let { if (it == 0L) 1L else it }
 
+    /** Up to [count] titles spread evenly through the guide, one lookup each: enough to see what it's written in. */
+    fun sampleTitles(count: Int): List<String> {
+        val db = readableDatabase
+        val (first, last) = db.rawQuery(
+            "SELECT (SELECT min(rowid) FROM listings), (SELECT max(rowid) FROM listings)", null
+        ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) to c.getLong(1) else return emptyList() }
+        val step = maxOf((last - first + 1) / count, 1L)
+        val out = ArrayList<String>(count)
+        var at = first
+        while (at <= last && out.size < count) {
+            db.rawQuery("SELECT title FROM listings WHERE rowid >= ? ORDER BY rowid LIMIT 1", arrayOf(at.toString()))
+                .use { c -> if (c.moveToFirst()) out += c.getString(0) }
+            at += step
+        }
+        return out
+    }
+
     fun fingerprint(): String? =
         readableDatabase.rawQuery("SELECT v FROM meta WHERE k = 'fingerprint'", null).use { c ->
             if (c.moveToFirst()) c.getString(0) else null

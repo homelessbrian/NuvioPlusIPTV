@@ -1,0 +1,155 @@
+package com.nuvio.tv.livetv.sports
+
+import com.nuvio.tv.livetv.data.EpgDatabase
+import com.nuvio.tv.livetv.model.LiveChannel
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.SQLiteMode
+
+/** Games found in guides written in other alphabets. All listings here are made up. */
+@RunWith(RobolectricTestRunner::class)
+@Config(manifest = Config.NONE, sdk = [34])
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class SportsForeignNamesTest {
+    private val now = 1_800_000_000_000L
+    private val hour = 3_600_000L
+    private lateinit var database: EpgDatabase
+
+    @Before fun open() {
+        val context = RuntimeEnvironment.getApplication()
+        context.deleteDatabase("livetv_guide2.db")
+        database = EpgDatabase(context)
+    }
+
+    @After fun close() = database.close()
+
+    /** One guide channel per title, as "Station n". */
+    private fun guide(titles: List<String>): List<LiveChannel> {
+        val db = database.writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("DELETE FROM chan")
+            db.execSQL("DELETE FROM listings")
+            titles.forEachIndexed { i, title ->
+                db.execSQL("INSERT INTO chan (ch, gid, sh) VALUES (?, ?, 0)", arrayOf<Any>("guide-$i", i + 1))
+                db.execSQL("INSERT INTO listings (gid, start, stop, title) VALUES (?, ?, ?, ?)",
+                    arrayOf<Any>(i + 1, now, now + 3 * hour, title))
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return List(titles.size) { i ->
+            LiveChannel("guide-$i", "fixture", "Fixture", "Station $i", null, null, null, "sports", "Sports", 1,
+                "https://example.invalid/$i")
+        }
+    }
+
+    private fun team(league: String, name: String, home: Boolean) =
+        Side(TeamInfo(league, name, name, name, name.take(3).uppercase(), null, null, null, null), "0", null, false, home)
+
+    private fun game(away: String, home: String, league: String = "soccer/eng.1") = SportsEvent(
+        id = "$away-$home", leagueId = league, startMs = now, hasTime = true, state = GameState.LIVE,
+        title = "$away at $home", subtitle = null, status = "1'",
+        away = team(league, away, false), home = team(league, home, true),
+    )
+
+    /** Which of [titles] the game is found on. */
+    private fun found(game: SportsEvent, titles: List<String>): Set<String> {
+        val channels = guide(titles)
+        val input = SportsMatcher.Input(listOf(game), channels, emptyMap(), 0, SportsSettings(), now)
+        return SportsMatcher(database).match(input).matches[game.id].orEmpty()
+            .map { titles[it.channel.key.removePrefix("guide-").toInt()] }.toSet()
+    }
+
+    private fun check(game: SportsEvent, right: List<String>, wrong: List<String>) =
+        assertEquals(right.toSet(), found(game, right + wrong))
+
+    @Test fun `Hebrew listings`() = check(
+        game("Arsenal", "Chelsea"),
+        right = listOf("כדורגל: ארסנל נגד צ'לסי", "פרמייר ליג: צ'לסי - ארסנל, שידור חי", "Arsenal v Chelsea"),
+        wrong = listOf("ליברפול נגד מנצ'סטר סיטי", "תקציר: ארסנל נגד צ'לסי", "חדשות הערב", "ארסנל נגד ליברפול"),
+    )
+
+    @Test fun `Arabic listings`() = check(
+        game("Arsenal", "Chelsea"),
+        right = listOf("مباراة أرسنال وتشيلسي", "الدوري الإنجليزي: تشيلسي ضد ارسنال"),
+        wrong = listOf("ليفربول ضد مانشستر سيتي", "ملخص مباراة أرسنال وتشيلسي", "نشرة الأخبار"),
+    )
+
+    @Test fun `Russian listings`() = check(
+        game("Arsenal", "Chelsea"),
+        right = listOf("Футбол. Арсенал — Челси", "Футбол. Англия. Челси - Арсенал. Прямая трансляция"),
+        wrong = listOf("Футбол. Ливерпуль — Манчестер Сити", "Арсенал — Челси. Обзор матча", "Новости"),
+    )
+
+    @Test fun `Greek listings`() = check(
+        game("Arsenal", "Chelsea"),
+        right = listOf("Άρσεναλ - Τσέλσι", "Ποδόσφαιρο: Τσέλσι - Άρσεναλ"),
+        wrong = listOf("Λίβερπουλ - Μάντσεστερ Σίτι", "Άρσεναλ - Τσέλσι (Στιγμιότυπα)", "Ειδήσεις"),
+    )
+
+    @Test fun `national teams by their country's name`() = check(
+        game("France", "England", league = "soccer/fifa.world"),
+        right = listOf("כדורגל: אנגליה נגד צרפת", "France v England"),
+        wrong = listOf("כדורגל: ספרד נגד גרמניה", "מזג האוויר", "חדשות"),
+    )
+
+    @Test fun `only the languages the guide is written in are loaded`() {
+        assertTrue(SportsForeignNames.of(sequenceOf("Arsenal v Chelsea", "News ᴴᴰ", "Ω"), "en").languages.isEmpty())
+        assertEquals(listOf("he"), SportsForeignNames.of(sequenceOf("חדשות", "ספורט", "כדורגל"), "en").languages)
+        assertEquals(listOf("he"), SportsForeignNames.of(emptySequence(), "iw").languages)
+        assertEquals(listOf("ru", "uk", "bg", "sr"),
+            SportsForeignNames.of(sequenceOf("Новости", "Футбол", "Кино"), "de").languages)
+    }
+
+    @Test fun `the title sample reaches the whole guide`() {
+        guide(List(9_000) { if (it >= 8_900) "חדשות $it" else "News $it" })
+        val sample = database.sampleTitles(2_000)
+        assertTrue(sample.size <= 2_000)
+        assertTrue(sample.count { it.startsWith("חדשות") } >= 3)
+    }
+
+    @Test fun `every names file loads`() {
+        val every = listOf("he", "ar", "fa", "ru", "uk", "bg", "sr", "el", "zh", "ja", "ko", "th", "ka", "hy", "hi")
+        val arsenal = TeamInfo("soccer/eng.1", "1", "Arsenal", "Arsenal", "ARS", null, null, null, null)
+        val league = SportsCatalog.league("soccer/eng.1")!!
+        for (language in every) {
+            val names = SportsForeignNames.of(emptySequence(), language)
+            val (strong, weak) = names.team(arsenal, league)
+            assertTrue(language, (strong + weak).isNotEmpty())
+            assertTrue(language, names.league("soccer/eng.1").isNotEmpty())
+            (strong + weak + names.league("soccer/eng.1")).forEach {
+                assertEquals("$language $it", it, SportsCatalog.norm(it).trim())
+            }
+        }
+    }
+
+    /** Printed, not asserted: what the names add on a big guide written in Hebrew. */
+    @Test fun `time on a big guide`() {
+        val events = listOf(game("Arsenal", "Chelsea"), game("Liverpool", "Everton"), game("Barcelona", "Real Madrid", "soccer/esp.1"))
+        for ((label, news) in listOf("English" to "Evening news and weather", "Hebrew" to "מהדורת החדשות של הערב")) {
+            val channels = guide(List(30_000) { if (it % 100 == 0) "Arsenal v Chelsea" else "$news $it" })
+            val input = SportsMatcher.Input(events, channels, emptyMap(), 0, SportsSettings(), now)
+            val times = List(3) {
+                val start = System.nanoTime()
+                SportsMatcher(database).match(input)
+                (System.nanoTime() - start) / 1_000_000
+            }
+            println("SPORTS-NAMES time, $label guide of 30000 shows: $times ms")
+        }
+        val runtime = Runtime.getRuntime()
+        fun used() = run { repeat(3) { System.gc() }; runtime.totalMemory() - runtime.freeMemory() }
+        val before = used()
+        val names = SportsForeignNames.of(emptySequence(), "ja")
+        names.team(TeamInfo("soccer/eng.1", "1", "Arsenal", "Arsenal", "ARS", null, null, null, null), SportsCatalog.league("soccer/eng.1")!!)
+        println("SPORTS-NAMES memory, largest language: ${(used() - before) / 1024} KB")
+    }
+}
