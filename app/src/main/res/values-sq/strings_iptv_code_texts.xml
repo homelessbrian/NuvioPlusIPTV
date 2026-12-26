@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 sekonda prapa</string>
+    <string name="iptv_code_forward_30_seconds">30 sekonda përpara</string>
+    <string name="iptv_code_picture_quality">Cilësia e figurës</string>
+    <string name="iptv_code_reload_video">Ringarko videon</string>
+    <string name="iptv_code_replay_video">Luaje sërish</string>
+    <string name="iptv_code_channel_hidden">U fsheh. Riktheje nga Menaxho dukshmërinë.</string>
+    <string name="iptv_code_series_premiere">Premiera e serialit</string>
+    <string name="iptv_code_season_premiere">Premiera e sezonit</string>
+    <string name="iptv_code_season_finale">Finalja e sezonit</string>
+    <string name="iptv_code_series_finale">Finalja e serialit</string>
+    <string name="iptv_code_in_theaters">Në kinema</string>
+    <string name="iptv_code_at_home">Për shtëpi</string>
+    <string name="iptv_code_on_disc">Në disk</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d kopje</item>
+        <item quantity="other">%1$d kopje</item>
+    </plurals>
+</resources>

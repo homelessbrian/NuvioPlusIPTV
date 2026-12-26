@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 sekunder tilbage</string>
+    <string name="iptv_code_forward_30_seconds">30 sekunder frem</string>
+    <string name="iptv_code_picture_quality">Billedkvalitet</string>
+    <string name="iptv_code_reload_video">Genindlæs video</string>
+    <string name="iptv_code_replay_video">Afspil igen</string>
+    <string name="iptv_code_channel_hidden">Skjult. Hent den frem igen under Administrer synlighed.</string>
+    <string name="iptv_code_series_premiere">Seriepremiere</string>
+    <string name="iptv_code_season_premiere">Sæsonpremiere</string>
+    <string name="iptv_code_season_finale">Sæsonafslutning</string>
+    <string name="iptv_code_series_finale">Serieafslutning</string>
+    <string name="iptv_code_in_theaters">I biografen</string>
+    <string name="iptv_code_at_home">Se derhjemme</string>
+    <string name="iptv_code_on_disc">På disc</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d kopi</item>
+        <item quantity="other">%1$d kopier</item>
+    </plurals>
+</resources>

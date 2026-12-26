@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 שניות אחורה</string>
+    <string name="iptv_code_forward_30_seconds">30 שניות קדימה</string>
+    <string name="iptv_code_picture_quality">איכות התמונה</string>
+    <string name="iptv_code_reload_video">טעינת הסרטון מחדש</string>
+    <string name="iptv_code_replay_video">ניגון מחדש</string>
+    <string name="iptv_code_channel_hidden">הוסתר. אפשר להחזיר אותו דרך ניהול נראות.</string>
+    <string name="iptv_code_series_premiere">פרק הבכורה של הסדרה</string>
+    <string name="iptv_code_season_premiere">פרק הבכורה של העונה</string>
+    <string name="iptv_code_season_finale">סיום העונה</string>
+    <string name="iptv_code_series_finale">סיום הסדרה</string>
+    <string name="iptv_code_in_theaters">בבתי הקולנוע</string>
+    <string name="iptv_code_at_home">לצפייה בבית</string>
+    <string name="iptv_code_on_disc">על דיסק</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">עותק אחד</item>
+        <item quantity="two">%1$d עותקים</item>
+        <item quantity="other">%1$d עותקים</item>
+    </plurals>
+</resources>

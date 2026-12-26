@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 सेकंड पीछे</string>
+    <string name="iptv_code_forward_30_seconds">30 सेकंड आगे</string>
+    <string name="iptv_code_picture_quality">पिक्चर क्वालिटी</string>
+    <string name="iptv_code_reload_video">वीडियो फिर लोड करें</string>
+    <string name="iptv_code_replay_video">फिर चलाएँ</string>
+    <string name="iptv_code_channel_hidden">छिपा दिया गया। दृश्यता प्रबंधित करें से वापस लाएँ।</string>
+    <string name="iptv_code_series_premiere">सीरीज़ प्रीमियर</string>
+    <string name="iptv_code_season_premiere">सीज़न प्रीमियर</string>
+    <string name="iptv_code_season_finale">सीज़न फ़िनाले</string>
+    <string name="iptv_code_series_finale">सीरीज़ फ़िनाले</string>
+    <string name="iptv_code_in_theaters">सिनेमाघरों में</string>
+    <string name="iptv_code_at_home">घर पर देखें</string>
+    <string name="iptv_code_on_disc">डिस्क पर</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d कॉपी</item>
+        <item quantity="other">%1$d कॉपी</item>
+    </plurals>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Vissza 30 másodperc</string>
+    <string name="iptv_code_forward_30_seconds">Előre 30 másodperc</string>
+    <string name="iptv_code_picture_quality">Képminőség</string>
+    <string name="iptv_code_reload_video">Videó újratöltése</string>
+    <string name="iptv_code_replay_video">Újrajátszás</string>
+    <string name="iptv_code_channel_hidden">Elrejtve. Itt hozhatod vissza: Láthatóság kezelése.</string>
+    <string name="iptv_code_series_premiere">Sorozatpremier</string>
+    <string name="iptv_code_season_premiere">Évadpremier</string>
+    <string name="iptv_code_season_finale">Évadzáró</string>
+    <string name="iptv_code_series_finale">Sorozatzáró</string>
+    <string name="iptv_code_in_theaters">A mozikban</string>
+    <string name="iptv_code_at_home">Otthon nézhető</string>
+    <string name="iptv_code_on_disc">Lemezen</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d példány</item>
+        <item quantity="other">%1$d példány</item>
+    </plurals>
+</resources>

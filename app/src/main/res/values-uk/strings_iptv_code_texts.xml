@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Назад на 30 секунд</string>
+    <string name="iptv_code_forward_30_seconds">Вперед на 30 секунд</string>
+    <string name="iptv_code_picture_quality">Якість зображення</string>
+    <string name="iptv_code_reload_video">Перезавантажити відео</string>
+    <string name="iptv_code_replay_video">Переглянути знову</string>
+    <string name="iptv_code_channel_hidden">Приховано. Повернути можна через «Керувати видимістю».</string>
+    <string name="iptv_code_series_premiere">Прем’єра серіалу</string>
+    <string name="iptv_code_season_premiere">Прем’єра сезону</string>
+    <string name="iptv_code_season_finale">Фінал сезону</string>
+    <string name="iptv_code_series_finale">Фінал серіалу</string>
+    <string name="iptv_code_in_theaters">У кінотеатрах</string>
+    <string name="iptv_code_at_home">Для дому</string>
+    <string name="iptv_code_on_disc">На диску</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d копія</item>
+        <item quantity="few">%1$d копії</item>
+        <item quantity="many">%1$d копій</item>
+        <item quantity="other">%1$d копії</item>
+    </plurals>
+</resources>

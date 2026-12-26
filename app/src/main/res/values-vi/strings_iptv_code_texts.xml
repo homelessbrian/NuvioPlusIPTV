@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Lùi 30 giây</string>
+    <string name="iptv_code_forward_30_seconds">Tới 30 giây</string>
+    <string name="iptv_code_picture_quality">Chất lượng hình ảnh</string>
+    <string name="iptv_code_reload_video">Tải lại video</string>
+    <string name="iptv_code_replay_video">Phát lại</string>
+    <string name="iptv_code_channel_hidden">Đã ẩn. Khôi phục trong Quản lý hiển thị.</string>
+    <string name="iptv_code_series_premiere">Ra mắt phim bộ</string>
+    <string name="iptv_code_season_premiere">Mở màn mùa</string>
+    <string name="iptv_code_season_finale">Kết mùa</string>
+    <string name="iptv_code_series_finale">Tập cuối phim</string>
+    <string name="iptv_code_in_theaters">Đang chiếu rạp</string>
+    <string name="iptv_code_at_home">Xem tại nhà</string>
+    <string name="iptv_code_on_disc">Đã ra đĩa</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="other">%1$d bản sao</item>
+    </plurals>
+</resources>

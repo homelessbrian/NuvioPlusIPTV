@@ -2413,7 +2413,7 @@ private fun TagChip(tag: CalendarTag) {
         CalendarTag.IN_THEATERS, CalendarTag.ON_DISC -> Color(0xFF3A3D48) to Color(0xFFE6E8EE)
         CalendarTag.ON_TV -> Color(0xFF2B4C8C) to Color(0xFFDCE6FF)
     }
-    LiveTag(tag.label.uppercase(), bg, fg)
+    LiveTag(stringResource(tag.label).uppercase(), bg, fg)
 }
 
 /** Nothing to show, or it couldn't load: one line of what's going on and, when there is one, the thing to do. */

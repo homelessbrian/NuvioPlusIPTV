@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
@@ -68,6 +69,8 @@ internal fun MuiPlayerSheet(
             val audioTracks = remember(channel.key, pb.isPlaying) { runCatching { vm.playback.audioTracks() }.getOrDefault(emptyList()) }
             val sleepAt by vm.sleepAtMs.collectAsState()
             val noLangs = stringResource(R.string.mui7_no_other_langs)
+            val cannotReplay = stringResource(R.string.mui7_cannot_replay)
+            val hiddenNotice = stringResource(R.string.iptv_code_channel_hidden)
             val previous = remember(channel.key) { vm.previousChannel()?.takeIf { it.key != channel.key } }
             val audioHint = runCatching { vm.playback.audioLabel() }.getOrNull()
             val first = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -78,10 +81,10 @@ internal fun MuiPlayerSheet(
                     modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
                 ) {
                     if (isVideo) {
-                        MuiGearTile(Icons.Filled.Replay, "Replay", modifier = androidx.compose.ui.Modifier.weight(1f), requester = first) {
+                        MuiGearTile(Icons.Filled.Replay, stringResource(R.string.iptv_code_replay_video), modifier = androidx.compose.ui.Modifier.weight(1f), requester = first) {
                             vm.playback.seekToMs(0); close()
                         }
-                        MuiGearTile(Icons.Filled.Headphones, "Audio", modifier = androidx.compose.ui.Modifier.weight(1f), value = audioHint) {
+                        MuiGearTile(Icons.Filled.Headphones, stringResource(R.string.mpb_audio), modifier = androidx.compose.ui.Modifier.weight(1f), value = audioHint) {
                             if (audioTracks.size > 1) onAudio() else LiveTvNotice.show(noLangs)
                         }
                         MuiGearTile(Icons.Filled.ClosedCaption, stringResource(R.string.mui7_subtitles), modifier = androidx.compose.ui.Modifier.weight(1f),
@@ -90,15 +93,15 @@ internal fun MuiPlayerSheet(
                         MuiGearTile(
                             if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
                             stringResource(if (recording) R.string.mui7_stop_recording else R.string.mui_record),
-                            modifier = androidx.compose.ui.Modifier.weight(1f), value = if (recording) "Recording" else null, active = recording, requester = first,
+                            modifier = androidx.compose.ui.Modifier.weight(1f), value = if (recording) stringResource(R.string.mpb_recording) else null, active = recording, requester = first,
                         ) { vm.toggleRecording(channel) { LiveTvNotice.show(it) }; close() }
-                        MuiGearTile(Icons.Filled.Headphones, "Audio", modifier = androidx.compose.ui.Modifier.weight(1f), value = audioHint) {
+                        MuiGearTile(Icons.Filled.Headphones, stringResource(R.string.mpb_audio), modifier = androidx.compose.ui.Modifier.weight(1f), value = audioHint) {
                             if (audioTracks.size > 1) onAudio() else LiveTvNotice.show(noLangs)
                         }
                         MuiGearTile(Icons.Filled.ClosedCaption, stringResource(R.string.mui7_subtitles), modifier = androidx.compose.ui.Modifier.weight(1f),
                             value = stringResource(if (subsOn) R.string.mui7_on else R.string.mui7_subs_off), active = subsOn) { open(PlayerSheet.SUBS) }
                         MuiGearTile(if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder, stringResource(R.string.mui7_favorite),
-                            modifier = androidx.compose.ui.Modifier.weight(1f), value = if (isFavorite) "Added" else null, active = isFavorite) { vm.toggleFavorite(channel); close() }
+                            modifier = androidx.compose.ui.Modifier.weight(1f), value = if (isFavorite) stringResource(R.string.iptv_addon_pick_added) else null, active = isFavorite) { vm.toggleFavorite(channel); close() }
                     }
                 }
                 androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(14.dp))
@@ -107,21 +110,21 @@ internal fun MuiPlayerSheet(
                 MuiGearGrid(buildList<@Composable (androidx.compose.ui.Modifier) -> Unit> {
                     if (isVideo) {
                         add { m -> MuiGearButton(Icons.Filled.Bedtime, stringResource(R.string.mui7_sleep), m, hint = sleepHint) { open(PlayerSheet.SLEEP) } }
-                        add { m -> MuiGearButton(Icons.Filled.Refresh, "Reload video", m) { vm.playback.retry(); close() } }
+                        add { m -> MuiGearButton(Icons.Filled.Refresh, stringResource(R.string.iptv_code_reload_video), m) { vm.playback.retry(); close() } }
                     } else {
                         if (vm.canWatchFromStart(channel)) add { m -> MuiGearButton(Icons.Filled.Replay, stringResource(vm.restartLabel(channel)), m) {
-                            if (vm.watchFromStart(channel)) close() else LiveTvNotice.show("This channel can't replay that")
+                            if (vm.watchFromStart(channel)) close() else LiveTvNotice.show(cannotReplay)
                         } }
                         add { m -> val gearContext = androidx.compose.ui.platform.LocalContext.current; MuiGearButton(Icons.Filled.GridView, stringResource(R.string.mui_add_to_multiview), m) {
                             com.nuvio.tv.livetv.multiview.MultiviewQueue.addAndAnnounce(gearContext, channel.key); close()
                         } }
                         if (!recording) add { m -> MuiGearButton(Icons.Filled.Timer, stringResource(R.string.mui7_record_until), m) { open(PlayerSheet.RECORD_UNTIL) } }
                         add { m -> MuiGearButton(Icons.Filled.Bedtime, stringResource(R.string.mui7_sleep), m, hint = sleepHint) { open(PlayerSheet.SLEEP) } }
-                        if (previous != null) add { m -> MuiGearButton(Icons.Filled.History, "Previous channel", m, hint = previous.name) { onPickChannel(previous) } }
+                        if (previous != null) add { m -> MuiGearButton(Icons.Filled.History, stringResource(R.string.iptv_gear_previous_channel), m, hint = previous.name) { onPickChannel(previous) } }
                         add { m -> MuiGearButton(Icons.Filled.GraphicEq, stringResource(R.string.mui7_audio_sync), m, hint = if (syncMs == 0) null else "$syncMs ms") { open(PlayerSheet.SYNC) } }
                         add { m -> MuiGearButton(Icons.Filled.Info, stringResource(R.string.mui7_stream_info), m) { open(PlayerSheet.INFO) } }
-                        add { m -> MuiGearButton(Icons.Filled.Refresh, "Reload stream", m) { vm.playback.retry(); close() } }
-                        add { m -> MuiGearButton(Icons.Filled.VisibilityOff, "Hide channel", m) { vm.hideChannel(channel); LiveTvNotice.show("Hidden. Bring it back from Manage visibility."); close() } }
+                        add { m -> MuiGearButton(Icons.Filled.Refresh, stringResource(R.string.iptv_gear_reload_stream), m) { vm.playback.retry(); close() } }
+                        add { m -> MuiGearButton(Icons.Filled.VisibilityOff, stringResource(R.string.mpb_hide_channel), m) { vm.hideChannel(channel); LiveTvNotice.show(hiddenNotice); close() } }
                         add { m -> MuiGearButton(Icons.Filled.MoreHoriz, stringResource(R.string.mui_channel_options), m) { onOptions() } }
                     }
                 })
@@ -152,15 +155,18 @@ internal fun MuiPlayerSheet(
                 },
             )
         }
-        PlayerSheet.SLEEP -> MuiMenu(
+        PlayerSheet.SLEEP -> {
+            val sleepContext = androidx.compose.ui.platform.LocalContext.current
+            MuiMenu(
             title = stringResource(R.string.mui7_sleep), subtitle = channel.name, onClose = back,
             items = buildList {
-                add(MuiItem(stringResource(R.string.mui7_sleep_off), icon = Icons.Filled.Bedtime) { vm.setSleepTimer(null); LiveTvNotice.show("Sleep timer off"); close() })
+                add(MuiItem(stringResource(R.string.mui7_sleep_off), icon = Icons.Filled.Bedtime) { vm.setSleepTimer(null); LiveTvNotice.show(sleepContext.getString(R.string.iptv_player_sleep_timer_off)); close() })
                 listOf(15, 30, 45, 60, 90, 120).forEach { m ->
-                    add(MuiItem(String.format(stringResource(R.string.mui7_sleep_min), m), icon = Icons.Filled.Timer) { vm.setSleepTimer(m); LiveTvNotice.show("Sleep timer: $m min"); close() })
+                    add(MuiItem(String.format(stringResource(R.string.mui7_sleep_min), m), icon = Icons.Filled.Timer) { vm.setSleepTimer(m); LiveTvNotice.show(sleepContext.getString(R.string.iptv_player_sleep_timer_set, m)); close() })
                 }
             },
         )
+        }
         PlayerSheet.SYNC -> {
             // Stays open while you press OK, so a few presses reach the right delay.
             val values by ChannelAudioSync.values.collectAsState()
@@ -175,7 +181,8 @@ internal fun MuiPlayerSheet(
             )
         }
         PlayerSheet.INFO -> {
-            val rows = remember(channel.key, pb.videoHeight) { streamRows(vm, channel, pb) }
+            val rowsContext = androidx.compose.ui.platform.LocalContext.current
+            val rows = remember(channel.key, pb.videoHeight) { streamRows(rowsContext, vm, channel, pb) }
             MuiMenu(
                 title = stringResource(R.string.mui7_stream_info), subtitle = channel.name, onClose = back,
                 items = rows.map { (k, v) -> MuiItem(k, hint = v) {} } + MuiItem(stringResource(R.string.mui7_close), icon = Icons.Filled.Check) { back() },
@@ -184,6 +191,7 @@ internal fun MuiPlayerSheet(
         PlayerSheet.BACKUPS -> {
             val feeds = remember(channel.key) { vm.backupsFor(channel) }
             val playing = stringResource(R.string.mui7_backup_playing)
+            val otherQuality = stringResource(R.string.livetv_backups_quality_other)
             // The copies grouped by quality (FHD / HD / SD / other), the one playing marked.
             val groups = remember(feeds) {
                 feeds.withIndex().groupBy { backupQuality(it.value.name) }
@@ -191,10 +199,10 @@ internal fun MuiPlayerSheet(
             }
             MuiMenu(
                 title = stringResource(R.string.mui7_backups_title),
-                subtitle = if (feeds.size < 2) channel.name else "${channel.name} · ${feeds.size} copies", onClose = close, wide = true,
+                subtitle = if (feeds.size < 2) channel.name else "${channel.name} · " + pluralStringResource(R.plurals.iptv_code_copies, feeds.size, feeds.size), onClose = close, wide = true,
                 items = if (feeds.size < 2) listOf(MuiItem(stringResource(R.string.mui7_backups_none), header = true)) else buildList {
                     groups.forEach { (quality, rows) ->
-                        add(MuiItem(quality, header = true))
+                        add(MuiItem(if (quality == OTHER_QUALITY) otherQuality else quality, header = true))
                         rows.forEach { (i, c) ->
                             add(MuiItem(c.name, hint = listOfNotNull(if (i == 0) playing.uppercase() else null, c.group.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { null },
                                 logo = c.logo, selected = i == 0, icon = Icons.Filled.Tv) { if (i > 0) onPickChannel(c) else close() })
@@ -220,16 +228,17 @@ internal fun MuiPlayerSheet(
     }
 }
 
-private fun streamRows(vm: LiveTvViewModel, channel: LiveChannel, pb: LivePlaybackState): List<Pair<String, String>> = buildList {
-    add("Channel" to "${channel.number}  ${channel.name}")
-    if (pb.videoHeight > 0) add("Resolution" to (qualityLabel(pb.videoHeight)?.let { "${pb.videoHeight}p  ($it)" } ?: "${pb.videoHeight}p"))
-    runCatching { vm.playback.audioLabel() }.getOrNull()?.let { add("Audio" to it) }
-    runCatching { vm.playback.captionsInfo() }.getOrNull()?.takeIf { it.isNotBlank() }?.let { add("Captions" to it) }
+private fun streamRows(context: android.content.Context, vm: LiveTvViewModel, channel: LiveChannel, pb: LivePlaybackState): List<Pair<String, String>> = buildList {
+    add(context.getString(R.string.iptv_manual_recording_channel) to "${channel.number}  ${channel.name}")
+    if (pb.videoHeight > 0) add(context.getString(R.string.stream_info_resolution) to (qualityLabel(pb.videoHeight)?.let { "${pb.videoHeight}p  ($it)" } ?: "${pb.videoHeight}p"))
+    runCatching { vm.playback.audioLabel() }.getOrNull()?.let { add(context.getString(R.string.mpb_audio) to it) }
+    runCatching { vm.playback.captionsInfo() }.getOrNull()?.takeIf { it.isNotBlank() }?.let { add(context.getString(R.string.iptv_player_captions) to it) }
 }
 
-private val QUALITY_ORDER = listOf("4K", "FHD", "HD", "SD", "Other quality")
+private const val OTHER_QUALITY = "other"
+private val QUALITY_ORDER = listOf("4K", "FHD", "HD", "SD", OTHER_QUALITY)
 
-/** The quality a copy's name claims (4K / FHD / HD / SD), or "Other quality". */
+/** The quality a copy's name claims (4K / FHD / HD / SD), or [OTHER_QUALITY]. */
 private fun backupQuality(name: String): String {
     val u = name.uppercase()
     return when {
@@ -237,6 +246,6 @@ private fun backupQuality(name: String): String {
         Regex("\\bFHD\\b").containsMatchIn(u) || "1080" in u -> "FHD"
         Regex("\\bHD\\b").containsMatchIn(u) || "720" in u -> "HD"
         Regex("\\bSD\\b").containsMatchIn(u) -> "SD"
-        else -> "Other quality"
+        else -> OTHER_QUALITY
     }
 }
