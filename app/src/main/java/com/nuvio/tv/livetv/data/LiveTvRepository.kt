@@ -122,6 +122,8 @@ class LiveTvRepository @Inject constructor(
     private val epgDir = File(baseDir, "epg")
     /** Where the next guide file's early read waits to be stored (see [GuideAhead]). */
     private val aheadDir = File(context.cacheDir, "guide-ahead")
+    /** Free storage where the guide is read ahead and stored. Replaced in tests. */
+    internal var freeStorage: () -> Long = { context.cacheDir.usableSpace }
 
     private val _channels = MutableStateFlow<List<LiveChannel>>(emptyList())
     val channels: StateFlow<List<LiveChannel>> = _channels.asStateFlow()
@@ -4222,6 +4224,15 @@ class LiveTvRepository @Inject constructor(
                 }
                 val read = readGuide(order, target, force = forceRead, ahead = mine)
                 early.remove(target.fileId)?.discard()
+                // Old listings normally wait for the next guide's store. Where storage is short that
+                // leaves no room to read a guide ahead, so they're removed before going on.
+                val coming = targets.drop(order + 1).filter { needsRead(it) }
+                if (coming.isNotEmpty() && freeStorage() <
+                    SHORT_STORAGE_BYTES + coming.maxOf { epgFile(it.fileId).length() } * 10 + guideDb.fileBytes()
+                ) {
+                    LIVE_REPORT.add("Guide: storage is short, removing the old listings before going on")
+                    runCatching { guideDb.clearUpNow() }
+                }
                 if (read == null) continue
                 reads[target.fileId] = read
                 val meta = read.meta
@@ -5973,6 +5984,8 @@ class LiveTvRepository @Inject constructor(
         private const val GUIDE_COLLAPSE_ACCEPT_AFTER = 3
         private const val GUIDE_COLLAPSE_FILE = "guide_collapse_check"
         private const val HOUR = 60L * 60L * 1000L
+        /** Free storage wanted, beyond what the next guide needs, before old listings may wait. */
+        private const val SHORT_STORAGE_BYTES = 512L * 1024 * 1024
         /** A server time zone lookup that failed is tried again after this long. */
         private const val ZONE_RETRY_MS = 2L * 60L * 1000L
         /** A worked-out time zone (fixed offset) is looked up again after this long, in the background. */

@@ -324,6 +324,24 @@ class GuideRefreshRepositoryTest {
         assertEquals(emptyList<File>(), aheadFiles())
     }
 
+    @Test fun whereStorageIsShortOldListingsGoBeforeTheNextGuide() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        repository.freeStorage = { 0L }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("storage is short, removing the old listings"), LiveTvLoadReport.lines.value.joinToString("\n"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    @Test fun withStorageToSpareOldListingsWait() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        repository.freeStorage = { 100L shl 30 }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertFalse(reported("storage is short"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
     @Test fun nothingIsReadAheadWhenMemoryIsLow() = runBlocking {
         plentyOfMemory()
         val manager = RuntimeEnvironment.getApplication().getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
