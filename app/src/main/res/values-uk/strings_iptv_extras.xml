@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">РЕКОРД</string>
     <string name="iptv_sports_stat_streak">СЕРІЯ</string>
     <string name="iptv_sports_stat_home">ГОЛОВНА</string>
-    <string name="iptv_sports_stat_away">ГОСТІ</string>
+    <string name="iptv_sports_stat_away">ВИЇЗД</string>
     <string name="iptv_sports_player_age">Вік %1$s</string>
     <string name="iptv_sports_player_height">Зріст %1$s</string>
     <string name="iptv_sports_player_weight">Вага %1$s</string>

@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">Phim</string>
     <string name="iptv_fix_match_no_results">Không tìm thấy. Thử tên ngắn hơn, đổi Tất cả / Chương trình / Phim, xóa năm, hoặc dán IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Quay lại Tự động</string>
-    <string name="iptv_fix_match_current">Hiện tại</string>
+    <string name="iptv_fix_match_current">Đang phát sóng</string>
     <string name="iptv_fix_match_show">Hiển thị</string>
     <string name="iptv_fix_match_movie">Phim</string>
     <string name="iptv_sports_add_pane">Thêm ô</string>

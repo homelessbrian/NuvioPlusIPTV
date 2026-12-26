@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">BILANCIA</string>
     <string name="iptv_sports_stat_streak">SÉRIA</string>
     <string name="iptv_sports_stat_home">DOMOV</string>
-    <string name="iptv_sports_stat_away">HOSTIA</string>
+    <string name="iptv_sports_stat_away">VONKU</string>
     <string name="iptv_sports_player_age">Vek %1$s</string>
     <string name="iptv_sports_player_height">Výška %1$s</string>
     <string name="iptv_sports_player_weight">Hmotnosť %1$s</string>

@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">映画</string>
     <string name="iptv_fix_match_no_results">何も見つかりませんでした。名前を短くするか、「すべて / 番組 / 映画」を変更するか、年をクリアするか、IMDb IDを貼り付けてみてください。</string>
     <string name="iptv_fix_match_back_to_automatic">自動に戻す</string>
-    <string name="iptv_fix_match_current">現在</string>
+    <string name="iptv_fix_match_current">放送中</string>
     <string name="iptv_fix_match_show">表示</string>
     <string name="iptv_fix_match_movie">映画</string>
     <string name="iptv_sports_add_pane">ペインを追加</string>

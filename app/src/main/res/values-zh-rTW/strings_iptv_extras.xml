@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">電影</string>
     <string name="iptv_fix_match_no_results">未找到結果。請嘗試更短的名稱、切換“全部 / 節目 / 電影”、清除年份，或貼上 IMDb ID。</string>
     <string name="iptv_fix_match_back_to_automatic">回到自動</string>
-    <string name="iptv_fix_match_current">目前</string>
+    <string name="iptv_fix_match_current">播出中</string>
     <string name="iptv_fix_match_show">顯示</string>
     <string name="iptv_fix_match_movie">電影</string>
     <string name="iptv_sports_add_pane">新增視窗</string>

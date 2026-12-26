@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">BILANS</string>
     <string name="iptv_sports_stat_streak">SERIA</string>
     <string name="iptv_sports_stat_home">EKRAN GŁÓWNY</string>
-    <string name="iptv_sports_stat_away">GOŚCIE</string>
+    <string name="iptv_sports_stat_away">WYJAZD</string>
     <string name="iptv_sports_player_age">Wiek: %1$s</string>
     <string name="iptv_sports_player_height">Wzrost %1$s</string>
     <string name="iptv_sports_player_weight">Waga %1$s</string>

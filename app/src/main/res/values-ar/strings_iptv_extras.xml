@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">أفلام</string>
     <string name="iptv_fix_match_no_results">لم يتم العثور على شيء. جرّب اسمًا أقصر، أو غيّر الكل / العروض / الأفلام، أو امسح السنة، أو الصق معرّف IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">العودة إلى التلقائي</string>
-    <string name="iptv_fix_match_current">الحالي</string>
+    <string name="iptv_fix_match_current">يُعرض حاليًا</string>
     <string name="iptv_fix_match_show">إظهار</string>
     <string name="iptv_fix_match_movie">فيلم</string>
     <string name="iptv_sports_add_pane">إضافة جزء</string>

@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">रिकॉर्ड</string>
     <string name="iptv_sports_stat_streak">सिलसिला</string>
     <string name="iptv_sports_stat_home">घर पर</string>
-    <string name="iptv_sports_stat_away">अवे</string>
+    <string name="iptv_sports_stat_away">बाहर</string>
     <string name="iptv_sports_player_age">उम्र %1$s</string>
     <string name="iptv_sports_player_height">ऊँचाई %1$s</string>
     <string name="iptv_sports_player_weight">वज़न %1$s</string>
