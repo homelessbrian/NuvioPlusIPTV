@@ -93,8 +93,10 @@ class RecordingSchedulerFixesTest {
 
         val ends = slot<Long>()
         verify(exactly = 1) { recorder.extend("rec1", capture(ends)) }
-        assertTrue(ends.captured in before..System.currentTimeMillis())
-        assertEquals(ends.captured + 5_000L, scheduler.schedules.value.single().nextTryMs)
+        val after = System.currentTimeMillis()
+        assertTrue(ends.captured in before..after)
+        // The retry is counted from a moment later, which can be the next millisecond.
+        assertTrue(scheduler.schedules.value.single().nextTryMs in ends.captured + 5_000L..after + 5_000L)
     }
 
     @Test fun `the next show starts as the earlier one ends, not at the retry`() {
