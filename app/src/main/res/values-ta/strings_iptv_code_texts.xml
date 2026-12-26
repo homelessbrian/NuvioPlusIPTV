@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 வினாடி பின்னால்</string>
+    <string name="iptv_code_forward_30_seconds">30 வினாடி முன்னால்</string>
+    <string name="iptv_code_picture_quality">படத் தரம்</string>
+    <string name="iptv_code_reload_video">வீடியோவை மீண்டும் ஏற்று</string>
+    <string name="iptv_code_replay_video">மீண்டும் இயக்கு</string>
+    <string name="iptv_code_channel_hidden">மறைக்கப்பட்டது. தெரிவை நிர்வகிக்கவும் என்பதிலிருந்து மீண்டும் கொண்டுவரலாம்.</string>
+    <string name="iptv_code_series_premiere">தொடர் முதல் ஒளிபரப்பு</string>
+    <string name="iptv_code_season_premiere">சீசன் முதல் ஒளிபரப்பு</string>
+    <string name="iptv_code_season_finale">சீசன் இறுதி</string>
+    <string name="iptv_code_series_finale">தொடர் இறுதி</string>
+    <string name="iptv_code_in_theaters">திரையரங்குகளில்</string>
+    <string name="iptv_code_at_home">வீட்டில் பார்க்கலாம்</string>
+    <string name="iptv_code_on_disc">வட்டில்</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d நகல்</item>
+        <item quantity="other">%1$d நகல்கள்</item>
+    </plurals>
+</resources>

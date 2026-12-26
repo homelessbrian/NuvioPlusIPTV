@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 saniye geri</string>
+    <string name="iptv_code_forward_30_seconds">30 saniye ileri</string>
+    <string name="iptv_code_picture_quality">Görüntü kalitesi</string>
+    <string name="iptv_code_reload_video">Videoyu yeniden yükle</string>
+    <string name="iptv_code_replay_video">Yeniden oynat</string>
+    <string name="iptv_code_channel_hidden">Gizlendi. Görünürlüğü yönet bölümünden geri getirebilirsiniz.</string>
+    <string name="iptv_code_series_premiere">Dizi prömiyeri</string>
+    <string name="iptv_code_season_premiere">Sezon prömiyeri</string>
+    <string name="iptv_code_season_finale">Sezon finali</string>
+    <string name="iptv_code_series_finale">Dizi finali</string>
+    <string name="iptv_code_in_theaters">Sinemalarda</string>
+    <string name="iptv_code_at_home">Evde izlenebilir</string>
+    <string name="iptv_code_on_disc">Diskte</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d kopya</item>
+        <item quantity="other">%1$d kopya</item>
+    </plurals>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Înapoi 30 de secunde</string>
+    <string name="iptv_code_forward_30_seconds">Înainte 30 de secunde</string>
+    <string name="iptv_code_picture_quality">Calitatea imaginii</string>
+    <string name="iptv_code_reload_video">Reîncarcă videoclipul</string>
+    <string name="iptv_code_replay_video">Redă din nou</string>
+    <string name="iptv_code_channel_hidden">Ascuns. Îl readuci din Gestionează vizibilitatea.</string>
+    <string name="iptv_code_series_premiere">Premiera serialului</string>
+    <string name="iptv_code_season_premiere">Premiera sezonului</string>
+    <string name="iptv_code_season_finale">Finalul sezonului</string>
+    <string name="iptv_code_series_finale">Finalul serialului</string>
+    <string name="iptv_code_in_theaters">În cinematografe</string>
+    <string name="iptv_code_at_home">Acasă</string>
+    <string name="iptv_code_on_disc">Pe disc</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d copie</item>
+        <item quantity="few">%1$d copii</item>
+        <item quantity="other">%1$d de copii</item>
+    </plurals>
+</resources>

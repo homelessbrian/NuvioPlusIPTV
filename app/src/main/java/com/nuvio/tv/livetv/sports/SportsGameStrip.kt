@@ -684,7 +684,7 @@ internal fun StripGameCard(
     // both logos, the channel along the bottom). Same focus, click and long press as below.
     if (com.nuvio.tv.livetv.ui.ModernLook.on && sides.size == 2) {
         val foot = channel?.channel?.name?.let { if (otherStreams > 0) "$it  +$otherStreams" else it }
-            ?: if (upcoming != null) upcoming else "No matched channel"
+            ?: if (upcoming != null) upcoming else stringResource(com.nuvio.tv.R.string.iptv_sports_no_matched_channel)
         Box(
             modifier.then(if (cardHeight != null) Modifier.fillMaxWidth().height(cardHeight) else Modifier.width(250.dp).fillMaxHeight())
                 .onFocusChanged { ownFocus = it.isFocused }

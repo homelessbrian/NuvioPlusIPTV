@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 sekunder bakåt</string>
+    <string name="iptv_code_forward_30_seconds">30 sekunder framåt</string>
+    <string name="iptv_code_picture_quality">Bildkvalitet</string>
+    <string name="iptv_code_reload_video">Läs in videon igen</string>
+    <string name="iptv_code_replay_video">Spela igen</string>
+    <string name="iptv_code_channel_hidden">Dold. Ta tillbaka den via Hantera synlighet.</string>
+    <string name="iptv_code_series_premiere">Seriepremiär</string>
+    <string name="iptv_code_season_premiere">Säsongspremiär</string>
+    <string name="iptv_code_season_finale">Säsongsavslutning</string>
+    <string name="iptv_code_series_finale">Serieavslutning</string>
+    <string name="iptv_code_in_theaters">På bio</string>
+    <string name="iptv_code_at_home">Att se hemma</string>
+    <string name="iptv_code_on_disc">På skiva</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d kopia</item>
+        <item quantity="other">%1$d kopior</item>
+    </plurals>
+</resources>

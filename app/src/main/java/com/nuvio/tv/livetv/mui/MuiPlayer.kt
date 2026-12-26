@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.mui
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import androidx.compose.animation.AnimatedVisibility
@@ -188,41 +189,42 @@ internal fun MuiPlayer(
     // A video (a highlight or trailer), not a live channel: no EPG, no channel logo, no channel buttons,
     // and the user picks the picture quality instead.
     val isVideo = pb.channelKey?.startsWith("video:") == true
+    val barContext = androidx.compose.ui.platform.LocalContext.current
     val actions = remember(channel?.key, isFavorite, audioLabel, pb.isPlaying, hasBackups, sportsChannel, upcomingShow?.startMs, isVideo) {
         buildList {
-            add(BarAction("Back", Icons.Filled.ChevronLeft, null, false) { onExit(true) })
+            add(BarAction(barContext.getString(R.string.action_back), Icons.Filled.ChevronLeft, null, false) { onExit(true) })
             if (isVideo) {
                 // The transport (30 back, pause, 30 forward) sits right after Back on the left,
                 // before Languages and Quality; only More is on the right.
-                add(BarAction("Back 30 seconds", Icons.Filled.Replay30, null, false) { vm.playback.seekBy(-30_000L) })
-                add(BarAction(if (pb.isPlaying) "Pause" else "Play", if (pb.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, false) { vm.playback.togglePause() })
-                add(BarAction("Forward 30 seconds", Icons.Filled.Forward30, null, false) { vm.playback.seekBy(30_000L) })
-                add(BarAction(audioLabel?.take(9) ?: "Languages", Icons.Filled.Headphones, null, true) {
+                add(BarAction(barContext.getString(R.string.iptv_code_back_30_seconds), Icons.Filled.Replay30, null, false) { vm.playback.seekBy(-30_000L) })
+                add(BarAction(barContext.getString(if (pb.isPlaying) R.string.mpb_pause else R.string.mpb_play), if (pb.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, false) { vm.playback.togglePause() })
+                add(BarAction(barContext.getString(R.string.iptv_code_forward_30_seconds), Icons.Filled.Forward30, null, false) { vm.playback.seekBy(30_000L) })
+                add(BarAction(audioLabel?.take(9) ?: barContext.getString(R.string.mui_languages), Icons.Filled.Headphones, null, true) {
                     if (vm.playback.audioTracks().size > 1) panel = MuiPanel.AUDIO else LiveTvNotice.show(noLangs)
                 })
-                add(BarAction("Quality", Icons.Filled.Tune, null, true, qualityBefore = true) { panel = MuiPanel.QUALITY })
-                add(BarAction("More", Icons.Filled.MoreHoriz, null, false, gapBefore = true) { sheet = PlayerSheet.GEAR })
+                add(BarAction(barContext.getString(R.string.mpb_quality), Icons.Filled.Tune, null, true, qualityBefore = true) { panel = MuiPanel.QUALITY })
+                add(BarAction(barContext.getString(R.string.mpb_more), Icons.Filled.MoreHoriz, null, false, gapBefore = true) { sheet = PlayerSheet.GEAR })
             } else {
-            add(BarAction("Channels", Icons.Filled.Tv, null, true) { panel = MuiPanel.CHANNELS })
-            add(BarAction("Favorite", if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder, if (isFavorite) Mui.Star else null, true) {
+            add(BarAction(barContext.getString(R.string.mpb_channels), Icons.Filled.Tv, null, true) { panel = MuiPanel.CHANNELS })
+            add(BarAction(barContext.getString(R.string.mpb_favorite), if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder, if (isFavorite) Mui.Star else null, true) {
                 channel?.let { vm.toggleFavorite(it) }
             })
-            add(BarAction(audioLabel?.take(9) ?: "Languages", Icons.Filled.Headphones, null, true) {
+            add(BarAction(audioLabel?.take(9) ?: barContext.getString(R.string.mui_languages), Icons.Filled.Headphones, null, true) {
                 if (vm.playback.audioTracks().size > 1) panel = MuiPanel.AUDIO else LiveTvNotice.show(noLangs)
             })
-            add(BarAction("Guide", Icons.Filled.Layers, null, true, qualityBefore = true) { onGuide() })
+            add(BarAction(barContext.getString(R.string.mui_guide), Icons.Filled.Layers, null, true, qualityBefore = true) { onGuide() })
             // Transport: 30 seconds back / play or pause / 30 seconds forward.
-            add(BarAction("Back 30 seconds", Icons.Filled.Replay30, null, false, gapBefore = true) { vm.playback.seekBy(-30_000L) })
-            add(BarAction(if (pb.isPlaying) "Pause" else "Play", if (pb.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, false) { vm.playback.togglePause() })
-            add(BarAction("Forward 30 seconds", Icons.Filled.Forward30, null, false) { vm.playback.seekBy(30_000L) })
-            if (hasBackups) add(BarAction("Backup feeds", Icons.Filled.SwapHoriz, null, false) { sheet = PlayerSheet.BACKUPS })
-            add(BarAction("Remind me", Icons.Filled.Notifications, null, false) {
+            add(BarAction(barContext.getString(R.string.iptv_code_back_30_seconds), Icons.Filled.Replay30, null, false, gapBefore = true) { vm.playback.seekBy(-30_000L) })
+            add(BarAction(barContext.getString(if (pb.isPlaying) R.string.mpb_pause else R.string.mpb_play), if (pb.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, false) { vm.playback.togglePause() })
+            add(BarAction(barContext.getString(R.string.iptv_code_forward_30_seconds), Icons.Filled.Forward30, null, false) { vm.playback.seekBy(30_000L) })
+            if (hasBackups) add(BarAction(barContext.getString(R.string.mui7_backups_title), Icons.Filled.SwapHoriz, null, false) { sheet = PlayerSheet.BACKUPS })
+            add(BarAction(barContext.getString(R.string.mpb_remind), Icons.Filled.Notifications, null, false) {
                 val c = channel
                 if (c != null && upcomingShow != null) vm.toggleReminder(c, upcomingShow) else LiveTvNotice.show(bellNone)
             })
-            if (sportsChannel) add(BarAction("Sports", Icons.Filled.SportsSoccer, null, false) { onOpenSports() })
-            add(BarAction("Recent channels", Icons.Filled.History, null, false) { sheet = PlayerSheet.QUICK })
-            add(BarAction("More", Icons.Filled.MoreHoriz, null, false) { sheet = PlayerSheet.GEAR })
+            if (sportsChannel) add(BarAction(barContext.getString(R.string.iptv_settings_sports), Icons.Filled.SportsSoccer, null, false) { onOpenSports() })
+            add(BarAction(barContext.getString(R.string.mui7_quick), Icons.Filled.History, null, false) { sheet = PlayerSheet.QUICK })
+            add(BarAction(barContext.getString(R.string.mpb_more), Icons.Filled.MoreHoriz, null, false) { sheet = PlayerSheet.GEAR })
             }
         }
     }
@@ -389,7 +391,7 @@ internal fun MuiPlayer(
                 val list = remember(channel?.key) { vm.zapList().take(400) }
                 MuiMenu(
                     title = stringResource(R.string.mui_channels),
-                    subtitle = "${list.size} channels",
+                    subtitle = pluralStringResource(R.plurals.iptv_settings_channel_count, list.size, list.size),
                     onClose = { panel = MuiPanel.NONE },
                     wide = true,
                     focusIndex = list.indexOfFirst { it.key == channel?.key }.coerceAtLeast(0),
@@ -427,21 +429,22 @@ internal fun MuiPlayer(
                         vm.playback.switchVideoQuality(q); panel = MuiPanel.NONE
                     }
                 }
+                val autoLabel = stringResource(R.string.mpb_auto)
                 MuiMenu(
-                    title = "Quality",
-                    subtitle = "Picture quality",
+                    title = stringResource(R.string.mpb_quality),
+                    subtitle = stringResource(R.string.iptv_code_picture_quality),
                     onClose = { panel = MuiPanel.NONE },
                     items = if (ytItems.isNotEmpty()) {
                         listOf(
                             // Auto is the best published height: selected while that height is playing.
-                            MuiItem("Auto", selected = pb.videoHeight == ytQualities.firstOrNull()?.height) {
+                            MuiItem(autoLabel, selected = pb.videoHeight == ytQualities.firstOrNull()?.height) {
                                 ytQualities.firstOrNull()?.let { vm.playback.switchVideoQuality(it) }
                                 panel = MuiPanel.NONE
                             }
                         ) + ytItems
                     } else {
                         listOf(
-                            MuiItem("Auto", selected = auto) {
+                            MuiItem(autoLabel, selected = auto) {
                                 vm.playback.pickVideoQuality(null); panel = MuiPanel.NONE
                             }
                         ) + tracks.map { t ->
@@ -499,7 +502,7 @@ private fun BarBody(
     val cur = list?.firstOrNull { now >= it.startMs && now < it.stopMs }
     val next = list?.firstOrNull { it.startMs >= now && it !== cur }
     // A video has no guide: its title is the video's own name, not "No guide for this channel".
-    val title = if (isVideo) channel?.name ?: "" else pb.catchupTitle ?: cur?.title ?: "No guide for this channel"
+    val title = if (isVideo) channel?.name ?: "" else pb.catchupTitle ?: cur?.title ?: stringResource(R.string.mui_no_guide_for_this_channel)
     if (wide) {
         // Full-width bar: channel + two guide lines on top, a line, then the buttons spread across.
         Column(Modifier.fillMaxWidth()) {

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Mundur 30 detik</string>
+    <string name="iptv_code_forward_30_seconds">Maju 30 detik</string>
+    <string name="iptv_code_picture_quality">Kualitas gambar</string>
+    <string name="iptv_code_reload_video">Muat ulang video</string>
+    <string name="iptv_code_replay_video">Putar ulang</string>
+    <string name="iptv_code_channel_hidden">Disembunyikan. Tampilkan lagi dari Kelola visibilitas.</string>
+    <string name="iptv_code_series_premiere">Penayangan perdana serial</string>
+    <string name="iptv_code_season_premiere">Penayangan perdana musim</string>
+    <string name="iptv_code_season_finale">Akhir musim</string>
+    <string name="iptv_code_series_finale">Akhir serial</string>
+    <string name="iptv_code_in_theaters">Di bioskop</string>
+    <string name="iptv_code_at_home">Tonton di rumah</string>
+    <string name="iptv_code_on_disc">Di cakram</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="other">%1$d salinan</item>
+    </plurals>
+</resources>
