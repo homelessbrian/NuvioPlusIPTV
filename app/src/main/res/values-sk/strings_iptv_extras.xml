@@ -335,8 +335,8 @@
     <string name="iptv_sports_replays_highlights">ZÁZNAMY A ZOSTRIHY</string>
     <string name="iptv_sports_looking_for_replays">Hľadám záznamy a zostrihy…</string>
     <string name="iptv_sports_replays_from_addons">Záznamy a zostrihy pochádzajú zo športových doplnkov, ktoré ich ponúkajú (HighFly Premium, StremVerse…). Žiadny z vašich doplnkov to zatiaľ nerobí: nainštalujte si jeden v časti Doplnky a zobrazia sa tu.</string>
-    <string name="iptv_sports_no_replay_in_addons">„Zatiaľ žiadny záznam tohto zápasu v %1$s. “</string>
-    <string name="iptv_sports_no_replay_yet">„Zatiaľ žiadny záznam tohto zápasu vo vašich športových doplnkoch. “</string>
+    <string name="iptv_sports_no_replay_in_addons">"Zatiaľ žiadny záznam tohto zápasu v %1$s. "</string>
+    <string name="iptv_sports_no_replay_yet">"Zatiaľ žiadny záznam tohto zápasu vo vašich športových doplnkoch. "</string>
     <string name="iptv_sports_replays_added_later">Často sa pridávajú pár hodín po skončení zápasu.</string>
     <string name="iptv_sports_your_channels">VAŠE KANÁLY</string>
     <string name="iptv_sports_none_in_region">Žiadny z vašich kanálov %1$s neuvádza tento zápas, takže tu sú všetky.</string>
@@ -345,8 +345,8 @@
     <string name="iptv_sports_looking_through_channels">Prezerám vaše kanály…</string>
     <string name="iptv_sports_no_playlist_add_one">Zatiaľ žiadny zoznam skladieb. Pridajte ho v Nastavenia › Live TV › Zoznamy skladieb a sprievodcovia.</string>
     <string name="iptv_sports_channels_checked_from">Vaše kanály sa pre tento zápas kontrolujú od %1$s. Ak chcete hľadať teraz, otvorte Opraviť kanál a vyberte Nájsť kanály.</string>
-    <string name="iptv_sports_not_found_yet">„Zatiaľ sa nenašiel vo vašich kanáloch. Kontroluje sa znova každú minútu, kým je táto stránka otvorená. “</string>
-    <string name="iptv_sports_not_in_guides">„Práve teraz nie je vo sprievodcoch vašich kanálov. Sprievodcovia sa počas dňa aktualizujú, takže to skontrolujte znova bližšie k začiatku. “</string>
+    <string name="iptv_sports_not_found_yet">"Zatiaľ sa nenašiel vo vašich kanáloch. Kontroluje sa znova každú minútu, kým je táto stránka otvorená. "</string>
+    <string name="iptv_sports_not_in_guides">"Práve teraz nie je vo sprievodcoch vašich kanálov. Sprievodcovia sa počas dňa aktualizujú, takže to skontrolujte znova bližšie k začiatku. "</string>
     <string name="iptv_sports_know_where_on">Viete, kde to vysielajú? Vyberte kanál a zapamätá sa.</string>
     <string name="iptv_sports_watch_live_channel">Sledovať živý kanál</string>
     <string name="iptv_sports_from_start">⏮  Od začiatku</string>
