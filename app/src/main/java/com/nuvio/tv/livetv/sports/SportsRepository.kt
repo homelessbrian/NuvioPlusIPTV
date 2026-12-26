@@ -873,7 +873,7 @@ class SportsRepository @Inject constructor(
     private suspend fun lookInAddons(ev: SportsEvent, keepEarlier: Boolean = false): Boolean {
         val earlier = if (keepEarlier) _addonLive.value[ev.id].orEmpty() else emptyList()
         fun show(found: SportsAddonSource.Found, done: Boolean) {
-            val live = SportsAddonRetry.merge(earlier, found.live)
+            val live = SportsAddonRetry.merge(earlier, found.live, found.asked)
             if (done || found.live.isNotEmpty()) _addonLive.update { it + (ev.id to live) }
             if (done || found.vod.isNotEmpty()) _addonVod.update { it + (ev.id to found.vod) }
             _vodAddons.update { it + (ev.id to found.vodAddons) }

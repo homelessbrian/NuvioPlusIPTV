@@ -52,4 +52,11 @@ class SportsAddonRetryTest {
         assertEquals(listOf("new", "kept"), merged.map { it.channel.url })
         assertEquals(earlier, SportsAddonRetry.merge(earlier, emptyList()))
     }
+
+    @Test fun `an add-on that was removed or switched off loses its streams`() {
+        val earlier = listOf(stream("a", 0, "quiet"), stream("b", 0, "removed"))
+        assertEquals(listOf("quiet"), SportsAddonRetry.merge(earlier, emptyList(), setOf("a")).map { it.channel.url })
+        assertEquals(emptyList<ChannelMatch>(), SportsAddonRetry.merge(earlier, emptyList(), emptySet()))
+        assertEquals(earlier, SportsAddonRetry.merge(earlier, emptyList(), null))
+    }
 }

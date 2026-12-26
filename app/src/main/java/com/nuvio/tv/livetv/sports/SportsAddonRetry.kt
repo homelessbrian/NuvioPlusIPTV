@@ -30,12 +30,13 @@ internal object SportsAddonRetry {
 
     /**
      * A later look's answer over the earlier ones: an add-on that answered replaces its own
-     * streams, one that gave nothing this time keeps what it gave before.
+     * streams, one that gave nothing this time keeps what it gave before. One that's no longer
+     * [asked] (removed or switched off) loses its streams.
      */
-    fun merge(earlier: List<ChannelMatch>, latest: List<ChannelMatch>): List<ChannelMatch> {
+    fun merge(earlier: List<ChannelMatch>, latest: List<ChannelMatch>, asked: Set<String>? = null): List<ChannelMatch> {
         // A stream's key is "addon:<which add-on>:<game>:<number>".
         fun addon(m: ChannelMatch) = m.channel.key.split(':').getOrNull(1)
         val answered = latest.mapTo(HashSet()) { addon(it) }
-        return latest + earlier.filter { addon(it) !in answered }
+        return latest + earlier.filter { addon(it) !in answered && (asked == null || addon(it) in asked) }
     }
 }
