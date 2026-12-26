@@ -79,9 +79,11 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -154,15 +156,24 @@ internal fun Modifier.cardFocus(key: String): Modifier {
 
 /**
  * Focus can't leave this row ([right]) or column ([down]) that way: at the end of a row, Right
- * stays put instead of jumping to a card in another row (or up to the buttons).
+ * (Left in a right-to-left language) stays put instead of jumping to a card in another row (or up to the buttons).
  */
-internal fun Modifier.keepFocusIn(right: Boolean = false, down: Boolean = false): Modifier =
-    this.focusProperties {
+@Composable
+internal fun Modifier.keepFocusIn(right: Boolean = false, down: Boolean = false): Modifier {
+    val towardEnd = if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Left else FocusDirection.Right
+    return this.focusProperties {
         onExit = {
             val d = requestedFocusDirection
-            if ((right && d == FocusDirection.Right) || (down && d == FocusDirection.Down)) cancelFocusChange()
+            if ((right && d == towardEnd) || (down && d == FocusDirection.Down)) cancelFocusChange()
         }
     }.focusGroup()
+}
+
+/** A gradient from the start edge to the end edge: right to left in a right-to-left language. */
+@Composable
+internal fun startToEndGradient(vararg stops: Pair<Float, Color>): Brush =
+    if (LocalLayoutDirection.current == LayoutDirection.Rtl) Brush.horizontalGradient(*stops, startX = Float.POSITIVE_INFINITY, endX = 0f)
+    else Brush.horizontalGradient(*stops)
 
 /** Calendar card keys for a day in the month view. */
 private fun dayKey(day: LocalDate) = "day|$day"
@@ -976,6 +987,11 @@ private fun HeroBackdrop(e: CalendarEntry?, use24h: Boolean) {
         e.spoiler -> e.background
         else -> e.background ?: e.episodeImage
     }
+    // Start edge: clear to solid across the first 60%.
+    val startFade = startToEndGradient(
+        0f to Color.Transparent, 0.18f to Color.Black.copy(alpha = 0.25f),
+        0.42f to Color.Black.copy(alpha = 0.75f), 0.62f to Color.Black
+    )
     Box(Modifier.fillMaxWidth().height((HERO_H + 120).dp)) {
         Box(
             Modifier
@@ -985,14 +1001,8 @@ private fun HeroBackdrop(e: CalendarEntry?, use24h: Boolean) {
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    // Left edge: clear to solid across the first 60%. Bottom: solid to clear over the last 45%.
-                    drawRect(
-                        Brush.horizontalGradient(
-                            0f to Color.Transparent, 0.18f to Color.Black.copy(alpha = 0.25f),
-                            0.42f to Color.Black.copy(alpha = 0.75f), 0.62f to Color.Black
-                        ),
-                        blendMode = BlendMode.DstIn
-                    )
+                    drawRect(startFade, blendMode = BlendMode.DstIn)
+                    // Bottom: solid to clear over the last 45%.
                     drawRect(
                         Brush.verticalGradient(0f to Color.Black, 0.55f to Color.Black, 0.8f to Color.Black.copy(alpha = 0.45f), 1f to Color.Transparent),
                         blendMode = BlendMode.DstIn
@@ -1434,7 +1444,7 @@ private fun GameHubCard(e: CalendarEntry, use24h: Boolean, live: Boolean, st: Ca
                 val dim = hasScore && !tied && mine != null && other != null && mine < other
                 Row(
                     Modifier.fillMaxWidth().height(bandH)
-                        .background(Brush.horizontalGradient(0f to c.copy(alpha = 0.92f), 0.7f to c.copy(alpha = 0.28f), 1f to c.copy(alpha = 0.05f)))
+                        .background(startToEndGradient(0f to c.copy(alpha = 0.92f), 0.7f to c.copy(alpha = 0.28f), 1f to c.copy(alpha = 0.05f)))
                         .padding(start = 8.dp, end = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

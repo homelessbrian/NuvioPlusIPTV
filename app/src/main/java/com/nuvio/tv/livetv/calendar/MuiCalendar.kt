@@ -5,6 +5,7 @@ package com.nuvio.tv.livetv.calendar
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.mui.muiStep
 import com.nuvio.tv.livetv.mui.rememberMuiSteps
+import com.nuvio.tv.livetv.mui.MuiGlowRoom
 import com.nuvio.tv.livetv.mui.MuiRowScroll
 import com.nuvio.tv.livetv.mui.rightEdgeFade
 import androidx.compose.material.icons.filled.Check
@@ -512,7 +513,7 @@ private fun MuiCalBanner(
         }
         Box(
             Modifier.fillMaxSize().background(
-                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                startToEndGradient(
                     0f to Mui.Card, 0.36f to Mui.Card.copy(alpha = 0.9f), 0.62f to Mui.Card.copy(alpha = 0.35f), 1f to Mui.Card.copy(alpha = 0.05f)
                 )
             )
@@ -654,7 +655,7 @@ internal fun MuiAgenda(
                 item(key = "rail|" + rail.label) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         MuiText(rail.label, size = 16, strong = true, modifier = Modifier.padding(start = 2.dp))
-                        MuiRowScroll(0.dp) {
+                        MuiRowScroll(MuiGlowRoom) {
                             LazyRow(
                                 Modifier.fillMaxWidth().muiGlowRoom().keepFocusIn(right = true),
                                 state = rowStates[r],

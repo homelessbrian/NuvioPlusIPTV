@@ -138,11 +138,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import kotlin.math.roundToInt
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -1553,12 +1555,16 @@ private object SportsGameRow
 
 // keepFocusIn adds a focus group. Remember the card inside the LazyRow, not
 // the row as the only child of that outer group, when a game page closes.
+@Composable
 internal fun Modifier.sportsGameRowFocus(fallback: FocusRequester? = null): Modifier =
     keepFocusIn(right = true).muiRememberFocus(fallback)
 
 /** Stop before Compose can pick a diagonal target outside the last card. */
-internal fun Modifier.stopAtSportsRowEnd(last: Boolean): Modifier =
-    if (!last) this else onPreviewKeyEvent { it.key == Key.DirectionRight }
+@Composable
+internal fun Modifier.stopAtSportsRowEnd(last: Boolean): Modifier {
+    val towardEnd = if (LocalLayoutDirection.current == LayoutDirection.Rtl) Key.DirectionLeft else Key.DirectionRight
+    return if (!last) this else onPreviewKeyEvent { it.key == towardEnd }
+}
 
 /** Enough to put the next game's panel together a part at a time (see [MuiMySpotlight]). */
 private const val PANEL_READY_MS = 120L
