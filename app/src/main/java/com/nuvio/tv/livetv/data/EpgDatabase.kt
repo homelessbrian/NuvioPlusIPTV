@@ -2039,7 +2039,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             p.description.isNullOrBlank() && p.title.length < 40 && EMPTY_TITLES.matches(p.title.trim().lowercase())
 
         /** Published sports index includes measured capacity metadata; legacy tables rebuild lazily. */
-        internal const val SPORTS_ROWS_FORMAT = 2
+        internal const val SPORTS_ROWS_FORMAT = 3
         /** A guide channel made for one playlist channel's own listings (Xtream archive, no guide file). */
         const val OWN_SOURCE = "__own__"
 

@@ -182,6 +182,10 @@ internal class SportsMatcher(
                 val positions = tokenIndex.getOrPut(nn.substring(start, end)) { MutableIntList(1) }
                 // Channels are indexed in order, so a repeated word can only repeat the last position.
                 if (positions.isEmpty() || positions.last() != i) positions.add(i)
+                for (stem in SportsScripts.stems(nn.substring(start, end))) {
+                    val stemmed = tokenIndex.getOrPut(stem) { MutableIntList(1) }
+                    if (stemmed.isEmpty() || stemmed.last() != i) stemmed.add(i)
+                }
                 start = end + 1
             }
         }
@@ -1842,8 +1846,8 @@ internal class SportsMatcher(
         // (it's deleted when the new one is first saved; see saveLines).
         private const val SLOTS_FILE = "matcher_slots.txt"
         private const val DAYS_FILE = "matcher_days.txt"
-        private const val SLOTS_KIND = "SLOTS4"
-        private const val DAYS_KIND = "DAYS3"
+        private const val SLOTS_KIND = "SLOTS5"
+        private const val DAYS_KIND = "DAYS4"
 
         private val NAME_PREFIX = Regex("""^\s*[A-Za-z]{2,3}\s*[:|\-]\s*""")
         private val NAME_NOISE = Regex(""" (fhd|uhd|hd|sd|4k|hevc|raw|backup|vip) """)
@@ -2291,8 +2295,12 @@ private fun hasAnySportsGuideWordIn(text: String, nt: String, nd: String, byFirs
         val space = text.indexOf(' ', start)
         val end = if (space < 0) text.length else space
         if (end > start) {
-            val candidates = byFirst[text.substring(start, end)]
+            val token = text.substring(start, end)
+            val candidates = byFirst[token]
             if (candidates != null) for (word in candidates) {
+                if (hasWord(nt, word) || hasWord(nd, word)) return true
+            }
+            for (stem in SportsScripts.stems(token)) for (word in byFirst[stem].orEmpty()) {
                 if (hasWord(nt, word) || hasWord(nd, word)) return true
             }
         }

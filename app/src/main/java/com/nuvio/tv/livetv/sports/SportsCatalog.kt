@@ -638,9 +638,28 @@ object SportsCatalog {
     }
 
     private fun fullNorm(s: String): String {
-        val plain = Normalizer.normalize(plainSmall(s), Normalizer.Form.NFD).replace(MARKS, "")
-        return " " + plain.lowercase(Locale.ROOT).replace("&", " and ").replace(NOT_WORD, " ").trim().replace(SPACES, " ") + " "
+        val small = plainSmall(s)
+        val words = if (small.none(SportsScripts::isForeign)) latinWords(small) else {
+            // Other alphabets keep their letters; the Latin stretches between them are cleaned up as ever.
+            val out = StringBuilder(small.length + 8)
+            var from = 0
+            for (i in small.indices) {
+                val c = small[i]
+                if (!SportsScripts.isForeign(c)) continue
+                if (i > from) out.append(latinWords(small.substring(from, i)))
+                val to = SportsScripts.fold(c)
+                if (to != 0.toChar()) {
+                    if (to != ' ' && SportsScripts.isAlone(c)) out.append(' ').append(to).append(' ') else out.append(to)
+                }
+                from = i + 1
+            }
+            out.append(latinWords(small.substring(from))).toString()
+        }
+        return " " + words.trim().replace(SPACES, " ") + " "
     }
+
+    private fun latinWords(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD).replace(MARKS, "")
+        .lowercase(Locale.ROOT).replace("&", " and ").replace(NOT_WORD, " ")
 
     /**
      * [s] with letters written with dots between them joined up ("N.E.C." -> "NEC", "U.S.A." ->
@@ -681,12 +700,12 @@ object SportsCatalog {
 
     /**
      * What [norm] makes of each character, for the native guide-text scan (sports_text.c), so it cleans up
-     * accented and foreign text exactly like [norm] without its slow steps. The low byte is the letter or digit
+     * accented and foreign text exactly like [norm] without its slow steps. The low 16 bits are the letter or digit
      * it becomes, a space for anything that only separates words, '&', or 0 for an accent that just goes away.
      * Above it: what kind of character it is. [FOLD_ASK] is one that only [norm] itself can judge.
      */
     @get:JvmName("folds")
-    internal val folds: CharArray by lazy {
+    internal val folds: IntArray by lazy {
         // Every character on a line of its own, taken apart in one go.
         val all = StringBuilder(2 * 65_536)
         for (code in 0..0xFFFF) {
@@ -694,7 +713,7 @@ object SportsCatalog {
             all.append(if (c == '\n' || c.isSurrogate() || c in SMALL) ' ' else c).append('\n')
         }
         val lines = Normalizer.normalize(all, Normalizer.Form.NFD)
-        val out = CharArray(65_536)
+        val out = IntArray(65_536)
         var at = 0
         for (code in 0..0xFFFF) {
             val c = code.toChar()
@@ -712,20 +731,24 @@ object SportsCatalog {
             at++
             val small = SMALL.indexOf(c)
             if (small >= 0) to = PLAIN[small].takeIf { it != '+' } ?: ' '
-            var value = if (several || c.isSurrogate()) FOLD_ASK else to.code
+            val foreign = small < 0 && SportsScripts.isForeign(c)
+            if (foreign) to = SportsScripts.fold(c)
+            var value = if (!foreign && (several || c.isSurrogate())) FOLD_ASK else to.code
+            if (foreign && to != 0.toChar() && to != ' ' && SportsScripts.isAlone(c)) value = value or FOLD_ALONE
             if (c.isLetter()) value = value or FOLD_LETTER
             if (c.isLetterOrDigit()) value = value or FOLD_WORD
             if (small >= 0) value = value or FOLD_SMALL
-            out[code] = value.toChar()
+            out[code] = value
         }
         out.also { foldsReady = it }
     }
     /** [folds] once something in the background has made them: too much work for the screen to wait on. */
-    @Volatile private var foldsReady: CharArray? = null
-    private const val FOLD_LETTER = 0x100
-    private const val FOLD_WORD = 0x200
-    private const val FOLD_SMALL = 0x400
-    private const val FOLD_ASK = 0x800
+    @Volatile private var foldsReady: IntArray? = null
+    private const val FOLD_LETTER = 0x10000
+    private const val FOLD_WORD = 0x20000
+    private const val FOLD_SMALL = 0x40000
+    private const val FOLD_ASK = 0x80000
+    private const val FOLD_ALONE = 0x100000
 
     /** [norm] for accented and foreign text, a character at a time from [folds]; null when they aren't made yet or can't tell. */
     private fun foldNorm(s: String): String? {
@@ -734,14 +757,19 @@ object SportsCatalog {
         var space = true
         var small = false
         for (c in s) {
-            val fold = folds[c.code].code
+            val fold = folds[c.code]
             if (fold and FOLD_ASK != 0) return null
             // Small raised letters are a word of their own.
             if ((fold and FOLD_SMALL != 0) != small) {
                 small = !small
                 if (!space) { sb.append(' '); space = true }
             }
-            when (val to = (fold and 0xFF).toChar()) {
+            val to = (fold and 0xFFFF).toChar()
+            if (fold and FOLD_ALONE != 0) {
+                if (!space) sb.append(' ')
+                sb.append(to).append(' ')
+                space = true
+            } else when (to) {
                 0.toChar() -> Unit
                 ' ' -> if (!space) { sb.append(' '); space = true }
                 '&' -> { if (!space) sb.append(' '); sb.append("and "); space = true }
@@ -794,17 +822,23 @@ object SportsCatalog {
     /** [term] (already normalized, no padding) as whole words in [normText] (from [norm]). */
     fun hasWord(normText: String, term: String): Boolean {
         if (term.isBlank()) return false
+        val prefixable = SportsScripts.takesPrefix(term[0])
         // Check the same literal space boundaries without allocating a padded term on every lookup.
         var at = normText.indexOf(term)
         while (at >= 0) {
             val end = at + term.length
-            if (at > 0 && end < normText.length && normText[at - 1] == ' ' && normText[end] == ' ') return true
+            if (at > 0 && end < normText.length && normText[end] == ' ' &&
+                (normText[at - 1] == ' ' || prefixable && SportsScripts.afterPrefix(normText, at))) return true
+            if (prefixable) {
+                at = normText.indexOf(term, at + 1)
+                continue
+            }
             // A later whole-word match must begin after an ASCII space.
             val boundary = normText.indexOf(' ', at)
             if (boundary < 0) return false
             at = normText.indexOf(term, boundary + 1)
         }
-        return false
+        return prefixable && SportsScripts.hasContracted(normText, term)
     }
 
     private val MARKS = Regex("\\p{M}+")

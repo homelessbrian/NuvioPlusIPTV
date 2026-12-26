@@ -95,7 +95,7 @@ final class SportsTextNative {
     }
 
     /** The terms, and what each character is cleaned up to (SportsCatalog.folds). */
-    private static native long nativeCreate(String[] terms, char[] folds);
+    private static native long nativeCreate(String[] terms, int[] folds);
     private static native void nativeDestroy(long handle);
     /** Object[]{int[] retained row indices, String[] normalized titles, String[] normalized descriptions}. */
     private static native Object[] nativeBatch(long handle, char[] packed, int used, int[] offsets,

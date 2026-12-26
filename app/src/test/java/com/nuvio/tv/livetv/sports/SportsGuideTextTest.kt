@@ -94,14 +94,14 @@ class SportsGuideTextTest {
         assertEquals(65_536, folds.size)
         for (code in 0..0xFFFF) {
             val c = code.toChar()
-            val fold = folds[code].code
-            assertEquals("ask about $code", c.isSurrogate(), fold and 0x800 != 0)
+            val fold = folds[code]
+            assertEquals("ask about $code", c.isSurrogate(), fold and 0x80000 != 0)
             if (c.isSurrogate()) continue
-            assertEquals("letter $code", c.isLetter(), fold and 0x100 != 0)
-            assertEquals("word $code", c.isLetterOrDigit(), fold and 0x200 != 0)
+            assertEquals("letter $code", c.isLetter(), fold and 0x10000 != 0)
+            assertEquals("word $code", c.isLetterOrDigit(), fold and 0x20000 != 0)
             // Between two words: gone (an accent), a gap, or a character of its own.
-            val small = fold and 0x400 != 0
-            val middle = when (val to = (fold and 0xFF).toChar()) {
+            val small = fold and 0x40000 != 0 || fold and 0x100000 != 0
+            val middle = when (val to = (fold and 0xFFFF).toChar()) {
                 0.toChar() -> ""
                 ' ' -> " "
                 '&' -> " and "
