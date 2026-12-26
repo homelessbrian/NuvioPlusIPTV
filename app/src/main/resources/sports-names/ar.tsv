@@ -1,4 +1,12 @@
+australian-football	Carlton	كارلتون	
+australian-football	Collingwood	كولينغوود	
+australian-football	Essendon	إسندون	
 australian-football	Geelong Cats	غيلونغ	
+australian-football	Hawthorn	هاوثورن	
+australian-football	Melbourne	ملبورن	
+australian-football	North Melbourne	شمال ملبورن	
+australian-football	Richmond	ريتشموند	
+australian-football	St Kilda	سانت كيلدا|سينت كيلدا	
 australian-football	Sydney Swans	سيدني سوانز	
 australian-football	Western Bulldogs	ويسترن بلدوغز	
 baseball	Arizona Diamondbacks	أريزونا دايموند باكس|د. باكس|دايموند باكس	
@@ -32,30 +40,44 @@ baseball	Texas Rangers	تكساس رينجرز
 baseball	Toronto Blue Jays	تورنتو بلو جايز	
 baseball	Washington Nationals	واشنطن ناشونالز	
 basketball	Adelaide 36ers	أديليد ثيرتي سيكسترز	
+basketball	Atlanta Dream	أتلانتا دريم	
 basketball	Atlanta Hawks	أتلانتا هوكس	
 basketball	Austin Spurs	أوستن سبيرز	
+basketball	Brisbane Bullets	بريزبن بولتز	
 basketball	Brooklyn Nets	بروكلين نتس|نيوجيرزي نتس	
+basketball	Cairns Taipans	كيرنز تيبانز	
 basketball	Charlotte Hornets	شارلوت هورنتس|تشارلوت بوبكاتس	
 basketball	Chicago Bulls	شيكاغو بولز|شيكاغو بلز	
+basketball	Chicago Sky	شيكاغو سكاي	
+basketball	Cleveland Cavaliers	كليفلاند كافالييرز	
 basketball	Cleveland Charge	كانتون شارج	
 basketball	College Park Skyhawks	إري بايهوكس	
 basketball	Dallas Mavericks	دالاس مافيريكس	
+basketball	Dallas Wings	دالاس وينغز	
 basketball	Denver Nuggets	دنفر ناغتس	
 basketball	Detroit Pistons	ديترويت بيستونز	
+basketball	Golden State Warriors	غولدن ستايت ووريورز	
 basketball	Greensboro Swarm	غرينزبورو سوورم	
 basketball	Houston Comets	هيوستن كومتز	
+basketball	Houston Rockets	هيوستن روكتس	
 basketball	Illawarra Hawks	إلوارا هوكز	
+basketball	Indiana Fever	إنديانا فيفر	
 basketball	Indiana Pacers	إنديانا بايسرز	
 basketball	Iowa Wolves	آيوا إنرجي	
 basketball	LA Clippers	لوس أنجلوس كليبرز|لوس أنجلس كليبرز	
 basketball	Long Island Nets	لونغ آيلاند نتس	
 basketball	Los Angeles Lakers	لوس أنجلوس ليكرز|ليكرز|لوس أنجلس لايكرز	
+basketball	Los Angeles Sparks	لوس أنجلوس سباركس	
 basketball	Maine Celtics	مين ريد كلوز	
 basketball	Melbourne United	ملبورن يونايتد	
+basketball	Memphis Grizzlies	ميمفيس غريزليس|ممفيس غريزليس	
 basketball	Miami Heat	ميامي هيت	
 basketball	Milwaukee Bucks	ميلووكي باكس	
+basketball	Minnesota Lynx	منيسوتا لينكس	
 basketball	Minnesota Timberwolves	منيسوتا تمبر ولفز	
 basketball	New Orleans Pelicans	نيو أورلينز بيليكانز	
+basketball	New York Knicks	نيويورك نيكس	
+basketball	New York Liberty	نيويورك ليبرتي	
 basketball	New Zealand Breakers	نيو زيلاند بريكرز	
 basketball	Noblesville Boom	فورت واين ماد أنتس	
 basketball	Oklahoma City Blue	أوكلاهوما سيتي بلو	
@@ -63,24 +85,85 @@ basketball	Oklahoma City Thunder	أوكلاهوما سيتي ثاندر|سيات
 basketball	Orlando Magic	أورلاندو ماجيك	
 basketball	Perth Wildcats	برث وايلدكاتز	
 basketball	Philadelphia 76ers	فيلادلفيا سفنتي سيكسرز	
+basketball	Phoenix Mercury	فينيكس ميركوري	
 basketball	Phoenix Suns	فينيكس صنز|صنز|فينكس صنز	
 basketball	Portland Trail Blazers	بورتلاند ترايل بلايزرز	
 basketball	Rio Grande Valley Vipers	ريو غراندي فالي فايبرز	
 basketball	Sacramento Kings	سكرامنتو كينغز	
+basketball	San Antonio Spurs	سان أنطونيو سبرز	
 basketball	San Diego Clippers	لوس أنجلوس كليبرز|لوس أنجلس كليبرز	
+basketball	Seattle Storm	سياتل ستورم	
 basketball	Sioux Falls Skyforce	سو فالز سكاي فورس	
 basketball	Sydney Kings	سيدني كينجز	
+basketball	Toronto Raptors	تورنتو رابتورز	
 basketball	Utah Jazz	يوتا جاز	
+basketball	Washington Mystics	واشنطن ميستيكس	
+basketball	Washington Wizards	واشنطن ويزاردز	
 basketball	Westchester Knicks	ويستتشستر نيكس	
+football	Arizona Cardinals	أريزونا كاردينالز	
 football	Atlanta Falcons	أتلانتا فالكونز	
+football	Baltimore Ravens	بالتيمور ريفنز	
+football	Buffalo Bills	بوفالو بيلز|بفالو بيلز	
+football	Carolina Panthers	كارولاينا بانثرز	
 football	Chicago Bears	شيكاغو بيرز	
+football	Cincinnati Bengals	سينسيناتي بنغالز	
+football	Cleveland Browns	كلفلاند براونز	
 football	Dallas Cowboys	دالاس كاوبويز	
+football	Denver Broncos	دنفر برونكوز	
+football	Detroit Lions	ديترويت ليونز	
 football	Green Bay Packers	غرين باي باكرز	
+football	Houston Texans	هيوستون تكسانز	
+football	Indianapolis Colts	إنديانابولس كولتس	
+football	Jacksonville Jaguars	جاكسونفيل جاغوارز	
+football	Kansas City Chiefs	كانساس سيتي تشيفس|كانزاس سيتي تشيفز|كانساس سيتي تشيفز	
+football	Las Vegas Raiders	أوكلاند ريدرز|لوس أنجلوس ريدرز	
+football	Los Angeles Chargers	سان دييغو تشارجرز	
 football	Los Angeles Rams	لوس أنجيليس رامز|سانت لويس رامس	
+football	Miami Dolphins	ميامي دولفينز	
+football	Minnesota Vikings	منيسوتا فايكنغز	
+football	New England Patriots	نيوإنغلاند بيتريوتس|نيوإنجلاند بيتريوتس	
+football	New Orleans Saints	نيو أورليانز سينتس	
 football	New York Giants	نيويورك جاينتس|نيويورك جايانتس	
+football	New York Jets	نيويورك جتس	
+football	Philadelphia Eagles	فيلادلفيا إيقلز	
 football	Pittsburgh Steelers	بيتسبورغ ستيلرز|بيتسبور ستيلرز	
+football	San Francisco 49ers	سان فرانسيسكو 49	
 football	Seattle Seahawks	سياتل سيهوكس	
-hockey	Winnipeg Jets	وينيبيغ جتس	
+football	Tampa Bay Buccaneers	تامبا باي بوكانيرز	
+football	Tennessee Titans	تينيسي تايتانز	
+football	Washington Commanders	واشنطن ريدسكينس	
+hockey	Anaheim Ducks	أناهايم دكس	
+hockey	Boston Bruins	بوسطن بروينز	
+hockey	Buffalo Sabres	بافالو سيبرز	
+hockey	Calgary Flames	كالغاري فليمز	
+hockey	Carolina Hurricanes	كارولاينا هريكينز	
+hockey	Chicago Blackhawks	شيكاغو بلاكهوكس|صقور شيكاغو السود	
+hockey	Colorado Avalanche	كولورادو أفالانتش	
+hockey	Columbus Blue Jackets	كولومبوس بلو جاكتس	
+hockey	Dallas Stars	دالاس ستارز	
+hockey	Detroit Red Wings	ديترويت رد وينجز	
+hockey	Edmonton Oilers	إدمونتون أويلرز	
+hockey	Florida Panthers	فلوريدا بانثرز	
+hockey	Los Angeles Kings	لوس أنجلس كينغز|لوس أنجلس كينجز	
+hockey	Minnesota Wild	منيسوتا وايلد	
+hockey	Montreal Canadiens	مونتريال كانيديينز	
+hockey	Nashville Predators	ناشفيل بريداتورز	
+hockey	New Jersey Devils	نيوجيرسي ديفلز	
+hockey	New York Islanders	نيويورك آيلاندرز	
+hockey	New York Rangers	نيويورك رينجرز	
+hockey	Ottawa Senators	أوتاوا سيناتورز	
+hockey	Philadelphia Flyers	فيلادلفيا فلايرز	
+hockey	Pittsburgh Penguins	بيتسبرغ بنغوينز	
+hockey	San Jose Sharks	سان خوسيه شاركس	
+hockey	Seattle Kraken	سياتل كراكن	
+hockey	St. Louis Blues	سانت لويس بلوز	
+hockey	Tampa Bay Lightning	تامبا باي لايتنينج	
+hockey	Toronto Maple Leafs	تورنتو ميبل ليفس	
+hockey	Utah Mammoth	يوتا ماموث	
+hockey	Vancouver Canucks	فانكوفر كاناكس	
+hockey	Vegas Golden Knights	فيجاس جولدن نايتس	
+hockey	Washington Capitals	واشنطن كابيتالز	
+hockey	Winnipeg Jets	وينيبيغ جيتس	
 rugby	Bath Rugby	باث رغبي	
 rugby	Castres Olympique	كاستريس أولمبيك	
 rugby	Chiefs	شيفز	
@@ -92,10 +175,16 @@ rugby	Harlequins	هارلكوين
 rugby	Leicester Tigers	ليستر تايغرز	
 rugby	Leinster	لينستر رغبي	
 rugby	Lions	ليونز	
+rugby	Montpellier Herault	مونبلييه هيرولت رغبي	
 rugby	Northampton Saints	نورثامبتون ساينتس	
+rugby	Saracens	ساراسينز	
 rugby	Stade Toulousain	ستاد تولوزيان	
 rugby	Stormers	ستورمرز	
 rugby	Toulon	تولونيه	
+rugby-league	Panthers	بنريث بانثرز	
+rugby-league	Raiders	كانبرا رايدرز	
+rugby-league	Roosters	سيدني روسترز	
+rugby-league	Sea Eagles	مانلي وارينغاه سي إيغلز	
 soccer	1. FC Heidenheim 1846	هايدنهايم	
 soccer	1. FC Magdeburg	ماغديبورغ	
 soccer	1. FC Nürnberg	نورنبرغ|نورنبيرغ|نورمبيرغ|نورمبرغ	
@@ -145,14 +234,19 @@ soccer	Aktobe	آكتوبه|إف كي أكتوبي
 soccer	Al Ahli	النادي الأهلي|الأهلي السعودي|الملكي|الراقي	
 soccer	Al Ahly	النادي الأهلي المصري|القرن الأفريقي|المارد الأحمر|الأهلي المصري|الوطنية|القلعة الحمراء	
 soccer	Al Ain	العين|العين الإماراتي|عين	
+soccer	Al Ettifaq	الاتفاق|إتفاق الدمام|الإتفاق السعودي|الاتفاق بالدمام	
+soccer	Al Faisaly	الفيصلي|الفيصلي السعودي|الفيصلي السعودية	
 soccer	Al Hilal	الهلال|الهلال السعودي|فريق الهلال سعودي	
 soccer	Al Ittihad	الاتحاد|اتحاد جدة|الاتحاد السعودي	
 soccer	Al Jabalain	الجبلين	
 soccer	Al Jazira Club	الجزيرة|الجزيرة الاماراتي|الجزيره|الجزيرة الرياضي الثقافي	
+soccer	Al Khaleej	الخليج|الخليج السعودي	
 soccer	Al Nassr	النصر السعودي	
 soccer	Al Okhdood	الأخدود	
 soccer	Al Qadsiah	القادسية|القادسية السعودي	
+soccer	Al Riyadh	الرياض|الرياض السعودي	
 soccer	Al Shabab	الشباب السعودي|الشباب	
+soccer	Al Taawoun	التعاون السعودي|التعاون	
 soccer	Al Wasl	الوصل	
 soccer	Al Wehda	الوحدة السعودي|الوحده|الوحدة	
 soccer	Al-Faisaly SC	النادي الفيصلي|الفيصلي الأردني|الفيصلي الأردني 2|النادي الفيصلي الأردني	
@@ -178,10 +272,12 @@ soccer	All Boys	أتليتكو ​​للبنين|كل الأولاد|جميع �
 soccer	Alloa Athletic	ألوا أثليتيك	
 soccer	Almere City	المير سيتي	
 soccer	Altrincham	ألترينتشام	
+soccer	Alverca	ألفيركا	
 soccer	AmaZulu	أمازولو	
 soccer	Amersham Town	أميرشام تاون	
 soccer	Amora	أمورا	
-soccer	América Mineiro	أمريكا	
+soccer	América	كلوب أمريكا	أمريكا
+soccer	América Mineiro		أمريكا
 soccer	América de Cali	أمريكا دي كالي	
 soccer	América-RN	أمريكا دي ناتال	
 soccer	Anderlecht	رويال أندرلخت|أندرلخت	
@@ -197,6 +293,7 @@ soccer	Arda	أردا كارجلي
 soccer	Ardley United	أردلي يونايتد	
 soccer	Argentino de Quilmes	أرجنتينو دي كويلمس	
 soccer	Argentinos Juniors	أرجنتينوس جونيورز	
+soccer	Aris	أريس تسالونيكي	
 soccer	Aris Limassol	أريس ليماسول	
 soccer	Arminia Bielefeld	أرمينيا بيليفيلد	
 soccer	Arouca	أروكا	
@@ -210,6 +307,7 @@ soccer	Aston Villa	أستون فيلا
 soccer	Atalanta	أتالانتا	
 soccer	Atherstone Town	أثرستون تاون	
 soccer	Athletic Club	أثلتيك بلباو|أثلتك بلباو|اتلتيك بيلباو	
+soccer	Athletico-PR	أتلتيكو باراناينسي	
 soccer	Atlanta United FC	أتلانتا يونايتد	
 soccer	Atlante	أتلانتي	
 soccer	Atlas	أطلس	
@@ -238,9 +336,11 @@ soccer	BATE Borisov	باتي بوريسوف|باتي بوريس
 soccer	BFC Dynamo Berlin	دينامو برلين	
 soccer	BG Pathum United	باثوم يونايتد	
 soccer	BK Häcken	هكن	
+soccer	Bahia	باهيا	
 soccer	Baldock Town	بلدلوك تاون	
 soccer	Bali United	بالي يونايتد	
 soccer	Ballkani	بلقاني	
+soccer	Banfield	بانفيلد	
 soccer	Banik Ostrava	بانيك أوسترافا	
 soccer	Barakaldo	باراكالدو	
 soccer	Barcelona	برشلونة|بارسا|البارسا|البارصا|بارصا|البارصة	
@@ -262,6 +362,7 @@ soccer	Bedford Town	بدفورد تاون
 soccer	Beerschot	بيرتشوت ويلريجك	
 soccer	Beijing Guoan	بكين سينوبو غوان|بكين غوان الصيني	
 soccer	Beitar Jerusalem	بيتار القدس|بيتار القدس لكرة القدم‎	
+soccer	Belgrano (Córdoba)	أتليتيكو بيلغرانو	
 soccer	Belper United	بيلبر يونايتد	
 soccer	Belshina Bobruisk	بلشينا بوبرويسك	
 soccer	Bemerton Heath Harlequins	بيمرتون هيث هرليكوينز	
@@ -284,6 +385,7 @@ soccer	Bnei Sakhnin	اتحاد أبناء سخنين
 soccer	Bo'ness United	بونيس يونايتد	
 soccer	Boavista	بوافيشتا|بوافيستا	
 soccer	Boca Juniors	بوكا جونيورز|بوكا جونيور	
+soccer	Bodo/Glimt	بودو/غليمت	
 soccer	Bognor Regis Town	بوغنور ريجيس تاون	
 soccer	Bohemians 1905	بوهيميانز 1905|بوهيميانز ١٩٠٥	
 soccer	Bologna	بولونيا 1909|بولونيا لكرة القدم 1909|بولونيا اف سي 1909	
@@ -298,6 +400,7 @@ soccer	Boston College Eagles	كلية بوسطن إيجلز
 soccer	Boston River	بوسطن ريفر	
 soccer	Boston Town	بوسطن تاون	
 soccer	Boston United	بوسطن يونايتد	
+soccer	Botafogo	بوتافوغو	
 soccer	Botev Plovdiv	بوتيف بلوفديف	
 soccer	Bourg-Peronnas	بورغ أون بريس بيروناس	
 soccer	Bourne Town	بورن تاون	
@@ -307,13 +410,14 @@ soccer	Bracknell Town	براكنل تاون
 soccer	Bradford City	برادفورد سيتي	
 soccer	Bradford Park Avenue	برادفورد بارك أفنيو	
 soccer	Bradford Town	برادفورد تاون	
+soccer	Braga	سبورتينغ براغا	
 soccer	Braintree Town	برينتري تاون	
 soccer	Brantham Athletic	برانثام أثليتيك	
 soccer	Brechin City	بريتشين سيتي	
 soccer	Brentford	برينتفورد	
 soccer	Brentwood Town	برينتوود تاون	
 soccer	Brescia	بريشيا|بريشا|بريشيا كالشيو	
-soccer	Brest	دينامو برست	
+soccer	Brest	بريست	
 soccer	Bridlington Town	بريدلينغتون تاون	
 soccer	Brighton & Hove Albion	برايتون أند هوف ألبيون	
 soccer	Brisbane Roar	بريزبان رور|بريزبين رور|بريزبن رور	
@@ -363,6 +467,7 @@ soccer	Caracas FC	كراكاس
 soccer	Cardiff City	كارديف سيتي	
 soccer	Carlisle United	كارلايل يونايتد	
 soccer	Carshalton Athletic	كارشالتون أثلتيك	
+soccer	Casa Pia	كاسا بيا	
 soccer	Catania	كاتانيا	
 soccer	Caxias do Sul	كاشياس دو سول	
 soccer	Caykur Rizespor	تشايكور ريزه سبور|ريزيسبور	
@@ -377,7 +482,9 @@ soccer	Cesena	تشيزينا
 soccer	Chabab Atlas Khenifra	شباب أطلس خنيفرة|شباب خنيفره|شباب خنيفرة	
 soccer	Chacarita Juniors	تشاكاريتا جيونيورز	
 soccer	Chaco For Ever	تشاكو للأبد	
+soccer	Chapecoense	شابيكوينسي|تشابيكوينسي	
 soccer	Charleston Battery	تشارلستون بيتري|تشارلستون باتري	
+soccer	Charlotte FC	تشارلوت	
 soccer	Charlotte Independence	شارلوت إندبنتنس	
 soccer	Charlton Athletic	تشارلتون أثلتيك	
 soccer	Chatham Town	تشاثام تاون	
@@ -392,7 +499,7 @@ soccer	Chesham United	تشيشام يونايتد
 soccer	Chesterfield	تشيسترفيلد	
 soccer	Chicago Fire FC	شيكاغو فاير	
 soccer	Chiclana	تشيكلانا	
-soccer	Chippa United	تشيبا يونايتد	
+soccer	Chippa United		تشيبا يونايتد
 soccer	Chippenham Town	تشبنهام تاون	
 soccer	Chorley	تشورلي	
 soccer	Clachnacuddin	كلاكناكودين	
@@ -416,7 +523,6 @@ soccer	Colorado Rapids	كولورادو رابيدز
 soccer	Colorado Springs Switchbacks FC	كولورادو سبرينغز سويتشباكس	
 soccer	Columbus Crew	كولومبوس كرو	
 soccer	Como	كومو	
-soccer	Comunicaciones	كوميونيكيشنس	
 soccer	Concord Rangers	كونكورد رينجرز	
 soccer	Confiança	ديسبورتيفا كونفيانكا	
 soccer	Cong An Ha Noi	كونغ آن هانوي|شرطة هانوي|الشرطة الشعبية	
@@ -436,6 +542,7 @@ soccer	Cray Wanderers	كراي واندررز
 soccer	Crewe Alexandra	كرو ألكسندرا	
 soccer	Crook Town	كروك تاون	
 soccer	Cruz Azul	كروز آزول	
+soccer	Cruzeiro	كروزيرو	
 soccer	Crystal Palace	كريستال بالاس	
 soccer	Cuiabá	كويابا	
 soccer	Córdoba	قرطبة	
@@ -530,8 +637,10 @@ soccer	Estrela	إستريلا دا أمادورا
 soccer	Estudiantes de La Plata	إستوديانتيس دي لا بلاتا	
 soccer	Europa FC		أوروبا
 soccer	Everton	إيفرتون	
+soccer	Excelsior	إكسلسيور|إكسلسيور روتردام	
 soccer	Excursionistas	إكسكيورسيونيستاس	
 soccer	Exeter City	إكستر سيتي	
+soccer	Eyupspor	أيوب سبور	
 soccer	FC Aarau	آراو	
 soccer	FC Andorra	أندورا	
 soccer	FC Arsenal Tula	أرسنال تولا	
@@ -544,6 +653,7 @@ soccer	FC Carl Zeiss Jena	كارل زايس يينا
 soccer	FC Cartagena	قرطاجنة	
 soccer	FC Chambly	شامبلي	
 soccer	FC Cincinnati	سينسيناتي	
+soccer	FC Cologne	كولن|كولونيا	
 soccer	FC Dallas	دالاس	
 soccer	FC Den Bosch	دين بوس	
 soccer	FC Differdange 03	ديفردانج 03|ديفردانج ٠٣	
@@ -605,6 +715,7 @@ soccer	Fatima	فاتيما
 soccer	Faversham Town	فايفرشام تاون	
 soccer	Feirense	فييرينسي	
 soccer	Fenerbahce	فنار باغجه|فنربغشة|فنربخشة|فنار بخشه|فنربخشه|فنربختشة	
+soccer	Ferencvaros	فيرينتسفاروشي|فيرينكفاروس|فيرينكفاروش|فيرينكفاروسي	
 soccer	Ferro Carril Oeste	فيرو كاريل أويستي	
 soccer	Feyenoord Rotterdam	فاينورد|فيينورد روتردام|فينورد|فيينورد	
 soccer	Figueirense	فيغورينسي	
@@ -634,12 +745,15 @@ soccer	Galatasaray	غلطة سراي|قلعة سراي
 soccer	Gamba Osaka	غامبا أوساكا|غامبا أوساكا الياباني|جامبا أوساكا	
 soccer	Gangwon FC	غانغوون	
 soccer	Gateshead	غيتزهد	
+soccer	Gaziantep FK	غازي عنتاب بي.بي.كي	
 soccer	Gazovik Orenburg	أورينبورغ	
+soccer	Genclerbirligi	غنتشلربيرليغي	
 soccer	Genoa	جنوى|جنوا|جنوة	
 soccer	Gernika Club	غرنيكا	
 soccer	Getafe	خيتافي	
 soccer	Gil Vicente	جل فيسنتي	
 soccer	Gillingham	غيلينغهام|غلينغهام	
+soccer	Gimnasia La Plata	جيمناسيا لابلاتا	
 soccer	Gimnastica Segoviana	خيمناستيك شقوبية	
 soccer	Gimnàstic de Tarragona	خيمناستيك طركونة	
 soccer	Girona	جيرونا|غيرونا	
@@ -653,6 +767,7 @@ soccer	Gor Mahia	غور مايا|غور ماهيا
 soccer	Gorleston	غورلستون	
 soccer	Gornik Zabrze	غورنيك زابجه	
 soccer	Gosport Borough	جوسبورت بورو	
+soccer	Goztepe	جوزتيبي	
 soccer	Granada	غرناطة|غرناطة الإسباني	
 soccer	Grantham Town	غرانتهام تاون	
 soccer	Grasshoppers	غراسهوبر زيورخ|غرافشوبرز|غراشوبر زيورخ	
@@ -663,7 +778,9 @@ soccer	Green Mamba	غرين مامبا
 soccer	Greenock Morton	غرينوك مورتون	
 soccer	Greenville Triumph	غرينفيل ترمف	
 soccer	Grimsby Town	غريمسبي تاون	
+soccer	Grêmio	غريميو|غريميو بورتو أليغري|غريميو بورتو أليغرينزي	
 soccer	Guabirá	غوبيارة	
+soccer	Guadalajara	غوادالاخارا	
 soccer	Guadeloupe	منتخب غوادلوب|منتخب جزر جوادلوب	
 soccer	Guarani	غواراني	
 soccer	Guayaquil City FC	غواياكيل|غواياكيل سيتي	
@@ -683,6 +800,7 @@ soccer	Hamburg SV	هامبورغ|ها اس فاو|هامبورغ اس فاو
 soccer	Hamilton Academical	هاميلتون أكاديميكال	
 soccer	Hammarby IF	هاماربي	
 soccer	Hannover 96	هانوفر 96|هانوفر ٩٦	
+soccer	Hapoel Be'er	هبوعيل بئر السبع|هابويل بئر السبع	
 soccer	Hapoel Hadera	هبوعيل الخضيرة	
 soccer	Hapoel Haifa	هبوعيل حيفا	
 soccer	Hapoel Jerusalem	هبوعيل القدس	
@@ -699,6 +817,7 @@ soccer	Hayes & Yeading	هايز وييدينغ يونايتد
 soccer	Heart of Midlothian	هارت أوف ميدلوثيان|هارتز أوف ميدلوثيان	
 soccer	Hearts of Oak	هارتس أوف أوك|هيرتس اوف اوك|أكرا هيرتس أوف أوك|أكرا هارتس أوف أوك	
 soccer	Hednesford	هدنسفورد تاون	
+soccer	Heerenveen	هيرنفين|هيرينفين	
 soccer	Hegelmann	هيغلمان	
 soccer	Hellas Verona	إيلاس فيرونا|إيلاس|فيرونا|هيلاس فيرونا	
 soccer	Helmond Sport	هيلموند سبورت	
@@ -732,6 +851,7 @@ soccer	IK Start	ستارت
 soccer	IR Tanger	اتحاد طنجة|اتحاد طنجه|سيد الشمال	
 soccer	Iberia 1999	سابورتالو تبليسي	
 soccer	Ilford	إيلفورد	
+soccer	Independiente	إنديبندينتي|إنديبندنينتي	
 soccer	Independiente Rivadavia	إندبندينتي ريفادافيا	
 soccer	Independiente del Valle	إندبنديينتي ديل فالي|إندبنديينتي ديل فال	
 soccer	Indiana Hoosiers	إنديانا هوسيرز	
@@ -744,8 +864,11 @@ soccer	Inverness Caledonian Thistle	إنفرنيس
 soccer	Iowa Hawkeyes	آيوا هوك آيز	
 soccer	Ipswich Town	إيبسويتش تاون	
 soccer	Irvine Meadow XI	إيرفين ميدو XI	
+soccer	Istanbul Basaksehir	إسطنبول بشاق شهر|بلدية إسطنبول|بلديه إسطنبول	
+soccer	JEF United Ichihara-Chiba	جيف يونايتد تشيبا|جيف يونايتد|إتشيهارا جيف يونايتد|جيف يونايتد إيتشيهارا|جيف يونايتد إتشيهارا تشيبا	تشيبا يونايتد
 soccer	JS Saoura	شبيبة الساورة|الشبيبة الرياضية للساورة	
 soccer	Jablonec	يابلونتس|باوميت يابلونتس	
+soccer	Jagiellonia Bialystok	ياغيلونيا بياويستوك	
 soccer	Jaguares de Córdoba	خاخواريس دي كوردوبا	
 soccer	Jeju United	جيجو يونايتد	
 soccer	Jeonbuk Hyundai Motors	جونبك هيونداي موتورز|جونبوك هيونداي موتورز الكوري الجنوبي|تشونبوك هيونداي موتورز|تشونبوك موتورز|جونبوك هيونداي موتورز|تشونبوك	
@@ -753,6 +876,7 @@ soccer	Johor Darul Ta'zim	جوهر دار التعظيم|جوهور دارول �
 soccer	Joinville	جوينفيل	
 soccer	Jong AZ	شباب ألكمار	
 soccer	Jong FC Utrecht	يونج إف سي أوتريخت	
+soccer	Juventude	جوفنتودي|يوفينتود	
 soccer	Juventus	يوفنتوس|يوفانتوس|يوفينتوس|اليوفي|يوفي	
 soccer	Jwaneng Galaxy	جوانينج جالاكسي	
 soccer	KAA Gent	خنت|كيه إيه إيه خنت|آر إيه إيه خنت|اتحاد ريال خنت	
@@ -770,6 +894,7 @@ soccer	Karlsruher SC	كارلسروه|كارلشروهر
 soccer	Karpaty Lviv	كرباتي لفيف|كاربات لفيف	
 soccer	Kashima Antlers	كاشيما أنتلرز	
 soccer	Kashiwa Reysol	كاشيوا ريسول|كاشيوا	
+soccer	Kasimpasa	قاسم باشا|كاسيم باشا	
 soccer	Kawasaki Frontale	كاواساكي فرونتال|كاوازاكي فرونتال الياباني|فيردي كاواساكي|كاوازاكي فرونتال|كاواساكي فرونتاله	
 soccer	Keith	كيث	
 soccer	Kelty Hearts	كيلتي هارتز	
@@ -787,32 +912,40 @@ soccer	Kolos Kovalivka	كولوس كوفاليفكا
 soccer	Konyaspor	قونية سبور	
 soccer	Krasava	كراسافا	
 soccer	Krasnodar	كراسنودار	
+soccer	Krylia Sovetov	كريليا سوفيتوف سامارا|كرييلا سوفيتوف سامارا	
 soccer	Kuwait SC	الكويت|الكويت الكويتي	
 soccer	Kyoto Sanga	كيوتو سانغا|كيوتو بورغولي سانكا	
 soccer	LA Galaxy	لوس أنجلوس غلاكسي|لوس انجلوس جلاكسي|لوس أنجيلوس غالاغسي	
 soccer	LAFC	لوس أنجلوس	
 soccer	LASK Linz	لاسك لينتس	
 soccer	Lancaster	لانكستر سيتي	
+soccer	Lanús	لانوس	
 soccer	Larne	لارن	
 soccer	Las Palmas	لاس بالماس	
 soccer	Las Vegas Lights FC	لاس فيغاس لايتس	
+soccer	Lazio	لاتسيو|اس اس لاتسيو|مجتمع لاتسيو	
 soccer	Le Havre AC	لوهافر|لو هافر	
 soccer	Le Mans	لومان	
 soccer	Leamington	ليمنجتون	
 soccer	Leatherhead	ليذرهيد	
 soccer	Lecce	ليتشي|إتحاد ليتشي|أونيوني سبورتيفا ليتشي	
+soccer	Lech Poznan	لخ بوزنان	
 soccer	Leeds United	ليدز يونايتد|ليدز	
 soccer	Legia Warsaw	ليغيا وارسو	
 soccer	Leicester City	ليستر سيتي	
 soccer	Leiston	ليستون	
 soccer	Lens	لانس|لينس	
+soccer	Levadiakos	ليفادياكوس	
 soccer	Levante	ليفانتي|ليفانتي يو دي	
+soccer	Levski Sofia	ليفسكي صوفيا	
 soccer	Lewes	ليويس	
 soccer	Lexington SC	ليكسينغتون	
 soccer	Leyton Orient	ليتون أورينت	
+soccer	León	كلوب ليون	
 soccer	Libertad	ليبرتاد	
 soccer	Liga de Quito	ليغا دي كيتو|ليغا دو كيتو	
 soccer	Lille	ليل	
+soccer	Lillestrom	ليلستروم	
 soccer	Lincoln City	لينكولن سيتي	
 soccer	Lincoln Red Imps	لينكولن ريد إيمبس|لينكولن ريد إمبس|لينكون ريد إيمبس|لينكون ريد إمبس	
 soccer	Linfield	لينفيلد	
@@ -837,6 +970,9 @@ soccer	MVV Maastricht	ماستريخت
 soccer	Macarthur FC	ماكارثر	
 soccer	Maccabi Haifa	مكابي حيفا	
 soccer	Maccabi Netanya	مكابي نتانيا	
+soccer	Maccabi Petah-Tikva	مكابي بتاح تكفا	
+soccer	Maccabi Raina	مكابي ابناء الرينة	
+soccer	Maccabi Tel-Aviv	مكابي تل أبيب|ماكابي تل أبيب	
 soccer	Macclesfield FC	ماكليسفيلد	
 soccer	Machida Zelvia	ماتشيدا زيلفيا	
 soccer	Magallanes	ديبورتيس ماجالانز	
@@ -875,6 +1011,8 @@ soccer	Milton Keynes Dons	ميلتون كينز دونز
 soccer	Minnesota Golden Gophers	منيسوتا غولدن غوفرز	
 soccer	Minnesota United FC	منيسوتا يونايتد	
 soccer	Minsk	مينسك	
+soccer	Mirassol	ميراسول	
+soccer	Mito Hollyhock	ميتو هوليهوك|ميتو هوليوك	
 soccer	Mitre (Santiago del Estero)	أتلتيكو ميتري	
 soccer	Mjällby AIF	ميالبو	
 soccer	Moadon Sport Ashdod	أسدود	
@@ -883,6 +1021,7 @@ soccer	Mogadishu City Club	بنادر
 soccer	Mohun Bagan Super Giant	أتك موهون باغان	
 soccer	Moneyfields	ماني فيلدز	
 soccer	Montedio Yamagata	مونتيديو ياماغاتا	
+soccer	Monterrey	مونتيري|مونتيري المكسيكي	
 soccer	Montevideo City Torque	مونتيفيديو سيتي توركي	
 soccer	Montrose	مونتروز	
 soccer	Monza	مونزا	
@@ -924,6 +1063,7 @@ soccer	Newcastle Jets	نيوكاسل يونايتد جتس|نيوكاسل يون
 soccer	Newcastle United	نيوكاسل يونايتد|نيو كاستل يونايتد|نيوكاسل	
 soccer	Newell's Old Boys	نيولز أولد بويز|نيويلز أولد بويز	
 soccer	Newport County	نيوبورت كونتي	
+soccer	Nice	نيس	
 soccer	Nimes	نيم أولمبيك|أولمبي نيم	
 soccer	Nkana	نكانا|نكانا رد ديفلز	
 soccer	Nomme Kalju	نوم كاليو	
@@ -940,6 +1080,7 @@ soccer	Notts County	نوتس كاونتي
 soccer	Nuneaton Town	نونيتون بورو	
 soccer	Náutico	ناوتيكو	
 soccer	O'Higgins	أوهيجينس	
+soccer	OFI Crete	أوفي كريت	
 soccer	OH Leuven	أود هيفرلي لوفن	
 soccer	Obolon Kyiv	أوبلون بروفار كييف	
 soccer	Odense Boldklub	أودنسه|أودينيسي	
@@ -951,6 +1092,7 @@ soccer	Olympiacos	أولمبياكوس|أوليمبياكوس|أولومبياك
 soccer	Olympiakos Nicosia	أولمبياكوس نيقوسيا|أولمبياكوس نيقوصيا	
 soccer	Olympic Charleroi	أولمبيك تشارلروا	
 soccer	Omonia Aradippou	أومونيا أراديبو	
+soccer	Omonia Nicosia	أومونيا	
 soccer	Once Caldas	أونس كالداس	
 soccer	Ontinyent CF	أونتينيينت	
 soccer	Oriente Petrolero	أورينتي بيتروليرو	
@@ -958,6 +1100,7 @@ soccer	Orihuela	أوريويلا
 soccer	Orlando City SC	أورلاندو سيتي	
 soccer	Orlando Pirates	أورلاندو بيراتس	
 soccer	Orléans	أورليانز|أورليان	
+soccer	Osasuna	أوساسونا	
 soccer	Ourense CF	أورنيس	
 soccer	Oxford City	أكسفورد سيتي	
 soccer	Oxford United	أكسفورد يونايتد	
@@ -965,12 +1108,15 @@ soccer	PAOK	باوك|باوك سالونيك
 soccer	PD Santa Eulalia	بينيا ديبورتيفا	
 soccer	PEC Zwolle	بي إي سي زفوله|بى أي سي زفوله	
 soccer	PSV Eindhoven	بي إس في آيندهوفن|ب س في آيندهوفن|بي أس في إيندهوفين	أيندهوفن
+soccer	Pachuca	باتشوكا|باشوكا	
 soccer	Pafos	بافوس	
 soccer	Paksi SE	باكسي	
 soccer	Palermo	باليرمو	
 soccer	Palestine	باليستينو|فلسطين|ديبورتيفو باليستينو|كلوب ديبورتيفو باليستينو|النادي الرياضي الفلسطيني|النادي الفلسطيني	
 soccer	Palestino	باليستينو|فلسطين|ديبورتيفو باليستينو|كلوب ديبورتيفو باليستينو|النادي الرياضي الفلسطيني|النادي الفلسطيني	
+soccer	Palmeiras	بالميراس	
 soccer	Panathinaikos	باناثينايكوس	
+soccer	Panetolikos	بانيتوليكوس|بانتليكوس	
 soccer	Panionios	بانيونيوس	
 soccer	Paris FC	باريس	
 soccer	Paris Saint-Germain	باريس سان جيرمان|باريس سانت جرمان|باريس سان جرمان|باريس سينت جيرمان|بياسجي|الخليفي	
@@ -995,7 +1141,7 @@ soccer	Philadelphia Union	فيلادلفيا يونيون
 soccer	Phoenix Rising FC	فينيكس رايزينغ	
 soccer	Piast Gliwice	بياست غليفيتسه|بياست غليفيتسى	
 soccer	Pittsburgh Riverhounds	بيتسبورغ ريفرهوندز	
-soccer	Platense	بلاتنسي	
+soccer	Platense	أتليتكو بلاتينسي	
 soccer	Plaza Amador	بلازا أمادور	
 soccer	Plymouth Argyle	بليموث أرجايل	
 soccer	Pohang Steelers	بوهانغ ستيلرز|بوهانغ ستيلرز الكوري الجنوبي|بوهانج الكوري الجنوبي	
@@ -1022,6 +1168,7 @@ soccer	Queens Park Rangers	كوينز بارك رينجرز
 soccer	Querétaro	كيريتارو	
 soccer	RAAL La Louvière	لا لوفيير	
 soccer	RB Leipzig	آر بي لايبزيغ|ريد بل لايبزيغ|لايبزيغ	
+soccer	RB Salzburg	ريد بل سالزبورغ	
 soccer	RBC Roosendaal	روسيندال	
 soccer	RC Celta Fortuna	سلتا فيغو ب	
 soccer	RFC Seraing	سيراين	
@@ -1062,6 +1209,7 @@ soccer	Red Bull Bragantino	ريد بول براغانتينو
 soccer	Red Bull New York	نيويورك ريد بولز	
 soccer	Red Star Belgrade	النجم الأحمر بلغراد|ريد ستار بلغراد|سرفينا زفيزدا|صرفينا زفيزدا	
 soccer	Reggina	ريجينا|ريجينا 1914	
+soccer	Remo	ريمو	
 soccer	Renofa Yamaguchi	رينوفا ياماغوتشي	
 soccer	Richmond Kickers	ريتشموند كيكرز	
 soccer	Riga FC	ريغا	
@@ -1118,6 +1266,7 @@ soccer	San Marcos de Arica	سان ماركوس دي أريكا
 soccer	San Pédro	سان بيدرو	
 soccer	Sandvikens IF	ساندفيكين	
 soccer	Sanfrecce Hiroshima	سانفريس هيروشيما|سانفريتشه هيروشيما|هيروشيما|سانفرينس هيروشيما|سان فريتشي هيروشيما	
+soccer	Santa Clara	سانتا كلارا	
 soccer	Santa Coloma	سانتا كولوما	
 soccer	Santa Cruz	سانتا كروز	
 soccer	Santiago Wanderers	سانتياغو واندررز	
@@ -1134,6 +1283,8 @@ soccer	Sevilla	إشبيلية|إشبيلية الإسباني|سيفييا|سي�
 soccer	Shakhtar Donetsk	شاختار دونيتسك|شاختار دونتسك|شاختار دونستيك	
 soccer	Shamrock Rovers	شامروك روفرز	
 soccer	Shandong Taishan	شاندونغ لونينغ|شاندونغ لونينغ الصيني|ليننج الصيني	
+soccer	Shanghai Port FC	شانغهاي إس آي بي جي	
+soccer	Shanghai Shenhua FC	شانغهاي غرينلاند شينهوا|شنغهاي الصيني|شنغهاي شينهوا الصيني	
 soccer	Sheffield FC	شيفيلد|نادى شيفيلد	
 soccer	Sheffield United	شيفيلد يونايتد|شفيلد يونايتد|شيفيلد المُتحد|شيفيلد المُتحدة	
 soccer	Sheffield Wednesday	شيفيلد وينزداي	
@@ -1150,6 +1301,7 @@ soccer	Silkeborg IF	سيلكيبورج|سيلكيورج
 soccer	Siwelele	سيويليل	
 soccer	Slavia Prague	سلافيا براغ|سلافيا براغا	
 soccer	Slough Town	سلاو تاون	
+soccer	Slovan Bratislava	سلوفان براتيسلافا	
 soccer	Slovan Liberec	سلوفان ليبيريتس	
 soccer	Sociedade Imperatriz de Desportos	إمبراتريز	
 soccer	Sodupe UC	سودوبي	
@@ -1182,6 +1334,7 @@ soccer	St Albans City	سانت ألبانز سيتي
 soccer	St Johnstone	سانت جونستون	
 soccer	St Mirren	سانت ميرين	
 soccer	St. Gallen	سانت غالن	
+soccer	St. Louis CITY SC	سانت لويس أس سي	
 soccer	St. Pauli	سان باولي	
 soccer	St. Thomas Tommies	سانت توماس توميز	
 soccer	Stade Bordelais	الملعب البوردولي	
@@ -1221,16 +1374,20 @@ soccer	TS Galaxy FC	تي إس غالاكسي
 soccer	TSG Hoffenheim	هوفنهايم|هوفينهايم	
 soccer	TSV Hartberg	هارتبيرغ	
 soccer	Tai Po FC	تاي بو	
+soccer	Talleres (Córdoba)	تاليريس كوردوبا	
 soccer	Tampere United	تامبيري يونايتد	
 soccer	Tampines Rovers FC	تامبينس روفرز|تامبينز روفرز	
 soccer	Tamworth	تاموورث	
 soccer	Taunton Town	تاونتون تاون	
+soccer	Telstar	تلستار	
 soccer	Terrassa	تيراسا	
 soccer	Teungueth	تونغيث	
 soccer	The New Saints	ذا نيو سينتس	
 soccer	The Strongest	ذي سترونغيست|سترونغيست	
 soccer	Tianjin Jinmen Tiger	تيانجين تيدا|تيانجين الصيني|تيانجين تيدا الصيني	
+soccer	Tigre	أتليتيكو تيغري	
 soccer	Tigres UANL	تيغريس أونال	
+soccer	Tijuana	تيخوانا	
 soccer	Tilbury	تلبري	
 soccer	Tokushima Vortis	توكوشيما فورتيس	
 soccer	Tokyo Verdy 1969	طوكيو فيردي	
@@ -1249,6 +1406,7 @@ soccer	Tranmere Rovers	ترانمير روفرز
 soccer	Trelissac FC	تريليساك	
 soccer	Treze	تريزه	
 soccer	Trofense	ديسبورتيفو تروفينسي	
+soccer	Troyes	تروا	
 soccer	Truro City	ترورو سيتي	
 soccer	UCAM Murcia	جامعة مرسية	
 soccer	UCLA Bruins	بروينز لجامعة كاليفورنيا	
@@ -1308,7 +1466,9 @@ soccer	Virtus Verona	فيرتوس فيرونا|فيرتوس
 soccer	Vis Pesaro	فيس بيزارو 1898	
 soccer	Vissel Kobe	فيسيل كوبه|فيسيل كوبي|فيسيل كوبة	
 soccer	Vitesse	فيتيسه آرنهم|فيتيس أرنيهم	
-soccer	Vitória	فيتوريا سيتوبال	
+soccer	Vitória	فيتوريا	
+soccer	Vitória de Guimaraes	فيتوريا غيماريش	
+soccer	Volos NFC	فولوس	
 soccer	Vélez Sarsfield	فيليز سارسفيلد سان رامون	
 soccer	WSG Swarovski Tirol	تيرول	
 soccer	Walsall	والسول|والسال	

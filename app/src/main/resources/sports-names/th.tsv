@@ -13,17 +13,38 @@ basketball	Atlanta Hawks	แอตแลนตา ฮอกส์|ฮอกส�
 basketball	Boston Celtics	บอสตัน เซลติกส์	
 basketball	Charlotte Hornets	ชาล็อต ฮอร์เน็ตส์|ฮอร์เน็ตส์	
 basketball	Chicago Bulls	ชิคาโก บูลส์|ชิคาโกบูลส์	
+basketball	Cleveland Cavaliers	คลีฟแลนด์แควาเลียส์	
 basketball	Dallas Mavericks	ดัลลัส แมฟเวอริกส์	
 basketball	Denver Nuggets	เดนเวอร์ นักเก็ตส์	
+basketball	Houston Rockets	ฮิวสตัน รอกเก็ตส์	
 basketball	Los Angeles Lakers	ลอสแอนเจลิสเลเกอส์|ลอสแองเจลลิส เลเกอรส์|เลเกอรส์|ลอสแองเจลีส เลเกอรส์|ลอสแองเจลีสเลเกอรส์|แอลเอ เลกเกอร์ส	
+basketball	Memphis Grizzlies	เมมฟิส กริซลีส์|เมมฟิสกริซลีส์|กริซลีส์	
 basketball	Milwaukee Bucks	มิลวอกี บักส์	
+basketball	New York Knicks	นิวยอร์ก นิกส์	
 basketball	Orlando Magic	ออร์แลนโด แมจิก|ออแลนโด แมจิก	
+basketball	San Antonio Spurs	ซานแอนโตนิโอ สเปอรส์	
+basketball	Toronto Raptors	โทรอนโตแร็ปเตอส์	
+football	Buffalo Bills	บัฟฟาโล บิลส์	
 football	Chicago Bears	ชิคาโก แบส์	
+football	Cincinnati Bengals	ซินซินแนติ เบงกอลส์	
 football	Dallas Cowboys	แดลลัส คาวบอยส์	
+football	Detroit Lions	ดีทรอยต์ ไลออนส์	
 football	Green Bay Packers	กรีนเบย์ แพกเกอส์|กรีนเบย์ แพคเกอร์|กรีนเบย์ แพคเกอรส์	
+football	Houston Texans	ฮิวสตัน เท็กซานส์	
+football	Indianapolis Colts	อินดีแอนาโพลิส โคลทส์|อินเดียแนโพลิส โคลต์ส|อินดีอานาโปลิส โคลส์|อินเดียนาโพลิส โคลทส์	
+football	Kansas City Chiefs	แคนซัสซิตี ชีฟส์|ชีฟส์	
+football	Los Angeles Chargers	แซนดีเอโก ชาร์จเจอรส์|ซานดีเอโก ชาร์จเจอรส์|ซานดีเอโก ชาร์จเจอร์ส	
 football	Los Angeles Rams	ลอสแองเจลิส แรมส์	
+football	New England Patriots	นิวอิงแลนด์ เพทรีออตส์|นิวอิงแลนด์แพทริออตส์	
+football	New Orleans Saints	นิวออลีนส์ เซนส์	
 football	New York Giants	นิวยอร์ก ไจแอนส์|นิวยอร์ก ไจแอนตส์|นิวยอร์กไจแอนส์	
+football	New York Jets	นิวยอร์ก เจ็ตส์	
 football	Pittsburgh Steelers	พิตต์สเบิร์ก สตีลเลอส์	
+football	San Francisco 49ers	ซานฟรานซิสโก โฟร์ตีไนเนอส์	
+football	Tennessee Titans	เทนเนสซี ไททันส์	
+football	Washington Commanders	วอชิงตัน คอมมานเดอส์	
+hockey	Chicago Blackhawks	ชิคาโกแบล็กฮอกส์	
+hockey	San Jose Sharks	แซนโฮเซชากส์	
 soccer	1. FC Heidenheim 1846	ไฮเดนไฮม์	
 soccer	1. FC Nürnberg	แอร์สเทอร์ เอ็ฟเซ เนือร์นแบร์ค	
 soccer	1. FC Union Berlin	แอร์สเทอร์ เอ็ฟเซ อูนีโอนแบร์ลีน	
@@ -45,6 +66,7 @@ soccer	Ajax Amsterdam	อาเอฟเซ ไอแอ๊กซ์|อาแ�
 soccer	Al Ahli	อัลอะฮ์ลี	
 soccer	Al Ahly	กีฬาอัลอะฮ์ลี	
 soccer	Al Ain	อัลไอน์	
+soccer	Al Ettifaq	อัลอิตติฟาก	
 soccer	Al Hilal	อัลฮิลาล	
 soccer	Al Ittihad	อัลอิตติฮาด	
 soccer	Al Jazira Club	อัลจาซีราคลับ	
@@ -54,6 +76,7 @@ soccer	Al Wasl	อัลวาเซิล
 soccer	Al-Faisaly SC	กีฬาอัลฟัยเศาะลี	
 soccer	Al-Shorta SC	กีฬาอัลชอร์ตา|อัล ชอร์ตา	
 soccer	Alavés	เดปอร์ตีโบอาลาเบส	
+soccer	América	กลุบอาเมริกา	
 soccer	Anderlecht	ราชสโมสรกีฬาอันเดอร์เลคต์	
 soccer	Arminia Bielefeld	อาร์มีนีอาบีเลอเฟ็ลท์	
 soccer	Arsenal	อาร์เซนอล|ไดอัล สแควร์	
@@ -85,14 +108,17 @@ soccer	Blackburn Rovers	แบล็กเบิร์นโรเวอส์
 soccer	Blackpool	แบล็กพูล	
 soccer	Boavista	โบวาวิชตา	
 soccer	Boca Juniors	โบกายูนิออร์ส	
+soccer	Bodo/Glimt	บูเดอ/กลิมต์	
 soccer	Bologna	โบโลญญา 1909	
 soccer	Bolton	โบลตันวอนเดอเรอส์	
 soccer	Bolton Wanderers	โบลตันวอนเดอเรอส์	
 soccer	Borussia Dortmund	โบรุสซีอาดอร์ทมุนท์|เบเฟาเบ|ดอร์ทมุนท์	
 soccer	Borussia Mönchengladbach	โบรุสซีอาเมินเชินกลัทบัค|โบรุสซีอาเมินเชนกลาดบาค|โบรุสเซีย มึนเช่นกลัดบัค|โบรุสซีอาเมินเชนกลาดบาช	
+soccer	Botafogo	โบตาโฟโกเดอฟูตโบลอีเรกาตัส	
 soccer	Bournemouth	เอเอฟซี บอร์นมัท	
 soccer	Bradford City	แบรดฟอร์ดซิตี	
 soccer	Bradford Park Avenue	แบรดเฟิร์ด	
+soccer	Braga	กีฬาบรากา	
 soccer	Brentford	เบรนต์ฟอร์ด	
 soccer	Brescia	เบรชชากัลโช	
 soccer	Brighton & Hove Albion	ไบรตันแอนด์โฮฟอัลเบียน	
@@ -111,6 +137,7 @@ soccer	Celta Vigo	เซลตาเดบิโก
 soccer	Celtic	เซลติก	
 soccer	Cerezo Osaka	เซเรซโซ โอซากะ|เซเรโซ โอซะกะ|ยันมาร์ ดีเซล|เซเรโซ่ โอซาก้า|เซเรซโซ โอซะกะ	
 soccer	Chainat Hornbill	จังหวัดชัยนาท|ชัยนาท	
+soccer	Chapecoense	สมาคมฟุตบอลชาเปโคเอนเซ่	
 soccer	Charlton Athletic	ชาร์ลตันแอธเลติก	
 soccer	Chelsea	เชลซี	
 soccer	Cheltenham Town	เชลต์นัมทาวน์	
@@ -125,6 +152,7 @@ soccer	Coritiba	กูรีชีบา
 soccer	Coventry City	คอเวนทรีซิตี|ช้างกระทืบโรง	
 soccer	Crawley Town	ครอว์ลีย์ทาวน์	
 soccer	Cruz Azul	กรุซอาซุล|กีฬากรุซอาซุล	
+soccer	Cruzeiro	กรูเซย์รูเอสปอร์ชีกลูบี	
 soccer	Crystal Palace	คริสตัลพาเลซ	
 soccer	Daejeon Hana Citizen FC	แทจ็อนฮานาซิติเซน	
 soccer	Dagenham & Redbridge	ดาเกแนมแอนด์เรดบริดจ์	
@@ -152,6 +180,7 @@ soccer	FC Astana	อัสตานา
 soccer	FC Augsburg	เอาคส์บวร์ค	
 soccer	FC Basel	บาเซิล	
 soccer	FC Cartagena	การ์ตาเฆนา	
+soccer	FC Cologne	แอร์สเทอร์ เอ็ฟเซ เคิลน์|โคโลญ	
 soccer	FC Emmen	เอ็มเมิน	
 soccer	FC Groningen	โกรนิงเงิน	
 soccer	FC Lugano	ลูกาโน	
@@ -169,6 +198,7 @@ soccer	FK Sarajevo	ซาราเยโว
 soccer	Fagiano Okayama	ฟาจาโน โอกายามะ	
 soccer	Falkirk	ฟอลเคิร์ก	
 soccer	Fenerbahce	เฟแนร์บาห์แชสปอร์คูลือบือ|เฟแนร์บาห์แช	
+soccer	Ferencvaros	กายบริหารแฟแร็นตส์วาโรช	
 soccer	Feyenoord Rotterdam	ไฟเยอโนร์ด|เฟเยนูร์ด	
 soccer	Fiorentina	ฟีออเรนตีนา	
 soccer	Flamengo	กลูบีจีเรกาตัสดูฟลาเม็งกู	
@@ -184,11 +214,14 @@ soccer	Gangwon FC	คังว็อน
 soccer	Genoa	คริกเกตและฟุตบอลเจนัว	
 soccer	Getafe	เฆตาเฟ	
 soccer	Gillingham	จิลลิงงัม	
+soccer	Gimnasia La Plata	กลุบเดฆิมนาเซียอีเอสกริมาลาปลาตา	
 soccer	Girona	ฌิโรนา	
 soccer	Gornik Zabrze	กูร์ญิกซับแช|กูร์ญิกซาบเจ	
+soccer	Goztepe	กีฬาเกิซเทแพ	
 soccer	Granada	กรานาดา	
 soccer	Grasshoppers	กราสฮอปเปอร์คลับซูริก|กลาสส์ฮอปเปอร์คลับซูริก	
 soccer	Grimsby Town	กริมสบีทาวน์	
+soccer	Guadalajara	กีฬากัวดาลาฮารา|กีฬากวาดาลาฮารา	
 soccer	Guiseley	ไกส์ลีย์	
 soccer	Hajduk Split	โครเอเชียคัยดูกสปลิต	
 soccer	Hamburg SV	ฮัมบัวร์เกอร์ เอ็สเฟา	
@@ -197,6 +230,7 @@ soccer	Hannover 96	ฮันโนเฟอร์ 96
 soccer	Hapoel Tel Aviv	ฮาโปเอลเทลอาวีฟ	
 soccer	Hashtag United	แฮชแท็กยูไนเต็ด	
 soccer	Heart of Midlothian	ฮาร์ตออฟมิดโลเดียน	
+soccer	Heerenveen	เอสเซ เฮเรินเฟน	
 soccer	Hellas Verona	เฮลแลสเวโรนา	
 soccer	Heracles Almelo	เฮราเกล็สอัลเมอโล	
 soccer	Hercules	เอร์กูเลส	
@@ -207,11 +241,14 @@ soccer	Houston Dynamo FC	ฮิวสตัน ไดนาโม
 soccer	Huddersfield Town	ฮัดเดอส์ฟีลด์ทาวน์	
 soccer	Hull City	ฮัลล์ซิตี	
 soccer	Hyde	ไฮด์ยูไนเต็ด	
+soccer	Independiente	กลุบอัตเลติโกอินเดเปนดิเอนเต	
 soccer	Inter Miami CF	อินเตอร์ไมแอมี	
 soccer	Internacional	อิสโปร์ชีกลูบีอิงเตร์นาซีโยนัล	
 soccer	Internacional de Bogotá	อินเตอร์นาซิอองนาล เด โบโกตา	
 soccer	Internazionale	อินแตร์นาซีโอนาเลมีลาโน	
 soccer	Ipswich Town	อิปสวิชทาวน์	
+soccer	Istanbul Basaksehir	อิสตันบูลบาชักเชฮีร์	
+soccer	JEF United Ichihara-Chiba	เจฟ ยูไนเต็ด ชิบะ	
 soccer	Jeju United	เชจูยูไนเต็ด	
 soccer	Jeonbuk Hyundai Motors	ช็อนบุกฮุนไดมอเตอส์	
 soccer	Johor Darul Ta'zim	โจโฮร์ดารุลตักซิม	
@@ -221,6 +258,7 @@ soccer	Kaiserslautern	แอร์สเทอร์ เอ็ฟเซ ไค�
 soccer	Kaizer Chiefs	ไกเซอร์ชีฟส์	
 soccer	Kashima Antlers	คะชิมะแอนต์เลอส์	
 soccer	Kashiwa Reysol	คะชิวะ เรย์โซล|คาชิว่า เรย์โซล	
+soccer	Kasimpasa	กีฬาคาซึมพาชา	
 soccer	Kawasaki Frontale	คาวาซากิ ฟรอนตาเล	
 soccer	Khon Kaen United	ขอนแก่น ยูไนเต็ด	
 soccer	Kitchee SC	กีฬาคิตฉี	
@@ -230,13 +268,16 @@ soccer	LA Galaxy	ลอสแอนเจลิส แกแลกซี|ลอ�
 soccer	LAFC	ลอสแอนเจลิส	
 soccer	LASK Linz	ลัสค์	
 soccer	Las Palmas	อูเด ลัสปัลมัส	
+soccer	Lazio	โซชีเอตาสปอร์ตีวาลาซีโอ|ลาซิโอ|กีฬาลาซีโอ	
 soccer	Le Havre AC	เลออาฟวร์ อาเซ	
 soccer	Le Mans	เลอม็อง	
 soccer	Lecce	อูนีโอเนสปอร์ตีวาเลชเช	
+soccer	Lech Poznan	เลชปอซนัญ	
 soccer	Leeds United	ลีดส์ยูไนเต็ด	
 soccer	Leicester City	เลสเตอร์ซิตี|เลสเตอร์|เลสเตอร์ฟอสส์	
 soccer	Lens	แอร์เซ ล็องส์	
 soccer	Levante	เลบันเต อูเด	
+soccer	Levski Sofia	อาชีพเลฟสกีโซเฟีย	
 soccer	Leyton Orient	เลย์ตันโอเรียนท์	
 soccer	Lille	ล็อสก์ลีล|ลีล โอแอ็สเซ	
 soccer	Lincoln City	ลิงคอล์นซิตี	
@@ -247,6 +288,7 @@ soccer	Ludogorets Razgrad	อาชีพลูโดโกเรตส์รั
 soccer	Luton Town	ลูตันทาวน์	
 soccer	Lyon	ออแล็งปิกลียอแน	
 soccer	Maccabi Haifa	มัคคาบีไฮฟา	
+soccer	Maccabi Tel-Aviv	มัคคาบีเทลอาวีฟ	
 soccer	Machida Zelvia	มาจิดะ เซลเวีย	
 soccer	Maidstone United	เมดสโตนยูไนเต็ด	
 soccer	Mainz	แอร์สเทอร์ เอ็ฟเอ็สเฟา ไมนทซ์ 05	
@@ -264,7 +306,9 @@ soccer	Miami FC	อินเตอร์ไมแอมี
 soccer	Middlesbrough	มิดเดิลส์เบรอ	
 soccer	Millwall	มิลล์วอลล์	
 soccer	Milton Keynes Dons	มิลตันคีนส์ดอนส์	
+soccer	Mito Hollyhock	มิโตะ ฮอลลีฮอก	
 soccer	Mohun Bagan Super Giant	โมฮันบากันซูเปอร์ไจแอนต์	
+soccer	Monterrey	มอนเทอร์เรย์	
 soccer	Monza	เอซี มอนซา	
 soccer	Morecambe	มอร์คัม	
 soccer	Muang Loei United	เมืองเลย ยูไนเต็ด	
@@ -281,22 +325,27 @@ soccer	Newcastle Jets	นิวคาสเซิลเจตส์
 soccer	Newcastle United	นิวคาสเซิลยูไนเต็ด|นิวคาสเซิลยูไนเต็ด เอฟซี|นิวคาสเซิล|เอ็นยูเอฟซี	
 soccer	Newell's Old Boys	ญุลส์โอลบอยส์	
 soccer	Newport County	นิวพอร์ตเคาน์ตี	
+soccer	Nice	โอเฌเซ นิส	
 soccer	Nimes	นีมอแล็งปิก	
 soccer	Northampton Town	นอร์แทมป์ตันทาวน์	
 soccer	Norwich City	นอริชซิตี	
 soccer	Nottingham Forest	นอตทิงแฮมฟอเรสต์	
 soccer	Notts County	นอตส์เคาน์ตี	
+soccer	OFI Crete	โอเอฟไอครีตี	
 soccer	OH Leuven	เอาด์-เฮเฟอร์เลเลอเฟิน|โอเอช ลูเวิน	
 soccer	Odense Boldklub	โอเดนเซ	
 soccer	Oita Trinita	โออิตะทรินิตา	
 soccer	Oldham Athletic	โอลดัมแอทเลติก	
 soccer	Olympiacos	โอลิมเปียกอส	
+soccer	Omonia Nicosia	กีฬาโอโมเนีย	
 soccer	Orlando Pirates	ออร์แลนโดไพเรทส์	
+soccer	Osasuna	เซอา โอซาซูนา|กลุบอัตเลติโกโอซาซูนา	
 soccer	Oxford City	อ๊อกซฟอร์ดซิตี	
 soccer	Oxford United	อ๊อกซฟอร์ดยูไนเต็ด	
 soccer	PAOK	ปาโอก	
 soccer	PEC Zwolle	เป็กซโวลเลอ	
 soccer	PSV Eindhoven	เปเอสเฟ ไอนด์โฮเฟิน|ฟีลิปส์สปอร์ตเฟอเรนิคิง|เปเอสเฟ	
+soccer	Palmeiras	โซซีเยดาจีอิสโปร์ชีวาปัลเมย์รัส	
 soccer	Panathinaikos	ปานาซีไนโกส	
 soccer	Paris FC	ปารีส	
 soccer	Paris Saint-Germain	ปารีแซ็ง-แฌร์แม็ง|ปารีแซงแฌร์แม็ง	
@@ -318,6 +367,7 @@ soccer	Pyunik	พียูนิก
 soccer	Queen's Park	ควีนส์พาร์ก	
 soccer	Queens Park Rangers	ควีนส์พาร์กเรนเจอส์	
 soccer	RB Leipzig	แอร์เบ ไลพ์ซิช	
+soccer	RB Salzburg	เร็ดบุลซัลทซ์บวร์ค	
 soccer	RKC Waalwijk	แอร์กาเซ วาลไวก์	
 soccer	Racing	ราซิงเกลิบเดอสทราซบูราลซัส	
 soccer	Racing Club	ราซินกลุบเดอาเบยาเนดา	
@@ -361,6 +411,8 @@ soccer	Sevilla	เซบิยา
 soccer	Shakhtar Donetsk	ชัคตาร์ดอแนตสก์	
 soccer	Shamrock Rovers	แชมร็อกโรเวอส์	
 soccer	Shandong Taishan	ชานตงไท่ชาน	
+soccer	Shanghai Port FC	เซี่ยงไฮ้ เอสไอพีจี	
+soccer	Shanghai Shenhua FC	เซี่ยงไฮ้เซินหัว	
 soccer	Sheffield FC	เชฟฟีลด์	
 soccer	Sheffield United	เชฟฟีลด์ยูไนเต็ด	
 soccer	Sheffield Wednesday	เชฟฟีลด์เวนส์เดย์	
@@ -369,6 +421,7 @@ soccer	Shimizu S-Pulse	ชิมิซุ เอส-พัลส์
 soccer	Shonan Bellmare	โชนัน เบลมาเร	
 soccer	Shrewsbury Town	ชรูว์สบิวรีทาวน์	
 soccer	Slavia Prague	กีฬาสลาวิยาปราฮา|กีฬาสลาวิยาปราฮา – ฟุตบอล	
+soccer	Slovan Bratislava	กีฬาสโลวานบราติสลาวา	
 soccer	Southampton	เซาแทมป์ตัน	
 soccer	SpVgg Greuther Fürth	ชปีลแฟร์ไอนิกกุงกร็อยเทอร์เฟือร์ท	
 soccer	Sparta Prague	กีฬาสปาร์ตาปราฮา	

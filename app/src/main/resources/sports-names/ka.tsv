@@ -3,25 +3,36 @@ basketball	Boston Celtics	ბოსტონ სელტიქსი
 basketball	Brooklyn Nets	ბრუკლინ ნეტსი	
 basketball	Charlotte Hornets	შარლოტ ჰორნეტსი|შარლოტა ბობქეტსი|შარლოტ ბობკეტსი	
 basketball	Chicago Bulls	ჩიკაგო ბულზი	
+basketball	Cleveland Cavaliers	კლივლენდ კავალიერსი	
 basketball	Dallas Mavericks	დალას მავერიკსი	
 basketball	Denver Nuggets	დენვერ ნაგეტსი	
 basketball	Detroit Pistons	დეტროიტ პისტონსი	
+basketball	Golden State Warriors	გოლდენ სტეიტ უორიორსი	
+basketball	Houston Rockets	ჰიუსტონ როკეტსი	
 basketball	Indiana Pacers	ინდიანა პეისერსი	
 basketball	LA Clippers	ლოს-ანჯელეს კლიპერსი	
 basketball	Los Angeles Lakers	ლოს-ანჯელეს ლეიკერსი	
+basketball	Memphis Grizzlies	მემფის გრიზლისი	
 basketball	Miami Heat	მაიამი ჰიტი	
 basketball	Milwaukee Bucks	მილუოკი ბაქსი|მილოუკ ბაქსი	
 basketball	Minnesota Timberwolves	მინესოტა ტიმბერვულვზი	
 basketball	New Orleans Pelicans	ნიუ-ორლეან პელიკანსი|ნიუ-ორლეან ჰორნეტსი	
+basketball	New York Knicks	ნიუ-იორკ ნიქსი|ნიუ-იორკ ნიქერბოკერსი	
 basketball	Oklahoma City Thunder	ოკლაჰომა-სიტი თანდერი	
 basketball	Orlando Magic	ორლანდო მეჯიკი|ორლანდო მეჯიქი	
 basketball	Philadelphia 76ers	ფილადელფია სიქსერსი	
 basketball	Phoenix Suns	ფინიქს სანსი	
 basketball	Portland Trail Blazers	პორტლენდ ტრეილ ბლეიზერსი|პორტლენდ თრეილ ბლეიზერსი	
 basketball	Sacramento Kings	საკრამენტო კინგსი	
+basketball	San Antonio Spurs	სან-ანტონიო სპურსი|დალას ჩეპერელსი|ტეხას ჩეპერელსი	
 basketball	San Diego Clippers	ლოს-ანჯელეს კლიპერსი	
+basketball	Toronto Raptors	ტორონტო რაპტორსი|ტორონტო რეპტორსი	
 basketball	Utah Jazz	იუტა ჯაზი	
+basketball	Washington Wizards	ვაშინგტონ უიზარდსი|ვაშინგტონ ბულეტსი|ჩიკაგო ზიფირსი|კეპიტალ ბულეტსი|ვაშინგტონ ვიზარდსი	
 football	New York Giants	ნიუ-იორკ ჯაიანტსი|ნიუ-იორკ ჯაიანთსი	
+hockey	New York Rangers	ნიუ-იორკ რეინჯერსი	
+hockey	Vancouver Canucks	ვანკუვერ კანუქსი	
+rugby	Benetton Treviso	ბენეტონი	
 rugby	Leicester Tigers	ლესტერის ვეფხვები	
 rugby	Leinster	ლეინსტერი	
 rugby	Munster	მანსტერი	
@@ -40,6 +51,7 @@ soccer	Ajax Amsterdam	აიაქსი ამსტერდამი|აი�
 soccer	Alashkert FC	ალაშკერტი	
 soccer	Alavés	ალავესი	
 soccer	Aldershot Town	ოლდერშოტ ტაუნი	
+soccer	América	ამერიკა	
 soccer	Anderlecht	ანდერლეხტი	
 soccer	Ararat Yerevan	არარატი ერევანი	
 soccer	Argentinos Juniors	არხენტინოს ხუნიორსი	
@@ -50,6 +62,7 @@ soccer	Atalanta	ატალანტა
 soccer	Athletic Club	ატლეტიკი ბილბაო	
 soccer	Atlético Madrid	ატლეტიკო მადრიდი	
 soccer	Atlético-MG	ატლეტიკო მინეირო	
+soccer	Banfield	ბანფილდი	
 soccer	Banik Ostrava	ბანიკი ოსტრავა	
 soccer	Barcelona	ბარსელონა	
 soccer	Bayer Leverkusen	ბაიერ 04 ლევერკუზენი	
@@ -62,6 +75,7 @@ soccer	Bohemians 1905	ბოჰემიანსი 1905
 soccer	Bologna	ბოლონია	
 soccer	Borussia Dortmund	ბორუსია დორტმუნდი|დორტმუნდის ბორუსია|ბორუსია	
 soccer	Borussia Mönchengladbach	ბორუსია მიონხენგლადბახი|ბორუსია მენხენგლადბახი	
+soccer	Botafogo	ბოტაფოგო	
 soccer	Bournemouth	ბორნმუთი	
 soccer	Burnley	ბარნლი	
 soccer	Cagliari	კალიარი	
@@ -104,6 +118,7 @@ soccer	FC Zorya Luhansk	ზორია ლუჰანსკი
 soccer	FCSB	სტიაუა	
 soccer	FK Teplice	ტეპლიცე	
 soccer	Fenerbahce	ფენერბახჩე	
+soccer	Ferencvaros	ფერენცვაროში	
 soccer	Feyenoord Rotterdam	ფეიენოორდი	
 soccer	Fiorentina	ფიორენტინა	
 soccer	Flamengo	ფლამენგო	
@@ -115,20 +130,28 @@ soccer	Getafe	ხეტაფე
 soccer	Gimnàstic de Tarragona	ხიმნასტიკი ტარაგონა	
 soccer	Girona	ჟირონა	
 soccer	Granada	გრანადა	
+soccer	Grêmio	გრემიო	
 soccer	Guadeloupe	გვადელუპის ეროვნული საფეხბურთო ნაკრები	
 soccer	Guingamp	გენგამი	
 soccer	Hamburg SV	ჰამბურგი	
 soccer	Hellas Verona	ელას ვერონა	
 soccer	Hertha Berlin	ჰერტა ბერლინი|ჰერტა	
 soccer	Hull City	ჰალ სიტი	
+soccer	Huracán	ურაკანი	
 soccer	Iberia 1999	საბურთალო	
+soccer	Independiente	ინდეპენდიენტე	
 soccer	Inter Miami CF	ინტერი მაიამი	
 soccer	Internazionale	ინტერი მილანი	
 soccer	Jablonec	იაბლონეცი	
+soccer	Jagiellonia Bialystok	იაგელონია ბელოსტოკი	
 soccer	Juventus	იუვენტუსი	
 soccer	Karpaty Lviv	კარპატი ლვივი	
+soccer	Kasimpasa	ქასიმფაშა	
+soccer	Krylia Sovetov	კრილია სოვეტოვი სამარა	
 soccer	Las Palmas	ლას-პალმასი	
+soccer	Lazio	ლაციო	
 soccer	Le Mans	ლე-მანი	
+soccer	Lech Poznan	ლეხი|ლეხი პოზნანი	
 soccer	Leeds United	ლიდზ იუნაიტედი|ლიდს იუნაიტედი	
 soccer	Legia Warsaw	ლეგია ვარშავა	
 soccer	Leicester City	ლესტერ სიტი	
@@ -152,9 +175,14 @@ soccer	Napoli	ნაპოლი
 soccer	Nea Salamis Famagusta	ნეა სალამისი ფამაგუსტა	
 soccer	Newcastle United	ნიუკასლ იუნაიტედი	
 soccer	Newell's Old Boys	ნიუელს ოლდ ბოისი	
+soccer	Nice	ნიცა	
 soccer	Nottingham Forest	ნოტინგემ ფორესტი	
+soccer	OFI Crete	ოფი	
+soccer	Omonia Nicosia	ომონია	
+soccer	Osasuna	ოსასუნა	
 soccer	PAOK	პაოკი	
 soccer	Palermo	პალერმო	
+soccer	Palmeiras	პალმეირასი	
 soccer	Panathinaikos	პანათინაიკოსი	
 soccer	Paris Saint-Germain	პარი სენ-ჟერმენი	
 soccer	Parma	პარმა	
@@ -190,6 +218,7 @@ soccer	Sheffield United	შეფილდ იუნაიტედი
 soccer	Sheriff Tiraspol	შერიფი ტირასპოლი	
 soccer	Siena	სიენა	
 soccer	Slavia Prague	სლავია პრაღა	
+soccer	Slovan Bratislava	სლოვანი ბრატისლავა	
 soccer	Slovan Liberec	სლოვანი ლიბერეცი	
 soccer	Southampton	საუთჰემპტონი	
 soccer	Sparta Prague	სპარტა პრაღა	

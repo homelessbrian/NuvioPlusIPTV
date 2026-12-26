@@ -1,0 +1,695 @@
+soccer/eng.1	soccer	AFC Bournemouth
+soccer/eng.1	soccer	Arsenal
+soccer/eng.1	soccer	Aston Villa
+soccer/eng.1	soccer	Brentford
+soccer/eng.1	soccer	Brighton & Hove Albion
+soccer/eng.1	soccer	Chelsea
+soccer/eng.1	soccer	Coventry City
+soccer/eng.1	soccer	Crystal Palace
+soccer/eng.1	soccer	Everton
+soccer/eng.1	soccer	Fulham
+soccer/eng.1	soccer	Hull City
+soccer/eng.1	soccer	Ipswich Town
+soccer/eng.1	soccer	Leeds United
+soccer/eng.1	soccer	Liverpool
+soccer/eng.1	soccer	Manchester City
+soccer/eng.1	soccer	Manchester United
+soccer/eng.1	soccer	Newcastle United
+soccer/eng.1	soccer	Nottingham Forest
+soccer/eng.1	soccer	Sunderland
+soccer/eng.1	soccer	Tottenham Hotspur
+soccer/eng.2	soccer	Birmingham City
+soccer/eng.2	soccer	Blackburn Rovers
+soccer/eng.2	soccer	Bolton Wanderers
+soccer/eng.2	soccer	Bristol City
+soccer/eng.2	soccer	Burnley
+soccer/eng.2	soccer	Cardiff City
+soccer/eng.2	soccer	Charlton Athletic
+soccer/eng.2	soccer	Derby County
+soccer/eng.2	soccer	Lincoln City
+soccer/eng.2	soccer	Middlesbrough
+soccer/eng.2	soccer	Millwall
+soccer/eng.2	soccer	Norwich City
+soccer/eng.2	soccer	Portsmouth
+soccer/eng.2	soccer	Preston North End
+soccer/eng.2	soccer	Queens Park Rangers
+soccer/eng.2	soccer	Sheffield United
+soccer/eng.2	soccer	Southampton
+soccer/eng.2	soccer	Stoke City
+soccer/eng.2	soccer	Swansea City
+soccer/eng.2	soccer	Watford
+soccer/eng.2	soccer	West Bromwich Albion
+soccer/eng.2	soccer	West Ham United
+soccer/eng.2	soccer	Wolverhampton Wanderers
+soccer/eng.2	soccer	Wrexham
+soccer/sco.1	soccer	Aberdeen
+soccer/sco.1	soccer	Celtic
+soccer/sco.1	soccer	Dundee
+soccer/sco.1	soccer	Dundee United
+soccer/sco.1	soccer	Falkirk
+soccer/sco.1	soccer	Heart of Midlothian
+soccer/sco.1	soccer	Hibernian
+soccer/sco.1	soccer	Kilmarnock
+soccer/sco.1	soccer	Motherwell
+soccer/sco.1	soccer	Rangers
+soccer/sco.1	soccer	St Johnstone
+soccer/sco.1	soccer	St Mirren
+soccer/esp.1	soccer	Alavés
+soccer/esp.1	soccer	Athletic Club
+soccer/esp.1	soccer	Atlético Madrid
+soccer/esp.1	soccer	Barcelona
+soccer/esp.1	soccer	Celta Vigo
+soccer/esp.1	soccer	Deportivo
+soccer/esp.1	soccer	Elche
+soccer/esp.1	soccer	Espanyol
+soccer/esp.1	soccer	Getafe
+soccer/esp.1	soccer	Levante
+soccer/esp.1	soccer	Málaga
+soccer/esp.1	soccer	Osasuna
+soccer/esp.1	soccer	Racing Santander
+soccer/esp.1	soccer	Rayo Vallecano
+soccer/esp.1	soccer	Real Betis
+soccer/esp.1	soccer	Real Madrid
+soccer/esp.1	soccer	Real Sociedad
+soccer/esp.1	soccer	Sevilla
+soccer/esp.1	soccer	Valencia
+soccer/esp.1	soccer	Villarreal
+soccer/ita.1	soccer	AC Milan
+soccer/ita.1	soccer	AS Roma
+soccer/ita.1	soccer	Atalanta
+soccer/ita.1	soccer	Bologna
+soccer/ita.1	soccer	Cagliari
+soccer/ita.1	soccer	Como
+soccer/ita.1	soccer	Fiorentina
+soccer/ita.1	soccer	Frosinone
+soccer/ita.1	soccer	Genoa
+soccer/ita.1	soccer	Internazionale
+soccer/ita.1	soccer	Juventus
+soccer/ita.1	soccer	Lazio
+soccer/ita.1	soccer	Lecce
+soccer/ita.1	soccer	Monza
+soccer/ita.1	soccer	Napoli
+soccer/ita.1	soccer	Parma
+soccer/ita.1	soccer	Sassuolo
+soccer/ita.1	soccer	Torino
+soccer/ita.1	soccer	Udinese
+soccer/ita.1	soccer	Venezia
+soccer/ger.1	soccer	1. FC Union Berlin
+soccer/ger.1	soccer	Bayer Leverkusen
+soccer/ger.1	soccer	Bayern Munich
+soccer/ger.1	soccer	Borussia Dortmund
+soccer/ger.1	soccer	Borussia Mönchengladbach
+soccer/ger.1	soccer	Eintracht Frankfurt
+soccer/ger.1	soccer	FC Augsburg
+soccer/ger.1	soccer	FC Cologne
+soccer/ger.1	soccer	Hamburg SV
+soccer/ger.1	soccer	Mainz
+soccer/ger.1	soccer	RB Leipzig
+soccer/ger.1	soccer	SC Freiburg
+soccer/ger.1	soccer	SC Paderborn 07
+soccer/ger.1	soccer	SV Elversberg
+soccer/ger.1	soccer	Schalke 04
+soccer/ger.1	soccer	TSG Hoffenheim
+soccer/ger.1	soccer	VfB Stuttgart
+soccer/ger.1	soccer	Werder Bremen
+soccer/fra.1	soccer	AJ Auxerre
+soccer/fra.1	soccer	AS Monaco
+soccer/fra.1	soccer	Angers
+soccer/fra.1	soccer	Brest
+soccer/fra.1	soccer	Le Havre AC
+soccer/fra.1	soccer	Le Mans
+soccer/fra.1	soccer	Lens
+soccer/fra.1	soccer	Lille
+soccer/fra.1	soccer	Lorient
+soccer/fra.1	soccer	Lyon
+soccer/fra.1	soccer	Marseille
+soccer/fra.1	soccer	Nice
+soccer/fra.1	soccer	Paris FC
+soccer/fra.1	soccer	Paris Saint-Germain
+soccer/fra.1	soccer	Stade Rennais
+soccer/fra.1	soccer	Strasbourg
+soccer/fra.1	soccer	Toulouse
+soccer/fra.1	soccer	Troyes
+soccer/ned.1	soccer	ADO Den Haag
+soccer/ned.1	soccer	AZ Alkmaar
+soccer/ned.1	soccer	Ajax Amsterdam
+soccer/ned.1	soccer	Excelsior
+soccer/ned.1	soccer	FC Groningen
+soccer/ned.1	soccer	FC Twente
+soccer/ned.1	soccer	FC Utrecht
+soccer/ned.1	soccer	Feyenoord Rotterdam
+soccer/ned.1	soccer	Fortuna Sittard
+soccer/ned.1	soccer	Go Ahead Eagles
+soccer/ned.1	soccer	Heerenveen
+soccer/ned.1	soccer	NEC Nijmegen
+soccer/ned.1	soccer	PEC Zwolle
+soccer/ned.1	soccer	PSV Eindhoven
+soccer/ned.1	soccer	SC Cambuur
+soccer/ned.1	soccer	Sparta Rotterdam
+soccer/ned.1	soccer	Telstar
+soccer/ned.1	soccer	Willem II
+soccer/por.1	soccer	Académico de Viseu
+soccer/por.1	soccer	Alverca
+soccer/por.1	soccer	Arouca
+soccer/por.1	soccer	Benfica
+soccer/por.1	soccer	Braga
+soccer/por.1	soccer	C.D. Nacional
+soccer/por.1	soccer	Casa Pia
+soccer/por.1	soccer	Estoril
+soccer/por.1	soccer	Estrela
+soccer/por.1	soccer	FC Famalicao
+soccer/por.1	soccer	FC Porto
+soccer/por.1	soccer	Gil Vicente
+soccer/por.1	soccer	Maritimo
+soccer/por.1	soccer	Moreirense
+soccer/por.1	soccer	Rio Ave
+soccer/por.1	soccer	Santa Clara
+soccer/por.1	soccer	Sporting CP
+soccer/por.1	soccer	Vitória de Guimaraes
+soccer/tur.1	soccer	Alanyaspor
+soccer/tur.1	soccer	Amed SFK
+soccer/tur.1	soccer	Besiktas
+soccer/tur.1	soccer	Caykur Rizespor
+soccer/tur.1	soccer	Erzurum BB
+soccer/tur.1	soccer	Eyupspor
+soccer/tur.1	soccer	Fenerbahce
+soccer/tur.1	soccer	Galatasaray
+soccer/tur.1	soccer	Gaziantep FK
+soccer/tur.1	soccer	Genclerbirligi
+soccer/tur.1	soccer	Goztepe
+soccer/tur.1	soccer	Istanbul Basaksehir
+soccer/tur.1	soccer	Kasimpasa
+soccer/tur.1	soccer	Kocaelispor
+soccer/tur.1	soccer	Konyaspor
+soccer/tur.1	soccer	Samsunspor
+soccer/tur.1	soccer	Trabzonspor
+soccer/tur.1	soccer	Çorum FK
+soccer/gre.1	soccer	AEK Athens
+soccer/gre.1	soccer	Aris
+soccer/gre.1	soccer	Asteras Tripoli
+soccer/gre.1	soccer	Atromitos
+soccer/gre.1	soccer	Iraklis
+soccer/gre.1	soccer	Kalamata
+soccer/gre.1	soccer	Kifisia
+soccer/gre.1	soccer	Levadiakos
+soccer/gre.1	soccer	OFI Crete
+soccer/gre.1	soccer	Olympiacos
+soccer/gre.1	soccer	PAOK
+soccer/gre.1	soccer	Panathinaikos
+soccer/gre.1	soccer	Panetolikos
+soccer/gre.1	soccer	Volos NFC
+soccer/isr.1	soccer	Beitar Jerusalem
+soccer/isr.1	soccer	Bnei Sakhnin
+soccer/isr.1	soccer	Hapoel Be'er
+soccer/isr.1	soccer	Hapoel Hadera
+soccer/isr.1	soccer	Hapoel Haifa
+soccer/isr.1	soccer	Hapoel Jerusalem
+soccer/isr.1	soccer	Hapoel Kiryat Shmona
+soccer/isr.1	soccer	Ironi Tiberias
+soccer/isr.1	soccer	Maccabi Haifa
+soccer/isr.1	soccer	Maccabi Netanya
+soccer/isr.1	soccer	Maccabi Petah-Tikva
+soccer/isr.1	soccer	Maccabi Raina
+soccer/isr.1	soccer	Maccabi Tel-Aviv
+soccer/isr.1	soccer	Moadon Sport Ashdod
+soccer/ksa.1	soccer	Abha
+soccer/ksa.1	soccer	Al Ahli
+soccer/ksa.1	soccer	Al Diriyah
+soccer/ksa.1	soccer	Al Ettifaq
+soccer/ksa.1	soccer	Al Faisaly
+soccer/ksa.1	soccer	Al Fateh
+soccer/ksa.1	soccer	Al Fayha
+soccer/ksa.1	soccer	Al Hazem
+soccer/ksa.1	soccer	Al Hilal
+soccer/ksa.1	soccer	Al Ittihad
+soccer/ksa.1	soccer	Al Khaleej
+soccer/ksa.1	soccer	Al Kholood
+soccer/ksa.1	soccer	Al Nassr
+soccer/ksa.1	soccer	Al Qadsiah
+soccer/ksa.1	soccer	Al Riyadh
+soccer/ksa.1	soccer	Al Shabab
+soccer/ksa.1	soccer	Al Taawoun
+soccer/ksa.1	soccer	Neom SC
+soccer/rus.1	soccer	Akhmat Grozny
+soccer/rus.1	soccer	Akron Tolyatti
+soccer/rus.1	soccer	CSKA Moscow
+soccer/rus.1	soccer	Dinamo Moscow
+soccer/rus.1	soccer	Dynamo Makhachkala
+soccer/rus.1	soccer	FC Baltika Kaliningrad
+soccer/rus.1	soccer	Fakel Voronezh
+soccer/rus.1	soccer	Gazovik Orenburg
+soccer/rus.1	soccer	Krasnodar
+soccer/rus.1	soccer	Krylia Sovetov
+soccer/rus.1	soccer	Lokomotiv Moscow
+soccer/rus.1	soccer	Rodina Moscow
+soccer/rus.1	soccer	Rostov
+soccer/rus.1	soccer	Rubin Kazan
+soccer/rus.1	soccer	Spartak Moscow
+soccer/rus.1	soccer	Zenit St Petersburg
+soccer/usa.1	soccer	Atlanta United FC
+soccer/usa.1	soccer	Austin FC
+soccer/usa.1	soccer	CF Montréal
+soccer/usa.1	soccer	Charlotte FC
+soccer/usa.1	soccer	Chicago Fire FC
+soccer/usa.1	soccer	Colorado Rapids
+soccer/usa.1	soccer	Columbus Crew
+soccer/usa.1	soccer	D.C. United
+soccer/usa.1	soccer	FC Cincinnati
+soccer/usa.1	soccer	FC Dallas
+soccer/usa.1	soccer	Houston Dynamo FC
+soccer/usa.1	soccer	Inter Miami CF
+soccer/usa.1	soccer	LA Galaxy
+soccer/usa.1	soccer	LAFC
+soccer/usa.1	soccer	Minnesota United FC
+soccer/usa.1	soccer	Nashville SC
+soccer/usa.1	soccer	New England Revolution
+soccer/usa.1	soccer	New York City FC
+soccer/usa.1	soccer	Orlando City SC
+soccer/usa.1	soccer	Philadelphia Union
+soccer/usa.1	soccer	Portland Timbers
+soccer/usa.1	soccer	Real Salt Lake
+soccer/usa.1	soccer	Red Bull New York
+soccer/usa.1	soccer	San Diego FC
+soccer/usa.1	soccer	San Jose Earthquakes
+soccer/usa.1	soccer	Seattle Sounders FC
+soccer/usa.1	soccer	Sporting Kansas City
+soccer/usa.1	soccer	St. Louis CITY SC
+soccer/usa.1	soccer	Toronto FC
+soccer/usa.1	soccer	Vancouver Whitecaps
+soccer/mex.1	soccer	América
+soccer/mex.1	soccer	Atlante
+soccer/mex.1	soccer	Atlas
+soccer/mex.1	soccer	Atlético de San Luis
+soccer/mex.1	soccer	Cruz Azul
+soccer/mex.1	soccer	FC Juárez
+soccer/mex.1	soccer	Guadalajara
+soccer/mex.1	soccer	León
+soccer/mex.1	soccer	Monterrey
+soccer/mex.1	soccer	Necaxa
+soccer/mex.1	soccer	Pachuca
+soccer/mex.1	soccer	Puebla
+soccer/mex.1	soccer	Pumas UNAM
+soccer/mex.1	soccer	Querétaro
+soccer/mex.1	soccer	Santos
+soccer/mex.1	soccer	Tigres UANL
+soccer/mex.1	soccer	Tijuana
+soccer/mex.1	soccer	Toluca
+soccer/bra.1	soccer	Athletico-PR
+soccer/bra.1	soccer	Atlético-MG
+soccer/bra.1	soccer	Bahia
+soccer/bra.1	soccer	Botafogo
+soccer/bra.1	soccer	Chapecoense
+soccer/bra.1	soccer	Corinthians
+soccer/bra.1	soccer	Coritiba
+soccer/bra.1	soccer	Cruzeiro
+soccer/bra.1	soccer	Flamengo
+soccer/bra.1	soccer	Fluminense
+soccer/bra.1	soccer	Grêmio
+soccer/bra.1	soccer	Internacional
+soccer/bra.1	soccer	Mirassol
+soccer/bra.1	soccer	Palmeiras
+soccer/bra.1	soccer	Red Bull Bragantino
+soccer/bra.1	soccer	Remo
+soccer/bra.1	soccer	Santos
+soccer/bra.1	soccer	São Paulo
+soccer/bra.1	soccer	Vasco da Gama
+soccer/bra.1	soccer	Vitória
+soccer/arg.1	soccer	Aldosivi
+soccer/arg.1	soccer	Argentinos Juniors
+soccer/arg.1	soccer	Atlético Tucumán
+soccer/arg.1	soccer	Banfield
+soccer/arg.1	soccer	Barracas Central
+soccer/arg.1	soccer	Belgrano (Córdoba)
+soccer/arg.1	soccer	Boca Juniors
+soccer/arg.1	soccer	Central Córdoba (Santiago del Estero)
+soccer/arg.1	soccer	Defensa y Justicia
+soccer/arg.1	soccer	Deportivo Riestra
+soccer/arg.1	soccer	Estudiantes de La Plata
+soccer/arg.1	soccer	Estudiantes de Río Cuarto
+soccer/arg.1	soccer	Gimnasia (Mendoza)
+soccer/arg.1	soccer	Gimnasia La Plata
+soccer/arg.1	soccer	Huracán
+soccer/arg.1	soccer	Independiente
+soccer/arg.1	soccer	Independiente Rivadavia
+soccer/arg.1	soccer	Instituto (Córdoba)
+soccer/arg.1	soccer	Lanús
+soccer/arg.1	soccer	Newell's Old Boys
+soccer/arg.1	soccer	Platense
+soccer/arg.1	soccer	Racing Club
+soccer/arg.1	soccer	River Plate
+soccer/arg.1	soccer	Rosario Central
+soccer/arg.1	soccer	San Lorenzo
+soccer/arg.1	soccer	Sarmiento (Junín)
+soccer/arg.1	soccer	Talleres (Córdoba)
+soccer/arg.1	soccer	Tigre
+soccer/arg.1	soccer	Unión (Santa Fe)
+soccer/arg.1	soccer	Vélez Sarsfield
+soccer/aus.1	soccer	Adelaide United FC
+soccer/aus.1	soccer	Auckland FC
+soccer/aus.1	soccer	Brisbane Roar FC
+soccer/aus.1	soccer	Central Coast Mariners FC
+soccer/aus.1	soccer	Macarthur FC
+soccer/aus.1	soccer	Melbourne City FC
+soccer/aus.1	soccer	Melbourne Victory
+soccer/aus.1	soccer	Newcastle Jets
+soccer/aus.1	soccer	Perth Glory FC
+soccer/aus.1	soccer	Sydney FC
+soccer/aus.1	soccer	Wellington Phoenix
+soccer/aus.1	soccer	Western Sydney Wanderers FC
+soccer/jpn.1	soccer	Avispa Fukuoka
+soccer/jpn.1	soccer	Cerezo Osaka
+soccer/jpn.1	soccer	FC Tokyo
+soccer/jpn.1	soccer	Fagiano Okayama
+soccer/jpn.1	soccer	Gamba Osaka
+soccer/jpn.1	soccer	JEF United Ichihara-Chiba
+soccer/jpn.1	soccer	Kashima Antlers
+soccer/jpn.1	soccer	Kashiwa Reysol
+soccer/jpn.1	soccer	Kawasaki Frontale
+soccer/jpn.1	soccer	Kyoto Sanga
+soccer/jpn.1	soccer	Machida Zelvia
+soccer/jpn.1	soccer	Mito Hollyhock
+soccer/jpn.1	soccer	Nagoya Grampus
+soccer/jpn.1	soccer	Sanfrecce Hiroshima
+soccer/jpn.1	soccer	Shimizu S-Pulse
+soccer/jpn.1	soccer	Tokyo Verdy 1969
+soccer/jpn.1	soccer	Urawa Red Diamonds
+soccer/jpn.1	soccer	V-Varen Nagasaki
+soccer/jpn.1	soccer	Vissel Kobe
+soccer/jpn.1	soccer	Yokohama F. Marinos
+soccer/chn.1	soccer	Beijing Guoan
+soccer/chn.1	soccer	Chengdu Rongcheng
+soccer/chn.1	soccer	Chongqing Tonglianglong
+soccer/chn.1	soccer	Dalian Yingbo
+soccer/chn.1	soccer	Henan
+soccer/chn.1	soccer	Liaoning Tieren
+soccer/chn.1	soccer	Qingdao Hainiu
+soccer/chn.1	soccer	Qingdao West Coast
+soccer/chn.1	soccer	Shandong Taishan
+soccer/chn.1	soccer	Shanghai Port FC
+soccer/chn.1	soccer	Shanghai Shenhua FC
+soccer/chn.1	soccer	Shenzhen Xinpengcheng
+soccer/chn.1	soccer	Tianjin Jinmen Tiger
+soccer/chn.1	soccer	Wuhan Three Towns
+soccer/chn.1	soccer	Yunnan Yukun
+soccer/chn.1	soccer	Zhejiang Professional FC
+soccer/uefa.champions	soccer	AEK Athens
+soccer/uefa.champions	soccer	AS Roma
+soccer/uefa.champions	soccer	Arsenal
+soccer/uefa.champions	soccer	Aston Villa
+soccer/uefa.champions	soccer	Atlético Madrid
+soccer/uefa.champions	soccer	Barcelona
+soccer/uefa.champions	soccer	Bayern Munich
+soccer/uefa.champions	soccer	Bodo/Glimt
+soccer/uefa.champions	soccer	Borussia Dortmund
+soccer/uefa.champions	soccer	Club Brugge
+soccer/uefa.champions	soccer	Como
+soccer/uefa.champions	soccer	FC Porto
+soccer/uefa.champions	soccer	Fenerbahce
+soccer/uefa.champions	soccer	Feyenoord Rotterdam
+soccer/uefa.champions	soccer	Galatasaray
+soccer/uefa.champions	soccer	Internazionale
+soccer/uefa.champions	soccer	LASK Linz
+soccer/uefa.champions	soccer	Lens
+soccer/uefa.champions	soccer	Lille
+soccer/uefa.champions	soccer	Liverpool
+soccer/uefa.champions	soccer	Manchester City
+soccer/uefa.champions	soccer	Manchester United
+soccer/uefa.champions	soccer	Napoli
+soccer/uefa.champions	soccer	PSV Eindhoven
+soccer/uefa.champions	soccer	Paris Saint-Germain
+soccer/uefa.champions	soccer	RB Leipzig
+soccer/uefa.champions	soccer	Real Betis
+soccer/uefa.champions	soccer	Real Madrid
+soccer/uefa.champions	soccer	Sabah FK
+soccer/uefa.champions	soccer	Shakhtar Donetsk
+soccer/uefa.champions	soccer	Slavia Prague
+soccer/uefa.champions	soccer	Slovan Bratislava
+soccer/uefa.champions	soccer	Sporting CP
+soccer/uefa.champions	soccer	VfB Stuttgart
+soccer/uefa.champions	soccer	Viking FK
+soccer/uefa.champions	soccer	Villarreal
+soccer/uefa.europa	soccer	AC Milan
+soccer/uefa.europa	soccer	AFC Bournemouth
+soccer/uefa.europa	soccer	AZ Alkmaar
+soccer/uefa.europa	soccer	Anderlecht
+soccer/uefa.europa	soccer	Ararat-Armenia
+soccer/uefa.europa	soccer	Bayer Leverkusen
+soccer/uefa.europa	soccer	Benfica
+soccer/uefa.europa	soccer	Besiktas
+soccer/uefa.europa	soccer	Celta Vigo
+soccer/uefa.europa	soccer	Celtic
+soccer/uefa.europa	soccer	Crystal Palace
+soccer/uefa.europa	soccer	Dinamo Zagreb
+soccer/uefa.europa	soccer	Ferencvaros
+soccer/uefa.europa	soccer	Hapoel Be'er
+soccer/uefa.europa	soccer	Jagiellonia Bialystok
+soccer/uefa.europa	soccer	Juventus
+soccer/uefa.europa	soccer	Lech Poznan
+soccer/uefa.europa	soccer	Levski Sofia
+soccer/uefa.europa	soccer	Lillestrom
+soccer/uefa.europa	soccer	Lyon
+soccer/uefa.europa	soccer	Marseille
+soccer/uefa.europa	soccer	NEC Nijmegen
+soccer/uefa.europa	soccer	NK Celje
+soccer/uefa.europa	soccer	OFI Crete
+soccer/uefa.europa	soccer	Olympiacos
+soccer/uefa.europa	soccer	Omonia Nicosia
+soccer/uefa.europa	soccer	RB Salzburg
+soccer/uefa.europa	soccer	Real Sociedad
+soccer/uefa.europa	soccer	SK Sturm Graz
+soccer/uefa.europa	soccer	Sparta Prague
+soccer/uefa.europa	soccer	Stade Rennais
+soccer/uefa.europa	soccer	Sunderland
+soccer/uefa.europa	soccer	TSG Hoffenheim
+soccer/uefa.europa	soccer	Torreense
+soccer/uefa.europa	soccer	Union St.-Gilloise
+soccer/uefa.europa	soccer	Viktoria Plzen
+basketball/nba	basketball	Atlanta Hawks
+basketball/nba	basketball	Boston Celtics
+basketball/nba	basketball	Brooklyn Nets
+basketball/nba	basketball	Charlotte Hornets
+basketball/nba	basketball	Chicago Bulls
+basketball/nba	basketball	Cleveland Cavaliers
+basketball/nba	basketball	Dallas Mavericks
+basketball/nba	basketball	Denver Nuggets
+basketball/nba	basketball	Detroit Pistons
+basketball/nba	basketball	Golden State Warriors
+basketball/nba	basketball	Houston Rockets
+basketball/nba	basketball	Indiana Pacers
+basketball/nba	basketball	LA Clippers
+basketball/nba	basketball	Los Angeles Lakers
+basketball/nba	basketball	Memphis Grizzlies
+basketball/nba	basketball	Miami Heat
+basketball/nba	basketball	Milwaukee Bucks
+basketball/nba	basketball	Minnesota Timberwolves
+basketball/nba	basketball	New Orleans Pelicans
+basketball/nba	basketball	New York Knicks
+basketball/nba	basketball	Oklahoma City Thunder
+basketball/nba	basketball	Orlando Magic
+basketball/nba	basketball	Philadelphia 76ers
+basketball/nba	basketball	Phoenix Suns
+basketball/nba	basketball	Portland Trail Blazers
+basketball/nba	basketball	Sacramento Kings
+basketball/nba	basketball	San Antonio Spurs
+basketball/nba	basketball	Toronto Raptors
+basketball/nba	basketball	Utah Jazz
+basketball/nba	basketball	Washington Wizards
+basketball/wnba	basketball	Atlanta Dream
+basketball/wnba	basketball	Chicago Sky
+basketball/wnba	basketball	Dallas Wings
+basketball/wnba	basketball	Golden State Valkyries
+basketball/wnba	basketball	Houston Comets
+basketball/wnba	basketball	Indiana Fever
+basketball/wnba	basketball	Las Vegas Aces
+basketball/wnba	basketball	Los Angeles Sparks
+basketball/wnba	basketball	Minnesota Lynx
+basketball/wnba	basketball	New York Liberty
+basketball/wnba	basketball	Phoenix Mercury
+basketball/wnba	basketball	Portland Fire
+basketball/wnba	basketball	Seattle Storm
+basketball/wnba	basketball	Toronto Tempo
+basketball/wnba	basketball	Washington Mystics
+football/nfl	football	Arizona Cardinals
+football/nfl	football	Atlanta Falcons
+football/nfl	football	Baltimore Ravens
+football/nfl	football	Buffalo Bills
+football/nfl	football	Carolina Panthers
+football/nfl	football	Chicago Bears
+football/nfl	football	Cincinnati Bengals
+football/nfl	football	Cleveland Browns
+football/nfl	football	Dallas Cowboys
+football/nfl	football	Denver Broncos
+football/nfl	football	Detroit Lions
+football/nfl	football	Green Bay Packers
+football/nfl	football	Houston Texans
+football/nfl	football	Indianapolis Colts
+football/nfl	football	Jacksonville Jaguars
+football/nfl	football	Kansas City Chiefs
+football/nfl	football	Las Vegas Raiders
+football/nfl	football	Los Angeles Chargers
+football/nfl	football	Los Angeles Rams
+football/nfl	football	Miami Dolphins
+football/nfl	football	Minnesota Vikings
+football/nfl	football	New England Patriots
+football/nfl	football	New Orleans Saints
+football/nfl	football	New York Giants
+football/nfl	football	New York Jets
+football/nfl	football	Philadelphia Eagles
+football/nfl	football	Pittsburgh Steelers
+football/nfl	football	San Francisco 49ers
+football/nfl	football	Seattle Seahawks
+football/nfl	football	Tampa Bay Buccaneers
+football/nfl	football	Tennessee Titans
+football/nfl	football	Washington Commanders
+hockey/nhl	hockey	Anaheim Ducks
+hockey/nhl	hockey	Boston Bruins
+hockey/nhl	hockey	Buffalo Sabres
+hockey/nhl	hockey	Calgary Flames
+hockey/nhl	hockey	Carolina Hurricanes
+hockey/nhl	hockey	Chicago Blackhawks
+hockey/nhl	hockey	Colorado Avalanche
+hockey/nhl	hockey	Columbus Blue Jackets
+hockey/nhl	hockey	Dallas Stars
+hockey/nhl	hockey	Detroit Red Wings
+hockey/nhl	hockey	Edmonton Oilers
+hockey/nhl	hockey	Florida Panthers
+hockey/nhl	hockey	Los Angeles Kings
+hockey/nhl	hockey	Minnesota Wild
+hockey/nhl	hockey	Montreal Canadiens
+hockey/nhl	hockey	Nashville Predators
+hockey/nhl	hockey	New Jersey Devils
+hockey/nhl	hockey	New York Islanders
+hockey/nhl	hockey	New York Rangers
+hockey/nhl	hockey	Ottawa Senators
+hockey/nhl	hockey	Philadelphia Flyers
+hockey/nhl	hockey	Pittsburgh Penguins
+hockey/nhl	hockey	San Jose Sharks
+hockey/nhl	hockey	Seattle Kraken
+hockey/nhl	hockey	St. Louis Blues
+hockey/nhl	hockey	Tampa Bay Lightning
+hockey/nhl	hockey	Toronto Maple Leafs
+hockey/nhl	hockey	Utah Mammoth
+hockey/nhl	hockey	Vancouver Canucks
+hockey/nhl	hockey	Vegas Golden Knights
+hockey/nhl	hockey	Washington Capitals
+hockey/nhl	hockey	Winnipeg Jets
+baseball/mlb	baseball	Arizona Diamondbacks
+baseball/mlb	baseball	Athletics
+baseball/mlb	baseball	Atlanta Braves
+baseball/mlb	baseball	Baltimore Orioles
+baseball/mlb	baseball	Boston Red Sox
+baseball/mlb	baseball	Chicago Cubs
+baseball/mlb	baseball	Chicago White Sox
+baseball/mlb	baseball	Cincinnati Reds
+baseball/mlb	baseball	Cleveland Guardians
+baseball/mlb	baseball	Colorado Rockies
+baseball/mlb	baseball	Detroit Tigers
+baseball/mlb	baseball	Houston Astros
+baseball/mlb	baseball	Kansas City Royals
+baseball/mlb	baseball	Los Angeles Angels
+baseball/mlb	baseball	Los Angeles Dodgers
+baseball/mlb	baseball	Miami Marlins
+baseball/mlb	baseball	Milwaukee Brewers
+baseball/mlb	baseball	Minnesota Twins
+baseball/mlb	baseball	New York Mets
+baseball/mlb	baseball	New York Yankees
+baseball/mlb	baseball	Philadelphia Phillies
+baseball/mlb	baseball	Pittsburgh Pirates
+baseball/mlb	baseball	San Diego Padres
+baseball/mlb	baseball	San Francisco Giants
+baseball/mlb	baseball	Seattle Mariners
+baseball/mlb	baseball	St. Louis Cardinals
+baseball/mlb	baseball	Tampa Bay Rays
+baseball/mlb	baseball	Texas Rangers
+baseball/mlb	baseball	Toronto Blue Jays
+baseball/mlb	baseball	Washington Nationals
+australian-football/afl	australian-football	Adelaide Crows
+australian-football/afl	australian-football	Brisbane Lions
+australian-football/afl	australian-football	Carlton
+australian-football/afl	australian-football	Collingwood
+australian-football/afl	australian-football	Essendon
+australian-football/afl	australian-football	Fremantle
+australian-football/afl	australian-football	GWS GIANTS
+australian-football/afl	australian-football	Geelong Cats
+australian-football/afl	australian-football	Gold Coast SUNS
+australian-football/afl	australian-football	Hawthorn
+australian-football/afl	australian-football	Melbourne
+australian-football/afl	australian-football	North Melbourne
+australian-football/afl	australian-football	Port Adelaide
+australian-football/afl	australian-football	Richmond
+australian-football/afl	australian-football	St Kilda
+australian-football/afl	australian-football	Sydney Swans
+australian-football/afl	australian-football	Sydney Swans
+australian-football/afl	australian-football	West Coast Eagles
+australian-football/afl	australian-football	Western Bulldogs
+rugby-league/3	rugby-league	Broncos
+rugby-league/3	rugby-league	Bulldogs
+rugby-league/3	rugby-league	Cowboys
+rugby-league/3	rugby-league	Dolphins
+rugby-league/3	rugby-league	Dragons
+rugby-league/3	rugby-league	Eels
+rugby-league/3	rugby-league	Knights
+rugby-league/3	rugby-league	New South Wales
+rugby-league/3	rugby-league	Panthers
+rugby-league/3	rugby-league	Queensland
+rugby-league/3	rugby-league	Rabbitohs
+rugby-league/3	rugby-league	Raiders
+rugby-league/3	rugby-league	Roosters
+rugby-league/3	rugby-league	Sea Eagles
+rugby-league/3	rugby-league	Sharks
+rugby-league/3	rugby-league	Storm
+rugby-league/3	rugby-league	Titans
+rugby-league/3	rugby-league	Warriors
+rugby-league/3	rugby-league	Wests Tigers
+rugby/270559	rugby	Bayonne
+rugby/270559	rugby	Bordeaux Begles
+rugby/270559	rugby	Castres Olympique
+rugby/270559	rugby	Clermont Auvergne
+rugby/270559	rugby	La Rochelle
+rugby/270559	rugby	Lyon
+rugby/270559	rugby	Montpellier Herault
+rugby/270559	rugby	Oyonnax
+rugby/270559	rugby	Pau
+rugby/270559	rugby	Perpignan
+rugby/270559	rugby	Racing 92
+rugby/270559	rugby	Stade Francais Paris
+rugby/270559	rugby	Stade Toulousain
+rugby/270559	rugby	Toulon
+rugby/267979	rugby	Bath Rugby
+rugby/267979	rugby	Bristol Rugby
+rugby/267979	rugby	Exeter Chiefs
+rugby/267979	rugby	Gloucester Rugby
+rugby/267979	rugby	Harlequins
+rugby/267979	rugby	Leicester Tigers
+rugby/267979	rugby	Newcastle Falcons
+rugby/267979	rugby	Northampton Saints
+rugby/267979	rugby	Sale Sharks
+rugby/267979	rugby	Saracens
+rugby/270557	rugby	Benetton Treviso
+rugby/270557	rugby	Bulls
+rugby/270557	rugby	Cardiff Blues
+rugby/270557	rugby	Connacht
+rugby/270557	rugby	Dragons
+rugby/270557	rugby	Edinburgh
+rugby/270557	rugby	Glasgow Warriors
+rugby/270557	rugby	Leinster
+rugby/270557	rugby	Lions
+rugby/270557	rugby	Munster
+rugby/270557	rugby	Ospreys
+rugby/270557	rugby	Scarlets
+rugby/270557	rugby	Sharks
+rugby/270557	rugby	Stormers
+rugby/270557	rugby	Ulster
+rugby/270557	rugby	Zebre
+rugby/242041	rugby	Blues
+rugby/242041	rugby	Brumbies
+rugby/242041	rugby	Chiefs
+rugby/242041	rugby	Crusaders
+rugby/242041	rugby	Fijian Drua
+rugby/242041	rugby	Highlanders
+rugby/242041	rugby	Hurricanes
+rugby/242041	rugby	Melbourne Rebels
+rugby/242041	rugby	Moana Pasifika
+rugby/242041	rugby	New South Wales Waratahs
+rugby/242041	rugby	Queensland Reds
+rugby/242041	rugby	Western Force

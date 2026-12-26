@@ -1,6 +1,18 @@
 australian-football	Adelaide Crows	阿德萊德澳式	
 australian-football	Brisbane Lions	布里斯本獅子澳式	
+australian-football	Carlton	卡尔顿澳式	
+australian-football	Collingwood	哥寧伍澳式|科靈伍德	
+australian-football	Essendon	阿辛頓澳式	
+australian-football	Fremantle	費利曼圖澳式	
+australian-football	GWS GIANTS	大西悉尼巨人	
 australian-football	Geelong Cats	吉朗|吉朗澳式|吉隆	
+australian-football	Gold Coast SUNS	黃金海岸澳式	
+australian-football	Hawthorn	霍桑|霍桑老鹰|鶴坊老鹰	
+australian-football	Melbourne	墨爾本|墨尔本魔鬼|墨爾本魔鬼|墨尔本|墨爾本澳式	
+australian-football	North Melbourne	墨爾本北部|北墨尔本|北墨尔本袋鼠|北墨爾本袋鼠|北墨爾本澳式	
+australian-football	Port Adelaide	阿德雷德港|阿德來德港口隊|阿得雷德港|阿德萊德港澳式|阿德萊德港	
+australian-football	Richmond	列治文|里士滿老虎|里士滿	
+australian-football	St Kilda	聖基爾達|圣柯達|圣柯達仙人	
 australian-football	Sydney Swans	悉尼天鵝澳式|悉尼天鵝|雪梨天鵝|悉尼天鵝隊|悉尼	
 australian-football	West Coast Eagles	西海岸老鹰	
 australian-football	Western Bulldogs	西部鬥牛犬	
@@ -40,24 +52,34 @@ baseball	Toros	土桑公牛
 baseball	Washington Nationals	華盛頓國民|蒙特婁博覽會隊|華盛頓國民隊|蒙特婁博覽會|華盛頓國民榮譽戒指	
 baseball	Zulia Aguilas	蘇利亞老鷹	
 basketball	Adelaide 36ers	阿德莱德36人	
+basketball	Atlanta Dream	亞特蘭大美夢	
 basketball	Atlanta Hawks	亚特兰大老鹰|亚特兰大鹰|圣路易斯鹰|聖路易老鷹|亞特蘭大老鷹	
 basketball	Austin Spurs	奥斯汀马刺|奧斯汀公牛	
 basketball	Boston Celtics	波士顿凯尔特人|波士頓塞爾特人隊|波士頓塞爾蒂克|波士頓塞爾提克隊|波士顿凯尔特人队|波士頓塞爾提克	
+basketball	Brisbane Bullets	布里斯本子彈|布里斯班子彈|布里斯班子弹	
 basketball	Brooklyn Nets	布鲁克林篮网	
+basketball	Cairns Taipans	坎恩斯毒蛇|凱恩斯大斑蛇|凱恩斯太攀蛇	
 basketball	Capital City Go-Go	首都Go-Go	
 basketball	Charlotte Hornets	夏洛特黃蜂	
 basketball	Chicago Bulls	芝加哥公牛|芝加哥公牛隊|公牛隊|芝加哥公牛队	
+basketball	Chicago Sky	芝加哥天空	
+basketball	Cleveland Cavaliers	克里夫兰骑士|克利夫兰骑士|克里夫蘭騎士隊|克利夫蘭騎士隊|克里夫兰骑士队|骑士	
 basketball	Cleveland Charge	坎顿剑客	
 basketball	College Park Skyhawks	大學公園市天鷹	伊利海鹰
 basketball	Dallas Mavericks	达拉斯独行侠|达拉斯小牛|達拉斯獨行俠	
+basketball	Dallas Wings	達拉斯羽翼|達拉斯飛馬	
 basketball	Delaware Blue Coats	德拉瓦藍衣|猶他閃電|德拉瓦87人	
 basketball	Denver Nuggets	丹佛金塊|金塊隊|丹佛金塊隊|丹佛掘金隊|丹佛掘金队|掘金	
 basketball	Detroit Pistons	底特律活塞|韦恩堡活塞队|韋恩堡活塞|底特律活塞队|底特律火嘴|活塞队	
 basketball	G League Ignite	NBA G聯盟引爆者	
+basketball	Golden State Valkyries	金州女武神|金州瓦尔基里	
+basketball	Golden State Warriors	金州勇士|三藩市勇士|费城勇士队|費城勇士|金州勇士队|旧金山勇士队	
 basketball	Grand Rapids Gold	大急流城黃金|大急流城驅動|大急流城激流|春田裝甲|安納罕兵工廠	
 basketball	Greensboro Swarm	格林斯博羅蜂群	
 basketball	Houston Comets	休斯頓彗星|休斯敦彗星	
+basketball	Houston Rockets	休斯敦火箭|休斯顿火箭|休斯頓火箭隊|侯斯頓火箭|休士頓火箭隊|休士敦火箭	
 basketball	Illawarra Hawks	臥龍崗老鷹|伊拉瓦拉鷹隊|伊拉瓦爾拉鷹隊|伊拉瓦拉老鷹|卧龍崗老鹰	
+basketball	Indiana Fever	印第安納狂熱|印地安那狂熱	
 basketball	Indiana Pacers	印第安纳步行者|印第安那步行者|印第安那步行者队|印第安納遛馬|印第安那溜馬隊|印第安纳步行者队	
 basketball	Iowa Wolves	愛荷華灰狼|愛荷華狼群|愛荷華能量	
 basketball	LA Clippers	洛杉矶快船|洛杉磯快船隊|洛杉磯眼鏡蛇	
@@ -65,15 +87,20 @@ basketball	Laketown Squadron	伯明罕中隊	伊利海鹰
 basketball	Las Vegas Aces	奥兰多王牌队	
 basketball	Long Island Nets	長島籃網	
 basketball	Los Angeles Lakers	洛杉矶湖人|明尼亞波里斯湖人|明尼阿波利斯湖人队|湖人隊|湖人|明尼阿波利斯湖人	
+basketball	Los Angeles Sparks	洛杉磯火花|洛杉矶火花队	
 basketball	Maine Celtics	緬因塞爾提克|緬因紅爪	
 basketball	Melbourne United	墨爾本聯隊|墨爾本老虎	
+basketball	Memphis Grizzlies	孟菲斯灰熊|曼菲斯灰熊隊|孟菲斯灰熊队|曼菲斯灰熊|灰熊队|孟斐斯灰熊	
 basketball	Memphis Hustle	曼菲斯疾行|孟菲斯疾行	
 basketball	Mexico City Capitanes	墨西哥城隊長	
 basketball	Miami Heat	迈阿密热火|邁阿密熱火隊|迈阿密热|迈阿密热队|热火|迈阿密热火队	
 basketball	Milwaukee Bucks	密尔沃基雄鹿|密爾沃基公鹿隊|密爾瓦基公鹿|密爾沃基公鹿|密尔沃基雄鹿队	
+basketball	Minnesota Lynx	明尼蘇達山貓	
 basketball	Minnesota Timberwolves	明尼苏达森林狼|明尼蘇達灰狼隊|灰狼隊|明尼蘇達木狼隊|明尼蘇達木狼|明尼苏达森林狼队	
 basketball	Motor City Cruise	摩托城巡行|长滩果酱|贝克斯菲尔德果酱|北亚利桑那太阳	
 basketball	New Orleans Pelicans	新奥尔良鹈鹕|紐奧良黃蜂隊|紐奧良黃蜂|新奥尔良黄蜂队|新奥尔良/俄克拉荷马城黄蜂|鹈鹕	
+basketball	New York Knicks	纽约尼克斯|紐約尼克|紐約人隊|纽约尼克斯队|紐約力搏|紐約力博	
+basketball	New York Liberty	紐約自由人	
 basketball	New Zealand Breakers	紐西蘭破壞者|新西蘭破壞者|新西兰破坏者	
 basketball	Noblesville Boom	諾布爾斯維爾爆炸|韋恩堡瘋蟻|印第安納瘋蟻	
 basketball	Oklahoma City Blue	奧克拉荷馬藍色|土爾沙66人|阿什維爾高地|艾許維爾海拔	
@@ -81,6 +108,7 @@ basketball	Oklahoma City Thunder	俄克拉荷马城雷霆|奧克拉荷馬雷霆|
 basketball	Orlando Magic	奥兰多魔术|奧蘭多魔術隊|奥兰多魔术队	
 basketball	Perth Wildcats	珀斯野猫|珀斯野貓|伯斯野貓	
 basketball	Philadelphia 76ers	費城76人	
+basketball	Phoenix Mercury	鳳凰城水星	
 basketball	Phoenix Suns	菲尼克斯太阳|鳳凰城太陽	
 basketball	Portland Fire	波特蘭火焰|波特蘭火燄	
 basketball	Portland Trail Blazers	波特蘭拓荒者|波特兰开拓者队|波特蘭拓荒者隊	
@@ -89,31 +117,96 @@ basketball	Rio Grande Valley Vipers	里奥格兰德山谷毒蛇
 basketball	Rip City Remix	撕裂城混音	
 basketball	Sacramento Kings	沙加緬度國王|沙加緬度國王隊|堪萨斯城国王|薩克拉門托帝王|萨克拉门托国王队|堪萨斯城国王队	
 basketball	Salt Lake City Stars	鹽湖城明星|愛達荷奔騰	
+basketball	San Antonio Spurs	圣安东尼奥马刺|马刺|馬刺隊|圣安东尼奥马刺队	
 basketball	San Diego Clippers	洛杉矶快船|洛杉磯快船隊|洛杉磯眼鏡蛇	
 basketball	Santa Cruz Warriors	聖克魯斯勇士|達科他巫師	
+basketball	Seattle Storm	西雅圖風暴	
 basketball	Sioux Falls Skyforce	蘇瀑天空力量	
 basketball	South East Melbourne Phoenix	东南墨尔本凤凰	
 basketball	Sydney Kings	悉尼國王|悉尼國王籃球|雪梨帝王隊|雪梨國王隊|悉尼国王	
 basketball	Tasmania JackJumpers	塔斯馬尼亞跳蟻|塔斯馬尼亞傑克跳蟻|塔斯马尼亚跳蚁	
 basketball	Texas Legends	德克萨斯传奇队	
+basketball	Toronto Raptors	多伦多猛龙|多倫多速龍|多倫多速龍隊|多倫多暴龍隊|多伦多猛龙队|多倫多暴龍	
+basketball	Toronto Tempo	多伦多节奏	
 basketball	Utah Jazz	犹他爵士|爵士隊|猶他爵士隊|犹他爵士队|新奧爾良爵士|新奥尔良爵士	
 basketball	Valley Suns	山谷太陽	
+basketball	Washington Mystics	華盛頓神秘	
+basketball	Washington Wizards	华盛顿奇才|华盛顿奇才队|華盛頓巫師|华盛顿子弹队|奇才队|華盛頓巫師隊	
 basketball	Westchester Knicks	威徹斯特尼克斯	
 basketball	Windy City Bulls	風城公牛	
 basketball	Wisconsin Herd	威斯康辛鹿群	
+football	Arizona Cardinals	亚利桑那红雀|亚利桑那红雀队	
 football	Atlanta Falcons	亞特蘭大獵鷹|亚特兰大秃鹰	
+football	Baltimore Ravens	巴尔的摩乌鸦	
+football	Buffalo Bills	水牛城比爾|大比尔|布法罗比尔	
+football	Carolina Panthers	卡罗来纳黑豹|卡羅萊納黑豹|卡罗来那黑豹	
 football	Chicago Bears	芝加哥熊|芝加哥熊隊	
+football	Cincinnati Bengals	辛辛那提孟加拉虎	
+football	Cleveland Browns	克里夫兰布朗|克里夫蘭布朗	
 football	Dallas Cowboys	达拉斯牛仔|達拉斯牛仔隊	
+football	Denver Broncos	丹佛野马|丹佛野馬	
+football	Detroit Lions	底特律雄狮|底特律獅子	
 football	Green Bay Packers	绿湾包装工	
+football	Houston Texans	休斯敦得州人|休斯顿德州人|休斯敦德州人|休士頓德州人|侯斯頓德克薩斯人|休斯敦得克萨斯人	
+football	Indianapolis Colts	印第安纳波利斯小马|印地安那小马队|印第安那小马|印第安纳波利斯小马队|巴爾的摩小馬|印城小馬	
+football	Jacksonville Jaguars	杰克逊维尔美洲虎|杰克逊威尔美洲虎|傑克遜威爾美州虎	
+football	Kansas City Chiefs	堪薩斯城酋長|堪薩斯城酋長隊|達拉斯德克薩斯人|堪薩斯市酋長隊	
+football	Las Vegas Raiders	拉斯维加斯突袭者|奧克蘭侵略者|奧克蘭突擊者|奥克兰袭击者|洛杉磯突襲者|奥克兰突袭者	
+football	Los Angeles Chargers	洛杉矶闪电|圣迭戈闪电	
 football	Los Angeles Rams	洛杉磯公羊|聖路易公羊|克里夫蘭公羊|圣路易斯公羊|洛杉矶公羊	
+football	Miami Dolphins	迈阿密海豚|迈阿密海豚队	
+football	Minnesota Vikings	明尼蘇達維京人|明尼蘇達維京人隊	
+football	New England Patriots	新英格兰爱国者|新英格兰爱国者队|新英倫愛國者	
+football	New Orleans Saints	新奥尔良圣徒|紐奧爾良聖人|紐奧爾良聖徒|新奧爾良聖人|新奥尔良圣徒队|紐奧良聖徒	
 football	New York Giants	纽约巨人	
+football	New York Jets	纽约喷气机|紐約噴射機|纽约喷汽机	
+football	Philadelphia Eagles	费城老鹰	
 football	Pittsburgh Steelers	匹兹堡钢人|匹兹堡钢人队	
+football	San Francisco 49ers	舊金山49人|旧金山四十九人|舊金山四九人|舊金山淘金者隊	
 football	Seattle Seahawks	西雅图海鹰	
+football	Tampa Bay Buccaneers	坦帕湾海盗	
+football	Tennessee Titans	田纳西泰坦|休斯顿油人|休士頓油工|田納西泰坦	
+football	Washington Commanders	华盛顿指挥官|華盛頓指揮官|華盛頓司令|華盛頓紅人|华盛顿红皮|華盛頓紅皮	
+hockey	Anaheim Ducks	安那翰鴨|安納海姆小鴨隊	
+hockey	Boston Bruins	波士頓棕熊|波士頓棕熊隊	
+hockey	Buffalo Sabres	水牛城軍刀|水牛城軍刀隊	
+hockey	Calgary Flames	卡爾加里火焰|卡爾加里火焰隊|卡加利火焰隊|亞特蘭大火焰隊|卡加利火焰	
+hockey	Carolina Hurricanes	卡羅來納颶風|卡羅來納颶風隊	
+hockey	Chicago Blackhawks	芝加哥黑鷹|芝加哥黑鷹隊	
+hockey	Colorado Avalanche	科羅拉多雪崩|科羅拉多雪崩隊|科罗拉多雪崩	
+hockey	Columbus Blue Jackets	哥倫布藍衣|哥倫布藍衣隊	
+hockey	Dallas Stars	達拉斯星|達拉斯星隊|明尼蘇達北星隊	
+hockey	Detroit Red Wings	底特律紅翼|底特律紅翼隊	
+hockey	Edmonton Oilers	愛民頓油人|埃德蒙顿油人	
+hockey	Florida Panthers	佛羅里達美洲豹|佛羅里達美洲豹隊|佛罗里达黑豹队	
+hockey	Los Angeles Kings	洛杉磯國王|洛杉磯國王隊	
+hockey	Minnesota Wild	明尼蘇達荒野|明尼蘇達荒野隊	
+hockey	Montreal Canadiens	蒙特利尔加拿大人|蒙特利尔加拿大人队|蒙特利爾加拿大人隊|滿地可加拿大人隊	
+hockey	Nashville Predators	納什維爾掠奪者|納什維爾掠奪者隊	
+hockey	New Jersey Devils	新澤西魔鬼|堪薩斯勘察家隊|新澤西惡人隊|新澤西魔鬼隊	
+hockey	New York Islanders	紐約島人|紐約島人隊	
+hockey	New York Rangers	紐約遊騎兵|紐約遊騎兵隊|NHL纽约游骑兵队	
+hockey	Ottawa Senators	渥太華參議員|渥太華參議員隊	
+hockey	Philadelphia Flyers	費城飛人|費城飛人隊	
+hockey	Pittsburgh Penguins	匹茲堡企鵝|匹茲堡企鵝隊	
+hockey	San Jose Sharks	聖荷西鯊魚|聖荷西鯊魚隊	
+hockey	Seattle Kraken	西雅圖海怪	
+hockey	St. Louis Blues	聖路易斯藍調|聖路易斯藍調隊	
+hockey	Tampa Bay Lightning	坦帕灣閃電|坦帕灣閃電隊	
+hockey	Toronto Maple Leafs	多倫多楓葉|多倫多楓葉隊	
+hockey	Utah Mammoth	猶他猛獁象	
+hockey	Vancouver Canucks	溫哥華加人|溫哥華加人隊	
+hockey	Vegas Golden Knights	维加斯金骑士|維加斯黃金騎士	
+hockey	Washington Capitals	華盛頓首都|華盛頓首都隊	
+hockey	Winnipeg Jets	溫尼伯噴射機隊	
+rugby	Bayonne	巴约纳埃维昂橄榄球|巴约讷赛艇橄榄球职业	
 rugby	Blues	奥克兰蓝队|奧克蘭藍隊	
+rugby	Bordeaux Begles	波尔多-贝格勒联合会|波尔多-贝格勒联盟	
 rugby	Brumbies	野馬隊	
 rugby	Castres Olympique	卡斯特尔奥林匹克	
 rugby	Chiefs	酋長隊	
 rugby	Clermont Auvergne	克莱蒙-奥弗涅体育会	
+rugby	Edinburgh	爱丁堡橄榄球|爱丁堡橄榄球队	
 rugby	Glasgow Warriors	格拉斯哥戰士	
 rugby	Harlequins	小丑橄榄球	
 rugby	Highlanders	高地人橄欖球隊|奧塔哥高地人橄欖球隊	
@@ -121,18 +214,34 @@ rugby	Houston SaberCats	休士頓劍齒虎
 rugby	La Rochelle	拉罗谢尔体育会	
 rugby	Leinster	倫斯特|倫斯特職業橄欖球隊|伦斯特橄榄球	
 rugby	Melbourne Rebels	墨爾本叛軍|墨尔本叛軍	
+rugby	Montpellier Herault	蒙彼利埃橄榄球	
 rugby	Munster	芒斯特|蒙斯特橄榄球|明斯特橄欖球隊	
 rugby	New South Wales Waratahs	新南威爾斯瓦蛙它|新南威爾斯瓦霸王花|新南威爾斯瓦拉塔|新南威爾斯沃拉塔隊	
+rugby	Newcastle Falcons	紐卡斯爾獵鷹	
+rugby	Oyonnax	奥约纳橄榄球	
+rugby	Pau	波城橄榄球	
 rugby	Queensland Reds	昆士蘭|昆士蘭紅隊|昆士蘭红|昆士蘭紅人	
 rugby	Racing 92	上塞纳省橄榄球|法蘭西賽跑	
+rugby	Saracens	薩拉森人欖球隊|萨拉森人橄榄球|薩拉森人橄欖球	
 rugby	Stade Toulousain	图卢兹体育会|图卢兹橄榄球	
 rugby	Stormers	風暴人隊	
 rugby	Toronto Arrows	多倫多之箭	
 rugby	Toulon	RC土倫|土伦橄榄球	
 rugby	Ulster	阿爾斯特橄欖球	
 rugby	Western Force	西部力量|力量隊	
+rugby-league	Broncos	布里斯本野馬|布里斯班野馬	
+rugby-league	Bulldogs	坎特伯里牛頭犬|坎特伯雷-班克斯敦鬥牛犬	
+rugby-league	Cowboys	北昆士蘭	
 rugby-league	Dolphins	海豚	
+rugby-league	Dragons	聖佐治伊拉瓦拉龍	
+rugby-league	Eels	帕拉馬搭鰻魚	
+rugby-league	Panthers	彭裏斯豹|彭里斯黑豹	
+rugby-league	Rabbitohs	南悉尼兔|南悉尼野兔|南雪梨野兔	
+rugby-league	Raiders	坎培拉奇襲隊|坎培拉突襲者	
+rugby-league	Roosters	悉尼公雞|雪梨公雞|雪梨雄雞	
+rugby-league	Sea Eagles	曼力-蛙泳加海鷹|曼利华林加海鹰队	
 rugby-league	Sharks	克羅努拉鯊魚	
+rugby-league	Warriors	紐西蘭勇士|紐西蘭戰士隊	
 rugby-league	Wests Tigers	西老虎|西部老虎|西部虎	
 soccer	1. FC Heidenheim 1846	海登海姆	
 soccer	1. FC Magdeburg	馬德堡	
@@ -184,16 +293,21 @@ soccer	Aktobe	阿克托比|阿克圖比
 soccer	Al Ahli	沙特国民|吉達艾希利體育會|艾希利|艾希利體育會	艾哈利|阿赫利
 soccer	Al Ahly	开罗国民|艾哈利體育會|阿赫利体育|开罗国民体育	阿赫利|艾哈利
 soccer	Al Ain	艾恩|阿尔艾因|艾因	
+soccer	Al Ettifaq	伊蒂法克|达曼协作	
+soccer	Al Faisaly	費薩里|費薩里哈曼	阿爾費薩里
 soccer	Al Hilal	利雅得新月|沙地希拉爾|艾希拉|希拉爾|沙特新月	
 soccer	Al Ittihad	伊蒂哈德|吉达联合|吉达伊蒂哈德	
 soccer	Al Jazira Club	半島體育和文化|賈宰拉|艾查捷拉|半島	
+soccer	Al Khaleej	卡赫利|赛哈特海湾	
 soccer	Al Nassr	利雅得胜利|纳赛尔|艾納斯	
 soccer	Al Okhdood	艾奧赫多體育會|奈季兰水槽	
 soccer	Al Qadsiah	胡拜尔库迪西亚	
+soccer	Al Riyadh	利雅德体育|利雅得|利雅德體育|利雅得体育	
 soccer	Al Shabab	利雅得青年人|利雅得青年	
+soccer	Al Taawoun	合作|合作队|布賴代合作	
 soccer	Al Wasl	迪拜祈祷|瓦斯勒	
 soccer	Al Wehda	團結|艾華達|麦加瓦赫达|艾維達體育會|瓦赫達麥加	
-soccer	Al-Faisaly SC	阿爾費薩里	
+soccer	Al-Faisaly SC		阿爾費薩里
 soccer	Al-Hussein SC	阿爾侯賽恩體育會	
 soccer	Al-Khaldiya SC	永恆體育會	
 soccer	Al-Muharraq SC	慕哈瑞克燃燒|穆哈拉克燃燒	
@@ -216,10 +330,12 @@ soccer	Almere City	阿梅爾城|阿爾梅雷|艾馬利城
 soccer	Altrincham	奥特林查姆|艾青洽	
 soccer	Aluminij	亚鲁米尼	
 soccer	Alvechurch	奥尔夫彻奇|艾華喬奇	
+soccer	Alverca	阿尔韦卡|阿尔弗卡|阿爾韋卡	
 soccer	AmaZulu	阿玛祖鲁	
 soccer	Amazonas	亚马逊	
 soccer	Amora	阿莫拉FC|阿莫拉	
-soccer	América Mineiro	阿美利加MG|阿美利加	美洲
+soccer	América	CF阿美利加|亞美利加	阿美利加|美洲
+soccer	América Mineiro	阿美利加MG	美洲|阿美利加
 soccer	América de Cali	卡利美洲	
 soccer	América-RN	阿美利加納泰	美洲
 soccer	Anderlecht	安德莱赫特	
@@ -235,6 +351,7 @@ soccer	Ararat-Armenia	艾拉華特亞美利亞|艾拉華特阿美尼亞|亞拉�
 soccer	Arbroath	阿布洛斯|阿布羅斯	
 soccer	Arda	艾達卡迪薩利|阿爾達克爾賈利	
 soccer	Argentinos Juniors	阿根廷青年|阿根廷青年人|小阿根廷人	
+soccer	Aris	阿瑞斯|阿里斯|塞萨洛尼基阿瑞斯|塞薩洛尼基阿里斯|塞薩洛尼基阿瑞斯	
 soccer	Aris Limassol	阿里斯利馬索爾|利马索尔艾利斯	
 soccer	Arkansas Razorbacks	阿肯色州野生豬|阿肯色野生豬	
 soccer	Arlesey Town	阿勒斯利	
@@ -247,6 +364,7 @@ soccer	Asteras Tripoli	阿斯特拉斯特里波利斯
 soccer	Aston Villa	阿斯顿维拉|阿士東維拉	
 soccer	Atalanta	亞特蘭大|亚特兰大	
 soccer	Athletic Club	毕尔巴鄂竞技	
+soccer	Athletico-PR	巴拉纳竞技|帕拉尼恩斯|帕拉尼恩斯體育會	
 soccer	Atlanta United FC	阿特蘭大聯	
 soccer	Atlante	亚特兰特|亞特蘭蒂|亞特蘭特	
 soccer	Atlas	阿特拉斯	
@@ -279,11 +397,13 @@ soccer	BG Pathum United	BG巴吞聯|曼谷玻璃
 soccer	BK Häcken	赫根|哥德堡树篱|赫肯	
 soccer	BVV Barendrecht	BVV 巴伦德雷赫特	
 soccer	BYU Cougars	杨百翰大学美洲豹队	
+soccer	Bahia	巴伊亚竞技|巴伊亞|巴希亞|巴希亞體育會|巴伊亚体育	
 soccer	Baldock Town	波迪克鎮	
 soccer	Bali United	巴厘联|峇里島聯|峇里聯|普特拉沙馬林達	
 soccer	Ballkani	巴爾干尼	
 soccer	Bamber Bridge	班巴布利治	
 soccer	Banbury United	斯伯里聯	
+soccer	Banfield	班菲尔德竞技	
 soccer	Banik Ostrava	奧斯特拉瓦巴尼克|俄斯特拉發巴尼克|俄斯特拉发|俄斯特拉法巴尼克	
 soccer	Barakaldo	巴拉卡爾多|巴拉卡多	
 soccer	Barcelona	巴塞罗那|巴萨	
@@ -306,6 +426,7 @@ soccer	Bedworth United	貝德沃思聯
 soccer	Beerschot	贝尔斯霍特	
 soccer	Beijing Guoan	北京国安|北京现代|北京现代汽车队|北京国安队|北京國安	
 soccer	Beitar Jerusalem	耶路撒冷贝塔|耶路撒冷比達	
+soccer	Belgrano (Córdoba)	贝尔格拉诺竞技|貝爾格雷諾	貝爾格拉諾
 soccer	Belper Town	貝爾珀鎮	
 soccer	Belshina Bobruisk	博布魯伊斯克	
 soccer	Bemerton Heath Harlequins	貝默頓希思丑角	
@@ -329,6 +450,7 @@ soccer	Bnei Sakhnin	萨赫宁比尼
 soccer	Boavista	博阿维斯塔|博維斯塔	
 soccer	Boca Juniors	小保加體育會|博卡青年队|博卡青年竞技|博卡青年|小保加	
 soccer	Boca Juniors de Cali	卡利博卡青年|卡利小保加競技體育會	
+soccer	Bodo/Glimt	波杜基林特|博德闪耀|博多格利姆	
 soccer	Bognor Regis Town	博格諾里吉斯|保洛雷利斯	
 soccer	Bohemians 1905	波希米亞人1905|波希米安1905|布拉格波希米扬斯|布拉格波希米亞人	
 soccer	Bologna	博洛尼亚	
@@ -342,6 +464,7 @@ soccer	Borussia Mönchengladbach	门兴格拉德巴赫|慕遜加柏|門興格萊
 soccer	Boston College Eagles	波士顿学院老鹰队	
 soccer	Boston River	波士頓河|波士頓河體育|波士顿河竞技|波士顿河	
 soccer	Boston United	波士頓聯	
+soccer	Botafogo	博塔弗戈|保地花高|博塔弗戈足球竞赛会	
 soccer	Botev Plovdiv	博特夫|貝迪夫	
 soccer	Bourg-Peronnas	保格柏隆拿斯	
 soccer	Bournemouth	伯恩茅斯	
@@ -349,12 +472,13 @@ soccer	Bowling Green Falcons	鮑林格林獵鷹|鲍林格林大学猎鹰队
 soccer	Brackley Town	布拉克利鎮	
 soccer	Bradford City	布拉德福德城	
 soccer	Bradford Park Avenue	巴拉福特|布拉德福德公園大街	
+soccer	Braga	布拉加體育會|布拉加|布拉加体育|布拉加竞技	
 soccer	Braintree Town	布倫特里鎮	
 soccer	Brechin City	布里金城	
 soccer	Brentford	布伦特福德	
 soccer	Brentwood Town	布倫特伍德鎮	
 soccer	Brescia	布雷西亚	
-soccer	Brest	布列斯特|比斯特戴拿模	
+soccer	Brest	布雷斯特|比斯特	
 soccer	Bridlington Town	布里德林鎮	
 soccer	Brighton & Hove Albion	布赖顿|布莱顿|白禮頓|布萊頓	
 soccer	Brisbane Roar	布里斯班獅吼|布里斯本獅吼|昆士兰狮吼队|女王州狮吼队|布里斯班狮吼|昆士蘭獅吼	
@@ -404,6 +528,7 @@ soccer	Caracas FC	加拉加斯|卡拉卡斯
 soccer	Cardiff City	卡迪夫城	
 soccer	Carlisle United	卡莱尔联	
 soccer	Carshalton Athletic	卡斯漢頓	
+soccer	Casa Pia	AC卡薩比亞|卡萨比亚|卡薩比亞體育會|卡萨皮亚|卡薩比亞競技	
 soccer	Catania	卡塔尼亞|卡塔尼亚	
 soccer	Cavese	卡維斯	
 soccer	Caxias do Sul	卡希亞斯|南卡希亞斯|卡斯爾斯|南卡希亞斯社會體育及康樂會|南卡希亞斯體育協會|南卡希亞斯體育會	
@@ -419,7 +544,9 @@ soccer	Cerro Porteño	波特诺山丘|波坦奴
 soccer	Cesena	切塞納FC	
 soccer	Chacarita Juniors	查卡里塔青年|查卡瑞塔青年|查卡利塔青年	
 soccer	Chainat Hornbill	猜納犀鳥	
+soccer	Chapecoense	沙佩科人|沙佩科恩斯	
 soccer	Charleston Battery	查勒斯頓電池|查爾斯頓電池|查爾斯頓炮臺|查爾斯頓炮台	
+soccer	Charlotte FC	FC夏洛特|夏洛特FC	
 soccer	Charlotte Independence	夏洛特獨立|夏洛特獨立隊	
 soccer	Charlton Athletic	查尔顿竞技	
 soccer	Chasetown	查斯城|翠西城	
@@ -461,7 +588,6 @@ soccer	Colorado Rapids	科罗拉多急流|科羅拉多急流
 soccer	Colorado Springs Switchbacks FC	科羅拉多泉轉折|科羅拉多泉急彎|科羅拉多泉髮夾彎|科羅拉多躍泉	
 soccer	Columbus Crew	哥倫布機員|哥伦布水手	
 soccer	Como	科莫	
-soccer	Comunicaciones	通訊體育會|齊奧內斯交流會|齊奧內斯	
 soccer	Concord Rangers	協和流浪	
 soccer	Confiança	康菲安卡	
 soccer	Cong An Ha Noi	河内公安|人民公安|河内警察	
@@ -483,6 +609,7 @@ soccer	Cray Wanderers	克雷流浪
 soccer	Crewe Alexandra	克鲁|克魯	
 soccer	Croydon Athletic	克羅伊登競技|克罗伊登竞技	
 soccer	Cruz Azul	蓝十字|藍十字|藍十字體育會|古斯亞速爾	
+soccer	Cruzeiro	克鲁塞罗体育|古西路|高士路|克鲁塞罗|高士路體育會	
 soccer	Crystal Palace	水晶宫|水晶宮	
 soccer	Cuiabá	库亚巴体育|库亚巴	
 soccer	Cumbernauld Colts	坎伯諾爾德|坎伯諾爾德小馬	
@@ -501,7 +628,7 @@ soccer	Dartford	达特福德|達特福德
 soccer	De Graafschap	格拉夫夏普	
 soccer	Defensa y Justicia	国防与司法社会体育|国防与司法	
 soccer	Defensor Sporting	捍衛者體育會|迪芬沙士砵亭|迪芬莎士砵亭|捍卫者竞技|捍卫者体育	
-soccer	Defensores de Belgrano	貝格那諾防衛|貝爾格拉諾|貝爾格拉諾防衛隊|貝格諾防衛|贝尔格拉诺防卫者竞技	
+soccer	Defensores de Belgrano	貝格那諾防衛|貝爾格拉諾防衛隊|貝格諾防衛|贝尔格拉诺防卫者竞技	貝爾格拉諾
 soccer	Degerfors IF	代格福什IF|迪加科斯	
 soccer	Dempo Sports Club	丹波体育|丹波體育會|鄧波競技|丹波	
 soccer	Denver Pioneers	丹佛先鋒	
@@ -583,12 +710,14 @@ soccer	Espanyol	皇家西班牙人體育|西班牙人
 soccer	Esteghlal FC	德黑兰独立|艾斯迪格拿|德黑蘭獨立|埃斯特拉尔	
 soccer	Estoril	埃斯托里爾	
 soccer	Estrela	阿马多拉之星	
-soccer	Estudiantes de La Plata	拉普拉塔大学生|學生隊|拉普拉塔大学生队|拉普拉塔	
+soccer	Estudiantes de La Plata	拉普拉塔大学生|學生隊|拉普拉塔大学生队	拉普拉塔
 soccer	Europa FC	烏路柏	
 soccer	Everton	埃弗顿	
 soccer	Evesham United	伊夫舍姆聯	
+soccer	Excelsior	鹿特丹精英|精英隊|SBV精英|鹿特丹精英隊	
 soccer	Excelsior Maassluis	馬斯勞斯精英|马斯勒伊斯	
 soccer	Exeter City	埃克塞特城|埃克塞特	
+soccer	Eyupspor	埃于普体育	
 soccer	FC Aarau	阿勞|阿劳	
 soccer	FC Andorra	FC安道爾|FC安道尔	
 soccer	FC Arsenal Tula	圖拉兵工廠	
@@ -601,6 +730,7 @@ soccer	FC Carl Zeiss Jena	耶拿卡尔蔡斯|卡爾斯耶拿|卡尔斯耶拿|耶
 soccer	FC Cartagena	卡塔赫纳	
 soccer	FC Chambly	尚布利	
 soccer	FC Cincinnati	FC辛辛那提|辛辛那提	
+soccer	FC Cologne	科隆	
 soccer	FC Dallas	達拉斯|FC达拉斯|達拉斯燃燒|FC達拉斯	
 soccer	FC Den Bosch	邓伯什|丹保殊	
 soccer	FC Differdange 03	迪費爾丹格	
@@ -660,6 +790,7 @@ soccer	Farnborough	法恩堡|法保羅夫
 soccer	Fatima	法蒂玛体育中心|法蒂玛体育	
 soccer	Feirense	费拉人|費倫斯|費倫斯體育會	
 soccer	Fenerbahce	费内巴切体育|费内尔巴赫切|費倫巴治體育會|费内巴切	
+soccer	Ferencvaros	费伦茨瓦罗斯TC|费伦茨城|費倫茨瓦羅斯體育	
 soccer	Ferro Carril Oeste	西部铁路|費洛|菲洛卡利|費羅西部鐵路	
 soccer	Feyenoord Rotterdam	飛燕諾|费耶诺德	
 soccer	Figueirense	菲盖拉人|费古伦斯|费古埃伦斯|費古倫斯	
@@ -696,13 +827,16 @@ soccer	Gamba Osaka	大阪飛腳|大阪钢巴|大阪飞脚
 soccer	Gangwon FC	江原|江原FC	
 soccer	Garforth Town	加福斯|加科夫	
 soccer	Gateshead	盖茨黑德	
+soccer	Gaziantep FK	加濟安泰普大都會體育|加济安泰普大都会	
 soccer	Gazovik Orenburg	奥伦堡	
+soccer	Genclerbirligi	青年联合体育|青年联合|根克勒比利吉|真格拿拜列治|真格拿拜列治體育會	
 soccer	Genoa	热那亚板球与|热那亚	
 soccer	Georgetown Hoyas	乔治城大学惊叹队	
 soccer	Gernika Club	格爾尼卡|格爾尼卡體育	
 soccer	Getafe	赫塔費|基達菲青年隊|赫塔费|赫塔菲	
 soccer	Gil Vicente	吉爾維森特|基維辛迪	
 soccer	Gillingham	吉林汉姆	
+soccer	Gimnasia La Plata	拉普拉塔体操击剑|甘拿斯亞	拉普拉塔
 soccer	Gimnastica Segoviana	塞哥維亞體操	
 soccer	Gimnàstic de Tarragona	塔拉戈納體操	
 soccer	Girona	赫罗纳|赫羅納|基羅納|吉罗纳	
@@ -717,6 +851,7 @@ soccer	Gomel	高美爾
 soccer	Gor Mahia	哥馬希亞	
 soccer	Gornik Zabrze	扎布热矿工|薩比利斯|扎布热矿工队	
 soccer	Gosport Borough	戈斯波特伯勒|戈斯波特|高士樸	
+soccer	Goztepe	格兹泰佩SK|哥兹塔比|格兹泰佩|古斯蒂佩体育|古斯蒂佩體育	
 soccer	Granada	格拉纳达	
 soccer	Grasshoppers	蘇黎世草蜢|草蜢	
 soccer	Grays Athletic	格雷斯竞技|格雷斯	
@@ -725,6 +860,8 @@ soccer	Great Yarmouth Town	大雅茅斯鎮
 soccer	Greenock Morton	格里诺克慕顿|摩頓	
 soccer	Greenville Triumph	格林維爾勝利|格林維爾凱旋	
 soccer	Grimsby Town	格林斯比镇	
+soccer	Grêmio	甘美奧阿雷格里港|甘美奧|格雷米奧|格雷米奥|甘美奧阿雷格里港波圖	
+soccer	Guadalajara	瓜达拉哈拉竞技|瓜达拉哈拉芝华士|瓜達拉哈拉體育	
 soccer	Guadeloupe	瓜德羅普足球代表隊|瓜德羅普國家	
 soccer	Guarani	瓜拉尼|瓜蘭尼	
 soccer	Guayaquil City FC	瓜亚基尔城|厄瓜多爾河床體育會	
@@ -746,10 +883,11 @@ soccer	Hamburg SV	汉堡体育
 soccer	Hamilton Academical	哈密尔顿学院|咸美頓學院	
 soccer	Hammarby IF	哈馬比IF|哈馬比|哈马比|哈马比IF	
 soccer	Hannover 96	汉诺威96	
+soccer	Hapoel Be'er	贝尔谢巴工人	
 soccer	Hapoel Hadera	哈迪拉夏普爾|哈迪拉夏普尔	
 soccer	Hapoel Haifa	海法工人|海法夏普爾	
 soccer	Hapoel Jerusalem	耶路撒冷夏普爾	
-soccer	Hapoel Tel Aviv	特拉維夫夏普爾|特拉維夫哈普爾|特拉维夫工人|特拉維夫馬卡比	
+soccer	Hapoel Tel Aviv	特拉維夫夏普爾|特拉維夫哈普爾|特拉维夫工人	特拉維夫馬卡比
 soccer	Haringey Borough	夏靈基市	
 soccer	Harkemase Boys	哈克玛男孩	
 soccer	Harlow Town	哈洛镇	
@@ -766,6 +904,7 @@ soccer	Hayes & Yeading	海耶斯和葉汀聯|海耶斯
 soccer	Heart of Midlothian	哈茨|赫斯	
 soccer	Hearts of Oak	橡树之心体育	
 soccer	Hednesford	漢德尼斯福德鎮|軒尼斯福特城|汉德尼斯福德镇|赫尼斯福特	
+soccer	Heerenveen	SC海倫芬|荷連芬|海倫芬|海伦芬体育|海伦芬	
 soccer	Hegelmann	赫格尔曼|赫格尔曼立陶宛	
 soccer	Hellas Verona	維羅納	
 soccer	Helmond Sport	希蒙	
@@ -790,6 +929,7 @@ soccer	Hucknall Town	哈科納爾鎮
 soccer	Huddersfield Town	哈德斯菲尔德|哈特斯菲爾德	
 soccer	Hull City	赫尔城	
 soccer	Hungerford Town	亨格福特鎮	
+soccer	Huracán	飓风竞技|庫拉肯|荷拉崗|颶風隊|颶風體育會|胡拉坎竞技	
 soccer	Hvidovre IF	哈維德夫|哈德維夫	
 soccer	Hyde	海德	
 soccer	Hythe & Dibden	海斯與狄登	
@@ -803,6 +943,7 @@ soccer	IK Start	史達|IK史達
 soccer	IR Tanger	伊蒂哈德丹吉爾|伊蒂哈德丹吉尔	
 soccer	Iberia 1999	伊比利亚1999|第比利斯萨布尔塔洛|沙布達盧|萨布尔塔洛	
 soccer	Ilford	伊尔福德	
+soccer	Independiente	独立竞技|獨立隊|因德佩特|獨立體育會	
 soccer	Independiente Rivadavia	里瓦达维亚独立体育|里瓦达维亚独立|門多薩獨立	
 soccer	Independiente del Valle	山谷獨立|山谷獨立專業高表現	
 soccer	Indiana Hoosiers	印第安纳大学山地人队	
@@ -815,9 +956,12 @@ soccer	Iowa Hawkeyes	艾奧瓦鷹眼
 soccer	Ipswich Town	伊普斯维奇城|葉士域治	
 soccer	Ipswich Wanderers	葉士域治流浪者	
 soccer	Ironi Tiberias	伊羅尼太巴列	
+soccer	Istanbul Basaksehir	伊斯坦布尔巴沙克谢希尔|巴沙克谢希尔	
 soccer	Itabaiana	伊塔巴亞納|伊塔巴亚纳	
+soccer	JEF United Ichihara-Chiba	千葉市原|JEF聯市原·千葉	
 soccer	Jablonec	亚布洛内茨	
 soccer	Jacuipense	雅庫伊皮|賈古波塞體育會|雅庫伊皮體育會	
+soccer	Jagiellonia Bialystok	比亚韦斯托克雅盖隆|雅盖隆	
 soccer	Jaguares de Córdoba	科尔多瓦美洲虎|查古里斯科爾多瓦	
 soccer	Japan Soccer College	日本足球學院	
 soccer	Jeju United	濟州SK|富川SK|FC富川|Yukong象|濟州聯FC|济州联FC	
@@ -826,6 +970,7 @@ soccer	Johor Darul Ta'zim	柔佛DT|柔佛
 soccer	Joinville	若因维利竞技|祖恩維利|約恩維利	青年人
 soccer	Jong AZ	AZ青年隊	
 soccer	Jong FC Utrecht	烏德勒支青年隊	
+soccer	Juventude	青年人體育會|尤文图德	青年人
 soccer	Juventus	尤文图斯|尤文图斯队	
 soccer	KAA Gent	KAA根特	
 soccer	KF Drenica	達倫尼卡	
@@ -844,6 +989,7 @@ soccer	Karlsruher SC	卡尔斯鲁厄体育|卡尔斯鲁厄|卡爾斯魯厄體育
 soccer	Karpaty Lviv	利沃夫喀尔巴阡	
 soccer	Kashima Antlers	鹿島鹿角|鹿岛鹿角	
 soccer	Kashiwa Reysol	柏太阳神|柏雷索尔|柏雷素爾	
+soccer	Kasimpasa	卡森柏沙體育會	
 soccer	Kawasaki Frontale	川崎前鋒	
 soccer	Kelty Hearts	凯尔蒂赫斯|凯尔蒂红心	
 soccer	Kendal Town	肯德爾鎮	
@@ -864,6 +1010,7 @@ soccer	Konyaspor	科尼亞|科尼亞體育|高耶體育會|高耶|科尼亚体�
 soccer	Kozakken Boys	哥萨克年轻人	
 soccer	Krasnodar	克拉斯诺达尔	
 soccer	Kristiansund BK	克里斯蒂安松	
+soccer	Krylia Sovetov	薩馬拉蘇維埃之翼|森馬拉|蘇維杜夫|FC萨马拉|苏维埃之翼|萨马拉苏维埃之翼	
 soccer	Kuching City	古晋市	
 soccer	Kuwait SC	阿爾科威特體育|科威特競技|艾科威特	
 soccer	Kyoto Sanga	京都不死鳥|京都紫桑加	
@@ -872,26 +1019,33 @@ soccer	LAFC	洛杉磯
 soccer	LASK Linz	林茨|LASK林茨	
 soccer	LNZ Cherkasy	LNZ切尔卡瑟|LNZ卓卡斯	
 soccer	Lancaster	蘭卡斯特城	
+soccer	Lanús	拉努斯竞技|拉魯斯	
 soccer	Larne	拉恩	
 soccer	Las Palmas	拉斯帕尔马斯竞技联盟|拉斯帕爾馬斯|拉斯帕尔马斯	
 soccer	Las Vegas Lights FC	拉斯維加斯燈火|拉斯維加斯光芒|拉斯維加斯燈光	
+soccer	Lazio	拉齐奥|拉齐奥队|SS拉齊奧|拉素|拉素體育會	
 soccer	Le Havre AC	勒阿弗尔	
 soccer	Le Mans	勒芒|利文斯	
 soccer	Leamington	AP 利明頓	
 soccer	Leatherhead	萊瑟|里瑟海德	
 soccer	Lecce	莱切	
+soccer	Lech Poznan	波茲南萊赫|波兹南莱赫|波茲南萊克	
 soccer	Leeds United	利兹联|列斯聯	
 soccer	Legia Warsaw	華沙軍團|华沙军团|华沙莱吉亚	
 soccer	Leicester City	莱切斯特城|李斯特城|莱斯特城	
 soccer	Leiston	萊斯頓|里士頓	
 soccer	Lens	朗斯	
+soccer	Levadiakos	莱瓦贾科斯|利華迪亞高斯|利瓦迪亞科斯	
 soccer	Levante	萊萬特	
+soccer	Levski Sofia	索菲亞列夫斯基	
 soccer	Lewes	雷威斯|刘易斯	
 soccer	Leyton Orient	莱顿东方	
+soccer	León	萊昂|雷歐	
 soccer	Liaoning Tieren	辽宁铁人|辽宁沈阳城市|沈阳城市	
 soccer	Libertad	自由|巴拉圭自由|利倍塔德|自由隊	
 soccer	Liga de Quito	基多利加大學體育會|利加大學體育會|基多大学体育联盟|基多体育大学|利加大學|基多竞技	
 soccer	Lille	里尔|利尔|里爾|里尔奥林匹克	
+soccer	Lillestrom	利勒斯特伦体育|利勒斯特罗姆|利勒斯特羅姆	
 soccer	Lincoln City	林肯城	
 soccer	Lincoln Red Imps	林肯紅魔鬼	
 soccer	Lincoln United	林肯聯	
@@ -921,6 +1075,8 @@ soccer	MVV Maastricht	馬斯特里赫特|馬斯切特
 soccer	Macarthur FC	麥克阿瑟	
 soccer	Maccabi Haifa	海法马卡比	
 soccer	Maccabi Netanya	内坦亚马加比|尼坦耶馬卡比	
+soccer	Maccabi Petah-Tikva	彼達迪華馬卡比|馬卡比迪克瓦	
+soccer	Maccabi Tel-Aviv	特拉维夫马加比	特拉維夫馬卡比
 soccer	Macclesfield FC	麦克尔斯菲尔德	
 soccer	Machida Zelvia	町田澤維亞	
 soccer	Magallanes	麦哲伦体育	
@@ -966,13 +1122,16 @@ soccer	Mineros de Zacatecas	薩卡特卡斯礦工
 soccer	Minnesota Golden Gophers	黄金地鼠队	
 soccer	Minnesota United FC	明尼蘇達聯|明尼苏达联	
 soccer	Minsk	FC明斯克	
+soccer	Mirassol	米拉索尔|米拉索爾	
 soccer	Missouri Tigers	密苏里虎	
+soccer	Mito Hollyhock	水戶蜀葵	
 soccer	Mjällby AIF	米亞爾比AIF|米亚尔比AIF|米亚尔比	
 soccer	Moadon Sport Ashdod	阿什杜德|亞實突|阿斯杜德	
 soccer	Modena	摩德纳|摩德納	
 soccer	Mohun Bagan Super Giant	ATK莫亨巴根	
 soccer	Montedio Yamagata	山形山神|山形蒙迪奧	
 soccer	Monterey Bay	蒙特雷灣	
+soccer	Monterrey	蒙特雷|蒙特瑞|蒙特雷队	
 soccer	Montevideo City Torque	蒙得维的亚城扭矩|蒙特維多城扭矩|蒙得維多城托奎|蒙特維多城托奎|蒙得维的亚城力矩	
 soccer	Montrose	蒙特羅斯	
 soccer	Monza	蒙扎	
@@ -1018,6 +1177,7 @@ soccer	Newcastle United	纽卡斯尔联|紐卡索聯|紐卡素
 soccer	Newell's Old Boys	纽韦尔老男孩竞技|紐維爾舊生體育會|紐維爾舊生|纽维尔老男孩	
 soccer	Newport County	纽波特郡	
 soccer	Newport Pagnell Town	新港帕格內爾鎮	
+soccer	Nice	尼斯蔚藍海岸奧林匹克體操|OGC尼斯|尼斯|奈斯	
 soccer	Nimes	尼姆奥林匹克|尼美斯|尼姆|尼美	
 soccer	Nkana	恩卡納	
 soccer	Nomme Kalju	内姆梅卡柳|卡里魯	
@@ -1037,6 +1197,7 @@ soccer	Notts County	諾士郡
 soccer	Nuneaton Town	紐尼頓鎮|紐尼頓	
 soccer	Náutico	瑙蒂科|诺蒂卡|诺蒂卡竞技|紐迪高|诺蒂科	
 soccer	O'Higgins	奥希金斯体育	
+soccer	OFI Crete	克里特OFI|OFI克里特	
 soccer	OFK Petrovac	OFK彼得羅瓦茨|佩特洛瓦奇	
 soccer	OH Leuven	旧海弗莱鲁汶	
 soccer	Oakland Roots	奧克蘭根源體育會	
@@ -1051,6 +1212,7 @@ soccer	Olimpija Ljubljana	盧布爾雅那奧林匹亞
 soccer	Olympiacos	奥林匹亚科斯|奧林比亞高斯|奥林匹亚克斯	
 soccer	Olympiakos Nicosia	尼科西亚奥林匹克|尼科西亞	
 soccer	Olympic Charleroi	奧林匹克沙勒羅瓦	
+soccer	Omonia Nicosia	奧摩尼亞體育會|奧摩尼亞|奧莫尼亞|奧莫尼亞體育會|奥莫尼亚竞技|奥莫尼亚	
 soccer	Once Caldas	卡尔达斯十一人|卡尔达斯	
 soccer	Ontinyent CF	翁蒂年特|昂汀延特	
 soccer	Orange County SC	洛杉磯蔚藍|SC橙縣|橙縣|奥兰治县	
@@ -1060,6 +1222,7 @@ soccer	Orihuela	奥里韦拉
 soccer	Orlando City SC	奧蘭多城	
 soccer	Orlando Pirates	奥兰多海盗	
 soccer	Orléans	奥尔良体育联盟	
+soccer	Osasuna	奥萨苏纳竞技|奥萨苏纳	
 soccer	Ourense CF	奧倫塞|奧倫塞CF	
 soccer	Oxford City	牛津城|牛津市	
 soccer	Oxford United	牛津联	
@@ -1067,6 +1230,7 @@ soccer	PAOK	帕奥克
 soccer	PD Santa Eulalia	圣尤拉利亚|彭拿迪坡缇瓦|佩尼亞競技	
 soccer	PEC Zwolle	PEC兹沃勒|兹沃勒	
 soccer	PSV Eindhoven	PSV埃因霍温|飞利浦埃因霍温|PSV恩荷芬	
+soccer	Pachuca	帕丘卡	
 soccer	Padiham	帕迪厄姆	
 soccer	Pafos	帕福斯	
 soccer	Paide Linnameeskond	派德市队|派德弗洛拉	
@@ -1074,7 +1238,9 @@ soccer	Paksi SE	帕克斯
 soccer	Palermo	巴勒莫	
 soccer	Palestine	帕莱斯蒂诺体育|帕萊斯蒂諾|帕莱斯蒂诺竞技	
 soccer	Palestino	帕莱斯蒂诺体育|帕萊斯蒂諾|帕莱斯蒂诺竞技	
+soccer	Palmeiras	帕尔梅拉斯体育|帕梅拉斯|彭美拉斯|帕尔梅拉斯|彭美拉斯社會體育會	
 soccer	Panathinaikos	帕纳辛奈科斯|帕纳辛纳克斯|彭拿典奈高斯|泛雅典竞技	
+soccer	Panetolikos	帕纳托利克斯|帕奈托利科斯|帕納多里高斯	
 soccer	Panionios	泛伊奥尼亚|彭尼奧尼奧斯	
 soccer	Paris 13 Atletico	巴黎13競技	
 soccer	Paris FC	巴黎|巴黎FC	
@@ -1101,7 +1267,7 @@ soccer	Phoenix Rising FC	鳳凰城展翅|鳳凰城復甦|亚利桑那联队|鳳�
 soccer	Piast Gliwice	皮亞斯特	
 soccer	Pittsburgh Panthers	匹茲堡黑豹|匹兹堡黑豹	
 soccer	Pittsburgh Riverhounds	匹茲堡河犬|匹茲堡河㹴|匹兹堡猎犬河队|匹茲堡獵犬河	
-soccer	Platense	普拉腾斯	
+soccer	Platense	普拉滕斯竞技|班坦斯|普拉第西	
 soccer	Plaza Amador	阿馬多廣場體育|阿玛多广场	
 soccer	Plymouth Argyle	普利茅斯	
 soccer	Pohang Steelers	浦項製鐵|浦項制鐵|浦项制铁|浦項鋼鐵人|浦项铁人	
@@ -1134,6 +1300,7 @@ soccer	Querétaro	克雷塔羅|古里達路|克雷塔罗
 soccer	Quinnipiac Bobcats	昆尼皮亞克大學山貓隊	
 soccer	RAAL La Louvière	RAAL拉路維爾	
 soccer	RB Leipzig	RB莱比锡|RB萊比錫|莱比锡RB	
+soccer	RB Salzburg	萨尔茨堡红牛|薩爾茨堡紅牛	
 soccer	RBC Roosendaal	RBC羅辛達|羅辛達爾	
 soccer	RC Celta Fortuna	切爾達B隊	
 soccer	RFC Seraing	瑟蘭皇家	
@@ -1181,6 +1348,7 @@ soccer	Red Star Belgrade	贝尔格莱德红星|貝爾格萊德紅星
 soccer	Redditch United	雷迪奇聯|域迪治聯	
 soccer	Redhill	赤峰|紅山	
 soccer	Reggina	雷吉納	
+soccer	Remo	赛艇|雷默|贝伦赛艇	
 soccer	Renofa Yamaguchi	山口雷法	
 soccer	Retford United	雷特福德联	
 soccer	Richmond Kickers	列卡蒙踢球者|里士满踢球者|里士滿踢球者|列治文踢球者	
@@ -1242,6 +1410,7 @@ soccer	San Luis	圣路易斯
 soccer	San Marcos de Arica	聖馬高斯阿里卡體育會	
 soccer	Sandvikens IF	桑德維肯	
 soccer	Sanfrecce Hiroshima	廣島三箭|广岛三箭|广岛桑弗莱切	
+soccer	Santa Clara	辛達卡拉體育會|聖塔克萊拉	
 soccer	Santa Coloma	聖達哥林瑪|聖科洛馬	
 soccer	Santa Cruz	聖十字	
 soccer	Santiago Wanderers	圣地亚哥流浪者体育|圣地亚哥流浪者竞技	
@@ -1259,6 +1428,8 @@ soccer	Sevilla	塞維利亞
 soccer	Shakhtar Donetsk	頓涅茨克礦工|薩克達|頓內次克礦工|薩克達頓涅茨克|顿涅茨克矿工	
 soccer	Shamrock Rovers	三叶草流浪|沙洛克流浪|三叶草流浪者	
 soccer	Shandong Taishan	山东泰山|山东鲁能|济南泰山|山東魯能|济南泰山将军|魯能	
+soccer	Shanghai Port FC	上海海港|上海东亚|上海特莱士|上海東亞	
+soccer	Shanghai Shenhua FC	上海申花|申花|上海申花队|上海申花联盛	
 soccer	Sheffield FC	谢菲尔德	
 soccer	Sheffield United	谢菲尔德联|锡菲联|錫菲聯|鍚菲聯|谢菲联	
 soccer	Sheffield Wednesday	谢周三	
@@ -1277,6 +1448,7 @@ soccer	Sittingbourne	錫廷伯恩
 soccer	Siwelele	西韦莱莱	
 soccer	Slavia Prague	布拉格斯拉維亞	
 soccer	Slough Town	斯劳镇|史洛夫|史洛治鎮|斯勞鎮	
+soccer	Slovan Bratislava	布拉迪斯拉发斯拉夫人|斯洛萬|斯拉夫人|斯洛雲|布拉迪斯拉發斯洛雲|布拉迪斯拉發斯洛萬	
 soccer	Slovan Liberec	利貝雷茨|利贝雷茨斯洛万	
 soccer	Soham Town Rangers	索厄姆鎮流浪	
 soccer	Solihull Moors	索利赫爾摩爾	
@@ -1310,6 +1482,7 @@ soccer	St Johnstone	圣约翰斯通|圣约翰斯顿
 soccer	St Mirren	圣米伦|聖美倫	
 soccer	St. Gallen	圣加伦|聖加倫	
 soccer	St. John's Red Storm	聖約翰大學|聖約翰紅雷|聖若望紅色風暴	
+soccer	St. Louis CITY SC	聖路易斯城|聖路易斯城SC	
 soccer	St. Pauli	聖保利|圣保利	
 soccer	Stade Bordelais	波爾多體育場|波尔多球场	
 soccer	Stade Béthunois	贝蒂讷体育	
@@ -1351,11 +1524,13 @@ soccer	TSV Hartberg	哈特贝格|哈特堡體育會|哈特貝格|哈特堡格
 soccer	TSV Havelse	哈弗瑟|哈费尔塞|哈费尔瑟体操及体育|哈费尔瑟体育|哈费尔泽	
 soccer	Tai Po FC	大埔|新界地產和富大埔|新界地產商會和富大埔|和富大埔	
 soccer	Talavera	塔拉韋拉|塔拉韦拉	
+soccer	Talleres (Córdoba)	競技研討會|塔勒瑞斯|塔勒雷斯|泰利雷斯|泰勒雷斯	
 soccer	Tampere United	坦佩雷联合|譚柏利|坦佩雷联队	
 soccer	Tampereen Pallo-Veikot	坦佩雷|TPV坦佩雷|TPV譚柏利	
 soccer	Tampines Rovers FC	淡滨尼流浪|淡濱尼流浪隊	
 soccer	Tamworth	塔姆沃思	
 soccer	Taunton Town	湯頓	
+soccer	Telstar	特爾斯達|達雷斯達	
 soccer	Terrassa	泰拿沙|塔拉薩|特拉萨	
 soccer	Teungueth	圖恩格斯體育	
 soccer	Texas A&M Aggies	德克薩斯農工農學人	
@@ -1364,7 +1539,9 @@ soccer	The New Saints	新圣人|新聖徒
 soccer	The Strongest	最强者	
 soccer	Threave Rovers	特雷夫流浪	
 soccer	Tianjin Jinmen Tiger	天津津门虎|天津泰达	
+soccer	Tigre	蒂格雷竞技|堤格雷竞技	
 soccer	Tigres UANL	新莱昂自治大学老虎|泰格斯	
+soccer	Tijuana	蒂華納	
 soccer	Tilbury	蒂爾伯里	
 soccer	Tiverton Town	泰沃頓|迪弗頓|蒂弗頓城|特沃頓	
 soccer	Tokushima Vortis	德島漩渦	
@@ -1384,6 +1561,7 @@ soccer	Tranmere Rovers	特兰米尔流浪者
 soccer	Trelissac FC	特雷利萨克	
 soccer	Treze	十三|特里澤	
 soccer	Trofense	泰羅芬斯體育會|杜芬斯	
+soccer	Troyes	特魯瓦	
 soccer	Trujillanos	圖積蘭奴斯	
 soccer	Truro City	特魯羅城	
 soccer	Tulsa Golden Hurricane	塔尔萨大学金色飓风队	
@@ -1451,7 +1629,9 @@ soccer	Virtus Entella	恩特拉
 soccer	Vis Pesaro	佩沙羅|維斯比沙路	
 soccer	Vissel Kobe	神戶勝利船|神户胜利船	
 soccer	Vitesse	维特斯|維迪斯|阿纳姆维特斯	
-soccer	Vitória	塞圖巴爾|塞图巴尔维多利亚|塞图巴尔	
+soccer	Vitória	维多利亚体育|維多利爾|維多尼亞|維拉利爾	維多利亞
+soccer	Vitória de Guimaraes	吉马良斯维多利亚|吉马良斯	維多利亞
+soccer	Volos NFC	沃洛斯|禾路斯	
 soccer	WSG Swarovski Tirol	屈鐵斯|WSG施華洛世奇蒂羅爾|WSG施華洛斯基蒂羅爾|WSG施華洛斯基提洛爾|WSG提洛爾	
 soccer	Wake Forest Demon Deacons	威克森林惡魔執事	
 soccer	Walsall	沃尔索尔	

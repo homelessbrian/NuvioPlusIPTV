@@ -96,6 +96,31 @@ class SportsForeignNamesTest {
         wrong = listOf("Λίβερπουλ - Μάντσεστερ Σίτι", "Άρσεναλ - Τσέλσι (Στιγμιότυπα)", "Ειδήσεις"),
     )
 
+    @Test fun `American football by its Hebrew names`() = check(
+        game("Kansas City Chiefs", "Buffalo Bills", league = "football/nfl"),
+        right = listOf("פוטבול: קנזס סיטי צ'יפס נגד באפלו בילס"),
+        wrong = listOf("פוטבול: דאלאס קאובויס נגד מיאמי דולפינס", "חדשות הערב"),
+    )
+
+    /** A fault in how the files are built once left most of two leagues out. The teams are the score schedules'. */
+    @Test fun `big leagues keep nearly all their teams`() {
+        fun lines(file: String) = javaClass.getResourceAsStream(file)!!.bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        val leagues = lines("/sports-big-leagues.tsv").map { it.split('\t') }.groupBy({ it[0] }, { it[1] + "\t" + it[2] })
+        val big = listOf("soccer/eng.1", "soccer/eng.2", "soccer/sco.1", "soccer/esp.1", "soccer/ita.1", "soccer/ger.1",
+            "soccer/fra.1", "soccer/ned.1", "soccer/por.1", "soccer/usa.1", "soccer/uefa.champions", "basketball/nba",
+            "football/nfl", "hockey/nhl", "baseball/mlb")
+        val short = ArrayList<String>()
+        for (language in listOf("he", "ar", "ru", "zh")) {
+            val have = lines("/sports-names/$language.tsv").map { it.split('\t').take(2).joinToString("\t") }.toHashSet()
+            for (league in big) {
+                val teams = leagues.getValue(league)
+                val named = teams.count { it in have }
+                if (named < teams.size * 0.9) short += "$language $league $named/${teams.size}"
+            }
+        }
+        assertEquals(emptyList<String>(), short)
+    }
+
     @Test fun `national teams by their country's name`() = check(
         game("France", "England", league = "soccer/fifa.world"),
         right = listOf("כדורגל: אנגליה נגד צרפת", "France v England"),

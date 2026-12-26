@@ -1,6 +1,18 @@
 australian-football	Adelaide Crows	アデレード・フットボールクラブ	
 australian-football	Brisbane Lions	ブリスベン・ライオンズ	
+australian-football	Carlton	カールトン・フットボールクラブ	
+australian-football	Collingwood	コリンウッド・フットボールクラブ|コリングウッド・フットボールクラブ	
+australian-football	Essendon	エッセンドン・フットボールクラブ	
+australian-football	Fremantle	フリーマントル・フットボールクラブ	
+australian-football	GWS GIANTS	グレーター・ウェスタン・シドニー・ジャイアンツ|GWSジャイアンツ|グレーター・ウェスタン・シドニー・フットボールクラブ	
 australian-football	Geelong Cats	ジーロング・キャッツ|ジーロング・フットボールクラブ	
+australian-football	Gold Coast SUNS	ゴールドコースト・フットボールクラブ	
+australian-football	Hawthorn	ホーソーン・フットボールクラブ|ホーソーンフットボールクラブ	
+australian-football	Melbourne	メルボルン・フットボールクラブ|メルボルン	
+australian-football	North Melbourne	ノースメルボルン|ノース・メルボルン・フットボールクラブ	
+australian-football	Port Adelaide	ポート・アデレード・フットボールクラブ	
+australian-football	Richmond	リッチモンド・フットボールクラブ	
+australian-football	St Kilda	セント・キルダ・フットボールクラブ	
 australian-football	Sydney Swans	シドニー・スワンズ	
 australian-football	West Coast Eagles	ウェスト・コースト・イーグルス	
 australian-football	Western Bulldogs	ウェスタン・ブルドッグス	
@@ -40,39 +52,54 @@ baseball	Toros	ツーソン・トロズ
 baseball	Washington Nationals	ワシントン・ナショナルズ|ナショナルズ|モントリオールエクスポス|モントリオール・エキスポズ|ナ軍|モントリオール・エクスポス	
 baseball	Zulia Aguilas	アギラス・デル・スリア	
 basketball	Adelaide 36ers	アデレード・サーティシクサーズ	
+basketball	Atlanta Dream	アトランタ・ドリーム	
 basketball	Atlanta Hawks	アトランタ・ホークス|セントルイス・ホークス	
 basketball	Austin Spurs	オースティン・スパーズ|オースティン・トロス	
 basketball	Boston Celtics	ボストン・セルティックス|ボストン・セルチックス|セルティックス	
+basketball	Brisbane Bullets	ブリスベン・バレッツ	
 basketball	Brooklyn Nets	ブルックリン・ネッツ|ニュージャージー・ネッツ	
+basketball	Cairns Taipans	ケアンズ・タイパンズ	
 basketball	Capital City Go-Go	キャピタルシティ・ゴーゴー	
 basketball	Charlotte Hornets	シャーロット・ホーネッツ|シャーロット・ボブキャッツ	
 basketball	Chicago Bulls	シカゴ・ブルズ|シカゴブルズ	
+basketball	Chicago Sky	シカゴ・スカイ	
+basketball	Cleveland Cavaliers	クリーブランド・キャバリアーズ|キャバリアーズ|キャブズ	
 basketball	Cleveland Charge	クリーブランド・チャージ|アルバカーキ・サンダーバーズ|ニューメキシコ・サンダーバーズ|カントン・チャージ	
 basketball	College Park Skyhawks	カレッジパーク・スカイホークス	
 basketball	Dallas Mavericks	ダラス・マーベリックス|マブス|ダラス・マーヴェリックス	
+basketball	Dallas Wings	ダラス・ウィングス	
 basketball	Delaware Blue Coats	デラウェア・ブルーコート|ユタ フラッシュ|デラウェア・ブルーコーツ	
 basketball	Denver Nuggets	デンバー・ナゲッツ|デンバー・ロケッツ	
 basketball	Detroit Pistons	デトロイト・ピストンズ|ピストンズ|フォートウェイン・ピストンズ|フォートウェーン・ピストンズ	
 basketball	G League Ignite	NBAGリーグ・イグナイト	
+basketball	Golden State Valkyries	ゴールデンステート・バルキリーズ	
+basketball	Golden State Warriors	ゴールデンステート・ウォリアーズ|ゴールデンステイト・ウォーリアーズ|ゴールデンステイト・ウォリアーズ|サンフランシスコ・ウォリアーズ|ゴールデンステート・ウォーリアーズ|フィラデルフィア・ウォリアーズ	
 basketball	Grand Rapids Gold	グランドラピッズ・ドライブ	
 basketball	Greensboro Swarm	グリーンズボロ・スワーム|グリーンズボロ・スウォーム	
 basketball	Houston Comets	ヒューストン・コメッツ	
+basketball	Houston Rockets	ヒューストン・ロケッツ|サンディエゴ・ロケッツ	
 basketball	Illawarra Hawks	イラワラ・ホークス|ウロンゴン・ホークス	
+basketball	Indiana Fever	インディアナ・フィーバー	
 basketball	Indiana Pacers	インディアナ・ペイサーズ	
 basketball	Iowa Wolves	アイオワ・エナジー	
 basketball	LA Clippers	ロサンゼルス・クリッパーズ	
 basketball	Laketown Squadron	バーミンガム・スクアドロン	
 basketball	Long Island Nets	ロングアイランド・ネッツ	
 basketball	Los Angeles Lakers	ロサンゼルス・レイカーズ|ロサンゼルス・レーカーズ|ミネアポリス・レイカーズ|レイカーズ|ロサンジェルス・レイカース	
+basketball	Los Angeles Sparks	ロサンゼルス・スパークス	
 basketball	Maine Celtics	メイン・レッドクローズ	
 basketball	Melbourne United	メルボルン・タイガース	
+basketball	Memphis Grizzlies	メンフィス・グリズリーズ|バンクーバー・グリズリーズ	
 basketball	Memphis Hustle	メンフィス・ハッスル	
 basketball	Mexico City Capitanes	カピタネス・デ・シウダー・デ・メヒコ	
 basketball	Miami Heat	マイアミ・ヒート	
 basketball	Milwaukee Bucks	ミルウォーキー・バックス	
+basketball	Minnesota Lynx	ミネソタ・リンクス	
 basketball	Minnesota Timberwolves	ミネソタ・ティンバーウルブズ|ウルブズ	
 basketball	Motor City Cruise	モーターシティ・クルーズ|ベイカーズフィールド・ジャム|ロングビーチ・ジャム|ノーザンアリゾナ・サンズ	
 basketball	New Orleans Pelicans	ニューオーリンズ・ペリカンズ|ニューオリンズ/オクラホマシティ・ホーネッツ|ニューオリンズ・ホーネッツ	
+basketball	New York Knicks	ニューヨーク・ニックス	
+basketball	New York Liberty	ニューヨーク・リバティ	
 basketball	New Zealand Breakers	ニュージーランド・ブレイカーズ	
 basketball	Noblesville Boom	フォートウェイン・マッドアンツ	
 basketball	Oklahoma City Blue	オクラホマシティ・ブルー|タルサ・66ers|タルサ・シックスティシクサーズ	
@@ -80,6 +107,7 @@ basketball	Oklahoma City Thunder	オクラホマシティ・サンダー
 basketball	Orlando Magic	オーランド・マジック	
 basketball	Perth Wildcats	パース・ワイルドキャッツ	
 basketball	Philadelphia 76ers	フィラデルフィア・セブンティシクサーズ|フィラデルフィア・76ers|シクサーズ	
+basketball	Phoenix Mercury	フェニックス・マーキュリー	
 basketball	Phoenix Suns	フェニックス・サンズ	
 basketball	Portland Trail Blazers	ポートランド・トレイルブレイザーズ|ポートランド・トレイル・ブレイザーズ	
 basketball	Raptors 905	ラプターズ・905	
@@ -87,32 +115,93 @@ basketball	Rio Grande Valley Vipers	リオグランデバレー・バイパー�
 basketball	Rip City Remix	リップシティ・リミックス	
 basketball	Sacramento Kings	サクラメント・キングス|カンザスシティ=オマハ・キングス|シンシナティ・ロイヤルズ|ロチェスター・ロイヤルズ|カンザスシティ・キングス	
 basketball	Salt Lake City Stars	アイダホ・スタンピード	
+basketball	San Antonio Spurs	サンアントニオ・スパーズ|サン・アントニオ・スパーズ|ダラス・チャパラルズ	
 basketball	San Diego Clippers	ロサンゼルス・クリッパーズ	
 basketball	Santa Cruz Warriors	サンタクルーズ・ウォリアーズ|ダコタ・ウィザーズ	
+basketball	Seattle Storm	シアトル・ストーム	
 basketball	Sioux Falls Skyforce	スーフォールズ・スカイフォース	
 basketball	South East Melbourne Phoenix	サウスイーストメルボルン・フェニックス	
 basketball	Sydney Kings	シドニー・キングス	
 basketball	Tasmania JackJumpers	タスマニア・ジャックジャンパーズ	
 basketball	Texas Legends	テキサス・レジェンズ	
+basketball	Toronto Raptors	トロント・ラプターズ|ラプターズ	
 basketball	Utah Jazz	ユタ・ジャズ	
 basketball	Valley Suns	バレー・サンズ	
+basketball	Washington Mystics	ワシントン・ミスティクス	
+basketball	Washington Wizards	ワシントン・ウィザーズ|シカゴ・パッカーズ|シカゴ・ゼファーズ|ワシントン・ブレッツ	
 basketball	Westchester Knicks	ウエストチェスター・ニックス|ウェチェスターニックス	
 basketball	Windy City Bulls	ウィンディシティ・ブルズ	
 basketball	Wisconsin Herd	ウィスコンシン・ハード	
+football	Arizona Cardinals	アリゾナ・カージナルス|フェニックス・カージナルス|シカゴ・カージナルス|アリゾナ・カーディナルズ	
 football	Atlanta Falcons	アトランタ・ファルコンズ	
+football	Baltimore Ravens	ボルチモア・レイブンズ|ボルティモア・レイヴンズ|ボルティモア・レイブンズ	
 football	Buffalo Bills	バッファロー・ビルズ	
+football	Carolina Panthers	カロライナ・パンサーズ	
 football	Chicago Bears	シカゴ・ベアーズ	
+football	Cincinnati Bengals	シンシナティ・ベンガルズ	
+football	Cleveland Browns	クリーブランド・ブラウンズ	
 football	Dallas Cowboys	ダラス・カウボーイズ	
 football	Dallas Renegades	アーリントン・レネゲイズ|ダラス・レネゲイズ	
+football	Denver Broncos	デンバー・ブロンコス	
+football	Detroit Lions	デトロイト・ライオンズ	
 football	Green Bay Packers	グリーンベイ・パッカーズ|パッカーズ	
+football	Houston Texans	ヒューストン・テキサンズ	
+football	Indianapolis Colts	インディアナポリス・コルツ|ボルチモア・コルツ	
+football	Jacksonville Jaguars	ジャクソンビル・ジャガーズ	
+football	Kansas City Chiefs	カンザスシティ・チーフス|カンザスシティー・チーフス	
+football	Las Vegas Raiders	ラスベガス・レイダース|ロサンゼルス・レイダーズ|オークランド・レイダーズ	
+football	Los Angeles Chargers	ロサンゼルス・チャージャーズ|サンディエゴ・チャージャーズ	
 football	Los Angeles Rams	ロサンゼルス・ラムズ|セントルイス・ラムズ	
+football	Miami Dolphins	マイアミ・ドルフィンズ	
+football	Minnesota Vikings	ミネソタ・バイキングス	
+football	New England Patriots	ニューイングランド・ペイトリオッツ	
+football	New Orleans Saints	ニューオーリンズ・セインツ	
 football	New York Giants	ニューヨーク・ジャイアンツ	
+football	New York Jets	ニューヨーク・ジェッツ|ニューヨーク・タイタンズ	
+football	Philadelphia Eagles	フィラデルフィア・イーグルス	
 football	Pittsburgh Steelers	ピッツバーグ・スティーラーズ|ピッツバーグ・パイレーツ	
+football	San Francisco 49ers	サンフランシスコ・フォーティナイナーズ|サンフランシスコ・フォーティーナイナーズ|サンフランシスコ・49ers	
 football	Seattle Seahawks	シアトル・シーホークス	
-hockey	Ottawa Senators	先代のオタワ・セネターズ	
+football	Tampa Bay Buccaneers	タンパベイ・バッカニアーズ	
+football	Tennessee Titans	テネシー・タイタンズ|ヒューストン・オイラーズ	
+football	Washington Commanders	ワシントン・コマンダーズ|レッドスキンズ|ワシントン・レッドスキンズ|ボストン・レッドスキンズ|ボストン・ブレイヴズ|ボストン・ブレーヴズ	
+hockey	Anaheim Ducks	アナハイム・ダックス|マイティーダックス・オブ・アナハイム|アナハイム・マイティーダックス	
+hockey	Boston Bruins	ボストン・ブルーインズ	
+hockey	Buffalo Sabres	バッファロー・セイバーズ	
+hockey	Calgary Flames	カルガリー・フレームス|カルガリー・フレイムス	
+hockey	Carolina Hurricanes	カロライナ・ハリケーンズ	
+hockey	Chicago Blackhawks	シカゴ・ブラックホークス	
+hockey	Colorado Avalanche	コロラド・アバランチ	
+hockey	Columbus Blue Jackets	コロンバス・ブルージャケッツ	
+hockey	Dallas Stars	ダラス・スターズ	
+hockey	Detroit Red Wings	デトロイト・レッドウィングス|デトロイト・レッドウイングス	
+hockey	Edmonton Oilers	エドモントン・オイラーズ	
+hockey	Florida Panthers	フロリダ・パンサーズ	
+hockey	Los Angeles Kings	ロサンゼルス・キングス	
+hockey	Minnesota Wild	ミネソタ・ワイルド	
+hockey	Montreal Canadiens	モントリオール・カナディアンズ	
+hockey	Nashville Predators	ナッシュビル・プレデターズ	
+hockey	New Jersey Devils	ニュージャージー・デビルス	
+hockey	New York Islanders	ニューヨーク・アイランダース	
+hockey	New York Rangers	ニューヨーク・レンジャース	
+hockey	Ottawa Senators	オタワ・セネターズ	
+hockey	Philadelphia Flyers	フィラデルフィア・フライヤーズ	
+hockey	Pittsburgh Penguins	ピッツバーグ・ペンギンズ	
+hockey	San Jose Sharks	サンノゼ・シャークス	
+hockey	Seattle Kraken	シアトル・クラーケン	
+hockey	St. Louis Blues	セントルイス・ブルース	
+hockey	Tampa Bay Lightning	タンパベイ・ライトニング	
+hockey	Toronto Maple Leafs	トロント・メープルリーフス|トロント・メイプルリーフス	
+hockey	Utah Mammoth	ユタ・マンモス|ユタ・ホッケークラブ	
+hockey	Vancouver Canucks	バンクーバー・カナックス	
+hockey	Vegas Golden Knights	ベガス・ゴールデンナイツ	
+hockey	Washington Capitals	ワシントン・キャピタルズ	
 hockey	Winnipeg Jets	ウィニペグ・ジェッツ	
 rugby	Bath Rugby	バース・ラグビー	
+rugby	Bayonne	アヴィロン・バイヨネ	
+rugby	Benetton Treviso	ベネトン・ラグビー・トレヴィーゾ|ベネットン・ラグビー	
 rugby	Blues	ブルーズ	
+rugby	Bordeaux Begles	ユニオン・ボルドー・ベグル	
 rugby	Bristol Rugby	ブリストル・ラグビー|ブリストル・ラグビー・クラブ|ブリストル・ベアーズ	
 rugby	Brumbies	ブランビーズ	
 rugby	Bulls	ブルズ	
@@ -128,6 +217,7 @@ rugby	Connacht	コナート・ラグビー
 rugby	Crusaders	クルセイダーズ	
 rugby	Dallas Jackals	ダラス・ジャッカルズ	
 rugby	Dragons	ドラゴンズ|ニューポート・グウェント・ドラゴンズ	
+rugby	Edinburgh	エディンバラ・ラグビー|エジンバラ|エジンバラ・ラグビー	
 rugby	Exeter Chiefs	エクセター・チーフス	
 rugby	Fijian Drua	フィジアン・ドゥルア	
 rugby	Glasgow Warriors	グラスゴー・ウォリアーズ	
@@ -139,17 +229,24 @@ rugby	La Rochelle	スタッド・ロシュレ
 rugby	Leicester Tigers	レスター・タイガース	
 rugby	Leinster	レンスター・ラグビー	
 rugby	Lions	ライオンズ	
+rugby	Lyon	リヨンOU	
 rugby	Melbourne Rebels	レベルズ	
 rugby	Moana Pasifika	モアナ・パシフィカ	
+rugby	Montpellier Herault	モンペリエ・エロー・ラグビー|モンペリエRC	
 rugby	Munster	マンスター・ラグビー	
 rugby	New England Free Jacks	ニューイングランド・フリージャックス	
 rugby	New South Wales Waratahs	ワラターズ|NSWワラタス|ワラタス|ニューサウスウェールズ・ワラターズ	
+rugby	Newcastle Falcons	ニューカッスル・ファルコンズ	
 rugby	Northampton Saints	ノーサンプトン・セインツ	
 rugby	Old Glory DC	オールドグローリーDC	
 rugby	Ospreys	オスプリーズ|オスプレイズ	
+rugby	Oyonnax	オヨナ・リュグビー	
+rugby	Pau	セクシオン・パロワーズ	
+rugby	Perpignan	USAペルピニャン	
 rugby	Queensland Reds	レッズ|クイーンズランド・レッズ	
 rugby	Racing 92	ラシン92	
 rugby	Sale Sharks	セール・シャークス	
+rugby	Saracens	サラセンズ	
 rugby	Scarlets	スカーレッツ|ラネリ・スカーレッツ|リャネリー・スカーレッツ	
 rugby	Seattle Seawolves	シアトル・シーウルブズ	
 rugby	Sharks	シャークス	
@@ -162,8 +259,21 @@ rugby	Ulster	アルスター・ラグビー
 rugby	Utah Warriors	ユタ・ウォリアーズ	
 rugby	Western Force	ウェスタン・フォース	
 rugby	Zebre	ゼブレ・パルマ	
+rugby-league	Broncos	ブリスベン・ブロンコス	
+rugby-league	Bulldogs	カンタベリー＝バンクスタウン・ブルドッグス	
+rugby-league	Cowboys	ノース・クイーンズランド・カウボーイズ|ノースクイーンズランド・カウボーイズ	
 rugby-league	Dolphins	ドルフィンズ	
+rugby-league	Dragons	セントジョージ・イラワラ・ドラゴンズ|セント・ジョージ・イラワラ・ドラゴンズ	
+rugby-league	Eels	パラマタ・イールズ	
+rugby-league	Knights	ニューカッスル・ナイツ|ニューキャッスル・ナイツ	
+rugby-league	Panthers	ペンリス・パンサーズ	
+rugby-league	Rabbitohs	サウス・シドニー・ラビットーズ|サウスシドニー・ラビトーズ	
+rugby-league	Raiders	キャンベラ・レイダース|キャンベラ・ライダーズ	
+rugby-league	Roosters	シドニー・ルースターズ|シドニー・ロースターズ	
+rugby-league	Sea Eagles	マンリー＝ワーリンガー・シー・イーグルス|マンリー・ウォーリンガ・シーイーグルズ	
 rugby-league	Sharks	クロヌラ＝サザランド・シャークス	
+rugby-league	Titans	ゴールドコースト・タイタンズ	
+rugby-league	Warriors	ニュージーランド・ウォーリアーズ	
 rugby-league	Wests Tigers	ウェスツ・タイガース|ウエスツ・タイガース	
 soccer	1. FC Heidenheim 1846	1.FCハイデンハイム	
 soccer	1. FC Magdeburg	1.FCマクデブルク	
@@ -177,7 +287,6 @@ soccer	AD Alcorcón	ADアルコルコン
 soccer	AD Ovarense	ADオヴァレンセ	
 soccer	AD San Carlos	ADサン・カルロス|サン・カルロス	
 soccer	ADO Den Haag	ADOデン・ハーグ	
-soccer	ADT	アズカルス・デベロップメント・チーム	
 soccer	AE Prat	AEプラット	
 soccer	AEK Athens	AEKアテネ	
 soccer	AEK Larnaca	AEKラルナカ	
@@ -218,14 +327,19 @@ soccer	Aktobe	アクトベ
 soccer	Al Ahli	アル・アハリ・サウジ|アル・アハリ・サウジSC|アル・アハリ・ジッダ	
 soccer	Al Ahly	アル・アハリ|アル・アーリ|アルアハリ	
 soccer	Al Ain	アル・アイン	
+soccer	Al Ettifaq	アル・イテファク|アル・イティファク	
+soccer	Al Faisaly	アル・ファイサリー・ハルマ|アル・ファイサリー	
 soccer	Al Hilal	アル・ヒラル|アル・ヒラルS	
 soccer	Al Ittihad	アル・イテハド|アル・イティハド|アル・イッティハド|アルイテハド	
 soccer	Al Jabalain	アル・ジャバライン	
 soccer	Al Jazira Club	アル・ジャジーラ・クラブ|アル・ジャジーラSC|アル・ジャジーラ・アブダビ	
+soccer	Al Khaleej	ハリージュ	
 soccer	Al Nassr	アル・ナスル	
 soccer	Al Okhdood	アル・アフドゥードゥ	
 soccer	Al Qadsiah	アル・カーディシーヤ|アル・カーディシーヤ・ホバール	
+soccer	Al Riyadh	アル・リヤドSC	
 soccer	Al Shabab	アル・シャバブ・リヤド	
+soccer	Al Taawoun	タアウーン	
 soccer	Al Wasl	アル・ワスル	
 soccer	Al Wehda	アル・ワフダ・メッカ|アル・ワフダ・マッカ	
 soccer	Al-Faisaly SC	アル・ファイサリー・アンマン|アル・ファイサリーSC	
@@ -254,9 +368,11 @@ soccer	Almere City	アルメレ・シティ
 soccer	Altrincham	アルトリンチャム|オルトリンガム	
 soccer	Aluminij	NKアルミニイ	
 soccer	Alvechurch	アルヴチャーチ	
+soccer	Alverca	アルヴェルカ	
 soccer	Amarante	アマランテ	
 soccer	American University Eagles	アメリカン・イーグルス	
 soccer	Amora	アモラ	
+soccer	América	クラブ・アメリカ	
 soccer	América Mineiro	アメリカ・ミネイロ	アメリカ
 soccer	América de Cali	アメリカ・デ・カリ|CDアメリカ|アメリカ・カリ	
 soccer	América-RN	アメリカ-RN|アメリカ・ナタル|アメリカ・デ・ナタル|アメリカ・ジ・ナタル|アメリカ・ナタール	アメリカ
@@ -274,6 +390,7 @@ soccer	Arda	PFKアルダ・クルジャリ
 soccer	Argentino de Merlo	CAアルヘンティーノ	
 soccer	Argentino de Quilmes	CAアルヘンティーノ・デ・キルメス	
 soccer	Argentinos Juniors	AAアルヘンティノス・ジュニアーズ|アルヘンチノス・フニオルス|アルヘンティノス・フニオルス|アルヘンチノス・ジュニアーズ|アルヘンティノス・ジュニオールズ|アルヘンティノス・ジュニアーズ	
+soccer	Aris	アリス・テッサロニキ	
 soccer	Aris Limassol	アリス・リマソール	
 soccer	Arkansas Razorbacks	アーカンソー・レイザーバックス|アーカンソー・レーザーバックス	
 soccer	Arlesey Town	アールジー・タウン	
@@ -286,6 +403,7 @@ soccer	Asteras Tripoli	アステラス・トリポリス|PAEアステラス・�
 soccer	Aston Villa	アストン・ヴィラ	
 soccer	Atalanta	アタランタBC	
 soccer	Athletic Club	アスレティック・ビルバオ	
+soccer	Athletico-PR	アトレチコ・パラナエンセ	
 soccer	Atlanta United FC	アトランタ・ユナイテッド	
 soccer	Atlante	アトランテ	
 soccer	Atlas	アトラス|アトラス・グアダラハラ|アトラス・デ・グアダラハラ	
@@ -320,12 +438,14 @@ soccer	BG Pathum United	BGパトゥム・ユナイテッド|バンコク・グ�
 soccer	BK Häcken	BKヘッケン|BKハッケン	
 soccer	BVV Barendrecht	BVVバレントレヒト|BVVバーレンドレヒト|BBVバーレンドレヒト	
 soccer	BYU Cougars	BYUクーガーズ|ブリガムヤング・クーガーズ	
+soccer	Bahia	ECバイーア	
 soccer	Baldock Town	バルドック・タウン	
 soccer	Balham	バルナム	
 soccer	Bali United	バリ・ユナイテッド	
 soccer	Ballkani	バルカニ	
 soccer	Bamber Bridge	バンバー・ブリッジ	
 soccer	Banbury United	バンベリー・ユナイテッド	
+soccer	Banfield	CAバンフィエルド|CAバンフィールド	
 soccer	Banik Ostrava	バニーク・オストラヴァ|バニク・オストラヴァ|TJバニーク・オストラヴァ	
 soccer	Barakaldo	バラカルド	
 soccer	Barcelona	バルセロナ	
@@ -351,6 +471,7 @@ soccer	Bedworth United	ベドワース・ユナイテッド|ベドワース|グ�
 soccer	Beerschot	KFCOベールスホット・ヴィルレイク|KベールスホトVA|KベールスホットVA	
 soccer	Beijing Guoan	北京国安足球倶楽部|北京国安	
 soccer	Beitar Jerusalem	ベイタル・エルサレム|ベタル・エルサレム|ベイタル・イェルサレム	
+soccer	Belgrano (Córdoba)	CAベルグラーノ	
 soccer	Belper Town	ベルパー・タウン	
 soccer	Belshina Bobruisk	ベルシナ・バブルイスク|ベルシナ・ボブルイスク	
 soccer	Benevento	ベネヴェント・カルチョ	
@@ -375,6 +496,7 @@ soccer	Bnei Sakhnin	ブネイ・サフニン|ブナイ・サフニン
 soccer	Boavista	ボアヴィスタ|ボアビスタ	
 soccer	Boca Juniors	ボカ・ジュニアーズ|ボカ・ジュニオールズ|CAボカ・ジュニアーズ|ボカジュニアーズ|ボカ・ジュニオルズ|ボカ・フニオルス	
 soccer	Boca Juniors de Cali	ボカ・ジュニオルス・デ・カリ|クルブ・デポルティーボ・アトレティコ・ボカ・ジュニオルス	
+soccer	Bodo/Glimt	FKボデ/グリムト	
 soccer	Bognor Regis Town	ボグノア・レギス・タウン	
 soccer	Bohemians 1905	ボヘミアンズ1905|ボヘミアンズCKDプラハ|ボヘミアン1905	
 soccer	Bologna	ボローニャFC1909|ボローニャ	
@@ -389,6 +511,7 @@ soccer	Boston College Eagles	ボストンカレッジ・イーグルス|BCイー
 soccer	Boston River	CAボストン・リーベル	
 soccer	Boston United	ボストン・ユナイテッド	
 soccer	Boston University Terriers	テリアズ	
+soccer	Botafogo	ボタフォゴFR	
 soccer	Botev Plovdiv	PFCボテフ・プロヴディフ|ボテフ・プロヴディフ	
 soccer	Bourg-Peronnas	フットボル・ブール＝カン＝ブレス・ペロナ01|ブール＝ペロナ|ブール・ペロンナ|ブール＝カン＝ブレス	
 soccer	Bournemouth	AFCボーンマス	
@@ -397,12 +520,13 @@ soccer	Brackley Town	ブラックリー・タウン
 soccer	Bracknell Town	ブラックネル・タウン	
 soccer	Bradford City	ブラッドフォード・シティA	
 soccer	Bradford Park Avenue	ブラッドフォード・パーク・アベニューA|ブラッドフォード・パーク・アベニュー	
+soccer	Braga	SCブラガ|スポルティング・ブラガ|スポルティング・デ・ブラガ	
 soccer	Braintree Town	ブレントリー・タウン	
 soccer	Brechin City	ブレチン・シティ|ブレシン・シティ|ブレンチ・シティ|ブリーヒン・シティ	
 soccer	Brentford	ブレントフォード	
 soccer	Brentwood Town	ブレントウッド・タウン	
 soccer	Brescia	ブレシア・カルチョ	
-soccer	Brest	ディナモ・ブレスト	
+soccer	Brest	スタッド・ブレスト29|スタッド・ブレスト	
 soccer	Bridgwater United	ヨーヴィル・タウンL|ブリッジウォーター・ユナイテッド|ブリッジウォーター・ユナイテッドA|ヨービル・タウンL|ブリッジウォーター・ユナイテッドW	
 soccer	Bridlington Town	ブリドリントン・タウンA|ブリッドリントンA	
 soccer	Brighton & Hove Albion	ブライトン・アンド・ホーヴ・アルビオン	
@@ -460,6 +584,7 @@ soccer	Caracas FC	カラカス
 soccer	Cardiff City		カーディフ・シティ
 soccer	Carlisle United	カーライル・ユナイテッド	
 soccer	Carshalton Athletic	カーシャルトン・アスレティック	
+soccer	Casa Pia	カーザ・ピアAC|カサ・ピアAC	
 soccer	Catania	カルチョ・カターニア	
 soccer	Caudal Deportivo	カウダル・デポルティーボ	
 soccer	Cavese	USDカヴェーゼ1919	
@@ -478,7 +603,9 @@ soccer	Chacarita Juniors	CAチャカリタ・ジュニアーズ|チャカリタ�
 soccer	Chaco For Ever	CAチャコ・フォル・エベル	
 soccer	Chadderton	チャダートン	
 soccer	Chainat Hornbill	チャイナート	
+soccer	Chapecoense	アソシエイション・チャペコエンス・デ・フットボール|シャペコエンセ	
 soccer	Charleston Battery	チャールストン・バッテリー|チャールトン・バッテリー	
+soccer	Charlotte FC	シャーロット	
 soccer	Charlotte Independence	シャーロット・インデペンデンス	
 soccer	Charlton Athletic	チャールトン・アスレティック	
 soccer	Chasetown	チェイスタウン	
@@ -527,7 +654,6 @@ soccer	Colorado Rapids	コロラド・ラピッズ
 soccer	Colorado Springs Switchbacks FC	コロラドスプリングス・スイッチバックス|コロラド・スプリングス・スウィッチバックス	
 soccer	Columbus Crew	コロンバス・クルー	
 soccer	Como	カルチョ・コモ|コモ・カルチョ1907|コモ・カルチョ	
-soccer	Comunicaciones	コムニカシオネス|コムニカシオネス・フトボル・クルブ|CSDコムニカシオネス|クルブ・ソシアル・イ・デポルティボ・コミニカシオネス	
 soccer	Concord Rangers	コンコード・レンジャーズ	
 soccer	Confiança	ADコンフィアンサ	
 soccer	Cong An Ha Noi	コンアン・ハノイ	
@@ -553,6 +679,7 @@ soccer	Crook Town	クロック・タウン|クロックタウン
 soccer	Crowborough Athletic	クロウバラ・アスレティック	
 soccer	Croydon Athletic	クロイドン・アスレティック	
 soccer	Cruz Azul	クルス・アスル	
+soccer	Cruzeiro	クルゼイロEC	
 soccer	Crystal Palace	クリスタル・パレス	
 soccer	Cuiabá	クイアバEC	
 soccer	Cusco FC	クスコ|レアル・ガルシラソ	
@@ -665,9 +792,11 @@ soccer	Estudiantes de Río Cuarto	AAエストゥディアンテス
 soccer	Europa FC	カレッジ・エウロパ	
 soccer	Everton	エヴァートン	
 soccer	Evesham United	エヴシャム・ユナイテッド	
+soccer	Excelsior	エクセルシオール・ロッテルダム|SBVエクセルシオール	
 soccer	Excelsior '31	エクセルシオール'31|SVエクセルシオール'31	
 soccer	Excelsior Maassluis	エクセルシオール・マースライス|エクセルシオール・マーススライス|エクセルシオール・マースルイス	
 soccer	Exeter City	エクセター・シティ	
+soccer	Eyupspor	エユプスポル	
 soccer	FC 's-Gravenzande	ス＝フラーヴェンザンデ	
 soccer	FC Aarau	アーラウ	
 soccer	FC Andorra	アンドラ	
@@ -681,6 +810,7 @@ soccer	FC Carl Zeiss Jena	カールツァイス・イェーナ|カール・ツ�
 soccer	FC Cartagena	カルタヘナ|カルタゴノヴァ	
 soccer	FC Chambly	シャンブリー・オワーズ	
 soccer	FC Cincinnati	シンシナティ	
+soccer	FC Cologne	1.FCケルン|ヘンネス君|1FCケルン	
 soccer	FC Dallas	ダラス|ダラス・バーン	
 soccer	FC Den Bosch	デン・ボス|デン・ボッシュ|デンボッシュ|デンボス	
 soccer	FC Differdange 03	ディフェルダンジュ03	
@@ -748,6 +878,7 @@ soccer	Faversham Town	ファバーシャム・タウン
 soccer	Feirense	CDフェイレンセ	
 soccer	Felixstowe & Walton United	フィーリックストウ・アンド・ウォルトン・ユナイテッド	
 soccer	Fenerbahce	フェネルバフチェSK	
+soccer	Ferencvaros	フェレンツヴァーロシュTC|フェレンツヴァーロシTC	
 soccer	Ferro Carril Oeste	フェロカリル・オエステ	
 soccer	Feyenoord Rotterdam	フェイエノールト|フェイエノールト・ロッテルダム	
 soccer	Figueirense	フィゲイレンセ|フィゲレンセ	
@@ -782,7 +913,9 @@ soccer	Gamba Osaka	ガンバ大阪
 soccer	Gangwon FC	江原	
 soccer	Garforth Town	ガーフォース・タウンA	
 soccer	Gateshead	ゲーツヘッド	
+soccer	Gaziantep FK	ガズィアンテプBB	
 soccer	Gazovik Orenburg	ガゾヴィク・オレンブルク	
+soccer	Genclerbirligi	ゲンチレルビルリイSK|ゲンチレルビルリィ	
 soccer	Genoa	ジェノアC	
 soccer	Georgetown Hoyas	ジョージタウン・ホーヤーズ|ジョージタウン・ホヤズ	
 soccer	Gernika Club	ゲルニカ・クラブ	
@@ -790,6 +923,7 @@ soccer	Getafe	ヘタフェ
 soccer	Gibraltar	ジブラルタル	
 soccer	Gil Vicente	ジル・ヴィセンテ	
 soccer	Gillingham	ジリンガム|ニュー・ブロンプトン|ザ・ジルズ	
+soccer	Gimnasia La Plata	クラブ・デ・ヒムナシア・イ・エスグリマ・ラ・プラタ|ヒムナシア・ラプラタ|ヒムナシア・ラ・プラタ	
 soccer	Gimnastica Segoviana	ジムナスティカ・セゴビアナ	
 soccer	Gimnàstic de Tarragona	ジムナスティック・タラゴナ	
 soccer	Girona	ジローナ	
@@ -806,6 +940,7 @@ soccer	Gonzaga Bulldogs	ゴンザガ・ブルドッグス
 soccer	Gor Mahia	ゴール・マヒア	
 soccer	Gornik Zabrze	グールニク・ザブジェ|グルニク・ザブジェ	
 soccer	Gosport Borough	ゴスポート・バラ	
+soccer	Goztepe	ギョズテペSK	
 soccer	Granada	グラナダ	
 soccer	Grantham Town	グラントハム・タウン	
 soccer	Grasshoppers	グラスホッパー・クラブ・チューリッヒ|グラスホッパー・クラブ・チューリヒ|グラスホッパー・チューリヒ|グラスホッパー・チューリッヒ|グラスホッパーズ	
@@ -815,7 +950,9 @@ soccer	Great Wakering Rovers	グレート・ウェイクリング・ローヴァ
 soccer	Greenock Morton	グリノック・モートン|グリーノックモートン|グリーノック・モートン|グリノックモートン|モートン	
 soccer	Greenville Triumph	グリーンビル・トライアンフSC	
 soccer	Grimsby Town	グリムズビー・タウン	
+soccer	Grêmio	グレミオFBPA|グレミオ	
 soccer	Guabirá	デポルティーボ・グアビラ|クラブ・デポルティーボ・グアビラ	
+soccer	Guadalajara	CDグアダラハラ|チバス・グアダラハラ|チーバス・グアダラハラ	
 soccer	Guadeloupe	サッカーグアドループ代表	
 soccer	Guarani	グアラニ	
 soccer	Guayaquil City FC	グアヤキルシティF.C|グアヤキル・シティ|グアヤキル・シティー	
@@ -840,6 +977,7 @@ soccer	Hamburg SV	ハンブルガーSV|ハンブルガーSV II|ハンブルガ�
 soccer	Hamilton Academical	ハミルトン・アカデミカル	
 soccer	Hammarby IF	ハンマルビーIF|ハマルビーIF|ハマービューIF	
 soccer	Hannover 96	ハノーファー96	
+soccer	Hapoel Be'er	ハポエル・ベエルシェバ	
 soccer	Hapoel Hadera	ハポエル・ハデラ	
 soccer	Hapoel Haifa	ハポエル・ハイファ	
 soccer	Hapoel Jerusalem	ハポエル・エルサレム|ハポエル・カタモン・エルサレム|ハポエル・ヨルシャライム	
@@ -863,6 +1001,7 @@ soccer	Haywards Heath Town	ヘイワーズ・ヒース・タウン
 soccer	Heart of Midlothian	ハート・オブ・ミドロシアン|ハーツ・オブ・ミドロシアン|ハーツ	
 soccer	Hearts of Oak	アクラ・ハーツ・オブ・オーク|ハーツ・オブ・オーク	
 soccer	Hednesford	ヘドネスフォード・タウン|ヘドネスフォード・タウン・フットボールクラブ	
+soccer	Heerenveen	SCヘーレンフェーン	
 soccer	Hegelmann	ヘゲルマン	
 soccer	Hellas Verona	エラス・ヴェローナ	
 soccer	Helmond Sport	ヘルモント・スポルト	
@@ -889,7 +1028,7 @@ soccer	Hull City	ハル・シティA
 soccer	Hullbridge Sports	ハルブリッジ・スポーツ	
 soccer	Hungerford Town	ハンガーフォード・タウン	
 soccer	Huntly	ハントリー	
-soccer	Huracán	ウラカン	
+soccer	Huracán	CAウラカン|クラブ アスレチック ハリケーン	
 soccer	Hvidovre IF	ヴィズオウアIF|ビズオウアIF|フヴィドヴレIF	
 soccer	Hyde	ハイド	
 soccer	IF Brommapojkarna	IFブロマポイカルナ	
@@ -902,6 +1041,7 @@ soccer	IK Start	IKスタルト
 soccer	IR Tanger	IRタンジェ|IRタンジール|イティハド・タンジェ	
 soccer	Iberia 1999	サブルタロ	
 soccer	Ilford	イルフォード	
+soccer	Independiente	CAインデペンディエンテ	
 soccer	Independiente Rivadavia	CSインデペンディエンテ・リバダビア	
 soccer	Independiente del Valle	インデペンディエンテ・デル・バジェ	
 soccer	Indiana Hoosiers	インディアナ・フージャーズ	
@@ -913,11 +1053,14 @@ soccer	Inverness Caledonian Thistle	インヴァネス・カレドニアン・�
 soccer	Inverurie Loco Works	インヴァルリー・ロコ・ワークス	
 soccer	Iowa Hawkeyes	アイオワ・ホークアイズ	
 soccer	Ipswich Town	イプスウィッチ・タウン	
+soccer	Istanbul Basaksehir	イスタンブル・バシャクシェヒルFK|イスタンブル・ビュユクシェヒル・ベレディイェ・アンカラスポル	
 soccer	Itabaiana	イタバイアーナ|AOイタバイアナ	
 soccer	J-Lease FC	ジェイリース	
+soccer	JEF United Ichihara-Chiba	ジェフユナイテッド市原・千葉|ジェフユナイテッド千葉|ジェフユナイテッド市原	
 soccer	JOS Watergraafsmeer	JOSワーテルグラーフスメール|JOSヴァーテルフラーフスメール	
 soccer	Jablonec	FKバウミト・ヤブロネツ|FKヤブロネツ	
 soccer	Jacuipense	ECジャクイペンセ|ECジャキュイペンセ	
+soccer	Jagiellonia Bialystok	ヤギエロニア・ビャウィストク|ヤギェロニャ・ビャウィストク|ヤギエロニア・ビアウィストク	
 soccer	Jaguares de Córdoba	ハグアレス・デ・コルドバ|ジャグアレス・デ・コルドバ	
 soccer	Japan Soccer College	JAPANサッカーカレッジ|JAPANサッカー・カレッジ	
 soccer	Jeju United	済州SK|済州ユナイテッド|富川SK|油公エレファンツ|富川油公|油公コッキリ	
@@ -926,7 +1069,7 @@ soccer	Johor Darul Ta'zim	ジョホール・ダルル・タクジム|ダルル�
 soccer	Joinville	ジョインヴィレEC|ジョインビレEC|ジョインヴィーレEC	
 soccer	Jong AZ	ヨングAZ	
 soccer	Jong FC Utrecht	ヨングFCユトレヒト	
-soccer	Juventude	ジュベントゥージ	
+soccer	Juventude	ECジュベントゥージ|ECジュヴェントゥージ	
 soccer	Juventus	ユヴェントス|ユベントス F.C	
 soccer	Jwaneng Galaxy	ジュワネン・ギャラクシー	
 soccer	KAA Gent	KAAヘント	
@@ -943,6 +1086,7 @@ soccer	Karlsruher SC	カールスルーエSC|カールスルーアーSC
 soccer	Karpaty Lviv	カルパティ・リヴィウ	
 soccer	Kashima Antlers	鹿島アントラーズ	
 soccer	Kashiwa Reysol	柏レイソル	
+soccer	Kasimpasa	カスムパシャSK	
 soccer	Kawasaki Frontale	川崎フロンターレ	
 soccer	Kempston Rovers	ケンプストン・ローヴァーズ	
 soccer	Kendal Town	ケンダル・タウン	
@@ -965,6 +1109,7 @@ soccer	Konyaspor	コンヤスポル
 soccer	Kozakken Boys	コザッケン・ボーイズ|SVコザッケン・ボーイズ	
 soccer	Krasnodar	クラスノダール|クラスノダル	
 soccer	Kristiansund BK	クリスチャンスンBK	
+soccer	Krylia Sovetov	クリリヤ・ソヴェトフ・サマーラ|クリリア・ソヴィエトフ・サマラ	
 soccer	Kuching City	クチン・シティ|クチンFA	
 soccer	Kuwait SC	アル・クウェート|クウェートSC	
 soccer	Kyoto Sanga	京都サンガF.C|京都パープルサンガ	
@@ -972,27 +1117,34 @@ soccer	LA Galaxy	ロサンゼルス・ギャラクシー
 soccer	LAFC	ロサンゼルス	
 soccer	LASK Linz	LASKリンツ	
 soccer	Lancaster	ランカスター・シティ	
+soccer	Lanús	CAラヌース	
 soccer	Larkhall Athletic	ラークホール・アスレティック	
 soccer	Larne	ラーン	
 soccer	Las Palmas	UDラス・パルマス	
 soccer	Las Vegas Lights FC	ラスベガス・ライツ	
+soccer	Lazio	SSラツィオ	
 soccer	Le Havre AC	ル・アーヴルAC|ル・アーブルAC	
 soccer	Le Mans	ル・マン|ル・マンUC	
 soccer	Leamington	レミントン	
 soccer	Leatherhead	レザーヘッド|レザーヘッド・フットボール・クラブ|ザ・タナーズ	
 soccer	Lecce	USレッチェ	
+soccer	Lech Poznan	レフ・ポズナン	
 soccer	Leeds United	リーズ・ユナイテッドA|リーズ・ユナイテッド	
 soccer	Legia Warsaw	レギア・ワルシャワ	
 soccer	Leicester City	レスター・シティ	
 soccer	Leiston	レイストン	
 soccer	Lens	RCランス	
+soccer	Levadiakos	レヴァディアコス|レヴィディアコス	
 soccer	Levante	レバンテUD	
+soccer	Levski Sofia	PFCレフスキ・ソフィア|レフスキ・ソフィア	
 soccer	Lewes	ルイス	
 soccer	Leyton Orient	レイトン・オリエント	
+soccer	León	クラブ・レオン	
 soccer	Liaoning Tieren	遼寧鉄人足球倶楽部|遼寧瀋陽城市足球倶楽部	
 soccer	Libertad	クラブ・リベルタ|クラブ・リベルタード	
 soccer	Liga de Quito	LDUキト|リガ・デ・キト|リーガ・デ・キト	
 soccer	Lille	LOSCリール|LOSCリール・メトロポール|リールOSC|リール	
+soccer	Lillestrom	リールストロムSK|リレストレムSK|リレストロムSK|リレストロームSK|リールストレームSK	
 soccer	Lincoln City	リンカーン・シティ|インプス	
 soccer	Lincoln Red Imps	リンカーン・レッド・インプス	
 soccer	Lincoln United	リンカーン・ユナイテッド	
@@ -1000,7 +1152,6 @@ soccer	Linfield	リンフィールド
 soccer	Liverpool	リヴァプール|リバプール	
 soccer	Liversedge	リバーセッジ	
 soccer	Livingston	リヴィングストン|フェランティーシッスル|フェランティー・シッスル|フェランティシスル|フェランティ・シスル|リビングストン	
-soccer	Llaneros FC	ジャネロス・デ・グアナレEF	
 soccer	Lokomotiv Moscow	ロコモティフ・モスクワ|ロコモチフ・モスクワ	
 soccer	Lommel SK	ロンメルSK|ロンメル・ユナイテッド	
 soccer	Lorca Deportiva	ロルカ・デポルティーバ	
@@ -1022,6 +1173,9 @@ soccer	MVV Maastricht	MVVマーストリヒト
 soccer	Macarthur FC	マッカーサー	
 soccer	Maccabi Haifa	マッカビ・ハイファ	
 soccer	Maccabi Netanya	マッカビ・ネタニヤ	
+soccer	Maccabi Petah-Tikva	マッカビ・ペタク・チクヴァ	
+soccer	Maccabi Raina	マッカビ・ブネイ・レイネー	
+soccer	Maccabi Tel-Aviv	マッカビ・テルアビブ|マッカビ・テルアヴィヴ|マッカビ・テル・アビブ|マッカビ・テル・アヴィヴ	
 soccer	Machida Zelvia	町田ゼルビア|ゼルビア	
 soccer	Magallanes	CDマガラネス	
 soccer	Maidenhead United	メイデンヘッド・ユナイテッド	
@@ -1072,8 +1226,10 @@ soccer	Mineros de Zacatecas	CDミネロス・デ・サカテカス
 soccer	Minnesota Golden Gophers	ミネソタ・ゴールデンゴーファーズ	
 soccer	Minnesota United FC	ミネソタ・ユナイテッド	
 soccer	Minsk	ミンスク	
+soccer	Mirassol	ミラソウ|ミラソル|ミラソーウ|ミラソール|ミラッソウ|ミラッソル	
 soccer	Mississippi State Bulldogs	ミシシッピステート・ブルドッグス	
 soccer	Missouri Tigers	ミズーリ・タイガース	
+soccer	Mito Hollyhock	水戸ホーリーホック|水戸|プリマハムFC土浦	
 soccer	Mitre (Santiago del Estero)	CAミトレ	
 soccer	Mjällby AIF	ミェルビーAIF	
 soccer	Moadon Sport Ashdod	アシュドッド	
@@ -1081,6 +1237,7 @@ soccer	Modena	モデナ
 soccer	Mohun Bagan Super Giant	モフン・バガン・スーパー・ジャイアント|モフン・バガンSG	
 soccer	Montedio Yamagata	モンテディオ山形	
 soccer	Monterey Bay	モントレー・ベイ	
+soccer	Monterrey	モンテレー	
 soccer	Montevideo City Torque	CAトルケ	
 soccer	Montrose	モントローズ	
 soccer	Monza	モンツァ1912|A.C.モンツァ・ブリアンツァ1912|ACモンツァ|ACモンツァ・ブリエンツァ|ACモンツァ・ブリアンツァ1912	
@@ -1127,6 +1284,7 @@ soccer	Newcastle Town	ニューカッスル・タウン
 soccer	Newcastle United	ニューカッスル・ユナイテッド	
 soccer	Newell's Old Boys	ニューウェルズ・オールドボーイズ	
 soccer	Newport County	ニューポート・カウンティA	
+soccer	Nice	OGCニース	
 soccer	Nimes	ニーム・オリンピック	
 soccer	Nkana	ンカナ	
 soccer	Nomme Kalju	ノーメ・カリュ|JKノーメ・カリュ	
@@ -1146,6 +1304,7 @@ soccer	Notts County	ノッツ・カウンティ
 soccer	Nuneaton Town	ナニートン・タウン	
 soccer	Náutico	クルーベ・ナウチコ・カピバリベ|クルーベ・ナウチコ|ナウチコ・カピバリベ	
 soccer	O'Higgins	CDオヒギンス|CDオイギンス|オヒギンス	
+soccer	OFI Crete	OFIクレタ	
 soccer	OFK Petrovac	OFKペトロヴァツ	
 soccer	OH Leuven	OHルーヴェン|オード＝ヘフェルレー・ルーヴェン	
 soccer	Oakland Roots	オークランド・ルーツSC	
@@ -1161,6 +1320,7 @@ soccer	Olympiacos	オリンピアコス
 soccer	Olympiakos Nicosia	オリンピアコス・ニコシア	
 soccer	Olympic Charleroi	ROCシャルルロワ＝マルシェンヌ|オリンピック・シャルルロワ	
 soccer	Omonia Aradippou	オモニア・アラディプ	
+soccer	Omonia Nicosia	オモニア・ニコシア|ACオモニア	
 soccer	Once Caldas	オンセ・カルダス	
 soccer	Ontinyent CF	オンティニエンテ	
 soccer	Orange County SC	オレンジ・カントリー・ブルース|オレンジカウンティSC	
@@ -1170,6 +1330,7 @@ soccer	Orihuela	オリウエラ
 soccer	Orlando City SC	オーランド・シティSC	
 soccer	Orlando Pirates	オーランド・パイレーツ	
 soccer	Orléans	USオルレアン・ロワレ	
+soccer	Osasuna	CAオサスナ	
 soccer	Ossett United	オスィット・ユナイテッド	
 soccer	Ourense CF	オウレンセ	
 soccer	Oxford City	オックスフォード・シティ	
@@ -1179,13 +1340,16 @@ soccer	PEC Zwolle	PECズヴォレ|ズヴォレ
 soccer	PFC Nyva Vinnytsia	PFCニヴァ・ヴィーンヌィツャ	
 soccer	PK-35	パロケロー35	
 soccer	PSV Eindhoven	PSVアイントホーフェン	
+soccer	Pachuca	パチューカ	
 soccer	Pafos	パフォス	
 soccer	Paide Linnameeskond	パイデ・リナメースコンド	
 soccer	Paksi SE	パクシSE	
 soccer	Palermo	パレルモ|USチッタ・ディ・パレルモ	
 soccer	Palestine	CDパレスティーノ|CDパレスチーノ	
 soccer	Palestino	CDパレスティーノ|CDパレスチーノ	
+soccer	Palmeiras	SEパルメイラス|パルメイラス	
 soccer	Panathinaikos	パナシナイコス	
+soccer	Panetolikos	パネトリコス	
 soccer	Panionios	パニオニオス	
 soccer	Paris 13 Atletico	パリ13アトレティコ|ゴブラン|ゴブランパリ13	
 soccer	Paris FC	パリ	
@@ -1215,7 +1379,7 @@ soccer	Piast Gliwice	GKSピアスト・グリヴィツェ
 soccer	Pickering Town	ピッカリン・タウン	
 soccer	Pittsburgh Panthers	ピッツバーグ・パンサーズ|ピット・パンサーズ	
 soccer	Pittsburgh Riverhounds	ピッツバーグ・リバーハウンズ|ピッツバーグ・リバーハウンズSC	
-soccer	Platense	プラテンセ	
+soccer	Platense	CAプラテンセ	
 soccer	Plaza Amador	CDプラサ・アマドル	
 soccer	Plymouth Argyle	プリマス・アーガイル	
 soccer	Plymouth Parkway	プライマス・パークウェイ	
@@ -1249,6 +1413,7 @@ soccer	Querétaro	ケレタロ|ケタレロ
 soccer	Quick Boys	Kvvクイック・ボーイズ	
 soccer	RAAL La Louvière	RAALラ・ルヴィエール	
 soccer	RB Leipzig	RBライプツィヒ	
+soccer	RB Salzburg	レッドブル・ザルツブルク|ザルツブルク|アウストリア・ザルツブルク|オーストリア・ザルツブルク	
 soccer	RBC Roosendaal	RBCローゼンダール	
 soccer	RC Celta Fortuna	セルタ・デ・ビーゴB	
 soccer	RFC Seraing	RFCスラン|RFCセラン	
@@ -1298,6 +1463,7 @@ soccer	Red Bull New York	ニューヨーク・レッドブルズ|レッドブル
 soccer	Red Star Belgrade	レッドスター・ベオグラード|ツルヴェナ・ズヴェズダ|FKツルヴェナ・ズヴェズダ	
 soccer	Redditch United	レディッチ・ユナイテッド	
 soccer	Reggina	ASDレッジョ・カラブリア|レッジーナ・カルチョ	
+soccer	Remo	クルーベ・ド・レモ	
 soccer	Renofa Yamaguchi	レノファ山口|山口県教員団|山口県サッカー教員団|レノファ	
 soccer	Retford United	レトフォード・ユナイテッド	
 soccer	Richmond Kickers	リッチモンド・キッカーズ	
@@ -1361,6 +1527,7 @@ soccer	San Lorenzo	CAサン・ロレンソ・デ・アルマグロ|CAサンロ�
 soccer	San Luis	サン・ルイス|クラブ・サン・ルイス	
 soccer	San Marcos de Arica	CDサン・マルコス・デ・アリカ	
 soccer	Sanfrecce Hiroshima	サンフレッチェ広島	
+soccer	Santa Clara	CDサンタクララ|CDサンタ・クララ|CDサンタ・クラーラ|C.D. サンタ クララ	
 soccer	Santa Clara Broncos	サンタクララ・ブロンコス	
 soccer	Santa Coloma	サンタ・コロマ	
 soccer	Santa Cruz	サンタクルス	
@@ -1381,6 +1548,8 @@ soccer	Sevilla	セビージャ
 soccer	Shakhtar Donetsk	シャフタール・ドネツク	
 soccer	Shamrock Rovers	シャムロック・ローヴァーズ|シャムロック・ローバーズ	
 soccer	Shandong Taishan	山東泰山足球倶楽部|山東魯能|山東魯能足球倶楽部|山東魯能泰山|山東魯能泰山足球倶楽部	
+soccer	Shanghai Port FC	上海海港足球倶楽部|上海東亜足球倶楽部	
+soccer	Shanghai Shenhua FC	上海申花足球倶楽部|上海申花|上海申花SVA文広	
 soccer	Sheffield FC	シェフィールド	
 soccer	Sheffield United	シェフィールド・ユナイテッド	
 soccer	Sheffield Wednesday	シェフィールド・ウェンズデイ	
@@ -1399,6 +1568,7 @@ soccer	Sittingbourne	シッティングボーン
 soccer	Slavia Prague	SKスラヴィア・プラハ|SKスラビア・プラハ|スラヴィア・プラハ|スラビア・プラハ	
 soccer	Slimbridge	スリムブリッジA	
 soccer	Slough Town	スラウ・タウン|スロウ・タウン	
+soccer	Slovan Bratislava	ŠKスロヴァン・ブラチスラヴァ|SKスロバン・ブラチスラバ	
 soccer	Slovan Liberec	スロヴァン・リベレツ	
 soccer	Sociedade Imperatriz de Desportos	ソシエダージ・インペラトリズ・ジ・デスポルトス|ソシエダージ・インペラトリス・ジ・デスポルテス	
 soccer	Soham Town Rangers	ソーアム・タウン・レンジャーズ	
@@ -1438,6 +1608,7 @@ soccer	St Albans City	セント・アルバンズ・シティ
 soccer	St Johnstone	セント・ジョンストン	
 soccer	St Mirren	セント・ミレン|セントミレン	
 soccer	St. Gallen	ザンクト・ガレン|ザンクトガレン	
+soccer	St. Louis CITY SC	セントルイス・シティSC	
 soccer	St. Lucia	サンタ・ルチア	
 soccer	St. Pauli	ザンクトパウリ	
 soccer	Stade Bordelais	スタッド・ボルドゥレ	
@@ -1484,11 +1655,13 @@ soccer	TSV Havelse	TSVハベルセ|TSVハフェルゼ
 soccer	Tadcaster Albion	タドカスター・アルビオンA	
 soccer	Tai Po FC	大埔足球会	
 soccer	Talavera	タラベラ	
+soccer	Talleres (Córdoba)	CAタジェレス・デ・コルドバ|タジェレス・コルドバ|タジェレス・デ・コルドバ|CAタジェレス	
 soccer	Tampere United	タンペレ・ユナイテッド	
 soccer	Tampereen Pallo-Veikot	タンペレーン・パロ・ヴェイコト|TPVタンペレ	
 soccer	Tampines Rovers FC	タンピネス・ローバース|BGタンピネス・ローバース	
 soccer	Tamworth	タムワース	
 soccer	Taunton Town	トーントン・タウン	
+soccer	Telstar	テルスター|テルスター1963NV|ストルムフォーヘルス・テルスター	
 soccer	Terrassa	タラサ	
 soccer	Teungueth	テァンゲス	
 soccer	Texas A&M Aggies	テキサスA&Mアギーズ	
@@ -1498,7 +1671,9 @@ soccer	The New Saints	ザ・ニュー・セインツ
 soccer	The Strongest	ザ・ストロンゲスト	
 soccer	Three Bridges	スリー・ブリッジズ	
 soccer	Tianjin Jinmen Tiger	天津津門虎足球倶楽部|天津泰達足球倶楽部	
+soccer	Tigre	CAティグレ	
 soccer	Tigres UANL	UANLティグレス	
+soccer	Tijuana	クラブ・ティフアナ	
 soccer	Tilbury	ティルベリー	
 soccer	Tiverton Town	ティヴァートン・タウン	
 soccer	Tokushima Vortis	徳島ヴォルティス	
@@ -1518,6 +1693,7 @@ soccer	Trafford	トラフォード
 soccer	Tranmere Rovers	トレンメア・ローヴァーズ	
 soccer	Treze	トレーゼ	
 soccer	Trofense	CDトロフェンセ	
+soccer	Troyes	トロワAC	
 soccer	Trujillanos	トルヒジャーノス	
 soccer	Truro City	トゥルーロ・シティ	
 soccer	Turriff United	ターリフ・ユナイテッド	
@@ -1593,7 +1769,9 @@ soccer	Virtus Verona	ヴィルトゥス・ヴェローナ
 soccer	Vis Pesaro	ヴィス・ペーザロ・ダル1898|SSDヴィス・ペーザロ1898	
 soccer	Vissel Kobe	ヴィッセル神戸	
 soccer	Vitesse	フィテッセ|フィテッセ・アーネム	
-soccer	Vitória	ヴィトーリア|ヴィトリア・セトゥバル|ヴィトーリア・セトゥーバル|ヴィトリア|ヴィトーリア・セトゥバル|ヴィトリーア・セトゥーバル	
+soccer	Vitória	ECヴィトーリア|ECビトリア|ECビトーリア|ECヴィトリア	
+soccer	Vitória de Guimaraes	ヴィトーリアSC|ビトリアSC|ビトーリアSC|ヴィトリアSC|ビトリア・ギマランイス|ビトーリア・ギマランイス	
+soccer	Volos NFC	ヴォロスNPS	
 soccer	WSG Swarovski Tirol	WSGスワロフスキー・ティロル|WSGティロル	
 soccer	Wake Forest Demon Deacons	ウェイクフォレスト・デーモンディーコンズ|ウェイクフォレスト・デーモン・ディーコンズ	
 soccer	Walsall	ウォルソール	
