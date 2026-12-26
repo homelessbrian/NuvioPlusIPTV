@@ -4,6 +4,7 @@ import com.nuvio.tv.livetv.model.CustomGroup
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvSettings
 import com.nuvio.tv.livetv.model.LiveUserState
+import com.nuvio.tv.livetv.parental.ParentalControls
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -29,5 +30,16 @@ class LiveTvLockedGroupTest {
         assertFalse(renameNeedsOwnLock("custom:a", "Late Night", pin.copy(lockAdultContent = false), user))
         assertFalse(renameNeedsOwnLock("custom:a", " ", pin, user))
         assertFalse(renameNeedsOwnLock("one::Adults", "Late Night", pin, user))
+    }
+
+    @Test fun `a group opened with the PIN still keeps a lock when renamed`() {
+        val pin = LiveTvSettings(parentalPin = "0000", lockAdultContent = true)
+        val user = LiveUserState(customGroups = listOf(CustomGroup("custom:opened", "Adults", emptyList())))
+        try {
+            assertTrue(ParentalControls.unlock("custom:opened", "0000", pin))
+            assertTrue(renameNeedsOwnLock("custom:opened", "Late Night", pin, user))
+        } finally {
+            ParentalControls.relockAll()
+        }
     }
 }

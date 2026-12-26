@@ -52,8 +52,9 @@ internal fun liveTvChannelVisibility(
 internal fun renameNeedsOwnLock(groupId: String, newName: String?, settings: LiveTvSettings, user: LiveUserState): Boolean {
     if (newName.isNullOrBlank() || !groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)) return false
     val name = user.customGroups.firstOrNull { it.id == groupId }?.name ?: return false
-    return ParentalControls.isLocked(groupId, name, settings, user.lockedGroups) &&
-        !ParentalControls.isLocked(groupId, newName, settings, user.lockedGroups)
+    // needsPin, not isLocked: a group opened with the PIN still needs its lock kept.
+    return ParentalControls.needsPin(groupId, name, settings, user.lockedGroups) &&
+        !ParentalControls.needsPin(groupId, newName, settings, user.lockedGroups)
 }
 
 /** Whether [channel]'s playlist group, or the group of yours this copy of it sits in, needs the PIN right now. */
