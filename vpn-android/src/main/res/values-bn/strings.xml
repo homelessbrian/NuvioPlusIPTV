@@ -56,7 +56,7 @@
     <string name="vpn_profiles_remove_question">সেভ করা VPN প্রোফাইল সরাবেন?</string>
     <string name="vpn_profiles_removed">সেভ করা প্রোফাইল সরানো হয়েছে।</string>
     <string name="vpn_profiles_remove_failed">সেভ করা প্রোফাইল সরানো যায়নি।</string>
-    <string name="vpn_profiles_back">Back</string>
+    <string name="vpn_profiles_back">পিছনে</string>
     <string name="vpn_scope_title">স্বয়ংক্রিয় সুরক্ষা</string>
     <string name="vpn_scope_off">বন্ধ</string>
     <string name="vpn_scope_http">শুধু HTTP স্ট্রিম</string>

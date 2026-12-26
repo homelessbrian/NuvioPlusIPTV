@@ -362,7 +362,7 @@
     <string name="iptv_sports_score_alerts">📣  Resultataviseringar</string>
     <string name="iptv_sports_score_alerts_off">Resultataviseringar av för den här matchen</string>
     <string name="iptv_sports_score_alerts_notice">Du ser den här matchens resultat och slutresultatet var du än är</string>
-    <string name="iptv_sports_recording_set">Inspelning inställd</string>
+    <string name="iptv_sports_recording_set">Inspelning inlagd</string>
     <string name="iptv_sports_recording_cancelled">Inspelning avbruten</string>
     <string name="iptv_sports_pinned">📌  Fäst</string>
     <string name="iptv_sports_pin_score">📌  Fäst resultat</string>
@@ -669,7 +669,7 @@
     <string name="iptv_sports_close_still_switches">Stäng (den växlar ändå)</string>
     <string name="iptv_sports_switching_in">VÄXLAR OM %1$d</string>
     <string name="iptv_sports_switch_now">Växla nu</string>
-    <string name="iptv_sports_full_time">FULL TID</string>
+    <string name="iptv_sports_full_time">SLUTSIGNAL</string>
     <string name="iptv_sports_picker_subtitle">Lag: deras matcher, påminnelser och resultataviseringar. Ligor: deras schema på Min sport.</string>
     <string name="iptv_sports_search_teams_leagues">Sök lag och ligor</string>
     <string name="iptv_sports_arrange">↕  Ordna</string>
@@ -1261,7 +1261,7 @@
     <string name="iptv_sports_sport_aussie_rules">Aussie rules</string>
     <string name="iptv_sports_sport_volleyball">Volleyboll</string>
     <string name="iptv_sports_sport_lacrosse">Lacrosse</string>
-    <string name="iptv_sports_sport_gaelic">Gaeliska spel</string>
+    <string name="iptv_sports_sport_gaelic">Gaeliska sporter</string>
     <string name="iptv_sports_sport_netball">Netball</string>
     <string name="iptv_sports_sport_handball">Handboll</string>
     <string name="iptv_sports_sport_other">Fler sporter</string>
@@ -1490,7 +1490,7 @@
     <string name="iptv_sports_break_second_half">Andra halvlek</string>
     <string name="iptv_sports_break_extra_time">Förlängning</string>
     <string name="iptv_sports_break_penalties">Straffar</string>
-    <string name="iptv_sports_break_full_time">Full tid</string>
+    <string name="iptv_sports_break_full_time">Slutsignal</string>
     <string name="iptv_sports_moment_goal">Mål</string>
     <string name="iptv_sports_moment_substitution">Byte</string>
     <string name="iptv_sports_moment_own_goal">Självmål</string>

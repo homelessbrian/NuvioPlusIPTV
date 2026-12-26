@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Não verificado</string>
     <string name="iptv_sports_probe_protected">Protegido</string>
     <string name="iptv_sports_probe_on_hold">Em espera</string>
-    <string name="iptv_sports_probe_not_checked">Não marcado</string>
+    <string name="iptv_sports_probe_not_checked">Não verificado</string>
     <string name="iptv_sports_probe_size_unknown">Tamanho desconhecido</string>
     <string name="iptv_sports_probe_age_minutes">há %1$d min</string>
     <string name="iptv_sports_probe_age_hours">há %1$d h</string>

@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Neverificat</string>
     <string name="iptv_sports_probe_protected">Protejat</string>
     <string name="iptv_sports_probe_on_hold">În așteptare</string>
-    <string name="iptv_sports_probe_not_checked">Nebifat</string>
+    <string name="iptv_sports_probe_not_checked">Neverificat</string>
     <string name="iptv_sports_probe_size_unknown">Dimensiune necunoscută</string>
     <string name="iptv_sports_probe_age_minutes">acum %1$d min</string>
     <string name="iptv_sports_probe_age_hours">acum %1$d ore</string>

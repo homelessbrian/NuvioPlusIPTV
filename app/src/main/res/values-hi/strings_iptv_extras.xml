@@ -669,7 +669,7 @@
     <string name="iptv_sports_close_still_switches">बंद करें (यह अब भी बदलेगा)</string>
     <string name="iptv_sports_switching_in">%1$d में बदल रहा है</string>
     <string name="iptv_sports_switch_now">अभी बदलें</string>
-    <string name="iptv_sports_full_time">पूरा समय</string>
+    <string name="iptv_sports_full_time">मैच समाप्त</string>
     <string name="iptv_sports_picker_subtitle">टीमें: उनके गेम, रिमाइंडर और स्कोरिंग अलर्ट। लीग: My Sports पर उनका शेड्यूल।</string>
     <string name="iptv_sports_search_teams_leagues">टीमें और लीग खोजें</string>
     <string name="iptv_sports_arrange">↕  व्यवस्थित करें</string>
@@ -1490,7 +1490,7 @@
     <string name="iptv_sports_break_second_half">दूसरा हाफ़</string>
     <string name="iptv_sports_break_extra_time">अतिरिक्त समय</string>
     <string name="iptv_sports_break_penalties">पेनल्टी</string>
-    <string name="iptv_sports_break_full_time">पूरा समय</string>
+    <string name="iptv_sports_break_full_time">मैच समाप्त</string>
     <string name="iptv_sports_moment_goal">गोल</string>
     <string name="iptv_sports_moment_substitution">बदलाव</string>
     <string name="iptv_sports_moment_own_goal">अपना गोल</string>

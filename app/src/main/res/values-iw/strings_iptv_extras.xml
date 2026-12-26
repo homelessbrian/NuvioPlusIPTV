@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">לא מאומת</string>
     <string name="iptv_sports_probe_protected">מוגן</string>
     <string name="iptv_sports_probe_on_hold">בהמתנה</string>
-    <string name="iptv_sports_probe_not_checked">לא מסומן</string>
+    <string name="iptv_sports_probe_not_checked">לא נבדק</string>
     <string name="iptv_sports_probe_size_unknown">גודל לא ידוע</string>
     <string name="iptv_sports_probe_age_minutes">לפני %1$d דקות</string>
     <string name="iptv_sports_probe_age_hours">לפני %1$d שעות</string>

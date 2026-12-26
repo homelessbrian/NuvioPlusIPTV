@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Μη επαληθευμένο</string>
     <string name="iptv_sports_probe_protected">Προστατευμένο</string>
     <string name="iptv_sports_probe_on_hold">Σε αναμονή</string>
-    <string name="iptv_sports_probe_not_checked">Μη επιλεγμένο</string>
+    <string name="iptv_sports_probe_not_checked">Δεν ελέγχθηκε</string>
     <string name="iptv_sports_probe_size_unknown">Άγνωστο μέγεθος</string>
     <string name="iptv_sports_probe_age_minutes">πριν από %1$d λ</string>
     <string name="iptv_sports_probe_age_hours">πριν από %1$d ώ</string>

@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Doğrulanmadı</string>
     <string name="iptv_sports_probe_protected">Korumalı</string>
     <string name="iptv_sports_probe_on_hold">Beklemede</string>
-    <string name="iptv_sports_probe_not_checked">İşaretsiz</string>
+    <string name="iptv_sports_probe_not_checked">Denetlenmedi</string>
     <string name="iptv_sports_probe_size_unknown">Boyut bilinmiyor</string>
     <string name="iptv_sports_probe_age_minutes">%1$d dk önce</string>
     <string name="iptv_sports_probe_age_hours">%1$d sa önce</string>

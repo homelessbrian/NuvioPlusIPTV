@@ -692,11 +692,11 @@
     <string name="iptv_settings_missing_drive_help">"Android har inte hittat enheten. Kontrollera att boxen visar den i sina egna inställningar (Lagring). Stora enheter behöver ofta mer ström än en TV-box USB-port ger: använd en enhet med egen strömförsörjning eller en USB-hubb med ström. Enheten bör formateras som exFAT (NTFS är skrivskyddat på många boxar, och FAT32 klarar inte filer över 4 GB). Ställ inte in den som \"enhetslagring\": använd den som flyttbar lagring."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Original"</string>
-    <string name="iptv_settings_backdrop_arctic">"Arctic Blue"</string>
-    <string name="iptv_settings_backdrop_emerald">"Emerald"</string>
-    <string name="iptv_settings_backdrop_rose">"Rose Gold"</string>
-    <string name="iptv_settings_backdrop_copper">"Copper"</string>
-    <string name="iptv_settings_backdrop_graphite">"Graphite"</string>
+    <string name="iptv_settings_backdrop_arctic">"Isblå"</string>
+    <string name="iptv_settings_backdrop_emerald">"Smaragdgrön"</string>
+    <string name="iptv_settings_backdrop_rose">"Roséguld"</string>
+    <string name="iptv_settings_backdrop_copper">"Koppar"</string>
+    <string name="iptv_settings_backdrop_graphite">"Grafitgrå"</string>
     <string name="iptv_settings_backdrop_match_theme">"Matcha tema"</string>
     <string name="iptv_settings_sync_logins">"Spellistor och inloggningar"</string>
     <string name="iptv_settings_sync_logins_description">"Dina IPTV-länkar, användarnamn och lösenord. Lagras krypterat."</string>

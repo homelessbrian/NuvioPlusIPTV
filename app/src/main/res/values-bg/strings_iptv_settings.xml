@@ -455,7 +455,7 @@
     <string name="iptv_settings_1_s_upcoming">"%1$s предстоящи"</string>
     <string name="iptv_settings_upcoming_reminders">"Предстоящи напомняния"</string>
     <string name="iptv_settings_set_from_a_show_s_info_in_the">"Задава се от информацията за предаването във водача. Получавате съобщение минута преди началото му."</string>
-    <string name="iptv_settings_free">" безплатно"</string>
+    <string name="iptv_settings_free">" свободно"</string>
     <string name="iptv_settings_recordings">"Записи"</string>
     <string name="iptv_settings_saved_to">"Запазено в "</string>
     <string name="iptv_settings_this_device">"Това устройство"</string>

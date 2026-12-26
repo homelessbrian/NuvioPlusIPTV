@@ -51,11 +51,11 @@
     <string name="iptv_settings_small">"சிறியது"</string>
     <string name="iptv_settings_medium">"நடுத்தரம்"</string>
     <string name="iptv_settings_large">"பெரியது"</string>
-    <string name="iptv_settings_uk_ireland_london">"UK &amp; Ireland (London)"</string>
+    <string name="iptv_settings_uk_ireland_london">"UK &amp; அயர்லாந்து (London)"</string>
     <string name="iptv_settings_central_europe_amsterdam_paris_berlin">"மத்திய ஐரோப்பா (Amsterdam, Paris, Berlin)"</string>
     <string name="iptv_settings_eastern_europe_athens_bucharest">"கிழக்கு ஐரோப்பா (Athens, Bucharest)"</string>
     <string name="iptv_settings_turkey_istanbul">"துருக்கி (Istanbul)"</string>
-    <string name="iptv_settings_moscow">"Moscow"</string>
+    <string name="iptv_settings_moscow">"மாஸ்கோ"</string>
     <string name="iptv_settings_gulf_dubai">"வளைகுடா (Dubai)"</string>
     <string name="iptv_settings_india">"இந்தியா"</string>
     <string name="iptv_settings_us_eastern_new_york">"US கிழக்கு (New York)"</string>
@@ -455,7 +455,7 @@
     <string name="iptv_settings_1_s_upcoming">"%1$s வரவிருக்கிறது"</string>
     <string name="iptv_settings_upcoming_reminders">"வரவிருக்கும் நினைவூட்டல்கள்"</string>
     <string name="iptv_settings_set_from_a_show_s_info_in_the">"வழிகாட்டியில் உள்ள நிகழ்ச்சியின் தகவலிலிருந்து அமைக்கவும். அது தொடங்குவதற்கு ஒரு நிமிடம் முன்பு உங்களுக்குச் செய்தி வரும்."</string>
-    <string name="iptv_settings_free">" இலவசம்"</string>
+    <string name="iptv_settings_free">" காலி"</string>
     <string name="iptv_settings_recordings">"பதிவுகள்"</string>
     <string name="iptv_settings_saved_to">"இதில் சேமிக்கப்பட்டது "</string>
     <string name="iptv_settings_this_device">"இந்தச் சாதனம்"</string>

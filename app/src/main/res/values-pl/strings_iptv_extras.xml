@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">Filmy</string>
     <string name="iptv_fix_match_no_results">Nic nie znaleziono. Spróbuj krótszej nazwy, zmień Wszystkie / Programy / Filmy, wyczyść rok lub wklej ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Wróć do Automatycznego</string>
-    <string name="iptv_fix_match_current">Na żywo</string>
+    <string name="iptv_fix_match_current">Obecne</string>
     <string name="iptv_fix_match_show">Serial</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Dodaj panel</string>
@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Niezweryfikowane</string>
     <string name="iptv_sports_probe_protected">Chroniony</string>
     <string name="iptv_sports_probe_on_hold">Wstrzymane</string>
-    <string name="iptv_sports_probe_not_checked">Niezaznaczone</string>
+    <string name="iptv_sports_probe_not_checked">Nie sprawdzono</string>
     <string name="iptv_sports_probe_size_unknown">Rozmiar nieznany</string>
     <string name="iptv_sports_probe_age_minutes">%1$d min temu</string>
     <string name="iptv_sports_probe_age_hours">%1$d godz. temu</string>
@@ -1263,7 +1263,7 @@
     <string name="iptv_sports_sport_aussie_rules">Futbol australijski</string>
     <string name="iptv_sports_sport_volleyball">Siatkówka</string>
     <string name="iptv_sports_sport_lacrosse">Lacrosse</string>
-    <string name="iptv_sports_sport_gaelic">Gry gaelickie</string>
+    <string name="iptv_sports_sport_gaelic">Sporty gaelickie</string>
     <string name="iptv_sports_sport_netball">Netball</string>
     <string name="iptv_sports_sport_handball">Piłka ręczna</string>
     <string name="iptv_sports_sport_other">Więcej dyscyplin</string>

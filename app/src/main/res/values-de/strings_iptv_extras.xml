@@ -362,7 +362,7 @@
     <string name="iptv_sports_score_alerts">📣  Tor-Alarme</string>
     <string name="iptv_sports_score_alerts_off">Tor-Alarme für dieses Spiel aus</string>
     <string name="iptv_sports_score_alerts_notice">Du siehst die Spielstände dieses Spiels und das Endergebnis, wo du auch bist</string>
-    <string name="iptv_sports_recording_set">Aufnahme eingestellt</string>
+    <string name="iptv_sports_recording_set">Aufnahme geplant</string>
     <string name="iptv_sports_recording_cancelled">Aufnahme abgebrochen</string>
     <string name="iptv_sports_pinned">📌  Angeheftet</string>
     <string name="iptv_sports_pin_score">📌  Spielstand anheften</string>

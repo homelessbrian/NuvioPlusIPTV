@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_quick_channels_title">Quick Channels</string>
+    <string name="iptv_quick_channels_title">Γρήγορα κανάλια</string>
     <string name="iptv_quick_channels_subtitle">Συντομεύσεις κρυμμένες κάτω από τη μπάρα αναπαραγωγής. Πατήστε Κάτω στη μπάρα για να τις ανοίξετε.</string>
     <string name="iptv_quick_channels_show">Εμφάνιση γρήγορων καναλιών</string>
     <string name="iptv_quick_channels_opens_on">Ανοίγει σε</string>

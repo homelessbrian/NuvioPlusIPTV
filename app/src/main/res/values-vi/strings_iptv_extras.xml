@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Chưa xác minh</string>
     <string name="iptv_sports_probe_protected">Được bảo vệ</string>
     <string name="iptv_sports_probe_on_hold">Đang giữ</string>
-    <string name="iptv_sports_probe_not_checked">Chưa chọn</string>
+    <string name="iptv_sports_probe_not_checked">Chưa kiểm tra</string>
     <string name="iptv_sports_probe_size_unknown">Không rõ kích thước</string>
     <string name="iptv_sports_probe_age_minutes">cách đây %1$d phút</string>
     <string name="iptv_sports_probe_age_hours">cách đây %1$d giờ</string>

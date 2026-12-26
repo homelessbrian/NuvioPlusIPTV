@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Nem ellenőrizve</string>
     <string name="iptv_sports_probe_protected">Védett</string>
     <string name="iptv_sports_probe_on_hold">Felfüggesztve</string>
-    <string name="iptv_sports_probe_not_checked">Nincs bejelölve</string>
+    <string name="iptv_sports_probe_not_checked">Nincs ellenőrizve</string>
     <string name="iptv_sports_probe_size_unknown">Ismeretlen méret</string>
     <string name="iptv_sports_probe_age_minutes">%1$d perce</string>
     <string name="iptv_sports_probe_age_hours">%1$d órája</string>

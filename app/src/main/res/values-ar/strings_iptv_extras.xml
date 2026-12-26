@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">غير موثَّق</string>
     <string name="iptv_sports_probe_protected">محمية</string>
     <string name="iptv_sports_probe_on_hold">معلّق</string>
-    <string name="iptv_sports_probe_not_checked">غير محدَّد</string>
+    <string name="iptv_sports_probe_not_checked">لم يُفحص</string>
     <string name="iptv_sports_probe_size_unknown">الحجم غير معروف</string>
     <string name="iptv_sports_probe_age_minutes">منذ %1$d دقيقة</string>
     <string name="iptv_sports_probe_age_hours">منذ %1$d ساعة</string>

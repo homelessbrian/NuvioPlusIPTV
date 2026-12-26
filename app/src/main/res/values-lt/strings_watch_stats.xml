@@ -30,7 +30,7 @@
     <string name="watch_stats_no_genres">Žanrų veiklos neužfiksuota.</string>
     <string name="watch_stats_today">Šiandien</string>
     <string name="watch_stats_this_week">Šią savaitę</string>
-    <string name="watch_stats_all_time">Visą laiką</string>
+    <string name="watch_stats_all_time">Per visą laiką</string>
     <string name="watch_stats_minutes">%1$d min.</string>
     <string name="watch_stats_under_minute">&lt;1 min.</string>
     <string name="watch_stats_hours_minutes">%1$d val. %2$d min.</string>

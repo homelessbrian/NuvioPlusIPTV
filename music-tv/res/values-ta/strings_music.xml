@@ -55,7 +55,7 @@
     <string name="music_settings_download_quality">பதிவிறக்கத் தரம்</string>
     <string name="music_settings_wifi_only">Wi-Fi மட்டும்</string>
     <string name="music_settings_sleep_timer">தூக்க நேர அளவி</string>
-    <string name="music_nav_label">Music</string>
+    <string name="music_nav_label">இசை</string>
     <string name="music_p2_0_mb">0 MB</string>
     <string name="music_p2_add_songs_from_now_playing">இப்போது இயங்குவதிலிருந்து பாடல்களைச் சேர்க்கவும் → பிளேலிஸ்ட்.</string>
     <string name="music_p2_add_to_playlist">பிளேலிஸ்ட்டில் சேர்</string>

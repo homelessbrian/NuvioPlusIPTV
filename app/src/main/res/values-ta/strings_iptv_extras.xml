@@ -669,7 +669,7 @@
     <string name="iptv_sports_close_still_switches">மூடவும் (அது இன்னும் மாறும்)</string>
     <string name="iptv_sports_switching_in">%1$d-இல் மாறுகிறது</string>
     <string name="iptv_sports_switch_now">இப்போது மாறவும்</string>
-    <string name="iptv_sports_full_time">முழு நேரம்</string>
+    <string name="iptv_sports_full_time">ஆட்டம் முடிந்தது</string>
     <string name="iptv_sports_picker_subtitle">அணிகள்: அவற்றின் விளையாட்டுகள், நினைவூட்டல்கள் மற்றும் மதிப்பெண் எச்சரிக்கைகள். லீக்குகள்: என் விளையாட்டு பக்கத்தில் அவற்றின் அட்டவணை.</string>
     <string name="iptv_sports_search_teams_leagues">அணிகள் மற்றும் லீக்குகளைத் தேடவும்</string>
     <string name="iptv_sports_arrange">↕  ஒழுங்கமைக்கவும்</string>
@@ -1490,7 +1490,7 @@
     <string name="iptv_sports_break_second_half">இரண்டாம் பாதி</string>
     <string name="iptv_sports_break_extra_time">கூடுதல் நேரம்</string>
     <string name="iptv_sports_break_penalties">பெனால்டிகள்</string>
-    <string name="iptv_sports_break_full_time">முழு நேரம்</string>
+    <string name="iptv_sports_break_full_time">ஆட்டம் முடிந்தது</string>
     <string name="iptv_sports_moment_goal">கோல்</string>
     <string name="iptv_sports_moment_substitution">மாற்று வீரர்</string>
     <string name="iptv_sports_moment_own_goal">சொந்த கோல்</string>

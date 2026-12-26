@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Nepotvrđeno</string>
     <string name="iptv_sports_probe_protected">Zaštićeno</string>
     <string name="iptv_sports_probe_on_hold">Na čekanju</string>
-    <string name="iptv_sports_probe_not_checked">Nije označeno</string>
+    <string name="iptv_sports_probe_not_checked">Nije provjereno</string>
     <string name="iptv_sports_probe_size_unknown">Nepoznata veličina</string>
     <string name="iptv_sports_probe_age_minutes">prije %1$d min</string>
     <string name="iptv_sports_probe_age_hours">prije %1$d h</string>

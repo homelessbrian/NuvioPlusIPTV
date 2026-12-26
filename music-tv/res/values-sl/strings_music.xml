@@ -55,7 +55,7 @@
     <string name="music_settings_download_quality">Kakovost prenosa</string>
     <string name="music_settings_wifi_only">Samo Wi-Fi</string>
     <string name="music_settings_sleep_timer">Časovnik spanja</string>
-    <string name="music_nav_label">Music</string>
+    <string name="music_nav_label">Glasba</string>
     <string name="music_p2_0_mb">0 MB</string>
     <string name="music_p2_add_songs_from_now_playing">Dodajajte pesmi iz Zdaj predvajano → Seznam predvajanja.</string>
     <string name="music_p2_add_to_playlist">Dodaj na seznam predvajanja</string>

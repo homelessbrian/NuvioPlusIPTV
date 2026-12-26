@@ -30,7 +30,7 @@
     <string name="watch_stats_no_genres">Keine Genre-Aktivität aufgezeichnet.</string>
     <string name="watch_stats_today">Heute</string>
     <string name="watch_stats_this_week">Diese Woche</string>
-    <string name="watch_stats_all_time">Gesamtzeit</string>
+    <string name="watch_stats_all_time">Gesamter Zeitraum</string>
     <string name="watch_stats_minutes">%1$d Min.</string>
     <string name="watch_stats_under_minute">&lt;1 Min.</string>
     <string name="watch_stats_hours_minutes">%1$d Std. %2$d Min.</string>
