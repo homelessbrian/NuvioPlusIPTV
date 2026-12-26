@@ -132,7 +132,7 @@ class GuideRefreshRepositoryTest {
         } + "</tv>" }
     }
     private fun titleCounts() = database.nowNext(fixtureNow).values.groupingBy { it.first().title }.eachCount()
-    private fun reported(text: String) = LiveTvLoadReport.lines.value.count { text in it }
+    private fun timesReported(text: String) = LiveTvLoadReport.lines.value.count { text in it }
     private fun guideRows(source: String): Map<String, Long> = database.readableDatabase
         .rawQuery("SELECT xid, gid FROM guide_ch WHERE src = ? AND state IN (1,2)", arrayOf(source))
         .use { c -> buildMap { while (c.moveToNext()) put(c.getString(0), c.getLong(1)) } }
@@ -142,7 +142,7 @@ class GuideRefreshRepositoryTest {
         val before = guideRows("second")
         serveFirst(shortened = setOf(0))
         update(GuideRefreshRequest(forceIds = setOf("first")))
-        assertEquals(1, reported("Guide recovery: read 1 of 40 channels"))
+        assertEquals(1, timesReported("Guide recovery: read 1 of 40 channels"))
         assertEquals(mapOf("First guide" to 39, "Second guide" to 1), titleCounts())
         val after = guideRows("second")
         assertEquals(before - "c0", after - "c0")
@@ -160,9 +160,9 @@ class GuideRefreshRepositoryTest {
         }
         serveFirst(shortened = setOf(0))
         update(GuideRefreshRequest(forceIds = setOf("first")))
-        assertEquals(1, reported("Guide \"second\": read again, 1 channel(s)"))
-        assertEquals(0, reported("Guide recovery: read "))
-        assertEquals(1, reported("Guide \"second\": read and stored in"))
+        assertEquals(1, timesReported("Guide \"second\": read again, 1 channel(s)"))
+        assertEquals(0, timesReported("Guide recovery: read "))
+        assertEquals(1, LiveTvLoadReport.lines.value.count { Regex("Guide \"second\": read and stored in [0-9]") in it })
         assertEquals(mapOf("First guide" to 39, "Second guide" to 1), titleCounts())
     }
 
