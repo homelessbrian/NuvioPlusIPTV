@@ -11,9 +11,12 @@ import io.mockk.coEvery
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
@@ -79,6 +82,79 @@ class RecordingSchedulerFixesTest {
         assertEquals(earlier.stopAtMs, waiting.nextTryMs)
     }
 
+    @Test fun `an earlier show in its extra time ends it for the next show`() {
+        val earlier = recording(programStartMs = now - 3_600_000L, stopAtMs = now + 240_000L, programStopMs = now - 60_000L)
+        every { recorder.activeFor(any()) } returns earlier
+        startReturns(earlier)
+        val before = System.currentTimeMillis()
+
+        scheduler.add(channel, EpgProgram(startMs = now - 60_000L, stopMs = now + 3_600_000L, title = "Late News"))
+        awaitScheduledWork()
+
+        val ends = slot<Long>()
+        verify(exactly = 1) { recorder.extend("rec1", capture(ends)) }
+        val after = System.currentTimeMillis()
+        assertTrue(ends.captured in before..after)
+        // The retry is counted from a moment later, which can be the next millisecond.
+        assertTrue(scheduler.schedules.value.single().nextTryMs in ends.captured + 5_000L..after + 5_000L)
+    }
+
+    @Test fun `the next show starts as the earlier one ends, not at the retry`() {
+        val earlier = recording(programStartMs = now - 3_600_000L, stopAtMs = now + 240_000L, programStopMs = now - 60_000L)
+        val program = EpgProgram(startMs = now - 60_000L, stopMs = now + 3_600_000L, title = "Late News")
+        recordings.value = listOf(earlier)
+        every { recorder.activeFor(any()) } returns earlier
+        startReturns(earlier)
+
+        scheduler.add(channel, program)
+        runBlocking { withTimeout(10_000L) { while ((scheduler.schedules.value.singleOrNull()?.nextTryMs ?: 0L) == 0L) delay(20) } }
+
+        // The earlier one has closed: the channel is free.
+        every { recorder.activeFor(any()) } returns null
+        startReturns(recording(programStartMs = program.startMs, stopAtMs = program.stopMs).copy(id = "rec2"))
+        val ended = System.currentTimeMillis()
+        recordings.value = emptyList()
+        awaitScheduledWork()
+
+        assertTrue(scheduler.schedules.value.isEmpty())
+        assertTrue(System.currentTimeMillis() - ended < 4_000L)
+    }
+
+    @Test fun `an earlier show still on keeps all of itself`() {
+        val earlier = recording(programStartMs = now - 3_600_000L, stopAtMs = now + 360_000L, programStopMs = now + 60_000L)
+        every { recorder.activeFor(any()) } returns earlier
+        startReturns(earlier)
+
+        scheduler.add(channel, EpgProgram(startMs = now + 60_000L, stopMs = now + 3_600_000L, title = "Late News"))
+        awaitScheduledWork()
+
+        verify(exactly = 1) { recorder.extend("rec1", now + 60_000L) }
+        assertEquals(now + 65_000L, scheduler.schedules.value.single().nextTryMs)
+    }
+
+    @Test fun `an earlier show keeps the extra time the next one does not need`() {
+        val earlier = recording(programStartMs = now - 3_600_000L, stopAtMs = now + 200_000L, programStopMs = now - 100_000L)
+        every { recorder.activeFor(any()) } returns earlier
+        startReturns(earlier)
+
+        scheduler.add(channel, EpgProgram(startMs = now + 90_000L, stopMs = now + 3_600_000L, title = "Late News"))
+        awaitScheduledWork()
+
+        verify(exactly = 1) { recorder.extend("rec1", now + 90_000L) }
+    }
+
+    @Test fun `a stop time picked by hand is left alone`() {
+        val earlier = recording(programStartMs = now - 3_600_000L, stopAtMs = now + 1_740_000L, programStopMs = now - 60_000L)
+        every { recorder.activeFor(any()) } returns earlier
+        startReturns(earlier)
+
+        scheduler.add(channel, EpgProgram(startMs = now - 60_000L, stopMs = now + 3_600_000L, title = "Late News"))
+        awaitScheduledWork()
+
+        verify(exactly = 0) { recorder.extend(any(), any()) }
+        assertEquals(earlier.stopAtMs, scheduler.schedules.value.single().nextTryMs)
+    }
+
     @Test fun `a show that is already being recorded is not set a second time`() {
         val program = EpgProgram(startMs = now - 60_000L, stopMs = now + 3_600_000L, title = "Late News")
         every { recorder.activeFor(any()) } returns recording(programStartMs = program.startMs, stopAtMs = program.stopMs)
@@ -129,9 +205,9 @@ class RecordingSchedulerFixesTest {
         } returns result
     }
 
-    private fun recording(programStartMs: Long, stopAtMs: Long) = LiveTvRecording(
+    private fun recording(programStartMs: Long, stopAtMs: Long, programStopMs: Long = 0L) = LiveTvRecording(
         id = "rec1", channelKey = channel.key, channelName = channel.name, channelLogo = null, title = "Evening News",
-        programStartMs = programStartMs, startedAtMs = now - 1_000L, stopAtMs = stopAtMs, dir = ""
+        programStartMs = programStartMs, programStopMs = programStopMs, startedAtMs = now - 1_000L, stopAtMs = stopAtMs, dir = ""
     )
 
     /** Waits for the scheduler's queued work, including work that work itself queues. */

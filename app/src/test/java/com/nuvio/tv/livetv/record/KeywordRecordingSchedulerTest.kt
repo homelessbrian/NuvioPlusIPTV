@@ -10,6 +10,9 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import io.mockk.just
+import io.mockk.Runs
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -171,11 +174,14 @@ class KeywordRecordingSchedulerTest {
                 pending.startMs, pending.stopMs, pending.stopMs + pending.post,
                 onFinished = any(), seriesId = pending.seriesId)
         } returns previous
+        every { recorder.extend(previous.id, start) } just Runs
 
         scheduler.fire(pending.id)
         awaitScheduledWork()
 
-        val waiting = pending.copy(nextTryMs = previous.stopAtMs)
+        // The earlier recording gives up its extra time, and this one starts just after.
+        verify(exactly = 1) { recorder.extend(previous.id, start) }
+        val waiting = pending.copy(nextTryMs = start + 5_000L)
         assertEquals(waiting, scheduler.schedules.value.single())
         val disk = JSONObject(File(files.root, "livetv/recording_schedules.json").readText())
         assertEquals(waiting, RecordingSchedule.fromJson(disk.getJSONArray("schedules").getJSONObject(0)))
@@ -197,11 +203,13 @@ class KeywordRecordingSchedulerTest {
                 pending.startMs, pending.stopMs, pending.stopMs + pending.post,
                 onFinished = any(), seriesId = pending.seriesId)
         } returns previous
+        every { recorder.extend(previous.id, start) } just Runs
 
         scheduler.fire(pending.id)
         awaitScheduledWork()
 
-        assertEquals(pending.copy(nextTryMs = previous.stopAtMs), scheduler.schedules.value.single())
+        verify(exactly = 1) { recorder.extend(previous.id, start) }
+        assertEquals(pending.copy(nextTryMs = start + 5_000L), scheduler.schedules.value.single())
     }
 
     @Test fun `legacy series JSON has no keyword behavior and keyword skips round trip`() {
