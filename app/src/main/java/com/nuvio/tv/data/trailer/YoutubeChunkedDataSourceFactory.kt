@@ -34,7 +34,7 @@ class YoutubeChunkedDataSourceFactory(
             .setReadTimeoutMs(15_000)
             .setAllowCrossProtocolRedirects(true)
             .createDataSource()
-        return YoutubeChunkedDataSource(upstream, chunkSizeBytes)
+        return StaysEndedDataSource(YoutubeChunkedDataSource(upstream, chunkSizeBytes))
     }
 
     private class YoutubeChunkedDataSource(
