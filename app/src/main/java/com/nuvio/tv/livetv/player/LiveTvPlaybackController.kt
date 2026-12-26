@@ -3260,6 +3260,7 @@ class LiveTvPlaybackController @Inject constructor(
         directBackupUrl(ch)?.let(triedBackupUrls::add)
         // Format fallback can replace an HLS URL with a TS URL while retaining the channel key.
         if (currentChannel?.key == ch.key && ch.stalkerRef == null) currentUrl?.let(triedBackupUrls::add)
+        val pickedGame = com.nuvio.tv.livetv.sports.SportsLaunch.pickedGame(ch.key)
         val next = runCatching { gameFailover?.invoke(ch.key, ::canTryBackup) }.getOrNull()
         switchingToBackup = true
         try {
@@ -3269,6 +3270,11 @@ class LiveTvPlaybackController @Inject constructor(
                 play(next)
                 true
             } else allowStationBackup && onLiveFailure?.invoke(ch.key, ::canTryBackup) == true
+            // A channel with the same name stands in for the one you picked a game on.
+            val now = currentChannel?.key
+            if (switched && next == null && pickedGame != null && now != null) {
+                com.nuvio.tv.livetv.sports.SportsLaunch.pickGame(pickedGame, now)
+            }
             if (switched && failed != null) onBackupSwitched?.invoke(failed)
             return switched
         } finally {
