@@ -319,6 +319,12 @@ class SportsViewModel @Inject constructor(
         .onEach { key -> if (key != windowSelection.value?.key) windowSelection.value = null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** The window's channel is really playing ([onAirKey]): only then do the PLAYING tags show. */
+    val onAir: StateFlow<Boolean> = playback.state
+        .map { onAirKey(it) != null }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     /** Resolve once across all games, even if the highlighted row only contains one of them. */
     internal val sportsWindow: StateFlow<SportsWindow?> = combine(
         playingKey, windowSelection, events, matches, now

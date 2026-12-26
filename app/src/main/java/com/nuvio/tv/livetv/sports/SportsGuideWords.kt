@@ -14,14 +14,18 @@ internal class SportsGuideWords(words: Collection<String>) {
                 var end = start
                 var hash = 0
                 while (end < text.length && text[end] != ' ') { hash = 31 * hash + text[end].code; end++ }
+                fun add(word: String) {
+                    if (result?.contains(word) == true) return
+                    if (SportsCatalog.hasWord(title, word) || SportsCatalog.hasWord(description, word)) {
+                        (result ?: HashSet<String>().also { result = it }).add(word)
+                    }
+                }
+                if (end > start && SportsScripts.takesPrefix(text[start])) {
+                    for (stem in SportsScripts.stems(text.substring(start, end))) byFirst[stem]?.forEach(::add)
+                }
                 if (end > start) for (entry in byHash[hash].orEmpty()) {
                     if (entry.key.length != end - start || !text.regionMatches(start, entry.key, 0, entry.key.length)) continue
-                    for (word in entry.value) {
-                        if (result?.contains(word) == true) continue
-                        if (SportsCatalog.hasWord(title, word) || SportsCatalog.hasWord(description, word)) {
-                            (result ?: HashSet<String>().also { result = it }).add(word)
-                        }
-                    }
+                    entry.value.forEach(::add)
                 }
                 start = end + 1
             }

@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"உங்கள் Live TV அமைப்பு கிளவுடில் சேமிக்க மிகப் பெரியது."</string>
     <string name="iptv_status_sync_limit">"இன்று மிக அதிக சேமிப்புகள். ஒத்திசைவு நாளை தொடரும்."</string>
     <string name="iptv_status_sync_unreachable">"ஒத்திசைவை அடைய முடியவில்லை. மீண்டும் முயற்சிக்கும்."</string>
+    <string name="iptv_status_drive_no_local_backup">இந்த டிவியின் அமைப்புகளைக் காப்புப் பிரதி எடுக்க முடியவில்லை, எனவே எதுவும் மீட்டெடுக்கப்படவில்லை. மீண்டும் முயல உள்நுழையவும்.</string>
 </resources>

@@ -142,7 +142,7 @@
     <string name="iptv_guide_reconnecting">Återansluter…</string>
     <string name="iptv_guide_recording_cant_play">Den inspelningen kan inte spelas</string>
     <string name="iptv_guide_remind_me">Påminn mig</string>
-    <string name="iptv_guide_reminder_set">Påminnelse inställd</string>
+    <string name="iptv_guide_reminder_set">Påminnelse inlagd</string>
     <string name="iptv_guide_remove_copy">Ta bort kopian från den här gruppen</string>
     <string name="iptv_guide_remove_from_group">Ta bort från den här gruppen</string>
     <string name="iptv_guide_remove_from_recent">Ta bort från nyligen sedda</string>

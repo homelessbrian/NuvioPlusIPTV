@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Aucun point marqué pour le moment</string>
     <string name="iptv_sports_watching_on">REGARDÉ SUR</string>
     <string name="iptv_sports_also_on">Aussi sur %1$s</string>
-    <string name="iptv_sports_home">Accueil</string>
-    <string name="iptv_sports_away">À l’extérieur</string>
+    <string name="iptv_sports_home">Domicile</string>
+    <string name="iptv_sports_away">Extérieur</string>
     <string name="iptv_sports_getting_todays_games">Chargement des matchs du jour…</string>
     <string name="iptv_sports_not_following_teams">Vous ne suivez encore aucune équipe.</string>
     <string name="iptv_sports_nothing_from_teams">Rien de vos équipes ce jour-là.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">RETARD</string>
     <string name="iptv_sports_stat_record">BILAN</string>
     <string name="iptv_sports_stat_streak">SÉRIE</string>
-    <string name="iptv_sports_stat_home">ACCUEIL</string>
+    <string name="iptv_sports_stat_home">DOMICILE</string>
     <string name="iptv_sports_stat_away">EXTÉRIEUR</string>
     <string name="iptv_sports_player_age">Âge %1$s</string>
     <string name="iptv_sports_player_height">Taille %1$s</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Rien trouvé. Essayez un nom plus court, changez Tous / Séries / Films, effacez l’année, ou collez l’ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Retour à Automatique</string>
     <string name="iptv_fix_match_current">Actuelle</string>
-    <string name="iptv_fix_match_show">Afficher</string>
+    <string name="iptv_fix_match_show">Série</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Ajouter un volet</string>
     <string name="iptv_sports_remove_pane">Retirer un volet</string>
@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Non vérifié</string>
     <string name="iptv_sports_probe_protected">Protégée</string>
     <string name="iptv_sports_probe_on_hold">En attente</string>
-    <string name="iptv_sports_probe_not_checked">Non coché</string>
+    <string name="iptv_sports_probe_not_checked">Non vérifié</string>
     <string name="iptv_sports_probe_size_unknown">Taille inconnue</string>
     <string name="iptv_sports_probe_age_minutes">il y a %1$d min</string>
     <string name="iptv_sports_probe_age_hours">il y a %1$d h</string>

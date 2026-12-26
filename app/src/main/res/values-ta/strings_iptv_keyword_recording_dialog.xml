@@ -37,7 +37,7 @@
     <string name="iptv_manual_recording_schedule">அட்டவணை</string>
     <string name="iptv_manual_recording_time_hint_24h">20:30</string>
     <string name="iptv_manual_recording_time_hint_12h">8:30 PM</string>
-    <string name="iptv_manual_recording_set">அமைக்கப்பட்டது</string>
+    <string name="iptv_manual_recording_set">அமை</string>
     <string name="iptv_manual_recording_name_title">பதிவின் பெயர்</string>
     <string name="iptv_manual_recording_repeat_on">மீண்டும் செய்யும் நாட்கள்</string>
     <string name="iptv_manual_recording_ok_ticks_day">OK ஒரு நாளை டிக் செய்யும்</string>

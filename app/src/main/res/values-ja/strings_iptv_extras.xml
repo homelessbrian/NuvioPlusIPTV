@@ -323,7 +323,7 @@
     <string name="iptv_sports_watching_on">視聴中のチャンネル</string>
     <string name="iptv_sports_also_on">%1$sでも放送中</string>
     <string name="iptv_sports_home">ホーム</string>
-    <string name="iptv_sports_away">外出先</string>
+    <string name="iptv_sports_away">アウェイ</string>
     <string name="iptv_sports_getting_todays_games">今日の試合を取得しています…</string>
     <string name="iptv_sports_not_following_teams">まだチームをフォローしていません。</string>
     <string name="iptv_sports_nothing_from_teams">この日はあなたのチームの試合はありません。</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">何も見つかりませんでした。名前を短くするか、「すべて / 番組 / 映画」を変更するか、年をクリアするか、IMDb IDを貼り付けてみてください。</string>
     <string name="iptv_fix_match_back_to_automatic">自動に戻す</string>
     <string name="iptv_fix_match_current">放送中</string>
-    <string name="iptv_fix_match_show">表示</string>
+    <string name="iptv_fix_match_show">シリーズ</string>
     <string name="iptv_fix_match_movie">映画</string>
     <string name="iptv_sports_add_pane">ペインを追加</string>
     <string name="iptv_sports_remove_pane">ペインを削除</string>

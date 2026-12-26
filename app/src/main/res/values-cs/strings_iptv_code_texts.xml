@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Zpět o 30 sekund</string>
+    <string name="iptv_code_forward_30_seconds">Vpřed o 30 sekund</string>
+    <string name="iptv_code_picture_quality">Kvalita obrazu</string>
+    <string name="iptv_code_reload_video">Znovu načíst video</string>
+    <string name="iptv_code_replay_video">Přehrát znovu</string>
+    <string name="iptv_code_channel_hidden">Skryto. Vrátíte ho v nabídce Spravovat viditelnost.</string>
+    <string name="iptv_code_series_premiere">Premiéra seriálu</string>
+    <string name="iptv_code_season_premiere">Premiéra řady</string>
+    <string name="iptv_code_season_finale">Finále řady</string>
+    <string name="iptv_code_series_finale">Finále seriálu</string>
+    <string name="iptv_code_in_theaters">V kinech</string>
+    <string name="iptv_code_at_home">K vidění doma</string>
+    <string name="iptv_code_on_disc">Na disku</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d kopie</item>
+        <item quantity="few">%1$d kopie</item>
+        <item quantity="many">%1$d kopie</item>
+        <item quantity="other">%1$d kopií</item>
+    </plurals>
+</resources>

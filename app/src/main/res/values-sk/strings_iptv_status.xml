@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Vaše nastavenie Live TV je príliš veľké na uloženie do cloudu."</string>
     <string name="iptv_status_sync_limit">"Príliš veľa uložení dnes. Synchronizácia pokračuje zajtra."</string>
     <string name="iptv_status_sync_unreachable">"Synchronizáciu sa nepodarilo dosiahnuť. Skúsi sa to znova."</string>
+    <string name="iptv_status_drive_no_local_backup">Zálohu nastavení tohto televízora sa nepodarilo uložiť, preto sa nič neobnovilo. Skúste to znova prihlásením.</string>
 </resources>

@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">無法在此裝置上安全儲存設定檔。</string>
     <string name="vpn_import_reason_other">儲存時發生未預期的問題。</string>
     <string name="vpn_profiles_no_picker">沒有可用的文件選擇器。請安裝支援開啟文件的檔案管理員，然後再試一次。</string>
+    <string name="vpn_profiles_open_with_hint">您也可以在檔案管理員中使用 Nuvio 開啟設定檔。</string>
     <string name="vpn_profiles_storage_failed">無法開啟加密的設定檔儲存空間。</string>
     <string name="vpn_profiles_empty">沒有已儲存的設定檔。</string>
     <string name="vpn_profiles_select">使用此設定檔</string>

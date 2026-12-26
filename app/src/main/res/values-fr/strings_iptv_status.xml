@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Votre configuration TV en direct est trop volumineuse pour être enregistrée dans le cloud."</string>
     <string name="iptv_status_sync_limit">"Trop d’enregistrements aujourd’hui. La synchronisation reprend demain."</string>
     <string name="iptv_status_sync_unreachable">"Synchronisation injoignable. Nouvel essai prévu."</string>
+    <string name="iptv_status_drive_no_local_backup">Impossible d’enregistrer une sauvegarde de la configuration de cette TV, donc rien n’a été restauré. Reconnectez-vous pour réessayer.</string>
 </resources>

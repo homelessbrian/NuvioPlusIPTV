@@ -25,17 +25,17 @@ import okio.buffer
 /** Only duplicate memberships are reusable. Display rows, stream URLs and ranking always use today's channels. */
 internal object GuideStationCache {
     // Bump when station identity or matchStations rules change.
-    private const val VERSION = 2
+    private const val VERSION = 3
 
     fun fileIn(directory: File) = File(directory, "guide-station-groups")
 
     inline fun groups(
         file: File, channels: List<LiveChannel>,
-        match: (List<LiveChannel>) -> List<MutableList<LiveChannel>>,
-    ): List<MutableList<LiveChannel>> {
+        match: (List<LiveChannel>) -> List<List<FamilyMember>>,
+    ): List<List<FamilyMember>> {
         val key = signature(channels)
-        // Header + checksum, one position per feed and one size for every two or more feeds.
-        if (file.isFile && file.length() in 48L..(48L + 6L * channels.size)) {
+        // Header + checksum, position, country and coast per feed, one size for every two or more.
+        if (file.isFile && file.length() in 48L..(48L + 9L * channels.size)) {
             try {
                 read(file, channels, key)?.let { return it }
             } catch (_: IOException) {
@@ -57,7 +57,7 @@ internal object GuideStationCache {
         }
     }
 
-    private fun read(file: File, channels: List<LiveChannel>, key: ByteArray): List<MutableList<LiveChannel>>? {
+    private fun read(file: File, channels: List<LiveChannel>, key: ByteArray): List<List<FamilyMember>>? {
         val crc = CRC32()
         DataInputStream(CheckedInputStream(file.inputStream().buffered(), crc)).use { input ->
             if (input.readInt() != VERSION) return null
@@ -66,17 +66,19 @@ internal object GuideStationCache {
             if (!stored.contentEquals(key)) return null
             val count = input.readInt()
             if (count !in 0..channels.size / 2) return null
-            val groups = ArrayList<MutableList<LiveChannel>>(count)
+            val groups = ArrayList<List<FamilyMember>>(count)
             var remaining = channels.size
             repeat(count) {
                 val size = input.readInt()
                 if (size !in 2..remaining) return null
                 remaining -= size
-                val group = ArrayList<LiveChannel>(size)
+                val group = ArrayList<FamilyMember>(size)
                 repeat(size) {
                     val index = input.readInt()
                     if (index !in channels.indices) return null
-                    group.add(channels[index])
+                    val country = input.readUnsignedShort()
+                    val name = if (country == 0) "" else "${(country shr 8).toChar()}${(country and 0xff).toChar()}"
+                    group.add(FamilyMember(channels[index], name, input.readBoolean()))
                 }
                 groups.add(group)
             }
@@ -85,9 +87,9 @@ internal object GuideStationCache {
         }
     }
 
-    private fun write(file: File, channels: List<LiveChannel>, key: ByteArray, groups: List<MutableList<LiveChannel>>) {
+    private fun write(file: File, channels: List<LiveChannel>, key: ByteArray, groups: List<List<FamilyMember>>) {
         val positions = IdentityHashMap<LiveChannel, Int>()
-        for (group in groups) for (channel in group) positions[channel] = -1
+        for (group in groups) for (member in group) positions[member.channel] = -1
         channels.forEachIndexed { index, channel -> if (positions.containsKey(channel)) positions[channel] = index }
         val crc = CRC32()
         DataOutputStream(CheckedOutputStream(file.outputStream().buffered(), crc)).use { out ->
@@ -96,7 +98,11 @@ internal object GuideStationCache {
             out.writeInt(groups.size)
             for (group in groups) {
                 out.writeInt(group.size)
-                for (channel in group) out.writeInt(positions.getValue(channel))
+                for (member in group) {
+                    out.writeInt(positions.getValue(member.channel))
+                    out.writeShort(if (member.country.length != 2) 0 else (member.country[0].code shl 8) or member.country[1].code)
+                    out.writeBoolean(member.east)
+                }
             }
             out.writeLong(crc.value)
         }

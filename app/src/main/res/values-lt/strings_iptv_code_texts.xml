@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 sekundžių atgal</string>
+    <string name="iptv_code_forward_30_seconds">30 sekundžių pirmyn</string>
+    <string name="iptv_code_picture_quality">Vaizdo kokybė</string>
+    <string name="iptv_code_reload_video">Įkelti vaizdo įrašą iš naujo</string>
+    <string name="iptv_code_replay_video">Leisti iš naujo</string>
+    <string name="iptv_code_channel_hidden">Paslėpta. Grąžinkite per „Tvarkyti matomumą“.</string>
+    <string name="iptv_code_series_premiere">Serialo premjera</string>
+    <string name="iptv_code_season_premiere">Sezono premjera</string>
+    <string name="iptv_code_season_finale">Sezono finalas</string>
+    <string name="iptv_code_series_finale">Serialo finalas</string>
+    <string name="iptv_code_in_theaters">Kino teatruose</string>
+    <string name="iptv_code_at_home">Namuose</string>
+    <string name="iptv_code_on_disc">Diske</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d kopija</item>
+        <item quantity="few">%1$d kopijos</item>
+        <item quantity="many">%1$d kopijos</item>
+        <item quantity="other">%1$d kopijų</item>
+    </plurals>
+</resources>

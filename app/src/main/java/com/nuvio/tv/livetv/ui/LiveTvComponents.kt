@@ -917,9 +917,18 @@ internal fun formatClock(ms: Long, use24h: Boolean): String {
     // Seconds never show, so one text per minute (and per language and time zone).
     val minute = Math.floorDiv(ms, 60_000L)
     return clockMemo.get("$minute|$pattern|$locale|${zone.id}") {
-        clockFormatter(pattern, locale, zone).format(Date(minute * 60_000L))
+        keptTogether(clockFormatter(pattern, locale, zone).format(Date(minute * 60_000L)), locale)
     }
 }
+
+private val rightToLeftLanguages = setOf("ar", "fa", "he", "iw", "ur")
+
+/**
+ * [text] marked to be read left to right as one piece, when the app's language is written right to left and the text has
+ * Latin letters in it. Hebrew writes "5:00 PM", and without the marks its two halves swap places inside a Hebrew line.
+ */
+internal fun keptTogether(text: String, locale: Locale = Locale.getDefault()): String =
+    if (locale.language in rightToLeftLanguages && text.any { it in 'a'..'z' || it in 'A'..'Z' }) "\u2066$text\u2069" else text
 
 internal fun formatRange(startMs: Long, stopMs: Long, use24h: Boolean): String =
     "${formatClock(startMs, use24h)} – ${formatClock(stopMs, use24h)}"
