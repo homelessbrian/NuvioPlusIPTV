@@ -37,7 +37,7 @@ class YoutubeChunkedDataSourceFactory(
             .setAllowCrossProtocolRedirects(true)
         val source = if (trailer) com.nuvio.tv.core.vpn.TrailerVpnRoute.dataSource(upstream)
             else upstream.createDataSource()
-        return YoutubeChunkedDataSource(source, chunkSizeBytes)
+        return StaysEndedDataSource(YoutubeChunkedDataSource(source, chunkSizeBytes))
     }
 
     private class YoutubeChunkedDataSource(
