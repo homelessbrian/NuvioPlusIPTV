@@ -289,8 +289,8 @@
     <string name="iptv_sports_no_games_on">אין משחקי %1$s ב-%2$s</string>
     <string name="iptv_sports_showing_next_match_day">מוצג יום המשחקים הבא: %1$s</string>
     <string name="iptv_sports_no_games_this_week">אין משחקי %1$s ביום הזה או בשבוע הקרוב.</string>
-    <string name="iptv_sports_hint_rows_window">OK: מידע על המשחק  ·  החזקת OK: צפייה בחלון  ·  ◀ ▶ לאורך שורה</string>
-    <string name="iptv_sports_hint_rows">OK: מידע על המשחק  ·  החזקת OK: צפייה  ·  ◀ ▶ לאורך שורה</string>
+    <string name="iptv_sports_hint_rows_window">OK: מידע על המשחק  ·  החזקת OK: צפייה בחלון  ·  ▶ ◀ לאורך שורה</string>
+    <string name="iptv_sports_hint_rows">OK: מידע על המשחק  ·  החזקת OK: צפייה  ·  ▶ ◀ לאורך שורה</string>
     <string name="iptv_sports_hint_window">OK: מידע על המשחק  ·  החזקת OK: צפייה בחלון</string>
     <string name="iptv_sports_hint">OK: מידע על המשחק  ·  החזקת OK: צפייה</string>
     <string name="iptv_sports_no_playlist_list">עדיין אין רשימת השמעה: הוסיפו אחת בהגדרות › Live TV › רשימות השמעה ומדריכים כדי לצפות במשחקים מכאן. תוצאות ושעות עדיין מוצגות.</string>
@@ -625,7 +625,7 @@
     <string name="iptv_sports_loading_game_details">טוען את פרטי המשחק…</string>
     <string name="iptv_sports_nothing_more_game">עדיין אין מידע נוסף על המשחק הזה.</string>
     <string name="iptv_sports_open_full_game_page">פתיחת דף המשחק המלא</string>
-    <string name="iptv_sports_panel_hint">◀ ▶ לשוניות · חזרה: סגירה</string>
+    <string name="iptv_sports_panel_hint">▶ ◀ לשוניות · חזרה: סגירה</string>
     <string name="iptv_sports_table_if_ended_now">אם כל משחק היה מסתיים עכשיו · %1$s</string>
     <string name="iptv_sports_places_moved">▲▼ מקומות השתנו</string>
     <string name="iptv_sports_table_team">קבוצה</string>
@@ -728,7 +728,7 @@
     <string name="iptv_sports_tables_show_scores_hub">חזרו למרכז הספורט ובחרו הצגת תוצאות כדי לראות טבלאות.</string>
     <string name="iptv_sports_table_failed">לא ניתן היה לקבל את הטבלה הזו כרגע. זה ינסה שוב כשתחזרו.</string>
     <string name="iptv_sports_getting_table">טוען את הטבלה…</string>
-    <string name="iptv_sports_tables_hint">OK על קבוצה: הכרטיס שלה  ·  ◀ ▶ על הליגות: טבלה אחרת</string>
+    <string name="iptv_sports_tables_hint">OK על קבוצה: הכרטיס שלה  ·  ▶ ◀ על הליגות: טבלה אחרת</string>
     <string name="iptv_sports_division">בית</string>
     <string name="iptv_sports_conference">ועידה</string>
     <string name="iptv_sports_league">ליגה</string>
@@ -1554,7 +1554,7 @@
     <string name="iptv_stalker_external_unavailable">זרמי Stalker מתנגנים כרגע רק בתוך Nuvio. הפעלה חיצונית לא זמינה.</string>
     <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  סטרימינג</string>
     <string name="iptv_sports_hint_autoplay">משחקים בשידור חי: OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק</string>
-    <string name="iptv_sports_hint_autoplay_rows">משחקים בשידור חי: OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק  ·  ◀ ▶ לאורך שורה</string>
+    <string name="iptv_sports_hint_autoplay_rows">משחקים בשידור חי: OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק  ·  ▶ ◀ לאורך שורה</string>
     <string name="iptv_sports_hub_live_autoplay">OK לצפייה במסך מלא  ·  החזיקו OK לפרטי המשחק</string>
     <string name="iptv_sports_plain_rows">שורות משחקים פשוטות</string>
     <string name="iptv_sports_plain_rows_hint">שמות ותוצאות בלבד ללא תמונות</string>

@@ -806,7 +806,7 @@
     <string name="iptv_panel_new">جديد</string>
     <string name="iptv_panel_game">المباراة</string>
     <string name="iptv_panel_up_next">التالي</string>
-    <string name="iptv_panel_seek_hint_grabbed">◀ ▶ تقديم · OK تشغيل/إيقاف مؤقت</string>
+    <string name="iptv_panel_seek_hint_grabbed">▶ ◀ تقديم · OK تشغيل/إيقاف مؤقت</string>
     <string name="iptv_panel_seek_hint">▲ أعلى للتقديم</string>
     <string name="iptv_panel_game_count_one">%1$d مباراة</string>
     <string name="iptv_panel_game_count_other">%1$d مباريات</string>

@@ -34,7 +34,7 @@
     <string name="iptv_manual_recording_pick_day_error">בחרו לפחות יום אחד לחזרה.</string>
     <string name="iptv_manual_recording_time_passed_error">הזמן הזה כבר עבר. בחרו יום או שעה מאוחרים יותר.</string>
     <string name="iptv_manual_recording_bad_time_error">לא ניתן היה לקרוא את \"%1$s\" כשעה. נסו 8:30 PM או 20:30.</string>
-    <string name="iptv_manual_recording_schedule">לוח זמנים</string>
+    <string name="iptv_manual_recording_schedule">תזמון</string>
     <string name="iptv_manual_recording_time_hint_24h">20:30</string>
     <string name="iptv_manual_recording_time_hint_12h">8:30 PM</string>
     <string name="iptv_manual_recording_set">הגדרה</string>
