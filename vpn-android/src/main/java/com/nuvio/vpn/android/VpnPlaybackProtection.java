@@ -24,7 +24,7 @@ public final class VpnPlaybackProtection {
     private static final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor();
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static volatile Pending pending;
-    private static volatile Context application;
+    static volatile Context application;
     private static volatile WeakReference<Activity> foregroundHost = new WeakReference<>(null);
     private static Application observedApplication;
     private static final Application.ActivityLifecycleCallbacks foregroundObserver = new Application.ActivityLifecycleCallbacks() {
