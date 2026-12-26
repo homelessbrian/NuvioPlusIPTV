@@ -796,7 +796,8 @@ private fun moveLeagueRow(vm: SportsViewModel, id: String, delta: Int) {
 }
 
 /** On a flat Sports page, fading to its colour costs just the edge strips.
- * A tinted backdrop (or a different host) still needs an isolated alpha mask. */
+ * A tinted backdrop (or a different host) still needs an isolated alpha mask.
+ * [right] is the end of the rows: in Arabic and Hebrew that is the left edge. */
 private fun Modifier.sportsFades(right: Boolean, bottom: Boolean, background: Color? = null): Modifier {
     if (!right && !bottom) return this
     val layer = if (background != null) this else graphicsLayer {
@@ -812,11 +813,16 @@ private fun Modifier.sportsFades(right: Boolean, bottom: Boolean, background: Co
             listOf(background.copy(alpha = 0f), background)
         }
         val below = if (h > 0f) Brush.verticalGradient(colors, startY = size.height - h, endY = size.height) else null
-        val end = if (w > 0f) Brush.horizontalGradient(colors, startX = size.width - w, endX = size.width) else null
+        val turned = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val end = when {
+            w <= 0f -> null
+            turned -> Brush.horizontalGradient(colors, startX = w, endX = 0f)
+            else -> Brush.horizontalGradient(colors, startX = size.width - w, endX = size.width)
+        }
         onDrawWithContent {
             drawContent()
             if (end != null) drawRect(
-                end, topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f),
+                end, topLeft = androidx.compose.ui.geometry.Offset(if (turned) 0f else size.width - w, 0f),
                 size = androidx.compose.ui.geometry.Size(w, size.height), blendMode = blend,
             )
             if (below != null) drawRect(
@@ -859,11 +865,15 @@ private fun Modifier.fadeToBackdrop(tint: Color, page: BackdropPage, right: Bool
         val clearToFull = listOf(Color.Transparent, Color.Black)
         val w = if (right) 56.dp.toPx().coerceAtMost(size.width) else 0f
         val h = if (bottom) 44.dp.toPx().coerceAtMost(size.height) else 0f
-        val fromX = wide - kotlin.math.ceil(w).toInt()
+        val strip = kotlin.math.ceil(w).toInt()
+        val turned = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val fromX = if (turned) 0 else wide - strip
         val fromY = tall - kotlin.math.ceil(h).toInt()
-        val end = if (w <= 0f) null else obtainGraphicsLayer().keep(this, IntSize(wide - fromX, tall)) {
+        val end = if (w <= 0f) null else obtainGraphicsLayer().keep(this, IntSize(strip, tall)) {
             translate(-(at.x + fromX), -at.y) { coat.paint(this) }
-            drawRect(Brush.horizontalGradient(clearToFull, startX = this.size.width - w, endX = this.size.width), blendMode = BlendMode.DstIn)
+            val fade = if (turned) Brush.horizontalGradient(clearToFull, startX = w, endX = 0f)
+                else Brush.horizontalGradient(clearToFull, startX = this.size.width - w, endX = this.size.width)
+            drawRect(fade, blendMode = BlendMode.DstIn)
         }
         val below = if (h <= 0f) null else obtainGraphicsLayer().keep(this, IntSize(wide, tall - fromY)) {
             translate(-at.x, -(at.y + fromY)) { coat.paint(this) }
@@ -1264,12 +1274,12 @@ private fun LastResultPill(ev: SportsEvent, hideScores: Boolean) {
     }
 }
 
-/** Makes the list start [room] further left (it is padded back by the same amount), so a glow is not cut at the margin. */
+/** Makes the list start [room] earlier (it is padded back by the same amount), so a glow is not cut at the margin. */
 private fun Modifier.glowRoom(room: androidx.compose.ui.unit.Dp = GLOW_ROOM): Modifier = layout { measurable, constraints ->
     val r = room.roundToPx()
     val w = if (constraints.hasBoundedWidth) constraints.maxWidth + r else constraints.maxWidth
     val p = measurable.measure(constraints.copy(minWidth = if (constraints.minWidth > 0) w else 0, maxWidth = w))
-    layout(constraints.maxWidth.coerceAtMost(w), p.height) { p.place(-r, 0) }
+    layout(constraints.maxWidth.coerceAtMost(w), p.height) { p.placeRelative(-r, 0) }
 }
 
 @Composable
