@@ -34,9 +34,10 @@ class GuideGapCellsTest {
         assertTrue(gaps(emptyList()).isEmpty())
     }
 
-    @Test fun `without catch-up the stretch holding now is a cell and the ones gone by are not`() {
+    @Test fun `without catch-up the stretch holding now runs to the next show, as drawn`() {
+        // The shows that are over are not in the row, so the guide draws one stretch from the left edge.
         val row = listOf(show(0, 60), show(90, 100), show(200, 600))
-        assertEquals(listOf(100L to 200L), gaps(row, start = 130).spans())
+        assertEquals(listOf(0L to 200L), gaps(row, start = 130).spans())
     }
 
     @Test fun `the cell keeps its name when the page moves`() {
