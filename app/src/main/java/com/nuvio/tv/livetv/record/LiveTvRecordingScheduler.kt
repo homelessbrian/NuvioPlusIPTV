@@ -1052,6 +1052,22 @@ class LiveTvRecordingScheduler @Inject constructor(
         return needed
     }
 
+    /** Starts [waiting] the moment the recording [earlierId] ends. Its own retry stays set in case. */
+    private fun startWhenEnded(earlierId: String, waiting: RecordingSchedule) {
+        scope.launch {
+            recorder.recordings.first { list -> list.none { it.id == earlierId && it.isRecording } }
+            val due = mutex.withLock {
+                // Gone or changed since: started by its retry, edited or cancelled.
+                if (waiting !in _schedules.value) return@withLock false
+                val ready = waiting.copy(nextTryMs = System.currentTimeMillis())
+                _schedules.value = _schedules.value.map { if (it == waiting) ready else it }
+                save()
+                true
+            }
+            if (due) fire(waiting.id)
+        }
+    }
+
     // ------------------------------------------------------------------ alarms
 
     private fun fireTime(s: RecordingSchedule): Long =
@@ -1152,6 +1168,10 @@ class LiveTvRecordingScheduler @Inject constructor(
                         _schedules.value = _schedules.value.map { if (it == pending) retry else it }
                         save()
                         arm(retry)
+                        // Told to stop early for this one: don't wait for the retry, start as it ends.
+                        if (shortened != null && recorder.recordings.value.any { it.id == recording.id && it.isRecording }) {
+                            startWhenEnded(recording.id, retry)
+                        }
                     }
                     recorder.stopServiceIfIdle()
                     return@launch

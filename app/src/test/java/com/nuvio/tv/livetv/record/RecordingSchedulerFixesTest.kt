@@ -16,6 +16,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
@@ -94,6 +95,27 @@ class RecordingSchedulerFixesTest {
         verify(exactly = 1) { recorder.extend("rec1", capture(ends)) }
         assertTrue(ends.captured in before..System.currentTimeMillis())
         assertEquals(ends.captured + 5_000L, scheduler.schedules.value.single().nextTryMs)
+    }
+
+    @Test fun `the next show starts as the earlier one ends, not at the retry`() {
+        val earlier = recording(programStartMs = now - 3_600_000L, stopAtMs = now + 240_000L, programStopMs = now - 60_000L)
+        val program = EpgProgram(startMs = now - 60_000L, stopMs = now + 3_600_000L, title = "Late News")
+        recordings.value = listOf(earlier)
+        every { recorder.activeFor(any()) } returns earlier
+        startReturns(earlier)
+
+        scheduler.add(channel, program)
+        runBlocking { withTimeout(10_000L) { while ((scheduler.schedules.value.singleOrNull()?.nextTryMs ?: 0L) == 0L) delay(20) } }
+
+        // The earlier one has closed: the channel is free.
+        every { recorder.activeFor(any()) } returns null
+        startReturns(recording(programStartMs = program.startMs, stopAtMs = program.stopMs).copy(id = "rec2"))
+        val ended = System.currentTimeMillis()
+        recordings.value = emptyList()
+        awaitScheduledWork()
+
+        assertTrue(scheduler.schedules.value.isEmpty())
+        assertTrue(System.currentTimeMillis() - ended < 4_000L)
     }
 
     @Test fun `an earlier show still on keeps all of itself`() {
