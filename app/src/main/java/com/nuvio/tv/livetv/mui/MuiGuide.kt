@@ -1944,7 +1944,7 @@ internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgPr
  * the current time's red marker, so there it ends higher up (and is that much smaller) to keep clear of it. The small
  * header's row of times is 4 dp shorter, which brings the marker 2 dp closer.
  */
-internal fun guidePreviewDrop(direction: androidx.compose.ui.unit.LayoutDirection, smallHeader: Boolean): Dp = when {
+internal fun guidePreviewDrop(direction: androidx.compose.ui.unit.LayoutDirection, smallHeader: Boolean = false): Dp = when {
     direction == androidx.compose.ui.unit.LayoutDirection.Rtl -> 11.dp
     smallHeader -> 19.dp
     else -> 21.dp
