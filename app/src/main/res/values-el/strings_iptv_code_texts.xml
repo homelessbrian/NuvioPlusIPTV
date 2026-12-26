@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30 δευτερόλεπτα πίσω</string>
+    <string name="iptv_code_forward_30_seconds">30 δευτερόλεπτα εμπρός</string>
+    <string name="iptv_code_picture_quality">Ποιότητα εικόνας</string>
+    <string name="iptv_code_reload_video">Επαναφόρτωση βίντεο</string>
+    <string name="iptv_code_replay_video">Αναπαραγωγή ξανά</string>
+    <string name="iptv_code_channel_hidden">Αποκρύφτηκε. Επαναφέρετέ το από την επιλογή Διαχείριση ορατότητας.</string>
+    <string name="iptv_code_series_premiere">Πρεμιέρα σειράς</string>
+    <string name="iptv_code_season_premiere">Πρεμιέρα σεζόν</string>
+    <string name="iptv_code_season_finale">Φινάλε σεζόν</string>
+    <string name="iptv_code_series_finale">Φινάλε σειράς</string>
+    <string name="iptv_code_in_theaters">Στους κινηματογράφους</string>
+    <string name="iptv_code_at_home">Για το σπίτι</string>
+    <string name="iptv_code_on_disc">Σε δίσκο</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d αντίγραφο</item>
+        <item quantity="other">%1$d αντίγραφα</item>
+    </plurals>
+</resources>

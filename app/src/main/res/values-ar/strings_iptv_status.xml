@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"إعداد Live TV كبير جدًا لحفظه في السحابة."</string>
     <string name="iptv_status_sync_limit">"حفظ كثير جدًا اليوم. تستمر المزامنة غدًا."</string>
     <string name="iptv_status_sync_unreachable">"تعذّر الوصول إلى المزامنة. ستتم المحاولة مجددًا."</string>
+    <string name="iptv_status_drive_no_local_backup">تعذّر حفظ نسخة احتياطية من إعدادات هذا التلفزيون، لذلك لم تتم استعادة أي شيء. سجّل الدخول مجددًا لإعادة المحاولة.</string>
 </resources>

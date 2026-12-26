@@ -193,6 +193,23 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
 
     private fun newRevision(): Long = kotlin.random.Random.nextLong().let { if (it == 0L) 1L else it }
 
+    /**
+     * The first and last stored title of every guide channel a playlist channel points at: enough to see what
+     * alphabets the guide is written in, without reading it all.
+     */
+    fun forEachChannelTitle(onTitle: (String) -> Unit) {
+        val db = readableDatabase
+        val gids = db.rawQuery("SELECT DISTINCT gid FROM chan ORDER BY gid", null)
+            .use { c -> ArrayList<Long>(c.count).also { while (c.moveToNext()) it += c.getLong(0) } }
+        // A few hundred at a time, so an answer never needs a second read of the database.
+        for (batch in gids.chunked(400)) {
+            val these = "WHERE gid IN (${batch.joinToString(",")}) GROUP BY gid"
+            db.rawQuery("SELECT title FROM listings WHERE rowid IN " +
+                "(SELECT min(rowid) FROM listings $these UNION SELECT max(rowid) FROM listings $these)", null
+            ).use { c -> while (c.moveToNext()) onTitle(c.getString(0)) }
+        }
+    }
+
     fun fingerprint(): String? =
         readableDatabase.rawQuery("SELECT v FROM meta WHERE k = 'fingerprint'", null).use { c ->
             if (c.moveToFirst()) c.getString(0) else null
@@ -956,7 +973,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      * One guide file being read in: [add] each guide channel's shows, then [finish] (or [abort]).
      * [only]: see [startSource].
      */
-    inner class SourceWriter internal constructor(private val src: String, private val only: Set<String>? = null) {
+    inner class SourceWriter internal constructor(
+        private val src: String,
+        private val only: Set<String>? = null,
+        private val hurry: () -> Boolean = { false }
+    ) {
         private val db = writableDatabase
         private var fullStatement: android.database.sqlite.SQLiteStatement? = null
         private var tailStatement: android.database.sqlite.SQLiteStatement? = null
@@ -979,7 +1000,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             // A read that never finished (the app was closed part-way): what it left goes first.
             markUnfinishedDead(db, src)
             // A few channels more take little room: what's waiting to be deleted can wait on.
-            if (only == null) purgeDead()
+            if (only == null) purgeDead(hurry)
             db.beginTransaction()
         }
 
@@ -1294,15 +1315,18 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             open = false
             if (wasOpen) runCatching { db.endTransaction() }
             closeStatements()
-            runCatching { markUnfinishedDead(db, src); purgeDead() }
+            runCatching { markUnfinishedDead(db, src); purgeDead(hurry) }
         }
     }
 
     /**
      * [only]: store just these guide channels, from the same file [src] was last read from. The
      * rest of what's stored from it (other guide channels, its stamp, its channel list) stays.
+     *
+     * [hurry]: see [purgeDead]; asked again between batches.
      */
-    fun startSource(src: String, only: Set<String>? = null): SourceWriter = SourceWriter(src, only)
+    fun startSource(src: String, only: Set<String>? = null, hurry: () -> Boolean = { false }): SourceWriter =
+        SourceWriter(src, only, hurry)
 
     /** Guide channel rows a read of [src] wrote but never finished: marked for deleting. */
     private fun markUnfinishedDead(db: SQLiteDatabase, src: String) {
@@ -1672,27 +1696,33 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      * with a short break after each, at low priority: on a slower box a big clear-up (an update
      * cut short by the app closing or updating) otherwise kept the processor busy at full speed
      * for a long while, right when the app was opening.
+     *
+     * While [hurry] says so (a guide update waiting on this, with nothing playing) a batch is
+     * deleted at the caller's own priority, with no break after it.
      */
-    private fun purgeDead() {
-        gently { purgeDeadNow() }
-    }
-
-    private fun purgeDeadNow() {
+    private fun purgeDead(hurry: () -> Boolean = { false }) {
         val db = writableDatabase
         while (true) {
             val gids = ArrayList<Long>()
             db.rawQuery("SELECT gid FROM guide_ch WHERE state = $DEAD LIMIT $PURGE_BATCH", null).use { c -> while (c.moveToNext()) gids += c.getLong(0) }
             if (gids.isEmpty()) return
-            val list = gids.joinToString(",")
-            db.beginTransaction()
-            try {
-                db.execSQL("DELETE FROM listings WHERE gid IN ($list)")
-                db.execSQL("DELETE FROM guide_ch WHERE gid IN ($list)")
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
+            if (hurry()) purgeBatch(db, gids)
+            else gently {
+                purgeBatch(db, gids)
+                if (gids.size == PURGE_BATCH) Thread.sleep(PURGE_PAUSE_MS)
             }
-            if (gids.size == PURGE_BATCH) Thread.sleep(PURGE_PAUSE_MS)
+        }
+    }
+
+    private fun purgeBatch(db: SQLiteDatabase, gids: List<Long>) {
+        val list = gids.joinToString(",")
+        db.beginTransaction()
+        try {
+            db.execSQL("DELETE FROM listings WHERE gid IN ($list)")
+            db.execSQL("DELETE FROM guide_ch WHERE gid IN ($list)")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
     }
 
@@ -1772,8 +1802,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     /** A guide update is over: what its last read replaced is deleted in the background. */
     fun clearUpSoon() = clearUpLater()
 
-    /** The clear-up [clearUpSoon] leaves for later, done now. For tests. */
+    /** The clear-up [clearUpSoon] leaves for later, done now: when storage is short, and in tests. */
     internal fun clearUpNow() = purgeDead()
+
+    /** How big the guide database is on storage. */
+    internal fun fileBytes(): Long = runCatching { java.io.File(readableDatabase.path!!).length() }.getOrDefault(0L)
 
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking
@@ -2023,7 +2056,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             p.description.isNullOrBlank() && p.title.length < 40 && EMPTY_TITLES.matches(p.title.trim().lowercase())
 
         /** Published sports index includes measured capacity metadata; legacy tables rebuild lazily. */
-        internal const val SPORTS_ROWS_FORMAT = 2
+        internal const val SPORTS_ROWS_FORMAT = 3
         /** A guide channel made for one playlist channel's own listings (Xtream archive, no guide file). */
         const val OWN_SOURCE = "__own__"
 

@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profili nuk mund të ruhej në mënyrë të sigurt në këtë pajisje.</string>
     <string name="vpn_import_reason_other">Diçka e papritur shkoi keq gjatë ruajtjes.</string>
     <string name="vpn_profiles_no_picker">Nuk ka zgjedhës dokumentesh të disponueshëm. Instalo një menaxher skedarësh që mbështet hapjen e dokumenteve, pastaj provo sërish.</string>
+    <string name="vpn_profiles_open_with_hint">Skedarin e konfigurimit mund ta hapësh edhe me Nuvio nga një menaxher skedarësh.</string>
     <string name="vpn_profiles_storage_failed">Hapësira e enkriptuar e profileve nuk mund të hapej.</string>
     <string name="vpn_profiles_empty">Nuk ka profile të ruajtura.</string>
     <string name="vpn_profiles_select">Përdor këtë profil</string>

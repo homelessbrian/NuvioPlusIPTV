@@ -90,7 +90,7 @@
     <string name="music_p2_exit_canvas">الخروج من القماش</string>
     <string name="music_p2_featured">مميز</string>
     <string name="music_p2_find_a_song_an_album">ابحث عن أغنية أو ألبوم أو فنان أو قائمة تشغيل.</string>
-    <string name="music_p2_finding_the_tv_s_network">جارٍ البحث عن عنوان شبكة TV\...</string>
+    <string name="music_p2_finding_the_tv_s_network">جارٍ البحث عن عنوان شبكة TV...</string>
     <string name="music_p2_format">شكل</string>
     <string name="music_p2_google_drive_connected">Google Drive متصل</string>
     <string name="music_p2_google_sign_in_qr_code">Google رمز تسجيل الدخول QR</string>
@@ -389,8 +389,12 @@
     <string name="music_party_decline">"رفض %1$s"</string>
     <string name="music_back">"خلف"</string>
     <plurals name="music_track_count">
+        <item quantity="zero">"%1$d مقطع"</item>
         <item quantity="one">"%1$d مقطع"</item>
-        <item quantity="other">"%1$d مقاطع"</item>
+        <item quantity="two">"مقطعان"</item>
+        <item quantity="few">"%1$d مقاطع"</item>
+        <item quantity="many">"%1$d مقطعًا"</item>
+        <item quantity="other">"%1$d مقطع"</item>
     </plurals>
     <string name="music_error_something">"حدث خطأ ما"</string>
     <string name="music_error_try_again">"حاول ثانية"</string>
@@ -487,8 +491,12 @@
     <string name="music_library_playlist_label">"قائمة التشغيل"</string>
     <string name="music_optional">"خياري"</string>
     <plurals name="music_share_track_count">
+        <item quantity="zero">"%1$d مقطع"</item>
         <item quantity="one">"%1$d مقطع"</item>
-        <item quantity="other">"%1$d مقاطع"</item>
+        <item quantity="two">"مقطعان"</item>
+        <item quantity="few">"%1$d مقاطع"</item>
+        <item quantity="many">"%1$d مقطعًا"</item>
+        <item quantity="other">"%1$d مقطع"</item>
     </plurals>
     <string name="music_downloads_channel_name">تنزيلات Music</string>
     <string name="music_party_channel_name">حفلة Music</string>

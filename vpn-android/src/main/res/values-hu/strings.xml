@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">A profilt nem sikerült biztonságosan tárolni ezen az eszközön.</string>
     <string name="vpn_import_reason_other">Valami váratlan hiba történt mentés közben.</string>
     <string name="vpn_profiles_no_picker">Nincs elérhető dokumentumválasztó. Telepíts fájlkezelőt, amely támogatja a dokumentumok megnyitását, majd próbáld újra.</string>
+    <string name="vpn_profiles_open_with_hint">A konfigurációs fájlt fájlkezelőből is megnyithatod a Nuvio alkalmazással.</string>
     <string name="vpn_profiles_storage_failed">Nem sikerült megnyitni a titkosított profiltárolót.</string>
     <string name="vpn_profiles_empty">Nincs mentett profil.</string>
     <string name="vpn_profiles_select">Profil használata</string>

@@ -84,7 +84,8 @@ fun SeekThumbAbove(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Box(
+                // Just the time when there is no picture and nothing to say about it.
+                if (bitmap != null || !message.isNullOrEmpty()) Box(
                     Modifier.size(width = 192.dp, height = 108.dp).clip(RoundedCornerShape(7.dp))
                         .background(Color.Black.copy(alpha = 0.55f)),
                     contentAlignment = Alignment.Center
@@ -112,7 +113,7 @@ fun SeekThumbAbove(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().height(18.dp)
+                    modifier = Modifier.fillMaxWidth().height(18.dp).padding(horizontal = 8.dp)
                 )
             }
         },

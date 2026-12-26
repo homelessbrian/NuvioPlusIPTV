@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Konfigurimi yt Live TV është shumë i madh për t\'u ruajtur në cloud."</string>
     <string name="iptv_status_sync_limit">"Shumë ruajtje sot. Sinkronizimi vazhdon nesër."</string>
     <string name="iptv_status_sync_unreachable">"Nuk u arrit dot sinkronizimi. Do të provojë përsëri."</string>
+    <string name="iptv_status_drive_no_local_backup">Kopja rezervë e konfigurimit të këtij televizori nuk u ruajt, prandaj nuk u rikthye asgjë. Hyni përsëri për të provuar sërish.</string>
 </resources>

@@ -69,7 +69,7 @@
     <string name="iptv_settings_1_s_2_s_h_3_s_min">"%1$s%2$s ώρ. %3$s λεπ."</string>
     <string name="iptv_settings_1_day">"1 ημέρα"</string>
     <string name="iptv_settings_1_s_days">"%1$s ημέρες"</string>
-    <string name="iptv_settings_sports">"Sports"</string>
+    <string name="iptv_settings_sports">"Αθλητικά"</string>
     <string name="iptv_settings_disabled">"Απενεργοποιημένο"</string>
     <string name="iptv_settings_error_1_s">"Σφάλμα: %1$s"</string>
     <string name="iptv_settings_not_downloaded_yet">"Δεν έχει ληφθεί ακόμα"</string>
@@ -696,7 +696,7 @@
     <string name="iptv_settings_backdrop_emerald">"Σμαραγδί"</string>
     <string name="iptv_settings_backdrop_rose">"Ροζ χρυσό"</string>
     <string name="iptv_settings_backdrop_copper">"Χάλκινο"</string>
-    <string name="iptv_settings_backdrop_graphite">"Graphite"</string>
+    <string name="iptv_settings_backdrop_graphite">"Γραφίτης"</string>
     <string name="iptv_settings_backdrop_match_theme">"Αντιστοίχιση θέματος"</string>
     <string name="iptv_settings_sync_logins">"Λίστες αναπαραγωγής και συνδέσεις"</string>
     <string name="iptv_settings_sync_logins_description">"Οι σύνδεσμοι IPTV, τα ονόματα χρήστη και οι κωδικοί σας. Αποθηκεύονται κρυπτογραφημένοι."</string>

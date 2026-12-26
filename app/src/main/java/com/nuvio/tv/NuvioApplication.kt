@@ -143,6 +143,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,it).commit()
         }
         MemoryBudget.init(this)
+        com.nuvio.tv.livetv.data.RoomyBox.init(this)
         RemoteMotion.configure(MemoryBudget.isLowRamTier ||
             (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice)
         com.nuvio.tv.livetv.sports.SportsLeagueLogos.install(this)
@@ -204,6 +205,10 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             }
             OkHttpClient.Builder()
                 .dispatcher(imageDispatcher)
+                .addInterceptor { chain ->
+                    com.nuvio.tv.livetv.data.RoomyBox.paceImageDownloads(imageDispatcher, lowRam)
+                    chain.proceed(chain.request())
+                }
                 .dns(IPv4FirstDns())
                 .socketFactory(NoDelaySocketFactory)
                 .connectTimeout(4, TimeUnit.SECONDS)

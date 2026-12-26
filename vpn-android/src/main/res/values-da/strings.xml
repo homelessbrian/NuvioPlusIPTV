@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profilen kunne ikke gemmes sikkert på denne enhed.</string>
     <string name="vpn_import_reason_other">Noget uventet gik galt under gemning af den.</string>
     <string name="vpn_profiles_no_picker">Ingen dokumentvælger er tilgængelig. Installer en filhåndtering, der understøtter åbning af dokumenter, og prøv derefter igen.</string>
+    <string name="vpn_profiles_open_with_hint">Du kan også åbne konfigurationsfilen med Nuvio fra en filhåndtering.</string>
     <string name="vpn_profiles_storage_failed">Kunne ikke åbne krypteret profillager.</string>
     <string name="vpn_profiles_empty">Ingen gemte profiler.</string>
     <string name="vpn_profiles_select">Brug denne profil</string>

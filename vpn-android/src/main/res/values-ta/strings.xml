@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">சுயவிவரத்தை இந்தச் சாதனத்தில் பாதுகாப்பாகச் சேமிக்க முடியவில்லை.</string>
     <string name="vpn_import_reason_other">சேமிக்கும்போது எதிர்பாராத ஏதோ தவறு நடந்தது.</string>
     <string name="vpn_profiles_no_picker">ஆவணத் தேர்வி எதுவும் இல்லை. ஆவணங்களைத் திறக்க ஆதரிக்கும் கோப்பு மேலாளரை நிறுவி, மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="vpn_profiles_open_with_hint">கோப்பு மேலாளரிலிருந்து Nuvio மூலம் உள்ளமைவுக் கோப்பைத் திறக்கவும் முடியும்.</string>
     <string name="vpn_profiles_storage_failed">மறைகுறியாக்கப்பட்ட சுயவிவரச் சேமிப்பைத் திறக்க முடியவில்லை.</string>
     <string name="vpn_profiles_empty">சேமித்த சுயவிவரங்கள் இல்லை.</string>
     <string name="vpn_profiles_select">இந்தச் சுயவிவரத்தைப் பயன்படுத்து</string>

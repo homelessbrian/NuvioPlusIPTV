@@ -189,9 +189,21 @@ internal class SportsGuideText(
             }
             // Unsupported terms delegate the complete operation, rather than narrowing its
             // query. Existing managed matching handles every Unicode/spacing case unchanged.
-            if (terms.any { it.isEmpty() || it.first() == ' ' || it.last() == ' ' || "  " in it ||
-                    it.any { c -> c !in 'a'..'z' && c !in '0'..'9' && c != ' ' } }) return null
-            return terms.toSet().toTypedArray()
+            if (terms.any { !cleanedUp(it) }) return null
+            val words = terms.toHashSet()
+            // Arabic "to the" swallows a name's own "al": look for the rest of the name too.
+            for (term in terms) if (term.length > 3 && term.startsWith("ال")) words += term.substring(2)
+            return words.takeIf { it.size <= MAX_TERMS }?.toTypedArray()
+        }
+
+        /** As SportsCatalog.norm writes a term: no spare spaces, and only characters it leaves in. */
+        fun cleanedUp(term: String): Boolean {
+            if (term.isEmpty() || term.first() == ' ' || term.last() == ' ' || "  " in term) return false
+            return term.indices.all { i ->
+                val c = term[i]
+                c in 'a'..'z' || c in '0'..'9' || c == ' ' || SportsScripts.isForeign(c) && SportsScripts.fold(c) == c &&
+                    (!SportsScripts.isAlone(c) || (i == 0 || term[i - 1] == ' ') && (i == term.lastIndex || term[i + 1] == ' '))
+            }
         }
     }
 }

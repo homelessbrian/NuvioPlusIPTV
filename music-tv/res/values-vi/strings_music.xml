@@ -55,7 +55,7 @@
     <string name="music_settings_download_quality">Chất lượng tải xuống</string>
     <string name="music_settings_wifi_only">Chỉ Wi-Fi</string>
     <string name="music_settings_sleep_timer">Hẹn giờ tắt</string>
-    <string name="music_nav_label">Music</string>
+    <string name="music_nav_label">Nhạc</string>
     <string name="music_p2_0_mb">0 MB</string>
     <string name="music_p2_add_songs_from_now_playing">Thêm bài hát từ Đang phát → Danh sách phát.</string>
     <string name="music_p2_add_to_playlist">Thêm vào danh sách phát</string>

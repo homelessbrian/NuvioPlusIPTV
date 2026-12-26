@@ -8,6 +8,7 @@ import com.nuvio.tv.livetv.data.EpgDatabase
 import com.nuvio.tv.livetv.data.LiveTvChannelStore
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
+import com.nuvio.tv.livetv.data.RoomyBox
 import com.nuvio.tv.livetv.data.isSmallLiveTvHeap
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
@@ -311,16 +312,9 @@ class SportsRepository @Inject constructor(
     init {
         SportsPosters.setUserKey(settings.value.tsdbKey)
         scope.launch { settings.map { it.tsdbKey }.distinctUntilChanged().collect { SportsPosters.setUserKey(it) } }
-        // The match card design and the logo provider reach the drawing code the same way.
+        // The match card design reaches the drawing code the same way.
         SportsLookPrefs.cardDesign = settings.value.cardDesign
-        SportsLookPrefs.logoProvider = settings.value.logoProvider
         scope.launch { settings.map { it.cardDesign }.distinctUntilChanged().collect { SportsLookPrefs.cardDesign = it } }
-        scope.launch {
-            settings.map { it.logoProvider }.distinctUntilChanged().collect {
-                SportsLookPrefs.logoProvider = it
-                SportsLogoResolver.providerChanged()
-            }
-        }
     }
 
     /** Score Delay (Sports settings), see [SportsScoreDelay]. */
@@ -711,8 +705,8 @@ class SportsRepository @Inject constructor(
 
     /**
      * A game page opened: look for it in your sports addons (live streams, or for a finished game its
-     * replays and highlights). Nothing is asked until a game is opened; while it's open and nothing
-     * is found yet, it looks again every minute and a half (streams appear close to the start).
+     * replays and highlights). Nothing is asked until a game is opened; while it's open it looks
+     * again until shortly after the start (see [SportsAddonRetry]): streams appear close to then.
      */
     fun openGame(ev: SportsEvent) {
         findChannelsNow(ev)
@@ -728,11 +722,11 @@ class SportsRepository @Inject constructor(
             if (vodFresh(ev.id)) return
         }
         addonJobs[ev.id] = scope.launch {
-            var round = 0
+            var rounds = 0
+            var found = false
             while (kotlinx.coroutines.currentCoroutineContext().isActive) {
-                val got = lookInAddons(ev)
-                if (ev.state == GameState.POST || got || ++round >= 20) break
-                delay(90_000L)
+                if (lookInAddons(ev, keepEarlier = rounds > 0)) found = true
+                delay(SportsAddonRetry.nextDelayMs(ev, ++rounds, found, System.currentTimeMillis()) ?: break)
             }
         }
     }
@@ -870,9 +864,11 @@ class SportsRepository @Inject constructor(
         if (SportsVideos.needsResolving(ch)) videos.playable(ch) else ch
 
     /** One look through your sports addons for [ev], shown add-on by add-on as each answers; true when something was found. */
-    private suspend fun lookInAddons(ev: SportsEvent): Boolean {
+    private suspend fun lookInAddons(ev: SportsEvent, keepEarlier: Boolean = false): Boolean {
+        val earlier = if (keepEarlier) _addonLive.value[ev.id].orEmpty() else emptyList()
         fun show(found: SportsAddonSource.Found, done: Boolean) {
-            if (done || found.live.isNotEmpty()) _addonLive.update { it + (ev.id to found.live) }
+            val live = SportsAddonRetry.merge(earlier, found.live, found.asked)
+            if (done || found.live.isNotEmpty()) _addonLive.update { it + (ev.id to live) }
             if (done || found.vod.isNotEmpty()) _addonVod.update { it + (ev.id to found.vod) }
             _vodAddons.update { it + (ev.id to found.vodAddons) }
             _suggestNuvioSports.value = found.suggestNuvioSports
@@ -1518,7 +1514,7 @@ class SportsRepository @Inject constructor(
         try {
             val (from, to) = espnRange(now)
             val days = espnDays(now)
-            val gate = Semaphore(if (smallMemory) 1 else 4)
+            val gate = Semaphore(if (oneAtATime) 1 else 4)
             val failed = ArrayList<String>()
             val reasons = LinkedHashSet<String>()
             coroutineScopeFetch(due) { l ->
@@ -1787,6 +1783,10 @@ class SportsRepository @Inject constructor(
         isSmallLiveTvHeap(Runtime.getRuntime().maxMemory())
     }
 
+    /** A [RoomyBox] has the small app limit but can ask for several leagues at once while no video plays. */
+    private val oneAtATime: Boolean
+        get() = RoomyBox.oneLeagueAtATime(smallMemory, RoomyBox.roomy, RoomyBox.videoPlaying)
+
     /** Memory more than 70% used: leave leagues nobody is looking at for a later round. */
     private fun memoryTight(): Boolean {
         val rt = Runtime.getRuntime()
@@ -1833,7 +1833,7 @@ class SportsRepository @Inject constructor(
         if (due.isEmpty()) return
         val fmt = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("America/New_York") }
         val singleDays = (2..DAYS_AHEAD).map { d -> fmt.format(java.util.Date(now + d * DAY)) }
-        val gate = Semaphore(if (smallMemory) 1 else 3)
+        val gate = Semaphore(if (oneAtATime) 1 else 3)
         coroutineScopeFetch(due) { l ->
             gate.withPermit {
                 com.nuvio.tv.livetv.data.BackgroundWork.awaitOnDemandIdle()
@@ -2091,7 +2091,7 @@ class SportsRepository @Inject constructor(
         val from = fmt.format(java.util.Date(now - DAYS_BACK * DAY))
         val to = fmt.format(java.util.Date(now - 2 * DAY))
         val singleDays = (2..DAYS_BACK).map { d -> fmt.format(java.util.Date(now - d * DAY)) }
-        val gate = Semaphore(if (smallMemory) 1 else 3)
+        val gate = Semaphore(if (oneAtATime) 1 else 3)
         coroutineScopeFetch(due) { l ->
             gate.withPermit {
                 val answered = HashSet<String>()
@@ -2118,7 +2118,7 @@ class SportsRepository @Inject constructor(
         val keys = f.teams.map { it.key }.toSet()
         if (scheduleData.value.keys.any { it !in keys }) scheduleData.update { m -> m.filterKeys { it in keys } }
         // Followed teams' schedules a few at a time instead of one after another.
-        val gate = Semaphore(if (smallMemory) 1 else 3)
+        val gate = Semaphore(if (oneAtATime) 1 else 3)
         kotlinx.coroutines.coroutineScope {
             f.teams.map { t -> async { gate.withPermit { updateOneSchedule(t, now, force) } } }.awaitAll()
         }

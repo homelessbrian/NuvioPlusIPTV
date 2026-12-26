@@ -8,6 +8,16 @@
 
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.player.LivePlaybackState
+
+/**
+ * The channel really on air, for the PLAYING tags: its picture has been shown, or it's audibly playing, and it
+ * hasn't failed since. A channel that's still starting, or that the provider refused, isn't playing yet.
+ */
+internal fun onAirKey(state: LivePlaybackState): String? = state.channelKey?.takeIf {
+    state.catchupTitle == null && state.error == null && (state.hasRenderedVideoFrame || state.isPlaying)
+}
+
 /** A network hint or the nearest kickoff does not establish what the shared player is showing. */
 internal fun playingEventId(
     playingKey: String?,

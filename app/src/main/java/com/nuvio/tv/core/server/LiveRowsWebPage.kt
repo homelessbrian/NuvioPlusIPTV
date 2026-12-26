@@ -119,6 +119,7 @@ internal object LiveRowsWebPage {
             put("descChannels", s(R.string.home_rows_desc_channels))
             put("descSports", s(R.string.home_rows_desc_sports))
             put("descVod", s(R.string.home_rows_desc_vod))
+            put("limitAll", s(R.string.home_rows_limit_all))
             put("hiddenEmpty", s(R.string.home_rows_hidden_empty))
             put("favoritesTitle", s(R.string.home_rows_favorites_title))
             put("recentTitle", s(R.string.home_rows_recent_title))
@@ -248,15 +249,20 @@ function liveCatalogName(c) {
   return escapeHtml(r ? liveShownName(r) : c.catalogName) + '<span class="badge-live">' + escapeHtml(liveTypeName(c.type)) + '</span>';
 }
 
+// A row without a limit (0) shows everything.
+function liveRowSize(text, what, limit) {
+  return limit ? liveFill(text, what, limit) : what + ' · ' + liveI18n.limitAll;
+}
+
 function liveCatalogMeta(c) {
   var r = liveRowOfCatalog(c);
   if (!r) return '';
   var line;
   if (r.kind === 'downloads') line = liveI18n.downloadsHint;
   else if (r.kind === 'recordings') line = liveI18n.recordingsHint;
-  else if (r.kind === 'sports') line = liveFill(liveI18n.descSports, r.startingSoon ? liveI18n.sportsAllHint : liveI18n.typeSports, r.limit);
-  else if (r.kind === 'ondemand') line = liveFill(liveI18n.descVod, liveI18n.typeVod, r.limit);
-  else line = liveFill(liveI18n.descChannels, liveI18n.typeLive, r.limit);
+  else if (r.kind === 'sports') line = liveRowSize(liveI18n.descSports, r.startingSoon ? liveI18n.sportsAllHint : liveI18n.typeSports, r.limit);
+  else if (r.kind === 'ondemand') line = liveRowSize(liveI18n.descVod, liveI18n.typeVod, r.limit);
+  else line = liveRowSize(liveI18n.descChannels, liveI18n.typeLive, r.limit);
   var html = escapeHtml(line);
   if (r.hiddenEmpty && !c.isDisabled) html += '<br>' + escapeHtml(liveI18n.hiddenEmpty);
   return html;

@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"A Live TV-beállításaid túl nagyok a felhőbe mentéshez."</string>
     <string name="iptv_status_sync_limit">"Túl sok mentés ma. A szinkronizálás holnap folytatódik."</string>
     <string name="iptv_status_sync_unreachable">"Nem sikerült elérni a szinkronizálást. Újra próbálja."</string>
+    <string name="iptv_status_drive_no_local_backup">Nem sikerült biztonsági mentést készíteni a TV beállításairól, ezért semmi sem lett visszaállítva. Az újrapróbáláshoz jelentkezz be ismét.</string>
 </resources>

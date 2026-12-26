@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profil nije moguće sigurno sačuvati na ovom uređaju.</string>
     <string name="vpn_import_reason_other">Nešto neočekivano je pošlo po zlu pri čuvanju.</string>
     <string name="vpn_profiles_no_picker">Nema dostupnog odabira dokumenata. Instalirajte upravitelj datoteka koji podržava otvaranje dokumenata, pa pokušajte ponovo.</string>
+    <string name="vpn_profiles_open_with_hint">Datoteku konfiguracije možete otvoriti i pomoću Nuvio iz upravitelja datoteka.</string>
     <string name="vpn_profiles_storage_failed">Nije moguće otvoriti šifrirano skladište profila.</string>
     <string name="vpn_profiles_empty">Nema sačuvanih profila.</string>
     <string name="vpn_profiles_select">Koristi ovaj profil</string>

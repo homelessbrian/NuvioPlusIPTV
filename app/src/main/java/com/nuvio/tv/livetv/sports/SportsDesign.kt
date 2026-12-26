@@ -1296,6 +1296,7 @@ internal object ChannelNameTags {
         val out = kept.joinToString(" ")
             .replace(Regex("[(\\[{]\\s*[)\\]}]"), " ")      // brackets left empty
             .replace(Regex("\\s+"), " ")
+            .replace(Regex("([·•|])(?: [·•|])+"), "$1")      // "a · 720p · b" keeps one dot
             .trim { it in EDGE }
         return if (out.count { it.isLetterOrDigit() } >= 2) out else name.trim()
     }

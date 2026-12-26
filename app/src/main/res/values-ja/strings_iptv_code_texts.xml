@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">30秒戻る</string>
+    <string name="iptv_code_forward_30_seconds">30秒進む</string>
+    <string name="iptv_code_picture_quality">画質</string>
+    <string name="iptv_code_reload_video">動画を再読み込み</string>
+    <string name="iptv_code_replay_video">もう一度再生</string>
+    <string name="iptv_code_channel_hidden">非表示にしました。「表示を管理」から元に戻せます。</string>
+    <string name="iptv_code_series_premiere">シリーズ初回</string>
+    <string name="iptv_code_season_premiere">シーズン初回</string>
+    <string name="iptv_code_season_finale">シーズン最終回</string>
+    <string name="iptv_code_series_finale">シリーズ最終回</string>
+    <string name="iptv_code_in_theaters">劇場公開中</string>
+    <string name="iptv_code_at_home">自宅で視聴可能</string>
+    <string name="iptv_code_on_disc">ディスク発売</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="other">%1$d件のコピー</item>
+    </plurals>
+</resources>
