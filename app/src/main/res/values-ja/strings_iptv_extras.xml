@@ -323,7 +323,7 @@
     <string name="iptv_sports_watching_on">視聴中のチャンネル</string>
     <string name="iptv_sports_also_on">%1$sでも放送中</string>
     <string name="iptv_sports_home">ホーム</string>
-    <string name="iptv_sports_away">外出先</string>
+    <string name="iptv_sports_away">アウェイ</string>
     <string name="iptv_sports_getting_todays_games">今日の試合を取得しています…</string>
     <string name="iptv_sports_not_following_teams">まだチームをフォローしていません。</string>
     <string name="iptv_sports_nothing_from_teams">この日はあなたのチームの試合はありません。</string>

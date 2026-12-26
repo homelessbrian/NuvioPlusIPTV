@@ -90,7 +90,7 @@
     <string name="music_p2_exit_canvas">Quitter le canevas</string>
     <string name="music_p2_featured">À la une</string>
     <string name="music_p2_find_a_song_an_album">Recherchez une chanson, un album, un artiste ou une playlist.</string>
-    <string name="music_p2_finding_the_tv_s_network">Recherche de l\'adresse réseau du TV\…</string>
+    <string name="music_p2_finding_the_tv_s_network">Recherche de l\'adresse réseau du TV…</string>
     <string name="music_p2_format">Format</string>
     <string name="music_p2_google_drive_connected">Google Drive connecté</string>
     <string name="music_p2_google_sign_in_qr_code">Code de connexion Google QR</string>

@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Még nincs gól</string>
     <string name="iptv_sports_watching_on">NÉZÉS ITT:</string>
     <string name="iptv_sports_also_on">Szintén itt: %1$s</string>
-    <string name="iptv_sports_home">Kezdőlap</string>
-    <string name="iptv_sports_away">Távoli</string>
+    <string name="iptv_sports_home">Hazai</string>
+    <string name="iptv_sports_away">Vendég</string>
     <string name="iptv_sports_getting_todays_games">A mai meccsek betöltése…</string>
     <string name="iptv_sports_not_following_teams">Még nem követsz csapatokat.</string>
     <string name="iptv_sports_nothing_from_teams">Ezen a napon semmi a csapataidtól.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">LEMARADÁS</string>
     <string name="iptv_sports_stat_record">MÉRLEG</string>
     <string name="iptv_sports_stat_streak">SOROZAT</string>
-    <string name="iptv_sports_stat_home">KEZDŐLAP</string>
+    <string name="iptv_sports_stat_home">HAZAI</string>
     <string name="iptv_sports_stat_away">VENDÉG</string>
     <string name="iptv_sports_player_age">Kor: %1$s</string>
     <string name="iptv_sports_player_height">Magasság %1$s</string>

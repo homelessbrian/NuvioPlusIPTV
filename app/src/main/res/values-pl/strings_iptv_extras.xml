@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Jeszcze brak punktów</string>
     <string name="iptv_sports_watching_on">OGLĄDANE NA</string>
     <string name="iptv_sports_also_on">Także na %1$s</string>
-    <string name="iptv_sports_home">Strona główna</string>
-    <string name="iptv_sports_away">Poza domem</string>
+    <string name="iptv_sports_home">Gospodarze</string>
+    <string name="iptv_sports_away">Goście</string>
     <string name="iptv_sports_getting_todays_games">Pobieram dzisiejsze mecze…</string>
     <string name="iptv_sports_not_following_teams">Jeszcze nie obserwujesz żadnych drużyn.</string>
     <string name="iptv_sports_nothing_from_teams">Nic od Twoich drużyn tego dnia.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">Na żywo</string>
     <string name="iptv_player_sleep_timer_off">Timer snu wyłączony</string>
     <string name="iptv_player_sleep_timer_set">Timer snu: %1$d min</string>
-    <string name="iptv_player_bell_on_it">Na nim</string>
+    <string name="iptv_player_bell_on_it">Włączone</string>
     <string name="iptv_player_screen_size_set">Rozmiar ekranu: %1$s</string>
     <string name="iptv_player_backups">Kanały zapasowe</string>
     <string name="iptv_player_shape">Kształt</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">STRATA</string>
     <string name="iptv_sports_stat_record">BILANS</string>
     <string name="iptv_sports_stat_streak">SERIA</string>
-    <string name="iptv_sports_stat_home">EKRAN GŁÓWNY</string>
+    <string name="iptv_sports_stat_home">GOSPODARZE</string>
     <string name="iptv_sports_stat_away">WYJAZD</string>
     <string name="iptv_sports_player_age">Wiek: %1$s</string>
     <string name="iptv_sports_player_height">Wzrost %1$s</string>

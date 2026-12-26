@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Chưa có bàn thắng nào</string>
     <string name="iptv_sports_watching_on">ĐANG XEM TRÊN</string>
     <string name="iptv_sports_also_on">Cũng có trên %1$s</string>
-    <string name="iptv_sports_home">Trang chủ</string>
-    <string name="iptv_sports_away">Ngoài nhà</string>
+    <string name="iptv_sports_home">Chủ nhà</string>
+    <string name="iptv_sports_away">Đội khách</string>
     <string name="iptv_sports_getting_todays_games">Đang tải các trận hôm nay…</string>
     <string name="iptv_sports_not_following_teams">Bạn chưa theo dõi đội nào.</string>
     <string name="iptv_sports_nothing_from_teams">Không có gì từ các đội của bạn trong ngày này.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">KÉM</string>
     <string name="iptv_sports_stat_record">THÀNH TÍCH</string>
     <string name="iptv_sports_stat_streak">CHUỖI TRẬN</string>
-    <string name="iptv_sports_stat_home">TRANG CHỦ</string>
+    <string name="iptv_sports_stat_home">CHỦ NHÀ</string>
     <string name="iptv_sports_stat_away">SÂN KHÁCH</string>
     <string name="iptv_sports_player_age">Tuổi %1$s</string>
     <string name="iptv_sports_player_height">Chiều cao %1$s</string>

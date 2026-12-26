@@ -390,6 +390,7 @@
     <string name="music_back">"Înapoi"</string>
     <plurals name="music_track_count">
         <item quantity="one">"%1$d melodie"</item>
+        <item quantity="few">"%1$d melodii"</item>
         <item quantity="other">"%1$d de melodii"</item>
     </plurals>
     <string name="music_error_something">"Ceva a mers prost"</string>
@@ -404,6 +405,7 @@
     <string name="music_share_footer">"Doar dispozitivele din această rețea pot deschide această pagină. Oprește partajarea de pe TV pentru a o închide."</string>
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d melodie"</item>
+        <item quantity="few">"%1$d melodii"</item>
         <item quantity="other">"%1$d de melodii"</item>
     </plurals>
     <string name="music_share_track_count_on_device">"%1$s pe %2$s"</string>

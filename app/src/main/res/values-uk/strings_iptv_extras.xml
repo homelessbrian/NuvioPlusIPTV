@@ -145,7 +145,7 @@
     <string name="iptv_calendar_episodes_count">%1$d серій</string>
     <string name="iptv_calendar_episodes_whole_season">%1$d серій (весь сезон)</string>
     <string name="iptv_calendar_vs">проти</string>
-    <string name="iptv_calendar_final">ФІНАЛ</string>
+    <string name="iptv_calendar_final">КІНЕЦЬ</string>
     <string name="iptv_calendar_live_badge">● НАЖИВО</string>
     <string name="iptv_calendar_this_week">Цей тиждень</string>
     <string name="iptv_calendar_next_week">Наступний тиждень</string>
@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Голів ще немає</string>
     <string name="iptv_sports_watching_on">ДИВИТЕСЯ НА</string>
     <string name="iptv_sports_also_on">Також на %1$s</string>
-    <string name="iptv_sports_home">Головна</string>
-    <string name="iptv_sports_away">Віддалена</string>
+    <string name="iptv_sports_home">Господарі</string>
+    <string name="iptv_sports_away">Гості</string>
     <string name="iptv_sports_getting_todays_games">Завантаження сьогоднішніх ігор…</string>
     <string name="iptv_sports_not_following_teams">Ви ще не стежите за жодною командою.</string>
     <string name="iptv_sports_nothing_from_teams">Нічого від ваших команд у цей день.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">ВІДСТАВАННЯ</string>
     <string name="iptv_sports_stat_record">РЕКОРД</string>
     <string name="iptv_sports_stat_streak">СЕРІЯ</string>
-    <string name="iptv_sports_stat_home">ГОЛОВНА</string>
+    <string name="iptv_sports_stat_home">ГОСПОДАРІ</string>
     <string name="iptv_sports_stat_away">ВИЇЗД</string>
     <string name="iptv_sports_player_age">Вік %1$s</string>
     <string name="iptv_sports_player_height">Зріст %1$s</string>
@@ -922,7 +922,7 @@
     <string name="iptv_sports_status_live">Наживо</string>
     <string name="iptv_sports_status_starting_soon">Скоро почнеться</string>
     <string name="iptv_sports_status_ended">Завершено</string>
-    <string name="iptv_sports_status_final">Фінал</string>
+    <string name="iptv_sports_status_final">Завершено</string>
     <string name="iptv_sports_status_unavailable">Недоступно</string>
     <string name="iptv_sports_badge_soon">СКОРО</string>
     <string name="iptv_sports_no_matched_channel">Немає зіставленого каналу</string>
@@ -981,7 +981,7 @@
     <string name="iptv_sports_has_possession">У %1$s м\'яч</string>
     <string name="iptv_sports_batting">%1$s подає</string>
     <string name="iptv_sports_live_badge">● НАЖИВО</string>
-    <string name="iptv_sports_final_badge">ФІНАЛ</string>
+    <string name="iptv_sports_final_badge">КІНЕЦЬ</string>
     <string name="iptv_sports_premium_live_event">★ ПРЕМІАЛЬНА ПОДІЯ НАЖИВО</string>
     <string name="iptv_sports_weekly_show">ЩОТИЖНЕВЕ ШОУ</string>
     <string name="iptv_sports_mentions_word">Згадує %1$s</string>
@@ -1158,7 +1158,7 @@
     <string name="iptv_sports_today_badge">СЬОГОДНІ</string>
     <string name="iptv_sports_tomorrow_badge">ЗАВТРА</string>
     <string name="iptv_sports_hero_live_now">● ЗАРАЗ НАЖИВО</string>
-    <string name="iptv_sports_final_on_day">ФІНАЛ · %1$s</string>
+    <string name="iptv_sports_final_on_day">КІНЕЦЬ · %1$s</string>
     <string name="iptv_sports_next_for_team_day">ДАЛІ ДЛЯ %1$s · %2$s</string>
     <string name="iptv_sports_coming_up_day">НАЙБЛИЖЧІ · %1$s</string>
     <string name="iptv_sports_probe_unsupported_format">Непідтримуваний формат</string>
@@ -1196,7 +1196,9 @@
     <string name="iptv_sports_probe_checked_h_ago">перевірено %1$d год тому</string>
     <string name="iptv_sports_no_channel_found">Канал для %1$s не знайдено. Відкрийте його на сторінці «Спорт» і скористайтеся «Виправити канал», щоб вибрати один.</string>
     <plurals name="iptv_sports_extra_streams">
-        <item quantity="one">+1 потік</item>
+        <item quantity="one">+%1$d потік</item>
+        <item quantity="few">+%1$d потоки</item>
+        <item quantity="many">+%1$d потоків</item>
         <item quantity="other">+%1$d потоків</item>
     </plurals>
     <string name="iptv_rec_stop_early_network">Зупинено раніше: мережева папка не прийняла його (%1$s). Записане збережено</string>
@@ -1222,8 +1224,8 @@
     <string name="iptv_calendar_movie_aired">Цей фільм уже був в ефірі</string>
     <string name="iptv_calendar_on_calendar">%1$s у вашому Календарі (%2$s)</string>
     <string name="iptv_calendar_off_calendar">%1$s прибрано з вашого Календаря</string>
-    <string name="iptv_calendar_score_final">Фінал</string>
-    <string name="iptv_calendar_score_final_with">Фінал · %1$s</string>
+    <string name="iptv_calendar_score_final">Завершено</string>
+    <string name="iptv_calendar_score_final_with">Завершено · %1$s</string>
     <string name="iptv_calendar_score_live">Наживо</string>
     <string name="iptv_calendar_score_live_with">Наживо · %1$s</string>
     <string name="iptv_calendar_day_of">День %1$d з %2$d</string>

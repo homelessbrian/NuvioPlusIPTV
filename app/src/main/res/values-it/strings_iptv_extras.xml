@@ -145,7 +145,7 @@
     <string name="iptv_calendar_episodes_count">%1$d episodi</string>
     <string name="iptv_calendar_episodes_whole_season">%1$d episodi (tutta la stagione)</string>
     <string name="iptv_calendar_vs">vs</string>
-    <string name="iptv_calendar_final">FINALE</string>
+    <string name="iptv_calendar_final">FINITA</string>
     <string name="iptv_calendar_live_badge">● IN DIRETTA</string>
     <string name="iptv_calendar_this_week">Questa settimana</string>
     <string name="iptv_calendar_next_week">Settimana prossima</string>
@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Ancora nessun punteggio</string>
     <string name="iptv_sports_watching_on">IN ONDA SU</string>
     <string name="iptv_sports_also_on">Anche su %1$s</string>
-    <string name="iptv_sports_home">Home</string>
-    <string name="iptv_sports_away">Fuori casa</string>
+    <string name="iptv_sports_home">Casa</string>
+    <string name="iptv_sports_away">Trasferta</string>
     <string name="iptv_sports_getting_todays_games">Carico le partite di oggi…</string>
     <string name="iptv_sports_not_following_teams">Non segui ancora nessuna squadra.</string>
     <string name="iptv_sports_nothing_from_teams">Niente dalle tue squadre in questo giorno.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">Vai alla diretta</string>
     <string name="iptv_player_sleep_timer_off">Timer di spegnimento disattivato</string>
     <string name="iptv_player_sleep_timer_set">Timer di spegnimento: %1$d min</string>
-    <string name="iptv_player_bell_on_it">Su di esso</string>
+    <string name="iptv_player_bell_on_it">Attivo</string>
     <string name="iptv_player_screen_size_set">Dimensioni schermo: %1$s</string>
     <string name="iptv_player_backups">Backup</string>
     <string name="iptv_player_shape">Formato</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">INDIETRO</string>
     <string name="iptv_sports_stat_record">BILANCIO</string>
     <string name="iptv_sports_stat_streak">SERIE</string>
-    <string name="iptv_sports_stat_home">HOME</string>
+    <string name="iptv_sports_stat_home">CASA</string>
     <string name="iptv_sports_stat_away">TRASFERTA</string>
     <string name="iptv_sports_player_age">Età %1$s</string>
     <string name="iptv_sports_player_height">Altezza %1$s</string>
@@ -922,7 +922,7 @@
     <string name="iptv_sports_status_live">In diretta</string>
     <string name="iptv_sports_status_starting_soon">Inizia presto</string>
     <string name="iptv_sports_status_ended">Conclusa</string>
-    <string name="iptv_sports_status_final">Finale</string>
+    <string name="iptv_sports_status_final">Finita</string>
     <string name="iptv_sports_status_unavailable">Non disponibile</string>
     <string name="iptv_sports_badge_soon">PRESTO</string>
     <string name="iptv_sports_no_matched_channel">Nessun canale corrispondente</string>
@@ -981,7 +981,7 @@
     <string name="iptv_sports_has_possession">%1$s ha il possesso</string>
     <string name="iptv_sports_batting">%1$s in battuta</string>
     <string name="iptv_sports_live_badge">● IN DIRETTA</string>
-    <string name="iptv_sports_final_badge">FINALE</string>
+    <string name="iptv_sports_final_badge">FINITA</string>
     <string name="iptv_sports_premium_live_event">★ EVENTO LIVE PREMIUM</string>
     <string name="iptv_sports_weekly_show">SHOW SETTIMANALE</string>
     <string name="iptv_sports_mentions_word">Cita %1$s</string>
@@ -1158,7 +1158,7 @@
     <string name="iptv_sports_today_badge">OGGI</string>
     <string name="iptv_sports_tomorrow_badge">DOMANI</string>
     <string name="iptv_sports_hero_live_now">● IN DIRETTA ORA</string>
-    <string name="iptv_sports_final_on_day">FINALE · %1$s</string>
+    <string name="iptv_sports_final_on_day">FINITA · %1$s</string>
     <string name="iptv_sports_next_for_team_day">PROSSIMO PER %1$s · %2$s</string>
     <string name="iptv_sports_coming_up_day">IN ARRIVO · %1$s</string>
     <string name="iptv_sports_probe_unsupported_format">Formato non supportato</string>
@@ -1223,8 +1223,8 @@
     <string name="iptv_calendar_movie_aired">Questo film è già andato in onda</string>
     <string name="iptv_calendar_on_calendar">%1$s è nel tuo Calendario (%2$s)</string>
     <string name="iptv_calendar_off_calendar">%1$s tolto dal tuo Calendario</string>
-    <string name="iptv_calendar_score_final">Finale</string>
-    <string name="iptv_calendar_score_final_with">Finale · %1$s</string>
+    <string name="iptv_calendar_score_final">Finita</string>
+    <string name="iptv_calendar_score_final_with">Finita · %1$s</string>
     <string name="iptv_calendar_score_live">In diretta</string>
     <string name="iptv_calendar_score_live_with">In diretta · %1$s</string>
     <string name="iptv_calendar_day_of">Giorno %1$d di %2$d</string>

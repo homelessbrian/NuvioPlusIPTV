@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Zatiaľ žiadne skórovanie</string>
     <string name="iptv_sports_watching_on">SLEDUJEM NA</string>
     <string name="iptv_sports_also_on">Tiež na %1$s</string>
-    <string name="iptv_sports_home">Domov</string>
-    <string name="iptv_sports_away">Mimo domova</string>
+    <string name="iptv_sports_home">Domáci</string>
+    <string name="iptv_sports_away">Hostia</string>
     <string name="iptv_sports_getting_todays_games">Načítavam dnešné zápasy…</string>
     <string name="iptv_sports_not_following_teams">Zatiaľ nesledujete žiadne tímy.</string>
     <string name="iptv_sports_nothing_from_teams">V tento deň nič od vašich tímov.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">Na živé vysielanie</string>
     <string name="iptv_player_sleep_timer_off">Časovač vypnutia vypnutý</string>
     <string name="iptv_player_sleep_timer_set">Časovač vypnutia: %1$d min</string>
-    <string name="iptv_player_bell_on_it">Na ňom</string>
+    <string name="iptv_player_bell_on_it">Zapnuté</string>
     <string name="iptv_player_screen_size_set">Veľkosť obrazovky: %1$s</string>
     <string name="iptv_player_backups">Zálohy</string>
     <string name="iptv_player_shape">Tvar</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">STRATA</string>
     <string name="iptv_sports_stat_record">BILANCIA</string>
     <string name="iptv_sports_stat_streak">SÉRIA</string>
-    <string name="iptv_sports_stat_home">DOMOV</string>
+    <string name="iptv_sports_stat_home">DOMÁCI</string>
     <string name="iptv_sports_stat_away">VONKU</string>
     <string name="iptv_sports_player_age">Vek %1$s</string>
     <string name="iptv_sports_player_height">Výška %1$s</string>

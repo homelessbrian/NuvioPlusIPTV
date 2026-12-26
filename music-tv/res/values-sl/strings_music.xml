@@ -389,6 +389,8 @@
     <string name="music_back">"Nazaj"</string>
     <plurals name="music_track_count">
         <item quantity="one">"%1$d skladba"</item>
+        <item quantity="two">"%1$d skladbi"</item>
+        <item quantity="few">"%1$d skladbe"</item>
         <item quantity="other">"%1$d skladb"</item>
     </plurals>
     <string name="music_error_something">"Nekaj je šlo narobe"</string>
@@ -403,6 +405,8 @@
     <string name="music_share_footer">"To stran lahko odprejo samo naprave v tem omrežju. Za zaprtje ustavite deljenje na televizorju."</string>
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d skladba"</item>
+        <item quantity="two">"%1$d skladbi"</item>
+        <item quantity="few">"%1$d skladbe"</item>
         <item quantity="other">"%1$d skladb"</item>
     </plurals>
     <string name="music_share_track_count_on_device">"%1$s na %2$s"</string>

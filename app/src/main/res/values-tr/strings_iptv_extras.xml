@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Henüz skor yok</string>
     <string name="iptv_sports_watching_on">İZLENİYOR</string>
     <string name="iptv_sports_also_on">%1$s kanalında da</string>
-    <string name="iptv_sports_home">Ana Sayfa</string>
-    <string name="iptv_sports_away">Uzak</string>
+    <string name="iptv_sports_home">Ev sahibi</string>
+    <string name="iptv_sports_away">Deplasman</string>
     <string name="iptv_sports_getting_todays_games">Bugünkü maçlar alınıyor…</string>
     <string name="iptv_sports_not_following_teams">Henüz hiçbir takım takip etmiyorsun.</string>
     <string name="iptv_sports_nothing_from_teams">Bu günde takımlarından bir şey yok.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">GERİDE</string>
     <string name="iptv_sports_stat_record">DURUM</string>
     <string name="iptv_sports_stat_streak">SERİ</string>
-    <string name="iptv_sports_stat_home">ANA SAYFA</string>
+    <string name="iptv_sports_stat_home">EV SAHİBİ</string>
     <string name="iptv_sports_stat_away">DEPLASMAN</string>
     <string name="iptv_sports_player_age">Yaş %1$s</string>
     <string name="iptv_sports_player_height">Boy %1$s</string>

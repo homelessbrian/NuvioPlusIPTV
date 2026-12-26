@@ -145,7 +145,7 @@
     <string name="iptv_calendar_episodes_count">%1$d حلقات</string>
     <string name="iptv_calendar_episodes_whole_season">%1$d حلقات (الموسم كاملًا)</string>
     <string name="iptv_calendar_vs">ضد</string>
-    <string name="iptv_calendar_final">نهائي</string>
+    <string name="iptv_calendar_final">انتهت</string>
     <string name="iptv_calendar_live_badge">● مباشر</string>
     <string name="iptv_calendar_this_week">هذا الأسبوع</string>
     <string name="iptv_calendar_next_week">الأسبوع المقبل</string>
@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">لا أهداف بعد</string>
     <string name="iptv_sports_watching_on">تشاهد على</string>
     <string name="iptv_sports_also_on">أيضًا على %1$s</string>
-    <string name="iptv_sports_home">الرئيسية</string>
-    <string name="iptv_sports_away">الخارج</string>
+    <string name="iptv_sports_home">صاحب الأرض</string>
+    <string name="iptv_sports_away">الضيف</string>
     <string name="iptv_sports_getting_todays_games">جارٍ جلب مباريات اليوم…</string>
     <string name="iptv_sports_not_following_teams">أنت لا تتابع أي فرق بعد.</string>
     <string name="iptv_sports_nothing_from_teams">لا شيء من فرقك في هذا اليوم.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">إلى البث المباشر</string>
     <string name="iptv_player_sleep_timer_off">مؤقت النوم متوقف</string>
     <string name="iptv_player_sleep_timer_set">مؤقت النوم: %1$d دقيقة</string>
-    <string name="iptv_player_bell_on_it">عليه</string>
+    <string name="iptv_player_bell_on_it">مفعّل</string>
     <string name="iptv_player_screen_size_set">حجم الشاشة: %1$s</string>
     <string name="iptv_player_backups">النسخ الاحتياطية</string>
     <string name="iptv_player_shape">الشكل</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">خلف</string>
     <string name="iptv_sports_stat_record">السجل</string>
     <string name="iptv_sports_stat_streak">السلسلة</string>
-    <string name="iptv_sports_stat_home">الرئيسية</string>
+    <string name="iptv_sports_stat_home">أصحاب الأرض</string>
     <string name="iptv_sports_stat_away">خارج الأرض</string>
     <string name="iptv_sports_player_age">العمر %1$s</string>
     <string name="iptv_sports_player_height">الطول %1$s</string>
@@ -922,7 +922,7 @@
     <string name="iptv_sports_status_live">مباشر</string>
     <string name="iptv_sports_status_starting_soon">يبدأ قريبًا</string>
     <string name="iptv_sports_status_ended">مكتمل</string>
-    <string name="iptv_sports_status_final">نهائي</string>
+    <string name="iptv_sports_status_final">انتهت</string>
     <string name="iptv_sports_status_unavailable">غير متاح</string>
     <string name="iptv_sports_badge_soon">قريبًا</string>
     <string name="iptv_sports_no_matched_channel">لا توجد قناة مطابقة</string>
@@ -981,7 +981,7 @@
     <string name="iptv_sports_has_possession">%1$s يملك الكرة</string>
     <string name="iptv_sports_batting">%1$s يضرب</string>
     <string name="iptv_sports_live_badge">● مباشر</string>
-    <string name="iptv_sports_final_badge">نهائي</string>
+    <string name="iptv_sports_final_badge">انتهت</string>
     <string name="iptv_sports_premium_live_event">★ حدث مباشر مميز</string>
     <string name="iptv_sports_weekly_show">عرض أسبوعي</string>
     <string name="iptv_sports_mentions_word">يذكر %1$s</string>
@@ -1158,7 +1158,7 @@
     <string name="iptv_sports_today_badge">اليوم</string>
     <string name="iptv_sports_tomorrow_badge">غدًا</string>
     <string name="iptv_sports_hero_live_now">● مباشر الآن</string>
-    <string name="iptv_sports_final_on_day">نهائي · %1$s</string>
+    <string name="iptv_sports_final_on_day">انتهت · %1$s</string>
     <string name="iptv_sports_next_for_team_day">التالي لـ%1$s · %2$s</string>
     <string name="iptv_sports_coming_up_day">قادم · %1$s</string>
     <string name="iptv_sports_probe_unsupported_format">تنسيق غير مدعوم</string>
@@ -1226,8 +1226,8 @@
     <string name="iptv_calendar_movie_aired">تم عرض هذا الفيلم مسبقًا</string>
     <string name="iptv_calendar_on_calendar">%1$s في تقويمك (%2$s)</string>
     <string name="iptv_calendar_off_calendar">تمت إزالة %1$s من تقويمك</string>
-    <string name="iptv_calendar_score_final">نهائي</string>
-    <string name="iptv_calendar_score_final_with">نهائي · %1$s</string>
+    <string name="iptv_calendar_score_final">انتهت</string>
+    <string name="iptv_calendar_score_final_with">انتهت · %1$s</string>
     <string name="iptv_calendar_score_live">مباشر</string>
     <string name="iptv_calendar_score_live_with">مباشر · %1$s</string>
     <string name="iptv_calendar_day_of">اليوم %1$d من %2$d</string>

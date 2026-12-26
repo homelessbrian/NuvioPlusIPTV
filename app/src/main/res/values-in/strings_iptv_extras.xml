@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Belum ada skor</string>
     <string name="iptv_sports_watching_on">MENONTON DI</string>
     <string name="iptv_sports_also_on">Juga di %1$s</string>
-    <string name="iptv_sports_home">Beranda</string>
-    <string name="iptv_sports_away">Luar</string>
+    <string name="iptv_sports_home">Kandang</string>
+    <string name="iptv_sports_away">Tandang</string>
     <string name="iptv_sports_getting_todays_games">Memuat pertandingan hari ini…</string>
     <string name="iptv_sports_not_following_teams">Kamu belum mengikuti tim apa pun.</string>
     <string name="iptv_sports_nothing_from_teams">Tidak ada pertandingan timmu hari ini.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">TERTINGGAL</string>
     <string name="iptv_sports_stat_record">REKOR</string>
     <string name="iptv_sports_stat_streak">RENTETAN</string>
-    <string name="iptv_sports_stat_home">BERANDA</string>
+    <string name="iptv_sports_stat_home">KANDANG</string>
     <string name="iptv_sports_stat_away">TANDANG</string>
     <string name="iptv_sports_player_age">Usia %1$s</string>
     <string name="iptv_sports_player_height">Tinggi %1$s</string>
@@ -922,7 +922,7 @@
     <string name="iptv_sports_status_live">Live</string>
     <string name="iptv_sports_status_starting_soon">Segera mulai</string>
     <string name="iptv_sports_status_ended">Tamat</string>
-    <string name="iptv_sports_status_final">Akhir</string>
+    <string name="iptv_sports_status_final">Selesai</string>
     <string name="iptv_sports_status_unavailable">Tidak Tersedia</string>
     <string name="iptv_sports_badge_soon">SEGERA</string>
     <string name="iptv_sports_no_matched_channel">Tidak ada channel yang cocok</string>
@@ -1221,8 +1221,8 @@
     <string name="iptv_calendar_movie_aired">Film ini sudah tayang</string>
     <string name="iptv_calendar_on_calendar">%1$s ada di Kalendermu (%2$s)</string>
     <string name="iptv_calendar_off_calendar">%1$s dihapus dari Kalendermu</string>
-    <string name="iptv_calendar_score_final">Akhir</string>
-    <string name="iptv_calendar_score_final_with">Akhir · %1$s</string>
+    <string name="iptv_calendar_score_final">Selesai</string>
+    <string name="iptv_calendar_score_final_with">Selesai · %1$s</string>
     <string name="iptv_calendar_score_live">Live</string>
     <string name="iptv_calendar_score_live_with">Live · %1$s</string>
     <string name="iptv_calendar_day_of">Hari ke-%1$d dari %2$d</string>
