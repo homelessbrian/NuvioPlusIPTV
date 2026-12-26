@@ -26,6 +26,8 @@ uses the box instead and leaves this file alone.
 - Game pages keep asking add-ons until 30 minutes after the start, the side panel says what each channel shows during a game, and Back from full screen returns to the game.
 
 ## Other
+- Updated to Nuvio 1.2.0-beta.10. To test: a movie with subtitles, seeking in a Dolby Vision MKV, Match Frame Rate on, the Trakt library and its refresh button, Continue Watching with an upcoming episode, and opening and leaving a title and a folder.
+- Episodes with "Embedded Streams" now also search your add-ons. Playable embedded links are listed first, trailers last, and a trailer never plays by itself. To test: with a metadata add-on that shows Embedded Streams, open episode 1 of a season with auto-play off and on; also open a title that only has embedded streams.
 - Up and Down no longer jump over buttons at the edge of the screen. Fixed in: Pick Your Teams (Follow every game, the league row, short rows of teams), Edit League List, the All leagues list, a game page's Line-ups and Full table buttons, Calendar's Month view (the ‹ › buttons), Recordings and Downloads (Watch / Stop / Cancel at the top while something records or downloads), Live TV results in Search, Music (Show all in Search, short rows in Explore, Navidrome and WebDAV pages) and a NuTube channel's Subscribe button. To test: in Pick Your Teams go down and up one press at a time on Tennis, Wrestling and NFL, and on the other pages check that every button can be reached with Up and Down.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
 - Building the app gets more memory, because the last test build took twice as long as usual. Nothing changes in the app.
