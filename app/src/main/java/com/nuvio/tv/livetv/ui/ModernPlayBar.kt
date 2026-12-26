@@ -537,7 +537,7 @@ private fun ModernSeekLine(
                                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                                     modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
                                 )
-                            } else if (message != null) {
+                            } else if (!message.isNullOrEmpty()) {
                                 Box(
                                     Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))
                                         .background(Color.Black.copy(alpha = 0.55f)),

@@ -32,7 +32,11 @@ internal data class PictureLook(val average: Int, val darkest: Int, val brightes
  * first few problems in full, then running totals. The report is short, so lines are limited.
  * Never give it a link: links can carry the account's password.
  */
-internal class SeekThumbDiagnostics(private val log: (String) -> Unit) {
+internal class SeekThumbDiagnostics(
+    /** The totals after each picture or problem: kept where later report lines can't push them out. */
+    private val keep: (String) -> Unit = {},
+    private val log: (String) -> Unit,
+) {
     private var pictures = 0
     private var blank = 0
     private var dropped = 0
@@ -48,6 +52,7 @@ internal class SeekThumbDiagnostics(private val log: (String) -> Unit) {
         if (look.blank) blank++
         val full = if (look.blank) problems++ < MAX_PROBLEMS else samples++ < MAX_SAMPLES
         if (full) log("Seek thumbnails: picture at $at from $from: $look")
+        keep(counts())
         totalsWhenDue()
     }
 
@@ -56,6 +61,7 @@ internal class SeekThumbDiagnostics(private val log: (String) -> Unit) {
     fun dropped(at: String, from: String) {
         dropped++
         if (problems++ < MAX_PROBLEMS) log("Seek thumbnails: picture at $at from $from was black, thrown away")
+        keep(counts())
         totalsWhenDue()
     }
 
@@ -64,6 +70,7 @@ internal class SeekThumbDiagnostics(private val log: (String) -> Unit) {
     fun missing(at: String, why: String) {
         missing++
         if (problems++ < MAX_PROBLEMS) log("Seek thumbnails: no picture at $at: $why")
+        keep(counts())
         totalsWhenDue()
     }
 
@@ -73,8 +80,10 @@ internal class SeekThumbDiagnostics(private val log: (String) -> Unit) {
         val tried = pictures + dropped + missing
         if (tried == reported) return
         reported = tried
-        log("Seek thumbnails: so far $pictures shown ($blank look blank), $dropped black thrown away, $missing missing")
+        log("Seek thumbnails: so far ${counts()}")
     }
+
+    private fun counts() = "$pictures shown ($blank look blank), $dropped black thrown away, $missing missing"
 
     private fun totalsWhenDue() {
         if (pictures + dropped + missing - reported >= TOTALS_EVERY) totals()
