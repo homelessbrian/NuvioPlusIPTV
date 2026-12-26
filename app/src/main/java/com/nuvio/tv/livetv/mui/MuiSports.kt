@@ -103,7 +103,6 @@ import com.nuvio.tv.livetv.sports.SportsImages
 import java.lang.ref.WeakReference
 import com.nuvio.tv.livetv.sports.SportsLeagueLogos
 import com.nuvio.tv.livetv.sports.SportsLogoResolver
-import com.nuvio.tv.livetv.sports.SportsLookPrefs
 import com.nuvio.tv.livetv.sports.SportsPosters
 import com.nuvio.tv.livetv.sports.SportsRows
 import com.nuvio.tv.livetv.sports.SportsLogoImage
@@ -1060,11 +1059,10 @@ internal fun rememberLeagueLogo(league: League?): String? {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     SportsLeagueLogos.install(ctx.applicationContext)
     val feed = league?.let { SportsFeeds.leagueLogos[it.id] }
-    val gen = SportsLogoResolver.generation
     if (league == null) return null
     // A bundled or unexpired league logo is already the answer the resolver would return.
-    remember(league.id, gen) { SportsLogoResolver.peekLeague(league.id) }?.let { return it }
-    val resolved by androidx.compose.runtime.produceState<String?>(null, league.id, feed, gen) {
+    remember(league.id) { SportsLogoResolver.peekLeague(league.id) }?.let { return it }
+    val resolved by androidx.compose.runtime.produceState<String?>(null, league.id, feed) {
         value = runCatching { com.nuvio.tv.livetv.sports.LeagueLogoResolver.resolve(ctx, league.id, league.name, feed) }.getOrNull()
     }
     return resolved ?: feed
@@ -1073,13 +1071,11 @@ internal fun rememberLeagueLogo(league: League?): String? {
 @Composable
 internal fun rememberTeamLogoUrl(team: TeamInfo): String? {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val gen = SportsLogoResolver.generation
-    val choice = SportsLookPrefs.logoProvider
     // The first value is the answer already in memory (saved in sports_logo_answers.json and read in the background when
     // Sports opens). It used to start empty, so a card drawn again (scrolled back to) showed the feed's crest first and then
     // swapped to the resolved one: the crest loaded twice and its shadow started over. Same answer, now from the first frame.
-    remember(team.key, team.name, gen, choice) { SportsLogoResolver.peek(team) }?.let { return it }
-    val resolved by androidx.compose.runtime.produceState<String?>(null, team.key, team.name, gen, choice) {
+    remember(team.key, team.name) { SportsLogoResolver.peek(team) }?.let { return it }
+    val resolved by androidx.compose.runtime.produceState<String?>(null, team.key, team.name) {
         value = runCatching { SportsLogoResolver.resolve(ctx, team)?.url }.getOrNull()
     }
     return resolved ?: SportsLogoResolver.instant(ctx, team) ?: team.logo
@@ -2706,8 +2702,7 @@ private fun rememberSportsArtwork(
     val style = CardStyles.current
     val px = with(LocalDensity.current) { (CARD_H * CardLook.cfg(style).crest.toFloat()).roundToPx() }
     val markPx = with(LocalDensity.current) { (CARD_H * LEAGUE_MARK_FRACTION).roundToPx().coerceAtLeast(1) }
-    val generation = SportsLogoResolver.generation
-    LaunchedEffect(column, data, revision, px, markPx, generation) {
+    LaunchedEffect(column, data, revision, px, markPx) {
         snapshotFlow {
             val layout = column.layoutInfo
             val items = layout.visibleItemsInfo
@@ -2744,7 +2739,7 @@ internal fun crestRequest(ctx: android.content.Context, url: String, px: Int) =
 @Composable
 private fun movingCrest(window: SportsCrestWindow<android.graphics.Bitmap>, team: TeamInfo, px: Int): State<androidx.compose.ui.graphics.ImageBitmap?> {
     val ctx = LocalContext.current.applicationContext
-    val url = remember(team, SportsLogoResolver.generation, SportsLookPrefs.logoProvider) { SportsLogoResolver.peek(team) ?: team.logo }
+    val url = remember(team) { SportsLogoResolver.peek(team) ?: team.logo }
     return androidx.compose.runtime.key(window, url, px) {
         val cached = remember { url?.let { window.get(it, px) }?.takeUnless { it.isRecycled } }
         if (cached != null) {

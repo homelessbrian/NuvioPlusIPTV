@@ -401,8 +401,6 @@ data class SportsSettings(
     val jumpBetweenCards: Boolean = false,
     /** The look of the match cards: "gradient" (the default), "split", "ghost" or "studio". */
     val cardDesign: String = "gradient",
-    /** Which logo source is tried first: "auto", "tsdb", "footballlogos", "sdv" or "espn". The others stay fallbacks. */
-    val logoProvider: String = "auto",
     /** Leagues taken off the Sports page. */
     val hiddenLeagues: Set<String> = emptySet(),
     /** Your own order of the leagues inside each sport (Edit League List, hold OK): league ids, first first. */
@@ -460,7 +458,6 @@ data class SportsSettings(
         .put("plainGameRows", plainGameRows)
         .put("jumpBetweenCards", jumpBetweenCards)
         .put("cardDesign", cardDesign)
-        .put("logoProvider", logoProvider)
         .put("hiddenLeagues", JSONArray(hiddenLeagues.toList()))
         .put("leagueOrder", JSONArray(leagueOrder))
         .put("networkChannels", JSONObject(networkChannels as Map<*, *>))
@@ -507,7 +504,6 @@ data class SportsSettings(
                     plainGameRows = o.optBoolean("plainGameRows", d.plainGameRows),
                     jumpBetweenCards = o.optBoolean("jumpBetweenCards", d.jumpBetweenCards),
                     cardDesign = o.optString("cardDesign", d.cardDesign).ifBlank { d.cardDesign },
-                    logoProvider = o.optString("logoProvider", d.logoProvider).ifBlank { d.logoProvider },
                     hiddenLeagues = o.optJSONArray("hiddenLeagues").strings().toSet(),
                     leagueOrder = o.optJSONArray("leagueOrder").strings(),
                     networkChannels = o.optJSONObject("networkChannels").stringMap(),
