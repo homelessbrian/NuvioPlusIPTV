@@ -112,6 +112,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -119,6 +120,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -1342,6 +1344,8 @@ private fun Sections(
     ).filter { it.second.isNotEmpty() }
     val circles = d.allSport == Sport.FOOTBALL.name
     val listState = rememberSportsColumnState()
+    var listFocused by remember { mutableStateOf(false) }
+    StayAtTop(listState, groups.firstOrNull()?.first) { listFocused }
     val headerCount = if (leagueObj != null || (circles && d.sportLeagues.isNotEmpty())) 1 else 0
     val plainRows = LocalPlainGameRows.current
     val artwork = rememberSportsArtwork(listState, groups to plainRows, headerCount) { index, positions ->
@@ -1364,7 +1368,7 @@ private fun Sections(
     Box(Modifier.weight(1f).fillMaxHeight()) {
     CardShelfRoom(artwork.shelf, listState)
     SportsColumn(
-        Modifier.fillMaxSize().glowRoom().gameListFade(right = panel != null, bottom = listState.canScrollForward),
+        Modifier.fillMaxSize().onFocusChanged { listFocused = it.hasFocus }.glowRoom().gameListFade(right = panel != null, bottom = listState.canScrollForward),
         state = listState,
         verticalAnimation = verticalAnimation,
         gamesOnly = true,
@@ -1713,6 +1717,23 @@ private fun Modifier.landingGroup(key: String): Modifier {
     val target = remember { FocusRequester() }
     RegisterLanding(key, target)
     return trackSportsRow(key).focusRequester(target).focusGroup()
+}
+
+/**
+ * A list keeps its place by the row that's first on screen, so "Live matches" arriving after the other rows was added
+ * above the screen. While the list rests at its top and nothing in it has the highlight, it stays at the top.
+ */
+@Composable
+private fun StayAtTop(state: LazyListState, firstRow: String?, hasFocus: () -> Boolean) {
+    val shown = remember(state) { arrayOfNulls<String>(1) }
+    // Runs before the changed list is measured.
+    SideEffect {
+        if (shown[0] == firstRow) return@SideEffect
+        shown[0] = firstRow
+        Snapshot.withoutReadObservation {
+            if (!hasFocus() && state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) state.requestScrollToItem(0)
+        }
+    }
 }
 
 /**
