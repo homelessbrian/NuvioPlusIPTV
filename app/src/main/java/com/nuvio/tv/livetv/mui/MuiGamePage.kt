@@ -247,6 +247,7 @@ internal fun MuiGamePage(
     val settings by vm.settings.collectAsStateWithLifecycle()
     val window by vm.sportsWindow.collectAsStateWithLifecycle()
     val playingKey = window?.key
+    val onAir by vm.onAir.collectAsStateWithLifecycle()
     // Board 33: the video window beside the score (Sports settings › video window, as on the classic page). OK on a
     // channel plays it there; OK again on the channel playing goes full screen.
     val windowInUse = window != null
@@ -575,7 +576,7 @@ internal fun MuiGamePage(
             when (tabKey) {
                 TAB_CHANNELS -> channelsTab(
                     ev = ev, rows = displayRows, bestKey = bestKey, checks = channelChecks, showChecks = showChecks,
-                    playingKey = window?.playingKeyForPage(ev.id, SportsLaunch.pickedGame(playingKey)),
+                    playingKey = window?.playingKeyForPage(ev.id, SportsLaunch.pickedGame(playingKey))?.takeIf { onAir },
                     guideNow = guideNow, now = now, use24h = use24h, matching = matching, sortedBest = settings.bestChannelFirst && !channelSort.enabled,
                     summary = { if (showChecks && displayRows.isNotEmpty()) {
                         if (manuallyChecked && checksPaused) stringResource(R.string.iptv_sports_recheck_paused) to Mui.Dim
