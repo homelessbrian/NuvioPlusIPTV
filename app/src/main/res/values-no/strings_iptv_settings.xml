@@ -455,7 +455,7 @@
     <string name="iptv_settings_1_s_upcoming">"%1$s kommende"</string>
     <string name="iptv_settings_upcoming_reminders">"Kommende påminnelser"</string>
     <string name="iptv_settings_set_from_a_show_s_info_in_the">"Settes fra programinfoen i guiden. Du får en melding ett minutt før det starter."</string>
-    <string name="iptv_settings_free">" gratis"</string>
+    <string name="iptv_settings_free">" ledig"</string>
     <string name="iptv_settings_recordings">"Opptak"</string>
     <string name="iptv_settings_saved_to">"Lagret til "</string>
     <string name="iptv_settings_this_device">"Denne enheten"</string>

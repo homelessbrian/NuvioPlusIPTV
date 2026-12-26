@@ -294,8 +294,8 @@
     <string name="iptv_settings_the_highlighted_channel_s_upcoming_shows_and_what">"Предстоящие передачи выделенного канала и то, что идёт сейчас, рядом со списком каналов. Выключено: только список; «Вправо» всё равно их открывает."</string>
     <string name="iptv_settings_channel_up_down_moves_within">"Переключение каналов в пределах"</string>
     <string name="iptv_settings_which_channels_up_and_down_or_ch_and">"По каким каналам переключают «Вверх» и «Вниз» (или CH+ и CH−) во время просмотра"</string>
-    <string name="iptv_settings_current_group">"Текущей группы"</string>
-    <string name="iptv_settings_all_channels">"Всех каналов"</string>
+    <string name="iptv_settings_current_group">"Текущая группа"</string>
+    <string name="iptv_settings_all_channels">"Все каналы"</string>
     <string name="iptv_settings_channel_surfing_browse_before_switching">"Просмотр каналов (сначала посмотреть, потом переключить)"</string>
     <string name="iptv_settings_up_down_and_ch_ch_show_what_s">"«Вверх» / «Вниз» и CH+ / CH− показывают на информационной панели, что идёт на других каналах, не переключая. Текущий канал играет, пока вы не нажмёте OK на нужном. «Назад» оставляет вас на месте."</string>
     <string name="iptv_settings_reverse_channel_up_down">"Обратное переключение каналов"</string>

@@ -70,7 +70,7 @@
     <string name="music_p2_cancel">Отмена</string>
     <string name="music_p2_cancel_download">Отменить загрузку</string>
     <string name="music_p2_canvas_lyrics">Тексты песен на холсте</string>
-    <string name="music_p2_catalogue_track">Каталог треков</string>
+    <string name="music_p2_catalogue_track">Трек из каталога</string>
     <string name="music_p2_choose_download_on_an_album">Выберите «Загрузить» для альбома, плейлиста или трека, чтобы сохранить его в автономном режиме.</string>
     <string name="music_p2_close">Закрыть</string>
     <string name="music_p2_collection">КОЛЛЕКЦИЯ</string>
@@ -176,7 +176,7 @@
     <string name="music_p2_this_page_didn_t_list">На этой странице нет треков.</string>
     <string name="music_p2_tracks_you_play_will_appear">Здесь появятся воспроизводимые вами треки.</string>
     <string name="music_p2_transfer_to_a_computer">Перенос на компьютер</string>
-    <string name="music_p2_unknown_artist">Неизвестный художник</string>
+    <string name="music_p2_unknown_artist">Неизвестный исполнитель</string>
     <string name="music_p2_up_next">Далее</string>
     <string name="music_p2_upload">Загрузить</string>
     <string name="music_p2_upload_local_music">Загрузить локальную музыку</string>
@@ -369,7 +369,7 @@
     <string name="music_home_quick_picks">"Быстрый выбор"</string>
     <string name="music_home_quick_picks_sub">"Новые находки, смешанные с любимыми песнями — свежие каждый день"</string>
     <string name="music_home_jump_back">"Перейти обратно"</string>
-    <string name="music_home_on_repeat">"При повторе"</string>
+    <string name="music_home_on_repeat">"На повторе"</string>
     <string name="music_home_on_repeat_sub">"Песни, которые вы играли больше всего в этом месяце"</string>
     <string name="music_home_forgotten">"Забытые фавориты"</string>
     <string name="music_home_forgotten_sub">"Песни, которые вам понравились, но вы давно не играли"</string>
@@ -477,7 +477,7 @@
     <string name="music_share_footer">"«Эту страницу могут открыть только устройства в этой сети. Чтобы закрыть ее, прекратите передачу с телевизора»."</string>
     <string name="music_search_songs">"Песни"</string>
     <string name="music_search_videos">"Видео"</string>
-    <string name="music_search_artists">"Художники"</string>
+    <string name="music_search_artists">"Исполнители"</string>
     <string name="music_party_waiting_upper">"ОЖИДАЮЩИЙ"</string>
     <string name="music_party_paused_upper">"ПАУЗА"</string>
     <string name="music_party_locked_upper">"ЗАКРЫТО"</string>

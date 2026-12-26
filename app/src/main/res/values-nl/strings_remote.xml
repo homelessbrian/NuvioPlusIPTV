@@ -229,7 +229,7 @@
     <string name="app_buttons_tv_keeps">Je tv laat apps die knop niet gebruiken, dus hij blijft doen wat hij normaal doet.</string>
     <string name="remote_action_toggle_favorite">Toevoegen aan / verwijderen uit Favorieten</string>
     <string name="remote_action_toggle_favorite_help">Voeg de zender toe aan Favorieten, of haal hem eruit als hij er al in staat. In de gids is het de gemarkeerde zender.</string>
-    <string name="remote_action_stop_playback">Afspeelen stoppen</string>
+    <string name="remote_action_stop_playback">Afspelen stoppen</string>
     <string name="remote_action_stop_playback_help">Stop wat er speelt en verlaat de speler. Anders dan bij Terug blijft er niets spelen in het voorbeeld van de gids.</string>
     <string name="remote_favorite_added">%1$s toegevoegd aan Favorieten</string>
     <string name="remote_favorite_removed">%1$s verwijderd uit Favorieten</string>

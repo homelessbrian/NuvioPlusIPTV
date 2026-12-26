@@ -362,7 +362,7 @@
     <string name="iptv_sports_score_alerts">📣  Scorealarmer</string>
     <string name="iptv_sports_score_alerts_off">Scorealarmer fra for denne kamp</string>
     <string name="iptv_sports_score_alerts_notice">Du ser denne kamps resultater og det endelige resultat, uanset hvor du er</string>
-    <string name="iptv_sports_recording_set">Optagelse sat</string>
+    <string name="iptv_sports_recording_set">Optagelse planlagt</string>
     <string name="iptv_sports_recording_cancelled">Optagelse annulleret</string>
     <string name="iptv_sports_pinned">📌  Fastgjort</string>
     <string name="iptv_sports_pin_score">📌  Fastgør resultat</string>
@@ -669,7 +669,7 @@
     <string name="iptv_sports_close_still_switches">Luk (den skifter stadig)</string>
     <string name="iptv_sports_switching_in">SKIFTER OM %1$d</string>
     <string name="iptv_sports_switch_now">Skift nu</string>
-    <string name="iptv_sports_full_time">FULDTID</string>
+    <string name="iptv_sports_full_time">SLUTFLØJT</string>
     <string name="iptv_sports_picker_subtitle">Hold: deres kampe, påmindelser og scoringsalarmer. Ligaer: deres program under Min Sport.</string>
     <string name="iptv_sports_search_teams_leagues">Søg i hold og ligaer</string>
     <string name="iptv_sports_arrange">↕  Arranger</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Intet fundet. Prøv et kortere navn, skift Alle / Programmer / Film, ryd året, eller indsæt IMDb-ID\'et.</string>
     <string name="iptv_fix_match_back_to_automatic">Tilbage til Automatisk</string>
     <string name="iptv_fix_match_current">Aktuel</string>
-    <string name="iptv_fix_match_show">Vis</string>
+    <string name="iptv_fix_match_show">Serie</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Tilføj rude</string>
     <string name="iptv_sports_remove_pane">Fjern rude</string>
@@ -1261,7 +1261,7 @@
     <string name="iptv_sports_sport_aussie_rules">Aussie Rules</string>
     <string name="iptv_sports_sport_volleyball">Volleyball</string>
     <string name="iptv_sports_sport_lacrosse">Lacrosse</string>
-    <string name="iptv_sports_sport_gaelic">Gaelske lege</string>
+    <string name="iptv_sports_sport_gaelic">Gælisk sport</string>
     <string name="iptv_sports_sport_netball">Netball</string>
     <string name="iptv_sports_sport_handball">Håndbold</string>
     <string name="iptv_sports_sport_other">Flere sportsgrene</string>
@@ -1490,7 +1490,7 @@
     <string name="iptv_sports_break_second_half">Anden halvleg</string>
     <string name="iptv_sports_break_extra_time">Forlænget spilletid</string>
     <string name="iptv_sports_break_penalties">Straffespark</string>
-    <string name="iptv_sports_break_full_time">Fuldtid</string>
+    <string name="iptv_sports_break_full_time">Slutfløjt</string>
     <string name="iptv_sports_moment_goal">Mål</string>
     <string name="iptv_sports_moment_substitution">Udskiftning</string>
     <string name="iptv_sports_moment_own_goal">Selvmål</string>

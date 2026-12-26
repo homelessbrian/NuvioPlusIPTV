@@ -59,7 +59,7 @@
     <string name="vpn_scope_title">Автоматическая защита</string>
     <string name="vpn_scope_off">Выкл.</string>
     <string name="vpn_scope_http">Только HTTP-потоки</string>
-    <string name="vpn_scope_app">Полная для приложения</string>
+    <string name="vpn_scope_app">Всё приложение</string>
     <string name="vpn_scope_saved">Область VPN сохранена.</string>
     <string name="vpn_scope_failed">Не удалось сохранить область VPN.</string>
     <string name="vpn_scope_needs_profile">Сначала выберите профиль VPN. VPN останется выключенным, пока профиль не выбран.</string>

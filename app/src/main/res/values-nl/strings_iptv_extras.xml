@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Niets gevonden. Probeer een kortere naam, wijzig Alles / Series / Films, wis het jaar of plak de IMDb-ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Terug naar Automatisch</string>
     <string name="iptv_fix_match_current">Actueel</string>
-    <string name="iptv_fix_match_show">Tonen</string>
+    <string name="iptv_fix_match_show">Serie</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Paneel toevoegen</string>
     <string name="iptv_sports_remove_pane">Paneel verwijderen</string>
@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Niet geverifieerd</string>
     <string name="iptv_sports_probe_protected">Beveiligd</string>
     <string name="iptv_sports_probe_on_hold">In de wacht</string>
-    <string name="iptv_sports_probe_not_checked">Niet aangevinkt</string>
+    <string name="iptv_sports_probe_not_checked">Niet gecontroleerd</string>
     <string name="iptv_sports_probe_size_unknown">Grootte onbekend</string>
     <string name="iptv_sports_probe_age_minutes">%1$d min geleden</string>
     <string name="iptv_sports_probe_age_hours">%1$d u geleden</string>

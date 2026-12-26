@@ -362,7 +362,7 @@
     <string name="iptv_sports_score_alerts">📣  Resultatvarsler</string>
     <string name="iptv_sports_score_alerts_off">Resultatvarsler av for denne kampen</string>
     <string name="iptv_sports_score_alerts_notice">Du ser denne kampens resultater og sluttresultatet uansett hvor du er</string>
-    <string name="iptv_sports_recording_set">Opptak satt</string>
+    <string name="iptv_sports_recording_set">Opptak planlagt</string>
     <string name="iptv_sports_recording_cancelled">Opptak avbrutt</string>
     <string name="iptv_sports_pinned">📌  Festet</string>
     <string name="iptv_sports_pin_score">📌  Fest resultatet</string>
@@ -669,7 +669,7 @@
     <string name="iptv_sports_close_still_switches">Lukk (den bytter likevel)</string>
     <string name="iptv_sports_switching_in">BYTTER OM %1$d</string>
     <string name="iptv_sports_switch_now">Bytt nå</string>
-    <string name="iptv_sports_full_time">FULL TID</string>
+    <string name="iptv_sports_full_time">KAMPSLUTT</string>
     <string name="iptv_sports_picker_subtitle">Lag: kampene, påminnelsene og resultatvarslene deres. Ligaer: programmet deres på Min sports.</string>
     <string name="iptv_sports_search_teams_leagues">Søk etter lag og ligaer</string>
     <string name="iptv_sports_arrange">↕  Ordne</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Ingenting funnet. Prøv et kortere navn, bytt Alle / Serier / Filmer, fjern året, eller lim inn IMDb-ID-en.</string>
     <string name="iptv_fix_match_back_to_automatic">Tilbake til automatisk</string>
     <string name="iptv_fix_match_current">Gjeldende</string>
-    <string name="iptv_fix_match_show">Vis</string>
+    <string name="iptv_fix_match_show">Serie</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Legg til rute</string>
     <string name="iptv_sports_remove_pane">Fjern rute</string>
@@ -1490,7 +1490,7 @@
     <string name="iptv_sports_break_second_half">Andre omgang</string>
     <string name="iptv_sports_break_extra_time">Ekstraomganger</string>
     <string name="iptv_sports_break_penalties">Straffer</string>
-    <string name="iptv_sports_break_full_time">Full tid</string>
+    <string name="iptv_sports_break_full_time">Kampslutt</string>
     <string name="iptv_sports_moment_goal">Mål</string>
     <string name="iptv_sports_moment_substitution">Bytte</string>
     <string name="iptv_sports_moment_own_goal">Selvmål</string>

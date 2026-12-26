@@ -362,7 +362,7 @@
     <string name="iptv_sports_score_alerts">📣  Оповещения о счёте</string>
     <string name="iptv_sports_score_alerts_off">Оповещения о счёте выключены для этой игры</string>
     <string name="iptv_sports_score_alerts_notice">Вы увидите счёт и итоговый результат этой игры, где бы вы ни были</string>
-    <string name="iptv_sports_recording_set">Запись задана</string>
+    <string name="iptv_sports_recording_set">Запись запланирована</string>
     <string name="iptv_sports_recording_cancelled">Запись отменена</string>
     <string name="iptv_sports_pinned">📌  Закреплено</string>
     <string name="iptv_sports_pin_score">📌  Закрепить счёт</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Ничего не найдено. Попробуйте более короткое название, измените Все / Шоу / Фильмы, очистите год или вставьте ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Назад к «Авто»</string>
     <string name="iptv_fix_match_current">Текущий</string>
-    <string name="iptv_fix_match_show">Показывать</string>
+    <string name="iptv_fix_match_show">Сериал</string>
     <string name="iptv_fix_match_movie">Фильм</string>
     <string name="iptv_sports_add_pane">Добавить панель</string>
     <string name="iptv_sports_remove_pane">Убрать панель</string>

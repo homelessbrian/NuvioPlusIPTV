@@ -367,7 +367,7 @@
     <string name="music_home_quick_picks">"Scelte rapide"</string>
     <string name="music_home_quick_picks_sub">"Nuove scoperte mescolate con le canzoni che ami, fresche ogni giorno"</string>
     <string name="music_home_jump_back">"Torna indietro"</string>
-    <string name="music_home_on_repeat">"In ripetizione"</string>
+    <string name="music_home_on_repeat">"In loop"</string>
     <string name="music_home_on_repeat_sub">"Canzoni che hai ascoltato di più questo mese"</string>
     <string name="music_home_forgotten">"Preferiti dimenticati"</string>
     <string name="music_home_forgotten_sub">"Canzoni che ti sono piaciute ma che non ascolti da un po'"</string>
