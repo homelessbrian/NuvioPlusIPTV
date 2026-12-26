@@ -1,6 +1,9 @@
 package com.nuvio.tv.core.vpn
 
+import android.content.pm.ProviderInfo
 import com.nuvio.tv.livetv.data.OutsideVpn
+import com.nuvio.vpn.android.VpnInitializationProvider
+import com.nuvio.vpn.android.VpnStartupGate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -19,12 +22,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.net.ProxySelector
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class TrailerVpnRouteTest {
 
     private val base = OkHttpClient()
+    private val outsideSockets = OutsideVpn.skipVpn(OkHttpClient.Builder()).build().socketFactory
     private var profile = 1
     private val realProfile = TrailerVpnRoute.activeProfile
 
@@ -63,10 +68,29 @@ class TrailerVpnRouteTest {
         assertSame(base, TrailerVpnRoute.client(base))
         withContext(TrailerVpnRoute.lookupContext()) {
             val outside = TrailerVpnRoute.client(base)
-            assertSame(OutsideVpn.socketFactory, outside.socketFactory)
+            assertSame(outsideSockets, outside.socketFactory)
             assertNotSame(base.connectionPool, outside.connectionPool)
         }
         assertSame(base, TrailerVpnRoute.client(base))
+    }
+
+    @Test
+    fun `a trailer lookup outside the VPN does not wait for the Full app tunnel`() = runBlocking {
+        val device = ProxySelector.getDefault()
+        try {
+            val context = RuntimeEnvironment.getApplication()
+            VpnInitializationProvider().attachInfo(context, ProviderInfo().apply {
+                authority = "${context.packageName}.nuvio.vpn.init"
+            })
+            val gated = OkHttpClient()
+            assertTrue(gated.proxySelector is VpnStartupGate)
+            TrailerVpnRoute.setOutsideVpn(true)
+            withContext(TrailerVpnRoute.lookupContext()) {
+                assertFalse(TrailerVpnRoute.client(gated).proxySelector is VpnStartupGate)
+            }
+        } finally {
+            ProxySelector.setDefault(device)
+        }
     }
 
     @Test
@@ -75,7 +99,7 @@ class TrailerVpnRouteTest {
         withContext(TrailerVpnRoute.lookupContext()) {
             val carried = CoroutineScope(Dispatchers.IO + TrailerVpnRoute.carry())
                 .async { TrailerVpnRoute.client(base).socketFactory }
-            assertEquals(OutsideVpn.socketFactory, carried.await())
+            assertEquals(outsideSockets, carried.await())
         }
         val notCarried = CoroutineScope(Dispatchers.IO + TrailerVpnRoute.carry())
             .async { TrailerVpnRoute.client(base) }

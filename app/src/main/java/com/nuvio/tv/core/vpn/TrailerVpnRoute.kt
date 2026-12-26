@@ -58,8 +58,7 @@ object TrailerVpnRoute {
     private val outsideClients = ConcurrentHashMap<OkHttpClient, OkHttpClient>()
 
     private fun outside(base: OkHttpClient): OkHttpClient = outsideClients.getOrPut(base) {
-        base.newBuilder()
-            .socketFactory(OutsideVpn.socketFactory)
+        OutsideVpn.skipVpn(base.newBuilder())
             .connectionPool(ConnectionPool())
             .build()
     }

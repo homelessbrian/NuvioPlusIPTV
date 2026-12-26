@@ -2,6 +2,8 @@ package com.nuvio.tv.livetv.data
 
 import android.net.VpnService
 import com.nuvio.tv.core.network.NoDelaySocketFactory
+import com.nuvio.vpn.android.VpnStartupGate
+import okhttp3.OkHttpClient
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -22,7 +24,12 @@ internal object OutsideVpn {
     /** Only its protect() is used, which needs nothing from a running service. */
     private val marker: VpnService? by lazy { runCatching { VpnService() }.getOrNull() }
 
-    val socketFactory: SocketFactory = object : SocketFactory() {
+    /** Sends [builder]'s client around the app's VPN: its sockets, and past the Full app startup gate. */
+    fun skipVpn(builder: OkHttpClient.Builder): OkHttpClient.Builder = builder
+        .socketFactory(socketFactory)
+        .proxySelector(VpnStartupGate.deviceSelector())
+
+    private val socketFactory: SocketFactory = object : SocketFactory() {
         override fun createSocket(): Socket = outside(NoDelaySocketFactory.createSocket())
 
         override fun createSocket(host: String?, port: Int): Socket =
