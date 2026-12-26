@@ -2397,15 +2397,16 @@ private fun BackupChannelsDialog(
 private fun BackupsHeading(text: String, addon: Boolean, count: Int) {
     val dim = NuvioTheme.colors.TextSecondary
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        LiveText(text.uppercase(), size = 10.sp, weight = FontWeight.SemiBold, color = dim, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-        if (addon) {
-            Spacer(Modifier.width(5.dp))
-            LiveText(
-                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), size = 8.sp, weight = FontWeight.Bold, color = dim,
-                modifier = Modifier.border(1.dp, dim.copy(alpha = 0.4f), androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
-            )
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            LiveText(text.uppercase(), size = 10.sp, weight = FontWeight.SemiBold, color = dim, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+            if (addon) {
+                Spacer(Modifier.width(5.dp))
+                LiveText(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), size = 8.sp, weight = FontWeight.Bold, color = dim,
+                    modifier = Modifier.border(1.dp, dim.copy(alpha = 0.4f), androidx.compose.foundation.shape.RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
         LiveText("$count", size = 10.sp, color = dim)
     }
 }

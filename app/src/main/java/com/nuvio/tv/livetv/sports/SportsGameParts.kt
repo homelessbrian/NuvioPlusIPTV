@@ -319,15 +319,16 @@ internal fun GameChannelsDialog(
                 androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
                 if (headed) headingAt[i]?.let { sec ->
                     Row(Modifier.fillMaxWidth().padding(start = 2.dp, top = if (i == 0) 0.dp else 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LiveText(sec.title.uppercase(), color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                        if (sec.addon) {
-                            Spacer(Modifier.width(6.dp))
-                            LiveText(
-                                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), color = SportsLook.Dim, size = 8.sp, weight = FontWeight.Bold,
-                                modifier = Modifier.border(1.dp, SportsLook.Border, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
-                            )
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            LiveText(sec.title.uppercase(), color = SportsLook.Dim, size = 10.sp, weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                            if (sec.addon) {
+                                Spacer(Modifier.width(6.dp))
+                                LiveText(
+                                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag), color = SportsLook.Dim, size = 8.sp, weight = FontWeight.Bold,
+                                    modifier = Modifier.border(1.dp, SportsLook.Border, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp)
+                                )
+                            }
                         }
-                        Spacer(Modifier.weight(1f))
                         LiveText("${sec.channels.size}", color = SportsLook.Dim, size = 10.sp)
                     }
                 }
