@@ -832,6 +832,9 @@ internal fun MuiGuide(
         label = "guideGroupsW",
     )
     val rulerH = if (settings.smallHeader) 42.dp else 46.dp
+    // Read here: the list and timeline below are laid out left to right in every language.
+    val previewOverSearch = settings.showPreview &&
+        androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
         header()
@@ -842,7 +845,7 @@ internal fun MuiGuide(
         ) {
         Row(Modifier.weight(1f).fillMaxWidth()) {
         if (groupsW > 1.dp) GuideGroupColumn(
-            width = groupsW, rulerHeight = rulerH, rows = groupRows, groups = groups, selectedId = groupId,
+            width = groupsW, rulerHeight = rulerH, searchHeight = guideSearchHeight(rulerH, previewOverSearch), rows = groupRows, groups = groups, selectedId = groupId,
             collapsed = collapsed, settings = settings, listState = groupListState,
             selectedReq = groupReq, searchReq = groupSearchReq,
             onPreviewGroup = {
@@ -1994,6 +1997,19 @@ internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgPr
     }
 
 /**
+ * The Search box above the group list. In Arabic and Hebrew the preview picture is above it and reaches down past
+ * the gap under the info panel, so there the box is shorter and starts below the picture.
+ */
+internal fun guideSearchHeight(rulerHeight: Dp, underPreview: Boolean): Dp {
+    if (!underPreview) return 40.dp
+    val covered = guidePreviewDrop(androidx.compose.ui.unit.LayoutDirection.Rtl) - GUIDE_PANEL_GAP
+    return minOf(40.dp, rulerHeight - SEARCH_BOTTOM_GAP - covered - 1.dp)
+}
+
+private val GUIDE_PANEL_GAP = 6.dp
+private val SEARCH_BOTTOM_GAP = 6.dp
+
+/**
  * How far the preview picture reaches down into the row of times. In Arabic and Hebrew the picture is on the left, over
  * the current time's red marker, so there it ends higher up (and is that much smaller) to keep clear of it.
  */
@@ -2198,6 +2214,7 @@ private fun GuideGroupColumn(
     onSearch: () -> Unit,
     onRight: () -> Unit,
     onFocusChange: (Boolean) -> Unit = {},
+    searchHeight: Dp = 40.dp,
 ) {
     val scope = rememberCoroutineScope()
     var searchFocused by remember { mutableStateOf(false) }
@@ -2230,7 +2247,7 @@ private fun GuideGroupColumn(
         // Search, level with the times (as in the classic guide).
         Box(Modifier.fillMaxWidth().height(rulerHeight), contentAlignment = Alignment.BottomStart) {
             MuiFocusBox(
-                Modifier.fillMaxWidth().padding(bottom = 6.dp).height(40.dp),
+                Modifier.fillMaxWidth().padding(bottom = 6.dp).height(searchHeight),
                 shape = RoundedCornerShape(14.dp), scale = 1f, requester = searchReq,
                 onFocusChange = { searchFocused = it }, onClick = onSearch,
             ) { focused ->
