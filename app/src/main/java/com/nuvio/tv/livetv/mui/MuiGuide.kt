@@ -114,6 +114,8 @@ import com.nuvio.tv.livetv.ui.ReadableDescription
 import com.nuvio.tv.livetv.ui.dpadScrollsText
 import com.nuvio.tv.livetv.model.descriptionText
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
@@ -571,7 +573,10 @@ internal fun MuiGuide(
                     vm.fillGuideHistory(ch, rowStart(ch), minOf(at, now))
                 }
                 // Wait for shows to be read before settling for a stretch with nothing listed.
-                kotlinx.coroutines.withTimeoutOrNull(2_000) { vm.programs.first { showNeighbor(ch, at, forward, pending.jump) != null } }
+                val requested = timeline
+                awaitGuideStep(vm.programs, snapshotFlow { loadedPage == requested }) {
+                    showNeighbor(ch, at, forward, pending.jump) != null
+                }
                 val target = neighbor(ch, at, forward, pending.jump)
                 if (target != null) {
                     for (attempt in 1..3) {
@@ -1651,6 +1656,18 @@ internal fun guideGapCells(listings: List<EpgProgram>, start: Long, windowStart:
     }
     gap(end)
     return gaps
+}
+
+/**
+ * Waits, at most 2 s, for the show a step is heading to while its page is read. Once the page has been read there is
+ * nothing more to wait for, so a channel with nothing listed further on does not hold the remote up on every page.
+ */
+internal suspend fun awaitGuideStep(programs: Flow<*>, pageRead: Flow<Boolean>, hasShow: () -> Boolean) {
+    kotlinx.coroutines.withTimeoutOrNull(2_000) {
+        combine(programs, pageRead) { _, read -> read }.first { hasShow() || it }
+        // The listings reach [programs] a moment after the read ends.
+        if (!hasShow()) kotlinx.coroutines.withTimeoutOrNull(250) { programs.first { hasShow() } }
+    }
 }
 
 private data class GuidePageStep(val channel: String, val start: Long, val forward: Boolean, val jump: Boolean) {
