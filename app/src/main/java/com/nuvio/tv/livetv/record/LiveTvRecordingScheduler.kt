@@ -1168,8 +1168,8 @@ class LiveTvRecordingScheduler @Inject constructor(
                         _schedules.value = _schedules.value.map { if (it == pending) retry else it }
                         save()
                         arm(retry)
-                        // Told to stop early for this one: don't wait for the retry, start as it ends.
-                        if (shortened != null && recorder.recordings.value.any { it.id == recording.id && it.isRecording }) {
+                        // Don't sit out the retry's margin: start this one as the earlier one ends.
+                        if (recorder.recordings.value.any { it.id == recording.id && it.isRecording }) {
                             startWhenEnded(recording.id, retry)
                         }
                     }
