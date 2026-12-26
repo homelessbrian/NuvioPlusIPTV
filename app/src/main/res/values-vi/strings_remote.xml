@@ -211,7 +211,7 @@
     <string name="remote_buttons_subtitle">Mỗi nút làm gì trên TV này. Chọn vị trí, rồi nhấn OK trên một nút để thay đổi.</string>
     <string name="remote_buttons_column_button">Nút</string>
     <string name="remote_buttons_changed">Đã thay đổi</string>
-    <string name="remote_buttons_fixed">Đã sửa</string>
+    <string name="remote_buttons_fixed">Cố định</string>
     <string name="remote_buttons_normal">Mặc định</string>
     <string name="remote_buttons_add_title">Thêm nút khác</string>
     <string name="remote_buttons_add_detail">Nút màu, nút số và nút ứng dụng (Netflix, YouTube, nhạc…)</string>

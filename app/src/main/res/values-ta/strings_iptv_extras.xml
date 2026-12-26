@@ -669,7 +669,7 @@
     <string name="iptv_sports_close_still_switches">மூடவும் (அது இன்னும் மாறும்)</string>
     <string name="iptv_sports_switching_in">%1$d-இல் மாறுகிறது</string>
     <string name="iptv_sports_switch_now">இப்போது மாறவும்</string>
-    <string name="iptv_sports_full_time">முழு நேரம்</string>
+    <string name="iptv_sports_full_time">ஆட்டம் முடிந்தது</string>
     <string name="iptv_sports_picker_subtitle">அணிகள்: அவற்றின் விளையாட்டுகள், நினைவூட்டல்கள் மற்றும் மதிப்பெண் எச்சரிக்கைகள். லீக்குகள்: என் விளையாட்டு பக்கத்தில் அவற்றின் அட்டவணை.</string>
     <string name="iptv_sports_search_teams_leagues">அணிகள் மற்றும் லீக்குகளைத் தேடவும்</string>
     <string name="iptv_sports_arrange">↕  ஒழுங்கமைக்கவும்</string>
@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">சாதனை</string>
     <string name="iptv_sports_stat_streak">தொடர்</string>
     <string name="iptv_sports_stat_home">முகப்பு</string>
-    <string name="iptv_sports_stat_away">வெளியே</string>
+    <string name="iptv_sports_stat_away">வெளி மண்</string>
     <string name="iptv_sports_player_age">வயது %1$s</string>
     <string name="iptv_sports_player_height">உயரம் %1$s</string>
     <string name="iptv_sports_player_weight">எடை %1$s</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">எதுவும் காணப்படவில்லை. குறுகிய பெயரை முயற்சிக்கவும், அனைத்து / நிகழ்ச்சிகள் / திரைப்படங்கள் என்பதை மாற்றவும், ஆண்டை அழிக்கவும், அல்லது IMDb ID-ஐ ஒட்டவும்.</string>
     <string name="iptv_fix_match_back_to_automatic">தானியங்கிக்குத் திரும்பவும்</string>
     <string name="iptv_fix_match_current">நடப்பில்</string>
-    <string name="iptv_fix_match_show">காட்டு</string>
+    <string name="iptv_fix_match_show">தொடர்</string>
     <string name="iptv_fix_match_movie">திரைப்படம்</string>
     <string name="iptv_sports_add_pane">பலகையைச் சேர்க்கவும்</string>
     <string name="iptv_sports_remove_pane">பலகையை அகற்றவும்</string>
@@ -1490,7 +1490,7 @@
     <string name="iptv_sports_break_second_half">இரண்டாம் பாதி</string>
     <string name="iptv_sports_break_extra_time">கூடுதல் நேரம்</string>
     <string name="iptv_sports_break_penalties">பெனால்டிகள்</string>
-    <string name="iptv_sports_break_full_time">முழு நேரம்</string>
+    <string name="iptv_sports_break_full_time">ஆட்டம் முடிந்தது</string>
     <string name="iptv_sports_moment_goal">கோல்</string>
     <string name="iptv_sports_moment_substitution">மாற்று வீரர்</string>
     <string name="iptv_sports_moment_own_goal">சொந்த கோல்</string>

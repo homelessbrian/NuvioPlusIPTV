@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">BILANCIA</string>
     <string name="iptv_sports_stat_streak">SÉRIA</string>
     <string name="iptv_sports_stat_home">DOMOV</string>
-    <string name="iptv_sports_stat_away">VONKU</string>
+    <string name="iptv_sports_stat_away">HOSTIA</string>
     <string name="iptv_sports_player_age">Vek %1$s</string>
     <string name="iptv_sports_player_height">Výška %1$s</string>
     <string name="iptv_sports_player_weight">Hmotnosť %1$s</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Nič sa nenašlo. Skúste kratší názov, zmeňte Všetko / Relácie / Filmy, vymažte rok alebo vložte IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Späť na Automaticky</string>
     <string name="iptv_fix_match_current">Aktuálne</string>
-    <string name="iptv_fix_match_show">Zobraziť</string>
+    <string name="iptv_fix_match_show">Seriál</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Pridať okno</string>
     <string name="iptv_sports_remove_pane">Odstrániť okno</string>
@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Neoverené</string>
     <string name="iptv_sports_probe_protected">Chránený</string>
     <string name="iptv_sports_probe_on_hold">Pozastavené</string>
-    <string name="iptv_sports_probe_not_checked">Nezačiarknuté</string>
+    <string name="iptv_sports_probe_not_checked">Neskontrolované</string>
     <string name="iptv_sports_probe_size_unknown">Veľkosť neznáma</string>
     <string name="iptv_sports_probe_age_minutes">pred %1$d min</string>
     <string name="iptv_sports_probe_age_hours">pred %1$d h</string>

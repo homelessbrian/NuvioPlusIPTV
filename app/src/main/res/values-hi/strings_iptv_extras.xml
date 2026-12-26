@@ -669,7 +669,7 @@
     <string name="iptv_sports_close_still_switches">बंद करें (यह अब भी बदलेगा)</string>
     <string name="iptv_sports_switching_in">%1$d में बदल रहा है</string>
     <string name="iptv_sports_switch_now">अभी बदलें</string>
-    <string name="iptv_sports_full_time">पूरा समय</string>
+    <string name="iptv_sports_full_time">मैच समाप्त</string>
     <string name="iptv_sports_picker_subtitle">टीमें: उनके गेम, रिमाइंडर और स्कोरिंग अलर्ट। लीग: My Sports पर उनका शेड्यूल।</string>
     <string name="iptv_sports_search_teams_leagues">टीमें और लीग खोजें</string>
     <string name="iptv_sports_arrange">↕  व्यवस्थित करें</string>
@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">रिकॉर्ड</string>
     <string name="iptv_sports_stat_streak">सिलसिला</string>
     <string name="iptv_sports_stat_home">घर पर</string>
-    <string name="iptv_sports_stat_away">बाहर</string>
+    <string name="iptv_sports_stat_away">अवे</string>
     <string name="iptv_sports_player_age">उम्र %1$s</string>
     <string name="iptv_sports_player_height">ऊँचाई %1$s</string>
     <string name="iptv_sports_player_weight">वज़न %1$s</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">कुछ नहीं मिला। छोटा नाम आज़माएँ, सभी / शो / फ़िल्में बदलें, साल हटाएँ, या IMDb ID पेस्ट करें।</string>
     <string name="iptv_fix_match_back_to_automatic">ऑटोमैटिक पर वापस जाएँ</string>
     <string name="iptv_fix_match_current">वर्तमान</string>
-    <string name="iptv_fix_match_show">दिखाएँ</string>
+    <string name="iptv_fix_match_show">सीरीज़</string>
     <string name="iptv_fix_match_movie">फ़िल्म</string>
     <string name="iptv_sports_add_pane">पैन जोड़ें</string>
     <string name="iptv_sports_remove_pane">पैन हटाएँ</string>
@@ -1490,7 +1490,7 @@
     <string name="iptv_sports_break_second_half">दूसरा हाफ़</string>
     <string name="iptv_sports_break_extra_time">अतिरिक्त समय</string>
     <string name="iptv_sports_break_penalties">पेनल्टी</string>
-    <string name="iptv_sports_break_full_time">पूरा समय</string>
+    <string name="iptv_sports_break_full_time">मैच समाप्त</string>
     <string name="iptv_sports_moment_goal">गोल</string>
     <string name="iptv_sports_moment_substitution">बदलाव</string>
     <string name="iptv_sports_moment_own_goal">अपना गोल</string>

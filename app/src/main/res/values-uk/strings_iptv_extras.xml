@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">РЕКОРД</string>
     <string name="iptv_sports_stat_streak">СЕРІЯ</string>
     <string name="iptv_sports_stat_home">ГОЛОВНА</string>
-    <string name="iptv_sports_stat_away">ВИЇЗД</string>
+    <string name="iptv_sports_stat_away">ГОСТІ</string>
     <string name="iptv_sports_player_age">Вік %1$s</string>
     <string name="iptv_sports_player_height">Зріст %1$s</string>
     <string name="iptv_sports_player_weight">Вага %1$s</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Нічого не знайдено. Спробуйте коротшу назву, змініть Усі / Передачі / Фільми, очистіть рік або вставте ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Повернутися до автоматичного</string>
     <string name="iptv_fix_match_current">Поточний</string>
-    <string name="iptv_fix_match_show">Показати</string>
+    <string name="iptv_fix_match_show">Серіал</string>
     <string name="iptv_fix_match_movie">Фільм</string>
     <string name="iptv_sports_add_pane">Додати панель</string>
     <string name="iptv_sports_remove_pane">Прибрати панель</string>

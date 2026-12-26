@@ -669,7 +669,7 @@
     <string name="iptv_sports_close_still_switches">Tutup (tetap beralih)</string>
     <string name="iptv_sports_switching_in">BERALIH DALAM %1$d</string>
     <string name="iptv_sports_switch_now">Beralih sekarang</string>
-    <string name="iptv_sports_full_time">WAKTU PENUH</string>
+    <string name="iptv_sports_full_time">SELESAI</string>
     <string name="iptv_sports_picker_subtitle">Tim: pertandingan, pengingat, dan peringatan skor mereka. Liga: jadwal mereka di Olahragaku.</string>
     <string name="iptv_sports_search_teams_leagues">Cari tim dan liga</string>
     <string name="iptv_sports_arrange">↕  Atur</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Tidak ditemukan. Coba nama yang lebih pendek, ubah Semua / Acara / Film, kosongkan tahun, atau tempel ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Kembali ke Otomatis</string>
     <string name="iptv_fix_match_current">Saat Ini</string>
-    <string name="iptv_fix_match_show">Tampilkan</string>
+    <string name="iptv_fix_match_show">Serial</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Tambah panel</string>
     <string name="iptv_sports_remove_pane">Hapus panel</string>
@@ -1489,7 +1489,7 @@
     <string name="iptv_sports_break_second_half">Babak kedua</string>
     <string name="iptv_sports_break_extra_time">Perpanjangan waktu</string>
     <string name="iptv_sports_break_penalties">Adu penalti</string>
-    <string name="iptv_sports_break_full_time">Waktu penuh</string>
+    <string name="iptv_sports_break_full_time">Selesai</string>
     <string name="iptv_sports_moment_goal">Gol</string>
     <string name="iptv_sports_moment_substitution">Pergantian</string>
     <string name="iptv_sports_moment_own_goal">Gol bunuh diri</string>

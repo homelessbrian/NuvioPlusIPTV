@@ -30,7 +30,7 @@
     <string name="watch_stats_no_genres">Nincs rögzített műfajtevékenység.</string>
     <string name="watch_stats_today">Ma</string>
     <string name="watch_stats_this_week">Ez a hét</string>
-    <string name="watch_stats_all_time">Összes idő</string>
+    <string name="watch_stats_all_time">Kezdetek óta</string>
     <string name="watch_stats_minutes">%1$d p</string>
     <string name="watch_stats_under_minute">&lt;1 perc</string>
     <string name="watch_stats_hours_minutes">%1$d ó %2$d p</string>

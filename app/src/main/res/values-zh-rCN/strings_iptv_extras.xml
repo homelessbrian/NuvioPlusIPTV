@@ -895,8 +895,8 @@
     <string name="iptv_fix_match_filter_movies">电影</string>
     <string name="iptv_fix_match_no_results">未找到结果。请尝试更短的名称、切换“全部 / 节目 / 电影”、清除年份，或粘贴 IMDb ID。</string>
     <string name="iptv_fix_match_back_to_automatic">回到自动</string>
-    <string name="iptv_fix_match_current">播出中</string>
-    <string name="iptv_fix_match_show">显示</string>
+    <string name="iptv_fix_match_current">当前</string>
+    <string name="iptv_fix_match_show">剧集</string>
     <string name="iptv_fix_match_movie">电影</string>
     <string name="iptv_sports_add_pane">添加窗口</string>
     <string name="iptv_sports_remove_pane">移除窗口</string>

@@ -895,8 +895,8 @@
     <string name="iptv_fix_match_filter_movies">Filme</string>
     <string name="iptv_fix_match_no_results">Nimic găsit. Încearcă un nume mai scurt, schimbă Toate / Emisiuni / Filme, șterge anul sau lipește ID-ul IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Înapoi la Automat</string>
-    <string name="iptv_fix_match_current">Activ</string>
-    <string name="iptv_fix_match_show">Afișează</string>
+    <string name="iptv_fix_match_current">Actual</string>
+    <string name="iptv_fix_match_show">Serial</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Adaugă panou</string>
     <string name="iptv_sports_remove_pane">Elimină panoul</string>
@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Neverificat</string>
     <string name="iptv_sports_probe_protected">Protejat</string>
     <string name="iptv_sports_probe_on_hold">În așteptare</string>
-    <string name="iptv_sports_probe_not_checked">Nebifat</string>
+    <string name="iptv_sports_probe_not_checked">Neverificat</string>
     <string name="iptv_sports_probe_size_unknown">Dimensiune necunoscută</string>
     <string name="iptv_sports_probe_age_minutes">acum %1$d min</string>
     <string name="iptv_sports_probe_age_hours">acum %1$d ore</string>

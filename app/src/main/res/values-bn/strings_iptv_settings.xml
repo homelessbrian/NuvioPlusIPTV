@@ -455,7 +455,7 @@
     <string name="iptv_settings_1_s_upcoming">"%1$s আসন্ন"</string>
     <string name="iptv_settings_upcoming_reminders">"আসন্ন রিমাইন্ডার"</string>
     <string name="iptv_settings_set_from_a_show_s_info_in_the">"গাইডে শো-এর তথ্য থেকে সেট করুন। শুরু হওয়ার এক মিনিট আগে আপনি একটি মেসেজ পাবেন।"</string>
-    <string name="iptv_settings_free">" ফ্রি"</string>
+    <string name="iptv_settings_free">" খালি"</string>
     <string name="iptv_settings_recordings">"রেকর্ডিং"</string>
     <string name="iptv_settings_saved_to">"সেভ করা হয়েছে "</string>
     <string name="iptv_settings_this_device">"এই ডিভাইস"</string>
