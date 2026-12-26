@@ -178,6 +178,30 @@ data class HomeLiveRow(
     }
 }
 
+/**
+ * The line under a Live TV, Sports or On Demand row in Reorder Home Catalogs: what it holds and how many cards it can
+ * have. A row without a limit says "All". [text] looks a string up.
+ */
+internal inline fun homeRowSummary(row: HomeLiveRow, text: (id: Int, args: Array<out Any>) -> String): String {
+    val what = text(
+        when (row.kind) {
+            HomeLiveRow.KIND_SPORTS -> if (row.startingSoon) R.string.home_rows_pick_sports_all_hint else R.string.home_rows_type_sports
+            HomeLiveRow.KIND_VOD -> R.string.home_rows_type_vod
+            else -> R.string.home_rows_type_live
+        },
+        emptyArray()
+    )
+    if (row.limit == HomeLiveRow.ALL) return what + " · " + text(R.string.home_rows_limit_all, emptyArray())
+    return text(
+        when (row.kind) {
+            HomeLiveRow.KIND_SPORTS -> R.string.home_rows_desc_sports
+            HomeLiveRow.KIND_VOD -> R.string.home_rows_desc_vod
+            else -> R.string.home_rows_desc_channels
+        },
+        arrayOf<Any>(what, row.limit)
+    )
+}
+
 /** True for a home row key that belongs to a Live TV, Sports or On Demand row. */
 fun isLiveHomeRowKey(key: String): Boolean = HomeLiveRow.isKey(key)
 
