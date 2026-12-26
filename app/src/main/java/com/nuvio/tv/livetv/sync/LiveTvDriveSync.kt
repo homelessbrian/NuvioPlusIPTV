@@ -438,9 +438,12 @@ class LiveTvDriveSync @Inject constructor(
             else merge(base, local = projectXtreamBackupHosts(prefs.exportForSync()), remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
             if (current !== connection) return@runCatching false
             // The first restore after signing in replaces this TV's setup: keep a copy of it first.
-            if (onlyIfExists) {
-                val own = prefs.exportForBackup()
-                val saved = withContext(Dispatchers.IO) { LiveTvBackupFile.saveAuto(context, own) }
+            // "First" also covers a sign-in whose restore failed and is tried again on a later start.
+            if (onlyIfExists || store.getLong(KEY_LAST_SYNC, 0L) == 0L) {
+                val saved = runCatching {
+                    val own = prefs.exportForBackup()
+                    withContext(Dispatchers.IO) { LiveTvBackupFile.saveAuto(context, own) }
+                }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it else null }
                 if (current !== connection) return@runCatching false
                 if (saved == null) {
                     // Stay signed out, so that no later sync changes the setup without that copy.
