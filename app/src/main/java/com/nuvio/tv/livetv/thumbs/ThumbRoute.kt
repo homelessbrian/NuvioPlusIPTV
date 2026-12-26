@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
  * How seek thumbnails may read a link: the way the video player reads it. Neither thumbnail reader
  * goes through the app's VPN routing by itself, so in the VPN's HTTP modes the fast reader is given
  * the same local proxy the native player uses, and Android's reader, which can't be given one, is
- * not used. In Full app mode the tunnel carries both, once it is up.
+ * handed the data through [RoutedMediaData]. In Full app mode the tunnel carries both, once it is up.
  */
 internal class ThumbRoute private constructor(
     private val lease: VpnPlaybackProtection.NativeProxy?,

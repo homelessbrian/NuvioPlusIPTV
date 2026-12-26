@@ -410,6 +410,8 @@ object SeekThumbs {
         @Volatile private var target = -1
         @Volatile private var lastSeekAt = 0L
         private var retriever: MediaMetadataRetriever? = null
+        /** What [retriever] reads from in the VPN's HTTP modes. */
+        private var routed: RoutedMediaData? = null
         /** The fast reader (NativeThumbs); dropped for Android's reader if it can't read this video. */
         @Volatile private var native: NativeThumbs.Reader? = null
         /** How a link is read under the VPN, for as long as the VPN settings stay the same. */
@@ -565,6 +567,8 @@ object SeekThumbs {
                 diagnostics.totals()
                 val r = retriever
                 retriever = null
+                runCatching { routed?.close() }
+                routed = null
                 runCatching { r?.release() }
                 val n = native
                 native = null
@@ -803,6 +807,8 @@ object SeekThumbs {
             runCatching { oldNative?.close() }
             val oldRetriever = retriever
             retriever = null
+            runCatching { routed?.close() }
+            routed = null
             runCatching { oldRetriever?.release() }
             route?.close()
             nativeOff = !NativeThumbs.available
@@ -857,7 +863,7 @@ object SeekThumbs {
                     if (bmp != null) { nativeMade++; return bmp }
                     if (!alive) return null
                     nativeMisses++
-                    if (nativeMade == 0 && nativeMisses >= 3 && proxy == null) {
+                    if (nativeMade == 0 && nativeMisses >= 3) {
                         nativeOff = true
                         native = null
                         runCatching { reader.close() }
@@ -867,11 +873,6 @@ object SeekThumbs {
                     }
                 }
             }
-            // Android's reader can't be sent through the VPN's proxy: skipped, not let around it.
-            if (proxy != null) {
-                stopSayingMaking()
-                return null
-            }
             // Android's reader may need the TV's video decoder: not when the playing video needs the only one.
             playingFormats[owner]?.let { (mime, w, h, _) ->
                 if (!SeekThumbDecoders.safe(mime, w, h)) {
@@ -880,7 +881,11 @@ object SeekThumbs {
                 }
             }
             val r = retriever ?: try {
-                MediaMetadataRetriever().also(openAndroid).also { retriever = it }
+                MediaMetadataRetriever().also { made ->
+                    // It can't be given the VPN's proxy, so it is handed the data instead.
+                    if (proxy != null) made.setDataSource(RoutedMediaData(url, headers).also { routed = it })
+                    else openAndroid(made)
+                }.also { retriever = it }
             } catch (e: Exception) {
                 fail("This video couldn't be opened for thumbnails")
                 return null
