@@ -149,6 +149,20 @@ class GuideRefreshRepositoryTest {
         assertNotEquals(before["c0"], after["c0"])
     }
 
+    @Test fun aGuideOnlyAFewHoursLongerIsNotReadAgain() = runBlocking {
+        storeTwoGuides()
+        val before = guideRows("second")
+        // 30 hours against the second guide's 40: a half-day line lies between them, but the
+        // second guide is less than half a day longer, so the stored first guide stays in use.
+        bodies["/first.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") {
+            show(it, fixtureNow - 60_000, fixtureNow + (if (it == 0) 30 else 72) * 3_600_000L, "First guide")
+        } + "</tv>" }
+        update(GuideRefreshRequest(forceIds = setOf("first")))
+        assertEquals(0, LiveTvLoadReport.lines.value.count { "read again, " in it })
+        assertEquals(mapOf("First guide" to 40), titleCounts())
+        assertEquals(before, guideRows("second"))
+    }
+
     @Test fun aFileThatChangedIsReadInFull() = runBlocking {
         storeTwoGuides()
         val file = File(RuntimeEnvironment.getApplication().filesDir, "livetv/epg/second.xml")
