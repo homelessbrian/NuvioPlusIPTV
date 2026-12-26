@@ -29,7 +29,7 @@ import java.util.List;
  * nowhere if it cannot be. In every other mode it answers as the device's own selector would.
  * Native libraries and web views do not ask it.
  */
-final class VpnStartupGate extends ProxySelector {
+public final class VpnStartupGate extends ProxySelector {
     /** Nothing listens here, so a request sent this way fails without leaving the device. */
     private static final List<Proxy> BLOCKED = Collections.singletonList(
             new Proxy(Proxy.Type.HTTP, new InetSocketAddress("127.0.0.1", 1)));
@@ -49,6 +49,21 @@ final class VpnStartupGate extends ProxySelector {
         if (current instanceof VpnStartupGate) return;
         ProxySelector.setDefault(new VpnStartupGate(context.getApplicationContext(), current));
     }
+
+    /**
+     * The device's own selector, for the few clients that skip the VPN on purpose (they mark their
+     * sockets as outside it): the gate is not for them, as they are meant to work without the tunnel.
+     */
+    public static ProxySelector deviceSelector() {
+        ProxySelector current = ProxySelector.getDefault();
+        if (current instanceof VpnStartupGate) current = ((VpnStartupGate) current).device;
+        return current != null ? current : DIRECT;
+    }
+
+    private static final ProxySelector DIRECT = new ProxySelector() {
+        @Override public List<Proxy> select(URI uri) { return Collections.singletonList(Proxy.NO_PROXY); }
+        @Override public void connectFailed(URI uri, SocketAddress address, IOException failure) {}
+    };
 
     @Override public List<Proxy> select(URI uri) {
         if (needsTunnel(uri) && !waitForTunnel(uri)) return BLOCKED;

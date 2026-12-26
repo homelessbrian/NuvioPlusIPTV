@@ -2,6 +2,8 @@ package com.nuvio.vpn.android
 
 import android.content.pm.ProviderInfo
 import com.nuvio.vpn.core.ProtectionMode
+import com.nuvio.tv.livetv.data.OutsideVpn
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -44,8 +46,10 @@ class VpnFullAppStartupLeakTest {
         worker.shutdownNow()
     }
 
-    private fun routeFor(address: String): Proxy = worker.submit<Proxy> {
-        ProxySelector.getDefault().select(URI(address)).first()
+    private fun routeFor(address: String): Proxy = routeFor(ProxySelector.getDefault(), address)
+
+    private fun routeFor(selector: ProxySelector, address: String): Proxy = worker.submit<Proxy> {
+        selector.select(URI(address)).first()
     }.get(90, TimeUnit.SECONDS)
 
     @Test
@@ -54,6 +58,16 @@ class VpnFullAppStartupLeakTest {
 
         assertEquals(blocked, routeFor("https://addon.example/manifest.json"))
         assertEquals(blocked, routeFor("http://addon.example/manifest.json"))
+    }
+
+    @Test
+    fun aClientThatSkipsTheVpnOnPurposeIsNotHeld() {
+        useVpnModeForTest(ProtectionMode.APP_WIDE)
+        // Sports scores: they load with the VPN down, as they are meant to go around it.
+        val client = OutsideVpn.skipVpn(OkHttpClient.Builder()).build()
+
+        assertEquals(Proxy.NO_PROXY, routeFor(client.proxySelector, "https://scores.example/today"))
+        assertEquals(blocked, routeFor(OkHttpClient().proxySelector, "https://addon.example/x"))
     }
 
     @Test
