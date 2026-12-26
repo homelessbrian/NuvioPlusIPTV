@@ -22,6 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -440,24 +443,37 @@ private fun ValueRow(
     onChange: ((Int) -> Unit)?,
     onClick: () -> Unit
 ) {
+    // Arabic and Hebrew mirror the row, so the arrows and their keys swap too.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val back = if (rtl) Key.DirectionRight else Key.DirectionLeft
+    val forward = if (rtl) Key.DirectionLeft else Key.DirectionRight
     LiveFocusRow(
         modifier = modifier
             .fillMaxWidth()
             .onPreviewKeyEvent { e ->
                 if (onChange == null || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
-                    Key.DirectionLeft -> { onChange(-1); true }
-                    Key.DirectionRight -> { onChange(1); true }
+                    back -> { onChange(-1); true }
+                    forward -> { onChange(1); true }
                     else -> false
                 }
             },
         onClick = onClick
     ) { f ->
         LiveText(label, color = focusedTextColor(f).copy(alpha = 0.75f), size = 15.sp, modifier = Modifier.width(120.dp))
-        LiveText(
-            (if (onChange != null && f) "◀  " else "") + value + (if (onChange != null && f) "  ▶" else ""),
-            color = focusedTextColor(f), size = 16.sp, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f)
-        )
+        // Each arrow is its own text: inside the value's text they keep their order in Arabic and point inward.
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            val arrows = onChange != null && f
+            if (arrows) {
+                LiveText(if (rtl) "▶" else "◀", color = focusedTextColor(f), size = 16.sp, weight = FontWeight.SemiBold)
+                Spacer(Modifier.width(9.dp))
+            }
+            LiveText(value, color = focusedTextColor(f), size = 16.sp, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+            if (arrows) {
+                Spacer(Modifier.width(9.dp))
+                LiveText(if (rtl) "◀" else "▶", color = focusedTextColor(f), size = 16.sp, weight = FontWeight.SemiBold)
+            }
+        }
     }
 }
 
