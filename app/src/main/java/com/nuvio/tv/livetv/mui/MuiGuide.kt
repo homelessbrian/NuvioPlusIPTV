@@ -118,6 +118,10 @@ import kotlinx.coroutines.delay
 private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
+/** The space above and below a channel's tiles; the gap between two channels is twice this. */
+private val GUIDE_ROW_INSET = 2.dp
+/** The channel and show tiles have square corners. */
+private val GUIDE_TILE_SHAPE = androidx.compose.ui.graphics.RectangleShape
 private const val GUIDE_STEP_ROWS = 3
 
 /**
@@ -1134,7 +1138,7 @@ internal fun MuiGuide(
                                     val shows = inWindow(ch)
                                     right = reqFor(cellKey(ch, shows.firstOrNull { it.isLive(now) } ?: nearestShown(shows)))
                                 },
-                                shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
+                                shape = GUIDE_TILE_SHAPE, scale = 1f, ring = false,
                                 requester = reqFor(nameKey(ch)),
                                 onFocusChange = { f ->
                                     if (f) {
@@ -1431,8 +1435,8 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
-        Modifier.width(nameW).fillMaxHeight().padding(vertical = 4.dp).padding(end = 12.dp)
-            .clip(RoundedCornerShape(14.dp))
+        Modifier.width(nameW).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET).padding(end = 12.dp)
+            .clip(GUIDE_TILE_SHAPE)
             // The channel of the show you are on is marked, so the eye can follow the row. Browsing by channel name,
             // the name under the highlight gets the same look as a highlighted show (lighter fill, accent bar).
             .background(if (focused) Mui.Focus else if (rowSel) Mui.Card else Color.Transparent)
@@ -1442,9 +1446,8 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
                     androidx.compose.ui.geometry.CornerRadius(2.dp.toPx(), 2.dp.toPx()),
                 )
                 // Settings › Live TV › Mark the playing channel: an outline around the channel that is playing.
-                if (playing && s.markPlayingChannel && !focused) drawRoundRect(
+                if (playing && s.markPlayingChannel && !focused) drawRect(
                     accent, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx(), 14.dp.toPx()),
                 )
             }
             .padding(start = 8.dp, end = 10.dp),
@@ -1841,8 +1844,8 @@ internal fun GuideTitleTag(text: String, color: Color, modifier: Modifier = Modi
 private fun GuideGap(x: androidx.compose.ui.unit.Dp, w: androidx.compose.ui.unit.Dp, text: String) {
     if (w <= 8.dp) return
     Box(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = 4.dp, horizontal = 3.dp)
-            .clip(RoundedCornerShape(14.dp)).background(Mui.Sheer.copy(alpha = 0.5f)).padding(horizontal = 16.dp),
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp)
+            .clip(GUIDE_TILE_SHAPE).background(Mui.Sheer.copy(alpha = 0.5f)).padding(horizontal = 16.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (w > 90.dp) MuiText(text, size = 15, color = Mui.Dim.copy(alpha = 0.7f), maxLines = 1)
@@ -1876,8 +1879,8 @@ internal fun GuideCell(
     onFocusChange: ((Boolean) -> Unit)? = null,
 ) {
     MuiFocusBox(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = 4.dp, horizontal = 3.dp),
-        shape = RoundedCornerShape(14.dp),
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp),
+        shape = GUIDE_TILE_SHAPE,
         scale = 1f,
         requester = requester,
         onFocusChange = { focused ->
@@ -1891,9 +1894,9 @@ internal fun GuideCell(
         if (!render && !focused) return@MuiFocusBox
         val accent = Mui.accent
         val fill = if (focused) Mui.Focus else if (live) accent.copy(alpha = 0.14f) else Mui.Sheer
-        // Only the highlight and progress bars touch the edge. A rounded background
+        // Only the highlight and progress bars touch the edge. A plain background
         // avoids a clipping layer for every other cell. Text is inset by 16 dp.
-        val shape = RoundedCornerShape(14.dp)
+        val shape = GUIDE_TILE_SHAPE
         val surface = if (focused || (live && progress > 0f)) {
             Modifier.clip(shape).background(fill)
         } else {
