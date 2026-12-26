@@ -1751,15 +1751,15 @@ private fun PreviewInfo(
         }
         // Past shows (board 42): channels with catch-up list what can still be replayed.
         val pastDays = playing.catchup?.days?.coerceIn(1, 14)
-        val options = @Composable {
-            MuiPill(stringResource(R.string.mui_options), selected = false, vector = Icons.Filled.MoreHoriz, height = 42.dp, off = Mui.Raised, onClick = onOptions)
+        val options = @Composable { height: androidx.compose.ui.unit.Dp ->
+            MuiPill(stringResource(R.string.mui_options), selected = false, vector = Icons.Filled.MoreHoriz, height = height, off = Mui.Raised, onClick = onOptions)
         }
         if (pastDays == null) {
             Spacer(Modifier.weight(1f))
             Row(Modifier.padding(start = 6.dp, end = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 MuiText(stringResource(R.string.mui_hold_ok_for_channel_options), size = 14, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(12.dp))
-                options()
+                options(42.dp)
             }
         } else PreviewButtons(
             past = stringResource(R.string.mui_past_pill, pastDays), onPastShows = onPastShows, options = options,
@@ -1770,40 +1770,76 @@ private fun PreviewInfo(
 
 /**
  * The buttons under the preview of a channel with catch-up, in the room left at the bottom: beside each other where both
- * names fit, else one above the other. The hint has no room beside them, so it goes above, where there is height for it.
+ * names fit, else one above the other. The hint goes above them where there is height for it, else beside Options.
  */
 @Composable
-private fun PreviewButtons(past: String, onPastShows: () -> Unit, options: @Composable () -> Unit, modifier: Modifier) {
+private fun PreviewButtons(past: String, onPastShows: () -> Unit, options: @Composable (height: androidx.compose.ui.unit.Dp) -> Unit, modifier: Modifier) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 17.sp)
     val optionsName = stringResource(R.string.mui_options)
     val hint = stringResource(R.string.mui_hold_ok_for_channel_options)
     val density = LocalDensity.current
     BoxWithConstraints(modifier, contentAlignment = Alignment.BottomEnd) {
-        val names = remember(past, optionsName, style, density) {
-            with(density) { listOf(past, optionsName).sumOf { measurer.measure(it, style, maxLines = 1).size.width }.toDp() }
+        val (pastW, optionsW) = remember(past, optionsName, style, density) {
+            with(density) { listOf(past, optionsName).map { measurer.measure(it, style, maxLines = 1).size.width.toDp() } }
         }
+        val plan = previewButtonsPlan(pastW, optionsW, maxWidth, maxHeight)
         val pastButton = @Composable { m: Modifier ->
-            MuiPill(past, selected = false, modifier = m, vector = Icons.Filled.History, height = 42.dp, off = Mui.Raised, onClick = onPastShows)
+            MuiPill(past, selected = false, modifier = m, vector = Icons.Filled.History, height = plan.pill, off = Mui.Raised, size = plan.pastSize, onClick = onPastShows)
         }
-        // Around each name: 15 dp at both ends, a 17 dp icon and 10 dp after it. 12 dp between the buttons, 2 dp to spare.
-        val stacked = names + 128.dp > maxWidth && maxHeight >= 92.dp
-        val showHint = maxHeight >= (if (stacked) 92.dp else 42.dp) + 28.dp
         Column(horizontalAlignment = Alignment.End) {
-            if (showHint) {
+            if (plan.hint == PreviewHint.ABOVE) {
                 MuiText(hint, size = 14, color = Mui.Dim, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
             }
-            if (stacked) {
+            if (plan.stacked) {
                 pastButton(Modifier)
-                Spacer(Modifier.height(8.dp))
-                options()
+                Spacer(Modifier.height(plan.gap))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (plan.hint == PreviewHint.BESIDE) {
+                        MuiText(hint, size = 13, color = Mui.Dim, maxLines = 2, modifier = Modifier.weight(1f))
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    options(plan.pill)
+                }
             } else Row(verticalAlignment = Alignment.CenterVertically) {
                 pastButton(Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(12.dp))
-                options()
+                options(plan.pill)
             }
         }
     }
+}
+
+/** Where "Hold OK for channel options" goes: on its own line, beside Options, or nowhere. */
+internal enum class PreviewHint { ABOVE, BESIDE, NONE }
+
+internal data class PreviewButtonsPlan(
+    val stacked: Boolean,
+    val pill: androidx.compose.ui.unit.Dp,
+    val gap: androidx.compose.ui.unit.Dp,
+    /** The past shows name's text size: smaller where the name is too long for a line of its own. */
+    val pastSize: Int,
+    val hint: PreviewHint,
+)
+
+/** Fits [PreviewButtons] into [width] x [height]. [past] and [options]: how wide the names are at the normal text size (17). */
+internal fun previewButtonsPlan(
+    past: androidx.compose.ui.unit.Dp,
+    options: androidx.compose.ui.unit.Dp,
+    width: androidx.compose.ui.unit.Dp,
+    height: androidx.compose.ui.unit.Dp,
+): PreviewButtonsPlan {
+    // Around each name: 15 dp at both ends, a 17 dp icon and 10 dp after it. 12 dp between the buttons, 2 dp to spare.
+    val stacked = past + options + 128.dp > width && height >= 82.dp
+    val tight = stacked && height < 92.dp
+    val room = width - 59.dp
+    val pastSize = if (stacked && past > room) (17 * (room / past)).toInt().coerceIn(12, 17) else 17
+    val hint = when {
+        height >= (if (stacked) 92.dp else 42.dp) + 28.dp -> PreviewHint.ABOVE
+        stacked -> PreviewHint.BESIDE
+        else -> PreviewHint.NONE
+    }
+    return PreviewButtonsPlan(stacked, pill = if (tight) 38.dp else 42.dp, gap = if (tight) 6.dp else 8.dp, pastSize = pastSize, hint = hint)
 }
 
 /** One row of a group list: a group (null: the Search row), or a playlist's heading ([heading] = its id). */
