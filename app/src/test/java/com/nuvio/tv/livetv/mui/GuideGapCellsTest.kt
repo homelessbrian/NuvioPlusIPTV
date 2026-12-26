@@ -47,4 +47,25 @@ class GuideGapCellsTest {
             gaps(row, start = -480, windowStart = -480).single().providerProgramId,
         )
     }
+
+    @Test fun `moving the times on from an empty stretch keeps reading pages, up to the last day`() {
+        val hour = 60 * minute
+        val width = 3 * hour
+        var page = GuideTimeline.open(origin = 0, dayEnd = 24 * hour, now = 2 * hour, today = true, daysAhead = 3)
+        for (target in 1L..70L) {
+            page = guidePanPage(page, target * hour, width, earliest = 0)
+            assertTrue("hour $target", target * hour >= page.start && target * hour + width <= page.end)
+        }
+        assertEquals(page, guidePanPage(page, page.end, width, earliest = 0))
+    }
+
+    @Test fun `moving the times back reads the page before`() {
+        val hour = 60 * minute
+        var page = GuideTimeline.open(origin = 0, dayEnd = 24 * hour, now = 2 * hour, today = true, daysAhead = 3)
+        for (target in 1L..60L) page = guidePanPage(page, target * hour, 3 * hour, earliest = 0)
+        for (target in 59L downTo 0L) {
+            page = guidePanPage(page, target * hour, 3 * hour, earliest = 0)
+            assertTrue("hour $target", target * hour >= page.start)
+        }
+    }
 }

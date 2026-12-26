@@ -475,6 +475,28 @@ internal fun MuiGuide(
         }
     }
 
+    /** The times are past where they open, so there is something to the left to move back to. */
+    fun aheadOfOpening(): Boolean =
+        timeline.start + (hScroll.value / ppmPx * 60_000f).toLong() > guideSlot(focusTime) + 60_000L
+
+    /**
+     * Moves the times by an hour under the highlight, reading the next page when they reach its edge. For a stretch
+     * with nothing after it, where there is no next cell to step to.
+     */
+    fun moveTimes(forward: Boolean) {
+        val left = timeline.start + (hScroll.value / ppmPx * 60_000f).toLong()
+        val wanted = guideSlot(left + (if (forward) HOUR_STEP else -HOUR_STEP) + 60_000L)
+        val target = if (forward) wanted else maxOf(wanted, guideSlot(focusTime))
+        val width = (hScroll.viewportSize / ppmPx * 60_000f).toLong()
+        moveWindow(guidePanPage(timeline, target, width, baseStart))
+        // Up and Down go to what is on at the time now shown.
+        nav.anchor = maxOf(focusTime, target + 60_000L)
+        scope.launch {
+            repeat(2) { withFrameNanos { } }
+            hScroll.scrollTo(((target - timeline.start) / 60_000f * ppmPx).toInt().coerceAtLeast(0))
+        }
+    }
+
     // A media jump may span the first page even while its adjacent cell is already visible.
     var loadedPage by remember(opening, groupId, guideGeneration, settings.epgOffsetMinutes) {
         mutableStateOf<GuideTimeline?>(null)
@@ -806,7 +828,9 @@ internal fun MuiGuide(
         // Back also drops the earlier hours that holding Left loaded, so one tap of Left reaches the groups again.
         val wasExtended = timeline.start != baseStart
         val toName = settings.browseByChannelName && !onName
-        if (!toName && !wasExtended && (p == null || p.isLive(now))) return false
+        // A stretch with nothing listed stays highlighted while the times move under it.
+        val movedOn = (p == null || p.isGuideGap) && aheadOfOpening()
+        if (!toName && !wasExtended && !movedOn && (p == null || p.isLive(now))) return false
         if (today != calendarToday) {
             // Midnight has passed since: back to now means the new day's page.
             pendingNowRow = row
@@ -1042,6 +1066,15 @@ internal fun MuiGuide(
                 val held = e.nativeKeyEvent.repeatCount > 0
                 val sel = selected
                 if (left || right) {
+                    val cell = sel?.second
+                    if (sel != null && !onName && (cell == null || cell.isGuideGap) && (right || aheadOfOpening()) &&
+                        (cell == null || neighbor(sel.first, cell.startMs, right) == null)
+                    ) {
+                        leftTap = false
+                        pendingStep = null
+                        moveTimes(forward = right)
+                        return@onPreviewKeyEvent true
+                    }
                     // Let the channel name's own focus properties enter the programme grid.
                     if (right && (sel?.second == null || onName)) return@onPreviewKeyEvent false
                     // A hold that starts on the show on now goes back at the old steady pace, so it doesn't fly
@@ -1622,6 +1655,15 @@ internal fun guideHistoryStart(now: Long, catchupDays: Int?, keptHours: Int): Lo
 
 internal fun guideRowShows(shows: List<EpgProgram>, start: Long, end: Long) =
     if (start >= end) emptyList() else shows.filter { it.stopMs > start && it.startMs < end }
+
+private const val HOUR_STEP = 60 * 60_000L
+
+/** The page to show [width] of time from [target] on: the next or the one before when it runs past [page]. */
+internal fun guidePanPage(page: GuideTimeline, target: Long, width: Long, earliest: Long): GuideTimeline = when {
+    target + width > page.end -> page.later(page.end)
+    target < page.start -> page.earlier(earliest)
+    else -> page
+}
 
 /** A shorter hole in the listings is drawn but the highlight passes over it. */
 private const val GUIDE_GAP_CELL_MS = 10 * 60_000L
