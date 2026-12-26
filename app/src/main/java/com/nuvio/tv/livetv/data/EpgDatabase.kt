@@ -199,13 +199,14 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         val (first, last) = db.rawQuery(
             "SELECT (SELECT min(rowid) FROM listings), (SELECT max(rowid) FROM listings)", null
         ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) to c.getLong(1) else return emptyList() }
-        val step = maxOf((last - first + 1) / count, 1L)
-        val out = ArrayList<String>(count)
-        var at = first
-        while (at <= last && out.size < count) {
+        val span = last - first + 1
+        val lookups = minOf(span, count.toLong())
+        val out = ArrayList<String>(lookups.toInt())
+        // Each place worked out from the start: a rounded-down step would stop short of the end.
+        for (i in 0 until lookups) {
+            val at = first + i * span / lookups
             db.rawQuery("SELECT title FROM listings WHERE rowid >= ? ORDER BY rowid LIMIT 1", arrayOf(at.toString()))
                 .use { c -> if (c.moveToFirst()) out += c.getString(0) }
-            at += step
         }
         return out
     }
