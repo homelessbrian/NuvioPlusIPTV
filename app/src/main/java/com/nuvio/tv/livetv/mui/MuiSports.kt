@@ -2066,8 +2066,11 @@ internal fun finishedCardScore(state: GameState, sides: List<Side>, hideScores: 
     val left = sides[0].score
     val right = sides[1].score
     if (left.isNullOrBlank() || right.isNullOrBlank()) return null
-    return "$left – $right"
+    return "${left.replace(OVERS, "")} – ${right.replace(OVERS, "")}"
 }
+
+/** What a cricket score has after the runs, such as " (20 ov)": too long for a card, and the game's page has it. */
+private val OVERS = Regex("""\s*\([^)]*\bov\b[^)]*\)""")
 
 /**
  * A game as the design's card: both team colours blended across (taken from the crests), the white
@@ -2185,13 +2188,16 @@ internal fun MuiMatchCard(
                     // A soft shade at the top keeps the LIVE tag and the league mark readable on any picture.
                     Box(Modifier.fillMaxWidth().height(46.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(Color(0xB3000000), Color.Transparent))))
                 }
-                if (playing) MuiText(stringResource(R.string.iptv_sports_playing_badge), size = 12, weight = FontWeight.Black, color = Mui.onAccent, maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp))
-                else if (ev.state == GameState.LIVE) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(ch * 0.07f), pill = true)
-                else if (badge != null) MuiText(badge, size = 12, weight = FontWeight.Bold, color = Color.White, maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 8.dp, vertical = 2.dp))
+                CardTopLine(ch * 0.07f, if (reminded) ch * 0.14f else 0.dp, Modifier.align(Alignment.TopStart).fillMaxWidth(), tag = {
+                    if (playing) MuiText(stringResource(R.string.iptv_sports_playing_badge), size = 12, weight = FontWeight.Black, color = Mui.onAccent, maxLines = 1,
+                        modifier = Modifier.padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp))
+                    else if (ev.state == GameState.LIVE) MuiLiveTag(Modifier.padding(ch * 0.07f), pill = true)
+                    else if (badge != null) MuiText(badge, size = 12, weight = FontWeight.Bold, color = Color.White, maxLines = 1,
+                        modifier = Modifier.padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 8.dp, vertical = 2.dp))
+                }, mark = {
+                    if (league != null && imagesReady) GameLeagueBadge(league, rowArtwork.badges, ch, fullArt)
+                })
                 if (reminded) Icon(Icons.Filled.NotificationsActive, null, tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(ch * 0.07f).size(ch * 0.14f))
-                if (league != null && imagesReady) GameLeagueBadge(league, rowArtwork.badges, ch, fullArt)
                 if (showImage || (crests && !imagesReady)) Unit
                 else if (crests) {
                     // Both crests: centres at 25% and 75% of the width, 54% down, 52% of the height (over the darker half).
