@@ -487,8 +487,16 @@ object SportsCatalog {
         else -> leagueId
     }
 
+    /**
+     * The TV's own country. The app's language choice replaces the default locale and often names no
+     * country (Arabic, German); the TV's setting says where it is then.
+     */
+    private fun deviceCountry(): String = Locale.getDefault().country.ifEmpty {
+        runCatching { android.content.res.Resources.getSystem().configuration.locales[0].country }.getOrNull().orEmpty()
+    }
+
     /** The TV's country, as a Sports region. */
-    fun deviceRegion(): String = when (Locale.getDefault().country.uppercase()) {
+    fun deviceRegion(): String = when (deviceCountry().uppercase()) {
         "US", "PR" -> "US"
         "GB", "UK" -> "UK"
         "IE" -> "IE"
