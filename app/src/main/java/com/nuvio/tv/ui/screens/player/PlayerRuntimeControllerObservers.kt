@@ -11,6 +11,8 @@ import com.nuvio.tv.data.repository.SkipInterval
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.enabledAddons
+import com.nuvio.tv.ui.screens.player.openings.OpeningRules
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -526,6 +528,7 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
             if (!skipIntroEnabled) {
                 if (skipIntervals.isNotEmpty() || _uiState.value.activeSkipInterval != null) {
                     skipIntervals = emptyList()
+                    soundSkipIntervals = emptyList()
                     apiSkipIntervals = emptyList()
                     chapterSkipIntervals = emptyList()
                     skipChaptersComputedForDuration = 0L
@@ -758,12 +761,13 @@ private fun PlayerRuntimeController.setApiSkipIntervals(api: List<SkipInterval>)
     recomputeMergedSkipIntervals()
 }
 
-/** Recompute the merged skipIntervals from chapters (priority) + API (gap-fill). */
+/** Recompute the merged skipIntervals from chapters (priority) + API (gap-fill), and what was recognized by its sound. */
 internal fun PlayerRuntimeController.recomputeMergedSkipIntervals() {
     val isMovie = contentType.equals("movie", ignoreCase = true)
-    val merged = mergeSkipIntervals(apiSkipIntervals, chapterSkipIntervals, isMovie = isMovie)
+    val merged = OpeningRules.merged(soundSkipIntervals, mergeSkipIntervals(apiSkipIntervals, chapterSkipIntervals, isMovie = isMovie))
     if (merged == skipIntervals) return
     skipIntervals = merged
+    OpeningSound.onSegments(merged)
 }
 
 internal fun PlayerRuntimeController.tryApplyPendingResumeProgress(player: Player) {

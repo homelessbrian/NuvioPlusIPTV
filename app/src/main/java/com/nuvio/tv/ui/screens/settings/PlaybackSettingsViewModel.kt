@@ -204,6 +204,14 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setSkipIntroEnabled(enabled)
     }
 
+    suspend fun setRecognizeOpenings(enabled: Boolean) {
+        playerSettingsDataStore.setRecognizeOpenings(enabled)
+    }
+
+    suspend fun setShareOpenings(enabled: Boolean) {
+        playerSettingsDataStore.setShareOpenings(enabled)
+    }
+
     suspend fun setParentalGuideEnabled(enabled: Boolean) {
         playerSettingsDataStore.setParentalGuideEnabled(enabled)
     }
