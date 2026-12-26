@@ -24,6 +24,17 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Movies, Shows and Home
 - TV boxes with 3 GB of memory or more load pictures, scores and stream lists faster
 
+## From Nuvio 1.2.0-beta.10
+- Playback that freezes with a full buffer restarts by itself where it was
+- Smoother interlaced video when Match Frame Rate is on
+- Seeking in some Dolby Vision MKV files no longer freezes on boxes with Dolby's own decoder
+- The subtitle you picked stays picked when the player restarts, and audio-synced subtitles stay in sync after resuming
+- More openings and endings can be skipped, and the next episode card shows even when the credits are short
+- Trailer cards show the add-on's description
+- Trakt lists refresh faster, and marking a whole show watched only sends the missing episodes
+- No more flicker when opening and leaving a title or a folder
+- Slovenian translation completed for Nuvio's own screens
+
 ## Good to know
 - When two recordings follow each other on one channel, the first gives up its extra time so the second starts on time
 - Crash reports now note how much memory was in use during a movie or episode, never what you watched
