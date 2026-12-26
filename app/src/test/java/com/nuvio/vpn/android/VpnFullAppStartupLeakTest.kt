@@ -3,6 +3,7 @@ package com.nuvio.vpn.android
 import android.content.pm.ProviderInfo
 import com.nuvio.vpn.core.ProtectionMode
 import com.nuvio.tv.livetv.data.OutsideVpn
+import okhttp3.Dns
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -12,10 +13,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.ProxySelector
 import java.net.URI
+import java.net.UnknownHostException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -68,6 +71,27 @@ class VpnFullAppStartupLeakTest {
 
         assertEquals(Proxy.NO_PROXY, routeFor(client.proxySelector, "https://scores.example/today"))
         assertEquals(blocked, routeFor(OkHttpClient().proxySelector, "https://addon.example/x"))
+    }
+
+    @Test
+    fun aClientThatSkipsTheVpnKeepsItsOwnLookupWhenThereIsNoVpn() {
+        val own = listOf(InetAddress.getByAddress(byteArrayOf(10, 0, 0, 1)))
+        val client = OutsideVpn.skipVpn(OkHttpClient.Builder().dns(answering { own })).build()
+
+        assertEquals(own, client.dns.lookup("scores.example"))
+    }
+
+    /** With the VPN's server out of reach the normal lookup goes into the tunnel and is never answered. */
+    @Test
+    fun aClientThatSkipsTheVpnLooksUpUnderIt() {
+        val under = listOf(InetAddress.getByAddress(byteArrayOf(203.toByte(), 0, 113, 7)))
+        val deadTunnel = answering { throw UnknownHostException(it) }
+
+        assertEquals(under, OutsideVpn.lookup(deadTunnel) { under }.lookup("scores.example"))
+    }
+
+    private fun answering(answer: (String) -> List<InetAddress>) = object : Dns {
+        override fun lookup(hostname: String) = answer(hostname)
     }
 
     @Test
