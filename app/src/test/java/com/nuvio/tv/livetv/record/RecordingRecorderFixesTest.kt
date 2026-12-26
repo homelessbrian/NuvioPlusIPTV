@@ -114,6 +114,25 @@ class RecordingRecorderFixesTest {
         assertTrue(File(rec.dir, "index.m3u8").readText().contains("#EXTINF"))
     }
 
+    @Test fun `an idle check while the service is being started does not stop it again`() {
+        every { LiveHttp.open(any(), any(), any(), any()) } returns
+            connection("https://example.invalid/a.ts", ByteArrayInputStream(ByteArray(188)))
+        val recorder = recorder()
+        var stops = 0
+        var stoppedDuringStart = -1
+        every { LiveTvRecordingService.stop(any()) } answers { stops++ }
+        every { LiveTvRecordingService.start(any(), any()) } answers {
+            val before = stops
+            recorder.stopServiceIfIdle()
+            stoppedDuringStart = stops - before
+        }
+
+        val rec = start(recorder, "https://example.invalid/a.ts", stopInMs = 60_000L)
+
+        assertEquals(0, stoppedDuringStart)
+        recorder.stop(rec.id)
+    }
+
     private fun recorder(): LiveTvRecorder {
         val prefs = mockk<LiveTvPreferences>(relaxed = true)
         val settings = LiveTvSettings(detectCommercials = false)

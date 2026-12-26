@@ -11,18 +11,21 @@ import android.content.ComponentName
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.Resources
+import android.os.Build
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowPowerManager
 import org.robolectric.util.ReflectionHelpers
@@ -91,6 +94,36 @@ class RecordingBackgroundTest {
             controller.destroy()
         }
         assertFalse(checkNotNull(ShadowPowerManager.getLatestWakeLock()).isHeld)
+    }
+
+    @Test fun aStopBeforeTheServiceIsInTheForegroundWaitsForIt() {
+        val controller = Robolectric.buildService(LiveTvRecordingService::class.java)
+        val labels = object : Resources(app.assets, app.resources.displayMetrics, app.resources.configuration) {
+            override fun getText(id: Int): CharSequence = "recording-$id"
+        }
+        val service = controller.get()
+        ReflectionHelpers.setField(service, "mBase", object : ContextWrapper(service.baseContext) {
+            override fun getResources(): Resources = labels
+        })
+        controller.create()
+        try {
+            var stops = 0
+            val counting = object : ContextWrapper(context) {
+                override fun startForegroundService(service: Intent): ComponentName? = service.component
+                override fun stopService(name: Intent): Boolean { stops++; return true }
+            }
+            LiveTvRecordingService.start(counting)
+            LiveTvRecordingService.stop(counting)
+            // Stopping it now would close the app: Android is still waiting for startForeground.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) assertEquals(0, stops)
+            controller.startCommand(0, 1)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                assertNotNull(shadowOf(service).lastForegroundNotification)
+                assertTrue(shadowOf(service).isStoppedBySelf)
+            }
+        } finally {
+            controller.destroy()
+        }
     }
 
     @Test fun pendingNetworkCopySurvivesTheTransitionToScanning() {
