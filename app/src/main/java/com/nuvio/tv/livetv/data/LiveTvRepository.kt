@@ -22,6 +22,7 @@ import com.nuvio.tv.livetv.model.PlaylistGroupOrder
 import com.nuvio.tv.livetv.model.PlaylistAccount
 import com.nuvio.vpn.android.VpnHttpClient
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -770,6 +771,14 @@ class LiveTvRepository @Inject constructor(
             val t0 = System.currentTimeMillis()
             LIVE_REPORT.add(if (automatic) "Update check started" else "Update started")
             runCatching { sweepStrayTempFiles() }.onFailure { Log.w(TAG, "Temp file sweep failed", it) }
+            // Off screen, Android freezes the app and the update with it: ask to carry on. One
+            // started by itself only asks where there is room, so a weak box leaves the app in
+            // front alone and finishes when this one is opened again.
+            val keepGoing = scope.launch {
+                BackgroundWork.appResumed.collect { resumed ->
+                    if (!resumed && (!automatic || roomForSecondTask())) GuideUpdateJob.ask(context)
+                }
+            }
             try {
                 do {
                     automatic = automatic && request.automatic
@@ -796,6 +805,9 @@ class LiveTvRepository @Inject constructor(
                 routineRun = false
                 if (automatic) lastAutoCheckAt = System.currentTimeMillis()
                 LIVE_REPORT.add("Update finished in ${(System.currentTimeMillis() - t0) / 1000} s")
+                // Stopped first, so it can't ask again after the job is given back.
+                withContext(kotlinx.coroutines.NonCancellable) { keepGoing.cancelAndJoin() }
+                GuideUpdateJob.done(context)
             }
             runCatching { sweepLeftoverFiles() }.onFailure { Log.w(TAG, "Leftover file sweep failed", it) }
         }
