@@ -245,6 +245,12 @@ internal fun MuiGuide(
         previousPpmPx = ppmPx
         if (offset != hScroll.value) hScroll = ScrollState(offset)
     }
+    // Settings › Guide rows: that many rows fill the space under the times. The height is kept like the width
+    // above, so coming back to the guide doesn't lay it out at the standard height first.
+    var rowsAreaPx by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    val minRowPx = with(density) { (GUIDE_MIN_ROW_DP.dp * density.fontScale.coerceAtLeast(1f)).roundToPx() }
+    val rowH = guideRowHeightPx(rowsAreaPx, settings.guideRows, minRowPx)?.let { with(density) { it.toDp() } } ?: ROW_H
+    androidx.compose.runtime.SideEffect { if (rowsAreaPx > 0) GuideRowFit.rows = rowsAreaPx / minRowPx }
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
     // reversal. The cache is bounded in rows regardless of the size of the playlist.
     val listState = rememberLazyListState(
@@ -1117,7 +1123,7 @@ internal fun MuiGuide(
                     size = 17, color = Mui.Dim, maxLines = 6, modifier = Modifier.padding(24.dp))
             }
             GuideRowScroll {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize().onSizeChanged { rowsAreaPx = it.height }) {
                 items(channels, key = { it.key }) { ch ->
                     val list = (overrideOf(ch) ?: programs[ch.key]).orEmpty()
                     val rowSel by remember(ch.key) {
@@ -1125,7 +1131,7 @@ internal fun MuiGuide(
                             selected?.first?.key == ch.key
                         }
                     }
-                    Row(Modifier.fillMaxWidth().height(ROW_H)) {
+                    Row(Modifier.fillMaxWidth().height(rowH)) {
                         if (settings.browseByChannelName) {
                             // Browse by channel name: the name takes the highlight; OK plays the channel, Right goes to its shows.
                             MuiFocusBox(

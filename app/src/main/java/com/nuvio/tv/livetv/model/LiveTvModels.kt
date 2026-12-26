@@ -524,6 +524,14 @@ internal object GuideTimeSlots {
     fun normalize(value: Int): Int = if (value in choices) value else AUTO
 }
 
+/** How many channel rows fill the Modern Guide. */
+internal object GuideRowCounts {
+    const val AUTO = 0
+    val choices = listOf(AUTO, 4, 5, 6, 7, 8, 9)
+
+    fun normalize(value: Int): Int = if (value in choices) value else AUTO
+}
+
 data class LiveTvSettings(
     val showInSidebar: Boolean = true,
     val showChannelNames: Boolean = true,
@@ -547,6 +555,8 @@ data class LiveTvSettings(
     val showProgramTimes: Boolean = false,
     /** Number of half-hour columns in the Modern Guide. Zero keeps automatic sizing. */
     val guideTimeSlots: Int = GuideTimeSlots.AUTO,
+    /** Number of channel rows that fill the Modern Guide. Zero keeps the standard row height. */
+    val guideRows: Int = GuideRowCounts.AUTO,
     val twoLineProgramTitles: Boolean = false,
     /** Episode numbers ("S2 E5") in the guide, show info and the player's banner. */
     val showEpisodeNumbers: Boolean = true,

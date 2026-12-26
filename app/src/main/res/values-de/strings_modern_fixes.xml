@@ -92,6 +92,7 @@
     <string name="mui_past_hint">OK: von Anfang an abspielen · OK halten: aufnehmen oder suchen · ▲ / ▼ durch die Tage</string>
     <string name="mui_disp_time_slots">Sichtbare Zeitblöcke</string>
     <string name="mui_disp_half_hour_slots">%1$d × 30 Min.</string>
+    <string name="mui_disp_rows">Zeilen im Programmführer</string>
     <string name="mui_disp_two_line_program_titles">Zweizeilige Sendungstitel</string>
     <string name="mui_disp_two_line_program_titles_note">Lange Titel umbrechen, wenn die Sendezeiten im Programm ausgeblendet sind.</string>
     <string name="msp_sections_hint_ok_plays">OK: Live ansehen  ·  OK halten: Sender und Infos  ·  ◀ ▶</string>

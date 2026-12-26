@@ -92,6 +92,7 @@
     <string name="mui_past_hint">OK: αναπαραγωγή από την αρχή · Κρατήστε OK: εγγραφή ή εύρεση · ▲ / ▼ στις ημέρες</string>
     <string name="mui_disp_time_slots">Ορατά διαστήματα</string>
     <string name="mui_disp_half_hour_slots">%1$d × 30 λεπτά</string>
+    <string name="mui_disp_rows">Γραμμές οδηγού</string>
     <string name="mui_disp_two_line_program_titles">Τίτλοι σε δύο γραμμές</string>
     <string name="mui_disp_two_line_program_titles_note">Αναδίπλωση μεγάλων τίτλων όταν οι ώρες εκπομπών είναι κρυφές στον οδηγό.</string>
     <string name="msp_sections_hint_ok_plays">OK: Ζωντανή προβολή  ·  Κρατήστε το OK: Κανάλια και πληροφορίες  ·  ◀ ▶</string>
