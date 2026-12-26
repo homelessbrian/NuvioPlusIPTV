@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.server
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import com.nuvio.tv.R
 import org.json.JSONObject
@@ -14,8 +15,8 @@ internal object LiveRowsWebPage {
     /** The Add a row button, shown above Home's rows once the TV says rows can be set up. */
     fun addButtonHtml(context: Context): String =
         """<div class="add-section" id="liveAddRow" style="display:none">
-        <button class="btn" onclick="openAddRow()" style="width:100%">${context.getString(R.string.home_rows_add_button)}</button>
-        <div class="catalog-meta" style="margin-top:0.4rem;text-align:center">${context.getString(R.string.home_rows_add_button_hint)}</div>
+        <button class="btn" onclick="openAddRow()" style="width:100%">${context.inAppLanguage().getString(R.string.home_rows_add_button)}</button>
+        <div class="catalog-meta" style="margin-top:0.4rem;text-align:center">${context.inAppLanguage().getString(R.string.home_rows_add_button_hint)}</div>
       </div>"""
 
     /** The sheet both Add a row and Edit use. */
@@ -23,7 +24,7 @@ internal object LiveRowsWebPage {
   <div class="import-overlay" id="liveSheet" onclick="if (event.target === this) closeLiveSheet()">
     <div class="import-modal live-modal">
       <div class="live-head">
-        <button class="btn-icon" id="liveBack" onclick="liveSheetBack()" aria-label="${context.getString(R.string.home_rows_web_back).replace("&", "&amp;").replace("\"", "&quot;")}">
+        <button class="btn-icon" id="liveBack" onclick="liveSheetBack()" aria-label="${context.inAppLanguage().getString(R.string.home_rows_web_back).replace("&", "&amp;").replace("\"", "&quot;")}">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         <div style="flex:1;min-width:0">

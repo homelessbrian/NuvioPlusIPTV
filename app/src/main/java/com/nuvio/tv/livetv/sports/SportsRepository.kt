@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.inAppLanguage
 import com.nuvio.tv.livetv.ui.filterOrSame
 import android.content.Context
 import android.util.Log
@@ -1017,7 +1018,7 @@ class SportsRepository @Inject constructor(
     }
 
     /** The "Live & Upcoming" row title, resolved here so the row builder (no Context) stays testable. */
-    internal fun liveUpcomingTitle(): String = context.getString(R.string.iptv_sports_live_upcoming)
+    internal fun liveUpcomingTitle(): String = context.inAppLanguage().getString(R.string.iptv_sports_live_upcoming)
 
     /** A live game and the other channels showing it (see [gameChannelsFor]). */
     data class GameChannels(
@@ -1032,7 +1033,7 @@ class SportsRepository @Inject constructor(
             val ev = event ?: return null
             val m = matched[ch.key] ?: return null
             // An add-on's stream of the game has no guide: it's the game itself.
-            if (ch.sourceId == SportsAddonSource.SOURCE_ID) return GuideLine(GuideKind.NOW, context.getString(R.string.iptv_sports_addon_stream), null)
+            if (ch.sourceId == SportsAddonSource.SOURCE_ID) return GuideLine(GuideKind.NOW, context.inAppLanguage().getString(R.string.iptv_sports_addon_stream), null)
             return guideLine(context, ev, m, onNow, now, use24h)
         }
     }
@@ -1074,7 +1075,7 @@ class SportsRepository @Inject constructor(
         if (others.isEmpty()) return null
         val league = SportsCatalog.league(ev.leagueId)
         val sides = if (league != null) ev.ordered(league.sport) else ev.sides
-        val title = if (sides.size == 2) sides.joinToString(" " + context.getString(R.string.iptv_calendar_vs) + " ") { it.team.name } else ev.title
+        val title = if (sides.size == 2) sides.joinToString(" " + context.inAppLanguage().getString(R.string.iptv_calendar_vs) + " ") { it.team.name } else ev.title
         return GameChannels(title, others, ev, picked.associateBy { it.channel.key })
     }
 
@@ -1638,7 +1639,7 @@ class SportsRepository @Inject constructor(
                 _updatedAt.value = completedAt
                 _problem.value = null
             } else if (failed.isNotEmpty() && completedAt - _updatedAt.value >= 6 * MINUTE) {
-                _problem.value = context.getString(R.string.iptv_sports_scores_unreachable, why)
+                _problem.value = context.inAppLanguage().getString(R.string.iptv_sports_scores_unreachable, why)
             }
             if (failed.isNotEmpty()) {
                 val line = "Sports: couldn't get scores for ${failed.sorted().take(6).joinToString(", ")}${if (failed.size > 6) " and ${failed.size - 6} more" else ""} ($why)"
@@ -2312,7 +2313,7 @@ class SportsRepository @Inject constructor(
         if (singles.isNotEmpty()) return singles
         scoreCheckpoint(l.id)
         sportsCatching { feeds.scoreboardDefaultRaw(l) }.getOrNull()?.let { return listOf(it) }
-        throw firstError.get() ?: java.io.IOException(context.getString(R.string.iptv_sports_no_answer))
+        throw firstError.get() ?: java.io.IOException(context.inAppLanguage().getString(R.string.iptv_sports_no_answer))
     }
 
     /**
@@ -2352,8 +2353,8 @@ class SportsRepository @Inject constructor(
         if (all.isEmpty()) {
             val provider = SportsScoreProvider.forPath(l.espnPath).label
             val reason = directWhy ?: feeds.scoreboardRefusal(l, now)?.let { "HTTP $it" }
-                ?: context.getString(R.string.iptv_sports_no_answer)
-            throw java.io.IOException("$provider: $reason; ${read?.problem ?: context.getString(R.string.iptv_sports_shared_copy_not_yet)}")
+                ?: context.inAppLanguage().getString(R.string.iptv_sports_no_answer)
+            throw java.io.IOException("$provider: $reason; ${read?.problem ?: context.inAppLanguage().getString(R.string.iptv_sports_shared_copy_not_yet)}")
         }
         return all
     }
@@ -2387,9 +2388,9 @@ class SportsRepository @Inject constructor(
     }
 
     private fun describe(e: Throwable): String = when (e) {
-        is java.net.UnknownHostException -> context.getString(R.string.iptv_sports_no_internet)
-        is java.net.SocketTimeoutException -> context.getString(R.string.iptv_status_timed_out)
-        is javax.net.ssl.SSLException -> context.getString(R.string.iptv_sports_secure_connection_failed, e.message?.take(60))
+        is java.net.UnknownHostException -> context.inAppLanguage().getString(R.string.iptv_sports_no_internet)
+        is java.net.SocketTimeoutException -> context.inAppLanguage().getString(R.string.iptv_status_timed_out)
+        is javax.net.ssl.SSLException -> context.inAppLanguage().getString(R.string.iptv_sports_secure_connection_failed, e.message?.take(60))
         else -> e.message?.take(80)?.ifBlank { null } ?: e.javaClass.simpleName
     }
 
@@ -4104,14 +4105,14 @@ class SportsRepository @Inject constructor(
         val now = System.currentTimeMillis()
         val out = ArrayList<ChannelLink>()
         s.networkChannels.forEach { (n, key) -> out += ChannelLink(ChannelLink.Kind.NETWORK, n, ChannelLink.networkLabel(n), channels[key]) }
-        s.teamChannels.forEach { (t, key) -> out += ChannelLink(ChannelLink.Kind.TEAM, t, teams[t] ?: context.getString(R.string.iptv_sports_a_team_id, t.substringAfter('|')), channels[key]) }
+        s.teamChannels.forEach { (t, key) -> out += ChannelLink(ChannelLink.Kind.TEAM, t, teams[t] ?: context.inAppLanguage().getString(R.string.iptv_sports_a_team_id, t.substringAfter('|')), channels[key]) }
         s.leagueChannels.forEach { (l, key) -> out += ChannelLink(ChannelLink.Kind.LEAGUE, l, SportsCatalog.league(l)?.name ?: l, channels[key]) }
         s.eventChannels.forEach { (id, v) ->
             val start = v.substringAfterLast('|').toLongOrNull() ?: 0L
             if (start > now - 6 * HOUR) {
                 val ev = games[id]
                 val day = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(java.util.Date(start))
-                out += ChannelLink(ChannelLink.Kind.GAME, id, (ev?.title ?: context.getString(R.string.iptv_sports_a_game)) + ", " + day, channels[v.substringBeforeLast('|')])
+                out += ChannelLink(ChannelLink.Kind.GAME, id, (ev?.title ?: context.inAppLanguage().getString(R.string.iptv_sports_a_game)) + ", " + day, channels[v.substringBeforeLast('|')])
             }
         }
         return out.sortedWith(compareBy<ChannelLink> { it.kind.ordinal }.thenBy { it.label.lowercase() })

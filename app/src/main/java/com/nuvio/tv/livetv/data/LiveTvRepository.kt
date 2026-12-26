@@ -5060,7 +5060,7 @@ class LiveTvRepository @Inject constructor(
                 return true
             }
             if (file.exists()) return false
-            error(context.getString(R.string.iptv_guide_file_other_device))
+            error(context.withAppLocale().getString(R.string.iptv_guide_file_other_device))
         }
         val label: (Context) -> String = { localized -> localized.getString(R.string.iptv_repository_status_downloading_guide_label, target.name) }
         if (!target.autoAgent) return download(target.url, file, target.userAgent, progressLabel = label, full = full, reportAs = target.name)

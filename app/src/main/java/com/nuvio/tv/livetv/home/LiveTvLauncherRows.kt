@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
@@ -212,7 +213,7 @@ object LiveTvLauncherRows {
         // No score, clock or lap: launchers refresh too rarely for those to stay right. Only what
         // stays true for the whole game: the league and when it started.
         fun started(ev: SportsEvent): String? =
-            if (ev.hasTime && ev.startMs <= now) context.getString(R.string.home_rows_started_at, timeFmt.format(java.util.Date(ev.startMs))) else null
+            if (ev.hasTime && ev.startMs <= now) context.inAppLanguage().getString(R.string.home_rows_started_at, timeFmt.format(java.util.Date(ev.startMs))) else null
         fun statusLine(ev: SportsEvent): String? =
             listOfNotNull(SportsCatalog.league(ev.leagueId)?.name, started(ev)).joinToString("  ·  ").ifBlank { null }
         fun gameSpec(ev: SportsEvent, channelLogo: String?, channelName: String?): CardSpec {
@@ -245,7 +246,7 @@ object LiveTvLauncherRows {
                 if (rec) add(Tags.REC)
             }
             // "Until 10:05 PM": right for the whole show (unlike "minutes left").
-            val time = context.getString(R.string.home_rows_until, timeFmt.format(java.util.Date(p.stopMs)))
+            val time = context.inAppLanguage().getString(R.string.home_rows_until, timeFmt.format(java.util.Date(p.stopMs)))
             return Item(
                 title = text.title,
                 text = listOf(src.name, time).joinToString("  ·  "),
