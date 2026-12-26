@@ -722,4 +722,5 @@
     <string name="sharing_f_live_search_everything_catalog">الكل يشمل الأفلام والمسلسلات</string>
     <string name="sharing_f_live_sports_plaingamerows">صفوف مباريات بسيطة</string>
     <string name="sharing_f_live_sports_jumpbetweencards">التنقل الفوري بين البطاقات</string>
+    <string name="account_applies_to">ينطبق على</string>
 </resources>

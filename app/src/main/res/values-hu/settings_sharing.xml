@@ -718,4 +718,5 @@
     <string name="sharing_f_live_search_everything_catalog">A Minden tartalmazza a filmeket és sorozatokat</string>
     <string name="sharing_f_live_sports_plaingamerows">Egyszerű meccssorok</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Ugrás a kártyák között</string>
+    <string name="account_applies_to">Érvényes</string>
 </resources>

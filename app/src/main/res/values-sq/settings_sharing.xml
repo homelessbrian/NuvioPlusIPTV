@@ -718,4 +718,5 @@
     <string name="sharing_f_live_search_everything_catalog">Gjithçka përfshin filmat dhe serialet</string>
     <string name="sharing_f_live_sports_plaingamerows">Rreshta të thjeshtë ndeshjesh</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Kalo direkt mes kartave</string>
+    <string name="account_applies_to">Zbatohet për</string>
 </resources>

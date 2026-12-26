@@ -739,6 +739,7 @@ fun MusicScreen(
                     accountViewModel.selectAccount(id) { viewModel.reloadForAccount() }
                 },
                 onAddAccount = { accountViewModel.startSignIn() },
+                onShare = accountViewModel::setShared,
                 onSignOut = {
                     accountViewModel.signOut { viewModel.reloadForAccount() }
                 }

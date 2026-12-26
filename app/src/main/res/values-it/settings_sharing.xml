@@ -719,4 +719,5 @@
     <string name="sharing_f_live_search_everything_catalog">Tutto include film e serie</string>
     <string name="sharing_f_live_sports_plaingamerows">Righe partite semplici</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Salta tra le schede</string>
+    <string name="account_applies_to">Si applica a</string>
 </resources>

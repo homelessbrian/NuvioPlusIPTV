@@ -765,6 +765,7 @@ fun YouTubeScreen(
                 showAccounts = false
                 accountViewModel.startSignIn()
             },
+            onShare = accountViewModel::setShared,
             onSignOut = {
                 showAccounts = false
                 accountViewModel.signOut()
@@ -841,6 +842,7 @@ private fun Content(
     showAccounts: Boolean,
     onSelectAccount: (Int) -> Unit,
     onAddAccount: () -> Unit,
+    onShare: (Boolean) -> Unit,
     onSignOut: () -> Unit,
     pageStartInset: androidx.compose.ui.unit.Dp,
     pageEndInset: androidx.compose.ui.unit.Dp,
@@ -890,7 +892,7 @@ private fun Content(
     when {
         account.code != null -> SignInPanel(account, onCancelSignIn)
 
-        showAccounts -> AccountsPanel(account, onSelectAccount, onAddAccount, onSignOut)
+        showAccounts -> AccountsPanel(account, onSelectAccount, onAddAccount, onShare, onSignOut)
 
         state.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = Mui.accent) }
 
@@ -1661,6 +1663,7 @@ private fun AccountsPanel(
     account: YouTubeAccountState,
     onSelect: (Int) -> Unit,
     onAdd: () -> Unit,
+    onShare: (Boolean) -> Unit,
     onSignOut: () -> Unit
 ) {
     val first = remember { FocusRequester() }
@@ -1677,6 +1680,11 @@ private fun AccountsPanel(
                 ) { onSelect(a.id) }
             }
             AccountRow(stringResource(R.string.nutube_add_account), null, null, Modifier) { onAdd() }
+            if (account.canShare) AccountRow(
+                stringResource(R.string.account_applies_to),
+                stringResource(if (account.shared) R.string.sharing_all_profiles else R.string.sharing_this_profile),
+                null, Modifier
+            ) { onShare(!account.shared) }
             AccountRow(
                 stringResource(
                     R.string.nutube_sign_out_of,

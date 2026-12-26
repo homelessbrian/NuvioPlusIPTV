@@ -718,4 +718,5 @@
     <string name="sharing_f_live_search_everything_catalog">அனைத்தும் என்பதில் திரைப்படங்கள் மற்றும் நிகழ்ச்சிகள் சேரும்</string>
     <string name="sharing_f_live_sports_plaingamerows">எளிய போட்டி வரிசைகள்</string>
     <string name="sharing_f_live_sports_jumpbetweencards">அட்டைகளுக்கு இடையே தாவு</string>
+    <string name="account_applies_to">பொருந்தும் இடம்</string>
 </resources>
