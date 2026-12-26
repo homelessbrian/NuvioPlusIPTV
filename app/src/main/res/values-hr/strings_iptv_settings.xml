@@ -959,6 +959,4 @@
     <string name="iptv_settings_sports_only">Samo Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Samo Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Sakrij ove kanale iz Live TV. Sports Hub ih i dalje može pronaći i reproducirati.</string>
-    <string name="iptv_vpn_trailers_outside">Najave izvan VPN-a</string>
-    <string name="iptv_vpn_trailers_outside_detail">U načinu cijele aplikacije najave se pronalaze i reproduciraju preko vaše uobičajene veze. YouTube tada vidi vašu kućnu adresu. Sve ostalo ostaje u VPN-u. Ostali VPN načini to već rade.</string>
 </resources>

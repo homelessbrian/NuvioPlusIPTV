@@ -963,6 +963,4 @@
     <string name="iptv_settings_sports_only">Лише Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Лише Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Приховати ці канали з Live TV. Sports Hub і надалі зможе знаходити й відтворювати їх.</string>
-    <string name="iptv_vpn_trailers_outside">Трейлери в обхід VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">У режимі всього застосунку трейлери шукаються й відтворюються через звичайне з’єднання. Тоді YouTube бачить вашу домашню адресу. Усе інше залишається у VPN. Інші режими VPN уже так працюють.</string>
 </resources>

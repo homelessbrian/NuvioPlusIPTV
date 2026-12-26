@@ -958,6 +958,4 @@
     <string name="iptv_settings_sports_only">Само за спортния център</string>
     <string name="iptv_settings_sports_only_value">Само за спортния център: %1$s</string>
     <string name="iptv_settings_sports_only_help">Скрийте тези канали от Live TV. Спортният център все още може да ги намира и възпроизвежда.</string>
-    <string name="iptv_vpn_trailers_outside">Трейлъри извън VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">В режим за цялото приложение трейлърите се търсят и пускат през обикновената ви връзка. Тогава YouTube вижда домашния ви адрес. Всичко останало остава във VPN. Другите VPN режими вече правят това.</string>
 </resources>

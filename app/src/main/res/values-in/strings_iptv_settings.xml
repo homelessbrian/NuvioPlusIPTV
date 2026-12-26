@@ -960,6 +960,4 @@
     <string name="iptv_settings_sports_only">Hanya Hub Olahraga</string>
     <string name="iptv_settings_sports_only_value">Hanya Hub Olahraga: %1$s</string>
     <string name="iptv_settings_sports_only_help">Sembunyikan saluran ini dari Live TV. Hub Olahraga tetap bisa menemukan dan memutarnya.</string>
-    <string name="iptv_vpn_trailers_outside">Trailer di luar VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">Dalam mode seluruh aplikasi, trailer dicari dan diputar lewat koneksi biasa Anda. YouTube lalu melihat alamat rumah Anda. Semua yang lain tetap di VPN. Mode VPN lainnya sudah begitu.</string>
 </resources>

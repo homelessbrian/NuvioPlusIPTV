@@ -962,6 +962,4 @@
     <string name="iptv_settings_sports_only">Solo Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Solo Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Nascondi questi canali dalla TV in diretta. Lo Sports Hub può ancora trovarli e riprodurli.</string>
-    <string name="iptv_vpn_trailers_outside">Trailer fuori dalla VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">Nella modalità intera app, i trailer vengono cercati e riprodotti con la connessione normale. YouTube vede quindi l’indirizzo di casa tua. Tutto il resto rimane nella VPN. Le altre modalità VPN lo fanno già.</string>
 </resources>

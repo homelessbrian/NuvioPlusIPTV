@@ -958,6 +958,4 @@
     <string name="iptv_settings_sports_only">Vetëm qendra e sportit</string>
     <string name="iptv_settings_sports_only_value">Vetëm qendra e sportit: %1$s</string>
     <string name="iptv_settings_sports_only_help">Fshihi këto kanale nga TV live. Qendra e sportit ende mund t\'i gjejë dhe t\'i luajë.</string>
-    <string name="iptv_vpn_trailers_outside">Trailerat jashtë VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">Në modalitetin për gjithë aplikacionin, trailerat gjenden dhe luhen përmes lidhjes së zakonshme. YouTube atëherë sheh adresën e shtëpisë suaj. Gjithçka tjetër mbetet në VPN. Modalitetet e tjera VPN e bëjnë tashmë këtë.</string>
 </resources>

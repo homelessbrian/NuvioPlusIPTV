@@ -963,6 +963,4 @@
     <string name="iptv_settings_sports_only">Tylko sekcja Sport</string>
     <string name="iptv_settings_sports_only_value">Tylko sekcja Sport: %1$s</string>
     <string name="iptv_settings_sports_only_help">Ukryj te kanały w Live TV. Sekcja Sport nadal może je znaleźć i odtwarzać.</string>
-    <string name="iptv_vpn_trailers_outside">Zwiastuny poza VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">W trybie całej aplikacji zwiastuny są wyszukiwane i odtwarzane przez zwykłe połączenie. YouTube widzi wtedy Twój adres domowy. Wszystko inne pozostaje w VPN. Pozostałe tryby VPN już tak działają.</string>
 </resources>

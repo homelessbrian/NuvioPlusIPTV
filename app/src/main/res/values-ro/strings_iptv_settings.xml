@@ -959,6 +959,4 @@
     <string name="iptv_settings_sports_only">Doar Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Doar Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Ascunde aceste canale din Live TV. Sports Hub le poate găsi și reda în continuare.</string>
-    <string name="iptv_vpn_trailers_outside">Trailere în afara VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">În modul pentru toată aplicația, trailerele sunt căutate și redate prin conexiunea obișnuită. YouTube vede atunci adresa de acasă. Tot restul rămâne în VPN. Celelalte moduri VPN fac deja asta.</string>
 </resources>

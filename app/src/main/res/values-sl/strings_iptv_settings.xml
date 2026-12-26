@@ -960,6 +960,4 @@
     <string name="iptv_settings_sports_only">Samo središče Sports</string>
     <string name="iptv_settings_sports_only_value">Samo središče Sports: %1$s</string>
     <string name="iptv_settings_sports_only_help">Skrij te kanale v Live TV. Središče Sports jih še vedno najde in predvaja.</string>
-    <string name="iptv_vpn_trailers_outside">Napovedniki mimo VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">V načinu celotne aplikacije se napovedniki iščejo in predvajajo prek običajne povezave. YouTube takrat vidi vaš domači naslov. Vse drugo ostane v VPN. Drugi načini VPN to že počnejo.</string>
 </resources>

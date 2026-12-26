@@ -60,6 +60,4 @@
     <string name="iptv_settings_sports_only">Somente em Esportes</string>
     <string name="iptv_settings_sports_only_value">Somente em Esportes: %1$s</string>
     <string name="iptv_settings_sports_only_help">Oculte estes canais da TV ao vivo. Esportes ainda pode encontrá-los e reproduzi-los.</string>
-    <string name="iptv_vpn_trailers_outside">Trailers fora da VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">No modo do app inteiro, os trailers são buscados e reproduzidos pela sua conexão normal. O YouTube então vê o endereço da sua casa. Todo o resto continua na VPN. Os outros modos de VPN já fazem isso.</string>
 </resources>

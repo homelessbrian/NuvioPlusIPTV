@@ -961,6 +961,4 @@
     <string name="iptv_settings_sports_only">Yalnızca Spor Merkezi</string>
     <string name="iptv_settings_sports_only_value">Yalnızca Spor Merkezi: %1$s</string>
     <string name="iptv_settings_sports_only_help">Bu kanalları Canlı TV\'den gizle. Spor Merkezi onları yine bulup oynatabilir.</string>
-    <string name="iptv_vpn_trailers_outside">Fragmanlar VPN dışında</string>
-    <string name="iptv_vpn_trailers_outside_detail">Tüm uygulama modunda fragmanlar normal bağlantınız üzerinden bulunur ve oynatılır. Bu durumda YouTube ev adresinizi görür. Diğer her şey VPN içinde kalır. Diğer VPN modları bunu zaten yapıyor.</string>
 </resources>

@@ -965,6 +965,4 @@
     <string name="iptv_settings_sports_only">لمركز الرياضة فقط</string>
     <string name="iptv_settings_sports_only_value">لمركز الرياضة فقط: %1$s</string>
     <string name="iptv_settings_sports_only_help">إخفاء هذه القنوات من Live TV. يمكن لمركز الرياضة العثور عليها وتشغيلها.</string>
-    <string name="iptv_vpn_trailers_outside">المقاطع الدعائية خارج VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">في وضع التطبيق بالكامل، يتم البحث عن المقاطع الدعائية وتشغيلها عبر اتصالك العادي، فيرى YouTube عنوان منزلك. يبقى كل شيء آخر ضمن VPN. أوضاع VPN الأخرى تفعل ذلك بالفعل.</string>
 </resources>

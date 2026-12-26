@@ -958,6 +958,4 @@
     <string name="iptv_settings_sports_only">Kun Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Kun Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Skjul disse kanalene fra Live TV. Sports Hub kan fortsatt finne og spille dem.</string>
-    <string name="iptv_vpn_trailers_outside">Trailere utenom VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">I modusen for hele appen finnes og spilles trailere over den vanlige tilkoblingen din. YouTube ser da hjemmeadressen din. Alt annet blir i VPN. De andre VPN-modusene gjør allerede dette.</string>
 </resources>

@@ -960,6 +960,4 @@
     <string name="iptv_settings_sports_only">Sports ハブのみ</string>
     <string name="iptv_settings_sports_only_value">Sports ハブのみ：%1$s</string>
     <string name="iptv_settings_sports_only_help">これらのチャンネルを Live TV から隠します。Sports ハブでは引き続き検索して再生できます。</string>
-    <string name="iptv_vpn_trailers_outside">予告編はVPNを通さない</string>
-    <string name="iptv_vpn_trailers_outside_detail">アプリ全体モードでは、予告編の検索と再生に通常の接続を使います。その場合、YouTubeには自宅のアドレスが見えます。それ以外はすべてVPNのままです。他のVPNモードではもともとそうなります。</string>
 </resources>

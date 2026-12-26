@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Trailere uden om VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">I tilstanden hele appen findes og afspilles trailere over din normale forbindelse. YouTube ser så din hjemmeadresse. Alt andet bliver i VPN. De andre VPN-tilstande gør allerede dette.</string>
+</resources>

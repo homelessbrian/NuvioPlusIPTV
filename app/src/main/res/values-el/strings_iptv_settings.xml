@@ -958,6 +958,4 @@
     <string name="iptv_settings_sports_only">Μόνο Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Μόνο Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Απόκρυψη αυτών των καναλιών από το Live TV. Το Sports Hub μπορεί ακόμη να τα βρει και να τα αναπαράγει.</string>
-    <string name="iptv_vpn_trailers_outside">Τρέιλερ εκτός VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">Στη λειτουργία όλης της εφαρμογής, τα τρέιλερ αναζητούνται και αναπαράγονται μέσω της κανονικής σας σύνδεσης. Τότε το YouTube βλέπει τη διεύθυνση του σπιτιού σας. Όλα τα άλλα μένουν στο VPN. Οι άλλες λειτουργίες VPN το κάνουν ήδη.</string>
 </resources>

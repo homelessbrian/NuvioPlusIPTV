@@ -959,6 +959,4 @@
     <string name="iptv_settings_sports_only">Samo Sport</string>
     <string name="iptv_settings_sports_only_value">Samo Sport: %1$s</string>
     <string name="iptv_settings_sports_only_help">Sakrijte ove kanale iz Live TV-a. Sport ih i dalje može pronaći i puštati.</string>
-    <string name="iptv_vpn_trailers_outside">Trejleri van VPN-a</string>
-    <string name="iptv_vpn_trailers_outside_detail">U režimu cele aplikacije, trejleri se pronalaze i puštaju preko tvoje obične veze. YouTube tada vidi tvoju kućnu adresu. Sve ostalo ostaje u VPN-u. Ostali VPN režimi to već rade.</string>
 </resources>

@@ -963,6 +963,4 @@
     <string name="iptv_settings_sports_only">Jen Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Jen Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Skrýt tyto kanály v Live TV. Sports Hub je stále najde a přehraje.</string>
-    <string name="iptv_vpn_trailers_outside">Trailery mimo VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">V režimu celé aplikace se trailery hledají a přehrávají přes běžné připojení. YouTube pak vidí vaši domácí adresu. Vše ostatní zůstává ve VPN. Ostatní režimy VPN to už tak dělají.</string>
 </resources>

@@ -960,6 +960,4 @@
     <string name="iptv_settings_sports_only">"僅限 Sports 中心"</string>
     <string name="iptv_settings_sports_only_value">"僅限 Sports 中心：%1$s"</string>
     <string name="iptv_settings_sports_only_help">"在 Live TV 中隱藏這些頻道。Sports 中心仍可找到並播放。"</string>
-    <string name="iptv_vpn_trailers_outside">預告片不走 VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">在整個應用程式模式下，預告片透過你的一般網路尋找和播放，此時 YouTube 會看到你的住家網路位址。其他內容仍走 VPN。其他 VPN 模式本來就是如此。</string>
 </resources>

@@ -19,6 +19,4 @@
     <string name="iptv_settings_sports_only">Solo Centro de deportes</string>
     <string name="iptv_settings_sports_only_value">Solo Centro de deportes: %1$s</string>
     <string name="iptv_settings_sports_only_help">Oculta estos canales de TV en vivo. El Centro de deportes aún puede encontrarlos y reproducirlos.</string>
-    <string name="iptv_vpn_trailers_outside">Tráileres fuera de la VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">En el modo de toda la app, los tráileres se buscan y se reproducen con tu conexión normal. YouTube ve entonces la dirección de tu casa. Todo lo demás sigue por la VPN. Los otros modos de VPN ya lo hacen así.</string>
 </resources>

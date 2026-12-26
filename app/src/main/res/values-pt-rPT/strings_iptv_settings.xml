@@ -959,6 +959,4 @@
     <string name="iptv_settings_sports_only">Apenas no Hub de Desporto</string>
     <string name="iptv_settings_sports_only_value">Apenas no Hub de Desporto: %1$s</string>
     <string name="iptv_settings_sports_only_help">Oculte estes canais da TV em direto. O Hub de Desporto continua a encontrá-los e a reproduzi-los.</string>
-    <string name="iptv_vpn_trailers_outside">Trailers fora da VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">No modo de toda a aplicação, os trailers são procurados e reproduzidos pela ligação normal. O YouTube vê então o endereço da sua casa. Tudo o resto fica na VPN. Os outros modos de VPN já fazem isto.</string>
 </resources>

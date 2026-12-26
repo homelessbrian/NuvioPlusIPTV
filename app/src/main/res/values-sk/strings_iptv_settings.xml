@@ -960,6 +960,4 @@
     <string name="iptv_settings_sports_only">Len Športové centrum</string>
     <string name="iptv_settings_sports_only_value">Len Športové centrum: %1$s</string>
     <string name="iptv_settings_sports_only_help">Skryť tieto kanály z Live TV. Športové centrum ich stále nájde a prehrá.</string>
-    <string name="iptv_vpn_trailers_outside">Trailery mimo VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">V režime celej aplikácie sa trailery hľadajú a prehrávajú cez bežné pripojenie. YouTube potom vidí vašu domácu adresu. Všetko ostatné zostáva vo VPN. Ostatné režimy VPN to už tak robia.</string>
 </resources>

@@ -958,6 +958,4 @@
     <string name="iptv_settings_sports_only">Endast Sportsidan</string>
     <string name="iptv_settings_sports_only_value">Endast Sportsidan: %1$s</string>
     <string name="iptv_settings_sports_only_help">Dölj de här kanalerna från Live TV. Sportsidan kan fortfarande hitta och spela dem.</string>
-    <string name="iptv_vpn_trailers_outside">Trailrar utanför VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">I läget för hela appen söks och spelas trailrar upp över din vanliga anslutning. YouTube ser då din hemadress. Allt annat stannar i VPN. De andra VPN-lägena gör redan så här.</string>
 </resources>

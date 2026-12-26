@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">予告編はVPNを通さない</string>
+    <string name="iptv_vpn_trailers_outside_detail">アプリ全体モードでは、予告編の検索と再生に通常の接続を使います。その場合、YouTubeには自宅のアドレスが見えます。それ以外はすべてVPNのままです。他のVPNモードではもともとそうなります。</string>
+</resources>

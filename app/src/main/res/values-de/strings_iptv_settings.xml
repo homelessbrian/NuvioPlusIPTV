@@ -961,6 +961,4 @@
     <string name="iptv_settings_sports_only">Nur im Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Nur im Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Blende diese Sender in Live TV aus. Der Sports Hub kann sie weiterhin finden und abspielen.</string>
-    <string name="iptv_vpn_trailers_outside">Trailer außerhalb des VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">Im Modus „Gesamte App“ werden Trailer über deine normale Verbindung gesucht und abgespielt. YouTube sieht dann deine Heimadresse. Alles andere bleibt im VPN. Die anderen VPN-Modi machen das bereits so.</string>
 </resources>

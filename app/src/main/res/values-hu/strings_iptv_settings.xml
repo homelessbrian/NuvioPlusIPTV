@@ -958,6 +958,4 @@
     <string name="iptv_settings_sports_only">Csak Sports Hub</string>
     <string name="iptv_settings_sports_only_value">Csak Sports Hub: %1$s</string>
     <string name="iptv_settings_sports_only_help">Ezeknek a csatornáknak az elrejtése a Live TV-ben. A Sports Hub továbbra is megtalálhatja és lejátszhatja őket.</string>
-    <string name="iptv_vpn_trailers_outside">Előzetesek a VPN-en kívül</string>
-    <string name="iptv_vpn_trailers_outside_detail">A teljes alkalmazás módban az előzetesek keresése és lejátszása a normál kapcsolaton történik. A YouTube ekkor az otthoni címedet látja. Minden más a VPN-ben marad. A többi VPN mód már így működik.</string>
 </resources>

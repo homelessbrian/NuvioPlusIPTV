@@ -958,6 +958,4 @@
     <string name="iptv_settings_sports_only">শুধু স্পোর্টস হাব</string>
     <string name="iptv_settings_sports_only_value">শুধু স্পোর্টস হাব: %1$s</string>
     <string name="iptv_settings_sports_only_help">এই চ্যানেলগুলো Live TV থেকে লুকান। স্পোর্টস হাব তবু সেগুলো খুঁজে চালাতে পারবে।</string>
-    <string name="iptv_vpn_trailers_outside">VPN-এর বাইরে ট্রেলার</string>
-    <string name="iptv_vpn_trailers_outside_detail">পুরো অ্যাপ মোডে আপনার সাধারণ সংযোগে ট্রেলার খোঁজা ও চালানো হয়। তখন YouTube আপনার বাড়ির ঠিকানা দেখতে পায়। বাকি সবকিছু VPN-এই থাকে। অন্য VPN মোডগুলো আগে থেকেই এমন করে।</string>
 </resources>

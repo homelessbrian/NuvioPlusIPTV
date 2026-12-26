@@ -958,6 +958,4 @@
     <string name="iptv_settings_sports_only_value">Sports Hub Only: %1$s</string>
     <string name="iptv_settings_sports_only_help">Hide these channels from Live TV. Sports Hub can still find and play them.</string>
     <string name="iptv_settings_enter_the_address">"Enter the address first."</string>
-    <string name="iptv_vpn_trailers_outside">Trailers outside the VPN</string>
-    <string name="iptv_vpn_trailers_outside_detail">In Full app mode, find and play trailers over your normal connection. YouTube then sees your home address. Everything else stays in the VPN. The other VPN modes already do this.</string>
 </resources>
