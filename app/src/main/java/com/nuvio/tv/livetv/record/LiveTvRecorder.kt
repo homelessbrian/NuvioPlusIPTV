@@ -19,6 +19,7 @@ import com.nuvio.tv.livetv.parental.ParentalControls
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -71,6 +72,8 @@ class LiveTvRecorder @Inject constructor(
     val appContext: Context get() = context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = ConcurrentHashMap<String, Job>()
+    /** Held while a recording is registered and while the background service is judged idle. */
+    private val serviceLock = Any()
     private val recordingIds = AtomicLong()
     private val stopRequested = ConcurrentHashMap.newKeySet<String>()
     /** Deleted by hand: when their job ends, their folder isn't written again (saving would make it again). */
@@ -402,10 +405,9 @@ class LiveTvRecorder @Inject constructor(
         save(rec)
         update(rec)
         resumeNotes.write(rec, ChannelSnapshot.of(channel))
-        LiveTvRecordingService.start(context)
         if (finite) channel.sourceId?.let { catchupSources[id] = it }
         recordingFiles.track(dir)
-        jobs[id] = scope.launch {
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             if (toNetwork) launch { checkNetworkFolder(title) }
             // Accounts with one connection can refuse a new one while the old is still closing.
             if (startDelayMs > 0) delay(startDelayMs)
@@ -422,6 +424,12 @@ class LiveTvRecorder @Inject constructor(
                 recordingFiles.track(dir)
             }
         }
+        // Listed as under way before the service starts: an idle check in between would stop it again.
+        synchronized(serviceLock) {
+            jobs[id] = job
+            LiveTvRecordingService.start(context)
+        }
+        job.start()
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"$title\" on ${channel.name} until ${java.util.Date(stopAtMs)}")
         return rec
     }
@@ -1519,7 +1527,9 @@ class LiveTvRecorder @Inject constructor(
         }
     }
 
-    fun stopServiceIfIdle() {
+    fun stopServiceIfIdle() = synchronized(serviceLock) { stopIdleService() }
+
+    private fun stopIdleService() {
         // A recording that's done here can still be going across to the network folder (a fast
         // catch-up download outruns the copy): the service keeps the app awake until it's there.
         if (settings.detectCommercials && scanIdle() && recordingFiles.problem == null &&
