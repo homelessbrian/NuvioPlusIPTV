@@ -4,6 +4,7 @@
     <string name="livetv_backups_addon_tag">"Add-on"</string>
     <string name="livetv_backups_playlist_tag">"Playlist"</string>
     <string name="livetv_backups_quality_other">"Outra qualidade"</string>
+    <string name="livetv_backups_country_unknown">"País desconhecido"</string>
     <string name="iptv_backup_order_title">"Ordem dos canais"</string>
     <string name="iptv_backup_order_row_subtitle">"Como as Reservas, os Canais Rápidos e as páginas de jogos do Sports ordenam os feeds de um canal, e qual o Sports escolhe"</string>
     <string name="iptv_backup_order_gear_hint">"Títulos e a sua ordem"</string>
