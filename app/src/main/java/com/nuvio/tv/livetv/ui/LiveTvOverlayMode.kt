@@ -1271,13 +1271,14 @@ private fun ModernChannelsPanel(
     Column(Modifier.overlayPanel(360.dp, PanelDark).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)) {
             val chip = Modifier.clip(RoundedCornerShape(50)).background(mui.Card).padding(horizontal = 12.dp, vertical = 6.dp)
-            if (playlistTitle != null) {
-                LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.widthIn(max = 130.dp))
-                LiveText("  ›  ", color = mui.Dim, size = osp(13f))
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                if (playlistTitle != null) {
+                    LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.widthIn(max = 130.dp))
+                    LiveText("  ›  ", color = mui.Dim, size = osp(13f))
+                }
+                LiveText(groupTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.weight(1f, fill = false))
             }
-            LiveText(groupTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.weight(1f, fill = false))
-            Spacer(Modifier.weight(1f))
-            LiveText("${channels.size}", color = mui.Dim, size = osp(12f))
+            LiveText("${channels.size}", color = mui.Dim, size = osp(12f), modifier = Modifier.padding(start = 8.dp))
         }
         LazyColumn(state = state, modifier = Modifier.weight(1f).fillMaxWidth()) {
             itemsIndexed(channels, key = { _, c -> c.key }) { i, ch ->
@@ -1302,24 +1303,26 @@ private fun ModernChannelsPanel(
                     }
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            LiveText(
-                                (if (showNumbers) "${ch.number}  " else "") + ch.name, color = colors.text, size = osp(15f),
-                                weight = if (playing || isFocused) FontWeight.SemiBold else FontWeight.Normal,
-                                modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex
-                            )
-                            if (ch.key in recordingKeys) {
-                                Spacer(Modifier.width(6.dp))
-                                Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(mui.Live))
+                            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                LiveText(
+                                    (if (showNumbers) "${ch.number}  " else "") + ch.name, color = colors.text, size = osp(15f),
+                                    weight = if (playing || isFocused) FontWeight.SemiBold else FontWeight.Normal,
+                                    modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex
+                                )
+                                if (ch.key in recordingKeys) {
+                                    Spacer(Modifier.width(6.dp))
+                                    Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(mui.Live))
+                                }
+                                if (ch.catchup != null) {
+                                    Spacer(Modifier.width(4.dp))
+                                    Icon(Icons.Default.History, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up), tint = mui.Dim, modifier = Modifier.size(odp(13f)))
+                                }
+                                if (ch.key in favorites) LiveText("  ★", color = NuvioTheme.colors.Rating, size = osp(12f))
                             }
-                            if (ch.catchup != null) {
-                                Spacer(Modifier.width(4.dp))
-                                Icon(Icons.Default.History, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up), tint = mui.Dim, modifier = Modifier.size(odp(13f)))
-                            }
-                            if (ch.key in favorites) LiveText("  ★", color = NuvioTheme.colors.Rating, size = osp(12f))
-                            Spacer(Modifier.weight(1f))
                             if (playing) LiveText(
                                 androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.mpb_playing).uppercase(),
-                                color = mui.accent, size = osp(10f), weight = FontWeight.Bold
+                                color = mui.accent, size = osp(10f), weight = FontWeight.Bold,
+                                modifier = Modifier.padding(start = 6.dp)
                             )
                         }
                         LiveText(
@@ -1716,23 +1719,24 @@ private fun FlyoutSection(text: String, addon: Boolean, count: Int) {
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LiveText(
-            text.uppercase(),
-            color = NuvioTheme.colors.TextSecondary,
-            size = osp(11f),
-            weight = FontWeight.SemiBold,
-            maxLines = 1,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        if (addon) {
-            Spacer(Modifier.width(6.dp))
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             LiveText(
-                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag),
-                color = NuvioTheme.colors.TextSecondary, size = osp(9f), weight = FontWeight.Bold,
-                modifier = Modifier.border(1.dp, NuvioTheme.colors.TextSecondary.copy(alpha = 0.4f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
+                text.uppercase(),
+                color = NuvioTheme.colors.TextSecondary,
+                size = osp(11f),
+                weight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false)
             )
+            if (addon) {
+                Spacer(Modifier.width(6.dp))
+                LiveText(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag),
+                    color = NuvioTheme.colors.TextSecondary, size = osp(9f), weight = FontWeight.Bold,
+                    modifier = Modifier.border(1.dp, NuvioTheme.colors.TextSecondary.copy(alpha = 0.4f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
         LiveText("$count", color = NuvioTheme.colors.TextSecondary, size = osp(11f))
     }
 }
