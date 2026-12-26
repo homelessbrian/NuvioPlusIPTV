@@ -371,17 +371,19 @@ internal fun ModernMatchCard(
             ) else Modifier)
             .drawBehind {
                 if (ModernPrefs.cardGradient && !fill) {
+                    // Each colour behind its own crest: the crests swap sides in Arabic and Hebrew.
+                    val first = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) 0.82f else 0.18f
                     drawRect(
                         Brush.radialGradient(
                             listOf(left.copy(alpha = 0.55f), Color.Transparent),
-                            center = Offset(size.width * 0.18f, size.height * 0.5f),
+                            center = Offset(size.width * first, size.height * 0.5f),
                             radius = size.width * 0.75f
                         )
                     )
                     drawRect(
                         Brush.radialGradient(
                             listOf(right.copy(alpha = 0.55f), Color.Transparent),
-                            center = Offset(size.width * 0.82f, size.height * 0.5f),
+                            center = Offset(size.width * (1f - first), size.height * 0.5f),
                             radius = size.width * 0.75f
                         )
                     )

@@ -2721,8 +2721,10 @@ private fun MovingCrests(window: SportsCrestWindow<android.graphics.Bitmap>, lef
                     (size.height * 0.555f - h / 2f).roundToInt()),
                 dstSize = androidx.compose.ui.unit.IntSize(w, h))
         }
-        drawCrest(first.value, 0.5f - spread)
-        drawCrest(second.value, 0.5f + spread)
+        // The first team goes where the finished card has it: on the right in Arabic and Hebrew.
+        val side = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) -spread else spread
+        drawCrest(first.value, 0.5f - side)
+        drawCrest(second.value, 0.5f + side)
     })
 }
 
