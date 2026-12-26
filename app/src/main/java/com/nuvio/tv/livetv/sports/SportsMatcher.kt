@@ -885,8 +885,9 @@ internal class SportsMatcher(
                     if (index.isEmpty() || text.length <= 2) return false
                     for (tok in text.split(' ')) {
                         if (tok.isEmpty()) continue
-                        val cands = index[tok] ?: continue
-                        if (cands.any { hasWord(text, it) }) return true
+                        if (index[tok]?.any { hasWord(text, it) } == true) return true
+                        // Hebrew and Arabic write short words onto the front of a name ("בדארטס", "in the darts").
+                        for (stem in SportsScripts.stems(tok)) if (index[stem]?.any { hasWord(text, it) } == true) return true
                     }
                     return false
                 }

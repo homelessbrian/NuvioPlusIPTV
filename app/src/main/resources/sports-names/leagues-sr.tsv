@@ -28,10 +28,10 @@ soccer/fifa.cwc	Светско клупско првенство у фудбал
 football/nfl	Национална фудбалска лига
 hockey/nhl	Национална хокејашка лига
 guide/darts	пикадо
-guide/snooker	снукер
-guide/cricket	крикет
-guide/boxing	бокс
-guide/rugby-union	рагби
-guide/rugby-league	рагби лига
+guide/snooker	снукер|снукера|снукеру|снукером
+guide/cricket	крикет|крикета|крикету|крикетом
+guide/boxing	бокс|бокса|боксу|боксом
+guide/rugby-union	рагби|рагбија|рагбију|рагбијем
+guide/rugby-league	рагби лига|рагби лиге|рагби лиги|рагби лигу
 guide/horse-racing	коњске трке|коњичке трке
 guide/cycling	бициклизам
