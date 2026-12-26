@@ -379,8 +379,11 @@ internal fun MuiSportsScreen(
     val openSidebar = com.nuvio.tv.LocalOpenSidebar.current
     val sidebarOpen = com.nuvio.tv.LocalSidebarExpanded.current
     val rowBack = rememberMuiRowBack()
+    val openedAt = remember { android.os.SystemClock.uptimeMillis() }
     BackHandler(enabled = !sidebarOpen && origin == null && drawer == null && !followOpen && !manageOpen && tableTeam == null &&
         moveSport == null && moveLeague == null && pillMenu == null && networkMenu == null && networkPick == null && ufcEvent == null && autoplayGame == null) {
+        // Android 16: letting go of the Back that left full screen for this page.
+        if (MuiFullScreenExit.samePress(hostActivity?.longPressBackHeld?.value == true, android.os.SystemClock.uptimeMillis() - openedAt)) return@BackHandler
         // All Events game rows leave Back to the sidebar. My Sports rows still register their own starting card.
         if (!rowBack()) openSidebar()
     }
@@ -2627,9 +2630,11 @@ private const val RETURN_WAIT_MS = 6_000L
 @Composable
 private fun ReturnFocusTo(id: String, opener: FocusRequester) {
     if (ReturnCard.id != id) return
+    // Scrolling to the game makes its card the row's first, and the first card takes over the row's own requester.
+    val target by androidx.compose.runtime.rememberUpdatedState(opener)
     LaunchedEffect(id) {
         delay(250)
-        if (ReturnCard.id == id) { ReturnCard.id = null; runCatching { opener.requestFocus() } }
+        if (ReturnCard.id == id) { ReturnCard.id = null; runCatching { target.requestFocus() } }
     }
 }
 
