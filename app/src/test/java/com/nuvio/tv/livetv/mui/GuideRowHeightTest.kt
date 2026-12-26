@@ -26,9 +26,17 @@ class GuideRowHeightTest {
         assertEquals(60, guideRowHeightPx(60, 9, 75))
     }
 
-    @Test fun onlyReadableCountsAreOfferedAndThePickedOneStaysListed() {
+    @Test fun aSavedCountThatNoLongerFitsShowsTheOneInUse() {
+        assertEquals(5, guideRowShown(5, 9))
+        assertEquals(9, guideRowShown(9, 9))
+        assertEquals(9, guideRowShown(0, 9))
+        assertEquals(GuideRowCounts.AUTO, guideRowShown(5, GuideRowCounts.AUTO))
+    }
+
+    @Test fun onlyReadableCountsAreOffered() {
         assertEquals(listOf(0, 4, 5), guideRowChoices(5, GuideRowCounts.AUTO))
-        assertEquals(listOf(0, 4, 5, 9), guideRowChoices(5, 9))
+        assertEquals(listOf(0, 4, 5), guideRowChoices(5, 5))
+        assertEquals(listOf(0, 3), guideRowChoices(3, 3))
         assertEquals(GuideRowCounts.choices, guideRowChoices(0, GuideRowCounts.AUTO))
     }
 }

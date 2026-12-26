@@ -27,9 +27,17 @@ internal fun guideRowHeightPx(areaPx: Int, rows: Int, minPx: Int): Int? {
     return areaPx / count.coerceAtMost((areaPx / minPx.coerceAtLeast(1)).coerceAtLeast(1))
 }
 
-/** The counts to offer when [fit] rows are readable (0: not known), keeping the [selected] one listed. */
-internal fun guideRowChoices(fit: Int, selected: Int): List<Int> = GuideRowCounts.choices.filter {
-    it == GuideRowCounts.AUTO || it == selected || fit <= 0 || it <= fit
+/**
+ * The count the guide really uses for the [saved] one when [fit] rows are readable (0: not known). The saved count
+ * is kept, so it comes back when it fits again.
+ */
+internal fun guideRowShown(fit: Int, saved: Int): Int =
+    if (saved == GuideRowCounts.AUTO || fit <= 0) saved else saved.coerceAtMost(fit)
+
+/** The counts to offer when [fit] rows are readable (0: not known), with the one in use always listed. */
+internal fun guideRowChoices(fit: Int, shown: Int): List<Int> {
+    val offered = GuideRowCounts.choices.filter { it == GuideRowCounts.AUTO || fit <= 0 || it <= fit }
+    return if (shown in offered) offered else offered + shown
 }
 
 /** How many readable rows the guide on screen has room for, for the row count menu (0: no guide measured). */
