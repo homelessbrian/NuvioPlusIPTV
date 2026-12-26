@@ -89,8 +89,8 @@ class TrailerService(
         tmdbId: String? = null,
         type: String? = null,
         ignoreUseTrailersGate: Boolean = false
-    ): TrailerPlaybackSource? = withContext(TrailerVpnRoute.lookupContext()) {
-        if (!AppFeaturePolicy.youTubeTrailerPlaybackEnabled) return@withContext null
+    ): TrailerPlaybackSource? = TrailerVpnRoute.lookUp {
+        if (!AppFeaturePolicy.youTubeTrailerPlaybackEnabled) return@lookUp null
         // Read the TMDB settings once and reuse for both the "Disable Trailers"
         // gate and the trailer language lookup below. The gate respects the
         // user's "Disable Trailers in TMDB Enrichment" toggle: the TMDB path
@@ -102,7 +102,7 @@ class TrailerService(
         val tmdbSettings = runCatching { tmdbSettingsDataStore.settings.first() }.getOrNull()
         if (!ignoreUseTrailersGate && tmdbSettings?.useTrailers != true) {
             Log.d(TAG, "Trailers disabled in TMDB enrichment settings; skipping lookup")
-            return@withContext null
+            return@lookUp null
         }
         val tmdbLanguage = normalizeTmdbTrailerLanguage(tmdbSettings?.language)
 
@@ -111,7 +111,7 @@ class TrailerService(
         cache[cacheKey]?.let { cached ->
             val hit = cached !== NEGATIVE_CACHE
             Log.d(TAG, "Cache hit for $cacheKey: $hit")
-            return@withContext if (hit) cached else null
+            return@lookUp if (hit) cached else null
         }
 
         try {
@@ -128,7 +128,7 @@ class TrailerService(
             )
             if (tmdbSource != null) {
                 cache[cacheKey] = tmdbSource
-                return@withContext tmdbSource
+                return@lookUp tmdbSource
             }
             Log.w(TAG, "TMDB path exhausted; no YouTube trailer key resolved for backend /trailer fallback")
             // Only cache negative result if tmdbId was available — if null, enrichment
@@ -264,18 +264,18 @@ class TrailerService(
         youtubeUrl: String,
         title: String? = null,
         year: String? = null
-    ): TrailerPlaybackSource? = withContext(TrailerVpnRoute.lookupContext()) {
-        if (!AppFeaturePolicy.youTubeTrailerPlaybackEnabled) return@withContext null
+    ): TrailerPlaybackSource? = TrailerVpnRoute.lookUp {
+        if (!AppFeaturePolicy.youTubeTrailerPlaybackEnabled) return@lookUp null
         try {
             val maxHeight = maxTrailerVideoHeight()
             val youtubeKey = extractYouTubeVideoId(youtubeUrl)
             // Same video, different source per height cap, so the cap is part of the cache key.
             val sourceCacheKey = youtubeKey?.takeIf { it.isNotBlank() }?.let { "$it|$maxHeight|${TrailerVpnRoute.outsideVpn()}" }
-                ?: return@withContext resolveYouTubeSource(youtubeUrl, null, maxHeight, title, year)
+                ?: return@lookUp resolveYouTubeSource(youtubeUrl, null, maxHeight, title, year)
 
             getValidCachedYoutubeSource(sourceCacheKey)?.let { cached ->
                 Log.d(TAG, "YouTube cache hit for key=${obfuscateYoutubeKey(youtubeKey.orEmpty())}")
-                return@withContext cached.copy(youtubeKey = youtubeKey)
+                return@lookUp cached.copy(youtubeKey = youtubeKey)
             }
 
             resolveYouTubeSourceOnce(sourceCacheKey) {

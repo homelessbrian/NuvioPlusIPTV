@@ -74,7 +74,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     var connection by remember { mutableStateOf<VpnSettingsController.Connection?>(runCatching { controller.connection() }.getOrNull()) }
     var dialog by remember { mutableStateOf<VpnDialog?>(null) }
     var pickingOpenVpn by remember { mutableStateOf(false) }
-    var trailersOutside by remember { mutableStateOf(TrailerVpnRoute.outsideVpn()) }
+    var trailersOutside by remember { mutableStateOf(TrailerVpnRoute.chosen()) }
     var aroundWhenItFails by remember { mutableStateOf(AroundVpn.whenItFails()) }
     // The top row (the connection card) takes the focus when the pane opens, and is where focus lands
     // if the row a dialog came from is gone.
@@ -262,7 +262,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                             if (current?.loaded == true) {
                                 AroundVpn.setWhenItFails(!aroundWhenItFails)
                                 aroundWhenItFails = AroundVpn.whenItFails()
-                                trailersOutside = TrailerVpnRoute.outsideVpn()
+                                trailersOutside = TrailerVpnRoute.chosen()
                             }
                         }
                     )
@@ -272,7 +272,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                         checked = trailersOutside,
                         onToggle = {
                             TrailerVpnRoute.setOutsideVpn(!trailersOutside)
-                            trailersOutside = TrailerVpnRoute.outsideVpn()
+                            trailersOutside = TrailerVpnRoute.chosen()
                         },
                         // "Never" above keeps trailers inside; the choice made here is kept for later.
                         enabled = current?.loaded == true && aroundWhenItFails
