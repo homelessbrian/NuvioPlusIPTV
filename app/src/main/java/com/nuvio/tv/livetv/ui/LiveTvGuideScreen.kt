@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.ui
 
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.nuvio.tv.remote.RemoteAction
 import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.host.RemoteActionHost
@@ -5452,12 +5455,25 @@ internal fun TextInputDialog(
     LiveDialog(onDismiss = onDismiss) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
+        // The TV keyboard only opens for a box that takes the highlight once the pop-up's own window has
+        // it, so wait for that (and go ahead anyway if it is never reported).
+        val window = LocalWindowInfo.current
+        val keyboard = LocalSoftwareKeyboardController.current
+        LaunchedEffect(Unit) {
+            withTimeoutOrNull(1000) { snapshotFlow { window.isWindowFocused }.first { it } }
+            delay(80)
+            runCatching { fieldFocus.requestFocus() }
+            keyboard?.show()
+        }
         // Down is aimed at the confirm button: left to the text box it may stay put, and picked by
         // position it lands on Cancel, which sits nearer the middle.
         Box(Modifier.onPreviewKeyEvent { event ->
             val down = event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown
             if (down) runCatching { confirmFocus.requestFocus() }
-            down
+            // OK on the box brings the keyboard back.
+            val ok = event.key == Key.DirectionCenter
+            if (ok && event.type == KeyEventType.KeyUp) keyboard?.show()
+            down || ok
         }) {
             LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
         }
@@ -5473,7 +5489,6 @@ internal fun TextInputDialog(
             LiveFocusRow(modifier = Modifier.focusProperties { canFocus = onButtons || wasOnButtons }, onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
         }
     }
-    LaunchedEffect(Unit) { delay(80); runCatching { fieldFocus.requestFocus() } }
 }
 
 @Composable
