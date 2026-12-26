@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.streams
 
 import com.nuvio.tv.core.build.AppFeaturePolicy
+import com.nuvio.tv.core.vpn.PlaybackLookupRoute
 import com.nuvio.tv.data.trailer.InAppYouTubeExtractor
 import com.nuvio.tv.domain.model.Stream
 import javax.inject.Inject
@@ -28,11 +29,14 @@ class YouTubeStreamResolver internal constructor(
      * Returns [stream] unchanged when it doesn't need resolving, a copy that can be played
      * when it does, or null when the video couldn't be resolved.
      */
-    suspend fun resolve(stream: Stream): Stream? {
+    suspend fun resolve(stream: Stream, playedInApp: Boolean = true): Stream? {
         val videoId = stream.youTubeIdToResolve() ?: return stream
         val watchUrl = watchUrl(videoId)
         if (!inAppPlaybackEnabled) return stream.copy(externalUrl = watchUrl)
-        val url = extractSingleUrl(watchUrl)?.takeIf { it.isNotBlank() } ?: return null
+        // Another app's player doesn't use this app's VPN, so its link is looked up without it.
+        val found = if (playedInApp) PlaybackLookupRoute.lookUp { extractSingleUrl(watchUrl) }
+            else extractSingleUrl(watchUrl)
+        val url = found?.takeIf { it.isNotBlank() } ?: return null
         return stream.copy(url = url)
     }
 
