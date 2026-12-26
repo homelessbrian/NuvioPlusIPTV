@@ -59,7 +59,7 @@ class TrailerVpnRouteTest {
     }
 
     @Test
-    fun `a trailer lookup keeps the normal client while the option is off`() = runBlocking {
+    fun `a trailer lookup keeps the normal client while the option is off`() : Unit = runBlocking {
         TrailerVpnRoute.lookUp<Unit> {
             assertSame(base, TrailerVpnRoute.client(base))
             Unit
@@ -67,7 +67,7 @@ class TrailerVpnRouteTest {
     }
 
     @Test
-    fun `only trailer lookups leave the VPN`() = runBlocking {
+    fun `only trailer lookups leave the VPN`() : Unit = runBlocking {
         TrailerVpnRoute.setOutsideVpn(true)
         assertSame(base, TrailerVpnRoute.client(base))
         TrailerVpnRoute.lookUp<Unit> {
@@ -80,7 +80,7 @@ class TrailerVpnRouteTest {
     }
 
     @Test
-    fun `a trailer lookup outside the VPN does not wait for the Full app tunnel`() = runBlocking {
+    fun `a trailer lookup outside the VPN does not wait for the Full app tunnel`() : Unit = runBlocking {
         val device = ProxySelector.getDefault()
         try {
             val context = RuntimeEnvironment.getApplication()
@@ -100,7 +100,7 @@ class TrailerVpnRouteTest {
     }
 
     @Test
-    fun `work started in its own scope still counts as the lookup`() = runBlocking {
+    fun `work started in its own scope still counts as the lookup`() : Unit = runBlocking {
         TrailerVpnRoute.setOutsideVpn(true)
         TrailerVpnRoute.lookUp<Unit> {
             val carried = CoroutineScope(Dispatchers.IO + TrailerVpnRoute.carry())
@@ -137,7 +137,7 @@ class TrailerVpnRouteTest {
     private fun request() = okhttp3.Request.Builder().url("https://www.youtube.com/x").build()
 
     @Test
-    fun `a lookup that cannot reach YouTube inside is run again outside`() = runBlocking {
+    fun `a lookup that cannot reach YouTube inside is run again outside`() : Unit = runBlocking {
         TrailerVpnRoute.tunnel = { VpnStartupGate.Tunnel.UP }
         val ways = mutableListOf<Boolean>()
         val found = TrailerVpnRoute.lookUp {
@@ -157,7 +157,7 @@ class TrailerVpnRouteTest {
     }
 
     @Test
-    fun `a title with no trailer is not asked about outside`() = runBlocking {
+    fun `a title with no trailer is not asked about outside`() : Unit = runBlocking {
         TrailerVpnRoute.tunnel = { VpnStartupGate.Tunnel.UP }
         var runs = 0
         assertEquals(null, TrailerVpnRoute.lookUp<String> { runs++; null })
@@ -166,7 +166,7 @@ class TrailerVpnRouteTest {
     }
 
     @Test
-    fun `with the tunnel down the lookup goes outside without trying inside`() = runBlocking {
+    fun `with the tunnel down the lookup goes outside without trying inside`() : Unit = runBlocking {
         TrailerVpnRoute.tunnel = { VpnStartupGate.Tunnel.DOWN }
         var asked = 0
         TrailerVpnRoute.startTunnel = { asked++ }
