@@ -27,6 +27,13 @@ import java.util.Date
 /** Settings > Playback > Seek Thumbnails. */
 @Composable
 internal fun PlaybackSeekThumbnailSection() {
+    SeekThumbnailRows()
+    val thumbs by SeekThumbSettings.values.collectAsState()
+    SeekrSettingsRows(thumbnailsOn = thumbs.enabled)
+}
+
+@Composable
+private fun SeekThumbnailRows() {
     val context = LocalContext.current
     LaunchedEffect(Unit) { SeekThumbSettings.load(context) }
     val s by SeekThumbSettings.values.collectAsState()
@@ -93,7 +100,6 @@ internal fun PlaybackSeekThumbnailSection() {
             }
         }
     )
-    SeekrSettingsRows(thumbnailsOn = s.enabled)
     if (s.lastLowMemoryAt > 0L) {
         val date = Date(s.lastLowMemoryAt)
         SettingsNote(
