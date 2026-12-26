@@ -9,6 +9,8 @@
     <string name="music_dl_local_subtitle">Пісні, які ви завантажили, і музика на цьому ТБ та USB-дисках</string>
     <plurals name="music_dl_songs">
         <item quantity="one">%d пісня</item>
+        <item quantity="few">%d пісні</item>
+        <item quantity="many">%d пісень</item>
         <item quantity="other">%d пісень</item>
     </plurals>
 </resources>

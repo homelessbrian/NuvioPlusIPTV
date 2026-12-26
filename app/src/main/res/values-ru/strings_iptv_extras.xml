@@ -145,7 +145,7 @@
     <string name="iptv_calendar_episodes_count">%1$d серий</string>
     <string name="iptv_calendar_episodes_whole_season">%1$d серий (весь сезон)</string>
     <string name="iptv_calendar_vs">vs</string>
-    <string name="iptv_calendar_final">ФИНАЛ</string>
+    <string name="iptv_calendar_final">КОНЕЦ</string>
     <string name="iptv_calendar_live_badge">● LIVE</string>
     <string name="iptv_calendar_this_week">Эта неделя</string>
     <string name="iptv_calendar_next_week">Следующая неделя</string>
@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Голов пока нет</string>
     <string name="iptv_sports_watching_on">СМОТРИТЕ НА</string>
     <string name="iptv_sports_also_on">Также на %1$s</string>
-    <string name="iptv_sports_home">Главная</string>
-    <string name="iptv_sports_away">Вне дома</string>
+    <string name="iptv_sports_home">Хозяева</string>
+    <string name="iptv_sports_away">Гости</string>
     <string name="iptv_sports_getting_todays_games">Загружаю сегодняшние игры…</string>
     <string name="iptv_sports_not_following_teams">Вы пока не отслеживаете ни одной команды.</string>
     <string name="iptv_sports_nothing_from_teams">В этот день от ваших команд ничего нет.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">В прямой эфир</string>
     <string name="iptv_player_sleep_timer_off">Таймер сна выключен</string>
     <string name="iptv_player_sleep_timer_set">Таймер сна: %1$d мин</string>
-    <string name="iptv_player_bell_on_it">На нём</string>
+    <string name="iptv_player_bell_on_it">Включено</string>
     <string name="iptv_player_screen_size_set">Размер экрана: %1$s</string>
     <string name="iptv_player_backups">Резервные копии</string>
     <string name="iptv_player_shape">Форма</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">ОТСТАВАНИЕ</string>
     <string name="iptv_sports_stat_record">БАЛАНС</string>
     <string name="iptv_sports_stat_streak">СЕРИЯ</string>
-    <string name="iptv_sports_stat_home">ГЛАВНАЯ</string>
+    <string name="iptv_sports_stat_home">ХОЗЯЕВА</string>
     <string name="iptv_sports_stat_away">В ГОСТЯХ</string>
     <string name="iptv_sports_player_age">Возраст: %1$s</string>
     <string name="iptv_sports_player_height">Рост %1$s</string>
@@ -922,7 +922,7 @@
     <string name="iptv_sports_status_live">Прямой эфир</string>
     <string name="iptv_sports_status_starting_soon">Скоро начнётся</string>
     <string name="iptv_sports_status_ended">Завершен</string>
-    <string name="iptv_sports_status_final">Финал</string>
+    <string name="iptv_sports_status_final">Завершён</string>
     <string name="iptv_sports_status_unavailable">Недоступно</string>
     <string name="iptv_sports_badge_soon">СКОРО</string>
     <string name="iptv_sports_no_matched_channel">Нет подходящего канала</string>
@@ -981,7 +981,7 @@
     <string name="iptv_sports_has_possession">Мяч у %1$s</string>
     <string name="iptv_sports_batting">Бьёт %1$s</string>
     <string name="iptv_sports_live_badge">● LIVE</string>
-    <string name="iptv_sports_final_badge">ФИНАЛ</string>
+    <string name="iptv_sports_final_badge">КОНЕЦ</string>
     <string name="iptv_sports_premium_live_event">★ ПРЕМИАЛЬНОЕ ЖИВОЕ СОБЫТИЕ</string>
     <string name="iptv_sports_weekly_show">ЕЖЕНЕДЕЛЬНОЕ ШОУ</string>
     <string name="iptv_sports_mentions_word">Упоминает %1$s</string>
@@ -1158,7 +1158,7 @@
     <string name="iptv_sports_today_badge">СЕГОДНЯ</string>
     <string name="iptv_sports_tomorrow_badge">ЗАВТРА</string>
     <string name="iptv_sports_hero_live_now">● СЕЙЧАС В ЭФИРЕ</string>
-    <string name="iptv_sports_final_on_day">ФИНАЛ · %1$s</string>
+    <string name="iptv_sports_final_on_day">КОНЕЦ · %1$s</string>
     <string name="iptv_sports_next_for_team_day">СЛЕДУЮЩЕЕ ДЛЯ %1$s · %2$s</string>
     <string name="iptv_sports_coming_up_day">СКОРО · %1$s</string>
     <string name="iptv_sports_probe_unsupported_format">Неподдерживаемый формат</string>
@@ -1196,7 +1196,7 @@
     <string name="iptv_sports_probe_checked_h_ago">проверено %1$d ч назад</string>
     <string name="iptv_sports_no_channel_found">Канал для %1$s не найден. Откройте его на странице «Спорт» и выберите канал через «Исправить канал».</string>
     <plurals name="iptv_sports_extra_streams">
-        <item quantity="one">+1 поток</item>
+        <item quantity="one">+%1$d поток</item>
         <item quantity="few">+%1$d потока</item>
         <item quantity="many">+%1$d потоков</item>
         <item quantity="other">+%1$d потока</item>
@@ -1224,8 +1224,8 @@
     <string name="iptv_calendar_movie_aired">Этот фильм уже был в эфире</string>
     <string name="iptv_calendar_on_calendar">%1$s — в вашем календаре (%2$s)</string>
     <string name="iptv_calendar_off_calendar">%1$s убрано из вашего календаря</string>
-    <string name="iptv_calendar_score_final">Финал</string>
-    <string name="iptv_calendar_score_final_with">Финал · %1$s</string>
+    <string name="iptv_calendar_score_final">Завершён</string>
+    <string name="iptv_calendar_score_final_with">Завершён · %1$s</string>
     <string name="iptv_calendar_score_live">Прямой эфир</string>
     <string name="iptv_calendar_score_live_with">Прямой эфир · %1$s</string>
     <string name="iptv_calendar_day_of">День %1$d из %2$d</string>

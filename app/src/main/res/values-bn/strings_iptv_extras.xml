@@ -145,7 +145,7 @@
     <string name="iptv_calendar_episodes_count">%1$dটি পর্ব</string>
     <string name="iptv_calendar_episodes_whole_season">%1$dটি পর্ব (পুরো সিজন)</string>
     <string name="iptv_calendar_vs">বনাম</string>
-    <string name="iptv_calendar_final">ফাইনাল</string>
+    <string name="iptv_calendar_final">সমাপ্ত</string>
     <string name="iptv_calendar_live_badge">● লাইভ</string>
     <string name="iptv_calendar_this_week">এই সপ্তাহ</string>
     <string name="iptv_calendar_next_week">পরের সপ্তাহ</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">লাইভে যান</string>
     <string name="iptv_player_sleep_timer_off">স্লিপ টাইমার বন্ধ</string>
     <string name="iptv_player_sleep_timer_set">স্লিপ টাইমার: %1$d মিনিট</string>
-    <string name="iptv_player_bell_on_it">এটিতে</string>
+    <string name="iptv_player_bell_on_it">চালু</string>
     <string name="iptv_player_screen_size_set">স্ক্রিনের সাইজ: %1$s</string>
     <string name="iptv_player_backups">ব্যাকআপ</string>
     <string name="iptv_player_shape">আকার</string>
@@ -922,7 +922,7 @@
     <string name="iptv_sports_status_live">লাইভ</string>
     <string name="iptv_sports_status_starting_soon">শীঘ্রই শুরু হচ্ছে</string>
     <string name="iptv_sports_status_ended">শেষ</string>
-    <string name="iptv_sports_status_final">চূড়ান্ত</string>
+    <string name="iptv_sports_status_final">সমাপ্ত</string>
     <string name="iptv_sports_status_unavailable">উপলব্ধ নেই</string>
     <string name="iptv_sports_badge_soon">শীঘ্রই</string>
     <string name="iptv_sports_no_matched_channel">কোনো মিলে যাওয়া চ্যানেল নেই</string>
@@ -981,7 +981,7 @@
     <string name="iptv_sports_has_possession">%1$s-এর কাছে বল আছে</string>
     <string name="iptv_sports_batting">%1$s ব্যাট করছে</string>
     <string name="iptv_sports_live_badge">● লাইভ</string>
-    <string name="iptv_sports_final_badge">ফাইনাল</string>
+    <string name="iptv_sports_final_badge">সমাপ্ত</string>
     <string name="iptv_sports_premium_live_event">★ প্রিমিয়াম লাইভ ইভেন্ট</string>
     <string name="iptv_sports_weekly_show">সাপ্তাহিক শো</string>
     <string name="iptv_sports_mentions_word">%1$s-এর উল্লেখ আছে</string>
@@ -1158,7 +1158,7 @@
     <string name="iptv_sports_today_badge">আজ</string>
     <string name="iptv_sports_tomorrow_badge">আগামীকাল</string>
     <string name="iptv_sports_hero_live_now">● এখন লাইভ</string>
-    <string name="iptv_sports_final_on_day">চূড়ান্ত · %1$s</string>
+    <string name="iptv_sports_final_on_day">সমাপ্ত · %1$s</string>
     <string name="iptv_sports_next_for_team_day">%1$s-এর পরেরটি · %2$s</string>
     <string name="iptv_sports_coming_up_day">আসছে · %1$s</string>
     <string name="iptv_sports_probe_unsupported_format">সমর্থিত নয় এমন ফরম্যাট</string>
@@ -1222,8 +1222,8 @@
     <string name="iptv_calendar_movie_aired">এই মুভিটি ইতিমধ্যে সম্প্রচার হয়েছে</string>
     <string name="iptv_calendar_on_calendar">%1$s আপনার ক্যালেন্ডারে আছে (%2$s)</string>
     <string name="iptv_calendar_off_calendar">%1$s আপনার ক্যালেন্ডার থেকে সরানো হয়েছে</string>
-    <string name="iptv_calendar_score_final">চূড়ান্ত</string>
-    <string name="iptv_calendar_score_final_with">চূড়ান্ত · %1$s</string>
+    <string name="iptv_calendar_score_final">সমাপ্ত</string>
+    <string name="iptv_calendar_score_final_with">সমাপ্ত · %1$s</string>
     <string name="iptv_calendar_score_live">লাইভ</string>
     <string name="iptv_calendar_score_live_with">লাইভ · %1$s</string>
     <string name="iptv_calendar_day_of">%2$d দিনের মধ্যে %1$dতম দিন</string>

@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Δεν υπάρχει σκοράρισμα ακόμα</string>
     <string name="iptv_sports_watching_on">ΠΑΡΑΚΟΛΟΥΘΗΣΗ ΣΕ</string>
     <string name="iptv_sports_also_on">Επίσης στο %1$s</string>
-    <string name="iptv_sports_home">Αρχική</string>
-    <string name="iptv_sports_away">Εκτός σπιτιού</string>
+    <string name="iptv_sports_home">Γηπεδούχος</string>
+    <string name="iptv_sports_away">Φιλοξενούμενος</string>
     <string name="iptv_sports_getting_todays_games">Φόρτωση των σημερινών αγώνων…</string>
     <string name="iptv_sports_not_following_teams">Δεν ακολουθείτε ακόμα καμία ομάδα.</string>
     <string name="iptv_sports_nothing_from_teams">Τίποτα από τις ομάδες σας αυτή την ημέρα.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">ΠΙΣΩ</string>
     <string name="iptv_sports_stat_record">ΡΕΚΟΡ</string>
     <string name="iptv_sports_stat_streak">ΣΕΡΙ</string>
-    <string name="iptv_sports_stat_home">ΑΡΧΙΚΗ</string>
+    <string name="iptv_sports_stat_home">ΓΗΠΕΔΟΥΧΟΣ</string>
     <string name="iptv_sports_stat_away">ΕΚΤΟΣ ΕΔΡΑΣ</string>
     <string name="iptv_sports_player_age">Ηλικία %1$s</string>
     <string name="iptv_sports_player_height">Ύψος %1$s</string>

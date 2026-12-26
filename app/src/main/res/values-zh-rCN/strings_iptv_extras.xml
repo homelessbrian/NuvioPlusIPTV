@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">暂无得分</string>
     <string name="iptv_sports_watching_on">正在观看</string>
     <string name="iptv_sports_also_on">也在 %1$s 播出</string>
-    <string name="iptv_sports_home">首页</string>
-    <string name="iptv_sports_away">外出</string>
+    <string name="iptv_sports_home">主场</string>
+    <string name="iptv_sports_away">客场</string>
     <string name="iptv_sports_getting_todays_games">正在加载今天的比赛…</string>
     <string name="iptv_sports_not_following_teams">你还没有关注任何球队。</string>
     <string name="iptv_sports_nothing_from_teams">当天没有你关注的球队的比赛。</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">落后</string>
     <string name="iptv_sports_stat_record">战绩</string>
     <string name="iptv_sports_stat_streak">连胜 / 连败</string>
-    <string name="iptv_sports_stat_home">首页</string>
+    <string name="iptv_sports_stat_home">主场</string>
     <string name="iptv_sports_stat_away">客场</string>
     <string name="iptv_sports_player_age">年龄 %1$s</string>
     <string name="iptv_sports_player_height">身高 %1$s</string>

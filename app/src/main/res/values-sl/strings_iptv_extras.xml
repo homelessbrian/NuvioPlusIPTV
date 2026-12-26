@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Zadetkov še ni</string>
     <string name="iptv_sports_watching_on">GLEDANJE NA</string>
     <string name="iptv_sports_also_on">Tudi na %1$s</string>
-    <string name="iptv_sports_home">Domov</string>
-    <string name="iptv_sports_away">Na daljavo</string>
+    <string name="iptv_sports_home">Domači</string>
+    <string name="iptv_sports_away">Gostje</string>
     <string name="iptv_sports_getting_todays_games">Pridobivanje današnjih tekem …</string>
     <string name="iptv_sports_not_following_teams">Nobeni ekipi še ne sledite.</string>
     <string name="iptv_sports_nothing_from_teams">Ta dan ni ničesar od vaših ekip.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">ZAOSTANEK</string>
     <string name="iptv_sports_stat_record">IZID</string>
     <string name="iptv_sports_stat_streak">NIZ</string>
-    <string name="iptv_sports_stat_home">DOMA</string>
+    <string name="iptv_sports_stat_home">DOMAČI</string>
     <string name="iptv_sports_stat_away">V GOSTEH</string>
     <string name="iptv_sports_player_age">Starost %1$s</string>
     <string name="iptv_sports_player_height">Višina %1$s</string>
@@ -1196,7 +1196,9 @@
     <string name="iptv_sports_probe_checked_h_ago">preverjeno pred %1$d h</string>
     <string name="iptv_sports_no_channel_found">Kanal za %1$s ni najden. Odprite ga na strani Šport in uporabite Popravi kanal, da izberete enega.</string>
     <plurals name="iptv_sports_extra_streams">
-        <item quantity="one">+1 tok</item>
+        <item quantity="one">+%1$d tok</item>
+        <item quantity="two">+%1$d toka</item>
+        <item quantity="few">+%1$d toki</item>
         <item quantity="other">+%1$d tokov</item>
     </plurals>
     <string name="iptv_rec_stop_early_network">Ustavljeno predčasno: omrežna mapa tega ni mogla sprejeti (%1$s). Posneto je obdržano</string>

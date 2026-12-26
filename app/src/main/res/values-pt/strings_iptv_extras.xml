@@ -322,7 +322,7 @@
     <string name="iptv_sports_no_scoring_yet">Nenhuma pontuação ainda</string>
     <string name="iptv_sports_watching_on">ASSISTINDO EM</string>
     <string name="iptv_sports_also_on">Também em %1$s</string>
-    <string name="iptv_sports_home">Início</string>
+    <string name="iptv_sports_home">Casa</string>
     <string name="iptv_sports_away">Fora</string>
     <string name="iptv_sports_getting_todays_games">Buscando os jogos de hoje…</string>
     <string name="iptv_sports_not_following_teams">Você ainda não segue nenhum time.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">ATRÁS</string>
     <string name="iptv_sports_stat_record">CAMPANHA</string>
     <string name="iptv_sports_stat_streak">SEQUÊNCIA</string>
-    <string name="iptv_sports_stat_home">INÍCIO</string>
+    <string name="iptv_sports_stat_home">CASA</string>
     <string name="iptv_sports_stat_away">FORA</string>
     <string name="iptv_sports_player_age">Idade %1$s</string>
     <string name="iptv_sports_player_height">Altura %1$s</string>

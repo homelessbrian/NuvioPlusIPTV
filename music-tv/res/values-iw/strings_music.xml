@@ -389,6 +389,7 @@
     <string name="music_back">"חזרה"</string>
     <plurals name="music_track_count">
         <item quantity="one">"%1$d רצועה"</item>
+        <item quantity="two">"%1$d רצועות"</item>
         <item quantity="other">"%1$d רצועות"</item>
     </plurals>
     <string name="music_error_something">"משהו השתבש"</string>
@@ -403,6 +404,7 @@
     <string name="music_share_footer">"רק מכשירים ברשת הזו יכולים לפתוח את הדף הזה. עצרו את השיתוף מהטלוויזיה כדי לסגור אותו."</string>
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d רצועה"</item>
+        <item quantity="two">"%1$d רצועות"</item>
         <item quantity="other">"%1$d רצועות"</item>
     </plurals>
     <string name="music_share_track_count_on_device">"%1$s ב-%2$s"</string>

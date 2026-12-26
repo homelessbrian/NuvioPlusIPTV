@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Zatím žádné skóre</string>
     <string name="iptv_sports_watching_on">SLEDUJETE NA</string>
     <string name="iptv_sports_also_on">Také na %1$s</string>
-    <string name="iptv_sports_home">Domů</string>
-    <string name="iptv_sports_away">Mimo domov</string>
+    <string name="iptv_sports_home">Domácí</string>
+    <string name="iptv_sports_away">Hosté</string>
     <string name="iptv_sports_getting_todays_games">Načítám dnešní zápasy…</string>
     <string name="iptv_sports_not_following_teams">Zatím nesledujete žádné týmy.</string>
     <string name="iptv_sports_nothing_from_teams">V tento den nic od vašich týmů.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">ZAOSTÁVÁ</string>
     <string name="iptv_sports_stat_record">BILANCE</string>
     <string name="iptv_sports_stat_streak">SÉRIE</string>
-    <string name="iptv_sports_stat_home">DOMŮ</string>
+    <string name="iptv_sports_stat_home">DOMÁCÍ</string>
     <string name="iptv_sports_stat_away">VENKU</string>
     <string name="iptv_sports_player_age">Věk %1$s</string>
     <string name="iptv_sports_player_height">Výška %1$s</string>

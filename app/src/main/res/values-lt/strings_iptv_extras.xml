@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Įvarčių dar nėra</string>
     <string name="iptv_sports_watching_on">ŽIŪRIMA PER</string>
     <string name="iptv_sports_also_on">Taip pat per %1$s</string>
-    <string name="iptv_sports_home">Pagrindinis</string>
-    <string name="iptv_sports_away">Ne namuose</string>
+    <string name="iptv_sports_home">Šeimininkai</string>
+    <string name="iptv_sports_away">Svečiai</string>
     <string name="iptv_sports_getting_todays_games">Gaunamos šiandienos rungtynės…</string>
     <string name="iptv_sports_not_following_teams">Kol kas nestebite nė vienos komandos.</string>
     <string name="iptv_sports_nothing_from_teams">Šią dieną iš jūsų komandų nieko nėra.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">Eiti į tiesioginę transliaciją</string>
     <string name="iptv_player_sleep_timer_off">Miego laikmatis išjungtas</string>
     <string name="iptv_player_sleep_timer_set">Miego laikmatis: %1$d min.</string>
-    <string name="iptv_player_bell_on_it">Ant jo</string>
+    <string name="iptv_player_bell_on_it">Įjungta</string>
     <string name="iptv_player_screen_size_set">Ekrano dydis: %1$s</string>
     <string name="iptv_player_backups">Atsarginės kopijos</string>
     <string name="iptv_player_shape">Forma</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">ATSILIKIMAS</string>
     <string name="iptv_sports_stat_record">REZULTATAI</string>
     <string name="iptv_sports_stat_streak">SERIJA</string>
-    <string name="iptv_sports_stat_home">NAMUOSE</string>
+    <string name="iptv_sports_stat_home">ŠEIMININKAI</string>
     <string name="iptv_sports_stat_away">SVEČIUOSE</string>
     <string name="iptv_sports_player_age">Amžius %1$s</string>
     <string name="iptv_sports_player_height">Ūgis %1$s</string>
@@ -1196,7 +1196,7 @@
     <string name="iptv_sports_probe_checked_h_ago">patikrinta prieš %1$d val.</string>
     <string name="iptv_sports_no_channel_found">Kanalo %1$s nerasta. Atidarykite Sporto puslapyje ir naudokite „Taisyti kanalą“, kad pasirinktumėte.</string>
     <plurals name="iptv_sports_extra_streams">
-        <item quantity="one">+1 srautas</item>
+        <item quantity="one">+%1$d srautas</item>
         <item quantity="few">+%1$d srautai</item>
         <item quantity="many">+%1$d srautų</item>
         <item quantity="other">+%1$d srauto</item>

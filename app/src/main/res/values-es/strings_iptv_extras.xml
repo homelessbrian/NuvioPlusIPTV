@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Aún no hay goles</string>
     <string name="iptv_sports_watching_on">VIENDO EN</string>
     <string name="iptv_sports_also_on">También en %1$s</string>
-    <string name="iptv_sports_home">Inicio</string>
-    <string name="iptv_sports_away">Fuera de casa</string>
+    <string name="iptv_sports_home">Local</string>
+    <string name="iptv_sports_away">Visitante</string>
     <string name="iptv_sports_getting_todays_games">Cargando los partidos de hoy…</string>
     <string name="iptv_sports_not_following_teams">Aún no sigues ningún equipo.</string>
     <string name="iptv_sports_nothing_from_teams">Nada de tus equipos este día.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">POR DETRÁS</string>
     <string name="iptv_sports_stat_record">BALANCE</string>
     <string name="iptv_sports_stat_streak">RACHA</string>
-    <string name="iptv_sports_stat_home">INICIO</string>
+    <string name="iptv_sports_stat_home">LOCAL</string>
     <string name="iptv_sports_stat_away">FUERA</string>
     <string name="iptv_sports_player_age">Edad %1$s</string>
     <string name="iptv_sports_player_height">Altura %1$s</string>

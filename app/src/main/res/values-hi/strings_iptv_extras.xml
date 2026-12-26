@@ -145,7 +145,7 @@
     <string name="iptv_calendar_episodes_count">%1$d एपिसोड</string>
     <string name="iptv_calendar_episodes_whole_season">%1$d एपिसोड (पूरा सीज़न)</string>
     <string name="iptv_calendar_vs">बनाम</string>
-    <string name="iptv_calendar_final">फ़ाइनल</string>
+    <string name="iptv_calendar_final">समाप्त</string>
     <string name="iptv_calendar_live_badge">● लाइव</string>
     <string name="iptv_calendar_this_week">इस सप्ताह</string>
     <string name="iptv_calendar_next_week">अगले सप्ताह</string>
@@ -323,7 +323,7 @@
     <string name="iptv_sports_watching_on">किस पर देख रहे हैं</string>
     <string name="iptv_sports_also_on">%1$s पर भी</string>
     <string name="iptv_sports_home">होम</string>
-    <string name="iptv_sports_away">दूर</string>
+    <string name="iptv_sports_away">अवे</string>
     <string name="iptv_sports_getting_todays_games">आज के गेम ला रहे हैं…</string>
     <string name="iptv_sports_not_following_teams">आप अभी कोई टीम फ़ॉलो नहीं कर रहे।</string>
     <string name="iptv_sports_nothing_from_teams">इस दिन आपकी टीमों का कुछ नहीं है।</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">लाइव जाएँ</string>
     <string name="iptv_player_sleep_timer_off">स्लीप टाइमर बंद है</string>
     <string name="iptv_player_sleep_timer_set">स्लीप टाइमर: %1$d मिनट</string>
-    <string name="iptv_player_bell_on_it">इस पर है</string>
+    <string name="iptv_player_bell_on_it">चालू</string>
     <string name="iptv_player_screen_size_set">स्क्रीन का आकार: %1$s</string>
     <string name="iptv_player_backups">बैकअप</string>
     <string name="iptv_player_shape">आकार</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">पीछे</string>
     <string name="iptv_sports_stat_record">रिकॉर्ड</string>
     <string name="iptv_sports_stat_streak">सिलसिला</string>
-    <string name="iptv_sports_stat_home">घर पर</string>
+    <string name="iptv_sports_stat_home">होम</string>
     <string name="iptv_sports_stat_away">बाहर</string>
     <string name="iptv_sports_player_age">उम्र %1$s</string>
     <string name="iptv_sports_player_height">ऊँचाई %1$s</string>
@@ -922,7 +922,7 @@
     <string name="iptv_sports_status_live">लाइव</string>
     <string name="iptv_sports_status_starting_soon">जल्द शुरू हो रहा है</string>
     <string name="iptv_sports_status_ended">समाप्त</string>
-    <string name="iptv_sports_status_final">फ़ाइनल</string>
+    <string name="iptv_sports_status_final">समाप्त</string>
     <string name="iptv_sports_status_unavailable">उपलब्ध नहीं</string>
     <string name="iptv_sports_badge_soon">जल्द</string>
     <string name="iptv_sports_no_matched_channel">कोई मेल खाता चैनल नहीं है</string>
@@ -981,7 +981,7 @@
     <string name="iptv_sports_has_possession">%1$s के पास बॉल है</string>
     <string name="iptv_sports_batting">%1$s बैटिंग कर रहा है</string>
     <string name="iptv_sports_live_badge">● लाइव</string>
-    <string name="iptv_sports_final_badge">फ़ाइनल</string>
+    <string name="iptv_sports_final_badge">समाप्त</string>
     <string name="iptv_sports_premium_live_event">★ प्रीमियम लाइव इवेंट</string>
     <string name="iptv_sports_weekly_show">साप्ताहिक शो</string>
     <string name="iptv_sports_mentions_word">%1$s का ज़िक्र है</string>
@@ -1158,7 +1158,7 @@
     <string name="iptv_sports_today_badge">आज</string>
     <string name="iptv_sports_tomorrow_badge">कल</string>
     <string name="iptv_sports_hero_live_now">● अभी लाइव</string>
-    <string name="iptv_sports_final_on_day">फ़ाइनल · %1$s</string>
+    <string name="iptv_sports_final_on_day">समाप्त · %1$s</string>
     <string name="iptv_sports_next_for_team_day">%1$s के लिए अगला · %2$s</string>
     <string name="iptv_sports_coming_up_day">आने वाला · %1$s</string>
     <string name="iptv_sports_probe_unsupported_format">असमर्थित फ़ॉर्मैट</string>
@@ -1222,8 +1222,8 @@
     <string name="iptv_calendar_movie_aired">यह फ़िल्म पहले ही प्रसारित हो चुकी है</string>
     <string name="iptv_calendar_on_calendar">%1$s आपके कैलेंडर पर है (%2$s)</string>
     <string name="iptv_calendar_off_calendar">%1$s आपके कैलेंडर से हटाया गया</string>
-    <string name="iptv_calendar_score_final">फ़ाइनल</string>
-    <string name="iptv_calendar_score_final_with">फ़ाइनल · %1$s</string>
+    <string name="iptv_calendar_score_final">समाप्त</string>
+    <string name="iptv_calendar_score_final_with">समाप्त · %1$s</string>
     <string name="iptv_calendar_score_live">लाइव</string>
     <string name="iptv_calendar_score_live_with">लाइव · %1$s</string>
     <string name="iptv_calendar_day_of">%2$d में से दिन %1$d</string>

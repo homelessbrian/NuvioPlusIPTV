@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">இன்னும் மதிப்பெண் எதுவும் இல்லை</string>
     <string name="iptv_sports_watching_on">பார்ப்பது</string>
     <string name="iptv_sports_also_on">%1$s-இலும் உள்ளது</string>
-    <string name="iptv_sports_home">முகப்பு</string>
-    <string name="iptv_sports_away">வெளியே</string>
+    <string name="iptv_sports_home">சொந்த மண்</string>
+    <string name="iptv_sports_away">வெளி மண்</string>
     <string name="iptv_sports_getting_todays_games">இன்றைய விளையாட்டுகளைப் பெறுகிறது…</string>
     <string name="iptv_sports_not_following_teams">நீங்கள் இன்னும் எந்த அணியையும் பின்தொடரவில்லை.</string>
     <string name="iptv_sports_nothing_from_teams">இந்த நாளில் உங்கள் அணிகளிடமிருந்து எதுவும் இல்லை.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">நேரலைக்குச் செல்</string>
     <string name="iptv_player_sleep_timer_off">உறக்க நேரம் முடக்கப்பட்டுள்ளது</string>
     <string name="iptv_player_sleep_timer_set">உறக்க நேரம்: %1$d நிமிடம்</string>
-    <string name="iptv_player_bell_on_it">அதில் உள்ளது</string>
+    <string name="iptv_player_bell_on_it">இயக்கத்தில்</string>
     <string name="iptv_player_screen_size_set">திரை அளவு: %1$s</string>
     <string name="iptv_player_backups">காப்புப்பிரதிகள்</string>
     <string name="iptv_player_shape">வடிவம்</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">பின்னால்</string>
     <string name="iptv_sports_stat_record">சாதனை</string>
     <string name="iptv_sports_stat_streak">தொடர்</string>
-    <string name="iptv_sports_stat_home">முகப்பு</string>
+    <string name="iptv_sports_stat_home">சொந்த மண்</string>
     <string name="iptv_sports_stat_away">வெளியே</string>
     <string name="iptv_sports_player_age">வயது %1$s</string>
     <string name="iptv_sports_player_height">உயரம் %1$s</string>

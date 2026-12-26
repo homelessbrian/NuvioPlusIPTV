@@ -37,7 +37,7 @@
     <string name="iptv_manual_recording_schedule">Програма</string>
     <string name="iptv_manual_recording_time_hint_24h">20:30</string>
     <string name="iptv_manual_recording_time_hint_12h">8:30 PM</string>
-    <string name="iptv_manual_recording_set">Зададено</string>
+    <string name="iptv_manual_recording_set">Задай</string>
     <string name="iptv_manual_recording_name_title">Име на записа</string>
     <string name="iptv_manual_recording_repeat_on">Повтаряй в</string>
     <string name="iptv_manual_recording_ok_ticks_day">OK отбелязва ден</string>

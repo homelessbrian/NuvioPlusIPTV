@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">עדיין אין ניקוד</string>
     <string name="iptv_sports_watching_on">צופים ב</string>
     <string name="iptv_sports_also_on">גם ב-%1$s</string>
-    <string name="iptv_sports_home">מסך הבית</string>
-    <string name="iptv_sports_away">מרוחק</string>
+    <string name="iptv_sports_home">בית</string>
+    <string name="iptv_sports_away">חוץ</string>
     <string name="iptv_sports_getting_todays_games">טוען את משחקי היום…</string>
     <string name="iptv_sports_not_following_teams">אתם עדיין לא עוקבים אחרי אף קבוצה.</string>
     <string name="iptv_sports_nothing_from_teams">שום דבר מהקבוצות שלכם ביום הזה.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">לשידור החי</string>
     <string name="iptv_player_sleep_timer_off">טיימר שינה כבוי</string>
     <string name="iptv_player_sleep_timer_set">טיימר שינה: %1$d דקות</string>
-    <string name="iptv_player_bell_on_it">על זה</string>
+    <string name="iptv_player_bell_on_it">פעיל</string>
     <string name="iptv_player_screen_size_set">גודל מסך: %1$s</string>
     <string name="iptv_player_backups">גיבויים</string>
     <string name="iptv_player_shape">צורה</string>
@@ -649,7 +649,7 @@
     <string name="iptv_multiview_streams">מקורות</string>
     <string name="iptv_multiview_all_panes">כל החלוניות</string>
     <string name="iptv_multiview_full_screen">מסך מלא</string>
-    <string name="iptv_multiview_exit">לא, תודה</string>
+    <string name="iptv_multiview_exit">יציאה</string>
     <string name="iptv_multiview_paused">מושהה</string>
     <string name="iptv_multiview_sound_pane">צליל: P%1$d</string>
     <string name="iptv_multiview_playback_paused">ההפעלה מושהית. בחרו חלונית כדי לנסות שוב את הצליל.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">מאחור</string>
     <string name="iptv_sports_stat_record">מאזן</string>
     <string name="iptv_sports_stat_streak">רצף</string>
-    <string name="iptv_sports_stat_home">מסך הבית</string>
+    <string name="iptv_sports_stat_home">בית</string>
     <string name="iptv_sports_stat_away">חוץ</string>
     <string name="iptv_sports_player_age">גיל %1$s</string>
     <string name="iptv_sports_player_height">גובה %1$s</string>

@@ -389,7 +389,9 @@
     <string name="music_back">"Назад"</string>
     <plurals name="music_track_count">
         <item quantity="one">"%1$d трек"</item>
-        <item quantity="other">"%1$d треків"</item>
+        <item quantity="few">"%1$d треки"</item>
+        <item quantity="many">"%1$d треків"</item>
+        <item quantity="other">"%1$d трека"</item>
     </plurals>
     <string name="music_error_something">"Щось пішло не так"</string>
     <string name="music_error_try_again">"Спробувати ще раз"</string>
@@ -403,7 +405,9 @@
     <string name="music_share_footer">"Лише пристрої в цій мережі можуть відкрити цю сторінку. Припиніть спільний доступ із ТБ, щоб закрити її."</string>
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d трек"</item>
-        <item quantity="other">"%1$d треків"</item>
+        <item quantity="few">"%1$d треки"</item>
+        <item quantity="many">"%1$d треків"</item>
+        <item quantity="other">"%1$d трека"</item>
     </plurals>
     <string name="music_share_track_count_on_device">"%1$s на %2$s"</string>
     <string name="music_share_search_hint">"Шукати назву, виконавця чи альбом"</string>

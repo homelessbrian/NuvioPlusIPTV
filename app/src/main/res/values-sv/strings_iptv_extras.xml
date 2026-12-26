@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Inga mål/poäng än</string>
     <string name="iptv_sports_watching_on">TITTAR PÅ</string>
     <string name="iptv_sports_also_on">Även på %1$s</string>
-    <string name="iptv_sports_home">Hem</string>
-    <string name="iptv_sports_away">Utanför hemmet</string>
+    <string name="iptv_sports_home">Hemma</string>
+    <string name="iptv_sports_away">Borta</string>
     <string name="iptv_sports_getting_todays_games">Hämtar dagens matcher…</string>
     <string name="iptv_sports_not_following_teams">Du följer inga lag än.</string>
     <string name="iptv_sports_nothing_from_teams">Inget från dina lag den här dagen.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">Gå till live</string>
     <string name="iptv_player_sleep_timer_off">Insomningstimer av</string>
     <string name="iptv_player_sleep_timer_set">Insomningstimer: %1$d min</string>
-    <string name="iptv_player_bell_on_it">På den</string>
+    <string name="iptv_player_bell_on_it">På</string>
     <string name="iptv_player_screen_size_set">Skärmstorlek: %1$s</string>
     <string name="iptv_player_backups">Säkerhetskopior</string>
     <string name="iptv_player_shape">Form</string>

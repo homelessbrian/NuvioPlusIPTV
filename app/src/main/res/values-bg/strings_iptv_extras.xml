@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Още няма точки</string>
     <string name="iptv_sports_watching_on">ГЛЕДА СЕ НА</string>
     <string name="iptv_sports_also_on">Също на %1$s</string>
-    <string name="iptv_sports_home">Начало</string>
-    <string name="iptv_sports_away">Отдалеч</string>
+    <string name="iptv_sports_home">Домакин</string>
+    <string name="iptv_sports_away">Гост</string>
     <string name="iptv_sports_getting_todays_games">Зареждам днешните мачове…</string>
     <string name="iptv_sports_not_following_teams">Още не следвате отбори.</string>
     <string name="iptv_sports_nothing_from_teams">Нищо от вашите отбори в този ден.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">Към живо</string>
     <string name="iptv_player_sleep_timer_off">Таймерът за заспиване е изключен</string>
     <string name="iptv_player_sleep_timer_set">Таймер за заспиване: %1$d мин</string>
-    <string name="iptv_player_bell_on_it">Върху него</string>
+    <string name="iptv_player_bell_on_it">Включено</string>
     <string name="iptv_player_screen_size_set">Размер на екрана: %1$s</string>
     <string name="iptv_player_backups">Резервни копия</string>
     <string name="iptv_player_shape">Форма</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">ИЗОСТАВАНЕ</string>
     <string name="iptv_sports_stat_record">БАЛАНС</string>
     <string name="iptv_sports_stat_streak">СЕРИЯ</string>
-    <string name="iptv_sports_stat_home">НАЧАЛО</string>
+    <string name="iptv_sports_stat_home">ДОМАКИН</string>
     <string name="iptv_sports_stat_away">ГОСТ</string>
     <string name="iptv_sports_player_age">Възраст %1$s</string>
     <string name="iptv_sports_player_height">Ръст %1$s</string>
@@ -891,7 +891,7 @@
     <string name="iptv_fix_match_query_hint">Име, IMDb ID (tt…) или връзка към TMDB</string>
     <string name="iptv_fix_match_year_hint">Година</string>
     <string name="iptv_fix_match_filter_all">Всички</string>
-    <string name="iptv_fix_match_filter_shows">Представления</string>
+    <string name="iptv_fix_match_filter_shows">Предавания</string>
     <string name="iptv_fix_match_filter_movies">Филми</string>
     <string name="iptv_fix_match_no_results">Нищо не е намерено. Опитайте по-кратко име, променете Всички / Сериали / Филми, изчистете годината или поставете IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Обратно към Автоматично</string>
@@ -1473,7 +1473,7 @@
     <string name="iptv_sports_video_condensed_game">Съкратен мач</string>
     <string name="iptv_sports_video_recap">Обобщение</string>
     <string name="iptv_sports_video_highlights">Акценти</string>
-    <string name="iptv_sports_video_play">Учаватват</string>
+    <string name="iptv_sports_video_play">Пусни</string>
     <string name="iptv_sports_half_time">Полувреме</string>
     <string name="iptv_sports_first_half">1-во полувреме</string>
     <string name="iptv_sports_second_half">2-ро полувреме</string>
