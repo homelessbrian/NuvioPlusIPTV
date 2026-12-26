@@ -2003,11 +2003,13 @@ internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgPr
 internal fun guideSearchHeight(rulerHeight: Dp, underPreview: Boolean): Dp {
     if (!underPreview) return 40.dp
     val covered = guidePreviewDrop(androidx.compose.ui.unit.LayoutDirection.Rtl) - GUIDE_PANEL_GAP
-    return minOf(40.dp, rulerHeight - SEARCH_BOTTOM_GAP - covered - 1.dp)
+    return minOf(40.dp, rulerHeight - SEARCH_BOTTOM_GAP - covered - SEARCH_OUTLINE)
 }
 
 private val GUIDE_PANEL_GAP = 6.dp
 private val SEARCH_BOTTOM_GAP = 6.dp
+// The highlight's outline reaches outside the box, and has to stay clear of the picture too.
+private val SEARCH_OUTLINE = 3.dp
 
 /**
  * How far the preview picture reaches down into the row of times. In Arabic and Hebrew the picture is on the left, over

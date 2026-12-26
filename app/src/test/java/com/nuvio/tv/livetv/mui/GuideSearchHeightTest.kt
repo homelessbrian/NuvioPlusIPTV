@@ -13,7 +13,7 @@ class GuideSearchHeightTest {
 
     @Test
     fun underThePictureItStartsBelowIt() {
-        assertEquals(34.dp, guideSearchHeight(46.dp, underPreview = true))
-        assertEquals(30.dp, guideSearchHeight(42.dp, underPreview = true))
+        assertEquals(32.dp, guideSearchHeight(46.dp, underPreview = true))
+        assertEquals(28.dp, guideSearchHeight(42.dp, underPreview = true))
     }
 }
