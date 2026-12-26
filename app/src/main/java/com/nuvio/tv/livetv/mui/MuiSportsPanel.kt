@@ -191,7 +191,11 @@ private fun PanelPlays(ev: SportsEvent, plays: List<ScoringPlay>) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 MuiText(listOfNotNull(p.clock.takeIf { it.isNotBlank() }, p.teamAbbr, p.text.takeIf { it.isNotBlank() }).joinToString(" · "), size = 13, modifier = Modifier.weight(1f))
                 if (p.awayScore != null && p.homeScore != null) {
-                    MuiText(if (sport.homeFirst) "${p.homeScore}–${p.awayScore}" else "${p.awayScore}–${p.homeScore}", size = 13, strong = true)
+                    MuiPlayScore(
+                        if (sport.homeFirst) "${p.homeScore}–${p.awayScore}" else "${p.awayScore}–${p.homeScore}",
+                        size = 13,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 }
             }
         }

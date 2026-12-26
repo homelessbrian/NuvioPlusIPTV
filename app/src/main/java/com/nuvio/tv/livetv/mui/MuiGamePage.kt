@@ -1442,7 +1442,7 @@ private fun EventLine(clock: String, badge: String?, goal: Boolean, card: Color?
             }
         }
         MuiText(text, size = 16, strong = goal, maxLines = 2, modifier = Modifier.weight(1f))
-        score?.let { Spacer(Modifier.width(8.dp)); MuiText(it, size = 16, strong = true) }
+        score?.let { MuiPlayScore(it, size = 16, modifier = Modifier.padding(start = 8.dp)) }
     }
 }
 
