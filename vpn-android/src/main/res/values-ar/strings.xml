@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">تعذّر تخزين ملف التعريف بأمان على هذا الجهاز.</string>
     <string name="vpn_import_reason_other">حدث خطأ غير متوقع أثناء حفظه.</string>
     <string name="vpn_profiles_no_picker">لا يوجد منتقي مستندات متاح. ثبّت مدير ملفات يدعم فتح المستندات، ثم حاول مرة أخرى.</string>
+    <string name="vpn_profiles_open_with_hint">يمكنك أيضًا فتح ملف الإعدادات باستخدام Nuvio من مدير ملفات.</string>
     <string name="vpn_profiles_storage_failed">تعذّر فتح تخزين الملفات المشفّر.</string>
     <string name="vpn_profiles_empty">لا توجد ملفات محفوظة.</string>
     <string name="vpn_profiles_select">استخدام هذا الملف</string>

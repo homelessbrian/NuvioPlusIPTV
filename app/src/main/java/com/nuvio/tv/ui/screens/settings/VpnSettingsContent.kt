@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,6 +50,7 @@ import com.nuvio.tv.ui.util.tryRequestFocus
 private sealed interface VpnDialog {
     data object Mode : VpnDialog
     data object Apply : VpnDialog
+    data object NoPicker : VpnDialog
     data class ProfileMenu(val id: String) : VpnDialog
     data class Remove(val id: String) : VpnDialog
     data class Credentials(val id: String) : VpnDialog
@@ -69,7 +71,6 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     // Read once up front so the connection card is there from the first frame and nothing below it shifts.
     var connection by remember { mutableStateOf<VpnSettingsController.Connection?>(runCatching { controller.connection() }.getOrNull()) }
     var dialog by remember { mutableStateOf<VpnDialog?>(null) }
-    var pickerMissing by remember { mutableStateOf(false) }
     var pickingOpenVpn by remember { mutableStateOf(false) }
     // The top row (the connection card) takes the focus when the pane opens, and is where focus lands
     // if the row a dialog came from is gone.
@@ -77,13 +78,23 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     val topRequester = initialFocusRequester ?: ownTopRequester
     val modeRequester = remember { FocusRequester() }
     val applyRequester = remember { FocusRequester() }
+    val wireGuardRequester = remember { FocusRequester() }
+    val openVpnRequester = remember { FocusRequester() }
+    val pickerVisit = remember { PickerVisit() }
     val profileRequesters = remember { mutableMapOf<String, FocusRequester>() }
     // The row that opened the dialog now showing; focus goes back to it when the dialog closes.
     var returnFocus by remember { mutableStateOf<FocusRequester?>(null) }
     // Android's picker first, then any file manager; never the TV's "no app" placeholder.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val neverOpened = pickerVisit.end(SystemClock.elapsedRealtime())
         val uri = result.data?.data
-        if (result.resultCode == Activity.RESULT_OK && uri != null) controller.importProfile(uri, pickingOpenVpn)
+        val picked = uri.takeIf { result.resultCode == Activity.RESULT_OK }
+        if (picked != null) controller.importProfile(picked, pickingOpenVpn)
+        // Closed at once with nothing: no file list was ever on screen, so say why.
+        else if (neverOpened) {
+            returnFocus = if (pickingOpenVpn) openVpnRequester else wireGuardRequester
+            dialog = VpnDialog.NoPicker
+        }
     }
     // A file opened with the app from a file manager ("Open with") lands here to be imported.
     val opened by VpnOpenedFile.pending.collectAsState()
@@ -93,7 +104,6 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
         if (!ready.loaded || ready.busy) return@LaunchedEffect
         VpnOpenedFile.pending.value = null
         pickingOpenVpn = request.openVpn
-        pickerMissing = false
         controller.importProfile(request.uri, request.openVpn)
     }
 
@@ -131,18 +141,22 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     fun choose(openVpn: Boolean) {
         if (state?.busy == true) return
         pickingOpenVpn = openVpn
-        pickerMissing = false
+        returnFocus = if (openVpn) openVpnRequester else wireGuardRequester
         val intent = DocumentPicker.intent(context)
         if (intent == null) {
-            pickerMissing = true
+            dialog = VpnDialog.NoPicker
             return
         }
+        // Two quick OKs would otherwise open the picker twice, one on top of the other.
+        if (!pickerVisit.start(SystemClock.elapsedRealtime())) return
         try {
             picker.launch(intent)
         } catch (_: ActivityNotFoundException) {
-            pickerMissing = true
+            pickerVisit.end(SystemClock.elapsedRealtime())
+            dialog = VpnDialog.NoPicker
         } catch (_: SecurityException) {
-            pickerMissing = true
+            pickerVisit.end(SystemClock.elapsedRealtime())
+            dialog = VpnDialog.NoPicker
         }
     }
 
@@ -185,13 +199,15 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                         title = stringResource(VpnR.string.vpn_wireguard_title),
                         subtitle = stringResource(VpnR.string.vpn_wireguard_detail),
                         leadingIcon = Icons.Default.Add,
-                        onClick = { choose(openVpn = false) }
+                        onClick = { choose(openVpn = false) },
+                        modifier = Modifier.focusRequester(wireGuardRequester)
                     )
                     SettingsActionRow(
                         title = stringResource(VpnR.string.vpn_openvpn_title),
                         subtitle = stringResource(VpnR.string.vpn_openvpn_detail),
                         leadingIcon = Icons.Default.Add,
-                        onClick = { choose(openVpn = true) }
+                        onClick = { choose(openVpn = true) },
+                        modifier = Modifier.focusRequester(openVpnRequester)
                     )
                     // Import results and errors show right under the buttons that caused them.
                     val notice = current?.notice
@@ -200,9 +216,6 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                             text = notice,
                             tone = if (current?.noticeIsError == true) SettingsNoteTone.Danger else SettingsNoteTone.Info
                         )
-                    }
-                    if (pickerMissing) {
-                        SettingsNote(text = stringResource(VpnR.string.vpn_profiles_no_picker), tone = SettingsNoteTone.Danger)
                     }
                     SettingsNote(text = stringResource(VpnR.string.vpn_connection_limits))
                 }
@@ -285,6 +298,23 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
 
     when (val open = dialog) {
         null -> Unit
+        VpnDialog.NoPicker -> {
+            NuvioDialog(
+                onDismiss = { dialog = null },
+                title = stringResource(VpnR.string.vpn_import_title),
+                width = 560.dp
+            ) {
+                SettingsNote(text = stringResource(VpnR.string.vpn_profiles_no_picker), tone = SettingsNoteTone.Danger)
+                SettingsNote(text = stringResource(VpnR.string.vpn_profiles_open_with_hint))
+                SettingsDialogActionRow {
+                    SettingsDialogActionButton(
+                        text = stringResource(R.string.action_close),
+                        onClick = { dialog = null },
+                        primary = true
+                    )
+                }
+            }
+        }
         VpnDialog.Mode -> {
             val modes = listOf(
                 VpnSettingsController.MODE_OFF,
@@ -444,4 +474,23 @@ private fun modeDetail(mode: Int): Int = when (mode) {
     VpnSettingsController.MODE_HTTP_HTTPS -> VpnR.string.vpn_scope_http_https_detail
     VpnSettingsController.MODE_APP -> VpnR.string.vpn_scope_app_detail
     else -> VpnR.string.vpn_scope_off_detail
+}
+
+/** One trip to the file picker: only one at a time, and one that's over at once never showed a list. */
+internal class PickerVisit {
+    private var startedAt: Long? = null
+
+    /** False while a picker is already open. */
+    fun start(now: Long): Boolean {
+        if (startedAt != null) return false
+        startedAt = now
+        return true
+    }
+
+    /** True when the picker closed so soon that it is taken to have never shown a file list. */
+    fun end(now: Long): Boolean {
+        val started = startedAt ?: return false
+        startedAt = null
+        return now - started < 1_500L
+    }
 }

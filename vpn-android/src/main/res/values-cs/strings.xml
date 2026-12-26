@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profil se na tomto zařízení nepodařilo bezpečně uložit.</string>
     <string name="vpn_import_reason_other">Při ukládání se něco neočekávaně pokazilo.</string>
     <string name="vpn_profiles_no_picker">Není dostupný žádný výběr dokumentů. Nainstalujte správce souborů, který podporuje otevírání dokumentů, a zkuste to znovu.</string>
+    <string name="vpn_profiles_open_with_hint">Konfigurační soubor můžete také otevřít v Nuvio ze správce souborů.</string>
     <string name="vpn_profiles_storage_failed">Šifrované úložiště profilů se nepodařilo otevřít.</string>
     <string name="vpn_profiles_empty">Žádné uložené profily.</string>
     <string name="vpn_profiles_select">Použít tento profil</string>

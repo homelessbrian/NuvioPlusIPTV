@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Impossibile memorizzare il profilo in modo sicuro su questo dispositivo.</string>
     <string name="vpn_import_reason_other">Qualcosa di imprevisto è andato storto durante il salvataggio.</string>
     <string name="vpn_profiles_no_picker">Nessun selettore di documenti disponibile. Installa un gestore file che supporti l\'apertura di documenti, poi riprova.</string>
+    <string name="vpn_profiles_open_with_hint">Puoi anche aprire il file di configurazione con Nuvio da un gestore file.</string>
     <string name="vpn_profiles_storage_failed">Impossibile aprire la memoria cifrata dei profili.</string>
     <string name="vpn_profiles_empty">Nessun profilo salvato.</string>
     <string name="vpn_profiles_select">Usa questo profilo</string>

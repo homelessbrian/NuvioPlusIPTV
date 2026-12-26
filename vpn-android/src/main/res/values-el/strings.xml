@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Το προφίλ δεν μπόρεσε να αποθηκευτεί με ασφάλεια σε αυτή τη συσκευή.</string>
     <string name="vpn_import_reason_other">Κάτι απροσδόκητο πήγε στραβά κατά την αποθήκευσή του.</string>
     <string name="vpn_profiles_no_picker">Δεν υπάρχει διαθέσιμος επιλογέας εγγράφων. Εγκαταστήστε διαχειριστή αρχείων που υποστηρίζει άνοιγμα εγγράφων και δοκιμάστε ξανά.</string>
+    <string name="vpn_profiles_open_with_hint">Μπορείτε επίσης να ανοίξετε το αρχείο διαμόρφωσης με το Nuvio από έναν διαχειριστή αρχείων.</string>
     <string name="vpn_profiles_storage_failed">Δεν ήταν δυνατό το άνοιγμα κρυπτογραφημένου αποθηκευτικού χώρου προφίλ.</string>
     <string name="vpn_profiles_empty">Δεν υπάρχουν αποθηκευμένα προφίλ.</string>
     <string name="vpn_profiles_select">Χρήση αυτού του προφίλ</string>

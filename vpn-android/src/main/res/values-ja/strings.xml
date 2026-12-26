@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">このデバイスにプロフィールを安全に保存できませんでした。</string>
     <string name="vpn_import_reason_other">保存中に予期しない問題が発生しました。</string>
     <string name="vpn_profiles_no_picker">ドキュメントピッカーがありません。ドキュメントを開けるファイルマネージャーをインストールして、もう一度お試しください。</string>
+    <string name="vpn_profiles_open_with_hint">ファイルマネージャーから設定ファイルをNuvioで開くこともできます。</string>
     <string name="vpn_profiles_storage_failed">暗号化されたプロフィールストレージを開けませんでした。</string>
     <string name="vpn_profiles_empty">保存済みプロフィールはありません。</string>
     <string name="vpn_profiles_select">このプロフィールを使う</string>

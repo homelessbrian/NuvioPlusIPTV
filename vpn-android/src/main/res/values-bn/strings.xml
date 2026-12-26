@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">প্রোফাইল এই ডিভাইসে নিরাপদে সেভ করা যায়নি।</string>
     <string name="vpn_import_reason_other">সেভ করার সময় অপ্রত্যাশিত কিছু ভুল হয়েছে।</string>
     <string name="vpn_profiles_no_picker">কোনো ডকুমেন্ট পিকার পাওয়া যাচ্ছে না। ডকুমেন্ট খোলা সমর্থন করে এমন ফাইল ম্যানেজার ইনস্টল করে আবার চেষ্টা করুন।</string>
+    <string name="vpn_profiles_open_with_hint">আপনি ফাইল ম্যানেজার থেকে Nuvio দিয়েও কনফিগারেশন ফাইলটি খুলতে পারেন।</string>
     <string name="vpn_profiles_storage_failed">এনক্রিপ্ট করা প্রোফাইল স্টোরেজ খোলা যায়নি।</string>
     <string name="vpn_profiles_empty">কোনো সেভ করা প্রোফাইল নেই।</string>
     <string name="vpn_profiles_select">এই প্রোফাইল ব্যবহার করুন</string>

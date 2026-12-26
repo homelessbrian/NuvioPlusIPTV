@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Nie udało się bezpiecznie zapisać profilu na tym urządzeniu.</string>
     <string name="vpn_import_reason_other">Podczas zapisywania wystąpił nieoczekiwany błąd.</string>
     <string name="vpn_profiles_no_picker">Brak dostępnego narzędzia wyboru dokumentów. Zainstaluj menedżera plików obsługującego otwieranie dokumentów i spróbuj ponownie.</string>
+    <string name="vpn_profiles_open_with_hint">Plik konfiguracji możesz też otworzyć w Nuvio z menedżera plików.</string>
     <string name="vpn_profiles_storage_failed">Nie udało się otworzyć zaszyfrowanej pamięci profili.</string>
     <string name="vpn_profiles_empty">Brak zapisanych profili.</string>
     <string name="vpn_profiles_select">Użyj tego profilu</string>

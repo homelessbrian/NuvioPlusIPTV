@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">The profile could not be stored securely on this device.</string>
     <string name="vpn_import_reason_other">Something unexpected went wrong while saving it.</string>
     <string name="vpn_profiles_no_picker">No document picker is available. Install a file manager that supports opening documents, then try again.</string>
+    <string name="vpn_profiles_open_with_hint">You can also open the configuration file with Nuvio from a file manager.</string>
     <string name="vpn_profiles_storage_failed">Could not open encrypted profile storage.</string>
     <string name="vpn_profiles_empty">No saved profiles.</string>
     <string name="vpn_profiles_select">Use this profile</string>

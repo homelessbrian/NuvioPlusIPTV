@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profila na tej napravi ni bilo mogoče varno shraniti.</string>
     <string name="vpn_import_reason_other">Pri shranjevanju je šlo nekaj nepričakovanega narobe.</string>
     <string name="vpn_profiles_no_picker">Na voljo ni izbirnika dokumentov. Namestite upravitelja datotek, ki podpira odpiranje dokumentov, in poskusite znova.</string>
+    <string name="vpn_profiles_open_with_hint">Konfiguracijsko datoteko lahko odprete z Nuvio tudi iz upravitelja datotek.</string>
     <string name="vpn_profiles_storage_failed">Šifrirane shrambe profilov ni bilo mogoče odpreti.</string>
     <string name="vpn_profiles_empty">Ni shranjenih profilov.</string>
     <string name="vpn_profiles_select">Uporabi ta profil</string>

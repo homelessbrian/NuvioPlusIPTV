@@ -69,9 +69,14 @@ public final class DocumentPicker {
         return chooser;
     }
 
-    /** Android TV's stand-in apps, which only show "You don't have an app that can do this". */
+    /**
+     * Stand-in apps that answer the request but can't hand back a file: Android TV's, which only
+     * show "You don't have an app that can do this", and Fire TV's "dummy" ones.
+     */
     static boolean isPlaceholder(String packageName) {
-        return packageName != null && packageName.toLowerCase(Locale.ROOT).contains("packagestubs");
+        if (packageName == null) return false;
+        String name = packageName.toLowerCase(Locale.ROOT);
+        return name.contains("packagestubs") || name.startsWith("com.amazon.dummy.");
     }
 
     /**

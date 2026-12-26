@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Das Profil konnte auf diesem Gerät nicht sicher gespeichert werden.</string>
     <string name="vpn_import_reason_other">Beim Speichern ist etwas Unerwartetes schiefgelaufen.</string>
     <string name="vpn_profiles_no_picker">Kein Dokumenten-Auswahldialog verfügbar. Installiere einen Dateimanager, der das Öffnen von Dokumenten unterstützt, und versuche es erneut.</string>
+    <string name="vpn_profiles_open_with_hint">Du kannst die Konfigurationsdatei auch aus einem Dateimanager mit Nuvio öffnen.</string>
     <string name="vpn_profiles_storage_failed">Der verschlüsselte Profilspeicher konnte nicht geöffnet werden.</string>
     <string name="vpn_profiles_empty">Keine gespeicherten Profile.</string>
     <string name="vpn_profiles_select">Dieses Profil verwenden</string>
