@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Nichts gefunden. Versuch einen kürzeren Namen, ändere Alle / Sendungen / Filme, lösche das Jahr oder füge die IMDb-ID ein.</string>
     <string name="iptv_fix_match_back_to_automatic">Zurück zu Automatisch</string>
     <string name="iptv_fix_match_current">Aktuell</string>
-    <string name="iptv_fix_match_show">Show</string>
+    <string name="iptv_fix_match_show">Serie</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Bereich hinzufügen</string>
     <string name="iptv_sports_remove_pane">Bereich entfernen</string>

@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Ništa nije pronađeno. Pokušajte kraće ime, promenite Sve / Serije / Filmovi, obrišite godinu ili nalepite IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Nazad na automatsko</string>
     <string name="iptv_fix_match_current">Aktuelno</string>
-    <string name="iptv_fix_match_show">Prikaži</string>
+    <string name="iptv_fix_match_show">Serija</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Dodaj okno</string>
     <string name="iptv_sports_remove_pane">Ukloni okno</string>

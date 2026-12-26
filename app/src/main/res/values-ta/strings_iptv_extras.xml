@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">எதுவும் காணப்படவில்லை. குறுகிய பெயரை முயற்சிக்கவும், அனைத்து / நிகழ்ச்சிகள் / திரைப்படங்கள் என்பதை மாற்றவும், ஆண்டை அழிக்கவும், அல்லது IMDb ID-ஐ ஒட்டவும்.</string>
     <string name="iptv_fix_match_back_to_automatic">தானியங்கிக்குத் திரும்பவும்</string>
     <string name="iptv_fix_match_current">நடப்பில்</string>
-    <string name="iptv_fix_match_show">காட்டு</string>
+    <string name="iptv_fix_match_show">தொடர்</string>
     <string name="iptv_fix_match_movie">திரைப்படம்</string>
     <string name="iptv_sports_add_pane">பலகையைச் சேர்க்கவும்</string>
     <string name="iptv_sports_remove_pane">பலகையை அகற்றவும்</string>

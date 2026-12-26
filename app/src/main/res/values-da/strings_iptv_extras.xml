@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Intet fundet. Prøv et kortere navn, skift Alle / Programmer / Film, ryd året, eller indsæt IMDb-ID\'et.</string>
     <string name="iptv_fix_match_back_to_automatic">Tilbage til Automatisk</string>
     <string name="iptv_fix_match_current">Aktuel</string>
-    <string name="iptv_fix_match_show">Vis</string>
+    <string name="iptv_fix_match_show">Serie</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Tilføj rude</string>
     <string name="iptv_sports_remove_pane">Fjern rude</string>

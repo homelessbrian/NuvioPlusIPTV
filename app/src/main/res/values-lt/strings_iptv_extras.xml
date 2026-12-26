@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Nieko nerasta. Bandykite trumpesnį pavadinimą, pakeiskite „Viskas / Laidos / Filmai“, išvalykite metus arba įklijuokite IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Grįžti į automatinį</string>
     <string name="iptv_fix_match_current">Dabartinis</string>
-    <string name="iptv_fix_match_show">Rodyti</string>
+    <string name="iptv_fix_match_show">Serialas</string>
     <string name="iptv_fix_match_movie">Filmas</string>
     <string name="iptv_sports_add_pane">Pridėti langą</string>
     <string name="iptv_sports_remove_pane">Pašalinti langą</string>
