@@ -2,12 +2,15 @@ package com.nuvio.tv.livetv.parental
 
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.LiveTvSettings
+import java.io.IOException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.retryWhen
 
 /**
  * Parental controls: groups (and On Demand categories) that need the PIN. Adult groups can be
@@ -80,10 +83,16 @@ object ParentalControls {
         _recordingsUnlocked.value = false
     }
 
-    /** [relockAll] each time [keys] changes (the profile, the PIN), but not for its first value. */
+    /**
+     * [relockAll] each time [keys] changes (the profile, the PIN), but not for its first value.
+     * Settings that can't be read for a moment are read again, so the watching never stops.
+     */
     suspend fun relockOnChange(keys: Flow<Any>) {
-        keys.distinctUntilChanged().drop(1).collect { relockAll() }
+        keys.retryWhen { error, _ -> (error is IOException).also { if (it) delay(READ_AGAIN_MS) } }
+            .distinctUntilChanged().drop(1).collect { relockAll() }
     }
+
+    private const val READ_AGAIN_MS = 1_000L
 
     /** True (and the group stays open) if [pin] is right. */
     fun unlock(id: String, pin: String, s: LiveTvSettings): Boolean {
