@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -42,6 +41,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.ui.LiveDialog
 import com.nuvio.tv.livetv.ui.LiveFocusRow
+import com.nuvio.tv.livetv.ui.LiveSteppedValue
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.LiveTextField
 import com.nuvio.tv.livetv.ui.MenuItem
@@ -461,19 +461,7 @@ private fun ValueRow(
         onClick = onClick
     ) { f ->
         LiveText(label, color = focusedTextColor(f).copy(alpha = 0.75f), size = 15.sp, modifier = Modifier.width(120.dp))
-        // Each arrow is its own text: inside the value's text they keep their order in Arabic and point inward.
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            val arrows = onChange != null && f
-            if (arrows) {
-                LiveText(if (rtl) "▶" else "◀", color = focusedTextColor(f), size = 16.sp, weight = FontWeight.SemiBold)
-                Spacer(Modifier.width(9.dp))
-            }
-            LiveText(value, color = focusedTextColor(f), size = 16.sp, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
-            if (arrows) {
-                Spacer(Modifier.width(9.dp))
-                LiveText(if (rtl) "◀" else "▶", color = focusedTextColor(f), size = 16.sp, weight = FontWeight.SemiBold)
-            }
-        }
+        LiveSteppedValue(value, onChange != null && f, focusedTextColor(f), 16.sp, FontWeight.SemiBold, Modifier.weight(1f))
     }
 }
 

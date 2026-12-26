@@ -44,7 +44,7 @@
     <string name="iptv_gear_sleep_hint">إيقاف التشغيل بعد</string>
     <string name="iptv_gear_audio_hint">ينطبق على هذه القناة</string>
     <string name="iptv_gear_record_hint">اضغط مطولًا على «تسجيل» لتخطي هذا</string>
-    <string name="iptv_gear_record_time_hint">◀ ▶ تغيير الوقت</string>
+    <string name="iptv_gear_record_time_hint">▶ ◀ تغيير الوقت</string>
     <string name="iptv_gear_no_tracks">لا تتوفر مسارات</string>
     <string name="iptv_gear_more_caption_tracks">المزيد من مسارات الترجمة</string>
     <string name="iptv_gear_sleep_minutes">%1$d دقيقة</string>

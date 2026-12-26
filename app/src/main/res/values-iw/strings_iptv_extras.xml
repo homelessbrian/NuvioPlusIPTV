@@ -44,7 +44,7 @@
     <string name="iptv_gear_sleep_hint">מפסיק את ההפעלה לאחר</string>
     <string name="iptv_gear_audio_hint">חל על הערוץ הזה</string>
     <string name="iptv_gear_record_hint">החזיקו את כפתור ההקלטה כדי לדלג על זה</string>
-    <string name="iptv_gear_record_time_hint">◀ ▶ שינוי השעה</string>
+    <string name="iptv_gear_record_time_hint">▶ ◀ שינוי השעה</string>
     <string name="iptv_gear_no_tracks">אין רצועות זמינות</string>
     <string name="iptv_gear_more_caption_tracks">רצועות כתוביות נוספות</string>
     <string name="iptv_gear_sleep_minutes">%1$d דקות</string>
