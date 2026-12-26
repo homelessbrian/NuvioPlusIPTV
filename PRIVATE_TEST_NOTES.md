@@ -10,12 +10,19 @@ uses the box instead and leaves this file alone.
 
 ## Live TV
 - Posters in the guide, play bar, overlay and Recordings now come from your custom poster source like the rest of the app, also for titles your add-ons don't have, titles picked with Fix match, and 24/7 channels that play one show or film. Changing the source changes them without clearing posters, and a title the source has no picture for keeps its normal poster. To test: Matilda in the guide, a title with Fix match, a 24/7 channel, then change or remove the poster source and open the guide again.
+- Guide updates are faster, use less storage and carry on in the background. To test: update with several guides, also while a channel plays and after pressing Home; check that rows don't show doubled shows.
+- Big add-on playlists are added much faster. To test: add or refresh a PenguPlay and an AIOStreams list, and open channels from it while it is still loading.
+- Backup channels follow one shared rule everywhere (country, language, East/West). To test: open Backups on channels you know have copies and check that none are missing or wrong.
+- Channel names use the whole row in the list over the video. Renaming a locked group keeps it locked. Google Drive restore saves a backup of this TV first.
 
 ## Rewind Anytime
 
 ## Recordings
+- The app no longer closes when reopened during a recording, and back-to-back recordings on one channel start on time. To test: record two shows in a row, and leave and reopen the app while recording.
 
 ## Sports
+- Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
+- Game pages keep asking add-ons until 30 minutes after the start, the side panel says what each channel shows during a game, and Back from full screen returns to the game.
 
 ## Other
 - Up and Down no longer jump over buttons at the edge of the screen. Fixed in: Pick Your Teams (Follow every game, the league row, short rows of teams), Edit League List, the All leagues list, a game page's Line-ups and Full table buttons, Calendar's Month view (the ‹ › buttons), Recordings and Downloads (Watch / Stop / Cancel at the top while something records or downloads), Live TV results in Search, Music (Show all in Search, short rows in Explore, Navidrome and WebDAV pages) and a NuTube channel's Subscribe button. To test: in Pick Your Teams go down and up one press at a time on Tennis, Wrestling and NFL, and on the other pages check that every button can be reached with Up and Down.
@@ -25,3 +32,7 @@ uses the box instead and leaves this file alone.
 - My Sports: leagues you follow no longer go missing from the row at the bottom when the page opens quickly.
 - Guide: "Program info" and "Fix match" now have icons in the menu you get when you hold OK on a show.
 - Building the app uses its memory differently, after a build ran out of it. Nothing changes in the app.
+- Seek thumbnails try a second way when the pictures come out black. To test: a movie that showed no thumbnails before.
+- Crash reports include the app's memory during movies and episodes. To test: on the Fire Stick, send the crash report if a movie closes by itself.
+- Boxes with 3 GB of memory or more load pictures, scores and streams faster.
+- Arabic and Hebrew layout fixes, and many translation fixes in all languages.

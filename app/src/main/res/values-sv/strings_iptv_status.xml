@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Din Live TV-konfiguration är för stor för att spara i molnet."</string>
     <string name="iptv_status_sync_limit">"För många sparningar idag. Synkroniseringen fortsätter imorgon."</string>
     <string name="iptv_status_sync_unreachable">"Kunde inte nå synkroniseringen. Försöker igen."</string>
+    <string name="iptv_status_drive_no_local_backup">Det gick inte att spara en säkerhetskopia av den här TV:ns inställningar, så inget återställdes. Logga in igen för att försöka på nytt.</string>
 </resources>

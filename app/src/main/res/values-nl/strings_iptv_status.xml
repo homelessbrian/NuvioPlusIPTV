@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Je live-tv-instellingen zijn te groot om in de cloud op te slaan."</string>
     <string name="iptv_status_sync_limit">"Vandaag te vaak opgeslagen. Synchronisatie gaat morgen verder."</string>
     <string name="iptv_status_sync_unreachable">"Synchronisatie niet bereikbaar. Wordt opnieuw geprobeerd."</string>
+    <string name="iptv_status_drive_no_local_backup">Er kon geen back-up van de instellingen van deze tv worden opgeslagen, dus er is niets hersteld. Log opnieuw in om het nog eens te proberen.</string>
 </resources>

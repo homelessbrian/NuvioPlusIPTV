@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"הגדרת Live TV גדולה מדי לשמירה בענן."</string>
     <string name="iptv_status_sync_limit">"יותר מדי שמירות היום. הסנכרון ימשיך מחר."</string>
     <string name="iptv_status_sync_unreachable">"אין חיבור לסנכרון. ינסה שוב."</string>
+    <string name="iptv_status_drive_no_local_backup">לא ניתן היה לשמור גיבוי של ההגדרות בטלוויזיה הזו, ולכן דבר לא שוחזר. התחברו שוב כדי לנסות מחדש.</string>
 </resources>

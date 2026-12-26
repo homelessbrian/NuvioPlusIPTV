@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Configurarea ta Live TV este prea mare ca să fie salvată în cloud."</string>
     <string name="iptv_status_sync_limit">"Prea multe salvări azi. Sincronizarea continuă mâine."</string>
     <string name="iptv_status_sync_unreachable">"Nu s-a putut ajunge la sincronizare. Va încerca din nou."</string>
+    <string name="iptv_status_drive_no_local_backup">Nu s-a putut salva o copie de rezervă a configurării acestui televizor, așa că nu s-a restaurat nimic. Conectează-te din nou pentru a reîncerca.</string>
 </resources>

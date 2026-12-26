@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Live TV-oppsettet ditt er for stort til å lagres i skyen."</string>
     <string name="iptv_status_sync_limit">"For mange lagringer i dag. Synkroniseringen fortsetter i morgen."</string>
     <string name="iptv_status_sync_unreachable">"Kunne ikke nå synkroniseringen. Prøver igjen."</string>
+    <string name="iptv_status_drive_no_local_backup">Kunne ikke lagre en sikkerhetskopi av oppsettet på denne TV-en, så ingenting ble gjenopprettet. Logg på igjen for å prøve på nytt.</string>
 </resources>

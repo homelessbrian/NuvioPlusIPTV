@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Live TV の設定が大きすぎてクラウドに保存できません。"</string>
     <string name="iptv_status_sync_limit">"今日は保存回数が多すぎます。同期は明日再開します。"</string>
     <string name="iptv_status_sync_unreachable">"同期に接続できませんでした。後で再試行します。"</string>
+    <string name="iptv_status_drive_no_local_backup">このテレビの設定のバックアップを保存できなかったため、何も復元されませんでした。もう一度サインインして再試行してください。</string>
 </resources>

@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Din Live TV-opsætning er for stor til at gemme i skyen."</string>
     <string name="iptv_status_sync_limit">"For mange gem i dag. Synkroniseringen fortsætter i morgen."</string>
     <string name="iptv_status_sync_unreachable">"Kunne ikke nå synkroniseringen. Prøver igen."</string>
+    <string name="iptv_status_drive_no_local_backup">Der kunne ikke gemmes en sikkerhedskopi af opsætningen på dette tv, så intet blev gendannet. Log ind igen for at prøve igen.</string>
 </resources>

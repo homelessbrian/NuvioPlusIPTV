@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Η ρύθμιση Live TV σας είναι πολύ μεγάλη για αποθήκευση στο cloud."</string>
     <string name="iptv_status_sync_limit">"Πάρα πολλές αποθηκεύσεις σήμερα. Ο συγχρονισμός συνεχίζεται αύριο."</string>
     <string name="iptv_status_sync_unreachable">"Δεν ήταν δυνατή η σύνδεση με τον συγχρονισμό. Θα δοκιμάσει ξανά."</string>
+    <string name="iptv_status_drive_no_local_backup">Δεν ήταν δυνατή η αποθήκευση αντιγράφου ασφαλείας των ρυθμίσεων αυτής της τηλεόρασης, οπότε δεν έγινε επαναφορά. Συνδεθείτε ξανά για να δοκιμάσετε πάλι.</string>
 </resources>

@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Penyiapan Live TV Anda terlalu besar untuk disimpan ke cloud."</string>
     <string name="iptv_status_sync_limit">"Terlalu banyak penyimpanan hari ini. Sinkronisasi berlanjut besok."</string>
     <string name="iptv_status_sync_unreachable">"Tidak dapat menjangkau sinkronisasi. Akan dicoba lagi."</string>
+    <string name="iptv_status_drive_no_local_backup">Cadangan pengaturan TV ini tidak dapat disimpan, jadi tidak ada yang dipulihkan. Masuk lagi untuk mencoba kembali.</string>
 </resources>

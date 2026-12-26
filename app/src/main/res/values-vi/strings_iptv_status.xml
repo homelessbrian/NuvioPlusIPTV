@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Thiết lập Live TV quá lớn để lưu lên đám mây."</string>
     <string name="iptv_status_sync_limit">"Hôm nay đã lưu quá nhiều lần. Đồng bộ sẽ tiếp tục vào ngày mai."</string>
     <string name="iptv_status_sync_unreachable">"Không kết nối được dịch vụ đồng bộ. Sẽ thử lại."</string>
+    <string name="iptv_status_drive_no_local_backup">Không thể lưu bản sao lưu thiết lập của TV này nên chưa khôi phục gì. Hãy đăng nhập lại để thử lại.</string>
 </resources>

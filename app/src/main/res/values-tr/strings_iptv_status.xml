@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Canlı TV kurulumun buluta kaydedilemeyecek kadar büyük."</string>
     <string name="iptv_status_sync_limit">"Bugün çok fazla kayıt yapıldı. Eşitleme yarın devam eder."</string>
     <string name="iptv_status_sync_unreachable">"Eşitlemeye ulaşılamadı. Tekrar denenecek."</string>
+    <string name="iptv_status_drive_no_local_backup">Bu TV\'nin ayarlarının yedeği kaydedilemedi, bu yüzden hiçbir şey geri yüklenmedi. Yeniden denemek için tekrar oturum açın.</string>
 </resources>
