@@ -1947,8 +1947,9 @@ internal fun GuideCell(
  */
 internal fun guideSelectionAfterUpdate(row: List<EpgProgram>, selected: EpgProgram, at: Long, start: Long, end: Long): EpgProgram? {
     if (selected.stopMs <= start || selected.startMs >= end) return selected
-    row.firstOrNull { it.startMs == selected.startMs }?.let { return it }
     val time = at.coerceIn(selected.startMs, maxOf(selected.startMs, selected.stopMs - 1))
+    // A show split in two starts when it did, but its first part may be over by the time you were on.
+    row.firstOrNull { it.startMs == selected.startMs && it.stopMs > time }?.let { return it }
     val shown = row.filter { it.stopMs > start && it.startMs < end }
     return shown.firstOrNull { time >= it.startMs && time < it.stopMs }
         ?: shown.minByOrNull { if (time < it.startMs) it.startMs - time else time - it.stopMs }

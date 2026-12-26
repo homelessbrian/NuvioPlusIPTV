@@ -39,6 +39,14 @@ class GuideSelectionAfterUpdateTest {
         assertSame(renamed, after(listOf(renamed), at = 110))
     }
 
+    @Test fun `a show split in two goes to the part on at the time you were on`() {
+        val early = EpgProgram(100, 115, "Early part")
+        val late = EpgProgram(115, 160, "Late part")
+        assertSame(late, after(listOf(early, late), at = 140))
+        assertSame(early, after(listOf(early, late), at = 110))
+        assertSame(late, guideMenuShow(listOf(early, late), old, now = 140))
+    }
+
     @Test fun `nothing changes while the show is still listed or is outside these hours`() {
         assertSame(old, after(listOf(EpgProgram(40, 100, "Before"), old), at = 110))
         val elsewhere = EpgProgram(2_000, 2_060, "Another day")
