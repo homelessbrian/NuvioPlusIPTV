@@ -139,6 +139,16 @@ class SportsForeignNamesTest {
         assertEquals(setOf(titles[2_345]), found(game("Arsenal", "Chelsea"), titles))
     }
 
+    /** The sports with no score schedule are found by the guide's own words for them. */
+    @Test fun `darts and snooker in Hebrew, Russian and Korean guides`() {
+        val channels = guide(listOf("דארטס: אליפות העולם, שידור חי", "Снукер. Чемпионат Британии. Прямая трансляция",
+            "다트 세계 선수권 생중계", "ליגת הרוגבי - שידור חי", "חדשות הערב, שידור חי", "תקציר: דארטס"))
+        val leagues = SportsCatalog.all.filter { it.guideOnly }
+        val found = SportsMatcher(database).guideEvents(now - hour, now + 24 * hour, leagues, emptyList(),
+            channels.associateBy { it.key }, 0, now)
+        assertEquals(listOf("guide/darts", "guide/darts", "guide/rugby-league", "guide/snooker"), found.map { it.leagueId }.sorted())
+    }
+
     @Test fun `every guide channel is looked at`() {
         guide(List(1_000) { if (it == 999) "חדשות" else "News $it" })
         val titles = ArrayList<String>()

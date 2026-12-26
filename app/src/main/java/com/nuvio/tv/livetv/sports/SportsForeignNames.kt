@@ -28,6 +28,13 @@ internal class SportsForeignNames private constructor(val languages: List<String
 
     fun league(id: String): List<String> = languages.flatMap { leagues(it)[id].orEmpty() }.distinct()
 
+    /**
+     * The guide words of the sports with no score schedule (darts, snooker...) in the other languages, longest
+     * first: a title naming rugby league in one of them names rugby too.
+     */
+    fun guideWords(leagues: List<League>): List<Pair<String, League>> =
+        leagues.filter { it.guideOnly }.flatMap { l -> league(l.id).map { it to l } }.sortedByDescending { it.first.length }
+
     private fun country(english: String): List<String> {
         UK_NATIONS[english]?.let { names -> return languages.mapNotNull { names[it] }.map(::clean).filter { it.isNotEmpty() } }
         val code = countryCodes[english] ?: return emptyList()
