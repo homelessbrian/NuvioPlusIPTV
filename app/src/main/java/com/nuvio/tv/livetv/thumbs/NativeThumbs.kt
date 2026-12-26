@@ -75,14 +75,14 @@ internal object NativeThumbs {
             private const val MAX_W = 320
             private const val MAX_H = 180
 
-            /** Opens a link (with its request headers) or a file path; null when it can't be read. */
-            fun open(url: String, headers: Map<String, String> = emptyMap()): Reader? {
+            /** Opens a link (with its request headers, through [proxy] if given) or a file path; null when it can't be read. */
+            fun open(url: String, headers: Map<String, String> = emptyMap(), proxy: String? = null): Reader? {
                 if (!available) return null
                 val ua = headers.entries.firstOrNull { it.key.equals("User-Agent", ignoreCase = true) }?.value.orEmpty()
                 val lines = headers.filterKeys { !it.equals("User-Agent", ignoreCase = true) }
                     .entries.joinToString("") { "${it.key}: ${it.value}\r\n" }
                 val info = IntArray(3)
-                val h = runCatching { nativeOpen(url, lines, ua, OPEN_TIMEOUT_MS, info) }.getOrDefault(0L)
+                val h = runCatching { nativeOpen(url, lines, ua, proxy.orEmpty(), OPEN_TIMEOUT_MS, info) }.getOrDefault(0L)
                 if (h == 0L) return null
                 return Reader(h, info[0], info[1], info[2].toLong())
             }
@@ -90,7 +90,7 @@ internal object NativeThumbs {
     }
 
     @JvmStatic private external fun nativeInit(): String?
-    @JvmStatic private external fun nativeOpen(url: String, headers: String, userAgent: String, timeoutMs: Int, info: IntArray): Long
+    @JvmStatic private external fun nativeOpen(url: String, headers: String, userAgent: String, proxy: String, timeoutMs: Int, info: IntArray): Long
     @JvmStatic private external fun nativeFrame(handle: Long, ms: Long, maxW: Int, maxH: Int, dst: ByteBuffer, timeoutMs: Int, size: IntArray, precise: Boolean): Int
     @JvmStatic private external fun nativeAbort(handle: Long)
     @JvmStatic private external fun nativeClose(handle: Long)

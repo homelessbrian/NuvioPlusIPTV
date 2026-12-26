@@ -412,6 +412,8 @@ object SeekThumbs {
         private var retriever: MediaMetadataRetriever? = null
         /** The fast reader (NativeThumbs); dropped for Android's reader if it can't read this video. */
         @Volatile private var native: NativeThumbs.Reader? = null
+        /** How a link is read under the VPN, for as long as the VPN settings stay the same. */
+        private var route: ThumbRoute? = null
         private var nativeOff = !NativeThumbs.available
         private var nativeMade = 0
         private var nativeMisses = 0
@@ -567,6 +569,8 @@ object SeekThumbs {
                 val n = native
                 native = null
                 runCatching { n?.close() }
+                route?.close()
+                route = null
                 val fd = localFd
                 localFd = null
                 runCatching { fd?.close() }
@@ -781,8 +785,29 @@ object SeekThumbs {
                 r.getFrameAtTime(atUs, option)
             }
 
-        private fun remoteFrame(s: Source.Remote, atMs: Long, precise: Boolean = false): Bitmap? =
-            fileFrame(s.url, s.headers, atMs, precise) { it.setDataSource(s.url, s.headers) }
+        private fun remoteFrame(s: Source.Remote, atMs: Long, precise: Boolean = false): Bitmap? {
+            val way = routeTo(s.url)
+            if (way == null) {
+                stopSayingMaking()
+                return null
+            }
+            return fileFrame(s.url, s.headers, atMs, precise, way.proxy) { it.setDataSource(s.url, s.headers) }
+        }
+
+        /** The route to [url], opened again after the VPN settings change. Null: don't read it. */
+        private fun routeTo(url: String): ThumbRoute? {
+            route?.let { if (it.current) return it }
+            // Readers opened on the old route must not stay on it.
+            val oldNative = native
+            native = null
+            runCatching { oldNative?.close() }
+            val oldRetriever = retriever
+            retriever = null
+            runCatching { oldRetriever?.release() }
+            route?.close()
+            nativeOff = !NativeThumbs.available
+            return ThumbRoute.open(context, url).also { route = it }
+        }
 
         /**
          * A downloaded file on this box (internal storage or a USB drive). A content:// link is
@@ -808,10 +833,11 @@ object SeekThumbs {
             headers: Map<String, String>,
             atMs: Long,
             precise: Boolean,
+            proxy: String? = null,
             openAndroid: (MediaMetadataRetriever) -> Unit,
         ): Bitmap? {
             if (!nativeOff) {
-                val reader = native ?: NativeThumbs.Reader.open(url, headers)?.also { r ->
+                val reader = native ?: NativeThumbs.Reader.open(url, headers, proxy)?.also { r ->
                     native = r
                     videoWidth = r.width
                     videoHeight = r.height
@@ -831,7 +857,7 @@ object SeekThumbs {
                     if (bmp != null) { nativeMade++; return bmp }
                     if (!alive) return null
                     nativeMisses++
-                    if (nativeMade == 0 && nativeMisses >= 3) {
+                    if (nativeMade == 0 && nativeMisses >= 3 && proxy == null) {
                         nativeOff = true
                         native = null
                         runCatching { reader.close() }
@@ -840,6 +866,11 @@ object SeekThumbs {
                         return null
                     }
                 }
+            }
+            // Android's reader can't be sent through the VPN's proxy: skipped, not let around it.
+            if (proxy != null) {
+                stopSayingMaking()
+                return null
             }
             // Android's reader may need the TV's video decoder: not when the playing video needs the only one.
             playingFormats[owner]?.let { (mime, w, h, _) ->
@@ -868,6 +899,7 @@ object SeekThumbs {
          */
         private fun otherReaderFrame(s: Source, srcMs: Long): Bitmap? {
             if (made > 0 || nativeOff || native == null || crossChecks >= MAX_CROSS_CHECKS) return null
+            if (s is Source.Remote && route?.proxy != null) return null
             playingFormats[owner]?.let { (mime, w, h, _) -> if (!SeekThumbDecoders.safe(mime, w, h)) return null }
             crossChecks++
             val answer = readWithin(SECOND_OPINION_MS) { askAndroid(s, srcMs) }
