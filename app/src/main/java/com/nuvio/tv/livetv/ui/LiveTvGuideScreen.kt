@@ -5447,13 +5447,22 @@ internal fun TextInputDialog(
     var text by remember { mutableStateOf(initial) }
     val confirm = { val typed = text; if (secret) text = ""; onConfirm(typed) }
     val fieldFocus = remember { FocusRequester() }
+    val confirmFocus = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
-        LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
+        // Down is aimed at the confirm button: left to the text box it may stay put, and picked by
+        // position it lands on Cancel, which sits nearer the middle.
+        Box(Modifier.onPreviewKeyEvent { event ->
+            val down = event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown
+            if (down) runCatching { confirmFocus.requestFocus() }
+            down
+        }) {
+            LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
+        }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LiveFocusRow(onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
+            LiveFocusRow(modifier = Modifier.focusRequester(confirmFocus), onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
             LiveFocusRow(onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
         }
     }
