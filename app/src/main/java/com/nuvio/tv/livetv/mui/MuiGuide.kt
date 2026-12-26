@@ -950,7 +950,7 @@ internal fun MuiGuide(
         Box(
             // The rows run all the way to the bottom of the screen, like the group list beside them (the last row may
             // be partly shown). Stopping at a whole number of rows left an empty gap up to a row tall under the list.
-            Modifier.weight(1f).fillMaxWidth().guideEdgeFade(listState, right = true).onFocusChanged { rowsFocused = it.hasFocus }.onPreviewKeyEvent { e ->
+            Modifier.weight(1f).fillMaxWidth().guideEdgeFade(listState, right = true, bottom = rowH == ROW_H).onFocusChanged { rowsFocused = it.hasFocus }.onPreviewKeyEvent { e ->
                 val up = e.key == Key.DirectionUp
                 val down = e.key == Key.DirectionDown
                 if (!up && !down && e.type == KeyEventType.KeyDown) steps.cancel()
@@ -2438,8 +2438,14 @@ private fun dayOrWord(startMs: Long, now: Long, word: String): String {
  * (no colour band is painted over them), so whatever background is picked shows through. One layer for the whole list.
  */
 @Composable
-private fun Modifier.guideEdgeFade(state: androidx.compose.foundation.lazy.LazyListState, right: Boolean): Modifier {
-    val more by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
+private fun Modifier.guideEdgeFade(
+    state: androidx.compose.foundation.lazy.LazyListState,
+    right: Boolean,
+    /** Off when a chosen number of rows fills the list exactly: the last one is whole and isn't dimmed. */
+    bottom: Boolean = true,
+): Modifier {
+    val canScroll by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
+    val more = bottom && canScroll
     if (!right && !more) return this
     return this
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
