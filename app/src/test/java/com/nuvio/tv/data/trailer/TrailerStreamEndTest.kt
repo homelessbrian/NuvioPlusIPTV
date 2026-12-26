@@ -43,7 +43,9 @@ class TrailerStreamEndTest {
     @Test
     fun askingAgainAfterTheEndSaysEndedAgain() {
         val playlist = "#EXTM3U\n#EXT-X-ENDLIST\n"
-        server.enqueue(MockResponse().setBody(playlist))
+        // Sent in pieces with no length given, as playlists are: the source can't tell the end by
+        // counting, and asks the connection.
+        server.enqueue(MockResponse().setChunkedBody(playlist, 8))
         val source = YoutubeChunkedDataSourceFactory().createDataSource()
         source.open(DataSpec(Uri.parse("http://manifest.googlevideo.com/index.m3u8")))
 
