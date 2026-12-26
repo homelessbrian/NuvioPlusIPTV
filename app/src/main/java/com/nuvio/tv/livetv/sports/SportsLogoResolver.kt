@@ -102,12 +102,20 @@ internal object SportsLogoResolver {
      * moment later (which restarted the crest's load and its shadow every time a card came back on screen).
      */
     fun peek(team: TeamInfo): String? {
+        ownBadge(team)?.let { return it }
         if (!loaded) return null
         val e = synchronized(lock) { memory[cacheKey(team)] } ?: return null
         val u = e.url ?: return null
         if (System.currentTimeMillis() - e.at >= HIT_TTL_MS) return null
         return u.takeIf { Provider.values().any { p -> p.id == e.provider } }
     }
+
+    /**
+     * The badge that came with a nuvio-data league's team. It is this very team's, while a search by name can
+     * find another sport's ("Canada" of the World Juniors gave the football team's crest).
+     */
+    private fun ownBadge(team: TeamInfo): String? =
+        team.logo?.takeIf { team.leagueId.startsWith("tsdb/") && it.startsWith("https://") }
 
     /** A league's logo straight from memory (the hand-checked list, then a saved answer); null when it has to ask. */
     fun peekLeague(leagueId: String): String? {
@@ -154,6 +162,7 @@ internal object SportsLogoResolver {
      * crest the feed gave, or its letters as the very last resort).
      */
     suspend fun resolve(ctx: Context, team: TeamInfo): Hit? {
+        ownBadge(team)?.let { return Hit(it, Provider.TSDB) }
         val app = ctx.applicationContext
         ensureLoaded(app)
         val key = cacheKey(team)

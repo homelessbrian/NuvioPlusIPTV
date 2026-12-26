@@ -16,6 +16,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Channel names use the whole row in the channel list over the video.
 
 ## Sports
+- World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic".
 - Games are found in guides written in other languages, such as Hebrew, Arabic, Russian, Greek, Chinese and Japanese.
 - An open game page keeps looking for add-on streams until shortly after the start.
 - The side panel says what each of your channels is showing during a game, and the video window says why a channel isn't playing.

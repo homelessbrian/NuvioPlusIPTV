@@ -941,7 +941,10 @@ object SportsCatalog {
         "la galaxy" to listOf("galaxy"),
         "los angeles fc" to listOf("lafc"),
         "new york red bulls" to listOf("red bulls", "ny red bulls"),
-        "new york city fc" to listOf("nycfc", "nyc fc")
+        "new york city fc" to listOf("nycfc", "nyc fc"),
+        // World Juniors teams: guides write these countries both ways.
+        "usa" to listOf("united states"),
+        "czechia" to listOf("czech republic")
     )
 
     /** "FC", "AFC" and similar on the end or start of names: guides often leave them off. */

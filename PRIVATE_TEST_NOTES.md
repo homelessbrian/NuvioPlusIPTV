@@ -21,6 +21,7 @@ uses the box instead and leaves this file alone.
 - The app no longer closes when reopened during a recording, and back-to-back recordings on one channel start on time. To test: record two shows in a row, and leave and reopen the app while recording.
 
 ## Sports
+- World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic". To test: open the World Juniors under Hockey, check the crests, and check that a USA game and a Czechia game find their channels.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 - Game pages keep asking add-ons until 30 minutes after the start, the side panel says what each channel shows during a game, and Back from full screen returns to the game.
 
