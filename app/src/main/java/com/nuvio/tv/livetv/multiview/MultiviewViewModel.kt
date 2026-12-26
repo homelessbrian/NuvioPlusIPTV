@@ -131,19 +131,16 @@ class MultiviewViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     /**
-     * A copy of [failed] from another playlist (other playlists first), skipping [tried], as the
-     * full-screen player picks one: same name ignoring quality notes, never another local station.
+     * The next copy of [failed], skipping [tried], as the full-screen player picks one: its own
+     * country first, other playlists first.
      */
     fun backupFor(failed: LiveChannel, tried: Set<String>): LiveChannel? {
         if (!autoBackup.value) return null
-        val candidates = hooks.backupCandidates(failed.name)
-        if (candidates.isEmpty()) return null
-        val note = com.nuvio.tv.livetv.ui.stationNote(failed.name)
-        return candidates.asSequence()
-            .filter { it.key != failed.key && it.key !in tried }
-            .filter { c -> val b = com.nuvio.tv.livetv.ui.stationNote(c.name); note == null || b == null || note == b }
-            .sortedBy { if (it.sourceId != failed.sourceId) 0 else 1 }
-            .firstOrNull()
+        val families = hooks.channelFamilies() ?: return null
+        val next = families.automatic(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(failed.key)) { list ->
+            list.sortedBy { if (it.sourceId != failed.sourceId) 0 else 1 }
+        }.firstOrNull { it.key != failed.key && it.key !in tried }
+        return next?.let(hooks::shown)
     }
 
     /** The Live TV "Auto-reconnect" setting, for panes whose stream drops. */

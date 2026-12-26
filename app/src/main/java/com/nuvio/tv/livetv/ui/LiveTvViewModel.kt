@@ -760,15 +760,15 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /**
-     * Switches from a channel that won't play to another one with the same name (a different
-     * group or playlist: "US: ESPN HD" / "ESPN Backup"), other playlists first. Each one is tried
+     * Switches from a channel that won't play to another copy of it (a different group or
+     * playlist: "US: ESPN HD" / "ESPN Backup"), its own country and other playlists first. Each one is tried
      * once; when none are left it stops and the channel shows its error as before.
      */
     private fun switchToBackup(failedKey: String, canTry: (LiveChannel) -> Boolean): Boolean {
         if (!settings.value.autoBackupChannel) return false
         val failed = playback.playingChannel?.takeIf { it.key == failedKey }
             ?: channelByKey(failedKey) ?: return false
-        val pick = backupsFor(failed).firstOrNull { it.key != failedKey && canTry(it) } ?: return false
+        val pick = copiesOf(failed, automatic = true).firstOrNull { it.key != failedKey && canTry(it) } ?: return false
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${failed.name} won't play: switched to ${pick.name} (${pick.group})")
         com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_backup_switched, failed.name, pick.name, pick.group))
         previewBackup(pick, failed)
@@ -776,33 +776,35 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /**
-     * The bar's backup button: [ch] first, then every other channel with the same name (quality and
-     * backup notes ignored, see [backupName]), other playlists first. Hidden channels and groups are
-     * included; locked groups and other local stations ("FOX (WNYW)" vs "FOX (KTTV)") are not.
+     * The bar's backup button: [ch] first, then every other copy of it (see [ChannelFamilies]):
+     * its own country first. Hidden channels and groups are included; locked groups are not.
      * Empty when there are no others.
      */
     fun backupsFor(ch: LiveChannel): List<LiveChannel> {
-        val baseKey = ChannelPlacement.baseKeyOf(ch.key)
-        uiState.value.stations?.let { stations ->
-            val feeds = stations.backups(ch.key) ?: return emptyList()
-            val others = feeds.filter { it.key != baseKey && guideBackupLanguage(it) }
-                .mapNotNull { channelByKey(it.key) }.filter(::canOfferAsBackup)
-            return if (others.isEmpty()) emptyList() else listOf(ch) + others
-        }
-        val candidates = hooks.backupCandidates(ch.name)
-        if (candidates.isEmpty()) return emptyList()
-        val s = settings.value
-        val locked = userState.value.lockedGroups
-        val note = stationNote(ch.name)
-        val others = candidates.asSequence()
-            .filter { it.key != baseKey }
-            .filter(::guideBackupLanguage)
-            .filter { c -> val b = stationNote(c.name); note == null || b == null || note == b }
-            .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, s, locked) }
-            .distinctBy { it.key }
-            .sortedBy { if (it.sourceId != ch.sourceId) 0 else 1 }
-            .toList()
+        val others = copiesOf(ch, automatic = false)
         return if (others.isEmpty()) emptyList() else listOf(ch) + others
+    }
+
+    private fun copiesOf(ch: LiveChannel, automatic: Boolean): List<LiveChannel> {
+        val key = ChannelPlacement.baseKeyOf(ch.key)
+        val stations = uiState.value.stations
+        val families = stations?.families ?: hooks.channelFamilies() ?: return emptyList()
+        val ranking = com.nuvio.tv.livetv.model.BackupOrder.ranking(settings.value)
+        val order: (List<LiveChannel>) -> List<LiveChannel> = { list ->
+            when {
+                // With grouping on, the order the guide already ranked them in.
+                stations != null -> {
+                    val position = stations.backups(key).orEmpty().withIndex().associate { it.value.key to it.index }
+                    list.sortedBy { position[it.key] }
+                }
+                ranking != null -> ranking.sortedChannels(list)
+                else -> list.sortedBy { if (it.sourceId != ch.sourceId) 0 else 1 }
+            }
+        }
+        val copies = if (automatic) families.automatic(key, order) else families.backups(key, order)
+        return copies.filter(::guideBackupLanguage)
+            .mapNotNull { channelByKey(it.key) ?: if (stations == null) hooks.shown(it) else null }
+            .filter(::canOfferAsBackup)
     }
 
     private fun guideBackupLanguage(ch: LiveChannel): Boolean {
