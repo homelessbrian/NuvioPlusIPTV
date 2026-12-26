@@ -15,6 +15,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## Movies, Shows and Home
 
+## From Nuvio 1.2.0-beta.10
+
 ## Good to know
 
 ## Fixed

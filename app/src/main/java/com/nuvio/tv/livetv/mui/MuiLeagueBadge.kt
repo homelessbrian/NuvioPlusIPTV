@@ -9,6 +9,7 @@ package com.nuvio.tv.livetv.mui
 
 import android.content.Context
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +36,7 @@ import com.nuvio.tv.livetv.sports.SportsFeeds
 import com.nuvio.tv.livetv.sports.SportsImages
 import com.nuvio.tv.livetv.sports.SportsLogoResolver
 import com.nuvio.tv.livetv.ui.LiveMemo
+import kotlin.math.roundToInt
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -66,6 +69,37 @@ internal class LeagueBadgeWindow<T : Any> {
 }
 
 internal const val LEAGUE_MARK_FRACTION = 0.19f
+
+/** The least room between the tag at the top left of a card (score, time, LIVE) and the league mark. */
+internal val LEAGUE_MARK_GAP = 6.dp
+
+/** How wide the tag can be, so that the league mark still fits between it and [right]. */
+internal fun cardTagRoom(right: Float, inset: Float, mark: Float, gap: Float): Float =
+    (right - inset - if (mark > 0f) mark + gap else 0f).coerceAtLeast(1f)
+
+/** Where the league mark starts: in the middle of the card, or just after a tag that reaches that far. */
+internal fun leagueMarkLeft(width: Float, right: Float, mark: Float, tagEnd: Float, gap: Float): Float =
+    maxOf((width - mark) / 2f, tagEnd + gap).coerceAtMost(maxOf((width - mark) / 2f, right - mark))
+
+/** The top of a game card: [tag] (with its own [inset] all around) at the left, and the league [mark] beside it. */
+@Composable
+internal fun CardTopLine(inset: Dp, bell: Dp, modifier: Modifier = Modifier, tag: @Composable BoxScope.() -> Unit, mark: @Composable BoxScope.() -> Unit) {
+    Layout(content = { Box(content = tag); Box(content = mark) }, modifier = modifier) { parts, constraints ->
+        val free = constraints.copy(minWidth = 0, minHeight = 0)
+        val edge = inset.toPx()
+        val gap = LEAGUE_MARK_GAP.toPx()
+        val width = constraints.maxWidth
+        val right = width - edge - if (bell > 0.dp) bell.toPx() + gap else 0f
+        val markPart = parts[1].measure(free)
+        val room = cardTagRoom(right, edge, markPart.width.toFloat(), gap) + 2 * edge
+        val tagPart = parts[0].measure(free.copy(maxWidth = room.toInt().coerceIn(0, width)))
+        val left = leagueMarkLeft(width.toFloat(), right, markPart.width.toFloat(), tagPart.width - edge, gap)
+        layout(width, maxOf(tagPart.height, markPart.height)) {
+            tagPart.placeRelative(0, 0)
+            markPart.placeRelative(left.roundToInt(), 0)
+        }
+    }
+}
 
 internal fun knownLeagueBadge(id: String): String? =
     (SportsLogoResolver.peekLeague(id) ?: SportsFeeds.leagueLogos[id])?.takeIf { it.isNotBlank() }

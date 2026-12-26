@@ -70,7 +70,7 @@
     <string name="music_p2_cancel">Annuleren</string>
     <string name="music_p2_cancel_download">Download annuleren</string>
     <string name="music_p2_canvas_lyrics">Canvas-teksten</string>
-    <string name="music_p2_catalogue_track">Catalogusnummer</string>
+    <string name="music_p2_catalogue_track">Catalogustrack</string>
     <string name="music_p2_choose_download_on_an_album">Kies Downloaden op een album, afspeellijst of nummer om het offline te houden.</string>
     <string name="music_p2_close">Sluiten</string>
     <string name="music_p2_collection">VERZAMELING</string>

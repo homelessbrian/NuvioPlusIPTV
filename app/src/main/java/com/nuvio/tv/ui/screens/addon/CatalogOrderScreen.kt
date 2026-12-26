@@ -413,17 +413,10 @@ private fun CatalogOrderCard(
                     val subtitle = if (item.isPinnedToTop) {
                         "${item.addonName} • ${stringResource(R.string.catalog_order_pinned_to_top)}"
                     } else when (live?.kind) {
-                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_SPORTS -> stringResource(
-                            R.string.home_rows_desc_sports,
-                            stringResource(if (live.startingSoon) R.string.home_rows_pick_sports_all_hint else R.string.home_rows_type_sports),
-                            live.limit
-                        )
-                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_CHANNELS -> stringResource(
-                            R.string.home_rows_desc_channels, stringResource(R.string.home_rows_type_live), live.limit
-                        )
-                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_VOD -> stringResource(
-                            R.string.home_rows_desc_vod, stringResource(R.string.home_rows_type_vod), live.limit
-                        )
+                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_SPORTS,
+                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_CHANNELS,
+                        com.nuvio.tv.livetv.home.HomeLiveRow.KIND_VOD ->
+                            com.nuvio.tv.livetv.home.homeRowSummary(live) { id, args -> stringResource(id, *args) }
                         com.nuvio.tv.livetv.home.HomeLiveRow.KIND_DOWNLOADS -> stringResource(R.string.home_rows_pick_downloads_hint)
                         com.nuvio.tv.livetv.home.HomeLiveRow.KIND_RECORDINGS -> stringResource(R.string.home_rows_pick_recordings_hint)
                         else -> item.addonName

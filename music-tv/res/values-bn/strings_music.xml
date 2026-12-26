@@ -55,7 +55,7 @@
     <string name="music_settings_download_quality">ডাউনলোডের মান</string>
     <string name="music_settings_wifi_only">শুধু Wi-Fi</string>
     <string name="music_settings_sleep_timer">স্লিপ টাইমার</string>
-    <string name="music_nav_label">Music</string>
+    <string name="music_nav_label">মিউজিক</string>
     <string name="music_p2_0_mb">0 MB</string>
     <string name="music_p2_add_songs_from_now_playing">এখন বাজছে থেকে গান যোগ করুন → প্লেলিস্ট।</string>
     <string name="music_p2_add_to_playlist">প্লেলিস্টে যোগ করুন</string>
@@ -64,7 +64,7 @@
     <string name="music_p2_allow_storage_access">স্টোরেজ অ্যাক্সেস দিন</string>
     <string name="music_p2_allow_storage_access_above_to">স্থানীয় মিউজিক শেয়ার করতে উপরে স্টোরেজ অ্যাক্সেস দিন।</string>
     <string name="music_p2_artist">শিল্পী</string>
-    <string name="music_p2_back">Back</string>
+    <string name="music_p2_back">পিছনে</string>
     <string name="music_p2_browse">ব্রাউজ</string>
     <string name="music_p2_cancel">বাতিল</string>
     <string name="music_p2_cancel_download">ডাউনলোড বাতিল করুন</string>
@@ -386,7 +386,7 @@
     <string name="music_play">"বাজান"</string>
     <string name="music_party_approve">"%1$s অনুমোদন করুন"</string>
     <string name="music_party_decline">"%1$s প্রত্যাখ্যান করুন"</string>
-    <string name="music_back">"Back"</string>
+    <string name="music_back">"পিছনে"</string>
     <plurals name="music_track_count">
         <item quantity="one">"%1$dটি ট্র্যাক"</item>
         <item quantity="other">"%1$dটি ট্র্যাক"</item>

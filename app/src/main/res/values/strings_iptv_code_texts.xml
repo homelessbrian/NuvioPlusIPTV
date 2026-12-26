@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Back 30 seconds</string>
+    <string name="iptv_code_forward_30_seconds">Forward 30 seconds</string>
+    <string name="iptv_code_picture_quality">Picture quality</string>
+    <string name="iptv_code_reload_video">Reload video</string>
+    <string name="iptv_code_replay_video">Replay</string>
+    <string name="iptv_code_channel_hidden">Hidden. Bring it back from Manage visibility.</string>
+    <string name="iptv_code_series_premiere">Series premiere</string>
+    <string name="iptv_code_season_premiere">Season premiere</string>
+    <string name="iptv_code_season_finale">Season finale</string>
+    <string name="iptv_code_series_finale">Series finale</string>
+    <string name="iptv_code_in_theaters">In theaters</string>
+    <string name="iptv_code_at_home">At home</string>
+    <string name="iptv_code_on_disc">On disc</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d copy</item>
+        <item quantity="other">%1$d copies</item>
+    </plurals>
+</resources>

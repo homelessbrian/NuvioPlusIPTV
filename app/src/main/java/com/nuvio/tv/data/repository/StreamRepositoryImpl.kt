@@ -53,7 +53,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.net.URLEncoder
@@ -80,7 +79,7 @@ class StreamRepositoryImpl @Inject constructor(
 ) : StreamRepository {
     private val streamSearchSessions = StreamSearchSessionCache(networkGeneration = { networkRecovery.generation.value })
     private val addonSearchIds = AtomicInteger()
-    private val addonSlots = if (MemoryBudget.isLowRamTier) Semaphore(2) else null
+    private val addonSlots = com.nuvio.tv.livetv.data.RoomyBox.addonSlots(MemoryBudget.isLowRamTier)
     override val sourceNetworkRecovery: Flow<Long> get() = networkRecovery.generation
 
     override suspend fun needsSourceRecovery(type: String, videoId: String, season: Int?, episode: Int?, priorityBingeGroup: String?): Boolean =

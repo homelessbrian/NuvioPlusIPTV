@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"आपका Live TV सेटअप क्लाउड पर सहेजने के लिए बहुत बड़ा है।"</string>
     <string name="iptv_status_sync_limit">"आज बहुत अधिक सहेजे गए। सिंक कल जारी रहेगा।"</string>
     <string name="iptv_status_sync_unreachable">"सिंक तक नहीं पहुँच सके। फिर से कोशिश करेंगे।"</string>
+    <string name="iptv_status_drive_no_local_backup">इस टीवी के सेटअप का बैकअप सहेजा नहीं जा सका, इसलिए कुछ भी बहाल नहीं किया गया। फिर से कोशिश करने के लिए दोबारा साइन इन करें।</string>
 </resources>

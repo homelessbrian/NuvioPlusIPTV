@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Настройките ви за Live TV са твърде големи, за да се запазят в облака."</string>
     <string name="iptv_status_sync_limit">"Твърде много запазвания днес. Синхронизирането продължава утре."</string>
     <string name="iptv_status_sync_unreachable">"Не можа да се достигне синхронизирането. Ще опита отново."</string>
+    <string name="iptv_status_drive_no_local_backup">Резервно копие на настройките на този телевизор не можа да бъде запазено, затова нищо не е възстановено. Влезте отново, за да опитате пак.</string>
 </resources>

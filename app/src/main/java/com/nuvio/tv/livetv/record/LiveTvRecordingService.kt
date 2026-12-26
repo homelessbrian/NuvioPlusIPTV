@@ -42,8 +42,24 @@ class LiveTvRecordingService : Service() {
         // it after the last local recording and any outstanding network copy have finished.
         @Volatile private var recordingRequested = false
 
+        // Android closes the app if a service started this way is stopped before it has called
+        // startForeground. A stop that comes in between waits for the service to get there.
+        private var startPending = false
+        private var stopWhenStarted = false
+
         internal fun canTerminateOnExit(): Boolean =
             !recordingRequested && RecordingFiles.current?.hasNetworkWork() != true
+
+        /**
+         * The service has called startForeground (or been refused): true if it was told to stop
+         * meanwhile. That holds until the next [start], for a second start still on its way.
+         */
+        @Synchronized
+        private fun startArrived(): Boolean {
+            startPending = false
+            if (stopWhenStarted) running = false
+            return stopWhenStarted
+        }
 
         /** Retry a refused start or missing CPU lock while the activity is still visible. */
         internal fun onAppLeaving(context: Context) {
@@ -57,11 +73,14 @@ class LiveTvRecordingService : Service() {
         @Synchronized
         fun start(context: Context, scanning: Boolean = false) {
             recordingRequested = !scanning
+            stopWhenStarted = false
             if (running && scanNotification == scanning && wakeLock?.isHeld == true) return
             val intent = Intent(context, LiveTvRecordingService::class.java).putExtra("commercialScan", scanning)
             runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
-                else context.startService(intent)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                    startPending = true
+                } else context.startService(intent)
             }.onFailure {
                 LiveTvLoadReport.add("Recording service: start refused (${it.javaClass.simpleName})")
                 Log.w(TAG, "Couldn't start the recording service", it)
@@ -72,6 +91,10 @@ class LiveTvRecordingService : Service() {
         fun stop(context: Context) {
             recordingRequested = false
             running = false
+            if (startPending) {
+                stopWhenStarted = true
+                return
+            }
             runCatching { context.stopService(Intent(context, LiveTvRecordingService::class.java)) }
         }
     }
@@ -122,6 +145,11 @@ class LiveTvRecordingService : Service() {
             // the app is open.
             running = false
             Log.w(TAG, "startForeground not allowed: ${e.message}")
+        }
+        if (startArrived()) {
+            // With its id, so a start asked for since then isn't stopped along with this one.
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
         if (wakeLock?.isHeld != true) {
             wakeLock = runCatching {

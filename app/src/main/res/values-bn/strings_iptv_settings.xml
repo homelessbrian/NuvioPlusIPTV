@@ -455,7 +455,7 @@
     <string name="iptv_settings_1_s_upcoming">"%1$s আসন্ন"</string>
     <string name="iptv_settings_upcoming_reminders">"আসন্ন রিমাইন্ডার"</string>
     <string name="iptv_settings_set_from_a_show_s_info_in_the">"গাইডে শো-এর তথ্য থেকে সেট করুন। শুরু হওয়ার এক মিনিট আগে আপনি একটি মেসেজ পাবেন।"</string>
-    <string name="iptv_settings_free">" ফ্রি"</string>
+    <string name="iptv_settings_free">" খালি"</string>
     <string name="iptv_settings_recordings">"রেকর্ডিং"</string>
     <string name="iptv_settings_saved_to">"সেভ করা হয়েছে "</string>
     <string name="iptv_settings_this_device">"এই ডিভাইস"</string>
@@ -536,7 +536,7 @@
     <string name="iptv_settings_channels_in_the_row_2">"রো-তে চ্যানেল"</string>
     <string name="iptv_settings_home_row_title">"হোম রো টাইটেল"</string>
     <string name="iptv_settings_test_poster_lookup_2">"টেস্ট পোস্টার লুকআপ"</string>
-    <string name="iptv_settings_e_g_family_guy">"e.g. Family Guy"</string>
+    <string name="iptv_settings_e_g_family_guy">"যেমন Family Guy"</string>
     <string name="iptv_settings_test">"টেস্ট"</string>
     <string name="iptv_settings_poster_lookup">"পোস্টার লুকআপ"</string>
     <string name="iptv_settings_prefixes_and_suffixes_to_remove">"সরাতে হবে এমন প্রিফিক্স ও সাফিক্স"</string>
@@ -691,12 +691,12 @@
     <string name="iptv_settings_backup_channel_description">"কোনো চ্যানেল শুরু না হলে বা সরাসরি ফিড বারবার আটকে গেলে, একই স্টেশনের অন্য ফিড চেষ্টা করুন। লাইভ খেলার সময়, প্রথমে খেলা দেখাচ্ছে এমন অন্য চ্যানেল চেষ্টা করুন।"</string>
     <string name="iptv_settings_missing_drive_help">"Android নিজেই ড্রাইভটি খুঁজে পায়নি। বক্সটি এর নিজের সেটিংসে (স্টোরেজ) এটি দেখাচ্ছে কিনা দেখুন। বড় ড্রাইভের প্রায়ই টিভি বক্সের USB পোর্ট যা দেয় তার চেয়ে বেশি পাওয়ার লাগে: নিজস্ব পাওয়ার সাপ্লাইসহ ড্রাইভ বা পাওয়ারযুক্ত USB হাব ব্যবহার করুন। ড্রাইভটি exFAT হিসেবে ফরম্যাট করা উচিত (অনেক বক্সে NTFS শুধু পড়া যায়, এবং FAT32-এ ৪ GB-এর বড় ফাইল রাখা যায় না)। এটিকে \"ডিভাইস স্টোরেজ\" হিসেবে সেট আপ করবেন না: অপসারণযোগ্য স্টোরেজ হিসেবে ব্যবহার করুন।"</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
-    <string name="iptv_settings_backdrop_original">"Original"</string>
-    <string name="iptv_settings_backdrop_arctic">"Arctic Blue"</string>
-    <string name="iptv_settings_backdrop_emerald">"Emerald"</string>
-    <string name="iptv_settings_backdrop_rose">"Rose Gold"</string>
-    <string name="iptv_settings_backdrop_copper">"Copper"</string>
-    <string name="iptv_settings_backdrop_graphite">"Graphite"</string>
+    <string name="iptv_settings_backdrop_original">"অরিজিনাল"</string>
+    <string name="iptv_settings_backdrop_arctic">"আর্কটিক ব্লু"</string>
+    <string name="iptv_settings_backdrop_emerald">"এমরাল্ড"</string>
+    <string name="iptv_settings_backdrop_rose">"রোজ গোল্ড"</string>
+    <string name="iptv_settings_backdrop_copper">"কপার"</string>
+    <string name="iptv_settings_backdrop_graphite">"গ্রাফাইট"</string>
     <string name="iptv_settings_backdrop_match_theme">"থিম মেলান"</string>
     <string name="iptv_settings_sync_logins">"প্লেলিস্ট ও লগিন"</string>
     <string name="iptv_settings_sync_logins_description">"আপনার IPTV লিংক, ইউজারনেম ও পাসওয়ার্ড। এনক্রিপ্ট করে রাখা হয়।"</string>

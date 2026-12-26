@@ -88,6 +88,8 @@ fun LoadReportDialog(onDismiss: () -> Unit) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LiveTvLoadReport.settingsLines() }
         }
         settingsLines.forEach { LiveText(it, color = NuvioTheme.colors.TextSecondary, size = 13.sp) }
+        val thumbnailLines by LiveTvLoadReport.thumbnails.collectAsStateWithLifecycle()
+        thumbnailLines.values.forEach { LiveText(it, color = NuvioTheme.colors.TextSecondary, size = 13.sp) }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // Scrolls with the remote (it couldn't be scrolled at all): opens at the newest lines,

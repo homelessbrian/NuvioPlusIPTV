@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Le profil n’a pas pu être stocké en sécurité sur cet appareil.</string>
     <string name="vpn_import_reason_other">Quelque chose d’inattendu s’est produit pendant son enregistrement.</string>
     <string name="vpn_profiles_no_picker">Aucun sélecteur de documents n’est disponible. Installez un gestionnaire de fichiers qui permet d’ouvrir des documents, puis réessayez.</string>
+    <string name="vpn_profiles_open_with_hint">Vous pouvez aussi ouvrir le fichier de configuration avec Nuvio depuis un gestionnaire de fichiers.</string>
     <string name="vpn_profiles_storage_failed">Impossible d’ouvrir le stockage chiffré des profils.</string>
     <string name="vpn_profiles_empty">Aucun profil enregistré.</string>
     <string name="vpn_profiles_select">Utiliser ce profil</string>

@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Jeszcze brak punktów</string>
     <string name="iptv_sports_watching_on">OGLĄDANE NA</string>
     <string name="iptv_sports_also_on">Także na %1$s</string>
-    <string name="iptv_sports_home">Strona główna</string>
-    <string name="iptv_sports_away">Poza domem</string>
+    <string name="iptv_sports_home">Gospodarze</string>
+    <string name="iptv_sports_away">Goście</string>
     <string name="iptv_sports_getting_todays_games">Pobieram dzisiejsze mecze…</string>
     <string name="iptv_sports_not_following_teams">Jeszcze nie obserwujesz żadnych drużyn.</string>
     <string name="iptv_sports_nothing_from_teams">Nic od Twoich drużyn tego dnia.</string>
@@ -595,7 +595,7 @@
     <string name="iptv_player_go_live">Na żywo</string>
     <string name="iptv_player_sleep_timer_off">Timer snu wyłączony</string>
     <string name="iptv_player_sleep_timer_set">Timer snu: %1$d min</string>
-    <string name="iptv_player_bell_on_it">Na nim</string>
+    <string name="iptv_player_bell_on_it">Włączone</string>
     <string name="iptv_player_screen_size_set">Rozmiar ekranu: %1$s</string>
     <string name="iptv_player_backups">Kanały zapasowe</string>
     <string name="iptv_player_shape">Kształt</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">STRATA</string>
     <string name="iptv_sports_stat_record">BILANS</string>
     <string name="iptv_sports_stat_streak">SERIA</string>
-    <string name="iptv_sports_stat_home">EKRAN GŁÓWNY</string>
+    <string name="iptv_sports_stat_home">GOSPODARZE</string>
     <string name="iptv_sports_stat_away">WYJAZD</string>
     <string name="iptv_sports_player_age">Wiek: %1$s</string>
     <string name="iptv_sports_player_height">Wzrost %1$s</string>
@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">Filmy</string>
     <string name="iptv_fix_match_no_results">Nic nie znaleziono. Spróbuj krótszej nazwy, zmień Wszystkie / Programy / Filmy, wyczyść rok lub wklej ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Wróć do Automatycznego</string>
-    <string name="iptv_fix_match_current">Na żywo</string>
+    <string name="iptv_fix_match_current">Obecne</string>
     <string name="iptv_fix_match_show">Serial</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Dodaj panel</string>
@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Niezweryfikowane</string>
     <string name="iptv_sports_probe_protected">Chroniony</string>
     <string name="iptv_sports_probe_on_hold">Wstrzymane</string>
-    <string name="iptv_sports_probe_not_checked">Niezaznaczone</string>
+    <string name="iptv_sports_probe_not_checked">Nie sprawdzono</string>
     <string name="iptv_sports_probe_size_unknown">Rozmiar nieznany</string>
     <string name="iptv_sports_probe_age_minutes">%1$d min temu</string>
     <string name="iptv_sports_probe_age_hours">%1$d godz. temu</string>
@@ -1263,7 +1263,7 @@
     <string name="iptv_sports_sport_aussie_rules">Futbol australijski</string>
     <string name="iptv_sports_sport_volleyball">Siatkówka</string>
     <string name="iptv_sports_sport_lacrosse">Lacrosse</string>
-    <string name="iptv_sports_sport_gaelic">Gry gaelickie</string>
+    <string name="iptv_sports_sport_gaelic">Sporty gaelickie</string>
     <string name="iptv_sports_sport_netball">Netball</string>
     <string name="iptv_sports_sport_handball">Piłka ręczna</string>
     <string name="iptv_sports_sport_other">Więcej dyscyplin</string>

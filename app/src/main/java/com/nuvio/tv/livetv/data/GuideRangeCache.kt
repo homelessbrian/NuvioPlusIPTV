@@ -189,11 +189,48 @@ internal class GuideRangeCache(
     }
 }
 
-/** Keep existing records at duplicate start times, including their already-loaded details. */
+/**
+ * [current] plus the shows of [added] that have their own time: one starting when a current show
+ * does, or running over one, is left out. So while an update is bringing in a new guide, a row
+ * doesn't show the old listings and the new ones on top of each other.
+ */
 internal fun mergeGuideShows(current: List<EpgProgram>?, added: List<EpgProgram>): List<EpgProgram> {
     if (current === added) return added
     if (current.isNullOrEmpty()) return added
-    val starts = current.mapTo(HashSet()) { it.startMs }
-    val extra = added.filter { it.startMs !in starts }
+    val sorted = current.sortedBy { it.startMs }
+    val starts = LongArray(sorted.size) { sorted[it].startMs }
+    // The latest end among each show and those before it.
+    val ends = LongArray(sorted.size)
+    var latest = Long.MIN_VALUE
+    sorted.forEachIndexed { i, show -> latest = maxOf(latest, show.stopMs); ends[i] = latest }
+    fun taken(show: EpgProgram): Boolean {
+        if (starts.binarySearch(show.startMs) >= 0) return true
+        // The shows that start before this one ends: does any of them run past its start?
+        val at = starts.binarySearch(show.stopMs)
+        var last = if (at >= 0) at - 1 else -at - 2
+        while (last >= 0 && starts[last] >= show.stopMs) last--
+        return last >= 0 && ends[last] > show.startMs
+    }
+    val extra = added.filterNot(::taken)
     return if (extra.isEmpty()) current else (current + extra).sortedBy { it.startMs }
+}
+
+/**
+ * A row on screen ([shown]) after [read] has just been read for it: what was read replaces
+ * whatever it overlaps, and the rest of the row (past shows, hours not read this time) stays.
+ * A show read again unchanged keeps its record, with any details already loaded.
+ */
+internal fun updateGuideShows(shown: List<EpgProgram>?, read: List<EpgProgram>): List<EpgProgram> {
+    if (shown === read || shown.isNullOrEmpty()) return read
+    val known = shown.associateBy { it.startMs }
+    val fresh = read.map { new ->
+        known[new.startMs]?.takeIf {
+            it.stopMs == new.stopMs && it.title == new.title &&
+                // A catch-up read can bring the id a replay needs: that record is the better one.
+                (new.providerProgramId == null || new.providerProgramId == it.providerProgramId)
+        } ?: new
+    }
+    val merged = mergeGuideShows(fresh, shown)
+    val same = merged.size == shown.size && merged.indices.all { merged[it] === shown[it] }
+    return if (same) shown else merged
 }

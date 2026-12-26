@@ -12,6 +12,8 @@ import android.util.LruCache
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.record.LiveTvNotice
+import androidx.media3.common.C
+import androidx.media3.common.Format
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -60,6 +62,25 @@ internal fun seekThumbWanted(state: Byte, playing: Boolean, made: Int, waiting: 
     else -> false
 }
 
+/** What [readWithin] got back in time; [value] is null when there was nothing to show. */
+internal class Answer<T>(val value: T?)
+
+/**
+ * Runs [read] on a thread of its own and waits at most [millis]. Null when it hasn't come back:
+ * the thread is left to finish by itself.
+ */
+internal fun <T> readWithin(millis: Long, read: () -> T?): Answer<T>? {
+    val task = java.util.concurrent.FutureTask { read() }
+    Thread(task, "SeekThumbCheck").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
+    return try {
+        Answer(task.get(millis, java.util.concurrent.TimeUnit.MILLISECONDS))
+    } catch (_: java.util.concurrent.TimeoutException) {
+        null
+    } catch (_: java.util.concurrent.ExecutionException) {
+        Answer(null)
+    }
+}
+
 /** Takes ownership of a newly decoded thumbnail. Only a fresh read gets one more attempt. */
 internal fun Bitmap.usableThumbnail(retry: (() -> Bitmap?)? = null): Bitmap? {
     if (!isBlackThumbnail()) return this
@@ -68,6 +89,26 @@ internal fun Bitmap.usableThumbnail(retry: (() -> Bitmap?)? = null): Bitmap? {
     if (!next.isBlackThumbnail()) return next
     next.recycle()
     return null
+}
+
+/** What a player is showing now: from its video format. [transfer] is Media3's colour transfer. */
+internal data class PlayingFormat(val mime: String, val width: Int, val height: Int, val transfer: Int?)
+
+/** The playing video in words, for the report: size, codec and HDR type. */
+internal fun seekThumbVideo(format: PlayingFormat?, width: Int, height: Int): String {
+    val w = format?.width?.takeIf { it > 0 } ?: width
+    val h = format?.height?.takeIf { it > 0 } ?: height
+    val size = if (w > 0 && h > 0) "${w}x$h" else "size unknown"
+    val codec = format?.mime?.substringAfter('/') ?: "codec unknown"
+    val range = when {
+        format == null -> "HDR type unknown"
+        format.mime.equals("video/dolby-vision", ignoreCase = true) -> "Dolby Vision"
+        format.transfer == C.COLOR_TRANSFER_ST2084 -> "HDR (PQ)"
+        format.transfer == C.COLOR_TRANSFER_HLG -> "HDR (HLG)"
+        format.transfer == null || format.transfer == Format.NO_VALUE -> "HDR type unknown"
+        else -> "SDR"
+    }
+    return "$size $codec, $range"
 }
 
 /**
@@ -140,12 +181,16 @@ object SeekThumbs {
     const val MSG_ONE_DECODER = "No thumbnails: this TV needs its only video decoder for the video"
     const val MSG_YOUTUBE = "No thumbnails for YouTube videos"
 
-    /** What each player is showing now (mime type and size), for [SeekThumbDecoders]. */
-    private val playingFormats = java.util.concurrent.ConcurrentHashMap<Owner, Triple<String, Int, Int>>()
+    /** Nothing to say and no picture: the preview spot shows just the time. */
+    const val MSG_NONE = ""
+
+    /** What each player is showing now, for [SeekThumbDecoders] and the report. */
+    private val playingFormats = java.util.concurrent.ConcurrentHashMap<Owner, PlayingFormat>()
 
     /** The players tell this what they're showing; thumbnails then check the TV has a decoder to spare. */
-    fun playingFormat(owner: Owner, mime: String?, width: Int, height: Int) {
-        if (mime == null) playingFormats.remove(owner) else playingFormats[owner] = Triple(mime, width, height)
+    fun playingFormat(owner: Owner, mime: String?, width: Int, height: Int, transfer: Int? = null) {
+        if (mime == null) playingFormats.remove(owner)
+        else playingFormats[owner] = PlayingFormat(mime, width, height, transfer)
     }
 
     const val THUMB_W = 240
@@ -161,6 +206,15 @@ object SeekThumbs {
     private const val FOUR_K = "4k|"
     /** Every COARSE-th picture is made first, so the whole bar soon has pictures to show. */
     private const val COARSE = 6
+    /** How often Android's reader is asked about a spot the fast reader saw as black. */
+    private const val MAX_CROSS_CHECKS = 6
+    /** After this many black spots and no picture, the preview stops saying they're being made. */
+    private const val QUIET_AFTER_BLACK = 8
+    /** How long Android's reader gets to answer about a black spot. */
+    private const val SECOND_OPINION_MS = 8_000L
+    /** With no picture yet, how long one read may take before the preview shows just the time. */
+    private const val FIRST_PICTURE_MS = 25_000L
+    private val sessionIds = java.util.concurrent.atomic.AtomicInteger()
 
     /** Goes up whenever a picture is ready, so the preview redraws. */
     private val _version = MutableStateFlow(0)
@@ -214,7 +268,7 @@ object SeekThumbs {
                 return
             }
             // The fast reader decodes on the CPU, so it never takes the playing video's decoder.
-            if (!NativeThumbs.available) playingFormats[owner]?.let { (mime, w, h) ->
+            if (!NativeThumbs.available) playingFormats[owner]?.let { (mime, w, h, _) ->
                 if (!SeekThumbDecoders.safe(mime, w, h)) {
                     sessions.remove(owner)?.stop()
                     setMessage(owner, MSG_ONE_DECODER)
@@ -361,11 +415,25 @@ object SeekThumbs {
         private var nativeOff = !NativeThumbs.available
         private var nativeMade = 0
         private var nativeMisses = 0
-        private var made = 0
+        @Volatile private var made = 0
         private var misses = 0
         private var failures = 0
         private var lowMemoryNoted = false
-        private val diagnostics = SeekThumbDiagnostics(LiveTvLoadReport::add)
+        private val id = sessionIds.incrementAndGet()
+        private val diagnostics = SeekThumbDiagnostics(
+            keep = { counts -> LiveTvLoadReport.keepThumbnailLine(id, "${summary()}: $counts") },
+            log = LiveTvLoadReport::add,
+        )
+        /** The video's size as the fast reader opened it. */
+        private var videoWidth = 0
+        private var videoHeight = 0
+        private var crossChecks = 0
+        private var switchedForBlack = false
+        /** Spots that came out black while there's still no picture. */
+        private val blackSpots = mutableListOf<Int>()
+        @Volatile private var quiet = false
+        private val watchdog = android.os.Handler(android.os.Looper.getMainLooper())
+        private val tooSlow = Runnable { stopSayingMaking() }
         /** Which reader made the last picture, or why there is none. For the report. */
         private var readerNote = ""
         /** The last picture was left for a pause, and how many have been. */
@@ -476,7 +544,7 @@ object SeekThumbs {
                     val next = pick()
                     if (next < 0) { diagnostics.totals(); waitFor(1_000); continue }
                     memoryTight(context)?.let { why -> lowMemory(why); waitFor(5_000); continue }
-                    if (lowMemoryNoted) setMessage(owner, MSG_MAKING)
+                    if (lowMemoryNoted) setMessage(owner, if (quiet) MSG_NONE else MSG_MAKING)
                     val urgent = next == target || abs(next - target) <= 2 && seeking()
                     if (!make(next)) break
                     if (!urgent) waitFor(
@@ -595,6 +663,7 @@ object SeekThumbs {
             val s = source
             readerNote = "no frame at that time"
             leftForPause = false
+            if (made == 0) watchdog.postDelayed(tooSlow, FIRST_PICTURE_MS)
             val bmp = try {
                 when (s) {
                     is Source.Remote -> remoteFrame(s, srcMs)
@@ -611,6 +680,8 @@ object SeekThumbs {
                 readerNote = e.javaClass.simpleName
                 failures++
                 null
+            } finally {
+                watchdog.removeCallbacks(tooSlow)
             }
             if (!alive) { bmp?.recycle(); return false }
             if (bmp == null) {
@@ -637,7 +708,8 @@ object SeekThumbs {
                 return true
             }
             failures = 0
-            val small = if (s is Source.Remote || s is Source.Local) {
+            if (made == 0) watchdog.postDelayed(tooSlow, FIRST_PICTURE_MS)
+            var small = if (s is Source.Remote || s is Source.Local) {
                 fit(bmp).usableThumbnail {
                     // Another keyframe seek can land on the same black frame. Try a nearby
                     // picture between keyframes, stepping back instead at the end of the file.
@@ -652,12 +724,17 @@ object SeekThumbs {
                     }
                 }
             } else fit(bmp)
+            watchdog.removeCallbacks(tooSlow)
+            if (small == null && alive) small = otherReaderFrame(s, srcMs)
             if (!alive) { small?.recycle(); return false }
             if (small == null) {
                 // A fade to black isn't a decoder failure. Leave room for a neighbouring picture.
                 state[i] = 2
                 diagnostics.dropped(seekThumbTime(atMs), readerNote)
-                if (made == 0 && state.all { it == 2.toByte() }) setMessage(owner, null)
+                if (made == 0) {
+                    blackSpots.add(i)
+                    if (blackSpots.size >= QUIET_AFTER_BLACK || state.all { it == 2.toByte() }) stopSayingMaking()
+                }
                 return true
             }
             try {
@@ -672,7 +749,11 @@ object SeekThumbs {
             memory.put(memKey(i), small)
             made++
             if (made % 50 == 0) runCatching { trim(context, dir) }
-            if (made == 1) setMessage(owner, MSG_MAKING)
+            if (made == 1) {
+                quiet = false
+                blackSpots.clear()
+                setMessage(owner, MSG_MAKING)
+            }
             _version.value++
             return true
         }
@@ -732,6 +813,8 @@ object SeekThumbs {
             if (!nativeOff) {
                 val reader = native ?: NativeThumbs.Reader.open(url, headers)?.also { r ->
                     native = r
+                    videoWidth = r.width
+                    videoHeight = r.height
                     if (!include4k && (r.height > 1088 || r.width > 1920)) {
                         fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
@@ -759,7 +842,7 @@ object SeekThumbs {
                 }
             }
             // Android's reader may need the TV's video decoder: not when the playing video needs the only one.
-            playingFormats[owner]?.let { (mime, w, h) ->
+            playingFormats[owner]?.let { (mime, w, h, _) ->
                 if (!SeekThumbDecoders.safe(mime, w, h)) {
                     fail(MSG_ONE_DECODER)
                     return null
@@ -775,6 +858,85 @@ object SeekThumbs {
             val bmp = grab(r, atMs * 1000L, option)
             readerNote = if (bmp != null) "Android's reader" else "Android's reader gave no frame"
             return bmp
+        }
+
+        /**
+         * The fast reader has only given black pictures: asks Android's reader for the same spot.
+         * If that one shows something, it's used from here on and the black spots are made again.
+         * Asked a few times only, so a video that really starts in the dark costs little, and not
+         * again once it hasn't answered in time.
+         */
+        private fun otherReaderFrame(s: Source, srcMs: Long): Bitmap? {
+            if (made > 0 || nativeOff || native == null || crossChecks >= MAX_CROSS_CHECKS) return null
+            playingFormats[owner]?.let { (mime, w, h, _) -> if (!SeekThumbDecoders.safe(mime, w, h)) return null }
+            crossChecks++
+            val answer = readWithin(SECOND_OPINION_MS) { askAndroid(s, srcMs) }
+            if (answer == null) {
+                crossChecks = MAX_CROSS_CHECKS
+                LiveTvLoadReport.add("Seek thumbnails: Android's reader didn't answer in ${SECOND_OPINION_MS / 1000} s, not asked again")
+                stopSayingMaking()
+                return null
+            }
+            val bmp = answer.value ?: return null
+            nativeOff = true
+            val old = native
+            native = null
+            runCatching { old?.close() }
+            switchedForBlack = true
+            readerNote = "Android's reader"
+            blackSpots.forEach { state[it] = 0 }
+            blackSpots.clear()
+            LiveTvLoadReport.add("Seek thumbnails: the fast reader's pictures were black and Android's aren't, using Android's")
+            return bmp
+        }
+
+        /**
+         * One picture from a retriever of its own: it can block for good inside the TV's decoder,
+         * so it isn't the session's and nothing waits for it but [readWithin].
+         */
+        private fun askAndroid(s: Source, atMs: Long): Bitmap? {
+            val r = MediaMetadataRetriever()
+            var fd: android.os.ParcelFileDescriptor? = null
+            return try {
+                when (s) {
+                    is Source.Remote -> r.setDataSource(s.url, s.headers)
+                    is Source.Local -> {
+                        val uri = android.net.Uri.parse(s.uri)
+                        if (uri.scheme.equals("content", true)) {
+                            fd = context.contentResolver.openFileDescriptor(uri, "r")
+                            r.setDataSource(fd!!.fileDescriptor)
+                        } else {
+                            r.setDataSource(uri.path?.takeIf { it.isNotBlank() } ?: s.uri.removePrefix("file://"))
+                        }
+                    }
+                    else -> return null
+                }
+                // The same keyframe the fast reader saw, so the two can be compared.
+                grab(r, atMs * 1000L, MediaMetadataRetriever.OPTION_PREVIOUS_SYNC)?.let(::fit)?.usableThumbnail()
+            } catch (_: Exception) {
+                null
+            } finally {
+                runCatching { r.release() }
+                runCatching { fd?.close() }
+            }
+        }
+
+        /** No picture and none in sight: the preview shows just the time until one comes. */
+        private fun stopSayingMaking() {
+            if (!alive || made > 0) return
+            quiet = true
+            setMessage(owner, MSG_NONE)
+        }
+
+        /** This video and how its pictures are read, for the report's summary line. */
+        private fun summary(): String {
+            val reader = when {
+                source !is Source.Remote && source !is Source.Local -> if (NativeThumbs.available) "fast reader first" else "Android's reader"
+                switchedForBlack -> "Android's reader (the fast reader's pictures were black)"
+                nativeOff -> "Android's reader"
+                else -> "fast reader"
+            }
+            return "${seekThumbVideo(playingFormats[owner], videoWidth, videoHeight)}, $reader"
         }
 
         // -------------------------------------------------------------- streamed links

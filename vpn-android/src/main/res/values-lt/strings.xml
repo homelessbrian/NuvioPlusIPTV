@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profilio nepavyko saugiai išsaugoti šiame įrenginyje.</string>
     <string name="vpn_import_reason_other">Išsaugant įvyko kažkas netikėta.</string>
     <string name="vpn_profiles_no_picker">Dokumentų rinkiklio nėra. Įdiekite failų tvarkytuvę, palaikančią dokumentų atidarymą, ir bandykite dar kartą.</string>
+    <string name="vpn_profiles_open_with_hint">Konfigūracijos failą taip pat galite atidaryti su „Nuvio“ iš failų tvarkyklės.</string>
     <string name="vpn_profiles_storage_failed">Nepavyko atidaryti užšifruotos profilių saugyklos.</string>
     <string name="vpn_profiles_empty">Išsaugotų profilių nėra.</string>
     <string name="vpn_profiles_select">Naudoti šį profilį</string>

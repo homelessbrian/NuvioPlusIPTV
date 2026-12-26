@@ -294,8 +294,8 @@
     <string name="iptv_settings_the_highlighted_channel_s_upcoming_shows_and_what">"Nadcházející pořady zvýrazněného kanálu a co právě běží, vedle seznamu kanálů. Vypnuto: jen seznam; Vpravo je stále otevře."</string>
     <string name="iptv_settings_channel_up_down_moves_within">"Kanál nahoru / dolů se pohybuje v rámci"</string>
     <string name="iptv_settings_which_channels_up_and_down_or_ch_and">"Kterými kanály Nahoru a Dolů (nebo CH+ a CH−) při sledování procházejí"</string>
-    <string name="iptv_settings_current_group">"Aktuální skupiny"</string>
-    <string name="iptv_settings_all_channels">"Všech kanálů"</string>
+    <string name="iptv_settings_current_group">"Aktuální skupina"</string>
+    <string name="iptv_settings_all_channels">"Všechny kanály"</string>
     <string name="iptv_settings_channel_surfing_browse_before_switching">"Listování kanály (procházet před přepnutím)"</string>
     <string name="iptv_settings_up_down_and_ch_ch_show_what_s">"Nahoru / Dolů a CH+ / CH− ukazují na informační liště, co běží na jiných kanálech, bez přepnutí. To, co sledujete, hraje dál, dokud nestisknete OK na požadovaném kanálu. Zpět vás nechá, kde jste."</string>
     <string name="iptv_settings_reverse_channel_up_down">"Obrátit kanál nahoru / dolů"</string>

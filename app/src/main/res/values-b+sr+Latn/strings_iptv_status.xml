@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Vaše Live TV podešavanje je preveliko za čuvanje u oblaku."</string>
     <string name="iptv_status_sync_limit">"Previše čuvanja danas. Sinhronizacija se nastavlja sutra."</string>
     <string name="iptv_status_sync_unreachable">"Nije moguće doći do sinhronizacije. Pokušaće ponovo."</string>
+    <string name="iptv_status_drive_no_local_backup">Rezervna kopija podešavanja ovog televizora nije sačuvana, pa ništa nije vraćeno. Prijavite se ponovo da pokušate još jednom.</string>
 </resources>

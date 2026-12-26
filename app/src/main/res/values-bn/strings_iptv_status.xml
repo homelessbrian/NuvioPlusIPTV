@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"আপনার Live TV সেটআপ ক্লাউডে সেভ করার জন্য অনেক বড়।"</string>
     <string name="iptv_status_sync_limit">"আজ অনেক বেশি সেভ। আগামীকাল সিঙ্ক চলবে।"</string>
     <string name="iptv_status_sync_unreachable">"সিঙ্কে পৌঁছানো যায়নি। আবার চেষ্টা করবে।"</string>
+    <string name="iptv_status_drive_no_local_backup">এই টিভির সেটআপের ব্যাকআপ সংরক্ষণ করা যায়নি, তাই কিছুই পুনরুদ্ধার করা হয়নি। আবার চেষ্টা করতে সাইন ইন করুন।</string>
 </resources>

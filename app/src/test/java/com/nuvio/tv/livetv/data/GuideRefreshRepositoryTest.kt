@@ -132,7 +132,7 @@ class GuideRefreshRepositoryTest {
         } + "</tv>" }
     }
     private fun titleCounts() = database.nowNext(fixtureNow).values.groupingBy { it.first().title }.eachCount()
-    private fun reported(text: String) = LiveTvLoadReport.lines.value.count { text in it }
+    private fun timesReported(text: String) = LiveTvLoadReport.lines.value.count { text in it }
     private fun guideRows(source: String): Map<String, Long> = database.readableDatabase
         .rawQuery("SELECT xid, gid FROM guide_ch WHERE src = ? AND state IN (1,2)", arrayOf(source))
         .use { c -> buildMap { while (c.moveToNext()) put(c.getString(0), c.getLong(1)) } }
@@ -142,11 +142,25 @@ class GuideRefreshRepositoryTest {
         val before = guideRows("second")
         serveFirst(shortened = setOf(0))
         update(GuideRefreshRequest(forceIds = setOf("first")))
-        assertEquals(1, reported("Guide recovery: read 1 of 40 channels"))
+        assertEquals(1, timesReported("Guide recovery: read 1 of 40 channels"))
         assertEquals(mapOf("First guide" to 39, "Second guide" to 1), titleCounts())
         val after = guideRows("second")
         assertEquals(before - "c0", after - "c0")
         assertNotEquals(before["c0"], after["c0"])
+    }
+
+    @Test fun aGuideOnlyAFewHoursLongerIsNotReadAgain() = runBlocking {
+        storeTwoGuides()
+        val before = guideRows("second")
+        // 30 hours against the second guide's 40: a half-day line lies between them, but the
+        // second guide is less than half a day longer, so the stored first guide stays in use.
+        bodies["/first.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") {
+            show(it, fixtureNow - 60_000, fixtureNow + (if (it == 0) 30 else 72) * 3_600_000L, "First guide")
+        } + "</tv>" }
+        update(GuideRefreshRequest(forceIds = setOf("first")))
+        assertEquals(0, LiveTvLoadReport.lines.value.count { "read again, " in it })
+        assertEquals(mapOf("First guide" to 40), titleCounts())
+        assertEquals(before, guideRows("second"))
     }
 
     @Test fun aFileThatChangedIsReadInFull() = runBlocking {
@@ -160,14 +174,32 @@ class GuideRefreshRepositoryTest {
         }
         serveFirst(shortened = setOf(0))
         update(GuideRefreshRequest(forceIds = setOf("first")))
-        assertEquals(1, reported("Guide \"second\": read again, 1 channel(s)"))
-        assertEquals(0, reported("Guide recovery: read "))
-        assertEquals(1, reported("Guide \"second\": read and stored in"))
+        assertEquals(1, timesReported("Guide \"second\": read again, 1 channel(s)"))
+        assertEquals(0, timesReported("Guide recovery: read "))
+        assertEquals(1, LiveTvLoadReport.lines.value.count { Regex("Guide \"second\": read and stored in [0-9]") in it })
         assertEquals(mapOf("First guide" to 39, "Second guide" to 1), titleCounts())
     }
 
     @Suppress("UNCHECKED_CAST") private fun <T> field(name: String): T =
         LiveTvRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as T
+
+    /** While an update runs, a browse can bring new listings to a row that still shows the old ones. */
+    @Test fun newListingsReplaceTheOnesOnScreenThatTheyOverlap() = runBlocking {
+        val hour = 3_600_000L
+        bodies["/guide.xml"] = {
+            "<tv>" + named(0..39) + show(0, fixtureNow - 2 * hour, fixtureNow - hour, "Aired") +
+                show(0, fixtureNow - 60_000, fixtureNow + 3 * hour, "Old listing") + "</tv>"
+        }
+        update(GuideRefreshRequest(forceEpg = true))
+        val key = repository.channels.value.first { it.tvgId == "c0" }.key
+        repository.ensureBrowseRange(fixtureNow - 3 * hour, fixtureNow + hour, listOf(key), rolling = false)!!.join()
+        assertEquals(listOf("Aired", "Old listing"), repository.programs.value.getValue(key).map { it.title })
+        // The new guide moves the show on now by half an hour.
+        database.writableDatabase.execSQL(
+            "UPDATE listings SET title = 'New listing', start = start - 1800000, stop = stop - 1800000 WHERE title = 'Old listing'")
+        repository.ensureBrowseRange(fixtureNow - 3 * hour, fixtureNow + 5 * hour, listOf(key), rolling = false)!!.join()
+        assertEquals(listOf("Aired", "New listing"), repository.programs.value.getValue(key).map { it.title })
+    }
 
     @Test fun pastShowsMoveWithAChangedGuideTimeShift() = runBlocking {
         val hour = 3_600_000L
@@ -238,6 +270,36 @@ class GuideRefreshRepositoryTest {
     }
     private fun reported(text: String) = LiveTvLoadReport.lines.value.any { text in it }
 
+    private fun backgroundJob() = RuntimeEnvironment.getApplication()
+        .getSystemService(android.app.job.JobScheduler::class.java).getPendingJob(GuideUpdateJob.ID)
+
+    /** Runs a hand-started update, doing [during] while the guide downloads; returns the job seen then. */
+    private fun jobDuringUpdate(during: () -> Unit = {}): Boolean {
+        var held = false
+        bodies["/guide.xml"] = {
+            during()
+            val until = System.currentTimeMillis() + 2_000
+            while (backgroundJob() == null && System.currentTimeMillis() < until) Thread.sleep(20)
+            held = backgroundJob() != null
+            guide()
+        }
+        runBlocking { update(GuideRefreshRequest(forceEpg = true)) }
+        return held
+    }
+
+    @Test fun anUpdateAsksToCarryOnWhenTheAppLeavesTheScreen() {
+        BackgroundWork.appResumed.value = true
+        try {
+            assertTrue(jobDuringUpdate { BackgroundWork.appResumed.value = false })
+            assertTrue(backgroundJob() == null, "given back when the update is over")
+        } finally { BackgroundWork.appResumed.value = false }
+    }
+
+    @Test fun anUpdateOnScreenAsksForNothing() {
+        BackgroundWork.appResumed.value = true
+        try { assertFalse(jobDuringUpdate()) } finally { BackgroundWork.appResumed.value = false }
+    }
+
     @Test fun anUpdateReadsAGuideWhileStoringItWhenThereIsRoom() = runBlocking {
         plentyOfMemory()
         update(GuideRefreshRequest(forceEpg = true))
@@ -290,6 +352,24 @@ class GuideRefreshRepositoryTest {
         assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
         assertNotNull(database.sourceState("other"))
         assertEquals(emptyList<File>(), aheadFiles())
+    }
+
+    @Test fun whereStorageIsShortOldListingsGoBeforeTheNextGuide() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        repository.freeStorage = { 0L }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("storage is short, removing the old listings"), LiveTvLoadReport.lines.value.joinToString("\n"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    @Test fun withStorageToSpareOldListingsWait() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        repository.freeStorage = { 100L shl 30 }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertFalse(reported("storage is short"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
     @Test fun nothingIsReadAheadWhenMemoryIsLow() = runBlocking {
@@ -597,4 +677,21 @@ class GuideRefreshRepositoryTest {
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
+    @Test fun moreChannelsFromAnUnchangedGuideAreReadWithoutTheRest() = runBlocking {
+        val both = sources
+        sources = both.take(1)
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(20, database.nowNext(fixtureNow).size)
+        val before = guideRows("guide")
+        LiveTvLoadReport.lines.value = emptyList()
+        // A second playlist uses 20 more of the guide's channels. The guide file is the same.
+        sources = both
+        update(GuideRefreshRequest(forcePlaylists = true))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertEquals(1, LiveTvLoadReport.lines.value.count { "file unchanged, read only the 20 more" in it })
+        assertEquals(0, LiveTvLoadReport.lines.value.count { Regex("Guide \"Guide\": read and stored in [0-9]") in it })
+        // The first 20 guide channels were left as they were stored.
+        val after = guideRows("guide")
+        assertEquals(before.filterKeys { it.removePrefix("c").toInt() < 20 }, after.filterKeys { it.removePrefix("c").toInt() < 20 })
+    }
 }

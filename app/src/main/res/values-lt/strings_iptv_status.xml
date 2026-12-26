@@ -60,4 +60,5 @@
     <string name="iptv_status_sync_too_big">"Jūsų Live TV sąranka per didelė, kad būtų išsaugota debesyje."</string>
     <string name="iptv_status_sync_limit">"Šiandien per daug išsaugojimų. Sinchronizavimas tęsis rytoj."</string>
     <string name="iptv_status_sync_unreachable">"Nepavyko pasiekti sinchronizavimo. Bus bandoma vėl."</string>
+    <string name="iptv_status_drive_no_local_backup">Nepavyko išsaugoti šio televizoriaus sąrankos atsarginės kopijos, todėl niekas neatkurta. Prisijunkite dar kartą ir bandykite iš naujo.</string>
 </resources>
