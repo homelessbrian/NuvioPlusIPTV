@@ -29,6 +29,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Seven settings that were missing from Profiles & Sync are now listed there.
 
 ## Fixed
+- Some episodes, often the first of a season, only showed "Embedded Streams". Your add-ons are now always searched too.
 - The app could close when it was reopened during a recording.
 - The second of two back-to-back recordings on a channel now starts on time.
 - The guide no longer shows old and new shows on top of each other during an update.
