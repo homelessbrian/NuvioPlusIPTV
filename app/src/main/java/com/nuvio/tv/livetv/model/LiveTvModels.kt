@@ -1255,6 +1255,17 @@ object LiveTvLoadReport {
 
     private val startedAt = System.currentTimeMillis()
     val lines = kotlinx.coroutines.flow.MutableStateFlow<List<String>>(emptyList())
+
+    /** One summary line for each of the last few videos with seek thumbnails; never pushed out by [lines]. */
+    val thumbnails = kotlinx.coroutines.flow.MutableStateFlow<Map<Int, String>>(emptyMap())
+
+    fun keepThumbnailLine(video: Int, text: String) {
+        val line = redactReportText("Seek thumbnails: $text")
+        thumbnails.update { old -> (old + (video to line)).entries.sortedBy { it.key }.takeLast(3).associate { it.key to it.value } }
+    }
+
+    fun thumbnailLines(): List<String> = thumbnails.value.values.toList()
+
     fun add(text: String) {
         val t = (System.currentTimeMillis() - startedAt) / 100 / 10.0
         val safe = redactReportText(text)
@@ -1283,13 +1294,13 @@ object LiveTvLoadReport {
      */
     fun shortText(limit: Int = 1_900): String = ReportShortener.shorten(
         header = (listOf("kit $KIT_STAMP · ${com.nuvio.tv.BuildConfig.VERSION_NAME} (${com.nuvio.tv.BuildConfig.VERSION_CODE}) · $deviceLine") +
-            settingsLines() + listOfNotNull(lastOpening)).joinToString("\n"),
+            settingsLines() + listOfNotNull(lastOpening) + thumbnailLines()).joinToString("\n"),
         lines = lines.value,
         limit = limit
     )
 
     /** The whole report, as it's opened from a phone: build, the settings lines, then every line. */
-    fun fullText(): String = (listOf(buildLine) + settingsLines() + listOfNotNull(lastOpening) + lines.value).joinToString("\n")
+    fun fullText(): String = (listOf(buildLine) + settingsLines() + listOfNotNull(lastOpening) + thumbnailLines() + lines.value).joinToString("\n")
 
     /**
      * Reads the settings that decide what's shown (profile, playlists, On Demand view), set up by
