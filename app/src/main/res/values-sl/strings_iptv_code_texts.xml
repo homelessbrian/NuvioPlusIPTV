@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_code_back_30_seconds">Nazaj za 30 sekund</string>
+    <string name="iptv_code_forward_30_seconds">Naprej za 30 sekund</string>
+    <string name="iptv_code_picture_quality">Kakovost slike</string>
+    <string name="iptv_code_reload_video">Znova naloži video</string>
+    <string name="iptv_code_replay_video">Predvajaj znova</string>
+    <string name="iptv_code_channel_hidden">Skrito. Vrnete ga prek možnosti Upravljaj vidnost.</string>
+    <string name="iptv_code_series_premiere">Premiera serije</string>
+    <string name="iptv_code_season_premiere">Premiera sezone</string>
+    <string name="iptv_code_season_finale">Zaključek sezone</string>
+    <string name="iptv_code_series_finale">Zaključek serije</string>
+    <string name="iptv_code_in_theaters">V kinu</string>
+    <string name="iptv_code_at_home">Za ogled doma</string>
+    <string name="iptv_code_on_disc">Na disku</string>
+    <plurals name="iptv_code_copies">
+        <item quantity="one">%1$d kopija</item>
+        <item quantity="two">%1$d kopiji</item>
+        <item quantity="few">%1$d kopije</item>
+        <item quantity="other">%1$d kopij</item>
+    </plurals>
+</resources>

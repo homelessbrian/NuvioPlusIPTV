@@ -540,11 +540,13 @@ internal fun Modifier.badgeGradient(base: Color): Modifier = drawWithCache {
  * A linear gradient along a CSS-style angle ([cssDegrees]: 0 = to the top, 90 = to the right, 135 = towards the bottom
  * right) whose line is as long as the box needs it to be, so the first colour sits exactly in one corner and the
  * last in the opposite one (the same as CSS `linear-gradient(135deg, ...)`), whatever the box's proportions.
+ * [mirrored]: left and right swap in Arabic and Hebrew, so a team's colour stays behind its crest.
  */
-internal fun Modifier.angleGradient(colors: List<Color>, cssDegrees: Float, stops: List<Float>? = null): Modifier = drawWithCache {
+internal fun Modifier.angleGradient(colors: List<Color>, cssDegrees: Float, stops: List<Float>? = null, mirrored: Boolean = false): Modifier = drawWithCache {
     // The brush is built when the size or colours change, not on every frame drawn.
     val a = Math.toRadians(cssDegrees.toDouble())
-    val dx = kotlin.math.sin(a).toFloat()
+    val turned = mirrored && layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val dx = kotlin.math.sin(a).toFloat() * (if (turned) -1f else 1f)
     val dy = -kotlin.math.cos(a).toFloat()
     val half = (kotlin.math.abs(dx * size.width) + kotlin.math.abs(dy * size.height)) / 2f
     val c = Offset(size.width / 2f, size.height / 2f)
@@ -587,7 +589,7 @@ internal fun cardMiddle(a: Color, b: Color, k: Float = 0.5f): Color = Color(
  *  - two extra stops (25% and 75%) ease each corner into the middle, so there is no hard edge at the transition.
  */
 internal fun Modifier.matchGradient(a: Color, b: Color): Modifier =
-    angleGradient(matchColors(a, b), 135f, MATCH_STOPS)
+    angleGradient(matchColors(a, b), 135f, MATCH_STOPS, mirrored = true)
 
 internal val MATCH_STOPS = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
 

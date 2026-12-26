@@ -108,7 +108,7 @@
     <string name="remote_button_info">Информация</string>
     <string name="remote_button_guide">Програмен водач</string>
     <string name="remote_button_play_pause">Възпроизвеждане / пауза</string>
-    <string name="remote_button_play">Учаватват</string>
+    <string name="remote_button_play">Пусни</string>
     <string name="remote_button_pause">Пауза</string>
     <string name="remote_button_stop">Стоп</string>
     <string name="remote_button_rewind">Превъртане назад</string>
@@ -165,7 +165,7 @@
     <string name="remote_action_last_channel_help">Докато гледате канал, използвайте този бутон, за да се върнете към последния канал, който сте гледали.</string>
     <string name="remote_action_play_pause">Възпроизвеждане или пауза</string>
     <string name="remote_action_play_pause_help">Паузирайте това, което се възпроизвежда, или го продължете. Live TV изисква паузата / превъртането назад да е налично.</string>
-    <string name="remote_action_play">Учаватват</string>
+    <string name="remote_action_play">Пусни</string>
     <string name="remote_action_play_help">Стартирайте или продължете видеото.</string>
     <string name="remote_action_pause">Пауза</string>
     <string name="remote_action_pause_help">Паузирайте видеото. Live TV изисква паузата / превъртането назад да е налично.</string>

@@ -36,6 +36,40 @@ internal class SportsMatcher(
 ) {
     private var nativeTextEnabled = true
 
+    /** Other-alphabet team names, chosen by what the guide and channel list are written in. */
+    private var foreign = SportsForeignNames.NONE
+    private var foreignRevision = 0L
+    private var guideScripts: Set<Character.UnicodeScript> = emptySet()
+    private var channelScripts: Set<Character.UnicodeScript> = emptySet()
+
+    /** [channels] null: the ones of the last search. */
+    private fun chooseLanguages(channels: List<LiveChannel>?) {
+        val revision = db.revision()
+        if (revision != foreignRevision || revision == 0L) {
+            val seen = HashSet<Character.UnicodeScript>()
+            var read = 0
+            db.forEachChannelTitle { title ->
+                if (++read % 1000 == 0) checkpoint()
+                SportsForeignNames.scriptsIn(title, seen)
+            }
+            guideScripts = seen
+            foreignRevision = revision
+        }
+        if (channels != null) channelScripts = HashSet<Character.UnicodeScript>().also { seen ->
+            channels.forEach { SportsForeignNames.scriptsIn(it.name, seen) }
+        }
+        foreign = SportsForeignNames.of(guideScripts + channelScripts)
+    }
+
+    /** [termsFor], with what the teams and the competition are called in the guide's other languages. */
+    private fun termsInGuideLanguages(ev: SportsEvent): Terms {
+        val terms = termsFor(ev)
+        val league = SportsCatalog.league(ev.leagueId) ?: return terms
+        val away = ev.away?.takeIf { terms.twoTeams }?.let { foreign.team(it.team, league) }
+        val home = ev.home?.takeIf { terms.twoTeams }?.let { foreign.team(it.team, league) }
+        return terms.with(away, home, foreign.league(league.id))
+    }
+
     /** A reference run uses the identical pipeline with the managed text path. */
     internal constructor(db: EpgDatabase, dir: File?, sportsTable: Boolean, checkpoint: () -> Unit,
         nativeTextEnabled: Boolean) : this(db = db, dir = dir, sportsTable = sportsTable, checkpoint = checkpoint) {
@@ -182,6 +216,10 @@ internal class SportsMatcher(
                 val positions = tokenIndex.getOrPut(nn.substring(start, end)) { MutableIntList(1) }
                 // Channels are indexed in order, so a repeated word can only repeat the last position.
                 if (positions.isEmpty() || positions.last() != i) positions.add(i)
+                for (stem in SportsScripts.stems(nn.substring(start, end))) {
+                    val stemmed = tokenIndex.getOrPut(stem) { MutableIntList(1) }
+                    if (stemmed.isEmpty() || stemmed.last() != i) stemmed.add(i)
+                }
                 start = end + 1
             }
         }
@@ -281,7 +319,8 @@ internal class SportsMatcher(
                 SportsCatalog.fightSides(ev.title) != null
         }
         val multiEvents = contextEvents.filter { it.id in noStart && it.source != EventSource.GUIDE }
-        val terms = (teamEvents + guideFights + multiEvents).distinctBy { it.id }.associate { ev -> ev.id to termsFor(ev) }
+        chooseLanguages(input.channels)
+        val terms = (teamEvents + guideFights + multiEvents).distinctBy { it.id }.associate { ev -> ev.id to termsInGuideLanguages(ev) }
         val fightCards = teamEvents.filter { it.id in input.requestedGames && SportsCatalog.league(it.leagueId)?.sport == Sport.FIGHTING }
             .associate { it.id to UFC_NUMBER.find(norm(it.title))?.groupValues?.get(1) }
 
@@ -799,8 +838,9 @@ internal class SportsMatcher(
     ): GuideListings? {
         checkpoint()
         if (days.isEmpty()) return null
-        val leagueWords = leagues.flatMap { l -> l.guideWords.map { it to l } }
-        val titleWords = leagueWords.map { norm(it.first).trim() }.filter { it.length >= 3 }.toSet()
+        sportsCatching { chooseLanguages(channels.values.toList()) }
+        val leagueWords = leagues.flatMap { l -> l.guideWords.map { it to l } } + foreign.guideWords(leagues)
+        val titleWords = leagueWords.map { norm(it.first).trim() }.filter(SportsScripts::worthLooking).toSet()
         val followed = followedWords.map { norm(it).trim() }.filter { it.length >= 3 }.toSet()
         val guideAt = db.changes
         val rev = sportsCatching { db.revision() }.getOrNull()
@@ -845,8 +885,9 @@ internal class SportsMatcher(
                     if (index.isEmpty() || text.length <= 2) return false
                     for (tok in text.split(' ')) {
                         if (tok.isEmpty()) continue
-                        val cands = index[tok] ?: continue
-                        if (cands.any { hasWord(text, it) }) return true
+                        if (index[tok]?.any { hasWord(text, it) } == true) return true
+                        // Hebrew and Arabic write short words onto the front of a name ("בדארטס", "in the darts").
+                        for (stem in SportsScripts.stems(tok)) if (index[stem]?.any { hasWord(text, it) } == true) return true
                     }
                     return false
                 }
@@ -1068,7 +1109,8 @@ internal class SportsMatcher(
 
     /** A title's words that tell one session or game from another (not the sport's own words, session words or numbers). */
     private fun sessionWords(title: String, league: League): Set<String> {
-        val own = league.guideWords.flatMapTo(HashSet()) { norm(it).trim().split(' ') }
+        val own = (league.guideWords + foreign.league(league.id)).flatMapTo(HashSet()) { norm(it).trim().split(' ') }
+        SportsCatalog.FOREIGN_LIVE_WORDS.forEach { own += it.split(' ') }
         return norm(title).trim().split(' ').filterTo(HashSet()) { w ->
             w.length >= 3 && w.any { it.isLetter() } && w !in own && w !in GENERIC_TOURNAMENT_WORDS && w !in SESSION_WORDS
         }
@@ -1419,13 +1461,15 @@ internal class SportsMatcher(
     /** Every word a search might look for: each game's ([termsFor]), the listed sports' guide words, names you follow. */
     private fun tableWords(events: List<SportsEvent>, leagues: List<League>, followedWords: List<String>): Set<String> {
         val out = HashSet<String>()
+        chooseLanguages(null)
         for (ev in events) {
             val fight = ev.source == EventSource.GUIDE && SportsCatalog.league(ev.leagueId)?.sport == Sport.FIGHTING &&
                 SportsCatalog.fightSides(ev.title) != null
             if (ev.source == EventSource.GUIDE && !fight) continue
-            termsFor(ev).sqlWords.forEach { w -> w.trim().takeIf { it.length >= 3 }?.let(out::add) }
+            termsInGuideLanguages(ev).sqlWords.forEach { w -> w.trim().takeIf { it.length >= 3 }?.let(out::add) }
         }
         leagues.forEach { l -> l.guideWords.forEach { w -> norm(w).trim().takeIf { it.length >= 3 }?.let(out::add) } }
+        foreign.guideWords(leagues).forEach { (w, _) -> norm(w).trim().takeIf(SportsScripts::worthLooking)?.let(out::add) }
         followedWords.forEach { w -> norm(w).trim().takeIf { it.length >= 3 }?.let(out::add) }
         return out
     }
@@ -1635,6 +1679,19 @@ internal class SportsMatcher(
     ) {
         val twoTeams: Boolean get() = a.isNotEmpty() && b.isNotEmpty()
 
+        /** More names for the two teams (strong to weak) and more words for the competition. */
+        fun with(away: Pair<List<String>, List<String>>?, home: Pair<List<String>, List<String>>?, league: List<String>): Terms {
+            if (away?.first.isNullOrEmpty() && away?.second.isNullOrEmpty() && home?.first.isNullOrEmpty() &&
+                home?.second.isNullOrEmpty() && league.isEmpty()) return this
+            val moreA = away?.first.orEmpty()
+            val moreB = home?.first.orEmpty()
+            return Terms((a + moreA).distinct(), (aWeak + away?.second.orEmpty()).distinct(), (b + moreB).distinct(),
+                (bWeak + home?.second.orEmpty()).distinct(), abbrA, abbrB, (leagueWords + league).distinct(), eventWords,
+                // Two teams are searched for by their names; anything else by the competition's words too.
+                (sqlWords + if (twoTeams) moreA + moreB else league.filter { it.length >= 3 }).distinct(),
+                fightA, fightB, college, notA, notB)
+        }
+
         private fun any(text: String, list: List<String>) = list.any { hasWord(text, it) }
 
         /** [text] with the names in [longer] taken out. "Men's Indiana" isn't "S. Indiana". */
@@ -1798,15 +1855,7 @@ internal class SportsMatcher(
         val leagueWords = league?.guideWords.orEmpty().map { norm(it).trim() }.filter { it.length >= 2 }
         val away = ev.away
         val home = ev.home
-        if (league != null && away != null && home != null) {
-            val (a, aw) = SportsCatalog.teamNames(away.team, league)
-            val (b, bw) = SportsCatalog.teamNames(home.team, league)
-            fun ab(t: TeamInfo) = norm(t.abbr).trim().takeIf { it.length in 2..4 }
-            val college = league.takeIf { it.schoolNames }
-            return Terms(a, aw, b, bw, ab(away.team), ab(home.team), leagueWords, emptyList(), (a + b).distinct(), college = college,
-                notA = if (college != null) SportsSchools.longerNames(a) else emptyList(),
-                notB = if (college != null) SportsSchools.longerNames(b) else emptyList())
-        }
+        if (league != null && away != null && home != null) return teamTerms(league, away.team, home.team, leagueWords)
         // A wrestling show: its own name ("RAW #1743" -> "raw", "SmackDown", "NXT"), so a channel
         // called "LIVE EVENT 01 - WWE Monday Night RAW" is found.
         if (league?.sport == Sport.WRESTLING) {
@@ -1850,8 +1899,8 @@ internal class SportsMatcher(
         // (it's deleted when the new one is first saved; see saveLines).
         private const val SLOTS_FILE = "matcher_slots.txt"
         private const val DAYS_FILE = "matcher_days.txt"
-        private const val SLOTS_KIND = "SLOTS4"
-        private const val DAYS_KIND = "DAYS3"
+        private const val SLOTS_KIND = "SLOTS5"
+        private const val DAYS_KIND = "DAYS4"
 
         private val NAME_PREFIX = Regex("""^\s*[A-Za-z]{2,3}\s*[:|\-]\s*""")
         private val NAME_NOISE = Regex(""" (fhd|uhd|hd|sd|4k|hevc|raw|backup|vip) """)
@@ -1938,13 +1987,14 @@ internal class SportsMatcher(
 
         private fun isLive(nt: String, nd: String): Boolean =
             nt.startsWith(" live ") || hasWord(nt, "live") || nd.startsWith(" live ") ||
+                SportsCatalog.FOREIGN_LIVE_WORDS.any { hasWord(nt, it) || hasWord(nd, it) } ||
                 hasWord(nd, "live coverage") || hasWord(nd, "live action") || hasWord(nd, "coverage of")
 
         private val VERSUS = listOf("at", "vs", "v", "versus")
         /** A team's ranking in front of its name ("No. 7", "#7"), already through norm. */
         private val RANKING = Regex("""(?<= )(?:no )?\d{1,2} """)
         /** "x at y", "x vs y", "x v y" in a show title (text already through norm). */
-        private val MATCHUP = Regex("""\s(?:at|vs|v|versus)\s""")
+        private val MATCHUP = Regex("""\s(?:at|vs|v|versus|נגד|מול|ضد|против|проти|срещу|εναντιον|κοντρα|مقابل|对|對|対)\s""")
 
         private val LIVE_PREFIX = Regex("""^\s*(?:live\s*[:\-–|]?\s*)""", RegexOption.IGNORE_CASE)
         // Guides mark first showings: "New: AEW Collision", "AEW Collision (New)", "… - NEW". Only
@@ -2110,6 +2160,35 @@ internal class SportsMatcher(
         /** The listing is just the channel's own name. */
         fun repeatsName(ch: LiveChannel, title: String): Boolean = norm(title) == norm(ch.name)
 
+        /**
+         * [p] is this game by its own words: on around the start, naming both teams, and not a replay or another day's
+         * game. For a channel the guide search hasn't read yet, which has no listing of its own.
+         */
+        fun isGame(ev: SportsEvent, p: EpgProgram): Boolean {
+            if (!ev.hasTime || p.startMs !in (ev.startMs - 100 * MINUTE)..(ev.startMs + 60 * MINUTE) || p.stopMs < ev.startMs + 15 * MINUTE) return false
+            val league = SportsCatalog.league(ev.leagueId) ?: return false
+            val away = ev.away ?: return false
+            val home = ev.home ?: return false
+            val category = norm(p.category.orEmpty())
+            if (hasWord(category, "sports non event") || hasWord(category, "classic sport event")) return false
+            // The teams can be in the episode's title, which is the description's first line here.
+            val episode = p.description?.takeIf { '\n' in it }?.substringBefore('\n')?.takeIf { it.length <= 90 }.orEmpty()
+            val text = norm(SportsSchools.sayWhose(p.title) + " " + episode)
+            return SportsCatalog.NOT_LIVE_WORDS.none { hasWord(text, it) } && !SportsSchools.namesAnotherDay(text, ev.startMs) &&
+                teamTerms(league, away.team, home.team, emptyList()).inName(text)
+        }
+
+        /** The names two teams go by. */
+        private fun teamTerms(league: League, away: TeamInfo, home: TeamInfo, leagueWords: List<String>): Terms {
+            val (a, aw) = SportsCatalog.teamNames(away, league)
+            val (b, bw) = SportsCatalog.teamNames(home, league)
+            fun ab(t: TeamInfo) = norm(t.abbr).trim().takeIf { it.length in 2..4 }
+            val college = league.takeIf { it.schoolNames }
+            return Terms(a, aw, b, bw, ab(away), ab(home), leagueWords, emptyList(), (a + b).distinct(), college = college,
+                notA = if (college != null) SportsSchools.longerNames(a) else emptyList(),
+                notB = if (college != null) SportsSchools.longerNames(b) else emptyList())
+        }
+
         fun nameQuality(name: String): String? = reportedSportsQuality(name)?.label
 
         private val UNKNOWN_QUALITY = SportsReportedQuality(0, 0f, "")
@@ -2270,8 +2349,12 @@ private fun hasAnySportsGuideWordIn(text: String, nt: String, nd: String, byFirs
         val space = text.indexOf(' ', start)
         val end = if (space < 0) text.length else space
         if (end > start) {
-            val candidates = byFirst[text.substring(start, end)]
+            val token = text.substring(start, end)
+            val candidates = byFirst[token]
             if (candidates != null) for (word in candidates) {
+                if (hasWord(nt, word) || hasWord(nd, word)) return true
+            }
+            for (stem in SportsScripts.stems(token)) for (word in byFirst[stem].orEmpty()) {
                 if (hasWord(nt, word) || hasWord(nd, word)) return true
             }
         }

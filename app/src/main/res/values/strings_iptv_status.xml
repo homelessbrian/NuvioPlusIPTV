@@ -17,6 +17,7 @@
     <string name="iptv_status_sign_in_declined">"Sign-in was declined."</string>
     <string name="iptv_status_sign_in_code_expired">"The code expired. Try again."</string>
     <string name="iptv_status_google_no_sign_in">"Google didn\'t return a sign-in. Try again."</string>
+    <string name="iptv_status_drive_no_local_backup">"Couldn\'t save a backup of this TV\'s setup, so nothing was restored. Sign in again to retry."</string>
     <string name="iptv_status_drive_disconnected">"Disconnected. Your backup stays in your Google Drive."</string>
     <string name="iptv_status_backing_up">"Backing up…"</string>
     <string name="iptv_status_backup_failed">"Backup failed: %1$s"</string>

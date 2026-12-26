@@ -83,6 +83,56 @@ class SportsAddonCatalogTest {
         coVerify(exactly = 2) { api.getStreams("$base/stream/sport/alternate.json") }
     }
 
+    @Test fun `links to web pages are not channels and the game is asked for again`() = runBlocking {
+        val base = "https://sports.example.invalid"
+        val game = SportsEvent("game", "basketball/nba", System.currentTimeMillis(), true, GameState.LIVE,
+            "North Owls vs South Bears", null, null, null, null)
+        val catalog = CatalogDescriptor(ContentType.TV, "sport", "live", "Live")
+        val addon = Addon(id = "fixture", name = "Fixture", version = "1", description = null, logo = null,
+            baseUrl = base, catalogs = listOf(catalog), types = emptyList(), resources = emptyList())
+        val installed = mockk<AddonRepository>()
+        every { installed.getInstalledAddons() } returns flowOf(listOf(addon))
+        val api = mockk<AddonApi>()
+        val meta = MetaPreviewDto(id = "listed", type = "sport", name = game.title)
+        coEvery { api.getCatalog("$base/catalog/sport/live.json") } returns Response.success(CatalogResponseDto(listOf(meta)))
+        val notices = listOf(
+            StreamDto(name = "Scheduled · 3 sources", url = "$base/health"),
+            StreamDto(name = "Please reinstall the addon", url = "$base/abc/Configure/?from=player"),
+            StreamDto(name = "Locked feed · Upgrade to watch", url = "https://www.example.invalid"),
+            StreamDto(name = "A sale", url = "https://shop.example.invalid/")
+        )
+        val feeds = listOf(
+            StreamDto(name = "Game feed", url = "$base/m3u/1/live.m3u8?token=a/health"),
+            StreamDto(name = "Path feed", url = "$base/health/live.ts")
+        )
+        coEvery { api.getStreams("$base/stream/sport/listed.json") } returnsMany listOf(
+            Response.success(StreamResponseDto(notices)), Response.success(StreamResponseDto(notices + feeds))
+        )
+        val source = SportsAddonSource(mockk(), api, installed)
+        assertTrue(source.find(game).live.isEmpty())
+        assertEquals(feeds.map { it.url }, source.find(game).live.map { it.channel.url })
+    }
+
+    @Test fun `long stream names end on a whole part and lose no dots to the picture size`() = runBlocking {
+        val base = "https://sports.example.invalid"
+        val game = SportsEvent("game", "basketball/nba", System.currentTimeMillis(), true, GameState.LIVE,
+            "North Owls vs South Bears", null, null, null, null)
+        val catalog = CatalogDescriptor(ContentType.TV, "sport", "live", "Live")
+        val addon = Addon(id = "fixture", name = "Fixture", version = "1", description = null, logo = null,
+            baseUrl = base, catalogs = listOf(catalog), types = emptyList(), resources = emptyList())
+        val installed = mockk<AddonRepository>()
+        every { installed.getInstalledAddons() } returns flowOf(listOf(addon))
+        val api = mockk<AddonApi>()
+        val meta = MetaPreviewDto(id = "listed", type = "sport", name = game.title)
+        coEvery { api.getCatalog("$base/catalog/sport/live.json") } returns Response.success(CatalogResponseDto(listOf(meta)))
+        val stream = StreamDto(name = "Feed (Strong) · US : ONE", url = "$base/live.m3u8",
+            title = "1280x720 · Stereo · ~7.2 Mbps · Feed (Strong) · small delay")
+        coEvery { api.getStreams("$base/stream/sport/listed.json") } returns Response.success(StreamResponseDto(listOf(stream)))
+        val name = SportsAddonSource(mockk(), api, installed).find(game).live.single().channel.name
+        assertEquals("Feed (Strong) · US : ONE · 1280x720 · Stereo · ~7.2 Mbps", name)
+        assertEquals("Feed (Strong) · US : ONE · Stereo · ~7.2 Mbps", ChannelNameTags.withoutQualityWords(name))
+    }
+
     private fun rank(id: String, name: String, sport: Sport, league: List<String>, days: Int?) =
         SportsAddonSource.catalogRank(id, name, sport, league.map { SportsAddonSource.words(it) }, days)
 

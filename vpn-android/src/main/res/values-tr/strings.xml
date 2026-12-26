@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Profil bu cihazda güvenli biçimde saklanamadı.</string>
     <string name="vpn_import_reason_other">Profili kaydederken beklenmedik bir şey ters gitti.</string>
     <string name="vpn_profiles_no_picker">Belge seçici yok. Belgeleri açmayı destekleyen bir dosya yöneticisi kur, sonra tekrar dene.</string>
+    <string name="vpn_profiles_open_with_hint">Yapılandırma dosyasını bir dosya yöneticisinden Nuvio ile de açabilirsin.</string>
     <string name="vpn_profiles_storage_failed">Şifreli profil depolaması açılamadı.</string>
     <string name="vpn_profiles_empty">Kayıtlı profil yok.</string>
     <string name="vpn_profiles_select">Bu profili kullan</string>

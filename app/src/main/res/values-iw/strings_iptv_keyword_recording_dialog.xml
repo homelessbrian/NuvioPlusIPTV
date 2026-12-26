@@ -37,7 +37,7 @@
     <string name="iptv_manual_recording_schedule">לוח זמנים</string>
     <string name="iptv_manual_recording_time_hint_24h">20:30</string>
     <string name="iptv_manual_recording_time_hint_12h">8:30 PM</string>
-    <string name="iptv_manual_recording_set">נקבע</string>
+    <string name="iptv_manual_recording_set">הגדרה</string>
     <string name="iptv_manual_recording_name_title">שם ההקלטה</string>
     <string name="iptv_manual_recording_repeat_on">חזרה ב</string>
     <string name="iptv_manual_recording_ok_ticks_day">OK מסמן יום</string>

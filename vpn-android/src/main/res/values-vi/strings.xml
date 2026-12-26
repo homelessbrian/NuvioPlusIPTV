@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">Không thể lưu hồ sơ an toàn trên thiết bị này.</string>
     <string name="vpn_import_reason_other">Đã xảy ra lỗi bất ngờ khi lưu nó.</string>
     <string name="vpn_profiles_no_picker">Không có bộ chọn tài liệu. Cài trình quản lý tệp hỗ trợ mở tài liệu, rồi thử lại.</string>
+    <string name="vpn_profiles_open_with_hint">Bạn cũng có thể mở tệp cấu hình bằng Nuvio từ trình quản lý tệp.</string>
     <string name="vpn_profiles_storage_failed">Không thể mở bộ nhớ hồ sơ đã mã hóa.</string>
     <string name="vpn_profiles_empty">Không có hồ sơ đã lưu.</string>
     <string name="vpn_profiles_select">Dùng hồ sơ này</string>

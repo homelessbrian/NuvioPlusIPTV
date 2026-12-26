@@ -38,6 +38,7 @@
     <string name="vpn_import_reason_storage">प्रोफ़ाइल इस डिवाइस पर सुरक्षित रूप से संग्रहीत नहीं हो सकी।</string>
     <string name="vpn_import_reason_other">इसे सहेजते समय कुछ अप्रत्याशित गलत हुआ।</string>
     <string name="vpn_profiles_no_picker">कोई दस्तावेज़ चुनने वाला उपलब्ध नहीं है। दस्तावेज़ खोलने का समर्थन करने वाला फ़ाइल मैनेजर इंस्टॉल करें, फिर कोशिश करें।</string>
+    <string name="vpn_profiles_open_with_hint">आप फ़ाइल मैनेजर से Nuvio के साथ कॉन्फ़िगरेशन फ़ाइल भी खोल सकते हैं।</string>
     <string name="vpn_profiles_storage_failed">एन्क्रिप्टेड प्रोफ़ाइल स्टोरेज खुल नहीं सका।</string>
     <string name="vpn_profiles_empty">कोई सहेजी प्रोफ़ाइल नहीं।</string>
     <string name="vpn_profiles_select">यह प्रोफ़ाइल उपयोग करें</string>

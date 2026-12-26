@@ -37,7 +37,7 @@
     <string name="iptv_manual_recording_schedule">Calendario</string>
     <string name="iptv_manual_recording_time_hint_24h">20:30</string>
     <string name="iptv_manual_recording_time_hint_12h">8:30 PM</string>
-    <string name="iptv_manual_recording_set">Impostato</string>
+    <string name="iptv_manual_recording_set">Imposta</string>
     <string name="iptv_manual_recording_name_title">Nome registrazione</string>
     <string name="iptv_manual_recording_repeat_on">Ripeti il</string>
     <string name="iptv_manual_recording_ok_ticks_day">OK spunta un giorno</string>

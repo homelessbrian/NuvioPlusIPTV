@@ -322,8 +322,8 @@
     <string name="iptv_sports_no_scoring_yet">Henüz skor yok</string>
     <string name="iptv_sports_watching_on">İZLENİYOR</string>
     <string name="iptv_sports_also_on">%1$s kanalında da</string>
-    <string name="iptv_sports_home">Ana Sayfa</string>
-    <string name="iptv_sports_away">Uzak</string>
+    <string name="iptv_sports_home">Ev sahibi</string>
+    <string name="iptv_sports_away">Deplasman</string>
     <string name="iptv_sports_getting_todays_games">Bugünkü maçlar alınıyor…</string>
     <string name="iptv_sports_not_following_teams">Henüz hiçbir takım takip etmiyorsun.</string>
     <string name="iptv_sports_nothing_from_teams">Bu günde takımlarından bir şey yok.</string>
@@ -774,7 +774,7 @@
     <string name="iptv_sports_stat_behind">GERİDE</string>
     <string name="iptv_sports_stat_record">DURUM</string>
     <string name="iptv_sports_stat_streak">SERİ</string>
-    <string name="iptv_sports_stat_home">ANA SAYFA</string>
+    <string name="iptv_sports_stat_home">EV SAHİBİ</string>
     <string name="iptv_sports_stat_away">DEPLASMAN</string>
     <string name="iptv_sports_player_age">Yaş %1$s</string>
     <string name="iptv_sports_player_height">Boy %1$s</string>
@@ -896,7 +896,7 @@
     <string name="iptv_fix_match_no_results">Hiçbir şey bulunamadı. Daha kısa bir ad dene, Tümü / Programlar / Filmler\'i değiştir, yılı temizle veya IMDb ID\'yi yapıştır.</string>
     <string name="iptv_fix_match_back_to_automatic">Otomatik\'e Dön</string>
     <string name="iptv_fix_match_current">Güncel</string>
-    <string name="iptv_fix_match_show">Göster</string>
+    <string name="iptv_fix_match_show">Dizi</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Bölme ekle</string>
     <string name="iptv_sports_remove_pane">Bölmeyi kaldır</string>
@@ -1181,7 +1181,7 @@
     <string name="iptv_sports_probe_unverified">Doğrulanmadı</string>
     <string name="iptv_sports_probe_protected">Korumalı</string>
     <string name="iptv_sports_probe_on_hold">Beklemede</string>
-    <string name="iptv_sports_probe_not_checked">İşaretsiz</string>
+    <string name="iptv_sports_probe_not_checked">Denetlenmedi</string>
     <string name="iptv_sports_probe_size_unknown">Boyut bilinmiyor</string>
     <string name="iptv_sports_probe_age_minutes">%1$d dk önce</string>
     <string name="iptv_sports_probe_age_hours">%1$d sa önce</string>

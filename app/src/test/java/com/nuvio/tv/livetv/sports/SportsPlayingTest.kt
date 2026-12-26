@@ -10,6 +10,7 @@ package com.nuvio.tv.livetv.sports
 
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.player.LivePlaybackState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -82,5 +83,21 @@ class SportsPlayingTest {
         assertEquals(SportsWindow(feed.key, null), window(network, chosen = selection.copy(eventId = null)))
         assertNull(window(network, key = "news", chosen = selection))
         assertNull(window(network, key = null, chosen = selection))
+    }
+
+    @Test fun `a channel is on air only once it really plays`() {
+        val starting = LivePlaybackState(channelKey = feed.key, isBuffering = true)
+        assertNull(onAirKey(starting))
+        assertEquals(feed.key, onAirKey(starting.copy(isBuffering = false, hasRenderedVideoFrame = true)))
+        // Audio only: there's never a first picture.
+        assertEquals(feed.key, onAirKey(starting.copy(isBuffering = false, isPlaying = true)))
+    }
+
+    @Test fun `a refused channel is not on air, also while it is asked for again`() {
+        val refused = LivePlaybackState(channelKey = feed.key, error = "refused", reconnectAttempt = 1)
+        assertNull(onAirKey(refused))
+        assertNull(onAirKey(refused.copy(error = null, isBuffering = true)))
+        // It had a picture, then failed.
+        assertNull(onAirKey(refused.copy(hasRenderedVideoFrame = true)))
     }
 }

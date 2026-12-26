@@ -70,7 +70,7 @@
     <string name="music_p2_cancel">İptal</string>
     <string name="music_p2_cancel_download">İndirmeyi iptal et</string>
     <string name="music_p2_canvas_lyrics">Kanvas şarkı sözleri</string>
-    <string name="music_p2_catalogue_track">Katalog izi</string>
+    <string name="music_p2_catalogue_track">Katalog parçası</string>
     <string name="music_p2_choose_download_on_an_album">Çevrimdışı tutmak için bir albümde, çalma listesinde veya parçada İndir\'i seçin.</string>
     <string name="music_p2_close">Kapat</string>
     <string name="music_p2_collection">KOLEKSİYON</string>
