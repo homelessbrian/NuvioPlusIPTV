@@ -55,12 +55,12 @@
     <string name="iptv_settings_central_europe_amsterdam_paris_berlin">"मध्य यूरोप (एम्स्टर्डम, पेरिस, बर्लिन)"</string>
     <string name="iptv_settings_eastern_europe_athens_bucharest">"पूर्वी यूरोप (Athens, Bucharest)"</string>
     <string name="iptv_settings_turkey_istanbul">"तुर्की (इस्तांबुल)"</string>
-    <string name="iptv_settings_moscow">"Moscow"</string>
+    <string name="iptv_settings_moscow">"मॉस्को"</string>
     <string name="iptv_settings_gulf_dubai">"खाड़ी (दुबई)"</string>
     <string name="iptv_settings_india">"भारत"</string>
-    <string name="iptv_settings_us_eastern_new_york">"US Eastern (New York)"</string>
-    <string name="iptv_settings_us_central_chicago">"US Central (Chicago)"</string>
-    <string name="iptv_settings_us_mountain_denver">"US Mountain (Denver)"</string>
+    <string name="iptv_settings_us_eastern_new_york">"US पूर्वी (न्यूयॉर्क)"</string>
+    <string name="iptv_settings_us_central_chicago">"US मध्य (शिकागो)"</string>
+    <string name="iptv_settings_us_mountain_denver">"US माउंटेन (डेनवर)"</string>
     <string name="iptv_settings_us_pacific_los_angeles">"US पैसिफ़िक (लॉस एंजेलिस)"</string>
     <string name="iptv_settings_automatic_1_s">"स्वचालित (%1$s)"</string>
     <string name="iptv_settings_automatic">"ऑटोमैटिक"</string>

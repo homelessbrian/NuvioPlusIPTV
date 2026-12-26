@@ -692,11 +692,11 @@
     <string name="iptv_settings_missing_drive_help">"Android nu a găsit unitatea. Verifică dacă boxul o arată în propriile setări (Stocare). Unitățile mari au adesea nevoie de mai multă putere decât oferă portul USB al unui TV box: folosește o unitate cu propria sursă de alimentare sau un hub USB alimentat. Unitatea ar trebui formatată ca exFAT (NTFS este doar pentru citire pe multe boxuri, iar FAT32 nu poate stoca fișiere mai mari de 4 GB). Nu o configura ca \"stocare dispozitiv\": folosește-o ca stocare detașabilă."</string>
     <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
     <string name="iptv_settings_backdrop_original">"Original"</string>
-    <string name="iptv_settings_backdrop_arctic">"Arctic Blue"</string>
-    <string name="iptv_settings_backdrop_emerald">"Emerald"</string>
-    <string name="iptv_settings_backdrop_rose">"Rose Gold"</string>
-    <string name="iptv_settings_backdrop_copper">"Copper"</string>
-    <string name="iptv_settings_backdrop_graphite">"Graphite"</string>
+    <string name="iptv_settings_backdrop_arctic">"Albastru arctic"</string>
+    <string name="iptv_settings_backdrop_emerald">"Smarald"</string>
+    <string name="iptv_settings_backdrop_rose">"Auriu roz"</string>
+    <string name="iptv_settings_backdrop_copper">"Cupru"</string>
+    <string name="iptv_settings_backdrop_graphite">"Grafit"</string>
     <string name="iptv_settings_backdrop_match_theme">"Potrivește tema"</string>
     <string name="iptv_settings_sync_logins">"Playlisturi și autentificări"</string>
     <string name="iptv_settings_sync_logins_description">"Linkurile tale IPTV, numele de utilizator și parolele. Stocate criptat."</string>
