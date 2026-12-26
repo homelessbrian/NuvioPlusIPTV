@@ -88,6 +88,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.PaddingValues
@@ -5461,9 +5462,15 @@ internal fun TextInputDialog(
             LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Cancel is reached from the confirm button only. A TV keyboard closing on Back can throw the
+        // highlight from the box onto Cancel, and Down stays there.
+        var onButtons by remember { mutableStateOf(false) }
+        // Lags one frame behind, so Cancel stays reachable while the highlight is moving onto it.
+        var wasOnButtons by remember { mutableStateOf(false) }
+        LaunchedEffect(onButtons) { wasOnButtons = onButtons }
+        Row(Modifier.onFocusChanged { onButtons = it.hasFocus }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LiveFocusRow(modifier = Modifier.focusRequester(confirmFocus), onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
-            LiveFocusRow(onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
+            LiveFocusRow(modifier = Modifier.focusProperties { canFocus = onButtons || wasOnButtons }, onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
         }
     }
     LaunchedEffect(Unit) { delay(80); runCatching { fieldFocus.requestFocus() } }
