@@ -7,6 +7,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import com.nuvio.tv.livetv.data.AroundVpn
 import com.nuvio.tv.livetv.data.OutsideVpn
 import com.nuvio.vpn.android.VpnPlaybackProtection
 import kotlin.coroutines.CoroutineContext
@@ -39,7 +40,7 @@ object TrailerVpnRoute {
 
     private fun key() = "outside_vpn_${activeProfile()}"
 
-    fun outsideVpn(): Boolean = prefs?.getBoolean(key(), false) == true
+    fun outsideVpn(): Boolean = prefs?.getBoolean(key(), false) == true && AroundVpn.whenItFails()
 
     fun setOutsideVpn(value: Boolean) {
         prefs?.edit()?.putBoolean(key(), value)?.apply()

@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.vpn
 
 import android.content.pm.ProviderInfo
+import com.nuvio.tv.livetv.data.AroundVpn
 import com.nuvio.tv.livetv.data.OutsideVpn
 import com.nuvio.vpn.android.VpnInitializationProvider
 import com.nuvio.vpn.android.VpnStartupGate
@@ -104,5 +105,22 @@ class TrailerVpnRouteTest {
         val notCarried = CoroutineScope(Dispatchers.IO + TrailerVpnRoute.carry())
             .async { TrailerVpnRoute.client(base) }
         assertSame(base, notCarried.await())
+    }
+
+    @Test
+    fun `Never keeps trailers inside and remembers the trailer switch`() {
+        AroundVpn.initialize(RuntimeEnvironment.getApplication())
+        val before = AroundVpn.activeProfile
+        AroundVpn.activeProfile = { profile }
+        try {
+            TrailerVpnRoute.setOutsideVpn(true)
+            AroundVpn.setWhenItFails(false)
+            assertFalse(TrailerVpnRoute.outsideVpn())
+            AroundVpn.setWhenItFails(true)
+            assertTrue(TrailerVpnRoute.outsideVpn())
+        } finally {
+            AroundVpn.setWhenItFails(true)
+            AroundVpn.activeProfile = before
+        }
     }
 }

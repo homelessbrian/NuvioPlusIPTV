@@ -39,6 +39,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.R
 import com.nuvio.tv.core.vpn.TrailerVpnRoute
+import com.nuvio.tv.livetv.data.AroundVpn
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.account.InputField
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -74,6 +75,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     var dialog by remember { mutableStateOf<VpnDialog?>(null) }
     var pickingOpenVpn by remember { mutableStateOf(false) }
     var trailersOutside by remember { mutableStateOf(TrailerVpnRoute.outsideVpn()) }
+    var aroundWhenItFails by remember { mutableStateOf(AroundVpn.whenItFails()) }
     // The top row (the connection card) takes the focus when the pane opens, and is where focus lands
     // if the row a dialog came from is gone.
     val ownTopRequester = remember { FocusRequester() }
@@ -250,6 +252,20 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                         onToggle = { if (!busy) controller.setAllowLan(current?.allowLan != true) },
                         enabled = current?.loaded == true
                     )
+                    SettingsActionRow(
+                        title = stringResource(R.string.iptv_vpn_around),
+                        subtitle = stringResource(R.string.iptv_vpn_around_detail),
+                        value = stringResource(
+                            if (aroundWhenItFails) R.string.iptv_vpn_around_fails else R.string.iptv_vpn_around_never
+                        ),
+                        onClick = {
+                            if (current?.loaded == true) {
+                                AroundVpn.setWhenItFails(!aroundWhenItFails)
+                                aroundWhenItFails = AroundVpn.whenItFails()
+                                trailersOutside = TrailerVpnRoute.outsideVpn()
+                            }
+                        }
+                    )
                     SettingsToggleRow(
                         title = stringResource(R.string.iptv_vpn_trailers_outside),
                         subtitle = stringResource(R.string.iptv_vpn_trailers_outside_detail),
@@ -258,7 +274,8 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                             TrailerVpnRoute.setOutsideVpn(!trailersOutside)
                             trailersOutside = TrailerVpnRoute.outsideVpn()
                         },
-                        enabled = current?.loaded == true
+                        // "Never" above keeps trailers inside; the choice made here is kept for later.
+                        enabled = current?.loaded == true && aroundWhenItFails
                     )
                 }
             }

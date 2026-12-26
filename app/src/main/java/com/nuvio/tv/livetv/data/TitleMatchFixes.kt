@@ -179,13 +179,7 @@ class TitleMatchFixes @Inject constructor(
         )
     }
 
-    private fun getJson(url: String): JSONObject? = runCatching {
-        val c = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply { connectTimeout = 8_000; readTimeout = 8_000 }
-        try {
-            if (c.responseCode !in 200..299) null
-            else JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
-        } finally { c.disconnect() }
-    }.getOrNull()
+    private fun getJson(url: String): JSONObject? = InfoHttp.json(url)
 
     private fun decode(raw: String): Map<String, LiveTvPosterResolver.Hit> {
         if (raw.isBlank()) return emptyMap()

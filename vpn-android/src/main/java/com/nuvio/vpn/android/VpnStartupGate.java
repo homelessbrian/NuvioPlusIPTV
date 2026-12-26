@@ -60,6 +60,51 @@ public final class VpnStartupGate extends ProxySelector {
         return current != null ? current : DIRECT;
     }
 
+    /** What Full app mode means for a request made now. */
+    public enum Tunnel {
+        /** No Full app VPN for this profile: there is nothing to go around. */
+        NOT_NEEDED,
+        /** The Nuvio profile, and so its VPN choice, is not known yet. */
+        UNKNOWN,
+        UP,
+        /** Full app is chosen and the tunnel does not carry the app (yet). */
+        DOWN
+    }
+
+    /** Reads saved settings, so not for the main thread. Never waits and never starts anything. */
+    public static Tunnel tunnel() {
+        ProxySelector current = ProxySelector.getDefault();
+        if (!(current instanceof VpnStartupGate)) return Tunnel.NOT_NEEDED;
+        VpnStartupGate gate = (VpnStartupGate) current;
+        try {
+            if (!gate.anyProfileUsesFullApp()) return Tunnel.NOT_NEEDED;
+            if (VpnPlaybackProtection.activeUserProfile() <= 0) return Tunnel.UNKNOWN;
+            if (VpnPlaybackProtection.settings().getMode() != ProtectionMode.APP_WIDE) return Tunnel.NOT_NEEDED;
+            return gate.tunnelUp() ? Tunnel.UP : Tunnel.DOWN;
+        } catch (IOException | RuntimeException unreadable) {
+            return Tunnel.UNKNOWN;
+        }
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean starting =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** Asks for the tunnel in the background, as a request that waits at the gate would have. */
+    public static void startTunnel(String url) {
+        if (!starting.compareAndSet(false, true)) return;
+        Thread thread = new Thread(() -> {
+            try {
+                VpnPlaybackProtection.beforeRequest(url, () -> false, false);
+            } catch (IOException | RuntimeException unavailable) {
+                // The next request that needs the tunnel tries again.
+            } finally {
+                starting.set(false);
+            }
+        }, "vpn-start");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     private static final ProxySelector DIRECT = new ProxySelector() {
         @Override public List<Proxy> select(URI uri) { return Collections.singletonList(Proxy.NO_PROXY); }
         @Override public void connectFailed(URI uri, SocketAddress address, IOException failure) {}
