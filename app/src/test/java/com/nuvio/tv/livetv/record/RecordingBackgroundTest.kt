@@ -113,6 +113,7 @@ class RecordingBackgroundTest {
                 override fun stopService(name: Intent): Boolean { stops++; return true }
             }
             LiveTvRecordingService.start(counting)
+            LiveTvRecordingService.start(counting)
             LiveTvRecordingService.stop(counting)
             // Stopping it now would close the app: Android is still waiting for startForeground.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) assertEquals(0, stops)
@@ -120,6 +121,11 @@ class RecordingBackgroundTest {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 assertNotNull(shadowOf(service).lastForegroundNotification)
                 assertTrue(shadowOf(service).isStoppedBySelf)
+                // Stopped by its start id, so Android keeps it for any start asked for since.
+                assertEquals(1, shadowOf(service).stopSelfId)
+                // The second start was asked for before the stop, so it stops too.
+                controller.startCommand(0, 2)
+                assertEquals(2, shadowOf(service).stopSelfId)
             }
         } finally {
             controller.destroy()

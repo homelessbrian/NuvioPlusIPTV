@@ -50,11 +50,15 @@ class LiveTvRecordingService : Service() {
         internal fun canTerminateOnExit(): Boolean =
             !recordingRequested && RecordingFiles.current?.hasNetworkWork() != true
 
-        /** The service has called startForeground (or been refused): true if it was told to stop meanwhile. */
+        /**
+         * The service has called startForeground (or been refused): true if it was told to stop
+         * meanwhile. That holds until the next [start], for a second start still on its way.
+         */
         @Synchronized
         private fun startArrived(): Boolean {
             startPending = false
-            return stopWhenStarted.also { stopWhenStarted = false }
+            if (stopWhenStarted) running = false
+            return stopWhenStarted
         }
 
         /** Retry a refused start or missing CPU lock while the activity is still visible. */
@@ -143,8 +147,8 @@ class LiveTvRecordingService : Service() {
             Log.w(TAG, "startForeground not allowed: ${e.message}")
         }
         if (startArrived()) {
-            running = false
-            stopSelf()
+            // With its id, so a start asked for since then isn't stopped along with this one.
+            stopSelf(startId)
             return START_NOT_STICKY
         }
         if (wakeLock?.isHeld != true) {
@@ -170,7 +174,6 @@ class LiveTvRecordingService : Service() {
 
     override fun onDestroy() {
         if (recordingRequested) LiveTvLoadReport.add("Recording service stopped while recording was still requested")
-        startArrived()
         running = false
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
         runCatching { wifiLock?.takeIf { it.isHeld }?.release() }
