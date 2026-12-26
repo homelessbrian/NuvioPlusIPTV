@@ -647,4 +647,21 @@ class GuideRefreshRepositoryTest {
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
+    @Test fun moreChannelsFromAnUnchangedGuideAreReadWithoutTheRest() = runBlocking {
+        val both = sources
+        sources = both.take(1)
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(20, database.nowNext(fixtureNow).size)
+        val before = guideRows("guide")
+        LiveTvLoadReport.lines.value = emptyList()
+        // A second playlist uses 20 more of the guide's channels. The guide file is the same.
+        sources = both
+        update(GuideRefreshRequest(forcePlaylists = true))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertEquals(1, LiveTvLoadReport.lines.value.count { "file unchanged, read only the 20 more" in it })
+        assertEquals(0, LiveTvLoadReport.lines.value.count { Regex("Guide \"Guide\": read and stored in [0-9]") in it })
+        // The first 20 guide channels were left as they were stored.
+        val after = guideRows("guide")
+        assertEquals(before.filterKeys { it.removePrefix("c").toInt() < 20 }, after.filterKeys { it.removePrefix("c").toInt() < 20 })
+    }
 }
