@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">將重複頻道分組</string>
     <string name="mui7_hidden">隱藏</string>
     <string name="mui7_hide_group">隱藏群組「%1$s」</string>
-    <string name="mui7_live_settings">Live TV 設定</string>
+    <string name="mui7_live_settings">電視直播 設定</string>
     <string name="mui7_lock_removed">已移除鎖定</string>
     <string name="mui7_manage_visibility">管理可見性</string>
     <string name="mui7_manage_visibility_hint">選擇顯示哪些群組</string>

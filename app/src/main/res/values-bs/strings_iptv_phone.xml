@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">Korisničko ime</string>
     <string name="iptv_phone_password_label">Lozinka</string>
     <string name="iptv_phone_include_live">Uključi TV kanale</string>
-    <string name="iptv_phone_include_vod">Uključi filmove i serije (On Demand)</string>
+    <string name="iptv_phone_include_vod">Uključi filmove i serije (Na zahtjev)</string>
     <string name="iptv_phone_epg_label">EPG link</string>
     <string name="iptv_phone_send">Pošalji na TV</string>
     <string name="iptv_phone_network_note">Radi samo na istom Wi‑Fi-ju kao Vaš TV. Ova stranica prestaje raditi kada zatvorite ekran na TV-u.</string>

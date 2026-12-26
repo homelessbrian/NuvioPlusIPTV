@@ -8,7 +8,7 @@
     <string name="mui_set_open_tab_summary">Η καρτέλα στην οποία ανοίγει η νέα εμφάνιση: ο Οδηγός, η λίστα Καναλιών ή η τελευταία που χρησιμοποιήσατε.</string>
     <string name="mui_set_open_tab_last">Τελευταία χρήση</string>
     <string name="mui_groups">Ομάδες</string>
-    <string name="mui_search_hint">Κανάλια, εκπομπές και On Demand</string>
+    <string name="mui_search_hint">Κανάλια, εκπομπές και Κατά παραγγελία</string>
     <string name="mui_disp_title">Εμφάνιση ζωντανής TV</string>
     <string name="mui_disp_subtitle">Οι αλλαγές φαίνονται αμέσως από πίσω</string>
     <string name="mui_disp_hint">Ομάδες, κανάλια, οδηγός και εμφάνιση</string>

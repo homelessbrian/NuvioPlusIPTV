@@ -4,7 +4,7 @@
     <string name="dls_subtitle">Πού αποθηκεύεται κάθε λήψη και σε ποια ποιότητα</string>
     <string name="dls_where">Πού αποθηκεύονται</string>
     <string name="dls_movies">Ταινίες και σειρές</string>
-    <string name="dls_movies_hint">On Demand, πρόσθετα και debrid</string>
+    <string name="dls_movies_hint">Κατά παραγγελία, πρόσθετα και debrid</string>
     <string name="dls_videos">Βίντεο NuTube</string>
     <string name="dls_videos_hint">Όπως Ταινίες και σειρές, εκτός αν διαλέξετε φάκελο</string>
     <string name="dls_music_hint">Κάθε άλμπουμ έχει δικό του φάκελο: Καλλιτέχνης - Άλμπουμ</string>

@@ -25,14 +25,14 @@
     <string name="mui_options">Seçenekler</string>
     <string name="mui_live_tv_settings">Canlı TV ayarları</string>
     <string name="mui_recordings">Kayıtlar</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">Çoklu görünüm</string>
     <string name="mui_refresh_playlists_and_guide">Listeleri ve rehberi yenile</string>
     <string name="mui_search_channels">Kanal ara</string>
     <string name="mui_live_tv">Canlı TV</string>
     <string name="mui_tools">Araçlar</string>
     <string name="mui_cancel">Vazgeç</string>
     <string name="mui_done">Bitti</string>
-    <string name="mui_add_to_multiview">Multiview\'a ekle</string>
+    <string name="mui_add_to_multiview">Çoklu görünüm\'a ekle</string>
     <string name="mui_hide_channel">Kanalı gizle</string>
     <string name="mui_move_channel_up">Kanalı yukarı taşı</string>
     <string name="mui_move_channel_down">Kanalı aşağı taşı</string>

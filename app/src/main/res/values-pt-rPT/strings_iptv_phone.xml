@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">Nome de utilizador</string>
     <string name="iptv_phone_password_label">Palavra-passe</string>
     <string name="iptv_phone_include_live">Incluir canais de TV</string>
-    <string name="iptv_phone_include_vod">Incluir filmes e séries (On Demand)</string>
+    <string name="iptv_phone_include_vod">Incluir filmes e séries (A pedido)</string>
     <string name="iptv_phone_epg_label">Link EPG</string>
     <string name="iptv_phone_send">Enviar para a TV</string>
     <string name="iptv_phone_network_note">Só funciona no mesmo Wi‑Fi que a sua TV. Esta página deixa de funcionar quando fecha o ecrã na sua TV.</string>

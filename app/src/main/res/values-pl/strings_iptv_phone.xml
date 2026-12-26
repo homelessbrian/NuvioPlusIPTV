@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">"Nazwa użytkownika"</string>
     <string name="iptv_phone_password_label">"Hasło"</string>
     <string name="iptv_phone_include_live">"Uwzględnij kanały TV"</string>
-    <string name="iptv_phone_include_vod">"Uwzględnij filmy i seriale (On Demand)"</string>
+    <string name="iptv_phone_include_vod">"Uwzględnij filmy i seriale (Na żądanie)"</string>
     <string name="iptv_phone_epg_label">"Link EPG"</string>
     <string name="iptv_phone_send">"Wyślij do TV"</string>
     <string name="iptv_phone_network_note">"Działa tylko w tej samej sieci Wi‑Fi co telewizor. Ta strona przestaje działać, gdy zamkniesz ekran na telewizorze."</string>

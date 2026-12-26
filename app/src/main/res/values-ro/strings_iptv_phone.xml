@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">Nume utilizator</string>
     <string name="iptv_phone_password_label">Parolă</string>
     <string name="iptv_phone_include_live">Include canale TV</string>
-    <string name="iptv_phone_include_vod">Include filme și seriale (On Demand)</string>
+    <string name="iptv_phone_include_vod">Include filme și seriale (La cerere)</string>
     <string name="iptv_phone_epg_label">Link EPG</string>
     <string name="iptv_phone_send">Trimite pe televizor</string>
     <string name="iptv_phone_network_note">Funcționează doar pe același Wi‑Fi ca TV-ul tău. Această pagină nu mai funcționează când închizi ecranul de pe TV.</string>

@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">Aktivnost gledanja na ovom TV-u</string>
     <string name="watch_stats_paused">Praćenje je isključeno. Ranije praćena aktivnost je i dalje dostupna.</string>
     <string name="watch_stats_no_activity">Za ovaj period nije zabeležena aktivnost gledanja.</string>
-    <string name="watch_stats_live_time">Vreme uz Live TV</string>
+    <string name="watch_stats_live_time">Vreme uz TV uživo</string>
     <string name="watch_stats_on_demand_time">Vreme filmova i serija</string>
     <string name="watch_stats_movie_plays">Reprodukcije filmova</string>
     <string name="watch_stats_episode_plays">Reprodukcije epizoda</string>

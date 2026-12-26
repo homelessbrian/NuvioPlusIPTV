@@ -8,7 +8,7 @@
     <string name="mui_set_open_tab_summary">Der Tab, auf dem das neue Design öffnet: der Guide, die Senderliste oder der zuletzt genutzte.</string>
     <string name="mui_set_open_tab_last">Zuletzt genutzt</string>
     <string name="mui_groups">Gruppen</string>
-    <string name="mui_search_hint">Sender, Sendungen und On Demand</string>
+    <string name="mui_search_hint">Sender, Sendungen und Auf Abruf</string>
     <string name="mui_disp_title">Live-TV-Anzeige</string>
     <string name="mui_disp_subtitle">Änderungen sind sofort dahinter zu sehen</string>
     <string name="mui_disp_hint">Gruppen, Sender, Guide und Aussehen</string>

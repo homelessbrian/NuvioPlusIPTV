@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Ovaj ekran može mijenjati brzinu osvježavanja (%1$s Hz), pa se filmovi reproduciraju vlastitom brzinom bez trzaja.</string>
     <string name="tv_setup_afr_already">Već je uključeno. Ovaj ekran može mijenjati brzinu osvježavanja (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Ovaj ekran nudi samo %1$s Hz, pa mijenjanje ne radi ništa, ali može zacrniti sliku.</string>
-    <string name="tv_setup_live_afr_title">Usklađivanje broja sličica (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Usklađivanje broja sličica (TV uživo)</string>
     <string name="tv_setup_live_afr_on_reason">Ovaj ekran može mijenjati brzinu osvježavanja, pa se kanali od 50 Hz i 60 Hz reproduciraju glatko.</string>
     <string name="tv_setup_res_title">Usklađivanje rezolucije</string>
     <string name="tv_setup_res_choice">Odlučuje hoće li TV ili ovaj box povećavati niže rezolucije. Što izgleda bolje ovisi o tvom TV-u, pa je na tebi.</string>

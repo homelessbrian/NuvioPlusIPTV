@@ -14,9 +14,9 @@
     <string name="iptv_settings_support_remote_canceled">"geannuleerd"</string>
     <string name="iptv_settings_support_remote_held">"%1$d ms vastgehouden"</string>
     <string name="iptv_settings_support_remote_event">"%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s"</string>
-    <string name="iptv_settings_support_report_title">"Opstartrapport live tv"</string>
+    <string name="iptv_settings_support_report_title">"Opstartrapport live-tv"</string>
     <string name="iptv_settings_support_report_subtitle">"Sinds de app is gestart. ▲ ▼ om te scrollen."</string>
-    <string name="iptv_settings_support_report_empty">"Nog niets: open eerst live tv."</string>
+    <string name="iptv_settings_support_report_empty">"Nog niets: open eerst live-tv."</string>
     <string name="iptv_settings_support_report_send">"Het hele rapport versturen"</string>
     <string name="iptv_settings_support_report_no_network">"Verbind deze tv met wifi om het rapport via je telefoon te versturen."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. Verbind je telefoon met hetzelfde wifi-netwerk als deze tv.\n2. Scan deze code met de camera van je telefoon, of typ het adres hieronder.\n3. Tik op Kort rapport kopiëren (past in één Discord-bericht) en plak het in je bericht."</string>

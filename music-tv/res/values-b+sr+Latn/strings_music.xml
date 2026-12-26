@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Reprodukcija bez pauze koristi unapred učitan sledeći strim; pretapanje ublažava spoj."</string>
     <string name="music_settings_downloads_wait">"Preuzimanja čekaju mrežu bez ograničenja podataka."</string>
     <string name="music_account_waiting_approval">"Čekanje odobrenja prijave"</string>
-    <string name="music_settings_detail_keep_playing">"Muzika nastavlja dok pregledate filmove, Live TV i svoje biblioteke. Pauzira se kada video počne."</string>
+    <string name="music_settings_detail_keep_playing">"Muzika nastavlja dok pregledate filmove, TV uživo i svoje biblioteke. Pauzira se kada video počne."</string>
     <string name="music_settings_downloads_mobile">"Preuzimanja mogu koristiti mobilne podatke."</string>
     <string name="music_settings_detail_lyrics_speed">"Tekst pesme i napredak prate brzinu."</string>
     <string name="music_settings_pauses_after">"Pauzira reprodukciju posle izabranog vremena."</string>

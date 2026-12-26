@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Không khoảng trống dùng luồng tiếp theo đã tải trước; mờ dần làm mềm chỗ nối."</string>
     <string name="music_settings_downloads_wait">"Tải xuống chờ mạng không giới hạn."</string>
     <string name="music_account_waiting_approval">"Đang chờ phê duyệt đăng nhập"</string>
-    <string name="music_settings_detail_keep_playing">"Nhạc tiếp tục khi bạn duyệt phim, Live TV và thư viện. Nó tạm dừng khi video bắt đầu."</string>
+    <string name="music_settings_detail_keep_playing">"Nhạc tiếp tục khi bạn duyệt phim, TV trực tiếp và thư viện. Nó tạm dừng khi video bắt đầu."</string>
     <string name="music_settings_downloads_mobile">"Tải xuống có thể dùng dữ liệu di động."</string>
     <string name="music_settings_detail_lyrics_speed">"Lời bài hát và tiến trình theo tốc độ."</string>
     <string name="music_settings_pauses_after">"Tạm dừng phát sau thời gian đã chọn."</string>

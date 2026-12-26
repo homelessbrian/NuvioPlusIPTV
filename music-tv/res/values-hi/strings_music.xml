@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"गैपलेस पहले से लाई गई अगली स्ट्रीम का उपयोग करता है; फ़ेड जोड़ को नरम करता है।"</string>
     <string name="music_settings_downloads_wait">"डाउनलोड बिना मीटर वाले नेटवर्क की प्रतीक्षा करते हैं।"</string>
     <string name="music_account_waiting_approval">"साइन-इन मंज़ूरी की प्रतीक्षा कर रहे हैं"</string>
-    <string name="music_settings_detail_keep_playing">"फ़िल्में, Live TV और अपनी लाइब्रेरी देखते समय संगीत जारी रहता है। वीडियो शुरू होने पर यह रुक जाता है।"</string>
+    <string name="music_settings_detail_keep_playing">"फ़िल्में, लाइव टीवी और अपनी लाइब्रेरी देखते समय संगीत जारी रहता है। वीडियो शुरू होने पर यह रुक जाता है।"</string>
     <string name="music_settings_downloads_mobile">"डाउनलोड मोबाइल डेटा का उपयोग कर सकते हैं।"</string>
     <string name="music_settings_detail_lyrics_speed">"गीत और प्रगति गति का पालन करते हैं।"</string>
     <string name="music_settings_pauses_after">"चुने समय के बाद प्लेबैक रोकता है।"</string>

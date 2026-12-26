@@ -25,14 +25,14 @@
     <string name="mui_options">Opțiuni</string>
     <string name="mui_live_tv_settings">Setări TV live</string>
     <string name="mui_recordings">Înregistrări</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">Multivizualizare</string>
     <string name="mui_refresh_playlists_and_guide">Actualizează playlisturile și ghidul</string>
     <string name="mui_search_channels">Caută canale</string>
     <string name="mui_live_tv">TV live</string>
     <string name="mui_tools">Instrumente</string>
     <string name="mui_cancel">Anulează</string>
     <string name="mui_done">Gata</string>
-    <string name="mui_add_to_multiview">Adaugă la Multiview</string>
+    <string name="mui_add_to_multiview">Adaugă la Multivizualizare</string>
     <string name="mui_hide_channel">Ascunde canalul</string>
     <string name="mui_move_channel_up">Mută canalul în sus</string>
     <string name="mui_move_channel_down">Mută canalul în jos</string>

@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Grupuoti pasikartojančius kanalus</string>
     <string name="mui7_hidden">Paslėpta</string>
     <string name="mui7_hide_group">Slėpti grupę „%1$s“</string>
-    <string name="mui7_live_settings">Live TV nustatymai</string>
+    <string name="mui7_live_settings">Tiesioginė TV nustatymai</string>
     <string name="mui7_lock_removed">Užraktas pašalintas</string>
     <string name="mui7_manage_visibility">Tvarkyti matomumą</string>
     <string name="mui7_manage_visibility_hint">Pasirinkite, kurios grupės rodomos</string>

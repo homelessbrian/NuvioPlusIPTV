@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">একই চ্যানেল একসাথে রাখুন</string>
     <string name="mui7_hidden">লুকানো</string>
     <string name="mui7_hide_group">“%1$s” গ্রুপ লুকান</string>
-    <string name="mui7_live_settings">Live TV সেটিংস</string>
+    <string name="mui7_live_settings">লাইভ টিভি সেটিংস</string>
     <string name="mui7_lock_removed">লক সরানো হয়েছে</string>
     <string name="mui7_manage_visibility">দৃশ্যমানতা পরিচালনা করুন</string>
     <string name="mui7_manage_visibility_hint">কোন গ্রুপগুলো দেখাবে তা বেছে নিন</string>

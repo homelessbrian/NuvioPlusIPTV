@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"この画面はリフレッシュレートを切り替えられる（%1$s Hz）ので、映画が本来のレートでカクつかずに再生されます。"</string>
     <string name="tv_setup_afr_already">"オンになっています。この画面はリフレッシュレートを切り替えられます（%1$s Hz）。"</string>
     <string name="tv_setup_afr_single">"この画面は %1$s Hz のみなので、切り替えても効果がなく、画面が暗転することがあります。"</string>
-    <string name="tv_setup_live_afr_title">"フレームレートの一致（Live TV）"</string>
+    <string name="tv_setup_live_afr_title">"フレームレートの一致（ライブTV）"</string>
     <string name="tv_setup_live_afr_on_reason">"この画面はリフレッシュレートを切り替えられるので、50 Hz と 60 Hz のチャンネルが滑らかに再生されます。"</string>
     <string name="tv_setup_res_title">"解像度の一致"</string>
     <string name="tv_setup_res_choice">"低い解像度をテレビと本体のどちらで拡大するかを決めます。どちらがきれいかはテレビ次第なので、お好みで。"</string>

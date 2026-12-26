@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">இடைவெளியின்றி முன்கூட்டியே பெற்ற அடுத்த ஸ்ட்ரீமைப் பயன்படுத்தும்; மங்கல் இணைப்பை மென்மையாக்கும்.</string>
     <string name="music_settings_downloads_wait">பதிவிறக்கங்கள் அளவிடப்படாத நெட்வொர்க்கிற்காகக் காத்திருக்கும்.</string>
     <string name="music_account_waiting_approval">உள்நுழைவு ஒப்புதலுக்காகக் காத்திருக்கிறது</string>
-    <string name="music_settings_detail_keep_playing">திரைப்படங்கள், Live TV மற்றும் உங்கள் நூலகங்களை உலாவும்போது இசை தொடரும். வீடியோ தொடங்கும்போது இடைநிறுத்தும்.</string>
+    <string name="music_settings_detail_keep_playing">திரைப்படங்கள், நேரலை TV மற்றும் உங்கள் நூலகங்களை உலாவும்போது இசை தொடரும். வீடியோ தொடங்கும்போது இடைநிறுத்தும்.</string>
     <string name="music_settings_downloads_mobile">பதிவிறக்கங்கள் மொபைல் தரவைப் பயன்படுத்தலாம்.</string>
     <string name="music_settings_detail_lyrics_speed">வரிகளும் முன்னேற்றமும் வேகத்தைப் பின்பற்றும்.</string>
     <string name="music_settings_pauses_after">தேர்ந்த நேரத்திற்குப் பிறகு இயக்கத்தை இடைநிறுத்தும்.</string>

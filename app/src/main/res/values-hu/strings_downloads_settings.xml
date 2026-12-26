@@ -4,7 +4,7 @@
     <string name="dls_subtitle">Hová kerül minden letöltés, és milyen minőségben</string>
     <string name="dls_where">Mentés helye</string>
     <string name="dls_movies">Filmek és sorozatok</string>
-    <string name="dls_movies_hint">On Demand, kiegészítők és debrid</string>
+    <string name="dls_movies_hint">Igény szerint, kiegészítők és debrid</string>
     <string name="dls_videos">NuTube-videók</string>
     <string name="dls_videos_hint">Ugyanaz, mint a Filmek és sorozatok, hacsak nem választ mappát</string>
     <string name="dls_music_hint">Minden album saját mappát kap: Előadó - Album</string>

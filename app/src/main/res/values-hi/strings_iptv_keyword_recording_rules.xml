@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">रखने के लिए रिकॉर्डिंग</string>
     <string name="iptv_keyword_recording_keep_all">सभी रिकॉर्डिंग रखें</string>
     <string name="iptv_keyword_recording_retention_help">अगर आप सीमा तय करते हैं, तो इस नियम की पुरानी रिकॉर्डिंग नई बनने पर हटा दी जाती हैं।</string>
-    <string name="iptv_keyword_recording_padding_help">इस नियम के हर मिलान पर लागू होता है, पहले से शेड्यूल की गई रिकॉर्डिंग समेत। डिफ़ॉल्ट Live TV रिकॉर्डिंग सेटिंग्स का पालन करता है।</string>
+    <string name="iptv_keyword_recording_padding_help">इस नियम के हर मिलान पर लागू होता है, पहले से शेड्यूल की गई रिकॉर्डिंग समेत। डिफ़ॉल्ट लाइव टीवी रिकॉर्डिंग सेटिंग्स का पालन करता है।</string>
 </resources>

@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Šis ekranas gali keisti atnaujinimo dažnį (%1$s Hz), todėl filmai leidžiami savu dažniu be trūkčiojimo.</string>
     <string name="tv_setup_afr_already">Jau įjungta. Šis ekranas gali keisti atnaujinimo dažnį (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Šis ekranas siūlo tik %1$s Hz, todėl perjungimas nieko neduoda, bet gali išjungti vaizdą.</string>
-    <string name="tv_setup_live_afr_title">Kadrų dažnio derinimas (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Kadrų dažnio derinimas (Tiesioginė TV)</string>
     <string name="tv_setup_live_afr_on_reason">Šis ekranas gali keisti atnaujinimo dažnį, todėl 50 Hz ir 60 Hz kanalai leidžiami sklandžiai.</string>
     <string name="tv_setup_res_title">Skiriamosios gebos derinimas</string>
     <string name="tv_setup_res_choice">Nusprendžia, ar TV, ar šis priedėlis didina mažesnę raišką. Kas atrodo geriau, priklauso nuo Jūsų TV, todėl pasirinkimas Jūsų.</string>

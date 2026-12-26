@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Χρησιμοποιήστε HTTPS ή τοπική διεύθυνση HTTP, όπως http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Ταινίες</string>
     <string name="webhook_episodes">Επεισόδια σειρών</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Περιλαμβάνει το όνομα του καναλιού. Οι προεπισκοπήσεις οδηγού και το Multiview εξαιρούνται.</string>
+    <string name="webhook_live">Ζωντανή TV</string>
+    <string name="webhook_live_detail">Περιλαμβάνει το όνομα του καναλιού. Οι προεπισκοπήσεις οδηγού και το Πολλαπλή προβολή εξαιρούνται.</string>
     <string name="webhook_chapters">Αλλαγές κεφαλαίου</string>
     <string name="webhook_credits">Έναρξη τίτλων τέλους</string>
     <string name="webhook_credits_detail">Απαιτεί αναγνωρισμένο δείκτη τίτλων τέλους. Ο χρόνος αναπαραγωγής μόνος του δεν χρησιμοποιείται ποτέ.</string>

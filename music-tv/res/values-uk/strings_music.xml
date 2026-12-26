@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Безпаузне відтворення використовує попередньо завантажений наступний потік; згасання пом\'якшує стик."</string>
     <string name="music_settings_downloads_wait">"Завантаження чекають мережі без ліміту."</string>
     <string name="music_account_waiting_approval">"Очікування схвалення входу"</string>
-    <string name="music_settings_detail_keep_playing">"Музика триває, поки ви переглядаєте фільми, Live TV і свої бібліотеки. Вона стає на паузу, коли починається відео."</string>
+    <string name="music_settings_detail_keep_playing">"Музика триває, поки ви переглядаєте фільми, Пряме ТБ і свої бібліотеки. Вона стає на паузу, коли починається відео."</string>
     <string name="music_settings_downloads_mobile">"Завантаження можуть використовувати мобільні дані."</string>
     <string name="music_settings_detail_lyrics_speed">"Тексти й прогрес слідують за швидкістю."</string>
     <string name="music_settings_pauses_after">"Ставить відтворення на паузу після вибраного часу."</string>

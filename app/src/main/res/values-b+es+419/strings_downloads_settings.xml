@@ -4,7 +4,7 @@
     <string name="dls_subtitle">Dónde se guarda cada descarga y su calidad</string>
     <string name="dls_where">Dónde se guardan</string>
     <string name="dls_movies">Películas y series</string>
-    <string name="dls_movies_hint">On Demand, complementos y debrid</string>
+    <string name="dls_movies_hint">A la carta, complementos y debrid</string>
     <string name="dls_videos">Videos de NuTube</string>
     <string name="dls_videos_hint">Igual que Películas y series salvo que elijas una carpeta</string>
     <string name="dls_music_hint">Cada álbum tiene su carpeta: Artista - Álbum</string>

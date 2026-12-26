@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">Όνομα χρήστη</string>
     <string name="iptv_phone_password_label">Κωδικός πρόσβασης</string>
     <string name="iptv_phone_include_live">Συμπερίληψη καναλιών TV</string>
-    <string name="iptv_phone_include_vod">Συμπερίληψη ταινιών &amp; σειρών (On Demand)</string>
+    <string name="iptv_phone_include_vod">Συμπερίληψη ταινιών &amp; σειρών (Κατά παραγγελία)</string>
     <string name="iptv_phone_epg_label">Σύνδεσμος EPG</string>
     <string name="iptv_phone_send">Αποστολή στην τηλεόραση</string>
     <string name="iptv_phone_network_note">Λειτουργεί μόνο στο ίδιο Wi-Fi με την TV σας. Αυτή η σελίδα σταματά να λειτουργεί όταν κλείνετε την οθόνη στην TV σας.</string>

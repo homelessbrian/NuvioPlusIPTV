@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Regjistrimet që duhen mbajtur</string>
     <string name="iptv_keyword_recording_keep_all">Mbaj të gjitha regjistrimet</string>
     <string name="iptv_keyword_recording_retention_help">Nëse vendos një kufi, regjistrimet më të vjetra nga ky rregull fshihen ndërsa bëhen të reja.</string>
-    <string name="iptv_keyword_recording_padding_help">Vlen për çdo përputhje të këtij rregulli, përfshirë regjistrimet e planifikuara tashmë. Parazgjedhja ndjek cilësimet e regjistrimeve të Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Vlen për çdo përputhje të këtij rregulli, përfshirë regjistrimet e planifikuara tashmë. Parazgjedhja ndjek cilësimet e regjistrimeve të TV live.</string>
 </resources>

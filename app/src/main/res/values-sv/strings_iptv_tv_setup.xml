@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Den här skärmen kan byta uppdateringsfrekvens (%1$s Hz), så filmer spelas i sin egen hastighet utan ryck.</string>
     <string name="tv_setup_afr_already">Redan på. Den här skärmen kan byta uppdateringsfrekvens (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Den här skärmen erbjuder bara %1$s Hz, så byte gör ingenting men kan släcka bilden.</string>
-    <string name="tv_setup_live_afr_title">Bildhastighetsmatchning (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Bildhastighetsmatchning (Live-tv)</string>
     <string name="tv_setup_live_afr_on_reason">Den här skärmen kan byta uppdateringsfrekvens, så 50 Hz- och 60 Hz-kanaler spelas mjukt.</string>
     <string name="tv_setup_res_title">Upplösningsmatchning</string>
     <string name="tv_setup_res_choice">Avgör om TV:n eller den här boxen skalar upp lägre upplösningar. Vilket som ser bäst ut beror på din TV, så det är upp till dig.</string>

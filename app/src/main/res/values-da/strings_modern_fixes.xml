@@ -3,13 +3,13 @@
     <string name="sharing_f_live_group_icons">Gruppeikoner</string>
     <string name="mui_set_group_icons">Gruppeikoner</string>
     <string name="mui_set_group_icons_summary">Flaget eller ikonet foran hver gruppe i det nye udseende.</string>
-    <string name="sharing_f_live_open_live_tv_tab">Fane når Live TV åbner</string>
-    <string name="mui_set_open_tab">Åbn Live TV på fanen</string>
+    <string name="sharing_f_live_open_live_tv_tab">Fane når Live-tv åbner</string>
+    <string name="mui_set_open_tab">Åbn Live-tv på fanen</string>
     <string name="mui_set_open_tab_summary">Fanen det nye udseende åbner på: Guiden, Kanaler-listen eller den du brugte sidst.</string>
     <string name="mui_set_open_tab_last">Senest brugt</string>
     <string name="mui_groups">Grupper</string>
     <string name="mui_search_hint">Kanaler, udsendelser og On Demand</string>
-    <string name="mui_disp_title">Live TV-visning</string>
+    <string name="mui_disp_title">Live-tv-visning</string>
     <string name="mui_disp_subtitle">Ændringer ses bagved med det samme</string>
     <string name="mui_disp_hint">Grupper, kanaler, guide og udseende</string>
     <string name="mui_disp_tab_groups">Grupper og kanaler</string>

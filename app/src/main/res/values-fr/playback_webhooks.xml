@@ -12,7 +12,7 @@
     <string name="webhook_movies">Films</string>
     <string name="webhook_episodes">Épisodes TV</string>
     <string name="webhook_live">TV en direct</string>
-    <string name="webhook_live_detail">Comprend le nom de la chaîne. Les aperçus du guide et Multiview sont exclus.</string>
+    <string name="webhook_live_detail">Comprend le nom de la chaîne. Les aperçus du guide et Multivue sont exclus.</string>
     <string name="webhook_chapters">Changements de chapitre</string>
     <string name="webhook_credits">Début du générique</string>
     <string name="webhook_credits_detail">Nécessite un repère de générique reconnu. Le temps de lecture seul n’est jamais utilisé.</string>

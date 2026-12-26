@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Plynulé prehrávanie používa vopred načítaný ďalší prenos; prelínanie zmäkčí spojenie."</string>
     <string name="music_settings_downloads_wait">"Sťahovanie čaká na sieť bez obmedzenia."</string>
     <string name="music_account_waiting_approval">"Čaká sa na schválenie prihlásenia"</string>
-    <string name="music_settings_detail_keep_playing">"Hudba hrá ďalej, kým prehliadate filmy, Live TV a svoje knižnice. Pozastaví sa, keď sa spustí video."</string>
+    <string name="music_settings_detail_keep_playing">"Hudba hrá ďalej, kým prehliadate filmy, Živá TV a svoje knižnice. Pozastaví sa, keď sa spustí video."</string>
     <string name="music_settings_downloads_mobile">"Sťahovanie môže používať mobilné dáta."</string>
     <string name="music_settings_detail_lyrics_speed">"Text a priebeh sledujú rýchlosť."</string>
     <string name="music_settings_pauses_after">"Pozastaví prehrávanie po zvolenom čase."</string>

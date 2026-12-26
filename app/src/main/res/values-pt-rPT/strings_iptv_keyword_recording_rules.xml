@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Gravações a manter</string>
     <string name="iptv_keyword_recording_keep_all">Manter todas as gravações</string>
     <string name="iptv_keyword_recording_retention_help">Se definir um limite, as gravações mais antigas desta regra são eliminadas à medida que novas são feitas.</string>
-    <string name="iptv_keyword_recording_padding_help">Aplica-se a cada correspondência desta regra, incluindo gravações já agendadas. O predefinido segue as definições de gravações da Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Aplica-se a cada correspondência desta regra, incluindo gravações já agendadas. O predefinido segue as definições de gravações da TV em direto.</string>
 </resources>

@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Dieser Bildschirm kann die Bildwiederholrate wechseln (%1$s Hz), daher laufen Filme ruckelfrei in ihrer eigenen Rate."</string>
     <string name="tv_setup_afr_already">"Bereits an. Dieser Bildschirm kann die Bildwiederholrate wechseln (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"Dieser Bildschirm bietet nur %1$s Hz, Umschalten bringt also nichts, kann aber das Bild kurz schwarz machen."</string>
-    <string name="tv_setup_live_afr_title">"Bildwiederholrate anpassen (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Bildwiederholrate anpassen (Live-TV)"</string>
     <string name="tv_setup_live_afr_on_reason">"Dieser Bildschirm kann die Bildwiederholrate wechseln, daher laufen 50-Hz- und 60-Hz-Sender flüssig."</string>
     <string name="tv_setup_res_title">"Auflösung anpassen"</string>
     <string name="tv_setup_res_choice">"Entscheidet, ob der Fernseher oder diese Box niedrigere Auflösungen hochskaliert. Was besser aussieht, hängt von deinem Fernseher ab, also entscheidest du."</string>

@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Bez przerw korzysta z wstępnie wczytanego następnego strumienia; płynne przejście wygładza połączenie."</string>
     <string name="music_settings_downloads_wait">"Pobierania czekają na sieć bez limitu."</string>
     <string name="music_account_waiting_approval">"Oczekiwanie na zatwierdzenie logowania"</string>
-    <string name="music_settings_detail_keep_playing">"Muzyka gra, gdy przeglądasz filmy, Live TV i swoje biblioteki. Wstrzymuje się po uruchomieniu wideo."</string>
+    <string name="music_settings_detail_keep_playing">"Muzyka gra, gdy przeglądasz filmy, TV na żywo i swoje biblioteki. Wstrzymuje się po uruchomieniu wideo."</string>
     <string name="music_settings_downloads_mobile">"Pobierania mogą używać danych mobilnych."</string>
     <string name="music_settings_detail_lyrics_speed">"Tekst i postęp podążają za prędkością."</string>
     <string name="music_settings_pauses_after">"Wstrzymuje odtwarzanie po wybranym czasie."</string>
