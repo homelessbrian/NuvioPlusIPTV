@@ -128,18 +128,23 @@ class SportsForeignNamesTest {
     )
 
     @Test fun `only the languages the guide is written in are loaded`() {
-        assertTrue(SportsForeignNames.of(sequenceOf("Arsenal v Chelsea", "News ᴴᴰ", "Ω"), "en").languages.isEmpty())
-        assertEquals(listOf("he"), SportsForeignNames.of(sequenceOf("חדשות", "ספורט", "כדורגל"), "en").languages)
-        assertEquals(listOf("he"), SportsForeignNames.of(emptySequence(), "iw").languages)
-        assertEquals(listOf("ru", "uk", "bg", "sr"),
-            SportsForeignNames.of(sequenceOf("Новости", "Футбол", "Кино"), "de").languages)
+        assertTrue(SportsForeignNames.reading(sequenceOf("Arsenal v Chelsea", "News ᴴᴰ", "Ω 4K", "Ωω"), "en").languages.isEmpty())
+        assertEquals(listOf("he"), SportsForeignNames.reading(sequenceOf("News", "חדשות", "Sport"), "en").languages)
+        assertEquals(listOf("he"), SportsForeignNames.reading(emptySequence(), "iw").languages)
+        assertEquals(listOf("ru", "uk", "bg", "sr"), SportsForeignNames.reading(sequenceOf("IL | Спорт 1"), "de").languages)
     }
 
-    @Test fun `the title sample reaches the whole guide`() {
-        guide(List(9_000) { if (it >= 8_900) "חדשות $it" else "News $it" })
-        val sample = database.sampleTitles(2_000)
-        assertTrue(sample.size <= 2_000)
-        assertTrue(sample.count { it.startsWith("חדשות") } >= 3)
+    @Test fun `one show in Hebrew in a big English guide is enough`() {
+        val titles = List(3_000) { if (it == 2_345) "כדורגל: ארסנל נגד צ'לסי" else "News $it" }
+        assertEquals(setOf(titles[2_345]), found(game("Arsenal", "Chelsea"), titles))
+    }
+
+    @Test fun `every guide channel is looked at`() {
+        guide(List(1_000) { if (it == 999) "חדשות" else "News $it" })
+        val titles = ArrayList<String>()
+        database.forEachChannelTitle { titles += it }
+        assertEquals(1_000, titles.size)
+        assertTrue("חדשות" in titles)
     }
 
     @Test fun `every names file loads`() {
@@ -147,7 +152,7 @@ class SportsForeignNamesTest {
         val arsenal = TeamInfo("soccer/eng.1", "1", "Arsenal", "Arsenal", "ARS", null, null, null, null)
         val league = SportsCatalog.league("soccer/eng.1")!!
         for (language in every) {
-            val names = SportsForeignNames.of(emptySequence(), language)
+            val names = SportsForeignNames.reading(emptySequence(), language)
             val (strong, weak) = names.team(arsenal, league)
             assertTrue(language, (strong + weak).isNotEmpty())
             assertTrue(language, names.league("soccer/eng.1").isNotEmpty())
@@ -173,7 +178,7 @@ class SportsForeignNamesTest {
         val runtime = Runtime.getRuntime()
         fun used() = run { repeat(3) { System.gc() }; runtime.totalMemory() - runtime.freeMemory() }
         val before = used()
-        val names = SportsForeignNames.of(emptySequence(), "ja")
+        val names = SportsForeignNames.reading(emptySequence(), "ja")
         names.team(TeamInfo("soccer/eng.1", "1", "Arsenal", "Arsenal", "ARS", null, null, null, null), SportsCatalog.league("soccer/eng.1")!!)
         println("SPORTS-NAMES memory, largest language: ${(used() - before) / 1024} KB")
     }

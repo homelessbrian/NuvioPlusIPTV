@@ -193,22 +193,21 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
 
     private fun newRevision(): Long = kotlin.random.Random.nextLong().let { if (it == 0L) 1L else it }
 
-    /** Up to [count] titles spread evenly through the guide, one lookup each: enough to see what it's written in. */
-    fun sampleTitles(count: Int): List<String> {
+    /**
+     * The first and last stored title of every guide channel a playlist channel points at: enough to see what
+     * alphabets the guide is written in, without reading it all.
+     */
+    fun forEachChannelTitle(onTitle: (String) -> Unit) {
         val db = readableDatabase
-        val (first, last) = db.rawQuery(
-            "SELECT (SELECT min(rowid) FROM listings), (SELECT max(rowid) FROM listings)", null
-        ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) to c.getLong(1) else return emptyList() }
-        val span = last - first + 1
-        val lookups = minOf(span, count.toLong())
-        val out = ArrayList<String>(lookups.toInt())
-        // Each place worked out from the start: a rounded-down step would stop short of the end.
-        for (i in 0 until lookups) {
-            val at = first + i * span / lookups
-            db.rawQuery("SELECT title FROM listings WHERE rowid >= ? ORDER BY rowid LIMIT 1", arrayOf(at.toString()))
-                .use { c -> if (c.moveToFirst()) out += c.getString(0) }
+        val gids = db.rawQuery("SELECT DISTINCT gid FROM chan ORDER BY gid", null)
+            .use { c -> ArrayList<Long>(c.count).also { while (c.moveToNext()) it += c.getLong(0) } }
+        // A few hundred at a time, so an answer never needs a second read of the database.
+        for (batch in gids.chunked(400)) {
+            val these = "WHERE gid IN (${batch.joinToString(",")}) GROUP BY gid"
+            db.rawQuery("SELECT title FROM listings WHERE rowid IN " +
+                "(SELECT min(rowid) FROM listings $these UNION SELECT max(rowid) FROM listings $these)", null
+            ).use { c -> while (c.moveToNext()) onTitle(c.getString(0)) }
         }
-        return out
     }
 
     fun fingerprint(): String? =

@@ -39,29 +39,40 @@ internal class SportsForeignNames private constructor(val languages: List<String
         val NONE = SportsForeignNames(emptyList())
         private val NOTHING = emptyList<String>() to emptyList<String>()
 
-        /** A script counts once this many names or titles are written in it: one stray letter doesn't. */
-        private const val ENOUGH = 3
-
-        /** [texts] are guide titles and channel names; [device] is the device's language. */
-        fun of(texts: Sequence<String>, device: String = Locale.getDefault().language): SportsForeignNames {
-            val seen = HashMap<UnicodeScript, Int>()
-            for (text in texts) {
-                var last: UnicodeScript? = null
-                for (c in text) {
-                    if (c.code < 0x370 || c.isSurrogate()) continue
-                    val script = UnicodeScript.of(c.code)
-                    if (script == last) continue
-                    last = script
-                    seen[script] = (seen[script] ?: 0) + 1
-                }
+        /**
+         * Adds the alphabets [text] has a word in: three letters in a row, or two where words are that short.
+         * One stray letter (a Greek one in a quality tag, say) is not a word.
+         */
+        fun scriptsIn(text: String, into: MutableSet<UnicodeScript>) {
+            var last: UnicodeScript? = null
+            var run = 0
+            for (c in text) {
+                if (c.code < 0x370 || c.isSurrogate()) { last = null; continue }
+                val script = UnicodeScript.of(c.code)
+                run = if (script == last) run + 1 else 1
+                last = script
+                if (run == (if (script in SHORT_WORDS) 2 else 3)) into += script
             }
+        }
+
+        /** [seen]: the alphabets of the guide and channel names; [device]: the device's language. */
+        fun of(seen: Set<UnicodeScript>, device: String = Locale.getDefault().language): SportsForeignNames {
             val languages = LinkedHashSet<String>()
             // Java still calls Hebrew "iw" on some devices.
             val own = if (device == "iw") "he" else device
             if (LANGUAGES.values.any { own in it }) languages += own
-            for ((script, names) in LANGUAGES) if ((seen[script] ?: 0) >= ENOUGH) languages += names
+            for ((script, names) in LANGUAGES) if (script in seen) languages += names
             return if (languages.isEmpty()) NONE else SportsForeignNames(languages.toList())
         }
+
+        /** [of] for the alphabets [texts] are written in. */
+        fun reading(texts: Sequence<String>, device: String = Locale.getDefault().language): SportsForeignNames {
+            val seen = HashSet<UnicodeScript>()
+            texts.forEach { scriptsIn(it, seen) }
+            return of(seen, device)
+        }
+
+        private val SHORT_WORDS = setOf(UnicodeScript.HAN, UnicodeScript.HIRAGANA, UnicodeScript.KATAKANA, UnicodeScript.HANGUL)
 
         private val LANGUAGES: Map<UnicodeScript, List<String>> = mapOf(
             UnicodeScript.HEBREW to listOf("he"),

@@ -112,9 +112,7 @@ soccer	AD Alcorcón	Алкоркон
 soccer	ADO Den Haag	АДО Ден Хааг	
 soccer	AEK Athens	АЕК Атина	
 soccer	AEK Larnaca	АЕК Ларнака	
-soccer	AEL	АЕЛ Лимасол	
 soccer	AF Elbasani	АФ Елбасани	
-soccer	AFC		Арсенал
 soccer	AFC Bournemouth	АФК Борнмът	
 soccer	AFC Rushden & Diamonds	АФК Ръшдън енд Даймъндс	
 soccer	AFC Wimbledon	АФК Уимбълдън	
@@ -131,8 +129,8 @@ soccer	Ajax Amsterdam	АФК Аякс|Аякс|Аякс Амстердам
 soccer	Akhmat Grozny	„Ахмат“|Терек|Терек Грозни	
 soccer	Akron Tolyatti	Акрон	
 soccer	Aktobe	„Актобе“	
-soccer	Al Ahli	Футболен клуб Ал Ахли	
-soccer	Al Ahly	Ахли|Ал-Ахли	
+soccer	Al Ahli		Ал Ахли
+soccer	Al Ahly	Ахли	Ал-Ахли
 soccer	Al Ain	Ал Аин	
 soccer	Al Hilal	Ал-Хилал	
 soccer	Al Ittihad	Ал-Итихад	
@@ -261,7 +259,7 @@ soccer	Chester FC	Честър
 soccer	Chicago Fire FC	Чикаго Файър	
 soccer	Chichester City	Чичестър Сити	
 soccer	Clermont Foot	Клермон Фут	
-soccer	Club Brugge	Клуб Брюж|Брюж	
+soccer	Club Brugge	Брюж	
 soccer	Club Olimpia	Олимпия|Олимпия Асунсион	
 soccer	Cobreloa	Кобрелоа	
 soccer	Cobresal	Кобресал	
@@ -311,7 +309,7 @@ soccer	Dinamo Zagreb	Динамо Загреб	Динамо
 soccer	Doncaster Rovers	Донкастър Роувърс	
 soccer	Drogheda United	Дрогеда Юнайтед	
 soccer	Dukla Prague	Дукла	
-soccer	Dunav Ruse	Дунав|Футболен клуб Дунав Русе	
+soccer	Dunav Ruse	Дунав|Дунав Русе	
 soccer	Dundee	Дънди	
 soccer	Dundee United	Дънди Юнайтед	
 soccer	Dynamo Dresden		Динамо
@@ -398,7 +396,7 @@ soccer	Ferencvaros	Ференцварош
 soccer	Feyenoord Rotterdam	Фейенорд	
 soccer	Figueirense	Фигейренсе Футебол Клубе|Фигейрензе|Фигейрензе Футебол Клубе|Фигуейрензе|Фигуеренсе|Фигуерензе	
 soccer	Fiorentina	АКФ Фиорентина	
-soccer	Flamengo	Клуб де Регаташ до Фламенго	
+soccer	Flamengo	де Регаташ до Фламенго	
 soccer	Flora	Флора Талин	
 soccer	Fluminense	Флуминенсе|Флуминензе|Флуминенсе Футбол Клъб	
 soccer	Fortaleza	Форталеза Ешпорте Клубе	
@@ -417,7 +415,7 @@ soccer	Genclerbirligi	Генчлербирлиги СК
 soccer	Genoa	„Дженоа“	
 soccer	Getafe	Хетафе КФ	
 soccer	Gil Vicente	Жил Висенте	
-soccer	Gimnasia La Plata	Клуб де Химнасия и Есгрима Ла Плата	
+soccer	Gimnasia La Plata	де Химнасия и Есгрима Ла Плата	
 soccer	Girona	Жирона	
 soccer	Glentoran	Гленторан	
 soccer	Go Ahead Eagles	Гоу Ахед Игълс	
@@ -433,7 +431,7 @@ soccer	Guingamp	Ен Аван дьо Гингам
 soccer	HJK Helsinki	ХЯК Хелзинки|ХИК Хелзинки	
 soccer	HNK Gorica	ХНК Горица	
 soccer	Hajduk Split	Хайдук Сплит|Хайдук	
-soccer	Hallam	Халам|Ф.К. Халам|Халъм|Футболен Клуб Халам	
+soccer	Hallam	Халам|Ф.К. Халам|Халъм	
 soccer	Halmstads BK	Халмстадс БК	
 soccer	Hamarkameratene	„Хамаркамератене“	
 soccer	Hamburg SV	Хамбургер ШФ	
@@ -462,7 +460,7 @@ soccer	Houston Dynamo FC	Хюстън Динамо
 soccer	Huachipato	Уачипато	
 soccer	Huddersfield Town	Хъдърсфийлд Таун	
 soccer	Hull City	АФК Хъл Сити	
-soccer	Huracán	Клуб Атлетико Уракан|Хуракан|Клуб Атлетико Хуракан	
+soccer	Huracán	Атлетико Уракан|Хуракан|Атлетико Хуракан	
 soccer	Hvidovre IF	Хвидовре ИФ	
 soccer	IF Brommapojkarna	ИФ Бромапойкарна|Бромапойкарна|ИФ Бромапуйкарна	
 soccer	IF Elfsborg	ИФ Елфсборг|Елфсбори|ИФ Елфсбори	
@@ -532,7 +530,7 @@ soccer	Levadiakos	Левадиакос|Ливадиакос
 soccer	Levante	Леванте УД	
 soccer	Levski Sofia	Левски|Левски София|Левски София 1914	
 soccer	Leyton Orient	Лейтън Ориент	
-soccer	Libertad	Клуб Либертад	
+soccer	Libertad	Либертад	
 soccer	Lille	Лил ОСК|Лил	
 soccer	Lillestrom	Лилестрьом СК	
 soccer	Lincoln City	Линкълн Сити	
@@ -795,7 +793,6 @@ soccer	Swindon Town	„Суиндън Таун“
 soccer	São Paulo	Сао Пауло Футебол Клубе|Сао Пауло	
 soccer	Sønderjyske Fodbold	Сьонерюск Елитеспорт	
 soccer	TP Mazembe	ТП Мазембе	
-soccer	TPS	ТПС Турку	
 soccer	TSG Hoffenheim	ТШГ 1899 Хофенхайм|Хофенхайм|ТСГ 1899 Хофенхайм	
 soccer	TSV Hartberg	ТШФ Хартберг	
 soccer	TSV Havelse	ТШФ Хафелзе	
@@ -822,7 +819,7 @@ soccer	Udinese	Удинезе Калчо
 soccer	Union St.-Gilloise	Ройал Юнион Синт Гилис	
 soccer	Unionistas de Salamanca	Унионистас де Саламанка	
 soccer	Unirea Slobozia	АФК Унирея|Унирея Слобозия	
-soccer	Universidad de Concepción	Клуб Депортиво Универсидад де Консепсион	
+soccer	Universidad de Concepción	Депортиво Универсидад де Консепсион	
 soccer	Universitatea Cluj	Университатя Клуж|Университатя	
 soccer	Universitatea Craiova	КС Университатя	
 soccer	Unión Española	Унион Еспаньола	
@@ -836,7 +833,7 @@ soccer	Valenciennes	Валансиен
 soccer	Valletta	Валета	
 soccer	Vancouver Whitecaps	Ванкувър Уайткапс	
 soccer	Varbergs BoIS FC	Варберг БоИС	
-soccer	Vasco da Gama	Клуб де Регаташ Вашко да Гама|Клуб де Регатас Вашку да Гама|Клуб де Регаташ Вашку да Гама|Клуб де Регатас Вашко да Гама	
+soccer	Vasco da Gama	де Регаташ Вашко да Гама|де Регатас Вашку да Гама|де Регаташ Вашку да Гама|де Регатас Вашко да Гама	
 soccer	Vegalta Sendai	Вегалта Сендай	
 soccer	Vejle Boldklub	Вайле Болдклуб	
 soccer	Velez Mostar	Вележ	

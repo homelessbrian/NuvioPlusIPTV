@@ -1,4 +1,4 @@
-australian-football	Melbourne	Μέλμπουρν Φούτμπολ Κλαμπ	
+australian-football	Melbourne	Μέλμπουρν	
 baseball	Arizona Diamondbacks	Αριζόνα Ντάιαμοντμπακς	
 baseball	Atlanta Braves	Ατλάντα Μπρέιβς	
 baseball	Boston Red Sox	Μπόστον Ρεντ Σοξ	
@@ -107,24 +107,21 @@ rugby	Perpignan	ΟΣΑ Περπινιάν
 rugby	Racing 92	Ρασίνγκ 92	
 rugby	Saracens	Σάρασινς	
 rugby	Stade Francais Paris	Σταντ Φρανσαί	
-soccer	1. FC Heidenheim 1846	1. ΦΚ Χάιντενχαϊμ	
-soccer	1. FC Magdeburg	1. ΦΚ Μαγδεμβούργο|Μαγδεμβούργο	
+soccer	1. FC Heidenheim 1846	Χάιντενχαϊμ	
+soccer	1. FC Magdeburg	Μαγδεμβούργο	
 soccer	1. FC Nürnberg	Νυρεμβέργη	
-soccer	1. FC Union Berlin	1. ΦΚ Ουνιόν Βερολίνου	
+soccer	1. FC Union Berlin	Ουνιόν Βερολίνου	
 soccer	AC Libertas	Ασσοσιατζιόνε Κάλτσιο Λιμπερτάς	
 soccer	AC Milan	ΑΚ Μίλαν	
 soccer	AD Alcorcón	ΑΝ Αλκορκόν	
 soccer	AD Ovarense	ΑΝ Οβαρένσε	
 soccer	ADO Den Haag	ΑΝΤΟ Ντεν Χάαγκ	
 soccer	AEK Larnaca	ΑΕΚ Λάρνακας|Αθλητική Ένωση Κίτιον|Αθλητική Ένωση Κιτίου	
-soccer	AEL	ΑΕΛ Λεμεσού	
-soccer	AFC	Άρσεναλ	
 soccer	AFC Bournemouth	Μπόρνμουθ	
 soccer	AFC Fylde	Α. Φ. Κ. Φάιλντ	
 soccer	AFC Liverpool	Αφόρνταμπολ Φούτμπολ Κλαμπ Λίβερπουλ	Λίβερπουλ
 soccer	AFC Telford United	Τέλφορντ Γιουνάιτεντ	
 soccer	AFC Wimbledon	Γουίμπλετον	
-soccer	AIK	ΑΪΚ Στοκχόλμης	
 soccer	AJ Auxerre	ΑΖ Οσέρ|ΑΖ Οζέρ	
 soccer	AS Cannes	ΑΣ Κάννες	
 soccer	AS FAR	ΦΑΡ Ραμπάτ	
@@ -133,7 +130,7 @@ soccer	AS Roma	ΑΣ Ρόμα|Ασσοτσιατζιόνε Σπορτίβα Ρό�
 soccer	ASEC Mimosas	ΑΣΕΚ Μιμοζά	
 soccer	AZ Alkmaar	ΑΖ Άλκμααρ|Α.Ζ. 67' Άλκμααρ	
 soccer	Aberdeen	Αμπερντίν	
-soccer	Abha	Άμπχα Κλαμπ	
+soccer	Abha	Άμπχα	
 soccer	Académica de Coimbra	Ασοσιασάο Ακαδέμικα δε Κοΐμπρα	
 soccer	Académico de Viseu	Ακαδέμικο ντε Βιζεού	
 soccer	Accrington Stanley	Άκρινγκτον Στάνλεϊ	
@@ -141,8 +138,8 @@ soccer	Adelaide United FC	Άντελαϊντ Γιουνάιτεντ
 soccer	Ajax Amsterdam	Άγιαξ	
 soccer	Akhmat Grozny	Αχμάτ Γκρόζνι|Τέρεκ Γκρόζνυ	
 soccer	Aktobe	Ακτομπέ	
-soccer	Al Ahli		Αλ Αχλί ΣΚ
-soccer	Al Ahly		Αλ Αχλί ΣΚ
+soccer	Al Ahli		Αλ Αχλί
+soccer	Al Ahly		Αλ Αχλί
 soccer	Al Ain	Αλ Αΐν	
 soccer	Al Ettifaq	Ετιφάκ	
 soccer	Al Faisaly	Αλ-Φαϊσαλί	
@@ -150,23 +147,23 @@ soccer	Al Hilal	Αλ Χιλάλ
 soccer	Al Ittihad	Αλ Ιτιχάντ	
 soccer	Al Jazira Club	Αλ Τζαζίρα ΣΚΚ	
 soccer	Al Nassr	Αλ Νασρ	
-soccer	Al Riyadh	Αλ Ριάντ ΣΚ	
+soccer	Al Riyadh	Αλ Ριάντ	
 soccer	Al Shabab	Αλ Σαμπάμπ	
 soccer	Al Wasl	Αλ Γουάσλ	
-soccer	Al Wehda	Αλ Ουάχντα Κλαμπ	
+soccer	Al Wehda	Αλ Ουάχντα	
 soccer	Al-Faisaly SC	Αλ Φαϊσαλί Σ.Κ	
 soccer	Al-Muharraq SC	Αλ Μουχάρακ Σ.Κ	
 soccer	Al-Quwa Al-Jawiya	Αλ Κούα Αλ Τζαουίγια	
-soccer	Al-Seeb Club	Αλ Σιίμπ Κλαμπ	
+soccer	Al-Seeb Club	Αλ Σιίμπ	
 soccer	Al-Shorta SC	Αλ Σορτά Δαμασκού	
 soccer	Alanyaspor	Αλάνιασπορ	
 soccer	Alashkert FC	Αλασκέρτ	
 soccer	Alavés	Ντεπορτίβο Αλαβές	
 soccer	Aldershot Town	Όλντερσοτ Τάουν	
-soccer	Aldosivi	Κλουμπ Ατλέτικο Αλντοσίβι	
+soccer	Aldosivi	Ατλέτικο Αλντοσίβι	
 soccer	Alemannia Aachen	Αλεμάνια Άαχεν	
-soccer	Alianza Lima	Κλουμπ Αλιάνσα Λίμα	
-soccer	All Boys	Κλουμπ Ατλέτικο Ολ Μπόις	
+soccer	Alianza Lima	Αλιάνσα Λίμα	
+soccer	All Boys	Ατλέτικο Ολ Μπόις	
 soccer	Almere City	Αλμέρε Σίτι	
 soccer	Alpendorada	Αλπεντοράντα	
 soccer	Alvechurch	Άλβτσερτς	
@@ -174,9 +171,9 @@ soccer	Alverca	Αλβέρκα
 soccer	Amarante	Αμαράντε	
 soccer	Amora	Αμόρα	
 soccer	América	Κλαμπ Αμέρικα	
-soccer	América Mineiro		Αμέρικα Φουτεμπόλ Κλούμπε
+soccer	América Mineiro		Αμέρικα Φουτεμπόλ
 soccer	América de Cali	Αμέρικα ντε Κάλι	
-soccer	América-RN		Αμέρικα Φουτεμπόλ Κλούμπε
+soccer	América-RN		Αμέρικα Φουτεμπόλ
 soccer	Anderlecht	ΡΣΚ Άντερλεχτ	
 soccer	Andorra	Ανδόρρα	
 soccer	Angers	Ανζέ ΣΚΟ	
@@ -191,15 +188,15 @@ soccer	Aris Limassol	Άρης Λεμεσού
 soccer	Arminia Bielefeld	Αρμίνια Μπίλεφελντ	
 soccer	Arouca	Αρούκα	
 soccer	Arsenal	Άρσεναλ	
-soccer	Asante Kotoko	Ασάντε Κοτόκο ΣΚ	
+soccer	Asante Kotoko	Ασάντε Κοτόκο	
 soccer	Asteras Tripoli	Αθλητικός Γυμναστικός Σύλλογος Αστέρας Τρίπολης|Α.Γ.Σ. Αστέρας Τρίπολης|Αστέρας Τρίπολης	
 soccer	Aston Villa	Άστον Βίλα	
 soccer	Atalanta	Αταλάντα ΜΚ	
 soccer	Athletic Club	Αθλέτικ Μπιλμπάο|Αθλέτικ	
 soccer	Athletico-PR	Ατλέτικο Παραναένσε	
 soccer	Atlanta United FC	Ατλάντα Γιουνάιτεντ	
-soccer	Atlante	ΚΦ Ατλάντε	
-soccer	Atlas	Κλουμπ Άτλας	
+soccer	Atlante	Ατλάντε	
+soccer	Atlas	Άτλας	
 soccer	Atletico Astorga	Ατλέτικο Αστόργκα	
 soccer	Atletico Rafaela	Ατλέτικο ντε Ραφαέλο	
 soccer	Atlético Grau	Ατλέτικο Γκράου	
@@ -211,7 +208,7 @@ soccer	Atlético-MG	Ατλέτικο Μινέιρο
 soccer	Atromitos	Α.Π.Σ. Ατρόμητος Αθηνών|Ατρόμητος Περιστερίου|Ατρόμητος Αθηνών	
 soccer	Auckland City	Όκλαντ Σίτι	
 soccer	Audax Italiano	Άουδαξ Ιταλιάνο Λα Φλόριδα	
-soccer	Aurora	Αουρόρα Φούτμπολ Κλουμπ	
+soccer	Aurora	Αουρόρα	
 soccer	Austin FC	Όστιν	
 soccer	Austria Vienna	Αούστρια Βιέννης	
 soccer	Avispa Fukuoka	Αβίσπα Φουκουόκα	
@@ -224,7 +221,7 @@ soccer	Bahia	Εσπόρτε Κλούμπε Μπαΐα
 soccer	Bali United	Μπάλι Γιουνάιτεντ	
 soccer	Ballkani	Μπαλκάνι	
 soccer	Banbury United	Μπάνμπουρι Γιουνάιτεντ	
-soccer	Banfield	Κλουμπ Ατλέτικο Μπάνφιλντ	
+soccer	Banfield	Ατλέτικο Μπάνφιλντ	
 soccer	Banik Ostrava	Μπάνικ Οστράβα	
 soccer	Barcelona	Μπαρτσελόνα|Μπάρσα	
 soccer	Barnet	Μπαρνέτ	
@@ -237,10 +234,10 @@ soccer	Bayern Munich	Μπάγερν Μονάχου
 soccer	Bayonne	Αβιρόν Μπαγιονναί	
 soccer	Beijing Guoan	Μπέιγινγκ Γκουόαν	
 soccer	Beitar Jerusalem	Μπεϊτάρ Ιερουσαλήμ	
-soccer	Belgrano (Córdoba)	Κλουμπ Ατλέτικο Μπελγράνο	
+soccer	Belgrano (Córdoba)	Ατλέτικο Μπελγράνο	
 soccer	Belshina Bobruisk	Μπελσίνα Μπομπρούισκ	
 soccer	Benevento	Μπενεβέντο Κάλτσιο	
-soccer	Benfica	Μπενφίκα	
+soccer	Benfica		Μπενφίκα
 soccer	Bengaluru FC	Μπένγκαλουρου	
 soccer	Berwick Rangers	Μπέργουικ Ρέιντζερς	
 soccer	Besiktas	Μπεσίκτας Τζιμναστίκ Κουλουμπού|Μπεσίκτας|Μπεσίκτας ΖΚ|Μπεσίκτας Γυμναστικός Σύλλογος	
@@ -269,7 +266,7 @@ soccer	Bourg-Peronnas	Μπουρ-Περονά
 soccer	Bournemouth	Μπόρνμουθ	
 soccer	Bradford City	Μπράντφορντ Σίτι	
 soccer	Bradford Park Avenue	Μπράντφορντ Παρκ Άβενιου	
-soccer	Braga	Σπόρτινγκ Μπράγκα|ΣΚ Μπράγκα|Σ.Κ. Μπράγκα	
+soccer	Braga	Σπόρτινγκ Μπράγκα|Μπράγκα|Σ.Κ. Μπράγκα	
 soccer	Braintree Town	Μπρέιντρι Τάουν	
 soccer	Brechin City	Μπρέχιν Σίτι	
 soccer	Brentford	Μπρέντφορντ	
@@ -284,21 +281,20 @@ soccer	Bristol Rovers	Μπρίστολ Ρόβερς
 soccer	Bromley	Μπρόμλεϊ	
 soccer	Bruk-Bet Termalica Nieciecza	Τερμαλίτσα Νιετσιέτσα	
 soccer	Brøndby IF	Μπρόντμπυ ΙΦ	
-soccer	Burgos	Μπούργος ΚΦ	
-soccer	Burgos CF	Μπούργος ΚΦ	
+soccer	Burgos	Μπούργος	
+soccer	Burgos CF	Μπούργος	
 soccer	Buriram United	Μπουριράμ Γιουνάιτεντ	
 soccer	Burnley	Μπέρνλεϊ|Μπάρνλεϊ	
 soccer	Burton Albion	Μπάρτον Άλμπιον	
 soccer	Bury	Μπέρι	
 soccer	C.D. Nacional	ΚΝ Νασιονάλ	
-soccer	CD FAS	Κλουμπ Ντεπορτίβο ΦΑΣ	
+soccer	CD FAS	Ντεπορτίβο ΦΑΣ	
 soccer	CE Europa	ΚΕ Εουρόπα	
-soccer	CF Benfica	ΚΦ Μπενφίκα	
-soccer	CF Intercity	ΚΦ Ιντερσίτι	
+soccer	CF Benfica		Μπενφίκα
+soccer	CF Intercity	Ιντερσίτι	
 soccer	CF Montréal	Μόντρεαλ Ίμπακτ	
-soccer	CF Palencia	ΚΦ Παλένθια	
-soccer	CF San Rafael	Κλουμπ ντε Φούτμπολ Σαν Ραφαέλ	
-soccer	CSA	Σέντρο Σπορτίβο Αλαγκοάνο	
+soccer	CF Palencia	Παλένθια	
+soccer	CF San Rafael	ντε Φούτμπολ Σαν Ραφαέλ	
 soccer	CSKA 1948 Sofia	ΤΣΣΚΑ 1948 Σόφιας	
 soccer	CSKA Moscow	ΤΣΣΚΑ Μόσχας	
 soccer	CSKA Sofia	ΤΣΣΚΑ Σόφιας	
@@ -330,28 +326,28 @@ soccer	Chelmsford	Τσέλμσφορντ Σίτι
 soccer	Chelsea	Τσέλσι	
 soccer	Chennaiyin FC	Τσεναϊγίν	
 soccer	Chesterfield	Τσέστερφιλντ	
-soccer	Chicago Fire FC	Σικάγο Φάιρ ΣΚ	
+soccer	Chicago Fire FC	Σικάγο Φάιρ	
 soccer	Clapton Community	Κλάπτον Κομιούνιτι	
 soccer	Clermont Foot	Κλερμόν Φουτ Ωβέρνη	
-soccer	Club Africain	Κλαμπ Αφρικάν	
+soccer	Club Africain	Αφρικάν	
 soccer	Club Atlético Antoniano	ΚΑ Ανδαλουσία	
 soccer	Club Atlético Morelia	Μονάρκας Μορέλια	
-soccer	Club Brugge	Κλαμπ Μπρυζ	
-soccer	Club Deportivo Marathón	Κλαμπ Ντεπορτίβο Μαραθόν	
+soccer	Club Brugge	Μπρυζ	
+soccer	Club Deportivo Marathón	Ντεπορτίβο Μαραθόν	
 soccer	Club Deportivo Olimpia	ΚΝ Ολίμπια	
-soccer	Club Franciscain	Κλαμπ Φρανσισκέν	
-soccer	Club Olimpia	Κλουμπ Ολίμπια	
-soccer	Cobreloa	Κοβρελόα|Κλουμπ δε Δεπόρτες Κοβρελόα	
+soccer	Club Franciscain	Φρανσισκέν	
+soccer	Club Olimpia	Ολίμπια	
+soccer	Cobreloa	Κοβρελόα|δε Δεπόρτες Κοβρελόα	
 soccer	Colchester United	Κόλτσεστερ Γιουνάιτεντ	
 soccer	Coleraine	Κολερέιν	
 soccer	Colorado Rapids	Κολοράντο Ράπιντς	
-soccer	Columbus Crew	Κολόμπους Κρου|Κολούμπους Κρου ΣΚ	
+soccer	Columbus Crew	Κολόμπους Κρου|Κολούμπους Κρου	
 soccer	Como	Κάλτσιο Κόμο	
 soccer	Consadole Sapporo	Κονσαντόλε Σαππόρο	
 soccer	Corby Town	Κόρμπι Τάουν	
-soccer	Coria	Κόρια ΚΦ	
-soccer	Corinthians	ΣΚ Κορίνθιανς Παουλίστα|Κορίνθιανς	
-soccer	Coritiba	Κορίτιμπα Φουτ Μπολ Κλαμπ	
+soccer	Coria	Κόρια	
+soccer	Corinthians	Κορίνθιανς Παουλίστα|Κορίνθιανς	
+soccer	Coritiba	Κορίτιμπα Φουτ Μπολ	
 soccer	Correcaminos UAT	Κορεκαμίνος ΟΑΤ	
 soccer	Coventry City	Κόβεντρι Σίτι	
 soccer	Cowdenbeath	Κάουντενμπιθ	
@@ -359,7 +355,7 @@ soccer	Cracovia	ΚΣ Κρακόβια
 soccer	Crawley Town	Κρόουλι Τάουν	
 soccer	Crewe Alexandra	Κριου Αλεξάντρα	
 soccer	Cruz Azul	Κρους Ασούλ	
-soccer	Cruzeiro	Κρουζέιρο Εσπόρτε Κλούμπε	
+soccer	Cruzeiro	Κρουζέιρο Εσπόρτε	
 soccer	Crystal Palace	Κρίσταλ Πάλας	
 soccer	Córdoba	Κόρδοβα	
 soccer	Cúcuta Deportivo	Κούκουτα Ντεπορτίβο	
@@ -370,18 +366,18 @@ soccer	Damac	Νταμάκ
 soccer	Danubio	Ντανούμπιο	
 soccer	De Graafschap	Ντε Χράαφσχαπ	
 soccer	Defensa y Justicia	Ντεφένσα ι Χουστίσια	
-soccer	Defensor Sporting	Ντεφενσόρ Σπόρτινγκ Κλουμπ	
+soccer	Defensor Sporting	Ντεφενσόρ Σπόρτινγκ	
 soccer	Defensores de Belgrano	Ντεφενσόρες Μπελγράνο	
 soccer	Degerfors IF	Ντέγκερφορς ΙΦ	
-soccer	Dempo Sports Club	Ντέμπο ΣΚ	
+soccer	Dempo Sports Club	Ντέμπο	
 soccer	Deportes Iquique	Ντεπόρτες Ικουίκουε	
 soccer	Deportes Quindío	Ντεπόρτες Κιντίο	
 soccer	Deportivo	Ντεπορτίβο Λα Κορούνια|Ντεπορτίβο	
 soccer	Deportivo Armenio	Ντεπορτίβο Αρμένιο	
 soccer	Deportivo Cali	Ντεπορτίβο Κάλι	
-soccer	Deportivo Cuenca	Κλουμπ Ντεπορτίβο Κουένκα	
+soccer	Deportivo Cuenca	Ντεπορτίβο Κουένκα	
 soccer	Deportivo Maipú	Ντεπορτίβο Μαϊπού	
-soccer	Deportivo Maldonado	Κλουμπ Ντεπορτίβο Μαλδονάδο	
+soccer	Deportivo Maldonado	Ντεπορτίβο Μαλδονάδο	
 soccer	Deportivo Morón	Ντεπορτίβο Μορόν	
 soccer	Deportivo Pereira	Ντεπορτίβο Περέιρα	
 soccer	Derby County	Ντέρμπι Κάουντι	
@@ -415,8 +411,8 @@ soccer	Eastbourne Borough	Ίστμπουρν Μπόρο
 soccer	Ebbsfleet United	Έμπσφλιτ Γιουνάιτεντ	
 soccer	Eintracht Frankfurt	Άιντραχτ Φρανκφούρτης|Άιντραχτ Φραγκφούρτης	
 soccer	Eintracht Trier	ΣΦ Άιντραχτ Τριρ 05	
-soccer	Elche	Έλτσε ΚΦ	
-soccer	Emelec	Κλουμπ Σπορτ Εμελέκ	
+soccer	Elche	Έλτσε	
+soccer	Emelec	Σπορτ Εμελέκ	
 soccer	Empoli	Έμπολι	
 soccer	Energie Cottbus	Ενεργκί Κότμπους	
 soccer	England	Αγγλία στο Παγκόσμιο Κύπελλο Ποδοσφαίρου 2026	
@@ -426,7 +422,7 @@ soccer	Ermis Aradippou	Ερμής Αραδίππου
 soccer	Espanyol	ΡΚΝ Εσπανιόλ Βαρκελώνης	
 soccer	Esteghlal FC	Εστεγλάλ	
 soccer	Estoril	ΓΝ Εστορίλ Πράια	
-soccer	Estrela	ΚΦ Εστρέλα ντα Αμαδόρα	
+soccer	Estrela	Εστρέλα ντα Αμαδόρα	
 soccer	Estudiantes de La Plata	Εστουδιάντες Λα Πλάτα|Εστουντιάντες Λα Πλάτα	
 soccer	Europa FC	Κόλετζ Γιουρόπα	
 soccer	Everton	Έβερτον	
@@ -500,15 +496,15 @@ soccer	Fenerbahce	Φενερμπαχτσέ Σπορ Κουλουμπού
 soccer	Ferencvaros	Φερεντσβάρος	
 soccer	Ferro Carril Oeste	Φέρρο Καρρίλ Οέστε	
 soccer	Feyenoord Rotterdam	Φέγενορντ	
-soccer	Figueirense	Φιγκεϊρένσε Φουτεμπόλ Κλούμπε	
+soccer	Figueirense	Φιγκεϊρένσε Φουτεμπόλ	
 soccer	Fiorentina	Φιορεντίνα	
-soccer	Flamengo	Κλούμπε ντε Ρεγκάτας ντο Φλαμένγκο	
+soccer	Flamengo	ντε Ρεγκάτας ντο Φλαμένγκο	
 soccer	Fleetwood Town	Φλίτγουντ Τάουν	
 soccer	Flora	Φλόρα Τάλιν	
 soccer	Floridsdorfer AC	Φλόριντσντορφερ ΑΚ	
-soccer	Fluminense	Φλουμινένσε Φούτμπολ Κλαμπ|Φλουμινένσε	
+soccer	Fluminense	Φλουμινένσε	
 soccer	Forest Green Rovers	Φόρεστ Γκριν Ρόβερς	
-soccer	Fortaleza	Φορταλέζα Εσπόρτε Κλούμπε	
+soccer	Fortaleza	Φορταλέζα Εσπόρτε	
 soccer	Fortuna Düsseldorf	Φορτούνα Ντύσσελντορφ	
 soccer	Fortuna Sittard	Φορτούνα Σίταρντ	
 soccer	Frosinone	Φροζινόνε Κάλτσιο	
@@ -524,7 +520,7 @@ soccer	Gaziantep FK	Γκαζιαντέπ
 soccer	Genclerbirligi	Γκεντσλερμπιρλιγκί Σπορ Κουλουμπού	
 soccer	Genoa	Τζένοα	
 soccer	Georgetown Hoyas	Τζόρτζταουν Χόγιας	
-soccer	Getafe	Χετάφε ΚΦ	
+soccer	Getafe	Χετάφε	
 soccer	Gil Vicente	Ζιλ Βισέντε	
 soccer	Gillingham	Τζίλιγχαμ	
 soccer	Gimnasia La Plata	Χιμνάσια ι Εσγρίμα ντε Λα Πλάτα	
@@ -535,15 +531,15 @@ soccer	Go Ahead Eagles	Γκο Αχέντ Ιγκλς
 soccer	Godoy Cruz Antonio Tomba	Γοδόι Κρους	
 soccer	Gomel	Γκόμελ	
 soccer	Gornik Zabrze	Γκούρνικ Ζάμπζε	
-soccer	Goztepe	Γκεζτεπέ ΣΚ	
-soccer	Granada	Γρανάδα ΚΦ	
+soccer	Goztepe	Γκεζτεπέ	
+soccer	Granada	Γρανάδα	
 soccer	Grasshoppers	Γκρασχόπερς Ζυρίχης	
 soccer	Grazer AK	Γκράτσερ ΑΚ	
 soccer	Grimsby Town	Γκρίμσμπι Τάουν	
 soccer	Grêmio	Γκρέμιο ΦΜΠΑ|Γκρέμιο Φουτ-Μπολ Πόρτο Αλεγκρένσε	
 soccer	Guadalajara	ΚΔ Γουαδαλαχάρα|Τσίβας|Γουαδαλαχάρα	
 soccer	Guadeloupe	Εθνική Γουαδελούπης	
-soccer	Guarani	Γκουαρανί Φουτεμπόλ Κλούμπε	
+soccer	Guarani	Γκουαρανί Φουτεμπόλ	
 soccer	Guijuelo	ΚΝ Γκιχουέλο	
 soccer	Guingamp	Αν Αβάν ντε Γκανγκάμπ	
 soccer	HB Køge	ΧΜ Κέγιε	
@@ -567,8 +563,8 @@ soccer	Hartlepool United	Χάρτλπουλ Γιουνάιτεντ
 soccer	Harwich & Parkeston	Χάριτς εντ Πάρκεστον	
 soccer	Hayes & Yeading	Χέιζ εντ Γέντινγκ Γιουνάιτεντ	
 soccer	Heart of Midlothian	Χαρτς	
-soccer	Hearts of Oak	Άκκρα Χαρτς οφ Όουκ ΣΚ	
-soccer	Heerenveen	ΣΚ Χέρενφεν|Χέρενφεν Α.Σ|Χέρενφεν	
+soccer	Hearts of Oak	Άκκρα Χαρτς οφ Όουκ	
+soccer	Heerenveen	Χέρενφεν|Χέρενφεν Α.Σ	
 soccer	Hellas Verona	Ελλάς Βερόνα	
 soccer	Helmond Sport	Χέλμοντ Σπορτ	
 soccer	Henan	Χενάν Τζιανιέ|Χενάν Κονστράκτιον	
@@ -582,7 +578,7 @@ soccer	Holstein Kiel	Χόλσταϊν Κίελ|Χολστάιν Κίελo
 soccer	Houston Dynamo FC	Χιούστον Ντάιναμο	
 soccer	Huddersfield Town	Χάντερσφιλντ Τάουν	
 soccer	Hull City	Χαλ Σίτι	
-soccer	Huracán	Κλουμπ Ατλέτικο Ουρακάν|Ουρακάν|Αθλητικός Σύλλογος Ουρακάν	
+soccer	Huracán	Ατλέτικο Ουρακάν|Ουρακάν|Αθλητικός Σύλλογος Ουρακάν	
 soccer	Hvidovre IF	Χβιντόβρε ΙΦ	
 soccer	IF Brommapojkarna	ΙΦ Μπρομαποϊκάρνα	
 soccer	IF Elfsborg	ΙΦ Έλφσμποργκ	
@@ -593,7 +589,7 @@ soccer	IR Tanger	ΙΡ Ταγγέρης
 soccer	Iberia 1999	Σαμπουρτάλο Τιφλίδας	
 soccer	Independiente	Ιντεπεντιέντε	
 soccer	Independiente Rivadavia	Ιντεπεντιέντε Ριβαδάβια	
-soccer	Inter Miami CF	Ίντερ Μαϊάμι ΚΦ	
+soccer	Inter Miami CF	Ίντερ Μαϊάμι	
 soccer	Internacional	Σπορτ Κλαμπ Ιντερνασιονάλ	
 soccer	Internazionale	Ιντερνατσιονάλε Μιλάνο	
 soccer	Inverness Caledonian Thistle	Ινβερνές Καλεντόνια Θιστλ	
@@ -605,21 +601,21 @@ soccer	Jagiellonia Bialystok	Γιαγκελόνια Μπιάλιστοκ
 soccer	Jeju United	Τσετσού Γιουνάιτεντ	
 soccer	Jeonbuk Hyundai Motors	Τσονμπούκ Χιουντάι Μότορς	
 soccer	Johor Darul Ta'zim	Τζοχόρ Νταρούλ Τακζίμ	
-soccer	Joinville	Ζοϊνβίλ Εσπόρτε Κλούμπε	
+soccer	Joinville	Ζοϊνβίλ Εσπόρτε	
 soccer	Jong FC Utrecht	Γιονγκ ΦΚ Ουτρέχτη	
 soccer	Juventude	Εσπόρτε Κλούμπε Ζουβεντούδε	
 soccer	Juventus	Γιουβέντους	
 soccer	KAA Gent	ΚΑΑ Γάνδη	
 soccer	KI Klaksvik	ΚΙ Κλάκσβικ	
 soccer	KS Pogradeci	ΚΣ Πόγραδετς	
-soccer	KV Kortrijk	ΚΦ Κόρτρεϊκ	
-soccer	KV Mechelen	ΚΦ Μέχελεν	
+soccer	KV Kortrijk	Κόρτρεϊκ	
+soccer	KV Mechelen	Μέχελεν	
 soccer	KVC Westerlo	ΚΒΚ Βέστερλο	
 soccer	Kairat Almaty	Καϊράτ	
 soccer	Kaiserslautern	Καϊζερσλάουτερν	
 soccer	Kaizer Chiefs	Κάιζερ Τσιφς	
 soccer	Kalmar FF	Κάλμαρ ΦΦ	
-soccer	Karlsruher SC	Καρλσρούη ΣΚ	
+soccer	Karlsruher SC	Καρλσρούη	
 soccer	Karpaty Lviv	Καρπάτι Λβιβ	
 soccer	Kashima Antlers	Κασίμα Άντλερς	
 soccer	Kashiwa Reysol	Κασίβα Ρεϊσόλ	
@@ -627,7 +623,7 @@ soccer	Kasimpasa	Κασίμπασα|Π.Σ.Κασιμπάσα
 soccer	Kawasaki Frontale	Καβασάκι Φροντάλε	
 soccer	Kerala Blasters FC	Κέραλα Μπλάστερς	
 soccer	Kilmarnock	Κιλμάρνοκ	
-soccer	Kitchee SC	Κιτσί ΣΚ	
+soccer	Kitchee SC	Κιτσί	
 soccer	Kocaelispor	Κοτζάελισπορ	
 soccer	Kolos Kovalivka	Κόλος Κοβαλίβκα	
 soccer	Konyaspor	Κόνιασπορ	
@@ -635,14 +631,14 @@ soccer	Kozakken Boys	Κοζάκεν Μπόις
 soccer	Krasnodar	Κρασνοντάρ	
 soccer	Kristiansund BK	Κρίστιανσουντ ΜΚ	
 soccer	Krylia Sovetov	Κρίλια Σοβέτοφ Σαμάρα	
-soccer	Kuwait SC	Κουβέιτ ΣΚ	
+soccer	Kuwait SC	Κουβέιτ	
 soccer	Kyoto Sanga	Κιότο Σάνγκα	
 soccer	LA Galaxy	Λος Άντζελες Γκάλαξι	
 soccer	LAFC	Λος Άντζελες	
 soccer	LASK Linz	ΛΑΣΚ|ΛΑΣΚ Λιντς	
 soccer	LNZ Cherkasy	ΛΝΖ Τσερκάσι	
 soccer	Lannion	Λανιόν	
-soccer	Lanús	Κλουμπ Ατλέτικο Λανούς|Λανούς	
+soccer	Lanús	Ατλέτικο Λανούς|Λανούς	
 soccer	Larne	Λαρν	
 soccer	Las Palmas	Ούνιον Ντεπορτίβα Λας Πάλμας	
 soccer	Lazio	ΣΣ Λάτσιο|Λάτσιο	
@@ -658,18 +654,18 @@ soccer	Levadiakos	Α.Π.Ο. Λεβαδειακός
 soccer	Levante	Λεβάντε Ουνιόν Ντεπορτίβα	
 soccer	Levski Sofia	Λέφσκι Σόφιας	
 soccer	Leyton Orient	Λέιτον Όριεντ	
-soccer	León	Κλουμπ Λεόν	
-soccer	Libertad	Κλουμπ Λιμπερτάδ	
+soccer	León	Λεόν	
+soccer	Libertad	Λιμπερτάδ	
 soccer	Liga de Quito	Λίγκα Ντεπορτίβα Ουνιβερσιτάρια ντε Κίτο	
 soccer	Lille	Λιλ ΟΣΚ	
-soccer	Lillestrom	Λίλεστρεμ ΣΚ|Λίλεστρομ ΣΚ	
+soccer	Lillestrom	Λίλεστρεμ|Λίλεστρομ	
 soccer	Lincoln City	Λίνκολν Σίτι	
 soccer	Lincoln Red Imps	Λίνκολν Ρεντ Ιμπς	
 soccer	Linfield	Λίνφιλντ|Λίνφιλντν	
 soccer	Liverpool	Ποδοσφαιρικός Όμιλος Λίβερπουλ	Λίβερπουλ
 soccer	Livingston	Λίβινγκστον	
 soccer	Lokomotiv Moscow	Λοκομοτίβ Μόσχας	
-soccer	Lorca Deportiva	Λόρκα Ντεπορτίβα ΚΦ	
+soccer	Lorca Deportiva	Λόρκα Ντεπορτίβα	
 soccer	Lorient	Λοριάν	
 soccer	Ludogorets Razgrad	Λουντογκόρετς Ραζγκράντ	
 soccer	Luton Town	Λούτον Τάουν	
@@ -685,7 +681,7 @@ soccer	Maccabi Haifa	Μακάμπι Χάιφα
 soccer	Maccabi Netanya	Μακάμπι Νετάνια	
 soccer	Maccabi Petah-Tikva	Μακάμπι Πετάχ Τίκβα	
 soccer	Maccabi Tel-Aviv	Μακάμπι Τελ Αβίβ	
-soccer	Mainz	1. ΦΣΦ Μάιντζ 05	
+soccer	Mainz	ΦΣΦ Μάιντζ 05	
 soccer	Maldon & Tiptree	Μάλντον & Τρίπτρι	
 soccer	Mallorca	Ρεάλ Μαγιόρκα	
 soccer	Malmö FF	Μάλμε ΦΦ|Μάλμε	
@@ -704,22 +700,22 @@ soccer	Melbourne City	Μέλμπουρν Σίτι
 soccer	Melbourne City FC	Μέλμπουρν Σίτι	
 soccer	Melbourne Victory	Μέλμπουρν Βίκτορι	
 soccer	Metz	Μετς	
-soccer	Miami FC	Ίντερ Μαϊάμι ΚΦ	
+soccer	Miami FC	Ίντερ Μαϊάμι	
 soccer	Michigan Wolverines	Μίσιγκαν Γούλβερινς	
 soccer	Middlesbrough	Μίντλεσμπρο	
 soccer	Mikkelin Palloilijat	Μίκελιν Παλόιλιγιατ	
-soccer	Millonarios	Μιγιονάριος Φούτμπολ Κλουμπ	
+soccer	Millonarios	Μιγιονάριος	
 soccer	Millwall	Μίλγουολ	
 soccer	Milton Keynes Dons	Μίλτον Κέινς Ντoνς	
 soccer	Mineros de Zacatecas	Μινέρος ντε Σακατέκας	
 soccer	Minnesota United FC	Μινεσότα Γιουνάιτεντ	
 soccer	Minsk	Μινσκ	
-soccer	Mirassol	Μιρασόλ Φουτεμπόλ Κλούμπε	
+soccer	Mirassol	Μιρασόλ Φουτεμπόλ	
 soccer	Mjällby AIF	Μιάλμπι ΑΙΦ	
 soccer	Modena	Μόντενα	
 soccer	Mohun Bagan Super Giant	ΑΤΚ Μοχούν Μπαγκάν	
 soccer	Montedio Yamagata	Μοντέντιο Γιαμαγκάτα	
-soccer	Monterrey	ΚΦ Μοντερρέι|Κλαμπ Μοντερέι	
+soccer	Monterrey	Μοντερρέι|Μοντερέι	
 soccer	Montevideo City Torque	Μοντεβιδέο Σίτι Τόρκε	
 soccer	Monza	ΑΚ Μόντσα	
 soccer	Morecambe	Μόρκαμπ	
@@ -727,7 +723,7 @@ soccer	Moreirense	Μορέιρενσε
 soccer	Motherwell	Μάδεργουελ	
 soccer	Muangthong United	Μουανγκτόνγκ Γιουνάιτεντ	
 soccer	Mumbai City FC	Μουμπάι Σίτι	
-soccer	Málaga	Μάλαγα ΚΦ	
+soccer	Málaga	Μάλαγα	
 soccer	NAC Breda	ΝΑΚ Μπρέντα	
 soccer	NK Bjelovar	ΝΚ Μπιέλοβαρ	
 soccer	NK Bravo	ΝΚ Μπράβο|Μπράβο	
@@ -740,9 +736,9 @@ soccer	NSI Runavik	ΝΣΙ Ρούναβικ
 soccer	Nagoya Grampus	Ναγκόγια Γκράμπους	
 soccer	Nantes	Ναντ	
 soccer	Napoli	ΣΣΚ Νάπολι|Σ.Σ.Κ. Νάπολι|Σοτσιετά Σπορτίβα Κάλτσιο Νάπολι	
-soccer	Nashville SC	Νάσβιλ ΣΚ	
+soccer	Nashville SC	Νάσβιλ	
 soccer	Nea Salamis Famagusta	Νέα Σαλαμίνα Αμμοχώστου|Νέα Σαλαμίνα|Νέα Σαλαμίς	
-soccer	Necaxa	Κλουμπ Νεκάξα	
+soccer	Necaxa	Νεκάξα	
 soccer	Neman Grodno	Νέμαν Γκρόντνο	
 soccer	Neuchatel Xamax	Νεσατέλ Ξαμάξ ΦΚΣ	
 soccer	New England Revolution	Νιου Ίνγκλαντ Ρεβολούσιον	
@@ -751,7 +747,7 @@ soccer	New York Cosmos	Νιου Γιορκ Κόσμος
 soccer	Newcastle Jets	Νιούκαστλ Γιουνάιτεντ Τζετς	
 soccer	Newcastle United	Νιούκασλ Γιουνάιτεντ	
 soccer	Newell's Old Boys	Νιούελς Ολντ Μπόις	
-soccer	Newport County	Νιούπορτ Κάουντι	
+soccer	Newport County	Νιούπορτ Κάουντι Α.Φ.Κ	
 soccer	Nice	ΟΖΚ Νις|Νις	
 soccer	Nimes	Νιμ Ολιμπίκ	
 soccer	Nomme Kalju	ΓΚ Νέμε Κάλιου	
@@ -761,7 +757,7 @@ soccer	Norwich City	Νόριτς Σίτι
 soccer	Nottingham Forest	Νότιγχαμ Φόρεστ	
 soccer	Notts County	Νοτς Κάουντι	
 soccer	Nuneaton Town	Νανίτον Μπόρο|Νανίτον Τάουν	
-soccer	Náutico	Κλούμπε Νάουτικο Καπιμπαρίμπε	
+soccer	Náutico	Νάουτικο Καπιμπαρίμπε	
 soccer	O'Higgins	Ο' Χίγκινς	
 soccer	OFK Petrovac	ΟΦΚ Πέτροβατς	
 soccer	OH Leuven	Όουντ Χέβερλι Λέουβεν	
@@ -777,24 +773,24 @@ soccer	Olympic Charleroi	Ολυμπίκ Σαρλερουά
 soccer	Omonia Aradippou	Ομόνοια Αραδίππου	
 soccer	Omonia Nicosia	Ομόνοια Λευκωσίας|Αθλητικός Σύλλογος Ομόνοια	
 soccer	Once Caldas	Όνσε Κάλντας	
-soccer	Ontinyent CF	Οντινιέντ ΚΦ	
+soccer	Ontinyent CF	Οντινιέντ	
 soccer	Oriente Petrolero	Οριέντε Πετρολέρο	
-soccer	Orihuela	Οριουέλα ΚΦ	
-soccer	Orlando City SC	Ορλάντο Σίτι ΣΚ	
+soccer	Orihuela	Οριουέλα	
+soccer	Orlando City SC	Ορλάντο Σίτι	
 soccer	Orlando Pirates	Ορλάντο Πάιρετς	
 soccer	Orléans	ΟΣ Ορλεάν	
-soccer	Osasuna	ΚΑ Οσασούνα|Οσασούνα|Κλαμπ Ατλέτικο Οσασούνα	
+soccer	Osasuna	ΚΑ Οσασούνα|Οσασούνα|Ατλέτικο Οσασούνα	
 soccer	Oxford City	Όξφορντ Σίτι	
 soccer	Oxford United	Όξφορντ Γιουνάιτεντ	
 soccer	PAOK	Π.Α.Ο.Κ	
 soccer	PEC Zwolle	ΠΕΚ Ζβόλε	
 soccer	PSV Eindhoven	ΠΣΦ Αϊντχόφεν	
-soccer	Pachuca	ΚΦ Πατσούκα	
+soccer	Pachuca	Πατσούκα	
 soccer	Pafos	Πάφος	
 soccer	Paksi SE	Πάκσι	
 soccer	Palermo	Παλέρμο|Ουνιόνε Σπορτίβα Σιτά ντι Παλέρμο	
-soccer	Palestine	Κλουμπ Ντεπορτίβο Παλεστίνο	
-soccer	Palestino	Κλουμπ Ντεπορτίβο Παλεστίνο	
+soccer	Palestine	Ντεπορτίβο Παλεστίνο	
+soccer	Palestino	Ντεπορτίβο Παλεστίνο	
 soccer	Palmeiras	Σοσιεντάντε Εσπορτίβα Παλμέιρας	
 soccer	Panathinaikos	Παναθηναϊκός	
 soccer	Panetolikos	Παναιτωλικός Γ.Φ.Σ|Παναιτωλικός Αγρινίου	
@@ -813,10 +809,10 @@ soccer	Perth Glory FC	Περθ Γκλόρι
 soccer	Peterborough United	Πίτερμπορο Γιουνάιτεντ	
 soccer	Petrocub	Πετροκούμπ Χιντσέστι	
 soccer	Petrolul Ploiesti	Πετρόλουλ Πλοϊέστι	
-soccer	Peñarol	Κλουμπ Ατλέτικο Πενιαρόλ	
+soccer	Peñarol	Ατλέτικο Πενιαρόλ	
 soccer	Philadelphia Union	Φιλαντέλφια Γιούνιον	
 soccer	Piast Gliwice	Πιαστ Γκλιβίτσε	
-soccer	Platense	Κλουμπ Ατλέτικο Πλατένσε	
+soccer	Platense	Ατλέτικο Πλατένσε	
 soccer	Plaza Amador	ΚΝ Πλάζα Αμαντόρ	
 soccer	Plymouth Argyle	Πλίμουθ Άργκαϊλ	
 soccer	Pohang Steelers	Πόχανγκ Στίλερς	
@@ -829,7 +825,7 @@ soccer	Portsmouth	Πόρτσμουθ
 soccer	Preston North End	Πρέστον Νορθ Εντ	
 soccer	Puebla	Πουέμπλα	
 soccer	Puerto Rico	Πουέρτο Ρίκο	
-soccer	Pumas UNAM	Κλουμπ Ουνιβερσιδάδ Νασιονάλ	
+soccer	Pumas UNAM	Ουνιβερσιδάδ Νασιονάλ	
 soccer	Punjab FC	Παντζάμπ	
 soccer	Puskas Akademia	Πούσκας Ακαντέμια	
 soccer	Pyramids FC	Πίραμιντς	
@@ -843,7 +839,7 @@ soccer	RC Celta Fortuna	Θέλτα Βίγο Β
 soccer	RFC Seraing	ΡΦΚ Σεραίν	
 soccer	RKC Waalwijk	ΡΚΣ Βάαλβαϊκ	
 soccer	Racing	ΡΚ Στρασμπούρ	
-soccer	Racing Club	Ρασίνγκ Κλουμπ	
+soccer	Racing Club	Ρασίνγκ	
 soccer	Racing Club de France	Ρασίνγκ Κλαμπ ντε Φρανς|ΡΚ Φρανς	
 soccer	Racing Santander	Ρασίνγκ Σανταντέρ	
 soccer	Radomiak Radom	Ραντόμιακ Ράντομ	
@@ -866,14 +862,14 @@ soccer	Real Oviedo	Ρεάλ Οβιέδο
 soccer	Real Oviedo Vetusta	Ρεάλ Οβιέδο Βετούστα	
 soccer	Real Salt Lake	Ρεάλ Σολτ Λέικ	
 soccer	Real Sociedad	Ρεάλ Σοσιεδάδ	
-soccer	Real Sport Clube	Ρεάλ Σπορτ Κλούμπε	
+soccer	Real Sport Clube	Ρεάλ Σπορτ	
 soccer	Real Valladolid	Ρεάλ Βαγιαδολίδ	
 soccer	Real Zaragoza	Ρεάλ Σαραγόσα	
-soccer	Red Bull Bragantino	Κλούμπε Ατλέτικο Μπραγκαντίνο	
+soccer	Red Bull Bragantino	Ατλέτικο Μπραγκαντίνο	
 soccer	Red Bull New York	Νιου Γιορκ Ρεντ Μπουλς	
 soccer	Red Star Belgrade	Ερυθρός Αστέρας Βελιγραδίου	
 soccer	Reggina	Ρετζίνα Κάλτσιο	
-soccer	Remo	Κλούμπε ντο Ρέμο	
+soccer	Remo	ντο Ρέμο	
 soccer	Riga FC	Ρίγα	
 soccer	Rio Ave	Ρίο Άβε	
 soccer	River Plate	Ρίβερ Πλέιτ	
@@ -887,16 +883,16 @@ soccer	Rostov	Ροστόφ
 soccer	Rot-Weiss Essen	Ροτ-Βάις Έσσεν	
 soccer	Rotherham United	Ρόδερχαμ Γιουνάιτεντ	
 soccer	Rouen	Ρουέν|Ρουέν 1899	
-soccer	Royal Charleroi SC	Ρ. Σαρλερουά ΣΚ	
+soccer	Royal Charleroi SC	Ρ. Σαρλερουά	
 soccer	Rubin Kazan	Ρουμπίν Καζάν	
 soccer	Ruch Chorzow	Ρουχ Χόρζοβ	
 soccer	Rugby Town	Ράγκμπι Τάουν	
-soccer	SC Cambuur	ΣΚ Κάμπουρ	
-soccer	SC Farense	ΣΚ Φαρένσε	
-soccer	SC Freiburg	ΣΚ Φράιμπουργκ|Φράιμπουργκ	
-soccer	SC Paderborn 07	ΣΚ Παντερμπόρν 07	
-soccer	SC Rheindorf Altach	ΣΚ Ράινντορφ Άλταχ|ΣΚΡ Άλταχ	
-soccer	SK Brann	ΣΚ Μπραν	
+soccer	SC Cambuur	Κάμπουρ	
+soccer	SC Farense	Φαρένσε	
+soccer	SC Freiburg	Φράιμπουργκ	
+soccer	SC Paderborn 07	Παντερμπόρν 07	
+soccer	SC Rheindorf Altach	Ράινντορφ Άλταχ|ΣΚΡ Άλταχ	
+soccer	SK Brann	Μπραν	
 soccer	SK Sturm Graz	Στουρμ Γκρατς	
 soccer	SSV Jahn Regensburg	ΣΣΦ Γιαν Ρέγκενσμπουργκ	
 soccer	SV Austria Salzburg	ΣΦ Αούστρια Σάλτσμπουργκ	
@@ -906,8 +902,8 @@ soccer	SV Waldhof Mannheim	ΣΦ Βάλντχοφ Μάνχαϊμ
 soccer	SV Wehen Wiesbaden	ΣΦ Βέεν Βίζμπαντεν	
 soccer	Saint-Étienne	ΑΣ Σαιντ-Ετιέν|Σεντ Ετιέν|ΑΣ Σαντ-Ετιέν	
 soccer	Salernitana	ΟΣ Σαλερνιτάνα 1919	
-soccer	Salgueiros	ΣΚ Σαλγκέιρος	
-soccer	Sampaio Corrêa	Σαμπάιο Κορέα Φουτεμπόλ Κλούμπε	
+soccer	Salgueiros	Σαλγκέιρος	
+soccer	Sampaio Corrêa	Σαμπάιο Κορέα Φουτεμπόλ	
 soccer	Samsunspor	Σαμσουνσπόρ	
 soccer	San Diego FC	Σαν Ντιέγκο	
 soccer	San Jose Earthquakes	Σαν Χοσέ Έρθκουεϊκς	
@@ -917,9 +913,9 @@ soccer	Sandvikens IF	Σάντβικενς ΙΦ
 soccer	Sanfrecce Hiroshima	Σανφρέσσε Χιροσίμα	
 soccer	Santa Clara	ΚΝ Σάντα Κλάρα	
 soccer	Santa Coloma	Σάντα Κολόμα	
-soccer	Santa Cruz	Σάντα Κρουζ Φουτεμπόλ Κλούμπε	
+soccer	Santa Cruz	Σάντα Κρουζ Φουτεμπόλ	
 soccer	Santiago Wanderers	Σαντιάγο Γουόντερερς	
-soccer	Santos	Σάντος Φουτεμπόλ Κλούμπε	
+soccer	Santos	Σάντος Φουτεμπόλ	
 soccer	Saprissa	Ντεπορτίβο Σαπρίσα	
 soccer	Sassuolo	ΟΣ Σασουόλο Κάλτσιο	
 soccer	Schalke 04	Σάλκε 04	
@@ -941,7 +937,7 @@ soccer	Sheriff Tiraspol	Σερίφ Τιράσπολ
 soccer	Shimizu S-Pulse	Σιμίζου Σ-Παλς	
 soccer	Sholing	Σόλινγκ	
 soccer	Shonan Bellmare	Σόναν Μπερουμάρε	
-soccer	Shooting Stars SC	Σούτινγκ Σταρς ΣΚ	
+soccer	Shooting Stars SC	Σούτινγκ Σταρς	
 soccer	Shrewsbury Town	Σριούσμπερι Τάουν	
 soccer	Siena	ΑΚ Σιένα	
 soccer	Silkeborg IF	Σίλκεμποργκ ΙΦ	
@@ -963,12 +959,12 @@ soccer	Sporting Club Delhi	Χαϊντεραμπάντ
 soccer	Sporting Cristal	Σπόρτινγκ Κριστάλ	
 soccer	Sporting Gijón	Εσπόρτιν δε Χιχόν|Ρεάλ Εσπόρτιν δε Χιχόν	
 soccer	Sporting Kansas City	Σπόρτινγκ Κάνσας Σίτι	
-soccer	Sportivo Italiano	Κλουμπ Σπορτίβο Ιταλιάνο	
+soccer	Sportivo Italiano	Σπορτίβο Ιταλιάνο	
 soccer	Sportivo Trinidense	Σπορτίβο Τρινιντένσε	
 soccer	St Johnstone	Σαιντ-Τζόνστοουν	
 soccer	St Mirren	Σεντ Μίρεν	
 soccer	St. Gallen	Ζανκτ Γκάλεν	
-soccer	St. Louis CITY SC	Σαιντ Λούις Σίτι ΣΚ	
+soccer	St. Louis CITY SC	Σαιντ Λούις Σίτι	
 soccer	St. Lucia	Σάντα Λουσία	
 soccer	St. Pauli	Ζανκτ Πάουλι|Ζτ. Πάουλι	
 soccer	Stade Bordelais	Σταντ Μπορντελαί	
@@ -988,10 +984,9 @@ soccer	Sutton United	Σάτον Γιουνάιτεντ
 soccer	Swansea City	Σουόνσι Σίτι	
 soccer	Swindon Town	Σουίντον Τάουν	
 soccer	Sydney FC	Σίδνεϊ	
-soccer	São Paulo	Σάο Πάολο Φουτεμπόλ Κλούμπε|Σάο Πάολο	
+soccer	São Paulo	Σάο Πάολο Φουτεμπόλ|Σάο Πάολο	
 soccer	Sønderjyske Fodbold	Σόνεγιουσκε Φόντμπολτ	
 soccer	TP Mazembe	ΤΠ Μαζεμπέ|Μαζέμπε ΤΠ	
-soccer	TPS	Τούρουν Παλιοσεούρα	
 soccer	TSG Hoffenheim	Χόφενχαϊμ 1899|Χοφενχάιμ	
 soccer	TSV Hartberg	ΤΣΒ Χάρτμπεργκ	
 soccer	TSV Havelse	ΤΣΦ Χάφελσε	
@@ -1000,13 +995,13 @@ soccer	Tampere United	Τάμπερε Γιουνάιτεντ
 soccer	Tampereen Pallo-Veikot	Τάμπερεεν Πάλο-Βέικοτ	
 soccer	Tampines Rovers FC	Ταμπάινς Ρόβερς	
 soccer	Tamworth	Τάμγουορθ	
-soccer	Telstar	ΣΚ Τέλσταρ	
+soccer	Telstar	Τέλσταρ	
 soccer	Terrassa	Τεράσα	
 soccer	The New Saints	Δε Νιου Σαιντς	
 soccer	Tianjin Jinmen Tiger	Τιεντσίν Τσίνμεν Τάιγκερ	
-soccer	Tigre	Κλουμπ Ατλέτικο Τίγρε|Τίγκρε	
+soccer	Tigre	Ατλέτικο Τίγρε|Τίγκρε	
 soccer	Tigres UANL	Τίγρες ντε λα ΟΑΝΛ	
-soccer	Tijuana	Κλουμπ Τιχουάνα	
+soccer	Tijuana	Τιχουάνα	
 soccer	Tokushima Vortis	Τοκουσίμα Βόρτις	
 soccer	Tokyo Verdy 1969	Τόκιο Βέρντι	
 soccer	Toluca	Ντεπορτίβο Τολούκα	
@@ -1019,10 +1014,10 @@ soccer	Toulouse	Τουλούζ|Π. Σ. Τουλούζ
 soccer	Trabzonspor	Τραμπζονσπόρ	
 soccer	Tractor	Τράκτορ Σάσι	
 soccer	Tranmere Rovers	Τρανμίρ Ρόβερς	
-soccer	Treze	Τρέζε Φουτεμπόλ Κλούμπε	
+soccer	Treze	Τρέζε Φουτεμπόλ	
 soccer	Trofense	ΚΝ Τροφένσε	
 soccer	Troyes	ΕΣ Τρουά ΑΚ	
-soccer	UCAM Murcia	ΟΚΑΜ Μούρθια ΚΦ	
+soccer	UCAM Murcia	ΟΚΑΜ Μούρθια	
 soccer	UD Ibiza	ΟΝ Ιμπίθα	
 soccer	UNA Strassen	ΟΝΑ Στράσεν	
 soccer	US Avellino	OΣ Αβελλίνο 1912	
@@ -1036,7 +1031,7 @@ soccer	Ulsan HD	Ούλσαν Χιουντάι
 soccer	Union Brescia	Ουνιόν Μπρέσια	
 soccer	Union St.-Gilloise	Ρουαγιάλ Ουνιόν Σαιν-Ζιλουάζ	
 soccer	Universidad de Concepción	ΚΝ Ουνιβερσιδάδ δε Κονθεπθιόν	
-soccer	Universitario	Κλουμπ Ουνιβερσιτάριο ντε Δεπόρτες|Λα Ου|Ουνιβερσιτάριο|Ουνιβερσιτάριο ντε Δεπόρτες	
+soccer	Universitario	Ουνιβερσιτάριο ντε Δεπόρτες|Λα Ου|Ουνιβερσιτάριο	
 soccer	Universitatea Cluj	Ουνιβερσιτάτεα Κλούζ	
 soccer	Universitatea Craiova	Ουνιβερσιτάτεα Κραϊόβα	
 soccer	Unión Española	Ουνιόν Εσπανιόλα	
@@ -1045,7 +1040,7 @@ soccer	Unión Magdalena	Ουνιόν Μαγδαλένα
 soccer	Urawa Red Diamonds	Ουράβα Ρεντ Ντάιαμοντς	
 soccer	V-Varen Nagasaki	Β-Βάρεν Ναγκασάκι	
 soccer	VVV-Venlo	ΦΦΦ-Φένλο	
-soccer	Valencia	Βαλένθια ΚΦ	
+soccer	Valencia	Βαλένθια	
 soccer	Valenciennes	Βαλανσιέν	
 soccer	Valletta	Βαλέτα	
 soccer	Vancouver Whitecaps	Βανκούβερ Γουάιτκαπς	
@@ -1063,7 +1058,7 @@ soccer	VfL Wolfsburg	ΦφΛ Βόλφσμπουργκ
 soccer	Viborg FF	Βίμποργκ ΦΦ	
 soccer	Viking FK	Βίκινγκ	
 soccer	Viktoria Plzen	Βικτόρια Πλζεν	
-soccer	Villarreal	Βιγιαρρεάλ ΚΦ|Βιγιαρεάλ Κλουμπ ντε Φουτμπόλ	
+soccer	Villarreal	Βιγιαρρεάλ|Βιγιαρεάλ Κλουμπ ντε Φουτμπόλ	
 soccer	Virtus Entella	Βίρτους Εντέλα	
 soccer	Vissel Kobe	Βίσερου Κόμπε|Βίσελ Κόμπε	
 soccer	Vitesse	Φίτεσε	
@@ -1102,8 +1097,8 @@ soccer	York City	Γιορκ Σίτι
 soccer	Young Boys	Γιανγκ Μπόις Βέρνης|Γιουνγκ Μπόις|Γιανγκ Μπόις	
 soccer	Yverdon	Γβέρντον Σπορτ	
 soccer	Zalgiris Vilnius	Ζάλγκιρις Βίλνιους	
-soccer	Zamalek	Ζαμάλεκ ΣΚ	
-soccer	Zamora CF	Θαμόρα ΚΦ	
+soccer	Zamalek	Ζαμάλεκ	
+soccer	Zamora CF	Θαμόρα	
 soccer	Zbrojovka Brno	Ζμπρογιόβκα Μπρνο	
 soccer	Zenit St Petersburg	Ζενίτ Αγίας Πετρούπολης	
 soccer	Zira FK	Ζίρα	

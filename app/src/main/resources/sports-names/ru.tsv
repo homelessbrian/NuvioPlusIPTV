@@ -129,7 +129,7 @@ football	Kansas City Chiefs	Канзас-Сити Чифс
 football	Las Vegas Raiders	Лас-Вегас Рэйдерс|Лос-Анджелес Рэйдерс|Окленд Рэйдерс	
 football	Los Angeles Chargers	Лос-Анджелес Чарджерс|Сан-Диего Чэрджерс	
 football	Los Angeles Rams	Лос-Анджелес Рэмс|Сент-Луис Рэмс	
-football	Miami Dolphins	Майами Долфинс|Список обратившихся в индуизм	
+football	Miami Dolphins	Майами Долфинс	
 football	Minnesota Vikings	Миннесота Вайкингс	
 football	New England Patriots	Нью-Ингленд Пэтриотс	
 football	New Orleans Saints	Нью-Орлеан Сэйнтс	
@@ -242,7 +242,6 @@ soccer	1. FC Heidenheim 1846	Хайденхайм
 soccer	1. FC Magdeburg	Магдебург	
 soccer	1. FC Nürnberg	Нюрнберг	
 soccer	1. FC Union Berlin	Унион	
-soccer	ABC	АБС Натал	
 soccer	AC Horsens	Хорсенс	
 soccer	AC Libertas	Либертас	
 soccer	AC Milan	Милан	
@@ -251,8 +250,6 @@ soccer	ADO Den Haag	АДО Ден Хааг
 soccer	AE Prat	АЭ Прат	
 soccer	AEK Athens	АЕК Афины	
 soccer	AEK Larnaca	АЕК Ларнака	
-soccer	AEL	АЕЛ Лимасол	
-soccer	AFC		Арсенал
 soccer	AFC Bournemouth	Борнмут	
 soccer	AFC Fylde	Файлд	
 soccer	AFC Telford United	Телфорд Юнайтед	
@@ -277,7 +274,7 @@ soccer	Adelaide United FC	Аделаида Юнайтед
 soccer	Ajax Amsterdam	Аякс|Аякс Амстердам	
 soccer	Akhmat Grozny	Ахмат|Нефтяник|Терек Грозный|Терек	
 soccer	Akron Tolyatti	Акрон|Акрон Тольятти	
-soccer	Aktobe	Актобе|Актобе-Ленто|Актюбинец|Актобемунай|Футбольный клуб «Актобе»	
+soccer	Aktobe	Актобе|Актобе-Ленто|Актюбинец|Актобемунай	
 soccer	Al Ahli		Аль-Ахли
 soccer	Al Ahly		Аль-Ахли
 soccer	Al Ain	Аль-Айн	
@@ -352,7 +349,7 @@ soccer	Aston Villa	Астон Вилла
 soccer	Atalanta	Аталанта	
 soccer	Athletic Club	Атлетик Бильбао	
 soccer	Athletico-PR	Атлетико Паранаэнсе	
-soccer	Atlanta United FC	Атланта Юнайтед Фк	
+soccer	Atlanta United FC	Атланта Юнайтед	
 soccer	Atlante	Атланте	
 soccer	Atlas	Атлас	
 soccer	Atletico Rafaela	Атлетико Рафаэла	
@@ -403,7 +400,7 @@ soccer	Beitar Jerusalem	Бейтар
 soccer	Belgrano (Córdoba)	Бельграно	
 soccer	Belize	Белиз	
 soccer	Belper Town	«Белпер Таун»	
-soccer	Belshina Bobruisk	Белшина|Шинник|Футбольный Клуб Белшина Бобруйск	
+soccer	Belshina Bobruisk	Белшина|Шинник|Белшина Бобруйск	
 soccer	Benevento	Беневенто	
 soccer	Benfica	Бенфика|Бенфика Лиссабон	
 soccer	Bengaluru FC	Бенгалуру	
@@ -476,7 +473,6 @@ soccer	CF Palencia	Паленсия
 soccer	CP Cacereño	Касереньо|Касерено	
 soccer	CR Belouizdad	Белуиздад	
 soccer	CRAC	КРАК	
-soccer	CSA	ССА Масейо	
 soccer	CSKA 1948 Sofia	ЦСКА 1948	
 soccer	CSKA Moscow	Центральный спортивный клуб армии|ЦДКА|ЦСКА Москва|ЦДСА|Спорткомплекс Цска	ЦСКА
 soccer	CSKA Sofia		ЦСКА
@@ -521,12 +517,12 @@ soccer	Chicago Fire FC	Чикаго Файр|Чикаго Файер
 soccer	Chippa United	Чиппа Юнайтед	
 soccer	Chorley	Чорли	
 soccer	Clermont Foot	Клермон|Клермон Фут	
-soccer	Club Africain	Клуб Африкэн	
+soccer	Club Africain	Африкэн	
 soccer	Club Atlético Morelia	Монаркас Морелия|Морелия	
 soccer	Club Brugge	Брюгге|Брюгге Брюгге	
 soccer	Club Deportivo Marathón	Марафон|Маратон	
 soccer	Club Deportivo Olimpia		Олимпия
-soccer	Club NXT	Клуб НКСТ	
+soccer	Club NXT	НКСТ	
 soccer	Club Olimpia	Олимпия Асунсьон	Олимпия
 soccer	Clyde	Клайд	
 soccer	Clydebank	Клайдбэнк|Клайдбанк	
@@ -600,7 +596,7 @@ soccer	Dijon FCO	Дижон
 soccer	Dila Gori	Дила	
 soccer	Dinamo Batumi		Динамо
 soccer	Dinamo Minsk	Беларусь|Динамо Минск	Динамо|Спартак
-soccer	Dinamo Moscow	Футбольный клуб Динамо Москва|Динамо Москва	Динамо
+soccer	Dinamo Moscow	Динамо Москва	Динамо
 soccer	Dinamo Tbilisi	Динамо Тбилиси	Динамо
 soccer	Dinamo Zagreb	Граджански|Динамо Загреб|Кроациа	Динамо
 soccer	Doncaster Rovers	Донкастер Роверс	
@@ -658,7 +654,7 @@ soccer	FC Andorra	Андорра
 soccer	FC Arsenal Tula	Арсенал-Тула|Оружейник|ПФК "Арсенал"|ПФК Арсенал Тула	Арсенал
 soccer	FC Astana	Астана|Локомотив Астана|Астана-64	Динамо|Локомотив
 soccer	FC Augsburg	Аугсбург	
-soccer	FC Baltika Kaliningrad	Балтика|Футбольный клуб Балтика|Балтика Калининград|Футбольный клуб «Балтика» Калининград	
+soccer	FC Baltika Kaliningrad	Балтика|Балтика Калининград	
 soccer	FC Basel	Базель	
 soccer	FC Blau-Weiß Linz	Блау-Вайс Линц	
 soccer	FC Carl Zeiss Jena	Карл Цейсс Йена|Мотор Йена|Карл Цейс Йена	
@@ -723,7 +719,7 @@ soccer	FK Sarajevo	Сараево
 soccer	FK Teplice	Теплице	
 soccer	FSV Frankfurt	Франкфурт	
 soccer	Fagiano Okayama	Фаджиано Окаяма	
-soccer	Fakel Voronezh	Факел|Факел Воронеж|Труд|Футбольный клуб Факел Воронеж	
+soccer	Fakel Voronezh	Факел|Факел Воронеж|Труд	
 soccer	Falkenbergs FF	Фалькенберг	
 soccer	Falkirk	Фалкирк|Фолкерк	
 soccer	Farnborough	Фарнборо|Фарнборо Таун	
@@ -763,7 +759,7 @@ soccer	Gangwon FC	Канвон
 soccer	Garforth Town	Гарфорт Таун	
 soccer	Gateshead	Гейтсхед	
 soccer	Gaziantep FK	Газиантеп	
-soccer	Gazovik Orenburg	Оренбург|Газовик Оренбург|Прогресс Оренбург|Локомотив Оренбург|Футбольный Клуб Оренбург	
+soccer	Gazovik Orenburg	Оренбург|Газовик Оренбург|Прогресс Оренбург|Локомотив Оренбург	
 soccer	Genclerbirligi	Генчлербирлиги|Гянджларбирлийи	
 soccer	Genoa	Дженоа	
 soccer	Gernika Club	Герника	
@@ -779,7 +775,7 @@ soccer	Gloucester City	Глостер Сити
 soccer	Go Ahead Eagles	Гоу Эхед Иглс|Гоу Эхед Иглз	
 soccer	Godoy Cruz Antonio Tomba	Годой-Крус|Годой-Крус Антонио Томба	
 soccer	Golden Arrows	Голден Эрроуз	
-soccer	Gomel	Гомель|Гомсельмаш|Машиностроитель|Футбольный клуб Гомель	Спартак|Локомотив
+soccer	Gomel	Гомель|Гомсельмаш|Машиностроитель	Спартак|Локомотив
 soccer	Gor Mahia	Гор Махиа	
 soccer	Gornik Zabrze	Гурник|Гурник Забже	
 soccer	Gosport Borough	Госпорт Боро	
@@ -915,7 +911,7 @@ soccer	Koninklijke HFC	Конинклейке ХФК|Кониклейке|Кон
 soccer	Konyaspor	Коньяспор	
 soccer	Kozakken Boys	Козаккен Бойз	
 soccer	Krasava	«Красава»	
-soccer	Krasnodar	Краснодар|Футбольный клуб «Краснодар»	
+soccer	Krasnodar	Краснодар	
 soccer	Kristiansund BK	Кристиансунд	
 soccer	Krylia Sovetov	Крылья Советов|Зенит Куйбышев|Крылья Советов-2|Крылья Советов Самара|Крылья Советов Куйбышев	Зенит
 soccer	Kuwait SC	Аль-Кувейт	
@@ -936,7 +932,7 @@ soccer	Lecce	Лечче
 soccer	Lech Poznan	Лех	
 soccer	Leeds United	Лидс Юнайтед|Лидс	
 soccer	Legia Warsaw	Легия|Легия Варшава	
-soccer	Leicester City	Лестер Сити|Футбольный клуб «Лестер Сити»	
+soccer	Leicester City	Лестер Сити	
 soccer	Lens	Ланс	Расинг
 soccer	Levadiakos	Левадиакос	
 soccer	Levante	Леванте	
@@ -955,7 +951,7 @@ soccer	Lincoln Red Imps	Линкольн
 soccer	Linfield	Линфилд	
 soccer	Liverpool	Ливерпуль|Мерсисайдцы	
 soccer	Livingston	Ливингстон|Мидоубанк Тисл|Мидоубанк Тистл	
-soccer	Lokomotiv Moscow	Локомотив Москва|ФКЛМ|Футбольный клуб Локомотив Москва|Локо	Локомотив
+soccer	Lokomotiv Moscow	Локомотив Москва|ФКЛМ|Локо	Локомотив
 soccer	Lommel SK	Ломмел	
 soccer	Lorca Deportiva	Лорка Депортива	
 soccer	Lorient	Лорьян	
@@ -1202,7 +1198,7 @@ soccer	Red Bull New York	Нью-Йорк Ред Буллз|Нью-Йорк Ре�
 soccer	Red Star Belgrade	Црвена звезда|Црвена Звезда Белград	
 soccer	Redditch United	Реддич Юнайтед	
 soccer	Reggina	Реджина	
-soccer	Remo	Клуб Ремо|Ремо	
+soccer	Remo	Ремо	
 soccer	Renofa Yamaguchi	Ренофа Ямагути	
 soccer	Richmond Kickers	Ричмонд Кикерс	
 soccer	Rio Ave	Риу Ави|Риу-Аве	
@@ -1214,12 +1210,12 @@ soccer	Rodina Moscow	Родина
 soccer	Rosario Central	Росарио Сентраль	
 soccer	Rosenborg	Русенборг|Русенборг Тронхейм	
 soccer	Ross County	Росс Каунти	
-soccer	Rostov	Ростов|Ростов Ростов-на-Дону|Ростсельмаш-2|Ростсельмаш|Футбольный клуб "Ростов"	Торпедо
+soccer	Rostov	Ростов|Ростов Ростов-на-Дону|Ростсельмаш-2|Ростсельмаш	Торпедо
 soccer	Rot-Weiss Essen	Рот-Вайсс|Рот-Вейсс|Рот-Вайсс Эссен	
 soccer	Rotherham United	Ротерхэм Юнайтед	
 soccer	Rouen	Руан	
 soccer	Royal Charleroi SC	Шарлеруа	
-soccer	Rubin Kazan	Рубин|Рубин-ТАН|Искра|Рубин, Казань|Футбольный клуб Рубин Казань	
+soccer	Rubin Kazan	Рубин|Рубин-ТАН|Искра|Рубин, Казань	
 soccer	Ruch Chorzow	Рух	
 soccer	SC Cambuur	Камбюр|Камбююр	
 soccer	SC Farense	Фаренсе	
@@ -1254,7 +1250,7 @@ soccer	San Antonio FC	Сан-Антонио
 soccer	San Diego FC	Сан-Диего	
 soccer	San Jose Earthquakes	Сан-Хосе Эртквейкс|Сан-Хосе Клэш	
 soccer	San Lorenzo	Сан-Лоренсо де Альмагро|Сан-Лоренсо	
-soccer	San Luis	Сан-Луис|Клуб Сан-Луис	
+soccer	San Luis	Сан-Луис	
 soccer	San Marcos de Arica	Сан-Маркос де Арика	
 soccer	Sandvikens IF	Сандвикен	
 soccer	Sanfrecce Hiroshima	Санфречче Хиросима	
@@ -1304,7 +1300,7 @@ soccer	Southport	Саутпорт
 soccer	SpVgg Greuther Fürth	Гройтер|Гройтер Фюрт	
 soccer	Sparta Prague	Спарта Прага	Спарта
 soccer	Sparta Rotterdam	Спарта Роттердам	Спарта
-soccer	Spartak Moscow	Народная команда|Спартак Москва|ФКСМ|Московский футбольный клуб "Спартак"|Футбольный клуб Спартак Москва	Спартак
+soccer	Spartak Moscow	Спартак Москва|ФКСМ	Спартак
 soccer	Spartak Myjava		Спартак
 soccer	Sport	Спорт Ресифи	
 soccer	Sport Boys	Спорт Бойз|Спорт Бойс	
@@ -1354,7 +1350,6 @@ soccer	São Paulo	Сан-Паулу
 soccer	Sønderjyske Fodbold	Сённерйюск	
 soccer	TOP Oss	Осс|ТОП Осс	
 soccer	TP Mazembe	ТП Мазембе|Мазембе	
-soccer	TPS	ТПС Турку|Турун Паллосэура	
 soccer	TSG Hoffenheim	Хоффенхайм	
 soccer	TSV Hartberg	Хартберг	
 soccer	TSV Havelse	Хавелсе	
@@ -1371,7 +1366,7 @@ soccer	The Strongest	Стронгест
 soccer	Tianjin Jinmen Tiger	Тяньцзинь Цзиньмэнь Тайгер|Тяньцзинь Тэда	
 soccer	Tigre	Тигре	
 soccer	Tigres UANL	Тигрес УАНЛ	
-soccer	Tijuana	Тихуана|Клуб Тихуана Шолоитцкуинтлес де Кальенте	
+soccer	Tijuana	Тихуана|Тихуана Шолоитцкуинтлес де Кальенте	
 soccer	Tokushima Vortis	Токусима Вортис	
 soccer	Tokyo Verdy 1969	Токио Верди|Ёмиури|Токио Верди 1969|Верди Кавасаки	
 soccer	Toluca	Толука	
@@ -1399,7 +1394,6 @@ soccer	US Avellino	Авеллино
 soccer	US Pistoiese 1921	Пистойезе	
 soccer	US Quevilly	Кевийи|Кевилли	
 soccer	USM Alger	УСМ Алжир	
-soccer	UTC	Кахамарка	
 soccer	Udinese	Удинезе	
 soccer	Ulsan HD	Ульсан Хёндэ	
 soccer	Union Brescia	Унион Брешиа	
@@ -1417,7 +1411,7 @@ soccer	Unión San Felipe	Унион Сан-Фелипе
 soccer	Urawa Red Diamonds	Урава Ред Даймондс|Урава Ред Дайямонзу|Урава Редс	
 soccer	V-Varen Nagasaki	В-Варен Нагасаки	
 soccer	VVV-Venlo	ВВВ-Венло	
-soccer	Valencia	Футбольный клуб Валенсия	Валенсия
+soccer	Valencia		Валенсия
 soccer	Valenciennes	Валансьен	
 soccer	Valletta	Валлетта	
 soccer	Vancouver FC	Ванкувер	
@@ -1491,7 +1485,7 @@ soccer	Zalgiris Vilnius	Жальгирис|ВМФД Жальгирис|Жаль�
 soccer	Zamalek	Замалек	
 soccer	Zamora CF	Самора	
 soccer	Zbrojovka Brno	Зброёвка|Брно	
-soccer	Zenit St Petersburg	Зенит, Санкт-Петербург|Сталинец Ленинград|Зенит Ленинград|Ф.К. Зенит Санкт-Петербург|Футбольный клуб «Зенит» Санкт-Петербург	Зенит
+soccer	Zenit St Petersburg	Зенит, Санкт-Петербург|Сталинец Ленинград|Зенит Ленинград|Ф.К. Зенит Санкт-Петербург	Зенит
 soccer	Zira FK	Зиря	
 soccer	Çorum FK	Чорум	
 soccer	Örgryte IS	Эргрюте	
