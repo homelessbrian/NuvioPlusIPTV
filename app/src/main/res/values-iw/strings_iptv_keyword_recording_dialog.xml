@@ -8,7 +8,7 @@
     <string name="iptv_keyword_recording_dialog_invalid">יש להזין מילה או ביטוי עם לפחות אות או מספר אחד.</string>
     <string name="iptv_keyword_recording_dialog_save_failed">לא ניתן לשמור את ההקלטה לפי מילת מפתח. יש לנסות שוב.</string>
     <string name="iptv_manual_recording_title">תזמון הקלטה</string>
-    <string name="iptv_manual_recording_hint">◀ ▶ שינוי ההגדרה המודגשת</string>
+    <string name="iptv_manual_recording_hint">▶ ◀ שינוי ההגדרה המודגשת</string>
     <string name="iptv_manual_recording_channel">ערוץ</string>
     <string name="iptv_manual_recording_channel_label">%1$d  %2$s</string>
     <string name="iptv_manual_recording_repeat">חזרה</string>
