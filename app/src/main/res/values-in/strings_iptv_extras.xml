@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Tampilkan di Profil: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Semua"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d dari %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"Profil yang dimatikan di sini tidak mendapat saluran, Sesuai Permintaan, atau Sports dari %1$s. Playlist-nya tetap untuk semua orang"</string>
+    <string name="iptv_settings_show_on_profiles_description">"Profil yang dimatikan di sini tidak mendapat saluran, Sesuai Permintaan, atau Olahraga dari %1$s. Playlist-nya tetap untuk semua orang"</string>
     <string name="iptv_backup_file">"File Cadangan"</string>
     <string name="iptv_backup_file_summary">"Simpan pengaturan sebagai file, atau pulihkan satu"</string>
-    <string name="iptv_backup_file_description">"Salinan pengaturan TV Langsung dalam satu file .nptv: playlist beserta loginnya, panduan, favorit, grup, Sports, dan pengaturan. Berguna tanpa Setup Sync, atau untuk menyimpan salinan sendiri."</string>
+    <string name="iptv_backup_file_description">"Salinan pengaturan TV Langsung dalam satu file .nptv: playlist beserta loginnya, panduan, favorit, grup, Olahraga, dan pengaturan. Berguna tanpa Setup Sync, atau untuk menyimpan salinan sendiri."</string>
     <string name="iptv_backup_with_phone">"Cadangkan atau Pulihkan dengan Ponsel"</string>
     <string name="iptv_backup_with_phone_description">"Pindai kode untuk menyimpan file di ponsel, atau mengirimkan file kembali"</string>
     <string name="iptv_backup_save_on_tv">"Simpan Cadangan di TV Ini"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Cadangan dipulihkan. Playlist dan panduan yang berubah sedang dimuat."</string>
     <string name="iptv_backup_restore_failed">"Cadangan itu tidak bisa dipulihkan (tidak ada playlist atau panduan)."</string>
     <string name="iptv_backup_restore_confirm_title">"Pulihkan Cadangan Ini?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Disimpan %1$s di %2$s. Ini menggantikan pengaturan TV Langsung di TV ini. Dengan Setup Sync aktif, TV Anda yang lain juga berubah."</string>
+    <string name="iptv_backup_restore_confirm_message">"Disimpan %1$s di %2$s. Ini menggantikan pengaturan TV Langsung di TV ini. Dengan Sinkronisasi Penyiapan aktif, TV Anda yang lain juga berubah."</string>
     <string name="iptv_backup_restore_confirm_button">"Pulihkan"</string>
     <string name="iptv_backup_not_a_backup">"Itu bukan file cadangan Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"File cadangan berisi login playlist Anda. Jaga kerahasiaannya."</string>
@@ -704,7 +704,7 @@
     <string name="iptv_sports_edit_excluded_title">Edit judul yang dikecualikan</string>
     <string name="iptv_sports_exclude_title_hint">Judul acara atau frasa</string>
     <string name="iptv_sports_excluded_guide_titles">Judul panduan yang dikecualikan</string>
-    <string name="iptv_sports_excluded_guide_titles_hint">Sembunyikan daftar Sports Hub yang judul panduannya mengandung salah satu frasa ini.</string>
+    <string name="iptv_sports_excluded_guide_titles_hint">Sembunyikan daftar Olahraga Hub yang judul panduannya mengandung salah satu frasa ini.</string>
     <string name="iptv_sports_add_a_title">Tambah judul…</string>
     <string name="iptv_sports_event_listings">Daftar acara</string>
     <string name="iptv_sports_scheduled_events">Acara terjadwal</string>
@@ -725,7 +725,7 @@
     <string name="iptv_sports_tables_follow_hint">Ikuti tim atau liga dan klasemennya tampil di sini.</string>
     <string name="iptv_sports_tables_none_hint">Tidak ada ligamu yang punya klasemen (piala, golf, tenis, dan tarung tidak punya).</string>
     <string name="iptv_sports_tables_show_scores_bar">Pilih Tampilkan Skor di bar Olahraga untuk melihat klasemen.</string>
-    <string name="iptv_sports_tables_show_scores_hub">Kembali ke Sports Hub lalu pilih Tampilkan Skor untuk melihat klasemen.</string>
+    <string name="iptv_sports_tables_show_scores_hub">Kembali ke Olahraga Hub lalu pilih Tampilkan Skor untuk melihat klasemen.</string>
     <string name="iptv_sports_table_failed">Klasemen ini gagal dimuat sekarang. Akan dicoba lagi saat kamu kembali.</string>
     <string name="iptv_sports_getting_table">Memuat klasemen…</string>
     <string name="iptv_sports_tables_hint">OK pada tim: kartunya  ·  ◀ ▶ pada liga: klasemen lain</string>
@@ -861,7 +861,7 @@
     <string name="iptv_multiview_pane">Panel %1$d</string>
     <string name="iptv_multiview_change_stream">Ganti stream</string>
     <string name="iptv_multiview_change_stream_hint">Pilih siaran lain pertandingan ini</string>
-    <string name="iptv_multiview_view_sports_hub">Lihat di Sports hub</string>
+    <string name="iptv_multiview_view_sports_hub">Lihat di Olahraga hub</string>
     <string name="iptv_multiview_view_sports_hub_hint">Buka halaman pertandingan; Kembali untuk ke sini</string>
     <string name="iptv_multiview_no_streams_available">Tidak ada stream yang tersedia untuk pertandingan ini.</string>
     <string name="iptv_multiview_loading_games">Memuat pertandingan…</string>

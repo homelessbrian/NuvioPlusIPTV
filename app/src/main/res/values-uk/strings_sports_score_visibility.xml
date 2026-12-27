@@ -2,5 +2,5 @@
 <resources>
     <string name="sports_hub_hide_scores">Приховувати рахунки</string>
     <string name="sports_hub_show_scores">Показати рахунки</string>
-    <string name="sports_hub_show_scores_hint">Виберіть «Показати рахунки» в Sports Hub.</string>
+    <string name="sports_hub_show_scores_hint">Виберіть «Показати рахунки» в Спорт Hub.</string>
 </resources>

@@ -956,8 +956,8 @@
     <string name="iptv_settings_modern_bar_full">"全寬"</string>
     <string name="iptv_settings_modern_flags">"群組上的國旗"</string>
     <string name="iptv_settings_modern_flags_summary">"在每個標明國家的頻道群組前顯示國旗。"</string>
-    <string name="iptv_settings_modern_interface_summary">"電視節目表與 Sports 中心的扁平炭灰外觀：中性灰階、更圓的卡片、無彩色背景。你的主題色仍會標示所選項目。"</string>
-    <string name="iptv_settings_sports_only">"僅限 Sports 中心"</string>
-    <string name="iptv_settings_sports_only_value">"僅限 Sports 中心：%1$s"</string>
-    <string name="iptv_settings_sports_only_help">"在 電視直播 中隱藏這些頻道。Sports 中心仍可找到並播放。"</string>
+    <string name="iptv_settings_modern_interface_summary">"電視節目表與 體育 中心的扁平炭灰外觀：中性灰階、更圓的卡片、無彩色背景。你的主題色仍會標示所選項目。"</string>
+    <string name="iptv_settings_sports_only">"僅限 體育 中心"</string>
+    <string name="iptv_settings_sports_only_value">"僅限 體育 中心：%1$s"</string>
+    <string name="iptv_settings_sports_only_help">"在 電視直播 中隱藏這些頻道。體育 中心仍可找到並播放。"</string>
 </resources>

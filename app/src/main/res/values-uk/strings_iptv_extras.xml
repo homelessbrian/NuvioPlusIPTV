@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Показувати в профілях: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Усі"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d з %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"Профілі, вимкнені тут, не отримують каналів, На замовлення і Sports з %1$s. Сам плейлист лишається для всіх"</string>
+    <string name="iptv_settings_show_on_profiles_description">"Профілі, вимкнені тут, не отримують каналів, На замовлення і Спорт з %1$s. Сам плейлист лишається для всіх"</string>
     <string name="iptv_backup_file">"Файл резервної копії"</string>
     <string name="iptv_backup_file_summary">"Збережіть налаштування у файл або відновіть їх"</string>
-    <string name="iptv_backup_file_description">"Копія ваших налаштувань «Пряме ТБ» в одному файлі .nptv: плейлисти з логінами, телегіди, обране, групи, Sports і налаштування. Зручно без Setup Sync або щоб мати власну копію."</string>
+    <string name="iptv_backup_file_description">"Копія ваших налаштувань «Пряме ТБ» в одному файлі .nptv: плейлисти з логінами, телегіди, обране, групи, Спорт і налаштування. Зручно без Setup Sync або щоб мати власну копію."</string>
     <string name="iptv_backup_with_phone">"Копія або відновлення через телефон"</string>
     <string name="iptv_backup_with_phone_description">"Відскануйте код, щоб зберегти файл на телефоні або надіслати його назад"</string>
     <string name="iptv_backup_save_on_tv">"Зберегти копію на цьому телевізорі"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Копію відновлено. Змінені плейлисти й телегіди завантажуються."</string>
     <string name="iptv_backup_restore_failed">"Не вдалося відновити копію (у ній немає плейлистів і телегідів)."</string>
     <string name="iptv_backup_restore_confirm_title">"Відновити цю копію?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Збережено %1$s на %2$s. Вона замінить налаштування «Пряме ТБ» на цьому телевізорі. Якщо Setup Sync увімкнено, зміняться й інші телевізори."</string>
+    <string name="iptv_backup_restore_confirm_message">"Збережено %1$s на %2$s. Вона замінить налаштування «Пряме ТБ» на цьому телевізорі. Якщо Синхронізація налаштувань увімкнено, зміняться й інші телевізори."</string>
     <string name="iptv_backup_restore_confirm_button">"Відновити"</string>
     <string name="iptv_backup_not_a_backup">"Це не файл резервної копії Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"Файл копії містить логіни ваших плейлистів. Зберігайте його в таємниці."</string>
@@ -704,7 +704,7 @@
     <string name="iptv_sports_edit_excluded_title">Редагувати виключену назву</string>
     <string name="iptv_sports_exclude_title_hint">Назва програми або фраза</string>
     <string name="iptv_sports_excluded_guide_titles">Виключені назви з гіда</string>
-    <string name="iptv_sports_excluded_guide_titles_hint">Приховати записи Sports Hub, у назві гіда яких є одна з цих фраз.</string>
+    <string name="iptv_sports_excluded_guide_titles_hint">Приховати записи Спорт Hub, у назві гіда яких є одна з цих фраз.</string>
     <string name="iptv_sports_add_a_title">Додати назву…</string>
     <string name="iptv_sports_event_listings">Списки подій</string>
     <string name="iptv_sports_scheduled_events">Заплановані події</string>
@@ -725,7 +725,7 @@
     <string name="iptv_sports_tables_follow_hint">Стежте за командою або лігою, і її таблиця покажеться тут.</string>
     <string name="iptv_sports_tables_none_hint">Жодна з ваших ліг не має таблиці (кубки, гольф, теніс і бої — ні).</string>
     <string name="iptv_sports_tables_show_scores_bar">Виберіть «Показувати рахунки» на панелі «Спорт», щоб побачити таблиці.</string>
-    <string name="iptv_sports_tables_show_scores_hub">Поверніться до Sports Hub і виберіть «Показувати рахунки», щоб побачити таблиці.</string>
+    <string name="iptv_sports_tables_show_scores_hub">Поверніться до Спорт Hub і виберіть «Показувати рахунки», щоб побачити таблиці.</string>
     <string name="iptv_sports_table_failed">Не вдалося отримати цю таблицю зараз. Спробує знову, коли ви повернетеся.</string>
     <string name="iptv_sports_getting_table">Завантаження таблиці…</string>
     <string name="iptv_sports_tables_hint">OK на команді: її картка  ·  ◀ ▶ на лігах: інша таблиця</string>
@@ -861,7 +861,7 @@
     <string name="iptv_multiview_pane">Панель %1$d</string>
     <string name="iptv_multiview_change_stream">Змінити потік</string>
     <string name="iptv_multiview_change_stream_hint">Вибрати іншу трансляцію цієї гри</string>
-    <string name="iptv_multiview_view_sports_hub">Переглянути в Sports Hub</string>
+    <string name="iptv_multiview_view_sports_hub">Переглянути в Спорт Hub</string>
     <string name="iptv_multiview_view_sports_hub_hint">Відкриває сторінку гри; «Назад» повертає сюди</string>
     <string name="iptv_multiview_no_streams_available">Немає доступних потоків для цієї гри.</string>
     <string name="iptv_multiview_loading_games">Завантаження ігор…</string>

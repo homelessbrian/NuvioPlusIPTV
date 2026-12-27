@@ -38,7 +38,7 @@
     <string name="sharing_main_profile">Hoofdprofiel</string>
     <string name="sharing_unknown_setting">Instelling</string>
     <string name="sharing_group_sync">Synchroniseren met je andere apparaten</string>
-    <string name="sharing_group_sync_off">Setup Sync staat uit. Zet het aan in de Live-tv-instellingen om tussen apparaten te synchroniseren.</string>
+    <string name="sharing_group_sync_off">Instellingen synchroniseren staat uit. Zet het aan in de Live-tv-instellingen om tussen apparaten te synchroniseren.</string>
     <string name="sharing_group_profiles">Profielen op deze tv</string>
     <string name="sharing_group_settings">Alle instellingen</string>
     <string name="sharing_part_open">Losse instellingen kiezen</string>

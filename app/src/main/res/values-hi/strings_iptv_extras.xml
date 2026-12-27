@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">बैकअप बहाल किया गया। बदली हुई प्लेलिस्ट और गाइड लोड हो रही हैं।</string>
     <string name="iptv_backup_restore_failed">वह बैकअप बहाल नहीं किया जा सका (इसमें कोई प्लेलिस्ट या गाइड नहीं है)।</string>
     <string name="iptv_backup_restore_confirm_title">यह बैकअप पुनर्स्थापित करें?</string>
-    <string name="iptv_backup_restore_confirm_message">%2$s पर %1$s सहेजा गया। यह इस टीवी के लाइव टीवी सेटअप को बदल देता है। Setup Sync चालू होने पर, आपके अन्य टीवी भी बदल जाते हैं।</string>
+    <string name="iptv_backup_restore_confirm_message">%2$s पर %1$s सहेजा गया। यह इस टीवी के लाइव टीवी सेटअप को बदल देता है। सिंक सेटअप चालू होने पर, आपके अन्य टीवी भी बदल जाते हैं।</string>
     <string name="iptv_backup_restore_confirm_button">बहाल करें</string>
     <string name="iptv_backup_not_a_backup">वह Nuvio + IPTV बैकअप फ़ाइल (.nptv) नहीं है।</string>
     <string name="iptv_backup_private_note">बैकअप फ़ाइल में आपके प्लेलिस्ट लॉगिन हैं। इसे निजी रखें।</string>
@@ -500,10 +500,10 @@
     <string name="iptv_sports_turned_off_hint">स्पोर्ट्स पेज, गेम रिमाइंडर और जानकारी बार पर स्कोर बंद हैं। यह सेटिंग्स → मेनू और सुविधाएँ में चालू और बंद होता है।</string>
     <string name="iptv_sports_your_teams">आपकी टीमें</string>
     <string name="iptv_sports_teams_leagues_follow">मैं जिन टीमों और लीग को फ़ॉलो करता हूँ</string>
-    <string name="iptv_sports_follow_none">अभी कुछ नहीं है। My Sports पर देखने के लिए टीमें और लीग फ़ॉलो करें।</string>
+    <string name="iptv_sports_follow_none">अभी कुछ नहीं है। My स्पोर्ट्स पर देखने के लिए टीमें और लीग फ़ॉलो करें।</string>
     <string name="iptv_sports_follow_more">" और %1$d और"</string>
-    <string name="iptv_sports_arrange_my_sports">My Sports व्यवस्थित करें</string>
-    <string name="iptv_sports_arrange_my_sports_hint">My Sports पर आपकी टीमों और लीग की पंक्तियों का क्रम</string>
+    <string name="iptv_sports_arrange_my_sports">My स्पोर्ट्स व्यवस्थित करें</string>
+    <string name="iptv_sports_arrange_my_sports_hint">My स्पोर्ट्स पर आपकी टीमों और लीग की पंक्तियों का क्रम</string>
     <string name="iptv_sports_your_region">आपका क्षेत्र</string>
     <string name="iptv_sports_your_region_hint">All Events में आपके क्षेत्र की लीग दिखती हैं, साथ ही वह सब कुछ जिसे आप फ़ॉलो करते हैं</string>
     <string name="iptv_sports_region_name_this_tv">%1$s (यह टीवी)</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">%1$d में बदल रहा है</string>
     <string name="iptv_sports_switch_now">अभी बदलें</string>
     <string name="iptv_sports_full_time">मैच समाप्त</string>
-    <string name="iptv_sports_picker_subtitle">टीमें: उनके गेम, रिमाइंडर और स्कोरिंग अलर्ट। लीग: My Sports पर उनका शेड्यूल।</string>
+    <string name="iptv_sports_picker_subtitle">टीमें: उनके गेम, रिमाइंडर और स्कोरिंग अलर्ट। लीग: My स्पोर्ट्स पर उनका शेड्यूल।</string>
     <string name="iptv_sports_search_teams_leagues">टीमें और लीग खोजें</string>
     <string name="iptv_sports_arrange">↕  व्यवस्थित करें</string>
     <string name="iptv_sports_done">✓  हो गया</string>
@@ -678,7 +678,7 @@
     <string name="iptv_sports_league_match_other">%1$d लीग \"%2$s\" से मिलती हैं</string>
     <string name="iptv_sports_searching_teams">टीमें खोज रहे हैं…</string>
     <string name="iptv_sports_teams_match">%1$d टीमें \"%2$s\" से मिलती हैं</string>
-    <string name="iptv_sports_name_not_listed">\"%1$s\" अभी हमारी लीग सूची में नहीं है। आप इसे नाम से अब भी फ़ॉलो कर सकते हैं: आपके टीवी गाइड में शीर्षक में \"%1$s\" वाला कोई भी शो My Sports पर दिखेगा।</string>
+    <string name="iptv_sports_name_not_listed">\"%1$s\" अभी हमारी लीग सूची में नहीं है। आप इसे नाम से अब भी फ़ॉलो कर सकते हैं: आपके टीवी गाइड में शीर्षक में \"%1$s\" वाला कोई भी शो My स्पोर्ट्स पर दिखेगा।</string>
     <string name="iptv_sports_following_name">✓ \"%1$s\" को फ़ॉलो कर रहे हैं</string>
     <string name="iptv_sports_follow_name">★ \"%1$s\" को नाम से फ़ॉलो करें</string>
     <string name="iptv_sports_this_sport">यह खेल</string>
@@ -689,8 +689,8 @@
     <string name="iptv_sports_follow_league">☆  %1$s को फ़ॉलो करें</string>
     <string name="iptv_sports_follow_a_name">＋  नाम फ़ॉलो करें…</string>
     <string name="iptv_sports_exclude_titles">शीर्षक बाहर रखें…</string>
-    <string name="iptv_sports_guide_league_hint">%1$s आपके अपने टीवी गाइड से आता है: शीर्षक में \"%2$s\" वाले लाइव शो। उन्हें My Sports पर देखने के लिए इसे फ़ॉलो करें। नाम फ़ॉलो करें (खिलाड़ी, टीम) ताकि वे शो भी मिलें जिनमें उसका ज़िक्र हो।</string>
-    <string name="iptv_sports_event_league_hint">%1$s इवेंट के हिसाब से सूचीबद्ध है (हर रेस, कार्ड या टूर्नामेंट)। हर एक को My Sports पर देखने के लिए इसे फ़ॉलो करें, या किसी ड्राइवर या फ़ाइटर का ज़िक्र करने वाले शो पकड़ने के लिए नाम फ़ॉलो करें।</string>
+    <string name="iptv_sports_guide_league_hint">%1$s आपके अपने टीवी गाइड से आता है: शीर्षक में \"%2$s\" वाले लाइव शो। उन्हें My स्पोर्ट्स पर देखने के लिए इसे फ़ॉलो करें। नाम फ़ॉलो करें (खिलाड़ी, टीम) ताकि वे शो भी मिलें जिनमें उसका ज़िक्र हो।</string>
+    <string name="iptv_sports_event_league_hint">%1$s इवेंट के हिसाब से सूचीबद्ध है (हर रेस, कार्ड या टूर्नामेंट)। हर एक को My स्पोर्ट्स पर देखने के लिए इसे फ़ॉलो करें, या किसी ड्राइवर या फ़ाइटर का ज़िक्र करने वाले शो पकड़ने के लिए नाम फ़ॉलो करें।</string>
     <string name="iptv_sports_getting_teams">टीमें ला रहे हैं…</string>
     <string name="iptv_sports_countries_hint_women">देश: सभी गेम देखने के लिए एक को फ़ॉलो करें, दोस्ताना मैच और Nations League से लेकर Euros और World Cup तक।</string>
     <string name="iptv_sports_countries_hint_rugby">देश: सभी गेम देखने के लिए एक को फ़ॉलो करें, Six Nations और Nations Championship से लेकर World Cup तक।</string>
@@ -704,7 +704,7 @@
     <string name="iptv_sports_edit_excluded_title">बाहर रखा शीर्षक बदलें</string>
     <string name="iptv_sports_exclude_title_hint">कार्यक्रम का शीर्षक या वाक्यांश</string>
     <string name="iptv_sports_excluded_guide_titles">बाहर रखे गए गाइड शीर्षक</string>
-    <string name="iptv_sports_excluded_guide_titles_hint">Sports Hub की वे सूचियाँ छिपाएँ जिनके गाइड शीर्षक में इनमें से कोई वाक्यांश हो।</string>
+    <string name="iptv_sports_excluded_guide_titles_hint">स्पोर्ट्स Hub की वे सूचियाँ छिपाएँ जिनके गाइड शीर्षक में इनमें से कोई वाक्यांश हो।</string>
     <string name="iptv_sports_add_a_title">शीर्षक जोड़ें…</string>
     <string name="iptv_sports_event_listings">इवेंट सूचियाँ</string>
     <string name="iptv_sports_scheduled_events">शेड्यूल किए गए इवेंट</string>
@@ -720,12 +720,12 @@
     <string name="iptv_sports_teams">टीमें</string>
     <string name="iptv_sports_following_ok_unfollow">फ़ॉलो कर रहे हैं · अनफ़ॉलो करने के लिए OK</string>
     <string name="iptv_sports_ok_to_follow">फ़ॉलो करने के लिए OK</string>
-    <string name="iptv_sports_arrange_hint">My Sports पर पंक्तियों का क्रम। लाइव और आने वाले हमेशा पहले आते हैं।</string>
+    <string name="iptv_sports_arrange_hint">My स्पोर्ट्स पर पंक्तियों का क्रम। लाइव और आने वाले हमेशा पहले आते हैं।</string>
     <string name="iptv_sports_arrange_empty">पहले कुछ टीमें या लीग फ़ॉलो करें।</string>
     <string name="iptv_sports_tables_follow_hint">टीम या लीग फ़ॉलो करें और उसकी तालिका यहाँ दिखेगी।</string>
     <string name="iptv_sports_tables_none_hint">आपकी किसी लीग की तालिका नहीं है (कप, गोल्फ़, टेनिस और फ़ाइट में नहीं होती)।</string>
     <string name="iptv_sports_tables_show_scores_bar">तालिकाएँ देखने के लिए स्पोर्ट्स बार में स्कोर दिखाएँ चुनें।</string>
-    <string name="iptv_sports_tables_show_scores_hub">Sports Hub पर वापस जाएँ और तालिकाएँ देखने के लिए स्कोर दिखाएँ चुनें।</string>
+    <string name="iptv_sports_tables_show_scores_hub">स्पोर्ट्स Hub पर वापस जाएँ और तालिकाएँ देखने के लिए स्कोर दिखाएँ चुनें।</string>
     <string name="iptv_sports_table_failed">यह तालिका अभी नहीं मिल सकी। जब आप वापस आएँगे तो फिर कोशिश होगी।</string>
     <string name="iptv_sports_getting_table">तालिका ला रहे हैं…</string>
     <string name="iptv_sports_tables_hint">किसी टीम पर OK: उसका कार्ड  ·  लीग पर ◀ ▶: दूसरी तालिका</string>
@@ -861,7 +861,7 @@
     <string name="iptv_multiview_pane">पैन %1$d</string>
     <string name="iptv_multiview_change_stream">स्ट्रीम बदलें</string>
     <string name="iptv_multiview_change_stream_hint">इस गेम का दूसरा प्रसारण चुनें</string>
-    <string name="iptv_multiview_view_sports_hub">Sports Hub में देखें</string>
+    <string name="iptv_multiview_view_sports_hub">स्पोर्ट्स Hub में देखें</string>
     <string name="iptv_multiview_view_sports_hub_hint">गेम का पेज खोलें; वापस यहाँ लौटता है</string>
     <string name="iptv_multiview_no_streams_available">इस गेम के लिए कोई स्ट्रीम उपलब्ध नहीं है।</string>
     <string name="iptv_multiview_loading_games">गेम लोड हो रहे हैं…</string>

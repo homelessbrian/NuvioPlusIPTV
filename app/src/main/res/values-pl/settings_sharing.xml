@@ -38,7 +38,7 @@
     <string name="sharing_main_profile">Profil główny</string>
     <string name="sharing_unknown_setting">Ustawienie</string>
     <string name="sharing_group_sync">Synchronizuj z innymi urządzeniami</string>
-    <string name="sharing_group_sync_off">Setup Sync jest wyłączony. Włącz go w ustawieniach TV na żywo, aby synchronizować między urządzeniami.</string>
+    <string name="sharing_group_sync_off">Synchronizacja konfiguracji jest wyłączony. Włącz go w ustawieniach TV na żywo, aby synchronizować między urządzeniami.</string>
     <string name="sharing_group_profiles">Profile na tym telewizorze</string>
     <string name="sharing_group_settings">Wszystkie ustawienia</string>
     <string name="sharing_part_open">Wybierz pojedyncze ustawienia</string>
@@ -103,7 +103,7 @@
     <string name="sharing_sec_remote_buttons">Przyciski pilota</string>
     <string name="sharing_sec_seek_previews">Podglądy przewijania</string>
     <string name="sharing_sec_sources_integrations">Źródła i integracje</string>
-    <string name="sharing_sec_sports_preferences">Preferencje Sports</string>
+    <string name="sharing_sec_sports_preferences">Preferencje Sport</string>
     <string name="sharing_sec_stream_labels_badges">Etykiety i plakietki strumieni</string>
     <string name="sharing_sec_theme_colors_language">Motyw, kolory i język</string>
     <string name="sharing_sec_updates_privacy">Aktualizacje i prywatność</string>
@@ -646,7 +646,7 @@
     <string name="sharing_f_live_sports_autoswitch">Przełączaj kanały automatycznie</string>
     <string name="sharing_f_live_sports_bestchannelfirst">Najlepszy kanał najpierw</string>
     <string name="sharing_f_live_sports_blocked">Zablokowane kanały sportowe</string>
-    <string name="sharing_f_live_calendar_sports">Sports w Kalendarzu</string>
+    <string name="sharing_f_live_calendar_sports">Sport w Kalendarzu</string>
     <string name="sharing_f_live_sports_channelregion">Region kanału</string>
     <string name="sharing_f_live_sports_checkchannelsduringplayback">Sprawdzaj kanały podczas oglądania</string>
     <string name="sharing_f_live_sports_eventchannels">Kanały wybrane do meczów</string>
@@ -671,7 +671,7 @@
     <string name="sharing_f_live_sports_scoringalerts">Alerty o punktach</string>
     <string name="sharing_f_live_sports_showcondensed">Pokaż skróty meczów</string>
     <string name="sharing_f_live_sports_showhighlights">Pokaż skróty</string>
-    <string name="sharing_f_live_sports_in_sidebar">Sports w menu</string>
+    <string name="sharing_f_live_sports_in_sidebar">Sport w menu</string>
     <string name="sharing_f_live_sports_videowindow">Okno wideo</string>
     <string name="sharing_f_profile_layout_settings_modern_poster_labels_enabled">Tytuły plakatów (układ Modern)</string>
     <string name="sharing_f_profile_debrid_settings_debrid_format_server_results">Formatuj wyniki serwera mediów</string>

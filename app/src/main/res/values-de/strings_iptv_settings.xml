@@ -783,7 +783,7 @@
     <string name="iptv_settings_guide_display_24_hour_clock">24-Stunden-Uhr</string>
     <string name="iptv_settings_guide_display_guide_darkness">Guide-Dunkelheit</string>
     <string name="iptv_settings_guide_display_background_color">Hintergrundfarbe</string>
-    <string name="iptv_settings_guide_display_behind_the_guide_and_sports">Hinter dem Guide und Sports</string>
+    <string name="iptv_settings_guide_display_behind_the_guide_and_sports">Hinter dem Guide und Sport</string>
     <string name="iptv_settings_guide_display_all_live_tv_settings">Alle Live-TV-Einstellungen</string>
     <string name="iptv_settings_bar_channel_name_logo">Sendername &amp; Logo</string>
     <string name="iptv_settings_bar_group_name">Gruppenname</string>
@@ -833,7 +833,7 @@
     <string name="iptv_settings_calendar_subtitle_automatic">"Erscheint von allein im Menü, sobald deine Sendungen (Verlauf, Bibliothek oder eine Glocke) Folgen in Aussicht haben"</string>
     <string name="iptv_settings_always_in_the_menu">"Immer im Menü"</string>
     <string name="iptv_settings_live_tv_subtitle">"Der Guide, Aufnahmen, die Live-TV-Zeile auf Home und Sender in der Suche"</string>
-    <string name="iptv_settings_sports_subtitle">"Die Sports-Seite, Spielerinnerungen und Spielstände in der Infobar"</string>
+    <string name="iptv_settings_sports_subtitle">"Die Sport-Seite, Spielerinnerungen und Spielstände in der Infobar"</string>
     <string name="iptv_settings_on_demand_subtitle_off">"Aus: keine Auf-Abruf-Seite, kein Auf Abruf in der Suche oder in der Streamliste"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Nicht im Menü. Filme und Serien deines Anbieters erscheinen weiterhin in der Suche und in der Streamliste"</string>
     <string name="iptv_settings_on_demand_subtitle">"Filme und Serien deines Anbieters: die Seite, in der Suche und in der Streamliste"</string>
@@ -853,7 +853,7 @@
     <string name="iptv_settings_shrink_the_menu_to_fit">"Menü zum Passen verkleinern"</string>
     <string name="iptv_settings_shrink_the_menu_to_fit_subtitle">"Wenn mehr Seiten da sind, als auf den Bildschirm passen, wird das Menü etwas kleiner, damit alles ohne Scrollen gezeigt wird. Aus: Das Menü scrollt."</string>
     <string name="iptv_settings_put_back_the_usual_order">"Übliche Reihenfolge wiederherstellen"</string>
-    <string name="iptv_settings_usual_order">"Home, Discover, Suche, Bibliothek, Kalender, Live-TV, Sports, Auf Abruf, Aufnahmen"</string>
+    <string name="iptv_settings_usual_order">"Startseite, Entdecken, Suche, Bibliothek, Kalender, Live-TV, Sport, Auf Abruf, Aufnahmen"</string>
     <string name="iptv_settings_menu_order_put_back">"Menüreihenfolge wiederhergestellt"</string>
     <string name="iptv_settings_discover_own_page">"Eine eigene Seite im Seitenmenü"</string>
     <string name="iptv_settings_discover_search_tab">"Ein Tab auf der Suchseite"</string>
@@ -871,7 +871,7 @@
     <string name="iptv_settings_your_shows_in_upcoming_row_subtitle">"Die nächsten Folgen deiner Sendungen in der kommenden Woche, in der Zeile „Demnächst“ auf Home"</string>
     <string name="iptv_settings_the_calendar">"Der Kalender"</string>
     <string name="iptv_settings_games_for_teams_you_follow">"Spiele für Teams, denen du folgst"</string>
-    <string name="iptv_settings_games_for_teams_you_follow_subtitle">"Die Spiele deiner Sports-Teams, mit dem Sender, der sie zeigt (nicht ganze Ligen). Spielstände folgen „Spielstände ausblenden“ in den Sports-Einstellungen"</string>
+    <string name="iptv_settings_games_for_teams_you_follow_subtitle">"Die Spiele deiner Sport-Teams, mit dem Sender, der sie zeigt (nicht ganze Ligen). Spielstände folgen „Spielstände ausblenden“ in den Sport-Einstellungen"</string>
     <string name="iptv_settings_hide_spoilers">"Spoiler ausblenden"</string>
     <string name="iptv_settings_hide_spoilers_subtitle">"Folgen nach der nächsten, die du sehen würdest, zeigen weder Titel noch Bilder"</string>
     <string name="iptv_settings_opens_in">"Öffnet sich in"</string>
@@ -915,7 +915,7 @@
     <string name="iptv_settings_country_za">"Südafrika"</string>
     <string name="iptv_settings_stalker_portal">"Stalker-Portal"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Dein Live-TV-Setup auf allen deinen Geräten behalten?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Deine Playlists (einschließlich ihrer Logins), Guides, Favoriten, Sports- und Kalender-Auswahl und Live-TV-Einstellungen werden gespeichert, damit jeder TV, auf dem du dich anmeldest, dasselbe Setup hat. Ein Handy behält sein eigenes Aussehen und Layout. Du kannst jederzeit ändern, was enthalten ist, oder es ausschalten, in Einstellungen → Live-TV → Setup-Sync."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Deine Playlists (einschließlich ihrer Logins), Guides, Favoriten, Sport- und Kalender-Auswahl und Live-TV-Einstellungen werden gespeichert, damit jeder TV, auf dem du dich anmeldest, dasselbe Setup hat. Ein Handy behält sein eigenes Aussehen und Layout. Du kannst jederzeit ändern, was enthalten ist, oder es ausschalten, in Einstellungen → Live-TV → Setup-Sync."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Mein Setup speichern"</string>
     <string name="iptv_settings_setup_sync_not_now">"Nicht jetzt"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Du hast ein gespeichertes Live-TV-Setup"</string>
@@ -957,8 +957,8 @@
     <string name="iptv_settings_modern_bar_full">"Volle Breite"</string>
     <string name="iptv_settings_modern_flags">"Länderflaggen bei Gruppen"</string>
     <string name="iptv_settings_modern_flags_summary">"Zeige eine Flagge vor jeder Sendergruppe, die ein Land nennt."</string>
-    <string name="iptv_settings_modern_interface_summary">"Ein flaches Anthrazit-Design für den TV-Guide und den Sports Hub: neutrale Grautöne, rundere Karten und kein farbiger Hintergrund. Deine Designfarbe markiert weiterhin die Auswahl."</string>
-    <string name="iptv_settings_sports_only">Nur im Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Nur im Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Blende diese Sender in Live-TV aus. Der Sports Hub kann sie weiterhin finden und abspielen.</string>
+    <string name="iptv_settings_modern_interface_summary">"Ein flaches Anthrazit-Design für den TV-Guide und den Sport Hub: neutrale Grautöne, rundere Karten und kein farbiger Hintergrund. Deine Designfarbe markiert weiterhin die Auswahl."</string>
+    <string name="iptv_settings_sports_only">Nur im Sport Hub</string>
+    <string name="iptv_settings_sports_only_value">Nur im Sport Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Blende diese Sender in Live-TV aus. Der Sport Hub kann sie weiterhin finden und abspielen.</string>
 </resources>

@@ -19,7 +19,7 @@
     <string name="iptv_settings_support_report_empty">Ingenting ennå: åpne Direkte-TV først.</string>
     <string name="iptv_settings_support_capture_start">Registrer skjermytelse i 5 minutter</string>
     <string name="iptv_settings_support_capture_stop">Stopp ytelsesregistrering</string>
-    <string name="iptv_settings_support_capture_hint">Lukk denne rapporten og bruk Guide, Sports eller Multivisning. Åpne den igjen for å se bilde- og stoppmålinger. Registreringen stopper mens appen er i bakgrunnen.</string>
+    <string name="iptv_settings_support_capture_hint">Lukk denne rapporten og bruk Guide, Sport eller Multivisning. Åpne den igjen for å se bilde- og stoppmålinger. Registreringen stopper mens appen er i bakgrunnen.</string>
     <string name="iptv_settings_support_report_send">Send hele rapporten</string>
     <string name="iptv_settings_support_report_no_network">Koble denne TV-en til Wi-Fi for å sende rapporten fra telefonen din.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Sett telefonen din på samme Wi-Fi som denne TV-en.\n2. Skann denne koden med telefonens kamera, eller skriv inn adressen nedenfor.\n3. Trykk på Kopier kort rapport (den får plass i én Discord-melding), og lim den deretter inn i meldingen din.</string>

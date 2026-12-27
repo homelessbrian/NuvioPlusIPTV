@@ -253,7 +253,7 @@
     <string name="iptv_settings_show_time_left">"बचा समय दिखाएँ"</string>
     <string name="iptv_settings_like_25_min_left">"जैसे 25 मिनट बचे"</string>
     <string name="iptv_settings_show_category">"श्रेणी दिखाएँ"</string>
-    <string name="iptv_settings_like_drama_or_sports">"जैसे Drama या Sports"</string>
+    <string name="iptv_settings_like_drama_or_sports">"जैसे Drama या स्पोर्ट्स"</string>
     <string name="iptv_settings_show_progress_bar">"प्रगति बार दिखाएँ"</string>
     <string name="iptv_settings_how_far_into_the_show_you_are">"आप शो में कितना आगे हैं"</string>
     <string name="iptv_settings_show_description">"विवरण दिखाएँ"</string>
@@ -609,7 +609,7 @@
     <string name="iptv_settings_changes_also_sync_by_themselves_a_few_seconds">"बदलाव करने के कुछ सेकंड बाद वे अपने आप भी सिंक हो जाते हैं"</string>
     <string name="iptv_settings_restore_earlier_copy">"पुरानी कॉपी बहाल करें"</string>
     <string name="iptv_settings_go_back_to_the_copy_saved_before_the">"पिछली से पहले सहेजी गई कॉपी पर वापस जाएँ"</string>
-    <string name="iptv_settings_turn_off_setup_sync">"Setup Sync बंद करें"</string>
+    <string name="iptv_settings_turn_off_setup_sync">"सिंक सेटअप बंद करें"</string>
     <string name="iptv_settings_stop_syncing_on_this_tv_the_saved_copy">"इस टीवी पर सिंक बंद करें (सहेजी गई कॉपी सहेजी रहती है)"</string>
     <string name="iptv_settings_delete_saved_setup">"सहेजा सेटअप हटाएँ"</string>
     <string name="iptv_settings_remove_the_saved_copy_and_stop_syncing">"सहेजी गई कॉपी हटाएँ और सिंक करना बंद करें"</string>

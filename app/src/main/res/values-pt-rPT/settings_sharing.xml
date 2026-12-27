@@ -646,7 +646,7 @@
     <string name="sharing_f_live_sports_autoswitch">Mudar de canal automaticamente</string>
     <string name="sharing_f_live_sports_bestchannelfirst">Melhor canal primeiro</string>
     <string name="sharing_f_live_sports_blocked">Canais de desporto bloqueados</string>
-    <string name="sharing_f_live_calendar_sports">Sports no Calendário</string>
+    <string name="sharing_f_live_calendar_sports">Desporto no Calendário</string>
     <string name="sharing_f_live_sports_channelregion">Região do canal</string>
     <string name="sharing_f_live_sports_checkchannelsduringplayback">Verificar canais durante a visualização</string>
     <string name="sharing_f_live_sports_eventchannels">Canais escolhidos para os jogos</string>
@@ -671,7 +671,7 @@
     <string name="sharing_f_live_sports_scoringalerts">Alertas de resultados</string>
     <string name="sharing_f_live_sports_showcondensed">Mostrar jogos resumidos</string>
     <string name="sharing_f_live_sports_showhighlights">Mostrar destaques</string>
-    <string name="sharing_f_live_sports_in_sidebar">Sports no menu</string>
+    <string name="sharing_f_live_sports_in_sidebar">Desporto no menu</string>
     <string name="sharing_f_live_sports_videowindow">Janela de vídeo</string>
     <string name="sharing_f_profile_layout_settings_modern_poster_labels_enabled">Títulos dos cartazes (layout moderno)</string>
     <string name="sharing_f_profile_debrid_settings_debrid_format_server_results">Formatar resultados do servidor multimédia</string>

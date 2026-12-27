@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Pokaż w profilach: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Wszystkie"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d z %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"Profile wyłączone tutaj nie dostają kanałów, Na żądanie ani Sports z %1$s. Sama playlista zostaje dla wszystkich"</string>
+    <string name="iptv_settings_show_on_profiles_description">"Profile wyłączone tutaj nie dostają kanałów, Na żądanie ani Sport z %1$s. Sama playlista zostaje dla wszystkich"</string>
     <string name="iptv_backup_file">"Plik kopii zapasowej"</string>
     <string name="iptv_backup_file_summary">"Zapisz konfigurację do pliku albo przywróć ją"</string>
-    <string name="iptv_backup_file_description">"Kopia konfiguracji TV na żywo w jednym pliku .nptv: playlisty z danymi logowania, przewodniki, ulubione, grupy, Sports i ustawienia. Przydatne bez Setup Sync albo jako własna kopia."</string>
+    <string name="iptv_backup_file_description">"Kopia konfiguracji TV na żywo w jednym pliku .nptv: playlisty z danymi logowania, przewodniki, ulubione, grupy, Sport i ustawienia. Przydatne bez Setup Sync albo jako własna kopia."</string>
     <string name="iptv_backup_with_phone">"Kopia lub przywracanie przez telefon"</string>
     <string name="iptv_backup_with_phone_description">"Zeskanuj kod, aby zapisać plik w telefonie albo odesłać plik"</string>
     <string name="iptv_backup_save_on_tv">"Zapisz kopię na tym telewizorze"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Kopia przywrócona. Zmienione playlisty i przewodniki się wczytują."</string>
     <string name="iptv_backup_restore_failed">"Nie udało się przywrócić tej kopii (nie ma w niej playlist ani przewodników)."</string>
     <string name="iptv_backup_restore_confirm_title">"Przywrócić tę kopię?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Zapisana %1$s na %2$s. Zastąpi konfigurację TV na żywo tego telewizora. Przy włączonym Setup Sync zmienią się też inne telewizory."</string>
+    <string name="iptv_backup_restore_confirm_message">"Zapisana %1$s na %2$s. Zastąpi konfigurację TV na żywo tego telewizora. Przy włączonym Synchronizacja konfiguracji zmienią się też inne telewizory."</string>
     <string name="iptv_backup_restore_confirm_button">"Przywróć"</string>
     <string name="iptv_backup_not_a_backup">"To nie jest plik kopii Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"Plik kopii zawiera dane logowania do playlist. Nie udostępniaj go."</string>

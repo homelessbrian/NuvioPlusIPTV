@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Резервното копие е възстановено. Плейлистите и програмните водачи, които са се променили, се зареждат.</string>
     <string name="iptv_backup_restore_failed">Това резервно копие не можа да се възстанови (няма плейлисти или програмни водачи).</string>
     <string name="iptv_backup_restore_confirm_title">Възстановяване на това резервно копие?</string>
-    <string name="iptv_backup_restore_confirm_message">Запазено %1$s на %2$s. Заменя настройките за Телевизия на живо на този телевизор. При включен Setup Sync другите Ви телевизори също ще се променят.</string>
+    <string name="iptv_backup_restore_confirm_message">Запазено %1$s на %2$s. Заменя настройките за Телевизия на живо на този телевизор. При включен Синхронизация на настройката другите Ви телевизори също ще се променят.</string>
     <string name="iptv_backup_restore_confirm_button">Възстановяване</string>
     <string name="iptv_backup_not_a_backup">Това не е файл за резервно копие на Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Файлът за резервно копие съдържа данните Ви за вход в плейлистите. Пазете го на сигурно място.</string>
@@ -279,7 +279,7 @@
     <string name="iptv_sports_leagues_hidden">  ·  %1$d скрити</string>
     <string name="iptv_sports_finding_channels_today">Търся канали за днешните мачове…</string>
     <string name="iptv_sports_league_next_days">%1$s · следващите 7 дни</string>
-    <string name="iptv_sports_my_sports">Моят Sports</string>
+    <string name="iptv_sports_my_sports">Моят Спорт</string>
     <string name="iptv_sports_all_events">Всички събития</string>
     <string name="iptv_sports_league_networks">Мрежи на лигите</string>
     <string name="iptv_sports_follow_teams_leagues">Следвай отбори и лиги</string>

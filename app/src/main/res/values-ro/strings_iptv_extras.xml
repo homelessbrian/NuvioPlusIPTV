@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Backup restaurat. Playlisturile și ghidurile modificate se încarcă.</string>
     <string name="iptv_backup_restore_failed">Acel backup nu a putut fi restaurat (nu are playlisturi sau ghiduri).</string>
     <string name="iptv_backup_restore_confirm_title">Restaurezi acest backup?</string>
-    <string name="iptv_backup_restore_confirm_message">Salvat %1$s pe %2$s. Înlocuiește configurarea TV live a acestui televizor. Cu Setup Sync pornit, se schimbă și celelalte televizoare ale tale.</string>
+    <string name="iptv_backup_restore_confirm_message">Salvat %1$s pe %2$s. Înlocuiește configurarea TV live a acestui televizor. Cu Sincronizarea configurării pornit, se schimbă și celelalte televizoare ale tale.</string>
     <string name="iptv_backup_restore_confirm_button">Restaurează</string>
     <string name="iptv_backup_not_a_backup">Acesta nu e un fișier de backup Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Fișierul de backup conține datele de conectare ale playlisturilor tale. Păstrează-l privat.</string>

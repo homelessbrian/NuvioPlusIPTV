@@ -852,7 +852,7 @@
     <string name="iptv_settings_shrink_the_menu_to_fit">"メニューを縮小して収める"</string>
     <string name="iptv_settings_shrink_the_menu_to_fit_subtitle">"画面に収まらないほどページが多い場合、スクロールせずにすべて表示できるようメニューが少し小さくなります。オフ：メニューがスクロールします。"</string>
     <string name="iptv_settings_put_back_the_usual_order">"通常の順序に戻す"</string>
-    <string name="iptv_settings_usual_order">"ホーム、Discover、検索、ライブラリ、カレンダー、ライブTV、スポーツ、オンデマンド、録画"</string>
+    <string name="iptv_settings_usual_order">"ホーム、ディスカバー、検索、ライブラリ、カレンダー、ライブTV、スポーツ、オンデマンド、録画"</string>
     <string name="iptv_settings_menu_order_put_back">"メニューの順序を戻しました"</string>
     <string name="iptv_settings_discover_own_page">"サイドメニューに独自のページ"</string>
     <string name="iptv_settings_discover_search_tab">"検索ページのタブ"</string>
@@ -956,8 +956,8 @@
     <string name="iptv_settings_modern_bar_full">"全幅"</string>
     <string name="iptv_settings_modern_flags">"グループに国旗を表示"</string>
     <string name="iptv_settings_modern_flags_summary">"国名のある各チャンネルグループの前に国旗を表示します。"</string>
-    <string name="iptv_settings_modern_interface_summary">"番組表と Sports ハブ向けのフラットなチャコール調デザイン：ニュートラルなグレー、丸みのあるカード、色付きの背景なし。テーマカラーは選択中の項目に使われます。"</string>
-    <string name="iptv_settings_sports_only">Sports ハブのみ</string>
-    <string name="iptv_settings_sports_only_value">Sports ハブのみ：%1$s</string>
-    <string name="iptv_settings_sports_only_help">これらのチャンネルを ライブTV から隠します。Sports ハブでは引き続き検索して再生できます。</string>
+    <string name="iptv_settings_modern_interface_summary">"番組表と スポーツ ハブ向けのフラットなチャコール調デザイン：ニュートラルなグレー、丸みのあるカード、色付きの背景なし。テーマカラーは選択中の項目に使われます。"</string>
+    <string name="iptv_settings_sports_only">スポーツ ハブのみ</string>
+    <string name="iptv_settings_sports_only_value">スポーツ ハブのみ：%1$s</string>
+    <string name="iptv_settings_sports_only_help">これらのチャンネルを ライブTV から隠します。スポーツ ハブでは引き続き検索して再生できます。</string>
 </resources>
