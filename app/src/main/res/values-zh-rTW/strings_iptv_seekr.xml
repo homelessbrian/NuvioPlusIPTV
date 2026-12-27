@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">使用 Seekr</string>
+    <string name="iptv_seekr_subtitle">在電影和影集中尚無畫面的位置顯示 Seekr 的畫面。會將片名和播放位置傳送至 seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API 金鑰</string>
+    <string name="iptv_seekr_key_desc">在 app.seekr.tv 免費取得金鑰。僅儲存在這台電視上</string>
+    <string name="iptv_seekr_key_set">已儲存</string>
+    <string name="iptv_seekr_key_none">未設定</string>
+    <string name="iptv_seekr_key_hint">輸入或貼上金鑰</string>
+    <string name="iptv_seekr_phone">用手機輸入</string>
+    <string name="iptv_seekr_phone_scan">用同一網路中的手機掃描，然後貼上金鑰</string>
+    <string name="iptv_seekr_key_bad">Seekr 無法確認這組金鑰</string>
+    <string name="iptv_seekr_page_label">Seekr API 金鑰</string>
+    <string name="iptv_seekr_page_saved">已儲存。可以關閉此頁面</string>
+    <string name="iptv_seekr_page_invalid">這看起來不像金鑰</string>
+</resources>

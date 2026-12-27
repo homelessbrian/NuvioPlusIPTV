@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Seekr gebruiken</string>
+    <string name="iptv_seekr_subtitle">Toont bij films en series afbeeldingen van Seekr waar er nog geen is. Stuurt de titel en je positie naar seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API-sleutel</string>
+    <string name="iptv_seekr_key_desc">Haal een gratis sleutel op app.seekr.tv. Hij blijft op deze tv</string>
+    <string name="iptv_seekr_key_set">Opgeslagen</string>
+    <string name="iptv_seekr_key_none">Niet ingesteld</string>
+    <string name="iptv_seekr_key_hint">Typ of plak je sleutel</string>
+    <string name="iptv_seekr_phone">Invoeren via telefoon</string>
+    <string name="iptv_seekr_phone_scan">Scan met een telefoon op hetzelfde netwerk en plak je sleutel</string>
+    <string name="iptv_seekr_key_bad">Seekr kon deze sleutel niet bevestigen</string>
+    <string name="iptv_seekr_page_label">Seekr API-sleutel</string>
+    <string name="iptv_seekr_page_saved">Opgeslagen. Je kunt deze pagina sluiten</string>
+    <string name="iptv_seekr_page_invalid">Dat lijkt niet op een sleutel</string>
+</resources>

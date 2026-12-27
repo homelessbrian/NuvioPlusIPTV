@@ -316,10 +316,19 @@ object SeekThumbs {
         s.want(positionMs)
     }
 
-    /** The picture for [positionMs], or null while there is none (yet). Never blocks. */
-    fun frame(owner: Owner, positionMs: Long): Bitmap? {
+    /**
+     * The picture for [positionMs], or null while there is none (yet). Never blocks. [reach] is how
+     * many pictures away one may be borrowed from: 0 asks for this spot's own picture only.
+     */
+    fun frame(owner: Owner, positionMs: Long, reach: Int = 4): Bitmap? {
         val s = synchronized(sessions) { sessions[owner] } ?: return null
-        return s.frame(positionMs)
+        return s.frame(positionMs, reach)
+    }
+
+    /** Whether this spot's own picture is already made (in memory or saved), loaded yet or not. */
+    fun made(owner: Owner, positionMs: Long): Boolean {
+        val s = synchronized(sessions) { sessions[owner] } ?: return false
+        return s.made(positionMs)
     }
 
     /**
@@ -471,12 +480,17 @@ object SeekThumbs {
             synchronized(lock) { lock.notifyAll() }
         }
 
-        fun frame(positionMs: Long): Bitmap? {
+        fun made(positionMs: Long): Boolean {
+            val i = index(positionMs)
+            return state[i] == 1.toByte() || memory.get(memKey(i)) != null
+        }
+
+        fun frame(positionMs: Long, reach: Int): Bitmap? {
             val i = index(positionMs)
             memory.get(memKey(i))?.let { return it }
             if (state[i] == 1.toByte()) load(i)
             // A neighbour that's already in memory, while this one loads or is made.
-            for (d in 1..4) {
+            for (d in 1..reach) {
                 memory.get(memKey(i - d))?.let { return it }
                 memory.get(memKey(i + d))?.let { return it }
                 if (d <= 2) {

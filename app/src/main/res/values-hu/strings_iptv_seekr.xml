@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Seekr használata</string>
+    <string name="iptv_seekr_subtitle">Filmeknél és sorozatoknál a Seekr képeit mutatja, ahol még nincs kép. Elküldi a címet és a lejátszási pozíciót a seekr.tv-nek</string>
+    <string name="iptv_seekr_key">Seekr API-kulcs</string>
+    <string name="iptv_seekr_key_desc">Ingyenes kulcs az app.seekr.tv oldalon. Ezen a tévén marad</string>
+    <string name="iptv_seekr_key_set">Mentve</string>
+    <string name="iptv_seekr_key_none">Nincs megadva</string>
+    <string name="iptv_seekr_key_hint">Írja be vagy illessze be a kulcsot</string>
+    <string name="iptv_seekr_phone">Megadás telefonról</string>
+    <string name="iptv_seekr_phone_scan">Olvassa be egy azonos hálózaton lévő telefonnal, majd illessze be a kulcsot</string>
+    <string name="iptv_seekr_key_bad">A Seekr nem tudta megerősíteni ezt a kulcsot</string>
+    <string name="iptv_seekr_page_label">Seekr API-kulcs</string>
+    <string name="iptv_seekr_page_saved">Mentve. Bezárhatja ezt az oldalt</string>
+    <string name="iptv_seekr_page_invalid">Ez nem tűnik kulcsnak</string>
+</resources>

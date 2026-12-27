@@ -645,6 +645,8 @@ dependencies {
     // Bounded-time matching for native stream profile rules.
     implementation(libs.re2j)
     implementation(libs.okhttp.logging)
+    // Seek thumbnails: Seekr's pictures where this TV has none of its own (lookup only).
+    implementation("tv.seekr:seekr-android:0.6.0")
     // Live TV: recording to a network folder (NAS / shared folder on a computer)
     implementation(libs.smbj)
     constraints {

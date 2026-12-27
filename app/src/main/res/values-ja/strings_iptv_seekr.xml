@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Seekr を使う</string>
+    <string name="iptv_seekr_subtitle">映画やドラマで画像がまだない位置に Seekr の画像を表示します。作品名と再生位置を seekr.tv に送信します</string>
+    <string name="iptv_seekr_key">Seekr API キー</string>
+    <string name="iptv_seekr_key_desc">app.seekr.tv で無料のキーを取得できます。このテレビにのみ保存されます</string>
+    <string name="iptv_seekr_key_set">保存済み</string>
+    <string name="iptv_seekr_key_none">未設定</string>
+    <string name="iptv_seekr_key_hint">キーを入力または貼り付け</string>
+    <string name="iptv_seekr_phone">スマホから入力</string>
+    <string name="iptv_seekr_phone_scan">同じネットワークのスマホで読み取り、キーを貼り付けてください</string>
+    <string name="iptv_seekr_key_bad">Seekr でこのキーを確認できませんでした</string>
+    <string name="iptv_seekr_page_label">Seekr API キー</string>
+    <string name="iptv_seekr_page_saved">保存しました。このページは閉じて構いません</string>
+    <string name="iptv_seekr_page_invalid">キーではないようです</string>
+</resources>

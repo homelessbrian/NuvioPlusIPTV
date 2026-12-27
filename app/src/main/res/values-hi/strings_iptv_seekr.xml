@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Seekr का उपयोग करें</string>
+    <string name="iptv_seekr_subtitle">फ़िल्मों और सीरीज़ में जहाँ अभी तस्वीर नहीं है वहाँ Seekr की तस्वीरें दिखाता है। शीर्षक और आपकी स्थिति seekr.tv को भेजता है</string>
+    <string name="iptv_seekr_key">Seekr API कुंजी</string>
+    <string name="iptv_seekr_key_desc">app.seekr.tv से मुफ़्त कुंजी पाएँ। यह इसी टीवी पर रहती है</string>
+    <string name="iptv_seekr_key_set">सहेजी गई</string>
+    <string name="iptv_seekr_key_none">सेट नहीं है</string>
+    <string name="iptv_seekr_key_hint">अपनी कुंजी लिखें या चिपकाएँ</string>
+    <string name="iptv_seekr_phone">फ़ोन से दर्ज करें</string>
+    <string name="iptv_seekr_phone_scan">उसी नेटवर्क के फ़ोन से स्कैन करें, फिर कुंजी चिपकाएँ</string>
+    <string name="iptv_seekr_key_bad">Seekr इस कुंजी की पुष्टि नहीं कर सका</string>
+    <string name="iptv_seekr_page_label">Seekr API कुंजी</string>
+    <string name="iptv_seekr_page_saved">सहेज लिया। आप यह पेज बंद कर सकते हैं</string>
+    <string name="iptv_seekr_page_invalid">यह कुंजी जैसी नहीं लगती</string>
+</resources>
