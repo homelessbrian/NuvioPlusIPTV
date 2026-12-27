@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A link with no ending plays as HLS only after the guesses; that answer is kept for next time. */
+/** A link whose address does not say it is HLS plays only after the guesses; that is kept. */
 class LiveFormatMemoryTest {
     private val hls = MimeTypes.APPLICATION_M3U8
 
@@ -46,10 +46,8 @@ class LiveFormatMemoryTest {
 
     @Test fun `a link that names its format is left alone`() {
         for (url in listOf(
-            "http://fixture.invalid/named/1.ts",
             "http://fixture.invalid/named/1.mpd",
             "http://fixture.invalid/named/1.m3u8",
-            "http://fixture.invalid/named/1.ts?token=abc",
             "http://fixture.invalid/named/1?output=ts",
             "http://fixture.invalid/hls/1",
         )) {
@@ -57,6 +55,53 @@ class LiveFormatMemoryTest {
             playedAsHls(url, url)
             assertNull(url, tune(url, url).rememberedMime())
         }
+    }
+
+    /** What a provider that answers ".ts" links with HLS does on a first start. */
+    private fun guessedOnATsLink(key: String, url: String) {
+        val first = tune(key, url)
+        assertNull(first.rememberedMime())
+        assertEquals(true, first.afterFailure(malformed = true, url)?.forceTs)
+        assertEquals(url, first.afterFailure(malformed = true, url)?.url)
+        assertNull(first.afterFailure(malformed = true, url))
+        first.started(url, hls)
+    }
+
+    @Test fun `a ts link that only played as HLS starts that way next time`() {
+        val url = link("answered") + ".ts"
+        guessedOnATsLink("answered", url)
+        assertEquals(hls, tune("answered", url).rememberedMime())
+        assertEquals(url, tune("answered", url).source.url)
+        assertFalse(tune("answered", url).source.forceTs)
+    }
+
+    @Test fun `a real ts link in the same folder starts as it always did`() {
+        guessedOnATsLink("shared-1", link("shared", 1) + ".ts")
+        val real = link("shared", 2) + ".ts"
+        val tune = tune("shared-2", real)
+        assertNull(tune.rememberedMime())
+        assertEquals(real, tune.source.url)
+        assertNull(tune.source.mimeType)
+        tune.started(real, null)
+        assertNull(tune("shared-2", real).rememberedMime())
+        // Nor does a ts link pass HLS on to a link with no ending.
+        assertNull(tune("shared-3", link("shared", 3)).rememberedMime())
+    }
+
+    @Test fun `a ts link that stops being HLS is dropped`() {
+        val url = link("changed") + ".ts"
+        guessedOnATsLink("changed", url)
+        val attempt = tune("changed", url)
+        assertEquals(hls, attempt.rememberedMime())
+        assertTrue(attempt.dropRemembered(url, hls))
+        assertNull(tune("changed", url).rememberedMime())
+    }
+
+    @Test fun `a ts link that later plays as TS is forgotten`() {
+        val url = link("back") + ".ts"
+        guessedOnATsLink("back", url)
+        tune("back", url).started(url, null)
+        assertNull(tune("back", url).rememberedMime())
     }
 
     @Test fun `only HLS is remembered`() {

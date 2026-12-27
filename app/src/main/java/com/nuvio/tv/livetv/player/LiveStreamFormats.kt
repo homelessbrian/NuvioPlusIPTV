@@ -13,20 +13,27 @@ internal object LiveStreamFormats {
     private val confirmed = java.util.concurrent.ConcurrentHashMap<String, ConfirmedFallback>()
 
     /**
-     * How a link that doesn't say what it is turned out to play: as HLS, or as it is ([mimeType]
-     * null). Kept per channel, and per playlist folder so its other channels start the same way.
+     * How a link turned out to play when its address didn't settle it: as HLS, or as it is
+     * ([mimeType] null). Kept per channel. A link with no ending also shares HLS with its
+     * playlist folder, so the other channels there start the same way.
      */
     private data class Played(val url: String, val mimeType: String?)
     private val played = java.util.concurrent.ConcurrentHashMap<String, Played>()
     private val hlsFolders: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
-    /** A link with no ending and no format named anywhere in it: only these are remembered. */
+    /** A link ending ".ts". Some providers answer it with an HLS playlist all the same. */
+    fun isTsLink(url: String): Boolean = url.substringBefore('?').endsWith(".ts", ignoreCase = true)
+
+    /** A link with no ending and no format named anywhere in it. */
     private fun isUnnamed(url: String): Boolean {
         val path = url.substringBefore('?').substringAfter("://")
-        val query = url.substringAfter('?', "")
-        return !isHls(url) && '/' in path && '.' !in path.substringAfterLast('/') &&
-            !query.contains("output", ignoreCase = true)
+        return '/' in path && '.' !in path.substringAfterLast('/')
     }
+
+    /** Only links like these are remembered: no ending, or ".ts", with no format asked for. */
+    private fun canRemember(url: String): Boolean =
+        !isHls(url) && !url.substringAfter('?', "").contains("output", ignoreCase = true) &&
+            (isUnnamed(url) || isTsLink(url))
 
     internal class HlsFallback(
         private val key: String,
@@ -46,7 +53,9 @@ internal object LiveStreamFormats {
         private var triedPlainTs = source.forceTs
         private var retriedOriginal = false
         private var readingAsRemembered = false
-        private val folder: String? = playlist?.let { it + "|" + originalUrl.substringBefore('?').substringBeforeLast('/') }
+        /** Null for a ".ts" link: one folder holds every channel, and most may really be TS. */
+        private val folder: String? = playlist?.takeUnless { isTsLink(originalUrl) }
+            ?.let { it + "|" + originalUrl.substringBefore('?').substringBeforeLast('/') }
 
         fun matches(key: String, originalUrl: String): Boolean = this.key == key && original.url == originalUrl
 
@@ -55,7 +64,7 @@ internal object LiveStreamFormats {
          * first; null when nothing is known. Ask only when about to open the link itself.
          */
         fun rememberedMime(): String? {
-            if (source != original || !isUnnamed(original.url)) return null
+            if (source != original || !canRemember(original.url)) return null
             val known = played[key]?.takeIf { it.url == original.url }
             val mime = if (known != null) known.mimeType
                 else MimeTypes.APPLICATION_M3U8.takeIf { folder != null && folder in hlsFolders }
@@ -76,11 +85,15 @@ internal object LiveStreamFormats {
         }
 
         fun started(url: String?, mimeType: String?) {
-            if (url == original.url && isUnnamed(original.url) &&
-                (mimeType == null || mimeType == MimeTypes.APPLICATION_M3U8)
-            ) {
-                played[key] = Played(original.url, mimeType)
-                if (mimeType != null) folder?.let { hlsFolders.add(it) }
+            if (url == original.url && canRemember(original.url)) {
+                if (mimeType == MimeTypes.APPLICATION_M3U8) {
+                    played[key] = Played(original.url, mimeType)
+                    folder?.let { hlsFolders.add(it) }
+                } else if (isTsLink(original.url)) {
+                    played.remove(key) // Really TS: start it as usual.
+                } else if (mimeType == null) {
+                    played[key] = Played(original.url, null)
+                }
             }
             if (source != original && url == source.url && mimeType == source.mimeType) {
                 confirmed[key] = ConfirmedFallback(original.url, source)
