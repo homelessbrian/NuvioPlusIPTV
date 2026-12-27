@@ -42,13 +42,17 @@ class LiveTvTimeshift(private val context: Context) {
 
     /** What's being recorded: where it started (wall clock) and how to play it. */
     data class Session(
-        val kind: Kind,
+        /** TS until a link read as TS answers with a playlist; then HLS, before anything is saved. */
+        @Volatile var kind: Kind,
         val startedAtMs: Long,
         val playUri: Uri,
         val dir: File,
         /** A continuous live view of this recorder's own TS connection. */
         val liveTs: DataSource.Factory? = null,
-    )
+    ) {
+        /** The shared live view got a playlist: a new buffer (not shared) can save it. */
+        @Volatile var restartForPlaylist = false
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
@@ -136,7 +140,7 @@ class LiveTvTimeshift(private val context: Context) {
         stop()
         val previousProvider = pendingLiveRelease()
         val isHls = LiveStreamFormats.isHls(url, mimeType)
-        val shared = fastTs && reconnect && !isHls
+        val shared = fastTs && reconnect && !isHls && !answersWithPlaylist(url)
         // For a shared tune, even probing a slow drive must not delay the first live bytes.
         val dir = if (shared) File(baseDir, java.util.UUID.randomUUID().toString())
         else File(baseDir, System.currentTimeMillis().toString()).apply { mkdirs() }
@@ -163,7 +167,13 @@ class LiveTvTimeshift(private val context: Context) {
             Session(Kind.TS, now, Uri.fromFile(local), dir, feed).also {
                 job = scope.launch {
                     previousProvider?.join()
-                    recordTs(url, headers, dir, keepMinutes, reconnect, label, refreshStream, policy, feed, fastTsHandoff)
+                    val playlist = recordTs(url, headers, dir, keepMinutes, reconnect, label, refreshStream, policy, feed, fastTsHandoff)
+                    // Saved as HLS after all. The shared live view can't change over: the
+                    // player starts a new buffer for that one.
+                    if (playlist && feed == null) {
+                        withWriter(checkNotNull(currentCoroutineContext()[Job]), dir) { session?.kind = Kind.HLS }
+                        recordHls(url, headers, dir, local, keepMinutes ?: 24 * 60, live = reconnect, leadMs = leadMs, audioLanguage = audioLanguage, watching = watching, label = label, initialPolicy = policy)
+                    }
                 }
             }
         }
@@ -171,6 +181,11 @@ class LiveTvTimeshift(private val context: Context) {
         ACTIVE += s.dir
         return s
     }
+
+    /** A link that answered with a playlist since the app started: not for the shared TS view. */
+    fun answersWithPlaylist(url: String): Boolean = url in playlistLinks
+
+    private val playlistLinks: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** Stops recording and deletes it. */
     @Synchronized fun stop() {
@@ -251,13 +266,15 @@ class LiveTvTimeshift(private val context: Context) {
         initialPolicy: StalkerMediaPolicy? = null,
         feed: LiveTsFeed? = null,
         fastTsHandoff: Boolean = false,
-    ) {
+    ): Boolean {
         val writer = checkNotNull(currentCoroutineContext()[Job])
+        var playlist = false
         // Pieces past the time limit are dropped as new ones come in (it records on, behind you).
         val segmenter = TsSegmenter(dir, keepSec = keepMinutes?.let { it * 60.0 }, sharedLive = feed != null)
         val report = com.nuvio.tv.livetv.model.LiveTvLoadReport
         val began = System.currentTimeMillis()
         var attempt = 0
+        var gotData = false
         var policy = initialPolicy
         var ownsProvider = false
         val archive = feed?.let {
@@ -303,11 +320,20 @@ class LiveTvTimeshift(private val context: Context) {
                         else c.inputStream.use { input ->
                             val buf = ByteArray(64 * 1024)
                             var end = "the provider ended the stream"
+                            // Looked at until something has come in as TS.
+                            val answer = if (refreshStream == null && !gotData) HlsPieces.AnswerStart() else null
                             while (writer.isActive && recording && ownsWriter(writer, dir)) {
                                 val n = input.read(buf)
                                 // cancel() does not interrupt every provider's blocking read.
                                 checkWriter(writer, dir)
                                 if (n < 0) break
+                                if (answer?.isPlaylist(buf, 0, n) == true) {
+                                    playlist = true
+                                    playlistLinks += url
+                                    end = "the link answered with a playlist"
+                                    break
+                                }
+                                gotData = true
                                 bytes += n
                                 if (feed != null) feed.bytes.append(buf, n) else {
                                     segmenter.write(buf, 0, n)
@@ -332,6 +358,11 @@ class LiveTvTimeshift(private val context: Context) {
                 }
                 feed?.bytes?.disconnected()
                 if (!recording) break
+                if (playlist) {
+                    report.add("$label: the link answered with a playlist; saving it as HLS")
+                    if (feed != null) withWriter(writer, dir) { session?.restartForPlaylist = true }
+                    break
+                }
                 // A replay that came in and ended: it's all saved (no reconnecting, which would
                 // start the replay again from its beginning).
                 if (!reconnect && (bytes > 0 || attempt >= 2)) {
@@ -359,15 +390,17 @@ class LiveTvTimeshift(private val context: Context) {
             if (feed != null) {
                 if (complete) feed.bytes.finish() else feed.bytes.stop()
                 archive?.join()
-            } else runCatching { if (complete) segmenter.finish(ended = true) else segmenter.discard() }
+            } else runCatching { if (complete && !playlist) segmenter.finish(ended = true) else segmenter.discard() }
             report.add("$label finished after ${(System.currentTimeMillis() - began) / 1000}s (${segmenter.totalSec.toInt()}s recorded)")
             synchronized(this) {
                 if (job === writer && session?.dir == dir) {
                     if (complete && historyAvailable) savedMs = (segmenter.totalSec * 1000).toLong()
-                    recording = false
+                    // A playlist carries on in the HLS saver.
+                    if (!playlist || feed != null) recording = false
                 }
             }
         }
+        return playlist
     }
 
     private fun publishProgress(writer: Job, dir: File, segmenter: TsSegmenter) = withWriter(writer, dir) {

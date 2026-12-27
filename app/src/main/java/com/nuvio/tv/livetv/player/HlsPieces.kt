@@ -51,6 +51,34 @@ internal object HlsPieces {
 
     fun isMaster(text: String): Boolean = text.contains("#EXT-X-STREAM-INF")
 
+    /**
+     * Watches the start of one answer to a link read as TS. Some providers answer a ".ts" link with
+     * a playlist, so the answer decides, not the address: a playlist starts "#EXTM3U" and a
+     * transport stream can't. It only looks at bytes being read anyway, so it costs no request.
+     */
+    class AnswerStart {
+        private var matched = 0
+        private var bom = 0
+        private var decided = false
+
+        /** True once, for the read that completes "#EXTM3U" at the very start of the answer. */
+        fun isPlaylist(buffer: ByteArray, offset: Int, length: Int): Boolean {
+            var i = offset
+            while (!decided && i < offset + length) {
+                val b = buffer[i++]
+                when {
+                    matched == 0 && bom < BOM.size && b == BOM[bom] -> bom++
+                    b == HEADER[matched] -> if (++matched == HEADER.size) { decided = true; return true }
+                    else -> decided = true
+                }
+            }
+            return false
+        }
+    }
+
+    private val HEADER = "#EXTM3U".toByteArray(Charsets.US_ASCII)
+    private val BOM = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+
     fun parseMedia(text: String, fallbackTarget: Int = 6, recordCommercialCues: Boolean = false): Media {
         var seq = MEDIA_SEQ.find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
         val target = TARGET.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: fallbackTarget

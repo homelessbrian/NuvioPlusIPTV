@@ -252,7 +252,7 @@ class LiveTvPlaybackController @Inject constructor(
     private fun startAlwaysBuffer(channel: LiveChannel, url: String, fastTs: Boolean, handoff: Boolean): Boolean {
         val p = _player ?: return false
         // Short on space: a shorter buffer rather than none.
-        val minutes = if (fastTs) timeshiftMinutes else timeshift.minutesThatFit(timeshiftMinutes).coerceAtLeast(1)
+        val minutes = if (fastTs && !timeshift.answersWithPlaylist(url)) timeshiftMinutes else timeshift.minutesThatFit(timeshiftMinutes).coerceAtLeast(1)
         if (minutes < timeshiftMinutes) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer: room for $minutes of $timeshiftMinutes min; using $minutes")
         val session = timeshift.start(url, channel.headers, minutes, refreshStream = bufferResolver(channel),
             policy = stalkerMediaPolicy, mimeType = forcedMime ?: stalkerMimeType, fastTs = fastTs, fastTsHandoff = handoff) ?: return false
@@ -303,8 +303,11 @@ class LiveTvPlaybackController @Inject constructor(
     /** The buffer couldn't keep up (or the stream won't record): play this channel directly. */
     private fun bufferFailed() {
         val ch = currentChannel ?: return
-        bufferFailedKey = ch.key
-        com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer failed on ${ch.name}; playing it directly")
+        // The shared start got a playlist: the next buffer saves it as HLS, so don't rule it out.
+        if (timeshift.session?.restartForPlaylist != true) {
+            bufferFailedKey = ch.key
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer failed on ${ch.name}; playing it directly")
+        }
         goLiveFresh()
     }
 
