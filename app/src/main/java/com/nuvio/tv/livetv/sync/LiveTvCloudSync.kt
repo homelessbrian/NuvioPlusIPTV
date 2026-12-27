@@ -107,9 +107,8 @@ class LiveTvCloudSync @Inject constructor(
         .build()
     private val json = "application/json; charset=utf-8".toMediaType()
 
-    private val available: Boolean =
-        !serverConfiguration.isCustom &&
-            serverConfiguration.backendUrl.toHttpUrlOrNull()?.host.equals("api.nuvio.tv", ignoreCase = true)
+    // Fork: the cloud sync service belongs to the original author and receives the Nuvio token. Off.
+    private val available: Boolean = false
 
     private val _state = MutableStateFlow(
         CloudSyncState(available = available, lastSyncMs = store.getLong(KEY_LAST_SYNC, 0L))
@@ -842,7 +841,7 @@ class LiveTvCloudSync @Inject constructor(
 
     companion object {
         /** Our own small service (the livetv-cloud Worker). */
-        const val CLOUD_URL = "https://livetv-cloud.nuvioplusiptv.workers.dev"
+        const val CLOUD_URL = "https://disabled.invalid"
         private const val KEY_ENABLED = "enabled_"
         private const val KEY_DECLINED = "declined_"
         private const val KEY_BASE_USER = "base_user"

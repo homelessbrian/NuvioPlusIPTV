@@ -63,3 +63,8 @@ AGENTS.md
 /PR.md
 docs/
 status-page/
+*.jks
+*.keystore
+*.p12
+*.pfx
+!app/src/test/resources/subtitle-redirect-test.p12

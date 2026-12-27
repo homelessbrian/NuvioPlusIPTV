@@ -28,7 +28,7 @@ data class AdvancedSettingsUiState(
     val playerStatsHudEnabled: Boolean = false,
     val rgb565Enabled: Boolean = true,
     val hardwareBitmapsEnabled: Boolean = false,
-    val sentryEnabled: Boolean = true,
+    val sentryEnabled: Boolean = false,
     val usenet: com.nuvio.tv.core.usenet.UsenetConfiguration = com.nuvio.tv.core.usenet.UsenetConfiguration()
 )
 

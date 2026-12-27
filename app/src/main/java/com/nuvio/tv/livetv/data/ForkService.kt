@@ -10,13 +10,13 @@ import okhttp3.Interceptor
  * without the key keeps using the old addresses (/v1/ sync and the public nuvio-data files).
  */
 internal object ForkService {
-    const val URL = "https://livetv-cloud.nuvioplusiptv.workers.dev"
+    const val URL = "https://disabled.invalid"
     const val HEADER = "X-App-Key"
 
     private const val PUBLIC_DATA = "https://raw.githubusercontent.com/homelessbrian/nuvio-data/main/"
     private val DATA_FOLDERS = listOf("sportsdb/", "espn/", "football/", "genres/")
 
-    val appKey: String = BuildConfig.LIVETV_APP_KEY.trim()
+    val appKey: String = ""
     val hasKey: Boolean get() = appKey.isNotEmpty()
 
     /** "/v1/setup" -> "/v2/setup" when this build has the key. */
