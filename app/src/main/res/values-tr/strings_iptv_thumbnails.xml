@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Tüm kayıtlı küçük resimleri siler. Gerektiğinde yeniden oluşturulurlar"</string>
     <string name="iptv_thumbs_last_paused">"Düşük bellek nedeniyle son duraklama: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Küçük resimler oluşturuluyor…"</string>
+    <string name="iptv_thumbs_msg_slow">"Küçük resimler yavaş yükleniyor"</string>
     <string name="iptv_thumbs_msg_low_memory">"Küçük resimler duraklatıldı: bellek düşük"</string>
     <string name="iptv_thumbs_msg_live">"Canlı TV’de küçük resim yok"</string>
     <string name="iptv_thumbs_msg_dash">"DASH bağlantılarında küçük resim yok"</string>

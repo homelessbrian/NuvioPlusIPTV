@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Törli az összes mentett bélyegképet. Szükség esetén újra elkészülnek</string>
     <string name="iptv_thumbs_last_paused">Utolsó szüneteltetés kevés memória miatt: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Bélyegképek készítése…</string>
+    <string name="iptv_thumbs_msg_slow">"A bélyegképek lassan töltődnek be"</string>
     <string name="iptv_thumbs_msg_low_memory">Bélyegképek szüneteltetve: kevés memória</string>
     <string name="iptv_thumbs_msg_live">Nincsenek bélyegképek Élő TV-hez</string>
     <string name="iptv_thumbs_msg_dash">Nincsenek bélyegképek DASH linkekhez</string>

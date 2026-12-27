@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Vymaže každú uloženú miniatúru. Vytvoria sa znova, keď budú potrebné</string>
     <string name="iptv_thumbs_last_paused">Naposledy pozastavené pre nedostatok pamäte: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Vytvárajú sa miniatúry…</string>
+    <string name="iptv_thumbs_msg_slow">"Náhľady sa načítavajú pomaly"</string>
     <string name="iptv_thumbs_msg_low_memory">Miniatúry pozastavené: nedostatok pamäte</string>
     <string name="iptv_thumbs_msg_live">Žiadne miniatúry pre Živá TV</string>
     <string name="iptv_thumbs_msg_dash">Žiadne miniatúry pre odkazy DASH</string>

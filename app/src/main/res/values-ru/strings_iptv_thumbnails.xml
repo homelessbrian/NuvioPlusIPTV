@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Удаляет все сохранённые миниатюры. При необходимости они создаются заново"</string>
     <string name="iptv_thumbs_last_paused">"Последняя приостановка из-за нехватки памяти: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Создание миниатюр…"</string>
+    <string name="iptv_thumbs_msg_slow">"Миниатюры загружаются медленно"</string>
     <string name="iptv_thumbs_msg_low_memory">"Миниатюры приостановлены: мало памяти"</string>
     <string name="iptv_thumbs_msg_live">"Нет миниатюр для прямого эфира"</string>
     <string name="iptv_thumbs_msg_dash">"Нет миниатюр для ссылок DASH"</string>

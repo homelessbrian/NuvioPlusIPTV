@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"删除所有已保存的预览图。需要时会重新生成"</string>
     <string name="iptv_thumbs_last_paused">"上次因内存不足暂停：%1$s，%2$s"</string>
     <string name="iptv_thumbs_msg_making">"正在生成预览图…"</string>
+    <string name="iptv_thumbs_msg_slow">"预览图加载较慢"</string>
     <string name="iptv_thumbs_msg_low_memory">"预览图已暂停：内存不足"</string>
     <string name="iptv_thumbs_msg_live">"电视直播 不生成预览图"</string>
     <string name="iptv_thumbs_msg_dash">"DASH 链接不生成预览图"</string>

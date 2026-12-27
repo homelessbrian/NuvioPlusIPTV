@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Löscht alle gespeicherten Vorschaubilder. Sie werden bei Bedarf neu erstellt"</string>
     <string name="iptv_thumbs_last_paused">"Zuletzt wegen wenig Speicher pausiert: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Vorschaubilder werden erstellt…"</string>
+    <string name="iptv_thumbs_msg_slow">"Vorschaubilder laden langsam"</string>
     <string name="iptv_thumbs_msg_low_memory">"Vorschaubilder pausiert: wenig Speicher"</string>
     <string name="iptv_thumbs_msg_live">"Keine Vorschaubilder bei Live-TV"</string>
     <string name="iptv_thumbs_msg_dash">"Keine Vorschaubilder bei DASH-Links"</string>

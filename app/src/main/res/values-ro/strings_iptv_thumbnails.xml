@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Șterge fiecare miniatură salvată. Sunt refăcute când e nevoie</string>
     <string name="iptv_thumbs_last_paused">Ultima oprire din lipsă de memorie: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Se fac miniaturi…</string>
+    <string name="iptv_thumbs_msg_slow">"Miniaturile se încarcă lent"</string>
     <string name="iptv_thumbs_msg_low_memory">Miniaturi oprite: memorie insuficientă</string>
     <string name="iptv_thumbs_msg_live">Fără miniaturi pentru TV live</string>
     <string name="iptv_thumbs_msg_dash">Fără miniaturi pentru linkuri DASH</string>

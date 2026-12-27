@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Sletter hver lagrede miniatyr. De lages igjen ved behov</string>
     <string name="iptv_thumbs_last_paused">Sist pauset på grunn av lite minne: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Lager miniatyrer…</string>
+    <string name="iptv_thumbs_msg_slow">"Miniatyrene lastes sakte"</string>
     <string name="iptv_thumbs_msg_low_memory">Miniatyrer pauset: lite minne</string>
     <string name="iptv_thumbs_msg_live">Ingen miniatyrer for Direkte-TV</string>
     <string name="iptv_thumbs_msg_dash">Ingen miniatyrer for DASH-lenker</string>

@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">সেভ করা প্রতিটি থাম্বনেইল মুছে দেয়। প্রয়োজন হলে সেগুলো আবার তৈরি হয়।</string>
     <string name="iptv_thumbs_last_paused">কম মেমরির জন্য শেষ পজ: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">থাম্বনেইল তৈরি হচ্ছে…</string>
+    <string name="iptv_thumbs_msg_slow">"থাম্বনেইল লোড হতে দেরি হচ্ছে"</string>
     <string name="iptv_thumbs_msg_low_memory">থাম্বনেইল পজ হয়েছে: কম মেমরি</string>
     <string name="iptv_thumbs_msg_live">লাইভ টিভি-এর জন্য কোনো থাম্বনেইল নেই</string>
     <string name="iptv_thumbs_msg_dash">DASH লিংকের জন্য কোনো থাম্বনেইল নেই</string>

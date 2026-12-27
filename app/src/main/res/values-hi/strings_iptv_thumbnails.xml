@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">हर सहेजा गया थंबनेल हटाता है। ज़रूरत पड़ने पर वे फिर से बनाए जाते हैं</string>
     <string name="iptv_thumbs_last_paused">कम मेमोरी के कारण आख़िरी बार रुका: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">थंबनेल बनाए जा रहे हैं…</string>
+    <string name="iptv_thumbs_msg_slow">"थंबनेल लोड होने में देर हो रही है"</string>
     <string name="iptv_thumbs_msg_low_memory">थंबनेल रोके गए: कम मेमोरी</string>
     <string name="iptv_thumbs_msg_live">लाइव टीवी के लिए थंबनेल नहीं</string>
     <string name="iptv_thumbs_msg_dash">DASH लिंक के लिए कोई थंबनेल नहीं</string>

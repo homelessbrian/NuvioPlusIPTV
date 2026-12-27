@@ -173,6 +173,7 @@ object SeekThumbs {
     )
 
     const val MSG_MAKING = "Making thumbnails…"
+    const val MSG_SLOW = "Thumbnails are slow to load"
     const val MSG_LOW_MEMORY = "Thumbnails paused: low memory"
     const val MSG_LIVE = "No thumbnails for Live TV"
     const val MSG_STREAMED = "No thumbnails for DASH links"
@@ -213,7 +214,7 @@ object SeekThumbs {
     private const val QUIET_AFTER_BLACK = 8
     /** How long Android's reader gets to answer about a black spot. */
     private const val SECOND_OPINION_MS = 8_000L
-    /** With no picture yet, how long one read may take before the preview shows just the time. */
+    /** With no picture yet, how long one read may take before the preview says it is slow. */
     private const val FIRST_PICTURE_MS = 25_000L
     private val sessionIds = java.util.concurrent.atomic.AtomicInteger()
 
@@ -445,9 +446,9 @@ object SeekThumbs {
         private var switchedForBlack = false
         /** Spots that came out black while there's still no picture. */
         private val blackSpots = mutableListOf<Int>()
-        @Volatile private var quiet = false
+        private val firstWait = SeekThumbWait()
         private val watchdog = android.os.Handler(android.os.Looper.getMainLooper())
-        private val tooSlow = Runnable { stopSayingMaking() }
+        private val tooSlow = Runnable { sayItIsSlow() }
         /** Which reader made the last picture, or why there is none. For the report. */
         private var readerNote = ""
         /** The last picture was left for a pause, and how many have been. */
@@ -563,7 +564,7 @@ object SeekThumbs {
                     val next = pick()
                     if (next < 0) { diagnostics.totals(); waitFor(1_000); continue }
                     memoryTight(context)?.let { why -> lowMemory(why); waitFor(5_000); continue }
-                    if (lowMemoryNoted) setMessage(owner, if (quiet) MSG_NONE else MSG_MAKING)
+                    if (lowMemoryNoted) setMessage(owner, firstWait.message)
                     val urgent = next == target || abs(next - target) <= 2 && seeking()
                     if (!make(next)) break
                     if (!urgent) waitFor(
@@ -773,7 +774,7 @@ object SeekThumbs {
             made++
             if (made % 50 == 0) runCatching { trim(context, dir) }
             if (made == 1) {
-                quiet = false
+                firstWait.picture()
                 blackSpots.clear()
                 setMessage(owner, MSG_MAKING)
             }
@@ -976,8 +977,15 @@ object SeekThumbs {
         /** No picture and none in sight: the preview shows just the time until one comes. */
         private fun stopSayingMaking() {
             if (!alive || made > 0) return
-            quiet = true
+            firstWait.nothingInSight()
             setMessage(owner, MSG_NONE)
+        }
+
+        /** The first picture is taking too long: the preview says so, and reading goes on. */
+        private fun sayItIsSlow() {
+            if (!alive || made > 0 || !firstWait.slow()) return
+            setMessage(owner, MSG_SLOW)
+            LiveTvLoadReport.add("Seek thumbnails: no picture after ${FIRST_PICTURE_MS / 1000} s, still trying")
         }
 
         /** This video and how its pictures are read, for the report's summary line. */

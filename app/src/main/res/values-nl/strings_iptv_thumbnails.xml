@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Verwijdert alle opgeslagen voorbeeldbeelden. Ze worden opnieuw gemaakt als dat nodig is"</string>
     <string name="iptv_thumbs_last_paused">"Laatst gepauzeerd wegens weinig geheugen: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Voorbeeldbeelden maken…"</string>
+    <string name="iptv_thumbs_msg_slow">"Voorbeeldbeelden laden traag"</string>
     <string name="iptv_thumbs_msg_low_memory">"Voorbeeldbeelden gepauzeerd: weinig geheugen"</string>
     <string name="iptv_thumbs_msg_live">"Geen voorbeeldbeelden bij live-tv"</string>
     <string name="iptv_thumbs_msg_dash">"Geen voorbeeldbeelden bij DASH-links"</string>

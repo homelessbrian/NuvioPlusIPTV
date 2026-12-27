@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"保存したサムネイルをすべて削除します。必要なときにまた作られます"</string>
     <string name="iptv_thumbs_last_paused">"前回のメモリ不足による一時停止: %1$s、%2$s"</string>
     <string name="iptv_thumbs_msg_making">"サムネイルを作成中…"</string>
+    <string name="iptv_thumbs_msg_slow">"サムネイルの読み込みに時間がかかっています"</string>
     <string name="iptv_thumbs_msg_low_memory">"サムネイル一時停止: メモリ不足"</string>
     <string name="iptv_thumbs_msg_live">"ライブTV にはサムネイルがありません"</string>
     <string name="iptv_thumbs_msg_dash">"DASH リンクにはサムネイルがありません"</string>
