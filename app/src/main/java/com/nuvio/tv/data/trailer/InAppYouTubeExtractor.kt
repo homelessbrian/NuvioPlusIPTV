@@ -1028,7 +1028,7 @@ class InAppYouTubeExtractor internal constructor(
         }
 
         val result = CompletableDeferred<String>()
-        val probeScope = CoroutineScope(Dispatchers.IO)
+        val probeScope = CoroutineScope(Dispatchers.IO + com.nuvio.tv.core.vpn.PlaybackLookupRoute.carry())
         candidates.forEach { candidate ->
             probeScope.launch {
                 val reachable = isUrlReachable(candidate)
@@ -1061,7 +1061,7 @@ class InAppYouTubeExtractor internal constructor(
                 .header("Range", "bytes=0-0")
                 .headers(buildHeaders(DEFAULT_HEADERS))
                 .build()
-            probeClient.newCall(request).execute().use { response ->
+            com.nuvio.tv.core.vpn.PlaybackLookupRoute.client(probeClient).newCall(request).execute().use { response ->
                 response.code == 200 || response.code == 206
             }
         }.getOrDefault(false)
@@ -1099,7 +1099,7 @@ class InAppYouTubeExtractor internal constructor(
             else -> requestBuilder.get()
         }
 
-        httpClient.newCall(requestBuilder.build()).execute().use { response ->
+        com.nuvio.tv.core.vpn.PlaybackLookupRoute.client(httpClient).newCall(requestBuilder.build()).execute().use { response ->
             return RequestResponse(
                 ok = response.isSuccessful,
                 status = response.code,
