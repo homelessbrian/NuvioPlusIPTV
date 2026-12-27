@@ -950,7 +950,7 @@
     <string name="iptv_settings_modern_card_gradient">"Cahaya warna tim pada kartu pertandingan"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Setiap kartu pertandingan bercahaya dengan warna kedua timnya. Matikan untuk kartu polos."</string>
     <string name="iptv_settings_modern_full_bar">"Bilah info layar penuh"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Memudar: muncul dan hilang di atas gambar. Panel: panel membulat. Lebar penuh: bilah selebar layar."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Memudar: muncul dan hilang di atas gambar. Panel: panel membulat."</string>
     <string name="iptv_settings_modern_bar_fade">"Memudar"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Lebar penuh"</string>

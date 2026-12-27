@@ -951,7 +951,7 @@
     <string name="iptv_settings_modern_card_gradient">"Teamkleurengloed op wedstrijdkaarten"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Elke wedstrijdkaart gloeit in de kleuren van de twee teams. Zet uit voor vlakke kaarten."</string>
     <string name="iptv_settings_modern_full_bar">"Infobalk op volledig scherm"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Vervagen: vervaagt in en uit over het beeld. Paneel: een afgerond paneel. Volle breedte: een balk over het hele scherm."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Vervagen: vervaagt in en uit over het beeld. Paneel: een afgerond paneel."</string>
     <string name="iptv_settings_modern_bar_fade">"Vervagen"</string>
     <string name="iptv_settings_modern_bar_panel">"Paneel"</string>
     <string name="iptv_settings_modern_bar_full">"Volle breedte"</string>

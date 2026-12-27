@@ -949,7 +949,7 @@
     <string name="iptv_settings_modern_card_gradient">"Sjaj boja timova na karticama utakmica"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Svaka kartica utakmice sija u bojama svoja dva tima. Isključite za ravne kartice."</string>
     <string name="iptv_settings_modern_full_bar">"Info traka preko celog ekrana"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Pretapanje: pojavljuje se i nestaje preko slike. Panel: zaobljen panel. Puna širina: traka preko celog ekrana."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Pretapanje: pojavljuje se i nestaje preko slike. Panel: zaobljen panel."</string>
     <string name="iptv_settings_modern_bar_fade">"Pretapanje"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Puna širina"</string>

@@ -953,7 +953,7 @@
     <string name="iptv_settings_modern_card_gradient">"Záře v barvách týmů na kartách zápasů"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Každá karta zápasu září v barvách obou týmů. Vypněte pro ploché karty."</string>
     <string name="iptv_settings_modern_full_bar">"Informační lišta přes celou obrazovku"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Prolínání: objeví se a zmizí nad obrazem. Panel: zaoblený panel. Celá šířka: lišta přes celou obrazovku."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Prolínání: objeví se a zmizí nad obrazem. Panel: zaoblený panel."</string>
     <string name="iptv_settings_modern_bar_fade">"Prolínání"</string>
     <string name="iptv_settings_modern_bar_panel">"Panel"</string>
     <string name="iptv_settings_modern_bar_full">"Celá šířka"</string>
