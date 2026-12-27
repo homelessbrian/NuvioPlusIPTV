@@ -1002,19 +1002,11 @@ class SportsRepository @Inject constructor(
      */
     private fun nextChannelForGame(failedKey: String, canTry: (LiveChannel) -> Boolean): LiveChannel? {
         if (!backupOn.value) return null
-        val now = System.currentTimeMillis()
-        val evs = events.value.associateBy { it.id }
-        val list = matches.value.entries.firstOrNull { (id, l) ->
-            val ev = evs[id] ?: return@firstOrNull false
-            val on = ev.state == GameState.LIVE || (ev.state == GameState.PRE && ev.startMs - now < 15 * MINUTE)
-            on && l.any { it.channel.key == failedKey && (it.sure || it.score >= 150) }
-        }?.value ?: return null
-        val failed = list.first { it.channel.key == failedKey }
-        val copyKey = SportsMatcher.copyKey(failed.channel)
-        val left = list.filter { canTry(it.channel) }
-        val copies = left.filter { SportsMatcher.copyKey(it.channel) == copyKey }
-        val others = left.filter { (it.sure || it.score >= 150) && it !in copies }
-        return (copies + others).firstOrNull()?.channel
+        val all = matches.value
+        val game = backupGame(failedKey, events.value, all, SportsLaunch.pickedGame(failedKey), System.currentTimeMillis())
+            ?: return null
+        // The switched-to channel carries the game on, so a second failure stays with it.
+        return sameGameBackup(game, failedKey, all, canTry)?.also { SportsLaunch.pickGame(game.id, it.key) }
     }
 
     /** The "Live & Upcoming" row title, resolved here so the row builder (no Context) stays testable. */
@@ -1038,17 +1030,12 @@ class SportsRepository @Inject constructor(
         }
     }
 
-    /** The live game (or one starting within 15 minutes) [channelKey] is sure to be showing, and its channel list. */
+    /** The game [channelKey] is showing (see [backupGame]) and its channel list. */
     private fun liveGameOn(channelKey: String): Pair<SportsEvent, List<ChannelMatch>>? {
-        val now = System.currentTimeMillis()
-        val evs = events.value.associateBy { it.id }
-        var game: SportsEvent? = null
-        val list = matches.value.entries.firstOrNull { (id, l) ->
-            val ev = evs[id] ?: return@firstOrNull false
-            val on = ev.state == GameState.LIVE || (ev.state == GameState.PRE && ev.startMs - now < 15 * MINUTE)
-            (on && l.any { it.channel.key == channelKey && (it.sure || it.score >= 150) }).also { if (it) game = ev }
-        }?.value ?: return null
-        return (game ?: return null) to list
+        val all = matches.value
+        val game = backupGame(channelKey, events.value, all, SportsLaunch.pickedGame(channelKey), System.currentTimeMillis())
+            ?: return null
+        return game to all[game.id].orEmpty()
     }
 
     /**

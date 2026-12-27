@@ -100,4 +100,27 @@ class SportsPlayingTest {
         // It had a picture, then failed.
         assertNull(onAirKey(refused.copy(hasRenderedVideoFrame = true)))
     }
+
+    @Test fun aBackupShowsThePickedGameNotWhatElseIsOnThatChannel() {
+        // The reported case: a network's channel is listed for Packers at Bears and Bengals at Colts.
+        val packers = game.copy(id = "packers", title = "Packers at Bears", state = GameState.PRE, startMs = 100_000_000)
+        val bengals = game.copy(id = "bengals", title = "Bengals at Colts")
+        fun station(key: String, how: MatchReason) =
+            ChannelMatch(feed.copy(key = key, name = key), 90, how, null, null, false)
+        val network = station("nfl", MatchReason.ChannelName)
+        val networkHint = station("nfl", MatchReason.ListedByEspn("NFL Network"))
+        val colts = station("colts", MatchReason.ChannelName)
+        val matches = mapOf("bengals" to listOf(networkHint, colts), "packers" to listOf(network, station("bears", MatchReason.ChannelName)))
+        val events = listOf(bengals, packers)
+
+        assertEquals("packers", backupGame("nfl", events, matches, "packers", 1_000)?.id)
+        assertEquals("bears", sameGameBackup(packers, "nfl", matches, { true })?.key)
+        // No other channel shows the picked game: nothing, never one named for the other game.
+        val only = matches + ("packers" to listOf(network, station("colts", MatchReason.ListedByEspn("NFL Network"))))
+        assertNull(sameGameBackup(packers, "nfl", only, { true }))
+        // Nothing picked and one game on: that one. Two on, neither named by the channel: none.
+        assertEquals("bengals", backupGame("nfl", events, matches, null, 1_000)?.id)
+        val both = mapOf("bengals" to listOf(networkHint), "packers" to listOf(networkHint))
+        assertNull(backupGame("nfl", listOf(bengals, packers.copy(state = GameState.LIVE)), both, null, 1_000))
+    }
 }
