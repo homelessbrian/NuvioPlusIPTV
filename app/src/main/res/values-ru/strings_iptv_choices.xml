@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">Переключение каналов</string>
     <string name="choice_devices_usual">"Часть только на этом телевизоре"</string>
     <string name="choice_profiles_usual">"Часть для каждого профиля"</string>
+    <string name="choice_name_start_group">Начальная группа</string>
+    <string name="choice_name_start_page">Начальная страница</string>
+    <string name="choice_name_backup_order">Порядок резервных каналов</string>
 </resources>

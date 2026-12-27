@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">Kanalų keitimas</string>
     <string name="choice_devices_usual">"Dalis tik šiame televizoriuje"</string>
     <string name="choice_profiles_usual">"Dalis pagal profilį"</string>
+    <string name="choice_name_start_group">Pradinė grupė</string>
+    <string name="choice_name_start_page">Pradinis puslapis</string>
+    <string name="choice_name_backup_order">Atsarginių kanalų tvarka</string>
 </resources>

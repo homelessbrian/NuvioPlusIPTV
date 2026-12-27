@@ -554,7 +554,7 @@ fun CalendarScreen(
                     com.nuvio.tv.livetv.mui.MuiMenu(
                         title = stringResource(R.string.mui_cal_settings),
                         items = listOf(
-                            com.nuvio.tv.livetv.mui.MuiItem(stringResource(R.string.iptv_settings_opens_in), header = true),
+                            com.nuvio.tv.livetv.mui.MuiItem(stringResource(R.string.iptv_settings_picking_an_episode_in_your_guide), header = true),
                             com.nuvio.tv.livetv.mui.MuiItem(stringResource(R.string.iptv_settings_live_tv_options), selected = settings.calendarOkAction != "PAGE") { viewModel.setOkAction("LIVE") },
                             com.nuvio.tv.livetv.mui.MuiItem(stringResource(R.string.iptv_calendar_show_page), selected = settings.calendarOkAction == "PAGE") { viewModel.setOkAction("PAGE") },
                             com.nuvio.tv.livetv.mui.MuiItem(stringResource(R.string.iptv_calendar_unwatched_only), selected = settings.calendarHideWatched) { viewModel.setHideWatched(!settings.calendarHideWatched); heroKey = null },

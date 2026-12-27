@@ -34,7 +34,7 @@
 - **🗓️ A Calendar with pictures:** Agenda, Week and Month.
 - **Built on Nuvio 1.2.0-beta.10.**
 
-NuTube and Music start switched off. Turn them on in **Settings → Menu & Features**. The full list is in the [release notes](https://github.com/homelessbrian/NuvioPlusIPTV/releases).
+NuTube and Music start switched off. Turn them on in **Settings → Live TV & extras → Home & menu**. The full list is in the [release notes](https://github.com/homelessbrian/NuvioPlusIPTV/releases).
 
 ---
 
@@ -75,7 +75,7 @@ NuTube and Music start switched off. Turn them on in **Settings → Menu & Featu
 - **Hide, reorder, rename, renumber and copy** channels and groups, or make your own groups.
 - **Favorites and favorite groups,** with A–Z sorting.
 - **Group duplicate channels:** one row for each station, playing the best copy. **Choose stream** picks another.
-- **Channel Order:** one place to decide which copies come first, for backups, Sports and Quick Channels.
+- **Backup order:** one place to decide which copies come first, for backups, Sports and Quick Channels.
 - **Channel name cleanup** strips "USA:", "HD", "24/7" and similar.
 - **Change logo** from your playlists, guides, logo libraries, TMDB or your phone.
 
@@ -105,7 +105,7 @@ Scores and schedules for **200+ leagues**, and **which of your own channels are 
 
 ## 📹 NuTube
 
-YouTube inside Nuvio, made for the remote. Off until you turn it on in **Settings → Menu & Features**.
+YouTube inside Nuvio, made for the remote. Off until you turn it on in **Settings → Live TV & extras → Home & menu**.
 
 - **Home, search and playlists.** Signing in is optional.
 - **Subscriptions like YouTube's:** your channels down the side, then most relevant, Shorts and the newest videos.
@@ -121,7 +121,7 @@ YouTube inside Nuvio, made for the remote. Off until you turn it on in **Setting
 
 ## 🎵 Music
 
-A full music player on your TV. Off until you turn it on in **Settings → Menu & Features**.
+A full music player on your TV. Off until you turn it on in **Settings → Live TV & extras → Home & menu**.
 
 - **Home, Explore and Search:** Quick picks, daily mixes, moods, genres and new releases.
 - **Library:** playlists, songs, albums and artists together, with Liked songs, Downloaded and History at the top. Sign in to bring your YouTube Music library.
@@ -274,7 +274,7 @@ Requires **Android 7.0 or newer** (Fire OS 6 or later). It installs **alongside*
    - import a WireGuard or OpenVPN profile under **Settings → VPN** if you want your playback protected
 6. In **Sports**, press **Follow** in the top bar to pick your teams. Set your region and reminders under **Settings → Sports**.
 7. Open **Calendar** and ring the bell on the shows you watch.
-8. Want YouTube or music? Turn on **NuTube** and **Music** in **Settings → Menu & Features**.
+8. Want YouTube or music? Turn on **NuTube** and **Music** in **Settings → Live TV & extras → Home & menu**.
 
 ---
 
@@ -311,7 +311,7 @@ No. It only plays what you add yourself: your own playlists, guides, Xtream logi
 <details>
 <summary><b>Where are NuTube and Music?</b></summary>
 
-They're off until you turn them on. Open **Settings → Menu & Features** and switch on **NuTube**, **Music** or both. They then show in the side menu, and each gets its own page in Settings.
+They're off until you turn them on. Open **Settings → Live TV & extras → Home & menu** and switch on **NuTube**, **Music** or both. They then show in the side menu, and each gets its own page in Settings.
 </details>
 
 <details>

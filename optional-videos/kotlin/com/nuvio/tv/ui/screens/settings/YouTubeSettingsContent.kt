@@ -103,7 +103,7 @@ private fun NtToggle(
     title: String, subtitle: String?, checked: Boolean, onToggle: () -> Unit,
     modifier: Modifier = Modifier, enabled: Boolean = true, choice: String? = null,
 ) = NtChoice(title, choice) {
-    if (LocalNtDrawer.current) MuiSwitchRow(title, subtitle, checked, onToggle, modifier, enabled)
+    if (LocalNtDrawer.current) MuiSwitchRow(title, ntNote(subtitle, choice), checked, onToggle, modifier, enabled)
     else SettingsToggleRow(title = title, subtitle = subtitle, checked = checked, onToggle = onToggle, modifier = modifier, enabled = enabled)
 }
 
@@ -113,13 +113,18 @@ private fun NtChoice(title: String, choice: String?, row: @Composable () -> Unit
     if (choice == null) row() else ChoiceRow(title, "media:nutube/$choice", row = row)
 }
 
+/** The drawer has no "Applies to" button, but says when a setting stays on this TV. */
+@Composable
+private fun ntNote(subtitle: String?, choice: String?): String? =
+    if (choice == null) subtitle else com.nuvio.tv.settings.sharing.rememberLimitedNote().with(subtitle, "media:nutube/$choice")
+
 @Composable
 private fun NtAction(
     title: String, subtitle: String?, onClick: () -> Unit, modifier: Modifier = Modifier,
     value: String? = null, enabled: Boolean = true, leadingIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     choice: String? = null,
 ) = NtChoice(title, choice) {
-    if (LocalNtDrawer.current) MuiActionRow(title, subtitle, onClick, modifier, value, enabled, leadingIcon)
+    if (LocalNtDrawer.current) MuiActionRow(title, ntNote(subtitle, choice), onClick, modifier, value, enabled, leadingIcon)
     else SettingsActionRow(title = title, subtitle = subtitle, value = value, onClick = onClick, modifier = modifier, enabled = enabled, leadingIcon = leadingIcon)
 }
 

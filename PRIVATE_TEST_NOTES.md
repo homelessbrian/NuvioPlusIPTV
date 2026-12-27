@@ -25,6 +25,16 @@ uses the box instead and leaves this file alone.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 - Game pages keep asking add-ons until 30 minutes after the start, the side panel says what each channel shows during a game, and Back from full screen returns to the game.
 
+## Settings
+- Everything this app adds is under Settings › Live TV & extras, with "Applies to" on each setting (bArKEr's #704). To test: open each of the 11 categories with the remote and go Back out; search for a few settings by name.
+- Backups say how it went again (saved, restored, failed). To test: Live TV & extras › Profiles, sync & backup › Backups, save one and restore it.
+- Sharing a setting always uses the value of the TV you shared it from. To test on two TVs with the same account: set Card depth differently on each, pick All devices on TV A, wait a minute, open TV B and check it took A's; then change it on B and check A follows.
+- A setting no longer goes back to an old value after switching Applies to back and forth. To test: change Sort sources, switch it to Only this TV and back to All devices, restart the app and check it stayed.
+- Choices made in the old "Choices for each setting" list can be seen and changed back in Profiles, sync & backup › Sync › Other settings.
+- Sync & backups is back in the settings opened by holding OK in the guide.
+- New in TV guide › Guide Layout: favorite star, catch-up icon, guide rows, visible time slots, two-line titles, info panel artwork. To test: change a few in the guide's Display panel and check Settings shows the same, and the other way around.
+- Long descriptions show two lines and open up on the highlighted row. New names: Starting group, Starting page, Backup order. To test: check that moving down a long page still feels smooth.
+
 ## Other
 - Fixed: the app could close while moving quickly through Home, when the highlight landed on a row that had just been removed. The same protection was added to episode, comment and folder pages. To test: hold Up and Down on Home, also while rows are still loading, and check that coming back to a row still lands on the card you were on.
 - Fixed: closing a movie or episode could leave some of its download memory in use. To test: with parallel connections on, open and close several big movies quickly, then play one and seek around.

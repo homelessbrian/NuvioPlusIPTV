@@ -101,6 +101,7 @@ private fun <T> FilterDropdown(
     choices: List<T>,
     nameOf: @Composable (T) -> String,
     modifier: Modifier,
+    note: String? = null,
     onSelect: (T) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -120,7 +121,7 @@ private fun <T> FilterDropdown(
         }
     }
     Box(modifier.onSizeChanged { anchorWidth = it.width }) {
-        ValueTile(label, nameOf(selected), Modifier.fillMaxWidth(), requester = anchor) { expanded = true }
+        ValueTile(label, nameOf(selected), Modifier.fillMaxWidth(), requester = anchor, note = note) { expanded = true }
         val guideDensity = LocalDensity.current
         DropdownMenu(
             expanded = expanded,
@@ -187,7 +188,7 @@ internal enum class MuiDisplayTab { GROUPS, GUIDE, LOOK }
 
 /**
  * "Live TV display" (boards 39–41): replaces Guide display, opened from the ⚙ menu on both tabs. Three pages:
- * Groups & channels, Guide, Look & filters, with "Open Live TV on" and "Open on group" at the top of the first two.
+ * Groups & channels, Guide, Look & filters, with "Starting page" and "Starting group" at the top of the first two.
  * Every switch writes the Live TV setting that already exists (same saved value, synced, shared with the classic
  * look and Settings › Live TV), so the two looks always agree. Changes show behind the panel straight away.
  */
@@ -200,6 +201,7 @@ internal fun MuiGuideDisplayPanel(
 ) {
     val settings by vm.settings.collectAsState()
     val hidden = BarPart.parse(settings.guideInfoHidden)
+    val limited = com.nuvio.tv.settings.sharing.rememberLimitedNote()
     var tab by remember { mutableStateOf(startTab) }
     // A page inside a page: Built-in groups, Info panel parts. Back goes up to the page first.
     var sub by remember { mutableStateOf<String?>(null) }
@@ -226,9 +228,9 @@ internal fun MuiGuideDisplayPanel(
         when (sub) {
             "builtin" -> {
                 Heading(stringResource(R.string.mui_disp_builtin))
-                Two({ m -> SwitchTile(stringResource(R.string.iptv_settings_favorites), null, settings.showFavoritesGroup, m, requester = first) { vm.updateSettings { it.copy(showFavoritesGroup = !it.showFavoritesGroup) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_recents), null, settings.showRecentGroup, m) { vm.updateSettings { it.copy(showRecentGroup = !it.showRecentGroup) } } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_all_channels), null, settings.showAllChannelsGroup, m) { vm.updateSettings { it.copy(showAllChannelsGroup = !it.showAllChannelsGroup) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.iptv_settings_favorites), limited.with(null, "live/show_favorites_group"), settings.showFavoritesGroup, m, requester = first) { vm.updateSettings { it.copy(showFavoritesGroup = !it.showFavoritesGroup) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_recents), limited.with(null, "live/show_recent_group"), settings.showRecentGroup, m) { vm.updateSettings { it.copy(showRecentGroup = !it.showRecentGroup) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_all_channels), limited.with(null, "live/show_all_group"), settings.showAllChannelsGroup, m) { vm.updateSettings { it.copy(showAllChannelsGroup = !it.showAllChannelsGroup) } } })
                 return@MuiSidePanel
             }
             "parts" -> {
@@ -260,10 +262,10 @@ internal fun MuiGuideDisplayPanel(
                 OpenGroup.FAVORITES -> stringResource(R.string.iptv_settings_favorites)
                 OpenGroup.DEFAULT -> stringResource(R.string.iptv_settings_open_group_default)
             }
-            Two({ m -> ValueTile(stringResource(R.string.mui_set_open_tab), openTab, m) {
+            Two({ m -> ValueTile(stringResource(R.string.choice_name_start_page), openTab, m, note = limited.of("live/open_live_tv_tab")) {
                     vm.updateSettings { it.copy(openLiveTvTab = com.nuvio.tv.livetv.modern.modernNext(it.openLiveTvTab, listOf("guide", "channels", "last"))) }
                 } },
-                { m -> ValueTile(stringResource(R.string.mui_disp_open_group), openGroup, m) {
+                { m -> ValueTile(stringResource(R.string.choice_name_start_group), openGroup, m, note = limited.of("live/open_group")) {
                     vm.updateSettings {
                         val all = OpenGroup.entries
                         val next = all[(all.indexOf(it.openGroup) + 1) % all.size]
@@ -274,40 +276,41 @@ internal fun MuiGuideDisplayPanel(
         when (tab) {
             MuiDisplayTab.GROUPS -> {
                 Heading(stringResource(R.string.mui_disp_group_list), stringResource(R.string.mui_disp_both_tabs))
-                Two({ m -> SwitchTile(stringResource(R.string.mui_set_group_icons), stringResource(R.string.mui_disp_group_icons_note), settings.groupIcons, m) { vm.updateSettings { it.copy(groupIcons = !it.groupIcons) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_counts), stringResource(R.string.mui_disp_counts_note), settings.showGroupCounts, m) { vm.updateSettings { it.copy(showGroupCounts = !it.showGroupCounts) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_set_group_icons), limited.with(stringResource(R.string.mui_disp_group_icons_note), "live/group_icons"), settings.groupIcons, m) { vm.updateSettings { it.copy(groupIcons = !it.groupIcons) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_counts), limited.with(stringResource(R.string.mui_disp_counts_note), "live/show_group_counts"), settings.showGroupCounts, m) { vm.updateSettings { it.copy(showGroupCounts = !it.showGroupCounts) } } })
                 val builtIns = listOfNotNull(
                     stringResource(R.string.iptv_settings_favorites).takeIf { settings.showFavoritesGroup },
                     stringResource(R.string.mui_recents).takeIf { settings.showRecentGroup },
                     stringResource(R.string.mui_disp_all_short).takeIf { settings.showAllChannelsGroup },
                 ).joinToString(", ").ifEmpty { off }
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_by_playlist), stringResource(R.string.mui_disp_by_playlist_note), settings.groupPlaylistHeadings, m) { vm.updateSettings { it.copy(groupPlaylistHeadings = !it.groupPlaylistHeadings) } } },
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_by_playlist), limited.with(stringResource(R.string.mui_disp_by_playlist_note), "live/group_playlist_headings"), settings.groupPlaylistHeadings, m) { vm.updateSettings { it.copy(groupPlaylistHeadings = !it.groupPlaylistHeadings) } } },
                     { m -> ValueTile(stringResource(R.string.mui_disp_builtin), builtIns, m, requester = subReqs["builtin"]) { sub = "builtin" } })
                 Heading(stringResource(R.string.mui_disp_channel_rows), stringResource(R.string.mui_disp_both_tabs))
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_numbers), null, settings.showChannelNumbers, m) { vm.updateSettings { it.copy(showChannelNumbers = !it.showChannelNumbers) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_sequential), stringResource(R.string.mui_disp_sequential_note), settings.sequentialNumbers, m) { vm.updateSettings { it.copy(sequentialNumbers = !it.sequentialNumbers) } } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_logos), null, settings.showChannelLogos, m) { vm.updateSettings { it.copy(showChannelLogos = !it.showChannelLogos) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_names), stringResource(R.string.mui_disp_names_note), settings.showChannelNames, m) { vm.updateSettings { it.copy(showChannelNames = !it.showChannelNames) } } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_two_line), stringResource(R.string.mui_disp_two_line_note), settings.twoLineChannelNames, m) { vm.updateSettings { it.copy(twoLineChannelNames = !it.twoLineChannelNames) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_quality), stringResource(R.string.mui_disp_quality_note), settings.showQualityBadges, m) { vm.updateSettings { it.copy(showQualityBadges = !it.showQualityBadges) } } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_guide_favorite_badge), stringResource(R.string.mui_guide),
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_numbers), limited.with(null, "live/show_channel_numbers"), settings.showChannelNumbers, m) { vm.updateSettings { it.copy(showChannelNumbers = !it.showChannelNumbers) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_sequential), limited.with(stringResource(R.string.mui_disp_sequential_note), "live/sequential_numbers"), settings.sequentialNumbers, m) { vm.updateSettings { it.copy(sequentialNumbers = !it.sequentialNumbers) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_logos), limited.with(null, "live/show_channel_logos"), settings.showChannelLogos, m) { vm.updateSettings { it.copy(showChannelLogos = !it.showChannelLogos) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_names), limited.with(stringResource(R.string.mui_disp_names_note), "live/show_channel_names"), settings.showChannelNames, m) { vm.updateSettings { it.copy(showChannelNames = !it.showChannelNames) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_two_line), limited.with(stringResource(R.string.mui_disp_two_line_note), "live/two_line_channel_names"), settings.twoLineChannelNames, m) { vm.updateSettings { it.copy(twoLineChannelNames = !it.twoLineChannelNames) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_quality), limited.with(stringResource(R.string.mui_disp_quality_note), "live/show_quality_badges"), settings.showQualityBadges, m) { vm.updateSettings { it.copy(showQualityBadges = !it.showQualityBadges) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_guide_favorite_badge), limited.with(stringResource(R.string.mui_guide), "live/modern_guide_favorite_badge"),
                     settings.showGuideFavoriteBadge, m, onClick = vm::toggleModernGuideFavoriteBadge) },
-                    { m -> SwitchTile(stringResource(R.string.mui_guide_catchup_badge), stringResource(R.string.mui_guide),
+                    { m -> SwitchTile(stringResource(R.string.mui_guide_catchup_badge), limited.with(stringResource(R.string.mui_guide), "live/modern_guide_catchup_badge"),
                         settings.showGuideCatchupBadge, m, onClick = vm::toggleModernGuideCatchupBadge) })
             }
             MuiDisplayTab.GUIDE -> {
                 Heading(stringResource(R.string.mui_disp_info_panel))
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_show_info), stringResource(R.string.mui_disp_show_info_note), settings.showProgramDetails, m) { vm.updateSettings { it.copy(showProgramDetails = !it.showProgramDetails) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_artwork), stringResource(R.string.mui_disp_artwork_note), BarPart.POSTER !in hidden, m) { flip(BarPart.POSTER) } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_24h), null, settings.use24HourClock, m) { vm.updateSettings { it.copy(use24HourClock = !it.use24HourClock) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_poster), stringResource(R.string.mui_disp_poster_note), settings.showPosters, m) { vm.updateSettings { it.copy(showPosters = !it.showPosters) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_show_info), limited.with(stringResource(R.string.mui_disp_show_info_note), "live/show_program_details"), settings.showProgramDetails, m) { vm.updateSettings { it.copy(showProgramDetails = !it.showProgramDetails) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_artwork), limited.with(stringResource(R.string.mui_disp_artwork_note), "live/guide_info_hidden"), BarPart.POSTER !in hidden, m) { flip(BarPart.POSTER) } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_24h), limited.with(null, "live/clock_24h"), settings.use24HourClock, m) { vm.updateSettings { it.copy(use24HourClock = !it.use24HourClock) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_poster), limited.with(stringResource(R.string.mui_disp_poster_note), "live/show_posters"), settings.showPosters, m) { vm.updateSettings { it.copy(showPosters = !it.showPosters) } } })
                 val shownParts = listOf(GuideInfoPart.CHANNEL, GuideInfoPart.TAGS, GuideInfoPart.TITLE, GuideInfoPart.TIME, GuideInfoPart.LEFT,
                     GuideInfoPart.CATEGORY, GuideInfoPart.PROGRESS, GuideInfoPart.DESCRIPTION).count { it !in hidden }
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_smaller_top), stringResource(R.string.mui_disp_smaller_top_note), settings.smallHeader, m) { vm.updateSettings { it.copy(smallHeader = !it.smallHeader) } } },
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_smaller_top), limited.with(stringResource(R.string.mui_disp_smaller_top_note), "live/small_header"), settings.smallHeader, m) { vm.updateSettings { it.copy(smallHeader = !it.smallHeader) } } },
                     { m -> ValueTile(stringResource(R.string.mui_disp_parts), if (shownParts == 8) stringResource(R.string.mui_disp_all_8) else "$shownParts / 8", m, requester = subReqs["parts"]) { sub = "parts" } })
                 Heading(stringResource(R.string.mui_disp_layout))
                 Two({ m ->
                     FilterDropdown(
+                        note = limited.of("live/guide_time_slots"),
                         label = stringResource(R.string.mui_disp_time_slots),
                         selected = settings.guideTimeSlots,
                         choices = GuideTimeSlots.choices,
@@ -320,6 +323,7 @@ internal fun MuiGuideDisplayPanel(
                 }, { m ->
                     val shown = guideRowShown(GuideRowFit.rows, settings.guideRows)
                     FilterDropdown(
+                        note = limited.of("live/guide_rows"),
                         label = stringResource(R.string.mui_disp_rows),
                         selected = shown,
                         choices = guideRowChoices(GuideRowFit.rows, shown),
@@ -336,19 +340,19 @@ internal fun MuiGuideDisplayPanel(
                 Two({ m ->
                     SwitchTile(
                         stringResource(R.string.mui_disp_two_line_program_titles),
-                        stringResource(R.string.mui_disp_two_line_program_titles_note),
+                        limited.with(stringResource(R.string.mui_disp_two_line_program_titles_note), "live/two_line_program_titles"),
                         settings.twoLineProgramTitles,
                         m,
                     ) { vm.updateSettings { it.copy(twoLineProgramTitles = !it.twoLineProgramTitles) } }
-                }, { m -> SwitchTile(stringResource(R.string.mui_disp_preview), stringResource(R.string.mui_disp_preview_note), settings.showPreview, m) { vm.updateSettings { it.copy(showPreview = !it.showPreview) } } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_detailed), stringResource(R.string.mui_disp_detailed_note), settings.detailedGuideRows, m) { vm.updateSettings { it.copy(detailedGuideRows = !it.detailedGuideRows) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_episodes), "S2 E5", settings.showEpisodeNumbers, m) { vm.updateSettings { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) } } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_playlist_name), null, settings.showPlaylistInInfo, m) { vm.updateSettings { it.copy(showPlaylistInInfo = !it.showPlaylistInInfo) } } })
+                }, { m -> SwitchTile(stringResource(R.string.mui_disp_preview), limited.with(stringResource(R.string.mui_disp_preview_note), "live/show_preview"), settings.showPreview, m) { vm.updateSettings { it.copy(showPreview = !it.showPreview) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_detailed), limited.with(stringResource(R.string.mui_disp_detailed_note), "live/detailed_guide_rows"), settings.detailedGuideRows, m) { vm.updateSettings { it.copy(detailedGuideRows = !it.detailedGuideRows) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_episodes), limited.with("S2 E5", "live/show_episode_numbers"), settings.showEpisodeNumbers, m) { vm.updateSettings { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_playlist_name), limited.with(null, "live/show_playlist_in_info"), settings.showPlaylistInInfo, m) { vm.updateSettings { it.copy(showPlaylistInInfo = !it.showPlaylistInInfo) } } })
             }
             MuiDisplayTab.LOOK -> {
                 Heading(stringResource(R.string.mui_disp_look), stringResource(R.string.mui_disp_both_tabs))
                 // No Darkness tile: the Modern guide always uses the open look.
-                Two({ m -> ValueTile(stringResource(R.string.mui_disp_background), stringResource(GuideBackdrops.label(settings.guideBackdrop)), m) {
+                Two({ m -> ValueTile(stringResource(R.string.mui_disp_background), stringResource(GuideBackdrops.label(settings.guideBackdrop)), m, note = limited.of("live/guide_backdrop")) {
                         vm.updateSettings { it.copy(guideBackdrop = GuideBackdrops.next(it.guideBackdrop)) }
                     } })
                 // Channel filters: the same choices and saved settings as the classic ⚙ menu.

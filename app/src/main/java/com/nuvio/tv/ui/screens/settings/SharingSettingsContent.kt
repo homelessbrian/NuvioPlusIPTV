@@ -206,7 +206,12 @@ internal fun SharingSettingsContent(
         ownPage?.value = view == SharingView.OTHERS
         onDispose { ownPage?.value = false }
     }
-    val otherCategories = SharingOrder.categories.filter { otherSettings(it).isNotEmpty() }
+    // Rows stay while the list is open, also once their choice is back to the usual one.
+    val changed = remember(active, view) { mutableStateOf(emptySet<String>()) }
+    val changedNow = remember(rules, active) { changedElsewhere(rules, active) }
+    val listed = changed.value + changedNow
+    androidx.compose.runtime.SideEffect { if (changed.value != listed) changed.value = listed }
+    val otherCategories = SharingOrder.categories.filter { otherSettings(it, listed).isNotEmpty() }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         // Under "Live TV & extras" the category names the first view; the copy steps keep their titles.
@@ -272,9 +277,9 @@ internal fun SharingSettingsContent(
                 }
                 SharingView.OTHERS -> otherCategories.getOrNull(otherCategory)?.let { c ->
                     item(key = "all_" + c.name) {
-                        SettingsActionRow(context.getString(R.string.sharing_group_all), null, value = groupValue(otherSettings(c)), onClick = { group = c })
+                        SettingsActionRow(context.getString(R.string.sharing_group_all), null, value = groupValue(otherSettings(c, listed)), onClick = { group = c })
                     }
-                    val fields = ordered(otherSettings(c))
+                    val fields = ordered(otherSettings(c, listed))
                     fields.forEachIndexed { i, f ->
                         if (i == 0 || section(fields[i - 1]) != section(f)) item(key = "sec_" + c.name + "_" + i) { SettingsSectionLabel(section(f)) }
                         item(key = "f_" + f.id) {
@@ -398,6 +403,8 @@ internal fun SharingSettingsContent(
                         Icons.Default.Backup, open, sectionRequester(SharingSections.BACKUPS), ::toggle)
                     if (SharingSections.BACKUPS in shown) {
                         item(key = "backup_about") { SettingsNote(context.getString(R.string.iptv_backup_file_description), indent) }
+                        // The section's header says how it went; under a heading there is none.
+                        if (only != null) backupMessage?.let { m -> item(key = "backup_message") { SettingsNote(m, indent) } }
                         item(key = "backup_save") {
                             SettingsActionRow(context.getString(R.string.iptv_backup_save_on_tv), context.getString(R.string.iptv_backup_save_on_tv_description), modifier = indent, onClick = {
                                 withLogins {
@@ -431,7 +438,7 @@ internal fun SharingSettingsContent(
     ) }
 
     group?.let { c ->
-        val all = otherSettings(c)
+        val all = otherSettings(c, listed)
         val syncs = groupSyncs(all)
         GroupChoicesDialog(
             title = context.getString(R.string.sharing_group_all), where = categoryTitle(c), busy = busy,
@@ -444,7 +451,7 @@ internal fun SharingSettingsContent(
 
     when (picker) {
         "group_scope" -> group?.let { c ->
-            val all = otherSettings(c).filter { it.canCopy }
+            val all = otherSettings(c, listed).filter { it.canCopy }
             val current = all.map { rules.scope(it, active) }.toSet().singleOrNull()
             SettingsSingleChoiceDialog<SharingScope?>(context.getString(R.string.sharing_use_for),
                 options = SharingScope.entries.filter { it == SharingScope.THIS_PROFILE || primary }

@@ -176,6 +176,7 @@ internal object SharingCatalog {
         SharingField("live","guide_search_live","Guide search: Live TV",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","guide_search_ondemand","Guide search: On Demand",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","guide_time_slots","Visible time slots",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"i",false),
+        SharingField("live","guide_rows","Guide rows",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"i",false),
         SharingField("live","two_line_program_titles","Two-line programme titles",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","guide_size","Guide size",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","epg_sources","Guide sources",SharingCategory.GUIDE,"Guide & catch-up",false,false,null,emptyList(),true,null,"str",false),

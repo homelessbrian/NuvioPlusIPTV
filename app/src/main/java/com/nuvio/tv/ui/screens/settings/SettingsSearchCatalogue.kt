@@ -129,6 +129,12 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_detailed_guide_rows, R.string.iptv_settings_detailed_guide_rows_desc)
         row(R.string.iptv_settings_show_channel_numbers, R.string.iptv_settings_the_number_in_front_of_each_channel)
         row(R.string.iptv_settings_show_channel_logos, R.string.iptv_settings_the_logo_in_front_of_each_channel_name)
+        row(R.string.mui_guide_favorite_badge)
+        row(R.string.mui_guide_catchup_badge)
+        row(R.string.mui_disp_artwork, R.string.mui_disp_artwork_note)
+        row(R.string.mui_disp_time_slots)
+        row(R.string.mui_disp_rows)
+        row(R.string.mui_disp_two_line_program_titles, R.string.mui_disp_two_line_program_titles_note)
         row(R.string.iptv_settings_outline_the_playing_channel, R.string.iptv_settings_a_red_outline_around_the_channel_you_re)
         row(R.string.iptv_settings_show_times_in_the_guide, R.string.iptv_settings_each_show_s_start_and_end_time_under)
         row(R.string.iptv_settings_show_episode_numbers, R.string.iptv_settings_episode_numbers_like_s2_e5_after_show_titles)
@@ -146,7 +152,7 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_channel_surfing_browse_before_switching, R.string.iptv_settings_up_down_and_ch_ch_show_what_s)
         row(R.string.iptv_settings_reverse_channel_up_down, R.string.iptv_settings_up_goes_to_the_previous_channel_instead_of)
         row(R.string.iptv_settings_quick_channels, R.string.iptv_settings_shortcuts_under_the_play_bar_press_ok_while)
-        row(R.string.iptv_backup_order_title, R.string.iptv_backup_order_row_subtitle)
+        row(R.string.choice_name_backup_order, R.string.iptv_backup_order_row_subtitle, was = R.string.iptv_backup_order_title)
         row(R.string.iptv_settings_play_bar_background, R.string.iptv_settings_how_dark_the_play_bar_is_standard_or)
         row(R.string.iptv_settings_info_bar_stays_for, R.string.iptv_settings_how_long_the_show_info_stays_on_screen)
     }
@@ -164,8 +170,8 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_switch_to_a_backup_channel, R.string.iptv_settings_backup_channel_description)
     }
     live(SettingsCategory.LIVE_TV, LiveTvPage.PLAYBACK, "opens") {
-        row(R.string.iptv_settings_open_live_tv_on, R.string.iptv_settings_open_live_tv_on_summary)
-        row(R.string.mui_set_open_tab, R.string.mui_set_open_tab_summary)
+        row(R.string.choice_name_start_group, R.string.iptv_settings_open_live_tv_on_summary, was = R.string.iptv_settings_open_live_tv_on)
+        row(R.string.choice_name_start_page, R.string.mui_set_open_tab_summary, was = R.string.mui_set_open_tab)
         row(R.string.iptv_settings_play_last_channel_in_the_preview, R.string.iptv_settings_opening_live_tv_starts_the_channel_you_watched)
         row(R.string.iptv_settings_start_in_full_screen, R.string.iptv_settings_the_first_time_you_open_live_tv_after)
     }

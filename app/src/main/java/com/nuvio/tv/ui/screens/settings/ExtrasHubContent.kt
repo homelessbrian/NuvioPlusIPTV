@@ -223,6 +223,8 @@ internal fun ExtrasHubContent(
     state: ExtrasHubState,
     available: Set<SettingsCategory>,
     initialFocusRequester: FocusRequester?,
+    /** Rows after the categories, where the list stands on its own (the guide's Live TV settings). */
+    footer: (@Composable () -> Unit)? = null,
     onOpen: (SettingsCategory) -> Unit,
 ) {
     val groups = extrasGroups(available)
@@ -248,6 +250,7 @@ internal fun ExtrasHubContent(
                     },
                 )
             }
+            if (footer != null) item(key = "footer") { footer() }
         }
     }
 }

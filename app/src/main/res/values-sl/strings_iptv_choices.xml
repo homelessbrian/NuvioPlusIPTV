@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">Menjava kanalov</string>
     <string name="choice_devices_usual">"Nekaj samo na tem televizorju"</string>
     <string name="choice_profiles_usual">"Nekaj po profilih"</string>
+    <string name="choice_name_start_group">Začetna skupina</string>
+    <string name="choice_name_start_page">Začetna stran</string>
+    <string name="choice_name_backup_order">Vrstni red nadomestnih kanalov</string>
 </resources>

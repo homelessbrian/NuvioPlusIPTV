@@ -756,7 +756,13 @@ private fun settingsRowSidePadding(): Dp = if (LocalSettingsRowNote.current == n
 private fun settingsTitleLines(): Int = if (LocalSettingsRowNote.current == null) 1 else 2
 
 @Composable
-private fun settingsSubtitleLines(): Int = if (LocalSettingsRowNote.current == null) 3 else 16
+private fun settingsSubtitleLines(focused: Boolean, enabled: Boolean): Int = when {
+    LocalSettingsRowNote.current == null -> 3
+    // Long descriptions stay short in the list and open up on the row the remote is on.
+    // A greyed row can't be highlighted, so it always shows all of it.
+    focused || !enabled || LocalChoiceLineFocused.current -> 16
+    else -> 2
+}
 
 @Composable
 private fun SettingsRowNote(alpha: Float) {
@@ -848,7 +854,7 @@ internal fun SettingsToggleRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = if (expandSubtitleOnFocus && isFocused) 8 else settingsSubtitleLines(),
+                        maxLines = if (expandSubtitleOnFocus && isFocused) 8 else settingsSubtitleLines(isFocused, enabled),
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -959,7 +965,7 @@ internal fun SettingsActionRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = settingsSubtitleLines(),
+                        maxLines = settingsSubtitleLines(isFocused, enabled),
                         overflow = TextOverflow.Ellipsis
                     )
                 }

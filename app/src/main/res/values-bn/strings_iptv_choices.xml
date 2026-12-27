@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">চ্যানেল বদলানো</string>
     <string name="choice_devices_usual">"কিছু শুধু এই TV-তে"</string>
     <string name="choice_profiles_usual">"কিছু প্রতি প্রোফাইলে"</string>
+    <string name="choice_name_start_group">শুরুর গ্রুপ</string>
+    <string name="choice_name_start_page">শুরুর পৃষ্ঠা</string>
+    <string name="choice_name_backup_order">ব্যাকআপের ক্রম</string>
 </resources>

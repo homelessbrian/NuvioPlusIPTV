@@ -152,21 +152,25 @@ internal fun ModernGearMain(
 
     GearSection(stringResource(R.string.mpb_play_bar))
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        val limited = com.nuvio.tv.settings.sharing.rememberLimitedNote()
         SheetRow(stringResource(R.string.mpb_play_bar_layout), null, arrow = true, onClick = onCustomize)
-        SheetRow(stringResource(R.string.mpb_quick_channels), quickChannelsLabel(quickSettings), arrow = true) { onPage("quick") }
+        SheetRow(stringResource(R.string.mpb_quick_channels), limited.with(quickChannelsLabel(quickSettings), "live/panel_row"), arrow = true) { onPage("quick") }
         SheetRow(
             stringResource(R.string.mpb_bar_darkness),
-            when (background) {
-                "darker" -> stringResource(R.string.iptv_settings_standard)
-                "solid" -> stringResource(R.string.iptv_settings_darkest)
-                else -> stringResource(R.string.iptv_settings_lightest)
-            },
+            limited.with(
+                when (background) {
+                    "darker" -> stringResource(R.string.iptv_settings_standard)
+                    "solid" -> stringResource(R.string.iptv_settings_darkest)
+                    else -> stringResource(R.string.iptv_settings_lightest)
+                },
+                "live/panel_background"
+            ),
             onClick = onBackground
         )
         val secs = quickSettings.infoBannerSeconds
         SheetRow(
             stringResource(R.string.mpb_info_bar_stays),
-            context.resources.getQuantityString(R.plurals.iptv_settings_seconds, secs, secs)
+            limited.with(context.resources.getQuantityString(R.plurals.iptv_settings_seconds, secs, secs), "live/banner_seconds")
         ) {
             // OK steps through the same choices as Settings.
             val i = INFO_BAR_SECONDS.indexOf(secs)

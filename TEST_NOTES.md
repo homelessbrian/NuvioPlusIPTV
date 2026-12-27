@@ -13,6 +13,12 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## Sports
 
+## Settings
+- Everything this app adds to Nuvio is now in one place, Settings › Live TV & extras, in clear categories. Settings search finds things under their old names too.
+- "Applies to" on a setting picks who it's for: every profile or just one, and every TV or just this one.
+- More guide options are in Settings now: favorite star, catch-up icon, guide rows, time slots, two-line titles and the info panel artwork.
+- The guide, play bar, search and NuTube menus say when a setting stays on this TV.
+
 ## Movies, Shows and Home
 - Home should scroll more smoothly while its rows are still loading.
 - NuTube and Music should feel quicker right after installing or updating the app.
@@ -22,6 +28,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Turning on syncing for a setting now always uses the value from the TV you turned it on from.
 - The app could close while moving quickly through Home.
 - Closing a movie or episode could leave some of its memory in use.
 

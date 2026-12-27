@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">Přepínání kanálů</string>
     <string name="choice_devices_usual">"Něco jen na tomto televizoru"</string>
     <string name="choice_profiles_usual">"Něco podle profilu"</string>
+    <string name="choice_name_start_group">Úvodní skupina</string>
+    <string name="choice_name_start_page">Úvodní stránka</string>
+    <string name="choice_name_backup_order">Pořadí záložních kanálů</string>
 </resources>

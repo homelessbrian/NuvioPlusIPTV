@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">Kanalbyte</string>
     <string name="choice_devices_usual">"Vissa bara på den här tv:n"</string>
     <string name="choice_profiles_usual">"Vissa per profil"</string>
+    <string name="choice_name_start_group">Startgrupp</string>
+    <string name="choice_name_start_page">Startsida</string>
+    <string name="choice_name_backup_order">Ordning för reservkanaler</string>
 </resources>

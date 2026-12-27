@@ -551,7 +551,7 @@ internal fun GearPanel(
                 // Backups & game channels: headings and order (the same choices as Settings).
                 if (!modern) GearRow(Modifier.fillMaxWidth(), onClick = { page = "backups" }) { focused ->
                     Column(Modifier.weight(1f)) {
-                        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_backup_order_title), size = rowSp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused))
+                        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.choice_name_backup_order), size = rowSp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused))
                         LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_backup_order_gear_hint), size = hintSp, color = gearText(focused, dim = true))
                     }
                     LiveText(
@@ -937,9 +937,9 @@ private fun BackupOrderPage(
     val qualities = bo.qualities(settings)
     val playlistTag = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_playlist_tag)
     val addonTag = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_addon_tag)
-    if (ModernLook.on) ModernPageTitle(stringResource(R.string.iptv_backup_order_title), stringResource(R.string.iptv_backup_order_gear_hint))
+    if (ModernLook.on) ModernPageTitle(stringResource(R.string.choice_name_backup_order), stringResource(R.string.iptv_backup_order_gear_hint))
     else Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {
-        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_gear_page_title, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_backup_order_title)), size = 14.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_gear_page_title, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.choice_name_backup_order)), size = 14.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
     }
     Spacer(Modifier.height(6.dp))
     @Composable

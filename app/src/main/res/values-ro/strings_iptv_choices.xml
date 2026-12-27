@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">Schimbarea canalelor</string>
     <string name="choice_devices_usual">"Unele doar pe acest televizor"</string>
     <string name="choice_profiles_usual">"Unele pe profil"</string>
+    <string name="choice_name_start_group">Grupul de pornire</string>
+    <string name="choice_name_start_page">Pagina de pornire</string>
+    <string name="choice_name_backup_order">Ordinea canalelor de rezervă</string>
 </resources>

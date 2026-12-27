@@ -24,9 +24,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
@@ -173,6 +173,11 @@ private val LIVE_SECTION_KEYS: Map<String, List<String>> = mapOf(
         "live/two_line_channel_names",
         "live/show_channel_numbers",
         "live/show_channel_logos",
+        "live/modern_guide_favorite_badge",
+        "live/modern_guide_catchup_badge",
+        "live/two_line_program_titles",
+        "live/guide_time_slots",
+        "live/guide_rows",
         "live/mark_playing_channel",
         "live/show_program_times",
         "live/show_episode_numbers",
@@ -295,6 +300,14 @@ private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
     LiveTvPage.RECORDINGS to listOf("recordings"),
 ).mapValues { (_, sections) -> sections.flatMap(LIVE_SECTION_KEYS::getValue) }
 
+private fun guideSlotsLabel(context: Context, slots: Int): String =
+    if (slots == com.nuvio.tv.livetv.model.GuideTimeSlots.AUTO) context.getString(R.string.iptv_settings_auto)
+    else context.getString(R.string.mui_disp_half_hour_slots, slots)
+
+private fun guideRowsLabel(context: Context, rows: Int): String =
+    if (rows == com.nuvio.tv.livetv.model.GuideRowCounts.AUTO) context.getString(R.string.iptv_settings_auto)
+    else String.format(java.util.Locale.getDefault(), "%d", rows)
+
 /** The row of tabs across the top of Live TV settings; moving onto one shows it. */
 @Composable
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -365,18 +378,36 @@ fun LiveTvSettingsScreen(
         SettingsWorkspaceSurface(modifier = Modifier.fillMaxSize()) {
             val category = opened
             if (category == null) {
-                ExtrasHubContent(hub, available, first) { opened = it }
+                val syncRow: (@Composable () -> Unit)? = if (onOpenSharing == null) null else { { SyncShortcut(viewModel, onOpenSharing) } }
+                ExtrasHubContent(hub, available, first, footer = syncRow) { opened = it }
             } else {
                 ExtrasPaneHost(category, hub, available, first) { page ->
                     LiveTvSettingsContent(
                         viewModel = viewModel,
-                        page = if (page == SettingsCategory.ON_DEMAND) LiveTvPage.ON_DEMAND else LiveTvPage.HUB,
-                        onOpenSharing = onOpenSharing
+                        page = if (page == SettingsCategory.ON_DEMAND) LiveTvPage.ON_DEMAND else LiveTvPage.HUB
                     )
                 }
             }
         }
     }
+}
+
+/**
+ * Setup Sync, Google Drive and backup files live in Settings › Live TV & extras › Profiles, sync & backup;
+ * this row takes you there and says whether syncing is on.
+ */
+@Composable
+private fun SyncShortcut(viewModel: LiveTvSettingsViewModel, onOpen: () -> Unit) {
+    val cloud by viewModel.cloudSync.state.collectAsStateWithLifecycle()
+    val drive by viewModel.driveSync.state.collectAsStateWithLifecycle()
+    val on = if (cloud.available) cloud.signedIn && cloud.enabled else drive.connected
+    SettingsActionRow(
+        title = stringResource(R.string.live_sync_shortcut_title),
+        subtitle = stringResource(if (on) R.string.live_sync_shortcut_on else R.string.live_sync_shortcut_off) +
+            " · " + stringResource(R.string.live_sync_shortcut_opens),
+        onClick = onOpen,
+        trailingIcon = Icons.Default.ChevronRight,
+    )
 }
 
 /**
@@ -449,6 +480,8 @@ private sealed interface LiveDialog {
     data object ClockOpacity : LiveDialog
     data object ZapModeChoice : LiveDialog
     data object OpenGroupChoice : LiveDialog
+    data object GuideSlots : LiveDialog
+    data object GuideRowCount : LiveDialog
     data object BannerTime : LiveDialog
     data object PlaylistRefresh : LiveDialog
     data object EpgRefresh : LiveDialog
@@ -578,9 +611,7 @@ private fun sourceStatus(context: Context, enabled: Boolean, updated: Long, erro
 internal fun LiveTvSettingsContent(
     viewModel: LiveTvSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null,
-    page: LiveTvPage = LiveTvPage.ALL,
-    /** Opens Settings › Profiles & Sync, where Setup Sync and backups live. */
-    onOpenSharing: (() -> Unit)? = null
+    page: LiveTvPage = LiveTvPage.ALL
 ) {
     val context = LocalContext.current
     // HUB: one Live TV page with its own row of tabs; the tab picked is the page shown.
@@ -609,7 +640,6 @@ internal fun LiveTvSettingsContent(
     var backupMessage by remember { mutableStateOf<String?>(null) }
     var dnsChoice by remember { mutableStateOf(com.nuvio.tv.livetv.data.ForkDns.choice) }
     val drive by viewModel.driveSync.state.collectAsStateWithLifecycle()
-    val cloud by viewModel.cloudSync.state.collectAsStateWithLifecycle()
     val developerToolsOn by com.nuvio.tv.livetv.model.DeveloperTools.enabled.collectAsStateWithLifecycle()
     val onDemandHas by viewModel.onDemand.hasContent.collectAsStateWithLifecycle()
     val onDemandStatus by viewModel.onDemand.status.collectAsStateWithLifecycle()
@@ -676,24 +706,6 @@ internal fun LiveTvSettingsContent(
                 contentPadding = PaddingValues(bottom = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
             ) {
-                // ------------------------------------------------------------ Sync & backups
-                // Setup Sync, Google Drive and backup files live in Settings › Profiles & Sync; this
-                // row takes you there.
-                if (show(LiveTvPage.MAIN) && onOpenSharing != null) item(key = "sync_shortcut") {
-                    val syncStatus = when {
-                        cloud.available && cloud.signedIn && cloud.enabled -> context.getString(R.string.live_sync_shortcut_on)
-                        !cloud.available && drive.connected -> context.getString(R.string.live_sync_shortcut_on)
-                        else -> context.getString(R.string.live_sync_shortcut_off)
-                    }
-                    SettingsActionRow(
-                        title = context.getString(R.string.live_sync_shortcut_title),
-                        subtitle = syncStatus + " · " + context.getString(R.string.live_sync_shortcut_opens),
-                        onClick = onOpenSharing,
-                        leadingIcon = Icons.Default.Backup,
-                        modifier = if (firstRequester != null) Modifier.focusRequester(firstRequester) else Modifier
-                    )
-                }
-
                 if (s.showInSidebar && only != null) item(key = "page_heading") {
                     ChoicePageLine(remember(only) { only.filter { it != "parental" }.flatMap { LIVE_SECTION_KEYS[it].orEmpty() } })
                 }
@@ -1193,6 +1205,20 @@ internal fun LiveTvSettingsContent(
                                 { update { it.copy(showPosters = !it.showPosters) } }
                             )
                         }
+                        ChoiceRow(context.getString(R.string.mui_disp_artwork), "live/guide_info_hidden") {
+                            SettingsToggleRow(
+                                context.getString(R.string.mui_disp_artwork),
+                                context.getString(R.string.mui_disp_artwork_note),
+                                com.nuvio.tv.livetv.ui.BarPart.POSTER !in com.nuvio.tv.livetv.ui.BarPart.parse(s.guideInfoHidden),
+                                {
+                                    update {
+                                        val cur = com.nuvio.tv.livetv.ui.BarPart.parse(it.guideInfoHidden)
+                                        val part = com.nuvio.tv.livetv.ui.BarPart.POSTER
+                                        it.copy(guideInfoHidden = com.nuvio.tv.livetv.ui.BarPart.join(if (part in cur) cur - part else cur + part))
+                                    }
+                                }
+                            )
+                        }
                         ChoiceRow(context.getString(R.string.iptv_settings_show_playlist_name_in_info_panel), "live/show_playlist_in_info") {
                             SettingsToggleRow(
                                 context.getString(R.string.iptv_settings_show_playlist_name_in_info_panel),
@@ -1359,12 +1385,52 @@ internal fun LiveTvSettingsContent(
                                 { update { it.copy(showChannelLogos = !it.showChannelLogos) } }
                             )
                         }
+                        ChoiceRow(context.getString(R.string.mui_guide_favorite_badge), "live/modern_guide_favorite_badge") {
+                            SettingsToggleRow(
+                                context.getString(R.string.mui_guide_favorite_badge),
+                                null,
+                                s.showGuideFavoriteBadge,
+                                { update { it.copy(showGuideFavoriteBadge = !it.showGuideFavoriteBadge) } }
+                            )
+                        }
+                        ChoiceRow(context.getString(R.string.mui_guide_catchup_badge), "live/modern_guide_catchup_badge") {
+                            SettingsToggleRow(
+                                context.getString(R.string.mui_guide_catchup_badge),
+                                null,
+                                s.showGuideCatchupBadge,
+                                { update { it.copy(showGuideCatchupBadge = !it.showGuideCatchupBadge) } }
+                            )
+                        }
                         ChoiceRow(context.getString(R.string.iptv_settings_outline_the_playing_channel), "live/mark_playing_channel") {
                             SettingsToggleRow(
                                 context.getString(R.string.iptv_settings_outline_the_playing_channel),
                                 context.getString(R.string.iptv_settings_a_red_outline_around_the_channel_you_re),
                                 s.markPlayingChannel,
                                 { update { it.copy(markPlayingChannel = !it.markPlayingChannel) } }
+                            )
+                        }
+                        ChoiceRow(context.getString(R.string.mui_disp_two_line_program_titles), "live/two_line_program_titles") {
+                            SettingsToggleRow(
+                                context.getString(R.string.mui_disp_two_line_program_titles),
+                                context.getString(R.string.mui_disp_two_line_program_titles_note),
+                                s.twoLineProgramTitles,
+                                { update { it.copy(twoLineProgramTitles = !it.twoLineProgramTitles) } }
+                            )
+                        }
+                        ChoiceRow(context.getString(R.string.mui_disp_time_slots), "live/guide_time_slots") {
+                            SettingsActionRow(
+                                title = context.getString(R.string.mui_disp_time_slots),
+                                subtitle = null,
+                                value = guideSlotsLabel(context, s.guideTimeSlots),
+                                onClick = { dialog = LiveDialog.GuideSlots }
+                            )
+                        }
+                        ChoiceRow(context.getString(R.string.mui_disp_rows), "live/guide_rows") {
+                            SettingsActionRow(
+                                title = context.getString(R.string.mui_disp_rows),
+                                subtitle = null,
+                                value = guideRowsLabel(context, com.nuvio.tv.livetv.mui.guideRowShown(com.nuvio.tv.livetv.mui.GuideRowFit.rows, s.guideRows)),
+                                onClick = { dialog = LiveDialog.GuideRowCount }
                             )
                         }
                         ChoiceRow(context.getString(R.string.iptv_settings_show_times_in_the_guide), "live/show_program_times") {
@@ -1518,9 +1584,9 @@ internal fun LiveTvSettingsContent(
                                 onClick = { dialog = LiveDialog.ChannelRow }
                             )
                         }
-                        ChoiceRow(context.getString(R.string.iptv_backup_order_title), "live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order") {
+                        ChoiceRow(context.getString(R.string.choice_name_backup_order), "live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order") {
                             SettingsActionRow(
-                                title = context.getString(R.string.iptv_backup_order_title),
+                                title = context.getString(R.string.choice_name_backup_order),
                                 subtitle = context.getString(R.string.iptv_backup_order_row_subtitle),
                                 value = backupGroupByLabel(s),
                                 onClick = { dialog = LiveDialog.BackupOrder }
@@ -1938,18 +2004,18 @@ internal fun LiveTvSettingsContent(
                         open = "opens" in open,
                         onToggle = { toggle("opens") }
                     ) {
-                        ChoiceRow(context.getString(R.string.iptv_settings_open_live_tv_on), "live/open_group") {
+                        ChoiceRow(context.getString(R.string.choice_name_start_group), "live/open_group") {
                             SettingsActionRow(
-                                title = context.getString(R.string.iptv_settings_open_live_tv_on),
+                                title = context.getString(R.string.choice_name_start_group),
                                 subtitle = context.getString(R.string.iptv_settings_open_live_tv_on_summary),
                                 value = openGroupLabel(context, s.openGroup),
                                 onClick = { dialog = LiveDialog.OpenGroupChoice }
                             )
                         }
                         // Which tab (Guide or Channels) Live TV opens on.
-                        ChoiceRow(context.getString(R.string.mui_set_open_tab), "live/open_live_tv_tab") {
+                        ChoiceRow(context.getString(R.string.choice_name_start_page), "live/open_live_tv_tab") {
                             SettingsActionRow(
-                                title = context.getString(R.string.mui_set_open_tab),
+                                title = context.getString(R.string.choice_name_start_page),
                                 subtitle = context.getString(R.string.mui_set_open_tab_summary),
                                 value = context.getString(when (s.openLiveTvTab) { "channels" -> R.string.mui_channels; "last" -> R.string.mui_set_open_tab_last; else -> R.string.mui_guide }),
                                 onClick = { update { it.copy(openLiveTvTab = com.nuvio.tv.livetv.modern.modernNext(it.openLiveTvTab, listOf("guide", "channels", "last"))) } }
@@ -3260,8 +3326,27 @@ internal fun LiveTvSettingsContent(
             onOptionSelected = { v -> viewModel.setPlaylistCatchupShift(d.source.id, v); close() },
             onDismiss = close
         )
+        LiveDialog.GuideSlots -> SettingsSingleChoiceDialog(
+            title = context.getString(R.string.mui_disp_time_slots),
+            options = com.nuvio.tv.livetv.model.GuideTimeSlots.choices.map { SettingsPickerOption(it, guideSlotsLabel(context, it)) },
+            selectedValue = s.guideTimeSlots,
+            onOptionSelected = { v -> update { it.copy(guideTimeSlots = v) }; close() },
+            onDismiss = close
+        )
+        LiveDialog.GuideRowCount -> {
+            // The same choices as the guide's own Display panel: no more rows than it has room for.
+            val fit = com.nuvio.tv.livetv.mui.GuideRowFit.rows
+            val current = com.nuvio.tv.livetv.mui.guideRowShown(fit, s.guideRows)
+            SettingsSingleChoiceDialog(
+                title = context.getString(R.string.mui_disp_rows),
+                options = com.nuvio.tv.livetv.mui.guideRowChoices(fit, current).map { SettingsPickerOption(it, guideRowsLabel(context, it)) },
+                selectedValue = current,
+                onOptionSelected = { v -> if (v != current) update { it.copy(guideRows = v) }; close() },
+                onDismiss = close
+            )
+        }
         LiveDialog.OpenGroupChoice -> SettingsSingleChoiceDialog(
-            title = context.getString(R.string.iptv_settings_open_live_tv_on),
+            title = context.getString(R.string.choice_name_start_group),
             options = listOf(
                 SettingsPickerOption(OpenGroup.LAST, openGroupLabel(context, OpenGroup.LAST), context.getString(R.string.iptv_settings_open_group_last_desc)),
                 SettingsPickerOption(OpenGroup.FAVORITES, openGroupLabel(context, OpenGroup.FAVORITES), context.getString(R.string.iptv_settings_open_group_favorites_desc)),

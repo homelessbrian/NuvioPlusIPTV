@@ -430,9 +430,9 @@ fun SportsSettingsContent(
                 if (shows("channels")) item(key = "channels") {
                     SettingsGroupCard(title = stringResource(R.string.home_rows_channels_title).takeIf { only == null }) {
                         // The same Channel Order as Live TV settings (Backups, Quick Channels and game pages).
-                        ChoiceRow(stringResource(R.string.iptv_backup_order_title), "live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order") {
+                        ChoiceRow(stringResource(R.string.choice_name_backup_order), "live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order") {
                             SettingsActionRow(
-                                title = stringResource(R.string.iptv_backup_order_title),
+                                title = stringResource(R.string.choice_name_backup_order),
                                 subtitle = stringResource(R.string.iptv_backup_order_row_subtitle),
                                 leadingIcon = Icons.Default.Tune,
                                 onClick = { dialog = "channelOrder" }

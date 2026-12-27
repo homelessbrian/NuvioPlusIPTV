@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">チャンネルの切り替え</string>
     <string name="choice_devices_usual">"一部はこのTVのみ"</string>
     <string name="choice_profiles_usual">"一部はプロフィールごと"</string>
+    <string name="choice_name_start_group">最初に開くグループ</string>
+    <string name="choice_name_start_page">最初に開くページ</string>
+    <string name="choice_name_backup_order">予備チャンネルの順番</string>
 </resources>

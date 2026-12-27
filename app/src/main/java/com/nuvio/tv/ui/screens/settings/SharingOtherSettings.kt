@@ -1,8 +1,11 @@
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.settings.sharing.SharingCatalog
 import com.nuvio.tv.settings.sharing.SharingCategory
 import com.nuvio.tv.settings.sharing.SharingField
 import com.nuvio.tv.settings.sharing.SharingOrder
+import com.nuvio.tv.settings.sharing.SharingRules
+import com.nuvio.tv.settings.sharing.SharingScope
 
 /**
  * The short list under Profiles & sync › Sync: Nuvio's own settings that no screen has a row for, so
@@ -78,6 +81,8 @@ internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
     "live/group_sort",
     "live/guide_backdrop",
     "live/guide_info_hidden",
+    "live/guide_rows",
+    "live/guide_time_slots",
     "live/hidden_channels",
     "live/hidden_groups",
     "live/hide_stray_entries",
@@ -97,6 +102,8 @@ internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
     "live/mark_playing_channel",
     "live/modern_flags",
     "live/modern_full_bar",
+    "live/modern_guide_catchup_badge",
+    "live/modern_guide_favorite_badge",
     "live/modern_size",
     "live/music_background_play",
     "live/music_enabled",
@@ -203,6 +210,7 @@ internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
     "live/timeshift_enabled",
     "live/timeshift_minutes",
     "live/two_line_channel_names",
+    "live/two_line_program_titles",
     "live/videos_enabled",
     "live/vod_default_sort",
     "live/vod_hide_non_english",
@@ -375,8 +383,18 @@ internal fun nuvioLeavesOut(field: SharingField): Boolean = when {
     else -> false
 }
 
-/** The rows of the short list, and all that a group's "All settings" changes. */
-internal fun otherSettings(category: SharingCategory): List<SharingField> = SharingOrder.fields(category).filter {
-    nuvioLeavesOut(it) && it.id !in SETTINGS_WITH_A_BUTTON && SharingOrder.shown(it) && it.id !in REMEMBERED_STATES &&
+/** The rows of the short list, and all that a group's "All settings" changes. [changed] is [changedElsewhere]. */
+internal fun otherSettings(category: SharingCategory, changed: Set<String> = emptySet()): List<SharingField> = SharingOrder.fields(category).filter {
+    (it.id in changed || (nuvioLeavesOut(it) && it.id !in REMEMBERED_STATES)) && it.id !in SETTINGS_WITH_A_BUTTON && SharingOrder.shown(it) &&
         !it.ownerManaged && (it.canCopy || it.deviceOnly == null)
 }
+
+/**
+ * Settings with no "Applies to" of their own whose choice someone changed from the usual one, when each
+ * setting still had its row in "Choices for each setting". Listed so the choice can be seen and changed back.
+ */
+internal fun changedElsewhere(rules: SharingRules, profile: Int): Set<String> = SharingCatalog.fields.filter { field ->
+    val usual = if (!field.profiled || field.defaultAllProfiles) SharingScope.ALL_PROFILES else SharingScope.THIS_PROFILE
+    field.id !in SETTINGS_WITH_A_BUTTON && !field.ownerManaged && field.deviceOnly == null &&
+        (rules.scope(field, profile) != usual || rules.syncChoice(field, profile)?.let { it != rules.sentByDefault(field, profile) } == true)
+}.mapTo(HashSet()) { it.id }

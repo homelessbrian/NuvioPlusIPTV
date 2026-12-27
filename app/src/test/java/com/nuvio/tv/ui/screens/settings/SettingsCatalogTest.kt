@@ -244,4 +244,27 @@ class SettingsCatalogTest {
             assertEquals(it, true, it in listed)
         }
     }
+
+    @Test
+    fun `an old choice with no button of its own is listed until it is back to the usual one`() {
+        val theme = com.nuvio.tv.settings.sharing.SharingCatalog.byId.getValue("profile:theme_settings/selected_theme")
+        assertFalse(theme.id in changedElsewhere(com.nuvio.tv.settings.sharing.SharingRules(), 1))
+        val off = com.nuvio.tv.settings.sharing.SharingRules().withSync(theme, 1, false)
+        val listed = changedElsewhere(off, 1)
+        assertTrue(theme.id in listed)
+        assertTrue(theme in otherSettings(theme.category, listed))
+        assertFalse(theme.id in changedElsewhere(off.withSync(theme, 1, true), 1))
+    }
+
+    /** The guide's Display panel changes the same saved settings, so all of them are in Settings too. */
+    @Test
+    fun `everything the guide's Display panel changes can be changed in Settings`() {
+        fun changed(file: String) = Regex("it\\.copy\\(\\s*(\\w+) =").findAll(java.io.File("src/main/java/com/nuvio/tv/$file").readText())
+            .map { it.groupValues[1] }.toSet()
+        // Channel filters are for what you're looking at now, not settings.
+        val filters = setOf("language", "listings", "includeUnknown")
+        val panel = changed("livetv/mui/MuiGuideDisplay.kt") - filters
+        assertTrue(panel.size > 20)
+        assertEquals(emptySet<String>(), panel - changed("ui/screens/settings/LiveTvSettingsContent.kt"))
+    }
 }

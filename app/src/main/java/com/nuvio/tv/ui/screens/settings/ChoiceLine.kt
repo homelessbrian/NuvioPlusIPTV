@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.Dp
  */
 internal val LocalChoiceButtonJump = compositionLocalOf<(() -> Unit)?> { null }
 
+/** True while the remote is on the row or the button beside it, so the row keeps its size between the two. */
+internal val LocalChoiceLineFocused = compositionLocalOf { false }
+
 /**
  * A settings row with a button beside it. The button can only be reached from its own row, so Up
  * and Down always go from one setting to the next and never down the column of buttons.
@@ -45,7 +48,7 @@ internal fun ChoiceLine(
     val jump: (() -> Unit)? = if (button == null) null else ({ requester.requestFocus() })
     Row(Modifier.onFocusChanged { focused = it.hasFocus }, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
-            CompositionLocalProvider(LocalChoiceButtonJump provides jump, content = row)
+            CompositionLocalProvider(LocalChoiceButtonJump provides jump, LocalChoiceLineFocused provides (focused || held), content = row)
         }
         if (button != null) {
             Spacer(Modifier.width(gap))

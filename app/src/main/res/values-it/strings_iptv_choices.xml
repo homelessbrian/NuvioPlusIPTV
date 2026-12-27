@@ -50,4 +50,7 @@
     <string name="extras_changing_channels">Cambio canale</string>
     <string name="choice_devices_usual">"Alcune solo su questa TV"</string>
     <string name="choice_profiles_usual">"Alcune per profilo"</string>
+    <string name="choice_name_start_group">Gruppo iniziale</string>
+    <string name="choice_name_start_page">Pagina iniziale</string>
+    <string name="choice_name_backup_order">Ordine dei canali di riserva</string>
 </resources>
