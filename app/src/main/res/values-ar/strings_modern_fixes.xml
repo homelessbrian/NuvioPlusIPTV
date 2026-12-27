@@ -80,12 +80,14 @@
     <string name="msp_watching_on">المشاهدة على</string>
     <string name="msp_also_on">أيضًا على %1$s</string>
     <string name="msp_on_n_channels_hold">على %1$d من قنواتك  ·  اضغط مطولًا على OK لمشاهدتها هنا</string>
+    <string name="msp_on_n_channels_hold_full">على %1$d من قنواتك  ·  اضغط مطولًا على OK: ملء الشاشة</string>
     <string name="msp_on_your_channels">على قنواتك</string>
     <string name="msp_shows_it_at">تعرضها الساعة %1$s</string>
     <string name="msp_something_else_now">يُعرض شيء آخر الآن: %1$s</string>
     <string name="msp_no_table_note">لا يوجد جدول لمباريات الكأس، لذا تظهر القنوات هنا بدلًا منه.</string>
     <string name="msp_panel_empty">انتقل إلى مباراة لتراها هنا.</string>
     <string name="msp_sections_hint">OK: معلومات المباراة  ·  ضغط مطول على OK: شاهدها في النافذة  ·  ▶ ◀ عبر الصف</string>
+    <string name="msp_sections_hint_full">OK: معلومات المباراة  ·  اضغط مطولًا على OK: ملء الشاشة  ·  ▶ ◀ عبر الصف</string>
     <string name="mui_past_pill">العروض السابقة · %1$d أيام</string>
     <string name="mui_past_catchup_days">الإعادة %1$d أيام</string>
     <string name="mui_past_loading">جارٍ تحميل العروض السابقة…</string>

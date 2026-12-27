@@ -87,6 +87,7 @@
     <string name="msp_watching_on">Watching on</string>
     <string name="msp_also_on">Also on %1$s</string>
     <string name="msp_on_n_channels_hold">On %1$d of your channels  ·  Hold OK to watch it here</string>
+    <string name="msp_on_n_channels_hold_full">On %1$d of your channels  ·  Hold OK: full screen</string>
     <string name="msp_on_your_channels">On your channels</string>
     <string name="msp_shows_it_at">Shows it at %1$s</string>
     <string name="msp_something_else_now">Something else on now: %1$s</string>
@@ -95,6 +96,7 @@
     <string name="msp_sections_hint_ok_plays">OK: watch a live game  ·  Hold OK: channels and info  ·  ◀ ▶ through a row</string>
     <string name="msp_on_n_channels_ok_plays">On %1$d of your channels  ·  Hold OK to see them</string>
     <string name="msp_sections_hint">OK: game info  ·  Hold OK: watch it in the window  ·  ◀ ▶ through a row</string>
+    <string name="msp_sections_hint_full">OK: game info  ·  Hold OK: full screen  ·  ◀ ▶ through a row</string>
     <string name="mui_past_pill">Past shows · %1$d days</string>
     <string name="mui_past_catchup_days">catch-up %1$d days</string>
     <string name="mui_past_loading">Loading past shows…</string>

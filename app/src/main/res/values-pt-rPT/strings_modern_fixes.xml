@@ -80,12 +80,14 @@
     <string name="msp_watching_on">A ver em</string>
     <string name="msp_also_on">Também em %1$s</string>
     <string name="msp_on_n_channels_hold">Em %1$d dos seus canais  ·  Mantenha OK para ver aqui</string>
+    <string name="msp_on_n_channels_hold_full">Em %1$d dos seus canais  ·  Manter OK: ecrã inteiro</string>
     <string name="msp_on_your_channels">Nos seus canais</string>
     <string name="msp_shows_it_at">Transmite às %1$s</string>
     <string name="msp_something_else_now">Agora está a dar outra coisa: %1$s</string>
     <string name="msp_no_table_note">Jogos de taça não têm tabela, por isso os canais aparecem aqui.</string>
     <string name="msp_panel_empty">Vá até um jogo para o ver aqui.</string>
     <string name="msp_sections_hint">OK: info do jogo  ·  Mantenha OK: ver na janela  ·  ◀ ▶ pela fila</string>
+    <string name="msp_sections_hint_full">OK: info do jogo  ·  Manter OK: ecrã inteiro  ·  ◀ ▶ pela fila</string>
     <string name="mui_past_pill">Programas anteriores · %1$d dias</string>
     <string name="mui_past_catchup_days">catch-up %1$d dias</string>
     <string name="mui_past_loading">A carregar programas anteriores…</string>

@@ -80,12 +80,14 @@
     <string name="msp_watching_on">Kijken op</string>
     <string name="msp_also_on">Ook op %1$s</string>
     <string name="msp_on_n_channels_hold">Op %1$d van je zenders  ·  Houd OK ingedrukt om hier te kijken</string>
+    <string name="msp_on_n_channels_hold_full">Op %1$d van je zenders  ·  Houd OK ingedrukt: volledig scherm</string>
     <string name="msp_on_your_channels">Op je zenders</string>
     <string name="msp_shows_it_at">Zendt het uit om %1$s</string>
     <string name="msp_something_else_now">Nu iets anders: %1$s</string>
     <string name="msp_no_table_note">Bekerwedstrijden hebben geen stand, dus hier staan de zenders.</string>
     <string name="msp_panel_empty">Ga naar een wedstrijd om hem hier te zien.</string>
     <string name="msp_sections_hint">OK: wedstrijdinfo  ·  Houd OK: kijk in het venster  ·  ◀ ▶ door de rij</string>
+    <string name="msp_sections_hint_full">OK: wedstrijdinfo  ·  Houd OK ingedrukt: volledig scherm  ·  ◀ ▶ door de rij</string>
     <string name="mui_past_pill">Eerdere programma\'s · %1$d dagen</string>
     <string name="mui_past_catchup_days">terugkijken %1$d dagen</string>
     <string name="mui_past_loading">Eerdere programma\'s laden…</string>

@@ -614,7 +614,7 @@ internal fun MuiSportsScreen(
                             onHold = { ev, opener -> holdGame(ev, opener) },
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
-                        else -> Sections(d, matches, now, use24h, settings.hideScores, problem, verticalAnimation, okPlays = okPlays,
+                        else -> Sections(d, matches, now, use24h, settings.hideScores, problem, verticalAnimation, okPlays = okPlays, videoWindow = settings.videoWindow,
                             highlights = { l -> HighlightsRow(l, settings.hideScores) { clip -> SportsLaunch.openedFromSports(clip.id); vm.playReplay(com.nuvio.tv.livetv.sports.SportsVideos.match(clip.asVideo()), eventId = null) { onOpenLive() } } },
                             reminders = remember(follows) { follows.reminders.mapTo(HashSet()) { it.eventId } },
                             allEvents = events, dayRange = dayRange,
@@ -1328,6 +1328,8 @@ private fun Sections(
     onHold: ((SportsEvent, FocusRequester) -> Unit)? = null,
     /** OK on a live game plays it (Game Autoplay), which changes what the hint line says. */
     okPlays: Boolean = true,
+    /** Off: Hold OK goes full screen, and the hint says so. */
+    videoWindow: Boolean = true,
 ) {
     val leagueObj = d.league?.let { SportsCatalog.league(it) }
     val spotId = remember { mutableStateOf<String?>(null) }
@@ -1491,8 +1493,7 @@ private fun Sections(
             ?: groups.firstOrNull()?.second?.firstOrNull()
         val hint = when {
             game?.state == GameState.POST -> null
-            okPlays && game?.state == GameState.LIVE -> R.string.msp_sections_hint_ok_plays
-            else -> R.string.msp_sections_hint
+            else -> holdOkSectionsHint(game?.state == GameState.LIVE, okPlays, videoWindow)
         }
         MuiText(if (hint == null) " " else stringResource(hint), size = 13, color = Mui.Dim,
             modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))

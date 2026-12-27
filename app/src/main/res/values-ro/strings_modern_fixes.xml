@@ -80,12 +80,14 @@
     <string name="msp_watching_on">Urmăriți pe</string>
     <string name="msp_also_on">Și pe %1$s</string>
     <string name="msp_on_n_channels_hold">Pe %1$d dintre canalele tale  ·  Ține apăsat OK pentru a-l vedea aici</string>
+    <string name="msp_on_n_channels_hold_full">Pe %1$d dintre canalele tale  ·  Ține apăsat OK: tot ecranul</string>
     <string name="msp_on_your_channels">Pe canalele tale</string>
     <string name="msp_shows_it_at">Îl difuzează la %1$s</string>
     <string name="msp_something_else_now">Acum rulează altceva: %1$s</string>
     <string name="msp_no_table_note">Meciurile de cupă nu au clasament, așa că aici apar canalele.</string>
     <string name="msp_panel_empty">Mergi pe un meci ca să-l vezi aici.</string>
     <string name="msp_sections_hint">OK: info meci  ·  Ține OK: vezi în fereastră  ·  ◀ ▶ prin rând</string>
+    <string name="msp_sections_hint_full">OK: info meci  ·  Ține apăsat OK: tot ecranul  ·  ◀ ▶ prin rând</string>
     <string name="mui_past_pill">Emisiuni trecute · %1$d zile</string>
     <string name="mui_past_catchup_days">catch-up %1$d zile</string>
     <string name="mui_past_loading">Se încarcă emisiunile trecute…</string>
