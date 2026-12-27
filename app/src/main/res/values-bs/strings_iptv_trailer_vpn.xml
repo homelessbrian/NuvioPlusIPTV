@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Traileri izvan VPN-a</string>
+    <string name="iptv_vpn_trailers_outside_detail">U načinu cijele aplikacije traileri se pronalaze i puštaju preko vaše obične veze. YouTube tada vidi vašu kućnu adresu. Sve ostalo ostaje u VPN-u. Ostali VPN načini to već rade.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Tráileres fuera de la VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">En el modo de toda la app, los tráileres se buscan y se reproducen con tu conexión normal. YouTube ve entonces la dirección de tu casa. Todo lo demás sigue por la VPN. Los otros modos de VPN ya lo hacen así.</string>
+</resources>

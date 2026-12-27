@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.R
+import com.nuvio.tv.core.vpn.TrailerVpnRoute
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.account.InputField
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -72,6 +73,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     var connection by remember { mutableStateOf<VpnSettingsController.Connection?>(runCatching { controller.connection() }.getOrNull()) }
     var dialog by remember { mutableStateOf<VpnDialog?>(null) }
     var pickingOpenVpn by remember { mutableStateOf(false) }
+    var trailersOutside by remember { mutableStateOf(TrailerVpnRoute.outsideVpn()) }
     // The top row (the connection card) takes the focus when the pane opens, and is where focus lands
     // if the row a dialog came from is gone.
     val ownTopRequester = remember { FocusRequester() }
@@ -246,6 +248,16 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                         subtitle = stringResource(VpnR.string.vpn_allow_lan_detail),
                         checked = current?.allowLan == true,
                         onToggle = { if (!busy) controller.setAllowLan(current?.allowLan != true) },
+                        enabled = current?.loaded == true
+                    )
+                    SettingsToggleRow(
+                        title = stringResource(R.string.iptv_vpn_trailers_outside),
+                        subtitle = stringResource(R.string.iptv_vpn_trailers_outside_detail),
+                        checked = trailersOutside,
+                        onToggle = {
+                            TrailerVpnRoute.setOutsideVpn(!trailersOutside)
+                            trailersOutside = TrailerVpnRoute.outsideVpn()
+                        },
                         enabled = current?.loaded == true
                     )
                 }

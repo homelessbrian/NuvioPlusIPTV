@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Trailerat jashtë VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">Në modalitetin për gjithë aplikacionin, trailerat gjenden dhe luhen përmes lidhjes së zakonshme. YouTube atëherë sheh adresën e shtëpisë suaj. Gjithçka tjetër mbetet në VPN. Modalitetet e tjera VPN e bëjnë tashmë këtë.</string>
+</resources>

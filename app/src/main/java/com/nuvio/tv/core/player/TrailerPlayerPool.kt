@@ -383,6 +383,16 @@ class TrailerPlayerPool @Inject constructor(
         return ExoPlayer.Builder(context, renderersFactory)
             .setLoadControl(loadControl)
             .setTrackSelector(trackSelector)
+            .setMediaSourceFactory(
+                androidx.media3.exoplayer.source.DefaultMediaSourceFactory(context).setDataSourceFactory(
+                    androidx.media3.datasource.DefaultDataSource.Factory(
+                        context,
+                        com.nuvio.tv.core.vpn.TrailerVpnRoute.playerDataSourceFactory(
+                            androidx.media3.datasource.DefaultHttpDataSource.Factory()
+                        )
+                    )
+                )
+            )
             .setBandwidthMeter(
                 DefaultBandwidthMeter.Builder(context)
                     .setInitialBitrateEstimate(50_000_000L) // 50 Mbps – force highest HLS variant from start

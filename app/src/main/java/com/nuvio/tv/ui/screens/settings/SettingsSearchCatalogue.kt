@@ -211,6 +211,7 @@ internal fun settingsSearchCatalogue(
         row(VpnR.string.vpn_scope_title)
         row(VpnR.string.vpn_apply_title)
         row(VpnR.string.vpn_allow_lan, VpnR.string.vpn_allow_lan_detail)
+        row(R.string.iptv_vpn_trailers_outside, R.string.iptv_vpn_trailers_outside_detail)
     }
     group(SettingsCategory.SPORTS) {
         row(R.string.iptv_sports_channel_checks, R.string.iptv_sports_channel_checks_hint)
