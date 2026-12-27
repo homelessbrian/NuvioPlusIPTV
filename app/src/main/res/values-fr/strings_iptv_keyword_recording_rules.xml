@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Enregistrements à conserver</string>
     <string name="iptv_keyword_recording_keep_all">Conserver tous les enregistrements</string>
     <string name="iptv_keyword_recording_retention_help">Si vous définissez une limite, les anciens enregistrements de cette règle sont supprimés au fur et à mesure des nouveaux.</string>
-    <string name="iptv_keyword_recording_padding_help">S’applique à chaque correspondance de cette règle, y compris les enregistrements déjà programmés. Par défaut, suit les paramètres Enregistrements de Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">S’applique à chaque correspondance de cette règle, y compris les enregistrements déjà programmés. Par défaut, suit les paramètres Enregistrements de TV en direct.</string>
 </resources>

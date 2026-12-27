@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -47,7 +48,7 @@ class CatalogRepositoryImpl(
     private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
     private val serverCatalog: ServerCatalog,
     private val activeProfileIdFlow: StateFlow<Int>? = null,
-    prefetchDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val prefetchDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val elapsedRealtimeMs: () -> Long = SystemClock::elapsedRealtime
 ) : CatalogRepository {
     @Inject
@@ -329,12 +330,15 @@ class CatalogRepositoryImpl(
                     .let { flow -> flow.first() }
                 val enabledScreens = layoutPreferenceDataStore.customPosterEnabledScreens.first()
 
-                val items = result.data.metas
-                    .mapNotNull { it?.toDomainOrNull(type, addonBaseUrl) }
-                    .distinctBy { it.id }
-                    .withCustomPosterUrls(
-                        com.nuvio.tv.core.poster.patternForScreen(posterPattern, posterScreen, enabledScreens)
-                    )
+                // Callers collect on the main thread, which is drawing the page: build the titles elsewhere.
+                val items = withContext(prefetchDispatcher) {
+                    result.data.metas
+                        .mapNotNull { it?.toDomainOrNull(type, addonBaseUrl) }
+                        .distinctBy { it.id }
+                        .withCustomPosterUrls(
+                            com.nuvio.tv.core.poster.patternForScreen(posterPattern, posterScreen, enabledScreens)
+                        )
+                }
                 Log.d(
                     TAG,
                     "Catalog fetch success addonId=$addonId type=$type catalogId=$catalogId items=${items.size}"

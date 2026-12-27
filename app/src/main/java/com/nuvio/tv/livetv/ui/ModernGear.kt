@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
@@ -132,7 +136,8 @@ internal fun ModernGearMain(
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         tiles.chunked(4).forEachIndexed { r, row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // A row is as tall as its tallest tile, so a long name and its state both fit.
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { c, t ->
                     ModernTile(
                         t.icon, t.label, t.value, t.tint,
@@ -189,7 +194,8 @@ private fun ModernTile(
     val shape = RoundedCornerShape(14.dp)
     Column(
         modifier
-            .height(76.dp)
+            .heightIn(min = 84.dp)
+            .fillMaxHeight()
             .muiRowFocus(focused, shape, com.nuvio.tv.livetv.mui.Mui.Raised.copy(alpha = 0.7f))
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onLongClick = onLongClick, onClick = onClick)
@@ -199,8 +205,9 @@ private fun ModernTile(
     ) {
         Icon(icon, contentDescription = null, tint = tint ?: colors.TextPrimary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.height(5.dp))
-        LiveText(label, size = 11.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 1)
-        if (value != null) LiveText(value, size = 10.sp, color = colors.TextSecondary, maxLines = 1)
+        // Translated names run long: the name, and what it's set to, can each take a second line.
+        LiveText(label, size = 11.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 2, align = TextAlign.Center)
+        if (value != null) LiveText(value, size = 10.sp, color = colors.TextSecondary, maxLines = 2, align = TextAlign.Center)
     }
 }
 

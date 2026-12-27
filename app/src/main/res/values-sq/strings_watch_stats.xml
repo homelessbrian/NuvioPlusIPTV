@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">Aktiviteti i shikimit në këtë televizor</string>
     <string name="watch_stats_paused">Ndjekja është e fikur. Aktiviteti i ndjekur më parë është ende i disponueshëm.</string>
     <string name="watch_stats_no_activity">Nuk u regjistrua asnjë aktivitet shikimi për këtë periudhë.</string>
-    <string name="watch_stats_live_time">Koha e Live TV</string>
+    <string name="watch_stats_live_time">Koha e TV live</string>
     <string name="watch_stats_on_demand_time">Koha e filmave &amp; serialeve</string>
     <string name="watch_stats_movie_plays">Luajtje filmash</string>
     <string name="watch_stats_episode_plays">Luajtje episodesh</string>

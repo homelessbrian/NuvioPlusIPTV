@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">Legg til en rad</string>
-    <string name="home_rows_add_button_hint">Live TV-kanaler, sportskamper eller On Demand-titler</string>
+    <string name="home_rows_add_button_hint">Direkte-TV-kanaler, sportskamper eller On Demand-titler</string>
     <string name="home_rows_edit">Rediger</string>
-    <string name="home_rows_type_live">Live TV</string>
+    <string name="home_rows_type_live">Direkte-TV</string>
     <string name="home_rows_type_sports">Sport</string>
     <string name="home_rows_desc_channels">%1$s · opptil %2$d kanaler</string>
     <string name="home_rows_desc_sports">%1$s · opptil %2$d kamper</string>
@@ -13,7 +13,7 @@
     <string name="home_rows_add_title">Legg til en rad</string>
     <string name="home_rows_add_subtitle">Den legges øverst på Hjem. Flytt den fra denne listen som alle andre rader.</string>
     <string name="home_rows_add_hint">Velg hva raden viser.</string>
-    <string name="home_rows_section_live">Live TV</string>
+    <string name="home_rows_section_live">Direkte-TV</string>
     <string name="home_rows_section_sports">Sport</string>
     <string name="home_rows_pick_favorites">Favoritter</string>
     <string name="home_rows_pick_favorites_hint">Favorittkanalene dine med det som går nå.</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">On Demand</string>
     <string name="home_rows_pick_vod_group">En film- eller seriekategori</string>
     <string name="home_rows_pick_vod_group_title">Velg en kategori</string>
-    <string name="home_rows_pick_vod_none">Ingen On Demand-kategorier ennå. Slå på On Demand for en spilleliste i Innstillinger → Live TV, eller vis noen grupper i Administrer VOD-grupper.</string>
+    <string name="home_rows_pick_vod_none">Ingen On Demand-kategorier ennå. Slå på On Demand for en spilleliste i Innstillinger → Direkte-TV, eller vis noen grupper i Administrer VOD-grupper.</string>
     <string name="home_rows_pick_vod_recent">Nylig lagt til</string>
     <string name="home_rows_pick_vod_recent_hint">Filmer eller serier</string>
     <string name="home_rows_vod_movies">Filmer</string>
@@ -53,7 +53,7 @@
     <string name="home_rows_upcoming_today">I dag %1$s</string>
     <string name="home_rows_upcoming_tomorrow">I morgen %1$s</string>
     <string name="home_rows_upcoming_day">%1$s %2$s</string>
-    <string name="home_rows_options_channels_subtitle">Live TV-rad</string>
+    <string name="home_rows_options_channels_subtitle">Direkte-TV-rad</string>
     <string name="home_rows_options_sports_subtitle">Sport-rad</string>
     <string name="home_rows_options_vod_subtitle">On Demand-rad</string>
     <string name="home_rows_option_vod">Titler fra</string>
@@ -107,7 +107,7 @@
     <string name="home_rows_shape_recommended">"Anbefalt"</string>
     <string name="home_rows_until">"Til %1$s"</string>
     <string name="home_rows_playlist_names">"Spillelistenavn i radtitler"</string>
-    <string name="home_rows_playlist_names_hint">"Live TV- og On Demand-rader fra en spillelistes gruppe viser hvilken spilleliste det er (UK: Entertainment - HBStrong)."</string>
+    <string name="home_rows_playlist_names_hint">"Direkte-TV- og On Demand-rader fra en spillelistes gruppe viser hvilken spilleliste det er (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Alle"</string>
     <string name="home_hero_live">DIREKTE</string>
     <string name="home_hero_min_left">%1$d min igjen</string>
@@ -120,7 +120,7 @@
     <string name="home_rows_downloads_title">Lastet ned</string>
     <string name="home_rows_pick_downloads_hint">Filmer og serier du har lastet ned, nyeste først</string>
     <string name="home_rows_recordings_title">Opptak</string>
-    <string name="home_rows_pick_recordings_hint">Serier du har tatt opp fra Live TV, nyeste først</string>
+    <string name="home_rows_pick_recordings_hint">Serier du har tatt opp fra Direkte-TV, nyeste først</string>
     <string name="home_rows_options_saved_subtitle">Lagret rad</string>
     <string name="home_rows_sports_live_title">Direkte nå i Sports</string>
     <string name="home_rows_started_at">Startet %1$s</string>

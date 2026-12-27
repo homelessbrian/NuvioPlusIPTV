@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">NAUDOJAMA</string>
     <string name="iptv_guide_iptv_org_library">iptv-org biblioteka</string>
     <string name="iptv_guide_its_own">Savos</string>
-    <string name="iptv_guide_live_tv_settings">Live TV nustatymai…</string>
+    <string name="iptv_guide_live_tv_settings">Tiesioginė TV nustatymai…</string>
     <string name="iptv_guide_loading_body">Dideli grojaraščiai ir programos pirmą kartą gali užtrukti kelias minutes. Veikia toliau, net jei išeinate iš šio ekrano, o kitą kartą atsidaro iš karto.</string>
     <string name="iptv_guide_loading_guide_channels">Įkeliami programos kanalai…</string>
     <string name="iptv_guide_lock_with_pin">Užrakinti PIN kodu</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Nė vienas kanalas neatitinka „%1$s“</string>
     <string name="iptv_guide_no_description">Aprašymo nėra.</string>
     <string name="iptv_guide_no_guide_channels_match">Programos kanalų neatitinka.</string>
-    <string name="iptv_guide_no_guides_loaded">Programų neįkelta. Pridėkite EPG šaltinį Live TV nustatymuose.</string>
+    <string name="iptv_guide_no_guides_loaded">Programų neįkelta. Pridėkite EPG šaltinį Tiesioginė TV nustatymuose.</string>
     <string name="iptv_guide_no_information">Informacijos nėra</string>
     <string name="iptv_guide_no_logos_found">Šiam kanalui logotipų nerasta. Bandykite paiešką kitu pavadinimu.</string>
     <string name="iptv_guide_no_logos_match">Joks logotipas neatitinka „%1$s“.</string>
-    <string name="iptv_guide_no_playlists_action">Paspauskite OK, kad atidarytumėte Live TV nustatymus</string>
-    <string name="iptv_guide_no_playlists_body">Pridėkite M3U grojaraštį, Xtream prisijungimą arba XMLTV programą Nustatymai › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Paspauskite OK, kad atidarytumėte Tiesioginė TV nustatymus</string>
+    <string name="iptv_guide_no_playlists_body">Pridėkite M3U grojaraštį, Xtream prisijungimą arba XMLTV programą Nustatymai › Tiesioginė TV.</string>
     <string name="iptv_guide_no_playlists_title">Grojaraščių dar nėra</string>
     <string name="iptv_guide_no_program_info">Programos informacijos nėra</string>
     <string name="iptv_guide_nothing_by_name">Programoje nieko tokiu pavadinimu nėra</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Nepavyko pradėti įrašyti „%1$s“: %2$s</string>
     <string name="iptv_guide_storage_unavailable">saugykla nepasiekiama</string>
     <string name="iptv_guide_last_channel">paskutinis kanalas</string>
-    <string name="iptv_guide_closed_while_starting">Live TV užsidarė, kol %1$s buvo paleidžiamas praėjusį kartą, todėl jis nebuvo paleistas dar kartą. Pasirinkite jį, kad bandytumėte dar kartą.</string>
+    <string name="iptv_guide_closed_while_starting">Tiesioginė TV užsidarė, kol %1$s buvo paleidžiamas praėjusį kartą, todėl jis nebuvo paleistas dar kartą. Pasirinkite jį, kad bandytumėte dar kartą.</string>
     <string name="iptv_guide_read_more_down">▼  Žemyn, kad skaitytumėte daugiau</string>
     <string name="iptv_guide_read_back_up">▲  Aukštyn, kad grįžtumėte</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Aukštyn / Žemyn, kad skaitytumėte</string>

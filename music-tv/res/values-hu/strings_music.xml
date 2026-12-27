@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"A szünetmentes lejátszás az előre letöltött következő streamet használja; az áttűnés lágyítja az átmenetet."</string>
     <string name="music_settings_downloads_wait">"A letöltések korlátlan hálózatra várnak."</string>
     <string name="music_account_waiting_approval">"Várakozás a bejelentkezés jóváhagyására"</string>
-    <string name="music_settings_detail_keep_playing">"A zene folytatódik, miközben filmek, Live TV és a könyvtáraid között böngészel. Videó indulásakor szünetel."</string>
+    <string name="music_settings_detail_keep_playing">"A zene folytatódik, miközben filmek, Élő TV és a könyvtáraid között böngészel. Videó indulásakor szünetel."</string>
     <string name="music_settings_downloads_mobile">"A letöltések mobiladatot is használhatnak."</string>
     <string name="music_settings_detail_lyrics_speed">"A dalszöveg és a folyamatjelző követi a sebességet."</string>
     <string name="music_settings_pauses_after">"A kiválasztott idő után szünetelteti a lejátszást."</string>

@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.home
 
+import android.content.Context
+import com.nuvio.tv.R
+import com.nuvio.tv.livetv.inAppLanguage
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -36,10 +39,10 @@ internal class CardTag(val text: String, val background: Int, val textColor: Int
 }
 
 internal object Tags {
-    val LIVE = CardTag("LIVE", 0xFFE53935.toInt())
-    val NEW = CardTag("NEW", 0xFF2F80ED.toInt())
+    fun live(context: Context) = CardTag(context.inAppLanguage().getString(R.string.home_hero_live), 0xFFE53935.toInt())
+    fun new(context: Context) = CardTag(context.inAppLanguage().getString(R.string.iptv_rec_new_badge), 0xFF2F80ED.toInt())
     val REC = CardTag("REC", 0xE61A1D25.toInt(), dot = 0xFFFF3B30.toInt())
-    val SOON = CardTag("SOON", 0xFFF2A007.toInt(), textColor = 0xFF1A1300.toInt())
+    fun soon(context: Context) = CardTag(context.inAppLanguage().getString(R.string.iptv_sports_badge_soon), 0xFFF2A007.toInt(), textColor = 0xFF1A1300.toInt())
 }
 
 /** What a card shows. Logos are addresses; the pictures are fetched (once, and kept) when drawn. */

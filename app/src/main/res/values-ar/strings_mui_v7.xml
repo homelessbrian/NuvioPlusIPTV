@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">تجميع القنوات المكررة</string>
     <string name="mui7_hidden">مخفية</string>
     <string name="mui7_hide_group">إخفاء مجموعة «%1$s»</string>
-    <string name="mui7_live_settings">إعدادات Live TV</string>
+    <string name="mui7_live_settings">إعدادات البث المباشر</string>
     <string name="mui7_lock_removed">أُزيل القفل</string>
     <string name="mui7_manage_visibility">إدارة الظهور</string>
     <string name="mui7_manage_visibility_hint">اختر المجموعات التي تظهر</string>

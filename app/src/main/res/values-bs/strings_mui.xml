@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">Veličina interfejsa</string>
-    <string name="iptv_settings_modern_size_summary">Zajedno povećava ili smanjuje sve u novom izgledu Live TV-a i Sporta, za svaki ekran i vid. Ništa se ne odsijeca.</string>
+    <string name="iptv_settings_modern_size_summary">Zajedno povećava ili smanjuje sve u novom izgledu TV uživo-a i Sporta, za svaki ekran i vid. Ništa se ne odsijeca.</string>
     <string name="iptv_settings_modern_size_compact">Kompaktna</string>
     <string name="iptv_settings_modern_size_default">Zadana</string>
     <string name="iptv_settings_modern_size_large">Velika</string>
@@ -23,16 +23,16 @@
     <string name="mui_channels">Kanali</string>
     <string name="mui_guide">Vodič</string>
     <string name="mui_options">Opcije</string>
-    <string name="mui_live_tv_settings">Live TV postavke</string>
+    <string name="mui_live_tv_settings">TV uživo postavke</string>
     <string name="mui_recordings">Snimke</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">Višestruki prikaz</string>
     <string name="mui_refresh_playlists_and_guide">Osvježi plejliste i vodič</string>
     <string name="mui_search_channels">Pretraži kanale</string>
-    <string name="mui_live_tv">Live TV</string>
+    <string name="mui_live_tv">TV uživo</string>
     <string name="mui_tools">Alati</string>
     <string name="mui_cancel">Otkaži</string>
     <string name="mui_done">Gotovo</string>
-    <string name="mui_add_to_multiview">Dodaj u Multiview</string>
+    <string name="mui_add_to_multiview">Dodaj u Višestruki prikaz</string>
     <string name="mui_hide_channel">Sakrij kanal</string>
     <string name="mui_move_channel_up">Pomjeri kanal gore</string>
     <string name="mui_move_channel_down">Pomjeri kanal dole</string>
@@ -77,7 +77,7 @@
     <string name="mui_tap_a_team_to_follow_it">Dodirnite tim da ga pratite</string>
     <string name="mui_move_left">Pomjeri lijevo</string>
     <string name="mui_move_right">Pomjeri desno</string>
-    <string name="mui_add_playlist_hint">Dodajte plejlistu u Live TV postavkama</string>
+    <string name="mui_add_playlist_hint">Dodajte plejlistu u TV uživo postavkama</string>
     <string name="mui_no_channels_here">Nema kanala ovdje</string>
     <string name="mui_recents">Nedavno</string>
     <string name="mui_loading_scores">Učitavam rezultate…</string>

@@ -11,7 +11,7 @@
     <string name="webhook_invalid">Gebruik HTTPS of een lokaal HTTP-adres, zoals http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Films</string>
     <string name="webhook_episodes">Tv-afleveringen</string>
-    <string name="webhook_live">Live TV</string>
+    <string name="webhook_live">Live-tv</string>
     <string name="webhook_live_detail">Inclusief de zendernaam. Gidsvoorbeelden en Multiview vallen erbuiten.</string>
     <string name="webhook_chapters">Hoofdstukwissels</string>
     <string name="webhook_credits">Begin van aftiteling</string>

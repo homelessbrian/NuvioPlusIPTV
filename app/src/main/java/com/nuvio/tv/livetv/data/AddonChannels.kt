@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.data
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import android.util.Base64
 import com.nuvio.tv.R
@@ -598,11 +599,11 @@ object AddonChannels {
     fun failureMessage(context: Context, e: Throwable, channel: LiveChannel): String {
         val ex = (e as? AddonLinkException) ?: unreachable(channel.sourceName.ifBlank { "this add-on" }, e)
         return when (ex.code) {
-            AddonLinkError.DAMAGED_DETAILS -> context.getString(R.string.iptv_addon_link_damaged)
-            AddonLinkError.NO_LINK -> context.getString(R.string.iptv_addon_link_no_link, ex.arg ?: channel.name)
-            AddonLinkError.NO_LONGER_OFFERS -> context.getString(R.string.iptv_addon_link_no_longer_offers, ex.arg ?: channel.sourceName.ifBlank { "this add-on" })
-            AddonLinkError.UNREACHABLE_LOCAL -> context.getString(R.string.iptv_addon_link_unreachable_local, ex.arg ?: channel.sourceName.ifBlank { "this add-on" })
-            AddonLinkError.UNREACHABLE_REMOTE -> context.getString(R.string.iptv_addon_link_unreachable_remote, ex.arg ?: channel.sourceName.ifBlank { "this add-on" })
+            AddonLinkError.DAMAGED_DETAILS -> context.inAppLanguage().getString(R.string.iptv_addon_link_damaged)
+            AddonLinkError.NO_LINK -> context.inAppLanguage().getString(R.string.iptv_addon_link_no_link, ex.arg ?: channel.name)
+            AddonLinkError.NO_LONGER_OFFERS -> context.inAppLanguage().getString(R.string.iptv_addon_link_no_longer_offers, ex.arg ?: channel.sourceName.ifBlank { "this add-on" })
+            AddonLinkError.UNREACHABLE_LOCAL -> context.inAppLanguage().getString(R.string.iptv_addon_link_unreachable_local, ex.arg ?: channel.sourceName.ifBlank { "this add-on" })
+            AddonLinkError.UNREACHABLE_REMOTE -> context.inAppLanguage().getString(R.string.iptv_addon_link_unreachable_remote, ex.arg ?: channel.sourceName.ifBlank { "this add-on" })
             null -> ex.message.orEmpty()
         }
     }

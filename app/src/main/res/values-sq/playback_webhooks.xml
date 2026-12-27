@@ -12,7 +12,7 @@
     <string name="webhook_movies">Filmat</string>
     <string name="webhook_episodes">Episodet e TV-së</string>
     <string name="webhook_live">TV live</string>
-    <string name="webhook_live_detail">Përfshin emrin e kanalit. Parapamjet e udhëzuesit dhe Multiview përjashtohen.</string>
+    <string name="webhook_live_detail">Përfshin emrin e kanalit. Parapamjet e udhëzuesit dhe Shikim i shumëfishtë përjashtohen.</string>
     <string name="webhook_chapters">Ndryshimet e kapitullit</string>
     <string name="webhook_credits">Fillimi i titrave përmbyllës</string>
     <string name="webhook_credits_detail">Kërkon një shenjë të njohur të titrave përmbyllës. Koha e luajtjes vetëm nuk përdoret kurrë.</string>

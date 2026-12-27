@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">IN GEBRUIK</string>
     <string name="iptv_guide_iptv_org_library">iptv-org-bibliotheek</string>
     <string name="iptv_guide_its_own">Eigen</string>
-    <string name="iptv_guide_live_tv_settings">Live TV-instellingen…</string>
+    <string name="iptv_guide_live_tv_settings">Live-tv-instellingen…</string>
     <string name="iptv_guide_loading_body">Grote afspeellijsten en gidsen kunnen de eerste keer enkele minuten duren. Het gaat door als je dit scherm verlaat, en de volgende keer opent het meteen.</string>
     <string name="iptv_guide_loading_guide_channels">Gidszenders laden…</string>
     <string name="iptv_guide_lock_with_pin">Vergrendelen met pincode</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Geen zenders gevonden voor \"%1$s\"</string>
     <string name="iptv_guide_no_description">Geen beschrijving beschikbaar.</string>
     <string name="iptv_guide_no_guide_channels_match">Geen gidszenders gevonden.</string>
-    <string name="iptv_guide_no_guides_loaded">Geen gidsen geladen. Voeg een EPG-bron toe in de Live TV-instellingen.</string>
+    <string name="iptv_guide_no_guides_loaded">Geen gidsen geladen. Voeg een EPG-bron toe in de Live-tv-instellingen.</string>
     <string name="iptv_guide_no_information">Geen informatie</string>
     <string name="iptv_guide_no_logos_found">Geen logo\'s gevonden voor deze zender. Probeer Zoeken met een andere naam.</string>
     <string name="iptv_guide_no_logos_match">Geen logo\'s komen overeen met \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Druk op OK om de Live TV-instellingen te openen</string>
-    <string name="iptv_guide_no_playlists_body">Voeg een M3U-afspeellijst, Xtream-login of XMLTV-gids toe in Instellingen › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Druk op OK om de Live-tv-instellingen te openen</string>
+    <string name="iptv_guide_no_playlists_body">Voeg een M3U-afspeellijst, Xtream-login of XMLTV-gids toe in Instellingen › Live-tv.</string>
     <string name="iptv_guide_no_playlists_title">Nog geen playlists</string>
     <string name="iptv_guide_no_program_info">Geen programma-informatie</string>
     <string name="iptv_guide_nothing_by_name">Niets in de gids met die naam</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Opname van \"%1$s\" kon niet worden gestart: %2$s</string>
     <string name="iptv_guide_storage_unavailable">opslag niet beschikbaar</string>
     <string name="iptv_guide_last_channel">de laatste zender</string>
-    <string name="iptv_guide_closed_while_starting">Live TV is gesloten terwijl %1$s de vorige keer werd gestart, dus het is niet opnieuw gestart. Kies het om het opnieuw te proberen.</string>
+    <string name="iptv_guide_closed_while_starting">Live-tv is gesloten terwijl %1$s de vorige keer werd gestart, dus het is niet opnieuw gestart. Kies het om het opnieuw te proberen.</string>
     <string name="iptv_guide_read_more_down">▼  Omlaag om meer te lezen</string>
     <string name="iptv_guide_read_back_up">▲  Omhoog om terug te gaan</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Omhoog/Omlaag om te lezen</string>

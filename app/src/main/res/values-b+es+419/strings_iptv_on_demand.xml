@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Descargas</string>
     <string name="iptv_od_see_all">Ver todo</string>
     <string name="iptv_od_nothing_yet">Aún no hay nada que mostrar</string>
-    <string name="iptv_od_nothing_yet_hint">Activa On Demand para una playlist en Configuración → Live TV, o muestra algunos grupos con el botón de configuración.</string>
+    <string name="iptv_od_nothing_yet_hint">Activa A la carta para una playlist en Configuración → TV en vivo, o muestra algunos grupos con el botón de configuración.</string>
     <string name="iptv_od_folder_empty">No hay nada aquí de tus playlists</string>
     <string name="iptv_od_sort_title">Ordenar %1$s</string>
     <string name="iptv_od_sort_this_group">Ordenar este grupo</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Gestionar grupos VOD</string>
     <string name="iptv_od_fix_scope">Su póster, imágenes y detalles, y lo que abre</string>
     <string name="iptv_od_all_playlists">Todas las playlists</string>
-    <string name="iptv_od_show_from">MOSTRAR ON DEMAND DE</string>
+    <string name="iptv_od_show_from">MOSTRAR A LA CARTA DE</string>
     <string name="iptv_od_playlist">Playlist</string>
     <string name="iptv_od_pl_hidden">Oculta para este perfil</string>
     <string name="iptv_od_pl_both">Películas y series</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Elegir carpeta de descargas</string>
     <string name="iptv_od_change_folder">Cambiar carpeta</string>
     <string name="iptv_od_no_downloads">Aún no hay descargas</string>
-    <string name="iptv_od_no_downloads_folder">Elige una carpeta de descargas y luego descarga películas y episodios desde On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Las películas y episodios que descargues desde On Demand aparecen aquí.</string>
+    <string name="iptv_od_no_downloads_folder">Elige una carpeta de descargas y luego descarga películas y episodios desde A la carta.</string>
+    <string name="iptv_od_no_downloads_hint">Las películas y episodios que descargues desde A la carta aparecen aquí.</string>
     <string name="iptv_od_more_waiting">En cola: %1$d</string>
     <string name="iptv_od_queue">Cola</string>
     <string name="iptv_od_no_movies">Aún no hay películas guardadas.</string>
@@ -162,8 +162,8 @@
     <string name="iptv_od_unhide">Mostrar de nuevo</string>
     <string name="iptv_od_groups">Grupos</string>
     <string name="iptv_od_hide">Ocultar</string>
-    <string name="stream_notice_addons_retrying">Los complementos no respondieron, así que solo se muestra On Demand. Intentando de nuevo…</string>
-    <string name="stream_notice_addons_failed">Los complementos no respondieron, así que solo se muestra On Demand. Presiona Actualizar para intentarlo de nuevo.</string>
+    <string name="stream_notice_addons_retrying">Los complementos no respondieron, así que solo se muestra A la carta. Intentando de nuevo…</string>
+    <string name="stream_notice_addons_failed">Los complementos no respondieron, así que solo se muestra A la carta. Presiona Actualizar para intentarlo de nuevo.</string>
     <string name="iptv_od_err_link">La fuente devolvió HTTP %1$d. Elige la fuente otra vez para obtener un enlace nuevo.</string>
     <string name="iptv_od_err_transfer">La conexión se interrumpió. Reintenta la descarga o elige otra fuente.</string>
     <string name="iptv_od_err_write">No se pudo guardar la descarga. Revisa el espacio libre y vuelve a conectar la unidad o la carpeta de red.</string>

@@ -25,14 +25,14 @@
     <string name="mui_options">Opções</string>
     <string name="mui_live_tv_settings">Configurações da TV ao vivo</string>
     <string name="mui_recordings">Gravações</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">Multivista</string>
     <string name="mui_refresh_playlists_and_guide">Atualizar playlists e guia</string>
     <string name="mui_search_channels">Buscar canais</string>
     <string name="mui_live_tv">TV ao vivo</string>
     <string name="mui_tools">Ferramentas</string>
     <string name="mui_cancel">Cancelar</string>
     <string name="mui_done">Concluído</string>
-    <string name="mui_add_to_multiview">Adicionar ao Multiview</string>
+    <string name="mui_add_to_multiview">Adicionar ao Multivista</string>
     <string name="mui_hide_channel">Ocultar canal</string>
     <string name="mui_move_channel_up">Mover canal para cima</string>
     <string name="mui_move_channel_down">Mover canal para baixo</string>

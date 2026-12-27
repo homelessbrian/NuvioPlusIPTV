@@ -88,6 +88,12 @@ internal data class PlaybackEvent(
     }.toString()
 }
 
+/**
+ * "Credits", "End Credits" and "Closing Credits". The player keeps these apart from endings, so
+ * [ChapterSkipIntervals.isCreditsTitle] doesn't count them.
+ */
+private val END_CREDITS = Regex("\\s*(end|closing)?\\s*credits\\s*", RegexOption.IGNORE_CASE)
+
 /** One session per player. A buffering tick conveys neither play nor pause. */
 internal class PlaybackEvents(private val emit: (PlaybackEvent) -> Unit) {
     private var active: PlayingItem? = null
@@ -140,7 +146,8 @@ internal class PlaybackEvents(private val emit: (PlaybackEvent) -> Unit) {
         val credits = options.credits && (intervals.any {
             position >= it.startTime * 1000 && position < it.endTime * 1000 &&
                 (it.type == "movie-credits" || segmentCategory(it.type) == "ending")
-        } || ChapterSkipIntervals.isCreditsTitle(current?.title))
+        } || ChapterSkipIntervals.isCreditsTitle(current?.title) ||
+            current?.title?.let(END_CREDITS::matches) == true)
         chapter = current?.takeIf { options.chapters }?.let {
             ChapterMarker(index, it.title, it.startMs, chapters.getOrNull(index + 1)?.startMs
                 ?: duration.takeIf { end -> end > it.startMs }, credits)

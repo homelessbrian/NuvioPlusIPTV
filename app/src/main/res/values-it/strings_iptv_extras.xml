@@ -8,7 +8,7 @@
     <string name="iptv_settings_show_on_profiles_description">"I profili disattivati qui non ricevono canali, On Demand né Sports da %1$s. La playlist resta per tutti"</string>
     <string name="iptv_backup_file">"File di backup"</string>
     <string name="iptv_backup_file_summary">"Salva la configurazione in un file o ripristinane uno"</string>
-    <string name="iptv_backup_file_description">"Una copia della tua configurazione Live TV in un file .nptv: playlist con i loro accessi, guide, preferiti, gruppi, Sports e impostazioni. Utile senza Setup Sync o per tenere una copia tua."</string>
+    <string name="iptv_backup_file_description">"Una copia della tua configurazione TV in diretta in un file .nptv: playlist con i loro accessi, guide, preferiti, gruppi, Sports e impostazioni. Utile senza Setup Sync o per tenere una copia tua."</string>
     <string name="iptv_backup_with_phone">"Backup o ripristino con il telefono"</string>
     <string name="iptv_backup_with_phone_description">"Scansiona un codice per salvare il file sul telefono o inviarne uno"</string>
     <string name="iptv_backup_save_on_tv">"Salva un backup su questa TV"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Backup ripristinato. Le playlist e le guide cambiate si stanno caricando."</string>
     <string name="iptv_backup_restore_failed">"Non è stato possibile ripristinare il backup (non contiene playlist né guide)."</string>
     <string name="iptv_backup_restore_confirm_title">"Ripristinare questo backup?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Salvato il %1$s su %2$s. Sostituisce la configurazione Live TV di questa TV. Con Setup Sync attivo cambiano anche le altre TV."</string>
+    <string name="iptv_backup_restore_confirm_message">"Salvato il %1$s su %2$s. Sostituisce la configurazione TV in diretta di questa TV. Con Setup Sync attivo cambiano anche le altre TV."</string>
     <string name="iptv_backup_restore_confirm_button">"Ripristina"</string>
     <string name="iptv_backup_not_a_backup">"Questo non è un file di backup di Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"Il file di backup contiene gli accessi delle tue playlist. Tienilo privato."</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">"Inviato. Scegli Ripristina sulla TV per finire."</string>
     <string name="iptv_backup_phone_title">"Backup di Nuvio + IPTV"</string>
     <string name="iptv_backup_phone_save_heading">"Salva un backup"</string>
-    <string name="iptv_backup_phone_save_text">"Salva sul telefono la configurazione Live TV di questa TV come file .nptv."</string>
+    <string name="iptv_backup_phone_save_text">"Salva sul telefono la configurazione TV in diretta di questa TV come file .nptv."</string>
     <string name="iptv_backup_phone_save_button">"Salva file di backup"</string>
     <string name="iptv_backup_phone_restore_heading">"Ripristina un backup"</string>
     <string name="iptv_backup_phone_restore_text">"Scegli un file .nptv da inviare alla TV. Non cambia nulla finché non confermi sulla TV."</string>
@@ -59,7 +59,7 @@
     <string name="iptv_gear_screen_size_hint">Vale per tutti i canali</string>
     <string name="iptv_gear_recording">Registrazione</string>
     <string name="iptv_gear_favorite">Preferito</string>
-    <string name="iptv_gear_add_to_multiview">Aggiungi a Multiview</string>
+    <string name="iptv_gear_add_to_multiview">Aggiungi a Multivista</string>
     <string name="iptv_gear_previous_channel">Canale precedente</string>
     <string name="iptv_gear_reload_stream">Ricarica flusso</string>
     <string name="iptv_gear_hide_channel">Nascondi canale</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">Controlla la connessione e riprova.</string>
     <string name="iptv_calendar_load_failed">Non è stato possibile caricare il calendario</string>
     <string name="iptv_calendar_empty_nothing_yet">Ancora niente qui. I programmi che guardi, la tua Libreria e quelli per cui attivi la campanella appariranno qui con i nuovi episodi.</string>
-    <string name="iptv_calendar_empty_none_in_guide">Nessuno dei tuoi programmi è nella guida Live TV al momento. Di solito la guida copre i prossimi giorni.</string>
+    <string name="iptv_calendar_empty_none_in_guide">Nessuno dei tuoi programmi è nella guida TV in diretta al momento. Di solito la guida copre i prossimi giorni.</string>
     <string name="iptv_calendar_empty_nothing_coming">Niente in arrivo nei prossimi quattro mesi.</string>
     <string name="iptv_calendar_all_caught_up">Sei in pari con tutto.</string>
     <string name="iptv_calendar_empty_nothing_aired">Niente in onda nell\'ultimo mese.</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">Carico i programmi di oggi…</string>
     <string name="iptv_calendar_no_new_today">Nessun nuovo episodio trovato per oggi.</string>
     <string name="iptv_calendar_nothing_with_filter">Niente qui con questo filtro.</string>
-    <string name="iptv_calendar_following_empty_note">I programmi che stai guardando o tieni nella Libreria (e nelle tue liste Trakt, Simkl o MDBList) sono seguiti per te. Attiva la campanella dalla pagina di un programma, in Live TV o in Cerca (tieni premuto OK) per aggiungerne uno.</string>
+    <string name="iptv_calendar_following_empty_note">I programmi che stai guardando o tieni nella Libreria (e nelle tue liste Trakt, Simkl o MDBList) sono seguiti per te. Attiva la campanella dalla pagina di un programma, in TV in diretta o in Cerca (tieni premuto OK) per aggiungerne uno.</string>
     <string name="iptv_calendar_nothing_followed">Ancora niente di seguito</string>
     <string name="iptv_calendar_no_hidden_shows">Nessun programma nascosto.</string>
     <string name="iptv_calendar_show_again_hint">OK: mostralo di nuovo nel Calendario</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">Settimana ›</string>
     <string name="iptv_calendar_detail_hint">Evidenzia qualcosa per vederne i dettagli qui</string>
     <string name="iptv_calendar_ok_open_sports">OK  Apri in Sport</string>
-    <string name="iptv_calendar_ok_live_options">OK  Opzioni Live TV</string>
+    <string name="iptv_calendar_ok_live_options">OK  Opzioni TV in diretta</string>
     <string name="iptv_calendar_ok_show_page">OK  Pagina del programma</string>
     <string name="iptv_calendar_hold_ok_more">Tieni premuto OK  Altre opzioni</string>
     <string name="iptv_calendar_nothing_on_day">Niente in questo giorno</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">\"%1$s\" non ha ancora registrato niente. Dagli qualche secondo.</string>
     <string name="iptv_rec_new_button">+ Nuova registrazione</string>
     <string name="iptv_rec_empty_title">Ancora nessuna registrazione</string>
-    <string name="iptv_rec_empty_hint">Nella guida Live TV, tieni premuto OK su un programma e scegli Registra o Registra serie. Usa + Nuova registrazione per programmare per orario o parola chiave.</string>
+    <string name="iptv_rec_empty_hint">Nella guida TV in diretta, tieni premuto OK su un programma e scegli Registra o Registra serie. Usa + Nuova registrazione per programmare per orario o parola chiave.</string>
     <string name="iptv_rec_more_recording_now">E altre %1$d in registrazione ora</string>
     <string name="iptv_rec_tab_recorded">Registrato</string>
     <string name="iptv_rec_tab_scheduled">Programmato</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Interrompi ripetizione</string>
     <string name="iptv_rec_start_early">Inizia a registrare in anticipo</string>
     <string name="iptv_rec_keep_after">Continua a registrare dopo</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: inizia con questo anticipo prima di ogni episodio. Cambiano anche gli episodi già impostati. Il valore predefinito segue Impostazioni › Live TV › Registrazioni.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: continua per questo tempo dopo ogni episodio, per i programmi che spesso vanno oltre. Cambiano anche gli episodi già impostati. Il valore predefinito segue Impostazioni › Live TV › Registrazioni.</string>
+    <string name="iptv_rec_pad_detail_pre">%1$s: inizia con questo anticipo prima di ogni episodio. Cambiano anche gli episodi già impostati. Il valore predefinito segue Impostazioni › TV in diretta › Registrazioni.</string>
+    <string name="iptv_rec_pad_detail_post">%1$s: continua per questo tempo dopo ogni episodio, per i programmi che spesso vanno oltre. Cambiano anche gli episodi già impostati. Il valore predefinito segue Impostazioni › TV in diretta › Registrazioni.</string>
     <string name="iptv_rec_keep_detail">%1$s: gli episodi più vecchi vengono eliminati man mano che se ne registrano di nuovi.</string>
     <string name="iptv_rec_keep_the_last">Tieni gli ultimi %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Tieni tutti gli episodi</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Oggi · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Domani · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Punteggi aggiornati %1$s fa</string>
-    <string name="iptv_sports_no_playlist_notice">Ancora nessuna playlist. Vai in Impostazioni › Live TV › Playlist e guide e aggiungi un accesso Xtream o un link M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">Ancora nessuna playlist. Vai in Impostazioni › TV in diretta › Playlist e guide e aggiungi un accesso Xtream o un link M3U.</string>
     <string name="iptv_sports_looking_for_channel">Cerco un canale per %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s non può riprodurlo dall\'inizio</string>
     <string name="iptv_sports_found_channel">Trovato %1$s per %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: info partita  ·  Tieni premuto OK: guardala  ·  ◀ ▶ nella riga</string>
     <string name="iptv_sports_hint_window">OK: info partita  ·  Tieni premuto OK: guardala nella finestra</string>
     <string name="iptv_sports_hint">OK: info partita  ·  Tieni premuto OK: guardala</string>
-    <string name="iptv_sports_no_playlist_list">Ancora nessuna playlist: aggiungine una in Impostazioni › Live TV › Playlist e guide per guardare le partite da qui. Punteggi e orari si vedono comunque.</string>
+    <string name="iptv_sports_no_playlist_list">Ancora nessuna playlist: aggiungine una in Impostazioni › TV in diretta › Playlist e guide per guardare le partite da qui. Punteggi e orari si vedono comunque.</string>
     <string name="iptv_sports_live_now">IN DIRETTA ORA</string>
     <string name="iptv_sports_coming_up">IN ARRIVO</string>
     <string name="iptv_sports_schedule">CALENDARIO</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Solo canali %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d da altre regioni</string>
     <string name="iptv_sports_looking_through_channels">Cerco tra i tuoi canali…</string>
-    <string name="iptv_sports_no_playlist_add_one">Ancora nessuna playlist. Aggiungine una in Impostazioni › Live TV › Playlist e guide.</string>
+    <string name="iptv_sports_no_playlist_add_one">Ancora nessuna playlist. Aggiungine una in Impostazioni › TV in diretta › Playlist e guide.</string>
     <string name="iptv_sports_channels_checked_from">I tuoi canali vengono controllati per questa partita da %1$s. Per cercare ora, apri Correggi canale e scegli Trova canali.</string>
     <string name="iptv_sports_not_found_yet">"Ancora non trovato nei tuoi canali. Viene ricontrollato ogni minuto mentre questa pagina è aperta. "</string>
     <string name="iptv_sports_not_in_guides">"Non è nelle guide dei tuoi canali al momento. Le guide si aggiornano durante il giorno, quindi ricontrolla più vicino all\'inizio. "</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">Ritardo punteggio</string>
     <string name="iptv_sports_score_delay_hint">L\'IPTV è in ritardo rispetto alla partita in diretta. Punteggi, cronometri di gara, risultati e avvisi di punteggio aspettano questo tempo, così non appaiono prima che tu li veda</string>
     <string name="iptv_sports_score_info_bar">Punteggio sulla barra info</string>
-    <string name="iptv_sports_score_info_bar_hint">Mostra il punteggio in diretta sulla barra info di Live TV mentre guardi una partita</string>
+    <string name="iptv_sports_score_info_bar_hint">Mostra il punteggio in diretta sulla barra info di TV in diretta mentre guardi una partita</string>
     <string name="iptv_sports_game_card_panel">Scheda partita sul pannello info</string>
     <string name="iptv_sports_game_card_panel_hint">Mostra la scheda della partita in alto a destra quando premi OK mentre guardi. Disattivato: solo il piccolo punteggio sulla barra info</string>
     <string name="iptv_sports_pinned_scoreboards">Tabelloni fissati</string>
@@ -560,7 +560,7 @@
     <string name="iptv_sports_leagues_on_page">Leghe sulla pagina Sport</string>
     <string name="iptv_sports_leagues_on_page_hint">OK ne attiva o disattiva una. Le leghe in cui segui una squadra si vedono sempre.</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OK spunta un gruppo. I suoi canali vanno in cima all\'elenco di ogni partita, sopra i canali da altre parti. I canali che hai scelto con Correggi canale vengono comunque prima.</string>
-    <string name="iptv_sports_no_groups_yet">Ancora nessun gruppo di canali. Aggiungi prima una playlist in Live TV.</string>
+    <string name="iptv_sports_no_groups_yet">Ancora nessun gruppo di canali. Aggiungi prima una playlist in TV in diretta.</string>
     <string name="iptv_sports_channel_links_dialog">I tuoi collegamenti ai canali</string>
     <string name="iptv_sports_channel_links_dialog_hint">OK rimuove un collegamento. Le sue partite tornano a trovare il canale da sole.</string>
     <string name="iptv_sports_no_links_yet">Ancora nessun collegamento. Su una partita, tieni premuto OK → Correggi canale, scegli il canale giusto, poi scegli una rete o una squadra per continuare a usarlo.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Non è stato possibile salvare il nome della registrazione</string>
     <string name="iptv_sports_pick_game_see_here">Scegli una partita per vederla qui</string>
     <string name="iptv_sports_hold_ok_watch_here">Tieni premuto OK su una partita per guardarla qui mentre navighi.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Ancora nessuna playlist: aggiungine una in Impostazioni › Live TV › Playlist e guide per guardare le partite qui</string>
+    <string name="iptv_sports_no_playlist_watch_here">Ancora nessuna playlist: aggiungine una in Impostazioni › TV in diretta › Playlist e guide per guardare le partite qui</string>
     <string name="iptv_sports_finished_ok_results">"Finita  ·  OK: risultati, highlights e replay"</string>
     <string name="iptv_sports_not_found_ok_page">"Ancora non trovato sui tuoi canali  ·  OK: pagina della partita"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Su %1$s  ·  Tieni premuto OK per guardarla qui"</string>
@@ -868,7 +868,7 @@
     <string name="iptv_multiview_loading_games_hint">Recupero le partite di oggi e trovo i loro canali. La prima volta può richiedere un momento.</string>
     <string name="iptv_multiview_no_live_games">Nessuna partita in diretta disponibile</string>
     <string name="iptv_multiview_no_live_games_hint">Le tue partite di Sport appaiono qui quando sono in diretta o stanno per iniziare.</string>
-    <string name="iptv_multiview_no_channels">Nessun canale disponibile. Aggiungi una playlist nelle impostazioni Live TV.</string>
+    <string name="iptv_multiview_no_channels">Nessun canale disponibile. Aggiungi una playlist nelle impostazioni TV in diretta.</string>
     <string name="iptv_multiview_no_matching_channels">Nessun canale corrispondente.</string>
     <string name="iptv_multiview_folded">Ridotto</string>
     <string name="iptv_multiview_playing_here">In riproduzione qui</string>
@@ -884,7 +884,7 @@
     <string name="iptv_multiview_layout_big_left">1 grande a sinistra, 2 a destra</string>
     <string name="iptv_multiview_layout_two_by_two">2 × 2</string>
     <string name="iptv_multiview_layout_one_wide_three_below">1 largo sopra, 3 sotto</string>
-    <string name="iptv_multiview_kicker">MULTIVIEW</string>
+    <string name="iptv_multiview_kicker">MULTIVISTA</string>
     <string name="iptv_multiview_current">CORRENTE</string>
     <string name="iptv_multiview_hint_layout">OK: applica · Indietro: chiudi</string>
     <string name="iptv_fix_match_title">Correggi corrispondenza</string>
@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">Film</string>
     <string name="iptv_fix_match_no_results">Nessun risultato. Prova con un nome più breve, cambia Tutti / Serie / Film, cancella l\'anno o incolla l\'ID IMDb.</string>
     <string name="iptv_fix_match_back_to_automatic">Torna ad Automatico</string>
-    <string name="iptv_fix_match_current">In corso</string>
+    <string name="iptv_fix_match_current">Attuale</string>
     <string name="iptv_fix_match_show">Serie TV</string>
     <string name="iptv_fix_match_movie">Film</string>
     <string name="iptv_sports_add_pane">Aggiungi riquadro</string>
@@ -976,7 +976,7 @@
     <string name="iptv_sports_addon_stream_source">Stream addon · %1$s</string>
     <string name="iptv_sports_might_be_showing">Potrebbe trasmetterla</string>
     <string name="iptv_sports_choose_channel">scegli un canale</string>
-    <string name="iptv_sports_multiview">Multiview</string>
+    <string name="iptv_sports_multiview">Multivista</string>
     <string name="iptv_sports_playing_badge">▶ IN RIPRODUZIONE</string>
     <string name="iptv_sports_has_possession">%1$s ha il possesso</string>
     <string name="iptv_sports_batting">%1$s in battuta</string>
@@ -1089,17 +1089,17 @@
     <string name="iptv_calendar_recording_new_episodes">Registrazione dei nuovi episodi</string>
     <string name="iptv_calendar_record_on">Registra su %1$s</string>
     <string name="iptv_calendar_records_when_in_guide">Registra quando è nella tua guida</string>
-    <string name="iptv_calendar_live_tv_options">Opzioni Live TV</string>
-    <string name="iptv_calendar_live_tv_next_episode">LIVE TV · PROSSIMO EPISODIO</string>
-    <string name="iptv_calendar_live_tv_this_episode">LIVE TV · QUESTO EPISODIO</string>
+    <string name="iptv_calendar_live_tv_options">Opzioni TV in diretta</string>
+    <string name="iptv_calendar_live_tv_next_episode">TV IN DIRETTA · PROSSIMO EPISODIO</string>
+    <string name="iptv_calendar_live_tv_this_episode">TV IN DIRETTA · QUESTO EPISODIO</string>
     <string name="iptv_calendar_record_on_when">Registra su %1$s · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Opzioni Live TV (registra, promemoria, canale…)</string>
+    <string name="iptv_calendar_live_tv_options_menu">Opzioni TV in diretta (registra, promemoria, canale…)</string>
     <string name="iptv_calendar_series_premiere">Prima della serie</string>
     <string name="iptv_calendar_season_premieres">La stagione %1$s debutta</string>
     <string name="iptv_calendar_next_episode_finale">Prossimo episodio (finale)</string>
     <string name="iptv_calendar_next_episode">Prossimo episodio</string>
-    <string name="iptv_rec_channel_description">Mostrato mentre Live TV sta registrando</string>
-    <string name="iptv_rec_notification_recording">Registrazione Live TV</string>
+    <string name="iptv_rec_channel_description">Mostrato mentre TV in diretta sta registrando</string>
+    <string name="iptv_rec_notification_recording">Registrazione TV in diretta</string>
     <string name="iptv_rec_show_already_on">Quel programma è già andato in onda</string>
     <string name="iptv_rec_couldnt_start_recording">Non è stato possibile avviare la registrazione di \"%1$s\": %2$s</string>
     <string name="iptv_rec_start_failure_storage">archiviazione non disponibile</string>
@@ -1244,7 +1244,7 @@
     <string name="iptv_multiview_protected_locked">Non è stato possibile sbloccare questo canale protetto. Prova un altro canale.</string>
     <string name="iptv_multiview_cant_reach">Non riesco a raggiungere questo stream. Controlla la connessione o riprova.</string>
     <string name="iptv_multiview_couldnt_play">Questo stream non ha potuto riprodursi. Riprova o scegli un altro canale.</string>
-    <string name="iptv_loading_updating_live_tv">Aggiornamento Live TV…</string>
+    <string name="iptv_loading_updating_live_tv">Aggiornamento TV in diretta…</string>
     <string name="iptv_sports_sport_american_football">Football americano</string>
     <string name="iptv_sports_sport_basketball">Basket</string>
     <string name="iptv_sports_sport_hockey">Hockey</string>
@@ -1524,9 +1524,9 @@
     <string name="iptv_sports_age_min">%1$d min</string>
     <string name="iptv_sports_age_hours">%1$d h</string>
     <string name="iptv_sports_age_days">%1$d giorni</string>
-    <string name="iptv_multiview_queue_full">Multiview ha già %1$d canali. Apri Multiview per cambiarli.</string>
-    <string name="iptv_multiview_queue_already">Già in Multiview (%1$d di %2$d).</string>
-    <string name="iptv_multiview_queue_added">Aggiunto a Multiview (%1$d di %2$d). Apri Multiview dalla riga in alto della guida.</string>
+    <string name="iptv_multiview_queue_full">Multivista ha già %1$d canali. Apri Multivista per cambiarli.</string>
+    <string name="iptv_multiview_queue_already">Già in Multivista (%1$d di %2$d).</string>
+    <string name="iptv_multiview_queue_added">Aggiunto a Multivista (%1$d di %2$d). Apri Multivista dalla riga in alto della guida.</string>
     <string name="iptv_multiview_couldnt_start">Questa TV non ha potuto avviare questo stream. Prova un altro canale.</string>
     <string name="iptv_od_streams_group">📡 On Demand</string>
     <string name="iptv_channel_fallback">Canale</string>
@@ -1552,7 +1552,7 @@
     <string name="iptv_sports_region_us_short">USA</string>
     <string name="iptv_sports_region_au_short">Australia</string>
     <string name="iptv_stalker_external_unavailable">Gli stream Stalker al momento si riproducono solo dentro Nuvio. La riproduzione esterna non è disponibile.</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_brand_tagline">TV in diretta  ·  On Demand  ·  Streaming</string>
     <string name="iptv_sports_hint_autoplay">Partite in diretta: OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita</string>
     <string name="iptv_sports_hint_autoplay_rows">Partite in diretta: OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita  ·  ◀ ▶ nella riga</string>
     <string name="iptv_sports_hub_live_autoplay">OK per guardare a schermo intero  ·  Tieni premuto OK per le info della partita</string>

@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Загрузки</string>
     <string name="iptv_od_see_all">Смотреть все</string>
     <string name="iptv_od_nothing_yet">Пока нечего показать</string>
-    <string name="iptv_od_nothing_yet_hint">Включите On Demand для плейлиста в Настройки → Live TV или покажите группы кнопкой настроек.</string>
+    <string name="iptv_od_nothing_yet_hint">Включите «По запросу» для плейлиста в Настройки → Прямой эфир или покажите группы кнопкой настроек.</string>
     <string name="iptv_od_folder_empty">Здесь нет ничего из ваших плейлистов</string>
     <string name="iptv_od_sort_title">Сортировка: %1$s</string>
     <string name="iptv_od_sort_this_group">Сортировать эту группу</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Управление группами VOD</string>
     <string name="iptv_od_fix_scope">Его постер, изображения и описание, а также что он открывает</string>
     <string name="iptv_od_all_playlists">Все плейлисты</string>
-    <string name="iptv_od_show_from">ПОКАЗЫВАТЬ ON DEMAND ИЗ</string>
+    <string name="iptv_od_show_from">ПОКАЗЫВАТЬ ПО ЗАПРОСУ ИЗ</string>
     <string name="iptv_od_playlist">Плейлист</string>
     <string name="iptv_od_pl_hidden">Скрыт для этого профиля</string>
     <string name="iptv_od_pl_both">Фильмы и сериалы</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Выбрать папку загрузок</string>
     <string name="iptv_od_change_folder">Сменить папку</string>
     <string name="iptv_od_no_downloads">Загрузок пока нет</string>
-    <string name="iptv_od_no_downloads_folder">Выберите папку загрузок, затем скачивайте фильмы и серии из On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Здесь появятся фильмы и серии, скачанные из On Demand.</string>
+    <string name="iptv_od_no_downloads_folder">Выберите папку загрузок, затем скачивайте фильмы и серии из «По запросу».</string>
+    <string name="iptv_od_no_downloads_hint">Здесь появятся фильмы и серии, скачанные из «По запросу».</string>
     <string name="iptv_od_more_waiting">В очереди: %1$d</string>
     <string name="iptv_od_queue">Очередь</string>
     <string name="iptv_od_no_movies">Сохранённых фильмов пока нет.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Показать снова</string>
     <string name="iptv_od_groups">Группы</string>
     <string name="iptv_od_hide">Скрыть</string>
-    <string name="stream_notice_addons_retrying">Дополнения не ответили, поэтому показан только On Demand. Повторная попытка…</string>
-    <string name="stream_notice_addons_failed">Дополнения не ответили, поэтому показан только On Demand. Нажмите «Обновить», чтобы попробовать снова.</string>
-    <string name="iptv_od_network_folder_hint">Используйте сетевую папку для загрузок. Настройте её в «Live TV → Записи».</string>
+    <string name="stream_notice_addons_retrying">Дополнения не ответили, поэтому показан только «По запросу». Повторная попытка…</string>
+    <string name="stream_notice_addons_failed">Дополнения не ответили, поэтому показан только «По запросу». Нажмите «Обновить», чтобы попробовать снова.</string>
+    <string name="iptv_od_network_folder_hint">Используйте сетевую папку для загрузок. Настройте её в «Прямой эфир → Записи».</string>
     <string name="iptv_od_err_network_folder">Подключите заново сетевую папку, используемую для этой загрузки.</string>
     <string name="iptv_od_move_to">Переместить в</string>
     <string name="iptv_od_move_all">Переместить всё</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Серия %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d мин</string>
     <string name="iptv_od_provider_more_than_once">У вашего провайдера это название встречается больше одного раза.</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"По запросу"</string>
+    <string name="iptv_od_header">"По запросу"</string>
+    <string name="iptv_od_header_playlist">По запросу - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Не удалось открыть папку загрузок.</string>
     <string name="iptv_od_err_link">Источник вернул HTTP %1$d. Выберите источник ещё раз, чтобы получить новую ссылку.</string>
     <string name="iptv_od_err_transfer">Соединение было прервано. Повторите загрузку или выберите другой источник.</string>

@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">Visningsaktivitet på dette TV</string>
     <string name="watch_stats_paused">Sporing er slået fra. Tidligere sporet aktivitet er stadig tilgængelig.</string>
     <string name="watch_stats_no_activity">Ingen visningsaktivitet registreret for denne periode.</string>
-    <string name="watch_stats_live_time">Live TV-tid</string>
+    <string name="watch_stats_live_time">Live-tv-tid</string>
     <string name="watch_stats_on_demand_time">Film- og serietid</string>
     <string name="watch_stats_movie_plays">Filmafspilninger</string>
     <string name="watch_stats_episode_plays">Episodeafspilninger</string>

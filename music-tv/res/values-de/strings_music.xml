@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Gapless nutzt den vorab geladenen nächsten Stream; eine Überblendung glättet den Übergang."</string>
     <string name="music_settings_downloads_wait">"Downloads warten auf ein ungetaktetes Netzwerk."</string>
     <string name="music_account_waiting_approval">"Warten auf die Anmeldebestätigung"</string>
-    <string name="music_settings_detail_keep_playing">"Musik läuft weiter, während du Filme, Live TV und deine Bibliotheken durchstöberst. Sie pausiert, wenn ein Video startet."</string>
+    <string name="music_settings_detail_keep_playing">"Musik läuft weiter, während du Filme, Live-TV und deine Bibliotheken durchstöberst. Sie pausiert, wenn ein Video startet."</string>
     <string name="music_settings_downloads_mobile">"Downloads können mobile Daten verwenden."</string>
     <string name="music_settings_detail_lyrics_speed">"Songtext und Fortschritt folgen der Geschwindigkeit."</string>
     <string name="music_settings_pauses_after">"Pausiert die Wiedergabe nach der gewählten Zeit."</string>

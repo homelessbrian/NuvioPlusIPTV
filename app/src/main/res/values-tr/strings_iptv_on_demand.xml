@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">İndirilenler</string>
     <string name="iptv_od_see_all">Tümünü gör</string>
     <string name="iptv_od_nothing_yet">Henüz gösterilecek bir şey yok</string>
-    <string name="iptv_od_nothing_yet_hint">Ayarlar → Live TV\'de bir oynatma listesi için On Demand\'i açın veya ayarlar düğmesiyle bazı grupları gösterin.</string>
+    <string name="iptv_od_nothing_yet_hint">Ayarlar → Canlı TV\'de bir oynatma listesi için İsteğe Bağlı\'i açın veya ayarlar düğmesiyle bazı grupları gösterin.</string>
     <string name="iptv_od_folder_empty">Oynatma listelerinizden burada bir şey yok</string>
     <string name="iptv_od_sort_title">Sırala: %1$s</string>
     <string name="iptv_od_sort_this_group">Bu grubu sırala</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">VOD Gruplarını Yönet</string>
     <string name="iptv_od_fix_scope">Afişi, görselleri ve ayrıntıları ile neyi açtığı</string>
     <string name="iptv_od_all_playlists">Tüm oynatma listeleri</string>
-    <string name="iptv_od_show_from">ON DEMAND\'İ ŞURADAN GÖSTER</string>
+    <string name="iptv_od_show_from">İSTEĞE BAĞLI\'İ ŞURADAN GÖSTER</string>
     <string name="iptv_od_playlist">Oynatma listesi</string>
     <string name="iptv_od_pl_hidden">Bu profil için gizli</string>
     <string name="iptv_od_pl_both">Filmler ve diziler</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">İndirme Klasörü Seç</string>
     <string name="iptv_od_change_folder">Klasörü Değiştir</string>
     <string name="iptv_od_no_downloads">Henüz indirme yok</string>
-    <string name="iptv_od_no_downloads_folder">Bir indirme klasörü seçin, ardından On Demand\'den film ve bölüm indirin.</string>
-    <string name="iptv_od_no_downloads_hint">On Demand\'den indirdiğiniz filmler ve bölümler burada görünür.</string>
+    <string name="iptv_od_no_downloads_folder">Bir indirme klasörü seçin, ardından İsteğe Bağlı\'den film ve bölüm indirin.</string>
+    <string name="iptv_od_no_downloads_hint">İsteğe Bağlı\'den indirdiğiniz filmler ve bölümler burada görünür.</string>
     <string name="iptv_od_more_waiting">Sırada bekleyen: %1$d</string>
     <string name="iptv_od_queue">Sıra</string>
     <string name="iptv_od_no_movies">Henüz kaydedilmiş film yok.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Yeniden göster</string>
     <string name="iptv_od_groups">Gruplar</string>
     <string name="iptv_od_hide">Gizle</string>
-    <string name="stream_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden deneniyor…</string>
-    <string name="stream_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden denemek için Yenile\'ye basın.</string>
-    <string name="iptv_od_network_folder_hint">İndirmeler için Ağ Klasörünü kullan. Live TV → Kayıtlar altında kur.</string>
+    <string name="stream_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca İsteğe Bağlı gösteriliyor. Yeniden deneniyor…</string>
+    <string name="stream_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca İsteğe Bağlı gösteriliyor. Yeniden denemek için Yenile\'ye basın.</string>
+    <string name="iptv_od_network_folder_hint">İndirmeler için Ağ Klasörünü kullan. Canlı TV → Kayıtlar altında kur.</string>
     <string name="iptv_od_err_network_folder">Bu indirme için kullanılan Ağ Klasörüne yeniden bağlan.</string>
     <string name="iptv_od_move_to">Şuraya Taşı</string>
     <string name="iptv_od_move_all">Tümünü Taşı</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Bölüm %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d dk</string>
     <string name="iptv_od_provider_more_than_once">Sağlayıcında bu başlık birden fazla var.</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"İsteğe Bağlı"</string>
+    <string name="iptv_od_header">"İsteğe Bağlı"</string>
+    <string name="iptv_od_header_playlist">İsteğe Bağlı - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">İndirme klasörü açılamadı.</string>
     <string name="iptv_od_err_link">Kaynak HTTP %1$d döndürdü. Yeni bir bağlantı almak için kaynağı tekrar seç.</string>
     <string name="iptv_od_err_transfer">Bağlantı kesildi. İndirmeyi tekrar dene veya başka bir kaynak seç.</string>

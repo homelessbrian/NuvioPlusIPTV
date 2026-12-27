@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Hiện trên hồ sơ: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Tất cả"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d/%2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"Hồ sơ bị tắt ở đây sẽ không có kênh, On Demand hay Sports từ %1$s. Bản thân danh sách vẫn giữ cho mọi người"</string>
+    <string name="iptv_settings_show_on_profiles_description">"Hồ sơ bị tắt ở đây sẽ không có kênh, Theo yêu cầu hay Sports từ %1$s. Bản thân danh sách vẫn giữ cho mọi người"</string>
     <string name="iptv_backup_file">"Tệp sao lưu"</string>
     <string name="iptv_backup_file_summary">"Lưu thiết lập thành tệp, hoặc khôi phục từ tệp"</string>
-    <string name="iptv_backup_file_description">"Bản sao thiết lập Live TV trong một tệp .nptv: danh sách phát kèm thông tin đăng nhập, lịch phát sóng, mục yêu thích, nhóm, Sports và cài đặt. Hữu ích khi không dùng Setup Sync hoặc để giữ bản sao riêng."</string>
+    <string name="iptv_backup_file_description">"Bản sao thiết lập TV trực tiếp trong một tệp .nptv: danh sách phát kèm thông tin đăng nhập, lịch phát sóng, mục yêu thích, nhóm, Sports và cài đặt. Hữu ích khi không dùng Setup Sync hoặc để giữ bản sao riêng."</string>
     <string name="iptv_backup_with_phone">"Sao lưu hoặc khôi phục bằng điện thoại"</string>
     <string name="iptv_backup_with_phone_description">"Quét mã để lưu tệp vào điện thoại hoặc gửi tệp trở lại"</string>
     <string name="iptv_backup_save_on_tv">"Lưu bản sao lưu trên TV này"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Đã khôi phục. Danh sách phát và lịch phát sóng thay đổi đang được tải."</string>
     <string name="iptv_backup_restore_failed">"Không thể khôi phục bản sao lưu đó (không có danh sách phát hay lịch phát sóng)."</string>
     <string name="iptv_backup_restore_confirm_title">"Khôi phục bản sao lưu này?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Lưu lúc %1$s trên %2$s. Bản này sẽ thay thế thiết lập Live TV của TV này. Khi bật Setup Sync, các TV khác cũng thay đổi."</string>
+    <string name="iptv_backup_restore_confirm_message">"Lưu lúc %1$s trên %2$s. Bản này sẽ thay thế thiết lập TV trực tiếp của TV này. Khi bật Setup Sync, các TV khác cũng thay đổi."</string>
     <string name="iptv_backup_restore_confirm_button">"Khôi phục"</string>
     <string name="iptv_backup_not_a_backup">"Đây không phải tệp sao lưu Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"Tệp sao lưu chứa thông tin đăng nhập danh sách phát. Hãy giữ kín."</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">"Đã gửi. Chọn Khôi phục trên TV để hoàn tất."</string>
     <string name="iptv_backup_phone_title">"Sao lưu Nuvio + IPTV"</string>
     <string name="iptv_backup_phone_save_heading">"Lưu bản sao lưu"</string>
-    <string name="iptv_backup_phone_save_text">"Lưu thiết lập Live TV của TV này vào điện thoại dưới dạng tệp .nptv."</string>
+    <string name="iptv_backup_phone_save_text">"Lưu thiết lập TV trực tiếp của TV này vào điện thoại dưới dạng tệp .nptv."</string>
     <string name="iptv_backup_phone_save_button">"Lưu tệp sao lưu"</string>
     <string name="iptv_backup_phone_restore_heading">"Khôi phục bản sao lưu"</string>
     <string name="iptv_backup_phone_restore_text">"Chọn tệp .nptv để gửi tới TV. Không có gì thay đổi cho đến khi bạn xác nhận trên TV."</string>
@@ -59,7 +59,7 @@
     <string name="iptv_gear_screen_size_hint">Áp dụng cho mọi kênh</string>
     <string name="iptv_gear_recording">Đang ghi hình</string>
     <string name="iptv_gear_favorite">Yêu thích</string>
-    <string name="iptv_gear_add_to_multiview">Thêm vào Multiview</string>
+    <string name="iptv_gear_add_to_multiview">Thêm vào Đa màn hình</string>
     <string name="iptv_gear_previous_channel">Kênh trước</string>
     <string name="iptv_gear_reload_stream">Tải lại luồng</string>
     <string name="iptv_gear_hide_channel">Ẩn kênh</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">Kiểm tra kết nối rồi thử lại.</string>
     <string name="iptv_calendar_load_failed">Không thể tải lịch</string>
     <string name="iptv_calendar_empty_nothing_yet">Chưa có gì ở đây. Các chương trình bạn đang xem, Thư viện của bạn và các chương trình bạn đã bấm chuông sẽ hiện ở đây cùng các tập mới.</string>
-    <string name="iptv_calendar_empty_none_in_guide">Không có chương trình nào của bạn trong hướng dẫn Live TV lúc này. Hướng dẫn thường chỉ bao quát vài ngày tới.</string>
+    <string name="iptv_calendar_empty_none_in_guide">Không có chương trình nào của bạn trong hướng dẫn TV trực tiếp lúc này. Hướng dẫn thường chỉ bao quát vài ngày tới.</string>
     <string name="iptv_calendar_empty_nothing_coming">Không có gì sắp tới trong bốn tháng tới.</string>
     <string name="iptv_calendar_all_caught_up">Bạn đã xem hết rồi.</string>
     <string name="iptv_calendar_empty_nothing_aired">Không có gì phát sóng trong tháng qua.</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">Đang tải chương trình hôm nay…</string>
     <string name="iptv_calendar_no_new_today">Không tìm thấy tập mới nào cho hôm nay.</string>
     <string name="iptv_calendar_nothing_with_filter">Không có gì khớp với bộ lọc này.</string>
-    <string name="iptv_calendar_following_empty_note">Các chương trình bạn đang xem hoặc lưu trong Thư viện (và danh sách Trakt, Simkl hoặc MDBList của bạn) sẽ tự được theo dõi. Bấm chuông trên trang chương trình, trong Live TV hoặc trong Tìm kiếm (giữ OK) để thêm một chương trình.</string>
+    <string name="iptv_calendar_following_empty_note">Các chương trình bạn đang xem hoặc lưu trong Thư viện (và danh sách Trakt, Simkl hoặc MDBList của bạn) sẽ tự được theo dõi. Bấm chuông trên trang chương trình, trong TV trực tiếp hoặc trong Tìm kiếm (giữ OK) để thêm một chương trình.</string>
     <string name="iptv_calendar_nothing_followed">Chưa theo dõi chương trình nào</string>
     <string name="iptv_calendar_no_hidden_shows">Không có chương trình đã ẩn.</string>
     <string name="iptv_calendar_show_again_hint">OK: hiện lại trên Lịch</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">Tuần ›</string>
     <string name="iptv_calendar_detail_hint">Chọn một mục để xem chi tiết tại đây</string>
     <string name="iptv_calendar_ok_open_sports">OK  Mở trong Thể thao</string>
-    <string name="iptv_calendar_ok_live_options">OK  Tùy chọn Live TV</string>
+    <string name="iptv_calendar_ok_live_options">OK  Tùy chọn TV trực tiếp</string>
     <string name="iptv_calendar_ok_show_page">OK  Trang chương trình</string>
     <string name="iptv_calendar_hold_ok_more">Giữ OK  Thêm tùy chọn</string>
     <string name="iptv_calendar_nothing_on_day">Không có gì trong ngày này</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">\"%1$s\" chưa ghi được gì. Hãy đợi vài giây.</string>
     <string name="iptv_rec_new_button">+ Bản ghi mới</string>
     <string name="iptv_rec_empty_title">Chưa có bản ghi nào</string>
-    <string name="iptv_rec_empty_hint">Trong hướng dẫn Live TV, giữ OK trên một chương trình rồi chọn Ghi hình hoặc Ghi hình loạt chương trình. Dùng + Bản ghi mới để lên lịch theo giờ hoặc từ khóa.</string>
+    <string name="iptv_rec_empty_hint">Trong hướng dẫn TV trực tiếp, giữ OK trên một chương trình rồi chọn Ghi hình hoặc Ghi hình loạt chương trình. Dùng + Bản ghi mới để lên lịch theo giờ hoặc từ khóa.</string>
     <string name="iptv_rec_more_recording_now">Và thêm %1$d bản đang ghi nữa</string>
     <string name="iptv_rec_tab_recorded">Đã ghi</string>
     <string name="iptv_rec_tab_scheduled">Đã lên lịch</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Dừng lặp lại</string>
     <string name="iptv_rec_start_early">Bắt đầu ghi sớm</string>
     <string name="iptv_rec_keep_after">Ghi thêm sau khi hết</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: bắt đầu sớm chừng này trước mỗi tập. Các tập đã lên lịch cũng thay đổi theo. Mặc định theo Cài đặt › Live TV › Bản ghi.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: tiếp tục ghi thêm chừng này sau mỗi tập, cho các chương trình hay kéo dài quá giờ. Các tập đã lên lịch cũng thay đổi theo. Mặc định theo Cài đặt › Live TV › Bản ghi.</string>
+    <string name="iptv_rec_pad_detail_pre">%1$s: bắt đầu sớm chừng này trước mỗi tập. Các tập đã lên lịch cũng thay đổi theo. Mặc định theo Cài đặt › TV trực tiếp › Bản ghi.</string>
+    <string name="iptv_rec_pad_detail_post">%1$s: tiếp tục ghi thêm chừng này sau mỗi tập, cho các chương trình hay kéo dài quá giờ. Các tập đã lên lịch cũng thay đổi theo. Mặc định theo Cài đặt › TV trực tiếp › Bản ghi.</string>
     <string name="iptv_rec_keep_detail">%1$s: các tập cũ sẽ bị xóa khi có tập mới được ghi.</string>
     <string name="iptv_rec_keep_the_last">Giữ lại %1$d tập gần nhất</string>
     <string name="iptv_rec_keep_all_episodes">Giữ lại mọi tập</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Hôm nay · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Ngày mai · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Tỉ số cập nhật cách đây %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Chưa có danh sách phát nào. Vào Cài đặt › Live TV › Danh sách phát &amp; Hướng dẫn rồi thêm tài khoản Xtream hoặc liên kết M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">Chưa có danh sách phát nào. Vào Cài đặt › TV trực tiếp › Danh sách phát &amp; Hướng dẫn rồi thêm tài khoản Xtream hoặc liên kết M3U.</string>
     <string name="iptv_sports_looking_for_channel">Đang tìm kênh cho %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s không thể phát lại trận này từ đầu</string>
     <string name="iptv_sports_found_channel">Đã tìm thấy %1$s cho %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: thông tin trận  ·  Giữ OK: xem  ·  ◀ ▶ di chuyển trong hàng</string>
     <string name="iptv_sports_hint_window">OK: thông tin trận  ·  Giữ OK: xem trong cửa sổ</string>
     <string name="iptv_sports_hint">OK: thông tin trận  ·  Giữ OK: xem</string>
-    <string name="iptv_sports_no_playlist_list">Chưa có danh sách phát nào: thêm một danh sách trong Cài đặt › Live TV › Danh sách phát &amp; Hướng dẫn để xem trận đấu từ đây. Tỉ số và giờ vẫn hiển thị.</string>
+    <string name="iptv_sports_no_playlist_list">Chưa có danh sách phát nào: thêm một danh sách trong Cài đặt › TV trực tiếp › Danh sách phát &amp; Hướng dẫn để xem trận đấu từ đây. Tỉ số và giờ vẫn hiển thị.</string>
     <string name="iptv_sports_live_now">ĐANG DIỄN RA</string>
     <string name="iptv_sports_coming_up">SẮP DIỄN RA</string>
     <string name="iptv_sports_schedule">LỊCH THI ĐẤU</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Chỉ kênh %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d từ các khu vực khác</string>
     <string name="iptv_sports_looking_through_channels">Đang xem qua các kênh của bạn…</string>
-    <string name="iptv_sports_no_playlist_add_one">Chưa có danh sách phát nào. Thêm một danh sách trong Cài đặt › Live TV › Danh sách phát &amp; Hướng dẫn.</string>
+    <string name="iptv_sports_no_playlist_add_one">Chưa có danh sách phát nào. Thêm một danh sách trong Cài đặt › TV trực tiếp › Danh sách phát &amp; Hướng dẫn.</string>
     <string name="iptv_sports_channels_checked_from">Các kênh của bạn được kiểm tra cho trận này từ %1$s. Để tìm ngay, mở Sửa kênh rồi chọn Tìm kênh.</string>
     <string name="iptv_sports_not_found_yet">"Chưa tìm thấy trong các kênh của bạn. Hệ thống sẽ kiểm tra lại mỗi phút trong lúc trang này đang mở. "</string>
     <string name="iptv_sports_not_in_guides">"Hiện không có trong hướng dẫn của các kênh của bạn. Hướng dẫn được cập nhật trong ngày, hãy quay lại gần giờ bắt đầu. "</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">Độ trễ tỉ số</string>
     <string name="iptv_sports_score_delay_hint">IPTV phát chậm hơn trận đấu trực tiếp. Tỉ số, đồng hồ trận đấu, kết quả và thông báo ghi bàn sẽ chờ chừng này để không hiển thị trước khi bạn xem tới</string>
     <string name="iptv_sports_score_info_bar">Tỉ số trên thanh thông tin</string>
-    <string name="iptv_sports_score_info_bar_hint">Hiển thị tỉ số trực tiếp trên thanh thông tin của Live TV trong lúc bạn xem một trận đấu</string>
+    <string name="iptv_sports_score_info_bar_hint">Hiển thị tỉ số trực tiếp trên thanh thông tin của TV trực tiếp trong lúc bạn xem một trận đấu</string>
     <string name="iptv_sports_game_card_panel">Thẻ trận đấu trên bảng thông tin</string>
     <string name="iptv_sports_game_card_panel_hint">Hiển thị thẻ trận đấu ở góc trên bên phải khi bạn nhấn OK trong lúc xem. Tắt: chỉ hiển thị tỉ số nhỏ trên thanh thông tin</string>
     <string name="iptv_sports_pinned_scoreboards">Bảng tỉ số đã ghim</string>
@@ -560,7 +560,7 @@
     <string name="iptv_sports_leagues_on_page">Các giải trên trang Thể thao</string>
     <string name="iptv_sports_leagues_on_page_hint">OK bật hoặc tắt một giải. Các giải mà bạn theo dõi một đội trong đó luôn hiển thị.</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OK tick một nhóm. Các kênh của nhóm đó sẽ lên đầu danh sách của mỗi trận, trên các kênh từ nơi khác. Các kênh bạn đã chọn bằng Sửa kênh vẫn lên trước nhất.</string>
-    <string name="iptv_sports_no_groups_yet">Chưa có nhóm kênh nào. Thêm danh sách phát trong Live TV trước.</string>
+    <string name="iptv_sports_no_groups_yet">Chưa có nhóm kênh nào. Thêm danh sách phát trong TV trực tiếp trước.</string>
     <string name="iptv_sports_channel_links_dialog">Liên kết kênh của bạn</string>
     <string name="iptv_sports_channel_links_dialog_hint">OK xóa một liên kết. Các trận của kênh đó sẽ tự tìm kênh trở lại.</string>
     <string name="iptv_sports_no_links_yet">Chưa có liên kết nào. Trên một trận đấu, giữ OK → Sửa kênh, chọn đúng kênh, rồi chọn một kênh truyền hình hoặc một đội để tiếp tục dùng kênh đó.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Không lưu được tên bản ghi</string>
     <string name="iptv_sports_pick_game_see_here">Chọn một trận để xem tại đây</string>
     <string name="iptv_sports_hold_ok_watch_here">Giữ OK trên một trận để xem tại đây trong lúc duyệt.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Chưa có danh sách phát nào: thêm một danh sách trong Cài đặt › Live TV › Danh sách phát &amp; Hướng dẫn để xem trận đấu tại đây</string>
+    <string name="iptv_sports_no_playlist_watch_here">Chưa có danh sách phát nào: thêm một danh sách trong Cài đặt › TV trực tiếp › Danh sách phát &amp; Hướng dẫn để xem trận đấu tại đây</string>
     <string name="iptv_sports_finished_ok_results">"Đã kết thúc  ·  OK: kết quả, điểm nhấn và phát lại"</string>
     <string name="iptv_sports_not_found_ok_page">"Chưa tìm thấy trên các kênh của bạn  ·  OK: trang trận đấu"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Trên %1$s  ·  Giữ OK để xem tại đây"</string>
@@ -868,7 +868,7 @@
     <string name="iptv_multiview_loading_games_hint">Đang tải các trận hôm nay và tìm kênh cho chúng. Lần đầu có thể mất một lúc.</string>
     <string name="iptv_multiview_no_live_games">Không có trận trực tiếp nào</string>
     <string name="iptv_multiview_no_live_games_hint">Các trận Thể thao của bạn sẽ hiện tại đây khi đang diễn ra hoặc sắp bắt đầu.</string>
-    <string name="iptv_multiview_no_channels">Không có kênh nào. Thêm danh sách phát trong cài đặt Live TV.</string>
+    <string name="iptv_multiview_no_channels">Không có kênh nào. Thêm danh sách phát trong cài đặt TV trực tiếp.</string>
     <string name="iptv_multiview_no_matching_channels">Không có kênh nào khớp.</string>
     <string name="iptv_multiview_folded">Đã thu gọn</string>
     <string name="iptv_multiview_playing_here">Đang phát tại đây</string>
@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">Phim</string>
     <string name="iptv_fix_match_no_results">Không tìm thấy. Thử tên ngắn hơn, đổi Tất cả / Chương trình / Phim, xóa năm, hoặc dán IMDb ID.</string>
     <string name="iptv_fix_match_back_to_automatic">Quay lại Tự động</string>
-    <string name="iptv_fix_match_current">Đang phát sóng</string>
+    <string name="iptv_fix_match_current">Hiện tại</string>
     <string name="iptv_fix_match_show">Loạt phim</string>
     <string name="iptv_fix_match_movie">Phim</string>
     <string name="iptv_sports_add_pane">Thêm ô</string>
@@ -976,7 +976,7 @@
     <string name="iptv_sports_addon_stream_source">Luồng phát tiện ích · %1$s</string>
     <string name="iptv_sports_might_be_showing">Có thể đang chiếu trận này</string>
     <string name="iptv_sports_choose_channel">chọn kênh</string>
-    <string name="iptv_sports_multiview">Multiview</string>
+    <string name="iptv_sports_multiview">Đa màn hình</string>
     <string name="iptv_sports_playing_badge">▶ ĐANG PHÁT</string>
     <string name="iptv_sports_has_possession">%1$s đang giữ bóng</string>
     <string name="iptv_sports_batting">%1$s đang đánh bóng</string>
@@ -1089,17 +1089,17 @@
     <string name="iptv_calendar_recording_new_episodes">Đang ghi các tập mới</string>
     <string name="iptv_calendar_record_on">Ghi trên %1$s</string>
     <string name="iptv_calendar_records_when_in_guide">Ghi khi chương trình có trong hướng dẫn của bạn</string>
-    <string name="iptv_calendar_live_tv_options">Tùy chọn Live TV</string>
-    <string name="iptv_calendar_live_tv_next_episode">LIVE TV · TẬP TIẾP THEO</string>
-    <string name="iptv_calendar_live_tv_this_episode">LIVE TV · TẬP NÀY</string>
+    <string name="iptv_calendar_live_tv_options">Tùy chọn TV trực tiếp</string>
+    <string name="iptv_calendar_live_tv_next_episode">TV TRỰC TIẾP · TẬP TIẾP THEO</string>
+    <string name="iptv_calendar_live_tv_this_episode">TV TRỰC TIẾP · TẬP NÀY</string>
     <string name="iptv_calendar_record_on_when">Ghi trên %1$s · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Tùy chọn Live TV (ghi hình, nhắc nhở, kênh…)</string>
+    <string name="iptv_calendar_live_tv_options_menu">Tùy chọn TV trực tiếp (ghi hình, nhắc nhở, kênh…)</string>
     <string name="iptv_calendar_series_premiere">Tập đầu loạt chương trình</string>
     <string name="iptv_calendar_season_premieres">Mùa %1$s ra mắt</string>
     <string name="iptv_calendar_next_episode_finale">Tập tiếp theo (tập cuối)</string>
     <string name="iptv_calendar_next_episode">Tập tiếp theo</string>
-    <string name="iptv_rec_channel_description">Hiển thị trong lúc Live TV đang ghi</string>
-    <string name="iptv_rec_notification_recording">Đang ghi Live TV</string>
+    <string name="iptv_rec_channel_description">Hiển thị trong lúc TV trực tiếp đang ghi</string>
+    <string name="iptv_rec_notification_recording">Đang ghi TV trực tiếp</string>
     <string name="iptv_rec_show_already_on">Chương trình đó đã chiếu rồi</string>
     <string name="iptv_rec_couldnt_start_recording">Không thể bắt đầu ghi \"%1$s\": %2$s</string>
     <string name="iptv_rec_start_failure_storage">bộ nhớ không khả dụng</string>
@@ -1242,7 +1242,7 @@
     <string name="iptv_multiview_protected_locked">Không mở khóa được kênh bảo vệ này. Hãy thử kênh khác.</string>
     <string name="iptv_multiview_cant_reach">Không kết nối được tới luồng này. Hãy kiểm tra kết nối hoặc thử lại.</string>
     <string name="iptv_multiview_couldnt_play">Luồng này không phát được. Hãy thử lại hoặc chọn kênh khác.</string>
-    <string name="iptv_loading_updating_live_tv">Đang cập nhật Live TV…</string>
+    <string name="iptv_loading_updating_live_tv">Đang cập nhật TV trực tiếp…</string>
     <string name="iptv_sports_sport_american_football">Bóng bầu dục Mỹ</string>
     <string name="iptv_sports_sport_basketball">Bóng rổ</string>
     <string name="iptv_sports_sport_hockey">Khúc côn cầu</string>
@@ -1526,7 +1526,7 @@
     <string name="iptv_multiview_queue_already">Đã ở trong Đa màn hình (%1$d trên %2$d).</string>
     <string name="iptv_multiview_queue_added">Đã thêm vào Đa màn hình (%1$d trên %2$d). Mở Đa màn hình từ hàng trên cùng của hướng dẫn.</string>
     <string name="iptv_multiview_couldnt_start">TV này không thể bắt đầu luồng này. Hãy thử kênh khác.</string>
-    <string name="iptv_od_streams_group">📡 On Demand</string>
+    <string name="iptv_od_streams_group">📡 Theo yêu cầu</string>
     <string name="iptv_channel_fallback">Kênh</string>
     <string name="iptv_sports_region_us">Hoa Kỳ</string>
     <string name="iptv_sports_region_uk">Anh</string>
@@ -1550,7 +1550,7 @@
     <string name="iptv_sports_region_us_short">Mỹ</string>
     <string name="iptv_sports_region_au_short">Úc</string>
     <string name="iptv_stalker_external_unavailable">Luồng Stalker hiện chỉ phát trong Nuvio. Không phát được bên ngoài.</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_brand_tagline">TV trực tiếp  ·  Theo yêu cầu  ·  Streaming</string>
     <string name="iptv_sports_hint_autoplay">Trận đấu trực tiếp: OK để xem toàn màn hình  ·  Giữ OK để xem thông tin trận</string>
     <string name="iptv_sports_hint_autoplay_rows">Trận đấu trực tiếp: OK để xem toàn màn hình  ·  Giữ OK để xem thông tin trận  ·  ◀ ▶ di chuyển trong hàng</string>
     <string name="iptv_sports_hub_live_autoplay">OK để xem toàn màn hình  ·  Giữ OK để xem thông tin trận</string>

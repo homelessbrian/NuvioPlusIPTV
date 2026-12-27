@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">KULLANIMDA</string>
     <string name="iptv_guide_iptv_org_library">iptv-org kitaplığı</string>
     <string name="iptv_guide_its_own">Kendisinin</string>
-    <string name="iptv_guide_live_tv_settings">Live TV ayarları…</string>
+    <string name="iptv_guide_live_tv_settings">Canlı TV ayarları…</string>
     <string name="iptv_guide_loading_body">Büyük çalma listeleri ve rehberler ilk seferde birkaç dakika sürebilir. Bu ekrandan ayrılsan da devam eder, bir dahaki sefer doğrudan açılır.</string>
     <string name="iptv_guide_loading_guide_channels">Rehber kanalları yükleniyor…</string>
     <string name="iptv_guide_lock_with_pin">PIN ile kilitle</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">\"%1$s\" ile eşleşen kanal yok</string>
     <string name="iptv_guide_no_description">Açıklama yok.</string>
     <string name="iptv_guide_no_guide_channels_match">Eşleşen rehber kanalı yok.</string>
-    <string name="iptv_guide_no_guides_loaded">Rehber yüklenmedi. Live TV ayarlarından bir EPG kaynağı ekle.</string>
+    <string name="iptv_guide_no_guides_loaded">Rehber yüklenmedi. Canlı TV ayarlarından bir EPG kaynağı ekle.</string>
     <string name="iptv_guide_no_information">Bilgi yok</string>
     <string name="iptv_guide_no_logos_found">Bu kanal için logo bulunamadı. Başka bir adla Arama\'yı dene.</string>
     <string name="iptv_guide_no_logos_match">\"%1$s\" ile eşleşen logo yok.</string>
-    <string name="iptv_guide_no_playlists_action">Live TV ayarlarını açmak için OK\'e bas</string>
-    <string name="iptv_guide_no_playlists_body">Ayarlar › Live TV\'den bir M3U çalma listesi, Xtream girişi veya XMLTV rehberi ekle.</string>
+    <string name="iptv_guide_no_playlists_action">Canlı TV ayarlarını açmak için OK\'e bas</string>
+    <string name="iptv_guide_no_playlists_body">Ayarlar › Canlı TV\'den bir M3U çalma listesi, Xtream girişi veya XMLTV rehberi ekle.</string>
     <string name="iptv_guide_no_playlists_title">Henüz oynatma listesi yok</string>
     <string name="iptv_guide_no_program_info">Program bilgisi yok</string>
     <string name="iptv_guide_nothing_by_name">Rehberde bu adla bir şey yok</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">\"%1$s\" kaydı başlatılamadı: %2$s</string>
     <string name="iptv_guide_storage_unavailable">depolama yok</string>
     <string name="iptv_guide_last_channel">son kanal</string>
-    <string name="iptv_guide_closed_while_starting">Live TV geçen sefer %1$s başlarken kapandı, o yüzden yeniden başlatılmadı. Tekrar denemek için seç.</string>
+    <string name="iptv_guide_closed_while_starting">Canlı TV geçen sefer %1$s başlarken kapandı, o yüzden yeniden başlatılmadı. Tekrar denemek için seç.</string>
     <string name="iptv_guide_read_more_down">▼  Daha fazlasını okumak için Aşağı</string>
     <string name="iptv_guide_read_back_up">▲  Geri dönmek için Yukarı</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Okumak için Yukarı / Aşağı</string>

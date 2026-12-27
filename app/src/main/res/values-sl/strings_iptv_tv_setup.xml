@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Ta zaslon lahko preklopi hitrost osveževanja (%1$s Hz), zato se filmi predvajajo s svojo hitrostjo brez tresenja.</string>
     <string name="tv_setup_afr_already">Že vklopljeno. Ta zaslon lahko preklopi hitrost osveževanja (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Ta zaslon ponuja le %1$s Hz, zato preklapljanje ne naredi nič, lahko pa zatemi sliko.</string>
-    <string name="tv_setup_live_afr_title">Ujemanje hitrosti sličic (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Ujemanje hitrosti sličic (TV v živo)</string>
     <string name="tv_setup_live_afr_on_reason">Ta zaslon lahko preklopi hitrost osveževanja, zato se kanali 50 Hz in 60 Hz predvajajo gladko.</string>
     <string name="tv_setup_res_title">Ujemanje ločljivosti</string>
     <string name="tv_setup_res_choice">Določa, ali TV ali ta naprava poveča nižje ločljivosti. Kaj je videti bolje, je odvisno od vašega TV-ja, zato je odločitev vaša.</string>

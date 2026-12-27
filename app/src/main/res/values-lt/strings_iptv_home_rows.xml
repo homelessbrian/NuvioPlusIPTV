@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">Pridėti eilutę</string>
-    <string name="home_rows_add_button_hint">Live TV kanalai, sporto rungtynės arba On Demand pavadinimai</string>
+    <string name="home_rows_add_button_hint">Tiesioginė TV kanalai, sporto rungtynės arba Pagal užsakymą pavadinimai</string>
     <string name="home_rows_edit">Redaguoti</string>
-    <string name="home_rows_type_live">Live TV</string>
+    <string name="home_rows_type_live">Tiesioginė TV</string>
     <string name="home_rows_type_sports">Sportas</string>
     <string name="home_rows_desc_channels">%1$s · iki %2$d kanalų</string>
     <string name="home_rows_desc_sports">%1$s · iki %2$d rungtynių</string>
-    <string name="home_rows_type_vod">On Demand</string>
+    <string name="home_rows_type_vod">Pagal užsakymą</string>
     <string name="home_rows_desc_vod">%1$s · iki %2$d pavadinimų</string>
     <string name="home_rows_hidden_empty">Šiuo metu nėra ką rodyti – paslėpta pagrindiniame ekrane</string>
     <string name="home_rows_add_title">Pridėti eilutę</string>
     <string name="home_rows_add_subtitle">Ji bus pagrindinio ekrano viršuje. Perkelkite ją iš šio sąrašo kaip bet kurią kitą eilutę.</string>
     <string name="home_rows_add_hint">Pasirinkite, ką rodys eilutė.</string>
-    <string name="home_rows_section_live">Live TV</string>
+    <string name="home_rows_section_live">Tiesioginė TV</string>
     <string name="home_rows_section_sports">Sportas</string>
     <string name="home_rows_pick_favorites">Mėgstami</string>
     <string name="home_rows_pick_favorites_hint">Jūsų mėgstami kanalai ir tai, kas rodoma dabar.</string>
@@ -30,10 +30,10 @@
     <string name="home_rows_pick_sports_one_title">Pasirinkite sporto šaką arba lygą</string>
     <string name="home_rows_sports_heading">Sportas</string>
     <string name="home_rows_leagues_heading">Lygos</string>
-    <string name="home_rows_section_vod">On Demand</string>
+    <string name="home_rows_section_vod">Pagal užsakymą</string>
     <string name="home_rows_pick_vod_group">Filmų arba serialų kategorija</string>
     <string name="home_rows_pick_vod_group_title">Pasirinkite kategoriją</string>
-    <string name="home_rows_pick_vod_none">Dar nėra On Demand kategorijų. Įjunkite On Demand grojaraščiui skiltyje Nustatymai → Live TV arba parodykite grupes skiltyje „Tvarkyti VOD grupes“.</string>
+    <string name="home_rows_pick_vod_none">Dar nėra Pagal užsakymą kategorijų. Įjunkite Pagal užsakymą grojaraščiui skiltyje Nustatymai → Tiesioginė TV arba parodykite grupes skiltyje „Tvarkyti VOD grupes“.</string>
     <string name="home_rows_pick_vod_recent">Neseniai pridėta</string>
     <string name="home_rows_pick_vod_recent_hint">Filmai arba serialai</string>
     <string name="home_rows_vod_movies">Filmai</string>
@@ -55,9 +55,9 @@
     <string name="home_rows_upcoming_today">Šiandien %1$s</string>
     <string name="home_rows_upcoming_tomorrow">Rytoj %1$s</string>
     <string name="home_rows_upcoming_day">%1$s %2$s</string>
-    <string name="home_rows_options_channels_subtitle">Live TV eilutė</string>
+    <string name="home_rows_options_channels_subtitle">Tiesioginė TV eilutė</string>
     <string name="home_rows_options_sports_subtitle">Sporto eilutė</string>
-    <string name="home_rows_options_vod_subtitle">On Demand eilutė</string>
+    <string name="home_rows_options_vod_subtitle">Pagal užsakymą eilutė</string>
     <string name="home_rows_option_vod">Pavadinimai iš</string>
     <string name="home_rows_option_name">Eilutės pavadinimas</string>
     <string name="home_rows_option_name_hint">Palikite tuščią, kad būtų naudojamas grupės pavadinimas</string>
@@ -85,7 +85,7 @@
     <string name="home_rows_shape_portrait">Vertikali</string>
     <string name="home_rows_shape_landscape">Horizontali</string>
     <string name="home_rows_option_remove">Pašalinti šią eilutę</string>
-    <string name="home_rows_vod_continue_title">Tęsti žiūrėjimą (On Demand)</string>
+    <string name="home_rows_vod_continue_title">Tęsti žiūrėjimą (Pagal užsakymą)</string>
     <string name="home_rows_vod_continue_hint">Jūsų tiekėjo filmai ir serijos, kuriuos pradėjote ir nebaigėte, paskutiniai žiūrėti pirmi. OK tęsia nuo ten, kur sustojote</string>
     <string name="home_rows_add_pick_subtitle">Pasirinkite vieną. Ji taps atskira eilute pagrindiniame ekrane.</string>
     <string name="home_rows_add_position">%1$d iš %2$d</string>
@@ -109,7 +109,7 @@
     <string name="home_rows_shape_recommended">"Rekomenduojama"</string>
     <string name="home_rows_until">"Iki %1$s"</string>
     <string name="home_rows_playlist_names">"Grojaraščio pavadinimas eilučių antraštėse"</string>
-    <string name="home_rows_playlist_names_hint">"Live TV ir On Demand eilutės iš grojaraščio grupės rodo, kuris tai grojaraštis (UK: Entertainment - HBStrong)."</string>
+    <string name="home_rows_playlist_names_hint">"Tiesioginė TV ir Pagal užsakymą eilutės iš grojaraščio grupės rodo, kuris tai grojaraštis (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Visi"</string>
     <string name="home_hero_live">TIESIOGIAI</string>
     <string name="home_hero_min_left">Liko %1$d min.</string>
@@ -122,7 +122,7 @@
     <string name="home_rows_downloads_title">Atsisiųsta</string>
     <string name="home_rows_pick_downloads_hint">Jūsų atsisiųsti filmai ir serialai, naujausi pirmi</string>
     <string name="home_rows_recordings_title">Įrašai</string>
-    <string name="home_rows_pick_recordings_hint">Jūsų iš Live TV įrašytos laidos, naujausios pirmos</string>
+    <string name="home_rows_pick_recordings_hint">Jūsų iš Tiesioginė TV įrašytos laidos, naujausios pirmos</string>
     <string name="home_rows_options_saved_subtitle">Išsaugota eilutė</string>
     <string name="home_rows_sports_live_title">Tiesiogiai dabar Sporte</string>
     <string name="home_rows_started_at">Prasidėjo %1$s</string>

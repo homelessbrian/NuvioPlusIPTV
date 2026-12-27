@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">Kijkactiviteit op deze tv</string>
     <string name="watch_stats_paused">Tracking staat uit. Eerder getrackte activiteit is nog beschikbaar.</string>
     <string name="watch_stats_no_activity">Geen kijkactiviteit vastgelegd voor deze periode.</string>
-    <string name="watch_stats_live_time">Live tv-tijd</string>
+    <string name="watch_stats_live_time">Live-tv-tijd</string>
     <string name="watch_stats_on_demand_time">Tijd films &amp; series</string>
     <string name="watch_stats_movie_plays">Filmafspeelbeurten</string>
     <string name="watch_stats_episode_plays">Afleveringsafspeelbeurten</string>

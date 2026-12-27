@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Без пауз использует предзагруженный следующий поток; плавный переход смягчает стык."</string>
     <string name="music_settings_downloads_wait">"Загрузки ждут сеть без ограничений."</string>
     <string name="music_account_waiting_approval">"Ожидание подтверждения входа"</string>
-    <string name="music_settings_detail_keep_playing">"Музыка продолжает играть, пока вы просматриваете фильмы, Live TV и библиотеки. Она приостанавливается при запуске видео."</string>
+    <string name="music_settings_detail_keep_playing">"Музыка продолжает играть, пока вы просматриваете фильмы, Прямой эфир и библиотеки. Она приостанавливается при запуске видео."</string>
     <string name="music_settings_downloads_mobile">"Загрузки могут использовать мобильные данные."</string>
     <string name="music_settings_detail_lyrics_speed">"Текст и прогресс следуют за скоростью."</string>
     <string name="music_settings_pauses_after">"Приостанавливает воспроизведение после выбранного времени."</string>

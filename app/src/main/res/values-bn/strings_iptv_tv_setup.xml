@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">এই স্ক্রিন রিফ্রেশ রেট বদলাতে পারে (%1$s Hz), তাই ফিল্মগুলো ঝাঁকুনি ছাড়াই নিজস্ব রেটে চলে।</string>
     <string name="tv_setup_afr_already">ইতিমধ্যেই চালু। এই স্ক্রিন রিফ্রেশ রেট বদলাতে পারে (%1$s Hz)।</string>
     <string name="tv_setup_afr_single">এই স্ক্রিন শুধু %1$s Hz দেয়, তাই বদলালে কিছুই হয় না তবে ছবি ফাঁকা হয়ে যেতে পারে।</string>
-    <string name="tv_setup_live_afr_title">ফ্রেম রেট মিলানো (Live TV)</string>
+    <string name="tv_setup_live_afr_title">ফ্রেম রেট মিলানো (লাইভ টিভি)</string>
     <string name="tv_setup_live_afr_on_reason">এই স্ক্রিন রিফ্রেশ রেট বদলাতে পারে, তাই 50 Hz এবং 60 Hz চ্যানেলগুলো মসৃণভাবে চলে।</string>
     <string name="tv_setup_res_title">রেজোলিউশন ম্যাচিং</string>
     <string name="tv_setup_res_choice">টিভি নাকি এই বক্স কম রেজোলিউশন আপস্কেল করবে তা ঠিক করে। কোনটি ভালো দেখাবে তা আপনার টিভির ওপর নির্ভর করে, তাই সিদ্ধান্ত আপনার।</string>

@@ -88,6 +88,8 @@ class PlaybackSettingsOrganizationTest {
         expand(PlaybackSection.SKIP_SEGMENTS)
 
         assertRowCount(R.string.playback_skip_intro, PlaybackSection.SKIP_SEGMENTS, 1)
+        assertRowCount(R.string.playback_recognize_openings, PlaybackSection.SKIP_SEGMENTS, 1)
+        assertRowCount(R.string.playback_share_openings, PlaybackSection.SKIP_SEGMENTS, 1)
         assertRowCount(R.string.auto_skip_recap, PlaybackSection.SKIP_SEGMENTS, 1)
         assertRowCount(R.string.auto_skip_movie_credits, PlaybackSection.SKIP_SEGMENTS, 1)
         assertRowCount(R.string.playback_skip_intro, PlaybackSection.PLAYER_INTERFACE, 0)

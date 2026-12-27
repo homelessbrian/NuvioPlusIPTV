@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">DIGUNAKAN</string>
     <string name="iptv_guide_iptv_org_library">Pustaka iptv-org</string>
     <string name="iptv_guide_its_own">Miliknya sendiri</string>
-    <string name="iptv_guide_live_tv_settings">Pengaturan Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Pengaturan TV Langsung…</string>
     <string name="iptv_guide_loading_body">Playlist dan panduan besar bisa memakan waktu beberapa menit pertama kali. Proses tetap berjalan jika kamu meninggalkan layar ini, dan lain kali langsung terbuka.</string>
     <string name="iptv_guide_loading_guide_channels">Memuat channel panduan…</string>
     <string name="iptv_guide_lock_with_pin">Kunci dengan PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Tidak ada channel yang cocok dengan \"%1$s\"</string>
     <string name="iptv_guide_no_description">Tidak ada deskripsi.</string>
     <string name="iptv_guide_no_guide_channels_match">Tidak ada channel panduan yang cocok.</string>
-    <string name="iptv_guide_no_guides_loaded">Tidak ada panduan yang dimuat. Tambahkan sumber EPG di pengaturan Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Tidak ada panduan yang dimuat. Tambahkan sumber EPG di pengaturan TV Langsung.</string>
     <string name="iptv_guide_no_information">Tidak ada informasi</string>
     <string name="iptv_guide_no_logos_found">Tidak ada logo untuk channel ini. Coba Cari dengan nama lain.</string>
     <string name="iptv_guide_no_logos_match">Tidak ada logo yang cocok \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Tekan OK untuk membuka pengaturan Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Tambahkan playlist M3U, login Xtream, atau panduan XMLTV di Pengaturan › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Tekan OK untuk membuka pengaturan TV Langsung</string>
+    <string name="iptv_guide_no_playlists_body">Tambahkan playlist M3U, login Xtream, atau panduan XMLTV di Pengaturan › TV Langsung.</string>
     <string name="iptv_guide_no_playlists_title">Belum ada Playlist</string>
     <string name="iptv_guide_no_program_info">Tidak ada info acara</string>
     <string name="iptv_guide_nothing_by_name">Tidak ada di panduan dengan nama itu</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Gagal mulai merekam \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">penyimpanan tidak tersedia</string>
     <string name="iptv_guide_last_channel">channel terakhir</string>
-    <string name="iptv_guide_closed_while_starting">Live TV tertutup saat %1$s mulai terakhir kali, jadi tidak dimulai lagi. Pilih untuk mencoba lagi.</string>
+    <string name="iptv_guide_closed_while_starting">TV Langsung tertutup saat %1$s mulai terakhir kali, jadi tidak dimulai lagi. Pilih untuk mencoba lagi.</string>
     <string name="iptv_guide_read_more_down">▼  Turun untuk membaca lebih banyak</string>
     <string name="iptv_guide_read_back_up">▲  Naik untuk kembali</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Atas / Bawah untuk membaca</string>

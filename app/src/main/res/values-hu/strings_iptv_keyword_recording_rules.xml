@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Megőrzendő felvételek</string>
     <string name="iptv_keyword_recording_keep_all">Minden felvétel megőrzése</string>
     <string name="iptv_keyword_recording_retention_help">Ha korlátot állítasz be, az ehhez a szabályhoz tartozó régebbi felvételek törlődnek, amint újak készülnek.</string>
-    <string name="iptv_keyword_recording_padding_help">A szabály minden találatára érvényes, beleértve a már ütemezett felvételeket is. Az alapértelmezett a Live TV Felvételek beállításait követi.</string>
+    <string name="iptv_keyword_recording_padding_help">A szabály minden találatára érvényes, beleértve a már ütemezett felvételeket is. Az alapértelmezett a Élő TV Felvételek beállításait követi.</string>
 </resources>

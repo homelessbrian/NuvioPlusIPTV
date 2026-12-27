@@ -1272,3 +1272,24 @@ internal fun LiveInterfaceSize(content: @Composable () -> Unit) {
         androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density * k, d.fontScale)
     ) { content() }
 }
+
+/**
+ * A value with the arrows that change it. Each arrow is its own text, so they mirror with the row in
+ * Arabic and Hebrew; inside the value's text they kept their order and pointed inward.
+ */
+@Composable
+internal fun LiveSteppedValue(
+    value: String,
+    arrows: Boolean,
+    color: Color,
+    size: TextUnit,
+    weight: FontWeight,
+    modifier: Modifier = Modifier
+) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (arrows) LiveText(if (rtl) "▶" else "◀", color = color, size = size, weight = weight, modifier = Modifier.padding(end = 9.dp))
+        LiveText(value, color = color, size = size, weight = weight, modifier = Modifier.weight(1f, fill = false))
+        if (arrows) LiveText(if (rtl) "◀" else "▶", color = color, size = size, weight = weight, modifier = Modifier.padding(start = 9.dp))
+    }
+}

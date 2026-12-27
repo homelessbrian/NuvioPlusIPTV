@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"Dodaj rząd"</string>
-    <string name="home_rows_add_button_hint">"Kanały Live TV lub trwające mecze ze Sportu"</string>
+    <string name="home_rows_add_button_hint">"Kanały TV na żywo lub trwające mecze ze Sportu"</string>
     <string name="home_rows_edit">"Edytuj"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"TV na żywo"</string>
     <string name="home_rows_type_sports">"Sport"</string>
     <string name="home_rows_desc_channels">"%1$s · do %2$d kanałów"</string>
     <string name="home_rows_desc_sports">"%1$s · do %2$d meczów"</string>
     <string name="home_rows_add_title">"Dodaj rząd"</string>
     <string name="home_rows_add_subtitle">"Trafia na samą górę ekranu głównego. Przesuń go na tej liście jak każdy inny rząd."</string>
     <string name="home_rows_add_hint">"Wybierz, co pokazuje rząd."</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"TV na żywo"</string>
     <string name="home_rows_section_sports">"Sport"</string>
     <string name="home_rows_pick_favorites">"Ulubione"</string>
     <string name="home_rows_pick_favorites_hint">"Twoje ulubione kanały z tym, co teraz leci."</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_sports_title">"Sport na żywo"</string>
     <string name="home_rows_sports_one_title">"Na żywo: %1$s"</string>
     <string name="home_rows_next">"Dalej: %1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"Rząd Live TV"</string>
+    <string name="home_rows_options_channels_subtitle">"Rząd TV na żywo"</string>
     <string name="home_rows_options_sports_subtitle">"Rząd Sport"</string>
     <string name="home_rows_option_name">"Nazwa rzędu"</string>
     <string name="home_rows_option_name_hint">"Zostaw puste, aby użyć nazwy grupy"</string>
@@ -61,7 +61,7 @@
     <string name="home_rows_shape_portrait">"Pionowe"</string>
     <string name="home_rows_shape_landscape">"Poziome"</string>
     <string name="home_rows_option_remove">"Usuń ten rząd"</string>
-    <string name="home_rows_vod_continue_title">"Oglądaj dalej On Demand"</string>
+    <string name="home_rows_vod_continue_title">"Oglądaj dalej Na żądanie"</string>
     <string name="home_rows_vod_continue_hint">"Filmy i odcinki od dostawcy, które zacząłeś i nie skończyłeś, od ostatnio oglądanych. OK wznawia tam, gdzie przerwałeś"</string>
     <string name="home_rows_add_pick_subtitle">"Wybierz jedną. Stanie się osobnym wierszem na stronie głównej."</string>
     <string name="home_rows_add_position">"%1$d z %2$d"</string>
@@ -87,13 +87,13 @@
     <string name="home_rows_playlist_names">"Nazwa playlisty w tytułach rzędów"</string>
     <string name="home_rows_playlist_names_hint">"Rzędy TV na żywo i na żądanie z grupy playlisty pokazują, z której to playlisty (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Wszystkie"</string>
-    <string name="home_rows_type_vod">"On Demand"</string>
+    <string name="home_rows_type_vod">"Na żądanie"</string>
     <string name="home_rows_desc_vod">"%1$s · do %2$d tytułów"</string>
     <string name="home_rows_hidden_empty">"Na razie nic do pokazania – ukryty na ekranie głównym"</string>
-    <string name="home_rows_section_vod">"On Demand"</string>
+    <string name="home_rows_section_vod">"Na żądanie"</string>
     <string name="home_rows_pick_vod_group">"Kategoria filmów lub seriali"</string>
     <string name="home_rows_pick_vod_group_title">"Wybierz kategorię"</string>
-    <string name="home_rows_pick_vod_none">"Brak kategorii On Demand. Włącz On Demand dla playlisty w Ustawienia → Live TV albo pokaż grupy w Zarządzaj grupami VOD."</string>
+    <string name="home_rows_pick_vod_none">"Brak kategorii Na żądanie. Włącz Na żądanie dla playlisty w Ustawienia → TV na żywo albo pokaż grupy w Zarządzaj grupami VOD."</string>
     <string name="home_rows_pick_vod_recent">"Ostatnio dodane"</string>
     <string name="home_rows_pick_vod_recent_hint">"Filmy lub seriale"</string>
     <string name="home_rows_vod_movies">"Filmy"</string>
@@ -109,7 +109,7 @@
     <string name="home_rows_upcoming_today">"Dziś %1$s"</string>
     <string name="home_rows_upcoming_tomorrow">"Jutro %1$s"</string>
     <string name="home_rows_upcoming_day">"%1$s %2$s"</string>
-    <string name="home_rows_options_vod_subtitle">"Rząd On Demand"</string>
+    <string name="home_rows_options_vod_subtitle">"Rząd Na żądanie"</string>
     <string name="home_rows_option_vod">"Tytuły z"</string>
     <string name="home_hero_live">"NA ŻYWO"</string>
     <string name="home_hero_min_left">"Zostało %1$d min"</string>
@@ -122,7 +122,7 @@
     <string name="home_rows_downloads_title">"Pobrane"</string>
     <string name="home_rows_pick_downloads_hint">"Pobrane filmy i seriale, od najnowszych"</string>
     <string name="home_rows_recordings_title">"Nagrania"</string>
-    <string name="home_rows_pick_recordings_hint">"Programy nagrane z Live TV, od najnowszych"</string>
+    <string name="home_rows_pick_recordings_hint">"Programy nagrane z TV na żywo, od najnowszych"</string>
     <string name="home_rows_options_saved_subtitle">"Wiersz zapisanych"</string>
     <string name="home_rows_sports_live_title">Teraz na żywo w Sport</string>
     <string name="home_rows_started_at">Rozpoczęto %1$s</string>

@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Без паузи използва предварително заредения следващ поток; затихването омекотява съединението."</string>
     <string name="music_settings_downloads_wait">"Изтеглянията изчакват неограничена мрежа."</string>
     <string name="music_account_waiting_approval">"Изчакване на одобрение за влизане"</string>
-    <string name="music_settings_detail_keep_playing">"Музиката продължава, докато разглеждате филми, Live TV и библиотеките си. Спира на пауза, когато започне видео."</string>
+    <string name="music_settings_detail_keep_playing">"Музиката продължава, докато разглеждате филми, Телевизия на живо и библиотеките си. Спира на пауза, когато започне видео."</string>
     <string name="music_settings_downloads_mobile">"Изтеглянията могат да използват мобилни данни."</string>
     <string name="music_settings_detail_lyrics_speed">"Текстът и напредъкът следват скоростта."</string>
     <string name="music_settings_pauses_after">"Спира възпроизвеждането на пауза след избраното време."</string>

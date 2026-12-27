@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Brug Seekr</string>
+    <string name="iptv_seekr_subtitle">Viser Seekrs billeder, hvor der endnu ikke er et billede, på film og serier. Sender titlen og din position til seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API-nøgle</string>
+    <string name="iptv_seekr_key_desc">Få en gratis nøgle på app.seekr.tv. Den bliver på dette tv</string>
+    <string name="iptv_seekr_key_set">Gemt</string>
+    <string name="iptv_seekr_key_none">Ikke angivet</string>
+    <string name="iptv_seekr_key_hint">Skriv eller indsæt din nøgle</string>
+    <string name="iptv_seekr_phone">Indtast fra telefon</string>
+    <string name="iptv_seekr_phone_scan">Scan med en telefon på samme netværk, og indsæt din nøgle</string>
+    <string name="iptv_seekr_key_bad">Seekr kunne ikke bekræfte nøglen</string>
+    <string name="iptv_seekr_page_label">Seekr API-nøgle</string>
+    <string name="iptv_seekr_page_saved">Gemt. Du kan lukke siden</string>
+    <string name="iptv_seekr_page_invalid">Det ligner ikke en nøgle</string>
+</resources>

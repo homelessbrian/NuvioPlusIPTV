@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Přehrávání bez mezer používá předem načtený další stream; prolnutí změkčí spoj."</string>
     <string name="music_settings_downloads_wait">"Stahování čeká na neměřenou síť."</string>
     <string name="music_account_waiting_approval">"Čekání na schválení přihlášení"</string>
-    <string name="music_settings_detail_keep_playing">"Hudba pokračuje, zatímco procházíte filmy, Live TV a knihovny. Pozastaví se, když začne video."</string>
+    <string name="music_settings_detail_keep_playing">"Hudba pokračuje, zatímco procházíte filmy, Živá TV a knihovny. Pozastaví se, když začne video."</string>
     <string name="music_settings_downloads_mobile">"Stahování může používat mobilní data."</string>
     <string name="music_settings_detail_lyrics_speed">"Text a průběh následují rychlost."</string>
     <string name="music_settings_pauses_after">"Po zvoleném čase pozastaví přehrávání."</string>

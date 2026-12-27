@@ -8,7 +8,7 @@
     <string name="mpb_pin">Przypnij wynik</string>
     <string name="mpb_remind">Przypomnij</string>
     <string name="mpb_backups">Zapasowe</string>
-    <string name="mpb_multiview">Multiview</string>
+    <string name="mpb_multiview">Wielowidok</string>
     <string name="mpb_more">Więcej</string>
     <string name="mpb_down_for_quick_channels">W dół – Szybkie kanały</string>
     <string name="mpb_behind_live" formatted="true">%1$s za transmisją na żywo</string>

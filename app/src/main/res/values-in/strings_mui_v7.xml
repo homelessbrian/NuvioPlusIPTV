@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Kelompokkan saluran duplikat</string>
     <string name="mui7_hidden">Tersembunyi</string>
     <string name="mui7_hide_group">Sembunyikan grup “%1$s”</string>
-    <string name="mui7_live_settings">Setelan Live TV</string>
+    <string name="mui7_live_settings">Setelan TV Langsung</string>
     <string name="mui7_lock_removed">Kunci dihapus</string>
     <string name="mui7_manage_visibility">Kelola visibilitas</string>
     <string name="mui7_manage_visibility_hint">Pilih grup yang ditampilkan</string>

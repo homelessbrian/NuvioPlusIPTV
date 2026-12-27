@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">यूज़रनेम</string>
     <string name="iptv_phone_password_label">पासवर्ड</string>
     <string name="iptv_phone_include_live">टीवी चैनल शामिल करें</string>
-    <string name="iptv_phone_include_vod">फ़िल्में और सीरीज़ (On Demand) शामिल करें</string>
+    <string name="iptv_phone_include_vod">फ़िल्में और सीरीज़ (ऑन डिमांड) शामिल करें</string>
     <string name="iptv_phone_epg_label">EPG लिंक</string>
     <string name="iptv_phone_send">टीवी पर भेजें</string>
     <string name="iptv_phone_network_note">केवल आपके टीवी के समान Wi-Fi पर काम करता है। जब आप अपने टीवी पर स्क्रीन बंद करते हैं तो यह पेज काम करना बंद कर देता है।</string>

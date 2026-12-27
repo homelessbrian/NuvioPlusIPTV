@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Esta pantalla puede cambiar la frecuencia (%1$s Hz), así que las películas se ven a su propia frecuencia, sin tirones."</string>
     <string name="tv_setup_afr_already">"Ya activado. Esta pantalla puede cambiar la frecuencia (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"Esta pantalla solo ofrece %1$s Hz, así que cambiar no hace nada pero puede dejar la imagen en negro."</string>
-    <string name="tv_setup_live_afr_title">"Ajustar la frecuencia de imagen (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Ajustar la frecuencia de imagen (TV en directo)"</string>
     <string name="tv_setup_live_afr_on_reason">"Esta pantalla puede cambiar la frecuencia, así que los canales de 50 Hz y 60 Hz se ven fluidos."</string>
     <string name="tv_setup_res_title">"Ajustar la resolución"</string>
     <string name="tv_setup_res_choice">"Decide si el televisor o este dispositivo escala las resoluciones más bajas. Lo que se ve mejor depende de tu televisor, así que tú decides."</string>

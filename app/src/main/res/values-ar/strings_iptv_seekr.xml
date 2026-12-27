@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">استخدام Seekr</string>
+    <string name="iptv_seekr_subtitle">يعرض صور Seekr حيث لا توجد صورة بعد، في الأفلام والمسلسلات. يرسل العنوان وموضع المشاهدة إلى seekr.tv</string>
+    <string name="iptv_seekr_key">مفتاح API الخاص بـ Seekr</string>
+    <string name="iptv_seekr_key_desc">احصل على مفتاح مجاني من app.seekr.tv. يبقى على هذا التلفزيون</string>
+    <string name="iptv_seekr_key_set">محفوظ</string>
+    <string name="iptv_seekr_key_none">غير محدد</string>
+    <string name="iptv_seekr_key_hint">اكتب المفتاح أو الصقه</string>
+    <string name="iptv_seekr_phone">الإدخال من الهاتف</string>
+    <string name="iptv_seekr_phone_scan">امسح الرمز بهاتف على الشبكة نفسها، ثم الصق المفتاح</string>
+    <string name="iptv_seekr_key_bad">تعذر على Seekr تأكيد هذا المفتاح</string>
+    <string name="iptv_seekr_page_label">مفتاح API الخاص بـ Seekr</string>
+    <string name="iptv_seekr_page_saved">تم الحفظ. يمكنك إغلاق هذه الصفحة</string>
+    <string name="iptv_seekr_page_invalid">لا يبدو هذا مفتاحًا</string>
+</resources>

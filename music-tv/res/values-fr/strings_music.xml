@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Sans coupure utilise le flux suivant préchargé ; un fondu adoucit la transition."</string>
     <string name="music_settings_downloads_wait">"Les téléchargements attendent un réseau non limité."</string>
     <string name="music_account_waiting_approval">"En attente de l’approbation de la connexion"</string>
-    <string name="music_settings_detail_keep_playing">"La musique continue pendant que vous parcourez films, Live TV et bibliothèques. Elle se met en pause au démarrage d’une vidéo."</string>
+    <string name="music_settings_detail_keep_playing">"La musique continue pendant que vous parcourez films, TV en direct et bibliothèques. Elle se met en pause au démarrage d’une vidéo."</string>
     <string name="music_settings_downloads_mobile">"Les téléchargements peuvent utiliser les données mobiles."</string>
     <string name="music_settings_detail_lyrics_speed">"Les paroles et la progression suivent la vitesse."</string>
     <string name="music_settings_pauses_after">"Met la lecture en pause après le temps choisi."</string>

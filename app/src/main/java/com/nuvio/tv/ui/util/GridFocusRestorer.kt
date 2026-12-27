@@ -15,7 +15,7 @@ internal fun Modifier.restoreGridFocus(fallback: () -> FocusRequester?): Modifie
     return focusRequester(grid).focusProperties {
         onExit = { grid.saveFocusedChild() }
         onEnter = {
-            if (!grid.restoreFocusedChild()) fallback()?.requestFocus()
+            if (!grid.restoreFocusedChild()) fallback()?.tryRequestFocus()
         }
     }
 }

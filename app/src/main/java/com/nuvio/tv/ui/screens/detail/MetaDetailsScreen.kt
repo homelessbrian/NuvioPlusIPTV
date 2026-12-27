@@ -120,6 +120,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.nuvio.tv.ui.util.localizedGenreLabel
 import com.nuvio.tv.ui.util.recompositionHighlighter
 import com.nuvio.tv.ui.util.towardEnd
+import com.nuvio.tv.ui.util.tryRequestFocus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyRow
@@ -278,7 +279,7 @@ internal fun Modifier.episodeRowFocusLanding(
     .focusProperties {
         onEnter = {
             if (isCurrentRow) {
-                resolveTarget()?.requestFocus()
+                resolveTarget()?.tryRequestFocus()
             }
         }
     }

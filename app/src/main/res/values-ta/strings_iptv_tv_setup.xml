@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">இந்தத் திரை புதுப்பிப்பு விகிதத்தை மாற்ற முடியும் (%1$s Hz), எனவே படங்கள் தடுமாற்றமின்றி அவற்றின் சொந்த விகிதத்தில் இயங்கும்.</string>
     <string name="tv_setup_afr_already">ஏற்கனவே இயக்கத்தில் உள்ளது. இந்தத் திரை புதுப்பிப்பு விகிதத்தை மாற்ற முடியும் (%1$s Hz).</string>
     <string name="tv_setup_afr_single">இந்தத் திரை %1$s Hz மட்டுமே வழங்குகிறது, எனவே மாற்றுவது எதையும் செய்யாது ஆனால் படத்தை வெற்றாக்கலாம்.</string>
-    <string name="tv_setup_live_afr_title">ஃபிரேம் விகிதப் பொருத்தம் (Live TV)</string>
+    <string name="tv_setup_live_afr_title">ஃபிரேம் விகிதப் பொருத்தம் (நேரலை TV)</string>
     <string name="tv_setup_live_afr_on_reason">இந்தத் திரை புதுப்பிப்பு விகிதத்தை மாற்ற முடியும், எனவே 50 Hz மற்றும் 60 Hz சேனல்கள் சீராக இயங்கும்.</string>
     <string name="tv_setup_res_title">தீர்மான பொருத்தம்</string>
     <string name="tv_setup_res_choice">TV அல்லது இந்தப் பெட்டி குறைந்த தெளிவுத்திறன்களை உயர்த்துகிறதா என்பதைத் தீர்மானிக்கும். எது சிறப்பாகத் தோன்றும் என்பது உங்கள் TV-ஐப் பொறுத்தது, எனவே அது உங்கள் விருப்பம்.</string>

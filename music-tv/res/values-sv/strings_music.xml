@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Uppspelning utan paus använder den förhämtade nästa strömmen; en toning mjukar upp övergången."</string>
     <string name="music_settings_downloads_wait">"Nedladdningar väntar på ett nätverk utan datagräns."</string>
     <string name="music_account_waiting_approval">"Väntar på godkännande av inloggningen"</string>
-    <string name="music_settings_detail_keep_playing">"Musiken fortsätter medan du bläddrar bland filmer, Live TV och dina bibliotek. Den pausas när en video startar."</string>
+    <string name="music_settings_detail_keep_playing">"Musiken fortsätter medan du bläddrar bland filmer, Live-tv och dina bibliotek. Den pausas när en video startar."</string>
     <string name="music_settings_downloads_mobile">"Nedladdningar kan använda mobildata."</string>
     <string name="music_settings_detail_lyrics_speed">"Låttext och förlopp följer hastigheten."</string>
     <string name="music_settings_pauses_after">"Pausar uppspelningen efter den valda tiden."</string>

@@ -806,11 +806,13 @@ internal fun RowHeader(lists: List<PanelRowTab>, selected: PanelRowTab, pillsFoc
         }
         Spacer(Modifier.width(10.dp))
         val games = selected.kind == PanelRowTab.Kind.GAMES
-        val keys = if (pillsFocused) listOf("◀ ▶" to stringResource(R.string.iptv_panel_hint_switch_list), "▼" to if (games) stringResource(R.string.iptv_panel_hint_games) else stringResource(R.string.iptv_panel_hint_channels), "BACK" to stringResource(R.string.iptv_panel_hint_close_row))
+        // In a mirrored row the pair is laid out right to left; written this way round it still points outward.
+        val sideways = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "▶ ◀" else "◀ ▶"
+        val keys = if (pillsFocused) listOf(sideways to stringResource(R.string.iptv_panel_hint_switch_list), "▼" to if (games) stringResource(R.string.iptv_panel_hint_games) else stringResource(R.string.iptv_panel_hint_channels), "BACK" to stringResource(R.string.iptv_panel_hint_close_row))
         else listOfNotNull(
             if (lists.size > 1) "▲" to stringResource(R.string.iptv_panel_hint_pick_list) else null,
             if (lists.size > 1) "▼" to stringResource(R.string.iptv_panel_hint_next_list) else null,
-            "◀ ▶" to if (games) stringResource(R.string.iptv_panel_hint_games) else stringResource(R.string.iptv_panel_hint_channels),
+            sideways to if (games) stringResource(R.string.iptv_panel_hint_games) else stringResource(R.string.iptv_panel_hint_channels),
             "OK" to if (games) stringResource(R.string.iptv_panel_hint_game_info) else stringResource(R.string.iptv_panel_hint_watch),
             "BACK" to stringResource(R.string.iptv_panel_hint_close_row)
         )

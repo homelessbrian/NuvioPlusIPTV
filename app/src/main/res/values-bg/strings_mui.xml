@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">Размер на интерфейса</string>
-    <string name="iptv_settings_modern_size_summary">Прави всичко в новия Live TV и Спорт по-голямо или по-малко заедно, за всеки екран и зрение. Нищо не се отрязва.</string>
+    <string name="iptv_settings_modern_size_summary">Прави всичко в новия Телевизия на живо и Спорт по-голямо или по-малко заедно, за всеки екран и зрение. Нищо не се отрязва.</string>
     <string name="iptv_settings_modern_size_compact">Компактен</string>
     <string name="iptv_settings_modern_size_default">По подразбиране</string>
     <string name="iptv_settings_modern_size_large">Голям</string>
@@ -23,16 +23,16 @@
     <string name="mui_channels">Канали</string>
     <string name="mui_guide">Програма</string>
     <string name="mui_options">Опции</string>
-    <string name="mui_live_tv_settings">Настройки на Live TV</string>
+    <string name="mui_live_tv_settings">Настройки на Телевизия на живо</string>
     <string name="mui_recordings">Записи</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">Мултиизглед</string>
     <string name="mui_refresh_playlists_and_guide">Обновете плейлистите и програмата</string>
     <string name="mui_search_channels">Търсене на канали</string>
-    <string name="mui_live_tv">Live TV</string>
+    <string name="mui_live_tv">Телевизия на живо</string>
     <string name="mui_tools">Инструменти</string>
     <string name="mui_cancel">Отказ</string>
     <string name="mui_done">Готово</string>
-    <string name="mui_add_to_multiview">Добавете към Multiview</string>
+    <string name="mui_add_to_multiview">Добавете към Мултиизглед</string>
     <string name="mui_hide_channel">Скрийте канала</string>
     <string name="mui_move_channel_up">Преместете канала нагоре</string>
     <string name="mui_move_channel_down">Преместете канала надолу</string>
@@ -77,7 +77,7 @@
     <string name="mui_tap_a_team_to_follow_it">Докоснете отбор, за да го следвате</string>
     <string name="mui_move_left">Преместете наляво</string>
     <string name="mui_move_right">Преместете надясно</string>
-    <string name="mui_add_playlist_hint">Добавете плейлист в настройките на Live TV</string>
+    <string name="mui_add_playlist_hint">Добавете плейлист в настройките на Телевизия на живо</string>
     <string name="mui_no_channels_here">Няма канали тук</string>
     <string name="mui_recents">Наскоро гледани</string>
     <string name="mui_loading_scores">Зареждане на резултатите…</string>

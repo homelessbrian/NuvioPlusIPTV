@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"此螢幕可以切換更新率（%1$s Hz），因此電影能以原生幀率播放，沒有抖動。"</string>
     <string name="tv_setup_afr_already">"已開啟。此螢幕可以切換更新率（%1$s Hz）。"</string>
     <string name="tv_setup_afr_single">"此螢幕只提供 %1$s Hz，切換沒有作用，反而可能黑屏。"</string>
-    <string name="tv_setup_live_afr_title">"幀率匹配（Live TV）"</string>
+    <string name="tv_setup_live_afr_title">"幀率匹配（電視直播）"</string>
     <string name="tv_setup_live_afr_on_reason">"此螢幕可以切換更新率，因此 50 Hz 和 60 Hz 頻道都能流暢播放。"</string>
     <string name="tv_setup_res_title">"解析度匹配"</string>
     <string name="tv_setup_res_choice">"決定由電視還是這台盒子放大較低解析度。哪個效果更好取決於你的電視，所以由你決定。"</string>

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"Добавить ряд"</string>
-    <string name="home_rows_add_button_hint">"Каналы Live TV или идущие сейчас матчи из Спорта"</string>
+    <string name="home_rows_add_button_hint">"Каналы «Прямой эфир» или идущие сейчас матчи из Спорта"</string>
     <string name="home_rows_edit">"Изменить"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"Прямой эфир"</string>
     <string name="home_rows_type_sports">"Спорт"</string>
     <string name="home_rows_desc_channels">"%1$s · до %2$d каналов"</string>
     <string name="home_rows_desc_sports">"%1$s · до %2$d матчей"</string>
     <string name="home_rows_add_title">"Добавить ряд"</string>
     <string name="home_rows_add_subtitle">"Он появится в самом верху Главной. Перемещайте его в этом списке, как любой другой ряд."</string>
     <string name="home_rows_add_hint">"Выберите, что показывает ряд."</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"Прямой эфир"</string>
     <string name="home_rows_section_sports">"Спорт"</string>
     <string name="home_rows_pick_favorites">"Избранное"</string>
     <string name="home_rows_pick_favorites_hint">"Ваши избранные каналы и то, что идёт сейчас."</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_sports_title">"Спорт в эфире"</string>
     <string name="home_rows_sports_one_title">"Сейчас в эфире: %1$s"</string>
     <string name="home_rows_next">"Далее: %1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"Ряд Live TV"</string>
+    <string name="home_rows_options_channels_subtitle">"Ряд «Прямой эфир»"</string>
     <string name="home_rows_options_sports_subtitle">"Ряд Спорта"</string>
     <string name="home_rows_option_name">"Название ряда"</string>
     <string name="home_rows_option_name_hint">"Оставьте пустым, чтобы взять название группы"</string>
@@ -61,7 +61,7 @@
     <string name="home_rows_shape_portrait">"Вертикальные"</string>
     <string name="home_rows_shape_landscape">"Горизонтальные"</string>
     <string name="home_rows_option_remove">"Удалить этот ряд"</string>
-    <string name="home_rows_vod_continue_title">"Продолжить просмотр On Demand"</string>
+    <string name="home_rows_vod_continue_title">"Продолжить просмотр «По запросу»"</string>
     <string name="home_rows_vod_continue_hint">"Фильмы и серии от провайдера, которые вы начали и не досмотрели, сначала последние. OK продолжает с того места, где вы остановились"</string>
     <string name="home_rows_add_pick_subtitle">"Выберите одно. Это станет отдельной строкой на главной."</string>
     <string name="home_rows_add_position">"%1$d из %2$d"</string>
@@ -87,13 +87,13 @@
     <string name="home_rows_playlist_names">"Название плейлиста в заголовках рядов"</string>
     <string name="home_rows_playlist_names_hint">"Ряды ТВ и видео по запросу из группы плейлиста показывают, из какого он плейлиста (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Все"</string>
-    <string name="home_rows_type_vod">"On Demand"</string>
+    <string name="home_rows_type_vod">"По запросу"</string>
     <string name="home_rows_desc_vod">"%1$s · до %2$d позиций"</string>
     <string name="home_rows_hidden_empty">"Сейчас нечего показать – скрыт на главной"</string>
-    <string name="home_rows_section_vod">"On Demand"</string>
+    <string name="home_rows_section_vod">"По запросу"</string>
     <string name="home_rows_pick_vod_group">"Категория фильмов или сериалов"</string>
     <string name="home_rows_pick_vod_group_title">"Выберите категорию"</string>
-    <string name="home_rows_pick_vod_none">"Категорий On Demand пока нет. Включите On Demand для плейлиста в Настройки → Live TV или покажите группы в «Управлении группами VOD»."</string>
+    <string name="home_rows_pick_vod_none">"Категорий «По запросу» пока нет. Включите «По запросу» для плейлиста в Настройки → Прямой эфир или покажите группы в «Управлении группами VOD»."</string>
     <string name="home_rows_pick_vod_recent">"Недавно добавленные"</string>
     <string name="home_rows_pick_vod_recent_hint">"Фильмы или сериалы"</string>
     <string name="home_rows_vod_movies">"Фильмы"</string>
@@ -109,7 +109,7 @@
     <string name="home_rows_upcoming_today">"Сегодня %1$s"</string>
     <string name="home_rows_upcoming_tomorrow">"Завтра %1$s"</string>
     <string name="home_rows_upcoming_day">"%1$s %2$s"</string>
-    <string name="home_rows_options_vod_subtitle">"Ряд On Demand"</string>
+    <string name="home_rows_options_vod_subtitle">"Ряд «По запросу»"</string>
     <string name="home_rows_option_vod">"Позиции из"</string>
     <string name="home_hero_live">"В ЭФИРЕ"</string>
     <string name="home_hero_min_left">"Осталось %1$d мин"</string>
@@ -122,7 +122,7 @@
     <string name="home_rows_downloads_title">"Скачанное"</string>
     <string name="home_rows_pick_downloads_hint">"Скачанные фильмы и сериалы, сначала новые"</string>
     <string name="home_rows_recordings_title">"Записи"</string>
-    <string name="home_rows_pick_recordings_hint">"Передачи, записанные из Live TV, сначала новые"</string>
+    <string name="home_rows_pick_recordings_hint">"Передачи, записанные из «Прямой эфир», сначала новые"</string>
     <string name="home_rows_options_saved_subtitle">"Строка сохранённого"</string>
     <string name="home_rows_sports_live_title">Сейчас в эфире в «Спорте»</string>
     <string name="home_rows_started_at">Началось %1$s</string>

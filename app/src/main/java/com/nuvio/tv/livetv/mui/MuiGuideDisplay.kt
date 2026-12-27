@@ -41,6 +41,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.GuideChannelFilters
 import com.nuvio.tv.livetv.model.GuideChannelLanguages
 import com.nuvio.tv.livetv.model.GuideListings
+import com.nuvio.tv.livetv.model.GuideRowCounts
 import com.nuvio.tv.livetv.model.GuideTimeSlots
 import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.ui.guideLanguageLabel
@@ -317,17 +318,32 @@ internal fun MuiGuideDisplayPanel(
                         modifier = m,
                     ) { slots -> vm.updateSettings { it.copy(guideTimeSlots = slots) } }
                 }, { m ->
+                    val shown = guideRowShown(GuideRowFit.rows, settings.guideRows)
+                    FilterDropdown(
+                        label = stringResource(R.string.mui_disp_rows),
+                        selected = shown,
+                        choices = guideRowChoices(GuideRowFit.rows, shown),
+                        nameOf = { rows ->
+                            if (rows == GuideRowCounts.AUTO) stringResource(R.string.iptv_settings_auto)
+                            else String.format(java.util.Locale.getDefault(), "%d", rows)
+                        },
+                        modifier = m,
+                    ) { rows ->
+                        // OK on the ticked count leaves the saved one, which may be bigger than fits now.
+                        if (rows != shown) vm.updateSettings { it.copy(guideRows = rows) }
+                    }
+                })
+                Two({ m ->
                     SwitchTile(
                         stringResource(R.string.mui_disp_two_line_program_titles),
                         stringResource(R.string.mui_disp_two_line_program_titles_note),
                         settings.twoLineProgramTitles,
                         m,
                     ) { vm.updateSettings { it.copy(twoLineProgramTitles = !it.twoLineProgramTitles) } }
-                })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_preview), stringResource(R.string.mui_disp_preview_note), settings.showPreview, m) { vm.updateSettings { it.copy(showPreview = !it.showPreview) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_detailed), stringResource(R.string.mui_disp_detailed_note), settings.detailedGuideRows, m) { vm.updateSettings { it.copy(detailedGuideRows = !it.detailedGuideRows) } } })
-                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_episodes), "S2 E5", settings.showEpisodeNumbers, m) { vm.updateSettings { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) } } },
-                    { m -> SwitchTile(stringResource(R.string.mui_disp_playlist_name), null, settings.showPlaylistInInfo, m) { vm.updateSettings { it.copy(showPlaylistInInfo = !it.showPlaylistInInfo) } } })
+                }, { m -> SwitchTile(stringResource(R.string.mui_disp_preview), stringResource(R.string.mui_disp_preview_note), settings.showPreview, m) { vm.updateSettings { it.copy(showPreview = !it.showPreview) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_detailed), stringResource(R.string.mui_disp_detailed_note), settings.detailedGuideRows, m) { vm.updateSettings { it.copy(detailedGuideRows = !it.detailedGuideRows) } } },
+                    { m -> SwitchTile(stringResource(R.string.mui_disp_episodes), "S2 E5", settings.showEpisodeNumbers, m) { vm.updateSettings { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) } } })
+                Two({ m -> SwitchTile(stringResource(R.string.mui_disp_playlist_name), null, settings.showPlaylistInInfo, m) { vm.updateSettings { it.copy(showPlaylistInInfo = !it.showPlaylistInInfo) } } })
             }
             MuiDisplayTab.LOOK -> {
                 Heading(stringResource(R.string.mui_disp_look), stringResource(R.string.mui_disp_both_tabs))

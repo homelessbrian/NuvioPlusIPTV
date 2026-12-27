@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Inspelningar att behålla</string>
     <string name="iptv_keyword_recording_keep_all">Behåll alla inspelningar</string>
     <string name="iptv_keyword_recording_retention_help">Om du anger en gräns raderas äldre inspelningar från den här regeln när nya görs.</string>
-    <string name="iptv_keyword_recording_padding_help">Gäller för varje träff för den här regeln, inklusive inspelningar som redan är schemalagda. Standard följer inställningarna för Live TV-inspelningar.</string>
+    <string name="iptv_keyword_recording_padding_help">Gäller för varje träff för den här regeln, inklusive inspelningar som redan är schemalagda. Standard följer inställningarna för Live-tv-inspelningar.</string>
 </resources>

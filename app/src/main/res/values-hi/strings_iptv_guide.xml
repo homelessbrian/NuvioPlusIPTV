@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">इस्तेमाल में है</string>
     <string name="iptv_guide_iptv_org_library">iptv-org लाइब्रेरी</string>
     <string name="iptv_guide_its_own">अपना खुद का</string>
-    <string name="iptv_guide_live_tv_settings">Live TV सेटिंग्स…</string>
+    <string name="iptv_guide_live_tv_settings">लाइव टीवी सेटिंग्स…</string>
     <string name="iptv_guide_loading_body">बड़ी प्लेलिस्ट और गाइड पहली बार कई मिनट ले सकते हैं। अगर आप यह स्क्रीन छोड़ देते हैं तो भी यह चलता रहता है, और अगली बार सीधे खुलता है।</string>
     <string name="iptv_guide_loading_guide_channels">गाइड चैनल लोड हो रहे हैं…</string>
     <string name="iptv_guide_lock_with_pin">PIN से लॉक करें</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">\"%1$s\" से कोई चैनल नहीं मिलता</string>
     <string name="iptv_guide_no_description">कोई विवरण उपलब्ध नहीं है।</string>
     <string name="iptv_guide_no_guide_channels_match">कोई गाइड चैनल नहीं मिलता।</string>
-    <string name="iptv_guide_no_guides_loaded">कोई गाइड लोड नहीं हुआ। Live TV सेटिंग्स में EPG स्रोत जोड़ें।</string>
+    <string name="iptv_guide_no_guides_loaded">कोई गाइड लोड नहीं हुआ। लाइव टीवी सेटिंग्स में EPG स्रोत जोड़ें।</string>
     <string name="iptv_guide_no_information">कोई जानकारी नहीं</string>
     <string name="iptv_guide_no_logos_found">इस चैनल के लिए कोई लोगो नहीं मिला। दूसरे नाम से खोज आज़माएँ।</string>
     <string name="iptv_guide_no_logos_match">\"%1$s\" से कोई लोगो नहीं मिलता।</string>
-    <string name="iptv_guide_no_playlists_action">Live TV सेटिंग्स खोलने के लिए OK दबाएँ</string>
-    <string name="iptv_guide_no_playlists_body">सेटिंग्स › Live TV में M3U प्लेलिस्ट, Xtream लॉगिन या XMLTV गाइड जोड़ें।</string>
+    <string name="iptv_guide_no_playlists_action">लाइव टीवी सेटिंग्स खोलने के लिए OK दबाएँ</string>
+    <string name="iptv_guide_no_playlists_body">सेटिंग्स › लाइव टीवी में M3U प्लेलिस्ट, Xtream लॉगिन या XMLTV गाइड जोड़ें।</string>
     <string name="iptv_guide_no_playlists_title">अभी कोई प्लेलिस्ट नहीं है</string>
     <string name="iptv_guide_no_program_info">कोई कार्यक्रम जानकारी नहीं है</string>
     <string name="iptv_guide_nothing_by_name">गाइड में उस नाम से कुछ नहीं है</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">\"%1$s\" की रिकॉर्डिंग शुरू नहीं हो सकी: %2$s</string>
     <string name="iptv_guide_storage_unavailable">स्टोरेज उपलब्ध नहीं है</string>
     <string name="iptv_guide_last_channel">आखिरी चैनल</string>
-    <string name="iptv_guide_closed_while_starting">पिछली बार %1$s शुरू होते हुए Live TV बंद हो गया था, इसलिए यह फिर से शुरू नहीं हुआ। फिर कोशिश करने के लिए इसे चुनें।</string>
+    <string name="iptv_guide_closed_while_starting">पिछली बार %1$s शुरू होते हुए लाइव टीवी बंद हो गया था, इसलिए यह फिर से शुरू नहीं हुआ। फिर कोशिश करने के लिए इसे चुनें।</string>
     <string name="iptv_guide_read_more_down">▼  और पढ़ने के लिए नीचे</string>
     <string name="iptv_guide_read_back_up">▲  वापस जाने के लिए ऊपर</string>
     <string name="iptv_guide_read_up_down">▲ ▼  पढ़ने के लिए ऊपर / नीचे</string>

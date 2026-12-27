@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.livetv.inAppLanguage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.livetv.data.LiveTvPreferences
@@ -118,9 +119,9 @@ class HomeLiveRowsViewModel @Inject constructor(
                 pre && ev.hasTime -> {
                     val m = ((ev.startMs - now) / 60_000L).toInt()
                     listOfNotNull(when {
-                        m <= 0 -> appContext.getString(com.nuvio.tv.R.string.home_hero_starting)
-                        m < 60 -> appContext.getString(com.nuvio.tv.R.string.home_hero_starts_in_min, m)
-                        m < 6 * 60 -> appContext.getString(com.nuvio.tv.R.string.home_hero_starts_in_hours, m / 60, m % 60)
+                        m <= 0 -> appContext.inAppLanguage().getString(com.nuvio.tv.R.string.home_hero_starting)
+                        m < 60 -> appContext.inAppLanguage().getString(com.nuvio.tv.R.string.home_hero_starts_in_min, m)
+                        m < 6 * 60 -> appContext.inAppLanguage().getString(com.nuvio.tv.R.string.home_hero_starts_in_hours, m / 60, m % 60)
                         else -> null
                     })
                 }
@@ -177,12 +178,12 @@ class HomeLiveRowsViewModel @Inject constructor(
         cal.timeInMillis = startMs
         val day = cal.get(java.util.Calendar.YEAR) * 1000 + cal.get(java.util.Calendar.DAY_OF_YEAR)
         return when (day) {
-            today -> appContext.getString(com.nuvio.tv.R.string.home_rows_upcoming_today, clock)
-            tomorrow -> appContext.getString(com.nuvio.tv.R.string.home_rows_upcoming_tomorrow, clock)
+            today -> appContext.inAppLanguage().getString(com.nuvio.tv.R.string.home_rows_upcoming_today, clock)
+            tomorrow -> appContext.inAppLanguage().getString(com.nuvio.tv.R.string.home_rows_upcoming_tomorrow, clock)
             else -> {
                 val locale = appContext.resources.configuration.locales[0]
                 val weekday = java.text.SimpleDateFormat("EEE", locale).format(java.util.Date(startMs))
-                appContext.getString(com.nuvio.tv.R.string.home_rows_upcoming_day, weekday, clock)
+                appContext.inAppLanguage().getString(com.nuvio.tv.R.string.home_rows_upcoming_day, weekday, clock)
             }
         }
     }
@@ -338,7 +339,7 @@ class HomeLiveRowsViewModel @Inject constructor(
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
-                    appContext.getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
+                    appContext.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
                 )
             }
         }
@@ -382,7 +383,7 @@ internal fun channelHero(
     val cardKey = rowKey + "|" + ch.key
     val status = if (p != null) listOfNotNull(
         com.nuvio.tv.livetv.ui.formatClock(p.startMs, clock24) + " – " + com.nuvio.tv.livetv.ui.formatClock(p.stopMs, clock24),
-        ((p.stopMs - now) / 60_000L).toInt().takeIf { it > 0 }?.let { appContext.getString(com.nuvio.tv.R.string.home_hero_min_left, it) }
+        ((p.stopMs - now) / 60_000L).toInt().takeIf { it > 0 }?.let { appContext.inAppLanguage().getString(com.nuvio.tv.R.string.home_hero_min_left, it) }
     ) else emptyList()
     val progress = p?.let { ((now - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f) }
     val next = entry.next?.takeIf { it.title.isNotBlank() }

@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Ky ekran mund të ndërrojë ritmin e rifreskimit (%1$s Hz), ndaj filmat luhen me ritmin e tyre pa dridhje.</string>
     <string name="tv_setup_afr_already">Tashmë aktiv. Ky ekran mund të ndërrojë ritmin e rifreskimit (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Ky ekran ofron vetëm %1$s Hz, ndaj ndërrimi nuk bën asgjë, por mund ta zbehë foton.</string>
-    <string name="tv_setup_live_afr_title">Përputhja e ritmit të kuadrove (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Përputhja e ritmit të kuadrove (TV live)</string>
     <string name="tv_setup_live_afr_on_reason">Ky ekran mund të ndërrojë ritmin e rifreskimit, ndaj kanalet 50 Hz dhe 60 Hz luhen pa probleme.</string>
     <string name="tv_setup_res_title">Përputhja e rezolucionit</string>
     <string name="tv_setup_res_choice">Vendos nëse televizori apo kjo kuti i rrit rezolucionet më të ulëta. Cila duket më mirë varet nga televizori yt, ndaj është zgjedhja jote.</string>

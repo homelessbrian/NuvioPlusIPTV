@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Snimke za čuvanje</string>
     <string name="iptv_keyword_recording_keep_all">Sačuvaj sve snimke</string>
     <string name="iptv_keyword_recording_retention_help">Ako postaviš ograničenje, starije snimke iz ovog pravila brišu se kako se izrađuju nove.</string>
-    <string name="iptv_keyword_recording_padding_help">Primjenjuje se na svako podudaranje ovog pravila, uključujući već zakazane snimke. Zadano prati postavke snimki Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Primjenjuje se na svako podudaranje ovog pravila, uključujući već zakazane snimke. Zadano prati postavke snimki TV uživo.</string>
 </resources>

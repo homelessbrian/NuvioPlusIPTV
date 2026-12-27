@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Завантаження</string>
     <string name="iptv_od_see_all">Дивитися все</string>
     <string name="iptv_od_nothing_yet">Поки нічого показати</string>
-    <string name="iptv_od_nothing_yet_hint">Увімкніть On Demand для плейлиста в Налаштування → Live TV або покажіть групи кнопкою налаштувань.</string>
+    <string name="iptv_od_nothing_yet_hint">Увімкніть «На замовлення» для плейлиста в Налаштування → Пряме ТБ або покажіть групи кнопкою налаштувань.</string>
     <string name="iptv_od_folder_empty">Тут нічого з ваших плейлистів</string>
     <string name="iptv_od_sort_title">Сортування: %1$s</string>
     <string name="iptv_od_sort_this_group">Сортувати цю групу</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Керування групами VOD</string>
     <string name="iptv_od_fix_scope">Його постер, зображення й опис, а також що він відкриває</string>
     <string name="iptv_od_all_playlists">Усі плейлисти</string>
-    <string name="iptv_od_show_from">ПОКАЗУВАТИ ON DEMAND З</string>
+    <string name="iptv_od_show_from">ПОКАЗУВАТИ НА ЗАМОВЛЕННЯ З</string>
     <string name="iptv_od_playlist">Плейлист</string>
     <string name="iptv_od_pl_hidden">Приховано для цього профілю</string>
     <string name="iptv_od_pl_both">Фільми й серіали</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Вибрати папку завантажень</string>
     <string name="iptv_od_change_folder">Змінити папку</string>
     <string name="iptv_od_no_downloads">Завантажень ще немає</string>
-    <string name="iptv_od_no_downloads_folder">Виберіть папку завантажень, потім завантажуйте фільми й серії з On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Тут з’являться фільми й серії, завантажені з On Demand.</string>
+    <string name="iptv_od_no_downloads_folder">Виберіть папку завантажень, потім завантажуйте фільми й серії з «На замовлення».</string>
+    <string name="iptv_od_no_downloads_hint">Тут з’являться фільми й серії, завантажені з «На замовлення».</string>
     <string name="iptv_od_more_waiting">У черзі: %1$d</string>
     <string name="iptv_od_queue">Черга</string>
     <string name="iptv_od_no_movies">Збережених фільмів ще немає.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Показати знову</string>
     <string name="iptv_od_groups">Групи</string>
     <string name="iptv_od_hide">Приховати</string>
-    <string name="stream_notice_addons_retrying">Доповнення не відповіли, тому показано лише On Demand. Повторна спроба…</string>
-    <string name="stream_notice_addons_failed">Доповнення не відповіли, тому показано лише On Demand. Натисніть «Оновити», щоб спробувати ще раз.</string>
-    <string name="iptv_od_network_folder_hint">Використовуйте свою мережеву папку для завантажень. Налаштуйте її в «Live TV → Записи».</string>
+    <string name="stream_notice_addons_retrying">Доповнення не відповіли, тому показано лише «На замовлення». Повторна спроба…</string>
+    <string name="stream_notice_addons_failed">Доповнення не відповіли, тому показано лише «На замовлення». Натисніть «Оновити», щоб спробувати ще раз.</string>
+    <string name="iptv_od_network_folder_hint">Використовуйте свою мережеву папку для завантажень. Налаштуйте її в «Пряме ТБ → Записи».</string>
     <string name="iptv_od_err_network_folder">Підключіть знову мережеву папку, використану для цього завантаження.</string>
     <string name="iptv_od_move_to">Перемістити до</string>
     <string name="iptv_od_move_all">Перемістити все</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Серія %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d хв</string>
     <string name="iptv_od_provider_more_than_once">У вашого провайдера ця назва є більше ніж один раз.</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"На замовлення"</string>
+    <string name="iptv_od_header">"На замовлення"</string>
+    <string name="iptv_od_header_playlist">На замовлення - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Не вдалося відкрити папку завантажень.</string>
     <string name="iptv_od_err_link">Джерело повернуло HTTP %1$d. Виберіть джерело ще раз, щоб отримати нове посилання.</string>
     <string name="iptv_od_err_transfer">З\'єднання перервалося. Повторіть завантаження або виберіть інше джерело.</string>

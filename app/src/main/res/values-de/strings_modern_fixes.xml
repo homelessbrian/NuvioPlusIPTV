@@ -8,7 +8,7 @@
     <string name="mui_set_open_tab_summary">Der Tab, auf dem das neue Design öffnet: der Guide, die Senderliste oder der zuletzt genutzte.</string>
     <string name="mui_set_open_tab_last">Zuletzt genutzt</string>
     <string name="mui_groups">Gruppen</string>
-    <string name="mui_search_hint">Sender, Sendungen und On Demand</string>
+    <string name="mui_search_hint">Sender, Sendungen und Auf Abruf</string>
     <string name="mui_disp_title">Live-TV-Anzeige</string>
     <string name="mui_disp_subtitle">Änderungen sind sofort dahinter zu sehen</string>
     <string name="mui_disp_hint">Gruppen, Sender, Guide und Aussehen</string>
@@ -92,6 +92,7 @@
     <string name="mui_past_hint">OK: von Anfang an abspielen · OK halten: aufnehmen oder suchen · ▲ / ▼ durch die Tage</string>
     <string name="mui_disp_time_slots">Sichtbare Zeitblöcke</string>
     <string name="mui_disp_half_hour_slots">%1$d × 30 Min.</string>
+    <string name="mui_disp_rows">Zeilen im Programmführer</string>
     <string name="mui_disp_two_line_program_titles">Zweizeilige Sendungstitel</string>
     <string name="mui_disp_two_line_program_titles_note">Lange Titel umbrechen, wenn die Sendezeiten im Programm ausgeblendet sind.</string>
     <string name="msp_sections_hint_ok_plays">OK: Live ansehen  ·  OK halten: Sender und Infos  ·  ◀ ▶</string>

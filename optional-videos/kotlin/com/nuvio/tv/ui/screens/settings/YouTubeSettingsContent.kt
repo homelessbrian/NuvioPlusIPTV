@@ -195,6 +195,13 @@ private fun YouTubeSettingsBody(
                         onClick = {},
                         enabled = false
                     )
+                    if (state.canShare) NtAction(
+                        title = stringResource(R.string.account_applies_to),
+                        subtitle = stringResource(
+                            if (state.shared) R.string.sharing_all_profiles else R.string.sharing_this_profile
+                        ),
+                        onClick = { viewModel.setShared(!state.shared) }
+                    )
                     NtAction(
                         title = stringResource(R.string.nutube_set_sign_out),
                         subtitle = stringResource(R.string.nutube_set_sign_out_sub),

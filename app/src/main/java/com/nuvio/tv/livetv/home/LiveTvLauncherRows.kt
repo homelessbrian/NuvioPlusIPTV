@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
@@ -212,7 +213,7 @@ object LiveTvLauncherRows {
         // No score, clock or lap: launchers refresh too rarely for those to stay right. Only what
         // stays true for the whole game: the league and when it started.
         fun started(ev: SportsEvent): String? =
-            if (ev.hasTime && ev.startMs <= now) context.getString(R.string.home_rows_started_at, timeFmt.format(java.util.Date(ev.startMs))) else null
+            if (ev.hasTime && ev.startMs <= now) context.inAppLanguage().getString(R.string.home_rows_started_at, timeFmt.format(java.util.Date(ev.startMs))) else null
         fun statusLine(ev: SportsEvent): String? =
             listOfNotNull(SportsCatalog.league(ev.leagueId)?.name, started(ev)).joinToString("  ·  ").ifBlank { null }
         fun gameSpec(ev: SportsEvent, channelLogo: String?, channelName: String?): CardSpec {
@@ -221,9 +222,9 @@ object LiveTvLauncherRows {
             if (away == null || home == null) {
                 // A race, a tournament: the event's name on the channel's card.
                 return CardSpec.Show(channelLogo, channelName ?: ev.title, ev.title,
-                    listOfNotNull(SportsCatalog.league(ev.leagueId)?.name), started(ev), listOf(Tags.LIVE))
+                    listOfNotNull(SportsCatalog.league(ev.leagueId)?.name), started(ev), listOf(Tags.live(context)))
             }
-            return CardSpec.Game(channelName, team(away), team(home), statusLine(ev), listOf(Tags.LIVE))
+            return CardSpec.Game(channelName, team(away), team(home), statusLine(ev), listOf(Tags.live(context)))
         }
 
         fun channelItem(src: Src): Item {
@@ -240,12 +241,12 @@ object LiveTvLauncherRows {
                 return Item(src.name, null, CardSpec.Channel(src.logo, src.name, tags), link, "c:" + src.key)
             }
             val tags = buildList {
-                add(Tags.LIVE)
-                if (text.isNew) add(Tags.NEW)
+                add(Tags.live(context))
+                if (text.isNew) add(Tags.new(context))
                 if (rec) add(Tags.REC)
             }
             // "Until 10:05 PM": right for the whole show (unlike "minutes left").
-            val time = context.getString(R.string.home_rows_until, timeFmt.format(java.util.Date(p.stopMs)))
+            val time = context.inAppLanguage().getString(R.string.home_rows_until, timeFmt.format(java.util.Date(p.stopMs)))
             return Item(
                 title = text.title,
                 text = listOf(src.name, time).joinToString("  ·  "),

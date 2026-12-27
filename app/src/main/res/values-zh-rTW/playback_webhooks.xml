@@ -11,8 +11,8 @@
     <string name="webhook_invalid">請使用 HTTPS，或本機 HTTP 位址，例如 http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">電影</string>
     <string name="webhook_episodes">電視影集集數</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">包含頻道名稱。不含節目表預覽與 Multiview。</string>
+    <string name="webhook_live">電視直播</string>
+    <string name="webhook_live_detail">包含頻道名稱。不含節目表預覽與 多畫面。</string>
     <string name="webhook_chapters">章節變更</string>
     <string name="webhook_credits">片尾字幕開始</string>
     <string name="webhook_credits_detail">需要可辨識的片尾標記。絕不會只用播放時間判斷。</string>

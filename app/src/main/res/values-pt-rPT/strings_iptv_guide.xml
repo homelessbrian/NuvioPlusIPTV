@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">EM USO</string>
     <string name="iptv_guide_iptv_org_library">iptv-org library</string>
     <string name="iptv_guide_its_own">O seu próprio</string>
-    <string name="iptv_guide_live_tv_settings">Definições de Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Definições de TV em direto…</string>
     <string name="iptv_guide_loading_body">As listas de reprodução e os guias grandes podem demorar vários minutos da primeira vez. Continua mesmo que saia deste ecrã e da próxima vez abre logo.</string>
     <string name="iptv_guide_loading_guide_channels">A carregar os canais do guia…</string>
     <string name="iptv_guide_lock_with_pin">Bloquear com PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Nenhum canal corresponde a \"%1$s\"</string>
     <string name="iptv_guide_no_description">Sem descrição disponível.</string>
     <string name="iptv_guide_no_guide_channels_match">Nenhum canal do guia corresponde.</string>
-    <string name="iptv_guide_no_guides_loaded">Nenhum guia carregado. Adicione uma fonte EPG nas definições de Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Nenhum guia carregado. Adicione uma fonte EPG nas definições de TV em direto.</string>
     <string name="iptv_guide_no_information">Sem informação</string>
     <string name="iptv_guide_no_logos_found">Não foram encontrados logótipos para este canal. Tente Pesquisar com outro nome.</string>
     <string name="iptv_guide_no_logos_match">Nenhum logótipo corresponde a \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Prima OK para abrir as definições de Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Adicione uma lista de reprodução M3U, um login Xtream ou um guia XMLTV em Definições › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Prima OK para abrir as definições de TV em direto</string>
+    <string name="iptv_guide_no_playlists_body">Adicione uma lista de reprodução M3U, um login Xtream ou um guia XMLTV em Definições › TV em direto.</string>
     <string name="iptv_guide_no_playlists_title">Ainda não há listas de reprodução</string>
     <string name="iptv_guide_no_program_info">Sem informação do programa</string>
     <string name="iptv_guide_nothing_by_name">Nada no guia com esse nome</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Não foi possível iniciar a gravação de \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">armazenamento indisponível</string>
     <string name="iptv_guide_last_channel">o último canal</string>
-    <string name="iptv_guide_closed_while_starting">O Live TV fechou enquanto %1$s estava a iniciar da última vez, por isso não foi iniciado novamente. Escolha-o para tentar novamente.</string>
+    <string name="iptv_guide_closed_while_starting">O TV em direto fechou enquanto %1$s estava a iniciar da última vez, por isso não foi iniciado novamente. Escolha-o para tentar novamente.</string>
     <string name="iptv_guide_read_more_down">▼  Para baixo para ler mais</string>
     <string name="iptv_guide_read_back_up">▲  Para cima para voltar</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Cima / Baixo para ler</string>

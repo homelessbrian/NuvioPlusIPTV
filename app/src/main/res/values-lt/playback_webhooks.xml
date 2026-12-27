@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Naudokite HTTPS arba vietinį HTTP adresą, pvz., http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Filmai</string>
     <string name="webhook_episodes">TV serijos</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Įtraukiamas kanalo pavadinimas. Gido peržiūros ir Multiview neįtraukiami.</string>
+    <string name="webhook_live">Tiesioginė TV</string>
+    <string name="webhook_live_detail">Įtraukiamas kanalo pavadinimas. Gido peržiūros ir Kelių vaizdų režimas neįtraukiami.</string>
     <string name="webhook_chapters">Skyrių pasikeitimai</string>
     <string name="webhook_credits">Titrų pradžia</string>
     <string name="webhook_credits_detail">Reikalingas atpažintas titrų žymeklis. Vien atkūrimo laikas niekada nenaudojamas.</string>

@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Be tarpų naudoja iš anksto gautą kitą srautą; išblukimas sušvelnina sujungimą."</string>
     <string name="music_settings_downloads_wait">"Atsisiuntimai laukia nemokamo tinklo."</string>
     <string name="music_account_waiting_approval">"Laukiama prisijungimo patvirtinimo"</string>
-    <string name="music_settings_detail_keep_playing">"Muzika tęsiasi naršant filmus, Live TV ir bibliotekas. Ji pristabdoma vaizdo įrašui prasidėjus."</string>
+    <string name="music_settings_detail_keep_playing">"Muzika tęsiasi naršant filmus, Tiesioginė TV ir bibliotekas. Ji pristabdoma vaizdo įrašui prasidėjus."</string>
     <string name="music_settings_downloads_mobile">"Atsisiuntimai gali naudoti mobilųjį ryšį."</string>
     <string name="music_settings_detail_lyrics_speed">"Dainų tekstai ir eiga seka greitį."</string>
     <string name="music_settings_pauses_after">"Pristabdo atkūrimą po pasirinkto laiko."</string>

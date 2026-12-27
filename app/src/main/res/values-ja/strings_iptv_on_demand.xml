@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">ダウンロード</string>
     <string name="iptv_od_see_all">すべて表示</string>
     <string name="iptv_od_nothing_yet">まだ表示するものがありません</string>
-    <string name="iptv_od_nothing_yet_hint">設定 → Live TV でプレイリストの On Demand をオンにするか、設定ボタンでグループを表示してください。</string>
+    <string name="iptv_od_nothing_yet_hint">設定 → ライブTV でプレイリストの オンデマンド をオンにするか、設定ボタンでグループを表示してください。</string>
     <string name="iptv_od_folder_empty">プレイリストにここに表示するものはありません</string>
     <string name="iptv_od_sort_title">%1$s を並べ替え</string>
     <string name="iptv_od_sort_this_group">このグループを並べ替え</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">VOD グループを管理</string>
     <string name="iptv_od_fix_scope">ポスター、画像、詳細、開く先</string>
     <string name="iptv_od_all_playlists">すべてのプレイリスト</string>
-    <string name="iptv_od_show_from">ON DEMAND の表示元</string>
+    <string name="iptv_od_show_from">オンデマンド の表示元</string>
     <string name="iptv_od_playlist">プレイリスト</string>
     <string name="iptv_od_pl_hidden">このプロフィールでは非表示</string>
     <string name="iptv_od_pl_both">映画とシリーズ</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">ダウンロードフォルダを選択</string>
     <string name="iptv_od_change_folder">フォルダを変更</string>
     <string name="iptv_od_no_downloads">まだダウンロードはありません</string>
-    <string name="iptv_od_no_downloads_folder">ダウンロードフォルダを選んでから、On Demand の映画やエピソードをダウンロードしてください。</string>
-    <string name="iptv_od_no_downloads_hint">On Demand からダウンロードした映画やエピソードがここに表示されます。</string>
+    <string name="iptv_od_no_downloads_folder">ダウンロードフォルダを選んでから、オンデマンド の映画やエピソードをダウンロードしてください。</string>
+    <string name="iptv_od_no_downloads_hint">オンデマンド からダウンロードした映画やエピソードがここに表示されます。</string>
     <string name="iptv_od_more_waiting">待機中: %1$d</string>
     <string name="iptv_od_queue">キュー</string>
     <string name="iptv_od_no_movies">保存した映画はまだありません。</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">再表示</string>
     <string name="iptv_od_groups">グループ</string>
     <string name="iptv_od_hide">非表示</string>
-    <string name="stream_notice_addons_retrying">アドオンが応答しなかったため、On Demand のみを表示しています。再試行中…</string>
-    <string name="stream_notice_addons_failed">アドオンが応答しなかったため、On Demand のみを表示しています。再試行するには更新を押してください。</string>
-    <string name="iptv_od_network_folder_hint">ダウンロードにネットワークフォルダーを使用します。Live TV → 録画 で設定してください。</string>
+    <string name="stream_notice_addons_retrying">アドオンが応答しなかったため、オンデマンド のみを表示しています。再試行中…</string>
+    <string name="stream_notice_addons_failed">アドオンが応答しなかったため、オンデマンド のみを表示しています。再試行するには更新を押してください。</string>
+    <string name="iptv_od_network_folder_hint">ダウンロードにネットワークフォルダーを使用します。ライブTV → 録画 で設定してください。</string>
     <string name="iptv_od_err_network_folder">このダウンロードに使ったネットワークフォルダーを再接続してください。</string>
     <string name="iptv_od_move_to">移動先</string>
     <string name="iptv_od_move_all">すべて移動</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">エピソード%1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d分</string>
     <string name="iptv_od_provider_more_than_once">プロバイダーにはこのタイトルが複数あります。</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"オンデマンド"</string>
+    <string name="iptv_od_header">"オンデマンド"</string>
+    <string name="iptv_od_header_playlist">オンデマンド - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">ダウンロードフォルダーを開けませんでした。</string>
     <string name="iptv_od_err_link">ソースが HTTP %1$d を返しました。ソースを選び直して新しいリンクを取得してください。</string>
     <string name="iptv_od_err_transfer">接続が中断されました。ダウンロードを再試行するか、別のソースを選んでください。</string>

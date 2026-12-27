@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">تسجيلات للاحتفاظ بها</string>
     <string name="iptv_keyword_recording_keep_all">الاحتفاظ بكل التسجيلات</string>
     <string name="iptv_keyword_recording_retention_help">إذا وضعت حدًّا، تُحذف التسجيلات الأقدم من هذه القاعدة كلما أُنشئت تسجيلات جديدة.</string>
-    <string name="iptv_keyword_recording_padding_help">ينطبق على كل مطابقة لهذه القاعدة، بما فيها التسجيلات المجدولة أصلًا. يتبع الافتراضي إعدادات تسجيلات Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">ينطبق على كل مطابقة لهذه القاعدة، بما فيها التسجيلات المجدولة أصلًا. يتبع الافتراضي إعدادات تسجيلات البث المباشر.</string>
 </resources>

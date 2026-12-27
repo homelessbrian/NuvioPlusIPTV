@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">הורדות</string>
     <string name="iptv_od_see_all">הצג הכול</string>
     <string name="iptv_od_nothing_yet">עדיין אין מה להציג</string>
-    <string name="iptv_od_nothing_yet_hint">הפעילו On Demand לפלייליסט בהגדרות ← Live TV, או הציגו כמה קבוצות בלחצן ההגדרות.</string>
+    <string name="iptv_od_nothing_yet_hint">הפעילו לפי דרישה לפלייליסט בהגדרות ← טלוויזיה בשידור חי, או הציגו כמה קבוצות בלחצן ההגדרות.</string>
     <string name="iptv_od_folder_empty">אין כאן כלום מהפלייליסטים שלכם</string>
     <string name="iptv_od_sort_title">מיון %1$s</string>
     <string name="iptv_od_sort_this_group">מיון הקבוצה הזו</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">ניהול קבוצות VOD</string>
     <string name="iptv_od_fix_scope">הפוסטר, התמונות והפרטים שלו, ומה הוא פותח</string>
     <string name="iptv_od_all_playlists">כל הפלייליסטים</string>
-    <string name="iptv_od_show_from">הצג ON DEMAND מתוך</string>
+    <string name="iptv_od_show_from">הצג לפי דרישה מתוך</string>
     <string name="iptv_od_playlist">פלייליסט</string>
     <string name="iptv_od_pl_hidden">מוסתר בפרופיל הזה</string>
     <string name="iptv_od_pl_both">סרטים וסדרות</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">בחירת תיקיית הורדות</string>
     <string name="iptv_od_change_folder">החלפת תיקייה</string>
     <string name="iptv_od_no_downloads">אין עדיין הורדות</string>
-    <string name="iptv_od_no_downloads_folder">בחרו תיקיית הורדות, ואז הורידו סרטים ופרקים מ-On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">סרטים ופרקים שתורידו מ-On Demand יופיעו כאן.</string>
+    <string name="iptv_od_no_downloads_folder">בחרו תיקיית הורדות, ואז הורידו סרטים ופרקים מ-לפי דרישה.</string>
+    <string name="iptv_od_no_downloads_hint">סרטים ופרקים שתורידו מ-לפי דרישה יופיעו כאן.</string>
     <string name="iptv_od_more_waiting">בתור: %1$d</string>
     <string name="iptv_od_queue">תור</string>
     <string name="iptv_od_no_movies">עדיין לא נשמרו סרטים.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">הצג שוב</string>
     <string name="iptv_od_groups">קבוצות</string>
     <string name="iptv_od_hide">הסתר</string>
-    <string name="stream_notice_addons_retrying">התוספים לא הגיבו, ולכן מוצג רק On Demand. מנסה שוב…</string>
-    <string name="stream_notice_addons_failed">התוספים לא הגיבו, ולכן מוצג רק On Demand. לחצו על רענון כדי לנסות שוב.</string>
-    <string name="iptv_od_network_folder_hint">שימוש בתיקיית הרשת להורדות. יש להגדיר אותה ב־Live TV ← הקלטות.</string>
+    <string name="stream_notice_addons_retrying">התוספים לא הגיבו, ולכן מוצג רק לפי דרישה. מנסה שוב…</string>
+    <string name="stream_notice_addons_failed">התוספים לא הגיבו, ולכן מוצג רק לפי דרישה. לחצו על רענון כדי לנסות שוב.</string>
+    <string name="iptv_od_network_folder_hint">שימוש בתיקיית הרשת להורדות. יש להגדיר אותה ב־טלוויזיה בשידור חי ← הקלטות.</string>
     <string name="iptv_od_err_network_folder">חיבור מחדש של תיקיית הרשת ששימשה להורדה זו.</string>
     <string name="iptv_od_move_to">העברה אל</string>
     <string name="iptv_od_move_all">העברת הכול</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">פרק %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d דק\'</string>
     <string name="iptv_od_provider_more_than_once">לספק שלכם יש את הכותרת הזו יותר מפעם אחת.</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"לפי דרישה"</string>
+    <string name="iptv_od_header">"לפי דרישה"</string>
+    <string name="iptv_od_header_playlist">לפי דרישה - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">לא ניתן היה לפתוח את תיקיית ההורדות.</string>
     <string name="iptv_od_err_link">המקור החזיר HTTP %1$d. בחרו את המקור שוב כדי לקבל קישור חדש.</string>
     <string name="iptv_od_err_transfer">החיבור הופסק. נסו שוב את ההורדה או בחרו מקור אחר.</string>
