@@ -222,9 +222,9 @@ object LiveTvLauncherRows {
             if (away == null || home == null) {
                 // A race, a tournament: the event's name on the channel's card.
                 return CardSpec.Show(channelLogo, channelName ?: ev.title, ev.title,
-                    listOfNotNull(SportsCatalog.league(ev.leagueId)?.name), started(ev), listOf(Tags.LIVE))
+                    listOfNotNull(SportsCatalog.league(ev.leagueId)?.name), started(ev), listOf(Tags.live(context)))
             }
-            return CardSpec.Game(channelName, team(away), team(home), statusLine(ev), listOf(Tags.LIVE))
+            return CardSpec.Game(channelName, team(away), team(home), statusLine(ev), listOf(Tags.live(context)))
         }
 
         fun channelItem(src: Src): Item {
@@ -241,8 +241,8 @@ object LiveTvLauncherRows {
                 return Item(src.name, null, CardSpec.Channel(src.logo, src.name, tags), link, "c:" + src.key)
             }
             val tags = buildList {
-                add(Tags.LIVE)
-                if (text.isNew) add(Tags.NEW)
+                add(Tags.live(context))
+                if (text.isNew) add(Tags.new(context))
                 if (rec) add(Tags.REC)
             }
             // "Until 10:05 PM": right for the whole show (unlike "minutes left").

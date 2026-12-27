@@ -618,7 +618,7 @@
     <string name="iptv_search_channel_line">قناة: %1$s</string>
     <string name="iptv_search_tag_playing">يُشغَّل</string>
     <string name="iptv_search_starts_in_min">بعد %1$d دقيقة</string>
-    <string name="iptv_search_starts_in_hours">بعد %1$ds %2$dd</string>
+    <string name="iptv_search_starts_in_hours">بعد %1$d س %2$d د</string>
     <string name="iptv_search_starts_in_days">بعد %1$d أيام</string>
     <string name="iptv_sports_live_table">الترتيب المباشر</string>
     <string name="iptv_sports_events">الأحداث</string>
