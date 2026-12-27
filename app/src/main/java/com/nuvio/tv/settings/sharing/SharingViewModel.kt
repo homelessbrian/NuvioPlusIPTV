@@ -61,7 +61,7 @@ internal class SharingViewModel @Inject constructor(
         val prior=SharingPolicy.current
         if(scope==SharingScope.ALL_PROFILES && !profileManager.isPrimaryProfileActive) {
             check(accountIdentity()==account && profileManager.activeProfileId.value==id) {"The profile changed. Try again."}
-            SharingPolicy.save(prior.join(field,id),prior.revision)
+            SharingPolicy.save(AccountSwitches.chooseScope(prior,field,id,scope,joining=true),prior.revision)
             return
         }
         val value=read(id,listOf(field))
@@ -69,7 +69,7 @@ internal class SharingViewModel @Inject constructor(
         val guard={check(accountIdentity()==account && profileManager.activeProfileId.value==id) { "The profile changed. Try again." }}
         if(field.owner=="live") live.sharingWrite(id,listOf(field),value,guard,scope==SharingScope.ALL_PROFILES)
         else native.write(id,listOf(field),value,guard,scope==SharingScope.ALL_PROFILES)
-        SharingPolicy.save(prior.withScope(field,id,scope).manage(field,id),prior.revision)
+        SharingPolicy.save(AccountSwitches.chooseScope(prior,field,id,scope),prior.revision)
     }
     suspend fun setSync(field: SharingField,on: Boolean) {
         val id=profileManager.activeProfileId.value
@@ -85,7 +85,7 @@ internal class SharingViewModel @Inject constructor(
         if(todo.isEmpty()) return
         val account=accountIdentity()
         if(scope==SharingScope.ALL_PROFILES && !primary) {
-            SharingPolicy.save(todo.fold(prior) { r,f -> r.join(f,id) },prior.revision)
+            SharingPolicy.save(todo.fold(prior) { r,f -> AccountSwitches.chooseScope(r,f,id,scope,joining=true) },prior.revision)
             return
         }
         val values=read(id,todo)
@@ -93,7 +93,7 @@ internal class SharingViewModel @Inject constructor(
         val all=scope==SharingScope.ALL_PROFILES
         todo.filter { it.owner=="live" }.takeIf { it.isNotEmpty() }?.let { live.sharingWrite(id,it,values,guard,all) }
         todo.filter { it.owner!="live" }.takeIf { it.isNotEmpty() }?.let { native.write(id,it,values,guard,all) }
-        SharingPolicy.save(todo.fold(prior) { r,f -> r.withScope(f,id,scope).manage(f,id) },prior.revision)
+        SharingPolicy.save(todo.fold(prior) { r,f -> AccountSwitches.chooseScope(r,f,id,scope) },prior.revision)
     }
     suspend fun setSyncAll(fields: List<SharingField>,on: Boolean) {
         val id=profileManager.activeProfileId.value

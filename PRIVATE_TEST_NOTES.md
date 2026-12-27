@@ -29,6 +29,7 @@ uses the box instead and leaves this file alone.
 - Everything this app adds is under Settings › Live TV & extras, with "Applies to" on each setting (bArKEr's #704). To test: open each of the 11 categories with the remote and go Back out; search for a few settings by name.
 - Backups say how it went again (saved, restored, failed). To test: Live TV & extras › Profiles, sync & backup › Backups, save one and restore it.
 - Sharing a setting always uses the value of the TV you shared it from. To test on two TVs with the same account: set Card depth differently on each, pick All devices on TV A, wait a minute, open TV B and check it took A's; then change it on B and check A follows.
+- Changing a shared setting from All profiles to only one profile (or back) follows on your other TVs. To test: with Card depth on All profiles and All devices, switch it to only your profile on TV A, wait a minute, and check TV B shows the same.
 - A setting no longer goes back to an old value after switching Applies to back and forth. To test: change Sort sources, switch it to Only this TV and back to All devices, restart the app and check it stayed.
 - Choices made in the old "Choices for each setting" list can be seen and changed back in Profiles, sync & backup › Sync › Other settings.
 - Sync & backups is back in the settings opened by holding OK in the guide.

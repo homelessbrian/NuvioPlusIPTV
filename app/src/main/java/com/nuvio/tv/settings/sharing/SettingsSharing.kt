@@ -284,7 +284,7 @@ internal class SharingCopy(private val values: SharingValues) {
             "Destination settings changed. Review the copy again."
         }
         var next = rules
-        for (target in preview.targets) for (field in preview.fields) next = next.withScope(field, target.id, SharingScope.THIS_PROFILE).manage(field, target.id)
+        for (target in preview.targets) for (field in preview.fields) next = AccountSwitches.chooseScope(next, field, target.id, SharingScope.THIS_PROFILE)
         // Detach just the selected settings, not unrelated choices in a legacy matched group.
         saveRules(next)
         val written = ArrayList<SharingProfile>()

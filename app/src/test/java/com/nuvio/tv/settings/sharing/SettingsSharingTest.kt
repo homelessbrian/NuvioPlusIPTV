@@ -223,6 +223,27 @@ class SettingsSharingTest {
   }
  }
 
+ @Test fun `who a setting is for follows on the other TV, both ways`() {
+  for(field in listOf(silence,shadow)) {
+   account=buildJsonObject {}
+   val shared=SharingRules().handBack(1).withSync(field,1,true).withScope(field,1,SharingScope.ALL_PROFILES).manage(field,1)
+   val a=Tv(shared,mutableMapOf(field.key to raw("same")));val b=Tv(shared,mutableMapOf(field.key to raw("same")))
+   a.rules=AccountSwitches.chooseScope(a.rules,field,1,SharingScope.THIS_PROFILE);a.values[field.key]=raw("A")
+   a.pull(field);hears(a,b);b.pull(field)
+   assertEquals(SharingScope.THIS_PROFILE,b.rules.scope(field,1));assertEquals(raw("A"),b.values[field.key])
+   assertTrue(b.rules.waiting(1).isEmpty());assertEquals(SharingScope.ALL_PROFILES,b.rules.scope(field,2))
+   a.rules=AccountSwitches.chooseScope(a.rules,field,1,SharingScope.ALL_PROFILES);hears(a,b)
+   assertEquals(SharingScope.ALL_PROFILES,b.rules.scope(field,1))
+  }
+ }
+
+ @Test fun `a TV that keeps a setting to itself also keeps who it is for`() {
+  val a=AccountSwitches.chooseScope(SharingRules().withScope(silence,1,SharingScope.ALL_PROFILES),silence,1,SharingScope.THIS_PROFILE).copy(toSend=emptySet())
+  val b=SharingRules().withScope(silence,1,SharingScope.ALL_PROFILES).withSync(silence,1,false)
+  val heard=AccountSwitches.receive(b,AccountSwitches.read(AccountSwitches.encode(a)))
+  assertEquals(SharingScope.ALL_PROFILES,heard.scope(silence,1));assertFalse(heard.canSync(silence,1))
+ }
+
  @Test fun `sharing a setting that was never changed here doesn't bring back an old value`() {
   account=buildJsonObject {put("layout_settings",buildJsonObject {put(shadow.key,raw("old"))})}
   val a=Tv(SharingRules().handBack(1))
