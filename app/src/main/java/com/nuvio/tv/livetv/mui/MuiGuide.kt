@@ -2019,8 +2019,8 @@ private fun GuideGapCell(
     onLong: () -> Unit,
 ) {
     MuiFocusBox(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = 4.dp, horizontal = 3.dp),
-        shape = RoundedCornerShape(14.dp),
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp),
+        shape = GUIDE_TILE_SHAPE,
         scale = 1f,
         requester = requester,
         onFocusChange = { if (it) onFocus() },
@@ -2030,7 +2030,7 @@ private fun GuideGapCell(
         if (!render && !focused) return@MuiFocusBox
         val accent = Mui.accent
         Box(
-            Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxSize().clip(GUIDE_TILE_SHAPE)
                 .background(if (focused) Mui.Focus else Mui.Sheer.copy(alpha = 0.5f))
                 .drawBehind {
                     if (focused) {
