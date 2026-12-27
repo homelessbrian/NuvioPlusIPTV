@@ -254,8 +254,17 @@ class LiveTvPlaybackController @Inject constructor(
         // Short on space: a shorter buffer rather than none.
         val minutes = if (fastTs && !timeshift.answersWithPlaylist(url)) timeshiftMinutes else timeshift.minutesThatFit(timeshiftMinutes).coerceAtLeast(1)
         if (minutes < timeshiftMinutes) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer: room for $minutes of $timeshiftMinutes min; using $minutes")
+        var started: LiveTvTimeshift.Session? = null
+        val onPlaylist: (() -> Unit)? = if (stalkerMediaPolicy == null && hlsFallback?.mayBePlaylist(url) == true) {
+            { scope.launch { playlistInBuffer(channel, url, started) } }
+        } else null
+        // A ".ts" link known to be HLS is still asked as TS: the buffer goes by the answer, and
+        // reading a stream that has turned back into TS as a playlist would never end.
+        val bufferMime = forcedMime?.takeUnless { it == MimeTypes.APPLICATION_M3U8 && LiveStreamFormats.isTsLink(url) }
         val session = timeshift.start(url, channel.headers, minutes, refreshStream = bufferResolver(channel),
-            policy = stalkerMediaPolicy, mimeType = forcedMime ?: stalkerMimeType, fastTs = fastTs, fastTsHandoff = handoff) ?: return false
+            policy = stalkerMediaPolicy, mimeType = bufferMime ?: stalkerMimeType, fastTs = fastTs, fastTsHandoff = handoff,
+            onPlaylist = onPlaylist) ?: return false
+        started = session
         alwaysBuffer = true
         bufferStartedAt = System.currentTimeMillis()
         shiftPrepared = false
@@ -298,6 +307,15 @@ class LiveTvPlaybackController @Inject constructor(
             shiftPrepared = true
         }
         return true
+    }
+
+    /** The rewind buffer asked for a ".ts" link and got a playlist. */
+    private fun playlistInBuffer(channel: LiveChannel, url: String, session: LiveTvTimeshift.Session?) {
+        if (currentChannel?.key != channel.key || currentUrl != url) return
+        // Remembered, so the next direct start goes straight to HLS without asking twice.
+        hlsFallback?.started(url, MimeTypes.APPLICATION_M3U8)
+        // The shared live view ended: start a buffer that saves it as HLS. Others carry on by themselves.
+        if (session != null && timeshift.session === session && session.restartForPlaylist) bufferFailed()
     }
 
     /** The buffer couldn't keep up (or the stream won't record): play this channel directly. */
@@ -1402,7 +1420,9 @@ class LiveTvPlaybackController @Inject constructor(
             hlsFallback?.takeIf {
                 it.matches(channel.key, originalUrl) && currentUrl == it.source.url && _state.value.error == null &&
                     _player?.playbackState?.let { state -> state == Player.STATE_READY || state == Player.STATE_BUFFERING } == true
-            } ?: LiveStreamFormats.HlsFallback(channel.key, originalUrl, useRemembered = overrideUrl == null)
+            } ?: LiveStreamFormats.HlsFallback(channel.key, originalUrl, useRemembered = overrideUrl == null,
+                // A portal or add-on names the format itself, or hands out a new link each time.
+                playlist = channel.sourceId.takeIf { stalkerMediaPolicy == null && activeAddonChannel == null })
         } else null
         val requestedUrl = nextHlsFallback?.source?.url ?: originalUrl
         // Fullscreen can claim the active preview without replacing its decoder or its upstream response.
@@ -1411,10 +1431,15 @@ class LiveTvPlaybackController @Inject constructor(
             _player?.playbackState?.let { it != Player.STATE_IDLE && it != Player.STATE_ENDED } == true
         ) return
         val sameSource = currentChannel?.key == channel.key && currentUrl == requestedUrl
+        // A ".ts" link that played as HLS before. Known before the fast TS start and the rewind
+        // buffer are chosen: neither can read HLS from such a link.
+        val knownTsMime = nextHlsFallback?.takeIf {
+            !sameSource && stalkerMediaPolicy == null && LiveStreamFormats.isTsLink(requestedUrl)
+        }?.rememberedMime()
         val nextMime = when {
             nextHlsFallback?.source?.forceTs == true -> MimeTypes.VIDEO_MP2T
             sameSource -> forcedMime ?: stalkerMimeType
-            else -> stalkerMimeType
+            else -> stalkerMimeType ?: knownTsMime
         }
         val fastTs = com.nuvio.tv.BuildConfig.FAST_TS_REWIND && !sourceLater &&
             catchupTitle == null && fastTsCandidate(channel, requestedUrl, nextMime)
@@ -1484,7 +1509,8 @@ class LiveTvPlaybackController @Inject constructor(
         hlsFallback = nextHlsFallback
         val url = requestedUrl
         if (previousChannelKey != channel.key || currentUrl != url) {
-            forcedMime = stalkerMimeType
+            forcedMime = stalkerMimeType ?: knownTsMime
+            if (knownTsMime != null) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${channel.name}: reading it as HLS, as before")
             formatGuess = 0
             // A new stream (catch-up, another link): ask for the saved audio language again.
             audioPrefPending = true
@@ -1557,6 +1583,12 @@ class LiveTvPlaybackController @Inject constructor(
         // file first could fail on a recording joined into one file (its pieces aren't there).
         if (sourceLater) return
         archiveStartPending = catchupTitle != null
+        // A link with no ending that played as HLS before is read that way at once. Only when
+        // opened directly: the rewind buffer above makes its own choice.
+        if (forcedMime == null && stalkerMediaPolicy == null) {
+            forcedMime = nextHlsFallback?.rememberedMime()
+            if (forcedMime != null) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${channel.name}: reading it as HLS, as before")
+        }
         p.setMediaSource(buildMediaSource(url, channel.headers, isLive = catchupTitle == null))
         p.prepare()
         p.playWhenReady = true
@@ -3044,6 +3076,29 @@ class LiveTvPlaybackController @Inject constructor(
             if (ch != null && p != null && _state.value.catchupTitle == null &&
                 error.errorCode != PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
             ) {
+                // A ".ts" link that answered with a playlist: no need to guess.
+                val asked = currentUrl
+                if (asked != null && PlaylistAnswered.causes(error) && hlsFallback?.takePlaylistAnswer(asked) == true) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${ch.name}: the link answered with a playlist; reading it as HLS")
+                    forcedMime = MimeTypes.APPLICATION_M3U8
+                    p.setMediaSource(buildMediaSource(asked, ch.headers, isLive = true))
+                    p.prepare()
+                    p.playWhenReady = true
+                    return
+                }
+                // The format remembered from an earlier start no longer fits: start over without it.
+                val formatError = LiveStreamFormats.isMalformedManifest(error) || isUnrecognizedFormat(error)
+                val remembered = currentUrl
+                if (remembered != null && formatError && hlsFallback?.dropRemembered(remembered, forcedMime) == true) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                        "Channel ${ch.name}: the format used before didn't play (${error.errorCodeName}); trying again"
+                    )
+                    forcedMime = stalkerMimeType
+                    p.setMediaSource(buildMediaSource(remembered, ch.headers, isLive = true))
+                    p.prepare()
+                    p.playWhenReady = true
+                    return
+                }
                 val alternate = hlsFallback?.afterFailure(LiveStreamFormats.isMalformedManifest(error), currentUrl)
                 if (alternate != null) {
                     com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
@@ -3375,6 +3430,7 @@ class LiveTvPlaybackController @Inject constructor(
                         channel.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID
                 } == true,
             mediaMetadata = nowPlayingMetadata(),
+            detectPlaylistAnswer = isLive && stalkerMediaPolicy == null && hlsFallback?.mayBePlaylist(url) == true,
         ).build(url, headers, isLive).let(::withAudioSync)
     }
 

@@ -1033,7 +1033,7 @@ class LiveTvRecorder @Inject constructor(
                         // Looked at until something has been saved. A portal's format is already
                         // checked when its link is made.
                         val answer = if (resolveStream == null && segmenter.totalSec == 0.0)
-                            com.nuvio.tv.livetv.player.HlsPieces.AnswerStart() else null
+                            com.nuvio.tv.livetv.player.PlaylistSniffer() else null
                         c.inputStream.use { input ->
                             val buf = ByteArray(64 * 1024)
                             var lastSave = 0L
@@ -1047,7 +1047,7 @@ class LiveTvRecorder @Inject constructor(
                             while (scope.isActive && rec.id !in stopRequested && System.currentTimeMillis() < currentStop(rec.id)) {
                                 val n = input.read(buf)
                                 if (n < 0) break
-                                if (answer?.isPlaylist(buf, 0, n) == true) { answeredAsPlaylist = true; break }
+                                if (answer?.sees(buf, 0, n) == true) { answeredAsPlaylist = true; break }
                                 segmenter.write(buf, 0, n)
                                 sizeNow += n
                                 if (holdForNetwork) {

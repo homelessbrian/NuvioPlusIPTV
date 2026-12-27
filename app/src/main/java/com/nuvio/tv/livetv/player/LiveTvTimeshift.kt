@@ -135,6 +135,11 @@ class LiveTvTimeshift(private val context: Context) {
         mimeType: String? = null,
         fastTs: Boolean = false,
         fastTsHandoff: Boolean = false,
+        /**
+         * Called (off the main thread) if a TS link answers with a playlist. The recording carries
+         * on as HLS, except the shared live view, which ends for the player to start a new one.
+         */
+        onPlaylist: (() -> Unit)? = null,
     ): Session? {
         if (mimeType == StalkerMimeProbe.DASH) return null
         stop()
@@ -167,7 +172,7 @@ class LiveTvTimeshift(private val context: Context) {
             Session(Kind.TS, now, Uri.fromFile(local), dir, feed).also {
                 job = scope.launch {
                     previousProvider?.join()
-                    val playlist = recordTs(url, headers, dir, keepMinutes, reconnect, label, refreshStream, policy, feed, fastTsHandoff)
+                    val playlist = recordTs(url, headers, dir, keepMinutes, reconnect, label, refreshStream, policy, feed, fastTsHandoff, onPlaylist)
                     // Saved as HLS after all. The shared live view can't change over: the
                     // player starts a new buffer for that one.
                     if (playlist && feed == null) {
@@ -266,6 +271,7 @@ class LiveTvTimeshift(private val context: Context) {
         initialPolicy: StalkerMediaPolicy? = null,
         feed: LiveTsFeed? = null,
         fastTsHandoff: Boolean = false,
+        onPlaylist: (() -> Unit)? = null,
     ): Boolean {
         val writer = checkNotNull(currentCoroutineContext()[Job])
         var playlist = false
@@ -321,15 +327,18 @@ class LiveTvTimeshift(private val context: Context) {
                             val buf = ByteArray(64 * 1024)
                             var end = "the provider ended the stream"
                             // Looked at until something has come in as TS.
-                            val answer = if (refreshStream == null && !gotData) HlsPieces.AnswerStart() else null
+                            val sniffer = if (refreshStream == null && !gotData) PlaylistSniffer() else null
                             while (writer.isActive && recording && ownsWriter(writer, dir)) {
                                 val n = input.read(buf)
                                 // cancel() does not interrupt every provider's blocking read.
                                 checkWriter(writer, dir)
                                 if (n < 0) break
-                                if (answer?.isPlaylist(buf, 0, n) == true) {
+                                if (sniffer?.sees(buf, 0, n) == true) {
                                     playlist = true
                                     playlistLinks += url
+                                    // The shared live view ends here: the player can't change it over to HLS.
+                                    if (feed != null) withWriter(writer, dir) { session?.restartForPlaylist = true; recording = false }
+                                    onPlaylist?.invoke()
                                     end = "the link answered with a playlist"
                                     break
                                 }
@@ -357,12 +366,11 @@ class LiveTvTimeshift(private val context: Context) {
                     }
                 }
                 feed?.bytes?.disconnected()
-                if (!recording) break
                 if (playlist) {
                     report.add("$label: the link answered with a playlist; saving it as HLS")
-                    if (feed != null) withWriter(writer, dir) { session?.restartForPlaylist = true }
                     break
                 }
+                if (!recording) break
                 // A replay that came in and ended: it's all saved (no reconnecting, which would
                 // start the replay again from its beginning).
                 if (!reconnect && (bytes > 0 || attempt >= 2)) {
