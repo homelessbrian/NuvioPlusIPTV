@@ -46,6 +46,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -216,7 +217,7 @@ class HomeStartupReviewFixesTest {
             assertEquals("$layout", emptyList<String>(), viewModel.visibleCatalogIds())
             advance(1)
             assertEquals("$layout", listOf("cat2"), viewModel.visibleCatalogIds())
-            cancelViewModels()
+            stopViewModels()
         }
     }
 
@@ -531,7 +532,7 @@ class HomeStartupReviewFixesTest {
             viewModel.requestLazyCatalogLoad(key("cat1"))
             advance(80)
             assertEquals("startedByHero=$startedByHero", listOf("cat1"), viewModel.visibleCatalogIds())
-            cancelViewModels()
+            stopViewModels()
         }
     }
 
@@ -586,7 +587,7 @@ class HomeStartupReviewFixesTest {
                 assertEquals(case.name, 0, viewModel.pendingCatalogLoads)
                 assertFalse(case.name, viewModel.isQueuedAsLazy("cat1"))
                 assertFalse(case.name, viewModel.hasPlaceholder("cat1"))
-                cancelViewModels()
+                stopViewModels()
             }
         }
 
@@ -822,6 +823,15 @@ class HomeStartupReviewFixesTest {
         } finally {
             cancelViewModels()
         }
+    }
+
+    /**
+     * Cancels without waiting, for use between the cases of one test. Waiting would suspend the test body
+     * until a view model's real-thread collector ends; it then resumes inside an unconfined event loop,
+     * where later launches are queued instead of running at once. The end of the test still joins them all.
+     */
+    private fun stopViewModels() {
+        created.forEach { it.viewModelScope.cancel() }
     }
 
     private suspend fun cancelViewModels() {
