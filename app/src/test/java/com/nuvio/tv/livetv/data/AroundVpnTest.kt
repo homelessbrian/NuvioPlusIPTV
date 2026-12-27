@@ -187,4 +187,10 @@ class AroundVpnTest {
         assertEquals(302, code)
         assertEquals(listOf(picture), outside)
     }
+
+    @Test
+    fun `Calendar pictures, TVMaze's and episode pictures, are on the picture list`() {
+        assertTrue("static.tvmaze.com" in AroundVpn.ARTWORK)
+        assertTrue("episodes.metahub.space" in AroundVpn.ARTWORK)
+    }
 }

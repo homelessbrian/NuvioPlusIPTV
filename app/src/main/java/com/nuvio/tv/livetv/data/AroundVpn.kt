@@ -40,7 +40,7 @@ internal object AroundVpn {
 
     /** Public picture sites. A picture from a provider, add-on or home server is not on it. */
     val ARTWORK: Set<String> = setOf(
-        "image.tmdb.org", "images.metahub.space", "a.espncdn.com", "r2.thesportsdb.com",
+        "image.tmdb.org", "images.metahub.space", "episodes.metahub.space", "static.tvmaze.com", "a.espncdn.com", "r2.thesportsdb.com",
         "www.thesportsdb.com", "upload.wikimedia.org", "commons.wikimedia.org", "thumb.wikimedia.org",
         "i.ytimg.com", "img.youtube.com", "www.mlbstatic.com", "assets.leaguestat.com",
         "raw.githubusercontent.com"
