@@ -141,7 +141,7 @@ class SportsAddonSource @Inject constructor(
         val tried = HashSet<String>()
         suspend fun resolve(games: List<AddonGame>) = games.asSequence()
             .filter { tried.add(it.id) }.take(3)
-            .map { g -> async { g to streamsOf(g) } }.toList().awaitAll()
+            .map { g -> async { g to streamsOf(g, live = true) } }.toList().awaitAll()
         val listed = use.map { c -> async { gamesOf(a, c, emptyMap(), LIVE_TTL).filter { gameScore(ev, it, false) > 0 } } }
             .awaitAll().flatten()
         var streams = resolve(listed)
@@ -163,7 +163,7 @@ class SportsAddonSource @Inject constructor(
                 )
             }
         }
-        out.take(MAX_STREAMS)
+        out.distinctBy { it.channel.url to it.channel.headers }
     }
 
     /** The game looked for by name in one list (both teams' names asked for at once). */
@@ -418,7 +418,7 @@ class SportsAddonSource @Inject constructor(
     /** [info]: everything the addon wrote about the stream (quality and "Full Game" are often on a later line). */
     private data class AddonStream(val url: String, val label: String, val headers: Map<String, String>, val info: String = label)
 
-    private suspend fun streamsOf(g: AddonGame): List<AddonStream> {
+    private suspend fun streamsOf(g: AddonGame, live: Boolean = false): List<AddonStream> {
         val (path, query) = base(g.addon)
         val url = "$path/stream/${enc(g.type)}/${enc(g.id)}.json$query"
         return when (val r = safeApiCall(context) { api.getStreams(url) }) {
@@ -436,7 +436,10 @@ class SportsAddonSource @Inject constructor(
                     .map { it.trim() }.filter { it.isNotEmpty() }
                     .joinToString(" · ").take(70)
                 AddonStream(link, first.ifBlank { g.addon.displayName }, s.behaviorHints?.proxyHeaders?.request.orEmpty(), info)
-            }.distinctBy { it.url }.take(MAX_STREAMS)
+            }.let { rows ->
+                if (live) rows.distinctBy { it.url to it.headers }
+                else rows.distinctBy { it.url }.take(MAX_STREAMS)
+            }
             else -> emptyList()
         }
     }

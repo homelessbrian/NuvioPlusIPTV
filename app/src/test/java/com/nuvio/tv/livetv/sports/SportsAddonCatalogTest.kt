@@ -3,6 +3,8 @@ package com.nuvio.tv.livetv.sports
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.dto.CatalogResponseDto
 import com.nuvio.tv.data.remote.dto.MetaPreviewDto
+import com.nuvio.tv.data.remote.dto.BehaviorHintsDto
+import com.nuvio.tv.data.remote.dto.ProxyHeadersDto
 import com.nuvio.tv.data.remote.dto.StreamDto
 import com.nuvio.tv.data.remote.dto.StreamResponseDto
 import com.nuvio.tv.domain.model.Addon
@@ -24,6 +26,31 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SportsAddonCatalogTest {
+    @Test fun `live fallback after twelve rows and different request headers survive`() = runBlocking {
+        val base = "https://sports.example.invalid"
+        val game = SportsEvent("game", "nfl", System.currentTimeMillis(), true, GameState.LIVE,
+            "North Owls vs South Bears", null, "Final", null, null)
+        val catalogs = listOf("live").map { id -> CatalogDescriptor(ContentType.TV, "sport", id, id) }
+        val addon = Addon(id = "fixture", name = "Fixture", version = "1", description = null, logo = null,
+            baseUrl = base, catalogs = catalogs, types = emptyList(), resources = emptyList())
+        val installed = mockk<AddonRepository>()
+        every { installed.getInstalledAddons() } returns flowOf(listOf(addon))
+        val api = mockk<AddonApi>()
+        for (id in listOf("live")) {
+            val meta = MetaPreviewDto(id = id, type = "sport", name = game.title)
+            coEvery { api.getCatalog("$base/catalog/sport/$id.json") } returns Response.success(CatalogResponseDto(listOf(meta)))
+            val stream = StreamDto(name = id, url = "$base/$id.m3u8")
+            val alternate = stream.copy(behaviorHints = BehaviorHintsDto(
+                proxyHeaders = ProxyHeadersDto(request = mapOf("Origin" to base))))
+            val rows = (1..12).map { stream.copy(url = "$base/$it") } + listOf(stream, alternate, alternate)
+            coEvery { api.getStreams("$base/stream/sport/$id.json") } returns Response.success(StreamResponseDto(rows))
+        }
+        val source = SportsAddonSource(mockk(), api, installed)
+        val channels = source.findLive(game).map { it.channel }
+        assertEquals(14, channels.size)
+        assertEquals(base, channels.last().headers["Origin"])
+    }
+
     @Test fun `a finished game requests replay by default and only an explicit live lookup returns the broadcast`() = runBlocking {
         val base = "https://sports.example.invalid"
         val game = SportsEvent("game", "nfl", System.currentTimeMillis(), true, GameState.POST,
