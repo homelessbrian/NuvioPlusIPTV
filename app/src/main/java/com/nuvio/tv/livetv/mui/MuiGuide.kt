@@ -1995,10 +1995,14 @@ internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgPr
 
 /**
  * How far the preview picture reaches down into the row of times. In Arabic and Hebrew the picture is on the left, over
- * the current time's red marker, so there it ends higher up (and is that much smaller) to keep clear of it.
+ * the current time's red marker, so there it ends higher up (and is that much smaller) to keep clear of it. The small
+ * header's row of times is 4 dp shorter, which brings the marker 2 dp closer.
  */
-internal fun guidePreviewDrop(direction: androidx.compose.ui.unit.LayoutDirection): Dp =
-    if (direction == androidx.compose.ui.unit.LayoutDirection.Rtl) 11.dp else 21.dp
+internal fun guidePreviewDrop(direction: androidx.compose.ui.unit.LayoutDirection, smallHeader: Boolean = false): Dp = when {
+    direction == androidx.compose.ui.unit.LayoutDirection.Rtl -> 11.dp
+    smallHeader -> 19.dp
+    else -> 21.dp
+}
 
 /**
  * The guide's info panel across the top (Guide board): the show's poster (Show posters on; the channel's logo
@@ -2153,7 +2157,7 @@ private fun GuideInfoPanel(
             // Use the space reserved at the end of the toolbar above. Keep the bottom
             // on the info panel baseline so the timeline never loses a channel row.
             Modifier.width(previewWidth).fillMaxHeight().wrapContentHeight(Alignment.Bottom, unbounded = true)
-                .offset(y = guidePreviewDrop(androidx.compose.ui.platform.LocalLayoutDirection.current))
+                .offset(y = guidePreviewDrop(androidx.compose.ui.platform.LocalLayoutDirection.current, small))
                 .aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
                 .onGloballyPositioned { onPreviewRect(it.boundsInWindow()) }
         ) {
