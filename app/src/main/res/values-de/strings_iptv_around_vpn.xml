@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">App-Infos am VPN vorbei</string>
+    <string name="iptv_vpn_around_fails">Wenn es fehlschlägt</string>
+    <string name="iptv_vpn_around_off">Aus</string>
+    <string name="iptv_vpn_around_detail">Im Modus „Gesamte App“ werden Ergebnisse, Spielpläne, Bilder, Bewertungen und Trailer über deine normale Verbindung geladen, wenn sie über das VPN nicht laden. Diese Seiten sehen dann deine Heimadresse und wonach gesucht wird. Sender, Filme, Playlists, Programmführer und Add-ons bleiben im VPN.</string>
+</resources>

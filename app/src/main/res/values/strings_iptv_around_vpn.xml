@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">App information around the VPN</string>
+    <string name="iptv_vpn_around_fails">When it fails</string>
+    <string name="iptv_vpn_around_off">Off</string>
+    <string name="iptv_vpn_around_detail">In Full app mode, when scores, schedules, artwork, ratings or trailers don\'t load through the VPN, they load over your normal connection. Those sites then see your home address and what is being looked up. Channels, films, playlists, guides and add-ons stay in the VPN.</string>
+</resources>

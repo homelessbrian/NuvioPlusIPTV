@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">绕过 VPN 的应用信息</string>
+    <string name="iptv_vpn_around_fails">加载失败时</string>
+    <string name="iptv_vpn_around_off">关闭</string>
+    <string name="iptv_vpn_around_detail">在整个应用模式下，如果比分、赛程、图片、评分或预告片无法通过 VPN 加载，会改用您的普通连接加载。这些网站将看到您家中的地址以及您查询的内容。频道、影片、播放列表、节目单和插件仍走 VPN。</string>
+</resources>

@@ -36,6 +36,7 @@ internal class CalendarSources(
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .followRedirects(true)
+        .addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.CALENDAR))
         .build()
 
     // ------------------------------------------------------------------ TVmaze
@@ -102,6 +103,7 @@ internal class CalendarSources(
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .followRedirects(false)
+        .addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.CALENDAR, followRedirects = false))
         .followSslRedirects(false)
         .build()
 

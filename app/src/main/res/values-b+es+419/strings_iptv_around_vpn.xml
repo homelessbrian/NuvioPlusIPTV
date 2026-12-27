@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Información de la app fuera de la VPN</string>
+    <string name="iptv_vpn_around_fails">Cuando falla</string>
+    <string name="iptv_vpn_around_off">Desactivado</string>
+    <string name="iptv_vpn_around_detail">En el modo de toda la app, si los resultados, horarios, imágenes, calificaciones o tráilers no cargan por la VPN, se cargan por tu conexión normal. Esos sitios ven entonces la dirección de tu casa y lo que se consulta. Canales, películas, listas, guías y complementos se quedan en la VPN.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Информация на приложението извън VPN</string>
+    <string name="iptv_vpn_around_fails">При неуспех</string>
+    <string name="iptv_vpn_around_off">Изключено</string>
+    <string name="iptv_vpn_around_detail">В режим за цялото приложение, ако резултати, програми, изображения, оценки или трейлъри не се зареждат през VPN, те се зареждат през обикновената ви връзка. Тези сайтове тогава виждат домашния ви адрес и какво се търси. Каналите, филмите, плейлистите, програмите и добавките остават във VPN.</string>
+</resources>

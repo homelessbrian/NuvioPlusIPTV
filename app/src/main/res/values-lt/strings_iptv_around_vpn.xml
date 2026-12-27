@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Programos informacija ne per VPN</string>
+    <string name="iptv_vpn_around_fails">Kai nepavyksta</string>
+    <string name="iptv_vpn_around_off">Išjungta</string>
+    <string name="iptv_vpn_around_detail">Visos programos režimu, jei rezultatai, tvarkaraščiai, vaizdai, įvertinimai ar anonsai neįkeliami per VPN, jie įkeliami per įprastą ryšį. Tada tos svetainės mato jūsų namų adresą ir ko ieškoma. Kanalai, filmai, grojaraščiai, programų gidai ir priedai lieka VPN.</string>
+</resources>

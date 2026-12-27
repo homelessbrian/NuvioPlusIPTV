@@ -709,11 +709,8 @@ class LiveTvPosterResolver @Inject constructor(
                 listOf("movie", "movie", "title", "release_date")
             )) {
                 val results = runCatching {
-                    val url = java.net.URL(
-                        "https://api.themoviedb.org/3/search/$path?api_key=$key&query=" + java.net.URLEncoder.encode(query, "UTF-8")
-                    )
-                    val c = (url.openConnection() as java.net.HttpURLConnection).apply { connectTimeout = 6_000; readTimeout = 6_000 }
-                    org.json.JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).optJSONArray("results")
+                    val url = "https://api.themoviedb.org/3/search/$path?api_key=$key&query=" + java.net.URLEncoder.encode(query, "UTF-8")
+                    InfoHttp.json(url)?.optJSONArray("results")
                 }.getOrNull() ?: continue
                 answered = true
                 for (i in 0 until results.length()) {

@@ -45,7 +45,8 @@ internal object SportsHighlights {
     }
 
     private val http: OkHttpClient by lazy {
-        ForkHttp.builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).callTimeout(20, TimeUnit.SECONDS).followRedirects(true).build()
+        ForkHttp.builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).callTimeout(20, TimeUnit.SECONDS).followRedirects(true).addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.SPORTS))
+            .build()
     }
 
     private const val TTL_MS = 15L * 60_000

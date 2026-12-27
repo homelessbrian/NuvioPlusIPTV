@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Appoplysninger uden om VPN</string>
+    <string name="iptv_vpn_around_fails">Når det fejler</string>
+    <string name="iptv_vpn_around_off">Fra</string>
+    <string name="iptv_vpn_around_detail">I tilstanden for hele appen hentes resultater, programmer, billeder, vurderinger og trailere over din normale forbindelse, hvis de ikke kan hentes gennem VPN. De websteder ser så din hjemmeadresse og hvad der slås op. Kanaler, film, afspilningslister, guider og tilføjelser bliver i VPN.</string>
+</resources>

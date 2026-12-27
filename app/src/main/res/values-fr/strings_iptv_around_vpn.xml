@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Infos de l\'appli hors du VPN</string>
+    <string name="iptv_vpn_around_fails">En cas d\'échec</string>
+    <string name="iptv_vpn_around_off">Désactivé</string>
+    <string name="iptv_vpn_around_detail">En mode toute l\'application, si les scores, horaires, images, notes ou bandes-annonces ne se chargent pas via le VPN, ils passent par votre connexion normale. Ces sites voient alors l\'adresse de votre domicile et ce qui est recherché. Chaînes, films, listes, guides et extensions restent dans le VPN.</string>
+</resources>

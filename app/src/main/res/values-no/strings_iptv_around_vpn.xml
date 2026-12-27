@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Appinformasjon utenom VPN</string>
+    <string name="iptv_vpn_around_fails">Når det feiler</string>
+    <string name="iptv_vpn_around_off">Av</string>
+    <string name="iptv_vpn_around_detail">I modus for hele appen lastes resultater, programmer, bilder, vurderinger og trailere over den vanlige tilkoblingen hvis de ikke lastes gjennom VPN. Da ser disse nettstedene hjemmeadressen din og hva som slås opp. Kanaler, filmer, spillelister, guider og tillegg blir i VPN.</string>
+</resources>

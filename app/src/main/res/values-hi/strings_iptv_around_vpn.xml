@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">VPN के बाहर ऐप की जानकारी</string>
+    <string name="iptv_vpn_around_fails">विफल होने पर</string>
+    <string name="iptv_vpn_around_off">बंद</string>
+    <string name="iptv_vpn_around_detail">पूरे ऐप मोड में, अगर स्कोर, कार्यक्रम, तस्वीरें, रेटिंग या ट्रेलर VPN से लोड नहीं होते, तो वे आपके सामान्य कनेक्शन से लोड होते हैं। तब वे साइटें आपके घर का पता और क्या खोजा जा रहा है, देख पाती हैं। चैनल, फ़िल्में, प्लेलिस्ट, गाइड और ऐड-ऑन VPN में ही रहते हैं।</string>
+</resources>

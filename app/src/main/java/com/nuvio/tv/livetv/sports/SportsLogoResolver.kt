@@ -47,7 +47,8 @@ internal object SportsLogoResolver {
 
     private val http: OkHttpClient by lazy {
         ForkHttp.builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS)
-            .callTimeout(25, TimeUnit.SECONDS).followRedirects(true).build()
+            .callTimeout(25, TimeUnit.SECONDS).followRedirects(true).addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.SPORTS))
+            .build()
     }
 
     // ------------------------------------------------------------------ memory + disk cache of answers

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">アプリ情報を VPN の外で取得</string>
+    <string name="iptv_vpn_around_fails">失敗したとき</string>
+    <string name="iptv_vpn_around_off">オフ</string>
+    <string name="iptv_vpn_around_detail">アプリ全体モードで、試合結果、予定、画像、評価、予告編が VPN 経由で読み込めない場合は、通常の接続で読み込みます。そのとき各サイトには自宅のアドレスと調べている内容が伝わります。チャンネル、映画、プレイリスト、番組表、アドオンは VPN 内のままです。</string>
+</resources>

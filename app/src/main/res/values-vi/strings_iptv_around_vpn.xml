@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Thông tin ứng dụng ngoài VPN</string>
+    <string name="iptv_vpn_around_fails">Khi bị lỗi</string>
+    <string name="iptv_vpn_around_off">Tắt</string>
+    <string name="iptv_vpn_around_detail">Ở chế độ toàn ứng dụng, nếu tỷ số, lịch, hình ảnh, xếp hạng hoặc trailer không tải được qua VPN, chúng sẽ tải qua kết nối thường của bạn. Khi đó các trang này thấy địa chỉ nhà bạn và nội dung đang tra cứu. Kênh, phim, danh sách phát, lịch phát sóng và tiện ích vẫn ở trong VPN.</string>
+</resources>

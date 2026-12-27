@@ -35,6 +35,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.Cache
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -319,7 +320,7 @@ object NetworkModule {
     fun provideTmdbRetrofit(okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
         Retrofit.Builder()
             .baseUrl("https://api.themoviedb.org/3/")
-            .client(okHttpClient)
+            .client(okHttpClient.newBuilder().addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.TMDB)).build())
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
 
@@ -475,7 +476,7 @@ object NetworkModule {
     fun provideGitHubRetrofit(okHttpClient: OkHttpClient, moshi: Moshi): Retrofit =
         Retrofit.Builder()
             .baseUrl("https://api.github.com/")
-            .client(okHttpClient)
+            .client(okHttpClient.newBuilder().addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(com.nuvio.tv.livetv.data.AroundVpn.UPDATES)).build())
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
 
@@ -562,7 +563,7 @@ object NetworkModule {
         }
         return Retrofit.Builder()
             .baseUrl(normalizedBaseUrl)
-            .client(okHttpClient)
+            .client(okHttpClient.newBuilder().addInterceptor(com.nuvio.tv.livetv.data.AroundVpn.interceptor(setOfNotNull(normalizedBaseUrl.toHttpUrlOrNull()?.host))).build())
             .addConverterFactory(MoshiConverterFactory.create(moshi))
             .build()
     }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">VPN-এর বাইরে অ্যাপের তথ্য</string>
+    <string name="iptv_vpn_around_fails">ব্যর্থ হলে</string>
+    <string name="iptv_vpn_around_off">বন্ধ</string>
+    <string name="iptv_vpn_around_detail">পুরো অ্যাপ মোডে, স্কোর, সূচি, ছবি, রেটিং বা ট্রেলার VPN দিয়ে লোড না হলে সেগুলি আপনার সাধারণ সংযোগে লোড হয়। তখন ওই সাইটগুলি আপনার বাড়ির ঠিকানা এবং কী খোঁজা হচ্ছে তা দেখতে পায়। চ্যানেল, সিনেমা, প্লেলিস্ট, গাইড ও অ্যাড-অন VPN-এর ভেতরেই থাকে।</string>
+</resources>

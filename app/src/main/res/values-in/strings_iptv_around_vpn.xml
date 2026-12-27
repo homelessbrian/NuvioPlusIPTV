@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">Informasi aplikasi di luar VPN</string>
+    <string name="iptv_vpn_around_fails">Saat gagal</string>
+    <string name="iptv_vpn_around_off">Nonaktif</string>
+    <string name="iptv_vpn_around_detail">Dalam mode seluruh aplikasi, jika skor, jadwal, gambar, rating, atau trailer tidak termuat lewat VPN, semuanya dimuat lewat koneksi biasa Anda. Situs tersebut lalu melihat alamat rumah Anda dan apa yang dicari. Saluran, film, daftar putar, panduan, dan add-on tetap di dalam VPN.</string>
+</resources>
