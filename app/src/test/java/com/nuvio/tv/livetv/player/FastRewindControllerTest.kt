@@ -173,6 +173,10 @@ class FastRewindControllerTest {
         every { recorder.pendingLiveRelease() } returns null
         every { recorder.minutesThatFit(any()) } returns 5
         field("fastLive").set(controller, null)
+        // As the real one for a buffer that is not shared: no live view.
+        val plain = LiveTvTimeshift.Session(LiveTvTimeshift.Kind.TS, 10_000L, session.playUri, session.dir)
+        every { recorder.start(next.url, next.headers, 5, refreshStream = null, policy = null,
+            mimeType = null, fastTs = false, fastTsHandoff = any(), onPlaylist = any()) } returns plain
         controller.play(next, startFullscreen = true)
         // A null format: the buffer goes by the answer, so a link that is TS again still records.
         verify(exactly = 1) { recorder.start(next.url, next.headers, 5, refreshStream = null, policy = null,
