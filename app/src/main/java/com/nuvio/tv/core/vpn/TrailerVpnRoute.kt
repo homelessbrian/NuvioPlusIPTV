@@ -50,8 +50,8 @@ object TrailerVpnRoute {
 
     private fun key() = "outside_vpn_${activeProfile()}"
 
-    /** The switch as set, held back while "Never" is chosen. */
-    fun chosen(): Boolean = prefs?.getBoolean(key(), false) == true && AroundVpn.whenItFails()
+    /** The switch as set. */
+    fun chosen(): Boolean = prefs?.getBoolean(key(), false) == true
 
     /** Whether trailers take the normal connection now: chosen, or a moment after they failed. */
     fun outsideVpn(): Boolean = chosen() || (now() < fallbackUntil && AroundVpn.whenItFails())
@@ -154,7 +154,8 @@ object TrailerVpnRoute {
     @androidx.annotation.OptIn(UnstableApi::class)
     fun dataSource(normal: DataSource.Factory): DataSource =
         if (!outsideVpn()) {
-            watched(normal.createDataSource())
+            val source = normal.createDataSource()
+            if (AroundVpn.whenItFails()) watched(source) else source
         } else {
             OkHttpDataSource.Factory(outside(playbackBase))
                 .setUserAgent(System.getProperty("http.agent"))

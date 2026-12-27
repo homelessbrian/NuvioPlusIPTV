@@ -33,11 +33,14 @@ class TrailerVpnRouteTest {
     private val outsideSockets = OutsideVpn.skipVpn(OkHttpClient.Builder()).build().socketFactory
     private var profile = 1
     private val realProfile = TrailerVpnRoute.activeProfile
+    private val realOptionProfile = AroundVpn.activeProfile
 
     @Before
     fun setUp() {
         TrailerVpnRoute.activeProfile = { profile }
         TrailerVpnRoute.initialize(RuntimeEnvironment.getApplication())
+        AroundVpn.initialize(RuntimeEnvironment.getApplication())
+        AroundVpn.activeProfile = { profile }
     }
 
     @After
@@ -45,6 +48,8 @@ class TrailerVpnRouteTest {
         profile = 1
         TrailerVpnRoute.setOutsideVpn(false)
         TrailerVpnRoute.activeProfile = realProfile
+        AroundVpn.setWhenItFails(false)
+        AroundVpn.activeProfile = realOptionProfile
         TrailerVpnRoute.tunnel = VpnStartupGate::tunnel
         TrailerVpnRoute.startTunnel = VpnStartupGate::startTunnel
     }
@@ -114,20 +119,41 @@ class TrailerVpnRouteTest {
     }
 
     @Test
-    fun `Never keeps trailers inside and remembers the trailer switch`() {
-        AroundVpn.initialize(RuntimeEnvironment.getApplication())
-        val before = AroundVpn.activeProfile
-        AroundVpn.activeProfile = { profile }
-        try {
-            TrailerVpnRoute.setOutsideVpn(true)
-            AroundVpn.setWhenItFails(false)
-            assertFalse(TrailerVpnRoute.outsideVpn())
-            AroundVpn.setWhenItFails(true)
-            assertTrue(TrailerVpnRoute.outsideVpn())
-        } finally {
-            AroundVpn.setWhenItFails(true)
-            AroundVpn.activeProfile = before
-        }
+    fun `the option is off until turned on, also for someone updating`() {
+        val context = RuntimeEnvironment.getApplication()
+        AroundVpn.initialize(context)
+        assertFalse(AroundVpn.whenItFails())
+        // Whatever else is already saved, and for a profile that is not known yet.
+        context.getSharedPreferences("nuvio_around_vpn", 0).edit().putBoolean("never_1", false).apply()
+        assertFalse(AroundVpn.whenItFails())
+        AroundVpn.setWhenItFails(true)
+        assertTrue(AroundVpn.whenItFails())
+        profile = 0
+        assertFalse(AroundVpn.whenItFails())
+        profile = 2
+        assertFalse(AroundVpn.whenItFails())
+    }
+
+    @Test
+    fun `with the option off a lookup that fails stays inside`() : Unit = runBlocking {
+        AroundVpn.setWhenItFails(false)
+        TrailerVpnRoute.tunnel = { VpnStartupGate.Tunnel.DOWN }
+        TrailerVpnRoute.startTunnel = { throw AssertionError("nothing new is started") }
+        var runs = 0
+        assertEquals(null, TrailerVpnRoute.lookUp<String> {
+            runs++
+            assertSame(base, TrailerVpnRoute.client(base))
+            null
+        })
+        assertEquals(1, runs)
+        assertFalse(TrailerVpnRoute.outsideVpn())
+    }
+
+    @Test
+    fun `the trailer switch works by itself`() {
+        AroundVpn.setWhenItFails(false)
+        TrailerVpnRoute.setOutsideVpn(true)
+        assertTrue(TrailerVpnRoute.outsideVpn())
     }
 
     private fun unreachable() = OkHttpClient.Builder()
@@ -138,6 +164,7 @@ class TrailerVpnRouteTest {
 
     @Test
     fun `a lookup that cannot reach YouTube inside is run again outside`() : Unit = runBlocking {
+        AroundVpn.setWhenItFails(true)
         TrailerVpnRoute.tunnel = { VpnStartupGate.Tunnel.UP }
         val ways = mutableListOf<Boolean>()
         val found = TrailerVpnRoute.lookUp {
@@ -158,6 +185,7 @@ class TrailerVpnRouteTest {
 
     @Test
     fun `a title with no trailer is not asked about outside`() : Unit = runBlocking {
+        AroundVpn.setWhenItFails(true)
         TrailerVpnRoute.tunnel = { VpnStartupGate.Tunnel.UP }
         var runs = 0
         assertEquals(null, TrailerVpnRoute.lookUp<String> { runs++; null })
@@ -167,6 +195,7 @@ class TrailerVpnRouteTest {
 
     @Test
     fun `with the tunnel down the lookup goes outside without trying inside`() : Unit = runBlocking {
+        AroundVpn.setWhenItFails(true)
         TrailerVpnRoute.tunnel = { VpnStartupGate.Tunnel.DOWN }
         var asked = 0
         TrailerVpnRoute.startTunnel = { asked++ }

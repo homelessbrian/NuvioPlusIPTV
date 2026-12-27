@@ -256,13 +256,12 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                         title = stringResource(R.string.iptv_vpn_around),
                         subtitle = stringResource(R.string.iptv_vpn_around_detail),
                         value = stringResource(
-                            if (aroundWhenItFails) R.string.iptv_vpn_around_fails else R.string.iptv_vpn_around_never
+                            if (aroundWhenItFails) R.string.iptv_vpn_around_fails else R.string.iptv_vpn_around_off
                         ),
                         onClick = {
                             if (current?.loaded == true) {
                                 AroundVpn.setWhenItFails(!aroundWhenItFails)
                                 aroundWhenItFails = AroundVpn.whenItFails()
-                                trailersOutside = TrailerVpnRoute.chosen()
                             }
                         }
                     )
@@ -274,8 +273,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                             TrailerVpnRoute.setOutsideVpn(!trailersOutside)
                             trailersOutside = TrailerVpnRoute.chosen()
                         },
-                        // "Never" above keeps trailers inside; the choice made here is kept for later.
-                        enabled = current?.loaded == true && aroundWhenItFails
+                        enabled = current?.loaded == true
                     )
                 }
             }

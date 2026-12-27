@@ -2,6 +2,6 @@
 <resources>
     <string name="iptv_vpn_around">Informações do app fora da VPN</string>
     <string name="iptv_vpn_around_fails">Quando falhar</string>
-    <string name="iptv_vpn_around_never">Nunca</string>
-    <string name="iptv_vpn_around_detail">No modo do app inteiro, se placares, horários, imagens, avaliações ou trailers não carregarem pela VPN, eles são carregados pela sua conexão normal. Esses sites passam a ver o endereço da sua casa e o que está sendo procurado. Canais, filmes, listas, guias e complementos ficam na VPN. “Nunca” mantém tudo dentro, inclusive Esportes e trailers.</string>
+    <string name="iptv_vpn_around_off">Desligado</string>
+    <string name="iptv_vpn_around_detail">No modo do app inteiro, se placares, horários, imagens, avaliações ou trailers não carregarem pela VPN, eles são carregados pela sua conexão normal. Esses sites passam a ver o endereço da sua casa e o que está sendo procurado. Canais, filmes, listas, guias e complementos ficam na VPN.</string>
 </resources>

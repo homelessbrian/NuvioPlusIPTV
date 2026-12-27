@@ -2,6 +2,6 @@
 <resources>
     <string name="iptv_vpn_around">Uygulama bilgileri VPN dışından</string>
     <string name="iptv_vpn_around_fails">Başarısız olunca</string>
-    <string name="iptv_vpn_around_never">Hiçbir zaman</string>
-    <string name="iptv_vpn_around_detail">Tüm uygulama modunda skorlar, programlar, görseller, puanlar veya fragmanlar VPN üzerinden yüklenmezse normal bağlantınızdan yüklenir. Bu siteler o zaman ev adresinizi ve ne arandığını görür. Kanallar, filmler, oynatma listeleri, rehberler ve eklentiler VPN içinde kalır. “Hiçbir zaman” Spor ve fragmanlar dahil her şeyi içeride tutar.</string>
+    <string name="iptv_vpn_around_off">Kapalı</string>
+    <string name="iptv_vpn_around_detail">Tüm uygulama modunda skorlar, programlar, görseller, puanlar veya fragmanlar VPN üzerinden yüklenmezse normal bağlantınızdan yüklenir. Bu siteler o zaman ev adresinizi ve ne arandığını görür. Kanallar, filmler, oynatma listeleri, rehberler ve eklentiler VPN içinde kalır.</string>
 </resources>

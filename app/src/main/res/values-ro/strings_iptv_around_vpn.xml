@@ -2,6 +2,6 @@
 <resources>
     <string name="iptv_vpn_around">Informațiile aplicației în afara VPN</string>
     <string name="iptv_vpn_around_fails">Când eșuează</string>
-    <string name="iptv_vpn_around_never">Niciodată</string>
-    <string name="iptv_vpn_around_detail">În modul întreaga aplicație, dacă scorurile, programele, imaginile, ratingurile sau trailerele nu se încarcă prin VPN, se încarcă prin conexiunea obișnuită. Acele site-uri văd atunci adresa de acasă și ce se caută. Canalele, filmele, listele, ghidurile și suplimentele rămân în VPN. „Niciodată” păstrează totul înăuntru, inclusiv Sport și trailerele.</string>
+    <string name="iptv_vpn_around_off">Oprit</string>
+    <string name="iptv_vpn_around_detail">În modul întreaga aplicație, dacă scorurile, programele, imaginile, ratingurile sau trailerele nu se încarcă prin VPN, se încarcă prin conexiunea obișnuită. Acele site-uri văd atunci adresa de acasă și ce se caută. Canalele, filmele, listele, ghidurile și suplimentele rămân în VPN.</string>
 </resources>

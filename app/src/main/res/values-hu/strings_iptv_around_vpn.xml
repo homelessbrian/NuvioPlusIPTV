@@ -2,6 +2,6 @@
 <resources>
     <string name="iptv_vpn_around">Alkalmazásadatok a VPN-en kívül</string>
     <string name="iptv_vpn_around_fails">Ha nem sikerül</string>
-    <string name="iptv_vpn_around_never">Soha</string>
-    <string name="iptv_vpn_around_detail">Teljes alkalmazás módban, ha az eredmények, műsorok, képek, értékelések vagy előzetesek nem töltődnek be a VPN-en át, a normál kapcsolaton töltődnek be. Ezek az oldalak ekkor látják az otthoni címedet és azt, mit keresel. A csatornák, filmek, lejátszási listák, műsorújságok és bővítmények a VPN-ben maradnak. A „Soha” mindent bent tart, a Sportot és az előzeteseket is.</string>
+    <string name="iptv_vpn_around_off">Ki</string>
+    <string name="iptv_vpn_around_detail">Teljes alkalmazás módban, ha az eredmények, műsorok, képek, értékelések vagy előzetesek nem töltődnek be a VPN-en át, a normál kapcsolaton töltődnek be. Ezek az oldalak ekkor látják az otthoni címedet és azt, mit keresel. A csatornák, filmek, lejátszási listák, műsorújságok és bővítmények a VPN-ben maradnak.</string>
 </resources>

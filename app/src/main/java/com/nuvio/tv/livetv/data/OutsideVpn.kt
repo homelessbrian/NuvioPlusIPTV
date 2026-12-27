@@ -7,13 +7,8 @@ import com.nuvio.vpn.android.VpnStartupGate
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import java.net.InetAddress
-import java.io.IOException
 import java.net.InetSocketAddress
-import java.net.Proxy
-import java.net.ProxySelector
 import java.net.Socket
-import java.net.SocketAddress
-import java.net.URI
 import javax.net.SocketFactory
 
 /**
@@ -37,8 +32,8 @@ internal object OutsideVpn {
      */
     fun skipVpn(builder: OkHttpClient.Builder): OkHttpClient.Builder = builder
         .socketFactory(socketFactory)
-        .proxySelector(selector)
-        .dns(lookup(builder.build().dns, ::underTheVpn))
+        .proxySelector(VpnStartupGate.deviceSelector())
+        .dns(lookup(builder.build().dns))
 
     /** Under the VPN first ([VpnOutsideLookup]), else the [normal] way the client already had. */
     fun lookup(normal: Dns, outside: (String) -> List<InetAddress>? = VpnOutsideLookup::lookup): Dns =
@@ -46,20 +41,6 @@ internal object OutsideVpn {
             override fun lookup(hostname: String): List<InetAddress> =
                 outside(hostname)?.takeIf { it.isNotEmpty() } ?: normal.lookup(hostname)
         }
-
-    /** "Never" in the settings keeps these inside too, without a restart. */
-    private val selector = object : ProxySelector() {
-        private fun current(): ProxySelector =
-            if (AroundVpn.whenItFails()) VpnStartupGate.deviceSelector() else getDefault()
-
-        override fun select(uri: URI?): List<Proxy> = current().select(uri)
-
-        override fun connectFailed(uri: URI?, address: SocketAddress?, failure: IOException?) =
-            current().connectFailed(uri, address, failure)
-    }
-
-    private fun underTheVpn(hostname: String): List<InetAddress>? =
-        if (AroundVpn.whenItFails()) VpnOutsideLookup.lookup(hostname) else null
 
     private val socketFactory: SocketFactory = object : SocketFactory() {
         override fun createSocket(): Socket = outside(NoDelaySocketFactory.createSocket())
@@ -86,7 +67,7 @@ internal object OutsideVpn {
     private fun outside(socket: Socket, local: InetSocketAddress? = null): Socket {
         runCatching {
             socket.bind(local)
-            if (AroundVpn.whenItFails()) marker?.protect(socket)
+            marker?.protect(socket)
         }
         return socket
     }

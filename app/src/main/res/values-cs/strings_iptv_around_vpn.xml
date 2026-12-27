@@ -2,6 +2,6 @@
 <resources>
     <string name="iptv_vpn_around">Informace aplikace mimo VPN</string>
     <string name="iptv_vpn_around_fails">Když selžou</string>
-    <string name="iptv_vpn_around_never">Nikdy</string>
-    <string name="iptv_vpn_around_detail">V režimu celé aplikace se výsledky, programy, obrázky, hodnocení a upoutávky, které se přes VPN nenačtou, načtou přes běžné připojení. Tyto weby pak vidí vaši domácí adresu a co se vyhledává. Kanály, filmy, playlisty, programové průvodce a doplňky zůstávají ve VPN. „Nikdy“ nechá vše uvnitř, i Sport a upoutávky.</string>
+    <string name="iptv_vpn_around_off">Vypnuto</string>
+    <string name="iptv_vpn_around_detail">V režimu celé aplikace se výsledky, programy, obrázky, hodnocení a upoutávky, které se přes VPN nenačtou, načtou přes běžné připojení. Tyto weby pak vidí vaši domácí adresu a co se vyhledává. Kanály, filmy, playlisty, programové průvodce a doplňky zůstávají ve VPN.</string>
 </resources>

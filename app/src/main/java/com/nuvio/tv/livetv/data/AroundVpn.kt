@@ -24,8 +24,8 @@ import java.util.concurrent.TimeUnit
  * to, only reading, and never with a login, cookie or personal key.
  *
  * Channels, films, playlists, guides, add-ons, subtitles and signed-in services never use this.
- * "Never" (per Nuvio profile, kept on this device only) keeps everything inside, and with it Sports
- * scores and trailers, which otherwise have their own way around.
+ * Off unless turned on (per Nuvio profile, kept on this device only). Off changes nothing: Sports
+ * scores and "Trailers outside the VPN" go around the VPN as they do on their own.
  */
 internal object AroundVpn {
     val SPORTS: Set<String> = setOf(
@@ -58,18 +58,17 @@ internal object AroundVpn {
     }
 
     /**
-     * True for "When it fails" (the default), false for "Never". Before the profile is known, one
-     * profile's "Never" is enough to hold everyone back.
+     * True only when this profile has turned "When it fails" on. "Off" is the default, and holds
+     * until the saved settings and the profile are known.
      */
     fun whenItFails(): Boolean {
-        val saved = prefs ?: return true
+        val saved = prefs ?: return false
         val profile = activeProfile()
-        return if (profile > 0) !saved.getBoolean("never_$profile", false)
-        else saved.all.none { it.value == true }
+        return profile > 0 && saved.getBoolean("on_$profile", false)
     }
 
     fun setWhenItFails(value: Boolean) {
-        prefs?.edit()?.putBoolean("never_${activeProfile()}", !value)?.apply()
+        prefs?.edit()?.putBoolean("on_${activeProfile()}", value)?.apply()
         forget()
         // Connections already made around the VPN must not be used again.
         Thread({
