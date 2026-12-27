@@ -1343,7 +1343,7 @@ internal fun MuiGuide(
                                     val s = maxOf(p.startMs, windowStart)
                                     val e = minOf(p.stopMs, windowEnd)
                                     val x = ppm * ((s - windowStart) / 60_000L).toInt()
-                                    val w = (ppm * ((e - s) / 60_000L).toInt() - 4.dp).coerceAtLeast(28.dp)
+                                    val w = (ppm * ((e - s) / 60_000L).toInt()).coerceAtLeast(28.dp)
                                     // A block made from the channel's name (an event channel): no live bar, catch-up or marks, and it says where it came from.
                                     val schedule = p.channelNameSchedule
                                     val live = schedule == null && p.isLive(now)
@@ -1362,7 +1362,7 @@ internal fun MuiGuide(
                                         times = scheduleText ?: if (settings.showProgramTimes && w > 64.dp) com.nuvio.tv.livetv.ui.formatRange(p.startMs, p.stopMs, settings.use24HourClock) else null,
                                         // The bar runs to the now line: measured across the part of the show that's on screen
                                         // (the block is cut at the window's left edge), not the whole show.
-                                        progress = if (live) ((ppm * ((now - windowStart) / 60_000f) - x - 3.dp) / (w - 6.dp).coerceAtLeast(1.dp)).coerceIn(0f, 1f) else 0f,
+                                        progress = if (live) ((ppm * ((now - windowStart) / 60_000f) - x - GUIDE_ROW_INSET) / (w - GUIDE_ROW_INSET * 2).coerceAtLeast(1.dp)).coerceIn(0f, 1f) else 0f,
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         moving = { holdingLeft },
@@ -1972,7 +1972,7 @@ private fun GuideEdgeScroll(slotPx: Float, content: @Composable () -> Unit) {
 // in measure avoids recomposing the row on every pixel of horizontal movement.
 private fun Modifier.guideVisibleContent(x: Dp, scrollPx: () -> Int): Modifier =
     layout { measurable, constraints ->
-        val hidden = (scrollPx() - x.roundToPx() - 3.dp.roundToPx()).coerceIn(0, constraints.maxWidth)
+        val hidden = (scrollPx() - x.roundToPx() - GUIDE_ROW_INSET.roundToPx()).coerceIn(0, constraints.maxWidth)
         val visible = constraints.maxWidth - hidden
         // Keep normal spacing on wide cells, but give compact cells the text area first.
         val inset = minOf(16.dp.roundToPx(), visible / 6, maxOf(4.dp.roundToPx(), (visible - 108.dp.roundToPx()) / 2))
