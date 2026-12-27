@@ -29,6 +29,7 @@ import com.nuvio.tv.core.vpn.protectHttpFactory
 import com.nuvio.tv.livetv.player.ContinuousTsDataSourceFactory
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import com.nuvio.tv.livetv.player.LivePlaybackState
+import com.nuvio.tv.livetv.player.PlaylistAnswered
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.sports.SportsAddonSource
 import com.nuvio.tv.livetv.sports.SportsVideos
@@ -101,6 +102,28 @@ class ContinuousTsMediaSourceTest {
             assertTrue(result.durationUs > 3_000_000)
             assertEquals(2, result.audioTracks)
             assertEquals(listOf(null, "bytes=${fixture.size - 112_800}-", null), requests.map { it.getHeader("Range") })
+        }
+    }
+
+    @Test fun `looking for a playlist leaves a real TS stream as it was`() = server { server, requests ->
+        val source = LiveTvMediaSourceBuilder(continuousTs = true, detectPlaylistAnswer = true)
+            .build(server.url("/live/synthetic.ts").toString(), emptyMap(), isLive = true) as ProgressiveMediaSource
+        val result = extract(source)
+        assertEquals(C.LENGTH_UNSET.toLong(), result.length)
+        assertEquals(2, result.audioTracks)
+        assertEquals(1, requests.size)
+    }
+
+    @Test fun `a ts link answered with a playlist stops after one request and says why`() {
+        for (continuous in listOf(true, false)) MockWebServer().use { server ->
+            server.enqueue(MockResponse().setHeader("Content-Type", "video/mp2t")
+                .setBody("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6.0,\nsegment.ts\n"))
+            val source = LiveTvMediaSourceBuilder(continuousTs = continuous, detectPlaylistAnswer = true)
+                .build(server.url("/live/synthetic.ts").toString(), emptyMap(), isLive = true) as ProgressiveMediaSource
+            val failure = runCatching { extract(source) }.exceptionOrNull()
+            assertNotNull(failure)
+            assertTrue("$failure", PlaylistAnswered.causes(failure!!))
+            assertEquals(1, server.requestCount)
         }
     }
 

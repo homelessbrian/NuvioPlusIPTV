@@ -9,6 +9,20 @@ import org.junit.Test
 
 /** A link whose address does not say it is HLS plays only after the guesses; that is kept. */
 class LiveFormatMemoryTest {
+    private fun sees(vararg reads: String): Boolean {
+        val sniffer = PlaylistSniffer()
+        return reads.map { val b = it.toByteArray(Charsets.ISO_8859_1); sniffer.sees(b, 0, b.size) }.any { it }
+    }
+
+    @Test fun `a playlist is told from a transport stream by its first bytes`() {
+        assertTrue(sees("#EXTM3U\n#EXT-X-VERSION:3"))
+        assertTrue(sees("#EX", "TM3U"))
+        assertTrue(sees("\u00EF\u00BB\u00BF#EXTM3U"))
+        assertFalse(sees("G\u0040\u0000#EXTM3U"))
+        assertFalse(sees("<html>", "#EXTM3U"))
+        assertFalse(sees("#EXTINF:"))
+    }
+
     private val hls = MimeTypes.APPLICATION_M3U8
 
     private fun tune(key: String, url: String, playlist: String? = "list") =
@@ -102,6 +116,23 @@ class LiveFormatMemoryTest {
         guessedOnATsLink("back", url)
         tune("back", url).started(url, null)
         assertNull(tune("back", url).rememberedMime())
+    }
+
+    @Test fun `a playlist answer is taken once and only for the ts link itself`() {
+        val url = link("sniffed") + ".ts"
+        val attempt = tune("sniffed", url)
+        assertFalse(attempt.takePlaylistAnswer("$url.other"))
+        assertTrue(attempt.takePlaylistAnswer(url))
+        assertFalse(attempt.takePlaylistAnswer(url))
+        assertFalse(attempt.mayBePlaylist(url))
+        attempt.started(url, hls)
+        assertEquals(hls, tune("sniffed", url).rememberedMime())
+    }
+
+    @Test fun `links that are not plain ts links are not looked at`() {
+        for (url in listOf(link("plain"), link("plain") + ".m3u8", link("plain") + ".ts?output=ts")) {
+            assertFalse(url, tune("plain", url).mayBePlaylist(url))
+        }
     }
 
     @Test fun `only HLS is remembered`() {

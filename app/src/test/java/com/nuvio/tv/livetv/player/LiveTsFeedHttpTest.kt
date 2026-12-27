@@ -89,6 +89,23 @@ class LiveTsFeedHttpTest {
         }
     }
 
+    @Test fun `a playlist on a ts link ends the buffer at once without feeding the player`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("#EXTM3U\n#EXTINF:6.0,\nsegment.ts\n"))
+            val told = CountDownLatch(1)
+            checkNotNull(recorder.start(server.url("/channel.ts").toString(), emptyMap(), 10, fastTs = true,
+                onPlaylist = { told.countDown() }))
+            checkNotNull(recorder.session?.liveTs).createDataSource().let { view ->
+                try {
+                    view.open(DataSpec(Uri.parse("livetv://local/live.ts")))
+                    assertTrue(told.await(10, TimeUnit.SECONDS))
+                    assertFalse(recorder.isRecording)
+                    assertEquals(1, server.requestCount)
+                } finally { view.close(); recorder.stop() }
+            }
+        }
+    }
+
     @Test fun `replacement waits for a canceled provider read even when disconnect returns early`() {
         val reading = CountDownLatch(1)
         val canceled = CountDownLatch(1)

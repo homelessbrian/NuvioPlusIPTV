@@ -53,6 +53,7 @@ internal object LiveStreamFormats {
         private var triedPlainTs = source.forceTs
         private var retriedOriginal = false
         private var readingAsRemembered = false
+        private var answeredWithPlaylist = false
         /** Null for a ".ts" link: one folder holds every channel, and most may really be TS. */
         private val folder: String? = playlist?.takeUnless { isTsLink(originalUrl) }
             ?.let { it + "|" + originalUrl.substringBefore('?').substringBeforeLast('/') }
@@ -81,6 +82,20 @@ internal object LiveStreamFormats {
             readingAsRemembered = false
             played.remove(key)
             folder?.let { hlsFolders.remove(it) }
+            return true
+        }
+
+        /** A ".ts" link whose answer is still worth a look for a playlist. */
+        fun mayBePlaylist(url: String?): Boolean =
+            !answeredWithPlaylist && url == original.url && isTsLink(url) && canRemember(url)
+
+        /**
+         * The link answered with a playlist. True once per tune: the link should be read as HLS.
+         * Should that fail, the usual attempts run without looking again.
+         */
+        fun takePlaylistAnswer(url: String?): Boolean {
+            if (!mayBePlaylist(url)) return false
+            answeredWithPlaylist = true
             return true
         }
 
