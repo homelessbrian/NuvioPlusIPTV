@@ -726,6 +726,41 @@ internal fun Modifier.muiHoldLeftStopsAtEdge(): Modifier {
     }
 }
 
+/** The two lines of a name that wraps after [firstLineEnd] characters. */
+internal fun splitName(name: String, firstLineEnd: Int): Pair<String, String> {
+    val at = firstLineEnd.coerceIn(0, name.length)
+    return name.substring(0, at).trimEnd() to name.substring(at).trimStart()
+}
+
+/**
+ * A channel name on up to two lines. One too long for both keeps its end: the first line wraps as
+ * usual and the second is cut at its start, so "… LEAGUE 1" and "… LEAGUE 2" stay apart.
+ */
+@Composable
+internal fun MuiTwoLineName(
+    name: String,
+    /** The column's width, so a new one measures the name again. */
+    width: androidx.compose.ui.unit.Dp,
+    size: Int,
+    color: Color = Mui.Text,
+    modifier: Modifier = Modifier,
+) {
+    var firstLineEnd by remember(name, width, size) { mutableStateOf<Int?>(null) }
+    val end = firstLineEnd
+    if (end == null) {
+        Text(
+            text = name, modifier = modifier, color = color, fontSize = size.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.lineCount == 2 && it.isLineEllipsized(1)) firstLineEnd = it.getLineEnd(0) },
+        )
+    } else {
+        val (first, rest) = splitName(name, end)
+        androidx.compose.foundation.layout.Column(modifier) {
+            Text(first, color = color, fontSize = size.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+            Text(rest, color = color, fontSize = size.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.StartEllipsis)
+        }
+    }
+}
+
 @Composable
 internal fun MuiText(
     text: String,
@@ -739,8 +774,11 @@ internal fun MuiText(
     strong: Boolean = false,
     /** A single line too long for its room slides along once, as the classic guide does. Only for the focused item. */
     marquee: Boolean = false,
+    /** A single line too long for its room is cut in the middle, so "… 1" and "… 2" stay apart. */
+    keepEnd: Boolean = false,
 ) {
     val slide = marquee && maxLines == 1
+    val middle = keepEnd && maxLines == 1 && !slide
     // A different text starts a fresh pass even if it measures to the same width.
     androidx.compose.runtime.key(if (slide) text else null) {
         Text(
@@ -752,8 +790,8 @@ internal fun MuiText(
             fontWeight = if (strong) FontWeight.Bold else FontWeight.Normal,
             maxLines = maxLines,
             textAlign = align,
-            softWrap = !slide,
-            overflow = if (slide) TextOverflow.Clip else TextOverflow.Ellipsis,
+            softWrap = !slide && !middle,
+            overflow = if (slide) TextOverflow.Clip else if (middle) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
         )
     }
 }

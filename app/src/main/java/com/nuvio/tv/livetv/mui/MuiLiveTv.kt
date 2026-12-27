@@ -1612,7 +1612,8 @@ private fun ChannelRow(
             Column(Modifier.weight(1f)) {
                 // Names off: the show on now takes the first line (numbers and logos say which channel it is).
                 if (settings.showChannelNames) Row(verticalAlignment = Alignment.CenterVertically) {
-                    MuiText(ch.name, size = 17, weight = FontWeight.SemiBold, maxLines = if (settings.twoLineChannelNames && cur == null) 2 else 1, modifier = Modifier.weight(1f, fill = false))
+                    if (settings.twoLineChannelNames && cur == null) MuiTwoLineName(ch.name, 0.dp, size = 17, modifier = Modifier.weight(1f, fill = false))
+                    else MuiText(ch.name, size = 17, weight = FontWeight.SemiBold, keepEnd = true, modifier = Modifier.weight(1f, fill = false))
                     // Catch-up channels: a small replay mark after the name (board 42).
                     if (ch.catchup != null) Icon(Icons.Filled.History, null, tint = Mui.Dim, modifier = Modifier.padding(start = 6.dp).size(15.dp))
                 }
