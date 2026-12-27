@@ -807,6 +807,12 @@ class LiveTvViewModel @Inject constructor(
             .filter(::canOfferAsBackup)
     }
 
+    /** Each copy's country code ("" unknown), for the headings of the Backups lists. */
+    fun copyCountries(copies: List<LiveChannel>): Map<String, String> {
+        val families = uiState.value.stations?.families ?: hooks.channelFamilies() ?: return emptyMap()
+        return copies.associate { it.key to families.country(ChannelPlacement.baseKeyOf(it.key)) }
+    }
+
     private fun guideBackupLanguage(ch: LiveChannel): Boolean {
         return guideFilters.value.matchesLanguage(ch.name, ch.group, ch.guideLanguage)
     }

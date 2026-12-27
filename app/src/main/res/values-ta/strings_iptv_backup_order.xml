@@ -4,6 +4,7 @@
     <string name="livetv_backups_addon_tag">"துணைநிரல்"</string>
     <string name="livetv_backups_playlist_tag">"பிளேலிஸ்ட்"</string>
     <string name="livetv_backups_quality_other">"வேறு தரம்"</string>
+    <string name="livetv_backups_country_unknown">அறியப்படாத நாடு</string>
     <string name="iptv_backup_order_title">"சேனல் வரிசை"</string>
     <string name="iptv_backup_order_row_subtitle">"பேக்கப், விரைவு சேனல்கள், போட்டிப் பக்கங்கள் ஒரு சேனலின் மூலங்களை எப்படி வரிசைப்படுத்துகின்றன, விளையாட்டு எதைத் தேர்கிறது"</string>
     <string name="iptv_backup_order_gear_hint">"தலைப்புகளும் அவற்றின் வரிசையும்"</string>

@@ -2313,7 +2313,8 @@ private fun BackupChannelsDialog(
     // Channel Order (playlist / add-on, quality or none).
     val checks = if (settings.groupDuplicateChannels) stationChecks(viewModel, playingKey, channels, showResults = true) else emptyMap()
     val copies = channels
-    val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames)
+    val countries = remember(copies) { viewModel.copyCountries(copies) }
+    val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames, countries)
     val all = remember(sections) { sections.flatMap { it.channels } }
     val guideList = androidx.compose.foundation.lazy.rememberLazyListState()
     val guideBlock by remember(guideList) { androidx.compose.runtime.derivedStateOf { guideList.firstVisibleItemIndex / 8 } }

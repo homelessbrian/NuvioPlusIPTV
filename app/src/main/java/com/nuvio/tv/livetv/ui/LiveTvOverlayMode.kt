@@ -1553,7 +1553,8 @@ private fun BackupFlyoutContent(
     val checks = if (settings.groupDuplicateChannels) stationChecks(viewModel, playingKey, copies, showResults = true) else emptyMap()
     // A game's other channels and this channel's copies together, under the headings chosen in
     // Channel Order (playlist / add-on, quality or none); one list to move through.
-    val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames)
+    val countries = remember(copies) { viewModel.copyCountries(copies) }
+    val sections = rememberBackupSections(copies, gameChannels, settings, playlistNames, countries)
     val channels = remember(sections) { sections.flatMap { it.channels } }
     val gameKeys = remember(gameChannels) { gameChannels.mapTo(HashSet()) { it.key } }
     val sameKeys = remember(copies, gameChannels, playingKey) { sameChannelKeys(copies, gameChannels, playingKey) }
