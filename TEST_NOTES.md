@@ -28,6 +28,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Channel labels like UK, 8K or NM on a game's channel list no longer get cut off by long titles.
 - Turning on syncing for a setting now always uses the value from the TV you turned it on from.
 - The app could close while moving quickly through Home.
 - Closing a movie or episode could leave some of its memory in use.

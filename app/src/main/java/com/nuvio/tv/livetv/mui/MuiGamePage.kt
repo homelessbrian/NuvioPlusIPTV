@@ -1109,7 +1109,8 @@ private fun ChannelRow(
         val qs = c.mapNotNull { it.quality }.distinct().filter { it != m.quality }
         if (qs.size == c.size) "+ " + qs.joinToString(" ") else "+${c.size}"
     }
-    val subLine = listOfNotNull(sub.takeIf { it.isNotBlank() }, tags.takeIf { it.isNotEmpty() }?.joinToString(" · "), more).joinToString(" · ")
+    // The name's tags ("NM", "8K") and the copies come first: a long title would push them off the end of the line.
+    val subLine = listOfNotNull(tags.takeIf { it.isNotEmpty() }?.joinToString(" · "), more, sub.takeIf { it.isNotBlank() }).joinToString(" · ")
     val progress = m.program?.takeIf { !down && now in it.startMs until it.stopMs }?.let { p ->
         ((now - p.startMs).toFloat() / (p.stopMs - p.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
     }
