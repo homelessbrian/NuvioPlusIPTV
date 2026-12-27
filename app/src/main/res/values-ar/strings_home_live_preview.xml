@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">البث المباشر في الرئيسية الحديثة</string>
     <string name="home_live_keep">إبقاء البث المباشر يعمل في الرئيسية</string>
-    <string name="home_live_keep_hint">إبقاء معاينة الدليل على اليمين أثناء تصفح الأفلام والمسلسلات.</string>
+    <string name="home_live_keep_hint">إبقاء معاينة الدليل أو الرياضة على اليمين أثناء تصفح الأفلام والمسلسلات.</string>
     <string name="home_live_rows">قنوات المعاينة في الرئيسية</string>
     <string name="home_live_rows_hint">اضغط OK على قناة لمعاينتها. اضغط OK مرة أخرى لملء الشاشة. يعود زر الرجوع إلى الدليل.</string>
     <string name="home_live_mute">كتم صوت معاينة الرئيسية</string>

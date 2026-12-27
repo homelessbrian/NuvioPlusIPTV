@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Live-TV auf moderner Startseite</string>
     <string name="home_live_keep">Live-TV auf der Startseite weiterlaufen lassen</string>
-    <string name="home_live_keep_hint">Behalte die Guide-Vorschau rechts, während du Filme und Serien durchstöberst.</string>
+    <string name="home_live_keep_hint">Behalte die Guide- oder Sport-Vorschau rechts, während du Filme und Serien durchstöberst.</string>
     <string name="home_live_rows">Vorschau-Sender auf der Startseite</string>
     <string name="home_live_rows_hint">Drücke OK auf einem Sender für eine Vorschau. Drücke OK erneut für Vollbild. Zurück kehrt zum Guide zurück.</string>
     <string name="home_live_mute">Vorschau auf der Startseite stummschalten</string>

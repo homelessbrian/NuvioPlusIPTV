@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Телевизия на живо на модерния начален екран</string>
     <string name="home_live_keep">Запазване на Телевизия на живо на началния екран</string>
-    <string name="home_live_keep_hint">Запазете прегледа от програмния водач вдясно, докато разглеждате филми и сериали.</string>
+    <string name="home_live_keep_hint">Запазете прегледа от програмния водач или „Спорт“ вдясно, докато разглеждате филми и сериали.</string>
     <string name="home_live_rows">Преглед на канали на началния екран</string>
     <string name="home_live_rows_hint">Натиснете OK върху канал, за да го прегледате. Натиснете OK отново за цял екран. Назад връща към програмния водач.</string>
     <string name="home_live_mute">Заглушаване на прегледа на началния екран</string>

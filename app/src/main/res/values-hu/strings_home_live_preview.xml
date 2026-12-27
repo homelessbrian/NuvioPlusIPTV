@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Élő TV a Modern kezdőlapon</string>
     <string name="home_live_keep">Élő TV továbbjátszása a kezdőlapon</string>
-    <string name="home_live_keep_hint">Tartsd meg a műsorújság-előnézetet jobb oldalt, miközben filmek és sorozatok között böngészel.</string>
+    <string name="home_live_keep_hint">Tartsd meg a műsorújság vagy a sport előnézetét jobb oldalt, miközben filmek és sorozatok között böngészel.</string>
     <string name="home_live_rows">Csatornák előnézete a kezdőlapon</string>
     <string name="home_live_rows_hint">Nyomj OK-t egy csatornán az előnézethez. Nyomj újra OK-t a teljes képernyőhöz. A Vissza gombbal visszatérsz a műsorújsághoz.</string>
     <string name="home_live_mute">Kezdőlapi előnézet némítása</string>

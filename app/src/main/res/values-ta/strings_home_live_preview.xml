@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">நவீன முகப்பில் நேரலை TV</string>
     <string name="home_live_keep">முகப்பில் நேரலை TV-ஐ இயங்க வை</string>
-    <string name="home_live_keep_hint">திரைப்படங்களையும் நிகழ்ச்சிகளையும் உலாவும்போது வழிகாட்டி முன்னோட்டத்தை வலதுபுறம் வைக்கவும்.</string>
+    <string name="home_live_keep_hint">திரைப்படங்களையும் நிகழ்ச்சிகளையும் உலாவும்போது வழிகாட்டி அல்லது விளையாட்டு முன்னோட்டத்தை வலதுபுறம் வைக்கவும்.</string>
     <string name="home_live_rows">முகப்பில் சேனல்களை முன்னோட்டமிடு</string>
     <string name="home_live_rows_hint">முன்னோட்டத்திற்குச் சேனலில் OK அழுத்தவும். முழுத்திரைக்கு மீண்டும் OK அழுத்தவும். Back வழிகாட்டிக்குத் திரும்பும்.</string>
     <string name="home_live_mute">முகப்பு முன்னோட்டத்தை மௌனமாக்கு</string>

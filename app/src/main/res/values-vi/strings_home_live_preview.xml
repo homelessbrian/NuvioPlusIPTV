@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">TV trực tiếp trên Trang chủ Hiện đại</string>
     <string name="home_live_keep">Giữ TV trực tiếp phát trên Trang chủ</string>
-    <string name="home_live_keep_hint">Giữ bản xem trước Lịch ở bên phải khi bạn duyệt phim và chương trình.</string>
+    <string name="home_live_keep_hint">Giữ bản xem trước Lịch hoặc Thể thao ở bên phải khi bạn duyệt phim và chương trình.</string>
     <string name="home_live_rows">Kênh xem trước trên Trang chủ</string>
     <string name="home_live_rows_hint">Nhấn OK trên một kênh để xem trước. Nhấn OK lần nữa để toàn màn hình. Quay lại sẽ về Lịch.</string>
     <string name="home_live_mute">Tắt tiếng xem trước Trang chủ</string>

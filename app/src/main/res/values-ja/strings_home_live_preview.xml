@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Modern ホームの ライブTV</string>
     <string name="home_live_keep">ホームで ライブTV の再生を続ける</string>
-    <string name="home_live_keep_hint">映画や番組を見ている間、右側に番組表のプレビューを表示し続けます。</string>
+    <string name="home_live_keep_hint">映画や番組を見ている間、右側に番組表またはスポーツのプレビューを表示し続けます。</string>
     <string name="home_live_rows">ホームでチャンネルをプレビュー</string>
     <string name="home_live_rows_hint">チャンネルで OK を押すとプレビュー、もう一度 OK で全画面になります。戻るで番組表に戻ります。</string>
     <string name="home_live_mute">ホームのプレビューをミュート</string>

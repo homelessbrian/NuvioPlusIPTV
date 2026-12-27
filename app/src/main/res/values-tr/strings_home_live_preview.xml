@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Modern Ana Sayfa\'da Canlı TV</string>
     <string name="home_live_keep">Canlı TV\'yi Ana Sayfa\'da oynatmaya devam et</string>
-    <string name="home_live_keep_hint">Film ve dizilere göz atarken Rehber önizlemesini sağda tut.</string>
+    <string name="home_live_keep_hint">Film ve dizilere göz atarken Rehber veya Spor önizlemesini sağda tut.</string>
     <string name="home_live_rows">Ana Sayfa\'da kanalları önizle</string>
     <string name="home_live_rows_hint">Önizlemek için bir kanalda OK\'e bas. Tam ekran için tekrar OK\'e bas. Geri, Rehber\'e döndürür.</string>
     <string name="home_live_mute">Ana Sayfa önizlemesinin sesini kapat</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">TV v živo na sodobnem začetnem zaslonu</string>
     <string name="home_live_keep">Ohrani predvajanje TV v živo na Domov</string>
-    <string name="home_live_keep_hint">Predogled vodnika ohrani na desni, medtem ko brskate po filmih in serijah.</string>
+    <string name="home_live_keep_hint">Predogled vodnika ali športa ohrani na desni, medtem ko brskate po filmih in serijah.</string>
     <string name="home_live_rows">Predogled kanalov na Domov</string>
     <string name="home_live_rows_hint">Pritisnite OK na kanalu za predogled. Znova pritisnite OK za cel zaslon. Nazaj vrne v vodnik.</string>
     <string name="home_live_mute">Utišaj predogled na Domov</string>
