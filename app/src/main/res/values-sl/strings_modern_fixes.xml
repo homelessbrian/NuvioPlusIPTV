@@ -80,12 +80,14 @@
     <string name="msp_watching_on">Gledate na</string>
     <string name="msp_also_on">Tudi na %1$s</string>
     <string name="msp_on_n_channels_hold">Na %1$d vaših kanalih  ·  Pridržite OK za ogled tukaj</string>
+    <string name="msp_on_n_channels_hold_full">Na %1$d vaših kanalih  ·  Držite OK: celoten zaslon</string>
     <string name="msp_on_your_channels">Na vaših kanalih</string>
     <string name="msp_shows_it_at">Prikaže ob %1$s</string>
     <string name="msp_something_else_now">Zdaj je na sporedu drugo: %1$s</string>
     <string name="msp_no_table_note">Pokalne tekme nimajo lestvice, zato so tu prikazani kanali.</string>
     <string name="msp_panel_empty">Pojdite na tekmo, da jo vidite tukaj.</string>
     <string name="msp_sections_hint">OK: podatki o tekmi  ·  Pridržite OK: glejte v oknu  ·  ◀ ▶ po vrsti</string>
+    <string name="msp_sections_hint_full">OK: podatki o tekmi  ·  Držite OK: celoten zaslon  ·  ◀ ▶ po vrsti</string>
     <string name="mui_past_pill">Pretekle oddaje · %1$d dni</string>
     <string name="mui_past_catchup_days">catch-up %1$d dni</string>
     <string name="mui_past_loading">Nalaganje preteklih oddaj…</string>

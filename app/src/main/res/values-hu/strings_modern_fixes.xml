@@ -80,12 +80,14 @@
     <string name="msp_watching_on">Itt nézed</string>
     <string name="msp_also_on">Ezen is: %1$s</string>
     <string name="msp_on_n_channels_hold">%1$d csatornádon  ·  Tartsd lenyomva az OK-t, hogy itt nézd</string>
+    <string name="msp_on_n_channels_hold_full">%1$d csatornádon  ·  OK lenyomva: teljes képernyő</string>
     <string name="msp_on_your_channels">A csatornáidon</string>
     <string name="msp_shows_it_at">%1$s-kor adja</string>
     <string name="msp_something_else_now">Most mást ad: %1$s</string>
     <string name="msp_no_table_note">A kupameccseknek nincs tabellája, ezért itt a csatornák látszanak.</string>
     <string name="msp_panel_empty">Lépj egy meccsre, hogy itt lásd.</string>
     <string name="msp_sections_hint">OK: meccsinfó  ·  OK nyomva tartva: nézd az ablakban  ·  ◀ ▶ a sorban</string>
+    <string name="msp_sections_hint_full">OK: meccsinfó  ·  OK lenyomva: teljes képernyő  ·  ◀ ▶ a sorban</string>
     <string name="mui_past_pill">Korábbi műsorok · %1$d nap</string>
     <string name="mui_past_catchup_days">visszanézés %1$d nap</string>
     <string name="mui_past_loading">Korábbi műsorok betöltése…</string>

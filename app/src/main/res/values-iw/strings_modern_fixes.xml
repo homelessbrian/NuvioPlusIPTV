@@ -80,12 +80,14 @@
     <string name="msp_watching_on">צופים ב</string>
     <string name="msp_also_on">גם ב-%1$s</string>
     <string name="msp_on_n_channels_hold">ב-%1$d מהערוצים שלך  ·  החזק OK כדי לצפות כאן</string>
+    <string name="msp_on_n_channels_hold_full">ב-%1$d מהערוצים שלך  ·  החזקת OK: מסך מלא</string>
     <string name="msp_on_your_channels">בערוצים שלך</string>
     <string name="msp_shows_it_at">משדר בשעה %1$s</string>
     <string name="msp_something_else_now">משודר עכשיו משהו אחר: %1$s</string>
     <string name="msp_no_table_note">למשחקי גביע אין טבלה, לכן מוצגים כאן הערוצים.</string>
     <string name="msp_panel_empty">עבור למשחק כדי לראות אותו כאן.</string>
     <string name="msp_sections_hint">OK: פרטי המשחק  ·  החזק OK: צפה בחלון  ·  ▶ ◀ לאורך השורה</string>
+    <string name="msp_sections_hint_full">OK: פרטי המשחק  ·  החזקת OK: מסך מלא  ·  ▶ ◀ לאורך השורה</string>
     <string name="mui_past_pill">תוכניות קודמות · %1$d ימים</string>
     <string name="mui_past_catchup_days">צפייה חוזרת %1$d ימים</string>
     <string name="mui_past_loading">טוען תוכניות קודמות…</string>

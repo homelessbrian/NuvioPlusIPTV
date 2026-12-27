@@ -80,12 +80,14 @@
     <string name="msp_watching_on">Đang xem trên</string>
     <string name="msp_also_on">Cũng có trên %1$s</string>
     <string name="msp_on_n_channels_hold">Trên %1$d kênh của bạn  ·  Giữ OK để xem tại đây</string>
+    <string name="msp_on_n_channels_hold_full">Trên %1$d kênh của bạn  ·  Giữ OK: toàn màn hình</string>
     <string name="msp_on_your_channels">Trên kênh của bạn</string>
     <string name="msp_shows_it_at">Phát lúc %1$s</string>
     <string name="msp_something_else_now">Đang phát nội dung khác: %1$s</string>
     <string name="msp_no_table_note">Trận cúp không có bảng xếp hạng nên kênh hiển thị ở đây.</string>
     <string name="msp_panel_empty">Di chuyển đến một trận để xem tại đây.</string>
     <string name="msp_sections_hint">OK: thông tin trận  ·  Giữ OK: xem trong cửa sổ  ·  ◀ ▶ dọc hàng</string>
+    <string name="msp_sections_hint_full">OK: thông tin trận  ·  Giữ OK: toàn màn hình  ·  ◀ ▶ dọc hàng</string>
     <string name="mui_past_pill">Chương trình đã phát · %1$d ngày</string>
     <string name="mui_past_catchup_days">xem lại %1$d ngày</string>
     <string name="mui_past_loading">Đang tải chương trình đã phát…</string>

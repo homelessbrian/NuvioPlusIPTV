@@ -80,12 +80,14 @@
     <string name="msp_watching_on">視聴中のチャンネル</string>
     <string name="msp_also_on">%1$s でも放送</string>
     <string name="msp_on_n_channels_hold">あなたの %1$d チャンネルで放送  ·  OK長押しでここで視聴</string>
+    <string name="msp_on_n_channels_hold_full">あなたの %1$d チャンネルで放送  ·  OK長押し：フルスクリーン</string>
     <string name="msp_on_your_channels">あなたのチャンネルで</string>
     <string name="msp_shows_it_at">%1$s に放送</string>
     <string name="msp_something_else_now">今は別の番組: %1$s</string>
     <string name="msp_no_table_note">カップ戦には順位表がないため、ここにチャンネルを表示します。</string>
     <string name="msp_panel_empty">試合を選ぶとここに表示されます。</string>
     <string name="msp_sections_hint">OK：試合情報  ·  OK長押し：ウィンドウで視聴  ·  ◀ ▶ 行を移動</string>
+    <string name="msp_sections_hint_full">OK：試合情報  ·  OK長押し：フルスクリーン  ·  ◀ ▶ 行を移動</string>
     <string name="mui_past_pill">過去の番組 · %1$d日</string>
     <string name="mui_past_catchup_days">見逃し %1$d日</string>
     <string name="mui_past_loading">過去の番組を読み込み中…</string>

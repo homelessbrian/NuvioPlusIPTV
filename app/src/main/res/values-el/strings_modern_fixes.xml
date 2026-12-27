@@ -80,12 +80,14 @@
     <string name="msp_watching_on">Παρακολουθείτε στο</string>
     <string name="msp_also_on">Επίσης στο %1$s</string>
     <string name="msp_on_n_channels_hold">Σε %1$d από τα κανάλια σας  ·  Κρατήστε OK για να το δείτε εδώ</string>
+    <string name="msp_on_n_channels_hold_full">Σε %1$d από τα κανάλια σας  ·  Κρατήστε πατημένο το OK: πλήρης οθόνη</string>
     <string name="msp_on_your_channels">Στα κανάλια σας</string>
     <string name="msp_shows_it_at">Το δείχνει στις %1$s</string>
     <string name="msp_something_else_now">Τώρα παίζει κάτι άλλο: %1$s</string>
     <string name="msp_no_table_note">Τα κύπελλα δεν έχουν βαθμολογία, γι\' αυτό εμφανίζονται εδώ τα κανάλια.</string>
     <string name="msp_panel_empty">Μεταβείτε σε έναν αγώνα για να τον δείτε εδώ.</string>
     <string name="msp_sections_hint">OK: πληροφορίες  ·  Κρατήστε OK: δείτε στο παράθυρο  ·  ◀ ▶ στη σειρά</string>
+    <string name="msp_sections_hint_full">OK: πληροφορίες  ·  Κρατήστε πατημένο το OK: πλήρης οθόνη  ·  ◀ ▶ στη σειρά</string>
     <string name="mui_past_pill">Προηγούμενες εκπομπές · %1$d ημέρες</string>
     <string name="mui_past_catchup_days">catch-up %1$d ημέρες</string>
     <string name="mui_past_loading">Φόρτωση προηγούμενων εκπομπών…</string>

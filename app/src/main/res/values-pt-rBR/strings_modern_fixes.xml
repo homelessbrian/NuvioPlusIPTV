@@ -80,12 +80,14 @@
     <string name="msp_watching_on">Assistindo em</string>
     <string name="msp_also_on">Também em %1$s</string>
     <string name="msp_on_n_channels_hold">Em %1$d dos seus canais  ·  Segure OK para assistir aqui</string>
+    <string name="msp_on_n_channels_hold_full">Em %1$d dos seus canais  ·  Segure OK: tela cheia</string>
     <string name="msp_on_your_channels">Nos seus canais</string>
     <string name="msp_shows_it_at">Passa às %1$s</string>
     <string name="msp_something_else_now">Agora passa outra coisa: %1$s</string>
     <string name="msp_no_table_note">Jogos de copa não têm tabela, então os canais aparecem aqui.</string>
     <string name="msp_panel_empty">Vá até um jogo para vê-lo aqui.</string>
     <string name="msp_sections_hint">OK: info do jogo  ·  Segure OK: assista na janela  ·  ◀ ▶ pela fileira</string>
+    <string name="msp_sections_hint_full">OK: info do jogo  ·  Segure OK: tela cheia  ·  ◀ ▶ pela fileira</string>
     <string name="mui_past_pill">Programas anteriores · %1$d dias</string>
     <string name="mui_past_catchup_days">catch-up %1$d dias</string>
     <string name="mui_past_loading">Carregando programas anteriores…</string>

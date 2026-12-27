@@ -80,12 +80,14 @@
     <string name="msp_watching_on">正在觀看</string>
     <string name="msp_also_on">也在 %1$s</string>
     <string name="msp_on_n_channels_hold">在你的 %1$d 個頻道上  ·  長按 OK 在這裡觀看</string>
+    <string name="msp_on_n_channels_hold_full">在你的 %1$d 個頻道上  ·  按住 OK：全屏</string>
     <string name="msp_on_your_channels">你的頻道上</string>
     <string name="msp_shows_it_at">%1$s 播出</string>
     <string name="msp_something_else_now">現在播放其他內容：%1$s</string>
     <string name="msp_no_table_note">盃賽沒有積分榜，所以這裡顯示頻道。</string>
     <string name="msp_panel_empty">移到一場比賽即可在此查看。</string>
     <string name="msp_sections_hint">OK：比賽資訊  ·  長按 OK：在視窗中觀看  ·  ◀ ▶ 在一列中移動</string>
+    <string name="msp_sections_hint_full">OK：比賽資訊  ·  按住 OK：全屏  ·  ◀ ▶ 在一列中移動</string>
     <string name="mui_past_pill">往期節目 · %1$d 天</string>
     <string name="mui_past_catchup_days">回看 %1$d 天</string>
     <string name="mui_past_loading">正在載入往期節目…</string>
