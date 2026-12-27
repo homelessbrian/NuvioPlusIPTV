@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.ConnectionPool
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -72,7 +73,7 @@ object TrailerVpnRoute {
     }
 
     /** One trailer lookup: which way it goes, and whether YouTube could not be reached on it. */
-    private class Lookup(val outside: Boolean) {
+    private class Lookup(val outside: Boolean, val watched: Boolean = false) {
         @Volatile var failed = false
     }
 
@@ -92,7 +93,7 @@ object TrailerVpnRoute {
                 startTunnel(YOUTUBE)
                 fallBack()
             } else if (state == Tunnel.UP || state == Tunnel.DOWN) {
-                val first = Lookup(outside = false)
+                val first = Lookup(outside = false, watched = true)
                 val found = runLookup(first, block)
                 if (found != null || !first.failed) return found
                 fallBack()
@@ -129,15 +130,17 @@ object TrailerVpnRoute {
     fun client(base: OkHttpClient): OkHttpClient {
         val lookup = lookingUp.get() ?: return base
         if (lookup.outside) return outside(base)
-        if (!AroundVpn.whenItFails()) return base
-        return base.newBuilder().addInterceptor { chain ->
+        if (!lookup.watched) return base
+        val watch = Interceptor { chain ->
             try {
                 chain.proceed(chain.request()).also { if (it.code in TURNED_AWAY) lookup.failed = true }
             } catch (e: IOException) {
                 if (!chain.call().isCanceled()) lookup.failed = true
                 throw e
             }
-        }.build()
+        }
+        // First, so it also sees what the client's own steps turn down.
+        return base.newBuilder().apply { interceptors().add(0, watch) }.build()
     }
 
     private val playbackBase by lazy {
