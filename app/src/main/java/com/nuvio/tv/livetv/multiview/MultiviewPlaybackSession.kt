@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.multiview
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.os.SystemClock
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
@@ -174,7 +175,7 @@ class MultiviewPlaybackSession(
         onChanged = ::publishState,
         mayPlayChannel = mayPlayChannel,
         onSetupFailed = ::reportSetupFailure,
-        setupErrorText = { appContext.getString(R.string.iptv_multiview_couldnt_start) },
+        setupErrorText = { appContext.inAppLanguage().getString(R.string.iptv_multiview_couldnt_start) },
     )
 
     /**
@@ -571,7 +572,7 @@ private class AndroidMultiviewPanePlayer(
                 player.stop()
                 player.clearMediaItems()
                 if (scheduleReconnect("stream ended")) return
-                fail(appContext.getString(R.string.iptv_multiview_stream_lost))
+                fail(appContext.inAppLanguage().getString(R.string.iptv_multiview_stream_lost))
             }
         }
     }

@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Αυτή η οθόνη μπορεί να αλλάξει ρυθμό ανανέωσης (%1$s Hz), οπότε οι ταινίες παίζουν στον δικό τους ρυθμό χωρίς τρεμόπαιγμα.</string>
     <string name="tv_setup_afr_already">Ήδη ενεργοποιημένο. Αυτή η οθόνη μπορεί να αλλάζει ρυθμό ανανέωσης (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Αυτή η οθόνη προσφέρει μόνο %1$s Hz, οπότε η εναλλαγή δεν κάνει τίποτα αλλά μπορεί να μαυρίσει την εικόνα.</string>
-    <string name="tv_setup_live_afr_title">Αντιστοίχιση ρυθμού καρέ (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Αντιστοίχιση ρυθμού καρέ (Ζωντανή TV)</string>
     <string name="tv_setup_live_afr_on_reason">Αυτή η οθόνη μπορεί να αλλάζει ρυθμό ανανέωσης, οπότε τα κανάλια 50 Hz και 60 Hz αναπαράγονται ομαλά.</string>
     <string name="tv_setup_res_title">Ταίριασμα ανάλυσης</string>
     <string name="tv_setup_res_choice">Αποφασίζει αν η τηλεόραση ή αυτή η συσκευή θα κάνει upscale σε χαμηλότερες αναλύσεις. Το ποιο φαίνεται καλύτερο εξαρτάται από την τηλεόρασή σας, οπότε είναι δική σας επιλογή.</string>

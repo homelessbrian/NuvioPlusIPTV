@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Nedladdningar</string>
     <string name="iptv_od_see_all">Visa alla</string>
     <string name="iptv_od_nothing_yet">Inget att visa än</string>
-    <string name="iptv_od_nothing_yet_hint">Aktivera On Demand för en spellista i Inställningar → Live TV, eller visa några grupper med inställningsknappen.</string>
+    <string name="iptv_od_nothing_yet_hint">Aktivera On Demand för en spellista i Inställningar → Live-tv, eller visa några grupper med inställningsknappen.</string>
     <string name="iptv_od_folder_empty">Inget här från dina spellistor</string>
     <string name="iptv_od_sort_title">Sortera %1$s</string>
     <string name="iptv_od_sort_this_group">Sortera den här gruppen</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Dölj</string>
     <string name="stream_notice_addons_retrying">Tilläggen svarade inte, så bara On Demand visas. Försöker igen…</string>
     <string name="stream_notice_addons_failed">Tilläggen svarade inte, så bara On Demand visas. Tryck på Uppdatera för att försöka igen.</string>
-    <string name="iptv_od_network_folder_hint">Använd din nätverksmapp för nedladdningar. Ställ in den under Live TV → Inspelningar.</string>
+    <string name="iptv_od_network_folder_hint">Använd din nätverksmapp för nedladdningar. Ställ in den under Live-tv → Inspelningar.</string>
     <string name="iptv_od_err_network_folder">Återanslut nätverksmappen som används för den här nedladdningen.</string>
     <string name="iptv_od_move_to">Flytta till</string>
     <string name="iptv_od_move_all">Flytta alla</string>

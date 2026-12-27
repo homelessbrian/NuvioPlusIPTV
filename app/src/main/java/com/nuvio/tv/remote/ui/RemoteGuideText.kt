@@ -1,5 +1,6 @@
 package com.nuvio.tv.remote.ui
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import android.view.KeyEvent
 import androidx.annotation.StringRes
@@ -160,10 +161,10 @@ internal fun remoteButtonName(context: Context, button: RemoteButton, configurat
         else -> null
     }
     if (resource != null) return context.getString(resource)
-    if (button.keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) return context.getString(R.string.remote_button_number, button.keyCode - KeyEvent.KEYCODE_0)
-    if (button.keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z) return context.getString(R.string.remote_button_letter, ('A'.code + button.keyCode - KeyEvent.KEYCODE_A).toChar().toString())
+    if (button.keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) return context.inAppLanguage().getString(R.string.remote_button_number, button.keyCode - KeyEvent.KEYCODE_0)
+    if (button.keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z) return context.inAppLanguage().getString(R.string.remote_button_letter, ('A'.code + button.keyCode - KeyEvent.KEYCODE_A).toChar().toString())
     val index = configuration.guideExtraButtons().indexOfFirst { it.button.canonical() == button.canonical() }
-    return if (index >= 0) context.getString(R.string.remote_button_extra_number, index + 1) else context.getString(R.string.remote_button_extra)
+    return if (index >= 0) context.inAppLanguage().getString(R.string.remote_button_extra_number, index + 1) else context.inAppLanguage().getString(R.string.remote_button_extra)
 }
 
 /** Normal menu navigation is intentionally not offered as a custom playback action. */

@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.record
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import com.nuvio.tv.R
 import kotlinx.coroutines.CoroutineScope
@@ -372,7 +373,7 @@ internal class RecordingFiles(
                 if (isBusy(dir) || NetworkMarker.folder(dir) != config.label) continue
                 val local = File(dir, "info.json")
                 val before = runCatching { local.readText() }.getOrNull() ?: continue
-                val rec = LiveTvRecording.fromJson(runCatching { JSONObject(before) }.getOrNull() ?: continue, dir.absolutePath, context.getString(R.string.iptv_gear_recording)) ?: continue
+                val rec = LiveTvRecording.fromJson(runCatching { JSONObject(before) }.getOrNull() ?: continue, dir.absolutePath, context.inAppLanguage().getString(R.string.iptv_gear_recording)) ?: continue
                 if (rec.isRecording || rec.id != dir.name) continue
                 // One recording whose details can't be read (missing, half-written by another TV) is skipped; only
                 // when none of them can be read does the whole refresh count as failed.
@@ -500,8 +501,8 @@ internal class RecordingFiles(
         val lastOk = NetworkFolderStore.folder(context)?.lastOkAtMs ?: 0L
         val stuck = System.currentTimeMillis() - maxOf(lastOk, startedAtMs) > 60_000L
         if (!stuck && waiting <= limit * 2) return null
-        val why = problem ?: context.getString(R.string.iptv_rec_stop_early_copy_lag)
-        return context.getString(R.string.iptv_rec_stop_early_network, why)
+        val why = problem ?: context.inAppLanguage().getString(R.string.iptv_rec_stop_early_copy_lag)
+        return context.inAppLanguage().getString(R.string.iptv_rec_stop_early_network, why)
     }
 
     /**
@@ -524,8 +525,8 @@ internal class RecordingFiles(
     fun heldStopReason(): String? {
         val lastOk = NetworkFolderStore.folder(context)?.lastOkAtMs ?: 0L
         if (System.currentTimeMillis() - maxOf(lastOk, startedAtMs) <= 60_000L) return null
-        val why = problem ?: context.getString(R.string.iptv_rec_stop_early_copy_lag)
-        return context.getString(R.string.iptv_rec_stop_early_network, why)
+        val why = problem ?: context.inAppLanguage().getString(R.string.iptv_rec_stop_early_copy_lag)
+        return context.inAppLanguage().getString(R.string.iptv_rec_stop_early_network, why)
     }
 
     /** Bytes of a network recording still on this device waiting to go across. */
@@ -588,7 +589,7 @@ internal class RecordingFiles(
                 val edl = File(src, RecordingCommercials.sidecarName(f.path))
                 if (edl.isFile) {
                     check(folder.upload(edl, RecordingCommercials.sidecarName(name)) == edl.length()) {
-                        context.getString(R.string.iptv_rec_markers_copy_to_failed)
+                        context.inAppLanguage().getString(R.string.iptv_rec_markers_copy_to_failed)
                     }
                 }
                 copied += got; bytes += got
@@ -653,7 +654,7 @@ internal class RecordingFiles(
                     val edlPath = RecordingCommercials.sidecarName(f.path)
                     folder.size(edlPath)?.let { size ->
                         check(folder.download(edlPath, File(tmp, RecordingCommercials.sidecarName(name))) == size) {
-                            context.getString(R.string.iptv_rec_markers_copy_from_failed)
+                            context.inAppLanguage().getString(R.string.iptv_rec_markers_copy_from_failed)
                         }
                     }
                     copied += got; onCopied(copied)
@@ -803,7 +804,7 @@ internal class RecordingFiles(
     }.getOrDefault(0L)
 
     private fun info(dir: File): LiveTvRecording? =
-        runCatching { LiveTvRecording.fromJson(JSONObject(File(dir, "info.json").readText()), dir.absolutePath, context.getString(R.string.iptv_gear_recording)) }.getOrNull()
+        runCatching { LiveTvRecording.fromJson(JSONObject(File(dir, "info.json").readText()), dir.absolutePath, context.inAppLanguage().getString(R.string.iptv_gear_recording)) }.getOrNull()
 
     companion object {
         private const val MAX_INFO_BYTES = 1024 * 1024

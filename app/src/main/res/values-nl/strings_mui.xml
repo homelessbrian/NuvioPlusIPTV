@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">Interfacegrootte</string>
-    <string name="iptv_settings_modern_size_summary">Maakt alles in de vernieuwde Live TV en Sport samen groter of kleiner, voor elk scherm of gezichtsvermogen. Er wordt niets afgekapt.</string>
+    <string name="iptv_settings_modern_size_summary">Maakt alles in de vernieuwde Live-tv en Sport samen groter of kleiner, voor elk scherm of gezichtsvermogen. Er wordt niets afgekapt.</string>
     <string name="iptv_settings_modern_size_compact">Compact</string>
     <string name="iptv_settings_modern_size_default">Standaard</string>
     <string name="iptv_settings_modern_size_large">Groot</string>
@@ -23,12 +23,12 @@
     <string name="mui_channels">Zenders</string>
     <string name="mui_guide">Gids</string>
     <string name="mui_options">Opties</string>
-    <string name="mui_live_tv_settings">Live TV-instellingen</string>
+    <string name="mui_live_tv_settings">Live-tv-instellingen</string>
     <string name="mui_recordings">Opnames</string>
     <string name="mui_multiview">Multiview</string>
     <string name="mui_refresh_playlists_and_guide">Playlists en gids vernieuwen</string>
     <string name="mui_search_channels">Zenders zoeken</string>
-    <string name="mui_live_tv">Live TV</string>
+    <string name="mui_live_tv">Live-tv</string>
     <string name="mui_tools">Hulpmiddelen</string>
     <string name="mui_cancel">Annuleren</string>
     <string name="mui_done">Klaar</string>
@@ -77,7 +77,7 @@
     <string name="mui_tap_a_team_to_follow_it">Tik op een team om het te volgen</string>
     <string name="mui_move_left">Naar links verplaatsen</string>
     <string name="mui_move_right">Naar rechts verplaatsen</string>
-    <string name="mui_add_playlist_hint">Voeg een playlist toe in de Live TV-instellingen</string>
+    <string name="mui_add_playlist_hint">Voeg een playlist toe in de Live-tv-instellingen</string>
     <string name="mui_no_channels_here">Geen zenders hier</string>
     <string name="mui_recents">Recent</string>
     <string name="mui_loading_scores">Scores laden…</string>

@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">"Tên người dùng"</string>
     <string name="iptv_phone_password_label">"Mật khẩu"</string>
     <string name="iptv_phone_include_live">"Bao gồm kênh TV"</string>
-    <string name="iptv_phone_include_vod">"Bao gồm phim và phim bộ (On Demand)"</string>
+    <string name="iptv_phone_include_vod">"Bao gồm phim và phim bộ (Theo yêu cầu)"</string>
     <string name="iptv_phone_epg_label">"Liên kết EPG"</string>
     <string name="iptv_phone_send">"Gửi tới TV"</string>
     <string name="iptv_phone_network_note">"Chỉ hoạt động khi cùng Wi‑Fi với TV. Trang này ngừng hoạt động khi bạn đóng màn hình trên TV."</string>

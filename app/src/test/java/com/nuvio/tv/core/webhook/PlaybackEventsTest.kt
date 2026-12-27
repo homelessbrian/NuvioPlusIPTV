@@ -105,6 +105,15 @@ class PlaybackEventsTest {
         assertFalse(log.last().chapter!!.credits)
     }
 
+    @Test fun plainAndClosingCreditsChaptersCount() {
+        for (title in listOf("Credits", "Closing Credits", " end credits ")) {
+            val item = movie.copy(key = title)
+            start(item)
+            events.update(on, item, true, false, 500000, 1000000, listOf(PlayerChapter(420000, title)))
+            assertEquals("credits_started", log.last().event, title)
+        }
+    }
+
     @Test fun apiCreditsWorkWithChaptersOffAndNoTimeGuess() {
         val options = on.copy(chapters = false)
         events.update(options, movie, true, false, 999999, 1000000)

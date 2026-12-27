@@ -77,7 +77,7 @@ object OpenSubtitlesHasher {
         }
 
         return try {
-            client.newCall(requestBuilder.build()).execute().use { response ->
+            com.nuvio.vpn.android.VpnHttpClient.wrap(client).newCall(requestBuilder.build()).execute().use { response ->
                 if (!response.isSuccessful) return null
                 val lenStr = response.header("Content-Length")
                 val len = lenStr?.toLongOrNull() ?: response.body?.contentLength()
@@ -110,7 +110,7 @@ object OpenSubtitlesHasher {
         }
 
         val request = requestBuilder.build()
-        client.newCall(request).execute().use { response ->
+        com.nuvio.vpn.android.VpnHttpClient.wrap(client).newCall(request).execute().use { response ->
             if (!response.isSuccessful && response.code != 206) return 0L
             val stream: InputStream = response.body?.byteStream() ?: return 0L
             val buf = ByteArray(LONG_SIZE)

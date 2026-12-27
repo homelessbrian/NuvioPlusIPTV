@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">NË PËRDORIM</string>
     <string name="iptv_guide_iptv_org_library">biblioteka iptv-org</string>
     <string name="iptv_guide_its_own">E vetja</string>
-    <string name="iptv_guide_live_tv_settings">Cilësimet e Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Cilësimet e TV live…</string>
     <string name="iptv_guide_loading_body">Listat e mëdha të luajtjes dhe udhëzuesit mund të marrin disa minuta herën e parë. Vazhdon edhe nëse dilni nga ky ekran, dhe herën tjetër hapet menjëherë.</string>
     <string name="iptv_guide_loading_guide_channels">Po ngarkohen kanalet e udhëzuesit…</string>
     <string name="iptv_guide_lock_with_pin">Kyç me PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Asnjë kanal nuk përputhet me \"%1$s\"</string>
     <string name="iptv_guide_no_description">Nuk ka përshkrim të disponueshëm.</string>
     <string name="iptv_guide_no_guide_channels_match">Asnjë kanal udhëzuesi nuk përputhet.</string>
-    <string name="iptv_guide_no_guides_loaded">Nuk u ngarkua asnjë udhëzues. Shtoni një burim EPG te cilësimet e Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Nuk u ngarkua asnjë udhëzues. Shtoni një burim EPG te cilësimet e TV live.</string>
     <string name="iptv_guide_no_information">Nuk ka informacion</string>
     <string name="iptv_guide_no_logos_found">Nuk u gjetën logo për këtë kanal. Provoni Kërkimin me një emër tjetër.</string>
     <string name="iptv_guide_no_logos_match">Asnjë logo nuk përputhet me \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Shtypni OK për të hapur cilësimet e Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Shtoni një listë luajtjeje M3U, hyrje Xtream ose udhëzues XMLTV te Cilësimet › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Shtypni OK për të hapur cilësimet e TV live</string>
+    <string name="iptv_guide_no_playlists_body">Shtoni një listë luajtjeje M3U, hyrje Xtream ose udhëzues XMLTV te Cilësimet › TV live.</string>
     <string name="iptv_guide_no_playlists_title">Ende nuk ka lista luajtjeje</string>
     <string name="iptv_guide_no_program_info">Nuk ka informacion programi</string>
     <string name="iptv_guide_nothing_by_name">Asgjë në udhëzues me atë emër</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Regjistrimi i \"%1$s\" nuk nisi dot: %2$s</string>
     <string name="iptv_guide_storage_unavailable">hapësira nuk është e disponueshme</string>
     <string name="iptv_guide_last_channel">kanali i fundit</string>
-    <string name="iptv_guide_closed_while_starting">Live TV u mbyll ndërsa %1$s po niste herën e fundit, ndaj nuk u nis sërish. Zgjidheni për të provuar sërish.</string>
+    <string name="iptv_guide_closed_while_starting">TV live u mbyll ndërsa %1$s po niste herën e fundit, ndaj nuk u nis sërish. Zgjidheni për të provuar sërish.</string>
     <string name="iptv_guide_read_more_down">▼  Poshtë për të lexuar më shumë</string>
     <string name="iptv_guide_read_back_up">▲  Lart për t\'u kthyer</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Lart / Poshtë për të lexuar</string>

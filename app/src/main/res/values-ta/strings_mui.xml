@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">இடைமுக அளவு</string>
-    <string name="iptv_settings_modern_size_summary">புதிய வடிவமைப்பில் Live TV மற்றும் விளையாட்டில் உள்ள அனைத்தையும் ஒன்றாகப் பெரிதாகவோ சிறிதாகவோ ஆக்குகிறது, எந்தத் திரைக்கும் பார்வைக்கும் ஏற்ப. எதுவும் வெட்டப்படாது.</string>
+    <string name="iptv_settings_modern_size_summary">புதிய வடிவமைப்பில் நேரலை TV மற்றும் விளையாட்டில் உள்ள அனைத்தையும் ஒன்றாகப் பெரிதாகவோ சிறிதாகவோ ஆக்குகிறது, எந்தத் திரைக்கும் பார்வைக்கும் ஏற்ப. எதுவும் வெட்டப்படாது.</string>
     <string name="iptv_settings_modern_size_compact">சுருக்கம்</string>
     <string name="iptv_settings_modern_size_default">இயல்புநிலை</string>
     <string name="iptv_settings_modern_size_large">பெரியது</string>
@@ -23,16 +23,16 @@
     <string name="mui_channels">சேனல்கள்</string>
     <string name="mui_guide">வழிகாட்டி</string>
     <string name="mui_options">விருப்பங்கள்</string>
-    <string name="mui_live_tv_settings">Live TV அமைப்புகள்</string>
+    <string name="mui_live_tv_settings">நேரலை TV அமைப்புகள்</string>
     <string name="mui_recordings">பதிவுகள்</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">பலகாட்சி</string>
     <string name="mui_refresh_playlists_and_guide">பிளேலிஸ்ட்கள் மற்றும் வழிகாட்டியைப் புதுப்பிக்கவும்</string>
     <string name="mui_search_channels">சேனல்களைத் தேடவும்</string>
-    <string name="mui_live_tv">Live TV</string>
+    <string name="mui_live_tv">நேரலை TV</string>
     <string name="mui_tools">கருவிகள்</string>
     <string name="mui_cancel">ரத்து செய்யவும்</string>
     <string name="mui_done">முடிந்தது</string>
-    <string name="mui_add_to_multiview">Multiview-இல் சேர்க்கவும்</string>
+    <string name="mui_add_to_multiview">பலகாட்சி-இல் சேர்க்கவும்</string>
     <string name="mui_hide_channel">சேனலை மறைக்கவும்</string>
     <string name="mui_move_channel_up">சேனலை மேலே நகர்த்தவும்</string>
     <string name="mui_move_channel_down">சேனலைக் கீழே நகர்த்தவும்</string>
@@ -77,7 +77,7 @@
     <string name="mui_tap_a_team_to_follow_it">பின்தொடர ஒரு அணியைத் தட்டவும்</string>
     <string name="mui_move_left">இடதுபுறம் நகர்த்தவும்</string>
     <string name="mui_move_right">வலதுபுறம் நகர்த்தவும்</string>
-    <string name="mui_add_playlist_hint">Live TV அமைப்புகளில் ஒரு பிளேலிஸ்ட்டைச் சேர்க்கவும்</string>
+    <string name="mui_add_playlist_hint">நேரலை TV அமைப்புகளில் ஒரு பிளேலிஸ்ட்டைச் சேர்க்கவும்</string>
     <string name="mui_no_channels_here">இங்கே சேனல்கள் இல்லை</string>
     <string name="mui_recents">சமீபத்தில் பார்த்தவை</string>
     <string name="mui_loading_scores">ஸ்கோர்கள் ஏற்றப்படுகின்றன…</string>

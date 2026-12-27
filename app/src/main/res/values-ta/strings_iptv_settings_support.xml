@@ -14,12 +14,12 @@
     <string name="iptv_settings_support_remote_canceled">ரத்து செய்யப்பட்டது</string>
     <string name="iptv_settings_support_remote_held">%1$d ms பிடித்திருந்தது</string>
     <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s</string>
-    <string name="iptv_settings_support_report_title">Live TV தொடக்க அறிக்கை</string>
+    <string name="iptv_settings_support_report_title">நேரலை TV தொடக்க அறிக்கை</string>
     <string name="iptv_settings_support_report_subtitle">செயலி தொடங்கியதிலிருந்து. உருட்ட ▲ ▼.</string>
-    <string name="iptv_settings_support_report_empty">இன்னும் எதுவும் இல்லை: முதலில் Live TV-ஐத் திறக்கவும்.</string>
+    <string name="iptv_settings_support_report_empty">இன்னும் எதுவும் இல்லை: முதலில் நேரலை TV-ஐத் திறக்கவும்.</string>
     <string name="iptv_settings_support_capture_start">5 நிமிடங்களுக்கு திரை செயல்திறனைப் பிடிக்கவும்</string>
     <string name="iptv_settings_support_capture_stop">செயல்திறன் பிடிப்பை நிறுத்தவும்</string>
-    <string name="iptv_settings_support_capture_hint">இந்த அறிக்கையை மூடி வழிகாட்டி, விளையாட்டு அல்லது Multiview-ஐப் பயன்படுத்தவும். ஃபிரேம் மற்றும் தடை அளவீடுகளைக் காண மீண்டும் திறக்கவும். செயலி பின்னணியில் இருக்கும்போது பிடிப்பு நிற்கும்.</string>
+    <string name="iptv_settings_support_capture_hint">இந்த அறிக்கையை மூடி வழிகாட்டி, விளையாட்டு அல்லது பலகாட்சி-ஐப் பயன்படுத்தவும். ஃபிரேம் மற்றும் தடை அளவீடுகளைக் காண மீண்டும் திறக்கவும். செயலி பின்னணியில் இருக்கும்போது பிடிப்பு நிற்கும்.</string>
     <string name="iptv_settings_support_report_send">முழு அறிக்கையையும் அனுப்பவும்</string>
     <string name="iptv_settings_support_report_no_network">உங்கள் தொலைபேசியிலிருந்து அறிக்கையை அனுப்ப இந்த TV-ஐ Wi-Fi-உடன் இணைக்கவும்.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. உங்கள் தொலைபேசியை இந்த TV-இன் அதே Wi-Fi-இல் வைக்கவும்.\n2. உங்கள் தொலைபேசி கேமராவால் இந்தக் குறியீட்டை ஸ்கேன் செய்யவும், அல்லது கீழே உள்ள முகவரியைத் தட்டச்சு செய்யவும்.\n3. Copy short report-ஐத் தட்டவும் (அது ஒரு Discord செய்தியில் பொருந்தும்), பின்னர் அதை உங்கள் செய்தியில் ஒட்டவும்.</string>

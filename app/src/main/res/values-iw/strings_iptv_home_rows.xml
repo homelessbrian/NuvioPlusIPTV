@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"הוספת שורה"</string>
-    <string name="home_rows_add_button_hint">"ערוצי Live TV או משחקי ספורט שמשודרים עכשיו"</string>
+    <string name="home_rows_add_button_hint">"ערוצי טלוויזיה בשידור חי או משחקי ספורט שמשודרים עכשיו"</string>
     <string name="home_rows_edit">"עריכה"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"טלוויזיה בשידור חי"</string>
     <string name="home_rows_type_sports">"ספורט"</string>
     <string name="home_rows_desc_channels">"%1$s · עד %2$d ערוצים"</string>
     <string name="home_rows_desc_sports">"%1$s · עד %2$d משחקים"</string>
     <string name="home_rows_add_title">"הוספת שורה"</string>
     <string name="home_rows_add_subtitle">"היא מופיעה בראש דף הבית. אפשר להזיז אותה ברשימה הזו כמו כל שורה אחרת."</string>
     <string name="home_rows_add_hint">"בחרו מה השורה מציגה."</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"טלוויזיה בשידור חי"</string>
     <string name="home_rows_section_sports">"ספורט"</string>
     <string name="home_rows_pick_favorites">"מועדפים"</string>
     <string name="home_rows_pick_favorites_hint">"הערוצים המועדפים שלך עם מה שמשודר עכשיו."</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_sports_title">"ספורט בשידור חי"</string>
     <string name="home_rows_sports_one_title">"בשידור חי: %1$s"</string>
     <string name="home_rows_next">"הבא: %1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"שורת Live TV"</string>
+    <string name="home_rows_options_channels_subtitle">"שורת טלוויזיה בשידור חי"</string>
     <string name="home_rows_options_sports_subtitle">"שורת ספורט"</string>
     <string name="home_rows_option_name">"שם השורה"</string>
     <string name="home_rows_option_name_hint">"השאירו ריק לשם של הקבוצה"</string>
@@ -61,7 +61,7 @@
     <string name="home_rows_shape_portrait">"לאורך"</string>
     <string name="home_rows_shape_landscape">"לרוחב"</string>
     <string name="home_rows_option_remove">"הסרת השורה הזו"</string>
-    <string name="home_rows_vod_continue_title">"המשך צפייה On Demand"</string>
+    <string name="home_rows_vod_continue_title">"המשך צפייה לפי דרישה"</string>
     <string name="home_rows_vod_continue_hint">"סרטים ופרקים מהספק שהתחלתם ולא סיימתם, האחרון שנצפה קודם. OK ממשיך מהמקום שבו עצרתם"</string>
     <string name="home_rows_add_pick_subtitle">"בחרו אחד. הוא יהפוך לשורה משלו בדף הבית."</string>
     <string name="home_rows_add_position">"%1$d מתוך %2$d"</string>
@@ -87,13 +87,13 @@
     <string name="home_rows_playlist_names">"שם הפלייליסט בכותרות השורות"</string>
     <string name="home_rows_playlist_names_hint">"שורות של שידור חי ו-VOD מקבוצה של פלייליסט מציגות מאיזה פלייליסט הן (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"הכול"</string>
-    <string name="home_rows_type_vod">"On Demand"</string>
+    <string name="home_rows_type_vod">"לפי דרישה"</string>
     <string name="home_rows_desc_vod">"%1$s · עד %2$d כותרים"</string>
     <string name="home_rows_hidden_empty">"אין מה להציג כרגע – מוסתר בבית"</string>
-    <string name="home_rows_section_vod">"On Demand"</string>
+    <string name="home_rows_section_vod">"לפי דרישה"</string>
     <string name="home_rows_pick_vod_group">"קטגוריית סרטים או סדרות"</string>
     <string name="home_rows_pick_vod_group_title">"בחירת קטגוריה"</string>
-    <string name="home_rows_pick_vod_none">"עדיין אין קטגוריות On Demand. אפשר להפעיל On Demand לרשימת השמעה בהגדרות ← Live TV, או להציג קבוצות בניהול קבוצות VOD."</string>
+    <string name="home_rows_pick_vod_none">"עדיין אין קטגוריות לפי דרישה. אפשר להפעיל לפי דרישה לרשימת השמעה בהגדרות ← טלוויזיה בשידור חי, או להציג קבוצות בניהול קבוצות VOD."</string>
     <string name="home_rows_pick_vod_recent">"נוספו לאחרונה"</string>
     <string name="home_rows_pick_vod_recent_hint">"סרטים או סדרות"</string>
     <string name="home_rows_vod_movies">"סרטים"</string>
@@ -108,7 +108,7 @@
     <string name="home_rows_upcoming_today">"היום %1$s"</string>
     <string name="home_rows_upcoming_tomorrow">"מחר %1$s"</string>
     <string name="home_rows_upcoming_day">"%1$s %2$s"</string>
-    <string name="home_rows_options_vod_subtitle">"שורת On Demand"</string>
+    <string name="home_rows_options_vod_subtitle">"שורת לפי דרישה"</string>
     <string name="home_rows_option_vod">"כותרים מתוך"</string>
     <string name="home_hero_live">"בשידור חי"</string>
     <string name="home_hero_min_left">"נותרו %1$d דק׳"</string>
@@ -121,7 +121,7 @@
     <string name="home_rows_downloads_title">"הורדו"</string>
     <string name="home_rows_pick_downloads_hint">"סרטים וסדרות שהורדת, החדשים קודם"</string>
     <string name="home_rows_recordings_title">"הקלטות"</string>
-    <string name="home_rows_pick_recordings_hint">"תוכניות שהקלטת מ-Live TV, החדשות קודם"</string>
+    <string name="home_rows_pick_recordings_hint">"תוכניות שהקלטת מ-טלוויזיה בשידור חי, החדשות קודם"</string>
     <string name="home_rows_options_saved_subtitle">"שורת שמורים"</string>
     <string name="home_rows_sports_live_title">חי עכשיו בספורט</string>
     <string name="home_rows_started_at">התחיל %1$s</string>

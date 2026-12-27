@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Sem intervalos usa o fluxo seguinte pré-carregado; um fade suaviza a transição."</string>
     <string name="music_settings_downloads_wait">"As transferências aguardam uma rede sem limites."</string>
     <string name="music_account_waiting_approval">"A aguardar aprovação do início de sessão"</string>
-    <string name="music_settings_detail_keep_playing">"A música continua enquanto explora filmes, Live TV e as suas bibliotecas. Pausa quando um vídeo começa."</string>
+    <string name="music_settings_detail_keep_playing">"A música continua enquanto explora filmes, TV ao vivo e as suas bibliotecas. Pausa quando um vídeo começa."</string>
     <string name="music_settings_downloads_mobile">"As transferências podem usar dados móveis."</string>
     <string name="music_settings_detail_lyrics_speed">"A letra e o progresso seguem a velocidade."</string>
     <string name="music_settings_pauses_after">"Pausa a reprodução após o tempo escolhido."</string>

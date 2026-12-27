@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"無縫播放使用預先擷取的下一段串流；淡出可柔和銜接。"</string>
     <string name="music_settings_downloads_wait">"下載會等待非計量網路。"</string>
     <string name="music_account_waiting_approval">"正在等待登入核准"</string>
-    <string name="music_settings_detail_keep_playing">"瀏覽電影、Live TV 與音樂庫時音樂會繼續播放。影片開始時會暫停。"</string>
+    <string name="music_settings_detail_keep_playing">"瀏覽電影、電視直播 與音樂庫時音樂會繼續播放。影片開始時會暫停。"</string>
     <string name="music_settings_downloads_mobile">"下載可使用行動數據。"</string>
     <string name="music_settings_detail_lyrics_speed">"歌詞與進度會跟隨速度。"</string>
     <string name="music_settings_pauses_after">"在所選時間後暫停播放。"</string>

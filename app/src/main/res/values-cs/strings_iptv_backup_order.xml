@@ -4,6 +4,7 @@
     <string name="livetv_backups_addon_tag">"Doplněk"</string>
     <string name="livetv_backups_playlist_tag">"Playlist"</string>
     <string name="livetv_backups_quality_other">"Jiná kvalita"</string>
+    <string name="livetv_backups_country_unknown">"Neznámá země"</string>
     <string name="iptv_backup_order_title">"Pořadí kanálů"</string>
     <string name="iptv_backup_order_row_subtitle">"Jak záložní kanály, rychlé kanály a stránky zápasů řadí zdroje kanálu a který vybere Sport"</string>
     <string name="iptv_backup_order_gear_hint">"Nadpisy a jejich pořadí"</string>

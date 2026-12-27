@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Brez vrzeli uporablja vnaprej naložen naslednji tok; zbleditev zmehča spoj."</string>
     <string name="music_settings_downloads_wait">"Prenosi čakajo na omrežje brez omejitve."</string>
     <string name="music_account_waiting_approval">"Čakanje na odobritev prijave"</string>
-    <string name="music_settings_detail_keep_playing">"Glasba se nadaljuje, medtem ko brskate po filmih, Live TV in knjižnicah. Ustavi se, ko se začne video."</string>
+    <string name="music_settings_detail_keep_playing">"Glasba se nadaljuje, medtem ko brskate po filmih, TV v živo in knjižnicah. Ustavi se, ko se začne video."</string>
     <string name="music_settings_downloads_mobile">"Prenosi lahko uporabljajo mobilne podatke."</string>
     <string name="music_settings_detail_lyrics_speed">"Besedilo in napredek sledita hitrosti."</string>
     <string name="music_settings_pauses_after">"Predvajanje ustavi po izbranem času."</string>

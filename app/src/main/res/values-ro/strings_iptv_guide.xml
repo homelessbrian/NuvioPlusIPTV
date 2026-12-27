@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">ÎN UZ</string>
     <string name="iptv_guide_iptv_org_library">biblioteca iptv-org</string>
     <string name="iptv_guide_its_own">Propriu</string>
-    <string name="iptv_guide_live_tv_settings">Setări Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Setări TV live…</string>
     <string name="iptv_guide_loading_body">Listele mari de redare și ghidurile pot dura câteva minute prima dată. Continuă dacă părăsești acest ecran, iar data viitoare se deschide direct.</string>
     <string name="iptv_guide_loading_guide_channels">Se încarcă canalele din ghid…</string>
     <string name="iptv_guide_lock_with_pin">Blochează cu PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Niciun canal nu se potrivește cu „%1$s”</string>
     <string name="iptv_guide_no_description">Nicio descriere disponibilă.</string>
     <string name="iptv_guide_no_guide_channels_match">Niciun canal din ghid nu se potrivește.</string>
-    <string name="iptv_guide_no_guides_loaded">Niciun ghid încărcat. Adaugă o sursă EPG în setările Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Niciun ghid încărcat. Adaugă o sursă EPG în setările TV live.</string>
     <string name="iptv_guide_no_information">Nicio informație</string>
     <string name="iptv_guide_no_logos_found">Nicio siglă găsită pentru acest canal. Încearcă Căutarea cu alt nume.</string>
     <string name="iptv_guide_no_logos_match">Nicio siglă nu se potrivește cu \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Apasă OK pentru a deschide setările Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Adaugă o listă de redare M3U, o autentificare Xtream sau un ghid XMLTV în Setări › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Apasă OK pentru a deschide setările TV live</string>
+    <string name="iptv_guide_no_playlists_body">Adaugă o listă de redare M3U, o autentificare Xtream sau un ghid XMLTV în Setări › TV live.</string>
     <string name="iptv_guide_no_playlists_title">Încă nu există playlisturi</string>
     <string name="iptv_guide_no_program_info">Nicio informație despre program</string>
     <string name="iptv_guide_nothing_by_name">Nimic în ghid cu acest nume</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Nu s-a putut porni înregistrarea „%1$s”: %2$s</string>
     <string name="iptv_guide_storage_unavailable">stocare indisponibilă</string>
     <string name="iptv_guide_last_channel">ultimul canal</string>
-    <string name="iptv_guide_closed_while_starting">Live TV s-a închis în timp ce %1$s pornea data trecută, așa că n-a mai fost pornit. Alege-l pentru a încerca din nou.</string>
+    <string name="iptv_guide_closed_while_starting">TV live s-a închis în timp ce %1$s pornea data trecută, așa că n-a mai fost pornit. Alege-l pentru a încerca din nou.</string>
     <string name="iptv_guide_read_more_down">▼  Jos pentru a citi mai mult</string>
     <string name="iptv_guide_read_back_up">▲  Sus pentru a reveni</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Sus / Jos pentru a citi</string>

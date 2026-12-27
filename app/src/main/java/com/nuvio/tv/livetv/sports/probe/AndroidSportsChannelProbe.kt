@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports.probe
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
@@ -124,7 +125,7 @@ class AndroidSportsChannelProbe @Inject constructor(
             awaitVpnForPlayback(context, url)
             preparationComplete()
             if (runCatching { URI(url).scheme?.lowercase() }.getOrNull() !in setOf("http", "https")) {
-                return result(SportsProbeStatus.UNVERIFIED, context.getString(R.string.iptv_sports_probe_unsupported_format))
+                return result(SportsProbeStatus.UNVERIFIED, context.inAppLanguage().getString(R.string.iptv_sports_probe_unsupported_format))
             }
             // A link that doesn't say what kind of stream it is: tried as HLS, then DASH, like
             // the player does, instead of being reported as not working.

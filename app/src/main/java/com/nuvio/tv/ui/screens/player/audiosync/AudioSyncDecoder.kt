@@ -29,19 +29,22 @@ import java.util.concurrent.atomic.AtomicLong
  * queues are bounded; if analysis falls behind, input is dropped and the gap is left unknown.
  */
 internal class AudioSyncDecoder(
-    private val analyzer: SpeechAnalyzer,
-    private val liveAnalyzer: SpeechAnalyzer,
+    private val analyzer: PcmAnalyzer,
+    private val liveAnalyzer: PcmAnalyzer,
     /**
      * Whether a vendor decoder that allows several instances may be used. Off for extra decoders
      * next to the look-ahead one, which keep to platform software decoders and FFmpeg.
      */
     private val allowVendorDecoders: Boolean = true,
+    /** Whether the centre channel, where the dialogue is, counts more than the rest. */
+    private val favoursSpeech: Boolean = true,
     /** Called once per audio format that has no usable decoder. */
     private val onUnsupportedFormat: (mimeType: String) -> Unit = {},
 ) {
     private sealed interface Item {
         class Sample(val format: Format, val timeUs: Long, val data: ByteArray) : Item
         class Pcm(val samples: FloatArray, val sampleRate: Int, val timeUs: Long) : Item
+        class Task(val run: () -> Unit) : Item
         data object Discontinuity : Item
     }
 
@@ -138,6 +141,16 @@ internal class AudioSyncDecoder(
         }
     }
 
+    /** Runs [task] on the decoder's thread, after everything offered so far. */
+    fun afterwards(task: () -> Unit) {
+        synchronized(lock) {
+            if (released) return
+            queue.addLast(Item.Task(task))
+            ensureThread()
+            lock.notifyAll()
+        }
+    }
+
     /** False once [format] turned out to have no usable decoder (or after [release]). */
     fun accepts(format: Format): Boolean =
         !released && format.sampleMimeType.let { it != null && it !in unsupportedMimesSnapshot }
@@ -157,7 +170,7 @@ internal class AudioSyncDecoder(
     fun discontinuity() {
         synchronized(lock) {
             if (released) return
-            queue.clear()
+            queue.removeAll { it !is Item.Task }
             queuedBytes = 0
             queue.addLast(Item.Discontinuity)
             lock.notifyAll()
@@ -203,13 +216,14 @@ internal class AudioSyncDecoder(
                         when (item) {
                             is Item.Sample -> queuedBytes -= item.data.size
                             is Item.Pcm -> queuedBytes -= item.samples.size * 4
-                            Item.Discontinuity -> Unit
+                            is Item.Task, Item.Discontinuity -> Unit
                         }
                     }
                 }
                 workerState = when (item) {
                     is Item.Pcm -> "analysing playback PCM"
                     is Item.Sample -> "decoding compressed audio"
+                    is Item.Task -> "running a task"
                     Item.Discontinuity -> "resetting"
                 }
                 when (item) {
@@ -218,6 +232,7 @@ internal class AudioSyncDecoder(
                         analyzer.reset()
                     }
                     is Item.Sample -> decode(item)
+                    is Item.Task -> item.run()
                     is Item.Pcm -> {
                         lastPlaybackPcm = "${item.samples.size}frames@${item.sampleRate}Hz timeUs=${item.timeUs}"
                         playbackUs.addAndGet(item.samples.size * 1_000_000L / item.sampleRate.coerceAtLeast(1))
@@ -234,6 +249,8 @@ internal class AudioSyncDecoder(
         } finally {
             workerState = "stopped"
             releaseCodec()
+            analyzer.close()
+            liveAnalyzer.close()
         }
     }
 
@@ -352,7 +369,7 @@ internal class AudioSyncDecoder(
         decodedUs.addAndGet(frames * 1_000_000L / rate)
         recordPcm(mediaTimeUs)
         if (mono.size < frames) mono = FloatArray(frames)
-        PcmDownmix.toMono(buffer, buffer.position(), frames, channels, outputFloat, centerIndex, mono)
+        PcmDownmix.toMono(buffer, buffer.position(), frames, channels, outputFloat, if (favoursSpeech) centerIndex else -1, mono)
         analyzer.accept(mono, frames, rate, mediaTimeUs)
     }
 

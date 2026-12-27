@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"在哪些用户中显示：%1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"全部"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d / %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"在这里关闭的用户不会看到来自 %1$s 的频道、On Demand 和 Sports。播放列表本身对所有人保留"</string>
+    <string name="iptv_settings_show_on_profiles_description">"在这里关闭的用户不会看到来自 %1$s 的频道、点播 和 Sports。播放列表本身对所有人保留"</string>
     <string name="iptv_backup_file">"备份文件"</string>
     <string name="iptv_backup_file_summary">"将设置保存为文件，或从文件恢复"</string>
-    <string name="iptv_backup_file_description">"把 Live TV 设置复制到一个 .nptv 文件：播放列表及其登录信息、节目指南、收藏、分组、Sports 和设置。不用 Setup Sync 时或想自己保留一份时很方便。"</string>
+    <string name="iptv_backup_file_description">"把 电视直播 设置复制到一个 .nptv 文件：播放列表及其登录信息、节目指南、收藏、分组、Sports 和设置。不用 Setup Sync 时或想自己保留一份时很方便。"</string>
     <string name="iptv_backup_with_phone">"用手机备份或恢复"</string>
     <string name="iptv_backup_with_phone_description">"扫描二维码，把文件保存到手机，或把文件发送回来"</string>
     <string name="iptv_backup_save_on_tv">"在这台电视上保存备份"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"备份已恢复。发生变化的播放列表和节目指南正在加载。"</string>
     <string name="iptv_backup_restore_failed">"无法恢复该备份（其中没有播放列表或节目指南）。"</string>
     <string name="iptv_backup_restore_confirm_title">"恢复此备份？"</string>
-    <string name="iptv_backup_restore_confirm_message">"于 %1$s 在 %2$s 上保存。它将替换这台电视的 Live TV 设置。开启 Setup Sync 时，你的其他电视也会随之更改。"</string>
+    <string name="iptv_backup_restore_confirm_message">"于 %1$s 在 %2$s 上保存。它将替换这台电视的 电视直播 设置。开启 Setup Sync 时，你的其他电视也会随之更改。"</string>
     <string name="iptv_backup_restore_confirm_button">"恢复"</string>
     <string name="iptv_backup_not_a_backup">"这不是 Nuvio + IPTV 备份文件（.nptv）。"</string>
     <string name="iptv_backup_private_note">"备份文件包含你的播放列表登录信息。请妥善保管。"</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">"已发送。在电视上选择“恢复”即可完成。"</string>
     <string name="iptv_backup_phone_title">"Nuvio + IPTV 备份"</string>
     <string name="iptv_backup_phone_save_heading">"保存备份"</string>
-    <string name="iptv_backup_phone_save_text">"将这台电视的 Live TV 设置以 .nptv 文件保存到你的手机。"</string>
+    <string name="iptv_backup_phone_save_text">"将这台电视的 电视直播 设置以 .nptv 文件保存到你的手机。"</string>
     <string name="iptv_backup_phone_save_button">"保存备份文件"</string>
     <string name="iptv_backup_phone_restore_heading">"恢复备份"</string>
     <string name="iptv_backup_phone_restore_text">"选择一个 .nptv 文件发送到电视。在电视上确认之前不会有任何改变。"</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">请检查网络连接，然后重试。</string>
     <string name="iptv_calendar_load_failed">无法加载日历</string>
     <string name="iptv_calendar_empty_nothing_yet">这里还没有内容。你看的节目、收藏库里的节目和你点了提醒的节目会在这里显示新剧集。</string>
-    <string name="iptv_calendar_empty_none_in_guide">你的节目目前都不在 Live TV 节目单中。节目单一般只覆盖未来几天。</string>
+    <string name="iptv_calendar_empty_none_in_guide">你的节目目前都不在 电视直播 节目单中。节目单一般只覆盖未来几天。</string>
     <string name="iptv_calendar_empty_nothing_coming">未来四个月内没有节目。</string>
     <string name="iptv_calendar_all_caught_up">你都看完啦。</string>
     <string name="iptv_calendar_empty_nothing_aired">上个月没有播出的节目。</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">正在加载今天的节目…</string>
     <string name="iptv_calendar_no_new_today">今天未找到新剧集。</string>
     <string name="iptv_calendar_nothing_with_filter">使用此筛选没有内容。</string>
-    <string name="iptv_calendar_following_empty_note">你正在看或收藏在资料库里的节目（以及你的 Trakt、Simkl 或 MDBList 清单里的节目）会自动关注。想添加节目，请在节目页面、Live TV 或搜索中（按住 OK）点亮提醒。</string>
+    <string name="iptv_calendar_following_empty_note">你正在看或收藏在资料库里的节目（以及你的 Trakt、Simkl 或 MDBList 清单里的节目）会自动关注。想添加节目，请在节目页面、电视直播 或搜索中（按住 OK）点亮提醒。</string>
     <string name="iptv_calendar_nothing_followed">尚未关注任何节目</string>
     <string name="iptv_calendar_no_hidden_shows">没有已隐藏的节目。</string>
     <string name="iptv_calendar_show_again_hint">OK：在日历上重新显示</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">下一周 ›</string>
     <string name="iptv_calendar_detail_hint">选中内容可在此查看详情</string>
     <string name="iptv_calendar_ok_open_sports">OK  在体育中打开</string>
-    <string name="iptv_calendar_ok_live_options">OK  Live TV 选项</string>
+    <string name="iptv_calendar_ok_live_options">OK  电视直播 选项</string>
     <string name="iptv_calendar_ok_show_page">OK  节目页面</string>
     <string name="iptv_calendar_hold_ok_more">按住 OK  更多选项</string>
     <string name="iptv_calendar_nothing_on_day">当天没有节目</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">“%1$s”尚未录到任何内容。请稍等几秒。</string>
     <string name="iptv_rec_new_button">+ 新建录制</string>
     <string name="iptv_rec_empty_title">还没有录制</string>
-    <string name="iptv_rec_empty_hint">在 Live TV 节目单中，按住 OK 选择“录制”或“录制剧集”。也可以用“+ 新建录制”按时间或关键词安排录制。</string>
+    <string name="iptv_rec_empty_hint">在 电视直播 节目单中，按住 OK 选择“录制”或“录制剧集”。也可以用“+ 新建录制”按时间或关键词安排录制。</string>
     <string name="iptv_rec_more_recording_now">还有 %1$d 个正在录制</string>
     <string name="iptv_rec_tab_recorded">已录制</string>
     <string name="iptv_rec_tab_scheduled">已预约</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">停止重复录制</string>
     <string name="iptv_rec_start_early">提前开始录制</string>
     <string name="iptv_rec_keep_after">结束后继续录制</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s：每集提前这么久开始录制。已设置的剧集也会同步更改。默认跟随“设置 › Live TV › 录制”。</string>
-    <string name="iptv_rec_pad_detail_post">%1$s：每集结束后继续录制这么久，适合经常超时的节目。已设置的剧集也会同步更改。默认跟随“设置 › Live TV › 录制”。</string>
+    <string name="iptv_rec_pad_detail_pre">%1$s：每集提前这么久开始录制。已设置的剧集也会同步更改。默认跟随“设置 › 电视直播 › 录制”。</string>
+    <string name="iptv_rec_pad_detail_post">%1$s：每集结束后继续录制这么久，适合经常超时的节目。已设置的剧集也会同步更改。默认跟随“设置 › 电视直播 › 录制”。</string>
     <string name="iptv_rec_keep_detail">%1$s：录制新剧集时删除较旧的剧集。</string>
     <string name="iptv_rec_keep_the_last">保留最近 %1$d 集</string>
     <string name="iptv_rec_keep_all_episodes">保留全部剧集</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">今天 · %1$s</string>
     <string name="iptv_rec_day_tomorrow">明天 · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">比分 %1$s 前更新</string>
-    <string name="iptv_sports_no_playlist_notice">还没有播放列表。请前往“设置 › Live TV › 播放列表与节目单”，添加 Xtream 账号或 M3U 链接。</string>
+    <string name="iptv_sports_no_playlist_notice">还没有播放列表。请前往“设置 › 电视直播 › 播放列表与节目单”，添加 Xtream 账号或 M3U 链接。</string>
     <string name="iptv_sports_looking_for_channel">正在为 %1$s 查找频道…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s 无法从头回看</string>
     <string name="iptv_sports_found_channel">已为 %2$s 找到 %1$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK：比赛信息 · 按住 OK：观看 · ◀ ▶ 浏览行</string>
     <string name="iptv_sports_hint_window">OK：比赛信息 · 按住 OK：在窗口中观看</string>
     <string name="iptv_sports_hint">OK：比赛信息 · 按住 OK：观看</string>
-    <string name="iptv_sports_no_playlist_list">还没有播放列表：请在“设置 › Live TV › 播放列表与节目单”中添加，以便在此观看比赛。比分和时间仍会显示。</string>
+    <string name="iptv_sports_no_playlist_list">还没有播放列表：请在“设置 › 电视直播 › 播放列表与节目单”中添加，以便在此观看比赛。比分和时间仍会显示。</string>
     <string name="iptv_sports_live_now">正在直播</string>
     <string name="iptv_sports_coming_up">即将开始</string>
     <string name="iptv_sports_schedule">赛程</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">仅 %1$s 的频道</string>
     <string name="iptv_sports_more_other_regions">+ 来自其他地区的 %1$d 个</string>
     <string name="iptv_sports_looking_through_channels">正在查找你的频道…</string>
-    <string name="iptv_sports_no_playlist_add_one">还没有播放列表。请在“设置 › Live TV › 播放列表与节目单”中添加。</string>
+    <string name="iptv_sports_no_playlist_add_one">还没有播放列表。请在“设置 › 电视直播 › 播放列表与节目单”中添加。</string>
     <string name="iptv_sports_channels_checked_from">你的频道会从 %1$s 起为本场比赛进行检查。要立即搜索，请打开“修复频道”并选择“查找频道”。</string>
     <string name="iptv_sports_not_found_yet">"在你的频道中暂未找到。本页打开期间会每分钟重新检查一次。 "</string>
     <string name="iptv_sports_not_in_guides">"目前不在你的频道节目单中。节目单会在一天内更新，临近开赛时再来查看。 "</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">比分延迟</string>
     <string name="iptv_sports_score_delay_hint">IPTV 比现场比赛稍慢。比分、比赛时钟、结果和得分提醒会延迟这么久，以免在你看到之前就显示</string>
     <string name="iptv_sports_score_info_bar">信息条上的比分</string>
-    <string name="iptv_sports_score_info_bar_hint">看比赛时在 Live TV 的信息条上显示实时比分</string>
+    <string name="iptv_sports_score_info_bar_hint">看比赛时在 电视直播 的信息条上显示实时比分</string>
     <string name="iptv_sports_game_card_panel">信息面板上的比赛卡片</string>
     <string name="iptv_sports_game_card_panel_hint">观看时按 OK，会在右上角显示比赛卡片。关闭后：只在信息条上显示小比分</string>
     <string name="iptv_sports_pinned_scoreboards">固定比分牌</string>
@@ -560,7 +560,7 @@
     <string name="iptv_sports_leagues_on_page">体育页面上的联赛</string>
     <string name="iptv_sports_leagues_on_page_hint">按 OK 开启或关闭一个联赛。你关注的球队所在的联赛始终显示。</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">按 OK 勾选一个分组。它的频道会排在每场比赛列表的最前面，高于其他地区的频道。用“修复频道”选择的频道仍然排在最前。</string>
-    <string name="iptv_sports_no_groups_yet">还没有频道分组。请先在 Live TV 中添加播放列表。</string>
+    <string name="iptv_sports_no_groups_yet">还没有频道分组。请先在 电视直播 中添加播放列表。</string>
     <string name="iptv_sports_channel_links_dialog">你的频道关联</string>
     <string name="iptv_sports_channel_links_dialog_hint">按 OK 移除一个关联。它的比赛会重新自行查找频道。</string>
     <string name="iptv_sports_no_links_yet">还没有关联。在比赛中按住 OK → 修复频道，选择正确的频道，然后选择一个频道或球队以继续使用它。</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">无法保存录制名称</string>
     <string name="iptv_sports_pick_game_see_here">选择一场比赛以在此查看</string>
     <string name="iptv_sports_hold_ok_watch_here">按住 OK 可在浏览时在此观看比赛。</string>
-    <string name="iptv_sports_no_playlist_watch_here">还没有播放列表：请在“设置 › Live TV › 播放列表与节目单”中添加，以便在此观看比赛</string>
+    <string name="iptv_sports_no_playlist_watch_here">还没有播放列表：请在“设置 › 电视直播 › 播放列表与节目单”中添加，以便在此观看比赛</string>
     <string name="iptv_sports_finished_ok_results">已结束 · 按 OK：查看结果、集锦与回放</string>
     <string name="iptv_sports_not_found_ok_page">在你的频道中暂未找到 · 按 OK：比赛页面</string>
     <string name="iptv_sports_on_channel_hold_ok">在 %1$s 播出 · 按住 OK 在此观看</string>
@@ -868,7 +868,7 @@
     <string name="iptv_multiview_loading_games_hint">正在获取今天的比赛并查找它们的频道。第一次可能需要一点时间。</string>
     <string name="iptv_multiview_no_live_games">没有可用的直播比赛</string>
     <string name="iptv_multiview_no_live_games_hint">你的体育比赛在直播或即将开始时会显示在这里。</string>
-    <string name="iptv_multiview_no_channels">没有可用的频道。请在 Live TV 设置中添加播放列表。</string>
+    <string name="iptv_multiview_no_channels">没有可用的频道。请在 电视直播 设置中添加播放列表。</string>
     <string name="iptv_multiview_no_matching_channels">没有匹配的频道。</string>
     <string name="iptv_multiview_folded">已收起</string>
     <string name="iptv_multiview_playing_here">正在此处播放</string>
@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">电影</string>
     <string name="iptv_fix_match_no_results">未找到结果。请尝试更短的名称、切换“全部 / 节目 / 电影”、清除年份，或粘贴 IMDb ID。</string>
     <string name="iptv_fix_match_back_to_automatic">回到自动</string>
-    <string name="iptv_fix_match_current">播出中</string>
+    <string name="iptv_fix_match_current">当前</string>
     <string name="iptv_fix_match_show">剧集</string>
     <string name="iptv_fix_match_movie">电影</string>
     <string name="iptv_sports_add_pane">添加窗口</string>
@@ -1089,17 +1089,17 @@
     <string name="iptv_calendar_recording_new_episodes">正在录制新剧集</string>
     <string name="iptv_calendar_record_on">在 %1$s 上录制</string>
     <string name="iptv_calendar_records_when_in_guide">出现在你的节目单中时录制</string>
-    <string name="iptv_calendar_live_tv_options">Live TV 选项</string>
-    <string name="iptv_calendar_live_tv_next_episode">Live TV · 下一集</string>
-    <string name="iptv_calendar_live_tv_this_episode">Live TV · 本集</string>
+    <string name="iptv_calendar_live_tv_options">电视直播 选项</string>
+    <string name="iptv_calendar_live_tv_next_episode">电视直播 · 下一集</string>
+    <string name="iptv_calendar_live_tv_this_episode">电视直播 · 本集</string>
     <string name="iptv_calendar_record_on_when">在 %1$s 上录制 · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Live TV 选项（录制、提醒、频道…）</string>
+    <string name="iptv_calendar_live_tv_options_menu">电视直播 选项（录制、提醒、频道…）</string>
     <string name="iptv_calendar_series_premiere">剧集首播</string>
     <string name="iptv_calendar_season_premieres">第 %1$s 季首播</string>
     <string name="iptv_calendar_next_episode_finale">下一集（大结局）</string>
     <string name="iptv_calendar_next_episode">下一集</string>
-    <string name="iptv_rec_channel_description">在 Live TV 录制时显示</string>
-    <string name="iptv_rec_notification_recording">正在录制 Live TV</string>
+    <string name="iptv_rec_channel_description">在 电视直播 录制时显示</string>
+    <string name="iptv_rec_notification_recording">正在录制 电视直播</string>
     <string name="iptv_rec_show_already_on">该节目已经播出过</string>
     <string name="iptv_rec_couldnt_start_recording">无法开始录制“%1$s”：%2$s</string>
     <string name="iptv_rec_start_failure_storage">存储不可用</string>
@@ -1242,7 +1242,7 @@
     <string name="iptv_multiview_protected_locked">无法解锁此受保护频道。请尝试其他频道。</string>
     <string name="iptv_multiview_cant_reach">无法连接此信号源。请检查连接或重试。</string>
     <string name="iptv_multiview_couldnt_play">此信号源无法播放。请重试或选择其他频道。</string>
-    <string name="iptv_loading_updating_live_tv">正在更新 Live TV…</string>
+    <string name="iptv_loading_updating_live_tv">正在更新 电视直播…</string>
     <string name="iptv_sports_sport_american_football">美式足球</string>
     <string name="iptv_sports_sport_basketball">篮球</string>
     <string name="iptv_sports_sport_hockey">冰球</string>
@@ -1526,7 +1526,7 @@
     <string name="iptv_multiview_queue_already">已在多画面中（%1$d / %2$d）。</string>
     <string name="iptv_multiview_queue_added">已添加到多画面（%1$d / %2$d）。请从节目单顶行打开多画面。</string>
     <string name="iptv_multiview_couldnt_start">本电视无法开始播放此信号源。请尝试其他频道。</string>
-    <string name="iptv_od_streams_group">📡 On Demand</string>
+    <string name="iptv_od_streams_group">📡 点播</string>
     <string name="iptv_channel_fallback">频道</string>
     <string name="iptv_sports_region_us">美国</string>
     <string name="iptv_sports_region_uk">英国</string>
@@ -1550,7 +1550,7 @@
     <string name="iptv_sports_region_us_short">美国</string>
     <string name="iptv_sports_region_au_short">澳大利亚</string>
     <string name="iptv_stalker_external_unavailable">Stalker 信号源目前只能在 Nuvio 内播放。无法外部播放。</string>
-    <string name="iptv_brand_tagline">Live TV · On Demand · Streaming</string>
+    <string name="iptv_brand_tagline">电视直播 · 点播 · Streaming</string>
     <string name="iptv_sports_hint_autoplay">直播比赛  ·  OK：全屏观看  ·  长按 OK：比赛信息</string>
     <string name="iptv_sports_hint_autoplay_rows">直播比赛  ·  OK：全屏观看  ·  长按 OK：比赛信息  ·  OK：比赛信息 · 按住 OK：观看 · ◀ ▶ 浏览行</string>
     <string name="iptv_sports_hub_live_autoplay">OK：全屏观看  ·  长按 OK：比赛信息</string>

@@ -76,6 +76,7 @@ internal fun GuideRowStrip(
     iconSize: Dp
 ) {
     val base = androidx.compose.material3.LocalTextStyle.current
+    val liveText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_hero_live)
     val corner = liveCorner()
     val bell = rememberVectorPainter(Icons.Default.Notifications)
     val replay = rememberVectorPainter(Icons.Default.History)
@@ -107,8 +108,7 @@ internal fun GuideRowStrip(
                 val inner = (width - pad * 2).toInt()
                 val content = if (inner > 8) prepareContent(
                     item, left + pad, inner, height, measurer, styles, gap,
-                    dot, icon, bell, replay, secondary, onSecondary
-                ) else null
+                    dot, icon, bell, replay, secondary, onSecondary, liveText) else null
                 val progressClip = item.progress?.let {
                     Path().apply {
                         addRoundRect(RoundRect(left, 0f, left + width, height, CornerRadius(r, r)))
@@ -179,7 +179,8 @@ private fun Density.prepareContent(
     bell: VectorPainter,
     replay: VectorPainter,
     secondary: Color,
-    onSecondary: Color
+    onSecondary: Color,
+    liveText: String
 ): DrawScope.() -> Unit {
     val widthDp = item.width // the show's width, as ProgramBlock checks it
     fun measure(text: String, style: TextStyle, maxW: Int): TextLayoutResult =
@@ -190,7 +191,7 @@ private fun Density.prepareContent(
 
     // What comes before and after the title, only where there's room (the same rules as ProgramBlock).
     val showDot = item.recording && widthDp > 40.dp
-    val live = if (item.liveTag && widthDp > 90.dp) measure("LIVE", styles.tag.copy(color = Color.White), innerW) else null
+    val live = if (item.liveTag && widthDp > 90.dp) measure(liveText, styles.tag.copy(color = Color.White), innerW) else null
     val wide = widthDp > 150.dp
     val episode = if (wide) item.episode?.let { e -> measure(e, styles.small.copy(color = item.text.copy(alpha = 0.6f)), innerW) } else null
     val new = if (wide && item.newTag) measure("NEW", styles.tag.copy(color = onSecondary), innerW) else null

@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Denne skjermen kan bytte oppdateringsfrekvens (%1$s Hz), så filmer spiller i sin egen frekvens uten hakking.</string>
     <string name="tv_setup_afr_already">Allerede på. Denne skjermen kan bytte oppdateringsfrekvens (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Denne skjermen tilbyr bare %1$s Hz, så bytte gjør ingenting, men kan gjøre bildet svart.</string>
-    <string name="tv_setup_live_afr_title">Bildehastighetstilpasning (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Bildehastighetstilpasning (Direkte-TV)</string>
     <string name="tv_setup_live_afr_on_reason">Denne skjermen kan bytte oppdateringsfrekvens, så 50 Hz- og 60 Hz-kanaler spiller jevnt.</string>
     <string name="tv_setup_res_title">Oppløsningsmatching</string>
     <string name="tv_setup_res_choice">Avgjøre om TV-en eller denne boksen oppskalerer lavere oppløsninger. Hva som ser best ut, avhenger av TV-en din, så det er opp til deg.</string>

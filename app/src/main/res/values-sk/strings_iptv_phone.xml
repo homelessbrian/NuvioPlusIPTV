@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">Používateľské meno</string>
     <string name="iptv_phone_password_label">Heslo</string>
     <string name="iptv_phone_include_live">Zahrnúť TV kanály</string>
-    <string name="iptv_phone_include_vod">Zahrnúť filmy a seriály (On Demand)</string>
+    <string name="iptv_phone_include_vod">Zahrnúť filmy a seriály (Na požiadanie)</string>
     <string name="iptv_phone_epg_label">Odkaz na EPG</string>
     <string name="iptv_phone_send">Odoslať do televízora</string>
     <string name="iptv_phone_network_note">Funguje len v rovnakej Wi‑Fi sieti ako váš televízor. Táto stránka prestane fungovať, keď zatvoríte obrazovku na televízore.</string>

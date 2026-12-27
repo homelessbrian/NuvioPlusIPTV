@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">अपने गाइड में जोड़ें</string>
     <string name="remote_guide_entry_subtitle">जानें कि हर बटन क्या करता है, या इस टीवी के लिए उसे बदलें</string>
     <string name="remote_guide_subtitle">एक बटन चुनें। दाईं ओर उसके विकल्प इस्तेमाल करने के लिए OK दबाएँ।</string>
-    <string name="remote_guide_close">Live TV सेटिंग्स पर वापस जाएँ</string>
+    <string name="remote_guide_close">लाइव टीवी सेटिंग्स पर वापस जाएँ</string>
     <string name="remote_guide_context">उपयोग करते समय</string>
-    <string name="remote_screen_live_tv">Live TV देखना</string>
+    <string name="remote_screen_live_tv">लाइव टीवी देखना</string>
     <string name="remote_screen_tv_guide">टीवी गाइड</string>
     <string name="remote_screen_sports">स्पोर्ट्स</string>
     <string name="remote_screen_multiview">मल्टीव्यू</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">स्ट्रीम जानकारी दिखाएँ</string>
     <string name="remote_action_stream_info_help">Nuvio के बिल्ट-इन प्लेयर में वीडियो, ऑडियो और कोडेक के बारे में तकनीकी विवरण दिखाएँ।</string>
     <string name="remote_action_channel_info">चैनल जानकारी दिखाएँ</string>
-    <string name="remote_action_channel_info_help">Live TV चलते रहते चैनल और वर्तमान कार्यक्रम के साथ एक छोटा बैनर दिखाएँ।</string>
+    <string name="remote_action_channel_info_help">लाइव टीवी चलते रहते चैनल और वर्तमान कार्यक्रम के साथ एक छोटा बैनर दिखाएँ।</string>
     <string name="remote_action_next_channel">अगला चैनल</string>
     <string name="remote_action_next_channel_help">वर्तमान चैनल सूची में अगले चैनल पर जाएँ।</string>
     <string name="remote_action_previous_channel">सूची में पिछला चैनल</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">आख़िरी देखे गए चैनल पर वापस जाएँ</string>
     <string name="remote_action_last_channel_help">चैनल देखते समय, आख़िरी देखे गए चैनल पर वापस जाने के लिए इस बटन का उपयोग करें।</string>
     <string name="remote_action_play_pause">चलाएँ या रोकें</string>
-    <string name="remote_action_play_pause_help">जो चल रहा है उसे रोकें, या जारी रखें। Live TV को रोकने / पीछे करने की सुविधा उपलब्ध होनी चाहिए।</string>
+    <string name="remote_action_play_pause_help">जो चल रहा है उसे रोकें, या जारी रखें। लाइव टीवी को रोकने / पीछे करने की सुविधा उपलब्ध होनी चाहिए।</string>
     <string name="remote_action_play">चलाएँ</string>
     <string name="remote_action_play_help">वीडियो शुरू करें या जारी रखें।</string>
     <string name="remote_action_pause">रोकें</string>
-    <string name="remote_action_pause_help">वीडियो रोकें। Live TV के लिए पॉज़ / पीछे करने की सुविधा उपलब्ध होनी चाहिए।</string>
+    <string name="remote_action_pause_help">वीडियो रोकें। लाइव टीवी के लिए पॉज़ / पीछे करने की सुविधा उपलब्ध होनी चाहिए।</string>
     <string name="remote_action_next_chapter">अगला चैप्टर</string>
     <string name="remote_action_next_chapter_help">जब वीडियो में चैप्टर हों तो अगले चैप्टर पर जाएँ।</string>
     <string name="remote_action_previous_chapter">पिछला चैप्टर</string>

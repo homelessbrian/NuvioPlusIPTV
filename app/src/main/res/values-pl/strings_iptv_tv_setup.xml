@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Ten ekran może zmieniać częstotliwość (%1$s Hz), więc filmy grają we własnym tempie, bez szarpania."</string>
     <string name="tv_setup_afr_already">"Już włączone. Ten ekran może zmieniać częstotliwość (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"Ten ekran oferuje tylko %1$s Hz, więc przełączanie nic nie daje, a może wygasić obraz."</string>
-    <string name="tv_setup_live_afr_title">"Dopasowanie liczby klatek (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Dopasowanie liczby klatek (TV na żywo)"</string>
     <string name="tv_setup_live_afr_on_reason">"Ten ekran może zmieniać częstotliwość, więc kanały 50 Hz i 60 Hz grają płynnie."</string>
     <string name="tv_setup_res_title">"Dopasowanie rozdzielczości"</string>
     <string name="tv_setup_res_choice">"Decyduje, czy niższe rozdzielczości skaluje telewizor, czy to urządzenie. Co wygląda lepiej, zależy od telewizora, więc decydujesz ty."</string>

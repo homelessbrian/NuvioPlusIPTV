@@ -14,12 +14,12 @@
     <string name="iptv_settings_support_remote_canceled">zrušené</string>
     <string name="iptv_settings_support_remote_held">držané %1$d ms</string>
     <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s</string>
-    <string name="iptv_settings_support_report_title">Správa o spustení Live TV</string>
+    <string name="iptv_settings_support_report_title">Správa o spustení Živá TV</string>
     <string name="iptv_settings_support_report_subtitle">Od spustenia aplikácie. ▲ ▼ na posúvanie.</string>
-    <string name="iptv_settings_support_report_empty">Zatiaľ nič: najprv otvorte Live TV.</string>
+    <string name="iptv_settings_support_report_empty">Zatiaľ nič: najprv otvorte Živá TV.</string>
     <string name="iptv_settings_support_capture_start">Zachytiť výkon obrazovky na 5 minút</string>
     <string name="iptv_settings_support_capture_stop">Zastaviť zachytávanie výkonu</string>
-    <string name="iptv_settings_support_capture_hint">Zatvorte túto správu a použite Sprievodcu, Šport alebo Multiview. Znovu ju otvorte, aby ste videli merania snímok a zaseknutí. Zachytávanie sa zastaví, keď je aplikácia na pozadí.</string>
+    <string name="iptv_settings_support_capture_hint">Zatvorte túto správu a použite Sprievodcu, Šport alebo Viac obrazov. Znovu ju otvorte, aby ste videli merania snímok a zaseknutí. Zachytávanie sa zastaví, keď je aplikácia na pozadí.</string>
     <string name="iptv_settings_support_report_send">Odoslať celú správu</string>
     <string name="iptv_settings_support_report_no_network">Pripojte tento televízor k Wi-Fi, aby ste mohli správu odoslať z telefónu.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Pripojte telefón k rovnakej sieti Wi-Fi ako tento televízor.\n2. Naskenujte tento kód fotoaparátom telefónu alebo zadajte adresu nižšie.\n3. Ťuknite na Copy short report (zmestí sa do jednej správy na Discorde) a potom ju vložte do svojej správy.</string>

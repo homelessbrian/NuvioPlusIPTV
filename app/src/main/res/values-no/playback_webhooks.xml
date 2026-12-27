@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Bruk HTTPS eller en lokal HTTP-adresse som http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Filmer</string>
     <string name="webhook_episodes">TV-episoder</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Inkluderer kanalnavnet. Guideforhåndsvisninger og Multiview er ikke med.</string>
+    <string name="webhook_live">Direkte-TV</string>
+    <string name="webhook_live_detail">Inkluderer kanalnavnet. Guideforhåndsvisninger og Multivisning er ikke med.</string>
     <string name="webhook_chapters">Kapittelskifter</string>
     <string name="webhook_credits">Start på rulletekst</string>
     <string name="webhook_credits_detail">Krever en gjenkjent rulletekstmarkør. Avspillingstid alene brukes aldri.</string>

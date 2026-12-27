@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Trailer ngoài VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">Ở chế độ toàn bộ ứng dụng, trailer được tìm và phát qua kết nối thông thường của bạn. Khi đó YouTube thấy địa chỉ nhà bạn. Mọi thứ khác vẫn đi qua VPN. Các chế độ VPN khác vốn đã như vậy.</string>
+</resources>

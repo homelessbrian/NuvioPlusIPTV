@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Koristite HTTPS ili lokalnu HTTP adresu kao http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Filmovi</string>
     <string name="webhook_episodes">TV epizode</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Uključuje naziv kanala. Pregledi vodiča i Multiview su isključeni.</string>
+    <string name="webhook_live">TV uživo</string>
+    <string name="webhook_live_detail">Uključuje naziv kanala. Pregledi vodiča i Višestruki prikaz su isključeni.</string>
     <string name="webhook_chapters">Promjene poglavlja</string>
     <string name="webhook_credits">Početak odjavne špice</string>
     <string name="webhook_credits_detail">Zahtijeva prepoznatu oznaku odjavne špice. Samo vrijeme reprodukcije se nikad ne koristi.</string>

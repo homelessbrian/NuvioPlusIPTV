@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Sin cortes usa el siguiente flujo precargado; un fundido suaviza la unión."</string>
     <string name="music_settings_downloads_wait">"Las descargas esperan a una red sin límites."</string>
     <string name="music_account_waiting_approval">"Esperando la aprobación del inicio de sesión"</string>
-    <string name="music_settings_detail_keep_playing">"La música sigue mientras exploras películas, Live TV y tus bibliotecas. Se pausa cuando empieza un vídeo."</string>
+    <string name="music_settings_detail_keep_playing">"La música sigue mientras exploras películas, TV en directo y tus bibliotecas. Se pausa cuando empieza un vídeo."</string>
     <string name="music_settings_downloads_mobile">"Las descargas pueden usar datos móviles."</string>
     <string name="music_settings_detail_lyrics_speed">"La letra y el progreso siguen la velocidad."</string>
     <string name="music_settings_pauses_after">"Pausa la reproducción después del tiempo elegido."</string>

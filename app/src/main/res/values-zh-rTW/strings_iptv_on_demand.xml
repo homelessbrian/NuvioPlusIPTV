@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">下載</string>
     <string name="iptv_od_see_all">查看全部</string>
     <string name="iptv_od_nothing_yet">目前沒有內容</string>
-    <string name="iptv_od_nothing_yet_hint">請在 設定 → Live TV 中為播放清單開啟 On Demand，或用設定按鈕顯示一些分組。</string>
+    <string name="iptv_od_nothing_yet_hint">請在 設定 → 電視直播 中為播放清單開啟 隨選，或用設定按鈕顯示一些分組。</string>
     <string name="iptv_od_folder_empty">這裡沒有來自你播放清單的內容</string>
     <string name="iptv_od_sort_title">排序%1$s</string>
     <string name="iptv_od_sort_this_group">排序此分組</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">管理 VOD 分組</string>
     <string name="iptv_od_fix_scope">它的海報、圖片和詳細資訊，以及開啟的內容</string>
     <string name="iptv_od_all_playlists">所有播放清單</string>
-    <string name="iptv_od_show_from">ON DEMAND 內容來源</string>
+    <string name="iptv_od_show_from">隨選 內容來源</string>
     <string name="iptv_od_playlist">播放清單</string>
     <string name="iptv_od_pl_hidden">此設定檔已隱藏</string>
     <string name="iptv_od_pl_both">電影和影集</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">選擇下載資料夾</string>
     <string name="iptv_od_change_folder">變更資料夾</string>
     <string name="iptv_od_no_downloads">目前沒有下載</string>
-    <string name="iptv_od_no_downloads_folder">選擇下載資料夾，然後從 On Demand 下載電影和影集。</string>
-    <string name="iptv_od_no_downloads_hint">從 On Demand 下載的電影和影集會顯示在這裡。</string>
+    <string name="iptv_od_no_downloads_folder">選擇下載資料夾，然後從 隨選 下載電影和影集。</string>
+    <string name="iptv_od_no_downloads_hint">從 隨選 下載的電影和影集會顯示在這裡。</string>
     <string name="iptv_od_more_waiting">佇列中：%1$d</string>
     <string name="iptv_od_queue">佇列</string>
     <string name="iptv_od_no_movies">目前沒有已儲存的電影。</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">重新顯示</string>
     <string name="iptv_od_groups">群組</string>
     <string name="iptv_od_hide">隱藏</string>
-    <string name="stream_notice_addons_retrying">附加元件沒有回應，因此只顯示 On Demand。正在重試…</string>
-    <string name="stream_notice_addons_failed">附加元件沒有回應，因此只顯示 On Demand。按「重新整理」重試。</string>
-    <string name="iptv_od_network_folder_hint">將你的網路資料夾用於下載。在 Live TV → 錄製 中設定。</string>
+    <string name="stream_notice_addons_retrying">附加元件沒有回應，因此只顯示 隨選。正在重試…</string>
+    <string name="stream_notice_addons_failed">附加元件沒有回應，因此只顯示 隨選。按「重新整理」重試。</string>
+    <string name="iptv_od_network_folder_hint">將你的網路資料夾用於下載。在 電視直播 → 錄製 中設定。</string>
     <string name="iptv_od_err_network_folder">重新連線此下載所用的網路資料夾。</string>
     <string name="iptv_od_move_to">移動到</string>
     <string name="iptv_od_move_all">全部移動</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">第 %1$d 集</string>
     <string name="iptv_ondemand_duration_minutes">%1$d 分鐘</string>
     <string name="iptv_od_provider_more_than_once">你的提供方有多個同名內容。</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"隨選"</string>
+    <string name="iptv_od_header">"隨選"</string>
+    <string name="iptv_od_header_playlist">隨選 - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">無法開啟下載資料夾。</string>
     <string name="iptv_od_err_link">來源回傳 HTTP %1$d。請重新選取來源以取得新連結。</string>
     <string name="iptv_od_err_transfer">連線中斷。請重試下載，或選取其他來源。</string>

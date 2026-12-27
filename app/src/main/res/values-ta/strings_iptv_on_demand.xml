@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">பதிவிறக்கங்கள்</string>
     <string name="iptv_od_see_all">அனைத்தையும் காண்க</string>
     <string name="iptv_od_nothing_yet">இன்னும் காட்ட எதுவும் இல்லை</string>
-    <string name="iptv_od_nothing_yet_hint">அமைப்புகள் → Live TV-இல் ஒரு பிளேலிஸ்ட்டுக்கு On Demand-ஐ இயக்கவும், அல்லது அமைப்புகள் பொத்தானால் சில குழுக்களைக் காட்டவும்.</string>
+    <string name="iptv_od_nothing_yet_hint">அமைப்புகள் → நேரலை TV-இல் ஒரு பிளேலிஸ்ட்டுக்கு ஆன் டிமாண்ட்-ஐ இயக்கவும், அல்லது அமைப்புகள் பொத்தானால் சில குழுக்களைக் காட்டவும்.</string>
     <string name="iptv_od_folder_empty">உங்கள் பிளேலிஸ்ட்களிலிருந்து இங்கே எதுவும் இல்லை</string>
     <string name="iptv_od_sort_title">%1$s வரிசைப்படுத்து</string>
     <string name="iptv_od_sort_this_group">இந்தக் குழுவை வரிசைப்படுத்து</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">VOD குழுக்களை நிர்வகி</string>
     <string name="iptv_od_fix_scope">அதன் போஸ்டர், படங்கள், விவரங்கள் மற்றும் அது எதைத் திறக்கிறது</string>
     <string name="iptv_od_all_playlists">எல்லா பிளேலிஸ்ட்களும்</string>
-    <string name="iptv_od_show_from">ON DEMAND இதிலிருந்து காட்டு</string>
+    <string name="iptv_od_show_from">ஆன் டிமாண்ட் இதிலிருந்து காட்டு</string>
     <string name="iptv_od_playlist">பிளேலிஸ்ட்</string>
     <string name="iptv_od_pl_hidden">இந்தச் சுயவிவரத்தில் மறைக்கப்பட்டது</string>
     <string name="iptv_od_pl_both">திரைப்படங்களும் தொடர்களும்</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">பதிவிறக்கக் கோப்புறையைத் தேர்ந்தெடு</string>
     <string name="iptv_od_change_folder">கோப்புறையை மாற்று</string>
     <string name="iptv_od_no_downloads">இன்னும் பதிவிறக்கங்கள் இல்லை</string>
-    <string name="iptv_od_no_downloads_folder">ஒரு பதிவிறக்கக் கோப்புறையைத் தேர்ந்தெடுத்து, On Demand-இலிருந்து திரைப்படங்களையும் எபிசோடுகளையும் பதிவிறக்கவும்.</string>
-    <string name="iptv_od_no_downloads_hint">On Demand-இலிருந்து நீங்கள் பதிவிறக்கும் திரைப்படங்களும் எபிசோடுகளும் இங்கே தோன்றும்.</string>
+    <string name="iptv_od_no_downloads_folder">ஒரு பதிவிறக்கக் கோப்புறையைத் தேர்ந்தெடுத்து, ஆன் டிமாண்ட்-இலிருந்து திரைப்படங்களையும் எபிசோடுகளையும் பதிவிறக்கவும்.</string>
+    <string name="iptv_od_no_downloads_hint">ஆன் டிமாண்ட்-இலிருந்து நீங்கள் பதிவிறக்கும் திரைப்படங்களும் எபிசோடுகளும் இங்கே தோன்றும்.</string>
     <string name="iptv_od_more_waiting">வரிசையில்: %1$d</string>
     <string name="iptv_od_queue">வரிசை</string>
     <string name="iptv_od_no_movies">இன்னும் சேமித்த திரைப்படங்கள் இல்லை.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">மீண்டும் காட்டு</string>
     <string name="iptv_od_groups">குழுக்கள்</string>
     <string name="iptv_od_hide">மறை</string>
-    <string name="stream_notice_addons_retrying">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே On Demand மட்டும் காட்டப்படுகிறது. மீண்டும் முயல்கிறது…</string>
-    <string name="stream_notice_addons_failed">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே On Demand மட்டும் காட்டப்படுகிறது. மீண்டும் முயல புதுப்பி என்பதை அழுத்தவும்.</string>
-    <string name="iptv_od_network_folder_hint">பதிவிறக்கங்களுக்கு உங்கள் நெட்வொர்க் கோப்புறையைப் பயன்படுத்தவும். Live TV → Recordings இன் கீழ் அதை அமைக்கவும்.</string>
+    <string name="stream_notice_addons_retrying">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே ஆன் டிமாண்ட் மட்டும் காட்டப்படுகிறது. மீண்டும் முயல்கிறது…</string>
+    <string name="stream_notice_addons_failed">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே ஆன் டிமாண்ட் மட்டும் காட்டப்படுகிறது. மீண்டும் முயல புதுப்பி என்பதை அழுத்தவும்.</string>
+    <string name="iptv_od_network_folder_hint">பதிவிறக்கங்களுக்கு உங்கள் நெட்வொர்க் கோப்புறையைப் பயன்படுத்தவும். நேரலை TV → Recordings இன் கீழ் அதை அமைக்கவும்.</string>
     <string name="iptv_od_err_network_folder">இந்த பதிவிறக்கத்திற்கு பயன்படுத்தப்பட்ட நெட்வொர்க் கோப்புறையை மீண்டும் இணைக்கவும்.</string>
     <string name="iptv_od_move_to">இதற்கு நகர்த்தவும்</string>
     <string name="iptv_od_move_all">அனைத்தையும் நகர்த்தவும்</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">அத்தியாயம் %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d நி</string>
     <string name="iptv_od_provider_more_than_once">உங்கள் வழங்குநரிடம் இந்தத் தலைப்பு ஒன்றுக்கு மேற்பட்ட முறை உள்ளது.</string>
-    <string name="iptv_od_on_demand">On Demand</string>
-    <string name="iptv_od_header">On Demand</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">ஆன் டிமாண்ட்</string>
+    <string name="iptv_od_header">ஆன் டிமாண்ட்</string>
+    <string name="iptv_od_header_playlist">ஆன் டிமாண்ட் - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">பதிவிறக்கக் கோப்புறையைத் திறக்க முடியவில்லை.</string>
     <string name="iptv_od_err_link">மூலம் HTTP %1$d திருப்பியது. புதிய இணைப்பைப் பெற மூலத்தை மீண்டும் தேர்ந்தெடுக்கவும்.</string>
     <string name="iptv_od_err_transfer">இணைப்பு தடைபட்டது. பதிவிறக்கத்தை மீண்டும் முயற்சிக்கவும் அல்லது வேறு மூலத்தைத் தேர்ந்தெடுக்கவும்.</string>

@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.player
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -711,7 +712,7 @@ class LiveTvPlaybackController @Inject constructor(
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording: $why; still not playing after $recordingReloads reloads")
             recordingWatchFrom = -1L
             p.stop()
-            _state.value = _state.value.copy(error = context.getString(com.nuvio.tv.R.string.iptv_player_recording_stopped), isBuffering = false)
+            _state.value = _state.value.copy(error = context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_recording_stopped), isBuffering = false)
             return
         }
         recordingReloads++
@@ -863,7 +864,7 @@ class LiveTvPlaybackController @Inject constructor(
         val now = System.currentTimeMillis()
         if (now - noRoomNoticeAt < 10 * 60_000L) return
         noRoomNoticeAt = now
-        com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(com.nuvio.tv.R.string.iptv_pause_buffer_no_room))
+        com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_pause_buffer_no_room))
     }
 
     /**
@@ -876,7 +877,7 @@ class LiveTvPlaybackController @Inject constructor(
         plainPausedLive = false
         if (wasPlain && _state.value.catchupTitle == null && runCatching { p.isCurrentMediaItemLive && p.currentPosition < 0 }.getOrDefault(false)) {
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause: the channel no longer has the paused spot (it keeps ${p.duration.takeIf { it > 0 }?.div(1000) ?: -1}s); back to live")
-            com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(com.nuvio.tv.R.string.iptv_pause_spot_gone))
+            com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_pause_spot_gone))
             p.seekToDefaultPosition()
         }
         p.play()
@@ -905,7 +906,7 @@ class LiveTvPlaybackController @Inject constructor(
             }
             if (!(f.exists() && f.length() > 0)) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: nothing recorded after ${waited / 1000}s; back to live")
-                com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(com.nuvio.tv.R.string.iptv_pause_couldnt_record))
+                com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_pause_couldnt_record))
                 goLive()
                 return@launch
             }
@@ -1663,11 +1664,11 @@ class LiveTvPlaybackController @Inject constructor(
         while (cause != null) {
             if (cause is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) {
                 return when (cause.responseCode) {
-                    401, 403 -> context.getString(com.nuvio.tv.R.string.iptv_player_err_http_refused, cause.responseCode)
-                    404 -> context.getString(com.nuvio.tv.R.string.iptv_player_err_http_not_found)
-                    429, 456, 458, 509 -> context.getString(com.nuvio.tv.R.string.iptv_player_err_http_too_many, cause.responseCode)
-                    in 500..599 -> context.getString(com.nuvio.tv.R.string.iptv_player_err_http_server, cause.responseCode)
-                    else -> context.getString(com.nuvio.tv.R.string.iptv_player_err_http_other, cause.responseCode)
+                    401, 403 -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_http_refused, cause.responseCode)
+                    404 -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_http_not_found)
+                    429, 456, 458, 509 -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_http_too_many, cause.responseCode)
+                    in 500..599 -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_http_server, cause.responseCode)
+                    else -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_http_other, cause.responseCode)
                 }
             }
             cause = cause.cause
@@ -1679,12 +1680,12 @@ class LiveTvPlaybackController @Inject constructor(
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
             PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ->
-                context.getString(com.nuvio.tv.R.string.iptv_player_err_bad_stream)
+                context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_bad_stream)
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-                context.getString(com.nuvio.tv.R.string.iptv_player_err_no_connection)
+                context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_no_connection)
             PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
-                context.getString(com.nuvio.tv.R.string.iptv_player_err_no_stream)
+                context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_no_stream)
             PlaybackException.ERROR_CODE_DRM_SYSTEM_ERROR,
             PlaybackException.ERROR_CODE_DRM_LICENSE_ACQUISITION_FAILED,
             PlaybackException.ERROR_CODE_DRM_PROVISIONING_FAILED,
@@ -1692,7 +1693,7 @@ class LiveTvPlaybackController @Inject constructor(
             PlaybackException.ERROR_CODE_DRM_DISALLOWED_OPERATION,
             PlaybackException.ERROR_CODE_DRM_DEVICE_REVOKED,
             PlaybackException.ERROR_CODE_DRM_LICENSE_EXPIRED ->
-                context.getString(com.nuvio.tv.R.string.iptv_player_err_protected)
+                context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_protected)
             PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
             PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
             PlaybackException.ERROR_CODE_DECODING_FAILED,
@@ -1701,8 +1702,8 @@ class LiveTvPlaybackController @Inject constructor(
             PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED,
             PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
             PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED ->
-                context.getString(com.nuvio.tv.R.string.iptv_player_err_cant_play)
-            else -> context.getString(com.nuvio.tv.R.string.iptv_player_err_not_playing)
+                context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_cant_play)
+            else -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_err_not_playing)
         }
     }
 
@@ -1871,7 +1872,7 @@ class LiveTvPlaybackController @Inject constructor(
                 p.prepare()
                 p.playWhenReady = true
             } else {
-                scheduleReconnect(context.getString(com.nuvio.tv.R.string.iptv_player_catchup_no_show))
+                scheduleReconnect(context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_catchup_no_show))
             }
             return
         }
@@ -1886,7 +1887,7 @@ class LiveTvPlaybackController @Inject constructor(
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Catch-up on ${ch.name} kept freezing; stopped after 3 tries")
                 catchupRestarts = 0
                 p.stop()
-                _state.value = _state.value.copy(error = context.getString(com.nuvio.tv.R.string.iptv_player_catchup_provider_stopped), isBuffering = false)
+                _state.value = _state.value.copy(error = context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_catchup_provider_stopped), isBuffering = false)
                 return
             }
             catchupRestarts++
@@ -2258,7 +2259,7 @@ class LiveTvPlaybackController @Inject constructor(
     /** For an empty Subtitles menu: why. */
     fun captionsNote(): String? = when {
         subtitleTracks().isNotEmpty() || moreCaptionTracks().isNotEmpty() -> null
-        else -> context.getString(com.nuvio.tv.R.string.iptv_player_no_captions)
+        else -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_no_captions)
     }
 
     /** Stream Info: which captions the channel carries. */
@@ -2268,10 +2269,10 @@ class LiveTvPlaybackController @Inject constructor(
         val subs = tracksOf(C.TRACK_TYPE_TEXT).filter { it.kind == null }
         if (subs.isNotEmpty()) return subs.joinToString(", ") { it.label }
         return when {
-            LiveCaptions.noneFound() -> context.getString(com.nuvio.tv.R.string.iptv_player_captions_none_found)
-            LiveCaptions.watching() -> context.getString(com.nuvio.tv.R.string.iptv_player_captions_checking)
-            tracksOf(C.TRACK_TYPE_TEXT).isEmpty() -> context.getString(com.nuvio.tv.R.string.iptv_player_captions_none)
-            else -> context.getString(com.nuvio.tv.R.string.iptv_player_captions_not_checked)
+            LiveCaptions.noneFound() -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_captions_none_found)
+            LiveCaptions.watching() -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_captions_checking)
+            tracksOf(C.TRACK_TYPE_TEXT).isEmpty() -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_captions_none)
+            else -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_captions_not_checked)
         }
     }
 
@@ -2307,7 +2308,7 @@ class LiveTvPlaybackController @Inject constructor(
     }
 
     /** The audio track playing, short ("English 5.1"), for the panel. */
-    fun audioLabel(): String = tracksOf(C.TRACK_TYPE_AUDIO).firstOrNull { it.selected }?.label?.take(18) ?: context.getString(com.nuvio.tv.R.string.iptv_player_audio_fallback)
+    fun audioLabel(): String = tracksOf(C.TRACK_TYPE_AUDIO).firstOrNull { it.selected }?.label?.take(18) ?: context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_audio_fallback)
 
     fun audioTracks(): List<LiveTrackOption> = tracksOf(C.TRACK_TYPE_AUDIO)
 
@@ -2446,7 +2447,7 @@ class LiveTvPlaybackController @Inject constructor(
         val primary = primaryCaption(all)
         // Closed captions stay on offer even when none have been seen yet (some streams carry
         // them in ways the check misses): just labelled so.
-        val shown = primary?.let { if (LiveCaptions.noneFound() && !it.selected) it.copy(label = context.getString(com.nuvio.tv.R.string.iptv_player_captions_none_seen, it.label)) else it }
+        val shown = primary?.let { if (LiveCaptions.noneFound() && !it.selected) it.copy(label = context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_captions_none_seen, it.label)) else it }
         val subs = all.filter { it.kind == null }
         return when {
             shown == null -> subs
@@ -2487,7 +2488,7 @@ class LiveTvPlaybackController @Inject constructor(
                     if (f.channelCount > 0) "${f.channelCount}ch" else null
                 )
                 out += LiveTrackOption(
-                    gi, ti, parts.distinct().joinToString(" · ").ifBlank { context.getString(com.nuvio.tv.R.string.iptv_player_track_number, out.size + 1) }, group.isTrackSelected(ti), kind,
+                    gi, ti, parts.distinct().joinToString(" · ").ifBlank { context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_track_number, out.size + 1) }, group.isTrackSelected(ti), kind,
                     language = f.language, channels = f.channelCount.coerceAtLeast(0)
                 )
             }
@@ -2925,7 +2926,7 @@ class LiveTvPlaybackController @Inject constructor(
             }
             if (playbackState == Player.STATE_ENDED && _shiftStartedAt.value != null && !alwaysBuffer) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: playback ended (recording stopped); back to live")
-                if (timeshift.endedByProblem) com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(com.nuvio.tv.R.string.iptv_pause_buffer_channel_stopped))
+                if (timeshift.endedByProblem) com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_pause_buffer_channel_stopped))
                 goLive()
                 return
             }
@@ -2947,7 +2948,7 @@ class LiveTvPlaybackController @Inject constructor(
                     return
                 }
                 // A live stream should never end; treat it as a dropped connection.
-                scheduleReconnect(context.getString(com.nuvio.tv.R.string.iptv_player_stream_ended))
+                scheduleReconnect(context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_stream_ended))
             }
         }
 
@@ -3265,7 +3266,7 @@ class LiveTvPlaybackController @Inject constructor(
         try {
             val switched = if (next != null && canTryBackup(next)) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${ch.name} $why: switched to ${next.name} (${next.group}), same game")
-                com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(com.nuvio.tv.R.string.iptv_player_channel_switched, ch.name, next.name))
+                com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_player_channel_switched, ch.name, next.name))
                 play(next)
                 true
             } else allowStationBackup && onLiveFailure?.invoke(ch.key, ::canTryBackup) == true

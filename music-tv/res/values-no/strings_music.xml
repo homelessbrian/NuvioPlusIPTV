@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Sømløs avspilling bruker den forhåndshentede neste strømmen; en fading mykner overgangen."</string>
     <string name="music_settings_downloads_wait">"Nedlastinger venter på et umålt nettverk."</string>
     <string name="music_account_waiting_approval">"Venter på godkjenning av innlogging"</string>
-    <string name="music_settings_detail_keep_playing">"Musikken fortsetter mens du blar i filmer, Live TV og bibliotekene dine. Den settes på pause når en video starter."</string>
+    <string name="music_settings_detail_keep_playing">"Musikken fortsetter mens du blar i filmer, Direkte-TV og bibliotekene dine. Den settes på pause når en video starter."</string>
     <string name="music_settings_downloads_mobile">"Nedlastinger kan bruke mobildata."</string>
     <string name="music_settings_detail_lyrics_speed">"Sangtekst og fremdrift følger hastigheten."</string>
     <string name="music_settings_pauses_after">"Setter avspillingen på pause etter valgt tid."</string>

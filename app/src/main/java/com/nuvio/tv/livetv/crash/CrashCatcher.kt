@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.crash
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
@@ -153,7 +154,7 @@ object CrashCatcher {
         runCatching {
             context.startActivity(
                 Intent(context, CrashReportActivity::class.java)
-                    .putExtra(EXTRA_REPORT, lastReport(context) ?: context.getString(R.string.iptv_crash_no_report_saved))
+                    .putExtra(EXTRA_REPORT, lastReport(context) ?: context.inAppLanguage().getString(R.string.iptv_crash_no_report_saved))
                     .apply { if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
             )
         }

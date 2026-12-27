@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Táto obrazovka dokáže prepínať obnovovaciu frekvenciu (%1$s Hz), takže filmy sa prehrávajú vlastnou frekvenciou bez trhania.</string>
     <string name="tv_setup_afr_already">Už zapnuté. Táto obrazovka dokáže prepínať obnovovaciu frekvenciu (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Táto obrazovka ponúka len %1$s Hz, takže prepínanie nič neurobí, ale môže na chvíľu zhasnúť obraz.</string>
-    <string name="tv_setup_live_afr_title">Prispôsobenie snímkového kmitočtu (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Prispôsobenie snímkového kmitočtu (Živá TV)</string>
     <string name="tv_setup_live_afr_on_reason">Táto obrazovka dokáže prepínať obnovovaciu frekvenciu, takže kanály 50 Hz a 60 Hz sa prehrávajú plynulo.</string>
     <string name="tv_setup_res_title">Zhoda rozlíšenia</string>
     <string name="tv_setup_res_choice">Rozhoduje, či nižšie rozlíšenia zväčšuje televízor alebo toto zariadenie. Ktoré vyzerá lepšie, závisí od vášho televízora, takže je to na vás.</string>

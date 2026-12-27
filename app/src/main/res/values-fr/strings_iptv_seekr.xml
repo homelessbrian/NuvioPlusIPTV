@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Utiliser Seekr</string>
+    <string name="iptv_seekr_subtitle">Affiche les images de Seekr là où il n\'y en a pas encore, pour les films et séries. Envoie le titre et votre position à seekr.tv</string>
+    <string name="iptv_seekr_key">Clé API Seekr</string>
+    <string name="iptv_seekr_key_desc">Obtenez une clé gratuite sur app.seekr.tv. Elle reste sur ce téléviseur</string>
+    <string name="iptv_seekr_key_set">Enregistrée</string>
+    <string name="iptv_seekr_key_none">Non définie</string>
+    <string name="iptv_seekr_key_hint">Saisissez ou collez votre clé</string>
+    <string name="iptv_seekr_phone">Saisir depuis le téléphone</string>
+    <string name="iptv_seekr_phone_scan">Scannez avec un téléphone sur le même réseau, puis collez votre clé</string>
+    <string name="iptv_seekr_key_bad">Seekr n\'a pas pu confirmer cette clé</string>
+    <string name="iptv_seekr_page_label">Clé API Seekr</string>
+    <string name="iptv_seekr_page_saved">Enregistrée. Vous pouvez fermer cette page</string>
+    <string name="iptv_seekr_page_invalid">Cela ne ressemble pas à une clé</string>
+</resources>

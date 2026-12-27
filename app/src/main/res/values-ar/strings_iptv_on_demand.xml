@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">التنزيلات</string>
     <string name="iptv_od_see_all">عرض الكل</string>
     <string name="iptv_od_nothing_yet">لا يوجد شيء لعرضه بعد</string>
-    <string name="iptv_od_nothing_yet_hint">شغّل On Demand لقائمة تشغيل من الإعدادات ← Live TV، أو اعرض بعض المجموعات بزر الإعدادات.</string>
+    <string name="iptv_od_nothing_yet_hint">شغّل عند الطلب لقائمة تشغيل من الإعدادات ← البث المباشر، أو اعرض بعض المجموعات بزر الإعدادات.</string>
     <string name="iptv_od_folder_empty">لا يوجد شيء هنا من قوائم التشغيل لديك</string>
     <string name="iptv_od_sort_title">ترتيب %1$s</string>
     <string name="iptv_od_sort_this_group">ترتيب هذه المجموعة</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">إدارة مجموعات VOD</string>
     <string name="iptv_od_fix_scope">ملصقه وصوره وتفاصيله، وما يفتحه</string>
     <string name="iptv_od_all_playlists">كل قوائم التشغيل</string>
-    <string name="iptv_od_show_from">عرض ON DEMAND من</string>
+    <string name="iptv_od_show_from">عرض عند الطلب من</string>
     <string name="iptv_od_playlist">قائمة التشغيل</string>
     <string name="iptv_od_pl_hidden">مخفية لهذا الملف الشخصي</string>
     <string name="iptv_od_pl_both">أفلام ومسلسلات</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">اختيار مجلد التنزيل</string>
     <string name="iptv_od_change_folder">تغيير المجلد</string>
     <string name="iptv_od_no_downloads">لا توجد تنزيلات بعد</string>
-    <string name="iptv_od_no_downloads_folder">اختر مجلدًا للتنزيل، ثم نزّل الأفلام والحلقات من On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">تظهر هنا الأفلام والحلقات التي تنزّلها من On Demand.</string>
+    <string name="iptv_od_no_downloads_folder">اختر مجلدًا للتنزيل، ثم نزّل الأفلام والحلقات من عند الطلب.</string>
+    <string name="iptv_od_no_downloads_hint">تظهر هنا الأفلام والحلقات التي تنزّلها من عند الطلب.</string>
     <string name="iptv_od_more_waiting">في قائمة الانتظار: %1$d</string>
     <string name="iptv_od_queue">قائمة الانتظار</string>
     <string name="iptv_od_no_movies">لا توجد أفلام محفوظة بعد.</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">إخفاء</string>
     <string name="stream_notice_addons_retrying">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. تتم إعادة المحاولة…</string>
     <string name="stream_notice_addons_failed">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. اضغط تحديث للمحاولة مرة أخرى.</string>
-    <string name="iptv_od_network_folder_hint">استخدم مجلد الشبكة للتنزيلات. أعدّه من Live TV ← التسجيلات.</string>
+    <string name="iptv_od_network_folder_hint">استخدم مجلد الشبكة للتنزيلات. أعدّه من البث المباشر ← التسجيلات.</string>
     <string name="iptv_od_err_network_folder">أعد توصيل مجلد الشبكة المستخدم لهذا التنزيل.</string>
     <string name="iptv_od_move_to">نقل إلى</string>
     <string name="iptv_od_move_all">نقل الكل</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">الحلقة %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d د</string>
     <string name="iptv_od_provider_more_than_once">لدى مزوّدك هذا العنوان أكثر من مرة.</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"عند الطلب"</string>
+    <string name="iptv_od_header">"عند الطلب"</string>
+    <string name="iptv_od_header_playlist">عند الطلب - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">تعذّر فتح مجلد التنزيل.</string>
     <string name="iptv_od_err_link">أعاد المصدر HTTP %1$d. اختر المصدر مرة أخرى للحصول على رابط جديد.</string>
     <string name="iptv_od_err_transfer">انقطع الاتصال. أعد محاولة التنزيل أو اختر مصدرًا آخر.</string>

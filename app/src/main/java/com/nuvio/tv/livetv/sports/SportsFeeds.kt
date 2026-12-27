@@ -27,14 +27,13 @@ data class ScoringPlay(
  * US networks; no key) and sporting-events.org (dates of events ESPN doesn't cover).
  */
 internal class SportsFeeds(
-    private val http: OkHttpClient = ForkHttp.builder()
+    private val http: OkHttpClient = com.nuvio.tv.livetv.data.OutsideVpn.skipVpn(ForkHttp.builder())
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .callTimeout(40, TimeUnit.SECONDS)
         .followRedirects(true)
         .retryOnConnectionFailure(true)
         // Outside the app's VPN: ESPN turns many VPN addresses away (HTTP 403), and scores aren't private.
-        .socketFactory(com.nuvio.tv.livetv.data.OutsideVpn.socketFactory)
         // Our builds read the sports files through our own service (see ForkService).
         .addInterceptor(com.nuvio.tv.livetv.data.ForkService.dataInterceptor)
         .build(),

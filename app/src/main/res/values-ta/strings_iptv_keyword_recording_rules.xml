@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">வைத்திருக்க வேண்டிய பதிவுகள்</string>
     <string name="iptv_keyword_recording_keep_all">அனைத்து பதிவுகளையும் வைத்திருக்கவும்</string>
     <string name="iptv_keyword_recording_retention_help">வரம்பை அமைத்தால், புதிய பதிவுகள் உருவாகும் போது இந்த விதியின் பழைய பதிவுகள் நீக்கப்படும்.</string>
-    <string name="iptv_keyword_recording_padding_help">ஏற்கனவே திட்டமிடப்பட்ட பதிவுகள் உட்பட இந்த விதியின் ஒவ்வொரு பொருத்தத்திற்கும் பொருந்தும். இயல்புநிலை Live TV பதிவுகள் அமைப்புகளைப் பின்பற்றும்.</string>
+    <string name="iptv_keyword_recording_padding_help">ஏற்கனவே திட்டமிடப்பட்ட பதிவுகள் உட்பட இந்த விதியின் ஒவ்வொரு பொருத்தத்திற்கும் பொருந்தும். இயல்புநிலை நேரலை TV பதிவுகள் அமைப்புகளைப் பின்பற்றும்.</string>
 </resources>

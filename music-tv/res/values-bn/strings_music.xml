@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"বিরতিহীন মোড আগে আনা পরের স্ট্রিম ব্যবহার করে; ফেড জোড়া নরম করে।"</string>
     <string name="music_settings_downloads_wait">"ডাউনলোড আনমিটার্ড নেটওয়ার্কের অপেক্ষা করে।"</string>
     <string name="music_account_waiting_approval">"সাইন ইন অনুমোদনের অপেক্ষায়"</string>
-    <string name="music_settings_detail_keep_playing">"মুভি, Live TV ও লাইব্রেরি ব্রাউজ করার সময় মিউজিক চলতে থাকে। ভিডিও শুরু হলে বিরতি নেয়।"</string>
+    <string name="music_settings_detail_keep_playing">"মুভি, লাইভ টিভি ও লাইব্রেরি ব্রাউজ করার সময় মিউজিক চলতে থাকে। ভিডিও শুরু হলে বিরতি নেয়।"</string>
     <string name="music_settings_downloads_mobile">"ডাউনলোড মোবাইল ডেটা ব্যবহার করতে পারে।"</string>
     <string name="music_settings_detail_lyrics_speed">"গানের কথা ও প্রোগ্রেস গতি অনুসরণ করে।"</string>
     <string name="music_settings_pauses_after">"বেছে নেওয়া সময়ের পর প্লেব্যাকে বিরতি দেয়।"</string>

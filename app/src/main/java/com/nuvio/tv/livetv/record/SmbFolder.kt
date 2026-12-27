@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.record
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import com.hierynomus.msdtyp.AccessMask
 import com.hierynomus.mserref.NtStatus
@@ -464,30 +465,30 @@ class SmbFolder(val config: NetworkFolderConfig) : Closeable {
             while (t != null) {
                 when (t) {
                     is NetworkFolderException -> return t.resId?.let { context.getString(it, *t.formatArgs.toTypedArray()) }
-                        ?: t.message ?: context.getString(R.string.iptv_network_failed_no_detail)
+                        ?: t.message ?: context.inAppLanguage().getString(R.string.iptv_network_failed_no_detail)
                     is SMBApiException -> return when (t.status) {
-                        NtStatus.STATUS_LOGON_FAILURE -> context.getString(R.string.iptv_network_auth_failed, host)
-                        NtStatus.STATUS_ACCOUNT_DISABLED -> context.getString(R.string.iptv_network_account_disabled, host)
-                        NtStatus.STATUS_PASSWORD_EXPIRED -> context.getString(R.string.iptv_network_password_expired, host)
-                        NtStatus.STATUS_BAD_NETWORK_NAME -> context.getString(R.string.iptv_network_no_share, config.share, host)
-                        NtStatus.STATUS_ACCESS_DENIED -> context.getString(R.string.iptv_network_access_denied)
-                        NtStatus.STATUS_OBJECT_PATH_NOT_FOUND, NtStatus.STATUS_OBJECT_NAME_NOT_FOUND -> context.getString(R.string.iptv_network_folder_not_found)
-                        NtStatus.STATUS_DISK_FULL -> context.getString(R.string.iptv_network_disk_full)
-                        NtStatus.STATUS_NOT_SUPPORTED -> context.getString(R.string.iptv_network_smb_unsupported, host)
-                        else -> context.getString(R.string.iptv_network_said_no, host, t.status.toString())
+                        NtStatus.STATUS_LOGON_FAILURE -> context.inAppLanguage().getString(R.string.iptv_network_auth_failed, host)
+                        NtStatus.STATUS_ACCOUNT_DISABLED -> context.inAppLanguage().getString(R.string.iptv_network_account_disabled, host)
+                        NtStatus.STATUS_PASSWORD_EXPIRED -> context.inAppLanguage().getString(R.string.iptv_network_password_expired, host)
+                        NtStatus.STATUS_BAD_NETWORK_NAME -> context.inAppLanguage().getString(R.string.iptv_network_no_share, config.share, host)
+                        NtStatus.STATUS_ACCESS_DENIED -> context.inAppLanguage().getString(R.string.iptv_network_access_denied)
+                        NtStatus.STATUS_OBJECT_PATH_NOT_FOUND, NtStatus.STATUS_OBJECT_NAME_NOT_FOUND -> context.inAppLanguage().getString(R.string.iptv_network_folder_not_found)
+                        NtStatus.STATUS_DISK_FULL -> context.inAppLanguage().getString(R.string.iptv_network_disk_full)
+                        NtStatus.STATUS_NOT_SUPPORTED -> context.inAppLanguage().getString(R.string.iptv_network_smb_unsupported, host)
+                        else -> context.inAppLanguage().getString(R.string.iptv_network_said_no, host, t.status.toString())
                     }
-                    is java.net.UnknownHostException -> return context.getString(R.string.iptv_network_host_not_found, host)
+                    is java.net.UnknownHostException -> return context.inAppLanguage().getString(R.string.iptv_network_host_not_found, host)
                     is java.net.ConnectException, is java.net.NoRouteToHostException ->
-                        return context.getString(R.string.iptv_network_unreachable, host)
+                        return context.inAppLanguage().getString(R.string.iptv_network_unreachable, host)
                     is java.net.SocketTimeoutException, is java.util.concurrent.TimeoutException ->
-                        return context.getString(R.string.iptv_network_timeout, host)
+                        return context.inAppLanguage().getString(R.string.iptv_network_timeout, host)
                 }
                 t = t.cause
             }
             val msg = e.message.orEmpty()
             if (msg.contains("negotiat", ignoreCase = true) || msg.contains("dialect", ignoreCase = true))
-                return context.getString(R.string.iptv_network_smb1_only, host)
-            return context.getString(R.string.iptv_network_failed, msg.ifBlank { e.javaClass.simpleName })
+                return context.inAppLanguage().getString(R.string.iptv_network_smb1_only, host)
+            return context.inAppLanguage().getString(R.string.iptv_network_failed, msg.ifBlank { e.javaClass.simpleName })
         }
     }
 }

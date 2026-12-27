@@ -25,14 +25,14 @@
     <string name="mui_options">Opsionet</string>
     <string name="mui_live_tv_settings">Cilësimet e TV live</string>
     <string name="mui_recordings">Regjistrimet</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">Shikim i shumëfishtë</string>
     <string name="mui_refresh_playlists_and_guide">Rifresko listat dhe udhëzuesin</string>
     <string name="mui_search_channels">Kërko kanale</string>
     <string name="mui_live_tv">TV live</string>
     <string name="mui_tools">Mjetet</string>
     <string name="mui_cancel">Anulo</string>
     <string name="mui_done">U krye</string>
-    <string name="mui_add_to_multiview">Shto te Multiview</string>
+    <string name="mui_add_to_multiview">Shto te Shikim i shumëfishtë</string>
     <string name="mui_hide_channel">Fshih kanalin</string>
     <string name="mui_move_channel_up">Lëviz kanalin lart</string>
     <string name="mui_move_channel_down">Lëviz kanalin poshtë</string>

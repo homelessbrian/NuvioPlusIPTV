@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Senza interruzioni usa il flusso successivo precaricato; una dissolvenza ammorbidisce il passaggio."</string>
     <string name="music_settings_downloads_wait">"I download attendono una rete senza limiti."</string>
     <string name="music_account_waiting_approval">"In attesa dell’approvazione dell’accesso"</string>
-    <string name="music_settings_detail_keep_playing">"La musica continua mentre navighi film, Live TV e le tue librerie. Si mette in pausa quando parte un video."</string>
+    <string name="music_settings_detail_keep_playing">"La musica continua mentre navighi film, TV in diretta e le tue librerie. Si mette in pausa quando parte un video."</string>
     <string name="music_settings_downloads_mobile">"I download possono usare i dati mobili."</string>
     <string name="music_settings_detail_lyrics_speed">"Testi e avanzamento seguono la velocità."</string>
     <string name="music_settings_pauses_after">"Mette in pausa la riproduzione dopo il tempo scelto."</string>

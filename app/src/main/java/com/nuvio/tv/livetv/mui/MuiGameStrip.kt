@@ -190,6 +190,7 @@ internal fun MuiGameStrip(
     // A vector painter is a small composition of its own: only rows with a reminder need one.
     val bell = if (events.any { it.id in reminders }) rememberVectorPainter(Icons.Filled.NotificationsActive) else null
     val playingText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_playing_badge)
+    val liveText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_hero_live)
     var focused by remember { mutableStateOf(false) }
     // The cursor stays on its game when the list changes under it.
     // The cursor is only read while drawing and in effects, so a press never recomposes the row.
@@ -491,7 +492,7 @@ internal fun MuiGameStrip(
         }
         val room = cardTagRoom(right, inset, markW, gap6)
         val tagW = if (card.playing) chip(playingText, accent, onAccent, inset, inset, px8, px2, room)
-        else if (card.ev.state == GameState.LIVE) chip("LIVE", Color(0xAD000000), Color(0xFFE0262D), inset, inset, 9.dp.toPx(), px2, room)
+        else if (card.ev.state == GameState.LIVE) chip(liveText, Color(0xAD000000), Color(0xFFE0262D), inset, inset, 9.dp.toPx(), px2, room)
         else if (card.badge != null) chip(card.badge, Color(0xAD000000), Color.White, inset, inset, px8, px2, room)
         else 0f
         if (bellSide > 0f && bell != null) {

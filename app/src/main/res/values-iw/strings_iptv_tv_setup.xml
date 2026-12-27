@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"המסך הזה יכול להחליף קצב רענון (%1$s Hz), כך שסרטים מוצגים בקצב שלהם בלי גמגום."</string>
     <string name="tv_setup_afr_already">"כבר פועל. המסך הזה יכול להחליף קצב רענון (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"המסך הזה מציע רק %1$s Hz, לכן ההחלפה לא עוזרת ועלולה להחשיך את התמונה."</string>
-    <string name="tv_setup_live_afr_title">"התאמת קצב פריימים (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"התאמת קצב פריימים (טלוויזיה בשידור חי)"</string>
     <string name="tv_setup_live_afr_on_reason">"המסך הזה יכול להחליף קצב רענון, כך שערוצי 50 Hz ו-60 Hz חלקים."</string>
     <string name="tv_setup_res_title">"התאמת רזולוציה"</string>
     <string name="tv_setup_res_choice">"קובע אם הטלוויזיה או הממיר מגדילים רזולוציות נמוכות. מה שנראה טוב יותר תלוי בטלוויזיה, אז ההחלטה שלך."</string>

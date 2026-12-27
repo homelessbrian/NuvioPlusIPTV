@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">V UPORABI</string>
     <string name="iptv_guide_iptv_org_library">knjižnica iptv-org</string>
     <string name="iptv_guide_its_own">Svoja</string>
-    <string name="iptv_guide_live_tv_settings">Nastavitve Live TV …</string>
+    <string name="iptv_guide_live_tv_settings">Nastavitve TV v živo …</string>
     <string name="iptv_guide_loading_body">Veliki seznami predvajanja in vodniki lahko prvič trajajo več minut. Nadaljuje se, tudi če zapustite ta zaslon, naslednjič pa se odpre takoj.</string>
     <string name="iptv_guide_loading_guide_channels">Nalaganje kanalov vodnika …</string>
     <string name="iptv_guide_lock_with_pin">Zakleni s PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Nobeden kanal se ne ujema z »%1$s«</string>
     <string name="iptv_guide_no_description">Opis ni na voljo.</string>
     <string name="iptv_guide_no_guide_channels_match">Nobeden kanal vodnika se ne ujema.</string>
-    <string name="iptv_guide_no_guides_loaded">Ni naloženih vodnikov. Dodajte vir EPG v nastavitvah Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Ni naloženih vodnikov. Dodajte vir EPG v nastavitvah TV v živo.</string>
     <string name="iptv_guide_no_information">Ni informacij</string>
     <string name="iptv_guide_no_logos_found">Za ta kanal ni najdenih logotipov. Poskusite Iskanje z drugim imenom.</string>
     <string name="iptv_guide_no_logos_match">Nobeden logotip se ne ujema z »%1$s«.</string>
-    <string name="iptv_guide_no_playlists_action">Pritisnite OK, da odprete nastavitve Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Dodajte seznam predvajanja M3U, prijavo Xtream ali vodnik XMLTV v Nastavitve › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Pritisnite OK, da odprete nastavitve TV v živo</string>
+    <string name="iptv_guide_no_playlists_body">Dodajte seznam predvajanja M3U, prijavo Xtream ali vodnik XMLTV v Nastavitve › TV v živo.</string>
     <string name="iptv_guide_no_playlists_title">Ni še seznamov predvajanja</string>
     <string name="iptv_guide_no_program_info">Ni podatkov o programu</string>
     <string name="iptv_guide_nothing_by_name">V vodniku ni ničesar s tem imenom</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Snemanja »%1$s« ni bilo mogoče začeti: %2$s</string>
     <string name="iptv_guide_storage_unavailable">pomnilnik ni na voljo</string>
     <string name="iptv_guide_last_channel">zadnji kanal</string>
-    <string name="iptv_guide_closed_while_starting">Live TV se je zadnjič zaprl, medtem ko se je %1$s zaganjal, zato se ni zagnal znova. Izberite ga za ponovni poskus.</string>
+    <string name="iptv_guide_closed_while_starting">TV v živo se je zadnjič zaprl, medtem ko se je %1$s zaganjal, zato se ni zagnal znova. Izberite ga za ponovni poskus.</string>
     <string name="iptv_guide_read_more_down">▼  Dol za branje več</string>
     <string name="iptv_guide_read_back_up">▲  Gor za vrnitev</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Gor / Dol za branje</string>

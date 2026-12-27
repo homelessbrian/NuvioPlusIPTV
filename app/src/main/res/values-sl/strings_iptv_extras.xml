@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">Prikažite na profilih: %1$s</string>
     <string name="iptv_settings_show_on_profiles_all">Vse</string>
     <string name="iptv_settings_show_on_profiles_count">%1$d od %2$d</string>
-    <string name="iptv_settings_show_on_profiles_description">Profili, ki so tu izklopljeni, iz %1$s ne dobijo kanalov, On Demand ali športa. Seznam predvajanja sam ostane na voljo vsem</string>
+    <string name="iptv_settings_show_on_profiles_description">Profili, ki so tu izklopljeni, iz %1$s ne dobijo kanalov, Na zahtevo ali športa. Seznam predvajanja sam ostane na voljo vsem</string>
     <string name="iptv_backup_file">Datoteka varnostne kopije</string>
     <string name="iptv_backup_file_summary">Shranite svojo nastavitev kot datoteko ali obnovite obstoječo</string>
-    <string name="iptv_backup_file_description">Kopija vaše nastavitve Live TV v eni datoteki .nptv: seznami predvajanja in njihove prijave, sporedi, priljubljene, skupine, šport in nastavitve. Priročno brez sinhronizacije nastavitev ali za lastno kopijo.</string>
+    <string name="iptv_backup_file_description">Kopija vaše nastavitve TV v živo v eni datoteki .nptv: seznami predvajanja in njihove prijave, sporedi, priljubljene, skupine, šport in nastavitve. Priročno brez sinhronizacije nastavitev ali za lastno kopijo.</string>
     <string name="iptv_backup_with_phone">Varnostna kopija ali obnova s telefonom</string>
     <string name="iptv_backup_with_phone_description">Skenirajte kodo, da datoteko shranite na telefon, ali pošljite eno nazaj</string>
     <string name="iptv_backup_save_on_tv">Shranite varnostno kopijo na tem televizorju</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Varnostna kopija obnovljena. Spremenjeni seznami predvajanja in sporedi se nalagajo.</string>
     <string name="iptv_backup_restore_failed">Te varnostne kopije ni bilo mogoče obnoviti (nima seznamov predvajanja ali sporedov).</string>
     <string name="iptv_backup_restore_confirm_title">Obnoviti to varnostno kopijo?</string>
-    <string name="iptv_backup_restore_confirm_message">Shranjeno %1$s na %2$s. Zamenja nastavitev Live TV tega televizorja. Ob vklopljeni sinhronizaciji nastavitev se spremenijo tudi vaši drugi televizorji.</string>
+    <string name="iptv_backup_restore_confirm_message">Shranjeno %1$s na %2$s. Zamenja nastavitev TV v živo tega televizorja. Ob vklopljeni sinhronizaciji nastavitev se spremenijo tudi vaši drugi televizorji.</string>
     <string name="iptv_backup_restore_confirm_button">Obnovite</string>
     <string name="iptv_backup_not_a_backup">To ni datoteka varnostne kopije Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Datoteka varnostne kopije vsebuje prijave vaših seznamov predvajanja. Hranite jo na varnem.</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">Poslano. Za zaključek na televizorju izberite »Obnovite«.</string>
     <string name="iptv_backup_phone_title">Varnostna kopija Nuvio + IPTV</string>
     <string name="iptv_backup_phone_save_heading">Shranite varnostno kopijo</string>
-    <string name="iptv_backup_phone_save_text">Shrani nastavitev Live TV tega televizorja na vaš telefon kot datoteko .nptv.</string>
+    <string name="iptv_backup_phone_save_text">Shrani nastavitev TV v živo tega televizorja na vaš telefon kot datoteko .nptv.</string>
     <string name="iptv_backup_phone_save_button">Shranite datoteko varnostne kopije</string>
     <string name="iptv_backup_phone_restore_heading">Obnovite varnostno kopijo</string>
     <string name="iptv_backup_phone_restore_text">Izberite datoteko .nptv za pošiljanje na televizor. Nič se ne spremeni, dokler ne potrdite na televizorju.</string>
@@ -59,7 +59,7 @@
     <string name="iptv_gear_screen_size_hint">Velja za vse kanale</string>
     <string name="iptv_gear_recording">Snemanje</string>
     <string name="iptv_gear_favorite">Priljubljeno</string>
-    <string name="iptv_gear_add_to_multiview">Dodaj v Multiview</string>
+    <string name="iptv_gear_add_to_multiview">Dodaj v Večkratni pogled</string>
     <string name="iptv_gear_previous_channel">Prejšnji kanal</string>
     <string name="iptv_gear_reload_stream">Znova naloži tok</string>
     <string name="iptv_gear_hide_channel">Skrij kanal</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">Preverite povezavo in poskusite znova.</string>
     <string name="iptv_calendar_load_failed">Koledarja ni bilo mogoče naložiti</string>
     <string name="iptv_calendar_empty_nothing_yet">Tukaj še ni ničesar. Oddaje, ki jih gledate, vaša knjižnica in oddaje, pri katerih ste vklopili zvonček, se pojavijo tukaj z novimi epizodami.</string>
-    <string name="iptv_calendar_empty_none_in_guide">Nobena od vaših oddaj trenutno ni v vašem vodniku Live TV. Vodnik običajno pokriva naslednjih nekaj dni.</string>
+    <string name="iptv_calendar_empty_none_in_guide">Nobena od vaših oddaj trenutno ni v vašem vodniku TV v živo. Vodnik običajno pokriva naslednjih nekaj dni.</string>
     <string name="iptv_calendar_empty_nothing_coming">V naslednjih štirih mesecih ni nič napovedanega.</string>
     <string name="iptv_calendar_all_caught_up">Vse ste dohiteli.</string>
     <string name="iptv_calendar_empty_nothing_aired">V zadnjem mesecu ni bilo nič predvajanega.</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">Pridobivanje današnjih oddaj …</string>
     <string name="iptv_calendar_no_new_today">Za danes ni bilo najdenih novih epizod.</string>
     <string name="iptv_calendar_nothing_with_filter">S tem filtrom tukaj ni ničesar.</string>
-    <string name="iptv_calendar_following_empty_note">Oddaje, ki jih gledate ali imate v knjižnici (in na seznamih Trakt, Simkl ali MDBList), se spremljajo samodejno. Vklopite zvonček na strani oddaje, v Live TV ali v Iskanju (držite OK), da dodate oddajo.</string>
+    <string name="iptv_calendar_following_empty_note">Oddaje, ki jih gledate ali imate v knjižnici (in na seznamih Trakt, Simkl ali MDBList), se spremljajo samodejno. Vklopite zvonček na strani oddaje, v TV v živo ali v Iskanju (držite OK), da dodate oddajo.</string>
     <string name="iptv_calendar_nothing_followed">Nič še ni spremljano</string>
     <string name="iptv_calendar_no_hidden_shows">Ni skritih oddaj.</string>
     <string name="iptv_calendar_show_again_hint">OK: znova jo prikaži v koledarju</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">Teden ›</string>
     <string name="iptv_calendar_detail_hint">Označite nekaj, da vidite podrobnosti tukaj</string>
     <string name="iptv_calendar_ok_open_sports">OK  Odpri v Športu</string>
-    <string name="iptv_calendar_ok_live_options">OK  Možnosti Live TV</string>
+    <string name="iptv_calendar_ok_live_options">OK  Možnosti TV v živo</string>
     <string name="iptv_calendar_ok_show_page">OK  Stran oddaje</string>
     <string name="iptv_calendar_hold_ok_more">Držite OK  Več možnosti</string>
     <string name="iptv_calendar_nothing_on_day">Ta dan ni ničesar</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">»%1$s« še ni posnel ničesar. Počakajte nekaj sekund.</string>
     <string name="iptv_rec_new_button">+ Novo snemanje</string>
     <string name="iptv_rec_empty_title">Ni še posnetkov</string>
-    <string name="iptv_rec_empty_hint">V vodniku Live TV držite OK na oddaji in izberite Snemaj ali Snemaj serijo. Z + Novo snemanje načrtujete po času ali ključni besedi.</string>
+    <string name="iptv_rec_empty_hint">V vodniku TV v živo držite OK na oddaji in izberite Snemaj ali Snemaj serijo. Z + Novo snemanje načrtujete po času ali ključni besedi.</string>
     <string name="iptv_rec_more_recording_now">In še %1$d snema zdaj</string>
     <string name="iptv_rec_tab_recorded">Posneto</string>
     <string name="iptv_rec_tab_scheduled">Načrtovano</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Ustavi ponavljanje</string>
     <string name="iptv_rec_start_early">Začni snemati prej</string>
     <string name="iptv_rec_keep_after">Snemaj naprej po koncu</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: začne toliko pred vsako epizodo. Spremenijo se tudi že nastavljene epizode. Privzeto sledi Nastavitve › Live TV › Snemanja.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: nadaljuje toliko po vsaki epizodi, za oddaje, ki pogosto trajajo dlje. Spremenijo se tudi že nastavljene epizode. Privzeto sledi Nastavitve › Live TV › Snemanja.</string>
+    <string name="iptv_rec_pad_detail_pre">%1$s: začne toliko pred vsako epizodo. Spremenijo se tudi že nastavljene epizode. Privzeto sledi Nastavitve › TV v živo › Snemanja.</string>
+    <string name="iptv_rec_pad_detail_post">%1$s: nadaljuje toliko po vsaki epizodi, za oddaje, ki pogosto trajajo dlje. Spremenijo se tudi že nastavljene epizode. Privzeto sledi Nastavitve › TV v živo › Snemanja.</string>
     <string name="iptv_rec_keep_detail">%1$s: starejše epizode se izbrišejo, ko se posnamejo nove.</string>
     <string name="iptv_rec_keep_the_last">Obdrži zadnjih %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Obdrži vse epizode</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Danes · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Jutri · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Rezultati posodobljeni pred %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Ni še seznama predvajanja. Pojdite v Nastavitve › Live TV › Seznami predvajanja in vodniki ter dodajte prijavo Xtream ali povezavo M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">Ni še seznama predvajanja. Pojdite v Nastavitve › TV v živo › Seznami predvajanja in vodniki ter dodajte prijavo Xtream ali povezavo M3U.</string>
     <string name="iptv_sports_looking_for_channel">Iščem kanal za %1$s …</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s tega ne more predvajati od začetka</string>
     <string name="iptv_sports_found_channel">Najdeno %1$s za %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: podatki o tekmi  ·  Držite OK: oglejte si jo  ·  ◀ ▶ po vrstici</string>
     <string name="iptv_sports_hint_window">OK: podatki o tekmi  ·  Držite OK: oglejte si jo v oknu</string>
     <string name="iptv_sports_hint">OK: podatki o tekmi  ·  Držite OK: oglejte si jo</string>
-    <string name="iptv_sports_no_playlist_list">Ni še seznama predvajanja: dodajte ga v Nastavitve › Live TV › Seznami predvajanja in vodniki, da gledate tekme od tukaj. Rezultati in časi so še vedno prikazani.</string>
+    <string name="iptv_sports_no_playlist_list">Ni še seznama predvajanja: dodajte ga v Nastavitve › TV v živo › Seznami predvajanja in vodniki, da gledate tekme od tukaj. Rezultati in časi so še vedno prikazani.</string>
     <string name="iptv_sports_live_now">ZDAJ V ŽIVO</string>
     <string name="iptv_sports_coming_up">KMALU</string>
     <string name="iptv_sports_schedule">RAZPORED</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Samo kanali %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d iz drugih regij</string>
     <string name="iptv_sports_looking_through_channels">Pregledovanje vaših kanalov …</string>
-    <string name="iptv_sports_no_playlist_add_one">Ni še seznama predvajanja. Dodajte ga v Nastavitve › Live TV › Seznami predvajanja in vodniki.</string>
+    <string name="iptv_sports_no_playlist_add_one">Ni še seznama predvajanja. Dodajte ga v Nastavitve › TV v živo › Seznami predvajanja in vodniki.</string>
     <string name="iptv_sports_channels_checked_from">Vaši kanali so za to tekmo preverjeni od %1$s. Za iskanje zdaj odprite Popravi kanal in izberite Poišči kanale.</string>
     <string name="iptv_sports_not_found_yet">"V vaših kanalih še ni najdeno. Preverja se znova vsako minuto, dokler je ta stran odprta. "</string>
     <string name="iptv_sports_not_in_guides">"Trenutno ni v vodnikih vaših kanalov. Vodniki se posodabljajo čez dan, zato preverite znova bližje začetku. "</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">Zamik rezultatov</string>
     <string name="iptv_sports_score_delay_hint">IPTV zaostaja za tekmo v živo. Rezultati, ure tekem, izidi in opozorila o zadetkih počakajo toliko, da se ne pokažejo, preden jih vidite</string>
     <string name="iptv_sports_score_info_bar">Rezultat na vrstici z informacijami</string>
-    <string name="iptv_sports_score_info_bar_hint">Prikazuje rezultat v živo na vrstici z informacijami Live TV, medtem ko gledate tekmo</string>
+    <string name="iptv_sports_score_info_bar_hint">Prikazuje rezultat v živo na vrstici z informacijami TV v živo, medtem ko gledate tekmo</string>
     <string name="iptv_sports_game_card_panel">Kartica tekme na plošči z informacijami</string>
     <string name="iptv_sports_game_card_panel_hint">Prikazuje kartico tekme v zgornjem desnem kotu, ko med gledanjem pritisnete OK. Izklopljeno: samo majhen rezultat na vrstici z informacijami</string>
     <string name="iptv_sports_pinned_scoreboards">Pripete lestvice rezultatov</string>
@@ -560,7 +560,7 @@
     <string name="iptv_sports_leagues_on_page">Lige na strani Šport</string>
     <string name="iptv_sports_leagues_on_page_hint">OK eno vklopi ali izklopi. Lige, v katerih spremljate ekipo, so vedno prikazane.</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OK označi skupino. Njeni kanali gredo na vrh seznama vsake tekme, pred kanale od drugod. Kanali, ki ste jih izbrali s Popravi kanal, so še vedno prvi.</string>
-    <string name="iptv_sports_no_groups_yet">Ni še skupin kanalov. Najprej dodajte seznam predvajanja v Live TV.</string>
+    <string name="iptv_sports_no_groups_yet">Ni še skupin kanalov. Najprej dodajte seznam predvajanja v TV v živo.</string>
     <string name="iptv_sports_channel_links_dialog">Vaše povezave kanalov</string>
     <string name="iptv_sports_channel_links_dialog_hint">OK odstrani povezavo. Njene tekme spet same najdejo svoj kanal.</string>
     <string name="iptv_sports_no_links_yet">Ni še povezav. Na tekmi držite OK → Popravi kanal, izberite pravi kanal, nato izberite omrežje ali ekipo, da ga obdržite.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Imena posnetka ni bilo mogoče shraniti</string>
     <string name="iptv_sports_pick_game_see_here">Izberite tekmo, da jo vidite tukaj</string>
     <string name="iptv_sports_hold_ok_watch_here">Držite OK na tekmi, da jo gledate tukaj, medtem ko brskate.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Ni še seznama predvajanja: dodajte ga v Nastavitve › Live TV › Seznami predvajanja in vodniki, da gledate tekme tukaj</string>
+    <string name="iptv_sports_no_playlist_watch_here">Ni še seznama predvajanja: dodajte ga v Nastavitve › TV v živo › Seznami predvajanja in vodniki, da gledate tekme tukaj</string>
     <string name="iptv_sports_finished_ok_results">"Končano  ·  OK: rezultati, povzetki in ponovitve"</string>
     <string name="iptv_sports_not_found_ok_page">"Na vaših kanalih še ni najdeno  ·  OK: stran tekme"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Na %1$s  ·  Držite OK za ogled tukaj"</string>
@@ -868,7 +868,7 @@
     <string name="iptv_multiview_loading_games_hint">Pridobivanje današnjih tekem in iskanje njihovih kanalov. Prvič lahko traja trenutek.</string>
     <string name="iptv_multiview_no_live_games">Ni razpoložljivih tekem v živo</string>
     <string name="iptv_multiview_no_live_games_hint">Vaše športne tekme se prikažejo tukaj, ko so v živo ali se bodo kmalu začele.</string>
-    <string name="iptv_multiview_no_channels">Ni razpoložljivih kanalov. Dodajte seznam predvajanja v nastavitvah Live TV.</string>
+    <string name="iptv_multiview_no_channels">Ni razpoložljivih kanalov. Dodajte seznam predvajanja v nastavitvah TV v živo.</string>
     <string name="iptv_multiview_no_matching_channels">Ni ujemajočih se kanalov.</string>
     <string name="iptv_multiview_folded">Zloženo</string>
     <string name="iptv_multiview_playing_here">Predvaja se tukaj</string>
@@ -884,7 +884,7 @@
     <string name="iptv_multiview_layout_big_left">1 velik levo, 2 desno</string>
     <string name="iptv_multiview_layout_two_by_two">2 × 2</string>
     <string name="iptv_multiview_layout_one_wide_three_below">1 širok zgoraj, 3 spodaj</string>
-    <string name="iptv_multiview_kicker">MULTIVIEW</string>
+    <string name="iptv_multiview_kicker">VEČKRATNI POGLED</string>
     <string name="iptv_multiview_current">TRENUTNO</string>
     <string name="iptv_multiview_hint_layout">OK: uporabi · Nazaj: zapri</string>
     <string name="iptv_fix_match_title">Popravi ujemanje</string>
@@ -976,7 +976,7 @@
     <string name="iptv_sports_addon_stream_source">Tok dodatka · %1$s</string>
     <string name="iptv_sports_might_be_showing">Morda to prikazuje</string>
     <string name="iptv_sports_choose_channel">izberite kanal</string>
-    <string name="iptv_sports_multiview">Multiview</string>
+    <string name="iptv_sports_multiview">Večkratni pogled</string>
     <string name="iptv_sports_playing_badge">▶ PREDVAJA SE</string>
     <string name="iptv_sports_has_possession">%1$s ima posest</string>
     <string name="iptv_sports_batting">%1$s je na udarcu</string>
@@ -1089,17 +1089,17 @@
     <string name="iptv_calendar_recording_new_episodes">Snemanje novih epizod</string>
     <string name="iptv_calendar_record_on">Snemaj na %1$s</string>
     <string name="iptv_calendar_records_when_in_guide">Snema se, ko je v vašem vodniku</string>
-    <string name="iptv_calendar_live_tv_options">Možnosti Live TV</string>
-    <string name="iptv_calendar_live_tv_next_episode">LIVE TV · NASLEDNJA EPIZODA</string>
-    <string name="iptv_calendar_live_tv_this_episode">LIVE TV · TA EPIZODA</string>
+    <string name="iptv_calendar_live_tv_options">Možnosti TV v živo</string>
+    <string name="iptv_calendar_live_tv_next_episode">TV V ŽIVO · NASLEDNJA EPIZODA</string>
+    <string name="iptv_calendar_live_tv_this_episode">TV V ŽIVO · TA EPIZODA</string>
     <string name="iptv_calendar_record_on_when">Snemaj na %1$s · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Možnosti Live TV (snemanje, opomnik, kanal …)</string>
+    <string name="iptv_calendar_live_tv_options_menu">Možnosti TV v živo (snemanje, opomnik, kanal …)</string>
     <string name="iptv_calendar_series_premiere">Premiera serije</string>
     <string name="iptv_calendar_season_premieres">Sezona %1$s ima premiero</string>
     <string name="iptv_calendar_next_episode_finale">Naslednja epizoda (finale)</string>
     <string name="iptv_calendar_next_episode">Naslednja epizoda</string>
-    <string name="iptv_rec_channel_description">Prikazano, medtem ko Live TV snema</string>
-    <string name="iptv_rec_notification_recording">Snemanje Live TV</string>
+    <string name="iptv_rec_channel_description">Prikazano, medtem ko TV v živo snema</string>
+    <string name="iptv_rec_notification_recording">Snemanje TV v živo</string>
     <string name="iptv_rec_show_already_on">Ta oddaja je že bila na sporedu</string>
     <string name="iptv_rec_couldnt_start_recording">Snemanja »%1$s« ni bilo mogoče začeti: %2$s</string>
     <string name="iptv_rec_start_failure_storage">pomnilnik ni na voljo</string>
@@ -1245,7 +1245,7 @@
     <string name="iptv_multiview_protected_locked">Tega zaščitenega kanala ni bilo mogoče odkleniti. Poskusite drug kanal.</string>
     <string name="iptv_multiview_cant_reach">Tega toka ni mogoče doseči. Preverite povezavo ali poskusite znova.</string>
     <string name="iptv_multiview_couldnt_play">Tega toka ni bilo mogoče predvajati. Poskusite znova ali izberite drug kanal.</string>
-    <string name="iptv_loading_updating_live_tv">Posodabljanje Live TV …</string>
+    <string name="iptv_loading_updating_live_tv">Posodabljanje TV v živo …</string>
     <string name="iptv_sports_sport_american_football">Ameriški nogomet</string>
     <string name="iptv_sports_sport_basketball">Košarka</string>
     <string name="iptv_sports_sport_hockey">Hokej</string>
@@ -1525,11 +1525,11 @@
     <string name="iptv_sports_age_min">%1$d min</string>
     <string name="iptv_sports_age_hours">%1$d h</string>
     <string name="iptv_sports_age_days">%1$d dni</string>
-    <string name="iptv_multiview_queue_full">Multiview že ima %1$d kanalov. Odprite Multiview, da jih spremenite.</string>
-    <string name="iptv_multiview_queue_already">Že v Multiview (%1$d od %2$d).</string>
-    <string name="iptv_multiview_queue_added">Dodano v Multiview (%1$d od %2$d). Odprite Multiview iz zgornje vrstice vodnika.</string>
+    <string name="iptv_multiview_queue_full">Večkratni pogled že ima %1$d kanalov. Odprite Večkratni pogled, da jih spremenite.</string>
+    <string name="iptv_multiview_queue_already">Že v Večkratni pogled (%1$d od %2$d).</string>
+    <string name="iptv_multiview_queue_added">Dodano v Večkratni pogled (%1$d od %2$d). Odprite Večkratni pogled iz zgornje vrstice vodnika.</string>
     <string name="iptv_multiview_couldnt_start">Ta televizor ni mogel zagnati tega toka. Poskusite drug kanal.</string>
-    <string name="iptv_od_streams_group">📡 On Demand</string>
+    <string name="iptv_od_streams_group">📡 Na zahtevo</string>
     <string name="iptv_channel_fallback">Kanal</string>
     <string name="iptv_sports_region_us">Združene države</string>
     <string name="iptv_sports_region_uk">Združeno kraljestvo</string>
@@ -1553,7 +1553,7 @@
     <string name="iptv_sports_region_us_short">ZDA</string>
     <string name="iptv_sports_region_au_short">Avstralija</string>
     <string name="iptv_stalker_external_unavailable">Toki Stalker se trenutno predvajajo samo znotraj Nuvia. Zunanje predvajanje ni na voljo.</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Pretakanje</string>
+    <string name="iptv_brand_tagline">TV v živo  ·  Na zahtevo  ·  Pretakanje</string>
     <string name="iptv_sports_hint_autoplay">Tekme v živo: OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi</string>
     <string name="iptv_sports_hint_autoplay_rows">Tekme v živo: OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi  ·  ◀ ▶ po vrstici</string>
     <string name="iptv_sports_hub_live_autoplay">OK za ogled čez cel zaslon  ·  Pridržite OK za podatke o tekmi</string>

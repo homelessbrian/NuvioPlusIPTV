@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Opptak som skal beholdes</string>
     <string name="iptv_keyword_recording_keep_all">Behold alle opptak</string>
     <string name="iptv_keyword_recording_retention_help">Setter du en grense, slettes eldre opptak fra denne regelen etter hvert som nye lages.</string>
-    <string name="iptv_keyword_recording_padding_help">Gjelder alle treff for denne regelen, også opptak som allerede er planlagt. Standard følger opptaksinnstillingene for Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Gjelder alle treff for denne regelen, også opptak som allerede er planlagt. Standard følger opptaksinnstillingene for Direkte-TV.</string>
 </resources>

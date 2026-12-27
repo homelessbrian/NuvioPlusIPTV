@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">ガイドに追加</string>
     <string name="remote_guide_entry_subtitle">各ボタンの動作を学ぶか、このテレビ用に変更できます</string>
     <string name="remote_guide_subtitle">ボタンを選んでください。OK を押すと右側のオプションを使えます。</string>
-    <string name="remote_guide_close">Live TV 設定に戻る</string>
+    <string name="remote_guide_close">ライブTV 設定に戻る</string>
     <string name="remote_guide_context">使用中</string>
-    <string name="remote_screen_live_tv">Live TV を視聴中</string>
+    <string name="remote_screen_live_tv">ライブTV を視聴中</string>
     <string name="remote_screen_tv_guide">"番組表"</string>
     <string name="remote_screen_sports">スポーツ</string>
     <string name="remote_screen_multiview">マルチビュー</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">ストリーム情報を表示</string>
     <string name="remote_action_stream_info_help">Nuvio の内蔵プレーヤーで、映像、音声、コーデックの技術的な詳細を表示します。</string>
     <string name="remote_action_channel_info">チャンネル情報を表示</string>
-    <string name="remote_action_channel_info_help">Live TV を再生したまま、チャンネルと現在の番組を小さなバナーで表示します。</string>
+    <string name="remote_action_channel_info_help">ライブTV を再生したまま、チャンネルと現在の番組を小さなバナーで表示します。</string>
     <string name="remote_action_next_channel">次のチャンネル</string>
     <string name="remote_action_next_channel_help">現在のチャンネルリストの次のチャンネルへ移動します。</string>
     <string name="remote_action_previous_channel">リスト内の前のチャンネル</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">最後に見たチャンネルに戻る</string>
     <string name="remote_action_last_channel_help">チャンネル視聴中にこのボタンを使うと、最後に見たチャンネルに戻ります。</string>
     <string name="remote_action_play_pause">再生または一時停止</string>
-    <string name="remote_action_play_pause_help">再生中のものを一時停止、または再開します。Live TV では一時停止 / 巻き戻しが使える必要があります。</string>
+    <string name="remote_action_play_pause_help">再生中のものを一時停止、または再開します。ライブTV では一時停止 / 巻き戻しが使える必要があります。</string>
     <string name="remote_action_play">再生</string>
     <string name="remote_action_play_help">動画を開始または再開します。</string>
     <string name="remote_action_pause">一時停止</string>
-    <string name="remote_action_pause_help">動画を一時停止します。Live TV では一時停止 / 巻き戻しが使える必要があります。</string>
+    <string name="remote_action_pause_help">動画を一時停止します。ライブTV では一時停止 / 巻き戻しが使える必要があります。</string>
     <string name="remote_action_next_chapter">次のチャプター</string>
     <string name="remote_action_next_chapter_help">動画にチャプターがある場合、次のチャプターへ進みます。</string>
     <string name="remote_action_previous_chapter">前のチャプター</string>

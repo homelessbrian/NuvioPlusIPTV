@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Трейлеры в обход VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">В режиме всего приложения трейлеры ищутся и воспроизводятся через обычное подключение. Тогда YouTube видит ваш домашний адрес. Всё остальное остаётся в VPN. Другие режимы VPN уже так работают.</string>
+</resources>

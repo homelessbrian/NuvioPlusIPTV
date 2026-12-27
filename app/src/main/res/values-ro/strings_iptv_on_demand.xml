@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Descărcări</string>
     <string name="iptv_od_see_all">Vezi tot</string>
     <string name="iptv_od_nothing_yet">Încă nu e nimic de afișat</string>
-    <string name="iptv_od_nothing_yet_hint">Activează On Demand pentru un playlist din Setări → Live TV sau afișează câteva grupuri cu butonul de setări.</string>
+    <string name="iptv_od_nothing_yet_hint">Activează La cerere pentru un playlist din Setări → TV live sau afișează câteva grupuri cu butonul de setări.</string>
     <string name="iptv_od_folder_empty">Nimic aici din playlisturile tale</string>
     <string name="iptv_od_sort_title">Sortează %1$s</string>
     <string name="iptv_od_sort_this_group">Sortează acest grup</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Gestionează grupurile VOD</string>
     <string name="iptv_od_fix_scope">Posterul, imaginile și detaliile sale și ce deschide</string>
     <string name="iptv_od_all_playlists">Toate playlisturile</string>
-    <string name="iptv_od_show_from">AFIȘEAZĂ ON DEMAND DIN</string>
+    <string name="iptv_od_show_from">AFIȘEAZĂ LA CERERE DIN</string>
     <string name="iptv_od_playlist">Playlist</string>
     <string name="iptv_od_pl_hidden">Ascuns pentru acest profil</string>
     <string name="iptv_od_pl_both">Filme și seriale</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Alege dosarul de descărcare</string>
     <string name="iptv_od_change_folder">Schimbă dosarul</string>
     <string name="iptv_od_no_downloads">Încă nicio descărcare</string>
-    <string name="iptv_od_no_downloads_folder">Alege un dosar de descărcare, apoi descarcă filme și episoade din On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Filmele și episoadele descărcate din On Demand apar aici.</string>
+    <string name="iptv_od_no_downloads_folder">Alege un dosar de descărcare, apoi descarcă filme și episoade din La cerere.</string>
+    <string name="iptv_od_no_downloads_hint">Filmele și episoadele descărcate din La cerere apar aici.</string>
     <string name="iptv_od_more_waiting">În coadă: %1$d</string>
     <string name="iptv_od_queue">Coadă</string>
     <string name="iptv_od_no_movies">Încă niciun film salvat.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Afișează din nou</string>
     <string name="iptv_od_groups">Grupuri</string>
     <string name="iptv_od_hide">Ascunde</string>
-    <string name="stream_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar On Demand. Se reîncearcă…</string>
-    <string name="stream_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar On Demand. Apasă Reîmprospătează pentru a încerca din nou.</string>
-    <string name="iptv_od_network_folder_hint">Folosește dosarul tău din rețea pentru descărcări. Configurează-l la Live TV → Înregistrări.</string>
+    <string name="stream_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar La cerere. Se reîncearcă…</string>
+    <string name="stream_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar La cerere. Apasă Reîmprospătează pentru a încerca din nou.</string>
+    <string name="iptv_od_network_folder_hint">Folosește dosarul tău din rețea pentru descărcări. Configurează-l la TV live → Înregistrări.</string>
     <string name="iptv_od_err_network_folder">Reconectează dosarul din rețea folosit pentru această descărcare.</string>
     <string name="iptv_od_move_to">Mută în</string>
     <string name="iptv_od_move_all">Mută tot</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Episodul %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min</string>
     <string name="iptv_od_provider_more_than_once">Furnizorul tău are acest titlu de mai multe ori.</string>
-    <string name="iptv_od_on_demand">On Demand</string>
-    <string name="iptv_od_header">On Demand</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">La cerere</string>
+    <string name="iptv_od_header">La cerere</string>
+    <string name="iptv_od_header_playlist">La cerere - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Nu s-a putut deschide dosarul de descărcare.</string>
     <string name="iptv_od_err_link">Sursa a returnat HTTP %1$d. Alege din nou sursa pentru a obține un link nou.</string>
     <string name="iptv_od_err_transfer">Conexiunea a fost întreruptă. Reîncearcă descărcarea sau alege altă sursă.</string>

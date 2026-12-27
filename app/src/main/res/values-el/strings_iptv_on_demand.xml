@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Λήψεις</string>
     <string name="iptv_od_see_all">Προβολή όλων</string>
     <string name="iptv_od_nothing_yet">Δεν υπάρχει ακόμη τίποτα για προβολή</string>
-    <string name="iptv_od_nothing_yet_hint">Ενεργοποιήστε το On Demand για μια λίστα στις Ρυθμίσεις → Live TV ή εμφανίστε ομάδες με το κουμπί ρυθμίσεων.</string>
+    <string name="iptv_od_nothing_yet_hint">Ενεργοποιήστε το Κατά παραγγελία για μια λίστα στις Ρυθμίσεις → Ζωντανή TV ή εμφανίστε ομάδες με το κουμπί ρυθμίσεων.</string>
     <string name="iptv_od_folder_empty">Δεν υπάρχει τίποτα εδώ από τις λίστες σας</string>
     <string name="iptv_od_sort_title">Ταξινόμηση: %1$s</string>
     <string name="iptv_od_sort_this_group">Ταξινόμηση αυτής της ομάδας</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Διαχείριση ομάδων VOD</string>
     <string name="iptv_od_fix_scope">Η αφίσα, οι εικόνες και οι λεπτομέρειές του και τι ανοίγει</string>
     <string name="iptv_od_all_playlists">Όλες οι λίστες</string>
-    <string name="iptv_od_show_from">ΕΜΦΑΝΙΣΗ ON DEMAND ΑΠΟ</string>
+    <string name="iptv_od_show_from">ΕΜΦΑΝΙΣΗ ΚΑΤΑ ΠΑΡΑΓΓΕΛΙΑ ΑΠΟ</string>
     <string name="iptv_od_playlist">Λίστα</string>
     <string name="iptv_od_pl_hidden">Κρυφή για αυτό το προφίλ</string>
     <string name="iptv_od_pl_both">Ταινίες και σειρές</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Επιλογή φακέλου λήψεων</string>
     <string name="iptv_od_change_folder">Αλλαγή φακέλου</string>
     <string name="iptv_od_no_downloads">Δεν υπάρχουν ακόμη λήψεις</string>
-    <string name="iptv_od_no_downloads_folder">Επιλέξτε φάκελο λήψεων και μετά κατεβάστε ταινίες και επεισόδια από το On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Οι ταινίες και τα επεισόδια που κατεβάζετε από το On Demand εμφανίζονται εδώ.</string>
+    <string name="iptv_od_no_downloads_folder">Επιλέξτε φάκελο λήψεων και μετά κατεβάστε ταινίες και επεισόδια από το Κατά παραγγελία.</string>
+    <string name="iptv_od_no_downloads_hint">Οι ταινίες και τα επεισόδια που κατεβάζετε από το Κατά παραγγελία εμφανίζονται εδώ.</string>
     <string name="iptv_od_more_waiting">Σε αναμονή: %1$d</string>
     <string name="iptv_od_queue">Ουρά</string>
     <string name="iptv_od_no_movies">Δεν έχουν αποθηκευτεί ακόμη ταινίες.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Εμφάνιση ξανά</string>
     <string name="iptv_od_groups">Ομάδες</string>
     <string name="iptv_od_hide">Απόκρυψη</string>
-    <string name="stream_notice_addons_retrying">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το On Demand. Νέα προσπάθεια…</string>
-    <string name="stream_notice_addons_failed">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το On Demand. Πατήστε Ανανέωση για νέα προσπάθεια.</string>
-    <string name="iptv_od_network_folder_hint">Χρησιμοποιήστε τον Φάκελο δικτύου σας για λήψεις. Ρυθμίστε τον στο Live TV → Εγγραφές.</string>
+    <string name="stream_notice_addons_retrying">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το Κατά παραγγελία. Νέα προσπάθεια…</string>
+    <string name="stream_notice_addons_failed">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το Κατά παραγγελία. Πατήστε Ανανέωση για νέα προσπάθεια.</string>
+    <string name="iptv_od_network_folder_hint">Χρησιμοποιήστε τον Φάκελο δικτύου σας για λήψεις. Ρυθμίστε τον στο Ζωντανή TV → Εγγραφές.</string>
     <string name="iptv_od_err_network_folder">Επανασυνδέστε τον φάκελο δικτύου που χρησιμοποιήθηκε για αυτή τη λήψη.</string>
     <string name="iptv_od_move_to">Μετακίνηση σε</string>
     <string name="iptv_od_move_all">Μετακίνηση όλων</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Επεισόδιο %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d λ</string>
     <string name="iptv_od_provider_more_than_once">Ο πάροχός σας έχει αυτόν τον τίτλο περισσότερες από μία φορές.</string>
-    <string name="iptv_od_on_demand">On Demand</string>
-    <string name="iptv_od_header">On Demand</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">Κατά παραγγελία</string>
+    <string name="iptv_od_header">Κατά παραγγελία</string>
+    <string name="iptv_od_header_playlist">Κατά παραγγελία - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Δεν ήταν δυνατό το άνοιγμα του φακέλου λήψεων.</string>
     <string name="iptv_od_err_link">Η πηγή επέστρεψε HTTP %1$d. Επιλέξτε ξανά την πηγή για νέο σύνδεσμο.</string>
     <string name="iptv_od_err_transfer">Η σύνδεση διακόπηκε. Δοκιμάστε ξανά τη λήψη ή επιλέξτε άλλη πηγή.</string>

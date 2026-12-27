@@ -11,8 +11,8 @@
     <string name="webhook_invalid">השתמשו ב-HTTPS או בכתובת HTTP מקומית כמו http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">סרטים</string>
     <string name="webhook_episodes">פרקי טלוויזיה</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">כולל את שם הערוץ. תצוגות מקדימות במדריך ו-Multiview אינם נכללים.</string>
+    <string name="webhook_live">טלוויזיה בשידור חי</string>
+    <string name="webhook_live_detail">כולל את שם הערוץ. תצוגות מקדימות במדריך ו-תצוגה מרובה אינם נכללים.</string>
     <string name="webhook_chapters">שינויי פרק</string>
     <string name="webhook_credits">תחילת הכתוביות בסוף</string>
     <string name="webhook_credits_detail">דורש סמן כתוביות סוף מזוהה. זמן הניגון לבדו אף פעם לא משמש.</string>

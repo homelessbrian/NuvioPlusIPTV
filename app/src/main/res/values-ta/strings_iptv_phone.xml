@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">பயனர்பெயர்</string>
     <string name="iptv_phone_password_label">கடவுச்சொல்</string>
     <string name="iptv_phone_include_live">TV சேனல்களைச் சேர்க்கவும்</string>
-    <string name="iptv_phone_include_vod">திரைப்படங்கள் &amp; தொடர்களைச் சேர்க்கவும் (On Demand)</string>
+    <string name="iptv_phone_include_vod">திரைப்படங்கள் &amp; தொடர்களைச் சேர்க்கவும் (ஆன் டிமாண்ட்)</string>
     <string name="iptv_phone_epg_label">EPG இணைப்பு</string>
     <string name="iptv_phone_send">TV க்கு அனுப்பவும்</string>
     <string name="iptv_phone_network_note">உங்கள் TV இன் அதே Wi‑Fi இல் மட்டுமே வேலை செய்யும். உங்கள் TV இல் திரையை மூடும்போது இந்த பக்கம் வேலை செய்வதை நிறுத்தும்.</string>

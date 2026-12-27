@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Stiahnuté</string>
     <string name="iptv_od_see_all">Zobraziť všetko</string>
     <string name="iptv_od_nothing_yet">Zatiaľ nie je čo zobraziť</string>
-    <string name="iptv_od_nothing_yet_hint">Zapnite On Demand pre playlist v Nastavenia → Live TV alebo zobrazte niektoré skupiny tlačidlom nastavení.</string>
+    <string name="iptv_od_nothing_yet_hint">Zapnite Na požiadanie pre playlist v Nastavenia → Živá TV alebo zobrazte niektoré skupiny tlačidlom nastavení.</string>
     <string name="iptv_od_folder_empty">Z vašich playlistov tu nič nie je</string>
     <string name="iptv_od_sort_title">Zoradiť: %1$s</string>
     <string name="iptv_od_sort_this_group">Zoradiť túto skupinu</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Spravovať skupiny VOD</string>
     <string name="iptv_od_fix_scope">Jeho plagát, obrázky a podrobnosti a čo otvorí</string>
     <string name="iptv_od_all_playlists">Všetky playlisty</string>
-    <string name="iptv_od_show_from">ZOBRAZIŤ ON DEMAND Z</string>
+    <string name="iptv_od_show_from">ZOBRAZIŤ NA POŽIADANIE Z</string>
     <string name="iptv_od_playlist">Playlist</string>
     <string name="iptv_od_pl_hidden">Skrytý pre tento profil</string>
     <string name="iptv_od_pl_both">Filmy a seriály</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Vybrať priečinok na sťahovanie</string>
     <string name="iptv_od_change_folder">Zmeniť priečinok</string>
     <string name="iptv_od_no_downloads">Zatiaľ nič stiahnuté</string>
-    <string name="iptv_od_no_downloads_folder">Vyberte priečinok na sťahovanie a potom sťahujte filmy a diely z On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Tu sa zobrazia filmy a diely stiahnuté z On Demand.</string>
+    <string name="iptv_od_no_downloads_folder">Vyberte priečinok na sťahovanie a potom sťahujte filmy a diely z Na požiadanie.</string>
+    <string name="iptv_od_no_downloads_hint">Tu sa zobrazia filmy a diely stiahnuté z Na požiadanie.</string>
     <string name="iptv_od_more_waiting">V poradí: %1$d</string>
     <string name="iptv_od_queue">Poradie</string>
     <string name="iptv_od_no_movies">Zatiaľ žiadne uložené filmy.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Znova zobraziť</string>
     <string name="iptv_od_groups">Skupiny</string>
     <string name="iptv_od_hide">Skryť</string>
-    <string name="stream_notice_addons_retrying">Doplnky neodpovedali, preto je zobrazené len On Demand. Skúšam znova…</string>
-    <string name="stream_notice_addons_failed">Doplnky neodpovedali, preto je zobrazené len On Demand. Stlačte Obnoviť a skúste to znova.</string>
-    <string name="iptv_od_network_folder_hint">Použite svoj sieťový priečinok na sťahovanie. Nastavte ho v časti Live TV → Nahrávky.</string>
+    <string name="stream_notice_addons_retrying">Doplnky neodpovedali, preto je zobrazené len Na požiadanie. Skúšam znova…</string>
+    <string name="stream_notice_addons_failed">Doplnky neodpovedali, preto je zobrazené len Na požiadanie. Stlačte Obnoviť a skúste to znova.</string>
+    <string name="iptv_od_network_folder_hint">Použite svoj sieťový priečinok na sťahovanie. Nastavte ho v časti Živá TV → Nahrávky.</string>
     <string name="iptv_od_err_network_folder">Znova pripojte sieťový priečinok použitý na toto sťahovanie.</string>
     <string name="iptv_od_move_to">Presunúť do</string>
     <string name="iptv_od_move_all">Presunúť všetko</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Epizóda %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min</string>
     <string name="iptv_od_provider_more_than_once">Váš poskytovateľ má tento titul viac ako raz.</string>
-    <string name="iptv_od_on_demand">On Demand</string>
-    <string name="iptv_od_header">On Demand</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">Na požiadanie</string>
+    <string name="iptv_od_header">Na požiadanie</string>
+    <string name="iptv_od_header_playlist">Na požiadanie - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Nepodarilo sa otvoriť priečinok stiahnutých súborov.</string>
     <string name="iptv_od_err_link">Zdroj vrátil HTTP %1$d. Vyberte zdroj znova a získate nový odkaz.</string>
     <string name="iptv_od_err_transfer">Spojenie bolo prerušené. Skúste sťahovanie znova alebo vyberte iný zdroj.</string>

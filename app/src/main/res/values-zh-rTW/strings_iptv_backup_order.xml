@@ -4,6 +4,7 @@
     <string name="livetv_backups_addon_tag">"外掛"</string>
     <string name="livetv_backups_playlist_tag">"播放清單"</string>
     <string name="livetv_backups_quality_other">"其他畫質"</string>
+    <string name="livetv_backups_country_unknown">"未知國家/地區"</string>
     <string name="iptv_backup_order_title">"頻道順序"</string>
     <string name="iptv_backup_order_row_subtitle">"備用、快速頻道和比賽頁面如何排列頻道的來源，以及運動會選哪一個"</string>
     <string name="iptv_backup_order_gear_hint">"標題及其順序"</string>

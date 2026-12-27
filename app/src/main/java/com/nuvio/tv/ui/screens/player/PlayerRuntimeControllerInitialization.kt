@@ -89,6 +89,7 @@ import com.nuvio.tv.data.repository.PlaybackIssueErrorInput
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.stalker.StalkerPlaybackLocator
 import com.nuvio.tv.livetv.multiview.StalkerPlayerEntryPoint
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import com.nuvio.tv.livetv.record.RecordingResume
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.async
@@ -1161,6 +1162,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                         inspectDolbyVisionRpu = DoviBridge.isInspectionAvailable(),
                         statsGeneration = dvStatsGeneration
                     ).let { if (isStalker) it else autoSyncExtractorsFactory(it, url, headers) } // AutoSync hook
+                        .let { if (OpeningSound.isEnabled(playerSettings)) OpeningSound.wrapExtractors(it) else it }
             configureBdavAutoSync() // AutoSync hook for Blu-ray clips
 
             setLoadingStatus(
@@ -1241,6 +1243,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             } else {
                 buildDefaultPlayer()
             }
+            if (!isStalker) _exoPlayer?.let { OpeningSound.start(this@initializePlayer, it, playerSettings) }
             _loadControl = loadControl
             activePlayerUsesLibass = useLibass
             libassPipelineSwitchInFlight = false
@@ -2606,7 +2609,7 @@ private class SubtitleOffsetRenderersFactory(
         // Audio sync hook: tap the base sink so the returned sink stays a PlaybackSpeedAwareAudioSink
         // and buildAudioRenderers keeps installing PlaybackSpeedAwareAudioRenderer.
         val playbackSpeedAwareAudioSink = PlaybackSpeedAwareAudioSink(
-            sink = AudioSyncTaps.wrapAudioSink(baseAudioSink),
+            sink = AudioSyncTaps.wrapAudioSink(OpeningSound.wrapAudioSink(baseAudioSink)),
             initialForcePcm = initialForcePcm,
             forcePcmForBluetooth = bluetoothForcePcm
         )

@@ -11,8 +11,8 @@
     <string name="webhook_invalid">HTTPS、または http://homeassistant.local:8123/api/webhook/… のようなローカル HTTP アドレスを使ってください</string>
     <string name="webhook_movies">映画</string>
     <string name="webhook_episodes">テレビエピソード</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">チャンネル名を含みます。番組表のプレビューと Multiview は除きます。</string>
+    <string name="webhook_live">ライブTV</string>
+    <string name="webhook_live_detail">チャンネル名を含みます。番組表のプレビューと マルチビュー は除きます。</string>
     <string name="webhook_chapters">チャプターの切り替わり</string>
     <string name="webhook_credits">エンドロールの開始</string>
     <string name="webhook_credits_detail">認識できるエンドロールのマーカーが必要です。再生時間だけでは判定しません。</string>

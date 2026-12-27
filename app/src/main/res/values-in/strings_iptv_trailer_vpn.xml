@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Trailer di luar VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">Dalam mode seluruh aplikasi, trailer dicari dan diputar lewat koneksi biasa Anda. YouTube lalu melihat alamat rumah Anda. Semua yang lain tetap di VPN. Mode VPN lainnya sudah begitu.</string>
+</resources>

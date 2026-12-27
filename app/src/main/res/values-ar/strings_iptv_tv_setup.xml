@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"يمكن لهذه الشاشة تغيير معدل التحديث (%1$s Hz)، لذا تُعرض الأفلام بمعدلها الأصلي دون تقطّع."</string>
     <string name="tv_setup_afr_already">"مفعّل بالفعل. يمكن لهذه الشاشة تغيير معدل التحديث (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"تقدّم هذه الشاشة %1$s Hz فقط، لذا لا يفيد التبديل وقد يجعل الصورة سوداء."</string>
-    <string name="tv_setup_live_afr_title">"مطابقة معدل الإطارات (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"مطابقة معدل الإطارات (البث المباشر)"</string>
     <string name="tv_setup_live_afr_on_reason">"يمكن لهذه الشاشة تغيير معدل التحديث، لذا تُعرض قنوات 50 Hz و60 Hz بسلاسة."</string>
     <string name="tv_setup_res_title">"مطابقة الدقة"</string>
     <string name="tv_setup_res_choice">"يحدد ما إذا كان التلفزيون أو هذا الجهاز يكبّر الدقات المنخفضة. الأفضل يعتمد على تلفزيونك، فالقرار لك."</string>

@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"ניגון רציף משתמש בזרם הבא שהוכן מראש; דעיכה מרככת את החיבור."</string>
     <string name="music_settings_downloads_wait">"ההורדות ממתינות לרשת לא מוגבלת."</string>
     <string name="music_account_waiting_approval">"ממתין לאישור כניסה"</string>
-    <string name="music_settings_detail_keep_playing">"המוזיקה ממשיכה בזמן עיון בסרטים, ב-Live TV ובספריות שלכם. היא מושהית כשמתחיל סרטון."</string>
+    <string name="music_settings_detail_keep_playing">"המוזיקה ממשיכה בזמן עיון בסרטים, ב-טלוויזיה בשידור חי ובספריות שלכם. היא מושהית כשמתחיל סרטון."</string>
     <string name="music_settings_downloads_mobile">"ההורדות יכולות להשתמש בנתוני סלולר."</string>
     <string name="music_settings_detail_lyrics_speed">"המילים וההתקדמות עוקבים אחרי המהירות."</string>
     <string name="music_settings_pauses_after">"משהה ניגון אחרי הזמן שנבחר."</string>

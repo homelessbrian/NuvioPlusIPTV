@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Seekr kullan</string>
+    <string name="iptv_seekr_subtitle">Film ve dizilerde henüz görüntü olmayan yerlerde Seekr görüntülerini gösterir. Başlığı ve konumunuzu seekr.tv\'ye gönderir</string>
+    <string name="iptv_seekr_key">Seekr API anahtarı</string>
+    <string name="iptv_seekr_key_desc">app.seekr.tv adresinden ücretsiz anahtar alın. Bu televizyonda kalır</string>
+    <string name="iptv_seekr_key_set">Kayıtlı</string>
+    <string name="iptv_seekr_key_none">Ayarlanmadı</string>
+    <string name="iptv_seekr_key_hint">Anahtarı yazın veya yapıştırın</string>
+    <string name="iptv_seekr_phone">Telefondan gir</string>
+    <string name="iptv_seekr_phone_scan">Aynı ağdaki bir telefonla tarayın ve anahtarı yapıştırın</string>
+    <string name="iptv_seekr_key_bad">Seekr bu anahtarı doğrulayamadı</string>
+    <string name="iptv_seekr_page_label">Seekr API anahtarı</string>
+    <string name="iptv_seekr_page_saved">Kaydedildi. Bu sayfayı kapatabilirsiniz</string>
+    <string name="iptv_seekr_page_invalid">Bu bir anahtara benzemiyor</string>
+</resources>

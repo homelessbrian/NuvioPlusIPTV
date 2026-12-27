@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">保持する録画数</string>
     <string name="iptv_keyword_recording_keep_all">すべての録画を保持</string>
     <string name="iptv_keyword_recording_retention_help">上限を設定すると、新しい録画が作られるにつれてこのルールの古い録画が削除されます。</string>
-    <string name="iptv_keyword_recording_padding_help">既に予約済みのものも含め、このルールのすべての一致に適用されます。初期値は Live TV の録画設定に従います。</string>
+    <string name="iptv_keyword_recording_padding_help">既に予約済みのものも含め、このルールのすべての一致に適用されます。初期値は ライブTV の録画設定に従います。</string>
 </resources>

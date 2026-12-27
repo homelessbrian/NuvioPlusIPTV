@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">IN VERWENDUNG</string>
     <string name="iptv_guide_iptv_org_library">iptv-org-Bibliothek</string>
     <string name="iptv_guide_its_own">Eigene</string>
-    <string name="iptv_guide_live_tv_settings">Live TV-Einstellungen…</string>
+    <string name="iptv_guide_live_tv_settings">Live-TV-Einstellungen…</string>
     <string name="iptv_guide_loading_body">Große Playlists und Guides können beim ersten Mal mehrere Minuten dauern. Es läuft weiter, wenn du diesen Bildschirm verlässt, und beim nächsten Mal öffnet es sich direkt.</string>
     <string name="iptv_guide_loading_guide_channels">Guide-Sender werden geladen…</string>
     <string name="iptv_guide_lock_with_pin">Mit PIN sperren</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Keine Sender passen zu „%1$s“</string>
     <string name="iptv_guide_no_description">Keine Beschreibung verfügbar.</string>
     <string name="iptv_guide_no_guide_channels_match">Keine Guide-Sender passen.</string>
-    <string name="iptv_guide_no_guides_loaded">Keine Guides geladen. Füge eine EPG-Quelle in den Live TV-Einstellungen hinzu.</string>
+    <string name="iptv_guide_no_guides_loaded">Keine Guides geladen. Füge eine EPG-Quelle in den Live-TV-Einstellungen hinzu.</string>
     <string name="iptv_guide_no_information">Keine Informationen</string>
     <string name="iptv_guide_no_logos_found">Keine Logos für diesen Sender gefunden. Versuch die Suche mit einem anderen Namen.</string>
     <string name="iptv_guide_no_logos_match">Keine Logos passen zu \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Drücke OK, um die Live TV-Einstellungen zu öffnen</string>
-    <string name="iptv_guide_no_playlists_body">Füge eine M3U-Playlist, einen Xtream-Login oder einen XMLTV-Guide in Einstellungen › Live TV hinzu.</string>
+    <string name="iptv_guide_no_playlists_action">Drücke OK, um die Live-TV-Einstellungen zu öffnen</string>
+    <string name="iptv_guide_no_playlists_body">Füge eine M3U-Playlist, einen Xtream-Login oder einen XMLTV-Guide in Einstellungen › Live-TV hinzu.</string>
     <string name="iptv_guide_no_playlists_title">Noch keine Playlists</string>
     <string name="iptv_guide_no_program_info">Keine Programminformationen</string>
     <string name="iptv_guide_nothing_by_name">Nichts im Guide unter diesem Namen</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Aufnahme von „%1$s“ konnte nicht gestartet werden: %2$s</string>
     <string name="iptv_guide_storage_unavailable">Speicher nicht verfügbar</string>
     <string name="iptv_guide_last_channel">der letzte Sender</string>
-    <string name="iptv_guide_closed_while_starting">Live TV wurde geschlossen, während %1$s beim letzten Mal startete, also wurde es nicht erneut gestartet. Wähle ihn, um es erneut zu versuchen.</string>
+    <string name="iptv_guide_closed_while_starting">Live-TV wurde geschlossen, während %1$s beim letzten Mal startete, also wurde es nicht erneut gestartet. Wähle ihn, um es erneut zu versuchen.</string>
     <string name="iptv_guide_read_more_down">▼  Nach unten zum Weiterlesen</string>
     <string name="iptv_guide_read_back_up">▲  Nach oben zum Zurückgehen</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Hoch/Runter zum Lesen</string>

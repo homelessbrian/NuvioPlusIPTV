@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Téléchargements</string>
     <string name="iptv_od_see_all">Tout voir</string>
     <string name="iptv_od_nothing_yet">Rien à afficher pour l\'instant</string>
-    <string name="iptv_od_nothing_yet_hint">Activez On Demand pour une playlist dans Paramètres → Live TV, ou affichez des groupes avec le bouton des paramètres.</string>
+    <string name="iptv_od_nothing_yet_hint">Activez À la demande pour une playlist dans Paramètres → TV en direct, ou affichez des groupes avec le bouton des paramètres.</string>
     <string name="iptv_od_folder_empty">Rien ici dans vos playlists</string>
     <string name="iptv_od_sort_title">Trier %1$s</string>
     <string name="iptv_od_sort_this_group">Trier ce groupe</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Gérer les groupes VOD</string>
     <string name="iptv_od_fix_scope">Son affiche, ses images et ses détails, et ce qu\'il ouvre</string>
     <string name="iptv_od_all_playlists">Toutes les playlists</string>
-    <string name="iptv_od_show_from">AFFICHER ON DEMAND DE</string>
+    <string name="iptv_od_show_from">AFFICHER À LA DEMANDE DE</string>
     <string name="iptv_od_playlist">Playlist</string>
     <string name="iptv_od_pl_hidden">Masquée pour ce profil</string>
     <string name="iptv_od_pl_both">Films et séries</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Choisir le dossier de téléchargement</string>
     <string name="iptv_od_change_folder">Changer de dossier</string>
     <string name="iptv_od_no_downloads">Aucun téléchargement pour l\'instant</string>
-    <string name="iptv_od_no_downloads_folder">Choisissez un dossier de téléchargement, puis téléchargez des films et des épisodes depuis On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Les films et épisodes téléchargés depuis On Demand apparaissent ici.</string>
+    <string name="iptv_od_no_downloads_folder">Choisissez un dossier de téléchargement, puis téléchargez des films et des épisodes depuis À la demande.</string>
+    <string name="iptv_od_no_downloads_hint">Les films et épisodes téléchargés depuis À la demande apparaissent ici.</string>
     <string name="iptv_od_more_waiting">En file d\'attente : %1$d</string>
     <string name="iptv_od_queue">File d\'attente</string>
     <string name="iptv_od_no_movies">Aucun film enregistré pour l\'instant.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Afficher à nouveau</string>
     <string name="iptv_od_groups">Groupes</string>
     <string name="iptv_od_hide">Masquer</string>
-    <string name="stream_notice_addons_retrying">Les add-ons n\'ont pas répondu, seul On Demand est affiché. Nouvel essai…</string>
-    <string name="stream_notice_addons_failed">Les add-ons n\'ont pas répondu, seul On Demand est affiché. Appuyez sur Actualiser pour réessayer.</string>
-    <string name="iptv_od_network_folder_hint">Utilisez votre dossier réseau pour les téléchargements. Configurez-le dans Live TV → Enregistrements.</string>
+    <string name="stream_notice_addons_retrying">Les add-ons n\'ont pas répondu, seul À la demande est affiché. Nouvel essai…</string>
+    <string name="stream_notice_addons_failed">Les add-ons n\'ont pas répondu, seul À la demande est affiché. Appuyez sur Actualiser pour réessayer.</string>
+    <string name="iptv_od_network_folder_hint">Utilisez votre dossier réseau pour les téléchargements. Configurez-le dans TV en direct → Enregistrements.</string>
     <string name="iptv_od_err_network_folder">Reconnectez le dossier réseau utilisé pour ce téléchargement.</string>
     <string name="iptv_od_move_to">Déplacer vers</string>
     <string name="iptv_od_move_all">Tout déplacer</string>
@@ -206,7 +206,7 @@
     <string name="iptv_od_provider_more_than_once">Votre fournisseur propose ce titre plus d\'une fois.</string>
     <string name="iptv_od_on_demand">"À la demande"</string>
     <string name="iptv_od_header">"À la demande"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_header_playlist">À la demande - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Impossible d\'ouvrir le dossier de téléchargement.</string>
     <string name="iptv_od_err_link">La source a renvoyé HTTP %1$d. Choisissez de nouveau la source pour obtenir un nouveau lien.</string>
     <string name="iptv_od_err_transfer">La connexion a été interrompue. Réessayez le téléchargement ou choisissez une autre source.</string>

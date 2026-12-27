@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Shkarkimet</string>
     <string name="iptv_od_see_all">Shiko të gjitha</string>
     <string name="iptv_od_nothing_yet">Ende s\'ka asgjë për të shfaqur</string>
-    <string name="iptv_od_nothing_yet_hint">Aktivizo On Demand për një listë luajtjeje te Cilësimet → Live TV, ose shfaq disa grupe me butonin e cilësimeve.</string>
+    <string name="iptv_od_nothing_yet_hint">Aktivizo Sipas kërkesës për një listë luajtjeje te Cilësimet → TV live, ose shfaq disa grupe me butonin e cilësimeve.</string>
     <string name="iptv_od_folder_empty">S\'ka asgjë këtu nga listat e tua</string>
     <string name="iptv_od_sort_title">Rendit: %1$s</string>
     <string name="iptv_od_sort_this_group">Rendit këtë grup</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Menaxho grupet VOD</string>
     <string name="iptv_od_fix_scope">Posteri, pamjet dhe detajet e tij, dhe çfarë hap</string>
     <string name="iptv_od_all_playlists">Të gjitha listat</string>
-    <string name="iptv_od_show_from">SHFAQ ON DEMAND NGA</string>
+    <string name="iptv_od_show_from">SHFAQ SIPAS KËRKESËS NGA</string>
     <string name="iptv_od_playlist">Lista</string>
     <string name="iptv_od_pl_hidden">E fshehur për këtë profil</string>
     <string name="iptv_od_pl_both">Filma dhe seriale</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Zgjidh dosjen e shkarkimeve</string>
     <string name="iptv_od_change_folder">Ndrysho dosjen</string>
     <string name="iptv_od_no_downloads">Ende s\'ka shkarkime</string>
-    <string name="iptv_od_no_downloads_folder">Zgjidh një dosje shkarkimesh, pastaj shkarko filma dhe episode nga On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Filmat dhe episodet që shkarkon nga On Demand shfaqen këtu.</string>
+    <string name="iptv_od_no_downloads_folder">Zgjidh një dosje shkarkimesh, pastaj shkarko filma dhe episode nga Sipas kërkesës.</string>
+    <string name="iptv_od_no_downloads_hint">Filmat dhe episodet që shkarkon nga Sipas kërkesës shfaqen këtu.</string>
     <string name="iptv_od_more_waiting">Në radhë: %1$d</string>
     <string name="iptv_od_queue">Radha</string>
     <string name="iptv_od_no_movies">Ende s\'ka filma të ruajtur.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Shfaq përsëri</string>
     <string name="iptv_od_groups">Grupet</string>
     <string name="iptv_od_hide">Fshih</string>
-    <string name="stream_notice_addons_retrying">Shtojcat nuk u përgjigjën, prandaj shfaqet vetëm On Demand. Po provohet sërish…</string>
-    <string name="stream_notice_addons_failed">Shtojcat nuk u përgjigjën, prandaj shfaqet vetëm On Demand. Shtyp Rifresko për të provuar sërish.</string>
-    <string name="iptv_od_network_folder_hint">Përdor dosjen tënde të rrjetit për shkarkimet. Vendose te Live TV → Regjistrimet.</string>
+    <string name="stream_notice_addons_retrying">Shtojcat nuk u përgjigjën, prandaj shfaqet vetëm Sipas kërkesës. Po provohet sërish…</string>
+    <string name="stream_notice_addons_failed">Shtojcat nuk u përgjigjën, prandaj shfaqet vetëm Sipas kërkesës. Shtyp Rifresko për të provuar sërish.</string>
+    <string name="iptv_od_network_folder_hint">Përdor dosjen tënde të rrjetit për shkarkimet. Vendose te TV live → Regjistrimet.</string>
     <string name="iptv_od_err_network_folder">Rilidh dosjen e rrjetit të përdorur për këtë shkarkim.</string>
     <string name="iptv_od_move_to">Zhvendos te</string>
     <string name="iptv_od_move_all">Zhvendos të gjitha</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Episodi %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min</string>
     <string name="iptv_od_provider_more_than_once">Ofruesi juaj e ka këtë titull më shumë se një herë.</string>
-    <string name="iptv_od_on_demand">On Demand</string>
-    <string name="iptv_od_header">On Demand</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">Sipas kërkesës</string>
+    <string name="iptv_od_header">Sipas kërkesës</string>
+    <string name="iptv_od_header_playlist">Sipas kërkesës - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Dosja e shkarkimeve nuk u hap dot.</string>
     <string name="iptv_od_err_link">Burimi ktheu HTTP %1$d. Zgjidh burimin sërish për të marrë një lidhje të re.</string>
     <string name="iptv_od_err_transfer">Lidhja u ndërpre. Provo shkarkimin sërish ose zgjidh një burim tjetër.</string>

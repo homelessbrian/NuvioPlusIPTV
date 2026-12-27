@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">预告片不走 VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">在整个应用模式下，预告片通过你的常规网络查找和播放，此时 YouTube 会看到你的家庭网络地址。其他内容仍走 VPN。其他 VPN 模式本来就是这样。</string>
+</resources>

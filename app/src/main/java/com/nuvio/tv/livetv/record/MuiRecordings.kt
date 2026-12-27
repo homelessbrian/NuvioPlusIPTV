@@ -134,7 +134,8 @@ internal fun MuiRecordingsHeader(
         if (freeText != null) MuiText(freeText, size = 14, color = Mui.Dim)
         // A plain round ⚙ like the other round buttons; its name shows beside it while highlighted.
         MuiTopRound(Icons.Default.Settings, stringResource(R.string.iptv_rec_settings_cd), onClick = onSettings)
-        MuiTopRound(Icons.Filled.Add, stringResource(R.string.iptv_rec_new_button), requester = newRequester, onClick = onNew)
+        // The label starts with a plus for the classic button; here the icon is the plus.
+        MuiTopRound(Icons.Filled.Add, stringResource(R.string.iptv_rec_new_button).removePrefix("+").trimStart(), requester = newRequester, onClick = onNew)
     }
 }
 
