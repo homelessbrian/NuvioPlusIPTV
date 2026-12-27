@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Menghapus semua thumbnail tersimpan. Dibuat lagi saat diperlukan"</string>
     <string name="iptv_thumbs_last_paused">"Terakhir dijeda karena memori rendah: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Membuat thumbnail…"</string>
+    <string name="iptv_thumbs_msg_slow">"Thumbnail lambat dimuat"</string>
     <string name="iptv_thumbs_msg_low_memory">"Thumbnail dijeda: memori rendah"</string>
     <string name="iptv_thumbs_msg_live">"Tidak ada thumbnail untuk TV Langsung"</string>
     <string name="iptv_thumbs_msg_dash">"Tidak ada thumbnail untuk tautan DASH"</string>

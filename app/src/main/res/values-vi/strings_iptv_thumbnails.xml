@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Xóa mọi ảnh thu nhỏ đã lưu. Chúng sẽ được tạo lại khi cần"</string>
     <string name="iptv_thumbs_last_paused">"Lần tạm dừng gần nhất do thiếu bộ nhớ: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Đang tạo ảnh thu nhỏ…"</string>
+    <string name="iptv_thumbs_msg_slow">"Ảnh thu nhỏ đang tải chậm"</string>
     <string name="iptv_thumbs_msg_low_memory">"Ảnh thu nhỏ tạm dừng: thiếu bộ nhớ"</string>
     <string name="iptv_thumbs_msg_live">"Không có ảnh thu nhỏ cho TV trực tiếp"</string>
     <string name="iptv_thumbs_msg_dash">"Không có ảnh thu nhỏ cho liên kết DASH"</string>

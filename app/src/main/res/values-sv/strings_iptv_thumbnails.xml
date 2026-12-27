@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Raderar varje sparad miniatyr. De görs igen när det behövs</string>
     <string name="iptv_thumbs_last_paused">Senast pausad för lågt minne: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Gör miniatyrer…</string>
+    <string name="iptv_thumbs_msg_slow">"Miniatyrerna läses in långsamt"</string>
     <string name="iptv_thumbs_msg_low_memory">Miniatyrer pausade: lågt minne</string>
     <string name="iptv_thumbs_msg_live">Inga miniatyrer för Live-tv</string>
     <string name="iptv_thumbs_msg_dash">Inga miniatyrer för DASH-länkar</string>

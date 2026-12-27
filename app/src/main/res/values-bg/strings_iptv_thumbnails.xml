@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Изтрива всяка запазена миниатюра. Създават се отново при нужда</string>
     <string name="iptv_thumbs_last_paused">Последно спряно поради малко памет: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Създаване на миниатюри…</string>
+    <string name="iptv_thumbs_msg_slow">"Миниатюрите се зареждат бавно"</string>
     <string name="iptv_thumbs_msg_low_memory">Миниатюрите са спрени: малко памет</string>
     <string name="iptv_thumbs_msg_live">Няма миниатюри за Телевизия на живо</string>
     <string name="iptv_thumbs_msg_dash">Няма миниатюри за DASH връзки</string>

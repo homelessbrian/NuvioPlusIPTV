@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Ištrina kiekvieną išsaugotą miniatiūrą. Jos vėl sukuriamos, kai reikia</string>
     <string name="iptv_thumbs_last_paused">Paskutinį kartą pristabdyta dėl mažos atminties: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Kuriamos miniatiūros…</string>
+    <string name="iptv_thumbs_msg_slow">"Miniatiūros įkeliamos lėtai"</string>
     <string name="iptv_thumbs_msg_low_memory">Miniatiūros pristabdytos: maža atmintis</string>
     <string name="iptv_thumbs_msg_live">Nėra miniatiūrų Tiesioginė TV</string>
     <string name="iptv_thumbs_msg_dash">Nėra miniatiūrų DASH nuorodoms</string>

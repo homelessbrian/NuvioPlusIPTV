@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Briše svaku sačuvanu sličicu. Prave se ponovo kada zatreba</string>
     <string name="iptv_thumbs_last_paused">Poslednje pauzirano zbog malo memorije: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Pravljenje sličica…</string>
+    <string name="iptv_thumbs_msg_slow">"Sličice se sporo učitavaju"</string>
     <string name="iptv_thumbs_msg_low_memory">Sličice pauzirane: malo memorije</string>
     <string name="iptv_thumbs_msg_live">Nema sličica za TV uživo</string>
     <string name="iptv_thumbs_msg_dash">Nema sličica za DASH veze</string>

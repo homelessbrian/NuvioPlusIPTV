@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Elimina tutte le miniature salvate. Vengono ricreate quando servono"</string>
     <string name="iptv_thumbs_last_paused">"Ultima pausa per poca memoria: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Creazione delle miniature…"</string>
+    <string name="iptv_thumbs_msg_slow">"Le miniature si caricano lentamente"</string>
     <string name="iptv_thumbs_msg_low_memory">"Miniature in pausa: poca memoria"</string>
     <string name="iptv_thumbs_msg_live">"Nessuna miniatura per la TV in diretta"</string>
     <string name="iptv_thumbs_msg_dash">"Nessuna miniatura per i link DASH"</string>

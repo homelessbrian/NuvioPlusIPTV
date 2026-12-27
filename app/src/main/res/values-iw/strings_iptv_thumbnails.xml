@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"מוחק כל תמונה ממוזערת שמורה. הן נוצרות שוב כשצריך"</string>
     <string name="iptv_thumbs_last_paused">"הושהה לאחרונה בגלל זיכרון נמוך: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"יוצר תמונות ממוזערות…"</string>
+    <string name="iptv_thumbs_msg_slow">"התמונות הממוזערות נטענות לאט"</string>
     <string name="iptv_thumbs_msg_low_memory">"התמונות הממוזערות הושהו: זיכרון נמוך"</string>
     <string name="iptv_thumbs_msg_live">"אין תמונות ממוזערות ל-טלוויזיה בשידור חי"</string>
     <string name="iptv_thumbs_msg_dash">"אין תמונות ממוזערות לקישורי DASH"</string>

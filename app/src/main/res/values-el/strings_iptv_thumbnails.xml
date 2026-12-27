@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Διαγράφει κάθε αποθηκευμένη μικρογραφία. Δημιουργούνται ξανά όταν χρειάζεται</string>
     <string name="iptv_thumbs_last_paused">Τελευταία παύση λόγω χαμηλής μνήμης: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Δημιουργία μικρογραφιών…</string>
+    <string name="iptv_thumbs_msg_slow">"Οι μικρογραφίες φορτώνουν αργά"</string>
     <string name="iptv_thumbs_msg_low_memory">Οι μικρογραφίες παύθηκαν: χαμηλή μνήμη</string>
     <string name="iptv_thumbs_msg_live">Χωρίς μικρογραφίες για Ζωντανή TV</string>
     <string name="iptv_thumbs_msg_dash">Χωρίς μικρογραφίες για συνδέσμους DASH</string>

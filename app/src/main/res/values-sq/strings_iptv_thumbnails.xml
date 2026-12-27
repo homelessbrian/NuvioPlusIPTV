@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Fshin çdo miniaturë të ruajtur. Ato bëhen përsëri kur nevojiten</string>
     <string name="iptv_thumbs_last_paused">Pauza e fundit për memorie të ulët: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Po bëhen miniaturat…</string>
+    <string name="iptv_thumbs_msg_slow">"Miniaturat po ngarkohen ngadalë"</string>
     <string name="iptv_thumbs_msg_low_memory">Miniaturat në pauzë: memorie e ulët</string>
     <string name="iptv_thumbs_msg_live">S\'ka miniatura për TV live</string>
     <string name="iptv_thumbs_msg_dash">S\'ka miniatura për lidhjet DASH</string>

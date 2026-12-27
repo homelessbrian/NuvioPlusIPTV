@@ -142,6 +142,7 @@ fun seekThumbTime(ms: Long): String {
 internal fun seekThumbMessageText(context: android.content.Context, message: String): String {
     val res = when (message) {
         SeekThumbs.MSG_MAKING -> R.string.iptv_thumbs_msg_making
+        SeekThumbs.MSG_SLOW -> R.string.iptv_thumbs_msg_slow
         SeekThumbs.MSG_LOW_MEMORY -> R.string.iptv_thumbs_msg_low_memory
         SeekThumbs.MSG_LIVE -> R.string.iptv_thumbs_msg_live
         SeekThumbs.MSG_STREAMED -> R.string.iptv_thumbs_msg_dash

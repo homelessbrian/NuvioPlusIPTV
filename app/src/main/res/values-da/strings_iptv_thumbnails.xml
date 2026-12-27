@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Sletter alle gemte miniaturer. De laves igen, når der er brug for dem</string>
     <string name="iptv_thumbs_last_paused">Sidst sat på pause pga. lav hukommelse: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Laver miniaturer…</string>
+    <string name="iptv_thumbs_msg_slow">"Miniaturerne indlæses langsomt"</string>
     <string name="iptv_thumbs_msg_low_memory">Miniaturer sat på pause: lav hukommelse</string>
     <string name="iptv_thumbs_msg_live">Ingen miniaturer til Live-tv</string>
     <string name="iptv_thumbs_msg_dash">Ingen miniaturer til DASH-links</string>

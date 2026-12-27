@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Briše svaku spremljenu minijaturu. Ponovno se izrađuju kada zatreba</string>
     <string name="iptv_thumbs_last_paused">Zadnje pauzirano zbog malo memorije: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Izrada minijatura…</string>
+    <string name="iptv_thumbs_msg_slow">"Minijature se sporo učitavaju"</string>
     <string name="iptv_thumbs_msg_low_memory">Minijature pauzirane: malo memorije</string>
     <string name="iptv_thumbs_msg_live">Nema minijatura za TV uživo</string>
     <string name="iptv_thumbs_msg_dash">Nema minijatura za DASH linkove</string>

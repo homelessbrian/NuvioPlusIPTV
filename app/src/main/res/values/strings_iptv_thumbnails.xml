@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Deletes every saved thumbnail. They\'re made again when needed</string>
     <string name="iptv_thumbs_last_paused">Last paused for low memory: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Making thumbnails…</string>
+    <string name="iptv_thumbs_msg_slow">"Thumbnails are slow to load"</string>
     <string name="iptv_thumbs_msg_low_memory">Thumbnails paused: low memory</string>
     <string name="iptv_thumbs_msg_live">No thumbnails for Live TV</string>
     <string name="iptv_thumbs_msg_dash">No thumbnails for DASH links</string>

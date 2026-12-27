@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"يحذف كل صورة مصغرة محفوظة. تُصنع مجددًا عند الحاجة"</string>
     <string name="iptv_thumbs_last_paused">"آخر إيقاف بسبب الذاكرة المنخفضة: %1$s، %2$s"</string>
     <string name="iptv_thumbs_msg_making">"جارٍ صنع الصور المصغرة…"</string>
+    <string name="iptv_thumbs_msg_slow">"الصور المصغرة بطيئة التحميل"</string>
     <string name="iptv_thumbs_msg_low_memory">"الصور المصغرة متوقفة: ذاكرة منخفضة"</string>
     <string name="iptv_thumbs_msg_live">"لا صور مصغرة لـ البث المباشر"</string>
     <string name="iptv_thumbs_msg_dash">"لا صور مصغرة لروابط DASH"</string>

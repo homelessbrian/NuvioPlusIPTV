@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">Izbriše vse shranjene sličice. Po potrebi se izdelajo znova</string>
     <string name="iptv_thumbs_last_paused">Nazadnje ustavljeno zaradi premalo pomnilnika: %1$s, %2$s</string>
     <string name="iptv_thumbs_msg_making">Izdelava sličic…</string>
+    <string name="iptv_thumbs_msg_slow">"Sličice se nalagajo počasi"</string>
     <string name="iptv_thumbs_msg_low_memory">Sličice ustavljene: premalo pomnilnika</string>
     <string name="iptv_thumbs_msg_live">Ni sličic za TV v živo</string>
     <string name="iptv_thumbs_msg_dash">Ni sličic za povezave DASH</string>

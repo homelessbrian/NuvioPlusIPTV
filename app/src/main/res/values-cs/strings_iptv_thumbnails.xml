@@ -23,6 +23,7 @@
     <string name="iptv_thumbs_clear_desc">"Smaže všechny uložené náhledy. Při potřebě se vytvoří znovu"</string>
     <string name="iptv_thumbs_last_paused">"Naposledy pozastaveno kvůli málo paměti: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Vytváření náhledů…"</string>
+    <string name="iptv_thumbs_msg_slow">"Náhledy se načítají pomalu"</string>
     <string name="iptv_thumbs_msg_low_memory">"Náhledy pozastaveny: málo paměti"</string>
     <string name="iptv_thumbs_msg_live">"Žádné náhledy pro Živá TV"</string>
     <string name="iptv_thumbs_msg_dash">"Žádné náhledy pro odkazy DASH"</string>
