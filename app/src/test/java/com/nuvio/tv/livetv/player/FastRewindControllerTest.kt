@@ -2,6 +2,7 @@ package com.nuvio.tv.livetv.player
 
 import android.net.Uri
 import android.os.Looper
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSpec
@@ -163,6 +164,23 @@ class FastRewindControllerTest {
         shadowOf(Looper.getMainLooper()).idle()
         verify(exactly = 0) { recorder.stop() }
         verify(exactly = 1) { player.prepare() }
+    }
+
+    @Test fun `a ts link known to answer with a playlist is still rewound next time, asked as TS`() {
+        val next = channel.copy(key = "known", url = "https://example.invalid/known.ts")
+        LiveStreamFormats.HlsFallback(next.key, next.url).started(next.url, MimeTypes.APPLICATION_M3U8)
+        every { recorder.session } returns null
+        every { recorder.pendingLiveRelease() } returns null
+        every { recorder.minutesThatFit(any()) } returns 5
+        field("fastLive").set(controller, null)
+        // As the real one for a buffer that is not shared: no live view.
+        val plain = LiveTvTimeshift.Session(LiveTvTimeshift.Kind.TS, 10_000L, session.playUri, session.dir)
+        every { recorder.start(next.url, next.headers, 5, refreshStream = null, policy = null,
+            mimeType = null, fastTs = false, fastTsHandoff = any(), onPlaylist = any()) } returns plain
+        controller.play(next, startFullscreen = true)
+        // A null format: the buffer goes by the answer, so a link that is TS again still records.
+        verify(exactly = 1) { recorder.start(next.url, next.headers, 5, refreshStream = null, policy = null,
+            mimeType = null, fastTs = false, fastTsHandoff = any(), onPlaylist = any()) }
     }
 
     @Test fun `only known ordinary live TS URLs qualify for the forward view`() {

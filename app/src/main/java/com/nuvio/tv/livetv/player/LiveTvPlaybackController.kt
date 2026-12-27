@@ -252,14 +252,17 @@ class LiveTvPlaybackController @Inject constructor(
     private fun startAlwaysBuffer(channel: LiveChannel, url: String, fastTs: Boolean, handoff: Boolean): Boolean {
         val p = _player ?: return false
         // Short on space: a shorter buffer rather than none.
-        val minutes = if (fastTs) timeshiftMinutes else timeshift.minutesThatFit(timeshiftMinutes).coerceAtLeast(1)
+        val minutes = if (fastTs && !timeshift.answersWithPlaylist(url)) timeshiftMinutes else timeshift.minutesThatFit(timeshiftMinutes).coerceAtLeast(1)
         if (minutes < timeshiftMinutes) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer: room for $minutes of $timeshiftMinutes min; using $minutes")
         var started: LiveTvTimeshift.Session? = null
         val onPlaylist: (() -> Unit)? = if (stalkerMediaPolicy == null && hlsFallback?.mayBePlaylist(url) == true) {
             { scope.launch { playlistInBuffer(channel, url, started) } }
         } else null
+        // A ".ts" link known to be HLS is still asked as TS: the buffer goes by the answer, and
+        // reading a stream that has turned back into TS as a playlist would never end.
+        val bufferMime = forcedMime?.takeUnless { it == MimeTypes.APPLICATION_M3U8 && LiveStreamFormats.isTsLink(url) }
         val session = timeshift.start(url, channel.headers, minutes, refreshStream = bufferResolver(channel),
-            policy = stalkerMediaPolicy, mimeType = forcedMime ?: stalkerMimeType, fastTs = fastTs, fastTsHandoff = handoff,
+            policy = stalkerMediaPolicy, mimeType = bufferMime ?: stalkerMimeType, fastTs = fastTs, fastTsHandoff = handoff,
             onPlaylist = onPlaylist) ?: return false
         started = session
         alwaysBuffer = true
@@ -306,22 +309,23 @@ class LiveTvPlaybackController @Inject constructor(
         return true
     }
 
-    /** The rewind buffer asked for a ".ts" link and got a playlist: play it directly, as HLS. */
+    /** The rewind buffer asked for a ".ts" link and got a playlist. */
     private fun playlistInBuffer(channel: LiveChannel, url: String, session: LiveTvTimeshift.Session?) {
         if (currentChannel?.key != channel.key || currentUrl != url) return
-        val fallback = hlsFallback ?: return
-        if (!fallback.takePlaylistAnswer(url)) return
-        // Remembered now, so the direct start goes straight to HLS without asking twice.
-        fallback.started(url, MimeTypes.APPLICATION_M3U8)
-        com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${channel.name}: the link answered with a playlist; reading it as HLS")
-        if (session != null && timeshift.session === session) bufferFailed()
+        // Remembered, so the next direct start goes straight to HLS without asking twice.
+        hlsFallback?.started(url, MimeTypes.APPLICATION_M3U8)
+        // The shared live view ended: start a buffer that saves it as HLS. Others carry on by themselves.
+        if (session != null && timeshift.session === session && session.restartForPlaylist) bufferFailed()
     }
 
     /** The buffer couldn't keep up (or the stream won't record): play this channel directly. */
     private fun bufferFailed() {
         val ch = currentChannel ?: return
-        bufferFailedKey = ch.key
-        com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer failed on ${ch.name}; playing it directly")
+        // The shared start got a playlist: the next buffer saves it as HLS, so don't rule it out.
+        if (timeshift.session?.restartForPlaylist != true) {
+            bufferFailedKey = ch.key
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Rewind buffer failed on ${ch.name}; playing it directly")
+        }
         goLiveFresh()
     }
 
@@ -1562,9 +1566,7 @@ class LiveTvPlaybackController @Inject constructor(
         if (catchupTitle == null) markStarting(channel.key)
         if (bufferFailedKey != null && bufferFailedKey != channel.key) bufferFailedKey = null
         // Rewind anytime (full screen): play through the rolling buffer instead.
-        // The buffer records a ".ts" link as TS, so one that answers as HLS plays directly.
-        val buffer = shouldBuffer(channel, catchupTitle, fastTs, startFullscreen) &&
-            !(forcedMime == MimeTypes.APPLICATION_M3U8 && LiveStreamFormats.isTsLink(url))
+        val buffer = shouldBuffer(channel, catchupTitle, fastTs, startFullscreen)
         tuneReport.clear()
         tuneMediaId = if (fastTs) tuneReport.start(if (buffer) "shared" else "direct") else null
         if (buffer) {

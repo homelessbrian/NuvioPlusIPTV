@@ -968,6 +968,7 @@ class LiveTvRecorder @Inject constructor(
             if (streamMimeType == StalkerMimeProbe.DASH) throw java.io.IOException(StalkerMimeProbe.DASH_RECORDING_UNAVAILABLE)
             isHls = streamMimeType == StalkerMimeProbe.HLS || looksHls(url)
             val tsLink = if (finite && isHls) links.firstOrNull { !looksHls(it) } else null
+            val triedHls = isHls
             if (isHls) {
                 val hlsOutcome = try {
                     recordHls(rec, url, headers, dir, finite, tsLink != null, { dropped(it) }, resolveStream, policy) { d, size -> rec = progress(rec, d, size) }
@@ -992,6 +993,8 @@ class LiveTvRecorder @Inject constructor(
                 val segmenter = TsSegmenter(dir) { _ -> }
                 var first = true
                 var tries = 0
+                // The link turned out to be a playlist: saved as HLS below instead.
+                var answeredAsPlaylist = false
                 try { while (scope.isActive && rec.id !in stopRequested && System.currentTimeMillis() < currentStop(rec.id)) {
                     val refreshLink = !first && !finite && resolveStream != null
                     if (!first) {
@@ -1027,6 +1030,10 @@ class LiveTvRecorder @Inject constructor(
                             if (finite && links.isNotEmpty()) url = links.removeFirst()
                             continue
                         }
+                        // Looked at until something has been saved. A portal's format is already
+                        // checked when its link is made.
+                        val answer = if (resolveStream == null && segmenter.totalSec == 0.0)
+                            com.nuvio.tv.livetv.player.PlaylistSniffer() else null
                         c.inputStream.use { input ->
                             val buf = ByteArray(64 * 1024)
                             var lastSave = 0L
@@ -1040,6 +1047,7 @@ class LiveTvRecorder @Inject constructor(
                             while (scope.isActive && rec.id !in stopRequested && System.currentTimeMillis() < currentStop(rec.id)) {
                                 val n = input.read(buf)
                                 if (n < 0) break
+                                if (answer?.sees(buf, 0, n) == true) { answeredAsPlaylist = true; break }
                                 segmenter.write(buf, 0, n)
                                 sizeNow += n
                                 if (holdForNetwork) {
@@ -1062,6 +1070,7 @@ class LiveTvRecorder @Inject constructor(
                                 }
                             }
                         }
+                        if (answeredAsPlaylist) { c.disconnect(); break }
                         problem = null
                         problemCode = null
                         if (finite) {
@@ -1110,8 +1119,18 @@ class LiveTvRecorder @Inject constructor(
                 } finally {
                     // A manual stop cancels the coroutine while it reads. Close the buffered
                     // last piece on that path too, before the recording is marked finished.
-                    segmenter.finish(ended = true)
-                    rec = progress(rec, segmenter.totalSec, dirSize(dir))
+                    // A playlist: nothing here to publish, the HLS saver writes its own.
+                    if (answeredAsPlaylist) segmenter.discard() else {
+                        segmenter.finish(ended = true)
+                        rec = progress(rec, segmenter.totalSec, dirSize(dir))
+                    }
+                }
+                if (answeredAsPlaylist && rec.id !in stopRequested) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"${rec.title}\": the link answered with a playlist; saving it as HLS")
+                    // Gives up on silence only as the other form of a catch-up that already sent nothing.
+                    val outcome = recordHls(rec, url, headers, dir, finite, triedHls, { dropped(it) }, resolveStream, policy) { d, size -> rec = progress(rec, d, size) }
+                    problem = outcome.first
+                    problemCode = outcome.second
                 }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
