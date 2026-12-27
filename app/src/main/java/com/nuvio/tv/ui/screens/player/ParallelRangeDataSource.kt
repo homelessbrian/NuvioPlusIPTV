@@ -475,7 +475,7 @@ internal class ParallelRangeDataSource(
                     freeBuffer(pool.pollFirst() ?: break)
                 }
             }
-            globalBufferPool.clear()
+            // The emptied pools stay listed: a buffer handed back to one that was dropped would never be freed.
             Log.d(TAG, "Cleared global buffer pool as all ParallelRangeDataSource instances are closed")
         }
     }
@@ -1140,33 +1140,35 @@ internal class ParallelRangeDataSource(
         val activeSession = session ?: return
 
         enforceSessionCap(activeSession, protectIndex = chunkIndex, poolCap = maxPoolSize)
-        activeSession.futures.computeIfAbsent(chunkIndex) {
-            val future = CompletableFuture<DownloadedChunk>()
-            activeSession.touch(chunkIndex)
-            Log.d(TAG, "Scheduling chunk $chunkIndex")
-            sharedExecutor.execute {
-                try {
-                    if (!future.isCancelled && !activeSession.abandoned.get()) {
-                        val result = downloadChunk(activeSession, chunkIndex, future)
-                        if (!future.complete(result)) {
-                            releaseBuffer(result.buffer)
-                        }
-                    } else if (future.isCancelled) {
-
-                    } else {
-                        future.completeExceptionally(IOException("Session abandoned"))
+        if (activeSession.futures.containsKey(chunkIndex)) return
+        val future = CompletableFuture<DownloadedChunk>()
+        activeSession.touch(chunkIndex)
+        // Listed before its download starts, so closing the video in between can't miss it.
+        if (activeSession.futures.putIfAbsent(chunkIndex, future) != null) return
+        Log.d(TAG, "Scheduling chunk $chunkIndex")
+        sharedExecutor.execute {
+            try {
+                if (!future.isCancelled && !activeSession.abandoned.get()) {
+                    val result = downloadChunk(activeSession, chunkIndex, future)
+                    if (!future.complete(result)) {
+                        releaseBuffer(result.buffer)
                     }
-                } catch (e: Exception) {
-                    future.completeExceptionally(e)
-                } catch (e: OutOfMemoryError) {
+                } else if (future.isCancelled) {
 
-                    drainIdleBuffers(activeSession.chunkSize)
-                    future.completeExceptionally(
-                        IOException("Native chunk buffer allocation failed (out of memory)", e)
-                    )
+                } else {
+                    future.completeExceptionally(IOException("Session abandoned"))
                 }
+            } catch (e: Exception) {
+                future.completeExceptionally(e)
+            } catch (e: OutOfMemoryError) {
+
+                drainIdleBuffers(activeSession.chunkSize)
+                future.completeExceptionally(
+                    IOException("Native chunk buffer allocation failed (out of memory)", e)
+                )
             }
-            future
+            // A download cancelled by the last close hands its buffer back after the pool was emptied.
+            if (activeInstances.get() <= 0) clearGlobalPool()
         }
     }
 
