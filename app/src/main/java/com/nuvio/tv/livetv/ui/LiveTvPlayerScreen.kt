@@ -191,6 +191,8 @@ fun LiveTvPlayerScreen(
     var backupsAnchor by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     // Which page the ⚙ panel opens on ("" = the main one; "audio", "subs", "sleep", "size", "info").
     var gearStart by remember { mutableStateOf("") }
+    // Arabic and Hebrew mirror the screen: Left and Right swap with it (see [forLayout]).
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val context = androidx.compose.ui.platform.LocalContext.current
     var numberBuffer by remember { mutableStateOf("") }
     var longPressFired by remember { mutableStateOf(false) }
@@ -959,8 +961,8 @@ fun LiveTvPlayerScreen(
                     showBanner()
                     val i = rowTabs.indexOfFirst { it.id == rowId }.coerceAtLeast(0)
                     when {
-                        e.key == Key.DirectionLeft || e.key == Key.DirectionRight -> {
-                            val j = (i + if (e.key == Key.DirectionRight) 1 else -1).coerceIn(0, rowTabs.lastIndex.coerceAtLeast(0))
+                        e.key.forLayout(rtl) == Key.DirectionLeft || e.key.forLayout(rtl) == Key.DirectionRight -> {
+                            val j = (i + if (e.key.forLayout(rtl) == Key.DirectionRight) 1 else -1).coerceIn(0, rowTabs.lastIndex.coerceAtLeast(0))
                             rowTabs.getOrNull(j)?.let { rowListId = it.id }
                         }
                         e.key == Key.DirectionDown || isOk -> {
@@ -989,8 +991,8 @@ fun LiveTvPlayerScreen(
                     val hasClear = rowId == PanelRowLists.RECENT
                     val lastTile = if (rowIsGames) rowGames.size else rowChannels.size + if (hasClear) 1 else 0
                     when {
-                        e.key == Key.DirectionLeft -> recentFocus = (rf - 1).coerceAtLeast(0)
-                        e.key == Key.DirectionRight -> recentFocus = (rf + 1).coerceAtMost(lastTile)
+                        e.key.forLayout(rtl) == Key.DirectionLeft -> recentFocus = (rf - 1).coerceAtLeast(0)
+                        e.key.forLayout(rtl) == Key.DirectionRight -> recentFocus = (rf + 1).coerceAtMost(lastTile)
                         // Up: to the list buttons when there's more than one list, else back to the bar.
                         e.key == Key.DirectionUp -> {
                             recentFocus = null
@@ -1070,8 +1072,8 @@ fun LiveTvPlayerScreen(
                     when {
                         // The timeline, grabbed: ◀ / ▶ move through the recording or show (faster
                         // the longer you hold), OK plays/pauses, Down back to the buttons.
-                        onTimeline && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) -> {
-                            val forward = e.key == Key.DirectionRight
+                        onTimeline && (e.key.forLayout(rtl) == Key.DirectionLeft || e.key.forLayout(rtl) == Key.DirectionRight) -> {
+                            val forward = e.key.forLayout(rtl) == Key.DirectionRight
                             if (archive) scrub(forward = forward, repeat = e.nativeKeyEvent.repeatCount)
                             else {
                                 val r = e.nativeKeyEvent.repeatCount
@@ -1120,8 +1122,8 @@ fun LiveTvPlayerScreen(
                             }
                             return@onPreviewKeyEvent true
                         }
-                        e.key == Key.DirectionLeft -> { controlFocus = buttons[(i - 1).coerceAtLeast(0)]; return@onPreviewKeyEvent true }
-                        e.key == Key.DirectionRight -> { controlFocus = buttons[(i + 1).coerceAtMost(buttons.lastIndex)]; return@onPreviewKeyEvent true }
+                        e.key.forLayout(rtl) == Key.DirectionLeft -> { controlFocus = buttons[(i - 1).coerceAtLeast(0)]; return@onPreviewKeyEvent true }
+                        e.key.forLayout(rtl) == Key.DirectionRight -> { controlFocus = buttons[(i + 1).coerceAtMost(buttons.lastIndex)]; return@onPreviewKeyEvent true }
                         e.key == Key.DirectionUp -> {
                             // Up from the buttons: grab the timeline (when it can be moved).
                             if (PanelControl.TIMELINE in list) controlFocus = PanelControl.TIMELINE
@@ -1240,7 +1242,7 @@ fun LiveTvPlayerScreen(
                     e.key == Key.DirectionDown || e.key == Key.ChannelDown -> {
                         if (settings.channelSurf && current != null) browseStep(-1, e) else zap(-1); true
                     }
-                    e.key == Key.DirectionLeft -> {
+                    e.key.forLayout(rtl) == Key.DirectionLeft -> {
                         when {
                             archive -> scrub(forward = false, repeat = e.nativeKeyEvent.repeatCount)
                             // Skips back in the buffer (with Rewind Anytime: once the panel is up
@@ -1257,7 +1259,7 @@ fun LiveTvPlayerScreen(
                         }
                         true
                     }
-                    e.key == Key.DirectionRight -> {
+                    e.key.forLayout(rtl) == Key.DirectionRight -> {
                         when {
                             archive -> scrub(forward = true, repeat = e.nativeKeyEvent.repeatCount)
                             shifting && viewModel.playback.shiftCanSeek() && viewModel.playback.shiftIsBehind() -> {
