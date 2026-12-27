@@ -681,7 +681,7 @@ class LiveTvTimeshift(private val context: Context) {
 
     fun dataSourceFactory(): DataSource.Factory = DataSource.Factory { GrowingFileDataSource() }
 
-    private companion object {
+    internal companion object {
         const val TAG = "LiveTvTimeshift"
         /** Playlist look-ups failed in a row (2, 4, 8, 8, 8 s apart) before the buffer stops. */
         const val MAX_FETCH_FAILURES = 6

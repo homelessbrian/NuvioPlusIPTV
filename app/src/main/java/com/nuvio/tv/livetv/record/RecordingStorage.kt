@@ -34,11 +34,44 @@ object RecordingStorage {
             if (isFolder) File(dir, ".timeshift") else File(dir.parentFile ?: dir, "timeshift")
     }
 
-    /** Every place recordings can go right now (this device first). */
+    /**
+     * The app's own folder on this device and on every drive. Asking makes Android look at every
+     * drive, which waits for one that's asleep to spin up: never call this on the main thread.
+     * It's asked through a context of its own, because Android holds a lock on the one it's asked
+     * through and the rest of the app would wait there for its files and settings.
+     */
+    internal fun appFolders(context: Context): List<File?> = runCatching {
+        val own = runCatching { context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration)) }.getOrNull() ?: context
+        own.getExternalFilesDirs(null).toList()
+    }.getOrDefault(emptyList())
+
+    /**
+     * The app's own folder in this device's storage, found without waking any drive (Android's
+     * own call looks at all of them even when only this one is wanted). Null if it isn't there.
+     */
+    internal fun deviceFolder(context: Context): File? = runCatching {
+        File(Environment.getExternalStorageDirectory().absolutePath, "Android/data/${context.packageName}/files").takeIf { it.isDirectory }
+    }.getOrNull()
+
+    /** This device, without waking any drive when its folder is already there. */
+    private fun device(context: Context): Choice {
+        val base = (deviceFolder(context) ?: appFolders(context).firstOrNull())
+            ?.takeIf { runCatching { Environment.getExternalStorageState(it) == Environment.MEDIA_MOUNTED }.getOrDefault(true) }
+            ?: context.filesDir
+        return Choice(
+            id = "",
+            label = context.inAppLanguage().getString(R.string.iptv_storage_this_device),
+            dir = File(base, "recordings"),
+            freeBytes = runCatching { base.usableSpace }.getOrDefault(0L),
+            totalBytes = runCatching { base.totalSpace }.getOrDefault(0L)
+        )
+    }
+
+    /** Every place recordings can go right now (this device first). Can wait for a sleeping drive. */
     fun choices(context: Context): List<Choice> {
         val displayContext = context.inAppLanguage()
         val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
-        val dirs = runCatching { context.getExternalFilesDirs(null).toList() }.getOrDefault(emptyList())
+        val dirs = appFolders(context)
         val out = ArrayList<Choice>()
         dirs.forEachIndexed { i, base ->
             if (base == null) return@forEachIndexed
@@ -229,7 +262,7 @@ object RecordingStorage {
     /** The app's own folder on a drive (no permission needed), made if it isn't there yet. */
     private fun appFolderOn(context: Context, vol: android.os.storage.StorageVolume): File? {
         // Asking again often makes the folder the first ask didn't.
-        runCatching { context.getExternalFilesDirs(null).toList() }.getOrNull()?.forEach { base ->
+        appFolders(context).forEach { base ->
             if (base != null && runCatching { (context.getSystemService(Context.STORAGE_SERVICE) as StorageManager).getStorageVolume(base)?.uuid }.getOrNull() == vol.uuid) {
                 return base
             }
@@ -242,6 +275,7 @@ object RecordingStorage {
 
     /** The place for [id], or this device if that drive isn't plugged in. */
     fun resolve(context: Context, id: String): Choice {
+        if (id.isEmpty()) return device(context)
         val all = choices(context)
         return all.firstOrNull { it.id == id } ?: all.first { it.isDevice }
     }

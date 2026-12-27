@@ -108,11 +108,15 @@ object LiveTvPreload {
  */
 private fun clearOldBuffers(context: android.content.Context, before: Long) {
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        // Looking at the drives can mean waiting for one to spin up: Home comes first.
+        AppSettled.awaitDrawn(maxWaitMs = 30_000)
         runCatching {
             val roots = listOf(java.io.File(context.cacheDir, "timeshift")) +
                 com.nuvio.tv.livetv.record.RecordingStorage.choices(context).map { it.timeshiftDir }
             roots.distinct().forEach { root ->
                 root.listFiles()?.forEach { f ->
+                    // A channel started since the app opened can be using its buffer already.
+                    if (f in com.nuvio.tv.livetv.player.LiveTvTimeshift.ACTIVE) return@forEach
                     val started = f.name.toLongOrNull() ?: 0L
                     if (started < before - 1_000L) runCatching { f.deleteRecursively() }
                 }

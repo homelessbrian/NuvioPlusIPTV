@@ -1746,6 +1746,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     }
 
     private fun startActivityServices(freshOpen: Boolean) {
+        // Live TV fork: looking through attached drives waits for Home (see AppSettled).
+        com.nuvio.tv.livetv.startup.AppSettled.markOpening()
         // Instantiation starts automatic account/add-on sync.
         startupSyncService.get()
         liveTvPlayerHooks.get()

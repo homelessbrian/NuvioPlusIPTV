@@ -65,3 +65,4 @@ uses the box instead and leaves this file alone.
 - Arabic and Hebrew layout fixes, and many translation fixes in all languages.
 - Trailers that YouTube sends as a stream play again (#717). To test: play trailers of several movies.
 - Seek thumbnails work on https links with the fast reader (#722) and say when they are slow (#721). To test: seek in a few movies from different sources, also with the VPN on.
+- The app no longer waits for an attached hard drive to spin up before it opens. To test: let the drive go to sleep, close the app fully and open it. Home should show right away and recordings on the drive should appear once it is awake. Also start a channel right away and pause it, open Recordings right away, and let a scheduled recording start on a sleeping drive.

@@ -40,6 +40,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.json.JSONObject
@@ -140,8 +141,24 @@ class LiveTvRecorder @Inject constructor(
 
     private val settingsRead = CompletableDeferred<Unit>()
 
-    /** Returns once the saved settings (where to record) have been read. */
-    suspend fun awaitSettings() = settingsRead.await()
+    /** Something needs the saved recordings now: they're read without waiting for Home. */
+    private val libraryWanted = CompletableDeferred<Unit>()
+    private val libraryRead = CompletableDeferred<Unit>()
+
+    /**
+     * Returns once the saved recordings have been read from every drive (a sleeping one has to
+     * spin up first), so nothing is recorded twice or left out because they weren't listed yet.
+     */
+    suspend fun awaitLibrary() {
+        libraryWanted.complete(Unit)
+        withTimeoutOrNull(LIBRARY_WAIT_MS) { libraryRead.await() }
+    }
+
+    /** Returns once the saved settings (where to record) and recordings have been read. */
+    suspend fun awaitSettings() {
+        settingsRead.await()
+        awaitLibrary()
+    }
 
     private val _move = MutableStateFlow<MoveProgress?>(null)
     val move: StateFlow<MoveProgress?> = _move.asStateFlow()
@@ -184,7 +201,14 @@ class LiveTvRecorder @Inject constructor(
         scope.launch {
             settings = runCatching { prefs.currentSettings() }.getOrDefault(settings)
             settingsRead.complete(Unit)
-            load()
+            // Reading the drives can wait for one to spin up: Home is drawn first, unless a
+            // recording is starting or the Recordings page is open.
+            launch {
+                com.nuvio.tv.livetv.startup.AppSettled.awaitHomeIfOpening(HOME_WAIT_MS)
+                libraryWanted.complete(Unit)
+            }
+            libraryWanted.await()
+            try { load() } finally { libraryRead.complete(Unit) }
             optimizationWorker.changed()
             clearOld()
             prefs.settings.collect {
@@ -206,6 +230,7 @@ class LiveTvRecorder @Inject constructor(
         }
         // Other TVs' recordings on the network folder: now, then every few minutes.
         scope.launch {
+            libraryRead.await()
             while (true) {
                 runCatching { recordingFiles.syncLibrary() }
                 delay(LIBRARY_SYNC_MS)
@@ -248,6 +273,7 @@ class LiveTvRecorder @Inject constructor(
 
     /** Checks the network folder for other TVs' recordings now (the Recordings page opened). */
     fun refreshLibrary() {
+        libraryWanted.complete(Unit)
         scope.launch { runCatching { recordingFiles.syncLibrary() } }
     }
 
@@ -1502,9 +1528,15 @@ class LiveTvRecorder @Inject constructor(
         return free() >= MIN_FREE
     }
 
+    private fun load() {
+        // Wakes the drives before the lock is taken, so nothing else waits on it meanwhile.
+        runCatching { RecordingStorage.choices(context).forEach { it.dir.list() } }
+        readLibrary()
+    }
+
     /** Reads the recordings folders on every drive. Ones that were still recording when the app closed are finished off. */
     @Synchronized
-    private fun load() {
+    private fun readLibrary() {
         val out = ArrayList<LiveTvRecording>()
         val folders = RecordingStorage.choices(context).map { it.dir } +
             File(context.filesDir, "recordings") +
@@ -1570,6 +1602,10 @@ class LiveTvRecorder @Inject constructor(
 
     private companion object {
         const val TAG = "LiveTvRecorder"
+        /** The longest the saved recordings wait for Home when the app opens. */
+        const val HOME_WAIT_MS = 8_000L
+        /** The longest anything waits for the saved recordings (a drive that never answers). */
+        const val LIBRARY_WAIT_MS = 30_000L
         /** Below this much free space, recording stops (or the oldest recordings make room). */
         const val MIN_FREE = 500L * 1024 * 1024
         /** How often other TVs' recordings on the network folder are checked for. */

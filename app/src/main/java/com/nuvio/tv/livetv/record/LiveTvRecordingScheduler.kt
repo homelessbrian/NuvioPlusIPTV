@@ -923,6 +923,8 @@ class LiveTvRecordingScheduler @Inject constructor(
     private suspend fun expandSeries() = expandLock.withLock {
         val rules = _series.value
         if (rules.isEmpty()) return@withLock
+        // Episodes already recorded are skipped, so the saved recordings must be known first.
+        recorder.awaitLibrary()
         val now = System.currentTimeMillis()
         val keywordGuideOffset = if (rules.any(SeriesRule::matchKeyword)) currentGuideOffset() ?: 0L else 0L
         for (rule in rules) {

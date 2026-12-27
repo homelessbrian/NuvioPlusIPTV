@@ -49,7 +49,6 @@ object NetworkFolderStore {
             // A Full app VPN lets the network folder through (in case it was set up before that existed).
             runCatching { tellVpn(context, config(context)) }
         }
-        root(context)
     }
 
     /** Back to the saved folder's address for the VPN (a Test of another address was left unsaved). */
@@ -202,7 +201,7 @@ object NetworkFolderStore {
      * and its newest pieces until they're copied across.
      */
     fun root(context: Context): File {
-        val base = runCatching { context.getExternalFilesDir(null) }.getOrNull() ?: context.filesDir
+        val base = RecordingStorage.deviceFolder(context) ?: runCatching { context.getExternalFilesDir(null) }.getOrNull() ?: context.filesDir
         return File(base, "recordings-network").also { rootPath = it.absolutePath }
     }
 

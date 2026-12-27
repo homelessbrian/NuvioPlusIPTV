@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -183,13 +184,27 @@ class LiveTvPlaybackController @Inject constructor(
     var rewindAlways: Boolean = false
     @Volatile private var bufferStorageId: String? = null
 
-    /** The buffer goes on the drive set for recordings (a USB drive has far more room). */
+    /**
+     * The buffer goes on the drive set for recordings (a USB drive has far more room). Looked up
+     * off the main thread: a drive that's asleep takes seconds to answer, and the app opens
+     * meanwhile. Until it answers, the buffer uses this device.
+     */
     fun setBufferStorage(id: String) {
         if (id == bufferStorageId) return
         val first = bufferStorageId == null
         bufferStorageId = id
+        scope.launch {
+            val dir = withContext(Dispatchers.IO) {
+                runCatching { com.nuvio.tv.livetv.record.RecordingStorage.resolve(context, id).timeshiftDir }.getOrNull()
+            } ?: return@launch
+            // Another place was chosen while this one was being looked up.
+            if (bufferStorageId == id) useBufferDir(dir, first)
+        }
+    }
+
+    private fun useBufferDir(dir: java.io.File, first: Boolean) {
         val old = timeshift.baseDir
-        timeshift.baseDir = com.nuvio.tv.livetv.record.RecordingStorage.resolve(context, id).timeshiftDir
+        timeshift.baseDir = dir
         // The drive's own leftovers on first use this session (nothing is recording yet), and
         // the old place's when the setting changes.
         timeshift.cleanLeftovers(listOf(timeshift.baseDir), olderThanMs = if (first) 60_000L else 15 * 60_000L)

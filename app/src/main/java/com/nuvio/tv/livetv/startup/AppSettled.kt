@@ -31,6 +31,16 @@ object AppSettled {
         return if (drawn > 0L) now - drawn >= afterMs else now - startedAt >= fallbackMs
     }
 
+    /** The app's screen is being opened (not just woken in the background, e.g. for a recording). */
+    @Volatile private var opening = false
+
+    fun markOpening() { opening = true }
+
+    /** [awaitDrawn] while the app is being opened; no wait when it was only woken in the background. */
+    suspend fun awaitHomeIfOpening(maxWaitMs: Long) {
+        if (opening) awaitDrawn(maxWaitMs)
+    }
+
     /** Waits until Home has been drawn, at most [maxWaitMs]. */
     suspend fun awaitDrawn(maxWaitMs: Long) {
         withTimeoutOrNull(maxWaitMs) { drawnAt.first { it > 0L } }

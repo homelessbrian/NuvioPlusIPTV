@@ -31,5 +31,6 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Trailers that YouTube sends as a stream play again.
 - Seek thumbnails work better for movies on https links, and slow ones say so instead of showing an empty box.
 - The Sports hints say what Hold OK does when the video window is off.
+- The app no longer waits for an attached hard drive to spin up before it opens. On a slow drive this could look like a crash.
 
 ## Thanks
