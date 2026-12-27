@@ -120,8 +120,13 @@ import kotlinx.coroutines.flow.combine
 private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
-/** The space above and below a channel's tiles; the gap between two channels is twice this. */
+/** The space on each side of a tile, above and below and left and right; two tiles are twice this apart. */
 private val GUIDE_ROW_INSET = 2.dp
+/**
+ * The space between the channel column and the shows, on the column's side. A show starting at the left edge adds its
+ * own inset (5 dp in all); one cut off by the edge adds nothing (3 dp). Both stay within 1 dp of the 4 dp elsewhere.
+ */
+private val GUIDE_NAME_GAP = 3.dp
 /** The channel, show and group tiles: the tightly packed lists' smaller corners. */
 private val GUIDE_TILE_SHAPE = MuiListTileShape
 private const val GUIDE_STEP_ROWS = 3
@@ -1516,7 +1521,7 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
-        Modifier.width(nameW).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET).padding(end = 12.dp)
+        Modifier.width(nameW).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET).padding(end = GUIDE_NAME_GAP)
             .clip(GUIDE_TILE_SHAPE)
             // The channel of the show you are on is marked, so the eye can follow the row. Browsing by channel name,
             // the name under the highlight gets the same look as a highlighted show (lighter fill, accent bar).
@@ -1998,7 +2003,7 @@ internal fun GuideTitleTag(text: String, color: Color, modifier: Modifier = Modi
 private fun GuideGap(x: androidx.compose.ui.unit.Dp, w: androidx.compose.ui.unit.Dp, text: String) {
     if (w <= 8.dp) return
     Box(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp)
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(GUIDE_ROW_INSET)
             .clip(GUIDE_TILE_SHAPE).background(Mui.Sheer.copy(alpha = 0.5f)).padding(horizontal = 16.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -2020,7 +2025,7 @@ private fun GuideGapCell(
     onLong: () -> Unit,
 ) {
     MuiFocusBox(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp),
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(GUIDE_ROW_INSET),
         shape = GUIDE_TILE_SHAPE,
         scale = 1f,
         requester = requester,
@@ -2077,7 +2082,7 @@ internal fun GuideCell(
     onFocusChange: ((Boolean) -> Unit)? = null,
 ) {
     MuiFocusBox(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp),
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(GUIDE_ROW_INSET),
         shape = GUIDE_TILE_SHAPE,
         scale = 1f,
         requester = requester,
