@@ -6,8 +6,10 @@
 
 **Everything in Nuvio, plus everything IPTV.** A TiviMate-style guide, a Sports hub that finds every game on your own channels, Multiview, catch-up, recordings, your provider's movies and series, NuTube for YouTube, a full Music player, downloads and a built-in VPN. For Google TV, Android TV and Fire TV, with a [phone app](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile) that shares the same setup.
 
-[![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV?label=stable&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/homelessbrian/NuvioPlusIPTV/total?style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV/releases)
+> **Fork notice:** this is a fork of [homelessbrian/NuvioPlusIPTV](https://github.com/homelessbrian/NuvioPlusIPTV). It doesn't use the original's cloud sync or update servers, and its APKs come only from this repo's [Releases](https://github.com/ravipatel369/NuvioPlusIPTV/releases).
+
+[![Latest release](https://img.shields.io/github/v/release/ravipatel369/NuvioPlusIPTV?label=stable&style=for-the-badge)](https://github.com/ravipatel369/NuvioPlusIPTV/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/ravipatel369/NuvioPlusIPTV/total?style=for-the-badge)](https://github.com/ravipatel369/NuvioPlusIPTV/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![Based on Nuvio](https://img.shields.io/badge/based%20on-NuvioMedia%2FNuvioTV-8A2BE2?style=for-the-badge)](https://github.com/NuvioMedia/NuvioTV)
 [![Discord](https://img.shields.io/badge/chat-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/QjrhNt3pK5)
@@ -34,7 +36,7 @@
 - **🗓️ A Calendar with pictures:** Agenda, Week and Month.
 - **Built on Nuvio 1.2.0-beta.10.**
 
-NuTube and Music start switched off. Turn them on in **Settings → Menu & Features**. The full list is in the [release notes](https://github.com/homelessbrian/NuvioPlusIPTV/releases).
+NuTube and Music start switched off. Turn them on in **Settings → Menu & Features**. The full list is in the [release notes](https://github.com/ravipatel369/NuvioPlusIPTV/releases).
 
 ---
 
@@ -240,7 +242,7 @@ Movies and series from your Xtream logins, Stalker portals and M3U playlists.
 
 The universal version works everywhere. The device-specific ones are smaller downloads.
 
-1. Open the **[latest release](https://github.com/homelessbrian/NuvioPlusIPTV/releases/latest)**.
+1. Open the **[latest release](https://github.com/ravipatel369/NuvioPlusIPTV/releases/latest)**.
 2. Download the APK for your device:
 
    | Device | APK |
@@ -449,7 +451,7 @@ WireGuard configs and OpenVPN profiles that contain everything in one file (the 
 <details>
 <summary><b>What does Nuvio Account Sync store, and where?</b></summary>
 
-Your Live TV setup (playlists, guides, logins, favorites and settings), encrypted, linked to your Nuvio account and kept only to copy it between your devices. It's stored on the app's own sync service, not on Nuvio's servers. **Delete Saved Setup** removes it at any time. It works only with the official Nuvio server. See the [privacy policy](https://homelessbrian.github.io/privacy.html).
+Your Live TV setup (playlists, guides, logins, favorites and settings), encrypted, linked to your Nuvio account and kept only to copy it between your devices. This fork has no Nuvio Account Sync. The original author's sync service is switched off in this build, so nothing is uploaded. Google Drive sync is separate.
 </details>
 
 <details>
