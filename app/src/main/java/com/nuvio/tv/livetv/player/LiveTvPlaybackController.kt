@@ -1399,7 +1399,9 @@ class LiveTvPlaybackController @Inject constructor(
             hlsFallback?.takeIf {
                 it.matches(channel.key, originalUrl) && currentUrl == it.source.url && _state.value.error == null &&
                     _player?.playbackState?.let { state -> state == Player.STATE_READY || state == Player.STATE_BUFFERING } == true
-            } ?: LiveStreamFormats.HlsFallback(channel.key, originalUrl, useRemembered = overrideUrl == null)
+            } ?: LiveStreamFormats.HlsFallback(channel.key, originalUrl, useRemembered = overrideUrl == null,
+                // A portal or add-on names the format itself, or hands out a new link each time.
+                playlist = channel.sourceId.takeIf { stalkerMediaPolicy == null && activeAddonChannel == null })
         } else null
         val requestedUrl = nextHlsFallback?.source?.url ?: originalUrl
         // Fullscreen can claim the active preview without replacing its decoder or its upstream response.
@@ -1554,6 +1556,12 @@ class LiveTvPlaybackController @Inject constructor(
         // file first could fail on a recording joined into one file (its pieces aren't there).
         if (sourceLater) return
         archiveStartPending = catchupTitle != null
+        // A link that played as HLS before is read that way at once. Only when it is opened
+        // directly: the rewind buffer above makes its own choice.
+        if (forcedMime == null && stalkerMediaPolicy == null) {
+            forcedMime = nextHlsFallback?.rememberedMime()
+            if (forcedMime != null) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${channel.name}: reading it as HLS, as before")
+        }
         p.setMediaSource(buildMediaSource(url, channel.headers, isLive = catchupTitle == null))
         p.prepare()
         p.playWhenReady = true
@@ -3041,6 +3049,19 @@ class LiveTvPlaybackController @Inject constructor(
             if (ch != null && p != null && _state.value.catchupTitle == null &&
                 error.errorCode != PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
             ) {
+                // The format remembered from an earlier start no longer fits: start over without it.
+                val formatError = LiveStreamFormats.isMalformedManifest(error) || isUnrecognizedFormat(error)
+                val remembered = currentUrl
+                if (remembered != null && formatError && hlsFallback?.dropRemembered(remembered, forcedMime) == true) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                        "Channel ${ch.name}: the format used before didn't play (${error.errorCodeName}); trying again"
+                    )
+                    forcedMime = stalkerMimeType
+                    p.setMediaSource(buildMediaSource(remembered, ch.headers, isLive = true))
+                    p.prepare()
+                    p.playWhenReady = true
+                    return
+                }
                 val alternate = hlsFallback?.afterFailure(LiveStreamFormats.isMalformedManifest(error), currentUrl)
                 if (alternate != null) {
                     com.nuvio.tv.livetv.model.LiveTvLoadReport.add(

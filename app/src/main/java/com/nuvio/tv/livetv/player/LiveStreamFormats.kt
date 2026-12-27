@@ -12,7 +12,28 @@ internal object LiveStreamFormats {
     private data class ConfirmedFallback(val originalUrl: String, val source: HlsFallback.Source)
     private val confirmed = java.util.concurrent.ConcurrentHashMap<String, ConfirmedFallback>()
 
-    internal class HlsFallback(private val key: String, originalUrl: String, useRemembered: Boolean = true) {
+    /**
+     * How a link that doesn't say what it is turned out to play: as HLS, or as it is ([mimeType]
+     * null). Kept per channel, and per playlist folder so its other channels start the same way.
+     */
+    private data class Played(val url: String, val mimeType: String?)
+    private val played = java.util.concurrent.ConcurrentHashMap<String, Played>()
+    private val hlsFolders: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** A link with no ending and no format named anywhere in it: only these are remembered. */
+    private fun isUnnamed(url: String): Boolean {
+        val path = url.substringBefore('?').substringAfter("://")
+        val query = url.substringAfter('?', "")
+        return !isHls(url) && '/' in path && '.' !in path.substringAfterLast('/') &&
+            !query.contains("output", ignoreCase = true)
+    }
+
+    internal class HlsFallback(
+        private val key: String,
+        originalUrl: String,
+        useRemembered: Boolean = true,
+        private val playlist: String? = null,
+    ) {
         data class Source(val url: String, val forceTs: Boolean = false) {
             val mimeType: String? get() = if (forceTs) MimeTypes.VIDEO_MP2T else null
         }
@@ -24,10 +45,43 @@ internal object LiveStreamFormats {
         private var triedTsLink = source.url != originalUrl
         private var triedPlainTs = source.forceTs
         private var retriedOriginal = false
+        private var readingAsRemembered = false
+        private val folder: String? = playlist?.let { it + "|" + originalUrl.substringBefore('?').substringBeforeLast('/') }
 
         fun matches(key: String, originalUrl: String): Boolean = this.key == key && original.url == originalUrl
 
+        /**
+         * The format to read the link with straight away, instead of finding it by failing
+         * first; null when nothing is known. Ask only when about to open the link itself.
+         */
+        fun rememberedMime(): String? {
+            if (source != original || !isUnnamed(original.url)) return null
+            val known = played[key]?.takeIf { it.url == original.url }
+            val mime = if (known != null) known.mimeType
+                else MimeTypes.APPLICATION_M3U8.takeIf { folder != null && folder in hlsFolders }
+            readingAsRemembered = mime != null
+            return mime
+        }
+
+        /**
+         * The remembered format didn't play this link: forget it. True when it was in use, so the
+         * link should be opened again the plain way, with all the usual attempts still to come.
+         */
+        fun dropRemembered(url: String?, mimeType: String?): Boolean {
+            if (!readingAsRemembered || url != original.url || mimeType != MimeTypes.APPLICATION_M3U8) return false
+            readingAsRemembered = false
+            played.remove(key)
+            folder?.let { hlsFolders.remove(it) }
+            return true
+        }
+
         fun started(url: String?, mimeType: String?) {
+            if (url == original.url && isUnnamed(original.url) &&
+                (mimeType == null || mimeType == MimeTypes.APPLICATION_M3U8)
+            ) {
+                played[key] = Played(original.url, mimeType)
+                if (mimeType != null) folder?.let { hlsFolders.add(it) }
+            }
             if (source != original && url == source.url && mimeType == source.mimeType) {
                 confirmed[key] = ConfirmedFallback(original.url, source)
             }
