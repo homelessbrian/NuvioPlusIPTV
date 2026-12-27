@@ -95,6 +95,10 @@ internal data class SharingRules(
     val switches: Map<String, String> = emptyMap(),
     /** Profiles whose held-back values have already gone to the Nuvio account once. */
     val handedBack: Set<String> = emptySet(),
+    /** Settings shared from this TV whose value has yet to reach the Nuvio account: this TV's value wins. */
+    val toSend: Set<String> = emptySet(),
+    /** Settings another TV shared whose value has yet to be fetched here: this TV's old value must not go up. */
+    val toFetch: Set<String> = emptySet(),
 ) {
     private fun own(field: SharingField, profile: Int) = "${field.id}@${if(field.profiled) profile else 1}"
     fun scope(field: SharingField, profile: Int): SharingScope = when {
@@ -129,10 +133,33 @@ internal data class SharingRules(
         require(field.canCopy)
         return when (scope) {
             SharingScope.THIS_PROFILE -> copy(individual = individual + own(field, profile), sync=sync+(own(field,profile) to (sync[own(field,profile)] ?: canSync(field,profile))), revision = revision + 1)
+                .sendingFrom(field, profile)
             SharingScope.ALL_PROFILES -> copy(allProfiles = allProfiles + field.id,
                 individual = individual - own(field,profile), sync=sync+(field.id to (sync[field.id] ?: canSync(field,profile))), revision = revision + 1)
+                .settled(setOf(own(field, profile)))
         }
     }
+
+    /** After a choice made on this TV: its value goes up to the Nuvio account, if that is what carries it. */
+    fun sendingFrom(field: SharingField, profile: Int): SharingRules {
+        val id = own(field, profile)
+        return if (handledByNuvio(field, profile) && canSync(field, profile)) copy(toSend = toSend + id, toFetch = toFetch - id)
+        else settled(setOf(id))
+    }
+    /**
+     * After another TV's choice arrived. Also when this TV shared the setting already: it may have missed that
+     * the other one held it back meanwhile, so its own value can be the old one.
+     */
+    fun fetchingFor(field: SharingField, profile: Int): SharingRules {
+        val id = own(field, profile)
+        return if (handledByNuvio(field, profile) && canSync(field, profile)) copy(toFetch = toFetch + id, toSend = toSend - id)
+        else settled(setOf(id))
+    }
+    fun mustSend(field: SharingField, profile: Int): Boolean = own(field, profile) in toSend
+    fun mustFetch(field: SharingField, profile: Int): Boolean = own(field, profile) in toFetch
+    /** What [profile] has yet to exchange with the Nuvio account. */
+    fun waiting(profile: Int): Set<String> = (toSend + toFetch).filterTo(HashSet()) { it.endsWith("@$profile") }
+    fun settled(ids: Set<String>): SharingRules = copy(toSend = toSend - ids, toFetch = toFetch - ids)
     fun privateSyncOverrides(field:SharingField,profiles:Set<Int>):List<Int> = profiles.sorted().filter {
         field.canCopy && scope(field,it)==SharingScope.THIS_PROFILE && !isExplicit(field,it) && own(field,it) in sync
     }
@@ -141,14 +168,16 @@ internal data class SharingRules(
         sync = sync.filterKeys { !it.endsWith("@$profile") },
         individual = individual.filterNot { it.endsWith("@$profile") }.toSet(),
         managed = managed.filterNot { it.endsWith("@$profile") }.toSet(),
-        handedBack = handedBack - "$profile", revision = revision + 1)
+        handedBack = handedBack - "$profile",
+        toSend = toSend.filterNot { it.endsWith("@$profile") }.toSet(),
+        toFetch = toFetch.filterNot { it.endsWith("@$profile") }.toSet(), revision = revision + 1)
 
     /**
      * Held off the Nuvio account until now, so what the account has for it is old: this TV's own value
      * wins the first time and is sent up.
      */
     fun heldBefore(field: SharingField, profile: Int): Boolean =
-        "$profile" !in handedBack && handledByNuvio(field, profile) && canSync(field, profile) &&
+        "$profile" !in handedBack && !mustFetch(field, profile) && handledByNuvio(field, profile) && canSync(field, profile) &&
             (isManaged(field, profile) || !(syncChoice(field, profile) ?: SharingPolicy.legacyChoice(field) ?: field.defaultSync))
     fun handBack(profile: Int): SharingRules =
         if ("$profile" in handedBack) this else copy(handedBack = handedBack + "$profile", revision = revision + 1)
@@ -161,6 +190,8 @@ internal data class SharingRules(
         put("individual", JsonArray(individual.sorted().map(::JsonPrimitive)))
         put("managed", JsonArray(managed.sorted().map(::JsonPrimitive)))
         if (handedBack.isNotEmpty()) put("back", JsonArray(handedBack.sorted().map(::JsonPrimitive)))
+        if (toSend.isNotEmpty()) put("send", JsonArray(toSend.sorted().map(::JsonPrimitive)))
+        if (toFetch.isNotEmpty()) put("fetch", JsonArray(toFetch.sorted().map(::JsonPrimitive)))
     }.toString()
 
     companion object {
@@ -176,7 +207,7 @@ internal data class SharingRules(
                 (value as? JsonPrimitive)?.booleanOrNull?.let { key to it }
             }.toMap()
             SharingRules(choices, keys("all"), keys("individual"), managed = keys("managed"),
-                switches = AccountSwitches.decode(root["switches"], local = true), handedBack = keys("back"))
+                switches = AccountSwitches.decode(root["switches"], local = true), handedBack = keys("back"), toSend = keys("send"), toFetch = keys("fetch"))
         }.getOrDefault(SharingRules())
     }
 }

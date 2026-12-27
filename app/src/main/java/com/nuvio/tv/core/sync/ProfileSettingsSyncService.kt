@@ -30,8 +30,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -63,6 +65,7 @@ import javax.inject.Singleton
 
 private const val TAG = "ProfileSettingsSyncService"
 private const val SETTINGS_PUSH_DEBOUNCE_MS = 1500L
+private const val SHARED_SETTING_RETRY_MAX_MS = 10 * 60_000L
 private const val FOREGROUND_PULL_DELAY_MS = 2500L
 private const val FOREGROUND_PULL_MIN_INTERVAL_MS = 60_000L
 private const val SETTINGS_SYNC_PLATFORM = "tv"
@@ -239,7 +242,10 @@ class ProfileSettingsSyncService @Inject constructor(
     private suspend fun pushProfileSettingsToRemote(profileId: Int): Result<Unit> = withContext(Dispatchers.IO) {
         syncMutex.withLock {
             try {
+                val rules = com.nuvio.tv.settings.sharing.SharingPolicy.current
+                val sending = rules.waiting(profileId).filterTo(HashSet()) { it in rules.toSend }
                 pushProfileToRemote(profileId)
+                com.nuvio.tv.settings.sharing.SharingTransfer.sent(sending)
                 Log.d(TAG, "Pushed profile settings blob for profile $profileId")
                 Result.success(Unit)
             } catch (e: Exception) {
@@ -253,26 +259,39 @@ class ProfileSettingsSyncService @Inject constructor(
         syncMutex.withLock {
             try {
                 val profileId = profileManager.activeProfileId.value
+                val waiting = com.nuvio.tv.settings.sharing.SharingPolicy.current.waiting(profileId)
                 val inheritedPluginSettingsApplied = pullInheritedPluginSettings(profileId)
                 val blob = pullProfileFromRemote(profileId)
                 lastForegroundPullAtMs = SystemClock.elapsedRealtime()
                 if (blob == null) {
                     Log.d(TAG, "No remote profile settings blob for profile $profileId; keeping local settings")
+                    if (waiting.isNotEmpty()) {
+                        pushProfileToRemote(profileId)
+                        com.nuvio.tv.settings.sharing.SharingTransfer.handedBack(profileId, waiting)
+                    }
                     return@withLock Result.success(inheritedPluginSettingsApplied)
                 }
 
                 val featuresJson = blob["features"]?.jsonObject
-                    ?: return@withLock Result.success(inheritedPluginSettingsApplied)
+                if (featuresJson == null) {
+                    if (waiting.isNotEmpty()) {
+                        pushProfileToRemote(profileId)
+                        com.nuvio.tv.settings.sharing.SharingTransfer.handedBack(profileId, waiting)
+                    }
+                    return@withLock Result.success(inheritedPluginSettingsApplied)
+                }
                 val remoteSignature = buildSettingsSignature(featuresJson)
                 val localSignature = buildSettingsSignature(profileId)
                 if (remoteSignature == localSignature) {
                     Log.d(TAG, "Remote profile settings already match local for profile $profileId")
-                    com.nuvio.tv.settings.sharing.SharingTransfer.handedBack(profileId)
+                    com.nuvio.tv.settings.sharing.SharingTransfer.handedBack(profileId, waiting)
                     return@withLock Result.success(inheritedPluginSettingsApplied)
                 }
 
-                if (applySettingsBlob(profileId, featuresJson, remoteSignature, handBack = true)) pushProfileToRemote(profileId)
-                com.nuvio.tv.settings.sharing.SharingTransfer.handedBack(profileId)
+                // Asked before the pull: the account may have nothing at all for what was shared from here.
+                val sending = com.nuvio.tv.settings.sharing.SharingPolicy.current.toSend.any { it in waiting }
+                if (applySettingsBlob(profileId, featuresJson, remoteSignature, handBack = true) || sending) pushProfileToRemote(profileId)
+                com.nuvio.tv.settings.sharing.SharingTransfer.handedBack(profileId, waiting)
                 Log.d(TAG, "Applied remote profile settings blob for profile $profileId")
                 Result.success(true)
             } catch (e: Exception) {
@@ -531,15 +550,15 @@ class ProfileSettingsSyncService @Inject constructor(
             syncedFeatures.forEach { feature ->
                 val featureJson = featuresJson[feature]?.jsonObject ?: return@forEach
                 if (feature == PluginDataStore.FEATURE) {
-                    if(com.nuvio.tv.settings.sharing.SharingTransfer.coreAllowed(feature,"group_streams_by_repository",profileId,matchSource,matchSource==null)) importPluginSettings(profileId, featureJson)
+                    if(com.nuvio.tv.settings.sharing.SharingTransfer.coreAllowed(feature,"group_streams_by_repository",profileId,matchSource,matchSource==null) &&
+                        !(handBack && "group_streams_by_repository" in com.nuvio.tv.settings.sharing.SharingTransfer.keepOnce(feature, emptySet(), profileId))) importPluginSettings(profileId, featureJson)
                     return@forEach
                 }
                 profileDataStoreFactory.get(profileId, feature).edit { mutablePrefs ->
                     val localKeys = mutablePrefs.asMap().keys.map { it.name }
                     val firstTime = if (handBack) com.nuvio.tv.settings.sharing.SharingTransfer.keepOnce(feature, localKeys, profileId) else emptySet()
                     if (firstTime.isNotEmpty()) kept = true
-                    val keep = firstTime + com.nuvio.tv.settings.sharing.SharingTransfer.keepUnsent(feature, localKeys, featureJson.keys)
-                    val policyEntries=mutablePrefs.asMap().filterKeys { it.name in keep || !com.nuvio.tv.settings.sharing.SharingTransfer.coreAllowed(feature,it.name,profileId,matchSource,matchSource==null) }
+                    val policyEntries=mutablePrefs.asMap().filterKeys { it.name in firstTime || !com.nuvio.tv.settings.sharing.SharingTransfer.coreAllowed(feature,it.name,profileId,matchSource,matchSource==null) }
                     val preservedEntries = captureLocalOnlyPreferenceEntries(feature, mutablePrefs)
                     val priorDiscoverLocation = if (feature == "layout_settings") {
                         mutablePrefs[stringPreferencesKey("discover_location")]
@@ -554,7 +573,7 @@ class ProfileSettingsSyncService @Inject constructor(
                     val hasWellFormedNewDiscoverKey = feature == "layout_settings" &&
                         extractDiscoverLocationString(featureJson) != null
                     featureJson.forEach { (keyName, encodedValue) ->
-                        if (keyName in keep || !com.nuvio.tv.settings.sharing.SharingTransfer.coreAllowed(feature,keyName,profileId,matchSource,matchSource==null)) return@forEach
+                        if (keyName in firstTime || !com.nuvio.tv.settings.sharing.SharingTransfer.coreAllowed(feature,keyName,profileId,matchSource,matchSource==null)) return@forEach
                         if (shouldExcludePreferenceFromProfileSettingsSync(feature, keyName)) {
                             if (feature != "layout_settings" || keyName != "search_discover_enabled") return@forEach
                             if (!hasWellFormedNewDiscoverKey) {
@@ -615,6 +634,26 @@ class ProfileSettingsSyncService @Inject constructor(
     }
 
     private fun observeLocalSettingsChangesAndSync() {
+        // A setting was shared, here or on another TV: fetch what the account has first, then send this TV's
+        // value if it was shared from here (Live TV fork).
+        scope.launch {
+            combine(profileManager.activeProfileId, com.nuvio.tv.settings.sharing.SharingPolicy.state, authManager.authState) { profileId, rules, _ ->
+                // Asked again when the sign-in changes: right after a start it may not be ready yet.
+                profileId to if (authManager.isAuthenticated) rules.waiting(profileId) else emptySet()
+            }
+                .distinctUntilChanged()
+                .collectLatest { (profileId, waiting) ->
+                    if (waiting.isEmpty()) return@collectLatest
+                    // Tried again until it went through: a choice made meanwhile or a lost connection stops it.
+                    var pause = SETTINGS_PUSH_DEBOUNCE_MS
+                    while (true) {
+                        delay(pause)
+                        if (!authManager.isAuthenticated || com.nuvio.tv.settings.sharing.SharingPolicy.current.waiting(profileId).isEmpty()) break
+                        withContext(NonCancellable) { pullCurrentProfileFromRemote() }
+                        pause = (pause * 4).coerceAtMost(SHARED_SETTING_RETRY_MAX_MS)
+                    }
+                }
+        }
         scope.launch {
             profileManager.activeProfileId
                 .flatMapLatest { profileId ->
@@ -624,10 +663,8 @@ class ProfileSettingsSyncService @Inject constructor(
                                 "$feature={${buildFeatureSignature(prefs, feature)}}"
                             }
                     }
-                    val sharedChoices = com.nuvio.tv.settings.sharing.SharingPolicy.state
-                        .map { com.nuvio.tv.settings.sharing.SharingTransfer.sharedFromHere(profileId) }
-                    combine(featureFlows + sharedChoices) { signatures ->
-                        profileId to signatures.filter { it.isNotEmpty() }.joinToString(separator = "||")
+                    combine(featureFlows) { signatures ->
+                        profileId to signatures.joinToString(separator = "||")
                     }
                         .distinctUntilChanged()
                         // The first value is the profile's stored state, not a local edit. On a

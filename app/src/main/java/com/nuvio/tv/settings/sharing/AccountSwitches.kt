@@ -27,7 +27,7 @@ internal object AccountSwitches {
 
     fun choose(rules: SharingRules, field: SharingField, profile: Int, on: Boolean): SharingRules {
         val key = if (rules.scope(field, profile) == SharingScope.ALL_PROFILES) field.id else field.id + "@" + profile
-        return edit(rules.withSync(field, profile, on).manage(field, profile), key, on)
+        return edit(rules.withSync(field, profile, on).manage(field, profile).sendingFrom(field, profile), key, on)
     }
 
     fun choosePart(rules: SharingRules, name: String, on: Boolean): SharingRules {
@@ -75,8 +75,9 @@ internal object AccountSwitches {
     fun read(raw: String?): Map<String, String> = if (raw.isNullOrEmpty()) emptyMap()
         else decode(Json.parseToJsonElement(raw)).mapKeys { localKey(it.key) }
 
+    /** A setting shared from here is announced once its value is in the Nuvio account, so others don't fetch too early. */
     fun encode(rules: SharingRules): String =
-        JsonObject(rules.switches.mapKeys { wireKey(it.key) }.mapValues { JsonPrimitive(it.value.drop(1)) }).toString()
+        JsonObject(rules.switches.filterKeys { it !in rules.toSend }.mapKeys { wireKey(it.key) }.mapValues { JsonPrimitive(it.value.drop(1)) }).toString()
 
     /** A pending local flip wins until its upload succeeds. Unrelated switches merge independently. */
     fun receive(rules: SharingRules, remote: Map<String, String>): SharingRules {
@@ -91,7 +92,7 @@ internal object AccountSwitches {
                     if (field.ownerManaged || field.deviceOnly != null) continue
                     val profile = if ('@' in key) key.substringAfterLast('@').toIntOrNull() ?: continue else 1
                     if (profile !in 1..20 || (!field.profiled && key != field.id)) continue
-                    next = next.copy(sync = next.sync + (key to (value[0] == '1'))).manage(field, profile)
+                    next = next.copy(sync = next.sync + (key to (value[0] == '1'))).manage(field, profile).fetchingFor(field, profile)
                 }
             }
             // Preserve switches from the other platform without applying unknown fields.

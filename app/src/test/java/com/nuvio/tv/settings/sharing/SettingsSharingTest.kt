@@ -163,4 +163,94 @@ class SettingsSharingTest {
   org.junit.Assert.assertTrue(shared.handledByNuvio(field,1) && shared.canSync(field,1))
   org.junit.Assert.assertEquals(32,SharingCatalog.fields.filter { it.boxOrScreen }.map { it.id }.distinct().size)
  }
+
+ /** One TV: its sharing choices and the values it has stored. The account keeps one value per setting. */
+ private class Tv(var rules:SharingRules=SharingRules(),val values:MutableMap<String,JsonElement> = mutableMapOf())
+ private var account=buildJsonObject {}
+ private val shadow=SharingCatalog.byId.getValue("profile:layout_settings/card_depth_enabled")
+ private val silence=SharingCatalog.byId.getValue("profile:player_settings/skip_silence")
+ private fun value(f:SharingField)=(account[f.coreFeature!!] as? JsonObject)?.get(f.key)
+ private fun Tv.push(vararg fields:SharingField) {
+  install(rules)
+  val view=JsonObject(fields.groupBy {it.coreFeature!!}.mapValues {(_,all)->JsonObject(all.filter {SharingTransfer.coreAllowed(it.coreFeature!!,it.key,1)}.mapNotNull {f->values[f.key]?.let {f.key to it}}.toMap())})
+  account=SharingTransfer.core(view,account,1,preserveUnknown=true)
+ }
+ /** The same steps as a pull: keep what must be kept, take the rest, send if something was kept. */
+ private fun Tv.pull(vararg fields:SharingField) {
+  install(rules)
+  val waiting=rules.waiting(1)
+  var kept=rules.toSend.any {it in waiting}
+  for(f in fields) {
+   val keep=f.key in SharingTransfer.keepOnce(f.coreFeature!!,values.keys,1)
+   if(keep) kept=true
+   if(keep || !SharingTransfer.coreAllowed(f.coreFeature!!,f.key,1)) continue
+   value(f)?.let {values[f.key]=it} ?: values.remove(f.key)
+  }
+  if(kept) push(*fields)
+  SharingTransfer.handedBack(1,waiting)
+  rules=SharingPolicy.current
+ }
+ private fun hears(from:Tv,to:Tv) {to.rules=AccountSwitches.receive(to.rules,AccountSwitches.read(AccountSwitches.encode(from.rules)))}
+
+ @Test fun `the TV that shares a setting wins over another TV's old value`() {
+  val a=Tv(SharingRules().handBack(1),mutableMapOf(shadow.key to raw("A")));val b=Tv(SharingRules().handBack(1),mutableMapOf(shadow.key to raw("B")))
+  a.rules=AccountSwitches.choose(a.rules,shadow,1,true)
+  a.pull(shadow)
+  assertEquals(raw("A"),value(shadow))
+  hears(a,b)
+  // B saves something else before it has fetched the setting, and its choice is confirmed meanwhile.
+  b.rules=AccountSwitches.acknowledge(b.rules,AccountSwitches.read(AccountSwitches.encode(a.rules)))
+  b.push(shadow)
+  assertEquals(raw("A"),value(shadow))
+  b.pull(shadow)
+  assertEquals(raw("A"),b.values[shadow.key]);assertTrue(b.rules.waiting(1).isEmpty())
+  // From here on either TV can change it.
+  b.values[shadow.key]=raw("new");b.push(shadow);a.pull(shadow)
+  assertEquals(raw("new"),a.values[shadow.key])
+ }
+
+ @Test fun `a TV that missed the off, or has just updated, doesn't send its old value over a shared one`() {
+  for(updated in listOf(true,false)) {
+   account=buildJsonObject {}
+   val start=if(updated) SharingRules() else SharingRules().handBack(1)
+   val a=Tv(SharingRules().handBack(1),mutableMapOf(silence.key to raw("A")));val b=Tv(start,mutableMapOf(silence.key to raw("B")))
+   a.rules=AccountSwitches.choose(AccountSwitches.choose(a.rules,silence,1,false),silence,1,true)
+   // Not announced before the value is there to fetch.
+   hears(a,b);assertTrue(b.rules.waiting(1).isEmpty())
+   a.pull(silence);hears(a,b)
+   b.push(silence);assertEquals(raw("A"),value(silence))
+   b.pull(silence);assertEquals(raw("A"),b.values[silence.key]);assertEquals(raw("A"),value(silence))
+  }
+ }
+
+ @Test fun `sharing a setting that was never changed here doesn't bring back an old value`() {
+  account=buildJsonObject {put("layout_settings",buildJsonObject {put(shadow.key,raw("old"))})}
+  val a=Tv(SharingRules().handBack(1))
+  a.rules=AccountSwitches.choose(a.rules,shadow,1,true)
+  a.pull(shadow)
+  assertNull(a.values[shadow.key]);assertNull(value(shadow))
+ }
+
+ @Test fun `a value changed while it was for all profiles or off stays after switching back`() {
+  account=buildJsonObject {put("player_settings",buildJsonObject {put(silence.key,raw("before"))})}
+  val a=Tv(SharingRules().handBack(1),mutableMapOf(silence.key to raw("before")))
+  a.rules=a.rules.withScope(silence,1,SharingScope.ALL_PROFILES).manage(silence,1)
+  a.values[silence.key]=raw("after");a.push(silence)
+  assertEquals(raw("before"),value(silence))
+  a.rules=a.rules.withScope(silence,1,SharingScope.THIS_PROFILE).manage(silence,1)
+  a.pull(silence)
+  assertEquals(raw("after"),a.values[silence.key]);assertEquals(raw("after"),value(silence))
+  a.rules=AccountSwitches.choose(a.rules,silence,1,false)
+  a.values[silence.key]=raw("mine");a.push(silence);a.pull(silence)
+  assertEquals(raw("mine"),a.values[silence.key]);assertEquals(raw("after"),value(silence))
+  a.rules=AccountSwitches.choose(a.rules,silence,1,true);a.pull(silence)
+  assertEquals(raw("mine"),value(silence))
+ }
+
+ @Test fun `what is still to be exchanged is remembered and goes with its profile`() {
+  val r=AccountSwitches.choose(SharingRules(),shadow,2,true)
+  assertEquals(setOf(shadow.id+"@2"),SharingRules.decode(r.encode()).toSend)
+  assertTrue(r.waiting(1).isEmpty());assertTrue(r.withoutProfile(2).waiting(2).isEmpty())
+  assertTrue(AccountSwitches.choose(r,shadow,2,false).waiting(2).isEmpty())
+ }
 }

@@ -128,32 +128,30 @@ internal object SharingTransfer {
     }
     fun coreAllowed(feature:String,key:String,profile:Int,sourceProfile:Int?=null,respectDeviceSync:Boolean=true):Boolean =
         SharingCatalog.fields.filter {it.coreFeature==feature && it.key==key}.all {allowed(it,profile,sourceProfile,respectDeviceSync)}
-    /** The stored keys that a first pull must not overwrite; see [SharingRules.heldBefore]. */
+    /**
+     * The keys a pull must not overwrite: held back until now (see [SharingRules.heldBefore]), or just shared
+     * from this TV. One this TV never changed counts too, so its usual value isn't replaced by an old one.
+     */
     fun keepOnce(feature:String,localKeys:Collection<String>,profile:Int):Set<String> {
         val rules=SharingPolicy.current
-        return localKeys.filterTo(HashSet()) { key -> SharingCatalog.fields.any { it.coreFeature==feature && it.key==key && rules.heldBefore(it,profile) } }
+        return SharingCatalog.fields.filter { it.coreFeature==feature &&
+            (rules.mustSend(it,profile) || (it.key in localKeys && rules.heldBefore(it,profile))) }.mapTo(HashSet()) { it.key }
     }
-    /**
-     * A box or screen setting someone shared that the account has no value for yet: the first pull must
-     * keep this TV's value rather than reset it.
-     */
-    fun keepUnsent(feature:String,localKeys:Collection<String>,remoteKeys:Set<String>):Set<String> =
-        localKeys.filterTo(HashSet()) { key -> key !in remoteKeys && SharingCatalog.fields.any { it.coreFeature==feature && it.key==key && it.boxOrScreen } }
-    /**
-     * The box or screen settings shared from this TV. A change here sends this TV's values up; a choice
-     * that arrived from another TV doesn't, so that TV's value is taken instead.
-     */
-    fun sharedFromHere(profile:Int):String {
+    /** Shared by another TV and not fetched yet: a push from here leaves the account's value alone. */
+    private fun awaited(feature:String,key:String,profile:Int):Boolean {
         val rules=SharingPolicy.current
-        return SharingCatalog.fields.filter { field ->
-            field.boxOrScreen && rules.handledByNuvio(field,profile) && rules.canSync(field,profile) &&
-                rules.switches["${field.id}@$profile"]?.startsWith("R") != true
-        }.joinToString(",") { it.id }
+        return SharingCatalog.fields.any { it.coreFeature==feature && it.key==key && rules.mustFetch(it,profile) }
     }
-    fun handedBack(profile:Int) {
+    /** After an ordinary push: what was shared from here went up with it. */
+    fun sent(ids:Set<String>) {
+        if(!SharingPolicy.initialized || ids.isEmpty()) return
+        runCatching { val rules=SharingPolicy.current; SharingPolicy.saveNow(rules.settled(ids),rules.revision) }
+    }
+    /** After a pull (and the push it may need) went through. [exchanged] is what was waiting when it began. */
+    fun handedBack(profile:Int,exchanged:Set<String>) {
         if(!SharingPolicy.initialized) return
         // A choice made at the same moment wins; the next pull tries again.
-        runCatching { val rules=SharingPolicy.current; SharingPolicy.saveNow(rules.handBack(profile),rules.revision) }
+        runCatching { val rules=SharingPolicy.current; SharingPolicy.saveNow(rules.handBack(profile).settled(exchanged),rules.revision) }
     }
     /** Keep blocked fields and unknown future fields in the server blob during replacement pushes. */
     fun core(view: JsonObject,from: JsonObject,profile: Int,preserveUnknown: Boolean=false,sourceProfile:Int?=null,respectDeviceSync:Boolean=true): JsonObject {
@@ -166,7 +164,7 @@ internal object SharingTransfer {
                 val incoming=(v as? JsonObject).orEmpty(); val previous=(f as? JsonObject).orEmpty()
                 val merged=if(preserveUnknown) previous.toMutableMap() else incoming.toMutableMap()
                 for(key in incoming.keys+previous.keys) {
-                    if(coreAllowed(feature,key,profile,sourceProfile,respectDeviceSync)) { if(key in incoming) merged[key]=incoming.getValue(key) else if(!preserveUnknown || group.any { it.key==key }) merged.remove(key) }
+                    if(coreAllowed(feature,key,profile,sourceProfile,respectDeviceSync) && !(preserveUnknown && awaited(feature,key,profile))) { if(key in incoming) merged[key]=incoming.getValue(key) else if(!preserveUnknown || group.any { it.key==key }) merged.remove(key) }
                     else { if(key in previous) merged[key]=previous.getValue(key) else merged.remove(key) }
                 }
                 out[feature]=JsonObject(merged)

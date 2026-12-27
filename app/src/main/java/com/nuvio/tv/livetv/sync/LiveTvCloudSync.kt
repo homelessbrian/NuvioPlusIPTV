@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -137,6 +139,12 @@ class LiveTvCloudSync @Inject constructor(
         drive.importListener = { scope.launch { runImport() } }
         // A QR sign-in, or a TV that was already signed in when the app opened: both arrive here.
         scope.launch { authManager.authState.collect { onAuthState(it) } }
+        // A setting shared from here is announced once its value reached the Nuvio account (AccountSwitches.encode).
+        scope.launch {
+            SharingPolicy.state.map { it.toSend }.distinctUntilChanged().drop(1).debounce(1_500).collect {
+                if (!applying && isOn()) syncIfChanged()
+            }
+        }
         // Portable setup or native VPN backup changed. Per-TV history/status never gets here.
         scope.launch {
             prefs.changes.drop(1).debounce(8_000).collect {
