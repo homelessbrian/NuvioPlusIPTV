@@ -597,7 +597,7 @@
     <string name="iptv_settings_sign_in_to_nuvio_to_use_it">"Logg inn på Nuvio for å bruke den"</string>
     <string name="iptv_settings_setup_sync">"Synkronisering av oppsett"</string>
     <string name="iptv_settings_sign_in_to_your_nuvio_account_settings_account">"Logg inn på Nuvio-kontoen din (Innstillinger → Konto), så følger Direkte-TV-oppsettet ditt med til hver TV du logger inn på. Ingenting annet å sette opp."</string>
-    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Spillelistene dine (inkludert innloggingene), guider, favoritter, Sports- og Kalender-valg og Direkte-TV-innstillinger lagres og holdes like på hver enhet du logger inn på. Når det er på, velger du hva som skal inkluderes."</string>
+    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Spillelistene dine (inkludert innloggingene), guider, favoritter, Sport- og Kalender-valg og Direkte-TV-innstillinger lagres og holdes like på hver enhet du logger inn på. Når det er på, velger du hva som skal inkluderes."</string>
     <string name="iptv_settings_save_this_tv_s_setup_and_keep_every">"Lagre oppsettet på denne TV-en og hold hver enhet lik"</string>
     <string name="iptv_settings_import_from_google_drive_2">"Importer fra Google Drive"</string>
     <string name="iptv_settings_bring_your_google_drive_backup_over_to_this">"Hent Google Drive-sikkerhetskopien din til denne TV-en og lagre den"</string>
@@ -705,7 +705,7 @@
     <string name="iptv_settings_sync_favorites">"Favoritter og grupper"</string>
     <string name="iptv_settings_sync_favorites_description">"Favorittkanaler, skjulte kanaler og gruppe­rekkefølge."</string>
     <string name="iptv_settings_sync_home_rows">"Rader på Hjem"</string>
-    <string name="iptv_settings_sync_home_rows_description">"Direkte-TV-, Sports- og On Demand-rader du har lagt til på Hjem. Deles også med telefonen din."</string>
+    <string name="iptv_settings_sync_home_rows_description">"Direkte-TV-, Sport- og On Demand-rader du har lagt til på Hjem. Deles også med telefonen din."</string>
     <string name="iptv_settings_sync_sports_description">"Lag og ligaer du følger, og ligalisten din."</string>
     <string name="iptv_settings_sync_calendar">"Kalender"</string>
     <string name="iptv_settings_sync_calendar_description">"Serier du følger og skjulte serier."</string>
@@ -719,7 +719,7 @@
     <string name="iptv_settings_expiry_expired">"utløpt"</string>
     <string name="profile_copy_settings_live_tv_on">"Direkte-TV: Kopier"</string>
     <string name="profile_copy_settings_live_tv_off">"Direkte-TV: Ikke kopier"</string>
-    <string name="profile_copy_settings_live_tv_details">"Direkte-TV kopierer favoritter, egendefinerte grupper, gruppe- og kanalrekkefølge, skjulte grupper og kanaler, On Demand- og Sports-valg, Kalender-serier og sidemeny-sider. Spillelister, guider og Direkte-TV-innstillinger deles allerede av alle profiler."</string>
+    <string name="profile_copy_settings_live_tv_details">"Direkte-TV kopierer favoritter, egendefinerte grupper, gruppe- og kanalrekkefølge, skjulte grupper og kanaler, On Demand- og Sport-valg, Kalender-serier og sidemeny-sider. Spillelister, guider og Direkte-TV-innstillinger deles allerede av alle profiler."</string>
     <string name="profile_keep_matched_off">"Hold matchet: Av"</string>
     <string name="profile_keep_matched_on">"Hold matchet: På"</string>
     <string name="profile_keep_matched_details">"Fra nå av endrer en endring på én matchet profil dem alle. Navn, bilde, PIN, sehistorikk, Fortsett å se, bibliotek og påminnelser forblir hver profils egne."</string>
@@ -780,7 +780,7 @@
     <string name="iptv_settings_guide_display_24_hour_clock">24-timers klokke</string>
     <string name="iptv_settings_guide_display_guide_darkness">Guidemørkhet</string>
     <string name="iptv_settings_guide_display_background_color">Bakgrunnsfarge</string>
-    <string name="iptv_settings_guide_display_behind_the_guide_and_sports">Bak guiden og Sports</string>
+    <string name="iptv_settings_guide_display_behind_the_guide_and_sports">Bak guiden og Sport</string>
     <string name="iptv_settings_guide_display_all_live_tv_settings">Alle Direkte-TV-innstillinger</string>
     <string name="iptv_settings_bar_channel_name_logo">Kanalnavn og logo</string>
     <string name="iptv_settings_bar_group_name">Gruppenavn</string>
@@ -830,7 +830,7 @@
     <string name="iptv_settings_calendar_subtitle_automatic">Vises i menyen av seg selv når programmene dine (sehistorikk, bibliotek eller en bjelle) har episoder på vei</string>
     <string name="iptv_settings_always_in_the_menu">Alltid i menyen</string>
     <string name="iptv_settings_live_tv_subtitle">Guiden, Opptak, Direkte-TV-raden på Hjem og kanaler i Søk</string>
-    <string name="iptv_settings_sports_subtitle">Sports-siden, kamppåminnelser og resultater på infolinjen</string>
+    <string name="iptv_settings_sports_subtitle">Sport-siden, kamppåminnelser og resultater på infolinjen</string>
     <string name="iptv_settings_on_demand_subtitle_off">Av: ingen On Demand-side, ingen On Demand i Søk eller i strømlisten</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Ikke i menyen. Leverandørens filmer og serier vises fortsatt i Søk og i strømlisten</string>
     <string name="iptv_settings_on_demand_subtitle">Leverandørens filmer og serier: siden, i Søk og i strømlisten</string>
@@ -850,7 +850,7 @@
     <string name="iptv_settings_shrink_the_menu_to_fit">Krymp menyen for å få plass</string>
     <string name="iptv_settings_shrink_the_menu_to_fit_subtitle">Når det er flere sider enn det er plass til på skjermen, blir menyen litt mindre, så alt vises uten rulling. Av: menyen ruller.</string>
     <string name="iptv_settings_put_back_the_usual_order">Sett tilbake den vanlige rekkefølgen</string>
-    <string name="iptv_settings_usual_order">Hjem, Oppdag, Søk, Bibliotek, Kalender, Direkte-TV, Sports, On Demand, Opptak</string>
+    <string name="iptv_settings_usual_order">Hjem, Oppdag, Søk, Bibliotek, Kalender, Direkte-TV, Sport, On Demand, Opptak</string>
     <string name="iptv_settings_menu_order_put_back">Menyrekkefølgen er satt tilbake</string>
     <string name="iptv_settings_discover_own_page">Sin egen side i sidemenyen</string>
     <string name="iptv_settings_discover_search_tab">En fane på Søk-siden</string>
@@ -868,7 +868,7 @@
     <string name="iptv_settings_your_shows_in_upcoming_row_subtitle">De neste episodene av programmene dine den kommende uken, i Hjem sin rad Kommende</string>
     <string name="iptv_settings_the_calendar">Kalenderen</string>
     <string name="iptv_settings_games_for_teams_you_follow">Kamper for lag du følger</string>
-    <string name="iptv_settings_games_for_teams_you_follow_subtitle">Dine sports lags kamper, med kanalen som viser dem (ikke hele ligaer). Resultater følger Skjul resultater i Sports-innstillingene</string>
+    <string name="iptv_settings_games_for_teams_you_follow_subtitle">Dine sports lags kamper, med kanalen som viser dem (ikke hele ligaer). Resultater følger Skjul resultater i Sport-innstillingene</string>
     <string name="iptv_settings_hide_spoilers">Skjul spoilere</string>
     <string name="iptv_settings_hide_spoilers_subtitle">Episoder etter den neste du ville sett, viser ikke titlene eller bildene sine</string>
     <string name="iptv_settings_opens_in">Åpnes i</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">Sør-Afrika</string>
     <string name="iptv_settings_stalker_portal">Stalker-portal</string>
     <string name="iptv_settings_setup_sync_prompt_title">Beholde Direkte-TV-oppsettet ditt på alle enhetene dine?</string>
-    <string name="iptv_settings_setup_sync_prompt_body">Spillelistene dine (inkludert påloggingene deres), guider, favoritter, Sports- og kalendervalg og Direkte-TV-innstillinger lagres, så hver TV du logger inn på, har samme oppsett. En telefon beholder sitt eget utseende og oppsett. Du kan endre hva som er med, eller slå det av, når som helst i Innstillinger → Direkte-TV → Oppsettsynkronisering.</string>
+    <string name="iptv_settings_setup_sync_prompt_body">Spillelistene dine (inkludert påloggingene deres), guider, favoritter, Sport- og kalendervalg og Direkte-TV-innstillinger lagres, så hver TV du logger inn på, har samme oppsett. En telefon beholder sitt eget utseende og oppsett. Du kan endre hva som er med, eller slå det av, når som helst i Innstillinger → Direkte-TV → Oppsettsynkronisering.</string>
     <string name="iptv_settings_setup_sync_save_my_setup">Lagre oppsettet mitt</string>
     <string name="iptv_settings_setup_sync_not_now">Ikke nå</string>
     <string name="iptv_settings_setup_sync_saved_title">Du har et lagret Direkte-TV-oppsett</string>
@@ -954,8 +954,8 @@
     <string name="iptv_settings_modern_bar_full">"Full bredde"</string>
     <string name="iptv_settings_modern_flags">"Landflagg på grupper"</string>
     <string name="iptv_settings_modern_flags_summary">"Vis et flagg før hver kanalgruppe som nevner et land."</string>
-    <string name="iptv_settings_modern_interface_summary">"Et flatt, kullgrått utseende for TV-guiden og Sports-huben: nøytrale gråtoner, rundere kort og ingen farget bakgrunn. Temafargen din markerer fortsatt det som er valgt."</string>
-    <string name="iptv_settings_sports_only">Kun Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Kun Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Skjul disse kanalene fra Direkte-TV. Sports Hub kan fortsatt finne og spille dem.</string>
+    <string name="iptv_settings_modern_interface_summary">"Et flatt, kullgrått utseende for TV-guiden og Sport-huben: nøytrale gråtoner, rundere kort og ingen farget bakgrunn. Temafargen din markerer fortsatt det som er valgt."</string>
+    <string name="iptv_settings_sports_only">Kun Sport Hub</string>
+    <string name="iptv_settings_sports_only_value">Kun Sport Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skjul disse kanalene fra Direkte-TV. Sport Hub kan fortsatt finne og spille dem.</string>
 </resources>

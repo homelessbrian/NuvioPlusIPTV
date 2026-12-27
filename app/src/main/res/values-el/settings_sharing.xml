@@ -646,7 +646,7 @@
     <string name="sharing_f_live_sports_autoswitch">Αυτόματη εναλλαγή καναλιών</string>
     <string name="sharing_f_live_sports_bestchannelfirst">Το καλύτερο κανάλι πρώτο</string>
     <string name="sharing_f_live_sports_blocked">Μπλοκαρισμένα αθλητικά κανάλια</string>
-    <string name="sharing_f_live_calendar_sports">Sports στο Ημερολόγιο</string>
+    <string name="sharing_f_live_calendar_sports">Αθλητικά στο Ημερολόγιο</string>
     <string name="sharing_f_live_sports_channelregion">Περιοχή καναλιών</string>
     <string name="sharing_f_live_sports_checkchannelsduringplayback">Έλεγχος καναλιών κατά την παρακολούθηση</string>
     <string name="sharing_f_live_sports_eventchannels">Κανάλια επιλεγμένα για αγώνες</string>
@@ -671,7 +671,7 @@
     <string name="sharing_f_live_sports_scoringalerts">Ειδοποιήσεις σκορ</string>
     <string name="sharing_f_live_sports_showcondensed">Εμφάνιση συμπυκνωμένων αγώνων</string>
     <string name="sharing_f_live_sports_showhighlights">Εμφάνιση στιγμιοτύπων</string>
-    <string name="sharing_f_live_sports_in_sidebar">Sports στο μενού</string>
+    <string name="sharing_f_live_sports_in_sidebar">Αθλητικά στο μενού</string>
     <string name="sharing_f_live_sports_videowindow">Παράθυρο βίντεο</string>
     <string name="sharing_f_profile_layout_settings_modern_poster_labels_enabled">Τίτλοι αφισών (Μοντέρνα διάταξη)</string>
     <string name="sharing_f_profile_debrid_settings_debrid_format_server_results">Μορφοποίηση αποτελεσμάτων διακομιστή πολυμέσων</string>

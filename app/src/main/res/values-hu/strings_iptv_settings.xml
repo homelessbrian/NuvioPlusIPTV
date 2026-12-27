@@ -954,8 +954,8 @@
     <string name="iptv_settings_modern_bar_full">"Teljes szélesség"</string>
     <string name="iptv_settings_modern_flags">"Országzászlók a csoportokon"</string>
     <string name="iptv_settings_modern_flags_summary">"Zászló megjelenítése minden olyan csatornacsoport előtt, amely országot nevez meg."</string>
-    <string name="iptv_settings_modern_interface_summary">"Lapos, antracitszürke megjelenés a TV-műsorújsághoz és a Sports hubhoz: semleges szürkék, lekerekítettebb kártyák és színes háttér nélkül. A témaszíned továbbra is jelöli a kiválasztott elemet."</string>
-    <string name="iptv_settings_sports_only">Csak Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Csak Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Ezeknek a csatornáknak az elrejtése a Élő TV-ben. A Sports Hub továbbra is megtalálhatja és lejátszhatja őket.</string>
+    <string name="iptv_settings_modern_interface_summary">"Lapos, antracitszürke megjelenés a TV-műsorújsághoz és a Sport hubhoz: semleges szürkék, lekerekítettebb kártyák és színes háttér nélkül. A témaszíned továbbra is jelöli a kiválasztott elemet."</string>
+    <string name="iptv_settings_sports_only">Csak Sport Hub</string>
+    <string name="iptv_settings_sports_only_value">Csak Sport Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ezeknek a csatornáknak az elrejtése a Élő TV-ben. A Sport Hub továbbra is megtalálhatja és lejátszhatja őket.</string>
 </resources>

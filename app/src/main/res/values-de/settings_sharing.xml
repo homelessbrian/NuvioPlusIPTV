@@ -38,7 +38,7 @@
     <string name="sharing_main_profile">Hauptprofil</string>
     <string name="sharing_unknown_setting">Einstellung</string>
     <string name="sharing_group_sync">Mit deinen anderen Geräten synchronisieren</string>
-    <string name="sharing_group_sync_off">Setup Sync ist aus. Schalte es in den Live-TV-Einstellungen ein, um zwischen Geräten zu synchronisieren.</string>
+    <string name="sharing_group_sync_off">Einrichtung synchronisieren ist aus. Schalte es in den Live-TV-Einstellungen ein, um zwischen Geräten zu synchronisieren.</string>
     <string name="sharing_group_profiles">Profile auf diesem Fernseher</string>
     <string name="sharing_group_settings">Alle Einstellungen</string>
     <string name="sharing_part_open">Einzelne Einstellungen wählen</string>
@@ -65,7 +65,7 @@
     <string name="sharing_cat_profiles">Profile &amp; Jugendschutz</string>
     <string name="sharing_cat_channels">Live-TV &amp; Sender</string>
     <string name="sharing_cat_guide">Programmführer &amp; Catch-up</string>
-    <string name="sharing_cat_sports">Sports</string>
+    <string name="sharing_cat_sports">Sport</string>
     <string name="sharing_cat_on_demand">"Auf Abruf"</string>
     <string name="sharing_cat_home">Startseite, Menü &amp; Kalender</string>
     <string name="sharing_cat_playback">Wiedergabe</string>

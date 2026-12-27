@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">Adicionar uma linha</string>
-    <string name="home_rows_add_button_hint">Canais de TV em direto, jogos de Sports ou títulos A pedido</string>
+    <string name="home_rows_add_button_hint">Canais de TV em direto, jogos de Desporto ou títulos A pedido</string>
     <string name="home_rows_edit">Editar</string>
     <string name="home_rows_type_live">TV em direto</string>
     <string name="home_rows_type_sports">Desporto</string>
@@ -25,7 +25,7 @@
     <string name="home_rows_pick_my_group_title">Escolha um dos seus grupos</string>
     <string name="home_rows_pick_sports_all">Em direto agora: todos os desportos</string>
     <string name="home_rows_pick_sports_all_hint">A passar agora, depois a começar em breve</string>
-    <string name="home_rows_pick_sports_all_detail">Jogos a passar agora que têm um canal, depois jogos prestes a começar. Quando nada está a passar, os próximos jogos. Os mesmos cartões da página Sports.</string>
+    <string name="home_rows_pick_sports_all_detail">Jogos a passar agora que têm um canal, depois jogos prestes a começar. Quando nada está a passar, os próximos jogos. Os mesmos cartões da página Desporto.</string>
     <string name="home_rows_pick_sports_one">Em direto agora: uma liga ou desporto</string>
     <string name="home_rows_pick_sports_one_title">Escolha um desporto ou uma liga</string>
     <string name="home_rows_sports_heading">Desporto</string>
@@ -55,7 +55,7 @@
     <string name="home_rows_upcoming_tomorrow">Amanhã %1$s</string>
     <string name="home_rows_upcoming_day">%1$s %2$s</string>
     <string name="home_rows_options_channels_subtitle">Linha de TV em direto</string>
-    <string name="home_rows_options_sports_subtitle">Linha de Sports</string>
+    <string name="home_rows_options_sports_subtitle">Linha de Desporto</string>
     <string name="home_rows_options_vod_subtitle">Linha de A pedido</string>
     <string name="home_rows_option_vod">Títulos de</string>
     <string name="home_rows_option_name">Nome da linha</string>

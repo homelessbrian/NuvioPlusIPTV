@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Sauvegarde restaurée. Les playlists et guides modifiés se chargent."</string>
     <string name="iptv_backup_restore_failed">"Cette sauvegarde n'a pas pu être restaurée (elle ne contient ni playlist ni guide)."</string>
     <string name="iptv_backup_restore_confirm_title">"Restaurer cette sauvegarde ?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Enregistrée le %1$s sur %2$s. Elle remplace la configuration TV en direct de ce téléviseur. Avec Setup Sync, vos autres téléviseurs changent aussi."</string>
+    <string name="iptv_backup_restore_confirm_message">"Enregistrée le %1$s sur %2$s. Elle remplace la configuration TV en direct de ce téléviseur. Avec Synchronisation de la configuration, vos autres téléviseurs changent aussi."</string>
     <string name="iptv_backup_restore_confirm_button">"Restaurer"</string>
     <string name="iptv_backup_not_a_backup">"Ce n'est pas un fichier de sauvegarde Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"Le fichier de sauvegarde contient les identifiants de vos playlists. Gardez-le privé."</string>

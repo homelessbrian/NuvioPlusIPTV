@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Profillerde göster: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Tümü"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d / %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"Burada kapatılan profiller %1$s kaynağından kanal, İsteğe Bağlı veya Sports almaz. Listenin kendisi herkes için kalır"</string>
+    <string name="iptv_settings_show_on_profiles_description">"Burada kapatılan profiller %1$s kaynağından kanal, İsteğe Bağlı veya Spor almaz. Listenin kendisi herkes için kalır"</string>
     <string name="iptv_backup_file">"Yedek dosyası"</string>
     <string name="iptv_backup_file_summary">"Kurulumunuzu dosyaya kaydedin veya geri yükleyin"</string>
-    <string name="iptv_backup_file_description">"Canlı TV kurulumunuzun tek bir .nptv dosyasındaki kopyası: girişleriyle listeler, rehberler, favoriler, gruplar, Sports ve ayarlar. Setup Sync olmadan veya kendi kopyanızı saklamak için kullanışlı."</string>
+    <string name="iptv_backup_file_description">"Canlı TV kurulumunuzun tek bir .nptv dosyasındaki kopyası: girişleriyle listeler, rehberler, favoriler, gruplar, Spor ve ayarlar. Setup Sync olmadan veya kendi kopyanızı saklamak için kullanışlı."</string>
     <string name="iptv_backup_with_phone">"Telefonla yedekle veya geri yükle"</string>
     <string name="iptv_backup_with_phone_description">"Dosyayı telefonunuza kaydetmek veya geri göndermek için bir kod tarayın"</string>
     <string name="iptv_backup_save_on_tv">"Bu TV'ye yedek kaydet"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Yedek geri yüklendi. Değişen listeler ve rehberler yükleniyor."</string>
     <string name="iptv_backup_restore_failed">"Bu yedek geri yüklenemedi (içinde liste veya rehber yok)."</string>
     <string name="iptv_backup_restore_confirm_title">"Bu yedek geri yüklensin mi?"</string>
-    <string name="iptv_backup_restore_confirm_message">"%1$s tarihinde %2$s üzerinde kaydedildi. Bu TV'nin Canlı TV kurulumunun yerine geçer. Setup Sync açıksa diğer TV'leriniz de değişir."</string>
+    <string name="iptv_backup_restore_confirm_message">"%1$s tarihinde %2$s üzerinde kaydedildi. Bu TV'nin Canlı TV kurulumunun yerine geçer. Kurulum eşitleme açıksa diğer TV'leriniz de değişir."</string>
     <string name="iptv_backup_restore_confirm_button">"Geri yükle"</string>
     <string name="iptv_backup_not_a_backup">"Bu bir Nuvio + IPTV yedek dosyası (.nptv) değil."</string>
     <string name="iptv_backup_private_note">"Yedek dosyası liste girişlerinizi içerir. Gizli tutun."</string>

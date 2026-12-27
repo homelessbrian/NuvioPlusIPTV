@@ -956,8 +956,8 @@
     <string name="iptv_settings_modern_bar_full">"Polna širina"</string>
     <string name="iptv_settings_modern_flags">"Zastave držav na skupinah"</string>
     <string name="iptv_settings_modern_flags_summary">"Prikaži zastavo pred vsako skupino kanalov, ki imenuje državo."</string>
-    <string name="iptv_settings_modern_interface_summary">"Ploščat videz v barvi oglja za TV vodnik in središče Sports: nevtralne sive, bolj zaobljene kartice in brez barvnega ozadja. Barva vaše teme še vedno označuje izbrano."</string>
-    <string name="iptv_settings_sports_only">Samo središče Sports</string>
-    <string name="iptv_settings_sports_only_value">Samo središče Sports: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Skrij te kanale v TV v živo. Središče Sports jih še vedno najde in predvaja.</string>
+    <string name="iptv_settings_modern_interface_summary">"Ploščat videz v barvi oglja za TV vodnik in središče Šport: nevtralne sive, bolj zaobljene kartice in brez barvnega ozadja. Barva vaše teme še vedno označuje izbrano."</string>
+    <string name="iptv_settings_sports_only">Samo središče Šport</string>
+    <string name="iptv_settings_sports_only_value">Samo središče Šport: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skrij te kanale v TV v živo. Središče Šport jih še vedno najde in predvaja.</string>
 </resources>

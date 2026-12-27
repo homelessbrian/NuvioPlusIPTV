@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Atsarginė kopija atkurta. Įkeliami pasikeitę grojaraščiai ir gidai.</string>
     <string name="iptv_backup_restore_failed">Šios atsarginės kopijos atkurti nepavyko (joje nėra grojaraščių ar gidų).</string>
     <string name="iptv_backup_restore_confirm_title">Atkurti šią atsarginę kopiją?</string>
-    <string name="iptv_backup_restore_confirm_message">Išsaugota %1$s, %2$s. Ji pakeis šio televizoriaus Tiesioginė TV sąranką. Įjungus „Setup Sync“, pasikeis ir kiti jūsų televizoriai.</string>
+    <string name="iptv_backup_restore_confirm_message">Išsaugota %1$s, %2$s. Ji pakeis šio televizoriaus Tiesioginė TV sąranką. Įjungus „Nustatymų sinchronizavimas“, pasikeis ir kiti jūsų televizoriai.</string>
     <string name="iptv_backup_restore_confirm_button">Atkurti</string>
     <string name="iptv_backup_not_a_backup">Tai nėra Nuvio + IPTV atsarginės kopijos failas (.nptv).</string>
     <string name="iptv_backup_private_note">Atsarginės kopijos faile yra jūsų grojaraščių prisijungimo duomenys. Saugokite jį privačiai.</string>

@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"在哪些用户中显示：%1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"全部"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d / %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"在这里关闭的用户不会看到来自 %1$s 的频道、点播 和 Sports。播放列表本身对所有人保留"</string>
+    <string name="iptv_settings_show_on_profiles_description">"在这里关闭的用户不会看到来自 %1$s 的频道、点播 和 体育。播放列表本身对所有人保留"</string>
     <string name="iptv_backup_file">"备份文件"</string>
     <string name="iptv_backup_file_summary">"将设置保存为文件，或从文件恢复"</string>
-    <string name="iptv_backup_file_description">"把 电视直播 设置复制到一个 .nptv 文件：播放列表及其登录信息、节目指南、收藏、分组、Sports 和设置。不用 Setup Sync 时或想自己保留一份时很方便。"</string>
+    <string name="iptv_backup_file_description">"把 电视直播 设置复制到一个 .nptv 文件：播放列表及其登录信息、节目指南、收藏、分组、体育 和设置。不用 Setup Sync 时或想自己保留一份时很方便。"</string>
     <string name="iptv_backup_with_phone">"用手机备份或恢复"</string>
     <string name="iptv_backup_with_phone_description">"扫描二维码，把文件保存到手机，或把文件发送回来"</string>
     <string name="iptv_backup_save_on_tv">"在这台电视上保存备份"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"备份已恢复。发生变化的播放列表和节目指南正在加载。"</string>
     <string name="iptv_backup_restore_failed">"无法恢复该备份（其中没有播放列表或节目指南）。"</string>
     <string name="iptv_backup_restore_confirm_title">"恢复此备份？"</string>
-    <string name="iptv_backup_restore_confirm_message">"于 %1$s 在 %2$s 上保存。它将替换这台电视的 电视直播 设置。开启 Setup Sync 时，你的其他电视也会随之更改。"</string>
+    <string name="iptv_backup_restore_confirm_message">"于 %1$s 在 %2$s 上保存。它将替换这台电视的 电视直播 设置。开启 设置同步 时，你的其他电视也会随之更改。"</string>
     <string name="iptv_backup_restore_confirm_button">"恢复"</string>
     <string name="iptv_backup_not_a_backup">"这不是 Nuvio + IPTV 备份文件（.nptv）。"</string>
     <string name="iptv_backup_private_note">"备份文件包含你的播放列表登录信息。请妥善保管。"</string>

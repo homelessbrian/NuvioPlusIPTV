@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_report_phone_instructions">"1. Połącz telefon z tą samą siecią Wi-Fi co ten telewizor.\n2. Zeskanuj ten kod aparatem telefonu lub wpisz adres poniżej.\n3. Stuknij Kopiuj krótki raport (mieści się w jednej wiadomości na Discordzie), a potem wklej go w wiadomości."</string>
     <string name="iptv_settings_support_capture_start">Przechwytuj wydajność ekranu przez 5 minut</string>
     <string name="iptv_settings_support_capture_stop">Zatrzymaj przechwytywanie wydajności</string>
-    <string name="iptv_settings_support_capture_hint">Zamknij ten raport i używaj Przewodnika, Sports lub Wielowidok. Otwórz go ponownie, aby zobaczyć pomiary klatek i zatrzymań. Przechwytywanie zatrzymuje się, gdy aplikacja jest w tle.</string>
+    <string name="iptv_settings_support_capture_hint">Zamknij ten raport i używaj Przewodnika, Sport lub Wielowidok. Otwórz go ponownie, aby zobaczyć pomiary klatek i zatrzymań. Przechwytywanie zatrzymuje się, gdy aplikacja jest w tle.</string>
     <string name="iptv_poster_diag_no_addons">Żaden dodatek nie jest zainstalowany i włączony, więc nie ma czego szukać.</string>
     <string name="iptv_poster_diag_no_searchable">Żaden z Twoich %1$d dodatków nie ma przeszukiwalnego katalogu filmów ani seriali. Plakaty pochodzą z wyszukiwania dodatków (Cinemeta, TMDB, AIOMetadata i podobne).</string>
     <string name="iptv_poster_diag_searching">Szukam „%1$s” w %2$d katalogach (pokazuję do %3$d na typ):</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="msp_tab_replays">Wiederholungen</string>
+    <string name="msp_tab_replays">Replays</string>
     <string name="msp_tab_info">Infos</string>
     <string name="msp_in_the_table" formatted="true">%1$s · %2$s in der Tabelle</string>
     <string name="msp_auto_switch">Auto-Wechsel</string>

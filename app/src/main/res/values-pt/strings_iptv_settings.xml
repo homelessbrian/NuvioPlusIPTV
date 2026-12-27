@@ -958,8 +958,8 @@
     <string name="iptv_settings_modern_bar_full">"Largura total"</string>
     <string name="iptv_settings_modern_flags">"Bandeiras de países nos grupos"</string>
     <string name="iptv_settings_modern_flags_summary">"Mostrar uma bandeira antes de cada grupo de canais que indica um país."</string>
-    <string name="iptv_settings_modern_interface_summary">"Um visual cinza-carvão simples para o guia de TV e o Sports Hub: cinzas neutros, cartões mais arredondados e sem fundo colorido. A cor do seu tema continua marcando o que está selecionado."</string>
-    <string name="iptv_settings_sports_only">Somente no Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Somente no Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Oculte estes canais da TV ao vivo. O Sports Hub ainda pode encontrá-los e reproduzi-los.</string>
+    <string name="iptv_settings_modern_interface_summary">"Um visual cinza-carvão simples para o guia de TV e o Esportes Hub: cinzas neutros, cartões mais arredondados e sem fundo colorido. A cor do seu tema continua marcando o que está selecionado."</string>
+    <string name="iptv_settings_sports_only">Somente no Esportes Hub</string>
+    <string name="iptv_settings_sports_only_value">Somente no Esportes Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Oculte estes canais da TV ao vivo. O Esportes Hub ainda pode encontrá-los e reproduzi-los.</string>
 </resources>

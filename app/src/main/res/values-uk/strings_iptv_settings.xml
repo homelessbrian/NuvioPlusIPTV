@@ -959,8 +959,8 @@
     <string name="iptv_settings_modern_bar_full">"На всю ширину"</string>
     <string name="iptv_settings_modern_flags">"Прапори країн на групах"</string>
     <string name="iptv_settings_modern_flags_summary">"Показувати прапор перед кожною групою каналів, у назві якої є країна."</string>
-    <string name="iptv_settings_modern_interface_summary">"Плоский вугільно-сірий вигляд телегіда та Sports hub: нейтральні сірі тони, заокругленіші картки й жодного кольорового тла. Колір вашої теми й надалі позначає вибране."</string>
-    <string name="iptv_settings_sports_only">Лише Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Лише Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Приховати ці канали з «Пряме ТБ». Sports Hub і надалі зможе знаходити й відтворювати їх.</string>
+    <string name="iptv_settings_modern_interface_summary">"Плоский вугільно-сірий вигляд телегіда та Спорт hub: нейтральні сірі тони, заокругленіші картки й жодного кольорового тла. Колір вашої теми й надалі позначає вибране."</string>
+    <string name="iptv_settings_sports_only">Лише Спорт Hub</string>
+    <string name="iptv_settings_sports_only_value">Лише Спорт Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Приховати ці канали з «Пряме ТБ». Спорт Hub і надалі зможе знаходити й відтворювати їх.</string>
 </resources>

@@ -597,7 +597,7 @@
     <string name="iptv_settings_sign_in_to_nuvio_to_use_it">"Prijavite se u Nuvio da biste koristili"</string>
     <string name="iptv_settings_setup_sync">"Sinhronizacija postavki"</string>
     <string name="iptv_settings_sign_in_to_your_nuvio_account_settings_account">"Prijavite se na svoj Nuvio račun (Postavke → Račun) i Vaše postavke TV uživo-a prate Vas na svaki TV na koji se prijavite. Ništa drugo ne treba postavljati."</string>
-    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Vaše plejliste (uključujući njihove prijave), vodiči, omiljeni, izbori za Sports i Kalendar i postavke TV uživo-a čuvaju se i održavaju istim na svakom uređaju na koji se prijavite. Kada se uključi, Vi birate šta je uključeno."</string>
+    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Vaše plejliste (uključujući njihove prijave), vodiči, omiljeni, izbori za Sport i Kalendar i postavke TV uživo-a čuvaju se i održavaju istim na svakom uređaju na koji se prijavite. Kada se uključi, Vi birate šta je uključeno."</string>
     <string name="iptv_settings_save_this_tv_s_setup_and_keep_every">"Sačuvaj postavke ovog TV-a i održavaj svaki uređaj istim"</string>
     <string name="iptv_settings_import_from_google_drive_2">"Uvezi iz Google Drive-a"</string>
     <string name="iptv_settings_bring_your_google_drive_backup_over_to_this">"Donesite svoju rezervu s Google Drive-a na ovaj TV i sačuvajte je"</string>
@@ -705,7 +705,7 @@
     <string name="iptv_settings_sync_favorites">"Omiljeni i grupe"</string>
     <string name="iptv_settings_sync_favorites_description">"Omiljeni kanali, skriveni kanali i redoslijed grupa."</string>
     <string name="iptv_settings_sync_home_rows">"Redovi na početnoj"</string>
-    <string name="iptv_settings_sync_home_rows_description">"Redovi TV uživo, Sports i Na zahtjev koje ste dodali na početnu. Dijele se i s Vašim telefonom."</string>
+    <string name="iptv_settings_sync_home_rows_description">"Redovi TV uživo, Sport i Na zahtjev koje ste dodali na početnu. Dijele se i s Vašim telefonom."</string>
     <string name="iptv_settings_sync_sports_description">"Praćeni timovi i lige, i Vaša lista liga."</string>
     <string name="iptv_settings_sync_calendar">"Kalendar"</string>
     <string name="iptv_settings_sync_calendar_description">"Praćene i skrivene emisije."</string>
@@ -719,7 +719,7 @@
     <string name="iptv_settings_expiry_expired">"isteklo"</string>
     <string name="profile_copy_settings_live_tv_on">"TV uživo: Kopiraj"</string>
     <string name="profile_copy_settings_live_tv_off">"TV uživo: Nemoj kopirati"</string>
-    <string name="profile_copy_settings_live_tv_details">"TV uživo kopira omiljene, prilagođene grupe, redoslijed grupa i kanala, skrivene grupe i kanale, Na zahtjev i Sports opcije, Kalendar emisije i stranice bočnog menija. Plejliste, vodiči i TV uživo postavke već dijele svi profili."</string>
+    <string name="profile_copy_settings_live_tv_details">"TV uživo kopira omiljene, prilagođene grupe, redoslijed grupa i kanala, skrivene grupe i kanale, Na zahtjev i Sport opcije, Kalendar emisije i stranice bočnog menija. Plejliste, vodiči i TV uživo postavke već dijele svi profili."</string>
     <string name="profile_keep_matched_off">"Zadrži usklađeno: Isključeno"</string>
     <string name="profile_keep_matched_on">"Zadrži usklađeno: Uključeno"</string>
     <string name="profile_keep_matched_details">"Od sada, promjena na jednom usklađenom profilu mijenja ih sve. Ime, slika, PIN, historija gledanja, Nastavi gledanje, biblioteka i podsjetnici ostaju vlastiti za svaki profil."</string>
@@ -955,8 +955,8 @@
     <string name="iptv_settings_modern_bar_full">"Puna širina"</string>
     <string name="iptv_settings_modern_flags">"Zastave država na grupama"</string>
     <string name="iptv_settings_modern_flags_summary">"Prikaži zastavu ispred svake grupe kanala koja imenuje državu."</string>
-    <string name="iptv_settings_modern_interface_summary">"Ravan izgled u boji ugljena za TV vodič i Sports hub: neutralne sive, zaobljenije kartice i bez pozadine u boji. Boja vaše teme i dalje označava odabrano."</string>
-    <string name="iptv_settings_sports_only">Samo Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Samo Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Sakrij ove kanale iz TV uživo-a. Sports Hub ih i dalje može pronaći i pustiti.</string>
+    <string name="iptv_settings_modern_interface_summary">"Ravan izgled u boji ugljena za TV vodič i Sport hub: neutralne sive, zaobljenije kartice i bez pozadine u boji. Boja vaše teme i dalje označava odabrano."</string>
+    <string name="iptv_settings_sports_only">Samo Sport Hub</string>
+    <string name="iptv_settings_sports_only_value">Samo Sport Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Sakrij ove kanale iz TV uživo-a. Sport Hub ih i dalje može pronaći i pustiti.</string>
 </resources>

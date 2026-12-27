@@ -597,7 +597,7 @@
     <string name="iptv_settings_sign_in_to_nuvio_to_use_it">"Συνδεθείτε στο Nuvio για να το χρησιμοποιήσετε"</string>
     <string name="iptv_settings_setup_sync">"Συγχρονισμός ρύθμισης"</string>
     <string name="iptv_settings_sign_in_to_your_nuvio_account_settings_account">"Συνδεθείτε στον λογαριασμό σας Nuvio (Ρυθμίσεις → Λογαριασμός) και η ρύθμιση Ζωντανή TV σας ακολουθεί σε κάθε TV στην οποία συνδέεστε. Τίποτα άλλο για ρύθμιση."</string>
-    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Οι λίστες αναπαραγωγής σας (μαζί με τις συνδέσεις τους), οι οδηγοί, τα αγαπημένα, οι επιλογές Sports και Ημερολογίου και οι ρυθμίσεις Ζωντανή TV αποθηκεύονται και παραμένουν ίδιες σε κάθε συσκευή που συνδέεστε. Μόλις ενεργοποιηθεί, επιλέγετε τι περιλαμβάνεται."</string>
+    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Οι λίστες αναπαραγωγής σας (μαζί με τις συνδέσεις τους), οι οδηγοί, τα αγαπημένα, οι επιλογές Αθλητικά και Ημερολογίου και οι ρυθμίσεις Ζωντανή TV αποθηκεύονται και παραμένουν ίδιες σε κάθε συσκευή που συνδέεστε. Μόλις ενεργοποιηθεί, επιλέγετε τι περιλαμβάνεται."</string>
     <string name="iptv_settings_save_this_tv_s_setup_and_keep_every">"Αποθήκευση της ρύθμισης αυτής της TV και διατήρηση όλων των συσκευών ίδιων"</string>
     <string name="iptv_settings_import_from_google_drive_2">"Εισαγωγή από Google Drive"</string>
     <string name="iptv_settings_bring_your_google_drive_backup_over_to_this">"Φέρτε το αντίγραφο ασφαλείας Google Drive σε αυτή την τηλεόραση και αποθηκεύστε το"</string>
@@ -609,7 +609,7 @@
     <string name="iptv_settings_changes_also_sync_by_themselves_a_few_seconds">"Οι αλλαγές συγχρονίζονται και μόνες τους λίγα δευτερόλεπτα αφότου τις κάνετε"</string>
     <string name="iptv_settings_restore_earlier_copy">"Επαναφορά προηγούμενου αντιγράφου"</string>
     <string name="iptv_settings_go_back_to_the_copy_saved_before_the">"Επιστροφή στο αντίγραφο που αποθηκεύτηκε πριν από το τελευταίο"</string>
-    <string name="iptv_settings_turn_off_setup_sync">"Απενεργοποίηση Setup Sync"</string>
+    <string name="iptv_settings_turn_off_setup_sync">"Απενεργοποίηση Συγχρονισμός ρύθμισης"</string>
     <string name="iptv_settings_stop_syncing_on_this_tv_the_saved_copy">"Διακοπή συγχρονισμού σε αυτή την TV (το αποθηκευμένο αντίγραφο παραμένει αποθηκευμένο)"</string>
     <string name="iptv_settings_delete_saved_setup">"Διαγραφή αποθηκευμένης ρύθμισης"</string>
     <string name="iptv_settings_remove_the_saved_copy_and_stop_syncing">"Αφαίρεση του αποθηκευμένου αντιγράφου και διακοπή συγχρονισμού"</string>
@@ -705,7 +705,7 @@
     <string name="iptv_settings_sync_favorites">"Αγαπημένα και ομάδες"</string>
     <string name="iptv_settings_sync_favorites_description">"Αγαπημένα κανάλια, κρυμμένα κανάλια και σειρά ομάδων."</string>
     <string name="iptv_settings_sync_home_rows">"Σειρές αρχικής"</string>
-    <string name="iptv_settings_sync_home_rows_description">"Σειρές Ζωντανή TV, Sports και Κατά παραγγελία που προσθέσατε στην Αρχική. Κοινόχρηστες και με το τηλέφωνό σας."</string>
+    <string name="iptv_settings_sync_home_rows_description">"Σειρές Ζωντανή TV, Αθλητικά και Κατά παραγγελία που προσθέσατε στην Αρχική. Κοινόχρηστες και με το τηλέφωνό σας."</string>
     <string name="iptv_settings_sync_sports_description">"Ομάδες και πρωταθλήματα που ακολουθείτε, και η λίστα πρωταθλημάτων σας."</string>
     <string name="iptv_settings_sync_calendar">"Ημερολόγιο"</string>
     <string name="iptv_settings_sync_calendar_description">"Ακολουθούμενες και κρυφές εκπομπές."</string>
@@ -719,7 +719,7 @@
     <string name="iptv_settings_expiry_expired">"έληξε"</string>
     <string name="profile_copy_settings_live_tv_on">"Ζωντανή TV: Αντιγραφή"</string>
     <string name="profile_copy_settings_live_tv_off">"Ζωντανή TV: Να μην αντιγράφεται"</string>
-    <string name="profile_copy_settings_live_tv_details">"Το Ζωντανή TV αντιγράφει αγαπημένα, προσαρμοσμένες ομάδες, σειρά ομάδων και καναλιών, κρυφές ομάδες και κανάλια, επιλογές Κατά παραγγελία και Sports, εκπομπές Ημερολογίου και σελίδες πλαϊνού μενού. Οι λίστες αναπαραγωγής, οι οδηγοί και οι ρυθμίσεις Ζωντανή TV μοιράζονται ήδη από κάθε προφίλ."</string>
+    <string name="profile_copy_settings_live_tv_details">"Το Ζωντανή TV αντιγράφει αγαπημένα, προσαρμοσμένες ομάδες, σειρά ομάδων και καναλιών, κρυφές ομάδες και κανάλια, επιλογές Κατά παραγγελία και Αθλητικά, εκπομπές Ημερολογίου και σελίδες πλαϊνού μενού. Οι λίστες αναπαραγωγής, οι οδηγοί και οι ρυθμίσεις Ζωντανή TV μοιράζονται ήδη από κάθε προφίλ."</string>
     <string name="profile_keep_matched_off">"Διατήρηση αντιστοίχισης: Απενεργοποιημένο"</string>
     <string name="profile_keep_matched_on">"Διατήρηση αντιστοίχισης: Ενεργοποιημένο"</string>
     <string name="profile_keep_matched_details">"Από τώρα, μια αλλαγή σε ένα αντιστοιχισμένο προφίλ τα αλλάζει όλα. Όνομα, εικόνα, PIN, ιστορικό παρακολούθησης, Συνέχεια παρακολούθησης, βιβλιοθήκη και υπενθυμίσεις παραμένουν δικά του κάθε προφίλ."</string>
@@ -954,8 +954,8 @@
     <string name="iptv_settings_modern_bar_full">"Πλήρες πλάτος"</string>
     <string name="iptv_settings_modern_flags">"Σημαίες χωρών στις ομάδες"</string>
     <string name="iptv_settings_modern_flags_summary">"Εμφάνιση σημαίας πριν από κάθε ομάδα καναλιών που ονομάζει χώρα."</string>
-    <string name="iptv_settings_modern_interface_summary">"Επίπεδη ανθρακί εμφάνιση για τον οδηγό TV και το Sports hub: ουδέτερα γκρι, πιο στρογγυλεμένες κάρτες και χωρίς έγχρωμο φόντο. Το χρώμα θέματός σας εξακολουθεί να σημειώνει την επιλογή."</string>
-    <string name="iptv_settings_sports_only">Μόνο Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Μόνο Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Απόκρυψη αυτών των καναλιών από το Ζωντανή TV. Το Sports Hub μπορεί ακόμη να τα βρει και να τα αναπαράγει.</string>
+    <string name="iptv_settings_modern_interface_summary">"Επίπεδη ανθρακί εμφάνιση για τον οδηγό TV και το Αθλητικά hub: ουδέτερα γκρι, πιο στρογγυλεμένες κάρτες και χωρίς έγχρωμο φόντο. Το χρώμα θέματός σας εξακολουθεί να σημειώνει την επιλογή."</string>
+    <string name="iptv_settings_sports_only">Μόνο Αθλητικά Hub</string>
+    <string name="iptv_settings_sports_only_value">Μόνο Αθλητικά Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Απόκρυψη αυτών των καναλιών από το Ζωντανή TV. Το Αθλητικά Hub μπορεί ακόμη να τα βρει και να τα αναπαράγει.</string>
 </resources>

@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Rezervna kopija je vraćena. Plejliste i vodiči koji su se promijenili se učitavaju.</string>
     <string name="iptv_backup_restore_failed">Ta rezervna kopija se nije mogla vratiti (nema plejlista ni vodiča).</string>
     <string name="iptv_backup_restore_confirm_title">Vratiti ovu rezervnu kopiju?</string>
-    <string name="iptv_backup_restore_confirm_message">Spremljeno %1$s na %2$s. Zamjenjuje TV uživo postavke ovog TV-a. Ako je Setup Sync uključen, mijenjaju se i Vaši drugi TV uređaji.</string>
+    <string name="iptv_backup_restore_confirm_message">Spremljeno %1$s na %2$s. Zamjenjuje TV uživo postavke ovog TV-a. Ako je Sinhronizacija postavki uključen, mijenjaju se i Vaši drugi TV uređaji.</string>
     <string name="iptv_backup_restore_confirm_button">Vrati</string>
     <string name="iptv_backup_not_a_backup">To nije datoteka rezervne kopije za Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Datoteka rezervne kopije sadrži Vaše prijave za plejliste. Čuvajte je privatno.</string>
@@ -704,7 +704,7 @@
     <string name="iptv_sports_edit_excluded_title">Uredi isključeni naslov</string>
     <string name="iptv_sports_exclude_title_hint">Naslov emisije ili fraza</string>
     <string name="iptv_sports_excluded_guide_titles">Isključeni naslovi vodiča</string>
-    <string name="iptv_sports_excluded_guide_titles_hint">Sakrij unose Sports Huba čiji naslov vodiča sadrži jednu od ovih fraza.</string>
+    <string name="iptv_sports_excluded_guide_titles_hint">Sakrij unose Sport Huba čiji naslov vodiča sadrži jednu od ovih fraza.</string>
     <string name="iptv_sports_add_a_title">Dodaj naslov…</string>
     <string name="iptv_sports_event_listings">Unosi događaja</string>
     <string name="iptv_sports_scheduled_events">Zakazani događaji</string>
@@ -725,7 +725,7 @@
     <string name="iptv_sports_tables_follow_hint">Pratite tim ili ligu i njena tabela se prikazuje ovdje.</string>
     <string name="iptv_sports_tables_none_hint">Nijedna vaša liga nema tabelu (kupovi, golf, tenis i borbe nemaju).</string>
     <string name="iptv_sports_tables_show_scores_bar">Odaberite Prikaži rezultate u traci Sport da vidite tabele.</string>
-    <string name="iptv_sports_tables_show_scores_hub">Vratite se u Sports Hub i odaberite Prikaži rezultate da vidite tabele.</string>
+    <string name="iptv_sports_tables_show_scores_hub">Vratite se u Sport Hub i odaberite Prikaži rezultate da vidite tabele.</string>
     <string name="iptv_sports_table_failed">Tabela se trenutno ne može učitati. Pokušat će ponovo kad se vratite.</string>
     <string name="iptv_sports_getting_table">Učitavam tabelu…</string>
     <string name="iptv_sports_tables_hint">OK na timu: njegova kartica  ·  ◀ ▶ na ligama: druga tabela</string>
@@ -861,7 +861,7 @@
     <string name="iptv_multiview_pane">Okno %1$d</string>
     <string name="iptv_multiview_change_stream">Promijeni strim</string>
     <string name="iptv_multiview_change_stream_hint">Odaberite drugi prijenos ove utakmice</string>
-    <string name="iptv_multiview_view_sports_hub">Pogledaj u Sports hubu</string>
+    <string name="iptv_multiview_view_sports_hub">Pogledaj u Sport hubu</string>
     <string name="iptv_multiview_view_sports_hub_hint">Otvorite stranicu utakmice; Nazad vas vraća ovdje</string>
     <string name="iptv_multiview_no_streams_available">Nema dostupnih strimova za ovu utakmicu.</string>
     <string name="iptv_multiview_loading_games">Učitavam utakmice…</string>

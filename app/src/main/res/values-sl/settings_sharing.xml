@@ -38,7 +38,7 @@
     <string name="sharing_main_profile">Glavni profil</string>
     <string name="sharing_unknown_setting">Nastavitev</string>
     <string name="sharing_group_sync">Sinhroniziraj z vašimi drugimi napravami</string>
-    <string name="sharing_group_sync_off">Funkcija Setup Sync je izklopljena. Vklopite jo v nastavitvah TV v živo za sinhronizacijo med napravami.</string>
+    <string name="sharing_group_sync_off">Funkcija Sinhronizacija nastavitve je izklopljena. Vklopite jo v nastavitvah TV v živo za sinhronizacijo med napravami.</string>
     <string name="sharing_group_profiles">Profili na tem televizorju</string>
     <string name="sharing_group_settings">Vse nastavitve</string>
     <string name="sharing_part_open">Izberite posamezne nastavitve</string>

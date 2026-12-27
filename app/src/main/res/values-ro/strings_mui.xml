@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">Dimensiunea interfeței</string>
-    <string name="iptv_settings_modern_size_summary">Face totul mai mare sau mai mic deodată în noul TV live și Sports, pentru orice ecran sau vedere. Nimic nu este tăiat.</string>
+    <string name="iptv_settings_modern_size_summary">Face totul mai mare sau mai mic deodată în noul TV live și Sport, pentru orice ecran sau vedere. Nimic nu este tăiat.</string>
     <string name="iptv_settings_modern_size_compact">Compactă</string>
     <string name="iptv_settings_modern_size_default">Implicită</string>
     <string name="iptv_settings_modern_size_large">Mare</string>
@@ -94,7 +94,7 @@
     <string name="mui_leagues">Ligi</string>
     <string name="mui_follow_more">Urmărește mai multe</string>
     <string name="mui_sports_card_design">Designul cardurilor de meci</string>
-    <string name="mui_sports_card_design_hint">Aspectul cardurilor de meci de pe pagina Sports</string>
+    <string name="mui_sports_card_design_hint">Aspectul cardurilor de meci de pe pagina Sport</string>
     <string name="mui_sports_card_gradient">Gradient</string>
     <string name="mui_sports_card_split">Împărțit</string>
     <string name="mui_sports_card_ghost">Împărțit fantomă</string>

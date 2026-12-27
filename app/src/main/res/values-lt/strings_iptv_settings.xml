@@ -597,7 +597,7 @@
     <string name="iptv_settings_sign_in_to_nuvio_to_use_it">"Prisijunkite prie Nuvio, kad naudotumėte"</string>
     <string name="iptv_settings_setup_sync">"Nustatymų sinchronizavimas"</string>
     <string name="iptv_settings_sign_in_to_your_nuvio_account_settings_account">"Prisijunkite prie savo Nuvio paskyros (Nustatymai → Paskyra) ir jūsų Tiesioginė TV nustatymai keliaus į kiekvieną TV, kuriame prisijungsite. Daugiau nieko nustatyti nereikia."</string>
-    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Jūsų grojaraščiai (įskaitant prisijungimus), gidai, mėgstami, Sports ir Calendar pasirinkimai bei Tiesioginė TV nustatymai saugomi ir išlaikomi tie patys kiekviename įrenginyje, kuriame prisijungiate. Įjungę pasirinksite, kas įtraukta."</string>
+    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Jūsų grojaraščiai (įskaitant prisijungimus), gidai, mėgstami, Sportas ir Calendar pasirinkimai bei Tiesioginė TV nustatymai saugomi ir išlaikomi tie patys kiekviename įrenginyje, kuriame prisijungiate. Įjungę pasirinksite, kas įtraukta."</string>
     <string name="iptv_settings_save_this_tv_s_setup_and_keep_every">"Išsaugokite šio TV nustatymus ir išlaikykite visus įrenginius vienodus"</string>
     <string name="iptv_settings_import_from_google_drive_2">"Importuoti iš Google Drive"</string>
     <string name="iptv_settings_bring_your_google_drive_backup_over_to_this">"Perkelkite Google Drive atsarginę kopiją į šį TV ir išsaugokite ją"</string>

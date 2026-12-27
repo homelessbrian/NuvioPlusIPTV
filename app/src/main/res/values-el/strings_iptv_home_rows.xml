@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">Προσθήκη σειράς</string>
-    <string name="home_rows_add_button_hint">Κανάλια Ζωντανή TV, αγώνες Sports ή τίτλοι Κατά παραγγελία</string>
+    <string name="home_rows_add_button_hint">Κανάλια Ζωντανή TV, αγώνες Αθλητικά ή τίτλοι Κατά παραγγελία</string>
     <string name="home_rows_edit">Επεξεργασία</string>
     <string name="home_rows_type_live">Ζωντανή TV</string>
     <string name="home_rows_type_sports">Αθλητικά</string>
@@ -25,7 +25,7 @@
     <string name="home_rows_pick_my_group_title">Επιλέξτε μία από τις ομάδες σας</string>
     <string name="home_rows_pick_sports_all">Ζωντανά τώρα: όλα τα αθλητικά</string>
     <string name="home_rows_pick_sports_all_hint">Τώρα, μετά ξεκινούν σύντομα</string>
-    <string name="home_rows_pick_sports_all_detail">Αγώνες που παίζονται τώρα και έχουν κανάλι, μετά αγώνες που ξεκινούν σύντομα. Όταν δεν παίζεται τίποτα, οι επόμενοι αγώνες. Οι ίδιες κάρτες με τη σελίδα Sports.</string>
+    <string name="home_rows_pick_sports_all_detail">Αγώνες που παίζονται τώρα και έχουν κανάλι, μετά αγώνες που ξεκινούν σύντομα. Όταν δεν παίζεται τίποτα, οι επόμενοι αγώνες. Οι ίδιες κάρτες με τη σελίδα Αθλητικά.</string>
     <string name="home_rows_pick_sports_one">Ζωντανά τώρα: μία λίγκα ή άθλημα</string>
     <string name="home_rows_pick_sports_one_title">Επιλέξτε άθλημα ή πρωτάθλημα</string>
     <string name="home_rows_sports_heading">Αθλητικά</string>

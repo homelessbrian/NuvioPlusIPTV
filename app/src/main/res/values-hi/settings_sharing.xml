@@ -38,7 +38,7 @@
     <string name="sharing_main_profile">मुख्य प्रोफ़ाइल</string>
     <string name="sharing_unknown_setting">सेटिंग</string>
     <string name="sharing_group_sync">अपने अन्य डिवाइस से सिंक करें</string>
-    <string name="sharing_group_sync_off">Setup Sync बंद है। डिवाइस के बीच सिंक करने के लिए लाइव टीवी सेटिंग्स में इसे चालू करें।</string>
+    <string name="sharing_group_sync_off">सिंक सेटअप बंद है। डिवाइस के बीच सिंक करने के लिए लाइव टीवी सेटिंग्स में इसे चालू करें।</string>
     <string name="sharing_group_profiles">इस टीवी पर प्रोफ़ाइल</string>
     <string name="sharing_group_settings">सभी सेटिंग्स</string>
     <string name="sharing_part_open">अलग-अलग सेटिंग्स चुनें</string>

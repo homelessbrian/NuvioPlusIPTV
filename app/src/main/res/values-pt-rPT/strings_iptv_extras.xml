@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">Mostrar nos perfis: %1$s</string>
     <string name="iptv_settings_show_on_profiles_all">Todos</string>
     <string name="iptv_settings_show_on_profiles_count">%1$d de %2$d</string>
-    <string name="iptv_settings_show_on_profiles_description">Os perfis desativados aqui não recebem canais, A pedido nem Sports de %1$s. A própria playlist permanece para todos</string>
+    <string name="iptv_settings_show_on_profiles_description">Os perfis desativados aqui não recebem canais, A pedido nem Desporto de %1$s. A própria playlist permanece para todos</string>
     <string name="iptv_backup_file">Ficheiro de cópia de segurança</string>
     <string name="iptv_backup_file_summary">Guarde a sua configuração como ficheiro ou restaure uma</string>
-    <string name="iptv_backup_file_description">Uma cópia da sua configuração de TV em direto num único ficheiro .nptv: playlists e os respetivos inícios de sessão, guias, favoritos, grupos, Sports e definições. Útil sem o Setup Sync ou para manter a sua própria cópia.</string>
+    <string name="iptv_backup_file_description">Uma cópia da sua configuração de TV em direto num único ficheiro .nptv: playlists e os respetivos inícios de sessão, guias, favoritos, grupos, Desporto e definições. Útil sem o Setup Sync ou para manter a sua própria cópia.</string>
     <string name="iptv_backup_with_phone">Faça cópia de segurança ou restaure com o seu telemóvel</string>
     <string name="iptv_backup_with_phone_description">Leia um código para guardar o ficheiro no seu telemóvel ou enviar um de volta</string>
     <string name="iptv_backup_save_on_tv">Guardar uma cópia de segurança nesta TV</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Cópia de segurança restaurada. As playlists e os guias que mudaram estão a carregar.</string>
     <string name="iptv_backup_restore_failed">Não foi possível restaurar essa cópia de segurança (não tem playlists nem guias).</string>
     <string name="iptv_backup_restore_confirm_title">Restaurar esta cópia de segurança?</string>
-    <string name="iptv_backup_restore_confirm_message">Guardado %1$s em %2$s. Substitui a configuração de TV em direto desta TV. Com o Setup Sync ligado, as suas outras TVs também mudam.</string>
+    <string name="iptv_backup_restore_confirm_message">Guardado %1$s em %2$s. Substitui a configuração de TV em direto desta TV. Com o Sincronização de Configuração ligado, as suas outras TVs também mudam.</string>
     <string name="iptv_backup_restore_confirm_button">Restaurar</string>
     <string name="iptv_backup_not_a_backup">Esse não é um ficheiro de cópia de segurança do Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">O ficheiro de cópia de segurança contém os inícios de sessão das suas playlists. Mantenha-o privado.</string>

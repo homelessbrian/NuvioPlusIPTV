@@ -2,5 +2,5 @@
 <resources>
     <string name="sports_hub_hide_scores">স্কোর লুকান</string>
     <string name="sports_hub_show_scores">স্কোর দেখান</string>
-    <string name="sports_hub_show_scores_hint">Sports Hub-এ স্কোর দেখান বেছে নিন।</string>
+    <string name="sports_hub_show_scores_hint">স্পোর্টস Hub-এ স্কোর দেখান বেছে নিন।</string>
 </resources>

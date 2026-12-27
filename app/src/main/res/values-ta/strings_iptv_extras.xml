@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">காப்புப் பிரதி மீட்டமைக்கப்பட்டது. மாறிய பிளேலிஸ்ட்கள் மற்றும் வழிகாட்டிகள் ஏற்றப்படுகின்றன.</string>
     <string name="iptv_backup_restore_failed">அந்தக் காப்புப் பிரதியை மீட்டமைக்க முடியவில்லை (அதில் பிளேலிஸ்ட்கள் அல்லது வழிகாட்டிகள் இல்லை).</string>
     <string name="iptv_backup_restore_confirm_title">இந்தக் காப்புப் பிரதியை மீட்டமைக்கவா?</string>
-    <string name="iptv_backup_restore_confirm_message">%2$s இல் %1$s சேமிக்கப்பட்டது. இது இந்த TV இன் நேரலை TV அமைப்பை மாற்றுகிறது. Setup Sync இயக்கத்தில் இருந்தால், உங்கள் மற்ற TV களும் மாறும்.</string>
+    <string name="iptv_backup_restore_confirm_message">%2$s இல் %1$s சேமிக்கப்பட்டது. இது இந்த TV இன் நேரலை TV அமைப்பை மாற்றுகிறது. அமைப்பு ஒத்திசைவு இயக்கத்தில் இருந்தால், உங்கள் மற்ற TV களும் மாறும்.</string>
     <string name="iptv_backup_restore_confirm_button">மீட்டமைக்கவும்</string>
     <string name="iptv_backup_not_a_backup">அது Nuvio + IPTV காப்புப் பிரதி கோப்பு (.nptv) அல்ல.</string>
     <string name="iptv_backup_private_note">காப்புப் பிரதி கோப்பில் உங்கள் பிளேலிஸ்ட் உள்நுழைவுகள் உள்ளன. அதைத் தனிப்பட்டதாக வைத்திருக்கவும்.</string>

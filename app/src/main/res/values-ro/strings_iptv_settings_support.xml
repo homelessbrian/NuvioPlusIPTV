@@ -19,7 +19,7 @@
     <string name="iptv_settings_support_report_empty">Încă nimic: deschide mai întâi TV live.</string>
     <string name="iptv_settings_support_capture_start">Capturează performanța ecranului timp de 5 minute</string>
     <string name="iptv_settings_support_capture_stop">Oprește capturarea performanței</string>
-    <string name="iptv_settings_support_capture_hint">Închide acest raport și folosește Ghid, Sports sau Multivizualizare. Redeschide-l ca să vezi măsurătorile de cadre și blocări. Capturarea se oprește cât timp aplicația este în fundal.</string>
+    <string name="iptv_settings_support_capture_hint">Închide acest raport și folosește Ghid, Sport sau Multivizualizare. Redeschide-l ca să vezi măsurătorile de cadre și blocări. Capturarea se oprește cât timp aplicația este în fundal.</string>
     <string name="iptv_settings_support_report_send">Trimite tot raportul</string>
     <string name="iptv_settings_support_report_no_network">Conectează acest televizor la Wi-Fi ca să trimiți raportul de pe telefon.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Pune telefonul pe același Wi-Fi ca acest televizor.\n2. Scanează acest cod cu camera telefonului sau tastează adresa de mai jos.\n3. Apasă Copy short report (încape într-un singur mesaj Discord), apoi lipește-l în mesajul tău.</string>

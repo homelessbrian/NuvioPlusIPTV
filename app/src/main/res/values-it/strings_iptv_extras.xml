@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Mostra nei profili: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Tutti"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d di %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"I profili disattivati qui non ricevono canali, On Demand né Sports da %1$s. La playlist resta per tutti"</string>
+    <string name="iptv_settings_show_on_profiles_description">"I profili disattivati qui non ricevono canali, On Demand né Sport da %1$s. La playlist resta per tutti"</string>
     <string name="iptv_backup_file">"File di backup"</string>
     <string name="iptv_backup_file_summary">"Salva la configurazione in un file o ripristinane uno"</string>
-    <string name="iptv_backup_file_description">"Una copia della tua configurazione TV in diretta in un file .nptv: playlist con i loro accessi, guide, preferiti, gruppi, Sports e impostazioni. Utile senza Setup Sync o per tenere una copia tua."</string>
+    <string name="iptv_backup_file_description">"Una copia della tua configurazione TV in diretta in un file .nptv: playlist con i loro accessi, guide, preferiti, gruppi, Sport e impostazioni. Utile senza Setup Sync o per tenere una copia tua."</string>
     <string name="iptv_backup_with_phone">"Backup o ripristino con il telefono"</string>
     <string name="iptv_backup_with_phone_description">"Scansiona un codice per salvare il file sul telefono o inviarne uno"</string>
     <string name="iptv_backup_save_on_tv">"Salva un backup su questa TV"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Backup ripristinato. Le playlist e le guide cambiate si stanno caricando."</string>
     <string name="iptv_backup_restore_failed">"Non è stato possibile ripristinare il backup (non contiene playlist né guide)."</string>
     <string name="iptv_backup_restore_confirm_title">"Ripristinare questo backup?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Salvato il %1$s su %2$s. Sostituisce la configurazione TV in diretta di questa TV. Con Setup Sync attivo cambiano anche le altre TV."</string>
+    <string name="iptv_backup_restore_confirm_message">"Salvato il %1$s su %2$s. Sostituisce la configurazione TV in diretta di questa TV. Con Sincronizzazione della configurazione attivo cambiano anche le altre TV."</string>
     <string name="iptv_backup_restore_confirm_button">"Ripristina"</string>
     <string name="iptv_backup_not_a_backup">"Questo non è un file di backup di Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"Il file di backup contiene gli accessi delle tue playlist. Tienilo privato."</string>
@@ -704,7 +704,7 @@
     <string name="iptv_sports_edit_excluded_title">Modifica titolo escluso</string>
     <string name="iptv_sports_exclude_title_hint">Titolo o frase del programma</string>
     <string name="iptv_sports_excluded_guide_titles">Titoli della guida esclusi</string>
-    <string name="iptv_sports_excluded_guide_titles_hint">Nascondi gli elenchi dello Sports Hub il cui titolo nella guida contiene una di queste frasi.</string>
+    <string name="iptv_sports_excluded_guide_titles_hint">Nascondi gli elenchi dello Sport Hub il cui titolo nella guida contiene una di queste frasi.</string>
     <string name="iptv_sports_add_a_title">Aggiungi un titolo…</string>
     <string name="iptv_sports_event_listings">Elenco eventi</string>
     <string name="iptv_sports_scheduled_events">Eventi programmati</string>
@@ -725,7 +725,7 @@
     <string name="iptv_sports_tables_follow_hint">Segui una squadra o una lega e la sua classifica appare qui.</string>
     <string name="iptv_sports_tables_none_hint">Nessuna delle tue leghe ha una classifica (coppe, golf, tennis e incontri no).</string>
     <string name="iptv_sports_tables_show_scores_bar">Scegli Mostra punteggi nella barra Sport per vedere le classifiche.</string>
-    <string name="iptv_sports_tables_show_scores_hub">Torna allo Sports Hub e scegli Mostra punteggi per vedere le classifiche.</string>
+    <string name="iptv_sports_tables_show_scores_hub">Torna allo Sport Hub e scegli Mostra punteggi per vedere le classifiche.</string>
     <string name="iptv_sports_table_failed">Non è stato possibile ottenere questa classifica adesso. Riproverà quando torni.</string>
     <string name="iptv_sports_getting_table">Carico la classifica…</string>
     <string name="iptv_sports_tables_hint">OK su una squadra: la sua scheda  ·  ◀ ▶ sulle leghe: un\'altra classifica</string>
@@ -861,7 +861,7 @@
     <string name="iptv_multiview_pane">Riquadro %1$d</string>
     <string name="iptv_multiview_change_stream">Cambia stream</string>
     <string name="iptv_multiview_change_stream_hint">Scegli un\'altra trasmissione di questa partita</string>
-    <string name="iptv_multiview_view_sports_hub">Vedi nello Sports hub</string>
+    <string name="iptv_multiview_view_sports_hub">Vedi nello Sport hub</string>
     <string name="iptv_multiview_view_sports_hub_hint">Apri la pagina della partita; Indietro torna qui</string>
     <string name="iptv_multiview_no_streams_available">Nessuno stream disponibile per questa partita.</string>
     <string name="iptv_multiview_loading_games">Carico le partite…</string>

@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Biztonsági mentés visszaállítva. A megváltozott lejátszási listák és műsorújságok betöltődnek.</string>
     <string name="iptv_backup_restore_failed">Azt a biztonsági mentést nem lehetett visszaállítani (nincsenek benne lejátszási listák vagy műsorújságok).</string>
     <string name="iptv_backup_restore_confirm_title">Visszaállítod ezt a biztonsági mentést?</string>
-    <string name="iptv_backup_restore_confirm_message">Mentve: %1$s, %2$s. Ez lecseréli ennek a TV-nek a Élő TV beállításait. Bekapcsolt Setup Sync mellett a többi TV-d is megváltozik.</string>
+    <string name="iptv_backup_restore_confirm_message">Mentve: %1$s, %2$s. Ez lecseréli ennek a TV-nek a Élő TV beállításait. Bekapcsolt Beállítások szinkronizálása mellett a többi TV-d is megváltozik.</string>
     <string name="iptv_backup_restore_confirm_button">Visszaállítás</string>
     <string name="iptv_backup_not_a_backup">Ez nem Nuvio + IPTV biztonsági mentési fájl (.nptv).</string>
     <string name="iptv_backup_private_note">A biztonsági mentési fájl tartalmazza a lejátszási listáid bejelentkezéseit. Tartsd privátban.</string>

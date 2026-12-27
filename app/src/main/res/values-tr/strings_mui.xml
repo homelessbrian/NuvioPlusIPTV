@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">Arayüz boyutu</string>
-    <string name="iptv_settings_modern_size_summary">Yeniden tasarlanan Canlı TV ve Sports\'ta her şeyi birlikte büyütür veya küçültür, her ekrana ve göze göre. Hiçbir şey kesilmez.</string>
+    <string name="iptv_settings_modern_size_summary">Yeniden tasarlanan Canlı TV ve Spor\'ta her şeyi birlikte büyütür veya küçültür, her ekrana ve göze göre. Hiçbir şey kesilmez.</string>
     <string name="iptv_settings_modern_size_compact">Kompakt</string>
     <string name="iptv_settings_modern_size_default">Varsayılan</string>
     <string name="iptv_settings_modern_size_large">Büyük</string>
@@ -94,7 +94,7 @@
     <string name="mui_leagues">Ligler</string>
     <string name="mui_follow_more">Daha fazla takip et</string>
     <string name="mui_sports_card_design">Maç kartı tasarımı</string>
-    <string name="mui_sports_card_design_hint">Sports sayfasındaki maç kartlarının görünümü</string>
+    <string name="mui_sports_card_design_hint">Spor sayfasındaki maç kartlarının görünümü</string>
     <string name="mui_sports_card_gradient">Degrade</string>
     <string name="mui_sports_card_split">Bölünmüş</string>
     <string name="mui_sports_card_ghost">Bölünmüş hayalet</string>

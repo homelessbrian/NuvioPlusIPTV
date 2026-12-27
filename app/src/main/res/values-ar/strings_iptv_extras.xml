@@ -5,7 +5,7 @@
     <string name="iptv_settings_show_on_profiles_value">"العرض في الملفات الشخصية: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"الكل"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d من %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"الملفات الشخصية المُطفأة هنا لا تحصل على قنوات أو عند الطلب أو Sports من %1$s. تبقى قائمة التشغيل نفسها للجميع"</string>
+    <string name="iptv_settings_show_on_profiles_description">"الملفات الشخصية المُطفأة هنا لا تحصل على قنوات أو عند الطلب أو الرياضة من %1$s. تبقى قائمة التشغيل نفسها للجميع"</string>
     <string name="iptv_backup_file">"ملف النسخة الاحتياطية"</string>
     <string name="iptv_backup_file_summary">"احفظ إعدادك في ملف أو استعِد ملفًا"</string>
     <string name="iptv_backup_file_description">"نسخة من إعداد البث المباشر في ملف .nptv واحد: قوائم التشغيل مع بيانات الدخول والأدلة والمفضلة والمجموعات وSports والإعدادات. مفيد دون Setup Sync أو للاحتفاظ بنسختك الخاصة."</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"تمت استعادة النسخة. يجري تحميل القوائم والأدلة التي تغيّرت."</string>
     <string name="iptv_backup_restore_failed">"تعذّرت استعادة هذه النسخة (لا تحتوي على قوائم تشغيل أو أدلة)."</string>
     <string name="iptv_backup_restore_confirm_title">"استعادة هذه النسخة؟"</string>
-    <string name="iptv_backup_restore_confirm_message">"حُفظت في %1$s على %2$s. ستحل محل إعداد البث المباشر على هذا التلفاز. مع تشغيل Setup Sync تتغيّر أجهزتك الأخرى أيضًا."</string>
+    <string name="iptv_backup_restore_confirm_message">"حُفظت في %1$s على %2$s. ستحل محل إعداد البث المباشر على هذا التلفاز. مع تشغيل مزامنة الإعداد تتغيّر أجهزتك الأخرى أيضًا."</string>
     <string name="iptv_backup_restore_confirm_button">"استعادة"</string>
     <string name="iptv_backup_not_a_backup">"هذا ليس ملف نسخة احتياطية لـ Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"يحتوي ملف النسخة على بيانات دخول قوائم التشغيل. احتفظ به خاصًا."</string>
@@ -704,7 +704,7 @@
     <string name="iptv_sports_edit_excluded_title">تعديل عنوان مستبعد</string>
     <string name="iptv_sports_exclude_title_hint">عنوان البرنامج أو عبارة</string>
     <string name="iptv_sports_excluded_guide_titles">عناوين الدليل المستبعدة</string>
-    <string name="iptv_sports_excluded_guide_titles_hint">إخفاء قوائم Sports Hub التي يحتوي عنوان دليلها على إحدى هذه العبارات.</string>
+    <string name="iptv_sports_excluded_guide_titles_hint">إخفاء قوائم مركز الرياضة التي يحتوي عنوان دليلها على إحدى هذه العبارات.</string>
     <string name="iptv_sports_add_a_title">إضافة عنوان…</string>
     <string name="iptv_sports_event_listings">قوائم الفعاليات</string>
     <string name="iptv_sports_scheduled_events">الفعاليات المجدولة</string>
@@ -725,7 +725,7 @@
     <string name="iptv_sports_tables_follow_hint">تابع فريقًا أو دوريًا وسيظهر جدوله هنا.</string>
     <string name="iptv_sports_tables_none_hint">لا يوجد جدول لأي من دورياتك (الكؤوس والغولف والتنس والنزالات ليس لها جداول).</string>
     <string name="iptv_sports_tables_show_scores_bar">اختر «إظهار النتائج» في شريط الرياضة لرؤية الجداول.</string>
-    <string name="iptv_sports_tables_show_scores_hub">عُد إلى Sports Hub واختر «إظهار النتائج» لرؤية الجداول.</string>
+    <string name="iptv_sports_tables_show_scores_hub">عُد إلى مركز الرياضة واختر «إظهار النتائج» لرؤية الجداول.</string>
     <string name="iptv_sports_table_failed">تعذّر جلب هذا الجدول الآن. سيحاول مجددًا عند عودتك.</string>
     <string name="iptv_sports_getting_table">جارٍ جلب الجدول…</string>
     <string name="iptv_sports_tables_hint">زر OK على فريق: بطاقته  ·  ▶ ◀ على الدوريات: جدول آخر</string>

@@ -597,7 +597,7 @@
     <string name="iptv_settings_sign_in_to_nuvio_to_use_it">"Conectează-te la Nuvio ca să îl folosești"</string>
     <string name="iptv_settings_setup_sync">"Sincronizarea configurării"</string>
     <string name="iptv_settings_sign_in_to_your_nuvio_account_settings_account">"Conectează-te la contul tău Nuvio (Setări → Cont) și configurarea TV live te urmează pe fiecare televizor pe care te conectezi. Nu mai trebuie configurat nimic."</string>
-    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Playlisturile tale (inclusiv autentificările lor), ghidurile, favoritele, alegerile Sports și Calendar și setările TV live sunt salvate și menținute la fel pe fiecare dispozitiv pe care te conectezi. După ce îl activezi, alegi ce este inclus."</string>
+    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Playlisturile tale (inclusiv autentificările lor), ghidurile, favoritele, alegerile Sport și Calendar și setările TV live sunt salvate și menținute la fel pe fiecare dispozitiv pe care te conectezi. După ce îl activezi, alegi ce este inclus."</string>
     <string name="iptv_settings_save_this_tv_s_setup_and_keep_every">"Salvează configurarea acestui televizor și menține fiecare dispozitiv la fel"</string>
     <string name="iptv_settings_import_from_google_drive_2">"Importă din Google Drive"</string>
     <string name="iptv_settings_bring_your_google_drive_backup_over_to_this">"Adu backupul din Google Drive pe acest televizor și salvează-l"</string>
@@ -705,7 +705,7 @@
     <string name="iptv_settings_sync_favorites">"Favorite și grupuri"</string>
     <string name="iptv_settings_sync_favorites_description">"Canale favorite, canale ascunse și ordinea grupurilor."</string>
     <string name="iptv_settings_sync_home_rows">"Rânduri Acasă"</string>
-    <string name="iptv_settings_sync_home_rows_description">"Rândurile TV live, Sports și La cerere pe care le-ai adăugat pe Acasă. Partajate și cu telefonul tău."</string>
+    <string name="iptv_settings_sync_home_rows_description">"Rândurile TV live, Sport și La cerere pe care le-ai adăugat pe Acasă. Partajate și cu telefonul tău."</string>
     <string name="iptv_settings_sync_sports_description">"Echipe și ligi urmărite și lista ta de ligi."</string>
     <string name="iptv_settings_sync_calendar">"Calendar"</string>
     <string name="iptv_settings_sync_calendar_description">"Emisiuni urmărite și ascunse."</string>
@@ -719,7 +719,7 @@
     <string name="iptv_settings_expiry_expired">"expirat"</string>
     <string name="profile_copy_settings_live_tv_on">"TV live: Copiază"</string>
     <string name="profile_copy_settings_live_tv_off">"TV live: Nu copia"</string>
-    <string name="profile_copy_settings_live_tv_details">"TV live copiază favoritele, grupurile personalizate, ordinea grupurilor și a canalelor, grupurile și canalele ascunse, alegerile La cerere și Sports, emisiunile din Calendar și paginile meniului lateral. Playlisturile, ghidurile și setările TV live sunt deja partajate de fiecare profil."</string>
+    <string name="profile_copy_settings_live_tv_details">"TV live copiază favoritele, grupurile personalizate, ordinea grupurilor și a canalelor, grupurile și canalele ascunse, alegerile La cerere și Sport, emisiunile din Calendar și paginile meniului lateral. Playlisturile, ghidurile și setările TV live sunt deja partajate de fiecare profil."</string>
     <string name="profile_keep_matched_off">"Păstrează potrivite: Dezactivat"</string>
     <string name="profile_keep_matched_on">"Păstrează potrivite: Activat"</string>
     <string name="profile_keep_matched_details">"De acum, o modificare pe un profil potrivit le schimbă pe toate. Numele, poza, PIN-ul, istoricul de vizionare, Continuă vizionarea, biblioteca și memento-urile rămân ale fiecărui profil."</string>
@@ -955,8 +955,8 @@
     <string name="iptv_settings_modern_bar_full">"Lățime completă"</string>
     <string name="iptv_settings_modern_flags">"Steaguri de țară pe grupuri"</string>
     <string name="iptv_settings_modern_flags_summary">"Afișează un steag înaintea fiecărui grup de canale care numește o țară."</string>
-    <string name="iptv_settings_modern_interface_summary">"Un aspect plat, gri-antracit, pentru ghidul TV și hubul Sports: griuri neutre, carduri mai rotunjite și fără fundal colorat. Culoarea temei tale marchează în continuare ce este selectat."</string>
-    <string name="iptv_settings_sports_only">Doar Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Doar Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Ascunde aceste canale din TV live. Sports Hub le poate găsi și reda în continuare.</string>
+    <string name="iptv_settings_modern_interface_summary">"Un aspect plat, gri-antracit, pentru ghidul TV și hubul Sport: griuri neutre, carduri mai rotunjite și fără fundal colorat. Culoarea temei tale marchează în continuare ce este selectat."</string>
+    <string name="iptv_settings_sports_only">Doar Sport Hub</string>
+    <string name="iptv_settings_sports_only_value">Doar Sport Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ascunde aceste canale din TV live. Sport Hub le poate găsi și reda în continuare.</string>
 </resources>

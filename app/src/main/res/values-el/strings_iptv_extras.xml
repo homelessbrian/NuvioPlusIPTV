@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">Εμφάνιση σε προφίλ: %1$s</string>
     <string name="iptv_settings_show_on_profiles_all">Όλα</string>
     <string name="iptv_settings_show_on_profiles_count">%1$d από %2$d</string>
-    <string name="iptv_settings_show_on_profiles_description">Τα προφίλ που είναι απενεργοποιημένα εδώ δεν λαμβάνουν κανάλια, Κατά παραγγελία ή Sports από %1$s. Η ίδια η λίστα αναπαραγωγής παραμένει για όλους</string>
+    <string name="iptv_settings_show_on_profiles_description">Τα προφίλ που είναι απενεργοποιημένα εδώ δεν λαμβάνουν κανάλια, Κατά παραγγελία ή Αθλητικά από %1$s. Η ίδια η λίστα αναπαραγωγής παραμένει για όλους</string>
     <string name="iptv_backup_file">Αρχείο αντιγράφου ασφαλείας</string>
     <string name="iptv_backup_file_summary">Αποθηκεύστε τη ρύθμισή σας ως αρχείο ή επαναφέρετε μία</string>
-    <string name="iptv_backup_file_description">Αντίγραφο της ρύθμισης Ζωντανή TV σε ένα αρχείο .nptv: λίστες αναπαραγωγής και οι συνδέσεις τους, οδηγοί, αγαπημένα, ομάδες, Sports και ρυθμίσεις. Χρήσιμο χωρίς το Setup Sync ή για να κρατήσετε δικό σας αντίγραφο.</string>
+    <string name="iptv_backup_file_description">Αντίγραφο της ρύθμισης Ζωντανή TV σε ένα αρχείο .nptv: λίστες αναπαραγωγής και οι συνδέσεις τους, οδηγοί, αγαπημένα, ομάδες, Αθλητικά και ρυθμίσεις. Χρήσιμο χωρίς το Setup Sync ή για να κρατήσετε δικό σας αντίγραφο.</string>
     <string name="iptv_backup_with_phone">Δημιουργία αντιγράφου ασφαλείας ή επαναφορά με το τηλέφωνό σας</string>
     <string name="iptv_backup_with_phone_description">Σαρώστε έναν κωδικό για να αποθηκεύσετε το αρχείο στο τηλέφωνό σας ή στείλτε ένα πίσω</string>
     <string name="iptv_backup_save_on_tv">Αποθήκευση αντιγράφου ασφαλείας σε αυτή την τηλεόραση</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Το αντίγραφο ασφαλείας επαναφέρθηκε. Οι λίστες αναπαραγωγής και οι οδηγοί που άλλαξαν φορτώνονται.</string>
     <string name="iptv_backup_restore_failed">Δεν ήταν δυνατή η επαναφορά αυτού του αντιγράφου ασφαλείας (δεν έχει λίστες αναπαραγωγής ή οδηγούς).</string>
     <string name="iptv_backup_restore_confirm_title">Επαναφορά αυτού του αντιγράφου ασφαλείας;</string>
-    <string name="iptv_backup_restore_confirm_message">Αποθηκεύτηκε το %1$s στο %2$s. Αντικαθιστά τη ρύθμιση Ζωντανή TV αυτής της TV. Με ενεργό το Setup Sync, αλλάζουν και οι άλλες TV σας.</string>
+    <string name="iptv_backup_restore_confirm_message">Αποθηκεύτηκε το %1$s στο %2$s. Αντικαθιστά τη ρύθμιση Ζωντανή TV αυτής της TV. Με ενεργό το Συγχρονισμός ρύθμισης, αλλάζουν και οι άλλες TV σας.</string>
     <string name="iptv_backup_restore_confirm_button">Επαναφορά</string>
     <string name="iptv_backup_not_a_backup">Αυτό δεν είναι αρχείο αντιγράφου ασφαλείας Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Το αρχείο αντιγράφου ασφαλείας περιέχει τα στοιχεία σύνδεσης των λιστών αναπαραγωγής σας. Κρατήστε το ιδιωτικό.</string>
@@ -704,7 +704,7 @@
     <string name="iptv_sports_edit_excluded_title">Επεξεργασία εξαιρούμενου τίτλου</string>
     <string name="iptv_sports_exclude_title_hint">Τίτλος προγράμματος ή φράση</string>
     <string name="iptv_sports_excluded_guide_titles">Εξαιρούμενοι τίτλοι οδηγού</string>
-    <string name="iptv_sports_excluded_guide_titles_hint">Απόκρυψη καταχωρίσεων του Sports Hub των οποίων ο τίτλος οδηγού περιέχει μία από αυτές τις φράσεις.</string>
+    <string name="iptv_sports_excluded_guide_titles_hint">Απόκρυψη καταχωρίσεων του Αθλητικά Hub των οποίων ο τίτλος οδηγού περιέχει μία από αυτές τις φράσεις.</string>
     <string name="iptv_sports_add_a_title">Προσθήκη τίτλου…</string>
     <string name="iptv_sports_event_listings">Καταχωρίσεις εκδηλώσεων</string>
     <string name="iptv_sports_scheduled_events">Προγραμματισμένες εκδηλώσεις</string>
@@ -725,7 +725,7 @@
     <string name="iptv_sports_tables_follow_hint">Ακολουθήστε μια ομάδα ή μια λίγκα και ο πίνακάς της εμφανίζεται εδώ.</string>
     <string name="iptv_sports_tables_none_hint">Καμία από τις λίγκες σας δεν έχει πίνακα (τα κύπελλα, το γκολφ, το τένις και οι μάχες δεν έχουν).</string>
     <string name="iptv_sports_tables_show_scores_bar">Επιλέξτε Εμφάνιση σκορ στη μπάρα Αθλημάτων για να δείτε πίνακες.</string>
-    <string name="iptv_sports_tables_show_scores_hub">Επιστρέψτε στο Sports Hub και επιλέξτε Εμφάνιση σκορ για να δείτε πίνακες.</string>
+    <string name="iptv_sports_tables_show_scores_hub">Επιστρέψτε στο Αθλητικά Hub και επιλέξτε Εμφάνιση σκορ για να δείτε πίνακες.</string>
     <string name="iptv_sports_table_failed">Δεν ήταν δυνατή η λήψη αυτού του πίνακα αυτή τη στιγμή. Θα δοκιμάσει ξανά όταν επιστρέψετε.</string>
     <string name="iptv_sports_getting_table">Φόρτωση του πίνακα…</string>
     <string name="iptv_sports_tables_hint">OK σε μια ομάδα: η κάρτα της  ·  ◀ ▶ στις λίγκες: άλλος πίνακας</string>
@@ -861,7 +861,7 @@
     <string name="iptv_multiview_pane">Τμήμα %1$d</string>
     <string name="iptv_multiview_change_stream">Αλλαγή ροής</string>
     <string name="iptv_multiview_change_stream_hint">Διαλέξτε άλλη μετάδοση αυτού του αγώνα</string>
-    <string name="iptv_multiview_view_sports_hub">Προβολή στο Sports hub</string>
+    <string name="iptv_multiview_view_sports_hub">Προβολή στο Αθλητικά hub</string>
     <string name="iptv_multiview_view_sports_hub_hint">Ανοίγει τη σελίδα του αγώνα· το Back επιστρέφει εδώ</string>
     <string name="iptv_multiview_no_streams_available">Δεν υπάρχουν διαθέσιμες ροές για αυτόν τον αγώνα.</string>
     <string name="iptv_multiview_loading_games">Φόρτωση αγώνων…</string>
