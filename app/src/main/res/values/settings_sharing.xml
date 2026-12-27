@@ -723,4 +723,5 @@
     <string name="sharing_f_live_search_start_guide">Search tab from the guide</string>
     <string name="sharing_f_live_search_start_ondemand">Search tab from On Demand</string>
     <string name="sharing_f_live_search_everything_catalog">Everything includes movies &amp; shows</string>
+    <string name="account_applies_to">Applies to</string>
 </resources>

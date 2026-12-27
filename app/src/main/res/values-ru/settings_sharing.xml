@@ -720,4 +720,5 @@
     <string name="sharing_f_live_search_everything_catalog">«Всё» включает фильмы и сериалы</string>
     <string name="sharing_f_live_sports_plaingamerows">Простые ряды матчей</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Переход между карточками</string>
+    <string name="account_applies_to">Применяется к</string>
 </resources>

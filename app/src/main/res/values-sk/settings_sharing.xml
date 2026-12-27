@@ -720,4 +720,5 @@
     <string name="sharing_f_live_search_everything_catalog">Všetko zahŕňa filmy a seriály</string>
     <string name="sharing_f_live_sports_plaingamerows">Jednoduché riadky zápasov</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Preskakovať medzi kartami</string>
+    <string name="account_applies_to">Platí pre</string>
 </resources>

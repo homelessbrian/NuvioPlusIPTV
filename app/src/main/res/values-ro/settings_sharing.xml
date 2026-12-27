@@ -719,4 +719,5 @@
     <string name="sharing_f_live_search_everything_catalog">Tot include filme și seriale</string>
     <string name="sharing_f_live_sports_plaingamerows">Rânduri simple de meciuri</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Salt între carduri</string>
+    <string name="account_applies_to">Se aplică la</string>
 </resources>
