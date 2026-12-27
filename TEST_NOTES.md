@@ -11,10 +11,13 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## Live TV
 - The TV guide has a smaller gap between channels, and tiles in the guide and the Channels tab have slightly smaller rounded corners.
+- Long channel names keep their endings, so channels that differ only in the last word or number can be told apart.
+- Channels from providers that send HLS on .ts links start faster, mostly the second time you open them.
 
 ## Sports
 
 ## Settings
+- New VPN choice, **App information around the VPN**: when scores, artwork, ratings or trailers don't load through a Full app VPN, they can load over your normal connection. Those sites then see your home address. It's off unless you turn it on, and channels, playlists and add-ons always stay in the VPN.
 
 ## Movies, Shows and Home
 
@@ -23,5 +26,10 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Recording, pause and Rewind Anytime work on channels whose .ts links are really HLS. Recordings of those channels used to save nothing.
+- When a game's channel fails, the backup channel shows the game you picked.
+- Trailers that YouTube sends as a stream play again.
+- Seek thumbnails work better for movies on https links, and slow ones say so instead of showing an empty box.
+- The Sports hints say what Hold OK does when the video window is off.
 
 ## Thanks

@@ -15,17 +15,23 @@ uses the box instead and leaves this file alone.
 - Big add-on playlists are added much faster. To test: add or refresh a PenguPlay and an AIOStreams list, and open channels from it while it is still loading.
 - Backup channels follow one shared rule everywhere (country, language, East/West). To test: open Backups on channels you know have copies and check that none are missing or wrong.
 - Channel names use the whole row in the list over the video. Renaming a locked group keeps it locked. Google Drive restore saves a backup of this TV first.
+- Long channel names keep their endings (#712). To test: look at channels with long, similar names in the guide, the Channels tab and Backups.
+- Channels whose .ts link is really HLS start faster (#719). To test: open one, leave, open it again; also open normal channels and check they start as before.
 
 ## Rewind Anytime
+- Works on channels whose .ts link is really HLS (#720). To test: with Rewind Anytime on, open one full screen, skip back, go live, change channel and come back; do the same on a normal channel.
 
 ## Recordings
 - The app no longer closes when reopened during a recording, and back-to-back recordings on one channel start on time. To test: record two shows in a row, and leave and reopen the app while recording.
+- Channels whose .ts link is really HLS record properly (#720). To test: record one for two minutes and play it, then do the same on a normal channel.
 
 ## Sports
 - Channel labels like UK, 8K or NM on a game's channel list no longer get cut off by long titles. To test: open a live game with a long title and check the label shows before the title on every row, also on the one that says PLAYING.
 - World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic". To test: open the World Juniors under Hockey, check the crests, and check that a USA game and a Czechia game find their channels.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 - Game pages keep asking add-ons until 30 minutes after the start, the side panel says what each channel shows during a game, and Back from full screen returns to the game.
+- A failed channel's backup shows the game you picked (#711). To test: open a game on a channel that carries more than one game and doesn't play.
+- With Video Window in Sports off, the hints say Hold OK goes full screen (#723). To test: turn it off and read the hint line on All Events.
 
 ## Settings
 - Everything this app adds is under Settings › Live TV & extras, with "Applies to" on each setting (bArKEr's #704). To test: open each of the 11 categories with the remote and go Back out; search for a few settings by name.
@@ -37,6 +43,7 @@ uses the box instead and leaves this file alone.
 - Sync & backups is back in the settings opened by holding OK in the guide.
 - New in TV guide › Guide Layout: favorite star, catch-up icon, guide rows, visible time slots, two-line titles, info panel artwork. To test: change a few in the guide's Display panel and check Settings shows the same, and the other way around.
 - Long descriptions show two lines and open up on the highlighted row. New names: Starting group, Starting page, Backup order. To test: check that moving down a long page still feels smooth.
+- New VPN choice, **App information around the VPN**: when scores, artwork, ratings or trailers don't load through a Full app VPN, they can load over your normal connection. Those sites then see your home address. It's off unless you turn it on, and channels, playlists and add-ons always stay in the VPN. (#718). To test, setting off: trailers, posters and channel logos load normally, with and without the VPN. Setting on, with a VPN server that doesn't work: scores, artwork and a trailer load, while channels and add-ons stay blocked. Must pass before a Stable release.
 
 ## Other
 - Fixed: the app could close while moving quickly through Home, when the highlight landed on a row that had just been removed. The same protection was added to episode, comment and folder pages. To test: hold Up and Down on Home, also while rows are still loading, and check that coming back to a row still lands on the card you were on.
@@ -56,3 +63,5 @@ uses the box instead and leaves this file alone.
 - Crash reports include the app's memory during movies and episodes. To test: on the Fire Stick, send the crash report if a movie closes by itself.
 - Boxes with 3 GB of memory or more load pictures, scores and streams faster.
 - Arabic and Hebrew layout fixes, and many translation fixes in all languages.
+- Trailers that YouTube sends as a stream play again (#717). To test: play trailers of several movies.
+- Seek thumbnails work on https links with the fast reader (#722) and say when they are slow (#721). To test: seek in a few movies from different sources, also with the VPN on.
