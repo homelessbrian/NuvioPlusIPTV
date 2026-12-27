@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">மறை</string>
     <string name="stream_notice_addons_retrying">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே ஆன் டிமாண்ட் மட்டும் காட்டப்படுகிறது. மீண்டும் முயல்கிறது…</string>
     <string name="stream_notice_addons_failed">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே ஆன் டிமாண்ட் மட்டும் காட்டப்படுகிறது. மீண்டும் முயல புதுப்பி என்பதை அழுத்தவும்.</string>
-    <string name="iptv_od_network_folder_hint">பதிவிறக்கங்களுக்கு உங்கள் நெட்வொர்க் கோப்புறையைப் பயன்படுத்தவும். நேரலை TV → Recordings இன் கீழ் அதை அமைக்கவும்.</string>
+    <string name="iptv_od_network_folder_hint">பதிவிறக்கங்களுக்கு உங்கள் நெட்வொர்க் கோப்புறையைப் பயன்படுத்தவும். நேரலை TV &amp; கூடுதல்கள் › பதிவுகள் &amp; பதிவிறக்கங்கள் இன் கீழ் அதை அமைக்கவும்.</string>
     <string name="iptv_od_err_network_folder">இந்த பதிவிறக்கத்திற்கு பயன்படுத்தப்பட்ட நெட்வொர்க் கோப்புறையை மீண்டும் இணைக்கவும்.</string>
     <string name="iptv_od_move_to">இதற்கு நகர்த்தவும்</string>
     <string name="iptv_od_move_all">அனைத்தையும் நகர்த்தவும்</string>

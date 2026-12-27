@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Masquer</string>
     <string name="stream_notice_addons_retrying">Les add-ons n\'ont pas répondu, seul À la demande est affiché. Nouvel essai…</string>
     <string name="stream_notice_addons_failed">Les add-ons n\'ont pas répondu, seul À la demande est affiché. Appuyez sur Actualiser pour réessayer.</string>
-    <string name="iptv_od_network_folder_hint">Utilisez votre dossier réseau pour les téléchargements. Configurez-le dans TV en direct → Enregistrements.</string>
+    <string name="iptv_od_network_folder_hint">Utilisez votre dossier réseau pour les téléchargements. Configurez-le dans TV en direct et extras › Enregistrements et téléchargements.</string>
     <string name="iptv_od_err_network_folder">Reconnectez le dossier réseau utilisé pour ce téléchargement.</string>
     <string name="iptv_od_move_to">Déplacer vers</string>
     <string name="iptv_od_move_all">Tout déplacer</string>

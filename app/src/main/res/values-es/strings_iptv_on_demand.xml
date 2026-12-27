@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ocultar</string>
     <string name="stream_notice_addons_retrying">Los complementos no han respondido, así que solo se muestra A la carta. Reintentando…</string>
     <string name="stream_notice_addons_failed">Los complementos no han respondido, así que solo se muestra A la carta. Pulsa Actualizar para volver a intentarlo.</string>
-    <string name="iptv_od_network_folder_hint">Usa tu carpeta de red para descargas. Configúrala en TV en directo → Grabaciones.</string>
+    <string name="iptv_od_network_folder_hint">Usa tu carpeta de red para descargas. Configúrala en TV en directo y extras › Grabaciones y descargas.</string>
     <string name="iptv_od_err_network_folder">Vuelve a conectar la carpeta de red usada para esta descarga.</string>
     <string name="iptv_od_move_to">Mover a</string>
     <string name="iptv_od_move_all">Mover todo</string>

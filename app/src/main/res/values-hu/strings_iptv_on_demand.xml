@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Elrejtés</string>
     <string name="stream_notice_addons_retrying">A kiegészítők nem válaszoltak, ezért csak az Igény szerint látható. Újrapróbálkozás…</string>
     <string name="stream_notice_addons_failed">A kiegészítők nem válaszoltak, ezért csak az Igény szerint látható. Nyomd meg a Frissítést az újrapróbáláshoz.</string>
-    <string name="iptv_od_network_folder_hint">Használd a hálózati mappádat letöltésekhez. Állítsd be a Élő TV → Felvételek alatt.</string>
+    <string name="iptv_od_network_folder_hint">Használd a hálózati mappádat letöltésekhez. Állítsd be a Élő TV és extrák › Felvételek és letöltések alatt.</string>
     <string name="iptv_od_err_network_folder">Csatlakoztasd újra az ehhez a letöltéshez használt hálózati mappát.</string>
     <string name="iptv_od_move_to">Áthelyezés ide</string>
     <string name="iptv_od_move_all">Összes áthelyezése</string>

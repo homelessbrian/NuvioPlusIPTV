@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Gizle</string>
     <string name="stream_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca İsteğe Bağlı gösteriliyor. Yeniden deneniyor…</string>
     <string name="stream_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca İsteğe Bağlı gösteriliyor. Yeniden denemek için Yenile\'ye basın.</string>
-    <string name="iptv_od_network_folder_hint">İndirmeler için Ağ Klasörünü kullan. Canlı TV → Kayıtlar altında kur.</string>
+    <string name="iptv_od_network_folder_hint">İndirmeler için Ağ Klasörünü kullan. Canlı TV ve ekstralar › Kayıtlar ve indirmeler altında kur.</string>
     <string name="iptv_od_err_network_folder">Bu indirme için kullanılan Ağ Klasörüne yeniden bağlan.</string>
     <string name="iptv_od_move_to">Şuraya Taşı</string>
     <string name="iptv_od_move_all">Tümünü Taşı</string>

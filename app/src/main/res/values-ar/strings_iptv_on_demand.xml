@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">إخفاء</string>
     <string name="stream_notice_addons_retrying">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. تتم إعادة المحاولة…</string>
     <string name="stream_notice_addons_failed">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. اضغط تحديث للمحاولة مرة أخرى.</string>
-    <string name="iptv_od_network_folder_hint">استخدم مجلد الشبكة للتنزيلات. أعدّه من البث المباشر ← التسجيلات.</string>
+    <string name="iptv_od_network_folder_hint">استخدم مجلد الشبكة للتنزيلات. أعدّه من البث المباشر والإضافات › التسجيلات والتنزيلات.</string>
     <string name="iptv_od_err_network_folder">أعد توصيل مجلد الشبكة المستخدم لهذا التنزيل.</string>
     <string name="iptv_od_move_to">نقل إلى</string>
     <string name="iptv_od_move_all">نقل الكل</string>

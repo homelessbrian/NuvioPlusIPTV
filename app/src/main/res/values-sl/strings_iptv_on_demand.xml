@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Skrij</string>
     <string name="stream_notice_addons_retrying">Dodatki se niso odzvali, zato je prikazan samo Na zahtevo. Ponovni poskus…</string>
     <string name="stream_notice_addons_failed">Dodatki se niso odzvali, zato je prikazan samo Na zahtevo. Pritisnite Osveži za ponovni poskus.</string>
-    <string name="iptv_od_network_folder_hint">Za prenose uporabite svojo omrežno mapo. Nastavite jo v TV v živo → Snemanja.</string>
+    <string name="iptv_od_network_folder_hint">Za prenose uporabite svojo omrežno mapo. Nastavite jo v TV v živo in dodatki › Posnetki in prenosi.</string>
     <string name="iptv_od_err_network_folder">Znova povežite omrežno mapo, ki se uporablja za ta prenos.</string>
     <string name="iptv_od_move_to">Premakni v</string>
     <string name="iptv_od_move_all">Premakni vse</string>

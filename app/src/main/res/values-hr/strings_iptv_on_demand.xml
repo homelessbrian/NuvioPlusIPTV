@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Sakrij</string>
     <string name="stream_notice_addons_retrying">Dodaci nisu odgovorili, pa je prikazan samo Na zahtjev. Ponovni pokušaj…</string>
     <string name="stream_notice_addons_failed">Dodaci nisu odgovorili, pa je prikazan samo Na zahtjev. Pritisnite Osvježi za ponovni pokušaj.</string>
-    <string name="iptv_od_network_folder_hint">Koristi svoju mrežnu mapu za preuzimanja. Postavi je pod TV uživo → Snimke.</string>
+    <string name="iptv_od_network_folder_hint">Koristi svoju mrežnu mapu za preuzimanja. Postavi je pod TV uživo i dodaci › Snimke i preuzimanja.</string>
     <string name="iptv_od_err_network_folder">Ponovno poveži mrežnu mapu korištenu za ovo preuzimanje.</string>
     <string name="iptv_od_move_to">Premjesti u</string>
     <string name="iptv_od_move_all">Premjesti sve</string>

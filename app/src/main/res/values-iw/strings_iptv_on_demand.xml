@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">הסתר</string>
     <string name="stream_notice_addons_retrying">התוספים לא הגיבו, ולכן מוצג רק לפי דרישה. מנסה שוב…</string>
     <string name="stream_notice_addons_failed">התוספים לא הגיבו, ולכן מוצג רק לפי דרישה. לחצו על רענון כדי לנסות שוב.</string>
-    <string name="iptv_od_network_folder_hint">שימוש בתיקיית הרשת להורדות. יש להגדיר אותה ב־טלוויזיה בשידור חי ← הקלטות.</string>
+    <string name="iptv_od_network_folder_hint">שימוש בתיקיית הרשת להורדות. יש להגדיר אותה ב־טלוויזיה בשידור חי ותוספות › הקלטות והורדות.</string>
     <string name="iptv_od_err_network_folder">חיבור מחדש של תיקיית הרשת ששימשה להורדה זו.</string>
     <string name="iptv_od_move_to">העברה אל</string>
     <string name="iptv_od_move_all">העברת הכול</string>

@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">লুকান</string>
     <string name="stream_notice_addons_retrying">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু অন ডিমান্ড দেখানো হচ্ছে। আবার চেষ্টা করা হচ্ছে…</string>
     <string name="stream_notice_addons_failed">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু অন ডিমান্ড দেখানো হচ্ছে। আবার চেষ্টা করতে রিফ্রেশ চাপুন।</string>
-    <string name="iptv_od_network_folder_hint">আপনার ডাউনলোডের জন্য আপনার নেটওয়ার্ক ফোল্ডার ব্যবহার করুন। লাইভ টিভি → রেকর্ডিং-এর অধীনে এটি সেট আপ করুন।</string>
+    <string name="iptv_od_network_folder_hint">আপনার ডাউনলোডের জন্য আপনার নেটওয়ার্ক ফোল্ডার ব্যবহার করুন। লাইভ টিভি ও অতিরিক্ত › রেকর্ডিং ও ডাউনলোড-এর অধীনে এটি সেট আপ করুন।</string>
     <string name="iptv_od_err_network_folder">এই ডাউনলোডের জন্য ব্যবহৃত নেটওয়ার্ক ফোল্ডার আবার সংযুক্ত করুন।</string>
     <string name="iptv_od_move_to">এখানে সরান</string>
     <string name="iptv_od_move_all">সব সরান</string>

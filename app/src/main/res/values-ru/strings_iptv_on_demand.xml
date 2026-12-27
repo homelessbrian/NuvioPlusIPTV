@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Скрыть</string>
     <string name="stream_notice_addons_retrying">Дополнения не ответили, поэтому показан только «По запросу». Повторная попытка…</string>
     <string name="stream_notice_addons_failed">Дополнения не ответили, поэтому показан только «По запросу». Нажмите «Обновить», чтобы попробовать снова.</string>
-    <string name="iptv_od_network_folder_hint">Используйте сетевую папку для загрузок. Настройте её в «Прямой эфир → Записи».</string>
+    <string name="iptv_od_network_folder_hint">Используйте сетевую папку для загрузок. Настройте её в «Прямой эфир и дополнения › Записи и загрузки».</string>
     <string name="iptv_od_err_network_folder">Подключите заново сетевую папку, используемую для этой загрузки.</string>
     <string name="iptv_od_move_to">Переместить в</string>
     <string name="iptv_od_move_all">Переместить всё</string>

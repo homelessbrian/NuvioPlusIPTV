@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Skryť</string>
     <string name="stream_notice_addons_retrying">Doplnky neodpovedali, preto je zobrazené len Na požiadanie. Skúšam znova…</string>
     <string name="stream_notice_addons_failed">Doplnky neodpovedali, preto je zobrazené len Na požiadanie. Stlačte Obnoviť a skúste to znova.</string>
-    <string name="iptv_od_network_folder_hint">Použite svoj sieťový priečinok na sťahovanie. Nastavte ho v časti Živá TV → Nahrávky.</string>
+    <string name="iptv_od_network_folder_hint">Použite svoj sieťový priečinok na sťahovanie. Nastavte ho v časti Živá TV a doplnky › Nahrávky a sťahovanie.</string>
     <string name="iptv_od_err_network_folder">Znova pripojte sieťový priečinok použitý na toto sťahovanie.</string>
     <string name="iptv_od_move_to">Presunúť do</string>
     <string name="iptv_od_move_all">Presunúť všetko</string>

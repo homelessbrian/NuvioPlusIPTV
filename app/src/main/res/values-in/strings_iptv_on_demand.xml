@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Sembunyikan</string>
     <string name="stream_notice_addons_retrying">Add-on tidak merespons, jadi hanya Sesuai Permintaan yang ditampilkan. Mencoba lagi…</string>
     <string name="stream_notice_addons_failed">Add-on tidak merespons, jadi hanya Sesuai Permintaan yang ditampilkan. Tekan Muat ulang untuk mencoba lagi.</string>
-    <string name="iptv_od_network_folder_hint">Gunakan Folder Jaringan Anda untuk unduhan. Atur di TV Langsung → Rekaman.</string>
+    <string name="iptv_od_network_folder_hint">Gunakan Folder Jaringan Anda untuk unduhan. Atur di TV Langsung &amp; ekstra › Rekaman &amp; unduhan.</string>
     <string name="iptv_od_err_network_folder">Hubungkan kembali Folder Jaringan yang digunakan untuk unduhan ini.</string>
     <string name="iptv_od_move_to">Pindahkan Ke</string>
     <string name="iptv_od_move_all">Pindahkan Semua</string>

@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">隐藏</string>
     <string name="stream_notice_addons_retrying">插件没有响应，因此只显示 点播。正在重试…</string>
     <string name="stream_notice_addons_failed">插件没有响应，因此只显示 点播。按“刷新”重试。</string>
-    <string name="iptv_od_network_folder_hint">将你的网络文件夹用于下载。在 电视直播 → 录制 中设置。</string>
+    <string name="iptv_od_network_folder_hint">将你的网络文件夹用于下载。在 电视直播 和扩展功能 › 录制和下载 中设置。</string>
     <string name="iptv_od_err_network_folder">重新连接此下载所用的网络文件夹。</string>
     <string name="iptv_od_move_to">移动到</string>
     <string name="iptv_od_move_all">全部移动</string>

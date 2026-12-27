@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ocultar</string>
     <string name="stream_notice_addons_retrying">Os add-ons não responderam, por isso só é mostrado A pedido. A tentar novamente…</string>
     <string name="stream_notice_addons_failed">Os add-ons não responderam, por isso só é mostrado A pedido. Prima Atualizar para tentar novamente.</string>
-    <string name="iptv_od_network_folder_hint">Use sua Pasta de Rede para downloads. Configure em TV ao vivo → Gravações.</string>
+    <string name="iptv_od_network_folder_hint">Use sua Pasta de Rede para downloads. Configure em TV ao vivo e extras › Gravações e transferências.</string>
     <string name="iptv_od_err_network_folder">Reconecte a Pasta de Rede usada neste download.</string>
     <string name="iptv_od_move_to">Mover para</string>
     <string name="iptv_od_move_all">Mover tudo</string>

@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Fshih</string>
     <string name="stream_notice_addons_retrying">Shtojcat nuk u përgjigjën, prandaj shfaqet vetëm Sipas kërkesës. Po provohet sërish…</string>
     <string name="stream_notice_addons_failed">Shtojcat nuk u përgjigjën, prandaj shfaqet vetëm Sipas kërkesës. Shtyp Rifresko për të provuar sërish.</string>
-    <string name="iptv_od_network_folder_hint">Përdor dosjen tënde të rrjetit për shkarkimet. Vendose te TV live → Regjistrimet.</string>
+    <string name="iptv_od_network_folder_hint">Përdor dosjen tënde të rrjetit për shkarkimet. Vendose te TV live dhe shtesa › Regjistrime dhe shkarkime.</string>
     <string name="iptv_od_err_network_folder">Rilidh dosjen e rrjetit të përdorur për këtë shkarkim.</string>
     <string name="iptv_od_move_to">Zhvendos te</string>
     <string name="iptv_od_move_all">Zhvendos të gjitha</string>

@@ -839,7 +839,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">Выкл.: нет страницы «По запросу», нет «По запросу» в поиске или в списке потоков</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Нет в меню. Фильмы и сериалы вашего провайдера всё равно показываются в поиске и в списке потоков</string>
     <string name="iptv_settings_on_demand_subtitle">Фильмы и сериалы вашего провайдера: страница, поиск и список потоков</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">Фильмы и сериалы вашего провайдера. Появляются после импорта (Настройки → Прямой эфир → По запросу)</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">Фильмы и сериалы вашего провайдера. Появляются после импорта (Настройки › Прямой эфир и дополнения › Фильмы и сериалы)</string>
     <string name="iptv_settings_off_the_menu_only">Только вне меню</string>
     <string name="iptv_settings_recordings_subtitle">В меню, когда что-то записано или задано к записи. Всегда есть и в «Прямой эфир» (● рядом с ⚙ гида)</string>
     <string name="iptv_settings_recordings_subtitle_off">«Только вне меню: запись всё равно работает, а «Записи» всегда есть в «Прямой эфир» (● рядом с ⚙ гида)»</string>

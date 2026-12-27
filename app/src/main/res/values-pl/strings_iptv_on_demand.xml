@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ukryj</string>
     <string name="stream_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Ponowna próba…</string>
     <string name="stream_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Naciśnij Odśwież, aby spróbować ponownie.</string>
-    <string name="iptv_od_network_folder_hint">Używaj Folderu sieciowego do pobierania. Skonfiguruj go w TV na żywo → Nagrania.</string>
+    <string name="iptv_od_network_folder_hint">Używaj Folderu sieciowego do pobierania. Skonfiguruj go w TV na żywo i dodatki › Nagrania i pobrane.</string>
     <string name="iptv_od_err_network_folder">Połącz ponownie Folder sieciowy użyty do tego pobrania.</string>
     <string name="iptv_od_move_to">Przenieś do</string>
     <string name="iptv_od_move_all">Przenieś wszystko</string>

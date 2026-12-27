@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ẩn</string>
     <string name="stream_notice_addons_retrying">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị Theo yêu cầu. Đang thử lại…</string>
     <string name="stream_notice_addons_failed">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị Theo yêu cầu. Nhấn Làm mới để thử lại.</string>
-    <string name="iptv_od_network_folder_hint">Dùng Thư mục mạng của bạn cho các lượt tải xuống. Thiết lập trong TV trực tiếp → Ghi hình.</string>
+    <string name="iptv_od_network_folder_hint">Dùng Thư mục mạng của bạn cho các lượt tải xuống. Thiết lập trong TV trực tiếp và tính năng thêm › Bản ghi và tải xuống.</string>
     <string name="iptv_od_err_network_folder">Kết nối lại Thư mục mạng dùng cho bản tải xuống này.</string>
     <string name="iptv_od_move_to">Chuyển tới</string>
     <string name="iptv_od_move_all">Chuyển tất cả</string>

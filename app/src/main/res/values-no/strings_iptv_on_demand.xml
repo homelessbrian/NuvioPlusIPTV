@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Skjul</string>
     <string name="stream_notice_addons_retrying">Tilleggene svarte ikke, så bare On Demand vises. Prøver igjen…</string>
     <string name="stream_notice_addons_failed">Tilleggene svarte ikke, så bare On Demand vises. Trykk Oppdater for å prøve igjen.</string>
-    <string name="iptv_od_network_folder_hint">Bruk nettverksmappen din til nedlastinger. Sett den opp under Direkte-TV → Opptak.</string>
+    <string name="iptv_od_network_folder_hint">Bruk nettverksmappen din til nedlastinger. Sett den opp under Direkte-TV og ekstra › Opptak og nedlastinger.</string>
     <string name="iptv_od_err_network_folder">Koble til nettverksmappen som brukes til denne nedlastingen på nytt.</string>
     <string name="iptv_od_move_to">Flytt til</string>
     <string name="iptv_od_move_all">Flytt alle</string>

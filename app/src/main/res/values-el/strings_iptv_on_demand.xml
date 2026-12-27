@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Απόκρυψη</string>
     <string name="stream_notice_addons_retrying">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το Κατά παραγγελία. Νέα προσπάθεια…</string>
     <string name="stream_notice_addons_failed">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το Κατά παραγγελία. Πατήστε Ανανέωση για νέα προσπάθεια.</string>
-    <string name="iptv_od_network_folder_hint">Χρησιμοποιήστε τον Φάκελο δικτύου σας για λήψεις. Ρυθμίστε τον στο Ζωντανή TV → Εγγραφές.</string>
+    <string name="iptv_od_network_folder_hint">Χρησιμοποιήστε τον Φάκελο δικτύου σας για λήψεις. Ρυθμίστε τον στο Ζωντανή TV και πρόσθετα › Εγγραφές και λήψεις.</string>
     <string name="iptv_od_err_network_folder">Επανασυνδέστε τον φάκελο δικτύου που χρησιμοποιήθηκε για αυτή τη λήψη.</string>
     <string name="iptv_od_move_to">Μετακίνηση σε</string>
     <string name="iptv_od_move_all">Μετακίνηση όλων</string>

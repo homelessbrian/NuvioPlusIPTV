@@ -835,7 +835,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">Dezactivat: fără pagină La cerere, fără La cerere în Căutare sau în lista de fluxuri</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Nu este în meniu. Filmele și serialele furnizorului tău apar în continuare în Căutare și în lista de fluxuri</string>
     <string name="iptv_settings_on_demand_subtitle">Filmele și serialele furnizorului tău: pagina, în Căutare și în lista de fluxuri</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">Filmele și serialele furnizorului tău. Apare odată ce sunt importate (Setări → TV live → La cerere)</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">Filmele și serialele furnizorului tău. Apare odată ce sunt importate (Setări › TV live și extra › Filme și seriale)</string>
     <string name="iptv_settings_off_the_menu_only">Doar în afara meniului</string>
     <string name="iptv_settings_recordings_subtitle">În meniu odată ce ceva este înregistrat sau setat pentru înregistrare. Mereu și în TV live (● lângă ⚙ ghidului)</string>
     <string name="iptv_settings_recordings_subtitle_off">Doar în afara meniului: înregistrarea funcționează în continuare, iar Înregistrările sunt mereu în TV live (● lângă ⚙ ghidului)</string>

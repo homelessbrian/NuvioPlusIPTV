@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">छिपाएँ</string>
     <string name="stream_notice_addons_retrying">ऐड-ऑन ने जवाब नहीं दिया, इसलिए सिर्फ़ ऑन डिमांड दिख रहा है। फिर से कोशिश की जा रही है…</string>
     <string name="stream_notice_addons_failed">ऐड-ऑन ने जवाब नहीं दिया, इसलिए सिर्फ़ ऑन डिमांड दिख रहा है। फिर से कोशिश करने के लिए रीफ़्रेश दबाएँ।</string>
-    <string name="iptv_od_network_folder_hint">डाउनलोड के लिए अपने Network Folder का उपयोग करें। इसे लाइव टीवी → रिकॉर्डिंग के तहत सेट करें।</string>
+    <string name="iptv_od_network_folder_hint">डाउनलोड के लिए अपने Network Folder का उपयोग करें। इसे लाइव टीवी और अतिरिक्त › रिकॉर्डिंग और डाउनलोड के तहत सेट करें।</string>
     <string name="iptv_od_err_network_folder">इस डाउनलोड के लिए उपयोग किए गए Network Folder को फिर से कनेक्ट करें।</string>
     <string name="iptv_od_move_to">यहाँ ले जाएँ</string>
     <string name="iptv_od_move_all">सभी ले जाएँ</string>

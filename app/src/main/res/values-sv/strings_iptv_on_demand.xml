@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Dölj</string>
     <string name="stream_notice_addons_retrying">Tilläggen svarade inte, så bara On Demand visas. Försöker igen…</string>
     <string name="stream_notice_addons_failed">Tilläggen svarade inte, så bara On Demand visas. Tryck på Uppdatera för att försöka igen.</string>
-    <string name="iptv_od_network_folder_hint">Använd din nätverksmapp för nedladdningar. Ställ in den under Live-tv → Inspelningar.</string>
+    <string name="iptv_od_network_folder_hint">Använd din nätverksmapp för nedladdningar. Ställ in den under Live-tv och extra › Inspelningar och nedladdningar.</string>
     <string name="iptv_od_err_network_folder">Återanslut nätverksmappen som används för den här nedladdningen.</string>
     <string name="iptv_od_move_to">Flytta till</string>
     <string name="iptv_od_move_all">Flytta alla</string>

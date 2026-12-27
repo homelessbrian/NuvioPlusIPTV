@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Skrýt</string>
     <string name="stream_notice_addons_retrying">Doplňky neodpověděly, proto je zobrazeno jen Na vyžádání. Zkouším znovu…</string>
     <string name="stream_notice_addons_failed">Doplňky neodpověděly, proto je zobrazeno jen Na vyžádání. Stiskněte Obnovit a zkuste to znovu.</string>
-    <string name="iptv_od_network_folder_hint">Použijte síťovou složku pro stahování. Nastavte ji v Živá TV → Nahrávky.</string>
+    <string name="iptv_od_network_folder_hint">Použijte síťovou složku pro stahování. Nastavte ji v Živá TV a doplňky › Nahrávky a stahování.</string>
     <string name="iptv_od_err_network_folder">Znovu připojte síťovou složku použitou pro toto stahování.</string>
     <string name="iptv_od_move_to">Přesunout do</string>
     <string name="iptv_od_move_all">Přesunout vše</string>

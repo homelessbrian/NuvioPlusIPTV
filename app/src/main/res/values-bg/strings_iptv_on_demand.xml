@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Скрий</string>
     <string name="stream_notice_addons_retrying">Добавките не отговориха, затова е показано само По заявка. Нов опит…</string>
     <string name="stream_notice_addons_failed">Добавките не отговориха, затова е показано само По заявка. Натиснете Опресни, за да опитате отново.</string>
-    <string name="iptv_od_network_folder_hint">Използвайте мрежовата си папка за изтегляния. Настройте я в Телевизия на живо → Записи.</string>
+    <string name="iptv_od_network_folder_hint">Използвайте мрежовата си папка за изтегляния. Настройте я в Телевизия на живо и екстри › Записи и изтегляния.</string>
     <string name="iptv_od_err_network_folder">Свържете отново мрежовата папка, използвана за това изтегляне.</string>
     <string name="iptv_od_move_to">Преместване в</string>
     <string name="iptv_od_move_all">Преместване на всички</string>
