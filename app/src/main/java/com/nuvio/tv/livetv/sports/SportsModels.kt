@@ -587,6 +587,12 @@ data class SportsFollows(
         return teams.any { it.teamId == teamId && (it.leagueId == leagueId || SportsCatalog.teamFamily(it.leagueId) == family) }
     }
 
+    /** Followed whole ("Follow every game"). That's saved as the league's pin; [leagues] is the older switch. */
+    fun followsWholeLeague(leagueId: String): Boolean = leagueId in pins || leagueId in leagues
+
+    /** Whether Scoring Alerts cover [teamId] in [leagueId]: a team you follow, or every game of the league. */
+    fun alertsFor(leagueId: String, teamId: String?): Boolean = followsWholeLeague(leagueId) || followsTeam(leagueId, teamId)
+
     /** The followed team [team] is, if any. */
     fun followedTeam(team: TeamInfo): FollowedTeam? {
         val family = SportsCatalog.teamFamily(team.leagueId)
