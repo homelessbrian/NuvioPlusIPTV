@@ -851,7 +851,8 @@ fun RecordingsScreen(
                 )
             }
             Spacer(Modifier.height(if (modern) 18.dp else 20.dp))
-            if (lockedCount > 0 && com.nuvio.tv.livetv.parental.ParentalControls.enabled(liveSettings)) {
+            val hasLocked = lockedCount > 0 && com.nuvio.tv.livetv.parental.ParentalControls.enabled(liveSettings)
+            if (hasLocked) {
                 Box(Modifier.muiStep(steps, 1)) {
                     PillButton(
                         androidx.compose.ui.res.stringResource(R.string.iptv_guide_locked) + " ($lockedCount) · " +
@@ -865,7 +866,8 @@ fun RecordingsScreen(
                 Spacer(Modifier.height(16.dp))
             }
             if (recordings.isEmpty() && schedules.isEmpty() && seriesRules.isEmpty() && repeatRules.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                // Locked recordings are still recordings: the button above is all there is to say.
+                if (!hasLocked) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         LiveText(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_title), size = 20.sp, weight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
@@ -920,8 +922,9 @@ fun RecordingsScreen(
             Box(Modifier.fillMaxWidth().weight(1f).then(if (modern) Modifier.muiStep(steps, 4, free = true) else Modifier)) {
                 when (tab) {
                     TAB_RECORDED -> {
-                        if (done.isEmpty()) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_recorded))
-                        else if (modern) MuiRecordedTab(
+                        if (done.isEmpty()) {
+                            if (!hasLocked) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_recorded))
+                        } else if (modern) MuiRecordedTab(
                             entries = entries,
                             posters = posters,
                             titlePosters = titlePosters,
