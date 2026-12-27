@@ -719,4 +719,5 @@
     <string name="sharing_f_live_search_everything_catalog">Tudo inclui filmes e séries</string>
     <string name="sharing_f_live_sports_plaingamerows">Linhas de jogos simples</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Saltar entre cartões</string>
+    <string name="account_applies_to">Aplica-se a</string>
 </resources>

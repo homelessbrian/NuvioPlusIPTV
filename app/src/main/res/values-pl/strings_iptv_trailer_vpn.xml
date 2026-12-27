@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Zwiastuny poza VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">W trybie całej aplikacji zwiastuny są wyszukiwane i odtwarzane przez zwykłe połączenie. YouTube widzi wtedy Twój adres domowy. Wszystko inne pozostaje w VPN. Pozostałe tryby VPN już tak działają.</string>
+</resources>

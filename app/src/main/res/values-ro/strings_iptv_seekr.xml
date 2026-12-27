@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Folosește Seekr</string>
+    <string name="iptv_seekr_subtitle">Afișează imagini de la Seekr acolo unde nu există încă una, la filme și seriale. Trimite titlul și poziția ta către seekr.tv</string>
+    <string name="iptv_seekr_key">Cheie API Seekr</string>
+    <string name="iptv_seekr_key_desc">Obține o cheie gratuită pe app.seekr.tv. Rămâne pe acest televizor</string>
+    <string name="iptv_seekr_key_set">Salvată</string>
+    <string name="iptv_seekr_key_none">Nesetată</string>
+    <string name="iptv_seekr_key_hint">Scrie sau lipește cheia</string>
+    <string name="iptv_seekr_phone">Introdu de pe telefon</string>
+    <string name="iptv_seekr_phone_scan">Scanează cu un telefon din aceeași rețea, apoi lipește cheia</string>
+    <string name="iptv_seekr_key_bad">Seekr nu a putut confirma această cheie</string>
+    <string name="iptv_seekr_page_label">Cheie API Seekr</string>
+    <string name="iptv_seekr_page_saved">Salvată. Poți închide pagina</string>
+    <string name="iptv_seekr_page_invalid">Nu pare a fi o cheie</string>
+</resources>

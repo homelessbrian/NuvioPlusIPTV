@@ -611,6 +611,8 @@ class PlayerRuntimeController(
     internal var skipIntervals: List<SkipInterval> = emptyList()
     internal var chapterSkipIntervals: List<SkipInterval> = emptyList()
     internal var apiSkipIntervals: List<SkipInterval> = emptyList()
+    /** Recognized by their sound, or shared for this very file (OpeningSound). */
+    internal var soundSkipIntervals: List<SkipInterval> = emptyList()
     internal var skipDetectionChapters: List<PlayerChapter> = emptyList()
     internal var skipChaptersComputedForDuration: Long = 0L
     internal var skipIntroEnabled: Boolean = true

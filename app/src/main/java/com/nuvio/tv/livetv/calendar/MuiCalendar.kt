@@ -39,8 +39,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.material.icons.filled.CalendarViewMonth
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -739,9 +739,9 @@ internal fun MuiWeek(
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MuiNavButton(Icons.Default.ChevronLeft, Modifier.focusRequester(prevFocus)) { start = start.minusWeeks(1) }
+            MuiNavButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, Modifier.focusRequester(prevFocus)) { start = start.minusWeeks(1) }
             MuiText(range, size = 17, strong = true)
-            MuiNavButton(Icons.Default.ChevronRight) { start = start.plusWeeks(1) }
+            MuiNavButton(Icons.AutoMirrored.Filled.KeyboardArrowRight) { start = start.plusWeeks(1) }
             if (start != thisWeek) {
                 MuiPill(stringResource(R.string.iptv_calendar_this_week), selected = false, height = 32.dp, onClick = { runCatching { prevFocus.requestFocus() }; start = thisWeek })
             }
@@ -862,9 +862,9 @@ internal fun MuiMonth(
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.muiStep(steps, 0), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MuiNavButton(Icons.Default.ChevronLeft, Modifier.focusRequester(prevFocus)) { shown = shown.minusMonths(1) }
+                MuiNavButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, Modifier.focusRequester(prevFocus)) { shown = shown.minusMonths(1) }
                 MuiText(shown.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)), size = 17, strong = true)
-                MuiNavButton(Icons.Default.ChevronRight) { shown = shown.plusMonths(1) }
+                MuiNavButton(Icons.AutoMirrored.Filled.KeyboardArrowRight) { shown = shown.plusMonths(1) }
                 if (shown != YearMonth.now()) {
                     MuiPill(stringResource(R.string.calendar_today), selected = false, height = 32.dp, onClick = { runCatching { prevFocus.requestFocus() }; shown = YearMonth.now() })
                 }

@@ -952,7 +952,7 @@
     <string name="iptv_settings_modern_card_gradient">"Bagliore dei colori delle squadre sulle schede partita"</string>
     <string name="iptv_settings_modern_card_gradient_summary">"Ogni scheda partita si illumina con i colori delle sue due squadre. Disattiva per schede piatte."</string>
     <string name="iptv_settings_modern_full_bar">"Barra info a schermo intero"</string>
-    <string name="iptv_settings_modern_full_bar_summary">"Dissolvenza: appare e scompare sopra l\'immagine. Pannello: un pannello arrotondato. Larghezza intera: una barra su tutto lo schermo."</string>
+    <string name="iptv_settings_modern_full_bar_summary">"Dissolvenza: appare e scompare sopra l\'immagine. Pannello: un pannello arrotondato."</string>
     <string name="iptv_settings_modern_bar_fade">"Dissolvenza"</string>
     <string name="iptv_settings_modern_bar_panel">"Pannello"</string>
     <string name="iptv_settings_modern_bar_full">"Larghezza intera"</string>

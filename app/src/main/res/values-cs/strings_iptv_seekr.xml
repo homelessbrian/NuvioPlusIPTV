@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Používat Seekr</string>
+    <string name="iptv_seekr_subtitle">U filmů a seriálů ukazuje obrázky ze Seekr tam, kde ještě žádný není. Odesílá název a vaši pozici na seekr.tv</string>
+    <string name="iptv_seekr_key">API klíč Seekr</string>
+    <string name="iptv_seekr_key_desc">Bezplatný klíč získáte na app.seekr.tv. Zůstane v tomto televizoru</string>
+    <string name="iptv_seekr_key_set">Uložen</string>
+    <string name="iptv_seekr_key_none">Nenastaven</string>
+    <string name="iptv_seekr_key_hint">Napište nebo vložte klíč</string>
+    <string name="iptv_seekr_phone">Zadat z telefonu</string>
+    <string name="iptv_seekr_phone_scan">Naskenujte telefonem ve stejné síti a vložte klíč</string>
+    <string name="iptv_seekr_key_bad">Seekr tento klíč nemohl ověřit</string>
+    <string name="iptv_seekr_page_label">API klíč Seekr</string>
+    <string name="iptv_seekr_page_saved">Uloženo. Stránku můžete zavřít</string>
+    <string name="iptv_seekr_page_invalid">Tohle nevypadá jako klíč</string>
+</resources>

@@ -44,7 +44,7 @@
     <string name="iptv_gear_sleep_hint">إيقاف التشغيل بعد</string>
     <string name="iptv_gear_audio_hint">ينطبق على هذه القناة</string>
     <string name="iptv_gear_record_hint">اضغط مطولًا على «تسجيل» لتخطي هذا</string>
-    <string name="iptv_gear_record_time_hint">◀ ▶ تغيير الوقت</string>
+    <string name="iptv_gear_record_time_hint">▶ ◀ تغيير الوقت</string>
     <string name="iptv_gear_no_tracks">لا تتوفر مسارات</string>
     <string name="iptv_gear_more_caption_tracks">المزيد من مسارات الترجمة</string>
     <string name="iptv_gear_sleep_minutes">%1$d دقيقة</string>
@@ -289,8 +289,8 @@
     <string name="iptv_sports_no_games_on">لا توجد مباريات %1$s في %2$s</string>
     <string name="iptv_sports_showing_next_match_day">عرض يوم المباريات التالي: %1$s</string>
     <string name="iptv_sports_no_games_this_week">لا توجد مباريات %1$s في هذا اليوم ولا في الأسبوع المقبل.</string>
-    <string name="iptv_sports_hint_rows_window">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها في النافذة  ·  ◀ ▶ للتنقل في الصف</string>
-    <string name="iptv_sports_hint_rows">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها  ·  ◀ ▶ للتنقل في الصف</string>
+    <string name="iptv_sports_hint_rows_window">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها في النافذة  ·  ▶ ◀ للتنقل في الصف</string>
+    <string name="iptv_sports_hint_rows">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها  ·  ▶ ◀ للتنقل في الصف</string>
     <string name="iptv_sports_hint_window">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها في النافذة</string>
     <string name="iptv_sports_hint">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها</string>
     <string name="iptv_sports_no_playlist_list">"لا توجد قائمة تشغيل بعد: أضف واحدة في الإعدادات › البث المباشر والإضافات › القنوات وقوائم التشغيل لمشاهدة المباريات من هنا. تظل النتائج والأوقات ظاهرة."</string>
@@ -618,14 +618,14 @@
     <string name="iptv_search_channel_line">قناة: %1$s</string>
     <string name="iptv_search_tag_playing">يُشغَّل</string>
     <string name="iptv_search_starts_in_min">بعد %1$d دقيقة</string>
-    <string name="iptv_search_starts_in_hours">بعد %1$ds %2$dd</string>
+    <string name="iptv_search_starts_in_hours">بعد %1$d س %2$d د</string>
     <string name="iptv_search_starts_in_days">بعد %1$d أيام</string>
     <string name="iptv_sports_live_table">الترتيب المباشر</string>
     <string name="iptv_sports_events">الأحداث</string>
     <string name="iptv_sports_loading_game_details">جارٍ تحميل تفاصيل المباراة…</string>
     <string name="iptv_sports_nothing_more_game">لا مزيد عن هذه المباراة بعد.</string>
     <string name="iptv_sports_open_full_game_page">فتح صفحة المباراة الكاملة</string>
-    <string name="iptv_sports_panel_hint">◀ ▶ التبويبات · رجوع: إغلاق</string>
+    <string name="iptv_sports_panel_hint">▶ ◀ التبويبات · رجوع: إغلاق</string>
     <string name="iptv_sports_table_if_ended_now">لو انتهت كل مباراة الآن · %1$s</string>
     <string name="iptv_sports_places_moved">▲▼ المراكز المتحركة</string>
     <string name="iptv_sports_table_team">الفريق</string>
@@ -728,7 +728,7 @@
     <string name="iptv_sports_tables_show_scores_hub">عُد إلى Sports Hub واختر «إظهار النتائج» لرؤية الجداول.</string>
     <string name="iptv_sports_table_failed">تعذّر جلب هذا الجدول الآن. سيحاول مجددًا عند عودتك.</string>
     <string name="iptv_sports_getting_table">جارٍ جلب الجدول…</string>
-    <string name="iptv_sports_tables_hint">زر OK على فريق: بطاقته  ·  ◀ ▶ على الدوريات: جدول آخر</string>
+    <string name="iptv_sports_tables_hint">زر OK على فريق: بطاقته  ·  ▶ ◀ على الدوريات: جدول آخر</string>
     <string name="iptv_sports_division">القسم</string>
     <string name="iptv_sports_conference">المؤتمر</string>
     <string name="iptv_sports_league">الدوري</string>
@@ -1557,7 +1557,7 @@
     <string name="iptv_stalker_external_unavailable">تُشغَّل بثوث Stalker حاليًا داخل Nuvio فقط. التشغيل الخارجي غير متاح.</string>
     <string name="iptv_brand_tagline">البث المباشر  ·  عند الطلب  ·  بث</string>
     <string name="iptv_sports_hint_autoplay">المباريات المباشرة: OK للمشاهدة بملء الشاشة  ·  اضغط مطولًا على OK لمعلومات المباراة</string>
-    <string name="iptv_sports_hint_autoplay_rows">المباريات المباشرة: OK للمشاهدة بملء الشاشة  ·  اضغط مطولًا على OK لمعلومات المباراة  ·  ◀ ▶ للتنقل في الصف</string>
+    <string name="iptv_sports_hint_autoplay_rows">المباريات المباشرة: OK للمشاهدة بملء الشاشة  ·  اضغط مطولًا على OK لمعلومات المباراة  ·  ▶ ◀ للتنقل في الصف</string>
     <string name="iptv_sports_hub_live_autoplay">OK للمشاهدة بملء الشاشة  ·  اضغط مطولًا على OK لمعلومات المباراة</string>
     <string name="iptv_sports_plain_rows">صفوف مباريات بسيطة</string>
     <string name="iptv_sports_plain_rows_hint">الأسماء والنتائج فقط دون صور</string>

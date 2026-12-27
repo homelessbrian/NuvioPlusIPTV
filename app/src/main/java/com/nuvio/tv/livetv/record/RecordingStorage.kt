@@ -6,7 +6,7 @@ import android.os.storage.StorageManager
 import java.io.File
 import java.util.Locale
 import com.nuvio.tv.R
-import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.livetv.inAppLanguage
 import kotlinx.coroutines.launch
 
 /**
@@ -36,7 +36,7 @@ object RecordingStorage {
 
     /** Every place recordings can go right now (this device first). */
     fun choices(context: Context): List<Choice> {
-        val displayContext = context.withAppLocale()
+        val displayContext = context.inAppLanguage()
         val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
         val dirs = runCatching { context.getExternalFilesDirs(null).toList() }.getOrDefault(emptyList())
         val out = ArrayList<Choice>()
@@ -141,7 +141,7 @@ object RecordingStorage {
      * on it ([DriveFolders.lastUsed]), else its newest picked folder, else the app's own folder.
      */
     fun places(context: Context, current: String, all: List<Choice> = choices(context)): List<Place> {
-        val displayContext = context.withAppLocale()
+        val displayContext = context.inAppLanguage()
         val drives = DriveFolders.drives(context)
         fun driveKeyOf(c: Choice): String = when {
             c.isNetwork -> NetworkFolderStore.STORAGE_ID
@@ -197,7 +197,7 @@ object RecordingStorage {
      * is missing instead of just leaving it out.
      */
     fun problems(context: Context): List<Problem> {
-        val displayContext = context.withAppLocale()
+        val displayContext = context.inAppLanguage()
         val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
         val usable = choices(context).flatMap { c ->
             // A drive with a picked folder on it is usable too.
@@ -257,11 +257,11 @@ object RecordingStorage {
 
     /** UI callers: the units come from resources, in the app's language. */
     fun sizeLabel(context: Context, bytes: Long): String {
-        val c = context.withAppLocale()
+        val c = context.inAppLanguage()
         return when {
-            bytes >= 1024L * 1024 * 1024 -> c.getString(R.string.iptv_size_gb, bytes / (1024.0 * 1024 * 1024))
-            bytes >= 1024L * 1024 -> c.getString(R.string.iptv_size_mb, bytes / (1024.0 * 1024))
-            else -> c.getString(R.string.iptv_size_kb, bytes / 1024)
+            bytes >= 1024L * 1024 * 1024 -> c.inAppLanguage().getString(R.string.iptv_size_gb, bytes / (1024.0 * 1024 * 1024))
+            bytes >= 1024L * 1024 -> c.inAppLanguage().getString(R.string.iptv_size_mb, bytes / (1024.0 * 1024))
+            else -> c.inAppLanguage().getString(R.string.iptv_size_kb, bytes / 1024)
         }
     }
 }

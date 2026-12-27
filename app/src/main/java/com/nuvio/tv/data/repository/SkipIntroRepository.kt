@@ -125,6 +125,16 @@ class SkipIntroRepository @Inject constructor(
         ).also { cache[cacheKey] = it }
     }
 
+    /** The MyAnimeList entry of an anime's episode and the number there; null for any other show. */
+    suspend fun malEpisode(imdbId: String, season: Int, episode: Int): Pair<Int, Int>? {
+        val ids = simklResolver.resolveIdsForImdbEpisode(imdbId, season, episode)?.takeIf { it.type == "anime" } ?: return null
+        val malId = ids.mal?.toIntOrNull() ?: return null
+        val mapping = simklResolver.getEpisodeMapping(ids.simklId, ids.type)
+        val number = mapping.firstOrNull { it.tvdbSeason == season && it.tvdbEpisode == episode }?.animeEpisode
+            ?: episode.takeIf { mapping.isEmpty() && (ids.tvdbSeason ?: 1) == season } ?: return null
+        return malId to number
+    }
+
     suspend fun getSkipIntervalsForMal(
         malId: String,
         episode: Int,

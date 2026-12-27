@@ -960,7 +960,7 @@ internal fun GameChannelHeader(
         modifier = Modifier.fillMaxWidth().focusProperties {
             onEnter = {
                 val vertical = requestedFocusDirection == FocusDirection.Up || requestedFocusDirection == FocusDirection.Down
-                if (vertical) source?.let { pillFocus.getValue(it).requestFocus() }
+                if (vertical) source?.let { pillFocus.getValue(it).tryRequestFocus() }
             }
         }.focusGroup(),
         content = {

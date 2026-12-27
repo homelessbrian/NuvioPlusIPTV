@@ -717,4 +717,5 @@
     <string name="sharing_f_live_search_everything_catalog">「全部」包含電影和影集</string>
     <string name="sharing_f_live_sports_plaingamerows">簡潔賽事列表</string>
     <string name="sharing_f_live_sports_jumpbetweencards">在卡片間跳轉</string>
+    <string name="account_applies_to">套用至</string>
 </resources>

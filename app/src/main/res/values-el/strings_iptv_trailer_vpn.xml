@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Τρέιλερ εκτός VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">Στη λειτουργία όλης της εφαρμογής, τα τρέιλερ αναζητούνται και αναπαράγονται μέσω της κανονικής σας σύνδεσης. Τότε το YouTube βλέπει τη διεύθυνση του σπιτιού σας. Όλα τα άλλα μένουν στο VPN. Οι άλλες λειτουργίες VPN το κάνουν ήδη.</string>
+</resources>

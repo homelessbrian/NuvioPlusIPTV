@@ -602,6 +602,7 @@ dependencies {
     implementation("io.ktor:ktor-client-content-negotiation:" + libs.versions.ktor.get())
     implementation("io.ktor:ktor-serialization-kotlinx-json:" + libs.versions.ktor.get())
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation(project(":opening-sound"))
     implementation(project(":vpn-android"))
     implementation(project(":vpn-core"))
     implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
@@ -645,6 +646,8 @@ dependencies {
     // Bounded-time matching for native stream profile rules.
     implementation(libs.re2j)
     implementation(libs.okhttp.logging)
+    // Seek thumbnails: Seekr's pictures where this TV has none of its own (lookup only).
+    implementation("tv.seekr:seekr-android:0.6.0")
     // Live TV: recording to a network folder (NAS / shared folder on a computer)
     implementation(libs.smbj)
     constraints {

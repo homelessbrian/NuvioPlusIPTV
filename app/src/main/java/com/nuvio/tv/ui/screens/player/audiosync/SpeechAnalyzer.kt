@@ -7,6 +7,20 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 
+/** Hears mono PCM in presentation order, on the decoder's thread. */
+internal interface PcmAnalyzer {
+    val starts: Long
+    val lastStartReason: String
+
+    fun accept(samples: FloatArray, count: Int, sampleRate: Int, timeUs: Long)
+
+    /** The audio goes on somewhere else. */
+    fun reset()
+
+    /** The decoder is released; nothing comes any more. */
+    fun close() = Unit
+}
+
 /**
  * Streaming front-end: mono PCM at any rate -> 16 kHz -> 32 ms chunks aligned to the media
  * timeline -> Silero VAD -> [SpeechTimeline].
@@ -17,7 +31,7 @@ import kotlin.math.sin
 internal class SpeechAnalyzer(
     private val vad: SileroVad,
     private val timeline: SpeechTimeline,
-) {
+) : PcmAnalyzer {
     /** Receives every analysed 16 kHz chunk (after warm-up) with its frame and speech probability. */
     interface ChunkListener {
         fun onChunk(frame: Int, chunk: FloatArray, probability: Float)
@@ -51,13 +65,13 @@ internal class SpeechAnalyzer(
     private var warmupChunks = 0
     private var running = false
     @Volatile
-    var starts: Long = 0L
+    override var starts: Long = 0L
         private set
     @Volatile
-    var lastStartReason: String = "not started"
+    override var lastStartReason: String = "not started"
         private set
 
-    fun reset() {
+    override fun reset() {
         running = false
         chunkFill = 0
         historyLength = 0
@@ -66,7 +80,7 @@ internal class SpeechAnalyzer(
     }
 
     /** Feeds [count] mono samples starting at media time [timeUs]. */
-    fun accept(samples: FloatArray, count: Int, sampleRate: Int, timeUs: Long) {
+    override fun accept(samples: FloatArray, count: Int, sampleRate: Int, timeUs: Long) {
         if (count <= 0 || sampleRate <= 0) return
         val deltaUs = if (running) timeUs - expectedNextTimeUs() else 0L
         val reason = when {
@@ -151,72 +165,72 @@ internal class SpeechAnalyzer(
         }
     }
 
-    /**
-     * Windowed-sinc low-pass resampler as a polyphase bank: the fractional source position is
-     * rounded to one of [PHASES] precomputed tap sets, so each output sample is one dot product.
-     */
-    private class ResampleKernel(
-        val halfWidth: Int,
-        private val bank: FloatArray,
-    ) {
-        private val taps = 2 * halfWidth
-
-        fun interpolate(history: FloatArray, historyStart: Long, historyLength: Int, position: Double): Float {
-            if (halfWidth == 0) {
-                val index = (position.toLong() - historyStart).toInt()
-                return if (index in 0 until historyLength) history[index] else 0f
-            }
-            val base = floor(position).toLong()
-            var phase = ((position - base) * PHASES + 0.5).toInt()
-            var first = base - halfWidth + 1
-            if (phase == PHASES) {
-                phase = 0
-                first++
-            }
-            val start = (first - historyStart).toInt()
-            val offset = phase * taps
-            var acc = 0f
-            if (start >= 0 && start + taps <= historyLength) {
-                for (k in 0 until taps) acc += history[start + k] * bank[offset + k]
-            } else {
-                for (k in 0 until taps) {
-                    val index = start + k
-                    if (index in 0 until historyLength) acc += history[index] * bank[offset + k]
-                }
-            }
-            return acc
-        }
-
-        companion object {
-            private const val ZERO_CROSSINGS = 6
-            private const val PHASES = 64
-
-            fun create(sourceRate: Int, targetRate: Int): ResampleKernel {
-                if (sourceRate == targetRate) return ResampleKernel(0, FloatArray(0))
-                // Cutoff relative to the source Nyquist; keep a small guard band below 8 kHz.
-                val cutoff = minOf(1.0, targetRate.toDouble() / sourceRate) * 0.92
-                val halfWidth = ceil(ZERO_CROSSINGS / cutoff).toInt()
-                val taps = 2 * halfWidth
-                val bank = FloatArray(PHASES * taps)
-                for (phase in 0 until PHASES) {
-                    val fraction = phase.toDouble() / PHASES
-                    for (k in 0 until taps) {
-                        // Tap k reads source sample (base - halfWidth + 1 + k); distance from the output point:
-                        val x = (k - halfWidth + 1) - fraction
-                        val ax = abs(x)
-                        val sinc = if (ax < 1e-9) 1.0 else sin(PI * cutoff * x) / (PI * cutoff * x)
-                        val window = if (ax >= halfWidth) 0.0 else 0.5 + 0.5 * cos(PI * x / halfWidth)
-                        bank[phase * taps + k] = (cutoff * sinc * window).toFloat()
-                    }
-                }
-                return ResampleKernel(halfWidth, bank)
-            }
-        }
-    }
-
     companion object {
         private const val CONTINUITY_TOLERANCE_US = 40_000L
         /** The LSTM needs a few chunks after a reset before its output is meaningful. */
         private const val WARMUP_CHUNKS = 4
+    }
+}
+
+/**
+ * Windowed-sinc low-pass resampler as a polyphase bank: the fractional source position is
+ * rounded to one of [PHASES] precomputed tap sets, so each output sample is one dot product.
+ */
+internal class ResampleKernel private constructor(
+    val halfWidth: Int,
+    private val bank: FloatArray,
+) {
+    private val taps = 2 * halfWidth
+
+    fun interpolate(history: FloatArray, historyStart: Long, historyLength: Int, position: Double): Float {
+        if (halfWidth == 0) {
+            val index = (position.toLong() - historyStart).toInt()
+            return if (index in 0 until historyLength) history[index] else 0f
+        }
+        val base = floor(position).toLong()
+        var phase = ((position - base) * PHASES + 0.5).toInt()
+        var first = base - halfWidth + 1
+        if (phase == PHASES) {
+            phase = 0
+            first++
+        }
+        val start = (first - historyStart).toInt()
+        val offset = phase * taps
+        var acc = 0f
+        if (start >= 0 && start + taps <= historyLength) {
+            for (k in 0 until taps) acc += history[start + k] * bank[offset + k]
+        } else {
+            for (k in 0 until taps) {
+                val index = start + k
+                if (index in 0 until historyLength) acc += history[index] * bank[offset + k]
+            }
+        }
+        return acc
+    }
+
+    companion object {
+        private const val ZERO_CROSSINGS = 6
+        private const val PHASES = 64
+
+        fun create(sourceRate: Int, targetRate: Int): ResampleKernel {
+            if (sourceRate == targetRate) return ResampleKernel(0, FloatArray(0))
+            // Cutoff relative to the source Nyquist; keep a small guard band below 8 kHz.
+            val cutoff = minOf(1.0, targetRate.toDouble() / sourceRate) * 0.92
+            val halfWidth = ceil(ZERO_CROSSINGS / cutoff).toInt()
+            val taps = 2 * halfWidth
+            val bank = FloatArray(PHASES * taps)
+            for (phase in 0 until PHASES) {
+                val fraction = phase.toDouble() / PHASES
+                for (k in 0 until taps) {
+                    // Tap k reads source sample (base - halfWidth + 1 + k); distance from the output point:
+                    val x = (k - halfWidth + 1) - fraction
+                    val ax = abs(x)
+                    val sinc = if (ax < 1e-9) 1.0 else sin(PI * cutoff * x) / (PI * cutoff * x)
+                    val window = if (ax >= halfWidth) 0.0 else 0.5 + 0.5 * cos(PI * x / halfWidth)
+                    bank[phase * taps + k] = (cutoff * sinc * window).toFloat()
+                }
+            }
+            return ResampleKernel(halfWidth, bank)
+        }
     }
 }

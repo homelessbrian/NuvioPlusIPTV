@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -65,12 +65,16 @@ private val WEEK = listOf(2, 3, 4, 5, 6, 7, 1)
  */
 @Composable
 private fun StepRow(label: String, value: String, requester: FocusRequester? = null, steps: Boolean = true, onStep: (Int) -> Unit) {
+    // Arabic and Hebrew mirror the row, so the keys swap with its arrows.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val back = if (rtl) Key.DirectionRight else Key.DirectionLeft
+    val forward = if (rtl) Key.DirectionLeft else Key.DirectionRight
     MuiFocusBox(
         Modifier.fillMaxWidth().onKeyEvent { e ->
             if (!steps || e.type != KeyEventType.KeyDown) return@onKeyEvent false
             when (e.key) {
-                Key.DirectionLeft -> { onStep(-1); true }
-                Key.DirectionRight -> { onStep(1); true }
+                back -> { onStep(-1); true }
+                forward -> { onStep(1); true }
                 else -> false
             }
         },
@@ -82,9 +86,9 @@ private fun StepRow(label: String, value: String, requester: FocusRequester? = n
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MuiText(label, size = 17, color = Mui.Dim, weight = FontWeight.SemiBold, modifier = Modifier.width(150.dp))
-            if (steps) Icon(Icons.Filled.ChevronLeft, null, tint = Mui.Dim)
+            if (steps) Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = Mui.Dim)
             MuiText(value, size = 19, weight = FontWeight.Bold, modifier = Modifier.weight(1f), align = TextAlign.Center)
-            if (steps) Icon(Icons.Filled.ChevronRight, null, tint = Mui.Dim)
+            if (steps) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Mui.Dim)
         }
     }
 }

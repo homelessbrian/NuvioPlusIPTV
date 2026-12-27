@@ -141,12 +141,16 @@ internal fun MuiChoiceRow(
 ) {
     val safe = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
     val step: (Int) -> Unit = { d -> if (options.isNotEmpty()) onSelect((safe + d + options.size) % options.size) }
+    // Arabic and Hebrew mirror the row, so the keys swap with its arrows.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val back = if (rtl) Key.DirectionRight else Key.DirectionLeft
+    val forward = if (rtl) Key.DirectionLeft else Key.DirectionRight
     RowShell(
         modifier, true, { step(1) },
         { key ->
             when (key) {
-                Key.DirectionLeft -> { step(-1); true }
-                Key.DirectionRight -> { step(1); true }
+                back -> { step(-1); true }
+                forward -> { step(1); true }
                 else -> false
             }
         },

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Gunakan Seekr</string>
+    <string name="iptv_seekr_subtitle">Menampilkan gambar dari Seekr saat belum ada gambar, pada film dan serial. Mengirim judul dan posisi tontonan ke seekr.tv</string>
+    <string name="iptv_seekr_key">Kunci API Seekr</string>
+    <string name="iptv_seekr_key_desc">Dapatkan kunci gratis di app.seekr.tv. Disimpan di TV ini</string>
+    <string name="iptv_seekr_key_set">Tersimpan</string>
+    <string name="iptv_seekr_key_none">Belum diatur</string>
+    <string name="iptv_seekr_key_hint">Ketik atau tempel kunci</string>
+    <string name="iptv_seekr_phone">Masukkan dari Ponsel</string>
+    <string name="iptv_seekr_phone_scan">Pindai dengan ponsel di jaringan yang sama, lalu tempel kunci</string>
+    <string name="iptv_seekr_key_bad">Seekr tidak dapat memastikan kunci ini</string>
+    <string name="iptv_seekr_page_label">Kunci API Seekr</string>
+    <string name="iptv_seekr_page_saved">Tersimpan. Anda boleh menutup halaman ini</string>
+    <string name="iptv_seekr_page_invalid">Itu tidak tampak seperti kunci</string>
+</resources>

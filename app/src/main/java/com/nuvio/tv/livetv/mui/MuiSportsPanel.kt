@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -29,15 +33,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.sports.ChannelMatch
 import com.nuvio.tv.livetv.sports.GameState
 import com.nuvio.tv.livetv.sports.ScoringPlay
+import com.nuvio.tv.livetv.sports.Side
 import com.nuvio.tv.livetv.sports.Sport
 import com.nuvio.tv.livetv.sports.SportsAddonSource
 import com.nuvio.tv.livetv.sports.SportsCatalog
@@ -278,21 +288,24 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
             }
             val statusColor = if (ev.state == GameState.LIVE) Color(0xFFFFB3B5) else Color(0xFFCFD5DF)
             if (slim) {
-                Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    when {
-                        !two -> MuiText(ev.title, size = 15, strong = true, modifier = Modifier.weight(1f, fill = false))
-                        ev.hasScore && !hideScores -> MuiText("${sides[0].score} – ${sides[1].score}", size = 20, weight = FontWeight.Black)
-                        ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 18, weight = FontWeight.Black)
-                        else -> MuiText("vs", size = 18, weight = FontWeight.Black)
+                BoxWithConstraints(Modifier.padding(horizontal = 10.dp)) {
+                    val scoreRoom = if (status.isBlank()) maxWidth else maxWidth - 12.dp - SLIM_STATUS_ROOM
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        when {
+                            !two -> MuiText(ev.title, size = 15, strong = true, modifier = Modifier.weight(1f, fill = false))
+                            ev.hasScore && !hideScores -> PanelScore(sides, SLIM_SCORE_SIZES, Modifier.widthIn(max = scoreRoom))
+                            ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 18, weight = FontWeight.Black)
+                            else -> MuiText("vs", size = 18, weight = FontWeight.Black)
+                        }
+                        if (status.isNotBlank()) MuiText(status, size = 12, weight = FontWeight.Bold, color = statusColor, modifier = if (two) Modifier.weight(1f, fill = false) else Modifier)
                     }
-                    if (status.isNotBlank()) MuiText(status, size = 12, weight = FontWeight.Bold, color = statusColor, modifier = if (two) Modifier.weight(1f, fill = false) else Modifier)
                 }
                 return@Column
             }
             if (status.isNotBlank()) MuiText(status, size = 12, weight = FontWeight.Bold, color = statusColor)
             when {
                 !two -> MuiText(ev.title, size = 18, strong = true, maxLines = 2)
-                ev.hasScore && !hideScores -> MuiText("${sides[0].score} – ${sides[1].score}", size = 32, weight = FontWeight.Black)
+                ev.hasScore && !hideScores -> PanelScore(sides, SCORE_SIZES, Modifier.padding(horizontal = 6.dp))
                 ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 28, weight = FontWeight.Black)
                 else -> MuiText("vs", size = 24, weight = FontWeight.Black)
             }
@@ -301,6 +314,47 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
         if (two) MuiTeamLogo(sides[1].team, if (slim) 34.dp else 56.dp)
     }
 }
+
+/**
+ * Both scores in the largest of [sizes] that fits the room there is. When even the smallest is too wide (a Test match:
+ * "245 & 180/3 – 312 & 113/6"), each team gets its own line.
+ */
+@Composable
+private fun PanelScore(sides: List<Side>, sizes: List<Int>, modifier: Modifier = Modifier) {
+    val first = sides[0].score.orEmpty()
+    val second = sides[1].score.orEmpty()
+    val line = shortScore(first, second)
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val room = constraints.maxWidth
+        // The same letters as MuiText draws.
+        fun width(size: Int) = measurer.measure(
+            line, style.merge(TextStyle(fontSize = size.sp, fontWeight = FontWeight.Normal)), softWrap = false, maxLines = 1,
+        ).size.width
+        val size = remember(line, room, sizes, style, LocalDensity.current) { largestThatFits(sizes, room, ::width) }
+        if (size != null) MuiText(line, size = size, weight = FontWeight.Black)
+        else Text(
+            text = shortScore(first, second, between = " –\n"),
+            color = Mui.Text,
+            fontSize = sizes.last().sp,
+            lineHeight = (sizes.last() * 1.2f).sp,
+            fontWeight = FontWeight.Normal,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
+    }
+}
+
+/** The first of [sizes] (largest first) whose [width] is at most [room], or null when none is. */
+internal fun largestThatFits(sizes: List<Int>, room: Int, width: (Int) -> Int): Int? = sizes.firstOrNull { width(it) <= room }
+
+/** Letter sizes for the score in the panel, and in its one-line form. */
+private val SCORE_SIZES = listOf(32, 28, 24, 21, 18)
+private val SLIM_SCORE_SIZES = listOf(20, 18, 16, 14)
+
+/** What a long score leaves for the status beside it in the one-line form. */
+private val SLIM_STATUS_ROOM = 52.dp
 
 private fun sameDay(a: Long, b: Long): Boolean {
     val ca = java.util.Calendar.getInstance().apply { timeInMillis = a }

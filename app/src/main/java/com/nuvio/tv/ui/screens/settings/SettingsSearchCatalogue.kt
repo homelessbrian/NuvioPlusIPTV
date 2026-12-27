@@ -257,6 +257,7 @@ internal fun settingsSearchCatalogue(
         row(VpnR.string.vpn_scope_title)
         row(VpnR.string.vpn_apply_title)
         row(VpnR.string.vpn_allow_lan, VpnR.string.vpn_allow_lan_detail)
+        row(R.string.iptv_vpn_trailers_outside, R.string.iptv_vpn_trailers_outside_detail)
     }
     group(SettingsCategory.SPORTS, "teams") {
         row(R.string.iptv_sports_teams_leagues_follow)
@@ -354,6 +355,8 @@ internal fun settingsSearchCatalogue(
         }
         playback(PlaybackSection.SKIP_SEGMENTS) {
             row(R.string.playback_skip_intro, R.string.playback_skip_intro_sub)
+            row(R.string.playback_recognize_openings, R.string.playback_recognize_openings_sub)
+            row(R.string.playback_share_openings, R.string.playback_share_openings_sub)
         }
         playback(PlaybackSection.PLAYER_INTERFACE) {
             row(R.string.playback_loading_overlay, R.string.playback_loading_overlay_sub)

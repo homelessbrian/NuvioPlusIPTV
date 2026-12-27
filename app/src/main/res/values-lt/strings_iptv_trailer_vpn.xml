@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Anonsai ne per VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">Visos programėlės režimu anonsai ieškomi ir leidžiami per įprastą ryšį. Tada „YouTube“ mato jūsų namų adresą. Visa kita lieka VPN. Kiti VPN režimai tai daro ir dabar.</string>
+</resources>

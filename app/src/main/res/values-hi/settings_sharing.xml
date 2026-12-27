@@ -718,4 +718,5 @@
     <string name="sharing_f_live_search_everything_catalog">सब कुछ में फ़िल्में और शो शामिल</string>
     <string name="sharing_f_live_sports_plaingamerows">मैचों की सादी कतारें</string>
     <string name="sharing_f_live_sports_jumpbetweencards">कार्ड सीधे बदलें</string>
+    <string name="account_applies_to">इन पर लागू</string>
 </resources>

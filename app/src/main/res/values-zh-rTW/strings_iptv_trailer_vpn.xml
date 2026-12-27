@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">預告片不走 VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">在整個應用程式模式下，預告片透過你的一般網路尋找和播放，此時 YouTube 會看到你的住家網路位址。其他內容仍走 VPN。其他 VPN 模式本來就是如此。</string>
+</resources>

@@ -1,4 +1,5 @@
 package com.nuvio.tv.livetv.sports
+import com.nuvio.tv.livetv.inAppLanguage
 
 /**
  * Saved games can outlive the moment they were saved in. A team's schedule saved at halftime
@@ -83,9 +84,9 @@ internal object SportsStale {
     fun ageText(context: android.content.Context, ms: Long): String {
         val minutes = ms / 60_000L
         return when {
-            minutes < 60 -> context.getString(com.nuvio.tv.R.string.iptv_sports_age_min, minutes.toInt())
-            minutes < 48 * 60 -> context.getString(com.nuvio.tv.R.string.iptv_sports_age_hours, (minutes / 60).toInt())
-            else -> context.getString(com.nuvio.tv.R.string.iptv_sports_age_days, (minutes / (24 * 60)).toInt())
+            minutes < 60 -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_sports_age_min, minutes.toInt())
+            minutes < 48 * 60 -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_sports_age_hours, (minutes / 60).toInt())
+            else -> context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_sports_age_days, (minutes / (24 * 60)).toInt())
         }
     }
 }

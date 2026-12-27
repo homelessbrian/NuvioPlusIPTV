@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.data.local.AutoSkipSegmentType
 import com.nuvio.tv.data.repository.SkipInterval
@@ -510,9 +511,11 @@ internal fun PlayerRuntimeController.updateActiveSkipInterval(positionMs: Long) 
             segmentType != null &&
             segmentType in autoSkipSegmentTypes &&
             activeKey !in autoSkippedIntervalKeys &&
+            OpeningSound.isSkippable(active, positionMs / 1000.0) &&
             !isPartyControlLocked
         ) {
-            autoSkippedIntervalKeys.add(activeKey)
+            // Skipped only as far as it was heard, it goes on once more of it was.
+            if (OpeningSound.skippableEnd(active) >= active.endTime) autoSkippedIntervalKeys.add(activeKey)
             skipInterval(active)
         }
     } else if (currentActive != null) {

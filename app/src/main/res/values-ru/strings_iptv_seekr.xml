@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Использовать Seekr</string>
+    <string name="iptv_seekr_subtitle">Показывает кадры Seekr там, где их ещё нет, в фильмах и сериалах. Отправляет название и позицию просмотра на seekr.tv</string>
+    <string name="iptv_seekr_key">API-ключ Seekr</string>
+    <string name="iptv_seekr_key_desc">Бесплатный ключ на app.seekr.tv. Хранится только на этом телевизоре</string>
+    <string name="iptv_seekr_key_set">Сохранён</string>
+    <string name="iptv_seekr_key_none">Не задан</string>
+    <string name="iptv_seekr_key_hint">Введите или вставьте ключ</string>
+    <string name="iptv_seekr_phone">Ввести с телефона</string>
+    <string name="iptv_seekr_phone_scan">Отсканируйте телефоном в той же сети и вставьте ключ</string>
+    <string name="iptv_seekr_key_bad">Seekr не смог подтвердить этот ключ</string>
+    <string name="iptv_seekr_page_label">API-ключ Seekr</string>
+    <string name="iptv_seekr_page_saved">Сохранено. Страницу можно закрыть</string>
+    <string name="iptv_seekr_page_invalid">Это не похоже на ключ</string>
+</resources>

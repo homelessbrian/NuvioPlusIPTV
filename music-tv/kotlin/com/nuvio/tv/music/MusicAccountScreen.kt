@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.People
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,6 +81,7 @@ internal fun MusicAccountScreen(
     onCancelSignIn: () -> Unit,
     onSelectAccount: (Int) -> Unit,
     onAddAccount: () -> Unit,
+    onShare: (Boolean) -> Unit,
     onSignOut: () -> Unit
 ) {
     BackHandler(onBack = onClose)
@@ -132,6 +134,7 @@ internal fun MusicAccountScreen(
                     account = account,
                     onSelectAccount = onSelectAccount,
                     onAddAccount = onAddAccount,
+                    onShare = onShare,
                     onSignOut = onSignOut,
                     firstActionFocus = firstActionFocus
                 )
@@ -213,6 +216,7 @@ private fun AccountsPanel(
     account: YouTubeAccountState,
     onSelectAccount: (Int) -> Unit,
     onAddAccount: () -> Unit,
+    onShare: (Boolean) -> Unit,
     onSignOut: () -> Unit,
     firstActionFocus: FocusRequester
 ) {
@@ -241,6 +245,12 @@ private fun AccountsPanel(
             label = stringResource(R.string.music_account_add),
             firstFocus = if (account.accounts.isEmpty()) firstActionFocus else null,
             onClick = onAddAccount
+        )
+        if (account.canShare) AccountAction(
+            icon = Icons.Default.People,
+            label = stringResource(R.string.account_applies_to),
+            detail = stringResource(if (account.shared) R.string.sharing_all_profiles else R.string.sharing_this_profile),
+            onClick = { onShare(!account.shared) }
         )
         AccountAction(
             icon = Icons.Default.Logout,

@@ -21,6 +21,7 @@ import com.nuvio.tv.livetv.model.CustomGroup
 import com.nuvio.tv.livetv.model.EpgSource
 import com.nuvio.tv.livetv.model.GuideChannelFilters
 import com.nuvio.tv.livetv.model.GuideListings
+import com.nuvio.tv.livetv.model.GuideRowCounts
 import com.nuvio.tv.livetv.model.GuideTimeSlots
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.LiveTvSettings
@@ -135,6 +136,7 @@ class LiveTvPreferences @Inject internal constructor(
         val compactRows = booleanPreferencesKey("compact_rows")
         val showProgramTimes = booleanPreferencesKey("show_program_times")
         val guideTimeSlots = intPreferencesKey("guide_time_slots")
+        val guideRows = intPreferencesKey("guide_rows")
         val twoLineProgramTitles = booleanPreferencesKey("two_line_program_titles")
         val showEpisodeNumbers = booleanPreferencesKey("show_episode_numbers")
         val guideSize = stringPreferencesKey("guide_size")
@@ -846,6 +848,7 @@ class LiveTvPreferences @Inject internal constructor(
             compactRows = p[Keys.compactRows] ?: d.compactRows,
             showProgramTimes = p[Keys.showProgramTimes] ?: d.showProgramTimes,
             guideTimeSlots = GuideTimeSlots.normalize(p[Keys.guideTimeSlots] ?: d.guideTimeSlots),
+            guideRows = GuideRowCounts.normalize(p[Keys.guideRows] ?: d.guideRows),
             twoLineProgramTitles = p[Keys.twoLineProgramTitles] ?: d.twoLineProgramTitles,
             showEpisodeNumbers = p[Keys.showEpisodeNumbers] ?: d.showEpisodeNumbers,
             guideSize = p[Keys.guideSize] ?: d.guideSize,
@@ -1335,6 +1338,7 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.compactRows] = s.compactRows
         p[Keys.showProgramTimes] = s.showProgramTimes
         p[Keys.guideTimeSlots] = GuideTimeSlots.normalize(s.guideTimeSlots)
+        p[Keys.guideRows] = GuideRowCounts.normalize(s.guideRows)
         p[Keys.twoLineProgramTitles] = s.twoLineProgramTitles
         p[Keys.showEpisodeNumbers] = s.showEpisodeNumbers
         p[Keys.guideSize] = s.guideSize

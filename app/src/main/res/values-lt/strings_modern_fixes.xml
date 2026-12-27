@@ -92,6 +92,7 @@
     <string name="mui_past_hint">OK: leisti nuo pradžios · Laikykite OK: įrašyti arba rasti · ▲ / ▼ per dienas</string>
     <string name="mui_disp_time_slots">Matomi laiko tarpai</string>
     <string name="mui_disp_half_hour_slots">%1$d × 30 min.</string>
+    <string name="mui_disp_rows">Programos eilutės</string>
     <string name="mui_disp_two_line_program_titles">Pavadinimai dviem eilutėmis</string>
     <string name="mui_disp_two_line_program_titles_note">Ilgus pavadinimus rodyti dviem eilutėmis, kai programoje paslėptas laidų laikas.</string>
     <string name="msp_sections_hint_ok_plays">OK: Žiūrėti tiesiogiai  ·  Laikyti OK: Kanalai ir informacija  ·  ◀ ▶</string>

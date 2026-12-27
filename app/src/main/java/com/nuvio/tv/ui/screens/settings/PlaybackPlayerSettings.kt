@@ -94,6 +94,20 @@ internal fun PlaybackSkipSegmentsSection(
         onToggle = { onUpdate { setSkipIntroEnabled(!settings.skipIntroEnabled) } },
         enabled = internalPlayer
     )
+    SettingsToggleRow(
+        title = stringResource(R.string.playback_recognize_openings),
+        subtitle = stringResource(R.string.playback_recognize_openings_sub),
+        checked = settings.recognizeOpenings,
+        onToggle = { onUpdate { setRecognizeOpenings(!settings.recognizeOpenings) } },
+        enabled = autoSkipEnabled
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.playback_share_openings),
+        subtitle = stringResource(R.string.playback_share_openings_sub),
+        checked = settings.shareOpenings,
+        onToggle = { onUpdate { setShareOpenings(!settings.shareOpenings) } },
+        enabled = autoSkipEnabled && settings.recognizeOpenings
+    )
 
     SettingsSectionLabel(
         text = stringResource(R.string.playback_auto_skip_segments),

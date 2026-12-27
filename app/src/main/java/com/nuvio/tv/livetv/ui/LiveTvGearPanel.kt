@@ -347,23 +347,24 @@ internal fun GearPanel(
                             val earliest = remember { roundUpTo5Min(System.currentTimeMillis() + 60_000L) }
                             val latest = remember { earliest + 12 * 60 * 60_000L }
                             var stopAt by remember { mutableStateOf((showEndStopMs ?: (earliest + 55 * 60_000L)).coerceIn(earliest, latest)) }
+                            // Arabic and Hebrew mirror the row, so the keys swap with its arrows.
+                            val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+                            val back = if (rtl) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                            val forward = if (rtl) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
                             GearRow(
                                 Modifier.fillMaxWidth().focusRequester(first).onPreviewKeyEvent { e ->
                                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                                     val step = 5 * 60_000L * (1 + minOf(e.nativeKeyEvent.repeatCount / 4, 5))
                                     when (e.nativeKeyEvent.keyCode) {
-                                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> { stopAt = (stopAt - step).coerceIn(earliest, latest); true }
-                                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> { stopAt = (stopAt + step).coerceIn(earliest, latest); true }
+                                        back -> { stopAt = (stopAt - step).coerceIn(earliest, latest); true }
+                                        forward -> { stopAt = (stopAt + step).coerceIn(earliest, latest); true }
                                         else -> false
                                     }
                                 },
                                 onClick = { page = ""; onStartRecording(stopAt) }
                             ) { focused ->
                                 LiveText(stringResource(R.string.iptv_gear_record_stop_at), size = rowSp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
-                                LiveText(
-                                    (if (focused) "◀  " else "") + formatClock(stopAt, quickSettings.use24HourClock) + (if (focused) "  ▶" else ""),
-                                    size = rowSp, weight = FontWeight.Bold, color = gearText(focused)
-                                )
+                                LiveSteppedValue(formatClock(stopAt, quickSettings.use24HourClock), focused, gearText(focused), rowSp, FontWeight.Bold)
                             }
                             GearRow(Modifier.fillMaxWidth(), onClick = { page = ""; onStartRecording(stopAt) }) { focused ->
                                 LiveText(stringResource(R.string.iptv_gear_start_recording), size = rowSp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
@@ -618,13 +619,16 @@ private fun SubtitleAdjustmentRow(
         onChange(clamped)
         return true
     }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val back = if (rtl) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT
+    val forward = if (rtl) android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_RIGHT
     GearRow(
         modifier = Modifier.fillMaxWidth()
             .onPreviewKeyEvent { event ->
                 if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.nativeKeyEvent.keyCode) {
-                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> change(value - step)
-                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> change(value + step)
+                    back -> change(value - step)
+                    forward -> change(value + step)
                     else -> return@onPreviewKeyEvent false
                 }
                 true
@@ -646,11 +650,7 @@ private fun SubtitleAdjustmentRow(
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LiveText(label, size = rowSp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
-                    LiveText(
-                        if (focused) "◀  $valueLabel  ▶" else valueLabel,
-                        size = rowSp, weight = FontWeight.Bold, color = gearText(focused),
-                        modifier = Modifier.clearAndSetSemantics { }
-                    )
+                    LiveSteppedValue(valueLabel, focused, gearText(focused), rowSp, FontWeight.Bold, Modifier.clearAndSetSemantics { })
                 }
                 Spacer(Modifier.height(6.dp))
                 val frac = ((value - range.first).toFloat() / (range.last - range.first).coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -665,11 +665,7 @@ private fun SubtitleAdjustmentRow(
             }
         } else {
             LiveText(label, size = rowSp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
-            LiveText(
-                if (focused) "◀  $valueLabel  ▶" else valueLabel,
-                size = rowSp, weight = FontWeight.Bold, color = gearText(focused),
-                modifier = Modifier.clearAndSetSemantics { }
-            )
+            LiveSteppedValue(valueLabel, focused, gearText(focused), rowSp, FontWeight.Bold, Modifier.clearAndSetSemantics { })
         }
     }
 }

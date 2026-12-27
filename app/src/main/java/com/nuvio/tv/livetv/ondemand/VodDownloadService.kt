@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -23,11 +24,11 @@ class VodDownloadService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notificationManager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26)
-            notificationManager.createNotificationChannel(NotificationChannel(CHANNEL, getString(com.nuvio.tv.R.string.vod_download_channel),
+            notificationManager.createNotificationChannel(NotificationChannel(CHANNEL, inAppLanguage().getString(com.nuvio.tv.R.string.vod_download_channel),
                 NotificationManager.IMPORTANCE_LOW))
         startForeground(5728, NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(getString(com.nuvio.tv.R.string.vod_download_notification)).setOngoing(true)
+            .setContentTitle(inAppLanguage().getString(com.nuvio.tv.R.string.vod_download_notification)).setOngoing(true)
             .setOnlyAlertOnce(true).setProgress(0, 0, true).build())
         val profile = intent?.getIntExtra("profile", 0) ?: 0
         scope.launch {

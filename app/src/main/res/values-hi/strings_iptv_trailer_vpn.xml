@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">VPN के बाहर ट्रेलर</string>
+    <string name="iptv_vpn_trailers_outside_detail">पूरे ऐप मोड में ट्रेलर आपके सामान्य कनेक्शन से खोजे और चलाए जाते हैं। तब YouTube को आपके घर का पता दिखता है। बाकी सब VPN में ही रहता है। दूसरे VPN मोड पहले से ऐसा करते हैं।</string>
+</resources>

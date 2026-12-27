@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.ondemand
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import android.media.MediaDataSource
 import android.net.Uri
@@ -157,7 +158,7 @@ internal class VodNetworkStorage(context: Context, private val id: String) {
         private fun idOf(label: String) = PREFIX + UUID.nameUUIDFromBytes(label.toByteArray(Charsets.UTF_8))
         fun isNetwork(id: String) = id.startsWith(PREFIX)
         fun choice(context: Context): VodDownloadFolder? = NetworkFolderStore.config(context)?.let {
-            VodDownloadFolder(idOf(it.label), context.getString(R.string.iptv_settings_network_folder))
+            VodDownloadFolder(idOf(it.label), context.inAppLanguage().getString(R.string.iptv_settings_network_folder))
         }
     }
 }

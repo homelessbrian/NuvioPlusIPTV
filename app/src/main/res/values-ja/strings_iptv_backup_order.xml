@@ -4,6 +4,7 @@
     <string name="livetv_backups_addon_tag">"アドオン"</string>
     <string name="livetv_backups_playlist_tag">"プレイリスト"</string>
     <string name="livetv_backups_quality_other">"その他の画質"</string>
+    <string name="livetv_backups_country_unknown">"国不明"</string>
     <string name="iptv_backup_order_title">"チャンネルの順番"</string>
     <string name="iptv_backup_order_row_subtitle">"予備、クイックチャンネル、試合ページでの配信の並び順と、スポーツが選ぶチャンネル"</string>
     <string name="iptv_backup_order_gear_hint">"見出しとその順番"</string>

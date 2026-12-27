@@ -718,4 +718,5 @@
     <string name="sharing_f_live_search_everything_catalog">Her şey film ve dizileri içerir</string>
     <string name="sharing_f_live_sports_plaingamerows">Sade maç satırları</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Kartlar arasında atla</string>
+    <string name="account_applies_to">Geçerli olduğu yer</string>
 </resources>

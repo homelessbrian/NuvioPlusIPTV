@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Seekr ব্যবহার করুন</string>
+    <string name="iptv_seekr_subtitle">সিনেমা ও সিরিজে যেখানে এখনও ছবি নেই সেখানে Seekr-এর ছবি দেখায়। শিরোনাম ও আপনার অবস্থান seekr.tv-তে পাঠায়</string>
+    <string name="iptv_seekr_key">Seekr API কী</string>
+    <string name="iptv_seekr_key_desc">app.seekr.tv থেকে বিনামূল্যে কী নিন। এটি এই টিভিতেই থাকে</string>
+    <string name="iptv_seekr_key_set">সংরক্ষিত</string>
+    <string name="iptv_seekr_key_none">সেট করা নেই</string>
+    <string name="iptv_seekr_key_hint">আপনার কী লিখুন বা পেস্ট করুন</string>
+    <string name="iptv_seekr_phone">ফোন থেকে লিখুন</string>
+    <string name="iptv_seekr_phone_scan">একই নেটওয়ার্কের ফোন দিয়ে স্ক্যান করুন, তারপর কী পেস্ট করুন</string>
+    <string name="iptv_seekr_key_bad">Seekr এই কী নিশ্চিত করতে পারেনি</string>
+    <string name="iptv_seekr_page_label">Seekr API কী</string>
+    <string name="iptv_seekr_page_saved">সংরক্ষিত হয়েছে। এই পৃষ্ঠা বন্ধ করতে পারেন</string>
+    <string name="iptv_seekr_page_invalid">এটি কোনো কী বলে মনে হচ্ছে না</string>
+</resources>

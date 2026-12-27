@@ -55,8 +55,23 @@ fun SeekThumbAbove(
     val version by SeekThumbs.version.collectAsState()
     val messages by SeekThumbs.messages.collectAsState()
     LaunchedEffect(owner, positionMs) { SeekThumbs.want(owner, positionMs) }
-    val bitmap = remember(owner, positionMs, version) { SeekThumbs.frame(owner, positionMs) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val seekr by SeekrSettings.values.collectAsState()
+    val seekrVersion by SeekrThumbs.version.collectAsState()
+    val useSeekr = owner == SeekThumbs.Owner.MAIN && seekr.ready
+    if (useSeekr) {
+        // Seekr is only asked about a spot this TV has no picture of.
+        val missing = remember(owner, positionMs, version) { !SeekThumbs.made(owner, positionMs) }
+        LaunchedEffect(positionMs, missing) {
+            if (missing) SeekrThumbs.want(context, positionMs) else SeekrThumbs.notNeeded()
+        }
+    }
+    // This TV's own picture of the spot wins, then Seekr's, then a neighbouring one of its own.
+    val bitmap = remember(owner, positionMs, version, useSeekr, seekrVersion) {
+        if (!useSeekr) SeekThumbs.frame(owner, positionMs)
+        else SeekThumbs.frame(owner, positionMs, reach = 0) ?: SeekrThumbs.frame(positionMs)
+            ?: SeekThumbs.frame(owner, positionMs)
+    }
     val message = messages[owner]?.let { seekThumbMessageText(context, it) }
     // Nothing to say and no picture: the player has no session (e.g. live) and gave no reason.
     if (bitmap == null && message == null) return
