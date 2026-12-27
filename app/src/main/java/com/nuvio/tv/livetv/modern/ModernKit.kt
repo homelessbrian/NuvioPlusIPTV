@@ -207,7 +207,7 @@ internal fun ModernLiveTag(modifier: Modifier = Modifier) {
             .padding(horizontal = 5.dp, vertical = 1.dp),
         contentAlignment = Alignment.Center
     ) {
-        LiveText("LIVE", color = Color.White, size = 9.sp, weight = FontWeight.Black)
+        LiveText(androidx.compose.ui.res.stringResource(R.string.home_hero_live), color = Color.White, size = 9.sp, weight = FontWeight.Black)
     }
 }
 
