@@ -925,7 +925,7 @@ private fun ChannelsPanel(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex)
+                            LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), keepEnd = true, marquee = isFocused && i == restingIndex)
                             if (ch.catchup != null) {
                                 Spacer(Modifier.width(4.dp))
                                 Icon(androidx.compose.material.icons.Icons.Default.History, contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_catch_up), tint = NuvioTheme.colors.TextSecondary, modifier = Modifier.size(odp(13f)))
@@ -1275,10 +1275,10 @@ private fun ModernChannelsPanel(
             val chip = Modifier.clip(RoundedCornerShape(50)).background(mui.Card).padding(horizontal = 12.dp, vertical = 6.dp)
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 if (playlistTitle != null) {
-                    LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.widthIn(max = 130.dp))
+                    LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, keepEnd = true, modifier = chip.widthIn(max = 130.dp))
                     LiveText("  ›  ", color = mui.Dim, size = osp(13f))
                 }
-                LiveText(groupTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.weight(1f, fill = false))
+                LiveText(groupTitle, size = osp(13f), weight = FontWeight.SemiBold, keepEnd = true, modifier = chip.weight(1f, fill = false))
             }
             LiveText("${channels.size}", color = mui.Dim, size = osp(12f), modifier = Modifier.padding(start = 8.dp))
         }
@@ -1309,7 +1309,7 @@ private fun ModernChannelsPanel(
                                 LiveText(
                                     (if (showNumbers) "${ch.number}  " else "") + ch.name, color = colors.text, size = osp(15f),
                                     weight = if (playing || isFocused) FontWeight.SemiBold else FontWeight.Normal,
-                                    modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex
+                                    modifier = Modifier.weight(1f, fill = false), marquee = isFocused && i == restingIndex, keepEnd = true
                                 )
                                 if (ch.key in recordingKeys) {
                                     Spacer(Modifier.width(6.dp))
@@ -1787,7 +1787,7 @@ private fun FlyoutRow(
         }
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), marquee = isFocused && resting)
+                LiveText(ch.name, color = colors.text, size = osp(15f), modifier = Modifier.weight(1f, fill = false), keepEnd = true, marquee = isFocused && resting)
                 backupQuality(ch.name)?.let { q ->
                     Spacer(Modifier.width(6.dp))
                     LiveText(q, color = dim, size = osp(11f), weight = FontWeight.Bold)

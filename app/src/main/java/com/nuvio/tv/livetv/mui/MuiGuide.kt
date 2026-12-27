@@ -1556,13 +1556,13 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
             when {
                 s.detailedGuideRows -> {
                     val label = remember(ch.name) { com.nuvio.tv.livetv.ui.guideFeedLabel(ch.name) }
-                    MuiText(label.first, size = 16, weight = FontWeight.Bold, color = nameColor, marquee = focused)
+                    MuiText(label.first, size = 16, weight = FontWeight.Bold, color = nameColor, marquee = focused, keepEnd = true)
                     val sub = listOfNotNull(label.second, ch.number.takeIf { s.showChannelNumbers }?.toString()).joinToString(" · ")
                     if (sub.isNotBlank()) MuiText(sub, size = 13, color = Mui.Dim)
                 }
-                twoLines -> MuiText(ch.name, size = 16, weight = FontWeight.Bold, color = nameColor, maxLines = 2)
+                twoLines -> MuiTwoLineName(ch.name, nameW, size = 16, color = nameColor)
                 else -> {
-                    MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = nameColor, marquee = focused)
+                    MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = nameColor, marquee = focused, keepEnd = true)
                     if (numberBadge != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             MuiText("${ch.number}", size = 15, color = Mui.Dim, modifier = Modifier.weight(1f))

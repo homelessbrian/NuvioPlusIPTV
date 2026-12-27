@@ -113,9 +113,12 @@ internal fun LiveText(
     lineHeight: TextUnit = TextUnit.Unspecified,
     /** The start of the line in a style of its own (the show's title on the play bar), before [text]. */
     lead: String = "",
-    leadStyle: androidx.compose.ui.text.SpanStyle = androidx.compose.ui.text.SpanStyle()
+    leadStyle: androidx.compose.ui.text.SpanStyle = androidx.compose.ui.text.SpanStyle(),
+    /** A single line too long for its room is cut in the middle, so "… 1" and "… 2" stay apart. */
+    keepEnd: Boolean = false
 ) {
     val scroll = marquee && maxLines == 1
+    val middle = keepEnd && maxLines == 1 && !scroll
     val repeat = scroll && LocalRepeatLiveTextMarquee.current
     // A different title starts a fresh pass even if it measures to the same width.
     key(if (scroll && !repeat) lead + text else null) {
@@ -140,8 +143,8 @@ internal fun LiveText(
             fontSize = size,
             fontWeight = weight,
             maxLines = maxLines,
-            softWrap = !scroll,
-            overflow = if (scroll) TextOverflow.Clip else TextOverflow.Ellipsis,
+            softWrap = !scroll && !middle,
+            overflow = if (scroll) TextOverflow.Clip else if (middle) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
             textAlign = align,
             lineHeight = lineHeight
         )

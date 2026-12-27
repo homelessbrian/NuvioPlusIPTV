@@ -2360,7 +2360,7 @@ private fun BackupChannelsDialog(
                     ) { f ->
                         Column(Modifier.fillMaxWidth()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                LiveText(ch.name, size = 12.sp, color = focusedTextColor(f), weight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+                                LiveText(ch.name, size = 12.sp, color = focusedTextColor(f), weight = FontWeight.Bold, maxLines = 1, keepEnd = true, modifier = Modifier.weight(1f))
                                 backupQuality(ch.name)?.let { q ->
                                     Spacer(Modifier.width(6.dp))
                                     LiveText(q, size = 9.sp, weight = FontWeight.Bold, color = focusedTextColor(f))
