@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.livetv.record
 
+import com.nuvio.tv.livetv.inAppLanguage
 import com.nuvio.tv.livetv.mui.muiStep
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import androidx.compose.foundation.background
@@ -182,7 +183,7 @@ class RecordingsViewModel @Inject constructor(
                 livePrefs.settings.map { it.recordingStorage }.distinctUntilChanged()
             ) { _, _, wanted -> wanted }.collectLatest { wanted ->
                 runCatching {
-                    val context = recorder.appContext
+                    val context = recorder.appContext.inAppLanguage()
                     val all = RecordingStorage.choices(context)
                     val current = all.firstOrNull { it.id == wanted } ?: all.firstOrNull { it.isDevice }
                     val free = when {
@@ -236,7 +237,7 @@ class RecordingsViewModel @Inject constructor(
     fun catchupNote(s: RecordingSchedule): String {
         val at = scheduler.startsAt(s)
         val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(at))
-        val context = recorder.appContext
+        val context = recorder.appContext.inAppLanguage()
         return when {
             s.attempts > 0 -> context.getString(R.string.iptv_rec_catchup_retry, time, s.attempts + 1, LiveTvRecordingScheduler.MAX_TRIES + 1)
             at <= System.currentTimeMillis() -> context.getString(R.string.iptv_rec_catchup_saving_now)

@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.crash
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -33,22 +34,22 @@ class CrashReportActivity : Activity() {
         super.onCreate(savedInstanceState)
         val report = intent.getStringExtra(CrashCatcher.EXTRA_REPORT)
             ?: CrashCatcher.lastReport(this)
-            ?: getString(R.string.iptv_crash_no_details)
+            ?: inAppLanguage().getString(R.string.iptv_crash_no_details)
 
         fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
         val title = TextView(this).apply {
             text = when {
-                report.startsWith(CrashCatcher.RECOVERED_HEADING) -> getString(R.string.iptv_crash_title_freeze_recovered)
-                report.startsWith(CrashCatcher.SLOW_START_HEADING) -> getString(R.string.iptv_crash_title_slow_start)
-                else -> getString(R.string.iptv_crash_title_stopped)
+                report.startsWith(CrashCatcher.RECOVERED_HEADING) -> inAppLanguage().getString(R.string.iptv_crash_title_freeze_recovered)
+                report.startsWith(CrashCatcher.SLOW_START_HEADING) -> inAppLanguage().getString(R.string.iptv_crash_title_slow_start)
+                else -> inAppLanguage().getString(R.string.iptv_crash_title_stopped)
             }
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
             typeface = Typeface.DEFAULT_BOLD
         }
         val hint = TextView(this).apply {
-            text = getString(R.string.iptv_crash_hint_send_report)
+            text = inAppLanguage().getString(R.string.iptv_crash_hint_send_report)
             setTextColor(Color.parseColor("#B0B0B8"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setPadding(0, dp(6), dp(16), dp(12))
@@ -58,7 +59,7 @@ class CrashReportActivity : Activity() {
         // The whole report is a web page on the home network (opened from a phone on the same
         // Wi-Fi); the code holds its address. Without a network, the start of the report instead.
         server = ReportServer.start(
-            getString(R.string.iptv_crash_page_title), short = { shortCrash(report) },
+            inAppLanguage().getString(R.string.iptv_crash_page_title), short = { shortCrash(report) },
             text = { report }, context = this
         )
         val summary = report.substringBefore("FULL TRACE:").trim().take(1_800)
@@ -109,7 +110,7 @@ class CrashReportActivity : Activity() {
         }
         // Only offered after a crash, when this screen is all that's left of the app.
         val restart = Button(this).apply {
-            text = getString(R.string.iptv_crash_restart_app)
+            text = inAppLanguage().getString(R.string.iptv_crash_restart_app)
             visibility = if (isTaskRoot) View.VISIBLE else View.GONE
             setOnClickListener {
                 packageManager.getLaunchIntentForPackage(packageName)?.let {
@@ -119,7 +120,7 @@ class CrashReportActivity : Activity() {
             }
         }
         val close = Button(this).apply {
-            text = getString(R.string.action_close)
+            text = inAppLanguage().getString(R.string.action_close)
             setOnClickListener { finish() }
         }
         val buttons = LinearLayout(this).apply {

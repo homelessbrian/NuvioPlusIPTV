@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.thumbs
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -264,7 +265,7 @@ object SeekThumbs {
             // Streamed links are read from their smallest version: checked once that's known.
             if (!settings.include4k && source !is Source.Hls && (videoHeight > 1088 || hdr)) {
                 sessions.remove(owner)?.stop()
-                setMessage(owner, app.getString(R.string.iptv_thumbs_msg_4k_off))
+                setMessage(owner, app.inAppLanguage().getString(R.string.iptv_thumbs_msg_4k_off))
                 return
             }
             // The fast reader decodes on the CPU, so it never takes the playing video's decoder.
@@ -659,7 +660,7 @@ object SeekThumbs {
             if (lowMemoryNoted) return
             lowMemoryNoted = true
             LiveTvLoadReport.add("Seek thumbnails: paused to keep playback smooth ($why)")
-            LiveTvNotice.show(context.getString(R.string.iptv_thumbs_notice_paused_low_memory))
+            LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_thumbs_notice_paused_low_memory))
             SeekThumbSettings.update(context) { it.copy(lastLowMemoryAt = System.currentTimeMillis()) }
         }
 
@@ -862,7 +863,7 @@ object SeekThumbs {
                     videoWidth = r.width
                     videoHeight = r.height
                     if (!include4k && (r.height > 1088 || r.width > 1920)) {
-                        fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
+                        fail(context.inAppLanguage().getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
                     }
                 }
@@ -1000,7 +1001,7 @@ object SeekThumbs {
                         return null
                     }
                     if (!include4k && (r.height > 1088 || r.hdr)) {
-                        fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
+                        fail(context.inAppLanguage().getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
                     }
                     hls = r

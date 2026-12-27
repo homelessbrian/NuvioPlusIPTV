@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.calendar
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -88,10 +89,10 @@ class CalendarViewModel @Inject constructor(
             val on = repo.toggleFollow(f)
             LiveTvNotice.show(
                 when {
-                    f.isAiring && on -> context.getString(R.string.iptv_calendar_is_on_calendar, f.name)
-                    f.isAiring -> context.getString(R.string.iptv_calendar_taken_off_calendar, f.name)
-                    on -> context.getString(R.string.iptv_calendar_bell_on_new_episodes, f.name)
-                    else -> context.getString(R.string.iptv_calendar_bell_turned_off, f.name)
+                    f.isAiring && on -> context.inAppLanguage().getString(R.string.iptv_calendar_is_on_calendar, f.name)
+                    f.isAiring -> context.inAppLanguage().getString(R.string.iptv_calendar_taken_off_calendar, f.name)
+                    on -> context.inAppLanguage().getString(R.string.iptv_calendar_bell_on_new_episodes, f.name)
+                    else -> context.inAppLanguage().getString(R.string.iptv_calendar_bell_turned_off, f.name)
                 }
             )
         }
@@ -100,7 +101,7 @@ class CalendarViewModel @Inject constructor(
     fun hide(e: CalendarEntry) {
         viewModelScope.launch {
             repo.hide(e.contentId, e.title)
-            LiveTvNotice.show(context.getString(R.string.iptv_calendar_hidden_from_calendar, e.title))
+            LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_calendar_hidden_from_calendar, e.title))
         }
     }
 
@@ -108,7 +109,7 @@ class CalendarViewModel @Inject constructor(
     fun hide(f: CalendarFollow) {
         viewModelScope.launch {
             repo.hide(f.imdbId ?: f.id, f.name)
-            LiveTvNotice.show(context.getString(R.string.iptv_calendar_hidden_from_calendar, f.name))
+            LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_calendar_hidden_from_calendar, f.name))
         }
     }
 
@@ -189,7 +190,7 @@ class CalendarViewModel @Inject constructor(
     fun setShowChannel(e: CalendarEntry, channel: com.nuvio.tv.livetv.model.LiveChannel?) {
         viewModelScope.launch {
             repo.setShowChannel(e.contentId, channel?.key)
-            LiveTvNotice.show(if (channel != null) context.getString(R.string.iptv_calendar_uses_channel_now_on, e.title, channel.name) else context.getString(R.string.iptv_calendar_uses_guide_channels_again, e.title))
+            LiveTvNotice.show(if (channel != null) context.inAppLanguage().getString(R.string.iptv_calendar_uses_channel_now_on, e.title, channel.name) else context.inAppLanguage().getString(R.string.iptv_calendar_uses_guide_channels_again, e.title))
         }
     }
 
@@ -197,7 +198,7 @@ class CalendarViewModel @Inject constructor(
     suspend fun fresh(e: CalendarEntry): CalendarEntry = repo.rematch(e)
 
     fun forgetSaved(pickKey: String) {
-        viewModelScope.launch { repo.forgetSaved(pickKey); LiveTvNotice.show(context.getString(R.string.iptv_calendar_forgotten_finds_channel)) }
+        viewModelScope.launch { repo.forgetSaved(pickKey); LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_calendar_forgotten_finds_channel)) }
     }
 
     fun setOkAction(action: String) {

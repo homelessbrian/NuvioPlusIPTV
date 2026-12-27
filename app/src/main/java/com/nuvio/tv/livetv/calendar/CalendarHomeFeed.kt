@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.calendar
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
@@ -105,7 +106,7 @@ object CalendarHomeFeed {
                     videoId = e.contentId,
                     season = null,
                     episode = null,
-                    episodeTitle = context.getString(R.string.iptv_calendar_out_now_home),
+                    episodeTitle = context.inAppLanguage().getString(R.string.iptv_calendar_out_now_home),
                     position = 0L,
                     duration = 0L,
                     lastWatched = at,
@@ -217,9 +218,9 @@ object CalendarHomeFeed {
         val g = e.guide ?: return null
         val now = System.currentTimeMillis()
         return when {
-            now in g.startMs until g.stopMs -> context.getString(R.string.iptv_calendar_on_channel_now, g.channelName)
+            now in g.startMs until g.stopMs -> context.inAppLanguage().getString(R.string.iptv_calendar_on_channel_now, g.channelName)
             aired -> null
-            g.startMs > now -> context.getString(
+            g.startMs > now -> context.inAppLanguage().getString(
                 R.string.iptv_calendar_on_channel_at, g.channelName,
                 DateTimeFormatter.ofPattern("h:mm a").format(Instant.ofEpochMilli(g.startMs).atZone(ZoneId.systemDefault()))
             )
