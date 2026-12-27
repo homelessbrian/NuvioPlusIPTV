@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Înregistrări de păstrat</string>
     <string name="iptv_keyword_recording_keep_all">Păstrează toate înregistrările</string>
     <string name="iptv_keyword_recording_retention_help">Dacă setezi o limită, înregistrările mai vechi ale acestei reguli sunt șterse pe măsură ce se fac altele noi.</string>
-    <string name="iptv_keyword_recording_padding_help">Se aplică fiecărei potriviri a acestei reguli, inclusiv înregistrărilor deja programate. Implicit urmează setările de înregistrări Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Se aplică fiecărei potriviri a acestei reguli, inclusiv înregistrărilor deja programate. Implicit urmează setările de înregistrări TV live.</string>
 </resources>

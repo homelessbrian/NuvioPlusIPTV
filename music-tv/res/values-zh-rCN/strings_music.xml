@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"无间隙播放使用预取的下一首流；淡入淡出可柔和衔接。"</string>
     <string name="music_settings_downloads_wait">"下载将等待非计费网络。"</string>
     <string name="music_account_waiting_approval">"等待登录批准"</string>
-    <string name="music_settings_detail_keep_playing">"浏览电影、Live TV 和媒体库时音乐会继续播放。视频开始时暂停。"</string>
+    <string name="music_settings_detail_keep_playing">"浏览电影、电视直播 和媒体库时音乐会继续播放。视频开始时暂停。"</string>
     <string name="music_settings_downloads_mobile">"下载可以使用移动数据。"</string>
     <string name="music_settings_detail_lyrics_speed">"歌词和进度会跟随速度。"</string>
     <string name="music_settings_pauses_after">"在所选时间后暂停播放。"</string>

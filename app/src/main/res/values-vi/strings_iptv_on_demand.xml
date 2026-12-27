@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Tải xuống</string>
     <string name="iptv_od_see_all">Xem tất cả</string>
     <string name="iptv_od_nothing_yet">Chưa có gì để hiển thị</string>
-    <string name="iptv_od_nothing_yet_hint">Bật On Demand cho một danh sách phát trong Cài đặt → Live TV, hoặc hiện một số nhóm bằng nút cài đặt.</string>
+    <string name="iptv_od_nothing_yet_hint">Bật Theo yêu cầu cho một danh sách phát trong Cài đặt → TV trực tiếp, hoặc hiện một số nhóm bằng nút cài đặt.</string>
     <string name="iptv_od_folder_empty">Không có gì ở đây từ danh sách phát của bạn</string>
     <string name="iptv_od_sort_title">Sắp xếp %1$s</string>
     <string name="iptv_od_sort_this_group">Sắp xếp nhóm này</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Quản lý nhóm VOD</string>
     <string name="iptv_od_fix_scope">Áp phích, hình ảnh, thông tin và nội dung nó mở</string>
     <string name="iptv_od_all_playlists">Tất cả danh sách phát</string>
-    <string name="iptv_od_show_from">HIỆN ON DEMAND TỪ</string>
+    <string name="iptv_od_show_from">HIỆN THEO YÊU CẦU TỪ</string>
     <string name="iptv_od_playlist">Danh sách phát</string>
     <string name="iptv_od_pl_hidden">Đã ẩn với hồ sơ này</string>
     <string name="iptv_od_pl_both">Phim và phim bộ</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Chọn thư mục tải xuống</string>
     <string name="iptv_od_change_folder">Đổi thư mục</string>
     <string name="iptv_od_no_downloads">Chưa có nội dung tải xuống</string>
-    <string name="iptv_od_no_downloads_folder">Chọn thư mục tải xuống, rồi tải phim và tập phim từ On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Phim và tập phim bạn tải từ On Demand sẽ hiện ở đây.</string>
+    <string name="iptv_od_no_downloads_folder">Chọn thư mục tải xuống, rồi tải phim và tập phim từ Theo yêu cầu.</string>
+    <string name="iptv_od_no_downloads_hint">Phim và tập phim bạn tải từ Theo yêu cầu sẽ hiện ở đây.</string>
     <string name="iptv_od_more_waiting">Đang chờ: %1$d</string>
     <string name="iptv_od_queue">Hàng chờ</string>
     <string name="iptv_od_no_movies">Chưa lưu phim nào.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Hiện lại</string>
     <string name="iptv_od_groups">Nhóm</string>
     <string name="iptv_od_hide">Ẩn</string>
-    <string name="stream_notice_addons_retrying">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị On Demand. Đang thử lại…</string>
-    <string name="stream_notice_addons_failed">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị On Demand. Nhấn Làm mới để thử lại.</string>
-    <string name="iptv_od_network_folder_hint">Dùng Thư mục mạng của bạn cho các lượt tải xuống. Thiết lập trong Live TV → Ghi hình.</string>
+    <string name="stream_notice_addons_retrying">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị Theo yêu cầu. Đang thử lại…</string>
+    <string name="stream_notice_addons_failed">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị Theo yêu cầu. Nhấn Làm mới để thử lại.</string>
+    <string name="iptv_od_network_folder_hint">Dùng Thư mục mạng của bạn cho các lượt tải xuống. Thiết lập trong TV trực tiếp → Ghi hình.</string>
     <string name="iptv_od_err_network_folder">Kết nối lại Thư mục mạng dùng cho bản tải xuống này.</string>
     <string name="iptv_od_move_to">Chuyển tới</string>
     <string name="iptv_od_move_all">Chuyển tất cả</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Tập %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d phút</string>
     <string name="iptv_od_provider_more_than_once">Nhà cung cấp của bạn có tiêu đề này nhiều lần.</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"Theo yêu cầu"</string>
+    <string name="iptv_od_header">"Theo yêu cầu"</string>
+    <string name="iptv_od_header_playlist">Theo yêu cầu - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Không thể mở thư mục tải xuống.</string>
     <string name="iptv_od_err_link">Nguồn trả về HTTP %1$d. Chọn lại nguồn để lấy liên kết mới.</string>
     <string name="iptv_od_err_transfer">Kết nối bị gián đoạn. Thử lại tải xuống hoặc chọn nguồn khác.</string>

@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Tanpa jeda menggunakan siaran berikutnya yang telah dimuat; fade melembutkan sambungannya."</string>
     <string name="music_settings_downloads_wait">"Unduhan menunggu jaringan tanpa kuota."</string>
     <string name="music_account_waiting_approval">"Menunggu persetujuan masuk"</string>
-    <string name="music_settings_detail_keep_playing">"Musik berlanjut saat Anda menjelajahi film, Live TV, dan pustaka Anda. Musik menjeda saat video dimulai."</string>
+    <string name="music_settings_detail_keep_playing">"Musik berlanjut saat Anda menjelajahi film, TV Langsung, dan pustaka Anda. Musik menjeda saat video dimulai."</string>
     <string name="music_settings_downloads_mobile">"Unduhan bisa menggunakan data seluler."</string>
     <string name="music_settings_detail_lyrics_speed">"Lirik dan kemajuan mengikuti kecepatan."</string>
     <string name="music_settings_pauses_after">"Menjeda pemutaran setelah waktu yang dipilih."</string>

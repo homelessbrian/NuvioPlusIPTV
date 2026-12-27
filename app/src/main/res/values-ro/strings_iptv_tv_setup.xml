@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Acest ecran poate schimba rata de reîmprospătare (%1$s Hz), așa că filmele se redau la frecvența lor, fără sacadări.</string>
     <string name="tv_setup_afr_already">Deja activat. Acest ecran poate schimba rata de reîmprospătare (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Acest ecran oferă doar %1$s Hz, așa că schimbarea nu face nimic, dar poate întrerupe imaginea.</string>
-    <string name="tv_setup_live_afr_title">Potrivire frecvență cadre (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Potrivire frecvență cadre (TV live)</string>
     <string name="tv_setup_live_afr_on_reason">Acest ecran poate schimba rata de reîmprospătare, așa că canalele de 50 Hz și 60 Hz se redau fluid.</string>
     <string name="tv_setup_res_title">Potrivire rezoluție</string>
     <string name="tv_setup_res_choice">Stabilește dacă TV-ul sau acest dispozitiv mărește rezoluțiile mai mici. Care arată mai bine depinde de TV-ul tău, așa că alegerea îți aparține.</string>

@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">உங்கள் வழிகாட்டியில் சேர்க்கவும்</string>
     <string name="remote_guide_entry_subtitle">ஒவ்வொரு பொத்தானும் என்ன செய்கிறது என்பதை அறியவும், அல்லது இந்த TV க்காக அதை மாற்றவும்</string>
     <string name="remote_guide_subtitle">ஒரு பொத்தானைத் தேர்ந்தெடுக்கவும். வலதுபுறத்தில் உள்ள அதன் விருப்பங்களைப் பயன்படுத்த OK ஐ அழுத்தவும்.</string>
-    <string name="remote_guide_close">Live TV அமைப்புகளுக்குத் திரும்பவும்</string>
+    <string name="remote_guide_close">நேரலை TV அமைப்புகளுக்குத் திரும்பவும்</string>
     <string name="remote_guide_context">பயன்படுத்தும்போது</string>
-    <string name="remote_screen_live_tv">Live TV பார்க்கிறது</string>
+    <string name="remote_screen_live_tv">நேரலை TV பார்க்கிறது</string>
     <string name="remote_screen_tv_guide">TV வழிகாட்டி</string>
     <string name="remote_screen_sports">விளையாட்டு</string>
     <string name="remote_screen_multiview">பல-காட்சி</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">ஸ்ட்ரீம் தகவலைக் காட்டவும்</string>
     <string name="remote_action_stream_info_help">Nuvio இன் உள்ளமைந்த பிளேயரில் உள்ள வீடியோ, ஒலி மற்றும் கோடெக்குகள் பற்றிய தொழில்நுட்ப விவரங்களைக் காட்டவும்.</string>
     <string name="remote_action_channel_info">சேனல் தகவலைக் காட்டவும்</string>
-    <string name="remote_action_channel_info_help">Live TV இயங்கிக்கொண்டிருக்கும்போது சேனல் மற்றும் தற்போதைய நிகழ்ச்சியுடன் ஒரு சிறிய பேனரைக் காட்டவும்.</string>
+    <string name="remote_action_channel_info_help">நேரலை TV இயங்கிக்கொண்டிருக்கும்போது சேனல் மற்றும் தற்போதைய நிகழ்ச்சியுடன் ஒரு சிறிய பேனரைக் காட்டவும்.</string>
     <string name="remote_action_next_channel">அடுத்த சேனல்</string>
     <string name="remote_action_next_channel_help">தற்போதைய சேனல் பட்டியலில் அடுத்த சேனலுக்குச் செல்லவும்.</string>
     <string name="remote_action_previous_channel">பட்டியலில் முந்தைய சேனல்</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">கடைசியாகப் பார்த்த சேனலுக்குத் திரும்பவும்</string>
     <string name="remote_action_last_channel_help">ஒரு சேனலைப் பார்க்கும்போது, நீங்கள் கடைசியாகப் பார்த்த சேனலுக்குத் திரும்ப இந்தப் பொத்தானைப் பயன்படுத்தவும்.</string>
     <string name="remote_action_play_pause">இயக்கு அல்லது இடைநிறுத்து</string>
-    <string name="remote_action_play_pause_help">இயங்கிக்கொண்டிருப்பதை இடைநிறுத்தவும், அல்லது அதை மீண்டும் தொடரவும். Live TV க்கு இடைநிறுத்தம் / பின்னோக்கிச் செல்லுதல் கிடைக்க வேண்டும்.</string>
+    <string name="remote_action_play_pause_help">இயங்கிக்கொண்டிருப்பதை இடைநிறுத்தவும், அல்லது அதை மீண்டும் தொடரவும். நேரலை TV க்கு இடைநிறுத்தம் / பின்னோக்கிச் செல்லுதல் கிடைக்க வேண்டும்.</string>
     <string name="remote_action_play">இயக்கு</string>
     <string name="remote_action_play_help">வீடியோவைத் தொடங்கவும் அல்லது மீண்டும் தொடரவும்.</string>
     <string name="remote_action_pause">இடைநிறுத்து</string>
-    <string name="remote_action_pause_help">வீடியோவை இடைநிறுத்தவும். Live TV க்கு இடைநிறுத்தம் / பின்னோக்கிச் செல்லுதல் கிடைக்க வேண்டும்.</string>
+    <string name="remote_action_pause_help">வீடியோவை இடைநிறுத்தவும். நேரலை TV க்கு இடைநிறுத்தம் / பின்னோக்கிச் செல்லுதல் கிடைக்க வேண்டும்.</string>
     <string name="remote_action_next_chapter">அடுத்த அத்தியாயம்</string>
     <string name="remote_action_next_chapter_help">வீடியோவில் அத்தியாயங்கள் இருக்கும்போது அடுத்த அத்தியாயத்திற்குச் செல்லவும்.</string>
     <string name="remote_action_previous_chapter">முந்தைய அத்தியாயம்</string>

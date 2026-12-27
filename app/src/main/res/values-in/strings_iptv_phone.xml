@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">"Nama pengguna"</string>
     <string name="iptv_phone_password_label">"Kata sandi"</string>
     <string name="iptv_phone_include_live">"Sertakan saluran TV"</string>
-    <string name="iptv_phone_include_vod">"Sertakan film &amp; serial (On Demand)"</string>
+    <string name="iptv_phone_include_vod">"Sertakan film &amp; serial (Sesuai Permintaan)"</string>
     <string name="iptv_phone_epg_label">"Tautan EPG"</string>
     <string name="iptv_phone_send">"Kirim ke TV"</string>
     <string name="iptv_phone_network_note">"Hanya berfungsi di Wi‑Fi yang sama dengan TV Anda. Halaman ini berhenti berfungsi saat Anda menutup layar di TV."</string>

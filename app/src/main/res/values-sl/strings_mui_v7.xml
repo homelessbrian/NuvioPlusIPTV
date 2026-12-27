@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Združi podvojene kanale</string>
     <string name="mui7_hidden">Skrito</string>
     <string name="mui7_hide_group">Skrij skupino »%1$s«</string>
-    <string name="mui7_live_settings">Nastavitve Live TV</string>
+    <string name="mui7_live_settings">Nastavitve TV v živo</string>
     <string name="mui7_lock_removed">Zaklep odstranjen</string>
     <string name="mui7_manage_visibility">Upravljaj vidnost</string>
     <string name="mui7_manage_visibility_hint">Izberite, katere skupine so prikazane</string>

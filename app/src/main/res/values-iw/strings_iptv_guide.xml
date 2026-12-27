@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">בשימוש</string>
     <string name="iptv_guide_iptv_org_library">ספריית iptv-org</string>
     <string name="iptv_guide_its_own">משלו</string>
-    <string name="iptv_guide_live_tv_settings">הגדרות Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">הגדרות טלוויזיה בשידור חי…</string>
     <string name="iptv_guide_loading_body">רשימות השמעה ומדריכים גדולים יכולים לקחת כמה דקות בפעם הראשונה. זה ממשיך גם אם עוזבים את המסך הזה, ובפעם הבאה זה נפתח מיד.</string>
     <string name="iptv_guide_loading_guide_channels">טוען את ערוצי המדריך…</string>
     <string name="iptv_guide_lock_with_pin">נעילה עם PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">אין ערוצים שתואמים ל-\"%1$s\"</string>
     <string name="iptv_guide_no_description">אין תיאור זמין.</string>
     <string name="iptv_guide_no_guide_channels_match">אין ערוצי מדריך תואמים.</string>
-    <string name="iptv_guide_no_guides_loaded">אין מדריכים טעונים. הוסיפו מקור EPG בהגדרות Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">אין מדריכים טעונים. הוסיפו מקור EPG בהגדרות טלוויזיה בשידור חי.</string>
     <string name="iptv_guide_no_information">אין מידע</string>
     <string name="iptv_guide_no_logos_found">לא נמצאו לוגואים לערוץ הזה. נסו חיפוש עם שם אחר.</string>
     <string name="iptv_guide_no_logos_match">אין לוגואים תואמים ל\"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">לחצו OK כדי לפתוח את הגדרות Live TV</string>
-    <string name="iptv_guide_no_playlists_body">הוסיפו רשימת השמעה M3U, התחברות Xtream או מדריך XMLTV בהגדרות › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">לחצו OK כדי לפתוח את הגדרות טלוויזיה בשידור חי</string>
+    <string name="iptv_guide_no_playlists_body">הוסיפו רשימת השמעה M3U, התחברות Xtream או מדריך XMLTV בהגדרות › טלוויזיה בשידור חי.</string>
     <string name="iptv_guide_no_playlists_title">אין עדיין רשימות השמעה</string>
     <string name="iptv_guide_no_program_info">אין מידע על התוכנית</string>
     <string name="iptv_guide_nothing_by_name">שום דבר במדריך בשם הזה</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">לא ניתן היה להתחיל להקליט את \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">אחסון לא זמין</string>
     <string name="iptv_guide_last_channel">הערוץ האחרון</string>
-    <string name="iptv_guide_closed_while_starting">Live TV נסגר בזמן ש-%1$s התחיל בפעם האחרונה, אז הוא לא התחיל שוב. בחרו אותו כדי לנסות שוב.</string>
+    <string name="iptv_guide_closed_while_starting">טלוויזיה בשידור חי נסגר בזמן ש-%1$s התחיל בפעם האחרונה, אז הוא לא התחיל שוב. בחרו אותו כדי לנסות שוב.</string>
     <string name="iptv_guide_read_more_down">▼  למטה כדי לקרוא עוד</string>
     <string name="iptv_guide_read_back_up">▲  למעלה כדי לחזור</string>
     <string name="iptv_guide_read_up_down">▲ ▼  למעלה / למטה כדי לקרוא</string>

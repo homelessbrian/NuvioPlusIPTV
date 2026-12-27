@@ -4,7 +4,7 @@
     <string name="playback_section_seek_thumbnails_desc">"Náhledové obrázky nad posuvníkem při posouvání"</string>
     <string name="iptv_thumbs_title">"Náhledy při posouvání"</string>
     <string name="iptv_thumbs_subtitle">"Při posouvání ukazuje náhledový obrázek nad posuvníkem. Obrázky se vytvářejí v této TV ze samotného videa"</string>
-    <string name="iptv_thumbs_works_on">"Funguje u: filmů a pořadů v hlavním přehrávači (včetně streamovaných odkazů HLS), vašich nahrávek, sportovních záznamů a sestřihů, zpětného sledování a přetáčení Live TV (vyrovnávací paměť pozastavení).\nZpětné sledování: obrázky pocházejí z části uložené funkcí Rychlejší přeskakování ve zpětném sledování, nebo přímo od poskytovatele u streamovaného (HLS) zpětného sledování.\nNefunguje u: torrentů, odkazů DASH ani chráněných streamů."</string>
+    <string name="iptv_thumbs_works_on">"Funguje u: filmů a pořadů v hlavním přehrávači (včetně streamovaných odkazů HLS), vašich nahrávek, sportovních záznamů a sestřihů, zpětného sledování a přetáčení Živá TV (vyrovnávací paměť pozastavení).\nZpětné sledování: obrázky pocházejí z části uložené funkcí Rychlejší přeskakování ve zpětném sledování, nebo přímo od poskytovatele u streamovaného (HLS) zpětného sledování.\nNefunguje u: torrentů, odkazů DASH ani chráněných streamů."</string>
     <string name="iptv_thumbs_low_memory_note">"Toto zařízení má omezenou paměť. Náhledy mohou způsobit trhání. Pokud ano, samy se pozastaví a posuvník to oznámí."</string>
     <string name="iptv_thumbs_include_4k">"Zahrnout 4K a HDR"</string>
     <string name="iptv_thumbs_include_4k_desc">"Vytváří náhledy i pro videa 4K a HDR. Na zařízeních s dostatkem paměti je zapnuto, na slabších vypnuto, ale můžete to zapnout kdekoli a vyzkoušet. Náhledy 4K mohou na slabších zařízeních trhat nebo nefungovat a spotřebují víc dat. Obrázky z HDR videí mohou vypadat vybledle. Streamované odkazy používají svou nejmenší verzi, takže u nich na tom málokdy záleží"</string>
@@ -24,7 +24,7 @@
     <string name="iptv_thumbs_last_paused">"Naposledy pozastaveno kvůli málo paměti: %1$s, %2$s"</string>
     <string name="iptv_thumbs_msg_making">"Vytváření náhledů…"</string>
     <string name="iptv_thumbs_msg_low_memory">"Náhledy pozastaveny: málo paměti"</string>
-    <string name="iptv_thumbs_msg_live">"Žádné náhledy pro Live TV"</string>
+    <string name="iptv_thumbs_msg_live">"Žádné náhledy pro Živá TV"</string>
     <string name="iptv_thumbs_msg_dash">"Žádné náhledy pro odkazy DASH"</string>
     <string name="iptv_thumbs_msg_catchup_save">"Pro náhledy zapněte Rychlejší přeskakování ve zpětném sledování"</string>
     <string name="iptv_thumbs_msg_protected">"Tento stream je chráněný: žádné náhledy"</string>

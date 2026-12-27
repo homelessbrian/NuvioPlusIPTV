@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">要保留的錄製</string>
     <string name="iptv_keyword_recording_keep_all">保留所有錄製</string>
     <string name="iptv_keyword_recording_retention_help">如果設定了上限，此規則的較早錄製會在生成新錄製時被刪除。</string>
-    <string name="iptv_keyword_recording_padding_help">適用於此規則的每次匹配，包括已安排的錄製。預設跟隨 Live TV 錄製設定。</string>
+    <string name="iptv_keyword_recording_padding_help">適用於此規則的每次匹配，包括已安排的錄製。預設跟隨 電視直播 錄製設定。</string>
 </resources>

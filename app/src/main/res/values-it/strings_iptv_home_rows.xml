@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"Aggiungi una riga"</string>
-    <string name="home_rows_add_button_hint">"Canali Live TV o partite di Sport in corso"</string>
+    <string name="home_rows_add_button_hint">"Canali TV in diretta o partite di Sport in corso"</string>
     <string name="home_rows_edit">"Modifica"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"TV in diretta"</string>
     <string name="home_rows_type_sports">"Sport"</string>
     <string name="home_rows_desc_channels">"%1$s · fino a %2$d canali"</string>
     <string name="home_rows_desc_sports">"%1$s · fino a %2$d partite"</string>
     <string name="home_rows_add_title">"Aggiungi una riga"</string>
     <string name="home_rows_add_subtitle">"Va in cima alla Home. Spostala da questo elenco come qualsiasi altra riga."</string>
     <string name="home_rows_add_hint">"Scegli cosa mostra la riga."</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"TV in diretta"</string>
     <string name="home_rows_section_sports">"Sport"</string>
     <string name="home_rows_pick_favorites">"Preferiti"</string>
     <string name="home_rows_pick_favorites_hint">"I tuoi canali preferiti con cosa va in onda ora."</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_sports_title">"Sport in diretta"</string>
     <string name="home_rows_sports_one_title">"In diretta: %1$s"</string>
     <string name="home_rows_next">"Dopo: %1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"Riga Live TV"</string>
+    <string name="home_rows_options_channels_subtitle">"Riga TV in diretta"</string>
     <string name="home_rows_options_sports_subtitle">"Riga Sport"</string>
     <string name="home_rows_option_name">"Nome della riga"</string>
     <string name="home_rows_option_name_hint">"Lascia vuoto per usare il nome del gruppo"</string>
@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"On Demand"</string>
     <string name="home_rows_pick_vod_group">"Una categoria di film o serie"</string>
     <string name="home_rows_pick_vod_group_title">"Scegli una categoria"</string>
-    <string name="home_rows_pick_vod_none">"Nessuna categoria On Demand per ora. Attiva On Demand per una playlist in Impostazioni → Live TV, oppure mostra qualche gruppo in Gestisci gruppi VOD."</string>
+    <string name="home_rows_pick_vod_none">"Nessuna categoria On Demand per ora. Attiva On Demand per una playlist in Impostazioni → TV in diretta, oppure mostra qualche gruppo in Gestisci gruppi VOD."</string>
     <string name="home_rows_pick_vod_recent">"Aggiunti di recente"</string>
     <string name="home_rows_pick_vod_recent_hint">"Film o serie"</string>
     <string name="home_rows_vod_movies">"Film"</string>
@@ -121,7 +121,7 @@
     <string name="home_rows_downloads_title">"Scaricati"</string>
     <string name="home_rows_pick_downloads_hint">"Film e serie che hai scaricato, prima i più recenti"</string>
     <string name="home_rows_recordings_title">"Registrazioni"</string>
-    <string name="home_rows_pick_recordings_hint">"Programmi registrati da Live TV, prima i più recenti"</string>
+    <string name="home_rows_pick_recordings_hint">"Programmi registrati da TV in diretta, prima i più recenti"</string>
     <string name="home_rows_options_saved_subtitle">"Riga dei salvati"</string>
     <string name="home_rows_sports_live_title">In diretta ora in Sport</string>
     <string name="home_rows_started_at">Iniziata %1$s</string>

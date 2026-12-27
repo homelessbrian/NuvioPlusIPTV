@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">قيد الاستخدام</string>
     <string name="iptv_guide_iptv_org_library">مكتبة iptv-org</string>
     <string name="iptv_guide_its_own">خاص بها</string>
-    <string name="iptv_guide_live_tv_settings">إعدادات Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">إعدادات البث المباشر…</string>
     <string name="iptv_guide_loading_body">قد تستغرق قوائم التشغيل والأدلة الكبيرة عدة دقائق في المرة الأولى. يستمر العمل إذا غادرت هذه الشاشة، وفي المرة التالية تُفتح مباشرة.</string>
     <string name="iptv_guide_loading_guide_channels">جارٍ تحميل قنوات الدليل…</string>
     <string name="iptv_guide_lock_with_pin">قفل برقم PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">لا توجد قنوات تطابق \"%1$s\"</string>
     <string name="iptv_guide_no_description">لا يوجد وصف متاح.</string>
     <string name="iptv_guide_no_guide_channels_match">لا توجد قنوات دليل مطابقة.</string>
-    <string name="iptv_guide_no_guides_loaded">لم يتم تحميل أدلة. أضف مصدر EPG في إعدادات Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">لم يتم تحميل أدلة. أضف مصدر EPG في إعدادات البث المباشر.</string>
     <string name="iptv_guide_no_information">لا توجد معلومات</string>
     <string name="iptv_guide_no_logos_found">لم يتم العثور على شعارات لهذه القناة. جرّب البحث باسم آخر.</string>
     <string name="iptv_guide_no_logos_match">لا توجد شعارات تطابق \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">اضغط OK لفتح إعدادات Live TV</string>
-    <string name="iptv_guide_no_playlists_body">أضف قائمة تشغيل M3U أو تسجيل دخول Xtream أو دليل XMLTV في الإعدادات › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">اضغط OK لفتح إعدادات البث المباشر</string>
+    <string name="iptv_guide_no_playlists_body">أضف قائمة تشغيل M3U أو تسجيل دخول Xtream أو دليل XMLTV في الإعدادات › البث المباشر.</string>
     <string name="iptv_guide_no_playlists_title">لا توجد قوائم تشغيل بعد</string>
     <string name="iptv_guide_no_program_info">لا توجد معلومات برنامج</string>
     <string name="iptv_guide_nothing_by_name">لا يوجد شيء في الدليل بهذا الاسم</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">تعذّر بدء تسجيل \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">التخزين غير متاح</string>
     <string name="iptv_guide_last_channel">القناة الأخيرة</string>
-    <string name="iptv_guide_closed_while_starting">أُغلق Live TV أثناء بدء %1$s في المرة الماضية، لذا لم يُبدأ مجددًا. اختره للمحاولة مجددًا.</string>
+    <string name="iptv_guide_closed_while_starting">أُغلق البث المباشر أثناء بدء %1$s في المرة الماضية، لذا لم يُبدأ مجددًا. اختره للمحاولة مجددًا.</string>
     <string name="iptv_guide_read_more_down">▼  أسفل لقراءة المزيد</string>
     <string name="iptv_guide_read_back_up">▲  أعلى للعودة</string>
     <string name="iptv_guide_read_up_down">▲ ▼  أعلى / أسفل للقراءة</string>

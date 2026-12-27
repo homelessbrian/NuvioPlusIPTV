@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">Grensesnittstørrelse</string>
-    <string name="iptv_settings_modern_size_summary">Gjør alt i den nye Live TV og Sport større eller mindre sammen, for enhver skjerm eller ethvert syn. Ingenting blir kuttet av.</string>
+    <string name="iptv_settings_modern_size_summary">Gjør alt i den nye Direkte-TV og Sport større eller mindre sammen, for enhver skjerm eller ethvert syn. Ingenting blir kuttet av.</string>
     <string name="iptv_settings_modern_size_compact">Kompakt</string>
     <string name="iptv_settings_modern_size_default">Standard</string>
     <string name="iptv_settings_modern_size_large">Stor</string>
@@ -23,16 +23,16 @@
     <string name="mui_channels">Kanaler</string>
     <string name="mui_guide">Guide</string>
     <string name="mui_options">Valg</string>
-    <string name="mui_live_tv_settings">Live TV-innstillinger</string>
+    <string name="mui_live_tv_settings">Direkte-TV-innstillinger</string>
     <string name="mui_recordings">Opptak</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">Multivisning</string>
     <string name="mui_refresh_playlists_and_guide">Oppdater spillelister og guide</string>
     <string name="mui_search_channels">Søk kanaler</string>
-    <string name="mui_live_tv">Live TV</string>
+    <string name="mui_live_tv">Direkte-TV</string>
     <string name="mui_tools">Verktøy</string>
     <string name="mui_cancel">Avbryt</string>
     <string name="mui_done">Ferdig</string>
-    <string name="mui_add_to_multiview">Legg til i Multiview</string>
+    <string name="mui_add_to_multiview">Legg til i Multivisning</string>
     <string name="mui_hide_channel">Skjul kanal</string>
     <string name="mui_move_channel_up">Flytt kanal opp</string>
     <string name="mui_move_channel_down">Flytt kanal ned</string>
@@ -77,7 +77,7 @@
     <string name="mui_tap_a_team_to_follow_it">Trykk på et lag for å følge det</string>
     <string name="mui_move_left">Flytt til venstre</string>
     <string name="mui_move_right">Flytt til høyre</string>
-    <string name="mui_add_playlist_hint">Legg til en spilleliste i Live TV-innstillingene</string>
+    <string name="mui_add_playlist_hint">Legg til en spilleliste i Direkte-TV-innstillingene</string>
     <string name="mui_no_channels_here">Ingen kanaler her</string>
     <string name="mui_recents">Nylige</string>
     <string name="mui_loading_scores">Laster resultater…</string>

@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Downloads</string>
     <string name="iptv_od_see_all">Ver tudo</string>
     <string name="iptv_od_nothing_yet">Nada para mostrar ainda</string>
-    <string name="iptv_od_nothing_yet_hint">Ative o On Demand para uma playlist em Configurações → Live TV, ou mostre alguns grupos com o botão de configurações.</string>
+    <string name="iptv_od_nothing_yet_hint">Ative o Sob demanda para uma playlist em Configurações → TV ao vivo, ou mostre alguns grupos com o botão de configurações.</string>
     <string name="iptv_od_folder_empty">Nada aqui das suas playlists</string>
     <string name="iptv_od_sort_title">Ordenar %1$s</string>
     <string name="iptv_od_sort_this_group">Ordenar este grupo</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Gerenciar grupos VOD</string>
     <string name="iptv_od_fix_scope">O pôster, as imagens e os detalhes, e o que ele abre</string>
     <string name="iptv_od_all_playlists">Todas as playlists</string>
-    <string name="iptv_od_show_from">MOSTRAR ON DEMAND DE</string>
+    <string name="iptv_od_show_from">MOSTRAR SOB DEMANDA DE</string>
     <string name="iptv_od_playlist">Playlist</string>
     <string name="iptv_od_pl_hidden">Oculta para este perfil</string>
     <string name="iptv_od_pl_both">Filmes e séries</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Escolher pasta de downloads</string>
     <string name="iptv_od_change_folder">Trocar pasta</string>
     <string name="iptv_od_no_downloads">Nenhum download ainda</string>
-    <string name="iptv_od_no_downloads_folder">Escolha uma pasta de downloads e depois baixe filmes e episódios do On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Filmes e episódios que você baixar do On Demand aparecem aqui.</string>
+    <string name="iptv_od_no_downloads_folder">Escolha uma pasta de downloads e depois baixe filmes e episódios do Sob demanda.</string>
+    <string name="iptv_od_no_downloads_hint">Filmes e episódios que você baixar do Sob demanda aparecem aqui.</string>
     <string name="iptv_od_more_waiting">Na fila: %1$d</string>
     <string name="iptv_od_queue">Fila</string>
     <string name="iptv_od_no_movies">Nenhum filme salvo ainda.</string>
@@ -162,8 +162,8 @@
     <string name="iptv_od_unhide">Mostrar de novo</string>
     <string name="iptv_od_groups">Grupos</string>
     <string name="iptv_od_hide">Ocultar</string>
-    <string name="stream_notice_addons_retrying">Os add-ons não responderam, então só On Demand está aparecendo. Tentando de novo…</string>
-    <string name="stream_notice_addons_failed">Os add-ons não responderam, então só On Demand está aparecendo. Aperte Atualizar para tentar de novo.</string>
+    <string name="stream_notice_addons_retrying">Os add-ons não responderam, então só Sob demanda está aparecendo. Tentando de novo…</string>
+    <string name="stream_notice_addons_failed">Os add-ons não responderam, então só Sob demanda está aparecendo. Aperte Atualizar para tentar de novo.</string>
     <string name="iptv_od_err_link">A fonte retornou HTTP %1$d. Escolha a fonte novamente para obter um novo link.</string>
     <string name="iptv_od_err_transfer">A conexão foi interrompida. Tente o download novamente ou escolha outra fonte.</string>
     <string name="iptv_od_err_write">Não foi possível salvar o download. Verifique o espaço livre e reconecte a unidade ou a pasta de rede.</string>

@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">ΣΕ ΧΡΗΣΗ</string>
     <string name="iptv_guide_iptv_org_library">Βιβλιοθήκη iptv-org</string>
     <string name="iptv_guide_its_own">Δικό του</string>
-    <string name="iptv_guide_live_tv_settings">Ρυθμίσεις Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Ρυθμίσεις Ζωντανή TV…</string>
     <string name="iptv_guide_loading_body">Οι μεγάλες λίστες αναπαραγωγής και οδηγοί μπορεί να πάρουν αρκετά λεπτά την πρώτη φορά. Συνεχίζει ακόμα κι αν φύγετε από αυτή την οθόνη και την επόμενη φορά ανοίγει αμέσως.</string>
     <string name="iptv_guide_loading_guide_channels">Φόρτωση καναλιών οδηγού…</string>
     <string name="iptv_guide_lock_with_pin">Κλείδωμα με PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Κανένα κανάλι δεν ταιριάζει με το \"%1$s\"</string>
     <string name="iptv_guide_no_description">Δεν υπάρχει διαθέσιμη περιγραφή.</string>
     <string name="iptv_guide_no_guide_channels_match">Κανένα κανάλι οδηγού δεν ταιριάζει.</string>
-    <string name="iptv_guide_no_guides_loaded">Δεν έχουν φορτωθεί οδηγοί. Προσθέστε πηγή EPG στις ρυθμίσεις Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Δεν έχουν φορτωθεί οδηγοί. Προσθέστε πηγή EPG στις ρυθμίσεις Ζωντανή TV.</string>
     <string name="iptv_guide_no_information">Χωρίς πληροφορίες</string>
     <string name="iptv_guide_no_logos_found">Δεν βρέθηκαν λογότυπα για αυτό το κανάλι. Δοκιμάστε Αναζήτηση με άλλο όνομα.</string>
     <string name="iptv_guide_no_logos_match">Κανένα λογότυπο δεν αντιστοιχεί στο \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Πατήστε OK για να ανοίξετε τις ρυθμίσεις Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Προσθέστε λίστα αναπαραγωγής M3U, σύνδεση Xtream ή οδηγό XMLTV στις Ρυθμίσεις › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Πατήστε OK για να ανοίξετε τις ρυθμίσεις Ζωντανή TV</string>
+    <string name="iptv_guide_no_playlists_body">Προσθέστε λίστα αναπαραγωγής M3U, σύνδεση Xtream ή οδηγό XMLTV στις Ρυθμίσεις › Ζωντανή TV.</string>
     <string name="iptv_guide_no_playlists_title">Δεν υπάρχουν λίστες ακόμη</string>
     <string name="iptv_guide_no_program_info">Δεν υπάρχουν πληροφορίες προγράμματος</string>
     <string name="iptv_guide_nothing_by_name">Τίποτα στον οδηγό με αυτό το όνομα</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Δεν ήταν δυνατή η έναρξη εγγραφής του \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">ο αποθηκευτικός χώρος δεν είναι διαθέσιμος</string>
     <string name="iptv_guide_last_channel">το τελευταίο κανάλι</string>
-    <string name="iptv_guide_closed_while_starting">Το Live TV έκλεισε ενώ το %1$s ξεκινούσε την προηγούμενη φορά, οπότε δεν ξεκίνησε ξανά. Διαλέξτε το για να δοκιμάσετε ξανά.</string>
+    <string name="iptv_guide_closed_while_starting">Το Ζωντανή TV έκλεισε ενώ το %1$s ξεκινούσε την προηγούμενη φορά, οπότε δεν ξεκίνησε ξανά. Διαλέξτε το για να δοκιμάσετε ξανά.</string>
     <string name="iptv_guide_read_more_down">▼  Κάτω για να διαβάσετε περισσότερα</string>
     <string name="iptv_guide_read_back_up">▲  Πάνω για επιστροφή</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Πάνω / Κάτω για ανάγνωση</string>

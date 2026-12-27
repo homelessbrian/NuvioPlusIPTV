@@ -4,7 +4,7 @@
     <string name="dls_subtitle">Onde cada transferência é guardada e com que qualidade</string>
     <string name="dls_where">Onde são guardadas</string>
     <string name="dls_movies">Filmes e séries</string>
-    <string name="dls_movies_hint">On Demand, extras e debrid</string>
+    <string name="dls_movies_hint">A pedido, extras e debrid</string>
     <string name="dls_videos">Vídeos do NuTube</string>
     <string name="dls_videos_hint">Igual a Filmes e séries, a não ser que escolha uma pasta</string>
     <string name="dls_music_hint">Cada álbum tem a sua pasta: Artista - Álbum</string>

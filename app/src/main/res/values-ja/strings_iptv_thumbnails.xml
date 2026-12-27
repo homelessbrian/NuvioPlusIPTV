@@ -4,7 +4,7 @@
     <string name="playback_section_seek_thumbnails_desc">"シーク中にシークバーの上にプレビュー画像を表示"</string>
     <string name="iptv_thumbs_title">"シークのサムネイル"</string>
     <string name="iptv_thumbs_subtitle">"シーク中、シークバーの上にプレビュー画像を表示します。画像は映像そのものからこのテレビで作られます"</string>
-    <string name="iptv_thumbs_works_on">"対応: メインプレーヤーの映画と番組（ストリーミングの HLS リンクを含む）、録画、スポーツのリプレイとハイライト、キャッチアップ、Live TV の巻き戻し（一時停止バッファ）。\nキャッチアップ: 画像は「キャッチアップのスキップを速く」で保存した部分から、またはストリーミング（HLS）のキャッチアップではプロバイダーから直接取得します。\n非対応: トレント、DASH リンク、保護されたストリーム。"</string>
+    <string name="iptv_thumbs_works_on">"対応: メインプレーヤーの映画と番組（ストリーミングの HLS リンクを含む）、録画、スポーツのリプレイとハイライト、キャッチアップ、ライブTV の巻き戻し（一時停止バッファ）。\nキャッチアップ: 画像は「キャッチアップのスキップを速く」で保存した部分から、またはストリーミング（HLS）のキャッチアップではプロバイダーから直接取得します。\n非対応: トレント、DASH リンク、保護されたストリーム。"</string>
     <string name="iptv_thumbs_low_memory_note">"この端末はメモリが限られています。サムネイルでカクつくことがあります。その場合は自動で一時停止し、シークバーに表示されます。"</string>
     <string name="iptv_thumbs_include_4k">"4K と HDR も含める"</string>
     <string name="iptv_thumbs_include_4k_desc">"4K と HDR の映像にもサムネイルを作ります。メモリに余裕のある端末では最初からオン、性能の低い端末ではオフですが、どこでもオンにして試せます。性能の低い端末では 4K のサムネイルがカクついたり動かなかったりし、通信量も増えます。HDR 映像の画像は色あせて見えることがあります。ストリーミングのリンクは最も小さいバージョンを使うので、ほとんど影響しません"</string>
@@ -24,7 +24,7 @@
     <string name="iptv_thumbs_last_paused">"前回のメモリ不足による一時停止: %1$s、%2$s"</string>
     <string name="iptv_thumbs_msg_making">"サムネイルを作成中…"</string>
     <string name="iptv_thumbs_msg_low_memory">"サムネイル一時停止: メモリ不足"</string>
-    <string name="iptv_thumbs_msg_live">"Live TV にはサムネイルがありません"</string>
+    <string name="iptv_thumbs_msg_live">"ライブTV にはサムネイルがありません"</string>
     <string name="iptv_thumbs_msg_dash">"DASH リンクにはサムネイルがありません"</string>
     <string name="iptv_thumbs_msg_catchup_save">"サムネイルを使うには「キャッチアップのスキップを速く」をオンにしてください"</string>
     <string name="iptv_thumbs_msg_protected">"このストリームは保護されています: サムネイルなし"</string>

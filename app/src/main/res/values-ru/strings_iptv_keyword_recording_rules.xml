@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Записей для хранения</string>
     <string name="iptv_keyword_recording_keep_all">Хранить все записи</string>
     <string name="iptv_keyword_recording_retention_help">Если вы зададите лимит, более старые записи этого правила будут удаляться по мере создания новых.</string>
-    <string name="iptv_keyword_recording_padding_help">Применяется к каждому совпадению этого правила, включая уже запланированные записи. По умолчанию следует настройкам записей Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Применяется к каждому совпадению этого правила, включая уже запланированные записи. По умолчанию следует настройкам записей «Прямой эфир».</string>
 </resources>

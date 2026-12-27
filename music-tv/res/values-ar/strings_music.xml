@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"بدون فجوات يستخدم البث التالي المُحمّل مسبقًا؛ ويخفف التلاشي الوصل."</string>
     <string name="music_settings_downloads_wait">"تنتظر التنزيلات شبكة غير محدودة."</string>
     <string name="music_account_waiting_approval">"بانتظار الموافقة على تسجيل الدخول"</string>
-    <string name="music_settings_detail_keep_playing">"تستمر الموسيقى أثناء تصفح الأفلام وLive TV ومكتباتك. تتوقف عند بدء فيديو."</string>
+    <string name="music_settings_detail_keep_playing">"تستمر الموسيقى أثناء تصفح الأفلام والبث المباشر ومكتباتك. تتوقف عند بدء فيديو."</string>
     <string name="music_settings_downloads_mobile">"يمكن للتنزيلات استخدام بيانات الجوال."</string>
     <string name="music_settings_detail_lyrics_speed">"تتبع الكلمات والتقدم سرعة التشغيل."</string>
     <string name="music_settings_pauses_after">"يوقف التشغيل بعد الوقت المختار."</string>

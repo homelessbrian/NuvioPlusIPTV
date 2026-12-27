@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">POUŽÍVÁ SE</string>
     <string name="iptv_guide_iptv_org_library">knihovna iptv-org</string>
     <string name="iptv_guide_its_own">Vlastní</string>
-    <string name="iptv_guide_live_tv_settings">Nastavení Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Nastavení Živá TV…</string>
     <string name="iptv_guide_loading_body">Velké playlisty a průvodci můžou poprvé trvat několik minut. Pokračuje to, i když tuto obrazovku opustíte, a příště se to otevře rovnou.</string>
     <string name="iptv_guide_loading_guide_channels">Načítám kanály průvodce…</string>
     <string name="iptv_guide_lock_with_pin">Zamknout PINem</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Žádné kanály neodpovídají „%1$s“</string>
     <string name="iptv_guide_no_description">Žádný popis není k dispozici.</string>
     <string name="iptv_guide_no_guide_channels_match">Žádné kanály průvodce neodpovídají.</string>
-    <string name="iptv_guide_no_guides_loaded">Žádné průvodce nenačteny. Přidejte zdroj EPG v nastavení Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Žádné průvodce nenačteny. Přidejte zdroj EPG v nastavení Živá TV.</string>
     <string name="iptv_guide_no_information">Žádné informace</string>
     <string name="iptv_guide_no_logos_found">Pro tento kanál nebyla nalezena žádná loga. Zkuste Hledat s jiným názvem.</string>
     <string name="iptv_guide_no_logos_match">Žádná loga neodpovídají \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Stiskněte OK pro otevření nastavení Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Přidejte M3U playlist, přihlášení Xtream nebo průvodce XMLTV v Nastavení › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Stiskněte OK pro otevření nastavení Živá TV</string>
+    <string name="iptv_guide_no_playlists_body">Přidejte M3U playlist, přihlášení Xtream nebo průvodce XMLTV v Nastavení › Živá TV.</string>
     <string name="iptv_guide_no_playlists_title">Zatím žádné playlisty</string>
     <string name="iptv_guide_no_program_info">Žádné informace o pořadu</string>
     <string name="iptv_guide_nothing_by_name">V průvodci nic pod tímto názvem</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Nahrávání „%1$s“ se nepodařilo spustit: %2$s</string>
     <string name="iptv_guide_storage_unavailable">úložiště není k dispozici</string>
     <string name="iptv_guide_last_channel">poslední kanál</string>
-    <string name="iptv_guide_closed_while_starting">Live TV se minule zavřela, zatímco se %1$s spouštělo, takže se znovu nespustilo. Vyberte ho pro nový pokus.</string>
+    <string name="iptv_guide_closed_while_starting">Živá TV se minule zavřela, zatímco se %1$s spouštělo, takže se znovu nespustilo. Vyberte ho pro nový pokus.</string>
     <string name="iptv_guide_read_more_down">▼  Dolů pro čtení dalšího</string>
     <string name="iptv_guide_read_back_up">▲  Nahoru pro návrat</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Nahoru / Dolů pro čtení</string>

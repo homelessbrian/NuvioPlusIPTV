@@ -38,12 +38,12 @@
     <string name="main_settings_search_submit">खोज</string>
     <string name="main_settings_search_empty">कोई सेटिंग नहीं मिली।</string>
     <string name="search_placeholder_live">चैनल और शो खोजें</string>
-    <string name="search_placeholder_on_demand">On Demand खोजें</string>
-    <string name="search_placeholder_live_on_demand">चैनल, शो और On Demand खोजें</string>
+    <string name="search_placeholder_on_demand">ऑन डिमांड खोजें</string>
+    <string name="search_placeholder_live_on_demand">चैनल, शो और ऑन डिमांड खोजें</string>
     <string name="search_start_subtitle_live">चैनल का नाम, नंबर या शो लिखें</string>
     <string name="search_start_subtitle_on_demand">फ़िल्म या सीरीज़ का नाम लिखें</string>
     <string name="search_no_results_live">कोई चैनल या शो नहीं मिला</string>
-    <string name="search_no_results_on_demand">On Demand में कुछ नहीं मिला</string>
-    <string name="search_no_results_live_on_demand">कोई चैनल, शो या On Demand नहीं मिला</string>
+    <string name="search_no_results_on_demand">ऑन डिमांड में कुछ नहीं मिला</string>
+    <string name="search_no_results_live_on_demand">कोई चैनल, शो या ऑन डिमांड नहीं मिला</string>
     <string name="livetv_guide_filter_unknown_help">भाषा लेबल के बिना फ़ीड दिखाने के लिए चैनल फ़िल्टर में अज्ञात भाषाएँ शामिल करें चालू करें।</string>
 </resources>

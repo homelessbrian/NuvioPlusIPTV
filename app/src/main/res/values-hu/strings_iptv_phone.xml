@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">Felhasználónév</string>
     <string name="iptv_phone_password_label">Jelszó</string>
     <string name="iptv_phone_include_live">TV-csatornák bevonása</string>
-    <string name="iptv_phone_include_vod">Filmek és sorozatok bevonása (On Demand)</string>
+    <string name="iptv_phone_include_vod">Filmek és sorozatok bevonása (Igény szerint)</string>
     <string name="iptv_phone_epg_label">EPG-hivatkozás</string>
     <string name="iptv_phone_send">Küldés a TV-re</string>
     <string name="iptv_phone_network_note">Csak ugyanazon a Wi-Fi-n működik, mint a TV-d. Ez az oldal nem működik tovább, ha bezárod a képernyőt a TV-den.</string>

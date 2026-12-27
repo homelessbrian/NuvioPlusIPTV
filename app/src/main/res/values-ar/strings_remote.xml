@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">إضافة إلى دليلك</string>
     <string name="remote_guide_entry_subtitle">تعرّف على ما يفعله كل زر، أو غيّره لهذا التلفاز</string>
     <string name="remote_guide_subtitle">اختر زرًّا. اضغط OK لاستخدام خياراته على اليمين.</string>
-    <string name="remote_guide_close">العودة إلى إعدادات Live TV</string>
+    <string name="remote_guide_close">العودة إلى إعدادات البث المباشر</string>
     <string name="remote_guide_context">عند الاستخدام</string>
-    <string name="remote_screen_live_tv">مشاهدة Live TV</string>
+    <string name="remote_screen_live_tv">مشاهدة البث المباشر</string>
     <string name="remote_screen_tv_guide">"دليل التلفزيون"</string>
     <string name="remote_screen_sports">الرياضة</string>
     <string name="remote_screen_multiview">العرض المتعدد</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">إظهار معلومات البث</string>
     <string name="remote_action_stream_info_help">إظهار التفاصيل التقنية عن الفيديو والصوت وبرامج الترميز في مشغّل Nuvio المدمج.</string>
     <string name="remote_action_channel_info">إظهار معلومات القناة</string>
-    <string name="remote_action_channel_info_help">إظهار شريط صغير فيه القناة والبرنامج الحالي بينما يستمر Live TV في التشغيل.</string>
+    <string name="remote_action_channel_info_help">إظهار شريط صغير فيه القناة والبرنامج الحالي بينما يستمر البث المباشر في التشغيل.</string>
     <string name="remote_action_next_channel">القناة التالية</string>
     <string name="remote_action_next_channel_help">الانتقال إلى القناة التالية في قائمة القنوات الحالية.</string>
     <string name="remote_action_previous_channel">القناة السابقة في القائمة</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">العودة إلى آخر قناة شوهدت</string>
     <string name="remote_action_last_channel_help">أثناء مشاهدة قناة، استخدم هذا الزر للعودة إلى آخر قناة شاهدتها.</string>
     <string name="remote_action_play_pause">تشغيل أو إيقاف مؤقت</string>
-    <string name="remote_action_play_pause_help">أوقف ما يُشغَّل مؤقتًا، أو استأنفه. يحتاج Live TV إلى توفر الإيقاف المؤقت / الرجوع.</string>
+    <string name="remote_action_play_pause_help">أوقف ما يُشغَّل مؤقتًا، أو استأنفه. يحتاج البث المباشر إلى توفر الإيقاف المؤقت / الرجوع.</string>
     <string name="remote_action_play">تشغيل</string>
     <string name="remote_action_play_help">ابدأ الفيديو أو استأنفه.</string>
     <string name="remote_action_pause">إيقاف مؤقت</string>
-    <string name="remote_action_pause_help">أوقف الفيديو مؤقتًا. يحتاج Live TV إلى توفر الإيقاف المؤقت / الرجوع.</string>
+    <string name="remote_action_pause_help">أوقف الفيديو مؤقتًا. يحتاج البث المباشر إلى توفر الإيقاف المؤقت / الرجوع.</string>
     <string name="remote_action_next_chapter">الفصل التالي</string>
     <string name="remote_action_next_chapter_help">الذهاب إلى الفصل التالي عندما يكون في الفيديو فصول.</string>
     <string name="remote_action_previous_chapter">الفصل السابق</string>

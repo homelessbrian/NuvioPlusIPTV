@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">POUŽÍVA SA</string>
     <string name="iptv_guide_iptv_org_library">knižnica iptv-org</string>
     <string name="iptv_guide_its_own">Vlastné</string>
-    <string name="iptv_guide_live_tv_settings">Nastavenia Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Nastavenia Živá TV…</string>
     <string name="iptv_guide_loading_body">Veľké zoznamy skladieb a sprievodce môžu prvýkrát trvať niekoľko minút. Pokračuje to, aj keď opustíte túto obrazovku, a nabudúce sa to otvorí rovno.</string>
     <string name="iptv_guide_loading_guide_channels">Načítavam kanály sprievodcu…</string>
     <string name="iptv_guide_lock_with_pin">Zamknúť PIN kódom</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Žiadne kanály nezodpovedajú „%1$s“</string>
     <string name="iptv_guide_no_description">Nie je k dispozícii žiadny popis.</string>
     <string name="iptv_guide_no_guide_channels_match">Žiadne kanály zo sprievodcu nezodpovedajú.</string>
-    <string name="iptv_guide_no_guides_loaded">Nie sú načítané žiadne sprievodce. Pridajte zdroj EPG v nastaveniach Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Nie sú načítané žiadne sprievodce. Pridajte zdroj EPG v nastaveniach Živá TV.</string>
     <string name="iptv_guide_no_information">Žiadne informácie</string>
     <string name="iptv_guide_no_logos_found">Pre tento kanál sa nenašli žiadne logá. Skúste Hľadať s iným názvom.</string>
     <string name="iptv_guide_no_logos_match">Žiadne logá nezodpovedajú \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Stlačením OK otvoríte nastavenia Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Pridajte zoznam skladieb M3U, prihlásenie Xtream alebo sprievodcu XMLTV v Nastavenia › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Stlačením OK otvoríte nastavenia Živá TV</string>
+    <string name="iptv_guide_no_playlists_body">Pridajte zoznam skladieb M3U, prihlásenie Xtream alebo sprievodcu XMLTV v Nastavenia › Živá TV.</string>
     <string name="iptv_guide_no_playlists_title">Zatiaľ žiadne playlisty</string>
     <string name="iptv_guide_no_program_info">Žiadne info o programe</string>
     <string name="iptv_guide_nothing_by_name">V sprievodcovi nič s týmto názvom</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Nepodarilo sa začať nahrávanie „%1$s“: %2$s</string>
     <string name="iptv_guide_storage_unavailable">úložisko nie je k dispozícii</string>
     <string name="iptv_guide_last_channel">posledný kanál</string>
-    <string name="iptv_guide_closed_while_starting">Live TV sa minule zatvorila, kým sa %1$s spúšťalo, takže sa to znova nespustilo. Vyberte to a skúste to znova.</string>
+    <string name="iptv_guide_closed_while_starting">Živá TV sa minule zatvorila, kým sa %1$s spúšťalo, takže sa to znova nespustilo. Vyberte to a skúste to znova.</string>
     <string name="iptv_guide_read_more_down">▼  Dole pre viac</string>
     <string name="iptv_guide_read_back_up">▲  Hore pre návrat</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Hore / Dole pre čítanie</string>

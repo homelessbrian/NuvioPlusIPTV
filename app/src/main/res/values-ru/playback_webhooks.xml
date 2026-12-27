@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Используйте HTTPS или локальный HTTP-адрес, например http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Фильмы</string>
     <string name="webhook_episodes">Серии сериалов</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Включает название канала. Предпросмотр в телегиде и Multiview не учитываются.</string>
+    <string name="webhook_live">Прямой эфир</string>
+    <string name="webhook_live_detail">Включает название канала. Предпросмотр в телегиде и «Мультипросмотр» не учитываются.</string>
     <string name="webhook_chapters">Смена глав</string>
     <string name="webhook_credits">Начало титров</string>
     <string name="webhook_credits_detail">Требуется распознанная метка титров. Только время воспроизведения никогда не используется.</string>

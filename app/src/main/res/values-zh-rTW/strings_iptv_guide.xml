@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">使用中</string>
     <string name="iptv_guide_iptv_org_library">iptv-org 庫</string>
     <string name="iptv_guide_its_own">它自己的</string>
-    <string name="iptv_guide_live_tv_settings">Live TV 設定…</string>
+    <string name="iptv_guide_live_tv_settings">電視直播 設定…</string>
     <string name="iptv_guide_loading_body">大型播放清單和節目單首次載入可能需要幾分鐘。離開此螢幕後仍會繼續載入，下次會直接開啟。</string>
     <string name="iptv_guide_loading_guide_channels">正在載入節目單頻道…</string>
     <string name="iptv_guide_lock_with_pin">用 PIN 碼鎖定</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">沒有與“%1$s”匹配的頻道</string>
     <string name="iptv_guide_no_description">沒有可用的簡介。</string>
     <string name="iptv_guide_no_guide_channels_match">沒有匹配的節目單頻道。</string>
-    <string name="iptv_guide_no_guides_loaded">未載入節目單。請在 Live TV 設定中新增 EPG 來源。</string>
+    <string name="iptv_guide_no_guides_loaded">未載入節目單。請在 電視直播 設定中新增 EPG 來源。</string>
     <string name="iptv_guide_no_information">無資訊</string>
     <string name="iptv_guide_no_logos_found">沒有找到該頻道的標誌。請換個名稱搜尋。</string>
     <string name="iptv_guide_no_logos_match">沒有與 \"%1$s\" 匹配的標誌。</string>
-    <string name="iptv_guide_no_playlists_action">按 OK 開啟 Live TV 設定</string>
-    <string name="iptv_guide_no_playlists_body">請在“設定 › Live TV”中新增 M3U 播放清單、Xtream 賬號或 XMLTV 節目單。</string>
+    <string name="iptv_guide_no_playlists_action">按 OK 開啟 電視直播 設定</string>
+    <string name="iptv_guide_no_playlists_body">請在“設定 › 電視直播”中新增 M3U 播放清單、Xtream 賬號或 XMLTV 節目單。</string>
     <string name="iptv_guide_no_playlists_title">尚無播放清單</string>
     <string name="iptv_guide_no_program_info">沒有節目資訊</string>
     <string name="iptv_guide_nothing_by_name">節目單中沒有該名稱的內容</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">無法開始錄製“%1$s”：%2$s</string>
     <string name="iptv_guide_storage_unavailable">儲存不可用</string>
     <string name="iptv_guide_last_channel">上一個頻道</string>
-    <string name="iptv_guide_closed_while_starting">上次 %1$s 啟動時 Live TV 已關閉，因此沒有再次啟動。請選擇它重試。</string>
+    <string name="iptv_guide_closed_while_starting">上次 %1$s 啟動時 電視直播 已關閉，因此沒有再次啟動。請選擇它重試。</string>
     <string name="iptv_guide_read_more_down">▼  向下檢視更多</string>
     <string name="iptv_guide_read_back_up">▲  向上返回</string>
     <string name="iptv_guide_read_up_down">▲ ▼  上 / 下閱讀</string>

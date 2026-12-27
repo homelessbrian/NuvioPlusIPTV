@@ -11,8 +11,8 @@
     <string name="webhook_invalid">HTTPS அல்லது http://homeassistant.local:8123/api/webhook/… போன்ற உள்ளூர் HTTP முகவரியைப் பயன்படுத்தவும்</string>
     <string name="webhook_movies">திரைப்படங்கள்</string>
     <string name="webhook_episodes">TV அத்தியாயங்கள்</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">சேனல் பெயரையும் உள்ளடக்கும். வழிகாட்டி முன்னோட்டங்களும் Multiview-உம் சேர்க்கப்படாது.</string>
+    <string name="webhook_live">நேரலை TV</string>
+    <string name="webhook_live_detail">சேனல் பெயரையும் உள்ளடக்கும். வழிகாட்டி முன்னோட்டங்களும் பலகாட்சி-உம் சேர்க்கப்படாது.</string>
     <string name="webhook_chapters">அத்தியாய மாற்றங்கள்</string>
     <string name="webhook_credits">நன்றிப் பட்டியலின் தொடக்கம்</string>
     <string name="webhook_credits_detail">அடையாளம் காணப்பட்ட நன்றிப் பட்டியல் குறி தேவை. இயக்க நேரம் மட்டும் ஒருபோதும் பயன்படுத்தப்படாது.</string>

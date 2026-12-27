@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Unduhan</string>
     <string name="iptv_od_see_all">Lihat semua</string>
     <string name="iptv_od_nothing_yet">Belum ada yang ditampilkan</string>
-    <string name="iptv_od_nothing_yet_hint">Aktifkan On Demand untuk playlist di Setelan → Live TV, atau tampilkan beberapa grup dengan tombol setelan.</string>
+    <string name="iptv_od_nothing_yet_hint">Aktifkan Sesuai Permintaan untuk playlist di Setelan → TV Langsung, atau tampilkan beberapa grup dengan tombol setelan.</string>
     <string name="iptv_od_folder_empty">Tidak ada apa pun dari playlist Anda di sini</string>
     <string name="iptv_od_sort_title">Urutkan %1$s</string>
     <string name="iptv_od_sort_this_group">Urutkan grup ini</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Kelola Grup VOD</string>
     <string name="iptv_od_fix_scope">Poster, gambar, dan detailnya, serta apa yang dibukanya</string>
     <string name="iptv_od_all_playlists">Semua playlist</string>
-    <string name="iptv_od_show_from">TAMPILKAN ON DEMAND DARI</string>
+    <string name="iptv_od_show_from">TAMPILKAN SESUAI PERMINTAAN DARI</string>
     <string name="iptv_od_playlist">Playlist</string>
     <string name="iptv_od_pl_hidden">Disembunyikan untuk profil ini</string>
     <string name="iptv_od_pl_both">Film &amp; serial</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Pilih Folder Unduhan</string>
     <string name="iptv_od_change_folder">Ganti Folder</string>
     <string name="iptv_od_no_downloads">Belum ada unduhan</string>
-    <string name="iptv_od_no_downloads_folder">Pilih folder unduhan, lalu unduh film dan episode dari On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Film dan episode yang Anda unduh dari On Demand muncul di sini.</string>
+    <string name="iptv_od_no_downloads_folder">Pilih folder unduhan, lalu unduh film dan episode dari Sesuai Permintaan.</string>
+    <string name="iptv_od_no_downloads_hint">Film dan episode yang Anda unduh dari Sesuai Permintaan muncul di sini.</string>
     <string name="iptv_od_more_waiting">Dalam antrean: %1$d</string>
     <string name="iptv_od_queue">Antrean</string>
     <string name="iptv_od_no_movies">Belum ada film yang disimpan.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Tampilkan lagi</string>
     <string name="iptv_od_groups">Grup</string>
     <string name="iptv_od_hide">Sembunyikan</string>
-    <string name="stream_notice_addons_retrying">Add-on tidak merespons, jadi hanya On Demand yang ditampilkan. Mencoba lagi…</string>
-    <string name="stream_notice_addons_failed">Add-on tidak merespons, jadi hanya On Demand yang ditampilkan. Tekan Muat ulang untuk mencoba lagi.</string>
-    <string name="iptv_od_network_folder_hint">Gunakan Folder Jaringan Anda untuk unduhan. Atur di Live TV → Rekaman.</string>
+    <string name="stream_notice_addons_retrying">Add-on tidak merespons, jadi hanya Sesuai Permintaan yang ditampilkan. Mencoba lagi…</string>
+    <string name="stream_notice_addons_failed">Add-on tidak merespons, jadi hanya Sesuai Permintaan yang ditampilkan. Tekan Muat ulang untuk mencoba lagi.</string>
+    <string name="iptv_od_network_folder_hint">Gunakan Folder Jaringan Anda untuk unduhan. Atur di TV Langsung → Rekaman.</string>
     <string name="iptv_od_err_network_folder">Hubungkan kembali Folder Jaringan yang digunakan untuk unduhan ini.</string>
     <string name="iptv_od_move_to">Pindahkan Ke</string>
     <string name="iptv_od_move_all">Pindahkan Semua</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Episode %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d mnt</string>
     <string name="iptv_od_provider_more_than_once">Penyediamu punya judul ini lebih dari sekali.</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"Sesuai Permintaan"</string>
+    <string name="iptv_od_header">"Sesuai Permintaan"</string>
+    <string name="iptv_od_header_playlist">Sesuai Permintaan - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Folder unduhan tidak bisa dibuka.</string>
     <string name="iptv_od_err_link">Sumber mengembalikan HTTP %1$d. Pilih sumber lagi untuk mendapat tautan baru.</string>
     <string name="iptv_od_err_transfer">Koneksi terputus. Coba lagi unduhan atau pilih sumber lain.</string>

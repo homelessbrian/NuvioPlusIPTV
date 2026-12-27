@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">আপনার গাইডে যোগ করুন</string>
     <string name="remote_guide_entry_subtitle">প্রতিটি বোতাম কী করে তা জানুন, অথবা এই টিভির জন্য তা বদলান</string>
     <string name="remote_guide_subtitle">একটি বোতাম বেছে নিন। ডানদিকের অপশনগুলো ব্যবহার করতে OK চাপুন।</string>
-    <string name="remote_guide_close">Live TV সেটিংসে ফিরে যান</string>
+    <string name="remote_guide_close">লাইভ টিভি সেটিংসে ফিরে যান</string>
     <string name="remote_guide_context">ব্যবহারের সময়</string>
-    <string name="remote_screen_live_tv">Live TV দেখা</string>
+    <string name="remote_screen_live_tv">লাইভ টিভি দেখা</string>
     <string name="remote_screen_tv_guide">টিভি গাইড</string>
     <string name="remote_screen_sports">স্পোর্টস</string>
     <string name="remote_screen_multiview">মাল্টি-ভিউ</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">স্ট্রিমের তথ্য দেখান</string>
     <string name="remote_action_stream_info_help">Nuvio-এর বিল্ট-ইন প্লেয়ারে ভিডিও, অডিও এবং কোডেক সম্পর্কে টেকনিক্যাল বিবরণ দেখান।</string>
     <string name="remote_action_channel_info">চ্যানেলের তথ্য দেখান</string>
-    <string name="remote_action_channel_info_help">Live TV চলতে থাকার সময় চ্যানেল এবং বর্তমান প্রোগ্রামসহ একটি ছোট ব্যানার দেখান।</string>
+    <string name="remote_action_channel_info_help">লাইভ টিভি চলতে থাকার সময় চ্যানেল এবং বর্তমান প্রোগ্রামসহ একটি ছোট ব্যানার দেখান।</string>
     <string name="remote_action_next_channel">পরবর্তী চ্যানেল</string>
     <string name="remote_action_next_channel_help">বর্তমান চ্যানেল তালিকার পরবর্তী চ্যানেলে যান।</string>
     <string name="remote_action_previous_channel">তালিকার আগের চ্যানেল</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">শেষ দেখা চ্যানেলে ফিরে যান</string>
     <string name="remote_action_last_channel_help">একটি চ্যানেল দেখার সময়, শেষ যে চ্যানেলটি দেখেছিলেন সেখানে ফিরে যেতে এই বোতামটি ব্যবহার করুন।</string>
     <string name="remote_action_play_pause">প্লে বা পজ করুন</string>
-    <string name="remote_action_play_pause_help">যা চলছে তা পজ করুন, বা আবার শুরু করুন। Live TV-র জন্য পজ / রিওয়াইন্ড উপলব্ধ থাকা দরকার।</string>
+    <string name="remote_action_play_pause_help">যা চলছে তা পজ করুন, বা আবার শুরু করুন। লাইভ টিভি-র জন্য পজ / রিওয়াইন্ড উপলব্ধ থাকা দরকার।</string>
     <string name="remote_action_play">প্লে</string>
     <string name="remote_action_play_help">ভিডিও শুরু করুন বা আবার শুরু করুন।</string>
     <string name="remote_action_pause">বিরতি</string>
-    <string name="remote_action_pause_help">ভিডিও পজ করুন। Live TV-র জন্য পজ / রিওয়াইন্ড উপলব্ধ থাকা দরকার।</string>
+    <string name="remote_action_pause_help">ভিডিও পজ করুন। লাইভ টিভি-র জন্য পজ / রিওয়াইন্ড উপলব্ধ থাকা দরকার।</string>
     <string name="remote_action_next_chapter">পরবর্তী চ্যাপ্টার</string>
     <string name="remote_action_next_chapter_help">ভিডিওতে চ্যাপ্টার থাকলে পরবর্তী চ্যাপ্টারে যান।</string>
     <string name="remote_action_previous_chapter">আগের চ্যাপ্টার</string>

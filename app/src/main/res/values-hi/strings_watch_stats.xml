@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">इस टीवी पर देखने की गतिविधि</string>
     <string name="watch_stats_paused">ट्रैकिंग बंद है। पहले ट्रैक की गई गतिविधि अभी भी उपलब्ध है।</string>
     <string name="watch_stats_no_activity">इस अवधि के लिए कोई देखने की गतिविधि दर्ज नहीं हुई।</string>
-    <string name="watch_stats_live_time">Live TV समय</string>
+    <string name="watch_stats_live_time">लाइव टीवी समय</string>
     <string name="watch_stats_on_demand_time">फ़िल्में और शो समय</string>
     <string name="watch_stats_movie_plays">फ़िल्म प्ले</string>
     <string name="watch_stats_episode_plays">एपिसोड प्ले</string>

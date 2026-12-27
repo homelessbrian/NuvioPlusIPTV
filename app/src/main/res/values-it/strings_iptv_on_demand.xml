@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Download</string>
     <string name="iptv_od_see_all">Vedi tutto</string>
     <string name="iptv_od_nothing_yet">Ancora niente da mostrare</string>
-    <string name="iptv_od_nothing_yet_hint">Attiva On Demand per una playlist in Impostazioni → Live TV, oppure mostra alcuni gruppi con il tasto impostazioni.</string>
+    <string name="iptv_od_nothing_yet_hint">Attiva On Demand per una playlist in Impostazioni → TV in diretta, oppure mostra alcuni gruppi con il tasto impostazioni.</string>
     <string name="iptv_od_folder_empty">Niente qui dalle tue playlist</string>
     <string name="iptv_od_sort_title">Ordina %1$s</string>
     <string name="iptv_od_sort_this_group">Ordina questo gruppo</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Nascondi</string>
     <string name="stream_notice_addons_retrying">Gli add-on non hanno risposto, quindi è mostrato solo On Demand. Nuovo tentativo…</string>
     <string name="stream_notice_addons_failed">Gli add-on non hanno risposto, quindi è mostrato solo On Demand. Premi Aggiorna per riprovare.</string>
-    <string name="iptv_od_network_folder_hint">Usa la tua Cartella di rete per i download. Impostala in Live TV → Registrazioni.</string>
+    <string name="iptv_od_network_folder_hint">Usa la tua Cartella di rete per i download. Impostala in TV in diretta → Registrazioni.</string>
     <string name="iptv_od_err_network_folder">Riconnetti la Cartella di rete usata per questo download.</string>
     <string name="iptv_od_move_to">Sposta in</string>
     <string name="iptv_od_move_all">Sposta tutto</string>

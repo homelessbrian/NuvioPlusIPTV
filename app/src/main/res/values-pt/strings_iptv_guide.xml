@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">EM USO</string>
     <string name="iptv_guide_iptv_org_library">biblioteca iptv-org</string>
     <string name="iptv_guide_its_own">O próprio</string>
-    <string name="iptv_guide_live_tv_settings">Configurações de Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Configurações de TV ao vivo…</string>
     <string name="iptv_guide_loading_body">Playlists e guias grandes podem levar vários minutos na primeira vez. Continua mesmo se você sair desta tela, e na próxima vez abre direto.</string>
     <string name="iptv_guide_loading_guide_channels">Carregando canais do guia…</string>
     <string name="iptv_guide_lock_with_pin">Bloquear com PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Nenhum canal corresponde a \"%1$s\"</string>
     <string name="iptv_guide_no_description">Nenhuma descrição disponível.</string>
     <string name="iptv_guide_no_guide_channels_match">Nenhum canal do guia corresponde.</string>
-    <string name="iptv_guide_no_guides_loaded">Nenhum guia carregado. Adicione uma fonte EPG nas configurações de Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Nenhum guia carregado. Adicione uma fonte EPG nas configurações de TV ao vivo.</string>
     <string name="iptv_guide_no_information">Sem informações</string>
     <string name="iptv_guide_no_logos_found">Nenhum logo encontrado para este canal. Tente Buscar com outro nome.</string>
     <string name="iptv_guide_no_logos_match">Nenhum logo corresponde a \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Aperte OK para abrir as configurações de Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Adicione uma playlist M3U, um login Xtream ou um guia XMLTV em Configurações › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Aperte OK para abrir as configurações de TV ao vivo</string>
+    <string name="iptv_guide_no_playlists_body">Adicione uma playlist M3U, um login Xtream ou um guia XMLTV em Configurações › TV ao vivo.</string>
     <string name="iptv_guide_no_playlists_title">Nenhuma playlist ainda</string>
     <string name="iptv_guide_no_program_info">Sem informações do programa</string>
     <string name="iptv_guide_nothing_by_name">Nada no guia com esse nome</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Não foi possível começar a gravar \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">armazenamento indisponível</string>
     <string name="iptv_guide_last_channel">o último canal</string>
-    <string name="iptv_guide_closed_while_starting">Live TV fechou enquanto %1$s estava começando da última vez, então não foi iniciado novamente. Escolha-o para tentar de novo.</string>
+    <string name="iptv_guide_closed_while_starting">TV ao vivo fechou enquanto %1$s estava começando da última vez, então não foi iniciado novamente. Escolha-o para tentar de novo.</string>
     <string name="iptv_guide_read_more_down">▼  Baixo para ler mais</string>
     <string name="iptv_guide_read_back_up">▲  Cima para voltar</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Cima / Baixo para ler</string>

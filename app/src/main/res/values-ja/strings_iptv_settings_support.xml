@@ -14,9 +14,9 @@
     <string name="iptv_settings_support_remote_canceled">"キャンセル"</string>
     <string name="iptv_settings_support_remote_held">"%1$d ms 押下"</string>
     <string name="iptv_settings_support_remote_event">"%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s"</string>
-    <string name="iptv_settings_support_report_title">"Live TV 起動レポート"</string>
+    <string name="iptv_settings_support_report_title">"ライブTV 起動レポート"</string>
     <string name="iptv_settings_support_report_subtitle">"アプリ起動からの記録。▲ ▼ でスクロール。"</string>
-    <string name="iptv_settings_support_report_empty">"まだありません: 先に Live TV を開いてください。"</string>
+    <string name="iptv_settings_support_report_empty">"まだありません: 先に ライブTV を開いてください。"</string>
     <string name="iptv_settings_support_report_send">"レポート全体を送信"</string>
     <string name="iptv_settings_support_report_no_network">"スマホからレポートを送るには、このテレビを Wi-Fi に接続してください。"</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. スマホをこのテレビと同じ Wi-Fi に接続します。\n2. スマホのカメラでこのコードを読み取るか、下のアドレスを入力します。\n3. 「短いレポートをコピー」（Discord のメッセージ 1 件に収まります）をタップし、メッセージに貼り付けます。"</string>

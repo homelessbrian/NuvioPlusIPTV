@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">"Ім’я користувача"</string>
     <string name="iptv_phone_password_label">"Пароль"</string>
     <string name="iptv_phone_include_live">"Включити телеканали"</string>
-    <string name="iptv_phone_include_vod">"Включити фільми й серіали (On Demand)"</string>
+    <string name="iptv_phone_include_vod">"Включити фільми й серіали (На замовлення)"</string>
     <string name="iptv_phone_epg_label">"Посилання EPG"</string>
     <string name="iptv_phone_send">"Надіслати на ТБ"</string>
     <string name="iptv_phone_network_note">"Працює лише в тій самій мережі Wi‑Fi, що й телевізор. Сторінка перестає працювати, коли ви закриваєте екран на телевізорі."</string>

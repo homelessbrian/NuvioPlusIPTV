@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"プロフィールに表示: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"すべて"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d / %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"ここでオフにしたプロフィールには、%1$sのチャンネル、On Demand、Sportsが表示されません。プレイリスト自体は全員に残ります"</string>
+    <string name="iptv_settings_show_on_profiles_description">"ここでオフにしたプロフィールには、%1$sのチャンネル、オンデマンド、Sportsが表示されません。プレイリスト自体は全員に残ります"</string>
     <string name="iptv_backup_file">"バックアップファイル"</string>
     <string name="iptv_backup_file_summary">"設定をファイルに保存、またはファイルから復元"</string>
-    <string name="iptv_backup_file_description">"Live TVの設定を1つの.nptvファイルにコピーします：ログイン付きのプレイリスト、番組表、お気に入り、グループ、Sports、設定。Setup Syncを使わない場合や、自分用のコピーに便利です。"</string>
+    <string name="iptv_backup_file_description">"ライブTVの設定を1つの.nptvファイルにコピーします：ログイン付きのプレイリスト、番組表、お気に入り、グループ、Sports、設定。Setup Syncを使わない場合や、自分用のコピーに便利です。"</string>
     <string name="iptv_backup_with_phone">"スマホでバックアップ・復元"</string>
     <string name="iptv_backup_with_phone_description">"コードを読み取ってファイルをスマホに保存、または送り返します"</string>
     <string name="iptv_backup_save_on_tv">"このテレビにバックアップを保存"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"バックアップを復元しました。変更されたプレイリストと番組表を読み込んでいます。"</string>
     <string name="iptv_backup_restore_failed">"このバックアップは復元できませんでした（プレイリストや番組表がありません）。"</string>
     <string name="iptv_backup_restore_confirm_title">"このバックアップを復元しますか？"</string>
-    <string name="iptv_backup_restore_confirm_message">"%1$sに%2$sで保存。このテレビのLive TV設定が置き換わります。Setup Syncがオンなら他のテレビも変わります。"</string>
+    <string name="iptv_backup_restore_confirm_message">"%1$sに%2$sで保存。このテレビのライブTV設定が置き換わります。Setup Syncがオンなら他のテレビも変わります。"</string>
     <string name="iptv_backup_restore_confirm_button">"復元"</string>
     <string name="iptv_backup_not_a_backup">"Nuvio + IPTVのバックアップファイル（.nptv）ではありません。"</string>
     <string name="iptv_backup_private_note">"バックアップファイルにはプレイリストのログイン情報が含まれます。他人に渡さないでください。"</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">"送信しました。テレビで「復元」を選ぶと完了します。"</string>
     <string name="iptv_backup_phone_title">"Nuvio + IPTV バックアップ"</string>
     <string name="iptv_backup_phone_save_heading">"バックアップを保存"</string>
-    <string name="iptv_backup_phone_save_text">"このテレビのLive TV設定を.nptvファイルとしてスマホに保存します。"</string>
+    <string name="iptv_backup_phone_save_text">"このテレビのライブTV設定を.nptvファイルとしてスマホに保存します。"</string>
     <string name="iptv_backup_phone_save_button">"バックアップファイルを保存"</string>
     <string name="iptv_backup_phone_restore_heading">"バックアップを復元"</string>
     <string name="iptv_backup_phone_restore_text">"テレビに送る.nptvファイルを選んでください。テレビで確認するまで何も変わりません。"</string>
@@ -59,7 +59,7 @@
     <string name="iptv_gear_screen_size_hint">すべてのチャンネルに適用</string>
     <string name="iptv_gear_recording">録画中</string>
     <string name="iptv_gear_favorite">お気に入り</string>
-    <string name="iptv_gear_add_to_multiview">Multiviewに追加</string>
+    <string name="iptv_gear_add_to_multiview">マルチビューに追加</string>
     <string name="iptv_gear_previous_channel">前のチャンネル</string>
     <string name="iptv_gear_reload_stream">ストリームを再読み込み</string>
     <string name="iptv_gear_hide_channel">チャンネルを非表示</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">接続を確認して、もう一度試してください。</string>
     <string name="iptv_calendar_load_failed">カレンダーを読み込めませんでした</string>
     <string name="iptv_calendar_empty_nothing_yet">まだ何もありません。視聴中の番組、ライブラリの番組、ベルを鳴らした番組が、新しいエピソードとともにここに表示されます。</string>
-    <string name="iptv_calendar_empty_none_in_guide">今、あなたの番組はLive TVの番組表にありません。番組表は通常、今後数日分をカバーしています。</string>
+    <string name="iptv_calendar_empty_none_in_guide">今、あなたの番組はライブTVの番組表にありません。番組表は通常、今後数日分をカバーしています。</string>
     <string name="iptv_calendar_empty_nothing_coming">今後4か月間の予定はありません。</string>
     <string name="iptv_calendar_all_caught_up">すべて見終わっています。</string>
     <string name="iptv_calendar_empty_nothing_aired">過去1か月間に放送されたものはありません。</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">今日の番組を取得しています…</string>
     <string name="iptv_calendar_no_new_today">本日の新エピソードは見つかりませんでした。</string>
     <string name="iptv_calendar_nothing_with_filter">このフィルターに合うものはありません。</string>
-    <string name="iptv_calendar_following_empty_note">視聴中またはライブラリに入っている番組（およびTrakt、Simkl、MDBListのリストの番組）は自動的にフォローされます。番組ページ、Live TV、または検索（OKを長押し）でベルを鳴らすと追加できます。</string>
+    <string name="iptv_calendar_following_empty_note">視聴中またはライブラリに入っている番組（およびTrakt、Simkl、MDBListのリストの番組）は自動的にフォローされます。番組ページ、ライブTV、または検索（OKを長押し）でベルを鳴らすと追加できます。</string>
     <string name="iptv_calendar_nothing_followed">まだフォローしていません</string>
     <string name="iptv_calendar_no_hidden_shows">非表示の番組はありません。</string>
     <string name="iptv_calendar_show_again_hint">OK：カレンダーに再表示</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">週 ›</string>
     <string name="iptv_calendar_detail_hint">項目を選ぶと、ここに詳細が表示されます</string>
     <string name="iptv_calendar_ok_open_sports">OK  スポーツで開く</string>
-    <string name="iptv_calendar_ok_live_options">OK  Live TVのオプション</string>
+    <string name="iptv_calendar_ok_live_options">OK  ライブTVのオプション</string>
     <string name="iptv_calendar_ok_show_page">OK  番組ページ</string>
     <string name="iptv_calendar_hold_ok_more">OK長押し  その他のオプション</string>
     <string name="iptv_calendar_nothing_on_day">この日は何もありません</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">「%1$s」はまだ何も録画していません。数秒お待ちください。</string>
     <string name="iptv_rec_new_button">+ 新しい録画</string>
     <string name="iptv_rec_empty_title">まだ録画がありません</string>
-    <string name="iptv_rec_empty_hint">Live TVの番組表で番組を選び、OKを長押しして「録画」または「シリーズ録画」を選んでください。「+ 新しい録画」では時間やキーワードで予約できます。</string>
+    <string name="iptv_rec_empty_hint">ライブTVの番組表で番組を選び、OKを長押しして「録画」または「シリーズ録画」を選んでください。「+ 新しい録画」では時間やキーワードで予約できます。</string>
     <string name="iptv_rec_more_recording_now">さらに%1$d件を録画中</string>
     <string name="iptv_rec_tab_recorded">録画済み</string>
     <string name="iptv_rec_tab_scheduled">予約済み</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">繰り返しを停止</string>
     <string name="iptv_rec_start_early">早めに録画開始</string>
     <string name="iptv_rec_keep_after">終了後も録画を続ける</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s：各エピソードのこの時間前から録画を開始します。すでに設定済みのエピソードにも適用されます。既定値は「設定 › Live TV › 録画」に従います。</string>
-    <string name="iptv_rec_pad_detail_post">%1$s：各エピソードの終了後、この時間だけ録画を続けます。よく長引く番組向けです。すでに設定済みのエピソードにも適用されます。既定値は「設定 › Live TV › 録画」に従います。</string>
+    <string name="iptv_rec_pad_detail_pre">%1$s：各エピソードのこの時間前から録画を開始します。すでに設定済みのエピソードにも適用されます。既定値は「設定 › ライブTV › 録画」に従います。</string>
+    <string name="iptv_rec_pad_detail_post">%1$s：各エピソードの終了後、この時間だけ録画を続けます。よく長引く番組向けです。すでに設定済みのエピソードにも適用されます。既定値は「設定 › ライブTV › 録画」に従います。</string>
     <string name="iptv_rec_keep_detail">%1$s：新しいエピソードが録画されると、古いエピソードが削除されます。</string>
     <string name="iptv_rec_keep_the_last">最新%1$d件を保持</string>
     <string name="iptv_rec_keep_all_episodes">すべてのエピソードを保持</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">今日・%1$s</string>
     <string name="iptv_rec_day_tomorrow">明日・%1$s</string>
     <string name="iptv_sports_scores_updated_ago">スコア更新：%1$s前</string>
-    <string name="iptv_sports_no_playlist_notice">まだプレイリストがありません。「設定 › Live TV › プレイリストと番組表」でXtreamログインまたはM3Uリンクを追加してください。</string>
+    <string name="iptv_sports_no_playlist_notice">まだプレイリストがありません。「設定 › ライブTV › プレイリストと番組表」でXtreamログインまたはM3Uリンクを追加してください。</string>
     <string name="iptv_sports_looking_for_channel">%1$sのチャンネルを探しています…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$sは最初から再生できません</string>
     <string name="iptv_sports_found_channel">%2$s向けに%1$sが見つかりました</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK：試合情報  ·  OK長押し：観る  ·  ◀ ▶：行内を移動</string>
     <string name="iptv_sports_hint_window">OK：試合情報  ·  OK長押し：ウィンドウで観る</string>
     <string name="iptv_sports_hint">OK：試合情報  ·  OK長押し：観る</string>
-    <string name="iptv_sports_no_playlist_list">まだプレイリストがありません。ここから試合を観るには「設定 › Live TV › プレイリストと番組表」で追加してください。スコアと時刻は引き続き表示されます。</string>
+    <string name="iptv_sports_no_playlist_list">まだプレイリストがありません。ここから試合を観るには「設定 › ライブTV › プレイリストと番組表」で追加してください。スコアと時刻は引き続き表示されます。</string>
     <string name="iptv_sports_live_now">放送中</string>
     <string name="iptv_sports_coming_up">開始前</string>
     <string name="iptv_sports_schedule">日程</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">%1$sのチャンネルのみ</string>
     <string name="iptv_sports_more_other_regions">他の地域から+%1$d件</string>
     <string name="iptv_sports_looking_through_channels">チャンネルを確認しています…</string>
-    <string name="iptv_sports_no_playlist_add_one">まだプレイリストがありません。「設定 › Live TV › プレイリストと番組表」で追加してください。</string>
+    <string name="iptv_sports_no_playlist_add_one">まだプレイリストがありません。「設定 › ライブTV › プレイリストと番組表」で追加してください。</string>
     <string name="iptv_sports_channels_checked_from">この試合のチャンネルは%1$sから確認しています。今すぐ探すには「チャンネルを修正」を開き、「チャンネルを探す」を選んでください。</string>
     <string name="iptv_sports_not_found_yet">"まだチャンネルに見つかっていません。このページを開いている間、1分ごとに再確認します。 "</string>
     <string name="iptv_sports_not_in_guides">"今はチャンネルの番組表に載っていません。番組表は日中に更新されるので、開始間際にもう一度確認してください。 "</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">スコア遅延</string>
     <string name="iptv_sports_score_delay_hint">IPTVは実際の試合より遅れて再生されます。スコア、試合時計、結果、得点アラートは、あなたが見る前に表示されないよう、この時間だけ待ってから表示されます</string>
     <string name="iptv_sports_score_info_bar">情報バーのスコア</string>
-    <string name="iptv_sports_score_info_bar_hint">試合中、Live TVの情報バーにライブスコアを表示します</string>
+    <string name="iptv_sports_score_info_bar_hint">試合中、ライブTVの情報バーにライブスコアを表示します</string>
     <string name="iptv_sports_game_card_panel">情報パネルの試合カード</string>
     <string name="iptv_sports_game_card_panel_hint">視聴中にOKを押すと、試合のカードが右上に表示されます。オフ：情報バーの小さなスコアのみ</string>
     <string name="iptv_sports_pinned_scoreboards">ピン留めスコアボード</string>
@@ -560,7 +560,7 @@
     <string name="iptv_sports_leagues_on_page">スポーツページのリーグ</string>
     <string name="iptv_sports_leagues_on_page_hint">OKで1つのオン／オフを切り替えます。チームをフォローしているリーグは常に表示されます。</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OKでグループにチェックを入れます。そのチャンネルが各試合のリストの先頭に表示され、他の地域のチャンネルより上に来ます。「チャンネルを修正」で選んだチャンネルが最優先です。</string>
-    <string name="iptv_sports_no_groups_yet">まだチャンネルグループがありません。まずLive TVでプレイリストを追加してください。</string>
+    <string name="iptv_sports_no_groups_yet">まだチャンネルグループがありません。まずライブTVでプレイリストを追加してください。</string>
     <string name="iptv_sports_channel_links_dialog">チャンネルリンク</string>
     <string name="iptv_sports_channel_links_dialog_hint">OKでリンクを削除します。その試合は再び自動でチャンネルを探すようになります。</string>
     <string name="iptv_sports_no_links_yet">まだリンクがありません。試合でOK長押し → 「チャンネルを修正」で正しいチャンネルを選び、ネットワークまたはチームを選んで使い続けてください。</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">録画名を保存できませんでした</string>
     <string name="iptv_sports_pick_game_see_here">ここで表示する試合を選んでください</string>
     <string name="iptv_sports_hold_ok_watch_here">試合でOKを長押しすると、見ながらここで観られます。</string>
-    <string name="iptv_sports_no_playlist_watch_here">まだプレイリストがありません。ここで試合を観るには「設定 › Live TV › プレイリストと番組表」で追加してください</string>
+    <string name="iptv_sports_no_playlist_watch_here">まだプレイリストがありません。ここで試合を観るには「設定 › ライブTV › プレイリストと番組表」で追加してください</string>
     <string name="iptv_sports_finished_ok_results">"終了  ·  OK：結果、ハイライト、リプレイ"</string>
     <string name="iptv_sports_not_found_ok_page">"まだチャンネルに見つかっていません  ·  OK：試合ページ"</string>
     <string name="iptv_sports_on_channel_hold_ok">"%1$sで放送中  ·  OK長押しでここで観る"</string>
@@ -868,7 +868,7 @@
     <string name="iptv_multiview_loading_games_hint">今日の試合を取得し、チャンネルを探しています。初回は少し時間がかかる場合があります。</string>
     <string name="iptv_multiview_no_live_games">ライブの試合がありません</string>
     <string name="iptv_multiview_no_live_games_hint">スポーツの試合は、ライブ中または開始間際にここに表示されます。</string>
-    <string name="iptv_multiview_no_channels">利用可能なチャンネルがありません。Live TVの設定でプレイリストを追加してください。</string>
+    <string name="iptv_multiview_no_channels">利用可能なチャンネルがありません。ライブTVの設定でプレイリストを追加してください。</string>
     <string name="iptv_multiview_no_matching_channels">一致するチャンネルがありません。</string>
     <string name="iptv_multiview_folded">折りたたみ済み</string>
     <string name="iptv_multiview_playing_here">ここで再生中</string>
@@ -895,7 +895,7 @@
     <string name="iptv_fix_match_filter_movies">映画</string>
     <string name="iptv_fix_match_no_results">何も見つかりませんでした。名前を短くするか、「すべて / 番組 / 映画」を変更するか、年をクリアするか、IMDb IDを貼り付けてみてください。</string>
     <string name="iptv_fix_match_back_to_automatic">自動に戻す</string>
-    <string name="iptv_fix_match_current">放送中</string>
+    <string name="iptv_fix_match_current">現在</string>
     <string name="iptv_fix_match_show">シリーズ</string>
     <string name="iptv_fix_match_movie">映画</string>
     <string name="iptv_sports_add_pane">ペインを追加</string>
@@ -1089,17 +1089,17 @@
     <string name="iptv_calendar_recording_new_episodes">新しいエピソードを録画中</string>
     <string name="iptv_calendar_record_on">%1$sで録画</string>
     <string name="iptv_calendar_records_when_in_guide">番組表に載ったら録画します</string>
-    <string name="iptv_calendar_live_tv_options">Live TVのオプション</string>
-    <string name="iptv_calendar_live_tv_next_episode">Live TV・次のエピソード</string>
-    <string name="iptv_calendar_live_tv_this_episode">Live TV・このエピソード</string>
+    <string name="iptv_calendar_live_tv_options">ライブTVのオプション</string>
+    <string name="iptv_calendar_live_tv_next_episode">ライブTV・次のエピソード</string>
+    <string name="iptv_calendar_live_tv_this_episode">ライブTV・このエピソード</string>
     <string name="iptv_calendar_record_on_when">%1$sで録画・%2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Live TVのオプション（録画、リマインド、チャンネル…）</string>
+    <string name="iptv_calendar_live_tv_options_menu">ライブTVのオプション（録画、リマインド、チャンネル…）</string>
     <string name="iptv_calendar_series_premiere">シリーズ初回</string>
     <string name="iptv_calendar_season_premieres">シーズン%1$sが開始</string>
     <string name="iptv_calendar_next_episode_finale">次のエピソード（最終回）</string>
     <string name="iptv_calendar_next_episode">次のエピソード</string>
-    <string name="iptv_rec_channel_description">Live TVの録画中に表示されます</string>
-    <string name="iptv_rec_notification_recording">Live TVを録画中</string>
+    <string name="iptv_rec_channel_description">ライブTVの録画中に表示されます</string>
+    <string name="iptv_rec_notification_recording">ライブTVを録画中</string>
     <string name="iptv_rec_show_already_on">その番組はすでに放送済みです</string>
     <string name="iptv_rec_couldnt_start_recording">「%1$s」の録画を開始できませんでした：%2$s</string>
     <string name="iptv_rec_start_failure_storage">ストレージを利用できません</string>
@@ -1242,7 +1242,7 @@
     <string name="iptv_multiview_protected_locked">この保護されたチャンネルを解除できませんでした。別のチャンネルを試してください。</string>
     <string name="iptv_multiview_cant_reach">このストリームに接続できません。接続を確認するか、もう一度試してください。</string>
     <string name="iptv_multiview_couldnt_play">このストリームを再生できませんでした。再試行するか、別のチャンネルを選んでください。</string>
-    <string name="iptv_loading_updating_live_tv">Live TVを更新しています…</string>
+    <string name="iptv_loading_updating_live_tv">ライブTVを更新しています…</string>
     <string name="iptv_sports_sport_american_football">アメリカンフットボール</string>
     <string name="iptv_sports_sport_basketball">バスケットボール</string>
     <string name="iptv_sports_sport_hockey">アイスホッケー</string>
@@ -1526,7 +1526,7 @@
     <string name="iptv_multiview_queue_already">すでにマルチビューにあります（%1$d／%2$d）。</string>
     <string name="iptv_multiview_queue_added">マルチビューに追加しました（%1$d／%2$d）。番組表の一番上の行からマルチビューを開いてください。</string>
     <string name="iptv_multiview_couldnt_start">このテレビではこのストリームを開始できませんでした。別のチャンネルを試してください。</string>
-    <string name="iptv_od_streams_group">📡 On Demand</string>
+    <string name="iptv_od_streams_group">📡 オンデマンド</string>
     <string name="iptv_channel_fallback">チャンネル</string>
     <string name="iptv_sports_region_us">アメリカ</string>
     <string name="iptv_sports_region_uk">イギリス</string>
@@ -1550,7 +1550,7 @@
     <string name="iptv_sports_region_us_short">米国</string>
     <string name="iptv_sports_region_au_short">オーストラリア</string>
     <string name="iptv_stalker_external_unavailable">Stalkerストリームは現在Nuvio内でのみ再生できます。外部再生は利用できません。</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  ストリーミング</string>
+    <string name="iptv_brand_tagline">ライブTV  ·  オンデマンド  ·  ストリーミング</string>
     <string name="iptv_sports_hint_autoplay">ライブの試合  ·  OK：全画面で観る  ·  OK長押し：試合情報</string>
     <string name="iptv_sports_hint_autoplay_rows">ライブの試合  ·  OK：全画面で観る  ·  OK長押し：試合情報  ·  ◀ ▶：行内を移動</string>
     <string name="iptv_sports_hub_live_autoplay">OK：全画面で観る  ·  OK長押し：試合情報</string>

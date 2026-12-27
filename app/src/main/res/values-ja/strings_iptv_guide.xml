@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">使用中</string>
     <string name="iptv_guide_iptv_org_library">iptv-org ライブラリ</string>
     <string name="iptv_guide_its_own">独自のもの</string>
-    <string name="iptv_guide_live_tv_settings">Live TVの設定…</string>
+    <string name="iptv_guide_live_tv_settings">ライブTVの設定…</string>
     <string name="iptv_guide_loading_body">大きなプレイリストや番組表は、初回は数分かかる場合があります。この画面を離れても処理は続き、次回からはすぐに開きます。</string>
     <string name="iptv_guide_loading_guide_channels">番組表のチャンネルを読み込んでいます…</string>
     <string name="iptv_guide_lock_with_pin">PINでロック</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">「%1$s」に一致するチャンネルがありません</string>
     <string name="iptv_guide_no_description">説明がありません。</string>
     <string name="iptv_guide_no_guide_channels_match">一致する番組表チャンネルがありません。</string>
-    <string name="iptv_guide_no_guides_loaded">番組表が読み込まれていません。Live TVの設定でEPGソースを追加してください。</string>
+    <string name="iptv_guide_no_guides_loaded">番組表が読み込まれていません。ライブTVの設定でEPGソースを追加してください。</string>
     <string name="iptv_guide_no_information">情報がありません</string>
     <string name="iptv_guide_no_logos_found">このチャンネルのロゴが見つかりませんでした。別の名前で検索してみてください。</string>
     <string name="iptv_guide_no_logos_match">「%1$s」に一致するロゴがありません。</string>
-    <string name="iptv_guide_no_playlists_action">OKを押してLive TVの設定を開きます</string>
-    <string name="iptv_guide_no_playlists_body">「設定 › Live TV」でM3Uプレイリスト、Xtreamログイン、またはXMLTV番組表を追加してください。</string>
+    <string name="iptv_guide_no_playlists_action">OKを押してライブTVの設定を開きます</string>
+    <string name="iptv_guide_no_playlists_body">「設定 › ライブTV」でM3Uプレイリスト、Xtreamログイン、またはXMLTV番組表を追加してください。</string>
     <string name="iptv_guide_no_playlists_title">まだプレイリストがありません</string>
     <string name="iptv_guide_no_program_info">番組情報がありません</string>
     <string name="iptv_guide_nothing_by_name">その名前の番組は番組表にありません</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">「%1$s」の録画を開始できませんでした：%2$s</string>
     <string name="iptv_guide_storage_unavailable">ストレージを利用できません</string>
     <string name="iptv_guide_last_channel">最後のチャンネル</string>
-    <string name="iptv_guide_closed_while_starting">前回、%1$sの開始中にLive TVが閉じられたため、再開されませんでした。もう一度試すには選んでください。</string>
+    <string name="iptv_guide_closed_while_starting">前回、%1$sの開始中にライブTVが閉じられたため、再開されませんでした。もう一度試すには選んでください。</string>
     <string name="iptv_guide_read_more_down">▼  下へ進んで続きを読む</string>
     <string name="iptv_guide_read_back_up">▲  上へ戻る</string>
     <string name="iptv_guide_read_up_down">▲ ▼  上／下で読む</string>

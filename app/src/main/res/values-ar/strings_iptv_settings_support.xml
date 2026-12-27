@@ -14,9 +14,9 @@
     <string name="iptv_settings_support_remote_canceled">"أُلغي"</string>
     <string name="iptv_settings_support_remote_held">"مضغوط %1$d م.ث"</string>
     <string name="iptv_settings_support_remote_event">"%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s"</string>
-    <string name="iptv_settings_support_report_title">"تقرير بدء تشغيل Live TV"</string>
+    <string name="iptv_settings_support_report_title">"تقرير بدء تشغيل البث المباشر"</string>
     <string name="iptv_settings_support_report_subtitle">"منذ بدء التطبيق. ▲ ▼ للتمرير."</string>
-    <string name="iptv_settings_support_report_empty">"لا شيء بعد: افتح Live TV أولًا."</string>
+    <string name="iptv_settings_support_report_empty">"لا شيء بعد: افتح البث المباشر أولًا."</string>
     <string name="iptv_settings_support_report_send">"إرسال التقرير كاملًا"</string>
     <string name="iptv_settings_support_report_no_network">"وصّل هذا التلفاز بشبكة Wi-Fi لإرسال التقرير من هاتفك."</string>
     <string name="iptv_settings_support_report_phone_instructions">"1. ضع هاتفك على نفس شبكة Wi-Fi التي يتصل بها هذا التلفاز.\n2. امسح هذا الرمز بكاميرا هاتفك، أو اكتب العنوان أدناه.\n3. اضغط نسخ التقرير المختصر (يتسع في رسالة Discord واحدة)، ثم الصقه في رسالتك."</string>

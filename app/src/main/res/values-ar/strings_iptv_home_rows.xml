@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"إضافة صف"</string>
-    <string name="home_rows_add_button_hint">"قنوات Live TV أو مباريات الرياضة الجارية الآن"</string>
+    <string name="home_rows_add_button_hint">"قنوات البث المباشر أو مباريات الرياضة الجارية الآن"</string>
     <string name="home_rows_edit">"تعديل"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"البث المباشر"</string>
     <string name="home_rows_type_sports">"الرياضة"</string>
     <string name="home_rows_desc_channels">"%1$s · حتى %2$d قناة"</string>
     <string name="home_rows_desc_sports">"%1$s · حتى %2$d مباراة"</string>
     <string name="home_rows_add_title">"إضافة صف"</string>
     <string name="home_rows_add_subtitle">"يظهر في أعلى الصفحة الرئيسية. حرّكه من هذه القائمة مثل أي صف آخر."</string>
     <string name="home_rows_add_hint">"اختر ما يعرضه الصف."</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"البث المباشر"</string>
     <string name="home_rows_section_sports">"الرياضة"</string>
     <string name="home_rows_pick_favorites">"المفضلة"</string>
     <string name="home_rows_pick_favorites_hint">"قنواتك المفضلة مع ما يُعرض الآن."</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_sports_title">"الرياضة المباشرة الآن"</string>
     <string name="home_rows_sports_one_title">"مباشر الآن: %1$s"</string>
     <string name="home_rows_next">"التالي: %1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"صف Live TV"</string>
+    <string name="home_rows_options_channels_subtitle">"صف البث المباشر"</string>
     <string name="home_rows_options_sports_subtitle">"صف الرياضة"</string>
     <string name="home_rows_option_name">"اسم الصف"</string>
     <string name="home_rows_option_name_hint">"اتركه فارغًا لاستخدام اسم المجموعة"</string>
@@ -61,7 +61,7 @@
     <string name="home_rows_shape_portrait">"عمودي"</string>
     <string name="home_rows_shape_landscape">"أفقي"</string>
     <string name="home_rows_option_remove">"إزالة هذا الصف"</string>
-    <string name="home_rows_vod_continue_title">"متابعة مشاهدة On Demand"</string>
+    <string name="home_rows_vod_continue_title">"متابعة مشاهدة عند الطلب"</string>
     <string name="home_rows_vod_continue_hint">"الأفلام والحلقات من مزوّدك التي بدأتها ولم تكملها، الأحدث مشاهدة أولًا. زر OK يكمل من حيث توقفت"</string>
     <string name="home_rows_add_pick_subtitle">"اختر واحدًا. سيصبح صفًا مستقلًا في الرئيسية."</string>
     <string name="home_rows_add_position">"%1$d من %2$d"</string>
@@ -87,13 +87,13 @@
     <string name="home_rows_playlist_names">"اسم قائمة التشغيل في عناوين الصفوف"</string>
     <string name="home_rows_playlist_names_hint">"تُظهر صفوف البث المباشر وحسب الطلب المأخوذة من مجموعة قائمة تشغيل اسم تلك القائمة (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"الكل"</string>
-    <string name="home_rows_type_vod">"On Demand"</string>
+    <string name="home_rows_type_vod">"عند الطلب"</string>
     <string name="home_rows_desc_vod">"%1$s · حتى %2$d عنوان"</string>
     <string name="home_rows_hidden_empty">"لا شيء لعرضه الآن – مخفي في الرئيسية"</string>
-    <string name="home_rows_section_vod">"On Demand"</string>
+    <string name="home_rows_section_vod">"عند الطلب"</string>
     <string name="home_rows_pick_vod_group">"فئة أفلام أو مسلسلات"</string>
     <string name="home_rows_pick_vod_group_title">"اختر فئة"</string>
-    <string name="home_rows_pick_vod_none">"لا توجد فئات On Demand بعد. شغّل On Demand لقائمة تشغيل من الإعدادات ← Live TV، أو أظهر بعض المجموعات في إدارة مجموعات VOD."</string>
+    <string name="home_rows_pick_vod_none">"لا توجد فئات عند الطلب بعد. شغّل عند الطلب لقائمة تشغيل من الإعدادات ← البث المباشر، أو أظهر بعض المجموعات في إدارة مجموعات VOD."</string>
     <string name="home_rows_pick_vod_recent">"أُضيف مؤخرًا"</string>
     <string name="home_rows_pick_vod_recent_hint">"أفلام أو مسلسلات"</string>
     <string name="home_rows_vod_movies">"أفلام"</string>
@@ -111,7 +111,7 @@
     <string name="home_rows_upcoming_today">"اليوم %1$s"</string>
     <string name="home_rows_upcoming_tomorrow">"غدًا %1$s"</string>
     <string name="home_rows_upcoming_day">"%1$s %2$s"</string>
-    <string name="home_rows_options_vod_subtitle">"صف On Demand"</string>
+    <string name="home_rows_options_vod_subtitle">"صف عند الطلب"</string>
     <string name="home_rows_option_vod">"العناوين من"</string>
     <string name="home_hero_live">"مباشر"</string>
     <string name="home_hero_min_left">"متبقٍ %1$d د"</string>
@@ -124,7 +124,7 @@
     <string name="home_rows_downloads_title">"تم تنزيله"</string>
     <string name="home_rows_pick_downloads_hint">"الأفلام والمسلسلات التي نزّلتها، الأحدث أولاً"</string>
     <string name="home_rows_recordings_title">"التسجيلات"</string>
-    <string name="home_rows_pick_recordings_hint">"البرامج التي سجّلتها من Live TV، الأحدث أولاً"</string>
+    <string name="home_rows_pick_recordings_hint">"البرامج التي سجّلتها من البث المباشر، الأحدث أولاً"</string>
     <string name="home_rows_options_saved_subtitle">"صف المحفوظات"</string>
     <string name="home_rows_sports_live_title">مباشر الآن في الرياضة</string>
     <string name="home_rows_started_at">بدأ %1$s</string>

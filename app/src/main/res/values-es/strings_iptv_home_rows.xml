@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"Añadir una fila"</string>
-    <string name="home_rows_add_button_hint">"Canales de Live TV o partidos de Deportes en directo"</string>
+    <string name="home_rows_add_button_hint">"Canales de TV en directo o partidos de Deportes en directo"</string>
     <string name="home_rows_edit">"Editar"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"TV en directo"</string>
     <string name="home_rows_type_sports">"Deportes"</string>
     <string name="home_rows_desc_channels">"%1$s · hasta %2$d canales"</string>
     <string name="home_rows_desc_sports">"%1$s · hasta %2$d partidos"</string>
     <string name="home_rows_add_title">"Añadir una fila"</string>
     <string name="home_rows_add_subtitle">"Va arriba del todo en Inicio. Muévela desde esta lista como cualquier otra fila."</string>
     <string name="home_rows_add_hint">"Elige qué muestra la fila."</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"TV en directo"</string>
     <string name="home_rows_section_sports">"Deportes"</string>
     <string name="home_rows_pick_favorites">"Favoritos"</string>
     <string name="home_rows_pick_favorites_hint">"Tus canales favoritos con lo que se emite ahora."</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_sports_title">"Deportes en directo"</string>
     <string name="home_rows_sports_one_title">"En directo: %1$s"</string>
     <string name="home_rows_next">"Después: %1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"Fila de Live TV"</string>
+    <string name="home_rows_options_channels_subtitle">"Fila de TV en directo"</string>
     <string name="home_rows_options_sports_subtitle">"Fila de Deportes"</string>
     <string name="home_rows_option_name">"Nombre de la fila"</string>
     <string name="home_rows_option_name_hint">"Déjalo vacío para usar el nombre del grupo"</string>
@@ -61,7 +61,7 @@
     <string name="home_rows_shape_portrait">"Vertical"</string>
     <string name="home_rows_shape_landscape">"Horizontal"</string>
     <string name="home_rows_option_remove">"Quitar esta fila"</string>
-    <string name="home_rows_vod_continue_title">"Seguir viendo On Demand"</string>
+    <string name="home_rows_vod_continue_title">"Seguir viendo A la carta"</string>
     <string name="home_rows_vod_continue_hint">"Las películas y episodios de tu proveedor que empezaste y no terminaste, el último visto primero. OK continúa donde lo dejaste"</string>
     <string name="home_rows_add_pick_subtitle">"Elige una. Será su propia fila en Inicio."</string>
     <string name="home_rows_add_position">"%1$d de %2$d"</string>
@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"A la carta"</string>
     <string name="home_rows_pick_vod_group">"Una categoría de películas o series"</string>
     <string name="home_rows_pick_vod_group_title">"Elegir una categoría"</string>
-    <string name="home_rows_pick_vod_none">"Aún no hay categorías A la carta. Activa A la carta para una lista en Ajustes → Live TV, o muestra algunos grupos en Gestionar grupos VOD."</string>
+    <string name="home_rows_pick_vod_none">"Aún no hay categorías A la carta. Activa A la carta para una lista en Ajustes → TV en directo, o muestra algunos grupos en Gestionar grupos VOD."</string>
     <string name="home_rows_pick_vod_recent">"Añadidos recientemente"</string>
     <string name="home_rows_pick_vod_recent_hint">"Películas o series"</string>
     <string name="home_rows_vod_movies">"Películas"</string>
@@ -121,7 +121,7 @@
     <string name="home_rows_downloads_title">"Descargado"</string>
     <string name="home_rows_pick_downloads_hint">"Películas y series que has descargado, lo más reciente primero"</string>
     <string name="home_rows_recordings_title">"Grabaciones"</string>
-    <string name="home_rows_pick_recordings_hint">"Programas que has grabado de Live TV, lo más reciente primero"</string>
+    <string name="home_rows_pick_recordings_hint">"Programas que has grabado de TV en directo, lo más reciente primero"</string>
     <string name="home_rows_options_saved_subtitle">"Fila de guardados"</string>
     <string name="home_rows_sports_live_title">En directo ahora en Deportes</string>
     <string name="home_rows_started_at">Empezó %1$s</string>

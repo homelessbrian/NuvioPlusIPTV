@@ -14,12 +14,12 @@
     <string name="iptv_settings_support_remote_canceled">otkazano</string>
     <string name="iptv_settings_support_remote_held">držano %1$d ms</string>
     <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s kod %3$-4d  +%4$5d ms  %5$s</string>
-    <string name="iptv_settings_support_report_title">Izvješće o pokretanju za Live TV</string>
+    <string name="iptv_settings_support_report_title">Izvješće o pokretanju za TV uživo</string>
     <string name="iptv_settings_support_report_subtitle">Od pokretanja aplikacije. ▲ ▼ za pomicanje.</string>
-    <string name="iptv_settings_support_report_empty">Još ništa: prvo otvori Live TV.</string>
+    <string name="iptv_settings_support_report_empty">Još ništa: prvo otvori TV uživo.</string>
     <string name="iptv_settings_support_capture_start">Snimaj performanse zaslona 5 minuta</string>
     <string name="iptv_settings_support_capture_stop">Zaustavi snimanje performansi</string>
-    <string name="iptv_settings_support_capture_hint">Zatvori ovo izvješće i koristi Vodič, Sport ili Multiview. Ponovno ga otvori za mjerenja sličica i zastoja. Snimanje se zaustavlja dok je aplikacija u pozadini.</string>
+    <string name="iptv_settings_support_capture_hint">Zatvori ovo izvješće i koristi Vodič, Sport ili Višestruki prikaz. Ponovno ga otvori za mjerenja sličica i zastoja. Snimanje se zaustavlja dok je aplikacija u pozadini.</string>
     <string name="iptv_settings_support_report_send">Pošalji cijelo izvješće</string>
     <string name="iptv_settings_support_report_no_network">Poveži ovaj TV na Wi-Fi za slanje izvješća s telefona.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Stavi telefon na isti Wi-Fi kao ovaj TV.\n2. Skeniraj ovaj kod kamerom telefona ili upiši adresu ispod.\n3. Dodirni Kopiraj kratko izvješće (stane u jednu Discord poruku), zatim ga zalijepi u poruku.</string>

@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">Aan je gids toevoegen</string>
     <string name="remote_guide_entry_subtitle">Leer wat elke knop doet, of verander hem voor deze tv</string>
     <string name="remote_guide_subtitle">Kies een knop. Druk op OK om zijn opties rechts te gebruiken.</string>
-    <string name="remote_guide_close">Terug naar Live TV-instellingen</string>
+    <string name="remote_guide_close">Terug naar Live-tv-instellingen</string>
     <string name="remote_guide_context">Bij gebruik</string>
-    <string name="remote_screen_live_tv">Live TV kijken</string>
+    <string name="remote_screen_live_tv">Live-tv kijken</string>
     <string name="remote_screen_tv_guide">"Tv-gids"</string>
     <string name="remote_screen_sports">Sport</string>
     <string name="remote_screen_multiview">Multi-view</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">Streaminformatie tonen</string>
     <string name="remote_action_stream_info_help">Toon technische details over de video, audio en codecs in de ingebouwde speler van Nuvio.</string>
     <string name="remote_action_channel_info">Zenderinformatie tonen</string>
-    <string name="remote_action_channel_info_help">Toon een kleine banner met de zender en het huidige programma terwijl Live TV blijft spelen.</string>
+    <string name="remote_action_channel_info_help">Toon een kleine banner met de zender en het huidige programma terwijl Live-tv blijft spelen.</string>
     <string name="remote_action_next_channel">Volgende zender</string>
     <string name="remote_action_next_channel_help">Ga naar de volgende zender in de huidige zenderlijst.</string>
     <string name="remote_action_previous_channel">Vorige zender in de lijst</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">Terug naar de laatst bekeken zender</string>
     <string name="remote_action_last_channel_help">Gebruik deze knop tijdens het kijken naar een zender om terug te gaan naar de laatste zender die je keek.</string>
     <string name="remote_action_play_pause">Afspelen of pauzeren</string>
-    <string name="remote_action_play_pause_help">Pauzeer wat er speelt, of hervat het. Live TV heeft pauzeren / terugspoelen nodig om beschikbaar te zijn.</string>
+    <string name="remote_action_play_pause_help">Pauzeer wat er speelt, of hervat het. Live-tv heeft pauzeren / terugspoelen nodig om beschikbaar te zijn.</string>
     <string name="remote_action_play">Afspelen</string>
     <string name="remote_action_play_help">Start of hervat de video.</string>
     <string name="remote_action_pause">Pauzeren</string>
-    <string name="remote_action_pause_help">Pauzeer de video. Live TV heeft pauzeren / terugspoelen nodig om beschikbaar te zijn.</string>
+    <string name="remote_action_pause_help">Pauzeer de video. Live-tv heeft pauzeren / terugspoelen nodig om beschikbaar te zijn.</string>
     <string name="remote_action_next_chapter">Volgend hoofdstuk</string>
     <string name="remote_action_next_chapter_help">Ga naar het volgende hoofdstuk als de video hoofdstukken heeft.</string>
     <string name="remote_action_previous_chapter">Vorig hoofdstuk</string>

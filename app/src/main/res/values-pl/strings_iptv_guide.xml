@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">W UŻYCIU</string>
     <string name="iptv_guide_iptv_org_library">Biblioteka iptv-org</string>
     <string name="iptv_guide_its_own">Własny</string>
-    <string name="iptv_guide_live_tv_settings">Ustawienia Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Ustawienia TV na żywo…</string>
     <string name="iptv_guide_loading_body">Duże playlisty i przewodniki mogą za pierwszym razem zająć kilka minut. Działa dalej, nawet jeśli opuścisz ten ekran, a następnym razem otworzy się od razu.</string>
     <string name="iptv_guide_loading_guide_channels">Wczytywanie kanałów przewodnika…</string>
     <string name="iptv_guide_lock_with_pin">Zablokuj kodem PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Brak kanałów pasujących do „%1$s”</string>
     <string name="iptv_guide_no_description">Brak dostępnego opisu.</string>
     <string name="iptv_guide_no_guide_channels_match">Brak pasujących kanałów przewodnika.</string>
-    <string name="iptv_guide_no_guides_loaded">Nie wczytano przewodników. Dodaj źródło EPG w ustawieniach Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Nie wczytano przewodników. Dodaj źródło EPG w ustawieniach TV na żywo.</string>
     <string name="iptv_guide_no_information">Brak informacji</string>
     <string name="iptv_guide_no_logos_found">Nie znaleziono logo dla tego kanału. Spróbuj Wyszukaj pod inną nazwą.</string>
     <string name="iptv_guide_no_logos_match">Brak logo pasujących do \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Naciśnij OK, aby otworzyć ustawienia Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Dodaj playlistę M3U, logowanie Xtream albo przewodnik XMLTV w Ustawienia › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Naciśnij OK, aby otworzyć ustawienia TV na żywo</string>
+    <string name="iptv_guide_no_playlists_body">Dodaj playlistę M3U, logowanie Xtream albo przewodnik XMLTV w Ustawienia › TV na żywo.</string>
     <string name="iptv_guide_no_playlists_title">Brak playlist</string>
     <string name="iptv_guide_no_program_info">Brak informacji o programie</string>
     <string name="iptv_guide_nothing_by_name">Nic w przewodniku o tej nazwie</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Nie udało się rozpocząć nagrywania „%1$s”: %2$s</string>
     <string name="iptv_guide_storage_unavailable">pamięć niedostępna</string>
     <string name="iptv_guide_last_channel">ostatni kanał</string>
-    <string name="iptv_guide_closed_while_starting">Live TV zamknęło się, gdy %1$s ostatnio się uruchamiało, więc nie uruchomiono go ponownie. Wybierz to, aby spróbować ponownie.</string>
+    <string name="iptv_guide_closed_while_starting">TV na żywo zamknęło się, gdy %1$s ostatnio się uruchamiało, więc nie uruchomiono go ponownie. Wybierz to, aby spróbować ponownie.</string>
     <string name="iptv_guide_read_more_down">▼  W dół, aby czytać dalej</string>
     <string name="iptv_guide_read_back_up">▲  W górę, aby wrócić</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Góra / Dół, aby czytać</string>

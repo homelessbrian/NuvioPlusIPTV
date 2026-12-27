@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Bu ekran yenileme hızını değiştirebiliyor (%1$s Hz), böylece filmler kendi hızında takılmadan oynar."</string>
     <string name="tv_setup_afr_already">"Zaten açık. Bu ekran yenileme hızını değiştirebiliyor (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"Bu ekran yalnızca %1$s Hz sunuyor, bu yüzden geçiş bir şey yapmaz ama görüntüyü karartabilir."</string>
-    <string name="tv_setup_live_afr_title">"Kare hızı eşleştirme (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Kare hızı eşleştirme (Canlı TV)"</string>
     <string name="tv_setup_live_afr_on_reason">"Bu ekran yenileme hızını değiştirebiliyor, böylece 50 Hz ve 60 Hz kanallar akıcı oynar."</string>
     <string name="tv_setup_res_title">"Çözünürlük eşleştirme"</string>
     <string name="tv_setup_res_choice">"Düşük çözünürlükleri TV'nin mi bu kutunun mu büyüteceğine karar verir. Hangisinin daha iyi görüneceği TV'ne bağlı, bu yüzden karar senin."</string>
