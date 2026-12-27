@@ -67,7 +67,7 @@ class PlaybackNetworkingSslVerificationTest {
 
         // Mock interceptor chain that simulates SSLException (e.g. self-signed local WebDAV server)
         val mockChain = object : Interceptor.Chain {
-            private val req = Request.Builder().url("https://local-webdav.server:8443/movie.mp4").build()
+            private val req = Request.Builder().url("https://local-webdav.local:8443/movie.mp4").build()
 
             override fun request(): Request = req
 

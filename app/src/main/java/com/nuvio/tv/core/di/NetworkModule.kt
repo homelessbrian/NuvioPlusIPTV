@@ -51,6 +51,8 @@ import javax.inject.Singleton
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
+import com.nuvio.tv.core.network.isLocalNetworkHost
+import javax.net.ssl.SSLException
 
 private object TraktHttpTrace {
     private val requestCounter = AtomicLong(0L)
@@ -154,10 +156,27 @@ object NetworkModule {
         val sslContext = SSLContext.getInstance("TLS").apply {
             init(null, arrayOf<TrustManager>(trustAllManager), SecureRandom())
         }
-        return okHttpClient.newBuilder()
+        val cached = okHttpClient.newBuilder()
             .cache(Cache(File(context.cacheDir, "addon_http_cache"), 50L * 1024 * 1024))
+            .build()
+        val selfSigned = cached.newBuilder()
             .sslSocketFactory(sslContext.socketFactory, trustAllManager)
             .hostnameVerifier { _, _ -> true }
+            .addNetworkInterceptor { chain ->
+                val host = chain.request().url.host
+                if (!isLocalNetworkHost(host)) throw SSLException("Untrusted certificate from $host")
+                chain.proceed(chain.request())
+            }
+            .build()
+        return cached.newBuilder()
+            .addInterceptor { chain ->
+                try {
+                    chain.proceed(chain.request())
+                } catch (e: SSLException) {
+                    if (!isLocalNetworkHost(chain.request().url.host)) throw e
+                    selfSigned.newCall(chain.request()).execute()
+                }
+            }
             .build()
     }
 
