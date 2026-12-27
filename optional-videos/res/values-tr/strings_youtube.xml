@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"Bu videonun abone olunacak kanalı yok."</string>
     <string name="nutube_no_channel_hide">"Bu videonun gizlenecek kanalı yok."</string>
     <string name="nutube_this_channel">"Bu kanal"</string>
-    <string name="nutube_hidden">"Gizlendi: %1$s. Ayarlar, Canlı TV ve ekstralar, ardından Müzik ve NuTube bölümünden geri getir."</string>
+    <string name="nutube_hidden">"Gizlendi: %1$s. Ayarlar, Canlı TV +, ardından Müzik ve NuTube bölümünden geri getir."</string>
     <string name="nutube_comments_newest_off">"Bu videoda en yeni önce kullanılamıyor."</string>
     <string name="nutube_comments_off">"Bu video için yorumlar kapalı."</string>
     <string name="nutube_comment_like_failed">"Bu yorum buradan beğenilemez."</string>

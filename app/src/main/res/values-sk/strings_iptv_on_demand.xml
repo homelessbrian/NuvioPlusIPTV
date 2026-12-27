@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Stiahnuté</string>
     <string name="iptv_od_see_all">Zobraziť všetko</string>
     <string name="iptv_od_nothing_yet">Zatiaľ nie je čo zobraziť</string>
-    <string name="iptv_od_nothing_yet_hint">"Zapnite On Demand pre playlist v Nastavenia › Živá TV a doplnky › Kanály a playlisty alebo zobrazte skupiny tlačidlom nastavení."</string>
+    <string name="iptv_od_nothing_yet_hint">"Zapnite On Demand pre playlist v Nastavenia › Živá TV + › Kanály a playlisty alebo zobrazte skupiny tlačidlom nastavení."</string>
     <string name="iptv_od_folder_empty">Z vašich playlistov tu nič nie je</string>
     <string name="iptv_od_sort_title">Zoradiť: %1$s</string>
     <string name="iptv_od_sort_this_group">Zoradiť túto skupinu</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Skryť</string>
     <string name="stream_notice_addons_retrying">Doplnky neodpovedali, preto je zobrazené len Na požiadanie. Skúšam znova…</string>
     <string name="stream_notice_addons_failed">Doplnky neodpovedali, preto je zobrazené len Na požiadanie. Stlačte Obnoviť a skúste to znova.</string>
-    <string name="iptv_od_network_folder_hint">Použite svoj sieťový priečinok na sťahovanie. Nastavte ho v časti Živá TV a doplnky › Nahrávky a sťahovanie.</string>
+    <string name="iptv_od_network_folder_hint">Použite svoj sieťový priečinok na sťahovanie. Nastavte ho v časti Živá TV + › Nahrávky a sťahovanie.</string>
     <string name="iptv_od_err_network_folder">Znova pripojte sieťový priečinok použitý na toto sťahovanie.</string>
     <string name="iptv_od_move_to">Presunúť do</string>
     <string name="iptv_od_move_all">Presunúť všetko</string>

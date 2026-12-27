@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"По запросу"</string>
     <string name="home_rows_pick_vod_group">"Категория фильмов или сериалов"</string>
     <string name="home_rows_pick_vod_group_title">"Выберите категорию"</string>
-    <string name="home_rows_pick_vod_none">"Категорий по запросу пока нет. Включите «По запросу» для плейлиста в Настройки › Прямой эфир и дополнения › Каналы и плейлисты или покажите группы в Управление группами VOD."</string>
+    <string name="home_rows_pick_vod_none">"Категорий по запросу пока нет. Включите «По запросу» для плейлиста в Настройки › Прямой эфир + › Каналы и плейлисты или покажите группы в Управление группами VOD."</string>
     <string name="home_rows_pick_vod_recent">"Недавно добавленные"</string>
     <string name="home_rows_pick_vod_recent_hint">"Фильмы или сериалы"</string>
     <string name="home_rows_vod_movies">"Фильмы"</string>

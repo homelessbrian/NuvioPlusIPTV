@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">ダウンロード</string>
     <string name="iptv_od_see_all">すべて表示</string>
     <string name="iptv_od_nothing_yet">まだ表示するものがありません</string>
-    <string name="iptv_od_nothing_yet_hint">"「設定 › ライブTV と追加機能 › チャンネルとプレイリスト」でプレイリストのオンデマンドをオンにするか、設定ボタンでグループを表示してください。"</string>
+    <string name="iptv_od_nothing_yet_hint">"「設定 › ライブTV + › チャンネルとプレイリスト」でプレイリストのオンデマンドをオンにするか、設定ボタンでグループを表示してください。"</string>
     <string name="iptv_od_folder_empty">プレイリストにここに表示するものはありません</string>
     <string name="iptv_od_sort_title">%1$s を並べ替え</string>
     <string name="iptv_od_sort_this_group">このグループを並べ替え</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">非表示</string>
     <string name="stream_notice_addons_retrying">アドオンが応答しなかったため、オンデマンド のみを表示しています。再試行中…</string>
     <string name="stream_notice_addons_failed">アドオンが応答しなかったため、オンデマンド のみを表示しています。再試行するには更新を押してください。</string>
-    <string name="iptv_od_network_folder_hint">ダウンロードにネットワークフォルダーを使用します。ライブTV と追加機能 › 録画とダウンロード で設定してください。</string>
+    <string name="iptv_od_network_folder_hint">ダウンロードにネットワークフォルダーを使用します。ライブTV + › 録画とダウンロード で設定してください。</string>
     <string name="iptv_od_err_network_folder">このダウンロードに使ったネットワークフォルダーを再接続してください。</string>
     <string name="iptv_od_move_to">移動先</string>
     <string name="iptv_od_move_all">すべて移動</string>

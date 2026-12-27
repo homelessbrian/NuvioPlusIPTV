@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"尚未下载"</string>
     <string name="iptv_settings_updating">"正在更新…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"电视直播 已关闭"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"节目单、它在主页的行以及直播电视的其他所有功能均已关闭。在“设置 › 电视直播 和扩展功能 › 主页和菜单”中开启或关闭。"</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"节目单、它在主页的行以及直播电视的其他所有功能均已关闭。在“设置 › 电视直播 + › 主页和菜单”中开启或关闭。"</string>
     <string name="iptv_settings_turn_on">"开启"</string>
     <string name="iptv_settings_import_from_google_drive">"从 Google Drive 导入？"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"你的 Google Drive 备份将与这台电视的设置合并并保存。不会从 Google Drive 删除任何内容。"</string>
@@ -836,7 +836,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">关闭：没有 点播 页面，搜索或信号源列表中也没有 点播</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">不在菜单中。你的提供方的电影和剧集仍会显示在搜索和信号源列表中</string>
     <string name="iptv_settings_on_demand_subtitle">你的提供方的电影和剧集：页面、搜索和信号源列表中都有</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"您服务商的电影和剧集。导入后显示（设置 › 电视直播 和扩展功能 › 电影和剧集）"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"您服务商的电影和剧集。导入后显示（设置 › 电视直播 + › 电影和剧集）"</string>
     <string name="iptv_settings_off_the_menu_only">仅从菜单中移除</string>
     <string name="iptv_settings_recordings_subtitle">一旦有任何内容被录制或设置录制，就会出现在菜单中。在 电视直播 中也始终显示（节目单 ⚙ 旁的 ●）</string>
     <string name="iptv_settings_recordings_subtitle_off">仅从菜单中移除：录制仍可使用，“录制”在 电视直播 中始终显示（节目单 ⚙ 旁的 ●）</string>
@@ -914,7 +914,7 @@
     <string name="iptv_settings_country_za">南非</string>
     <string name="iptv_settings_stalker_portal">Stalker 门户</string>
     <string name="iptv_settings_setup_sync_prompt_title">要在所有设备上保留你的 电视直播 设置吗？</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"您的播放列表（含登录信息）、节目单、收藏、体育和日历的选择以及直播电视设置都会保存，使您登录的每台电视设置相同。手机保留自己的外观和布局。可随时在“设置 › 电视直播 和扩展功能 › 个人资料、同步和备份”中更改包含内容或将其关闭。"</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"您的播放列表（含登录信息）、节目单、收藏、体育和日历的选择以及直播电视设置都会保存，使您登录的每台电视设置相同。手机保留自己的外观和布局。可随时在“设置 › 电视直播 + › 个人资料、同步和备份”中更改包含内容或将其关闭。"</string>
     <string name="iptv_settings_setup_sync_save_my_setup">保存我的设置</string>
     <string name="iptv_settings_setup_sync_not_now">暂不</string>
     <string name="iptv_settings_setup_sync_saved_title">你有一个已保存的 电视直播 设置</string>

@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">הורדות</string>
     <string name="iptv_od_see_all">הצג הכול</string>
     <string name="iptv_od_nothing_yet">עדיין אין מה להציג</string>
-    <string name="iptv_od_nothing_yet_hint">"הפעילו „לפי דרישה” לרשימת השמעה ב-הגדרות › טלוויזיה בשידור חי ותוספות › ערוצים ורשימות השמעה, או הציגו קבוצות בכפתור ההגדרות."</string>
+    <string name="iptv_od_nothing_yet_hint">"הפעילו „לפי דרישה” לרשימת השמעה ב-הגדרות › שידור חי + › ערוצים ורשימות השמעה, או הציגו קבוצות בכפתור ההגדרות."</string>
     <string name="iptv_od_folder_empty">אין כאן כלום מהפלייליסטים שלכם</string>
     <string name="iptv_od_sort_title">מיון %1$s</string>
     <string name="iptv_od_sort_this_group">מיון הקבוצה הזו</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">הסתר</string>
     <string name="stream_notice_addons_retrying">התוספים לא הגיבו, ולכן מוצג רק לפי דרישה. מנסה שוב…</string>
     <string name="stream_notice_addons_failed">התוספים לא הגיבו, ולכן מוצג רק לפי דרישה. לחצו על רענון כדי לנסות שוב.</string>
-    <string name="iptv_od_network_folder_hint">שימוש בתיקיית הרשת להורדות. יש להגדיר אותה ב־טלוויזיה בשידור חי ותוספות › הקלטות והורדות.</string>
+    <string name="iptv_od_network_folder_hint">שימוש בתיקיית הרשת להורדות. יש להגדיר אותה ב־שידור חי + › הקלטות והורדות.</string>
     <string name="iptv_od_err_network_folder">חיבור מחדש של תיקיית הרשת ששימשה להורדה זו.</string>
     <string name="iptv_od_move_to">העברה אל</string>
     <string name="iptv_od_move_all">העברת הכול</string>

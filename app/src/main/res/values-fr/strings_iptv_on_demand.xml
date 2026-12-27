@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Téléchargements</string>
     <string name="iptv_od_see_all">Tout voir</string>
     <string name="iptv_od_nothing_yet">Rien à afficher pour l\'instant</string>
-    <string name="iptv_od_nothing_yet_hint">"Activez la demande pour une playlist dans Paramètres › TV en direct et extras › Chaînes et listes, ou affichez des groupes avec le bouton des réglages."</string>
+    <string name="iptv_od_nothing_yet_hint">"Activez la demande pour une playlist dans Paramètres › TV en direct + › Chaînes et listes, ou affichez des groupes avec le bouton des réglages."</string>
     <string name="iptv_od_folder_empty">Rien ici dans vos playlists</string>
     <string name="iptv_od_sort_title">Trier %1$s</string>
     <string name="iptv_od_sort_this_group">Trier ce groupe</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Masquer</string>
     <string name="stream_notice_addons_retrying">Les add-ons n\'ont pas répondu, seul À la demande est affiché. Nouvel essai…</string>
     <string name="stream_notice_addons_failed">Les add-ons n\'ont pas répondu, seul À la demande est affiché. Appuyez sur Actualiser pour réessayer.</string>
-    <string name="iptv_od_network_folder_hint">Utilisez votre dossier réseau pour les téléchargements. Configurez-le dans TV en direct et extras › Enregistrements et téléchargements.</string>
+    <string name="iptv_od_network_folder_hint">Utilisez votre dossier réseau pour les téléchargements. Configurez-le dans TV en direct + › Enregistrements et téléchargements.</string>
     <string name="iptv_od_err_network_folder">Reconnectez le dossier réseau utilisé pour ce téléchargement.</string>
     <string name="iptv_od_move_to">Déplacer vers</string>
     <string name="iptv_od_move_all">Tout déplacer</string>

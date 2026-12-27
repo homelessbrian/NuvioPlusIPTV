@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Zastaviť opakovanie</string>
     <string name="iptv_rec_start_early">Začať nahrávať skôr</string>
     <string name="iptv_rec_keep_after">Pokračovať v nahrávaní po skončení</string>
-    <string name="iptv_rec_pad_detail_pre">"%1$s: začína takto dlho pred každou epizódou. Zmenia sa aj už nastavené epizódy. Predvolená hodnota sa riadi Nastavenia › Živá TV a doplnky › Nahrávky a sťahovanie."</string>
-    <string name="iptv_rec_pad_detail_post">"%1$s: pokračuje takto dlho po každej epizóde, pre relácie, ktoré často preťahujú. Zmenia sa aj už nastavené epizódy. Predvolená hodnota sa riadi Nastavenia › Živá TV a doplnky › Nahrávky a sťahovanie."</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: začína takto dlho pred každou epizódou. Zmenia sa aj už nastavené epizódy. Predvolená hodnota sa riadi Nastavenia › Živá TV + › Nahrávky a sťahovanie."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: pokračuje takto dlho po každej epizóde, pre relácie, ktoré často preťahujú. Zmenia sa aj už nastavené epizódy. Predvolená hodnota sa riadi Nastavenia › Živá TV + › Nahrávky a sťahovanie."</string>
     <string name="iptv_rec_keep_detail">%1$s: staršie epizódy sa vymažú, keď sa nahrajú nové.</string>
     <string name="iptv_rec_keep_the_last">Ponechať posledných %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Ponechať všetky epizódy</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Dnes · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Zajtra · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Skóre aktualizované pred %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">"Zatiaľ žiadny playlist. Prejdite do Nastavenia › Živá TV a doplnky › Kanály a playlisty a pridajte prihlásenie Xtream alebo odkaz M3U."</string>
+    <string name="iptv_sports_no_playlist_notice">"Zatiaľ žiadny playlist. Prejdite do Nastavenia › Živá TV + › Kanály a playlisty a pridajte prihlásenie Xtream alebo odkaz M3U."</string>
     <string name="iptv_sports_looking_for_channel">Hľadám kanál pre %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s to nemôže prehrať od začiatku</string>
     <string name="iptv_sports_found_channel">Našiel sa kanál %1$s pre %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: info o zápase  ·  Podržte OK: sledovať  ·  ◀ ▶ po riadku</string>
     <string name="iptv_sports_hint_window">OK: info o zápase  ·  Podržte OK: sledovať v okne</string>
     <string name="iptv_sports_hint">OK: info o zápase  ·  Podržte OK: sledovať</string>
-    <string name="iptv_sports_no_playlist_list">"Zatiaľ žiadny playlist: pridajte ho v Nastavenia › Živá TV a doplnky › Kanály a playlisty, aby ste odtiaľto mohli sledovať zápasy. Skóre a časy sa naďalej zobrazujú."</string>
+    <string name="iptv_sports_no_playlist_list">"Zatiaľ žiadny playlist: pridajte ho v Nastavenia › Živá TV + › Kanály a playlisty, aby ste odtiaľto mohli sledovať zápasy. Skóre a časy sa naďalej zobrazujú."</string>
     <string name="iptv_sports_live_now">PRÁVE NAŽIVO</string>
     <string name="iptv_sports_coming_up">NASLEDUJÚCE</string>
     <string name="iptv_sports_schedule">ROZPIS</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Iba kanály %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d z iných regiónov</string>
     <string name="iptv_sports_looking_through_channels">Prezerám vaše kanály…</string>
-    <string name="iptv_sports_no_playlist_add_one">"Zatiaľ žiadny playlist. Pridajte ho v Nastavenia › Živá TV a doplnky › Kanály a playlisty."</string>
+    <string name="iptv_sports_no_playlist_add_one">"Zatiaľ žiadny playlist. Pridajte ho v Nastavenia › Živá TV + › Kanály a playlisty."</string>
     <string name="iptv_sports_channels_checked_from">Vaše kanály sa pre tento zápas kontrolujú od %1$s. Ak chcete hľadať teraz, otvorte Opraviť kanál a vyberte Nájsť kanály.</string>
     <string name="iptv_sports_not_found_yet">"Zatiaľ sa nenašiel vo vašich kanáloch. Kontroluje sa znova každú minútu, kým je táto stránka otvorená. "</string>
     <string name="iptv_sports_not_in_guides">"Práve teraz nie je vo sprievodcoch vašich kanálov. Sprievodcovia sa počas dňa aktualizujú, takže to skontrolujte znova bližšie k začiatku. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Kontroly prebiehajú na stránkach zápasov a na zoskupených staniciach v TV sprievodcovi.</string>
     <string name="iptv_sports_settings_subtitle">Skóre a rozpisy a ktoré z vašich kanálov vysielajú jednotlivé zápasy</string>
     <string name="iptv_sports_turned_off">Šport je vypnutý</string>
-    <string name="iptv_sports_turned_off_hint">"Stránka Šport, pripomienky zápasov a skóre na informačnom paneli sú vypnuté. Zapína a vypína sa v Nastavenia › Živá TV a doplnky › Domov a ponuka."</string>
+    <string name="iptv_sports_turned_off_hint">"Stránka Šport, pripomienky zápasov a skóre na informačnom paneli sú vypnuté. Zapína a vypína sa v Nastavenia › Živá TV + › Domov a ponuka."</string>
     <string name="iptv_sports_your_teams">Vaše tímy</string>
     <string name="iptv_sports_teams_leagues_follow">Tímy a ligy, ktoré sledujem</string>
     <string name="iptv_sports_follow_none">Zatiaľ nič. Sledujte tímy a ligy, aby sa zobrazili v časti Môj šport.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Názov nahrávky sa nepodarilo uložiť</string>
     <string name="iptv_sports_pick_game_see_here">Vyberte zápas, aby ste ho videli tu</string>
     <string name="iptv_sports_hold_ok_watch_here">Podržte OK na zápase, aby ste ho sledovali tu, kým prezeráte.</string>
-    <string name="iptv_sports_no_playlist_watch_here">"Zatiaľ žiadny playlist: pridajte ho v Nastavenia › Živá TV a doplnky › Kanály a playlisty, aby ste tu mohli sledovať zápasy"</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Zatiaľ žiadny playlist: pridajte ho v Nastavenia › Živá TV + › Kanály a playlisty, aby ste tu mohli sledovať zápasy"</string>
     <string name="iptv_sports_finished_ok_results">Skončené  ·  OK: výsledky, zostrihy a záznamy</string>
     <string name="iptv_sports_not_found_ok_page">Zatiaľ sa nenašiel na vašich kanáloch  ·  OK: stránka zápasu</string>
     <string name="iptv_sports_on_channel_hold_ok">Na %1$s  ·  Podržte OK, aby ste to sledovali tu</string>

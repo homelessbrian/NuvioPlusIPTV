@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Kjo video nuk ka kanal për t\'u abonuar."</string>
     <string name="nutube_no_channel_hide">"Kjo video nuk ka kanal për t\'u fshehur."</string>
     <string name="nutube_this_channel">"Ky kanal"</string>
-    <string name="nutube_hidden">"E fshehur: %1$s. Ktheje te Cilësimet, TV live dhe shtesa, pastaj Muzika dhe NuTube."</string>
+    <string name="nutube_hidden">"E fshehur: %1$s. Ktheje te Cilësimet, TV live +, pastaj Muzika dhe NuTube."</string>
     <string name="nutube_comments_newest_off">"Më të rejat së pari nuk është e disponueshme për këtë video."</string>
     <string name="nutube_comments_off">"Komentet janë të fikura për këtë video."</string>
     <string name="nutube_comment_like_failed">"Ky koment nuk mund të pëlqehet nga këtu."</string>

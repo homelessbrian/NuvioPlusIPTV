@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">下载</string>
     <string name="iptv_od_see_all">查看全部</string>
     <string name="iptv_od_nothing_yet">暂无内容</string>
-    <string name="iptv_od_nothing_yet_hint">"请在“设置 › 电视直播 和扩展功能 › 频道和播放列表”中为某个播放列表开启点播，或用设置按钮显示分组。"</string>
+    <string name="iptv_od_nothing_yet_hint">"请在“设置 › 电视直播 + › 频道和播放列表”中为某个播放列表开启点播，或用设置按钮显示分组。"</string>
     <string name="iptv_od_folder_empty">这里没有来自你播放列表的内容</string>
     <string name="iptv_od_sort_title">排序%1$s</string>
     <string name="iptv_od_sort_this_group">排序此分组</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">隐藏</string>
     <string name="stream_notice_addons_retrying">插件没有响应，因此只显示 点播。正在重试…</string>
     <string name="stream_notice_addons_failed">插件没有响应，因此只显示 点播。按“刷新”重试。</string>
-    <string name="iptv_od_network_folder_hint">将你的网络文件夹用于下载。在 电视直播 和扩展功能 › 录制和下载 中设置。</string>
+    <string name="iptv_od_network_folder_hint">将你的网络文件夹用于下载。在 电视直播 + › 录制和下载 中设置。</string>
     <string name="iptv_od_err_network_folder">重新连接此下载所用的网络文件夹。</string>
     <string name="iptv_od_move_to">移动到</string>
     <string name="iptv_od_move_all">全部移动</string>

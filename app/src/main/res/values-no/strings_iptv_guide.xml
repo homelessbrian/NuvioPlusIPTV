@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Ingen logoer funnet for denne kanalen. Prøv Søk med et annet navn.</string>
     <string name="iptv_guide_no_logos_match">Ingen logoer samsvarer med \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Trykk OK for å åpne Direkte-TV-innstillingene</string>
-    <string name="iptv_guide_no_playlists_body">"Legg til en M3U-spilleliste, en Xtream-innlogging eller en XMLTV-guide i Innstillinger › Direkte-TV og ekstra › Kanaler og spillelister."</string>
+    <string name="iptv_guide_no_playlists_body">"Legg til en M3U-spilleliste, en Xtream-innlogging eller en XMLTV-guide i Innstillinger › Direkte-TV + › Kanaler og spillelister."</string>
     <string name="iptv_guide_no_playlists_title">Ingen spillelister ennå</string>
     <string name="iptv_guide_no_program_info">Ingen programinformasjon</string>
     <string name="iptv_guide_nothing_by_name">Ingenting i guiden med det navnet</string>

@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"点播"</string>
     <string name="home_rows_pick_vod_group">"一个电影或剧集分类"</string>
     <string name="home_rows_pick_vod_group_title">"选择分类"</string>
-    <string name="home_rows_pick_vod_none">"还没有点播分类。请在“设置 › 电视直播 和扩展功能 › 频道和播放列表”中为某个播放列表开启点播，或在“管理 VOD 分组”中显示分组。"</string>
+    <string name="home_rows_pick_vod_none">"还没有点播分类。请在“设置 › 电视直播 + › 频道和播放列表”中为某个播放列表开启点播，或在“管理 VOD 分组”中显示分组。"</string>
     <string name="home_rows_pick_vod_recent">"最近添加"</string>
     <string name="home_rows_pick_vod_recent_hint">"电影或剧集"</string>
     <string name="home_rows_vod_movies">"电影"</string>

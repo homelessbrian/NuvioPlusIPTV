@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Nuk u gjetën logo për këtë kanal. Provoni Kërkimin me një emër tjetër.</string>
     <string name="iptv_guide_no_logos_match">Asnjë logo nuk përputhet me \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Shtypni OK për të hapur cilësimet e TV live</string>
-    <string name="iptv_guide_no_playlists_body">"Shto një listë M3U, hyrje Xtream ose guidë XMLTV te Cilësimet › TV live dhe shtesa › Kanalet dhe listat."</string>
+    <string name="iptv_guide_no_playlists_body">"Shto një listë M3U, hyrje Xtream ose guidë XMLTV te Cilësimet › TV live + › Kanalet dhe listat."</string>
     <string name="iptv_guide_no_playlists_title">Ende nuk ka lista luajtjeje</string>
     <string name="iptv_guide_no_program_info">Nuk ka informacion programi</string>
     <string name="iptv_guide_nothing_by_name">Asgjë në udhëzues me atë emër</string>

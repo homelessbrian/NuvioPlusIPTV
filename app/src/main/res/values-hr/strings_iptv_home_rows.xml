@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">Na zahtjev</string>
     <string name="home_rows_pick_vod_group">Kategorija filmova ili serija</string>
     <string name="home_rows_pick_vod_group_title">Odaberi kategoriju</string>
-    <string name="home_rows_pick_vod_none">"Još nema kategorija na zahtjev. Uključite Na zahtjev za popis u Postavke › TV uživo i dodaci › Kanali i popisi ili prikažite grupe u Upravljanje VOD grupama."</string>
+    <string name="home_rows_pick_vod_none">"Još nema kategorija na zahtjev. Uključite Na zahtjev za popis u Postavke › TV uživo + › Kanali i popisi ili prikažite grupe u Upravljanje VOD grupama."</string>
     <string name="home_rows_pick_vod_recent">Nedavno dodano</string>
     <string name="home_rows_pick_vod_recent_hint">Filmovi ili serije</string>
     <string name="home_rows_vod_movies">Filmovi</string>

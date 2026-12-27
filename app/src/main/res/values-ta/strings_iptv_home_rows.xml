@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">ஆன் டிமாண்ட்</string>
     <string name="home_rows_pick_vod_group">ஒரு திரைப்படம் அல்லது தொடர் வகை</string>
     <string name="home_rows_pick_vod_group_title">ஒரு வகையைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="home_rows_pick_vod_none">"இன்னும் On Demand வகைகள் இல்லை. அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் ஒரு பிளேலிஸ்டுக்கு On Demand-ஐ இயக்கவும், அல்லது VOD குழுக்களை நிர்வகி இல் குழுக்களைக் காட்டவும்."</string>
+    <string name="home_rows_pick_vod_none">"இன்னும் On Demand வகைகள் இல்லை. அமைப்புகள் › நேரலை TV + › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் ஒரு பிளேலிஸ்டுக்கு On Demand-ஐ இயக்கவும், அல்லது VOD குழுக்களை நிர்வகி இல் குழுக்களைக் காட்டவும்."</string>
     <string name="home_rows_pick_vod_recent">சமீபத்தில் சேர்க்கப்பட்டவை</string>
     <string name="home_rows_pick_vod_recent_hint">திரைப்படங்கள் அல்லது தொடர்கள்</string>
     <string name="home_rows_vod_movies">திரைப்படங்கள்</string>

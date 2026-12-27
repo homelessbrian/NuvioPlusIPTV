@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">הפסקת החזרה</string>
     <string name="iptv_rec_start_early">התחלת הקלטה מוקדם</string>
     <string name="iptv_rec_keep_after">המשך הקלטה אחרי</string>
-    <string name="iptv_rec_pad_detail_pre">"%1$s: מתחיל כך וכך לפני כל פרק. גם פרקים שכבר הוגדרו משתנים. ברירת המחדל לפי הגדרות › טלוויזיה בשידור חי ותוספות › הקלטות והורדות."</string>
-    <string name="iptv_rec_pad_detail_post">"%1$s: ממשיך כך וכך אחרי כל פרק, לתוכניות שלעיתים חורגות. גם פרקים שכבר הוגדרו משתנים. ברירת המחדל לפי הגדרות › טלוויזיה בשידור חי ותוספות › הקלטות והורדות."</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: מתחיל כך וכך לפני כל פרק. גם פרקים שכבר הוגדרו משתנים. ברירת המחדל לפי הגדרות › שידור חי + › הקלטות והורדות."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: ממשיך כך וכך אחרי כל פרק, לתוכניות שלעיתים חורגות. גם פרקים שכבר הוגדרו משתנים. ברירת המחדל לפי הגדרות › שידור חי + › הקלטות והורדות."</string>
     <string name="iptv_rec_keep_detail">%1$s: פרקים ישנים נמחקים כשפרקים חדשים מוקלטים.</string>
     <string name="iptv_rec_keep_the_last">שמירת %1$d האחרונים</string>
     <string name="iptv_rec_keep_all_episodes">שמירת כל הפרקים</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">היום · %1$s</string>
     <string name="iptv_rec_day_tomorrow">מחר · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">התוצאות עודכנו לפני %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">"עדיין אין רשימת השמעה. עברו אל הגדרות › טלוויזיה בשידור חי ותוספות › ערוצים ורשימות השמעה והוסיפו התחברות Xtream או קישור M3U."</string>
+    <string name="iptv_sports_no_playlist_notice">"עדיין אין רשימת השמעה. עברו אל הגדרות › שידור חי + › ערוצים ורשימות השמעה והוסיפו התחברות Xtream או קישור M3U."</string>
     <string name="iptv_sports_looking_for_channel">מחפש ערוץ ל-%1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s לא יכול להפעיל את זה מההתחלה</string>
     <string name="iptv_sports_found_channel">נמצא %1$s עבור %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: מידע על המשחק  ·  החזקת OK: צפייה  ·  ▶ ◀ לאורך שורה</string>
     <string name="iptv_sports_hint_window">OK: מידע על המשחק  ·  החזקת OK: צפייה בחלון</string>
     <string name="iptv_sports_hint">OK: מידע על המשחק  ·  החזקת OK: צפייה</string>
-    <string name="iptv_sports_no_playlist_list">"עדיין אין רשימת השמעה: הוסיפו ב-הגדרות › טלוויזיה בשידור חי ותוספות › ערוצים ורשימות השמעה כדי לצפות במשחקים מכאן. התוצאות והשעות עדיין מוצגות."</string>
+    <string name="iptv_sports_no_playlist_list">"עדיין אין רשימת השמעה: הוסיפו ב-הגדרות › שידור חי + › ערוצים ורשימות השמעה כדי לצפות במשחקים מכאן. התוצאות והשעות עדיין מוצגות."</string>
     <string name="iptv_sports_live_now">בשידור חי עכשיו</string>
     <string name="iptv_sports_coming_up">בקרוב</string>
     <string name="iptv_sports_schedule">לוח זמנים</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">רק ערוצי %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d מאזורים אחרים</string>
     <string name="iptv_sports_looking_through_channels">מחפש בערוצים שלכם…</string>
-    <string name="iptv_sports_no_playlist_add_one">"עדיין אין רשימת השמעה. הוסיפו ב-הגדרות › טלוויזיה בשידור חי ותוספות › ערוצים ורשימות השמעה."</string>
+    <string name="iptv_sports_no_playlist_add_one">"עדיין אין רשימת השמעה. הוסיפו ב-הגדרות › שידור חי + › ערוצים ורשימות השמעה."</string>
     <string name="iptv_sports_channels_checked_from">הערוצים שלכם נבדקים למשחק הזה מ-%1$s. כדי לחפש עכשיו, פתחו תיקון ערוץ ובחרו חיפוש ערוצים.</string>
     <string name="iptv_sports_not_found_yet">"עדיין לא נמצא בערוצים שלכם. הבדיקה חוזרת כל דקה בזמן שהדף הזה פתוח. "</string>
     <string name="iptv_sports_not_in_guides">"לא נמצא כרגע במדריכים של הערוצים שלכם. המדריכים מתעדכנים במהלך היום, אז בדקו שוב קרוב יותר להתחלה. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">הבדיקות רצות בדפי משחקים ובתחנות מקובצות במדריך הטלוויזיה.</string>
     <string name="iptv_sports_settings_subtitle">תוצאות ולוחות זמנים, ואילו מהערוצים שלכם מציגים כל משחק</string>
     <string name="iptv_sports_turned_off">הספורט כבוי</string>
-    <string name="iptv_sports_turned_off_hint">"דף הספורט, תזכורות למשחקים והתוצאות בסרגל המידע כבויים. מפעילים ומכבים ב-הגדרות › טלוויזיה בשידור חי ותוספות › בית ותפריט."</string>
+    <string name="iptv_sports_turned_off_hint">"דף הספורט, תזכורות למשחקים והתוצאות בסרגל המידע כבויים. מפעילים ומכבים ב-הגדרות › שידור חי + › בית ותפריט."</string>
     <string name="iptv_sports_your_teams">הקבוצות שלכם</string>
     <string name="iptv_sports_teams_leagues_follow">קבוצות וליגות שאני עוקב אחריהן</string>
     <string name="iptv_sports_follow_none">עדיין אין כלום. עקבו אחר קבוצות וליגות כדי לראות אותן בספורט שלי.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">לא ניתן היה לשמור את שם ההקלטה</string>
     <string name="iptv_sports_pick_game_see_here">בחרו משחק כדי לראות אותו כאן</string>
     <string name="iptv_sports_hold_ok_watch_here">החזיקו את OK על משחק כדי לצפות בו כאן בזמן שאתם גוללים.</string>
-    <string name="iptv_sports_no_playlist_watch_here">"עדיין אין רשימת השמעה: הוסיפו ב-הגדרות › טלוויזיה בשידור חי ותוספות › ערוצים ורשימות השמעה כדי לצפות במשחקים כאן"</string>
+    <string name="iptv_sports_no_playlist_watch_here">"עדיין אין רשימת השמעה: הוסיפו ב-הגדרות › שידור חי + › ערוצים ורשימות השמעה כדי לצפות במשחקים כאן"</string>
     <string name="iptv_sports_finished_ok_results">"הסתיים  ·  OK: תוצאות, תקצירים ושידורים חוזרים"</string>
     <string name="iptv_sports_not_found_ok_page">"עדיין לא נמצא בערוצים שלכם  ·  OK: דף המשחק"</string>
     <string name="iptv_sports_on_channel_hold_ok">"ב-%1$s  ·  החזיקו את OK כדי לצפות בזה כאן"</string>

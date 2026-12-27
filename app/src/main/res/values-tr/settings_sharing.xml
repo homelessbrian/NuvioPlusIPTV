@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Neyin senkronize olacağını seç</string>
     <string name="sharing_choose_what_syncs_summary">"Tek tek ayar da seçebileceğin Profiller, eşitleme ve yedek bölümünü açar."</string>
     <string name="sharing_choose_settings">Ayarları seç…</string>
-    <string name="sharing_choose_settings_summary">"Ayarlar › Canlı TV ve ekstralar › Profiller, eşitleme ve yedek bölümünden yalnızca bazı ayarları kopyala."</string>
+    <string name="sharing_choose_settings_summary">"Ayarlar › Canlı TV + › Profiller, eşitleme ve yedek bölümünden yalnızca bazı ayarları kopyala."</string>
     <string name="sharing_err_main_profile_change">Diğer profilleri değiştirmek için ana profili aç.</string>
     <string name="sharing_err_profile_removed">Bu profil kaldırıldı.</string>
     <string name="sharing_err_not_saved">Ayarlar kaydedilemedi.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Altyazı görünümü</string>
     <string name="live_sync_shortcut_off">Senkronizasyon kapalı</string>
     <string name="live_sync_shortcut_on">Senkronizasyon açık</string>
-    <string name="live_sync_shortcut_opens">"Ayarlar › Canlı TV ve ekstralar › Profiller, eşitleme ve yedek bölümünü açar"</string>
+    <string name="live_sync_shortcut_opens">"Ayarlar › Canlı TV + › Profiller, eşitleme ve yedek bölümünü açar"</string>
     <string name="live_sync_shortcut_title">Senkronizasyon ve yedekler</string>
     <string name="sharing_copy_choose_label">Kopyalanacak ayarlar</string>
     <string name="sharing_drive_disconnect">Google Drive kullanmayı bırak</string>

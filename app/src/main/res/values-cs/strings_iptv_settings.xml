@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Zatím nestaženo"</string>
     <string name="iptv_settings_updating">"Aktualizace…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Živá TV je vypnuté"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Průvodce, jeho řada na Domů a vše ostatní z živé TV je vypnuté. Zapíná a vypíná se v Nastavení › Živá TV a doplňky › Domů a nabídka."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Průvodce, jeho řada na Domů a vše ostatní z živé TV je vypnuté. Zapíná a vypíná se v Nastavení › Živá TV + › Domů a nabídka."</string>
     <string name="iptv_settings_turn_on">"Zapnout"</string>
     <string name="iptv_settings_import_from_google_drive">"Importovat z Disku Google?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Vaše záloha na Disku Google se spojí s nastavením této TV a uloží. Z Disku Google se nic nesmaže."</string>
@@ -839,7 +839,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Vypnuto: žádná stránka Na vyžádání, žádné Na vyžádání ve Vyhledávání ani v seznamu streamů"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Není v nabídce. Filmy a seriály vašeho poskytovatele se stále zobrazují ve Vyhledávání a v seznamu streamů"</string>
     <string name="iptv_settings_on_demand_subtitle">"Filmy a seriály vašeho poskytovatele: stránka, ve Vyhledávání a v seznamu streamů"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Filmy a seriály od vašeho poskytovatele. Zobrazí se po importu (Nastavení › Živá TV a doplňky › Filmy a seriály)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Filmy a seriály od vašeho poskytovatele. Zobrazí se po importu (Nastavení › Živá TV + › Filmy a seriály)"</string>
     <string name="iptv_settings_off_the_menu_only">"Jen mimo nabídku"</string>
     <string name="iptv_settings_recordings_subtitle">"V nabídce, jakmile je cokoli nahráno nebo nastaveno k nahrávání. Vždy také v Živá TV (● u ⚙ průvodce)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Jen mimo nabídku: nahrávání stále funguje a Nahrávky jsou vždy v Živá TV (● u ⚙ průvodce)"</string>
@@ -917,7 +917,7 @@
     <string name="iptv_settings_country_za">"Jižní Afrika"</string>
     <string name="iptv_settings_stalker_portal">"Portál Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Uchovat nastavení Živá TV na všech vašich zařízeních?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Vaše playlisty (včetně přihlášení), průvodci, oblíbené, volby ve Sportu a Kalendáři a nastavení živé TV se ukládají, takže každý televizor, na kterém se přihlásíte, má stejné nastavení. Telefon si zachová vlastní vzhled a rozvržení. Co je zahrnuto můžete kdykoli změnit, nebo to vypnout, v Nastavení › Živá TV a doplňky › Profily, synchronizace a záloha."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Vaše playlisty (včetně přihlášení), průvodci, oblíbené, volby ve Sportu a Kalendáři a nastavení živé TV se ukládají, takže každý televizor, na kterém se přihlásíte, má stejné nastavení. Telefon si zachová vlastní vzhled a rozvržení. Co je zahrnuto můžete kdykoli změnit, nebo to vypnout, v Nastavení › Živá TV + › Profily, synchronizace a záloha."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Uložit mé nastavení"</string>
     <string name="iptv_settings_setup_sync_not_now">"Teď ne"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Máte uložené nastavení Živá TV"</string>

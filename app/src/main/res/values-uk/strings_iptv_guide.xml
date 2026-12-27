@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Логотипів для цього каналу не знайдено. Спробуйте пошук з іншою назвою.</string>
     <string name="iptv_guide_no_logos_match">Жоден логотип не відповідає «%1$s».</string>
     <string name="iptv_guide_no_playlists_action">Натисніть OK, щоб відкрити налаштування «Пряме ТБ»</string>
-    <string name="iptv_guide_no_playlists_body">"Додайте плейлист M3U, вхід Xtream або телегід XMLTV у Налаштування › Пряме ТБ та додатки › Канали та плейлисти."</string>
+    <string name="iptv_guide_no_playlists_body">"Додайте плейлист M3U, вхід Xtream або телегід XMLTV у Налаштування › Пряме ТБ + › Канали та плейлисти."</string>
     <string name="iptv_guide_no_playlists_title">Поки що немає плейлистів</string>
     <string name="iptv_guide_no_program_info">Немає інформації про програму</string>
     <string name="iptv_guide_nothing_by_name">У гіді нічого з такою назвою</string>

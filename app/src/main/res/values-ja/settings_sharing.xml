@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">同期するものを選ぶ</string>
     <string name="sharing_choose_what_syncs_summary">"「プロフィール・同期・バックアップ」を開きます。設定を個別に選ぶこともできます。"</string>
     <string name="sharing_choose_settings">設定を選ぶ…</string>
-    <string name="sharing_choose_settings_summary">"「設定 › ライブTV と追加機能 › プロフィール・同期・バックアップ」で一部の設定だけをコピーします。"</string>
+    <string name="sharing_choose_settings_summary">"「設定 › ライブTV + › プロフィール・同期・バックアップ」で一部の設定だけをコピーします。"</string>
     <string name="sharing_err_main_profile_change">他のプロフィールを変更するにはメインプロフィールを開いてください。</string>
     <string name="sharing_err_profile_removed">このプロフィールは削除されました。</string>
     <string name="sharing_err_not_saved">設定を保存できませんでした。</string>
@@ -699,7 +699,7 @@
     <string name="sharing_sec_subtitle_look">字幕の表示</string>
     <string name="live_sync_shortcut_off">同期はオフです</string>
     <string name="live_sync_shortcut_on">同期はオンです</string>
-    <string name="live_sync_shortcut_opens">"「設定 › ライブTV と追加機能 › プロフィール・同期・バックアップ」を開きます"</string>
+    <string name="live_sync_shortcut_opens">"「設定 › ライブTV + › プロフィール・同期・バックアップ」を開きます"</string>
     <string name="live_sync_shortcut_title">同期とバックアップ</string>
     <string name="sharing_copy_choose_label">コピーする設定</string>
     <string name="sharing_drive_disconnect">Google ドライブの使用をやめる</string>

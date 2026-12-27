@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"На замовлення"</string>
     <string name="home_rows_pick_vod_group">"Категорія фільмів або серіалів"</string>
     <string name="home_rows_pick_vod_group_title">"Виберіть категорію"</string>
-    <string name="home_rows_pick_vod_none">"Категорій на вимогу ще немає. Увімкніть «На вимогу» для плейлиста в Налаштування › Пряме ТБ та додатки › Канали та плейлисти або покажіть групи в Керування групами VOD."</string>
+    <string name="home_rows_pick_vod_none">"Категорій на вимогу ще немає. Увімкніть «На вимогу» для плейлиста в Налаштування › Пряме ТБ + › Канали та плейлисти або покажіть групи в Керування групами VOD."</string>
     <string name="home_rows_pick_vod_recent">"Нещодавно додані"</string>
     <string name="home_rows_pick_vod_recent_hint">"Фільми або серіали"</string>
     <string name="home_rows_vod_movies">"Фільми"</string>

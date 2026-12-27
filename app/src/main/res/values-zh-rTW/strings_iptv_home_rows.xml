@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"隨選"</string>
     <string name="home_rows_pick_vod_group">"一個電影或劇集分類"</string>
     <string name="home_rows_pick_vod_group_title">"選擇分類"</string>
-    <string name="home_rows_pick_vod_none">"尚無隨選分類。請在「設定 › 電視直播 與擴充功能 › 頻道與播放清單」中為某個播放清單開啟隨選，或在「管理 VOD 分組」中顯示群組。"</string>
+    <string name="home_rows_pick_vod_none">"尚無隨選分類。請在「設定 › 電視直播 + › 頻道與播放清單」中為某個播放清單開啟隨選，或在「管理 VOD 分組」中顯示群組。"</string>
     <string name="home_rows_pick_vod_recent">"最近新增"</string>
     <string name="home_rows_pick_vod_recent_hint">"電影或劇集"</string>
     <string name="home_rows_vod_movies">"電影"</string>

@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Još nije preuzeto"</string>
     <string name="iptv_settings_updating">"Ažuriranje…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"TV uživo je isključen"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Vodič, njegov red na Početnoj i sve ostalo od TV-a uživo isključeno je. Uključuje se i isključuje u Postavke › TV uživo i dodaci › Početna i izbornik."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Vodič, njegov red na Početnoj i sve ostalo od TV-a uživo isključeno je. Uključuje se i isključuje u Postavke › TV uživo + › Početna i izbornik."</string>
     <string name="iptv_settings_turn_on">"Uključi"</string>
     <string name="iptv_settings_import_from_google_drive">"Uvesti s Google Drivea?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Tvoja sigurnosna kopija s Google Drivea spaja se s postavkama ovog TV-a i sprema se. Ništa se ne briše s tvog Google Drivea."</string>
@@ -835,7 +835,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Isključeno: nema stranice Na zahtjev, nema Na zahtjeva u Pretraživanju ni na popisu streamova"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Nije u izborniku. Filmovi i serije tvog pružatelja i dalje se prikazuju u Pretraživanju i na popisu streamova"</string>
     <string name="iptv_settings_on_demand_subtitle">"Filmovi i serije tvog pružatelja: stranica, u Pretraživanju i na popisu streamova"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Filmovi i serije vašeg davatelja. Pojavljuju se nakon uvoza (Postavke › TV uživo i dodaci › Filmovi i serije)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Filmovi i serije vašeg davatelja. Pojavljuju se nakon uvoza (Postavke › TV uživo + › Filmovi i serije)"</string>
     <string name="iptv_settings_off_the_menu_only">"Samo s izbornika"</string>
     <string name="iptv_settings_recordings_subtitle">"U izborniku kad se bilo što snimi ili namjesti za snimanje. Uvijek i u TV uživo-u (● pored ⚙ vodiča)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Samo s izbornika: snimanje i dalje radi, a Snimke su uvijek u TV uživo-u (● pored ⚙ vodiča)"</string>
@@ -913,7 +913,7 @@
     <string name="iptv_settings_country_za">"Južna Afrika"</string>
     <string name="iptv_settings_stalker_portal">"Stalker portal"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Zadržati postavke TV uživo-a na svim svojim uređajima?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Vaši popisi (s prijavama), vodiči, favoriti, izbori u Sportu i Kalendaru i postavke TV-a uživo spremaju se, tako da svaki televizor na kojem se prijavite ima iste postavke. Telefon zadržava vlastiti izgled i raspored. Što je uključeno možete promijeniti ili isključiti bilo kada u Postavke › TV uživo i dodaci › Profili, sinkronizacija i kopija."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Vaši popisi (s prijavama), vodiči, favoriti, izbori u Sportu i Kalendaru i postavke TV-a uživo spremaju se, tako da svaki televizor na kojem se prijavite ima iste postavke. Telefon zadržava vlastiti izgled i raspored. Što je uključeno možete promijeniti ili isključiti bilo kada u Postavke › TV uživo + › Profili, sinkronizacija i kopija."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Spremi moje postavke"</string>
     <string name="iptv_settings_setup_sync_not_now">"Ne sada"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Imaš spremljene postavke TV uživo-a"</string>

@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">এই চ্যানেলের কোনো লোগো পাওয়া যায়নি। অন্য নাম দিয়ে সার্চ করুন।</string>
     <string name="iptv_guide_no_logos_match">\"%1$s\"-এর সাথে কোনো লোগো মেলে না।</string>
     <string name="iptv_guide_no_playlists_action">লাইভ টিভি সেটিংস খুলতে OK চাপুন</string>
-    <string name="iptv_guide_no_playlists_body">"সেটিংস › লাইভ টিভি ও অতিরিক্ত › চ্যানেল ও প্লেলিস্ট-এ M3U প্লেলিস্ট, Xtream লগইন বা XMLTV গাইড যোগ করুন।"</string>
+    <string name="iptv_guide_no_playlists_body">"সেটিংস › লাইভ টিভি + › চ্যানেল ও প্লেলিস্ট-এ M3U প্লেলিস্ট, Xtream লগইন বা XMLTV গাইড যোগ করুন।"</string>
     <string name="iptv_guide_no_playlists_title">এখনও কোনো প্লেলিস্ট নেই</string>
     <string name="iptv_guide_no_program_info">কোনো অনুষ্ঠানের তথ্য নেই</string>
     <string name="iptv_guide_nothing_by_name">গাইডে সেই নামে কিছু নেই</string>

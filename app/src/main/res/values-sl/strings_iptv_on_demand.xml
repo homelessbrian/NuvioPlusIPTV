@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Prenosi</string>
     <string name="iptv_od_see_all">Prikaži vse</string>
     <string name="iptv_od_nothing_yet">Ni še ničesar za prikaz</string>
-    <string name="iptv_od_nothing_yet_hint">"Vklopite Na zahtevo za seznam v Nastavitve › TV v živo in dodatki › Kanali in seznami ali pokažite skupine z gumbom nastavitev."</string>
+    <string name="iptv_od_nothing_yet_hint">"Vklopite Na zahtevo za seznam v Nastavitve › TV v živo + › Kanali in seznami ali pokažite skupine z gumbom nastavitev."</string>
     <string name="iptv_od_folder_empty">Tu ni ničesar z vaših seznamov predvajanja</string>
     <string name="iptv_od_sort_title">Razvrsti: %1$s</string>
     <string name="iptv_od_sort_this_group">Razvrsti to skupino</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Skrij</string>
     <string name="stream_notice_addons_retrying">Dodatki se niso odzvali, zato je prikazan samo Na zahtevo. Ponovni poskus…</string>
     <string name="stream_notice_addons_failed">Dodatki se niso odzvali, zato je prikazan samo Na zahtevo. Pritisnite Osveži za ponovni poskus.</string>
-    <string name="iptv_od_network_folder_hint">Za prenose uporabite svojo omrežno mapo. Nastavite jo v TV v živo in dodatki › Posnetki in prenosi.</string>
+    <string name="iptv_od_network_folder_hint">Za prenose uporabite svojo omrežno mapo. Nastavite jo v TV v živo + › Posnetki in prenosi.</string>
     <string name="iptv_od_err_network_folder">Znova povežite omrežno mapo, ki se uporablja za ta prenos.</string>
     <string name="iptv_od_move_to">Premakni v</string>
     <string name="iptv_od_move_all">Premakni vse</string>

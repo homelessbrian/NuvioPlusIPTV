@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Šiam kanalui logotipų nerasta. Bandykite paiešką kitu pavadinimu.</string>
     <string name="iptv_guide_no_logos_match">Joks logotipas neatitinka „%1$s“.</string>
     <string name="iptv_guide_no_playlists_action">Paspauskite OK, kad atidarytumėte Tiesioginė TV nustatymus</string>
-    <string name="iptv_guide_no_playlists_body">"Pridėkite M3U grojaraštį, „Xtream“ prisijungimą arba XMLTV programą: Nustatymai › Tiesioginė TV ir priedai › Kanalai ir grojaraščiai."</string>
+    <string name="iptv_guide_no_playlists_body">"Pridėkite M3U grojaraštį, „Xtream“ prisijungimą arba XMLTV programą: Nustatymai › Tiesioginė TV + › Kanalai ir grojaraščiai."</string>
     <string name="iptv_guide_no_playlists_title">Grojaraščių dar nėra</string>
     <string name="iptv_guide_no_program_info">Programos informacijos nėra</string>
     <string name="iptv_guide_nothing_by_name">Programoje nieko tokiu pavadinimu nėra</string>

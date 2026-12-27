@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Bu kanal için logo bulunamadı. Başka bir adla Arama\'yı dene.</string>
     <string name="iptv_guide_no_logos_match">\"%1$s\" ile eşleşen logo yok.</string>
     <string name="iptv_guide_no_playlists_action">Canlı TV ayarlarını açmak için OK\'e bas</string>
-    <string name="iptv_guide_no_playlists_body">"Ayarlar › Canlı TV ve ekstralar › Kanallar ve oynatma listeleri bölümünden M3U çalma listesi, Xtream girişi veya XMLTV rehberi ekle."</string>
+    <string name="iptv_guide_no_playlists_body">"Ayarlar › Canlı TV + › Kanallar ve oynatma listeleri bölümünden M3U çalma listesi, Xtream girişi veya XMLTV rehberi ekle."</string>
     <string name="iptv_guide_no_playlists_title">Henüz oynatma listesi yok</string>
     <string name="iptv_guide_no_program_info">Program bilgisi yok</string>
     <string name="iptv_guide_nothing_by_name">Rehberde bu adla bir şey yok</string>

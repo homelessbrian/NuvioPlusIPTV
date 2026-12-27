@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">மீண்டும் செய்வதை நிறுத்தவும்</string>
     <string name="iptv_rec_start_early">முன்கூட்டியே பதிவு செய்யத் தொடங்கவும்</string>
     <string name="iptv_rec_keep_after">பிறகும் பதிவு செய்யவும்</string>
-    <string name="iptv_rec_pad_detail_pre">"%1$s: ஒவ்வொரு அத்தியாயத்துக்கும் இவ்வளவு நேரம் முன்பே தொடங்கும். ஏற்கனவே அமைத்த அத்தியாயங்களும் மாறும். இயல்புநிலை அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › பதிவுகள் &amp; பதிவிறக்கங்கள்-ஐப் பின்பற்றும்."</string>
-    <string name="iptv_rec_pad_detail_post">"%1$s: அடிக்கடி நீளும் நிகழ்ச்சிகளுக்காக, ஒவ்வொரு அத்தியாயத்துக்குப் பிறகும் இவ்வளவு நேரம் தொடரும். ஏற்கனவே அமைத்த அத்தியாயங்களும் மாறும். இயல்புநிலை அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › பதிவுகள் &amp; பதிவிறக்கங்கள்-ஐப் பின்பற்றும்."</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: ஒவ்வொரு அத்தியாயத்துக்கும் இவ்வளவு நேரம் முன்பே தொடங்கும். ஏற்கனவே அமைத்த அத்தியாயங்களும் மாறும். இயல்புநிலை அமைப்புகள் › நேரலை TV + › பதிவுகள் &amp; பதிவிறக்கங்கள்-ஐப் பின்பற்றும்."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: அடிக்கடி நீளும் நிகழ்ச்சிகளுக்காக, ஒவ்வொரு அத்தியாயத்துக்குப் பிறகும் இவ்வளவு நேரம் தொடரும். ஏற்கனவே அமைத்த அத்தியாயங்களும் மாறும். இயல்புநிலை அமைப்புகள் › நேரலை TV + › பதிவுகள் &amp; பதிவிறக்கங்கள்-ஐப் பின்பற்றும்."</string>
     <string name="iptv_rec_keep_detail">%1$s: புதிய அத்தியாயங்கள் பதிவாகும்போது பழைய அத்தியாயங்கள் நீக்கப்படும்.</string>
     <string name="iptv_rec_keep_the_last">கடைசி %1$d-ஐ வைத்திருக்கவும்</string>
     <string name="iptv_rec_keep_all_episodes">எல்லா அத்தியாயங்களையும் வைத்திருக்கவும்</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">இன்று · %1$s</string>
     <string name="iptv_rec_day_tomorrow">நாளை · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">மதிப்பெண்கள் %1$s முன் புதுப்பிக்கப்பட்டன</string>
-    <string name="iptv_sports_no_playlist_notice">"இன்னும் பிளேலிஸ்ட் இல்லை. அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › சேனல்கள் &amp; பிளேலிஸ்ட்கள் சென்று Xtream உள்நுழைவு அல்லது M3U இணைப்பைச் சேர்க்கவும்."</string>
+    <string name="iptv_sports_no_playlist_notice">"இன்னும் பிளேலிஸ்ட் இல்லை. அமைப்புகள் › நேரலை TV + › சேனல்கள் &amp; பிளேலிஸ்ட்கள் சென்று Xtream உள்நுழைவு அல்லது M3U இணைப்பைச் சேர்க்கவும்."</string>
     <string name="iptv_sports_looking_for_channel">%1$s-க்கான சேனலைத் தேடுகிறது…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s இதைத் தொடக்கத்திலிருந்து மீண்டும் இயக்க முடியாது</string>
     <string name="iptv_sports_found_channel">%2$s-க்காக %1$s கிடைத்தது</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: விளையாட்டு விவரம்  ·  OK-ஐ அழுத்திப் பிடிக்கவும்: பார்க்கவும்  ·  ◀ ▶ வரிசையில் செல்லவும்</string>
     <string name="iptv_sports_hint_window">OK: விளையாட்டு விவரம்  ·  OK-ஐ அழுத்திப் பிடிக்கவும்: சாளரத்தில் பார்க்கவும்</string>
     <string name="iptv_sports_hint">OK: விளையாட்டு விவரம்  ·  OK-ஐ அழுத்திப் பிடிக்கவும்: பார்க்கவும்</string>
-    <string name="iptv_sports_no_playlist_list">"இன்னும் பிளேலிஸ்ட் இல்லை: இங்கிருந்து போட்டிகளைப் பார்க்க அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் ஒன்றைச் சேர்க்கவும். மதிப்பெண்களும் நேரங்களும் தொடர்ந்து காட்டப்படும்."</string>
+    <string name="iptv_sports_no_playlist_list">"இன்னும் பிளேலிஸ்ட் இல்லை: இங்கிருந்து போட்டிகளைப் பார்க்க அமைப்புகள் › நேரலை TV + › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் ஒன்றைச் சேர்க்கவும். மதிப்பெண்களும் நேரங்களும் தொடர்ந்து காட்டப்படும்."</string>
     <string name="iptv_sports_live_now">இப்போது நேரலை</string>
     <string name="iptv_sports_coming_up">வரவிருப்பவை</string>
     <string name="iptv_sports_schedule">அட்டவணை</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">%1$s சேனல்கள் மட்டும்</string>
     <string name="iptv_sports_more_other_regions">+ மற்ற பகுதிகளிலிருந்து %1$d</string>
     <string name="iptv_sports_looking_through_channels">உங்கள் சேனல்களைப் பார்க்கிறது…</string>
-    <string name="iptv_sports_no_playlist_add_one">"இன்னும் பிளேலிஸ்ட் இல்லை. அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் ஒன்றைச் சேர்க்கவும்."</string>
+    <string name="iptv_sports_no_playlist_add_one">"இன்னும் பிளேலிஸ்ட் இல்லை. அமைப்புகள் › நேரலை TV + › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் ஒன்றைச் சேர்க்கவும்."</string>
     <string name="iptv_sports_channels_checked_from">இந்த விளையாட்டிற்காக உங்கள் சேனல்கள் %1$s-இலிருந்து சரிபார்க்கப்படுகின்றன. இப்போது தேட, சேனலைச் சரிசெய் என்பதைத் திறந்து, சேனல்களைக் கண்டறி என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="iptv_sports_not_found_yet">"உங்கள் சேனல்களில் இன்னும் கிடைக்கவில்லை. இந்தப் பக்கம் திறந்திருக்கும் வரை ஒவ்வொரு நிமிடமும் மீண்டும் சரிபார்க்கப்படும். "</string>
     <string name="iptv_sports_not_in_guides">"இப்போது உங்கள் சேனல்களின் வழிகாட்டிகளில் இல்லை. வழிகாட்டிகள் நாள் முழுவதும் புதுப்பிக்கப்படும், எனவே தொடக்கத்திற்கு நெருக்கமாக மீண்டும் பார்க்கவும். "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">விளையாட்டுப் பக்கங்களிலும், டிவி வழிகாட்டியில் தொகுக்கப்பட்ட நிலையங்களிலும் சரிபார்ப்புகள் இயங்கும்.</string>
     <string name="iptv_sports_settings_subtitle">மதிப்பெண்களும் அட்டவணைகளும், உங்கள் சேனல்களில் எவை ஒவ்வொரு விளையாட்டையும் காட்டுகின்றன என்பதும்</string>
     <string name="iptv_sports_turned_off">விளையாட்டு முடக்கப்பட்டுள்ளது</string>
-    <string name="iptv_sports_turned_off_hint">"விளையாட்டுப் பக்கம், போட்டி நினைவூட்டல்கள், தகவல் பட்டையிலுள்ள மதிப்பெண்கள் அணைக்கப்பட்டுள்ளன. அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › முகப்பு &amp; மெனு இல் இயக்கலாம், அணைக்கலாம்."</string>
+    <string name="iptv_sports_turned_off_hint">"விளையாட்டுப் பக்கம், போட்டி நினைவூட்டல்கள், தகவல் பட்டையிலுள்ள மதிப்பெண்கள் அணைக்கப்பட்டுள்ளன. அமைப்புகள் › நேரலை TV + › முகப்பு &amp; மெனு இல் இயக்கலாம், அணைக்கலாம்."</string>
     <string name="iptv_sports_your_teams">உங்கள் அணிகள்</string>
     <string name="iptv_sports_teams_leagues_follow">நான் பின்தொடரும் அணிகள் மற்றும் லீக்குகள்</string>
     <string name="iptv_sports_follow_none">இன்னும் எதுவும் இல்லை. என் விளையாட்டு பக்கத்தில் பார்க்க அணிகளையும் லீக்குகளையும் பின்தொடரவும்.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">பதிவின் பெயரைச் சேமிக்க முடியவில்லை</string>
     <string name="iptv_sports_pick_game_see_here">இங்கே பார்க்க ஒரு விளையாட்டைத் தேர்ந்தெடுக்கவும்</string>
     <string name="iptv_sports_hold_ok_watch_here">நீங்கள் உலாவும்போது இங்கே பார்க்க ஒரு விளையாட்டின் மீது OK-ஐ அழுத்திப் பிடிக்கவும்.</string>
-    <string name="iptv_sports_no_playlist_watch_here">"இன்னும் பிளேலிஸ்ட் இல்லை: இங்கே போட்டிகளைப் பார்க்க அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் ஒன்றைச் சேர்க்கவும்"</string>
+    <string name="iptv_sports_no_playlist_watch_here">"இன்னும் பிளேலிஸ்ட் இல்லை: இங்கே போட்டிகளைப் பார்க்க அமைப்புகள் › நேரலை TV + › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் ஒன்றைச் சேர்க்கவும்"</string>
     <string name="iptv_sports_finished_ok_results">"முடிந்தது  ·  OK: முடிவுகள், முக்கியக் காட்சிகள் மற்றும் மறு ஒளிபரப்புகள்"</string>
     <string name="iptv_sports_not_found_ok_page">"உங்கள் சேனல்களில் இன்னும் கிடைக்கவில்லை  ·  OK: விளையாட்டுப் பக்கம்"</string>
     <string name="iptv_sports_on_channel_hold_ok">"%1$s-இல்  ·  இங்கே பார்க்க OK-ஐ அழுத்திப் பிடிக்கவும்"</string>

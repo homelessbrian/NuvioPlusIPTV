@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"לפי דרישה"</string>
     <string name="home_rows_pick_vod_group">"קטגוריית סרטים או סדרות"</string>
     <string name="home_rows_pick_vod_group_title">"בחירת קטגוריה"</string>
-    <string name="home_rows_pick_vod_none">"עדיין אין קטגוריות לפי דרישה. הפעילו „לפי דרישה” לרשימת השמעה ב-הגדרות › טלוויזיה בשידור חי ותוספות › ערוצים ורשימות השמעה, או הציגו קבוצות ב-ניהול קבוצות VOD."</string>
+    <string name="home_rows_pick_vod_none">"עדיין אין קטגוריות לפי דרישה. הפעילו „לפי דרישה” לרשימת השמעה ב-הגדרות › שידור חי + › ערוצים ורשימות השמעה, או הציגו קבוצות ב-ניהול קבוצות VOD."</string>
     <string name="home_rows_pick_vod_recent">"נוספו לאחרונה"</string>
     <string name="home_rows_pick_vod_recent_hint">"סרטים או סדרות"</string>
     <string name="home_rows_vod_movies">"סרטים"</string>

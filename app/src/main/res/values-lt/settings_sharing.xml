@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Pasirinkite, kas sinchronizuojama</string>
     <string name="sharing_choose_what_syncs_summary">"Atveria Profiliai, sinchr. ir kopija, kur galima pasirinkti ir atskirus nustatymus."</string>
     <string name="sharing_choose_settings">Pasirinkite nustatymus…</string>
-    <string name="sharing_choose_settings_summary">"Kopijuokite tik kai kuriuos nustatymus: Nustatymai › Tiesioginė TV ir priedai › Profiliai, sinchr. ir kopija."</string>
+    <string name="sharing_choose_settings_summary">"Kopijuokite tik kai kuriuos nustatymus: Nustatymai › Tiesioginė TV + › Profiliai, sinchr. ir kopija."</string>
     <string name="sharing_err_main_profile_change">Atidarykite pagrindinį profilį, kad keistumėte kitus profilius.</string>
     <string name="sharing_err_profile_removed">Šis profilis buvo pašalintas.</string>
     <string name="sharing_err_not_saved">Nustatymų nepavyko išsaugoti.</string>
@@ -702,7 +702,7 @@
     <string name="sharing_sec_subtitle_look">Subtitrų išvaizda</string>
     <string name="live_sync_shortcut_off">Sinchronizavimas išjungtas</string>
     <string name="live_sync_shortcut_on">Sinchronizavimas įjungtas</string>
-    <string name="live_sync_shortcut_opens">"Atveria: Nustatymai › Tiesioginė TV ir priedai › Profiliai, sinchr. ir kopija"</string>
+    <string name="live_sync_shortcut_opens">"Atveria: Nustatymai › Tiesioginė TV + › Profiliai, sinchr. ir kopija"</string>
     <string name="live_sync_shortcut_title">Sinchronizavimas ir atsarginės kopijos</string>
     <string name="sharing_copy_choose_label">Kopijuojami nustatymai</string>
     <string name="sharing_drive_disconnect">Nebenaudoti „Google“ disko</string>

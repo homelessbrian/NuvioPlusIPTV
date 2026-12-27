@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">בחירת מה שמסונכרן</string>
     <string name="sharing_choose_what_syncs_summary">"פותח את פרופילים, סנכרון וגיבוי, שם אפשר לבחור גם הגדרות בודדות."</string>
     <string name="sharing_choose_settings">בחירת הגדרות…</string>
-    <string name="sharing_choose_settings_summary">"העתיקו רק חלק מההגדרות, ב-הגדרות › טלוויזיה בשידור חי ותוספות › פרופילים, סנכרון וגיבוי."</string>
+    <string name="sharing_choose_settings_summary">"העתיקו רק חלק מההגדרות, ב-הגדרות › שידור חי + › פרופילים, סנכרון וגיבוי."</string>
     <string name="sharing_err_main_profile_change">יש לפתוח את הפרופיל הראשי כדי לשנות פרופילים אחרים.</string>
     <string name="sharing_err_profile_removed">פרופיל זה הוסר.</string>
     <string name="sharing_err_not_saved">לא ניתן לשמור את ההגדרות.</string>
@@ -701,7 +701,7 @@
     <string name="sharing_sec_subtitle_look">מראה הכתוביות</string>
     <string name="live_sync_shortcut_off">הסנכרון כבוי</string>
     <string name="live_sync_shortcut_on">הסנכרון פועל</string>
-    <string name="live_sync_shortcut_opens">"פותח את הגדרות › טלוויזיה בשידור חי ותוספות › פרופילים, סנכרון וגיבוי"</string>
+    <string name="live_sync_shortcut_opens">"פותח את הגדרות › שידור חי + › פרופילים, סנכרון וגיבוי"</string>
     <string name="live_sync_shortcut_title">סנכרון וגיבויים</string>
     <string name="sharing_copy_choose_label">הגדרות להעתקה</string>
     <string name="sharing_drive_disconnect">הפסקת השימוש ב-Google Drive</string>

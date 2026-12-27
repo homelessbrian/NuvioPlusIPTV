@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"此影片沒有可訂閱的頻道。"</string>
     <string name="nutube_no_channel_hide">"此影片沒有可隱藏的頻道。"</string>
     <string name="nutube_this_channel">"此頻道"</string>
-    <string name="nutube_hidden">"已隱藏：%1$s。可在「設定」的「電視直播 與擴充功能」中的「音樂與 NuTube」裡還原。"</string>
+    <string name="nutube_hidden">"已隱藏：%1$s。可在「設定」的「電視直播 +」中的「音樂與 NuTube」裡還原。"</string>
     <string name="nutube_comments_newest_off">"此影片不提供「最新優先」。"</string>
     <string name="nutube_comments_off">"此影片已關閉留言。"</string>
     <string name="nutube_comment_like_failed">"無法從這裡對此留言按喜歡。"</string>

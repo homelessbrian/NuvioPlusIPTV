@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Ainda não transferido"</string>
     <string name="iptv_settings_updating">"A atualizar…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"A TV em direto está desligada"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"O guia, a sua linha no Início e tudo o resto da TV em direto estão desativados. Ativa-se e desativa-se em Definições › TV em direto e extras › Início e menu."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"O guia, a sua linha no Início e tudo o resto da TV em direto estão desativados. Ativa-se e desativa-se em Definições › TV em direto + › Início e menu."</string>
     <string name="iptv_settings_turn_on">"Ligar"</string>
     <string name="iptv_settings_import_from_google_drive">"Importar do Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"A sua cópia de segurança do Google Drive é combinada com a configuração desta TV e guardada. Nada é eliminado do seu Google Drive."</string>
@@ -835,7 +835,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Desligado: sem página A pedido, sem A pedido na Pesquisa ou na lista de transmissões"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Não está no menu. Os filmes e séries do seu fornecedor continuam a aparecer na Pesquisa e na lista de transmissões"</string>
     <string name="iptv_settings_on_demand_subtitle">"Os filmes e séries do seu fornecedor: a página, na Pesquisa e na lista de transmissões"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Filmes e séries do seu fornecedor. Aparecem depois de importados (Definições › TV em direto e extras › Filmes e séries)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Filmes e séries do seu fornecedor. Aparecem depois de importados (Definições › TV em direto + › Filmes e séries)"</string>
     <string name="iptv_settings_off_the_menu_only">"Só fora do menu"</string>
     <string name="iptv_settings_recordings_subtitle">"No menu quando alguma coisa for gravada ou definida para gravar. Sempre em TV em direto também (● junto ao ⚙ do guia)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Só fora do menu: a gravação continua a funcionar e as Gravações estão sempre em TV em direto (● junto ao ⚙ do guia)"</string>
@@ -913,7 +913,7 @@
     <string name="iptv_settings_country_za">"África do Sul"</string>
     <string name="iptv_settings_stalker_portal">"Portal Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Manter a sua configuração de TV em direto em todos os seus dispositivos?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"As suas listas (com os inícios de sessão), guias, favoritos, escolhas de Desporto e Calendário e definições da TV em direto são guardados, para que cada TV com a sua conta tenha a mesma configuração. Um telemóvel mantém o seu aspeto e disposição. Pode alterar o que está incluído, ou desativar, a qualquer momento em Definições › TV em direto e extras › Perfis, sincronização e cópia."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"As suas listas (com os inícios de sessão), guias, favoritos, escolhas de Desporto e Calendário e definições da TV em direto são guardados, para que cada TV com a sua conta tenha a mesma configuração. Um telemóvel mantém o seu aspeto e disposição. Pode alterar o que está incluído, ou desativar, a qualquer momento em Definições › TV em direto + › Perfis, sincronização e cópia."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Guardar a minha configuração"</string>
     <string name="iptv_settings_setup_sync_not_now">"Agora não"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Tem uma configuração de TV em direto guardada"</string>

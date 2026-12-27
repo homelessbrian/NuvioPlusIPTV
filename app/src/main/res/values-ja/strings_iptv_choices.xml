@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">「すべてのプロフィール」はメインプロフィールのみ選択できます。</string>
     <string name="choice_whole_page">ページ全体</string>
     <string name="choice_change_page">変更</string>
-    <string name="extras_title">ライブTV と追加機能</string>
+    <string name="extras_title">ライブTV +</string>
     <string name="extras_subtitle">Nuvio に追加されたすべてを 1 か所に</string>
     <string name="extras_channels">チャンネルとプレイリスト</string>
     <string name="extras_guide">番組表</string>

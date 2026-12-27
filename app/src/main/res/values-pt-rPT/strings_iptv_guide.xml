@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Não foram encontrados logótipos para este canal. Tente Pesquisar com outro nome.</string>
     <string name="iptv_guide_no_logos_match">Nenhum logótipo corresponde a \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Prima OK para abrir as definições de TV em direto</string>
-    <string name="iptv_guide_no_playlists_body">"Adicione uma lista M3U, um início de sessão Xtream ou um guia XMLTV em Definições › TV em direto e extras › Canais e listas."</string>
+    <string name="iptv_guide_no_playlists_body">"Adicione uma lista M3U, um início de sessão Xtream ou um guia XMLTV em Definições › TV em direto + › Canais e listas."</string>
     <string name="iptv_guide_no_playlists_title">Ainda não há listas de reprodução</string>
     <string name="iptv_guide_no_program_info">Sem informação do programa</string>
     <string name="iptv_guide_nothing_by_name">Nada no guia com esse nome</string>

@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"À la demande"</string>
     <string name="home_rows_pick_vod_group">"Une catégorie de films ou de séries"</string>
     <string name="home_rows_pick_vod_group_title">"Choisir une catégorie"</string>
-    <string name="home_rows_pick_vod_none">"Aucune catégorie à la demande pour l\'instant. Activez la demande pour une playlist dans Paramètres › TV en direct et extras › Chaînes et listes, ou affichez des groupes dans Gérer les groupes VOD."</string>
+    <string name="home_rows_pick_vod_none">"Aucune catégorie à la demande pour l\'instant. Activez la demande pour une playlist dans Paramètres › TV en direct + › Chaînes et listes, ou affichez des groupes dans Gérer les groupes VOD."</string>
     <string name="home_rows_pick_vod_recent">"Ajoutés récemment"</string>
     <string name="home_rows_pick_vod_recent_hint">"Films ou séries"</string>
     <string name="home_rows_vod_movies">"Films"</string>

@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Šis vaizdo įrašas neturi kanalo, kurį būtų galima prenumeruoti."</string>
     <string name="nutube_no_channel_hide">"Šis vaizdo įrašas neturi kanalo, kurį būtų galima slėpti."</string>
     <string name="nutube_this_channel">"Šis kanalas"</string>
-    <string name="nutube_hidden">"Paslėpta: %1$s. Grąžinkite: Nustatymai, Tiesioginė TV ir priedai, tada Muzika ir NuTube."</string>
+    <string name="nutube_hidden">"Paslėpta: %1$s. Grąžinkite: Nustatymai, Tiesioginė TV +, tada Muzika ir NuTube."</string>
     <string name="nutube_comments_newest_off">"„Pirmiausia naujausi“ šiam vaizdo įrašui nepasiekiama."</string>
     <string name="nutube_comments_off">"Šio vaizdo įrašo komentarai išjungti."</string>
     <string name="nutube_comment_like_failed">"Šio komentaro čia pamėgti negalima."</string>

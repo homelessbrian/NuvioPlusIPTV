@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Downloads</string>
     <string name="iptv_od_see_all">Ver tudo</string>
     <string name="iptv_od_nothing_yet">Nada para mostrar ainda</string>
-    <string name="iptv_od_nothing_yet_hint">"Ative o On Demand para uma lista em Settings › TV ao vivo e extras › Canais e listas ou mostre grupos com o botão de definições."</string>
+    <string name="iptv_od_nothing_yet_hint">"Ative o On Demand para uma lista em Settings › TV ao vivo + › Canais e listas ou mostre grupos com o botão de definições."</string>
     <string name="iptv_od_folder_empty">Nada aqui das suas playlists</string>
     <string name="iptv_od_sort_title">Ordenar %1$s</string>
     <string name="iptv_od_sort_this_group">Ordenar este grupo</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ocultar</string>
     <string name="stream_notice_addons_retrying">Os add-ons não responderam, por isso só é mostrado A pedido. A tentar novamente…</string>
     <string name="stream_notice_addons_failed">Os add-ons não responderam, por isso só é mostrado A pedido. Prima Atualizar para tentar novamente.</string>
-    <string name="iptv_od_network_folder_hint">Use sua Pasta de Rede para downloads. Configure em TV ao vivo e extras › Gravações e transferências.</string>
+    <string name="iptv_od_network_folder_hint">Use sua Pasta de Rede para downloads. Configure em TV ao vivo + › Gravações e transferências.</string>
     <string name="iptv_od_err_network_folder">Reconecte a Pasta de Rede usada neste download.</string>
     <string name="iptv_od_move_to">Mover para</string>
     <string name="iptv_od_move_all">Mover tudo</string>

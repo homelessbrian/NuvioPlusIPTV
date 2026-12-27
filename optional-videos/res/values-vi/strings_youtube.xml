@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Video này không có kênh để đăng ký."</string>
     <string name="nutube_no_channel_hide">"Video này không có kênh để ẩn."</string>
     <string name="nutube_this_channel">"Kênh này"</string>
-    <string name="nutube_hidden">"Đã ẩn: %1$s. Khôi phục trong Cài đặt, TV trực tiếp và tính năng thêm, rồi Nhạc và NuTube."</string>
+    <string name="nutube_hidden">"Đã ẩn: %1$s. Khôi phục trong Cài đặt, TV trực tiếp +, rồi Nhạc và NuTube."</string>
     <string name="nutube_comments_newest_off">"Mới nhất trước không khả dụng cho video này."</string>
     <string name="nutube_comments_off">"Bình luận đã tắt cho video này."</string>
     <string name="nutube_comment_like_failed">"Không thể thích bình luận này từ đây."</string>

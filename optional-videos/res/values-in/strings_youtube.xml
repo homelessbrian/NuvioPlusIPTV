@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Video ini tidak memiliki saluran untuk dilanggani."</string>
     <string name="nutube_no_channel_hide">"Video ini tidak memiliki saluran untuk disembunyikan."</string>
     <string name="nutube_this_channel">"Saluran ini"</string>
-    <string name="nutube_hidden">"Disembunyikan: %1$s. Kembalikan di Pengaturan, TV Langsung &amp; ekstra, lalu Musik &amp; NuTube."</string>
+    <string name="nutube_hidden">"Disembunyikan: %1$s. Kembalikan di Pengaturan, TV Langsung +, lalu Musik &amp; NuTube."</string>
     <string name="nutube_comments_newest_off">"Terbaru dulu tidak tersedia untuk video ini."</string>
     <string name="nutube_comments_off">"Komentar mati untuk video ini."</string>
     <string name="nutube_comment_like_failed">"Komentar ini tidak bisa disukai dari sini."</string>

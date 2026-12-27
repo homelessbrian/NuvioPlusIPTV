@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Все още не е изтеглено"</string>
     <string name="iptv_settings_updating">"Актуализиране…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Телевизия на живо е изключено"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Програмата, редът ѝ в Начало и всичко останало от ТВ на живо е изключено. Включва се и се изключва в Настройки › Телевизия на живо и екстри › Начало и меню."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Програмата, редът ѝ в Начало и всичко останало от ТВ на живо е изключено. Включва се и се изключва в Настройки › ТВ на живо + › Начало и меню."</string>
     <string name="iptv_settings_turn_on">"Включване"</string>
     <string name="iptv_settings_import_from_google_drive">"Импортиране от Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Вашето резервно копие в Google Drive се комбинира с настройката на този телевизор и се запазва. Нищо не се изтрива от вашия Google Drive."</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">Изкл.: няма страница По заявка, няма По заявка в Търсене или в списъка с потоци</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Не е в менюто. Филмите и сериалите на доставчика ви пак се показват в Търсене и в списъка с потоци</string>
     <string name="iptv_settings_on_demand_subtitle">Филмите и сериалите на доставчика ви: страницата, в Търсене и в списъка с потоци</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Филми и сериали от вашия доставчик. Появяват се след импортиране (Настройки › Телевизия на живо и екстри › Филми и сериали)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Филми и сериали от вашия доставчик. Появяват се след импортиране (Настройки › ТВ на живо + › Филми и сериали)"</string>
     <string name="iptv_settings_off_the_menu_only">Само извън менюто</string>
     <string name="iptv_settings_recordings_subtitle">В менюто, след като нещо е записано или зададено за запис. Винаги и в Телевизия на живо (● до ⚙ на програмата)</string>
     <string name="iptv_settings_recordings_subtitle_off">Само извън менюто: записът пак работи, а Записи винаги са в Телевизия на живо (● до ⚙ на програмата)</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">Южна Африка</string>
     <string name="iptv_settings_stalker_portal">Stalker портал</string>
     <string name="iptv_settings_setup_sync_prompt_title">Да пазите ли настройката си за Телевизия на живо на всичките си устройства?</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Плейлистите ви (с данните за вход), програмите, любимите, изборите в „Спорт“ и „Календар“ и настройките за ТВ на живо се запазват, така че всеки телевизор с вашия вход има същата настройка. Телефонът запазва собствения си вид и подредба. Можете по всяко време да промените какво е включено или да го изключите в Настройки › Телевизия на живо и екстри › Профили, синхронизация и копия."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Плейлистите ви (с данните за вход), програмите, любимите, изборите в „Спорт“ и „Календар“ и настройките за ТВ на живо се запазват, така че всеки телевизор с вашия вход има същата настройка. Телефонът запазва собствения си вид и подредба. Можете по всяко време да промените какво е включено или да го изключите в Настройки › ТВ на живо + › Профили, синхронизация и копия."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">Запази настройката ми</string>
     <string name="iptv_settings_setup_sync_not_now">Не сега</string>
     <string name="iptv_settings_setup_sync_saved_title">Имате запазена настройка за Телевизия на живо</string>

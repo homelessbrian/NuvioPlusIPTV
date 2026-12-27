@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"On Demand"</string>
     <string name="home_rows_pick_vod_group">"Una categoria di film o serie"</string>
     <string name="home_rows_pick_vod_group_title">"Scegli una categoria"</string>
-    <string name="home_rows_pick_vod_none">"Ancora nessuna categoria On Demand. Attiva On Demand per una playlist in Impostazioni › TV in diretta ed extra › Canali e playlist o mostra dei gruppi in Gestisci gruppi VOD."</string>
+    <string name="home_rows_pick_vod_none">"Ancora nessuna categoria On Demand. Attiva On Demand per una playlist in Impostazioni › TV in diretta + › Canali e playlist o mostra dei gruppi in Gestisci gruppi VOD."</string>
     <string name="home_rows_pick_vod_recent">"Aggiunti di recente"</string>
     <string name="home_rows_pick_vod_recent_hint">"Film o serie"</string>
     <string name="home_rows_vod_movies">"Film"</string>

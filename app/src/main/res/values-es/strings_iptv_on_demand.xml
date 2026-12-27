@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Descargas</string>
     <string name="iptv_od_see_all">Ver todo</string>
     <string name="iptv_od_nothing_yet">Aún no hay nada que mostrar</string>
-    <string name="iptv_od_nothing_yet_hint">"Activa A la carta para una lista en Ajustes › TV en directo y extras › Canales y listas, o muestra grupos con el botón de ajustes."</string>
+    <string name="iptv_od_nothing_yet_hint">"Activa A la carta para una lista en Ajustes › TV en directo + › Canales y listas, o muestra grupos con el botón de ajustes."</string>
     <string name="iptv_od_folder_empty">No hay nada aquí de tus playlists</string>
     <string name="iptv_od_sort_title">Ordenar %1$s</string>
     <string name="iptv_od_sort_this_group">Ordenar este grupo</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ocultar</string>
     <string name="stream_notice_addons_retrying">Los complementos no han respondido, así que solo se muestra A la carta. Reintentando…</string>
     <string name="stream_notice_addons_failed">Los complementos no han respondido, así que solo se muestra A la carta. Pulsa Actualizar para volver a intentarlo.</string>
-    <string name="iptv_od_network_folder_hint">Usa tu carpeta de red para descargas. Configúrala en TV en directo y extras › Grabaciones y descargas.</string>
+    <string name="iptv_od_network_folder_hint">Usa tu carpeta de red para descargas. Configúrala en TV en directo + › Grabaciones y descargas.</string>
     <string name="iptv_od_err_network_folder">Vuelve a conectar la carpeta de red usada para esta descarga.</string>
     <string name="iptv_od_move_to">Mover a</string>
     <string name="iptv_od_move_all">Mover todo</string>

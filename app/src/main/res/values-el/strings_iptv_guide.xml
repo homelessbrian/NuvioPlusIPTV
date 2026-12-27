@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Δεν βρέθηκαν λογότυπα για αυτό το κανάλι. Δοκιμάστε Αναζήτηση με άλλο όνομα.</string>
     <string name="iptv_guide_no_logos_match">Κανένα λογότυπο δεν αντιστοιχεί στο \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Πατήστε OK για να ανοίξετε τις ρυθμίσεις Ζωντανή TV</string>
-    <string name="iptv_guide_no_playlists_body">"Προσθέστε λίστα M3U, σύνδεση Xtream ή οδηγό XMLTV στο Ρυθμίσεις › Ζωντανή TV και πρόσθετα › Κανάλια και λίστες."</string>
+    <string name="iptv_guide_no_playlists_body">"Προσθέστε λίστα M3U, σύνδεση Xtream ή οδηγό XMLTV στο Ρυθμίσεις › Ζωντανή TV + › Κανάλια και λίστες."</string>
     <string name="iptv_guide_no_playlists_title">Δεν υπάρχουν λίστες ακόμη</string>
     <string name="iptv_guide_no_program_info">Δεν υπάρχουν πληροφορίες προγράμματος</string>
     <string name="iptv_guide_nothing_by_name">Τίποτα στον οδηγό με αυτό το όνομα</string>

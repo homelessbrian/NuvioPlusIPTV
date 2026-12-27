@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"এখনও ডাউনলোড করা হয়নি"</string>
     <string name="iptv_settings_updating">"আপডেট করা হচ্ছে…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"লাইভ টিভি বন্ধ আছে"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"গাইড, হোমে তার সারি এবং লাইভ TV-র বাকি সবকিছু বন্ধ। সেটিংস › লাইভ টিভি ও অতিরিক্ত › হোম ও মেনু-এ চালু ও বন্ধ করা যায়।"</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"গাইড, হোমে তার সারি এবং লাইভ TV-র বাকি সবকিছু বন্ধ। সেটিংস › লাইভ টিভি + › হোম ও মেনু-এ চালু ও বন্ধ করা যায়।"</string>
     <string name="iptv_settings_turn_on">"চালু করুন"</string>
     <string name="iptv_settings_import_from_google_drive">"Google Drive থেকে ইমপোর্ট করবেন?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"আপনার Google Drive ব্যাকআপ এই টিভির সেটআপের সঙ্গে মিলিয়ে সেভ করা হয়। আপনার Google Drive থেকে কিছুই মুছে ফেলা হয় না।"</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"বন্ধ: কোনো অন ডিমান্ড পাতা নেই, সার্চ বা স্ট্রিম তালিকায় অন ডিমান্ড নেই"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"মেনুতে নেই। আপনার প্রোভাইডারের মুভি ও সিরিজ তবুও সার্চ ও স্ট্রিম তালিকায় দেখা যায়"</string>
     <string name="iptv_settings_on_demand_subtitle">"আপনার প্রোভাইডারের মুভি ও সিরিজ: পাতা, সার্চ ও স্ট্রিম তালিকায়"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"আপনার প্রদানকারীর সিনেমা ও সিরিজ। ইমপোর্ট হলে দেখা যায় (সেটিংস › লাইভ টিভি ও অতিরিক্ত › সিনেমা ও শো)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"আপনার প্রদানকারীর সিনেমা ও সিরিজ। ইমপোর্ট হলে দেখা যায় (সেটিংস › লাইভ টিভি + › সিনেমা ও শো)"</string>
     <string name="iptv_settings_off_the_menu_only">"শুধু মেনু থেকে বন্ধ"</string>
     <string name="iptv_settings_recordings_subtitle">"কিছু রেকর্ড হলে বা রেকর্ড করতে সেট হলে মেনুতে আসে। লাইভ টিভি-তেও সবসময় থাকে (গাইডের ⚙-এর পাশে ●)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"শুধু মেনু থেকে বন্ধ: রেকর্ডিং তবুও কাজ করে, আর রেকর্ডিং লাইভ টিভি-তে সবসময় থাকে (গাইডের ⚙-এর পাশে ●)"</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">"দক্ষিণ আফ্রিকা"</string>
     <string name="iptv_settings_stalker_portal">"Stalker পোর্টাল"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"আপনার সব ডিভাইসে আপনার লাইভ টিভি সেটআপ রাখবেন?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"আপনার প্লেলিস্ট (লগইনসহ), গাইড, পছন্দের তালিকা, স্পোর্টস ও ক্যালেন্ডারের পছন্দ এবং লাইভ TV সেটিংস সংরক্ষিত হয়, তাই যে TV-তেই সাইন ইন করেন একই সেটআপ থাকে। ফোন নিজের চেহারা ও বিন্যাস রাখে। কী অন্তর্ভুক্ত থাকবে তা যেকোনো সময় সেটিংস › লাইভ টিভি ও অতিরিক্ত › প্রোফাইল, সিঙ্ক ও ব্যাকআপ-এ বদলাতে বা বন্ধ করতে পারেন।"</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"আপনার প্লেলিস্ট (লগইনসহ), গাইড, পছন্দের তালিকা, স্পোর্টস ও ক্যালেন্ডারের পছন্দ এবং লাইভ TV সেটিংস সংরক্ষিত হয়, তাই যে TV-তেই সাইন ইন করেন একই সেটআপ থাকে। ফোন নিজের চেহারা ও বিন্যাস রাখে। কী অন্তর্ভুক্ত থাকবে তা যেকোনো সময় সেটিংস › লাইভ টিভি + › প্রোফাইল, সিঙ্ক ও ব্যাকআপ-এ বদলাতে বা বন্ধ করতে পারেন।"</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"আমার সেটআপ সেভ করুন"</string>
     <string name="iptv_settings_setup_sync_not_now">"এখন নয়"</string>
     <string name="iptv_settings_setup_sync_saved_title">"আপনার একটি সেভ করা লাইভ টিভি সেটআপ আছে"</string>

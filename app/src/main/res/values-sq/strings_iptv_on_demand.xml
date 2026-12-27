@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Shkarkimet</string>
     <string name="iptv_od_see_all">Shiko të gjitha</string>
     <string name="iptv_od_nothing_yet">Ende s\'ka asgjë për të shfaqur</string>
-    <string name="iptv_od_nothing_yet_hint">"Ndiz On Demand për një listë te Cilësimet › TV live dhe shtesa › Kanalet dhe listat, ose shfaq grupe me butonin e cilësimeve."</string>
+    <string name="iptv_od_nothing_yet_hint">"Ndiz On Demand për një listë te Cilësimet › TV live + › Kanalet dhe listat, ose shfaq grupe me butonin e cilësimeve."</string>
     <string name="iptv_od_folder_empty">S\'ka asgjë këtu nga listat e tua</string>
     <string name="iptv_od_sort_title">Rendit: %1$s</string>
     <string name="iptv_od_sort_this_group">Rendit këtë grup</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Fshih</string>
     <string name="stream_notice_addons_retrying">Shtojcat nuk u përgjigjën, prandaj shfaqet vetëm Sipas kërkesës. Po provohet sërish…</string>
     <string name="stream_notice_addons_failed">Shtojcat nuk u përgjigjën, prandaj shfaqet vetëm Sipas kërkesës. Shtyp Rifresko për të provuar sërish.</string>
-    <string name="iptv_od_network_folder_hint">Përdor dosjen tënde të rrjetit për shkarkimet. Vendose te TV live dhe shtesa › Regjistrime dhe shkarkime.</string>
+    <string name="iptv_od_network_folder_hint">Përdor dosjen tënde të rrjetit për shkarkimet. Vendose te TV live + › Regjistrime dhe shkarkime.</string>
     <string name="iptv_od_err_network_folder">Rilidh dosjen e rrjetit të përdorur për këtë shkarkim.</string>
     <string name="iptv_od_move_to">Zhvendos te</string>
     <string name="iptv_od_move_all">Zhvendos të gjitha</string>

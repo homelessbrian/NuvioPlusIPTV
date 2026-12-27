@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"Ten film nie ma kanału, który można subskrybować."</string>
     <string name="nutube_no_channel_hide">"Ten film nie ma kanału do ukrycia."</string>
     <string name="nutube_this_channel">"Ten kanał"</string>
-    <string name="nutube_hidden">"Ukryto: %1$s. Przywrócisz to w Ustawienia, TV na żywo i dodatki, potem Muzyka i NuTube."</string>
+    <string name="nutube_hidden">"Ukryto: %1$s. Przywrócisz to w Ustawienia, TV na żywo +, potem Muzyka i NuTube."</string>
     <string name="nutube_comments_newest_off">"W przypadku tego filmu wideo nie jest dostępna opcja Najnowsze."</string>
     <string name="nutube_comments_off">"Komentarze do tego filmu wideo są wyłączone."</string>
     <string name="nutube_comment_like_failed">"Stąd nie można polubić tego komentarza."</string>

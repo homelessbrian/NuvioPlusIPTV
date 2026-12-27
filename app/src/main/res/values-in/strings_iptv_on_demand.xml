@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Unduhan</string>
     <string name="iptv_od_see_all">Lihat semua</string>
     <string name="iptv_od_nothing_yet">Belum ada yang ditampilkan</string>
-    <string name="iptv_od_nothing_yet_hint">"Aktifkan On Demand untuk sebuah playlist di Pengaturan › TV Langsung &amp; ekstra › Saluran &amp; daftar putar, atau tampilkan grup dengan tombol pengaturan."</string>
+    <string name="iptv_od_nothing_yet_hint">"Aktifkan On Demand untuk sebuah playlist di Pengaturan › TV Langsung + › Saluran &amp; daftar putar, atau tampilkan grup dengan tombol pengaturan."</string>
     <string name="iptv_od_folder_empty">Tidak ada apa pun dari playlist Anda di sini</string>
     <string name="iptv_od_sort_title">Urutkan %1$s</string>
     <string name="iptv_od_sort_this_group">Urutkan grup ini</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Sembunyikan</string>
     <string name="stream_notice_addons_retrying">Add-on tidak merespons, jadi hanya Sesuai Permintaan yang ditampilkan. Mencoba lagi…</string>
     <string name="stream_notice_addons_failed">Add-on tidak merespons, jadi hanya Sesuai Permintaan yang ditampilkan. Tekan Muat ulang untuk mencoba lagi.</string>
-    <string name="iptv_od_network_folder_hint">Gunakan Folder Jaringan Anda untuk unduhan. Atur di TV Langsung &amp; ekstra › Rekaman &amp; unduhan.</string>
+    <string name="iptv_od_network_folder_hint">Gunakan Folder Jaringan Anda untuk unduhan. Atur di TV Langsung + › Rekaman &amp; unduhan.</string>
     <string name="iptv_od_err_network_folder">Hubungkan kembali Folder Jaringan yang digunakan untuk unduhan ini.</string>
     <string name="iptv_od_move_to">Pindahkan Ke</string>
     <string name="iptv_od_move_all">Pindahkan Semua</string>

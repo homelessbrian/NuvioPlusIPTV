@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">ऑन डिमांड</string>
     <string name="home_rows_pick_vod_group">फ़िल्म या सीरीज़ श्रेणी</string>
     <string name="home_rows_pick_vod_group_title">श्रेणी चुनें</string>
-    <string name="home_rows_pick_vod_none">"अभी कोई On Demand श्रेणी नहीं है। सेटिंग्स › लाइव टीवी और अतिरिक्त › चैनल और प्लेलिस्ट में किसी प्लेलिस्ट के लिए On Demand चालू करें, या VOD ग्रुप प्रबंधित करें में समूह दिखाएँ।"</string>
+    <string name="home_rows_pick_vod_none">"अभी कोई On Demand श्रेणी नहीं है। सेटिंग्स › लाइव टीवी + › चैनल और प्लेलिस्ट में किसी प्लेलिस्ट के लिए On Demand चालू करें, या VOD ग्रुप प्रबंधित करें में समूह दिखाएँ।"</string>
     <string name="home_rows_pick_vod_recent">हाल ही में जोड़े गए</string>
     <string name="home_rows_pick_vod_recent_hint">फ़िल्में या सीरीज़</string>
     <string name="home_rows_vod_movies">मूवीज़</string>

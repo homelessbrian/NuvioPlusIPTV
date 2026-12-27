@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Nijedan logo nije pronađen za ovaj kanal. Probajte pretragu sa drugim imenom.</string>
     <string name="iptv_guide_no_logos_match">Nijedan logo se ne poklapa sa „%1$s“.</string>
     <string name="iptv_guide_no_playlists_action">Pritisnite OK da otvorite TV uživo podešavanja</string>
-    <string name="iptv_guide_no_playlists_body">"Dodajte M3U listu, Xtream prijavu ili XMLTV vodič u Podešavanja › TV uživo i dodaci › Kanali i plejliste."</string>
+    <string name="iptv_guide_no_playlists_body">"Dodajte M3U listu, Xtream prijavu ili XMLTV vodič u Podešavanja › TV uživo + › Kanali i plejliste."</string>
     <string name="iptv_guide_no_playlists_title">Još nema plejlisti</string>
     <string name="iptv_guide_no_program_info">Nema informacija o programu</string>
     <string name="iptv_guide_nothing_by_name">Ništa u vodiču pod tim imenom</string>

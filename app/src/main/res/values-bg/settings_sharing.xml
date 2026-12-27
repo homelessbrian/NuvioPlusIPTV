@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Избор какво се синхронизира</string>
     <string name="sharing_choose_what_syncs_summary">"Отваря Профили, синхронизация и копия, където можете да изберете и отделни настройки."</string>
     <string name="sharing_choose_settings">Избор на настройки…</string>
-    <string name="sharing_choose_settings_summary">"Копирайте само някои настройки в Настройки › Телевизия на живо и екстри › Профили, синхронизация и копия."</string>
+    <string name="sharing_choose_settings_summary">"Копирайте само някои настройки в Настройки › ТВ на живо + › Профили, синхронизация и копия."</string>
     <string name="sharing_err_main_profile_change">Отворете основния профил, за да промените други профили.</string>
     <string name="sharing_err_profile_removed">Този профил беше премахнат.</string>
     <string name="sharing_err_not_saved">Настройките не можаха да се запазят.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Изглед на субтитрите</string>
     <string name="live_sync_shortcut_off">Синхронизирането е изключено</string>
     <string name="live_sync_shortcut_on">Синхронизирането е включено</string>
-    <string name="live_sync_shortcut_opens">"Отваря Настройки › Телевизия на живо и екстри › Профили, синхронизация и копия"</string>
+    <string name="live_sync_shortcut_opens">"Отваря Настройки › ТВ на живо + › Профили, синхронизация и копия"</string>
     <string name="live_sync_shortcut_title">Синхронизиране и резервни копия</string>
     <string name="sharing_copy_choose_label">Настройки за копиране</string>
     <string name="sharing_drive_disconnect">Спри да използваш Google Диск</string>

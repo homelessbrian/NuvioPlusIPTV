@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">चुनें कि क्या सिंक होता है</string>
     <string name="sharing_choose_what_syncs_summary">"प्रोफ़ाइल, सिंक और बैकअप खोलता है, जहाँ आप अलग-अलग सेटिंग भी चुन सकते हैं।"</string>
     <string name="sharing_choose_settings">सेटिंग्स चुनें…</string>
-    <string name="sharing_choose_settings_summary">"सिर्फ़ कुछ सेटिंग सेटिंग्स › लाइव टीवी और अतिरिक्त › प्रोफ़ाइल, सिंक और बैकअप में कॉपी करें।"</string>
+    <string name="sharing_choose_settings_summary">"सिर्फ़ कुछ सेटिंग सेटिंग्स › लाइव टीवी + › प्रोफ़ाइल, सिंक और बैकअप में कॉपी करें।"</string>
     <string name="sharing_err_main_profile_change">अन्य प्रोफ़ाइल बदलने के लिए मुख्य प्रोफ़ाइल खोलें।</string>
     <string name="sharing_err_profile_removed">यह प्रोफ़ाइल हटा दी गई।</string>
     <string name="sharing_err_not_saved">सेटिंग्स सहेजी नहीं जा सकीं।</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">सबटाइटल का रूप</string>
     <string name="live_sync_shortcut_off">सिंक बंद है</string>
     <string name="live_sync_shortcut_on">सिंक चालू है</string>
-    <string name="live_sync_shortcut_opens">"सेटिंग्स › लाइव टीवी और अतिरिक्त › प्रोफ़ाइल, सिंक और बैकअप खोलता है"</string>
+    <string name="live_sync_shortcut_opens">"सेटिंग्स › लाइव टीवी + › प्रोफ़ाइल, सिंक और बैकअप खोलता है"</string>
     <string name="live_sync_shortcut_title">सिंक और बैकअप</string>
     <string name="sharing_copy_choose_label">कॉपी करने के लिए सेटिंग्स</string>
     <string name="sharing_drive_disconnect">Google Drive का इस्तेमाल बंद करें</string>

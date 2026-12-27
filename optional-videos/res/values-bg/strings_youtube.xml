@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Това видео няма канал за абониране."</string>
     <string name="nutube_no_channel_hide">"Това видео няма канал за скриване."</string>
     <string name="nutube_this_channel">"Този канал"</string>
-    <string name="nutube_hidden">"Скрито: %1$s. Върнете го в Настройки, Телевизия на живо и екстри, после Музика и NuTube."</string>
+    <string name="nutube_hidden">"Скрито: %1$s. Върнете го в Настройки, ТВ на живо +, после Музика и NuTube."</string>
     <string name="nutube_comments_newest_off">"Най-новите първо не са налични за това видео."</string>
     <string name="nutube_comments_off">"Коментарите са изключени за това видео."</string>
     <string name="nutube_comment_like_failed">"Този коментар не може да се хареса от тук."</string>

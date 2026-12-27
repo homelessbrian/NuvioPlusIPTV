@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Solo el perfil principal puede elegir Todos los perfiles.</string>
     <string name="choice_whole_page">Toda la página</string>
     <string name="choice_change_page">Cambiar</string>
-    <string name="extras_title">TV en directo y extras</string>
+    <string name="extras_title">TV en directo +</string>
     <string name="extras_subtitle">Todo lo añadido a Nuvio, en un solo lugar</string>
     <string name="extras_channels">Canales y listas</string>
     <string name="extras_guide">Guía de TV</string>

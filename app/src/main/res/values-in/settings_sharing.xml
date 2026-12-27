@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Pilih yang disinkronkan</string>
     <string name="sharing_choose_what_syncs_summary">"Membuka Profil, sinkronisasi &amp; cadangan, tempat Anda juga bisa memilih pengaturan satu per satu."</string>
     <string name="sharing_choose_settings">Pilih pengaturan…</string>
-    <string name="sharing_choose_settings_summary">"Salin hanya sebagian pengaturan, di Pengaturan › TV Langsung &amp; ekstra › Profil, sinkronisasi &amp; cadangan."</string>
+    <string name="sharing_choose_settings_summary">"Salin hanya sebagian pengaturan, di Pengaturan › TV Langsung + › Profil, sinkronisasi &amp; cadangan."</string>
     <string name="sharing_err_main_profile_change">Buka profil utama untuk mengubah profil lain.</string>
     <string name="sharing_err_profile_removed">Profil ini telah dihapus.</string>
     <string name="sharing_err_not_saved">Pengaturan tidak dapat disimpan.</string>
@@ -699,7 +699,7 @@
     <string name="sharing_sec_subtitle_look">Tampilan subtitel</string>
     <string name="live_sync_shortcut_off">Sinkronisasi nonaktif</string>
     <string name="live_sync_shortcut_on">Sinkronisasi aktif</string>
-    <string name="live_sync_shortcut_opens">"Membuka Pengaturan › TV Langsung &amp; ekstra › Profil, sinkronisasi &amp; cadangan"</string>
+    <string name="live_sync_shortcut_opens">"Membuka Pengaturan › TV Langsung + › Profil, sinkronisasi &amp; cadangan"</string>
     <string name="live_sync_shortcut_title">Sinkronisasi &amp; cadangan</string>
     <string name="sharing_copy_choose_label">Setelan yang disalin</string>
     <string name="sharing_drive_disconnect">Berhenti menggunakan Google Drive</string>

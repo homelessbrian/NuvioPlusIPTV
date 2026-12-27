@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">सभी प्रोफ़ाइल केवल मुख्य प्रोफ़ाइल चुन सकती है।</string>
     <string name="choice_whole_page">पूरा पेज</string>
     <string name="choice_change_page">बदलें</string>
-    <string name="extras_title">लाइव टीवी और अतिरिक्त</string>
+    <string name="extras_title">लाइव टीवी +</string>
     <string name="extras_subtitle">Nuvio में जोड़ी गई हर चीज़, एक जगह</string>
     <string name="extras_channels">चैनल और प्लेलिस्ट</string>
     <string name="extras_guide">TV गाइड</string>

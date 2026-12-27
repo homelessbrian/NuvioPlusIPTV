@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Выбрать, что синхронизируется</string>
     <string name="sharing_choose_what_syncs_summary">"Открывает Профили, синхронизация и копии, где можно выбрать и отдельные настройки."</string>
     <string name="sharing_choose_settings">Выбрать настройки…</string>
-    <string name="sharing_choose_settings_summary">"Скопируйте только некоторые настройки в Настройки › Прямой эфир и дополнения › Профили, синхронизация и копии."</string>
+    <string name="sharing_choose_settings_summary">"Скопируйте только некоторые настройки в Настройки › Прямой эфир + › Профили, синхронизация и копии."</string>
     <string name="sharing_err_main_profile_change">Откройте основной профиль, чтобы изменить другие профили.</string>
     <string name="sharing_err_profile_removed">Этот профиль был удалён.</string>
     <string name="sharing_err_not_saved">Не удалось сохранить настройки.</string>
@@ -702,7 +702,7 @@
     <string name="sharing_sec_subtitle_look">Вид субтитров</string>
     <string name="live_sync_shortcut_off">Синхронизация выключена</string>
     <string name="live_sync_shortcut_on">Синхронизация включена</string>
-    <string name="live_sync_shortcut_opens">"Открывает Настройки › Прямой эфир и дополнения › Профили, синхронизация и копии"</string>
+    <string name="live_sync_shortcut_opens">"Открывает Настройки › Прямой эфир + › Профили, синхронизация и копии"</string>
     <string name="live_sync_shortcut_title">Синхронизация и резервные копии</string>
     <string name="sharing_copy_choose_label">Настройки для копирования</string>
     <string name="sharing_drive_disconnect">Перестать использовать Google Диск</string>

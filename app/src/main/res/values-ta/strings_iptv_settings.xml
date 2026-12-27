@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"இன்னும் பதிவிறக்கப்படவில்லை"</string>
     <string name="iptv_settings_updating">"புதுப்பிக்கிறது…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"நேரலை TV முடக்கப்பட்டுள்ளது"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"வழிகாட்டி, முகப்பில் அதன் வரிசை, நேரலை TV-யின் மற்ற அனைத்தும் அணைக்கப்பட்டுள்ளன. அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › முகப்பு &amp; மெனு இல் இயக்கலாம், அணைக்கலாம்."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"வழிகாட்டி, முகப்பில் அதன் வரிசை, நேரலை TV-யின் மற்ற அனைத்தும் அணைக்கப்பட்டுள்ளன. அமைப்புகள் › நேரலை TV + › முகப்பு &amp; மெனு இல் இயக்கலாம், அணைக்கலாம்."</string>
     <string name="iptv_settings_turn_on">"இயக்கவும்"</string>
     <string name="iptv_settings_import_from_google_drive">"Google Drive இலிருந்து இறக்குமதி செய்யவா?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"உங்கள் Google Drive காப்பு இந்த TV இன் அமைப்புடன் இணைக்கப்பட்டு சேமிக்கப்படுகிறது. உங்கள் Google Drive இலிருந்து எதுவும் நீக்கப்படாது."</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"முடக்கம்: ஆன் டிமாண்ட் பக்கம் இல்லை, தேடலிலோ ஸ்ட்ரீம் பட்டியலிலோ ஆன் டிமாண்ட் இல்லை"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"மெனுவில் இல்லை. உங்கள் வழங்குநரின் திரைப்படங்கள் மற்றும் தொடர்கள் தேடலிலும் ஸ்ட்ரீம் பட்டியலிலும் இன்னும் தோன்றும்"</string>
     <string name="iptv_settings_on_demand_subtitle">"உங்கள் வழங்குநரின் திரைப்படங்கள் மற்றும் தொடர்கள்: பக்கம், தேடலில் மற்றும் ஸ்ட்ரீம் பட்டியலில்"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"உங்கள் வழங்குநரின் திரைப்படங்களும் தொடர்களும். இறக்குமதியானதும் தோன்றும் (அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › திரைப்படங்கள் &amp; தொடர்கள்)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"உங்கள் வழங்குநரின் திரைப்படங்களும் தொடர்களும். இறக்குமதியானதும் தோன்றும் (அமைப்புகள் › நேரலை TV + › திரைப்படங்கள் &amp; தொடர்கள்)"</string>
     <string name="iptv_settings_off_the_menu_only">"மெனுவிலிருந்து மட்டும் முடக்கம்"</string>
     <string name="iptv_settings_recordings_subtitle">"ஏதாவது பதிவு செய்யப்பட்டதும் அல்லது பதிவு செய்ய அமைக்கப்பட்டதும் மெனுவில். நேரலை TV-யிலும் எப்போதும் (வழிகாட்டியின் ⚙ அருகில் ●)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"மெனுவிலிருந்து மட்டும் முடக்கம்: பதிவு இன்னும் வேலை செய்யும், பதிவுகள் நேரலை TV-யில் எப்போதும் இருக்கும் (வழிகாட்டியின் ⚙ அருகில் ●)"</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">தென் ஆப்பிரிக்கா</string>
     <string name="iptv_settings_stalker_portal">Stalker போர்ட்டல்</string>
     <string name="iptv_settings_setup_sync_prompt_title">உங்கள் நேரலை TV அமைப்பை உங்கள் எல்லா சாதனங்களிலும் வைத்திருக்கவா?</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"உங்கள் பிளேலிஸ்ட்கள் (உள்நுழைவுகளுடன்), வழிகாட்டிகள், பிடித்தவை, விளையாட்டு மற்றும் நாட்காட்டித் தேர்வுகள், நேரலை TV அமைப்புகள் சேமிக்கப்படும்; எனவே நீங்கள் உள்நுழையும் ஒவ்வொரு TV-யிலும் அதே அமைப்பு இருக்கும். தொலைபேசி தன் தோற்றத்தையும் தளவமைப்பையும் வைத்துக்கொள்ளும். எதை உள்ளடக்குவது என்பதை எப்போது வேண்டுமானாலும் அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு இல் மாற்றலாம் அல்லது அணைக்கலாம்."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"உங்கள் பிளேலிஸ்ட்கள் (உள்நுழைவுகளுடன்), வழிகாட்டிகள், பிடித்தவை, விளையாட்டு மற்றும் நாட்காட்டித் தேர்வுகள், நேரலை TV அமைப்புகள் சேமிக்கப்படும்; எனவே நீங்கள் உள்நுழையும் ஒவ்வொரு TV-யிலும் அதே அமைப்பு இருக்கும். தொலைபேசி தன் தோற்றத்தையும் தளவமைப்பையும் வைத்துக்கொள்ளும். எதை உள்ளடக்குவது என்பதை எப்போது வேண்டுமானாலும் அமைப்புகள் › நேரலை TV + › சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு இல் மாற்றலாம் அல்லது அணைக்கலாம்."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">என் அமைப்பைச் சேமிக்கவும்</string>
     <string name="iptv_settings_setup_sync_not_now">இப்போது இல்லை</string>
     <string name="iptv_settings_setup_sync_saved_title">உங்களிடம் சேமிக்கப்பட்ட நேரலை TV அமைப்பு உள்ளது</string>

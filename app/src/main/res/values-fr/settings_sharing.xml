@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Choisir ce qui se synchronise</string>
     <string name="sharing_choose_what_syncs_summary">"Ouvre Profils, synchro et sauvegarde, où vous pouvez aussi choisir des réglages un par un."</string>
     <string name="sharing_choose_settings">Choisir des paramètres…</string>
-    <string name="sharing_choose_settings_summary">"Copiez seulement certains réglages, dans Paramètres › TV en direct et extras › Profils, synchro et sauvegarde."</string>
+    <string name="sharing_choose_settings_summary">"Copiez seulement certains réglages, dans Paramètres › TV en direct + › Profils, synchro et sauvegarde."</string>
     <string name="sharing_err_main_profile_change">Ouvrez le profil principal pour modifier d’autres profils.</string>
     <string name="sharing_err_profile_removed">Ce profil a été supprimé.</string>
     <string name="sharing_err_not_saved">Les paramètres n’ont pas pu être enregistrés.</string>
@@ -701,7 +701,7 @@
     <string name="sharing_sec_subtitle_look">Apparence des sous-titres</string>
     <string name="live_sync_shortcut_off">La synchronisation est désactivée</string>
     <string name="live_sync_shortcut_on">La synchronisation est activée</string>
-    <string name="live_sync_shortcut_opens">"Ouvre Paramètres › TV en direct et extras › Profils, synchro et sauvegarde"</string>
+    <string name="live_sync_shortcut_opens">"Ouvre Paramètres › TV en direct + › Profils, synchro et sauvegarde"</string>
     <string name="live_sync_shortcut_title">Synchronisation et sauvegardes</string>
     <string name="sharing_copy_choose_label">Réglages à copier</string>
     <string name="sharing_drive_disconnect">Ne plus utiliser Google Drive</string>

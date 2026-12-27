@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Dar neatsisiųsta"</string>
     <string name="iptv_settings_updating">"Atnaujinama…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Tiesioginė TV išjungta"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Programa, jos eilutė pradžios ekrane ir visa kita tiesioginė TV išjungta. Įjungiama ir išjungiama: Nustatymai › Tiesioginė TV ir priedai › Pradžia ir meniu."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Programa, jos eilutė pradžios ekrane ir visa kita tiesioginė TV išjungta. Įjungiama ir išjungiama: Nustatymai › Tiesioginė TV + › Pradžia ir meniu."</string>
     <string name="iptv_settings_turn_on">"Įjungti"</string>
     <string name="iptv_settings_import_from_google_drive">"Importuoti iš „Google“ disko?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Jūsų „Google“ disko atsarginė kopija sujungiama su šio televizoriaus sąranka ir išsaugoma. Iš jūsų „Google“ disko niekas neištrinama."</string>
@@ -836,7 +836,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">Išjungta: nėra Pagal užsakymą puslapio, nėra Pagal užsakymą paieškoje ar srautų sąraše</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Ne meniu. Jūsų teikėjo filmai ir serialai vis tiek rodomi paieškoje ir srautų sąraše</string>
     <string name="iptv_settings_on_demand_subtitle">Jūsų teikėjo filmai ir serialai: puslapis, paieškoje ir srautų sąraše</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">Jūsų teikėjo filmai ir serialai. Atsiranda, kai jie importuoti (Nustatymai › Tiesioginė TV ir priedai › Filmai ir serialai)</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">Jūsų teikėjo filmai ir serialai. Atsiranda, kai jie importuoti (Nustatymai › Tiesioginė TV + › Filmai ir serialai)</string>
     <string name="iptv_settings_off_the_menu_only">Tik išjungta meniu</string>
     <string name="iptv_settings_recordings_subtitle">Meniu, kai kas nors įrašyta arba nustatyta įrašyti. Visada ir Tiesioginė TV (● prie programos ⚙)</string>
     <string name="iptv_settings_recordings_subtitle_off">Tik išjungta meniu: įrašymas vis tiek veikia, o Įrašai visada yra Tiesioginė TV (● prie programos ⚙)</string>
@@ -914,7 +914,7 @@
     <string name="iptv_settings_country_za">Pietų Afrika</string>
     <string name="iptv_settings_stalker_portal">Stalker portalas</string>
     <string name="iptv_settings_setup_sync_prompt_title">Išsaugoti Tiesioginė TV sąranką visuose įrenginiuose?</string>
-    <string name="iptv_settings_setup_sync_prompt_body">Jūsų grojaraščiai (įskaitant prisijungimus), programos, mėgstami, Sporto ir Kalendoriaus pasirinkimai bei Tiesioginė TV nustatymai išsaugomi, kad kiekvienas televizorius, prie kurio prisijungiate, turėtų tą pačią sąranką. Telefonas išlaiko savo išvaizdą ir išdėstymą. Galite bet kada pakeisti, kas įtraukta, arba išjungti Nustatymai › Tiesioginė TV ir priedai › Profiliai, sinchr. ir kopija.</string>
+    <string name="iptv_settings_setup_sync_prompt_body">Jūsų grojaraščiai (įskaitant prisijungimus), programos, mėgstami, Sporto ir Kalendoriaus pasirinkimai bei Tiesioginė TV nustatymai išsaugomi, kad kiekvienas televizorius, prie kurio prisijungiate, turėtų tą pačią sąranką. Telefonas išlaiko savo išvaizdą ir išdėstymą. Galite bet kada pakeisti, kas įtraukta, arba išjungti Nustatymai › Tiesioginė TV + › Profiliai, sinchr. ir kopija.</string>
     <string name="iptv_settings_setup_sync_save_my_setup">Išsaugoti mano sąranką</string>
     <string name="iptv_settings_setup_sync_not_now">Ne dabar</string>
     <string name="iptv_settings_setup_sync_saved_title">Turite išsaugotą Tiesioginė TV sąranką</string>

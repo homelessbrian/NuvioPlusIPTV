@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">ডাউনলোড</string>
     <string name="iptv_od_see_all">সব দেখুন</string>
     <string name="iptv_od_nothing_yet">এখনও দেখানোর মতো কিছু নেই</string>
-    <string name="iptv_od_nothing_yet_hint">"সেটিংস › লাইভ টিভি ও অতিরিক্ত › চ্যানেল ও প্লেলিস্ট-এ একটি প্লেলিস্টের জন্য On Demand চালু করুন, অথবা সেটিংস বোতাম দিয়ে গ্রুপ দেখান।"</string>
+    <string name="iptv_od_nothing_yet_hint">"সেটিংস › লাইভ টিভি + › চ্যানেল ও প্লেলিস্ট-এ একটি প্লেলিস্টের জন্য On Demand চালু করুন, অথবা সেটিংস বোতাম দিয়ে গ্রুপ দেখান।"</string>
     <string name="iptv_od_folder_empty">এখানে আপনার প্লেলিস্ট থেকে কিছু নেই</string>
     <string name="iptv_od_sort_title">%1$s সাজান</string>
     <string name="iptv_od_sort_this_group">এই গ্রুপ সাজান</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">লুকান</string>
     <string name="stream_notice_addons_retrying">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু অন ডিমান্ড দেখানো হচ্ছে। আবার চেষ্টা করা হচ্ছে…</string>
     <string name="stream_notice_addons_failed">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু অন ডিমান্ড দেখানো হচ্ছে। আবার চেষ্টা করতে রিফ্রেশ চাপুন।</string>
-    <string name="iptv_od_network_folder_hint">আপনার ডাউনলোডের জন্য আপনার নেটওয়ার্ক ফোল্ডার ব্যবহার করুন। লাইভ টিভি ও অতিরিক্ত › রেকর্ডিং ও ডাউনলোড-এর অধীনে এটি সেট আপ করুন।</string>
+    <string name="iptv_od_network_folder_hint">আপনার ডাউনলোডের জন্য আপনার নেটওয়ার্ক ফোল্ডার ব্যবহার করুন। লাইভ টিভি + › রেকর্ডিং ও ডাউনলোড-এর অধীনে এটি সেট আপ করুন।</string>
     <string name="iptv_od_err_network_folder">এই ডাউনলোডের জন্য ব্যবহৃত নেটওয়ার্ক ফোল্ডার আবার সংযুক্ত করুন।</string>
     <string name="iptv_od_move_to">এখানে সরান</string>
     <string name="iptv_od_move_all">সব সরান</string>

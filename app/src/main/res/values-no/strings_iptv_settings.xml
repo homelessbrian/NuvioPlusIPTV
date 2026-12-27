@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Ikke lastet ned ennå"</string>
     <string name="iptv_settings_updating">"Oppdaterer…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Direkte-TV er slått av"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Guiden, raden på Hjem og alt annet i Live TV er av. Det slås av og på i Innstillinger › Direkte-TV og ekstra › Hjem og meny."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Guiden, raden på Hjem og alt annet i Live TV er av. Det slås av og på i Innstillinger › Direkte-TV + › Hjem og meny."</string>
     <string name="iptv_settings_turn_on">"Slå på"</string>
     <string name="iptv_settings_import_from_google_drive">"Importer fra Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Sikkerhetskopien i Google Drive kombineres med oppsettet på denne TV-en og lagres. Ingenting slettes fra Google Drive."</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">Av: ingen On Demand-side, ingen On Demand i Søk eller i strømlisten</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Ikke i menyen. Leverandørens filmer og serier vises fortsatt i Søk og i strømlisten</string>
     <string name="iptv_settings_on_demand_subtitle">Leverandørens filmer og serier: siden, i Søk og i strømlisten</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">Leverandørens filmer og serier. Vises når de er importert (Innstillinger › Direkte-TV og ekstra › Filmer og serier)</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">Leverandørens filmer og serier. Vises når de er importert (Innstillinger › Direkte-TV + › Filmer og serier)</string>
     <string name="iptv_settings_off_the_menu_only">Bare av menyen</string>
     <string name="iptv_settings_recordings_subtitle">I menyen når noe er tatt opp eller satt til opptak. Alltid i Direkte-TV også (● ved guidens ⚙)</string>
     <string name="iptv_settings_recordings_subtitle_off">Bare av menyen: opptak fungerer fortsatt, og Opptak er alltid i Direkte-TV (● ved guidens ⚙)</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">Sør-Afrika</string>
     <string name="iptv_settings_stalker_portal">Stalker-portal</string>
     <string name="iptv_settings_setup_sync_prompt_title">Beholde Direkte-TV-oppsettet ditt på alle enhetene dine?</string>
-    <string name="iptv_settings_setup_sync_prompt_body">Spillelistene dine (inkludert påloggingene deres), guider, favoritter, Sport- og kalendervalg og Direkte-TV-innstillinger lagres, så hver TV du logger inn på, har samme oppsett. En telefon beholder sitt eget utseende og oppsett. Du kan endre hva som er med, eller slå det av, når som helst i Innstillinger › Direkte-TV og ekstra › Profiler, synk og sikkerhetskopi.</string>
+    <string name="iptv_settings_setup_sync_prompt_body">Spillelistene dine (inkludert påloggingene deres), guider, favoritter, Sport- og kalendervalg og Direkte-TV-innstillinger lagres, så hver TV du logger inn på, har samme oppsett. En telefon beholder sitt eget utseende og oppsett. Du kan endre hva som er med, eller slå det av, når som helst i Innstillinger › Direkte-TV + › Profiler, synk og sikkerhetskopi.</string>
     <string name="iptv_settings_setup_sync_save_my_setup">Lagre oppsettet mitt</string>
     <string name="iptv_settings_setup_sync_not_now">Ikke nå</string>
     <string name="iptv_settings_setup_sync_saved_title">Du har et lagret Direkte-TV-oppsett</string>

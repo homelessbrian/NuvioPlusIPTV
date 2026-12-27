@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Ende nuk është shkarkuar"</string>
     <string name="iptv_settings_updating">"Duke përditësuar…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"TV live është e fikur"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Guida, rreshti i saj te Kreu dhe gjithçka tjetër e TV live janë çaktivizuar. Ndizet dhe fiket te Cilësimet › TV live dhe shtesa › Ballina dhe menuja."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Guida, rreshti i saj te Kreu dhe gjithçka tjetër e TV live janë çaktivizuar. Ndizet dhe fiket te Cilësimet › TV live + › Ballina dhe menuja."</string>
     <string name="iptv_settings_turn_on">"Ndiz"</string>
     <string name="iptv_settings_import_from_google_drive">"Të importohet nga Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Rezerva jote në Google Drive bashkohet me konfigurimin e këtij televizori dhe ruhet. Asgjë nuk fshihet nga Google Drive yt."</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Fikur: nuk ka faqe Sipas kërkesës, nuk ka Sipas kërkesës në Kërkim ose në listën e transmetimeve"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Jo në menu. Filmat dhe serialet e ofruesit tuaj prapë shfaqen në Kërkim dhe në listën e transmetimeve"</string>
     <string name="iptv_settings_on_demand_subtitle">"Filmat dhe serialet e ofruesit tuaj: faqja, në Kërkim dhe në listën e transmetimeve"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Filmat dhe serialet e ofruesit tënd. Shfaqen pasi të importohen (Cilësimet › TV live dhe shtesa › Filma dhe seriale)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Filmat dhe serialet e ofruesit tënd. Shfaqen pasi të importohen (Cilësimet › TV live + › Filma dhe seriale)"</string>
     <string name="iptv_settings_off_the_menu_only">"Vetëm jashtë menusë"</string>
     <string name="iptv_settings_recordings_subtitle">"Në menu sapo të regjistrohet ose caktohet diçka për regjistrim. Gjithmonë edhe në TV live (● te ⚙ e udhëzuesit)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Vetëm jashtë menusë: regjistrimi prapë funksionon, dhe Regjistrimet janë gjithmonë në TV live (● te ⚙ e udhëzuesit)"</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">"Afrika e Jugut"</string>
     <string name="iptv_settings_stalker_portal">"Portali Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Ta mbani konfigurimin tuaj TV live në të gjitha pajisjet tuaja?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Listat e tua (me hyrjet), guidat, të preferuarat, zgjedhjet te Sporti dhe Kalendari dhe cilësimet e TV live ruhen, që çdo televizor ku hyn të ketë të njëjtin konfigurim. Telefoni ruan pamjen dhe renditjen e vet. Mund të ndryshosh çfarë përfshihet, ose ta çaktivizosh, kur të duash te Cilësimet › TV live dhe shtesa › Profile, sinkronizim dhe rezervë."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Listat e tua (me hyrjet), guidat, të preferuarat, zgjedhjet te Sporti dhe Kalendari dhe cilësimet e TV live ruhen, që çdo televizor ku hyn të ketë të njëjtin konfigurim. Telefoni ruan pamjen dhe renditjen e vet. Mund të ndryshosh çfarë përfshihet, ose ta çaktivizosh, kur të duash te Cilësimet › TV live + › Profile, sinkronizim dhe rezervë."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Ruaj konfigurimin tim"</string>
     <string name="iptv_settings_setup_sync_not_now">"Jo tani"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Keni një konfigurim të ruajtur TV live"</string>

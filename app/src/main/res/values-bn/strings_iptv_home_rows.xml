@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">অন ডিমান্ড</string>
     <string name="home_rows_pick_vod_group">একটি মুভি বা সিরিজ ক্যাটাগরি</string>
     <string name="home_rows_pick_vod_group_title">একটি ক্যাটাগরি বেছে নিন</string>
-    <string name="home_rows_pick_vod_none">"এখনো কোনো On Demand বিভাগ নেই। সেটিংস › লাইভ টিভি ও অতিরিক্ত › চ্যানেল ও প্লেলিস্ট-এ একটি প্লেলিস্টের জন্য On Demand চালু করুন, অথবা VOD গ্রুপ পরিচালনা-এ গ্রুপ দেখান।"</string>
+    <string name="home_rows_pick_vod_none">"এখনো কোনো On Demand বিভাগ নেই। সেটিংস › লাইভ টিভি + › চ্যানেল ও প্লেলিস্ট-এ একটি প্লেলিস্টের জন্য On Demand চালু করুন, অথবা VOD গ্রুপ পরিচালনা-এ গ্রুপ দেখান।"</string>
     <string name="home_rows_pick_vod_recent">সম্প্রতি যোগ করা</string>
     <string name="home_rows_pick_vod_recent_hint">মুভি বা সিরিজ</string>
     <string name="home_rows_vod_movies">সিনেমা</string>

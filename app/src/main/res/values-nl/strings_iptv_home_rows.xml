@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"On Demand"</string>
     <string name="home_rows_pick_vod_group">"Een film- of seriecategorie"</string>
     <string name="home_rows_pick_vod_group_title">"Kies een categorie"</string>
-    <string name="home_rows_pick_vod_none">"Nog geen On Demand-categorieën. Zet On Demand aan voor een afspeellijst in Instellingen › Live-tv en extra\'s › Zenders en afspeellijsten, of toon groepen in VOD-groepen beheren."</string>
+    <string name="home_rows_pick_vod_none">"Nog geen On Demand-categorieën. Zet On Demand aan voor een afspeellijst in Instellingen › Live-tv + › Zenders en afspeellijsten, of toon groepen in VOD-groepen beheren."</string>
     <string name="home_rows_pick_vod_recent">"Recent toegevoegd"</string>
     <string name="home_rows_pick_vod_recent_hint">"Films of series"</string>
     <string name="home_rows_vod_movies">"Films"</string>

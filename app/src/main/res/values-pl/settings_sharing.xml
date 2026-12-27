@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Wybierz, co się synchronizuje</string>
     <string name="sharing_choose_what_syncs_summary">"Otwiera Profile, synchronizacja i kopia, gdzie można też wybrać pojedyncze ustawienia."</string>
     <string name="sharing_choose_settings">Wybierz ustawienia…</string>
-    <string name="sharing_choose_settings_summary">"Skopiuj tylko wybrane ustawienia w Ustawienia › TV na żywo i dodatki › Profile, synchronizacja i kopia."</string>
+    <string name="sharing_choose_settings_summary">"Skopiuj tylko wybrane ustawienia w Ustawienia › TV na żywo + › Profile, synchronizacja i kopia."</string>
     <string name="sharing_err_main_profile_change">Otwórz profil główny, aby zmieniać inne profile.</string>
     <string name="sharing_err_profile_removed">Ten profil został usunięty.</string>
     <string name="sharing_err_not_saved">Nie udało się zapisać ustawień.</string>
@@ -702,7 +702,7 @@
     <string name="sharing_sec_subtitle_look">Wygląd napisów</string>
     <string name="live_sync_shortcut_off">Synchronizacja jest wyłączona</string>
     <string name="live_sync_shortcut_on">Synchronizacja jest włączona</string>
-    <string name="live_sync_shortcut_opens">"Otwiera Ustawienia › TV na żywo i dodatki › Profile, synchronizacja i kopia"</string>
+    <string name="live_sync_shortcut_opens">"Otwiera Ustawienia › TV na żywo + › Profile, synchronizacja i kopia"</string>
     <string name="live_sync_shortcut_title">Synchronizacja i kopie zapasowe</string>
     <string name="sharing_copy_choose_label">Ustawienia do skopiowania</string>
     <string name="sharing_drive_disconnect">Przestań używać Dysku Google</string>

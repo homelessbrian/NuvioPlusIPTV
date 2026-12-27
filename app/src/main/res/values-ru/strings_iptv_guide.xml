@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Логотипов для этого канала не найдено. Попробуйте поиск с другим названием.</string>
     <string name="iptv_guide_no_logos_match">Нет логотипов, соответствующих \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Нажмите OK, чтобы открыть настройки «Прямой эфир»</string>
-    <string name="iptv_guide_no_playlists_body">"Добавьте плейлист M3U, вход Xtream или телегид XMLTV в Настройки › Прямой эфир и дополнения › Каналы и плейлисты."</string>
+    <string name="iptv_guide_no_playlists_body">"Добавьте плейлист M3U, вход Xtream или телегид XMLTV в Настройки › Прямой эфир + › Каналы и плейлисты."</string>
     <string name="iptv_guide_no_playlists_title">Плейлистов еще нет</string>
     <string name="iptv_guide_no_program_info">Нет информации о программе</string>
     <string name="iptv_guide_nothing_by_name">В гиде ничего с таким названием нет</string>

@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"İsteğe Bağlı"</string>
     <string name="home_rows_pick_vod_group">"Bir film veya dizi kategorisi"</string>
     <string name="home_rows_pick_vod_group_title">"Kategori seç"</string>
-    <string name="home_rows_pick_vod_none">"Henüz İsteğe Bağlı kategorisi yok. Ayarlar › Canlı TV ve ekstralar › Kanallar ve oynatma listeleri bölümünden bir çalma listesi için İsteğe Bağlı\'yı aç veya VOD Gruplarını Yönet bölümünde grup göster."</string>
+    <string name="home_rows_pick_vod_none">"Henüz İsteğe Bağlı kategorisi yok. Ayarlar › Canlı TV + › Kanallar ve oynatma listeleri bölümünden bir çalma listesi için İsteğe Bağlı\'yı aç veya VOD Gruplarını Yönet bölümünde grup göster."</string>
     <string name="home_rows_pick_vod_recent">"Son eklenenler"</string>
     <string name="home_rows_pick_vod_recent_hint">"Filmler veya diziler"</string>
     <string name="home_rows_vod_movies">"Filmler"</string>

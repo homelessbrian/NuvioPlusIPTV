@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Αυτό το βίντεο δεν έχει κανάλι για εγγραφή."</string>
     <string name="nutube_no_channel_hide">"Αυτό το βίντεο δεν έχει κανάλι για απόκρυψη."</string>
     <string name="nutube_this_channel">"Αυτό το κανάλι"</string>
-    <string name="nutube_hidden">"Κρυφό: %1$s. Επαναφέρετέ το στο Ρυθμίσεις, Ζωντανή TV και πρόσθετα και μετά Μουσική και NuTube."</string>
+    <string name="nutube_hidden">"Κρυφό: %1$s. Επαναφέρετέ το στο Ρυθμίσεις, Ζωντανή TV + και μετά Μουσική και NuTube."</string>
     <string name="nutube_comments_newest_off">"Τα νεότερα πρώτα δεν είναι διαθέσιμα για αυτό το βίντεο."</string>
     <string name="nutube_comments_off">"Τα σχόλια είναι απενεργοποιημένα για αυτό το βίντεο."</string>
     <string name="nutube_comment_like_failed">"Δεν μπορείτε να δηλώσετε ότι σας αρέσει αυτό το σχόλιο από εδώ."</string>

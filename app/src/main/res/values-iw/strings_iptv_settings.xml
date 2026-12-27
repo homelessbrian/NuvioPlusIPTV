@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"עוד לא הורד"</string>
     <string name="iptv_settings_updating">"מעדכן…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"טלוויזיה בשידור חי כבוי"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"המדריך, השורה שלו בדף הבית וכל שאר השידור החי כבויים. מפעילים ומכבים ב-הגדרות › טלוויזיה בשידור חי ותוספות › בית ותפריט."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"המדריך, השורה שלו בדף הבית וכל שאר השידור החי כבויים. מפעילים ומכבים ב-הגדרות › שידור חי + › בית ותפריט."</string>
     <string name="iptv_settings_turn_on">"הפעלה"</string>
     <string name="iptv_settings_import_from_google_drive">"לייבא מ-Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"הגיבוי שלך ב-Google Drive ישולב עם ההגדרה של הטלוויזיה הזו וישמר. שום דבר לא יימחק מ-Google Drive."</string>
@@ -838,7 +838,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"כבוי: אין דף לפי דרישה, אין לפי דרישה בחיפוש או ברשימת הזרמים"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"לא בתפריט. הסרטים והסדרות של הספק שלכם עדיין מופיעים בחיפוש וברשימת הזרמים"</string>
     <string name="iptv_settings_on_demand_subtitle">"הסרטים והסדרות של הספק שלכם: הדף, בחיפוש וברשימת הזרמים"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"הסרטים והסדרות של הספק שלכם. מופיעים אחרי הייבוא (הגדרות › טלוויזיה בשידור חי ותוספות › סרטים וסדרות)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"הסרטים והסדרות של הספק שלכם. מופיעים אחרי הייבוא (הגדרות › שידור חי + › סרטים וסדרות)"</string>
     <string name="iptv_settings_off_the_menu_only">"רק מחוץ לתפריט"</string>
     <string name="iptv_settings_recordings_subtitle">"בתפריט ברגע שמשהו הוקלט או מוגדר להקלטה. תמיד גם ב-טלוויזיה בשידור חי (● ליד גלגל השיניים של המדריך)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"רק מחוץ לתפריט: ההקלטה עדיין עובדת, וההקלטות תמיד ב-טלוויזיה בשידור חי (● ליד גלגל השיניים של המדריך)"</string>
@@ -916,7 +916,7 @@
     <string name="iptv_settings_country_za">דרום אפריקה</string>
     <string name="iptv_settings_stalker_portal">פורטל Stalker</string>
     <string name="iptv_settings_setup_sync_prompt_title">"לשמור את הגדרות טלוויזיה בשידור חי שלכם בכל המכשירים?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"רשימות ההשמעה (כולל פרטי ההתחברות), המדריכים, המועדפים, הבחירות בספורט ובלוח השנה והגדרות השידור החי נשמרים, כך שבכל טלוויזיה שבה תתחברו תהיה אותה הגדרה. טלפון שומר על המראה והפריסה שלו. אפשר לשנות מה נכלל, או לכבות, בכל עת ב-הגדרות › טלוויזיה בשידור חי ותוספות › פרופילים, סנכרון וגיבוי."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"רשימות ההשמעה (כולל פרטי ההתחברות), המדריכים, המועדפים, הבחירות בספורט ובלוח השנה והגדרות השידור החי נשמרים, כך שבכל טלוויזיה שבה תתחברו תהיה אותה הגדרה. טלפון שומר על המראה והפריסה שלו. אפשר לשנות מה נכלל, או לכבות, בכל עת ב-הגדרות › שידור חי + › פרופילים, סנכרון וגיבוי."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"שמירת ההגדרות שלי"</string>
     <string name="iptv_settings_setup_sync_not_now">"לא עכשיו"</string>
     <string name="iptv_settings_setup_sync_saved_title">"יש לכם הגדרת טלוויזיה בשידור חי שמורה"</string>

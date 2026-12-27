@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Preuzimanja</string>
     <string name="iptv_od_see_all">Prikaži sve</string>
     <string name="iptv_od_nothing_yet">Još nema ništa za prikaz</string>
-    <string name="iptv_od_nothing_yet_hint">"Uključite Na zahtjev za popis u Postavke › TV uživo i dodaci › Kanali i popisi ili prikažite grupe tipkom postavki."</string>
+    <string name="iptv_od_nothing_yet_hint">"Uključite Na zahtjev za popis u Postavke › TV uživo + › Kanali i popisi ili prikažite grupe tipkom postavki."</string>
     <string name="iptv_od_folder_empty">Ovdje nema ničega s vaših popisa</string>
     <string name="iptv_od_sort_title">Poredaj: %1$s</string>
     <string name="iptv_od_sort_this_group">Poredaj ovu grupu</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Sakrij</string>
     <string name="stream_notice_addons_retrying">Dodaci nisu odgovorili, pa je prikazan samo Na zahtjev. Ponovni pokušaj…</string>
     <string name="stream_notice_addons_failed">Dodaci nisu odgovorili, pa je prikazan samo Na zahtjev. Pritisnite Osvježi za ponovni pokušaj.</string>
-    <string name="iptv_od_network_folder_hint">Koristi svoju mrežnu mapu za preuzimanja. Postavi je pod TV uživo i dodaci › Snimke i preuzimanja.</string>
+    <string name="iptv_od_network_folder_hint">Koristi svoju mrežnu mapu za preuzimanja. Postavi je pod TV uživo + › Snimke i preuzimanja.</string>
     <string name="iptv_od_err_network_folder">Ponovno poveži mrežnu mapu korištenu za ovo preuzimanje.</string>
     <string name="iptv_od_move_to">Premjesti u</string>
     <string name="iptv_od_move_all">Premjesti sve</string>

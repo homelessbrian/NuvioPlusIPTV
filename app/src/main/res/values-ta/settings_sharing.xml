@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">எது ஒத்திசைக்கிறது என்பதைத் தேர்ந்தெடுக்கவும்</string>
     <string name="sharing_choose_what_syncs_summary">"சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு-ஐத் திறக்கும்; அங்கு தனித்தனி அமைப்புகளையும் தேர்வு செய்யலாம்."</string>
     <string name="sharing_choose_settings">அமைப்புகளைத் தேர்ந்தெடுக்கவும்…</string>
-    <string name="sharing_choose_settings_summary">"அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு இல் சில அமைப்புகளை மட்டும் நகலெடுக்கவும்."</string>
+    <string name="sharing_choose_settings_summary">"அமைப்புகள் › நேரலை TV + › சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு இல் சில அமைப்புகளை மட்டும் நகலெடுக்கவும்."</string>
     <string name="sharing_err_main_profile_change">மற்ற சுயவிவரங்களை மாற்ற முக்கியச் சுயவிவரத்தைத் திறக்கவும்.</string>
     <string name="sharing_err_profile_removed">இந்தச் சுயவிவரம் அகற்றப்பட்டது.</string>
     <string name="sharing_err_not_saved">அமைப்புகளைச் சேமிக்க முடியவில்லை.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">வசனத் தோற்றம்</string>
     <string name="live_sync_shortcut_off">ஒத்திசைவு முடக்கத்தில் உள்ளது</string>
     <string name="live_sync_shortcut_on">ஒத்திசைவு இயக்கத்தில் உள்ளது</string>
-    <string name="live_sync_shortcut_opens">"அமைப்புகள் › நேரலை TV &amp; கூடுதல்கள் › சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு-ஐத் திறக்கும்"</string>
+    <string name="live_sync_shortcut_opens">"அமைப்புகள் › நேரலை TV + › சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு-ஐத் திறக்கும்"</string>
     <string name="live_sync_shortcut_title">ஒத்திசைவு &amp; காப்புப்பிரதிகள்</string>
     <string name="sharing_copy_choose_label">நகலெடுக்க வேண்டிய அமைப்புகள்</string>
     <string name="sharing_drive_disconnect">Google Drive பயன்படுத்துவதை நிறுத்து</string>

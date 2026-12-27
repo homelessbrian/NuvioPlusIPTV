@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Vybrať, čo sa synchronizuje</string>
     <string name="sharing_choose_what_syncs_summary">"Otvorí Profily, synchronizácia a záloha, kde možno vybrať aj jednotlivé nastavenia."</string>
     <string name="sharing_choose_settings">Vybrať nastavenia…</string>
-    <string name="sharing_choose_settings_summary">"Skopírujte len niektoré nastavenia v Nastavenia › Živá TV a doplnky › Profily, synchronizácia a záloha."</string>
+    <string name="sharing_choose_settings_summary">"Skopírujte len niektoré nastavenia v Nastavenia › Živá TV + › Profily, synchronizácia a záloha."</string>
     <string name="sharing_err_main_profile_change">Otvorte hlavný profil, aby ste mohli meniť ďalšie profily.</string>
     <string name="sharing_err_profile_removed">Tento profil bol odstránený.</string>
     <string name="sharing_err_not_saved">Nastavenia sa nepodarilo uložiť.</string>
@@ -702,7 +702,7 @@
     <string name="sharing_sec_subtitle_look">Vzhľad titulkov</string>
     <string name="live_sync_shortcut_off">Synchronizácia je vypnutá</string>
     <string name="live_sync_shortcut_on">Synchronizácia je zapnutá</string>
-    <string name="live_sync_shortcut_opens">"Otvorí Nastavenia › Živá TV a doplnky › Profily, synchronizácia a záloha"</string>
+    <string name="live_sync_shortcut_opens">"Otvorí Nastavenia › Živá TV + › Profily, synchronizácia a záloha"</string>
     <string name="live_sync_shortcut_title">Synchronizácia a zálohy</string>
     <string name="sharing_copy_choose_label">Nastavenia na skopírovanie</string>
     <string name="sharing_drive_disconnect">Prestať používať Disk Google</string>

@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">Pagal užsakymą</string>
     <string name="home_rows_pick_vod_group">Filmų arba serialų kategorija</string>
     <string name="home_rows_pick_vod_group_title">Pasirinkite kategoriją</string>
-    <string name="home_rows_pick_vod_none">"Dar nėra užsakomųjų kategorijų. Įjunkite „On Demand“ grojaraščiui: Nustatymai › Tiesioginė TV ir priedai › Kanalai ir grojaraščiai, arba parodykite grupes: Tvarkyti VOD grupes."</string>
+    <string name="home_rows_pick_vod_none">"Dar nėra užsakomųjų kategorijų. Įjunkite „On Demand“ grojaraščiui: Nustatymai › Tiesioginė TV + › Kanalai ir grojaraščiai, arba parodykite grupes: Tvarkyti VOD grupes."</string>
     <string name="home_rows_pick_vod_recent">Neseniai pridėta</string>
     <string name="home_rows_pick_vod_recent_hint">Filmai arba serialai</string>
     <string name="home_rows_vod_movies">Filmai</string>

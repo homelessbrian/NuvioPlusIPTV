@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"この動画には登録できるチャンネルがありません。"</string>
     <string name="nutube_no_channel_hide">"この動画には非表示にできるチャンネルがありません。"</string>
     <string name="nutube_this_channel">"このチャンネル"</string>
-    <string name="nutube_hidden">"非表示：%1$s。「設定」の「ライブTV と追加機能」、次に「音楽と NuTube」で元に戻せます。"</string>
+    <string name="nutube_hidden">"非表示：%1$s。「設定」の「ライブTV +」、次に「音楽と NuTube」で元に戻せます。"</string>
     <string name="nutube_comments_newest_off">"この動画では新しい順は利用できません。"</string>
     <string name="nutube_comments_off">"この動画ではコメントがオフになっています。"</string>
     <string name="nutube_comment_like_failed">"このコメントはここから高く評価できません。"</string>

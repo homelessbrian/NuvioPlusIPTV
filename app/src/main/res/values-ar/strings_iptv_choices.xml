@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">يمكن للملف الرئيسي فقط اختيار كل الملفات الشخصية.</string>
     <string name="choice_whole_page">الصفحة كلها</string>
     <string name="choice_change_page">تغيير</string>
-    <string name="extras_title">البث المباشر والإضافات</string>
+    <string name="extras_title">البث المباشر +</string>
     <string name="extras_subtitle">كل ما أضيف إلى Nuvio في مكان واحد</string>
     <string name="extras_channels">القنوات وقوائم التشغيل</string>
     <string name="extras_guide">دليل التلفاز</string>

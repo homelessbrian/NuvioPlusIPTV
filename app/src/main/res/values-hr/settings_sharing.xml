@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">Odaberi što se sinkronizira</string>
     <string name="sharing_choose_what_syncs_summary">"Otvara Profili, sinkronizacija i kopija, gdje možete odabrati i pojedine postavke."</string>
     <string name="sharing_choose_settings">Odaberi postavke…</string>
-    <string name="sharing_choose_settings_summary">"Kopirajte samo neke postavke, u Postavke › TV uživo i dodaci › Profili, sinkronizacija i kopija."</string>
+    <string name="sharing_choose_settings_summary">"Kopirajte samo neke postavke, u Postavke › TV uživo + › Profili, sinkronizacija i kopija."</string>
     <string name="sharing_err_main_profile_change">Otvori glavni profil za promjenu drugih profila.</string>
     <string name="sharing_err_profile_removed">Ovaj profil je uklonjen.</string>
     <string name="sharing_err_not_saved">Postavke nije moguće spremiti.</string>
@@ -701,7 +701,7 @@
     <string name="sharing_sec_subtitle_look">Izgled titlova</string>
     <string name="live_sync_shortcut_off">Sinkronizacija je isključena</string>
     <string name="live_sync_shortcut_on">Sinkronizacija je uključena</string>
-    <string name="live_sync_shortcut_opens">"Otvara Postavke › TV uživo i dodaci › Profili, sinkronizacija i kopija"</string>
+    <string name="live_sync_shortcut_opens">"Otvara Postavke › TV uživo + › Profili, sinkronizacija i kopija"</string>
     <string name="live_sync_shortcut_title">Sinkronizacija i sigurnosne kopije</string>
     <string name="sharing_copy_choose_label">Postavke za kopiranje</string>
     <string name="sharing_drive_disconnect">Prestani koristiti Google Drive</string>

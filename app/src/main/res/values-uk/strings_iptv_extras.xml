@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Зупинити повторення</string>
     <string name="iptv_rec_start_early">Починати запис раніше</string>
     <string name="iptv_rec_keep_after">Продовжувати запис після</string>
-    <string name="iptv_rec_pad_detail_pre">"%1$s: запис починається за стільки до кожної серії. Уже задані серії теж зміняться. Типово — як у Налаштування › Пряме ТБ та додатки › Записи та завантаження."</string>
-    <string name="iptv_rec_pad_detail_post">"%1$s: запис триває ще стільки після кожної серії — для передач, що часто затягуються. Уже задані серії теж зміняться. Типово — як у Налаштування › Пряме ТБ та додатки › Записи та завантаження."</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: запис починається за стільки до кожної серії. Уже задані серії теж зміняться. Типово — як у Налаштування › Пряме ТБ + › Записи та завантаження."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: запис триває ще стільки після кожної серії — для передач, що часто затягуються. Уже задані серії теж зміняться. Типово — як у Налаштування › Пряме ТБ + › Записи та завантаження."</string>
     <string name="iptv_rec_keep_detail">%1$s: старі серії видаляються, коли записуються нові.</string>
     <string name="iptv_rec_keep_the_last">Зберігати останні %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Зберігати всі серії</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Сьогодні · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Завтра · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Рахунки оновлено %1$s тому</string>
-    <string name="iptv_sports_no_playlist_notice">"Плейлиста ще немає. Перейдіть у Налаштування › Пряме ТБ та додатки › Канали та плейлисти і додайте вхід Xtream або посилання M3U."</string>
+    <string name="iptv_sports_no_playlist_notice">"Плейлиста ще немає. Перейдіть у Налаштування › Пряме ТБ + › Канали та плейлисти і додайте вхід Xtream або посилання M3U."</string>
     <string name="iptv_sports_looking_for_channel">Шукаю канал для %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s не може відтворити це з початку</string>
     <string name="iptv_sports_found_channel">Знайдено %1$s для %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: інформація про гру  ·  Утримуйте OK: дивитися  ·  ◀ ▶ по рядку</string>
     <string name="iptv_sports_hint_window">OK: інформація про гру  ·  Утримуйте OK: дивитися у вікні</string>
     <string name="iptv_sports_hint">OK: інформація про гру  ·  Утримуйте OK: дивитися</string>
-    <string name="iptv_sports_no_playlist_list">"Плейлиста ще немає: додайте його в Налаштування › Пряме ТБ та додатки › Канали та плейлисти, щоб дивитися матчі звідси. Рахунок і час усе одно показуються."</string>
+    <string name="iptv_sports_no_playlist_list">"Плейлиста ще немає: додайте його в Налаштування › Пряме ТБ + › Канали та плейлисти, щоб дивитися матчі звідси. Рахунок і час усе одно показуються."</string>
     <string name="iptv_sports_live_now">ЗАРАЗ НАЖИВО</string>
     <string name="iptv_sports_coming_up">НАЙБЛИЖЧІ</string>
     <string name="iptv_sports_schedule">РОЗКЛАД</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Лише канали %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d з інших регіонів</string>
     <string name="iptv_sports_looking_through_channels">Переглядаю ваші канали…</string>
-    <string name="iptv_sports_no_playlist_add_one">"Плейлиста ще немає. Додайте його в Налаштування › Пряме ТБ та додатки › Канали та плейлисти."</string>
+    <string name="iptv_sports_no_playlist_add_one">"Плейлиста ще немає. Додайте його в Налаштування › Пряме ТБ + › Канали та плейлисти."</string>
     <string name="iptv_sports_channels_checked_from">Ваші канали перевіряються для цієї гри з %1$s. Щоб шукати зараз, відкрийте «Виправити канал» і виберіть «Знайти канали».</string>
     <string name="iptv_sports_not_found_yet">"У ваших каналах ще не знайдено. Перевіряється знову щосекунди, поки ця сторінка відкрита. "</string>
     <string name="iptv_sports_not_in_guides">"Зараз цього немає в гідах ваших каналів. Гіди оновлюються протягом дня, тож загляньте ближче до початку. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Перевірки виконуються на сторінках ігор і на згрупованих станціях у гіді ТБ.</string>
     <string name="iptv_sports_settings_subtitle">Рахунки та розклади, а також які з ваших каналів показують кожну гру</string>
     <string name="iptv_sports_turned_off">Спорт вимкнено</string>
-    <string name="iptv_sports_turned_off_hint">"Сторінку «Спорт», нагадування про матчі та рахунок на інформаційній панелі вимкнено. Вмикається та вимикається в Налаштування › Пряме ТБ та додатки › Головна та меню."</string>
+    <string name="iptv_sports_turned_off_hint">"Сторінку «Спорт», нагадування про матчі та рахунок на інформаційній панелі вимкнено. Вмикається та вимикається в Налаштування › Пряме ТБ + › Головна та меню."</string>
     <string name="iptv_sports_your_teams">Ваші команди</string>
     <string name="iptv_sports_teams_leagues_follow">Команди та ліги, за якими я стежу</string>
     <string name="iptv_sports_follow_none">Поки нічого. Стежте за командами та лігами, щоб бачити їх у «Мій спорт».</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Не вдалося зберегти назву запису</string>
     <string name="iptv_sports_pick_game_see_here">Виберіть гру, щоб побачити її тут</string>
     <string name="iptv_sports_hold_ok_watch_here">Утримуйте OK на грі, щоб дивитися її тут, переглядаючи сторінку.</string>
-    <string name="iptv_sports_no_playlist_watch_here">"Плейлиста ще немає: додайте його в Налаштування › Пряме ТБ та додатки › Канали та плейлисти, щоб дивитися матчі тут"</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Плейлиста ще немає: додайте його в Налаштування › Пряме ТБ + › Канали та плейлисти, щоб дивитися матчі тут"</string>
     <string name="iptv_sports_finished_ok_results">"Завершено  ·  OK: результати, найкращі моменти та повтори"</string>
     <string name="iptv_sports_not_found_ok_page">"Ще не знайдено на ваших каналах  ·  OK: сторінка гри"</string>
     <string name="iptv_sports_on_channel_hold_ok">"На %1$s  ·  Утримуйте OK, щоб дивитися тут"</string>

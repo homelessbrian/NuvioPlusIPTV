@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Только основной профиль может выбрать «Все профили».</string>
     <string name="choice_whole_page">Вся страница</string>
     <string name="choice_change_page">Изменить</string>
-    <string name="extras_title">Прямой эфир и дополнения</string>
+    <string name="extras_title">Прямой эфир +</string>
     <string name="extras_subtitle">Всё, что добавлено в Nuvio, в одном месте</string>
     <string name="extras_channels">Каналы и плейлисты</string>
     <string name="extras_guide">Телепрограмма</string>

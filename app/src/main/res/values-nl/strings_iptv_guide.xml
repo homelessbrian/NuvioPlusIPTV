@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Geen logo\'s gevonden voor deze zender. Probeer Zoeken met een andere naam.</string>
     <string name="iptv_guide_no_logos_match">Geen logo\'s komen overeen met \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Druk op OK om de Live-tv-instellingen te openen</string>
-    <string name="iptv_guide_no_playlists_body">"Voeg een M3U-afspeellijst, Xtream-login of XMLTV-gids toe in Instellingen › Live-tv en extra\'s › Zenders en afspeellijsten."</string>
+    <string name="iptv_guide_no_playlists_body">"Voeg een M3U-afspeellijst, Xtream-login of XMLTV-gids toe in Instellingen › Live-tv + › Zenders en afspeellijsten."</string>
     <string name="iptv_guide_no_playlists_title">Nog geen playlists</string>
     <string name="iptv_guide_no_program_info">Geen programma-informatie</string>
     <string name="iptv_guide_nothing_by_name">Niets in de gids met die naam</string>

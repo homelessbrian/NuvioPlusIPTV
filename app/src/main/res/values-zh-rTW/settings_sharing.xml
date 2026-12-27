@@ -46,7 +46,7 @@
     <string name="sharing_choose_what_syncs">選擇同步內容</string>
     <string name="sharing_choose_what_syncs_summary">"開啟「個人資料、同步與備份」，還可以個別挑選設定。"</string>
     <string name="sharing_choose_settings">選擇設定…</string>
-    <string name="sharing_choose_settings_summary">"在「設定 › 電視直播 與擴充功能 › 個人資料、同步與備份」中僅複製部分設定。"</string>
+    <string name="sharing_choose_settings_summary">"在「設定 › 電視直播 + › 個人資料、同步與備份」中僅複製部分設定。"</string>
     <string name="sharing_err_main_profile_change">開啟主個人資料以更改其他個人資料。</string>
     <string name="sharing_err_profile_removed">此個人資料已被移除。</string>
     <string name="sharing_err_not_saved">無法儲存設定。</string>
@@ -699,7 +699,7 @@
     <string name="sharing_sec_subtitle_look">字幕外觀</string>
     <string name="live_sync_shortcut_off">同步已關閉</string>
     <string name="live_sync_shortcut_on">同步已開啟</string>
-    <string name="live_sync_shortcut_opens">"開啟「設定 › 電視直播 與擴充功能 › 個人資料、同步與備份」"</string>
+    <string name="live_sync_shortcut_opens">"開啟「設定 › 電視直播 + › 個人資料、同步與備份」"</string>
     <string name="live_sync_shortcut_title">同步和備份</string>
     <string name="sharing_copy_choose_label">要複製的設定</string>
     <string name="sharing_drive_disconnect">停止使用 Google 雲端硬碟</string>
