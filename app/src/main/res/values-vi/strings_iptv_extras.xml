@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Thời điểm nhắc nhở xuất hiện</string>
     <string name="iptv_sports_auto_switch_game">Tự chuyển sang trận đấu</string>
     <string name="iptv_sports_auto_switch_game_hint">Khi nhắc nhở vang lên, Nuvio chuyển sang trận đấu một phút trước khi bắt đầu (có 10 giây để hủy). Chỉ khi Nuvio đang mở. Lựa chọn riêng của từng trận trên trang của trận đó được ưu tiên</string>
-    <string name="iptv_sports_scoring_alerts">Thông báo ghi bàn cho đội của tôi</string>
-    <string name="iptv_sports_scoring_alerts_hint">Một thẻ nhỏ ở góc khi một đội của bạn ghi bàn, và tỉ số cuối cùng khi trận đấu kết thúc, dù bạn đang ở đâu trong ứng dụng</string>
+    <string name="iptv_sports_scoring_alerts">Thông báo ghi bàn</string>
+    <string name="iptv_sports_scoring_alerts_hint">Một thẻ nhỏ ở góc khi một đội của bạn ghi bàn, và tỉ số cuối cùng khi trận đấu kết thúc, dù bạn đang ở đâu trong ứng dụng. Giải bạn theo dõi cũng có thông báo ghi bàn.</string>
     <string name="iptv_sports_find_channels_again">Tìm kênh lại</string>
     <string name="iptv_sports_find_channels_again_hint">Tìm trong các kênh và hướng dẫn của bạn cho các trận hôm nay ngay bây giờ</string>
     <string name="iptv_sports_updating">Đang cập nhật Thể thao…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">CHUYỂN SAU %1$d</string>
     <string name="iptv_sports_switch_now">Chuyển ngay</string>
     <string name="iptv_sports_full_time">HẾT GIỜ</string>
-    <string name="iptv_sports_picker_subtitle">Đội: các trận, nhắc nhở và thông báo ghi bàn của đội. Giải: lịch thi đấu của giải trên Thể thao của tôi.</string>
+    <string name="iptv_sports_picker_subtitle">Đội: các trận, nhắc nhở và thông báo ghi bàn của đội. Giải: lịch thi đấu của giải trên Thể thao của tôi. Giải bạn theo dõi cũng có thông báo ghi bàn.</string>
     <string name="iptv_sports_search_teams_leagues">Tìm đội và giải đấu</string>
     <string name="iptv_sports_arrange">↕  Sắp xếp</string>
     <string name="iptv_sports_done">✓  Xong</string>

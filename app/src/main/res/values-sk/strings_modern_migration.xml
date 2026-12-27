@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Prestať sledovať %1$s</string>
     <string name="mui_pin_league">Pripnúť %1$s</string>
     <string name="mui_league_off_hint">Odoberie ju z Mojich športov a Tabuliek</string>
-    <string name="mui_league_on_hint">Zobrazí ju v Mojich športoch a Tabuľkách</string>
+    <string name="mui_league_on_hint">Zobrazí ju v Mojich športoch a Tabuľkách. Upozornenia na skórovanie chodia aj pre ligy, ktoré sledujete.</string>
     <string name="mui_league_from_team">%1$s je tu vďaka tímu, ktorý sledujete</string>
     <string name="mui_unfollow_team_hint">Zrušte sledovanie tímu, aby ste ju odobrali</string>
     <string name="mui_no_league_matches">Žiadne zápasy: %1$s</string>

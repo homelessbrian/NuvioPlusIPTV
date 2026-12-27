@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Nu mai urmări %1$s</string>
     <string name="mui_pin_league">Fixează %1$s</string>
     <string name="mui_league_off_hint">O scoate din Sporturile mele și Clasamente</string>
-    <string name="mui_league_on_hint">O afișează în Sporturile mele și Clasamente</string>
+    <string name="mui_league_on_hint">O afișează în Sporturile mele și Clasamente. Și ligile pe care le urmărești primesc alerte de scor.</string>
     <string name="mui_league_from_team">%1$s vine de la o echipă pe care o urmărești</string>
     <string name="mui_unfollow_team_hint">Nu mai urmări echipa pentru a o elimina</string>
     <string name="mui_no_league_matches">Niciun meci: %1$s</string>

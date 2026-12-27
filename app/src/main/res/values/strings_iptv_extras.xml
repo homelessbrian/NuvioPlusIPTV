@@ -537,8 +537,8 @@
     <string name="iptv_sports_how_early_hint">When the reminder comes up</string>
     <string name="iptv_sports_auto_switch_game">Switch to the Game Automatically</string>
     <string name="iptv_sports_auto_switch_game_hint">When a reminder goes off, Nuvio switches to the game a minute before it starts (with 10 seconds to cancel). Only while Nuvio is open. Each game\'s own choice on its page comes first</string>
-    <string name="iptv_sports_scoring_alerts">Scoring Alerts for My Teams</string>
-    <string name="iptv_sports_scoring_alerts_hint">A small card in the corner when one of your teams scores, and the final score when the game ends, wherever you are in the app</string>
+    <string name="iptv_sports_scoring_alerts">Scoring Alerts</string>
+    <string name="iptv_sports_scoring_alerts_hint">A small card in the corner when one of your teams scores, and the final score when the game ends, wherever you are in the app. Leagues you follow get scoring alerts too.</string>
     <string name="iptv_sports_find_channels_again">Find Channels Again</string>
     <string name="iptv_sports_find_channels_again_hint">Looks through your channels and guide for today\'s games now</string>
     <string name="iptv_sports_updating">Updating Sports…</string>
@@ -674,7 +674,7 @@
     <string name="iptv_sports_switching_in">SWITCHING IN %1$d</string>
     <string name="iptv_sports_switch_now">Switch now</string>
     <string name="iptv_sports_full_time">FULL TIME</string>
-    <string name="iptv_sports_picker_subtitle">Teams: their games, reminders and scoring alerts. Leagues: their schedule on My Sports.</string>
+    <string name="iptv_sports_picker_subtitle">Teams: their games, reminders and scoring alerts. Leagues: their schedule on My Sports. Leagues you follow get scoring alerts too.</string>
     <string name="iptv_sports_search_teams_leagues">Search teams and leagues</string>
     <string name="iptv_sports_arrange">↕  Arrange</string>
     <string name="iptv_sports_done">✓  Done</string>

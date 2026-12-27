@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">הפסק לעקוב אחרי %1$s</string>
     <string name="mui_pin_league">הצמד את %1$s</string>
     <string name="mui_league_off_hint">מוציא אותה מהספורט שלי ומהטבלאות</string>
-    <string name="mui_league_on_hint">מציג אותה בספורט שלי ובטבלאות</string>
+    <string name="mui_league_on_hint">מציג אותה בספורט שלי ובטבלאות. גם ליגות שאתם עוקבים אחריהן מקבלות התראות ניקוד.</string>
     <string name="mui_league_from_team">%1$s מגיעה מקבוצה שאתה עוקב אחריה</string>
     <string name="mui_unfollow_team_hint">הפסק לעקוב אחרי הקבוצה כדי להסיר אותה</string>
     <string name="mui_no_league_matches">אין משחקים ב%1$s</string>

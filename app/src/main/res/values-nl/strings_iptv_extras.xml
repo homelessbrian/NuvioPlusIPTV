@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Wanneer de herinnering verschijnt</string>
     <string name="iptv_sports_auto_switch_game">Automatisch overschakelen naar de wedstrijd</string>
     <string name="iptv_sports_auto_switch_game_hint">Als een herinnering afgaat, schakelt Nuvio een minuut voor de start over naar de wedstrijd (met 10 seconden om te annuleren). Alleen als Nuvio open is. De eigen keuze van elke wedstrijd op zijn pagina gaat voor</string>
-    <string name="iptv_sports_scoring_alerts">Scoremeldingen voor mijn teams</string>
-    <string name="iptv_sports_scoring_alerts_hint">Een kleine kaart in de hoek als een van je teams scoort, en de eindscore als de wedstrijd afgelopen is, waar je ook bent in de app</string>
+    <string name="iptv_sports_scoring_alerts">Scoremeldingen</string>
+    <string name="iptv_sports_scoring_alerts_hint">Een kleine kaart in de hoek als een van je teams scoort, en de eindscore als de wedstrijd afgelopen is, waar je ook bent in de app. Ook competities die je volgt krijgen scoremeldingen.</string>
     <string name="iptv_sports_find_channels_again">Zenders opnieuw zoeken</string>
     <string name="iptv_sports_find_channels_again_hint">Doorzoekt nu je zenders en gids voor de wedstrijden van vandaag</string>
     <string name="iptv_sports_updating">Sport bijwerken…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">OVERSCHAKELEN OVER %1$d</string>
     <string name="iptv_sports_switch_now">Nu overschakelen</string>
     <string name="iptv_sports_full_time">EINDSTAND</string>
-    <string name="iptv_sports_picker_subtitle">Teams: hun wedstrijden, herinneringen en scoremeldingen. Competities: hun programma op Mijn Sport.</string>
+    <string name="iptv_sports_picker_subtitle">Teams: hun wedstrijden, herinneringen en scoremeldingen. Competities: hun programma op Mijn Sport. Ook competities die je volgt krijgen scoremeldingen.</string>
     <string name="iptv_sports_search_teams_leagues">Teams en competities zoeken</string>
     <string name="iptv_sports_arrange">↕  Indelen</string>
     <string name="iptv_sports_done">✓  Gereed</string>

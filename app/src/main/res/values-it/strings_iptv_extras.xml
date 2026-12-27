@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Quando arriva il promemoria</string>
     <string name="iptv_sports_auto_switch_game">Passa alla partita automaticamente</string>
     <string name="iptv_sports_auto_switch_game_hint">Quando scatta un promemoria, Nuvio passa alla partita un minuto prima che inizi (con 10 secondi per annullare). Solo mentre Nuvio è aperto. La scelta propria di ogni partita sulla sua pagina viene prima</string>
-    <string name="iptv_sports_scoring_alerts">Avvisi di punteggio per le mie squadre</string>
-    <string name="iptv_sports_scoring_alerts_hint">Una piccola scheda nell\'angolo quando una delle tue squadre segna, e il punteggio finale quando la partita finisce, ovunque tu sia nell\'app</string>
+    <string name="iptv_sports_scoring_alerts">Avvisi di punteggio</string>
+    <string name="iptv_sports_scoring_alerts_hint">Una piccola scheda nell\'angolo quando una delle tue squadre segna, e il punteggio finale quando la partita finisce, ovunque tu sia nell\'app. Anche le leghe che segui hanno avvisi di punteggio.</string>
     <string name="iptv_sports_find_channels_again">Trova di nuovo i canali</string>
     <string name="iptv_sports_find_channels_again_hint">Cerca ora tra i tuoi canali e la guida le partite di oggi</string>
     <string name="iptv_sports_updating">Aggiornamento Sport…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">PASSAGGIO TRA %1$d</string>
     <string name="iptv_sports_switch_now">Passa ora</string>
     <string name="iptv_sports_full_time">FINE PARTITA</string>
-    <string name="iptv_sports_picker_subtitle">Squadre: le loro partite, promemoria e avvisi di punteggio. Leghe: il loro calendario in Il mio Sport.</string>
+    <string name="iptv_sports_picker_subtitle">Squadre: le loro partite, promemoria e avvisi di punteggio. Leghe: il loro calendario in Il mio Sport. Anche le leghe che segui hanno avvisi di punteggio.</string>
     <string name="iptv_sports_search_teams_leagues">Cerca squadre e leghe</string>
     <string name="iptv_sports_arrange">↕  Organizza</string>
     <string name="iptv_sports_done">✓  Fatto</string>

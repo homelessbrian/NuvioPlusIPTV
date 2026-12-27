@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Kiedy pojawia się przypomnienie</string>
     <string name="iptv_sports_auto_switch_game">Przełączaj na mecz automatycznie</string>
     <string name="iptv_sports_auto_switch_game_hint">Gdy włączy się przypomnienie, Nuvio przełączy na mecz minutę przed startem (z 10 sekundami na anulowanie). Tylko gdy Nuvio jest otwarte. Własny wybór każdego meczu na jego stronie jest ważniejszy</string>
-    <string name="iptv_sports_scoring_alerts">Powiadomienia o punktach moich drużyn</string>
-    <string name="iptv_sports_scoring_alerts_hint">Mała karta w rogu, gdy jedna z Twoich drużyn zdobędzie punkty, oraz końcowy wynik po zakończeniu meczu, gdziekolwiek jesteś w aplikacji</string>
+    <string name="iptv_sports_scoring_alerts">Powiadomienia o punktach</string>
+    <string name="iptv_sports_scoring_alerts_hint">Mała karta w rogu, gdy jedna z Twoich drużyn zdobędzie punkty, oraz końcowy wynik po zakończeniu meczu, gdziekolwiek jesteś w aplikacji. Obserwowane ligi też mają powiadomienia o punktach.</string>
     <string name="iptv_sports_find_channels_again">Znajdź kanały ponownie</string>
     <string name="iptv_sports_find_channels_again_hint">Przeszukuje teraz Twoje kanały i przewodnik dla dzisiejszych meczów</string>
     <string name="iptv_sports_updating">Aktualizowanie Sportu…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">PRZEŁĄCZANIE ZA %1$d</string>
     <string name="iptv_sports_switch_now">Przełącz teraz</string>
     <string name="iptv_sports_full_time">KONIEC MECZU</string>
-    <string name="iptv_sports_picker_subtitle">Drużyny: ich mecze, przypomnienia i powiadomienia o punktach. Ligi: ich terminarz w Mój Sport.</string>
+    <string name="iptv_sports_picker_subtitle">Drużyny: ich mecze, przypomnienia i powiadomienia o punktach. Ligi: ich terminarz w Mój Sport. Obserwowane ligi też mają powiadomienia o punktach.</string>
     <string name="iptv_sports_search_teams_leagues">Szukaj drużyn i lig</string>
     <string name="iptv_sports_arrange">↕  Ułóż</string>
     <string name="iptv_sports_done">✓  Gotowe</string>

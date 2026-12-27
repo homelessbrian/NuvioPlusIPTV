@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Kdaj pride opomnik</string>
     <string name="iptv_sports_auto_switch_game">Samodejno preklopi na tekmo</string>
     <string name="iptv_sports_auto_switch_game_hint">Ko se sproži opomnik, Nuvio minuto pred začetkom preklopi na tekmo (z 10 sekundami za preklic). Samo dokler je Nuvio odprt. Izbira posamezne tekme na njeni strani ima prednost</string>
-    <string name="iptv_sports_scoring_alerts">Opozorila o zadetkih za moje ekipe</string>
-    <string name="iptv_sports_scoring_alerts_hint">Majhna kartica v kotu, ko ena od vaših ekip zadene, in končni rezultat ob koncu tekme, kjer koli že ste v aplikaciji</string>
+    <string name="iptv_sports_scoring_alerts">Opozorila o zadetkih</string>
+    <string name="iptv_sports_scoring_alerts_hint">Majhna kartica v kotu, ko ena od vaših ekip zadene, in končni rezultat ob koncu tekme, kjer koli že ste v aplikaciji. Opozorila o zadetkih dobite tudi za lige, ki jim sledite.</string>
     <string name="iptv_sports_find_channels_again">Znova poišči kanale</string>
     <string name="iptv_sports_find_channels_again_hint">Zdaj pregleduje vaše kanale in vodnik za današnje tekme</string>
     <string name="iptv_sports_updating">Posodabljanje športa …</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">PREKLOP ČEZ %1$d</string>
     <string name="iptv_sports_switch_now">Preklopi zdaj</string>
     <string name="iptv_sports_full_time">KONEC TEKME</string>
-    <string name="iptv_sports_picker_subtitle">Ekipe: njihove tekme, opomniki in opozorila o zadetkih. Lige: njihov razpored na Mojem športu.</string>
+    <string name="iptv_sports_picker_subtitle">Ekipe: njihove tekme, opomniki in opozorila o zadetkih. Lige: njihov razpored na Mojem športu. Opozorila o zadetkih dobite tudi za lige, ki jim sledite.</string>
     <string name="iptv_sports_search_teams_leagues">Išči ekipe in lige</string>
     <string name="iptv_sports_arrange">↕  Uredi</string>
     <string name="iptv_sports_done">✓  Končano</string>

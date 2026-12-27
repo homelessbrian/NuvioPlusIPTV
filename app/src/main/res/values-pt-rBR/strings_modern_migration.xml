@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Deixar de seguir %1$s</string>
     <string name="mui_pin_league">Fixar %1$s</string>
     <string name="mui_league_off_hint">Tira de Meus esportes e Tabelas</string>
-    <string name="mui_league_on_hint">Mostra em Meus esportes e Tabelas</string>
+    <string name="mui_league_on_hint">Mostra em Meus esportes e Tabelas. As ligas que você segue também têm alertas de pontuação.</string>
     <string name="mui_league_from_team">%1$s vem de um time que você segue</string>
     <string name="mui_unfollow_team_hint">Deixe de seguir o time para removê-la</string>
     <string name="mui_no_league_matches">Nenhum jogo de %1$s</string>

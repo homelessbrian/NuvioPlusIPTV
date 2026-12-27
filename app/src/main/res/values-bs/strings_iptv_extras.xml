@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Kad se podsjetnik pojavi</string>
     <string name="iptv_sports_auto_switch_game">Automatsko prebacivanje na utakmicu</string>
     <string name="iptv_sports_auto_switch_game_hint">Kad se podsjetnik oglasi, Nuvio se prebacuje na utakmicu minutu prije početka (s 10 sekundi za otkazivanje). Samo dok je Nuvio otvoren. Vlastiti izbor svake utakmice na njenoj stranici ima prednost</string>
-    <string name="iptv_sports_scoring_alerts">Upozorenja o pogocima za moje timove</string>
-    <string name="iptv_sports_scoring_alerts_hint">Mala kartica u uglu kad jedan od vaših timova postigne pogodak, i konačan rezultat kad utakmica završi, gdje god da ste u aplikaciji</string>
+    <string name="iptv_sports_scoring_alerts">Upozorenja o pogocima</string>
+    <string name="iptv_sports_scoring_alerts_hint">Mala kartica u uglu kad jedan od vaših timova postigne pogodak, i konačan rezultat kad utakmica završi, gdje god da ste u aplikaciji. I lige koje pratite dobijaju upozorenja o pogocima.</string>
     <string name="iptv_sports_find_channels_again">Ponovo pronađi kanale</string>
     <string name="iptv_sports_find_channels_again_hint">Sada pregledava vaše kanale i vodič za današnje utakmice</string>
     <string name="iptv_sports_updating">Ažuriranje Sporta…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">PREBACIVANJE ZA %1$d</string>
     <string name="iptv_sports_switch_now">Prebaci sada</string>
     <string name="iptv_sports_full_time">KRAJ UTAKMICE</string>
-    <string name="iptv_sports_picker_subtitle">Timovi: njihove utakmice, podsjetnici i upozorenja o pogocima. Lige: njihov raspored u Moj sport.</string>
+    <string name="iptv_sports_picker_subtitle">Timovi: njihove utakmice, podsjetnici i upozorenja o pogocima. Lige: njihov raspored u Moj sport. I lige koje pratite dobijaju upozorenja o pogocima.</string>
     <string name="iptv_sports_search_teams_leagues">Pretražite timove i lige</string>
     <string name="iptv_sports_arrange">↕  Rasporedi</string>
     <string name="iptv_sports_done">✓  Gotovo</string>

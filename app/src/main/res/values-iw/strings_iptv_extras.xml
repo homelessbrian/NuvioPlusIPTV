@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">מתי התזכורת מופיעה</string>
     <string name="iptv_sports_auto_switch_game">מעבר אוטומטי למשחק</string>
     <string name="iptv_sports_auto_switch_game_hint">כשתזכורת מצלצלת, Nuvio עובר למשחק דקה לפני שהוא מתחיל (עם 10 שניות לביטול). רק בזמן ש-Nuvio פתוח. הבחירה של כל משחק בדף שלו קודמת</string>
-    <string name="iptv_sports_scoring_alerts">התראות ניקוד לקבוצות שלי</string>
-    <string name="iptv_sports_scoring_alerts_hint">כרטיס קטן בפינה כשאחת מהקבוצות שלכם מבקיעה, והתוצאה הסופית כשהמשחק מסתיים, בכל מקום באפליקציה</string>
+    <string name="iptv_sports_scoring_alerts">התראות ניקוד</string>
+    <string name="iptv_sports_scoring_alerts_hint">כרטיס קטן בפינה כשאחת מהקבוצות שלכם מבקיעה, והתוצאה הסופית כשהמשחק מסתיים, בכל מקום באפליקציה. גם ליגות שאתם עוקבים אחריהן מקבלות התראות ניקוד.</string>
     <string name="iptv_sports_find_channels_again">חיפוש ערוצים שוב</string>
     <string name="iptv_sports_find_channels_again_hint">מחפש עכשיו בערוצים ובמדריך שלכם את משחקי היום</string>
     <string name="iptv_sports_updating">מעדכן את הספורט…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">מעבר בעוד %1$d</string>
     <string name="iptv_sports_switch_now">מעבר עכשיו</string>
     <string name="iptv_sports_full_time">סיום המשחק</string>
-    <string name="iptv_sports_picker_subtitle">קבוצות: המשחקים שלהן, תזכורות והתראות ניקוד. ליגות: לוח הזמנים שלהן בספורט שלי.</string>
+    <string name="iptv_sports_picker_subtitle">קבוצות: המשחקים שלהן, תזכורות והתראות ניקוד. ליגות: לוח הזמנים שלהן בספורט שלי. גם ליגות שאתם עוקבים אחריהן מקבלות התראות ניקוד.</string>
     <string name="iptv_sports_search_teams_leagues">חיפוש קבוצות וליגות</string>
     <string name="iptv_sports_arrange">↕  סידור</string>
     <string name="iptv_sports_done">✓  בוצע</string>

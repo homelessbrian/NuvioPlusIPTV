@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Når påminnelsen kommer</string>
     <string name="iptv_sports_auto_switch_game">Bytt til kampen automatisk</string>
     <string name="iptv_sports_auto_switch_game_hint">Når en påminnelse går av, bytter Nuvio til kampen et minutt før den starter (med 10 sekunder til å avbryte). Bare mens Nuvio er åpen. Hver kamps eget valg på siden dens gjelder først</string>
-    <string name="iptv_sports_scoring_alerts">Resultatvarsler for lagene mine</string>
-    <string name="iptv_sports_scoring_alerts_hint">Et lite kort i hjørnet når et av lagene dine scorer, og sluttresultatet når kampen er ferdig, uansett hvor du er i appen</string>
+    <string name="iptv_sports_scoring_alerts">Resultatvarsler</string>
+    <string name="iptv_sports_scoring_alerts_hint">Et lite kort i hjørnet når et av lagene dine scorer, og sluttresultatet når kampen er ferdig, uansett hvor du er i appen. Ligaer du følger får også resultatvarsler.</string>
     <string name="iptv_sports_find_channels_again">Finn kanaler igjen</string>
     <string name="iptv_sports_find_channels_again_hint">Går gjennom kanalene og guiden dine for dagens kamper nå</string>
     <string name="iptv_sports_updating">Oppdaterer Sport …</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">BYTTER OM %1$d</string>
     <string name="iptv_sports_switch_now">Bytt nå</string>
     <string name="iptv_sports_full_time">KAMPSLUTT</string>
-    <string name="iptv_sports_picker_subtitle">Lag: kampene, påminnelsene og resultatvarslene deres. Ligaer: programmet deres på Min sports.</string>
+    <string name="iptv_sports_picker_subtitle">Lag: kampene, påminnelsene og resultatvarslene deres. Ligaer: programmet deres på Min sports. Ligaer du følger får også resultatvarsler.</string>
     <string name="iptv_sports_search_teams_leagues">Søk etter lag og ligaer</string>
     <string name="iptv_sports_arrange">↕  Ordne</string>
     <string name="iptv_sports_done">✓  Ferdig</string>

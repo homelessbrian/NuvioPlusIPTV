@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Przestań obserwować %1$s</string>
     <string name="mui_pin_league">Przypnij %1$s</string>
     <string name="mui_league_off_hint">Usuwa ją z Moich sportów i Tabel</string>
-    <string name="mui_league_on_hint">Pokazuje ją w Moich sportach i Tabelach</string>
+    <string name="mui_league_on_hint">Pokazuje ją w Moich sportach i Tabelach. Obserwowane ligi też mają powiadomienia o punktach.</string>
     <string name="mui_league_from_team">%1$s pochodzi z drużyny, którą obserwujesz</string>
     <string name="mui_unfollow_team_hint">Przestań obserwować drużynę, by ją usunąć</string>
     <string name="mui_no_league_matches">Brak meczów: %1$s</string>

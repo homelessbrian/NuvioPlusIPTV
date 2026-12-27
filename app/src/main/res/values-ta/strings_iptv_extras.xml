@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">நினைவூட்டல் எப்போது வரும்</string>
     <string name="iptv_sports_auto_switch_game">விளையாட்டிற்குத் தானாக மாறவும்</string>
     <string name="iptv_sports_auto_switch_game_hint">நினைவூட்டல் ஒலிக்கும்போது, Nuvio விளையாட்டு தொடங்குவதற்கு ஒரு நிமிடம் முன் அதற்கு மாறும் (ரத்து செய்ய 10 வினாடிகள்). Nuvio திறந்திருக்கும்போது மட்டும். ஒவ்வொரு விளையாட்டின் சொந்தத் தேர்வும் அதன் பக்கத்தில் முதலில் வரும்</string>
-    <string name="iptv_sports_scoring_alerts">என் அணிகளுக்கான மதிப்பெண் எச்சரிக்கைகள்</string>
-    <string name="iptv_sports_scoring_alerts_hint">உங்கள் அணிகளில் ஒன்று மதிப்பெண் எடுக்கும்போது மூலையில் ஒரு சிறிய அட்டை, விளையாட்டு முடியும்போது இறுதி மதிப்பெண், செயலியில் நீங்கள் எங்கிருந்தாலும்</string>
+    <string name="iptv_sports_scoring_alerts">மதிப்பெண் எச்சரிக்கைகள்</string>
+    <string name="iptv_sports_scoring_alerts_hint">உங்கள் அணிகளில் ஒன்று மதிப்பெண் எடுக்கும்போது மூலையில் ஒரு சிறிய அட்டை, விளையாட்டு முடியும்போது இறுதி மதிப்பெண், செயலியில் நீங்கள் எங்கிருந்தாலும். நீங்கள் பின்தொடரும் லீக்குகளுக்கும் மதிப்பெண் எச்சரிக்கைகள் வரும்.</string>
     <string name="iptv_sports_find_channels_again">சேனல்களை மீண்டும் கண்டறியவும்</string>
     <string name="iptv_sports_find_channels_again_hint">இன்றைய விளையாட்டுகளுக்காக உங்கள் சேனல்களையும் வழிகாட்டியையும் இப்போது பார்க்கிறது</string>
     <string name="iptv_sports_updating">விளையாட்டைப் புதுப்பிக்கிறது…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">%1$d-இல் மாறுகிறது</string>
     <string name="iptv_sports_switch_now">இப்போது மாறவும்</string>
     <string name="iptv_sports_full_time">ஆட்டம் முடிந்தது</string>
-    <string name="iptv_sports_picker_subtitle">அணிகள்: அவற்றின் விளையாட்டுகள், நினைவூட்டல்கள் மற்றும் மதிப்பெண் எச்சரிக்கைகள். லீக்குகள்: என் விளையாட்டு பக்கத்தில் அவற்றின் அட்டவணை.</string>
+    <string name="iptv_sports_picker_subtitle">அணிகள்: அவற்றின் விளையாட்டுகள், நினைவூட்டல்கள் மற்றும் மதிப்பெண் எச்சரிக்கைகள். லீக்குகள்: என் விளையாட்டு பக்கத்தில் அவற்றின் அட்டவணை. நீங்கள் பின்தொடரும் லீக்குகளுக்கும் மதிப்பெண் எச்சரிக்கைகள் வரும்.</string>
     <string name="iptv_sports_search_teams_leagues">அணிகள் மற்றும் லீக்குகளைத் தேடவும்</string>
     <string name="iptv_sports_arrange">↕  ஒழுங்கமைக்கவும்</string>
     <string name="iptv_sports_done">✓  முடிந்தது</string>

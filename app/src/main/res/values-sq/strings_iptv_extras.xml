@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Kur shfaqet kujtesa</string>
     <string name="iptv_sports_auto_switch_game">Kalo te ndeshja automatikisht</string>
     <string name="iptv_sports_auto_switch_game_hint">Kur bie një kujtesë, Nuvio kalon te ndeshja një minutë para se të fillojë (me 10 sekonda për ta anuluar). Vetëm ndërsa Nuvio është hapur. Zgjedhja e vetë çdo ndeshjeje në faqen e saj vjen e para</string>
-    <string name="iptv_sports_scoring_alerts">Njoftimet e golave për skuadrat e mia</string>
-    <string name="iptv_sports_scoring_alerts_hint">Një kartë e vogël në cep kur një nga skuadrat tuaja shënon gol, dhe rezultati përfundimtar kur mbaron ndeshja, kudo që të jeni në aplikacion</string>
+    <string name="iptv_sports_scoring_alerts">Njoftimet e golave</string>
+    <string name="iptv_sports_scoring_alerts_hint">Një kartë e vogël në cep kur një nga skuadrat tuaja shënon gol, dhe rezultati përfundimtar kur mbaron ndeshja, kudo që të jeni në aplikacion. Edhe ligat që ndiqni marrin njoftime golash.</string>
     <string name="iptv_sports_find_channels_again">Gjej kanalet sërish</string>
     <string name="iptv_sports_find_channels_again_hint">Kërkon nëpër kanalet dhe udhëzuesin tuaj për ndeshjet e sotme tani</string>
     <string name="iptv_sports_updating">Po përditësohen Sportet…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">NDËRRIMI PAS %1$d</string>
     <string name="iptv_sports_switch_now">Kalo tani</string>
     <string name="iptv_sports_full_time">PËRFUNDIMI</string>
-    <string name="iptv_sports_picker_subtitle">Skuadrat: ndeshjet, kujtesat dhe njoftimet e golave të tyre. Ligat: orari i tyre te Sportet e mia.</string>
+    <string name="iptv_sports_picker_subtitle">Skuadrat: ndeshjet, kujtesat dhe njoftimet e golave të tyre. Ligat: orari i tyre te Sportet e mia. Edhe ligat që ndiqni marrin njoftime golash.</string>
     <string name="iptv_sports_search_teams_leagues">Kërko skuadra dhe liga</string>
     <string name="iptv_sports_arrange">↕  Rregullo</string>
     <string name="iptv_sports_done">✓  U krye</string>

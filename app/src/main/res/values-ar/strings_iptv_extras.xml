@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">متى يظهر التذكير</string>
     <string name="iptv_sports_auto_switch_game">التبديل إلى المباراة تلقائيًا</string>
     <string name="iptv_sports_auto_switch_game_hint">عند انطلاق تذكير، يبدّل Nuvio إلى المباراة قبل بدئها بدقيقة (مع 10 ثوانٍ للإلغاء). فقط أثناء فتح Nuvio. ويُقدَّم خيار كل مباراة الخاص في صفحتها</string>
-    <string name="iptv_sports_scoring_alerts">تنبيهات الأهداف لفرقي</string>
-    <string name="iptv_sports_scoring_alerts_hint">بطاقة صغيرة في الزاوية عندما يسجّل أحد فرقك هدفًا، والنتيجة النهائية عند انتهاء المباراة، أينما كنت في التطبيق</string>
+    <string name="iptv_sports_scoring_alerts">تنبيهات الأهداف</string>
+    <string name="iptv_sports_scoring_alerts_hint">بطاقة صغيرة في الزاوية عندما يسجّل أحد فرقك هدفًا، والنتيجة النهائية عند انتهاء المباراة، أينما كنت في التطبيق. تصلك تنبيهات الأهداف للدوريات التي تتابعها أيضًا.</string>
     <string name="iptv_sports_find_channels_again">البحث عن القنوات مجددًا</string>
     <string name="iptv_sports_find_channels_again_hint">يبحث في قنواتك ودليلك عن مباريات اليوم الآن</string>
     <string name="iptv_sports_updating">جارٍ تحديث الرياضة…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">التبديل بعد %1$d</string>
     <string name="iptv_sports_switch_now">بدّل الآن</string>
     <string name="iptv_sports_full_time">نهاية المباراة</string>
-    <string name="iptv_sports_picker_subtitle">الفرق: مبارياتها وتذكيراتها وتنبيهات أهدافها. الدوريات: جدولها في «رياضتي».</string>
+    <string name="iptv_sports_picker_subtitle">الفرق: مبارياتها وتذكيراتها وتنبيهات أهدافها. الدوريات: جدولها في «رياضتي». تصلك تنبيهات الأهداف للدوريات التي تتابعها أيضًا.</string>
     <string name="iptv_sports_search_teams_leagues">البحث في الفرق والدوريات</string>
     <string name="iptv_sports_arrange">↕  ترتيب</string>
     <string name="iptv_sports_done">✓  تم</string>

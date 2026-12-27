@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Cuándo sale el recordatorio</string>
     <string name="iptv_sports_auto_switch_game">Cambiar al partido automáticamente</string>
     <string name="iptv_sports_auto_switch_game_hint">Cuando suena un recordatorio, Nuvio cambia al partido un minuto antes de que empiece (con 10 segundos para cancelar). Solo mientras Nuvio está abierto. La elección de cada partido en su página tiene prioridad</string>
-    <string name="iptv_sports_scoring_alerts">Alertas de marcador de mis equipos</string>
-    <string name="iptv_sports_scoring_alerts_hint">Una tarjeta pequeña en la esquina cuando marca uno de tus equipos, y el marcador final cuando termina el partido, estés donde estés en la app</string>
+    <string name="iptv_sports_scoring_alerts">Alertas de marcador</string>
+    <string name="iptv_sports_scoring_alerts_hint">Una tarjeta pequeña en la esquina cuando marca uno de tus equipos, y el marcador final cuando termina el partido, estés donde estés en la app. Las ligas que sigues también tienen alertas de marcador.</string>
     <string name="iptv_sports_find_channels_again">Buscar canales de nuevo</string>
     <string name="iptv_sports_find_channels_again_hint">Busca ahora en tus canales y tu guía los partidos de hoy</string>
     <string name="iptv_sports_updating">Actualizando Deportes…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">CAMBIANDO EN %1$d</string>
     <string name="iptv_sports_switch_now">Cambiar ahora</string>
     <string name="iptv_sports_full_time">FINAL DEL PARTIDO</string>
-    <string name="iptv_sports_picker_subtitle">Equipos: sus partidos, recordatorios y alertas de marcador. Ligas: su calendario en Mis Deportes.</string>
+    <string name="iptv_sports_picker_subtitle">Equipos: sus partidos, recordatorios y alertas de marcador. Ligas: su calendario en Mis Deportes. Las ligas que sigues también tienen alertas de marcador.</string>
     <string name="iptv_sports_search_teams_leagues">Buscar equipos y ligas</string>
     <string name="iptv_sports_arrange">↕  Ordenar</string>
     <string name="iptv_sports_done">✓  Listo</string>

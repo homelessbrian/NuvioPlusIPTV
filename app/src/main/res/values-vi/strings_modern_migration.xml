@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Bỏ theo dõi %1$s</string>
     <string name="mui_pin_league">Ghim %1$s</string>
     <string name="mui_league_off_hint">Bỏ khỏi Thể thao của tôi và Bảng xếp hạng</string>
-    <string name="mui_league_on_hint">Hiện trong Thể thao của tôi và Bảng xếp hạng</string>
+    <string name="mui_league_on_hint">Hiện trong Thể thao của tôi và Bảng xếp hạng. Giải bạn theo dõi cũng có thông báo ghi bàn.</string>
     <string name="mui_league_from_team">%1$s đến từ một đội bạn theo dõi</string>
     <string name="mui_unfollow_team_hint">Bỏ theo dõi đội để xóa</string>
     <string name="mui_no_league_matches">Không có trận %1$s</string>

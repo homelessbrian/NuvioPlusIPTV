@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">%1$s takibini bırak</string>
     <string name="mui_pin_league">%1$s sabitle</string>
     <string name="mui_league_off_hint">Sporlarım ve Tablolar\'dan kaldırır</string>
-    <string name="mui_league_on_hint">Sporlarım ve Tablolar\'da gösterir</string>
+    <string name="mui_league_on_hint">Sporlarım ve Tablolar\'da gösterir. Takip ettiğiniz ligler için de skor uyarıları gelir.</string>
     <string name="mui_league_from_team">%1$s takip ettiğiniz bir takımdan geliyor</string>
     <string name="mui_unfollow_team_hint">Kaldırmak için takımı takipten çıkın</string>
     <string name="mui_no_league_matches">%1$s maçı yok</string>

@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Wann die Erinnerung erscheint</string>
     <string name="iptv_sports_auto_switch_game">Automatisch zum Spiel wechseln</string>
     <string name="iptv_sports_auto_switch_game_hint">Wenn eine Erinnerung auslöst, wechselt Nuvio eine Minute vor Beginn zum Spiel (mit 10 Sekunden zum Abbrechen). Nur solange Nuvio geöffnet ist. Die eigene Wahl jedes Spiels auf seiner Seite gilt zuerst</string>
-    <string name="iptv_sports_scoring_alerts">Tor-Alarme für meine Teams</string>
-    <string name="iptv_sports_scoring_alerts_hint">Eine kleine Karte in der Ecke, wenn eines deiner Teams trifft, und der Endstand, wenn das Spiel endet, wo du auch in der App bist</string>
+    <string name="iptv_sports_scoring_alerts">Tor-Alarme</string>
+    <string name="iptv_sports_scoring_alerts_hint">Eine kleine Karte in der Ecke, wenn eines deiner Teams trifft, und der Endstand, wenn das Spiel endet, wo du auch in der App bist. Auch Ligen, denen du folgst, bekommen Tor-Alarme.</string>
     <string name="iptv_sports_find_channels_again">Sender erneut suchen</string>
     <string name="iptv_sports_find_channels_again_hint">Durchsucht jetzt deine Sender und deinen Guide nach den heutigen Spielen</string>
     <string name="iptv_sports_updating">Sport wird aktualisiert…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">WECHSEL IN %1$d</string>
     <string name="iptv_sports_switch_now">Jetzt wechseln</string>
     <string name="iptv_sports_full_time">ABPFIFF</string>
-    <string name="iptv_sports_picker_subtitle">Teams: ihre Spiele, Erinnerungen und Tor-Alarme. Ligen: ihr Zeitplan in Mein Sport.</string>
+    <string name="iptv_sports_picker_subtitle">Teams: ihre Spiele, Erinnerungen und Tor-Alarme. Ligen: ihr Zeitplan in Mein Sport. Auch Ligen, denen du folgst, bekommen Tor-Alarme.</string>
     <string name="iptv_sports_search_teams_leagues">Teams und Ligen suchen</string>
     <string name="iptv_sports_arrange">↕  Anordnen</string>
     <string name="iptv_sports_done">✓  Fertig</string>
