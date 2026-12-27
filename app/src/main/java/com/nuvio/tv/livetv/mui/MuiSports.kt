@@ -2119,8 +2119,12 @@ internal fun finishedCardScore(state: GameState, sides: List<Side>, hideScores: 
     val left = sides[0].score
     val right = sides[1].score
     if (left.isNullOrBlank() || right.isNullOrBlank()) return null
-    return "${left.replace(OVERS, "")} – ${right.replace(OVERS, "")}"
+    return shortScore(left, right)
 }
+
+/** Both scores on one short line, without a cricket score's overs and target: the game's page has those. */
+internal fun shortScore(left: String, right: String, between: String = " – "): String =
+    "${left.replace(OVERS, "")}$between${right.replace(OVERS, "")}"
 
 /** What a cricket score has after the runs, such as " (20 ov)": too long for a card, and the game's page has it. */
 private val OVERS = Regex("""\s*\([^)]*\bov\b[^)]*\)""")

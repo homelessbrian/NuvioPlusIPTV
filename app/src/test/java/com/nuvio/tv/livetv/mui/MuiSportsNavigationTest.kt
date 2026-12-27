@@ -237,4 +237,22 @@ class MuiSportsNavigationTest {
         }
         assertEquals(184f, cardTagRoom(192f, 8f, 0f, 6f))
     }
+
+    @Test
+    fun aLiveCricketScoreIsShortenedForThePanel() {
+        assertEquals("191/8 – 76/1", shortScore("191/8", "76/1 (6.4/20 ov, target 192)"))
+        assertEquals("245 & 180/3 – 312", shortScore("245 & 180/3 (41 ov)", "312"))
+        assertEquals("109 – 114", shortScore("109", "114"))
+    }
+
+    @Test
+    fun thePanelsScoreGetsTheLargestLettersThatFit() {
+        val sizes = listOf(32, 24, 18)
+        // Letters about half as wide as they are high.
+        fun size(score: String) = largestThatFits(sizes, 170) { it * score.length / 2 }
+        assertEquals(32, size("109 – 114"))
+        assertEquals(24, size("191/8 – 161/7"))
+        assertNull(size("245 & 180/3 – 312 & 113/6"))
+        assertEquals("245 & 180/3 –\n312 & 113/6", shortScore("245 & 180/3 (41 ov)", "312 & 113/6", between = " –\n"))
+    }
 }
