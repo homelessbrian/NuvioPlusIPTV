@@ -10,6 +10,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- The TV guide has a smaller gap between channels, and tiles in the guide and the Channels tab have slightly smaller rounded corners.
 
 ## Sports
 

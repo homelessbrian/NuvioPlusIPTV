@@ -807,6 +807,10 @@ private fun outsideOutline(shape: Shape, size: Size, dir: androidx.compose.ui.un
         else -> o
     }
 
+/** Corners of the tiles in tightly packed lists (the guide, the Channels tab). Pop-ups and cards with room around them stay rounder. */
+internal val MuiListTileCorner = 10.dp
+internal val MuiListTileShape = RoundedCornerShape(MuiListTileCorner)
+
 /**
  * One focusable thing: draws a focus ring, grows a little when focused (Motion "smooth"), and
  * gives OK a short press ([onClick]) and a long press ([onLong]). The click fires when OK is

@@ -1516,13 +1516,13 @@ private fun CategoryRow(
     onLong: () -> Unit,
 ) {
     MuiFocusBox(
-        modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
+        modifier.fillMaxWidth(), shape = MuiListTileShape, scale = 1f, ring = false,
         requester = requester, onClick = onOk, onLong = onLong, fill = Mui.Focus,
     ) { focused ->
         val lit = selected || focused
         val accent = Mui.accent
         Row(
-            Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().height(48.dp).clip(MuiListTileShape)
                 // The category you are in stays tinted in the accent colour with a bar at its edge,
                 // whichever list the cursor is in.
                 .background(if (selected) accent.copy(alpha = 0.16f) else Color.Transparent)
@@ -1584,13 +1584,13 @@ private fun ChannelRow(
 ) {
     val cur = list?.firstOrNull { now >= it.startMs && now < it.stopMs }
     MuiFocusBox(
-        modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), scale = 1f, ring = false,
+        modifier.fillMaxWidth(), shape = MuiListTileShape, scale = 1f, ring = false,
         requester = requester, onClick = onOk, onLong = onLong, fill = Mui.Focus,
         onFocusChange = { if (it) onFocus() },
     ) { focused ->
         val accent = Mui.accent
         Row(
-            Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().height(52.dp).clip(MuiListTileShape)
                 .background(if (playing) accent.copy(alpha = 0.16f) else Color.Transparent)
                 .drawBehind {
                     // The cursor: a bold accent bar at the row's edge while you browse channels.

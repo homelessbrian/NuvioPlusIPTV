@@ -122,8 +122,8 @@ private val NAME_W = 313.dp
 private val ROW_H = 64.dp
 /** The space above and below a channel's tiles; the gap between two channels is twice this. */
 private val GUIDE_ROW_INSET = 2.dp
-/** The channel and show tiles have square corners. */
-private val GUIDE_TILE_SHAPE = androidx.compose.ui.graphics.RectangleShape
+/** The channel, show and group tiles: the tightly packed lists' smaller corners. */
+private val GUIDE_TILE_SHAPE = MuiListTileShape
 private const val GUIDE_STEP_ROWS = 3
 
 /**
@@ -1527,8 +1527,9 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
                     androidx.compose.ui.geometry.CornerRadius(2.dp.toPx(), 2.dp.toPx()),
                 )
                 // Settings › Live TV › Mark the playing channel: an outline around the channel that is playing.
-                if (playing && s.markPlayingChannel && !focused) drawRect(
+                if (playing && s.markPlayingChannel && !focused) drawRoundRect(
                     accent, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(MuiListTileCorner.toPx(), MuiListTileCorner.toPx()),
                 )
             }
             .padding(start = 8.dp, end = 10.dp),
@@ -2091,7 +2092,7 @@ internal fun GuideCell(
         if (!render && !focused) return@MuiFocusBox
         val accent = Mui.accent
         val fill = if (focused) Mui.Focus else if (live) accent.copy(alpha = 0.14f) else Mui.Sheer
-        // Only the highlight and progress bars touch the edge. A plain background
+        // Only the highlight and progress bars touch the edge. A rounded background
         // avoids a clipping layer for every other cell. Text is inset by 16 dp.
         val shape = GUIDE_TILE_SHAPE
         val surface = if (focused || (live && progress > 0f)) {
@@ -2514,8 +2515,8 @@ private fun GuideGroupTile(
     modifier: Modifier = Modifier,
 ) {
     MuiFocusBox(
-        modifier.fillMaxWidth().height(ROW_H).padding(vertical = 4.dp, horizontal = 2.dp),
-        shape = RoundedCornerShape(14.dp), scale = 1f, requester = requester,
+        modifier.fillMaxWidth().height(ROW_H).padding(vertical = GUIDE_ROW_INSET, horizontal = 2.dp),
+        shape = GUIDE_TILE_SHAPE, scale = 1f, requester = requester,
         onClick = onOk, onLong = onLong,
     ) { focused ->
         // Leaving the row for Search, the toolbar or a different group cancels the delay.
@@ -2528,7 +2529,7 @@ private fun GuideGroupTile(
         val accent = Mui.accent
         val lit = focused || selected
         Row(
-            Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxSize().clip(GUIDE_TILE_SHAPE)
                 // Like the guide's cells: the highlight is the lighter fill with an accent bar; the group on screen
                 // is tinted with the accent (theme colour = picked).
                 .background(if (focused) Mui.Focus else if (selected) accent.copy(alpha = 0.14f) else Mui.Sheer)
@@ -2585,11 +2586,11 @@ private fun GuidePlaylistHeading(
     modifier: Modifier = Modifier,
 ) {
     MuiFocusBox(
-        modifier.fillMaxWidth().height(ROW_H).padding(vertical = 4.dp, horizontal = 2.dp),
-        shape = RoundedCornerShape(14.dp), scale = 1f, requester = requester, onClick = onOk, onLong = onLong,
+        modifier.fillMaxWidth().height(ROW_H).padding(vertical = GUIDE_ROW_INSET, horizontal = 2.dp),
+        shape = GUIDE_TILE_SHAPE, scale = 1f, requester = requester, onClick = onOk, onLong = onLong,
     ) { focused ->
         Row(
-            Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(if (focused) Mui.Focus else Color.Transparent).padding(horizontal = 14.dp),
+            Modifier.fillMaxSize().clip(GUIDE_TILE_SHAPE).background(if (focused) Mui.Focus else Color.Transparent).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             androidx.compose.material3.Icon(

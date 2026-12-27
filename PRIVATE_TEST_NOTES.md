@@ -9,6 +9,7 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- The TV guide has a smaller gap between channels, and tiles in the guide and the Channels tab have slightly smaller rounded corners (bArKEr's #715, with the corners kept rounded). To test: move around the guide and check the highlight's outline is whole on every side, also on the first and last row; open the group list and check its tiles line up with the channels; turn on Mark the playing channel and check its outline is rounded; then look at the Channels tab.
 - Posters in the guide, play bar, overlay and Recordings now come from your custom poster source like the rest of the app, also for titles your add-ons don't have, titles picked with Fix match, and 24/7 channels that play one show or film. Changing the source changes them without clearing posters, and a title the source has no picture for keeps its normal poster. To test: Matilda in the guide, a title with Fix match, a 24/7 channel, then change or remove the poster source and open the guide again.
 - Guide updates are faster, use less storage and carry on in the background. To test: update with several guides, also while a channel plays and after pressing Home; check that rows don't show doubled shows.
 - Big add-on playlists are added much faster. To test: add or refresh a PenguPlay and an AIOStreams list, and open channels from it while it is still loading.
