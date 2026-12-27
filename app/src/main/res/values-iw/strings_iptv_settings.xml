@@ -803,7 +803,7 @@
     <string name="iptv_panel_new">חדש</string>
     <string name="iptv_panel_game">משחק</string>
     <string name="iptv_panel_up_next">הבא</string>
-    <string name="iptv_panel_seek_hint_grabbed">◀ ▶ חיפוש · OK הפעלה/השהיה</string>
+    <string name="iptv_panel_seek_hint_grabbed">▶ ◀ חיפוש · OK הפעלה/השהיה</string>
     <string name="iptv_panel_seek_hint">▲ למעלה לחיפוש</string>
     <string name="iptv_panel_game_count_one">משחק %1$d</string>
     <string name="iptv_panel_game_count_other">%1$d משחקים</string>
