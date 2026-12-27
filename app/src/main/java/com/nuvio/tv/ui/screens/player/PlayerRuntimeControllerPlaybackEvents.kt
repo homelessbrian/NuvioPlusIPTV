@@ -215,7 +215,7 @@ internal fun PlayerRuntimeController.skipInterval(interval: SkipInterval): Boole
     if (interval.type == "post-credits") return false
     val duration = currentPlaybackDurationMs().takeIf { it > 0 } ?: Long.MAX_VALUE
     val postCredits = interval.followingPostCreditsScene(skipIntervals, currentPlaybackDurationMs())
-    val targetTime = postCredits?.startTime ?: interval.endTime
+    val targetTime = postCredits?.startTime ?: com.nuvio.tv.ui.screens.player.openings.OpeningSound.skippableEnd(interval)
     val seekMs = if (targetTime == Double.MAX_VALUE) {
         duration
     } else {

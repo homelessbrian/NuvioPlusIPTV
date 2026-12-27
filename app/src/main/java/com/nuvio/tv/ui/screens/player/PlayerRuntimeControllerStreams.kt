@@ -1104,6 +1104,7 @@ internal fun PlayerRuntimeController.switchToSourceStream(
                     resolutionMatchingEnabled = playerSettings.resolutionMatchingEnabled,
                     mimeType = currentStreamMimeType
                 )
+                com.nuvio.tv.ui.screens.player.openings.OpeningSound.start(this@switchToSourceStream, player, playerSettings)
                 player.setMediaSource(
                     mediaSourceFactory.createMediaSource(
                         context = context,

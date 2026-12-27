@@ -602,6 +602,7 @@ dependencies {
     implementation("io.ktor:ktor-client-content-negotiation:" + libs.versions.ktor.get())
     implementation("io.ktor:ktor-serialization-kotlinx-json:" + libs.versions.ktor.get())
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation(project(":opening-sound"))
     implementation(project(":vpn-android"))
     implementation(project(":vpn-core"))
     implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
