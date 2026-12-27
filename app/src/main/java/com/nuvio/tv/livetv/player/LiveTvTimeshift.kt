@@ -131,6 +131,8 @@ class LiveTvTimeshift(private val context: Context) {
         mimeType: String? = null,
         fastTs: Boolean = false,
         fastTsHandoff: Boolean = false,
+        /** Called (off the main thread) if a TS link answers with a playlist; recording then ends. */
+        onPlaylist: (() -> Unit)? = null,
     ): Session? {
         if (mimeType == StalkerMimeProbe.DASH) return null
         stop()
@@ -163,7 +165,7 @@ class LiveTvTimeshift(private val context: Context) {
             Session(Kind.TS, now, Uri.fromFile(local), dir, feed).also {
                 job = scope.launch {
                     previousProvider?.join()
-                    recordTs(url, headers, dir, keepMinutes, reconnect, label, refreshStream, policy, feed, fastTsHandoff)
+                    recordTs(url, headers, dir, keepMinutes, reconnect, label, refreshStream, policy, feed, fastTsHandoff, onPlaylist)
                 }
             }
         }
@@ -251,6 +253,7 @@ class LiveTvTimeshift(private val context: Context) {
         initialPolicy: StalkerMediaPolicy? = null,
         feed: LiveTsFeed? = null,
         fastTsHandoff: Boolean = false,
+        onPlaylist: (() -> Unit)? = null,
     ) {
         val writer = checkNotNull(currentCoroutineContext()[Job])
         // Pieces past the time limit are dropped as new ones come in (it records on, behind you).
@@ -303,11 +306,19 @@ class LiveTvTimeshift(private val context: Context) {
                         else c.inputStream.use { input ->
                             val buf = ByteArray(64 * 1024)
                             var end = "the provider ended the stream"
+                            // Only the very first answer: later ones continue a stream already proven.
+                            val sniffer = onPlaylist?.takeIf { attempt == 1 }?.let { PlaylistSniffer() }
                             while (writer.isActive && recording && ownsWriter(writer, dir)) {
                                 val n = input.read(buf)
                                 // cancel() does not interrupt every provider's blocking read.
                                 checkWriter(writer, dir)
                                 if (n < 0) break
+                                if (sniffer?.sees(buf, 0, n) == true) {
+                                    withWriter(writer, dir) { recording = false }
+                                    onPlaylist?.invoke()
+                                    end = "the link answered with a playlist"
+                                    break
+                                }
                                 bytes += n
                                 if (feed != null) feed.bytes.append(buf, n) else {
                                     segmenter.write(buf, 0, n)
