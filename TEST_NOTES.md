@@ -26,3 +26,5 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Closing a movie or episode could leave some of its memory in use.
 
 ## Thanks
+- bArKEr
+- david325345
