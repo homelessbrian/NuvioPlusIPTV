@@ -92,6 +92,7 @@
     <string name="mui_past_hint">OK：從頭播放 · 長按 OK：錄製或尋找 · ▲ / ▼ 切換日期</string>
     <string name="mui_disp_time_slots">可見時段</string>
     <string name="mui_disp_half_hour_slots">%1$d × 30 分鐘</string>
+    <string name="mui_disp_rows">節目表列數</string>
     <string name="mui_disp_two_line_program_titles">雙行節目標題</string>
     <string name="mui_disp_two_line_program_titles_note">在節目表中隱藏播出時間時，較長的標題會自動換行。</string>
     <string name="msp_sections_hint_ok_plays">OK: 觀看直播  ·  長按 OK: 頻道和詳情  ·  ◀ ▶</string>
