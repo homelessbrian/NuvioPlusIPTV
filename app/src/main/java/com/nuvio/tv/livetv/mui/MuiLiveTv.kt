@@ -41,7 +41,6 @@ import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Search
@@ -1935,7 +1934,7 @@ private fun MuiPlaylistHeading(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                if (folded) Icons.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
+                if (folded) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
                 tint = if (focused) Mui.Text else Mui.accent, modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(10.dp))

@@ -70,8 +70,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.SettingsInputAntenna
@@ -1227,7 +1227,7 @@ private fun EarlierGamesArrows(cursor: GameStripCursor) {
     if (n <= 0) return
     Box(Modifier.offset(x = -GLOW_ROOM).padding(top = 8.dp).width(GLOW_ROOM).height(CARD_H)) {
         listOf(0.3f, 0.6f, 1f).takeLast(n).forEachIndexed { k, a ->
-            Icon(Icons.Filled.ChevronLeft, null, tint = Mui.Text.copy(alpha = a),
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = Mui.Text.copy(alpha = a),
                 modifier = Modifier.align(Alignment.CenterStart).offset(x = (2 + 6 * k).dp).size(16.dp))
         }
     }
@@ -1245,7 +1245,7 @@ private fun EarlierGamesArrows(state: androidx.compose.foundation.lazy.LazyListS
     if (n <= 0) return
     Box(Modifier.offset(x = -GLOW_ROOM).padding(top = 8.dp).width(GLOW_ROOM).height(CARD_H)) {
         listOf(0.3f, 0.6f, 1f).takeLast(n).forEachIndexed { k, a ->
-            Icon(Icons.Filled.ChevronLeft, null, tint = Mui.Text.copy(alpha = a),
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = Mui.Text.copy(alpha = a),
                 modifier = Modifier.align(Alignment.CenterStart).offset(x = (2 + 6 * k).dp).size(16.dp))
         }
     }
@@ -1287,7 +1287,7 @@ private fun LastResultPill(ev: SportsEvent, hideScores: Boolean) {
         Modifier.padding(start = 14.dp).clip(RoundedCornerShape(50)).background(Mui.Raised).padding(start = 6.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.ChevronLeft, null, tint = Mui.Dim, modifier = Modifier.size(16.dp))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = Mui.Dim, modifier = Modifier.size(16.dp))
         MuiText(text, size = 15, color = Mui.Dim, modifier = Modifier.padding(start = 2.dp))
     }
 }
@@ -1398,7 +1398,7 @@ private fun Sections(
             MuiRowScroll {
             LazyRow(Modifier.landingGroup("league-circles").glowRoom().muiRememberFocus().keepFocusIn(right = true).muiBackRow(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = ROW_END) {
                 items(d.sportLeagues.take(7), key = { it.id }) { l -> LeagueBubble(l, l.name, LEAGUE_D, Modifier.width(136.dp)) { onLeague(l) } }
-                item { LeagueBubble(null, stringResource(R.string.mui_see_all), LEAGUE_D, Modifier.width(136.dp).stopAtSportsRowEnd(true), icon = Icons.Filled.ChevronRight, onClick = onSeeAll) }
+                item { LeagueBubble(null, stringResource(R.string.mui_see_all), LEAGUE_D, Modifier.width(136.dp).stopAtSportsRowEnd(true), icon = Icons.AutoMirrored.Filled.KeyboardArrowRight, onClick = onSeeAll) }
             }
             }
         }
