@@ -57,7 +57,7 @@
     <string name="mui_press_up_or_down_for_another_channel">दूसरे चैनल के लिए ऊपर या नीचे दबाएँ</string>
     <string name="mui_languages">भाषाएँ</string>
     <string name="mui_audio_tracks">ऑडियो ट्रैक</string>
-    <string name="mui_follow_teams_and_leagues_to_build_my_s">My Sports बनाने के लिए टीमों और लीग को फ़ॉलो करें</string>
+    <string name="mui_follow_teams_and_leagues_to_build_my_s">My स्पोर्ट्स बनाने के लिए टीमों और लीग को फ़ॉलो करें</string>
     <string name="mui_their_games_results_and_tables_show_up">उनके मैच, नतीजे और टेबल यहाँ दिखते हैं।</string>
     <string name="mui_watch_on_your_channels">अपने चैनलों पर देखें</string>
     <string name="mui_none_of_your_channels_show_this_yet">आपके किसी चैनल पर यह अभी नहीं दिखता</string>
@@ -72,7 +72,7 @@
     <string name="mui_from_the_start">शुरू से</string>
     <string name="mui_loading_teams">टीमें लोड हो रही हैं…</string>
     <string name="mui_order_in_the_top_bar">ऊपरी बार में क्रम</string>
-    <string name="mui_order_in_my_sports">My Sports में क्रम</string>
+    <string name="mui_order_in_my_sports">My स्पोर्ट्स में क्रम</string>
     <string name="mui_pick_a_league_then_its_teams">एक लीग चुनें, फिर उसकी टीमें</string>
     <string name="mui_tap_a_team_to_follow_it">फ़ॉलो करने के लिए टीम पर टैप करें</string>
     <string name="mui_move_left">बाईं ओर ले जाएँ</string>

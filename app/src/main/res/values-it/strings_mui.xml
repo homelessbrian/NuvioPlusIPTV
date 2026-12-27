@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">Dimensione dell\'interfaccia</string>
-    <string name="iptv_settings_modern_size_summary">Rende tutto più grande o più piccolo insieme nella nuova TV in diretta e in Sports, per qualsiasi schermo o vista. Niente viene tagliato.</string>
+    <string name="iptv_settings_modern_size_summary">Rende tutto più grande o più piccolo insieme nella nuova TV in diretta e in Sport, per qualsiasi schermo o vista. Niente viene tagliato.</string>
     <string name="iptv_settings_modern_size_compact">Compatta</string>
     <string name="iptv_settings_modern_size_default">Predefinita</string>
     <string name="iptv_settings_modern_size_large">Grande</string>
@@ -94,7 +94,7 @@
     <string name="mui_leagues">Campionati</string>
     <string name="mui_follow_more">Segui altro</string>
     <string name="mui_sports_card_design">Design delle schede partita</string>
-    <string name="mui_sports_card_design_hint">L\'aspetto delle schede partita nella pagina Sports</string>
+    <string name="mui_sports_card_design_hint">L\'aspetto delle schede partita nella pagina Sport</string>
     <string name="mui_sports_card_gradient">Sfumatura</string>
     <string name="mui_sports_card_split">Divisa</string>
     <string name="mui_sports_card_ghost">Divisa fantasma</string>

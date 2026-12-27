@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"הצגה בפרופילים: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"הכול"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d מתוך %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"פרופילים שכובו כאן לא יקבלו ערוצים, לפי דרישה או Sports מ-%1$s. הפלייליסט עצמו נשאר לכולם"</string>
+    <string name="iptv_settings_show_on_profiles_description">"פרופילים שכובו כאן לא יקבלו ערוצים, לפי דרישה או ספורט מ-%1$s. הפלייליסט עצמו נשאר לכולם"</string>
     <string name="iptv_backup_file">"קובץ גיבוי"</string>
     <string name="iptv_backup_file_summary">"שמרו את ההגדרות בקובץ או שחזרו קובץ"</string>
-    <string name="iptv_backup_file_description">"עותק של הגדרות טלוויזיה בשידור חי בקובץ ‎.nptv אחד: פלייליסטים עם פרטי הכניסה, מדריכים, מועדפים, קבוצות, Sports והגדרות. שימושי בלי Setup Sync או כעותק משלכם."</string>
+    <string name="iptv_backup_file_description">"עותק של הגדרות טלוויזיה בשידור חי בקובץ ‎.nptv אחד: פלייליסטים עם פרטי הכניסה, מדריכים, מועדפים, קבוצות, ספורט והגדרות. שימושי בלי Setup Sync או כעותק משלכם."</string>
     <string name="iptv_backup_with_phone">"גיבוי או שחזור עם הטלפון"</string>
     <string name="iptv_backup_with_phone_description">"סרקו קוד כדי לשמור את הקובץ בטלפון או לשלוח קובץ בחזרה"</string>
     <string name="iptv_backup_save_on_tv">"שמירת גיבוי בטלוויזיה הזו"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"הגיבוי שוחזר. פלייליסטים ומדריכים שהשתנו נטענים."</string>
     <string name="iptv_backup_restore_failed">"לא ניתן היה לשחזר את הגיבוי (אין בו פלייליסטים או מדריכים)."</string>
     <string name="iptv_backup_restore_confirm_title">"לשחזר את הגיבוי הזה?"</string>
-    <string name="iptv_backup_restore_confirm_message">"נשמר ב-%1$s במכשיר %2$s. הוא יחליף את הגדרות טלוויזיה בשידור חי בטלוויזיה הזו. כש-Setup Sync פועל, גם הטלוויזיות האחרות ישתנו."</string>
+    <string name="iptv_backup_restore_confirm_message">"נשמר ב-%1$s במכשיר %2$s. הוא יחליף את הגדרות טלוויזיה בשידור חי בטלוויזיה הזו. כש-סנכרון ההגדרה פועל, גם הטלוויזיות האחרות ישתנו."</string>
     <string name="iptv_backup_restore_confirm_button">"שחזור"</string>
     <string name="iptv_backup_not_a_backup">"זה לא קובץ גיבוי של Nuvio + IPTV ‏(‎.nptv)."</string>
     <string name="iptv_backup_private_note">"קובץ הגיבוי מכיל את פרטי הכניסה לפלייליסטים. שמרו אותו בפרטיות."</string>

@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">ব্যাকআপ রিস্টোর হয়েছে। বদলে যাওয়া প্লেলিস্ট ও গাইড লোড হচ্ছে।</string>
     <string name="iptv_backup_restore_failed">সেই ব্যাকআপ রিস্টোর করা যায়নি (এতে কোনো প্লেলিস্ট বা গাইড নেই)।</string>
     <string name="iptv_backup_restore_confirm_title">এই ব্যাকআপ রিস্টোর করবেন?</string>
-    <string name="iptv_backup_restore_confirm_message">%1$s %2$s-এ সেভ করা হয়েছে। এটি এই টিভি\'র লাইভ টিভি সেটআপ বদলে দেয়। Setup Sync চালু থাকলে, আপনার অন্য টিভিও বদলে যাবে।</string>
+    <string name="iptv_backup_restore_confirm_message">%1$s %2$s-এ সেভ করা হয়েছে। এটি এই টিভি\'র লাইভ টিভি সেটআপ বদলে দেয়। সেটআপ সিঙ্ক চালু থাকলে, আপনার অন্য টিভিও বদলে যাবে।</string>
     <string name="iptv_backup_restore_confirm_button">রিস্টোর করুন</string>
     <string name="iptv_backup_not_a_backup">এটি একটি Nuvio + IPTV ব্যাকআপ ফাইল (.nptv) নয়।</string>
     <string name="iptv_backup_private_note">ব্যাকআপ ফাইলে আপনার প্লেলিস্ট লগিন আছে। এটি প্রাইভেট রাখুন।</string>

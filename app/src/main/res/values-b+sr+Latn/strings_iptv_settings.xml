@@ -288,8 +288,8 @@
     <string name="iptv_settings_frame_rate_on_the_info_bar">"Brzina kadrova na info traci"</string>
     <string name="iptv_settings_shows_how_smooth_the_channel_is_25_30">"Prikazuje koliko je kanal tečan (25, 30, 50 ili 60 FPS) pored veličine slike dok gledate preko celog ekrana. Korisno za sport uživo."</string>
     <string name="iptv_settings_look">"Izgled"</string>
-    <string name="iptv_settings_guide_sports_background">"Pozadina vodiča i Sports sekcije"</string>
-    <string name="iptv_settings_the_backdrop_behind_the_tv_guide_and_the">"Pozadina iza TV vodiča i Sports sekcije. Prati vašu temu boja ili izaberite jednu od boja ikone aplikacije."</string>
+    <string name="iptv_settings_guide_sports_background">"Pozadina vodiča i Sport sekcije"</string>
+    <string name="iptv_settings_the_backdrop_behind_the_tv_guide_and_the">"Pozadina iza TV vodiča i Sport sekcije. Prati vašu temu boja ili izaberite jednu od boja ikone aplikacije."</string>
     <string name="iptv_settings_highlight_style">"Stil isticanja"</string>
     <string name="iptv_settings_how_the_selected_show_is_marked_an_outline">"Kako je izabrana emisija označena: okvirom ili ispunjena bojom vaše teme"</string>
     <string name="iptv_settings_solid">"Puno"</string>
@@ -597,7 +597,7 @@
     <string name="iptv_settings_sign_in_to_nuvio_to_use_it">"Prijavite se na Nuvio da biste ga koristili"</string>
     <string name="iptv_settings_setup_sync">"Sinhronizacija podešavanja"</string>
     <string name="iptv_settings_sign_in_to_your_nuvio_account_settings_account">"Prijavite se na Vaš Nuvio nalog (Podešavanja → Nalog) i Vaše podešavanje TV uživo prati Vas na svakom TV-u na koji se prijavite. Ništa drugo ne treba podešavati."</string>
-    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Vaše plejliste (uključujući njihove prijave), vodiči, omiljeni, izbori za Sports i Calendar i podešavanja TV uživo čuvaju se i ostaju isti na svakom uređaju na koji se prijavite. Kada se uključi, Vi birate šta je uključeno."</string>
+    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Vaše plejliste (uključujući njihove prijave), vodiči, omiljeni, izbori za Sport i Calendar i podešavanja TV uživo čuvaju se i ostaju isti na svakom uređaju na koji se prijavite. Kada se uključi, Vi birate šta je uključeno."</string>
     <string name="iptv_settings_save_this_tv_s_setup_and_keep_every">"Sačuvajte podešavanje ovog TV-a i održavajte svaki uređaj istim"</string>
     <string name="iptv_settings_import_from_google_drive_2">"Uvezite sa Google Drive"</string>
     <string name="iptv_settings_bring_your_google_drive_backup_over_to_this">"Prenesite Vašu rezervnu kopiju sa Google Drive na ovaj TV i sačuvajte je"</string>

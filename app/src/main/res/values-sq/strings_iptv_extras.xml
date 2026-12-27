@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Rezerva u rikthye. Listat e kanaleve dhe udhëzuesit që ndryshuan po ngarkohen.</string>
     <string name="iptv_backup_restore_failed">Ajo rezervë nuk mundi të rikthehej (nuk ka lista kanalesh ose udhëzues).</string>
     <string name="iptv_backup_restore_confirm_title">Të rikthehet kjo rezervë?</string>
-    <string name="iptv_backup_restore_confirm_message">Ruajtur %1$s në %2$s. Zëvendëson konfigurimin TV live të këtij televizori. Me Setup Sync aktiv, ndryshojnë edhe televizorët e tu të tjerë.</string>
+    <string name="iptv_backup_restore_confirm_message">Ruajtur %1$s në %2$s. Zëvendëson konfigurimin TV live të këtij televizori. Me Sinkronizimi i konfigurimit aktiv, ndryshojnë edhe televizorët e tu të tjerë.</string>
     <string name="iptv_backup_restore_confirm_button">Rikthe</string>
     <string name="iptv_backup_not_a_backup">Ai nuk është një skedar rezerve i Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Skedari i rezervës përmban hyrjet e listave të tua të kanaleve. Mbaje privat.</string>

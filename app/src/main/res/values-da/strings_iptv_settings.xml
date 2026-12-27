@@ -597,7 +597,7 @@
     <string name="iptv_settings_sign_in_to_nuvio_to_use_it">"Log ind på Nuvio for at bruge den"</string>
     <string name="iptv_settings_setup_sync">"Opsætningssynkronisering"</string>
     <string name="iptv_settings_sign_in_to_your_nuvio_account_settings_account">"Log ind på din Nuvio-konto (Indstillinger → Konto), og din Live-tv-opsætning følger dig til hvert tv, du logger ind på. Intet andet at sætte op."</string>
-    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Dine playlister (inklusive deres logins), guider, favoritter, Sports- og Calendar-valg og Live-tv-indstillinger gemmes og holdes ens på hver enhed, du logger ind på. Når den er til, vælger du, hvad der inkluderes."</string>
+    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Dine playlister (inklusive deres logins), guider, favoritter, Sport- og Calendar-valg og Live-tv-indstillinger gemmes og holdes ens på hver enhed, du logger ind på. Når den er til, vælger du, hvad der inkluderes."</string>
     <string name="iptv_settings_save_this_tv_s_setup_and_keep_every">"Gem dette tvs opsætning og hold hver enhed ens"</string>
     <string name="iptv_settings_import_from_google_drive_2">"Importér fra Google Drive"</string>
     <string name="iptv_settings_bring_your_google_drive_backup_over_to_this">"Hent din Google Drive-sikkerhedskopi til dette tv og gem den"</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">"Sydafrika"</string>
     <string name="iptv_settings_stalker_portal">"Stalker-portal"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Behold din Live-tv-opsætning på alle dine enheder?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Dine playlister (inklusive deres logins), guides, favoritter, Sports- og Kalendervalg og Live-tv-indstillinger gemmes, så alle tv, du logger ind på, har samme opsætning. En telefon beholder sit eget udseende og layout. Du kan ændre, hvad der er med, eller slå det fra, når som helst i Indstillinger → Live-tv → Opsætningssynkronisering."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Dine playlister (inklusive deres logins), guides, favoritter, Sport- og Kalendervalg og Live-tv-indstillinger gemmes, så alle tv, du logger ind på, har samme opsætning. En telefon beholder sit eget udseende og layout. Du kan ændre, hvad der er med, eller slå det fra, når som helst i Indstillinger → Live-tv → Opsætningssynkronisering."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Gem min opsætning"</string>
     <string name="iptv_settings_setup_sync_not_now">"Ikke nu"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Du har en gemt Live-tv-opsætning"</string>
@@ -954,8 +954,8 @@
     <string name="iptv_settings_modern_bar_full">"Fuld bredde"</string>
     <string name="iptv_settings_modern_flags">"Landflag på grupper"</string>
     <string name="iptv_settings_modern_flags_summary">"Vis et flag før hver kanalgruppe, der nævner et land."</string>
-    <string name="iptv_settings_modern_interface_summary">"Et fladt kulgråt look til TV-guiden og Sports Hub: neutrale gråtoner, rundere kort og ingen farvet baggrund. Din temafarve markerer stadig det valgte."</string>
-    <string name="iptv_settings_sports_only">Kun Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Kun Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Skjul disse kanaler fra Live-tv. Sports Hub kan stadig finde og afspille dem.</string>
+    <string name="iptv_settings_modern_interface_summary">"Et fladt kulgråt look til TV-guiden og Sport Hub: neutrale gråtoner, rundere kort og ingen farvet baggrund. Din temafarve markerer stadig det valgte."</string>
+    <string name="iptv_settings_sports_only">Kun Sport Hub</string>
+    <string name="iptv_settings_sports_only_value">Kun Sport Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skjul disse kanaler fra Live-tv. Sport Hub kan stadig finde og afspille dem.</string>
 </resources>

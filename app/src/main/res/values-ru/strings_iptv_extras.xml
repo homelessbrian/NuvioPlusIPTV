@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">"Показывать в профилях: %1$s"</string>
     <string name="iptv_settings_show_on_profiles_all">"Все"</string>
     <string name="iptv_settings_show_on_profiles_count">"%1$d из %2$d"</string>
-    <string name="iptv_settings_show_on_profiles_description">"Профили, отключённые здесь, не получают каналы, По запросу и Sports из %1$s. Сам плейлист остаётся для всех"</string>
+    <string name="iptv_settings_show_on_profiles_description">"Профили, отключённые здесь, не получают каналы, По запросу и Спорт из %1$s. Сам плейлист остаётся для всех"</string>
     <string name="iptv_backup_file">"Файл резервной копии"</string>
     <string name="iptv_backup_file_summary">"Сохраните настройки в файл или восстановите их"</string>
-    <string name="iptv_backup_file_description">"Копия ваших настроек «Прямой эфир» в одном файле .nptv: плейлисты с логинами, телегиды, избранное, группы, Sports и настройки. Удобно без Setup Sync или чтобы хранить свою копию."</string>
+    <string name="iptv_backup_file_description">"Копия ваших настроек «Прямой эфир» в одном файле .nptv: плейлисты с логинами, телегиды, избранное, группы, Спорт и настройки. Удобно без Setup Sync или чтобы хранить свою копию."</string>
     <string name="iptv_backup_with_phone">"Копия или восстановление через телефон"</string>
     <string name="iptv_backup_with_phone_description">"Отсканируйте код, чтобы сохранить файл на телефоне или отправить его обратно"</string>
     <string name="iptv_backup_save_on_tv">"Сохранить копию на этом телевизоре"</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">"Копия восстановлена. Изменённые плейлисты и телегиды загружаются."</string>
     <string name="iptv_backup_restore_failed">"Не удалось восстановить копию (в ней нет плейлистов и телегидов)."</string>
     <string name="iptv_backup_restore_confirm_title">"Восстановить эту копию?"</string>
-    <string name="iptv_backup_restore_confirm_message">"Сохранена %1$s на %2$s. Она заменит настройки «Прямой эфир» на этом телевизоре. При включённом Setup Sync изменятся и другие телевизоры."</string>
+    <string name="iptv_backup_restore_confirm_message">"Сохранена %1$s на %2$s. Она заменит настройки «Прямой эфир» на этом телевизоре. При включённом Синхронизация настроек изменятся и другие телевизоры."</string>
     <string name="iptv_backup_restore_confirm_button">"Восстановить"</string>
     <string name="iptv_backup_not_a_backup">"Это не файл резервной копии Nuvio + IPTV (.nptv)."</string>
     <string name="iptv_backup_private_note">"Файл копии содержит логины ваших плейлистов. Храните его в тайне."</string>

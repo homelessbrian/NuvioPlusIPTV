@@ -959,8 +959,8 @@
     <string name="iptv_settings_modern_bar_full">"Celá šířka"</string>
     <string name="iptv_settings_modern_flags">"Vlajky zemí u skupin"</string>
     <string name="iptv_settings_modern_flags_summary">"Zobrazit vlajku před každou skupinou kanálů, která uvádí zemi."</string>
-    <string name="iptv_settings_modern_interface_summary">"Plochý vzhled v barvě dřevěného uhlí pro TV průvodce a Sports hub: neutrální šedé, zaoblenější karty a žádné barevné pozadí. Barva vašeho motivu stále označuje výběr."</string>
-    <string name="iptv_settings_sports_only">Jen Sports Hub</string>
-    <string name="iptv_settings_sports_only_value">Jen Sports Hub: %1$s</string>
-    <string name="iptv_settings_sports_only_help">Skrýt tyto kanály v Živá TV. Sports Hub je stále najde a přehraje.</string>
+    <string name="iptv_settings_modern_interface_summary">"Plochý vzhled v barvě dřevěného uhlí pro TV průvodce a Sport hub: neutrální šedé, zaoblenější karty a žádné barevné pozadí. Barva vašeho motivu stále označuje výběr."</string>
+    <string name="iptv_settings_sports_only">Jen Sport Hub</string>
+    <string name="iptv_settings_sports_only_value">Jen Sport Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skrýt tyto kanály v Živá TV. Sport Hub je stále najde a přehraje.</string>
 </resources>

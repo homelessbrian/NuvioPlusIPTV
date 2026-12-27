@@ -22,7 +22,7 @@
     <string name="iptv_settings_support_report_phone_instructions">"1. Collega il telefono allo stesso Wi-Fi di questa TV.\n2. Scansiona questo codice con la fotocamera del telefono, o digita l’indirizzo qui sotto.\n3. Tocca Copia rapporto breve (sta in un messaggio Discord), poi incollalo nel tuo messaggio."</string>
     <string name="iptv_settings_support_capture_start">Acquisisci prestazioni schermata per 5 minuti</string>
     <string name="iptv_settings_support_capture_stop">Interrompi acquisizione prestazioni</string>
-    <string name="iptv_settings_support_capture_hint">Chiudi questo rapporto e usa Guida, Sports o Multivista. Riaprilo per vedere le misurazioni di fotogrammi e blocchi. L\'acquisizione si interrompe mentre l\'app è in background.</string>
+    <string name="iptv_settings_support_capture_hint">Chiudi questo rapporto e usa Guida, Sport o Multivista. Riaprilo per vedere le misurazioni di fotogrammi e blocchi. L\'acquisizione si interrompe mentre l\'app è in background.</string>
     <string name="iptv_poster_diag_no_addons">Nessun componente aggiuntivo è installato e attivo, quindi non c\'è niente da cercare.</string>
     <string name="iptv_poster_diag_no_searchable">Nessuno dei tuoi %1$d componenti aggiuntivi ha un catalogo di film o serie ricercabile. I poster arrivano dalla ricerca dei componenti aggiuntivi (Cinemeta, TMDB, AIOMetadata e simili).</string>
     <string name="iptv_poster_diag_searching">Cerco \"%1$s\" in %2$d cataloghi (mostro fino a %3$d per tipo):</string>

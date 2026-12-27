@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Záloha obnovená. Zmenené playlisty a sprievodcovia sa načítavajú.</string>
     <string name="iptv_backup_restore_failed">Túto zálohu sa nepodarilo obnoviť (neobsahuje žiadne playlisty ani sprievodcov).</string>
     <string name="iptv_backup_restore_confirm_title">Obnoviť túto zálohu?</string>
-    <string name="iptv_backup_restore_confirm_message">Uložené %1$s na %2$s. Nahradí nastavenie Živá TV v tomto televízore. Pri zapnutom Setup Sync sa zmenia aj vaše ostatné televízory.</string>
+    <string name="iptv_backup_restore_confirm_message">Uložené %1$s na %2$s. Nahradí nastavenie Živá TV v tomto televízore. Pri zapnutom Synchronizácia nastavenia sa zmenia aj vaše ostatné televízory.</string>
     <string name="iptv_backup_restore_confirm_button">Obnoviť</string>
     <string name="iptv_backup_not_a_backup">Toto nie je súbor zálohy Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Súbor zálohy obsahuje prihlasovacie údaje k vašim playlistom. Uchovajte ho v súkromí.</string>

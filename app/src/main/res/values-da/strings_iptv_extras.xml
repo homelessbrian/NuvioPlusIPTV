@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Sikkerhedskopi gendannet. Playlister og guider, der er ændret, indlæses.</string>
     <string name="iptv_backup_restore_failed">Den sikkerhedskopi kunne ikke gendannes (den har ingen playlister eller guider).</string>
     <string name="iptv_backup_restore_confirm_title">Gendan denne sikkerhedskopi?</string>
-    <string name="iptv_backup_restore_confirm_message">Gemt %1$s på %2$s. Den erstatter Live-tv-opsætningen på dette TV. Med Setup Sync slået til ændres dine andre TV også.</string>
+    <string name="iptv_backup_restore_confirm_message">Gemt %1$s på %2$s. Den erstatter Live-tv-opsætningen på dette TV. Med Opsætningssynkronisering slået til ændres dine andre TV også.</string>
     <string name="iptv_backup_restore_confirm_button">Gendan</string>
     <string name="iptv_backup_not_a_backup">Det er ikke en Nuvio + IPTV-sikkerhedskopifil (.nptv).</string>
     <string name="iptv_backup_private_note">Sikkerhedskopifilen indeholder dine playliste-logins. Hold den privat.</string>

@@ -38,7 +38,7 @@
     <string name="sharing_main_profile">Hovedprofil</string>
     <string name="sharing_unknown_setting">Innstilling</string>
     <string name="sharing_group_sync">Synkroniser til de andre enhetene dine</string>
-    <string name="sharing_group_sync_off">Setup Sync er av. Slå den på i Direkte-TV-innstillingene for å synkronisere mellom enheter.</string>
+    <string name="sharing_group_sync_off">Synkronisering av oppsett er av. Slå den på i Direkte-TV-innstillingene for å synkronisere mellom enheter.</string>
     <string name="sharing_group_profiles">Profiler på denne TV-en</string>
     <string name="sharing_group_settings">Alle innstillinger</string>
     <string name="sharing_part_open">Velg enkeltinnstillinger</string>
