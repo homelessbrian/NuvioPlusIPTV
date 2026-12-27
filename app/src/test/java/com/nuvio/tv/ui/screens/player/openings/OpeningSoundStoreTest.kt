@@ -1,0 +1,127 @@
+package com.nuvio.tv.ui.screens.player.openings
+
+import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Basis
+import com.nuvio.tv.ui.screens.player.openings.OpeningMatcher.Hit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class OpeningSoundStoreTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private fun merged(stored: List<HeardEpisode>, heard: HeardEpisode, taught: Map<Int, HeardOpening> = emptyMap(), proven: Set<Int> = emptySet()) =
+        OpeningSoundStore.merged(stored, heard, taught, proven)
+
+    @Test
+    fun `an episode learns its opening from the next one`() {
+        val first = merged(emptyList(), heardEpisode(1))
+        assertNull(first.single().opening)
+        val opening = HeardOpening(100.0, 190.0)
+        val both = merged(first, heardEpisode(2, opening = HeardOpening(200.0, 290.0)), mapOf(1 to opening))
+        assertEquals(listOf(1, 2), both.map { it.episode })
+        assertEquals(opening, both.first().opening)
+    }
+
+    /** Episode 2 repeated a scene of episode 1. Episode 3 hasn't got it, but finds the opening in episode 1. */
+    @Test
+    fun `a third episode corrects what two told wrong`() {
+        val scene = HeardOpening(400.0, 440.0)
+        val second = heardEpisode(2, opening = HeardOpening(10.0, 50.0)).copy(sameIn = listOf(1, 2))
+        var season = merged(listOf(heardEpisode(1)), second, mapOf(1 to scene))
+        val first = season.first { it.episode == 1 }
+        assertEquals(scene, first.opening)
+        assertEquals(listOf(1, 2), first.sameIn)
+        assertEquals("all of it is still needed", heardEpisode(1).pieces, first.pieces)
+
+        val matcher = OpeningMatcher(listOf(first))
+        val finding = (0..400).firstNotNullOf { matcher.add(it.toDouble(), if (it in 199..288) listOf(Hit(0, it - 100.0)) else emptyList()) }
+        assertEquals(Basis.REPEATED, finding.basis)
+        season = merged(season, heardEpisode(3, opening = finding.opening).copy(sameIn = listOf(1, 3)), mapOf(1 to finding.taught!!))
+        assertEquals(100.0, season.first { it.episode == 1 }.opening!!.start, 1.0)
+        assertEquals(listOf(1, 3), season.first { it.episode == 1 }.sameIn)
+
+        // The fourth proves those two. What the second one told stays open.
+        season = merged(season, heardEpisode(4, opening = HeardOpening(60.0, 150.0)), proven = setOf(1, 3, 4))
+        assertEquals(listOf(1, 3, 4), season.filter { it.isCertain }.map { it.episode }.sorted())
+        assertFalse(season.first { it.episode == 2 }.isCertain)
+    }
+
+    /**
+     * A database said 63 s, the music began at 60 s, where a piece of the sound ends as well. Without the
+     * one before it, nothing shows that the opening doesn't go on there.
+     */
+    @Test
+    fun `an opening only a database told keeps what is around it`() {
+        val pieces = (0 until 240 step 60).map { HeardEpisode.Piece(it.toDouble(), 60.0, "AQ==") }
+        val first = heardEpisode(2, opening = HeardOpening(63.0, 153.0)).copy(pieces = pieces, isUnsure = true)
+        val kept = merged(emptyList(), first).single()
+        assertEquals(first, kept)
+
+        fun told(other: HeardEpisode): List<OpeningMatcher.Finding> {
+            val matcher = OpeningMatcher(listOf(other))
+            return (0..200).mapNotNull { matcher.add(it.toDouble(), if (it in 52..144) listOf(Hit(0, it + 7.0)) else emptyList()) }
+        }
+        assertEquals(listOf(Basis.UNSURE), told(first.trimmed).map { it.basis })
+        assertEquals(listOf(Basis.UNSURE, Basis.REPEATED), told(kept).map { it.basis })
+        val taught = told(kept).last().taught!!
+        assertEquals(60.0, taught.start, 1.0)
+        assertEquals(153.0, taught.end, 1.0)
+
+        // Once it is certain, only the opening is kept.
+        val season = merged(listOf(kept), heardEpisode(3, opening = HeardOpening(53.0, 146.0)).copy(pieces = pieces), mapOf(2 to taught))
+        assertTrue(season.all { it.isCertain })
+        assertEquals(listOf(listOf(60.0, 120.0), listOf(0.0, 60.0, 120.0)), season.map { one -> one.pieces.map { it.start } })
+    }
+
+    @Test
+    fun `a season keeps few episodes and the newest opening`() {
+        var season = emptyList<HeardEpisode>()
+        for (number in 1..8) season = merged(season, heardEpisode(number))
+        assertEquals(listOf(7, 8), season.map { it.episode })
+        for (number in 9..20) {
+            // The new opening was skipped after ten seconds.
+            season = merged(season, heardEpisode(number, 95.0, if (number == 20) 110.0 else 200.0, HeardOpening(100.0, 190.0)))
+        }
+        assertEquals(OpeningSoundStore.MOST_KNOWN, season.count { it.opening != null })
+        assertTrue(season.any { it.episode == 20 })
+        assertTrue(season.count { it.opening == null } <= OpeningSoundStore.MOST_UNKNOWN)
+    }
+
+    @Test
+    fun `watching again from the middle forgets nothing`() {
+        val known = heardEpisode(1, 60.0, 200.0, HeardOpening(100.0, 190.0))
+        assertEquals(listOf(known), merged(listOf(known), heardEpisode(1, 400.0, 600.0)))
+    }
+
+    @Test
+    fun `only whole and certain openings are good for another season`() {
+        val opening = HeardOpening(100.0, 190.0)
+        val known = mapOf(
+            2 to listOf(
+                heardEpisode(1, opening = opening), heardEpisode(2, opening = opening), heardEpisode(3, opening = opening),
+                heardEpisode(9, opening = opening).copy(isUnsure = true), heardEpisode(8, opening = opening).copy(sameIn = listOf(7, 8)), heardEpisode(4),
+            ),
+            4 to listOf(heardEpisode(5, 0.0, 120.0, opening)),
+            1 to listOf(heardEpisode(6, opening = opening)),
+        )
+        val found = OpeningSoundStore.ofOtherSeasons(listOf(2, 4, 1, 5)) { known[it].orEmpty() }
+        assertEquals("the last two of a season", listOf(2, 3, 6), found.map { it.episode })
+        assertTrue(found.all { it.isOfAnotherSeason })
+        assertEquals(OpeningSoundStore.MOST_OF_OTHER_SEASONS, OpeningSoundStore.ofOtherSeasons(listOf(2, 1, 4, 5)) { known.getValue(2) }.size)
+    }
+
+    @Test
+    fun `a season is written and read back`() {
+        val store = OpeningSoundStore(folder.root)
+        val heard = heardEpisode(3, opening = HeardOpening(10.0, 100.0))
+        store.save(heard, emptyMap(), emptySet(), "tt1", 2)
+        assertEquals(listOf(heard), store.load("tt1", 2))
+        assertTrue(store.load("tt1", 1).isEmpty())
+        assertTrue(store.load("tt2", 2).isEmpty())
+        assertEquals(listOf(3), store.load("tt1", listOf(1, 2)).map { it.episode })
+    }
+}

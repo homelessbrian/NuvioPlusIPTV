@@ -8,7 +8,7 @@
     <string name="iptv_keyword_recording_dialog_invalid">أدخل كلمة أو عبارة فيها حرف أو رقم واحد على الأقل.</string>
     <string name="iptv_keyword_recording_dialog_save_failed">تعذّر حفظ التسجيل بالكلمة المفتاحية. حاول مجددًا.</string>
     <string name="iptv_manual_recording_title">جدولة تسجيل</string>
-    <string name="iptv_manual_recording_hint">◀ ▶ تغيير الإعداد المحدد</string>
+    <string name="iptv_manual_recording_hint">▶ ◀ تغيير الإعداد المحدد</string>
     <string name="iptv_manual_recording_channel">القناة</string>
     <string name="iptv_manual_recording_channel_label">%1$d  %2$s</string>
     <string name="iptv_manual_recording_repeat">التكرار</string>
@@ -34,7 +34,7 @@
     <string name="iptv_manual_recording_pick_day_error">اختر يومًا واحدًا على الأقل للتكرار فيه.</string>
     <string name="iptv_manual_recording_time_passed_error">لقد مرّ ذلك الوقت. اختر يومًا أو وقتًا لاحقًا.</string>
     <string name="iptv_manual_recording_bad_time_error">تعذّرت قراءة \"%1$s\" كوقت. جرّب 8:30 PM أو 20:30.</string>
-    <string name="iptv_manual_recording_schedule">الجدول</string>
+    <string name="iptv_manual_recording_schedule">جدولة</string>
     <string name="iptv_manual_recording_time_hint_24h">20:30</string>
     <string name="iptv_manual_recording_time_hint_12h">8:30 PM</string>
     <string name="iptv_manual_recording_set">تعيين</string>

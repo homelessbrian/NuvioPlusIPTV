@@ -158,6 +158,10 @@ internal fun RecordDialog(
 private fun LengthPicker(minutes: Int, onChange: (Int) -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val steps = SportsRecordings.LENGTHS
+    // Arabic and Hebrew mirror the row, so the arrows and their keys swap too.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val back = if (rtl) Key.DirectionRight else Key.DirectionLeft
+    val forward = if (rtl) Key.DirectionLeft else Key.DirectionRight
     Row(
         Modifier
             .fillMaxWidth()
@@ -170,8 +174,8 @@ private fun LengthPicker(minutes: Int, onChange: (Int) -> Unit) {
                 val i = steps.indexOf(minutes).coerceAtLeast(0)
                 when (e.key) {
                     // At either end it stays put (the highlight doesn't wander off the row).
-                    Key.DirectionLeft -> { onChange(steps[(i - 1).coerceAtLeast(0)]); true }
-                    Key.DirectionRight -> { onChange(steps[(i + 1).coerceAtMost(steps.size - 1)]); true }
+                    back -> { onChange(steps[(i - 1).coerceAtLeast(0)]); true }
+                    forward -> { onChange(steps[(i + 1).coerceAtMost(steps.size - 1)]); true }
                     else -> false
                 }
             }
@@ -184,11 +188,11 @@ private fun LengthPicker(minutes: Int, onChange: (Int) -> Unit) {
     ) {
         val ink = Color.White
         LiveText(stringResource(R.string.iptv_sports_record_for), color = ink, size = 15.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        LiveText("◂", color = if (focused) ink else SportsLook.Dim, size = 15.sp, weight = FontWeight.Black)
+        LiveText(if (rtl) "▸" else "◂", color = if (focused) ink else SportsLook.Dim, size = 15.sp, weight = FontWeight.Black)
         Spacer(Modifier.width(10.dp))
         LiveText(SportsRecordings.label(minutes), color = ink, size = 16.sp, weight = FontWeight.Black)
         Spacer(Modifier.width(10.dp))
-        LiveText("▸", color = if (focused) ink else SportsLook.Dim, size = 15.sp, weight = FontWeight.Black)
+        LiveText(if (rtl) "◂" else "▸", color = if (focused) ink else SportsLook.Dim, size = 15.sp, weight = FontWeight.Black)
     }
 }
 

@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Grupuj zduplikowane kanały</string>
     <string name="mui7_hidden">Ukryte</string>
     <string name="mui7_hide_group">Ukryj grupę „%1$s”</string>
-    <string name="mui7_live_settings">Ustawienia Live TV</string>
+    <string name="mui7_live_settings">Ustawienia TV na żywo</string>
     <string name="mui7_lock_removed">Blokada usunięta</string>
     <string name="mui7_manage_visibility">Zarządzaj widocznością</string>
     <string name="mui7_manage_visibility_hint">Wybierz, które grupy są widoczne</string>

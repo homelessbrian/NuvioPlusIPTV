@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.home
 
+import com.nuvio.tv.livetv.inAppLanguage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.livetv.data.LiveTvPreferences
@@ -118,7 +119,7 @@ class LiveTvHomeRowViewModel @Inject constructor(
             if (playback.playingChannel?.key != channel.key) {
                 com.nuvio.tv.livetv.record.LiveTvNotice.showOnce(
                     "rec-connection:${rec.id}",
-                    appContext.getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
+                    appContext.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_rec_connection_in_use, rec.title)
                 )
             }
         }

@@ -27,6 +27,9 @@ internal class ChannelFamilies private constructor(private val families: List<Li
 
     fun members(key: String): List<FamilyMember>? = byKey[key]
 
+    /** The country of [key], or "" when it can't be told or it has no copies. */
+    fun country(key: String): String = member(key)?.country.orEmpty()
+
     private fun member(key: String): FamilyMember? = byKey[key]?.firstOrNull { it.channel.key == key }
 
     /**

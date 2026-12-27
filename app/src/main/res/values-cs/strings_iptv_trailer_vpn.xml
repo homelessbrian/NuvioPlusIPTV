@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Trailery mimo VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">V režimu celé aplikace se trailery hledají a přehrávají přes běžné připojení. YouTube pak vidí vaši domácí adresu. Vše ostatní zůstává ve VPN. Ostatní režimy VPN to už tak dělají.</string>
+</resources>

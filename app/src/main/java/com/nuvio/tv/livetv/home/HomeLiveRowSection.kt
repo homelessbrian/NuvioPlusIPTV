@@ -550,8 +550,8 @@ private fun DrawnGameCard(
         upcoming ?: cornerStatus(context, ev, use24h, hideScores)
     ).joinToString("  ·  ").ifBlank { null }
     val tags = when (ev.state) {
-        GameState.LIVE -> listOf(Tags.LIVE)
-        GameState.PRE -> listOf(Tags.SOON)
+        GameState.LIVE -> listOf(Tags.live(context))
+        GameState.PRE -> listOf(Tags.soon(context))
         else -> emptyList()
     }
     val spec = remember(ev, channel?.key, status, hideScores) {

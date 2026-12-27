@@ -12,7 +12,7 @@
     <string name="webhook_movies">Film</string>
     <string name="webhook_episodes">Episodi TV</string>
     <string name="webhook_live">TV in diretta</string>
-    <string name="webhook_live_detail">Include il nome del canale. Anteprime della guida e Multiview esclusi.</string>
+    <string name="webhook_live_detail">Include il nome del canale. Anteprime della guida e Multivista esclusi.</string>
     <string name="webhook_chapters">Cambi di capitolo</string>
     <string name="webhook_credits">Inizio dei titoli di coda</string>
     <string name="webhook_credits_detail">Richiede un marcatore dei titoli di coda riconosciuto. Il solo tempo di riproduzione non viene mai usato.</string>

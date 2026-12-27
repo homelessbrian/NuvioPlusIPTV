@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Цей екран уміє змінювати частоту (%1$s Гц), тож фільми йдуть зі своєю частотою, без ривків."</string>
     <string name="tv_setup_afr_already">"Уже ввімкнено. Цей екран уміє змінювати частоту (%1$s Гц)."</string>
     <string name="tv_setup_afr_single">"Цей екран підтримує лише %1$s Гц, тож перемикання нічого не дає, але може затемнити картинку."</string>
-    <string name="tv_setup_live_afr_title">"Підлаштування частоти кадрів (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Підлаштування частоти кадрів (Пряме ТБ)"</string>
     <string name="tv_setup_live_afr_on_reason">"Цей екран уміє змінювати частоту, тож канали 50 Гц і 60 Гц ідуть плавно."</string>
     <string name="tv_setup_res_title">"Підлаштування роздільності"</string>
     <string name="tv_setup_res_choice">"Визначає, хто масштабує низькі роздільності: телевізор чи приставка. Що виглядає краще, залежить від телевізора, тож вирішувати вам."</string>

@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">将重复频道分组</string>
     <string name="mui7_hidden">隐藏</string>
     <string name="mui7_hide_group">隐藏分组“%1$s”</string>
-    <string name="mui7_live_settings">Live TV 设置</string>
+    <string name="mui7_live_settings">电视直播 设置</string>
     <string name="mui7_lock_removed">已移除锁定</string>
     <string name="mui7_manage_visibility">管理可见性</string>
     <string name="mui7_manage_visibility_hint">选择显示哪些分组</string>

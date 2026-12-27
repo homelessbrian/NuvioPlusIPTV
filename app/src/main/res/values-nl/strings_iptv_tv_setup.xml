@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Dit scherm kan van verversingssnelheid wisselen (%1$s Hz), dus films spelen op hun eigen snelheid zonder haperen."</string>
     <string name="tv_setup_afr_already">"Staat al aan. Dit scherm kan van verversingssnelheid wisselen (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"Dit scherm biedt alleen %1$s Hz, dus wisselen doet niets maar kan het beeld zwart maken."</string>
-    <string name="tv_setup_live_afr_title">"Beeldfrequentie aanpassen (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Beeldfrequentie aanpassen (Live-tv)"</string>
     <string name="tv_setup_live_afr_on_reason">"Dit scherm kan van verversingssnelheid wisselen, dus zenders op 50 Hz en 60 Hz spelen vloeiend."</string>
     <string name="tv_setup_res_title">"Resolutie aanpassen"</string>
     <string name="tv_setup_res_choice">"Bepaalt of de tv of dit kastje lagere resoluties opschaalt. Wat er beter uitziet hangt af van je tv, dus jij kiest."</string>

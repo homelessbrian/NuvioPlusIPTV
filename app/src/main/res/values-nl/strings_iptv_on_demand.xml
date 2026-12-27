@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Downloads</string>
     <string name="iptv_od_see_all">Alles bekijken</string>
     <string name="iptv_od_nothing_yet">Nog niets te tonen</string>
-    <string name="iptv_od_nothing_yet_hint">Zet On Demand aan voor een playlist in Instellingen → Live TV, of toon groepen met de instellingenknop.</string>
+    <string name="iptv_od_nothing_yet_hint">Zet On Demand aan voor een playlist in Instellingen → Live-tv, of toon groepen met de instellingenknop.</string>
     <string name="iptv_od_folder_empty">Niets hier uit je playlists</string>
     <string name="iptv_od_sort_title">%1$s sorteren</string>
     <string name="iptv_od_sort_this_group">Deze groep sorteren</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Verbergen</string>
     <string name="stream_notice_addons_retrying">De add-ons reageerden niet, dus alleen On Demand wordt getoond. Opnieuw proberen…</string>
     <string name="stream_notice_addons_failed">De add-ons reageerden niet, dus alleen On Demand wordt getoond. Druk op Vernieuwen om het opnieuw te proberen.</string>
-    <string name="iptv_od_network_folder_hint">Gebruik je netwerkmap voor downloads. Stel het in onder Live TV → Opnames.</string>
+    <string name="iptv_od_network_folder_hint">Gebruik je netwerkmap voor downloads. Stel het in onder Live-tv → Opnames.</string>
     <string name="iptv_od_err_network_folder">Verbind de netwerkmap die voor deze download wordt gebruikt opnieuw.</string>
     <string name="iptv_od_move_to">Verplaatsen naar</string>
     <string name="iptv_od_move_all">Alles verplaatsen</string>

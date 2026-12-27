@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">טריילרים מחוץ ל-VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">במצב של כל האפליקציה, טריילרים נמצאים ומופעלים דרך החיבור הרגיל שלך, ואז YouTube רואה את כתובת הבית שלך. כל השאר נשאר ב-VPN. מצבי ה-VPN האחרים כבר עושים זאת.</string>
+</resources>

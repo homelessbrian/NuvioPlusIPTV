@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">В УПОТРЕБА</string>
     <string name="iptv_guide_iptv_org_library">библиотека iptv-org</string>
     <string name="iptv_guide_its_own">Собствено</string>
-    <string name="iptv_guide_live_tv_settings">Настройки на Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Настройки на Телевизия на живо…</string>
     <string name="iptv_guide_loading_body">Големите плейлисти и програми могат да отнемат няколко минути първия път. Продължава, дори да напуснете този екран, а следващия път се отваря веднага.</string>
     <string name="iptv_guide_loading_guide_channels">Зареждам каналите от програмата…</string>
     <string name="iptv_guide_lock_with_pin">Заключи с PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Няма канали, които да съвпадат с \"%1$s\"</string>
     <string name="iptv_guide_no_description">Няма налично описание.</string>
     <string name="iptv_guide_no_guide_channels_match">Няма канали от програмата, които да съвпадат.</string>
-    <string name="iptv_guide_no_guides_loaded">Няма заредени програми. Добавете EPG източник в настройките на Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Няма заредени програми. Добавете EPG източник в настройките на Телевизия на живо.</string>
     <string name="iptv_guide_no_information">Няма информация</string>
     <string name="iptv_guide_no_logos_found">Няма намерени лога за този канал. Опитайте Търсене с друго име.</string>
     <string name="iptv_guide_no_logos_match">Няма лога, съответстващи на „%1$s“.</string>
-    <string name="iptv_guide_no_playlists_action">Натиснете OK, за да отворите настройките на Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Добавете M3U плейлист, Xtream вход или XMLTV програма в Настройки › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Натиснете OK, за да отворите настройките на Телевизия на живо</string>
+    <string name="iptv_guide_no_playlists_body">Добавете M3U плейлист, Xtream вход или XMLTV програма в Настройки › Телевизия на живо.</string>
     <string name="iptv_guide_no_playlists_title">Все още няма плейлисти</string>
     <string name="iptv_guide_no_program_info">Няма информация за програмата</string>
     <string name="iptv_guide_nothing_by_name">Нищо в програмата с това име</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Записът на \"%1$s\" не можа да започне: %2$s</string>
     <string name="iptv_guide_storage_unavailable">паметта не е налична</string>
     <string name="iptv_guide_last_channel">последния канал</string>
-    <string name="iptv_guide_closed_while_starting">Live TV се затвори, докато %1$s стартираше последния път, затова не беше стартирано отново. Изберете го, за да опитате отново.</string>
+    <string name="iptv_guide_closed_while_starting">Телевизия на живо се затвори, докато %1$s стартираше последния път, затова не беше стартирано отново. Изберете го, за да опитате отново.</string>
     <string name="iptv_guide_read_more_down">▼  Надолу, за да прочетете още</string>
     <string name="iptv_guide_read_back_up">▲  Нагоре, за да се върнете</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Нагоре / Надолу, за да четете</string>

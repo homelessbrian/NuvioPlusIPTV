@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">Rodyti profiliuose: %1$s</string>
     <string name="iptv_settings_show_on_profiles_all">Visi</string>
     <string name="iptv_settings_show_on_profiles_count">%1$d iš %2$d</string>
-    <string name="iptv_settings_show_on_profiles_description">Čia išjungti profiliai negaus kanalų, On Demand ar sporto iš %1$s. Pats grojaraštis liks visiems</string>
+    <string name="iptv_settings_show_on_profiles_description">Čia išjungti profiliai negaus kanalų, Pagal užsakymą ar sporto iš %1$s. Pats grojaraštis liks visiems</string>
     <string name="iptv_backup_file">Atsarginės kopijos failas</string>
     <string name="iptv_backup_file_summary">Išsaugokite sąranką faile arba atkurkite ją</string>
-    <string name="iptv_backup_file_description">Jūsų Live TV sąrankos kopija viename .nptv faile: grojaraščiai ir jų prisijungimo duomenys, gidai, mėgstami, grupės, sportas ir nustatymai. Patogu be „Setup Sync“ arba norint turėti savo kopiją.</string>
+    <string name="iptv_backup_file_description">Jūsų Tiesioginė TV sąrankos kopija viename .nptv faile: grojaraščiai ir jų prisijungimo duomenys, gidai, mėgstami, grupės, sportas ir nustatymai. Patogu be „Setup Sync“ arba norint turėti savo kopiją.</string>
     <string name="iptv_backup_with_phone">Atsarginė kopija arba atkūrimas telefonu</string>
     <string name="iptv_backup_with_phone_description">Nuskaitykite kodą, kad išsaugotumėte failą telefone arba atsiųstumėte jį atgal</string>
     <string name="iptv_backup_save_on_tv">Išsaugoti atsarginę kopiją šiame televizoriuje</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Atsarginė kopija atkurta. Įkeliami pasikeitę grojaraščiai ir gidai.</string>
     <string name="iptv_backup_restore_failed">Šios atsarginės kopijos atkurti nepavyko (joje nėra grojaraščių ar gidų).</string>
     <string name="iptv_backup_restore_confirm_title">Atkurti šią atsarginę kopiją?</string>
-    <string name="iptv_backup_restore_confirm_message">Išsaugota %1$s, %2$s. Ji pakeis šio televizoriaus Live TV sąranką. Įjungus „Setup Sync“, pasikeis ir kiti jūsų televizoriai.</string>
+    <string name="iptv_backup_restore_confirm_message">Išsaugota %1$s, %2$s. Ji pakeis šio televizoriaus Tiesioginė TV sąranką. Įjungus „Setup Sync“, pasikeis ir kiti jūsų televizoriai.</string>
     <string name="iptv_backup_restore_confirm_button">Atkurti</string>
     <string name="iptv_backup_not_a_backup">Tai nėra Nuvio + IPTV atsarginės kopijos failas (.nptv).</string>
     <string name="iptv_backup_private_note">Atsarginės kopijos faile yra jūsų grojaraščių prisijungimo duomenys. Saugokite jį privačiai.</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">Išsiųsta. Norėdami baigti, televizoriuje pasirinkite „Atkurti“.</string>
     <string name="iptv_backup_phone_title">Nuvio + IPTV atsarginė kopija</string>
     <string name="iptv_backup_phone_save_heading">Išsaugoti atsarginę kopiją</string>
-    <string name="iptv_backup_phone_save_text">Išsaugo šio televizoriaus Live TV sąranką jūsų telefone kaip .nptv failą.</string>
+    <string name="iptv_backup_phone_save_text">Išsaugo šio televizoriaus Tiesioginė TV sąranką jūsų telefone kaip .nptv failą.</string>
     <string name="iptv_backup_phone_save_button">Išsaugoti atsarginės kopijos failą</string>
     <string name="iptv_backup_phone_restore_heading">Atkurti atsarginę kopiją</string>
     <string name="iptv_backup_phone_restore_text">Pasirinkite .nptv failą siųsti į televizorių. Nieko nepasikeis, kol nepatvirtinsite televizoriuje.</string>
@@ -59,7 +59,7 @@
     <string name="iptv_gear_screen_size_hint">Taikoma visiems kanalams</string>
     <string name="iptv_gear_recording">Įrašymas</string>
     <string name="iptv_gear_favorite">Mėgstamas</string>
-    <string name="iptv_gear_add_to_multiview">Pridėti į Multiview</string>
+    <string name="iptv_gear_add_to_multiview">Pridėti į Kelių vaizdų režimas</string>
     <string name="iptv_gear_previous_channel">Ankstesnis kanalas</string>
     <string name="iptv_gear_reload_stream">Įkelti srautą iš naujo</string>
     <string name="iptv_gear_hide_channel">Slėpti kanalą</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="iptv_calendar_load_failed">Nepavyko įkelti kalendoriaus</string>
     <string name="iptv_calendar_empty_nothing_yet">Čia kol kas tuščia. Laidos, kurias žiūrite, jūsų biblioteka ir laidos, kurioms įjungėte varpelį, atsiras čia su naujomis serijomis.</string>
-    <string name="iptv_calendar_empty_none_in_guide">Šiuo metu nė viena jūsų laida nėra Live TV programoje. Programa paprastai apima artimiausias kelias dienas.</string>
+    <string name="iptv_calendar_empty_none_in_guide">Šiuo metu nė viena jūsų laida nėra Tiesioginė TV programoje. Programa paprastai apima artimiausias kelias dienas.</string>
     <string name="iptv_calendar_empty_nothing_coming">Artimiausius keturis mėnesius nieko nėra.</string>
     <string name="iptv_calendar_all_caught_up">Viską peržiūrėjote.</string>
     <string name="iptv_calendar_empty_nothing_aired">Per pastarąjį mėnesį nieko nebuvo rodoma.</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">Gaunamos šiandienos laidos…</string>
     <string name="iptv_calendar_no_new_today">Šiandien naujų serijų nerasta.</string>
     <string name="iptv_calendar_nothing_with_filter">Su šiuo filtru nieko nėra.</string>
-    <string name="iptv_calendar_following_empty_note">Laidos, kurias žiūrite arba laikote savo bibliotekoje (ir Trakt, Simkl ar MDBList sąrašuose), stebimos automatiškai. Norėdami pridėti laidą, paspauskite varpelį jos puslapyje, Live TV arba paieškoje (laikykite OK).</string>
+    <string name="iptv_calendar_following_empty_note">Laidos, kurias žiūrite arba laikote savo bibliotekoje (ir Trakt, Simkl ar MDBList sąrašuose), stebimos automatiškai. Norėdami pridėti laidą, paspauskite varpelį jos puslapyje, Tiesioginė TV arba paieškoje (laikykite OK).</string>
     <string name="iptv_calendar_nothing_followed">Kol kas nieko nestebima</string>
     <string name="iptv_calendar_no_hidden_shows">Paslėptų laidų nėra.</string>
     <string name="iptv_calendar_show_again_hint">OK: vėl rodyti kalendoriuje</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">Savaitė ›</string>
     <string name="iptv_calendar_detail_hint">Pažymėkite ką nors, kad matytumėte išsamią informaciją</string>
     <string name="iptv_calendar_ok_open_sports">OK  Atidaryti Sporte</string>
-    <string name="iptv_calendar_ok_live_options">OK  Live TV parinktys</string>
+    <string name="iptv_calendar_ok_live_options">OK  Tiesioginė TV parinktys</string>
     <string name="iptv_calendar_ok_show_page">OK  Laidos puslapis</string>
     <string name="iptv_calendar_hold_ok_more">Laikykite OK  Daugiau parinkčių</string>
     <string name="iptv_calendar_nothing_on_day">Šią dieną nieko nėra</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">„%1$s“ dar nieko neįrašė. Palaukite kelias sekundes.</string>
     <string name="iptv_rec_new_button">+ Naujas įrašymas</string>
     <string name="iptv_rec_empty_title">Įrašų dar nėra</string>
-    <string name="iptv_rec_empty_hint">Live TV programoje laikykite OK ant laidos ir pasirinkite „Įrašyti“ arba „Įrašyti serialą“. Naudokite „+ Naujas įrašymas“, kad suplanuotumėte pagal laiką ar raktinį žodį.</string>
+    <string name="iptv_rec_empty_hint">Tiesioginė TV programoje laikykite OK ant laidos ir pasirinkite „Įrašyti“ arba „Įrašyti serialą“. Naudokite „+ Naujas įrašymas“, kad suplanuotumėte pagal laiką ar raktinį žodį.</string>
     <string name="iptv_rec_more_recording_now">Ir dar %1$d įrašymas dabar</string>
     <string name="iptv_rec_tab_recorded">Įrašyta</string>
     <string name="iptv_rec_tab_scheduled">Suplanuota</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Stabdyti kartojimą</string>
     <string name="iptv_rec_start_early">Pradėti įrašymą anksčiau</string>
     <string name="iptv_rec_keep_after">Tęsti įrašymą po</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: įrašymas prasideda tiek anksčiau prieš kiekvieną seriją. Jau suplanuotos serijos taip pat keičiasi. Numatytasis nustatymas pagal Nustatymai › Live TV › Įrašai.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: įrašymas tęsiasi tiek po kiekvienos serijos, laidoms, kurios dažnai užsitęsia. Jau suplanuotos serijos taip pat keičiasi. Numatytasis nustatymas pagal Nustatymai › Live TV › Įrašai.</string>
+    <string name="iptv_rec_pad_detail_pre">%1$s: įrašymas prasideda tiek anksčiau prieš kiekvieną seriją. Jau suplanuotos serijos taip pat keičiasi. Numatytasis nustatymas pagal Nustatymai › Tiesioginė TV › Įrašai.</string>
+    <string name="iptv_rec_pad_detail_post">%1$s: įrašymas tęsiasi tiek po kiekvienos serijos, laidoms, kurios dažnai užsitęsia. Jau suplanuotos serijos taip pat keičiasi. Numatytasis nustatymas pagal Nustatymai › Tiesioginė TV › Įrašai.</string>
     <string name="iptv_rec_keep_detail">%1$s: senesnės serijos trinamos, kai įrašomos naujos.</string>
     <string name="iptv_rec_keep_the_last">Palikti paskutines %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Palikti visas serijas</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Šiandien · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Rytoj · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Rezultatai atnaujinti prieš %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Grojaraščio dar nėra. Eikite į Nustatymai › Live TV › Grojaraščiai ir programos ir pridėkite Xtream prisijungimą arba M3U nuorodą.</string>
+    <string name="iptv_sports_no_playlist_notice">Grojaraščio dar nėra. Eikite į Nustatymai › Tiesioginė TV › Grojaraščiai ir programos ir pridėkite Xtream prisijungimą arba M3U nuorodą.</string>
     <string name="iptv_sports_looking_for_channel">Ieškoma kanalo, rodančio %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s negali paleisti šio iš pradžių</string>
     <string name="iptv_sports_found_channel">Rasta %1$s: %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: rungtynių informacija  ·  Laikykite OK: žiūrėti  ·  ◀ ▶ per eilutę</string>
     <string name="iptv_sports_hint_window">OK: rungtynių informacija  ·  Laikykite OK: žiūrėti lange</string>
     <string name="iptv_sports_hint">OK: rungtynių informacija  ·  Laikykite OK: žiūrėti</string>
-    <string name="iptv_sports_no_playlist_list">Grojaraščio dar nėra: pridėkite jį Nustatymai › Live TV › Grojaraščiai ir programos, kad žiūrėtumėte rungtynes iš čia. Rezultatai ir laikas vis tiek rodomi.</string>
+    <string name="iptv_sports_no_playlist_list">Grojaraščio dar nėra: pridėkite jį Nustatymai › Tiesioginė TV › Grojaraščiai ir programos, kad žiūrėtumėte rungtynes iš čia. Rezultatai ir laikas vis tiek rodomi.</string>
     <string name="iptv_sports_live_now">TIESIOGIAI DABAR</string>
     <string name="iptv_sports_coming_up">ARTIMIAUSIOS</string>
     <string name="iptv_sports_schedule">TVARKARAŠTIS</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Tik %1$s kanalai</string>
     <string name="iptv_sports_more_other_regions">+ %1$d iš kitų regionų</string>
     <string name="iptv_sports_looking_through_channels">Peržiūrimi jūsų kanalai…</string>
-    <string name="iptv_sports_no_playlist_add_one">Grojaraščio dar nėra. Pridėkite jį Nustatymai › Live TV › Grojaraščiai ir programos.</string>
+    <string name="iptv_sports_no_playlist_add_one">Grojaraščio dar nėra. Pridėkite jį Nustatymai › Tiesioginė TV › Grojaraščiai ir programos.</string>
     <string name="iptv_sports_channels_checked_from">Jūsų kanalai šių rungtynių ieškomi nuo %1$s. Norėdami ieškoti dabar, atidarykite „Taisyti kanalą“ ir pasirinkite „Rasti kanalus“.</string>
     <string name="iptv_sports_not_found_yet">"Jūsų kanaluose dar nerasta. Tikrinama kas minutę, kol šis puslapis atidarytas. "</string>
     <string name="iptv_sports_not_in_guides">"Šiuo metu jūsų kanalų programose nėra. Programos atnaujinamos dienos metu, todėl patikrinkite arčiau pradžios. "</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">Rezultatų vėlavimas</string>
     <string name="iptv_sports_score_delay_hint">IPTV atsilieka nuo tiesioginių rungtynių. Rezultatai, rungtynių laikrodžiai, galutiniai rezultatai ir įvarčių įspėjimai laukia tiek laiko, kad nepasirodytų anksčiau, nei pamatote</string>
     <string name="iptv_sports_score_info_bar">Rezultatas informacijos juostoje</string>
-    <string name="iptv_sports_score_info_bar_hint">Rodo tiesioginį rezultatą Live TV informacijos juostoje, kol žiūrite rungtynes</string>
+    <string name="iptv_sports_score_info_bar_hint">Rodo tiesioginį rezultatą Tiesioginė TV informacijos juostoje, kol žiūrite rungtynes</string>
     <string name="iptv_sports_game_card_panel">Rungtynių kortelė informacijos skydelyje</string>
     <string name="iptv_sports_game_card_panel_hint">Rodo rungtynių kortelę viršutiniame dešiniajame kampe, kai žiūrėdami paspaudžiate OK. Išjungta: tik mažas rezultatas informacijos juostoje</string>
     <string name="iptv_sports_pinned_scoreboards">Prisegtos rezultatų lentelės</string>
@@ -560,7 +560,7 @@
     <string name="iptv_sports_leagues_on_page">Lygos Sporto puslapyje</string>
     <string name="iptv_sports_leagues_on_page_hint">OK įjungia arba išjungia. Lygos, kuriose stebite komandą, visada rodomos.</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OK pažymi grupę. Jos kanalai patenka į kiekvienų rungtynių sąrašo viršų, virš kanalų iš kitur. Kanalai, kuriuos pasirinkote su „Taisyti kanalą“, vis tiek lieka pirmi.</string>
-    <string name="iptv_sports_no_groups_yet">Kanalų grupių dar nėra. Pirmiausia pridėkite grojaraštį Live TV.</string>
+    <string name="iptv_sports_no_groups_yet">Kanalų grupių dar nėra. Pirmiausia pridėkite grojaraštį Tiesioginė TV.</string>
     <string name="iptv_sports_channel_links_dialog">Jūsų kanalų nuorodos</string>
     <string name="iptv_sports_channel_links_dialog_hint">OK pašalina nuorodą. Jos rungtynės vėl pačios ieškos savo kanalo.</string>
     <string name="iptv_sports_no_links_yet">Nuorodų dar nėra. Ant rungtynių laikykite OK → „Taisyti kanalą“, pasirinkite tinkamą kanalą, tada pasirinkite tinklą ar komandą, kad jį toliau naudotumėte.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Įrašo pavadinimo nepavyko išsaugoti</string>
     <string name="iptv_sports_pick_game_see_here">Pasirinkite rungtynes, kad matytumėte jas čia</string>
     <string name="iptv_sports_hold_ok_watch_here">Laikykite OK ant rungtynių, kad žiūrėtumėte jas čia naršydami.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Grojaraščio dar nėra: pridėkite jį Nustatymai › Live TV › Grojaraščiai ir programos, kad žiūrėtumėte rungtynes čia</string>
+    <string name="iptv_sports_no_playlist_watch_here">Grojaraščio dar nėra: pridėkite jį Nustatymai › Tiesioginė TV › Grojaraščiai ir programos, kad žiūrėtumėte rungtynes čia</string>
     <string name="iptv_sports_finished_ok_results">"Baigta  ·  OK: rezultatai, geriausi momentai ir pakartojimai"</string>
     <string name="iptv_sports_not_found_ok_page">"Jūsų kanaluose dar nerasta  ·  OK: rungtynių puslapis"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Per %1$s  ·  Laikykite OK, kad žiūrėtumėte čia"</string>
@@ -868,7 +868,7 @@
     <string name="iptv_multiview_loading_games_hint">Gaunamos šiandienos rungtynės ir ieškomi jų kanalai. Pirmą kartą gali užtrukti.</string>
     <string name="iptv_multiview_no_live_games">Tiesioginių rungtynių nėra</string>
     <string name="iptv_multiview_no_live_games_hint">Jūsų sporto rungtynės atsiras čia, kai bus tiesiogiai arba tuoj prasidės.</string>
-    <string name="iptv_multiview_no_channels">Pasiekiamų kanalų nėra. Pridėkite grojaraštį Live TV nustatymuose.</string>
+    <string name="iptv_multiview_no_channels">Pasiekiamų kanalų nėra. Pridėkite grojaraštį Tiesioginė TV nustatymuose.</string>
     <string name="iptv_multiview_no_matching_channels">Atitinkančių kanalų nėra.</string>
     <string name="iptv_multiview_folded">Sulankstyta</string>
     <string name="iptv_multiview_playing_here">Leidžiama čia</string>
@@ -884,7 +884,7 @@
     <string name="iptv_multiview_layout_big_left">1 didelis kairėje, 2 dešinėje</string>
     <string name="iptv_multiview_layout_two_by_two">2 × 2</string>
     <string name="iptv_multiview_layout_one_wide_three_below">1 platus viršuje, 3 apačioje</string>
-    <string name="iptv_multiview_kicker">MULTIVIEW</string>
+    <string name="iptv_multiview_kicker">KELIŲ VAIZDŲ REŽIMAS</string>
     <string name="iptv_multiview_current">DABARTINIS</string>
     <string name="iptv_multiview_hint_layout">OK: pritaikyti · Atgal: uždaryti</string>
     <string name="iptv_fix_match_title">Taisyti atitikmenį</string>
@@ -976,7 +976,7 @@
     <string name="iptv_sports_addon_stream_source">Priedo srautas · %1$s</string>
     <string name="iptv_sports_might_be_showing">Gali rodyti</string>
     <string name="iptv_sports_choose_channel">pasirinkite kanalą</string>
-    <string name="iptv_sports_multiview">Multiview</string>
+    <string name="iptv_sports_multiview">Kelių vaizdų režimas</string>
     <string name="iptv_sports_playing_badge">▶ LEIDŽIAMA</string>
     <string name="iptv_sports_has_possession">%1$s valdo kamuolį</string>
     <string name="iptv_sports_batting">%1$s muša</string>
@@ -1089,17 +1089,17 @@
     <string name="iptv_calendar_recording_new_episodes">Įrašomos naujos serijos</string>
     <string name="iptv_calendar_record_on">Įrašyti per %1$s</string>
     <string name="iptv_calendar_records_when_in_guide">Įrašo, kai yra jūsų programoje</string>
-    <string name="iptv_calendar_live_tv_options">Live TV parinktys</string>
-    <string name="iptv_calendar_live_tv_next_episode">LIVE TV · KITA SERIJA</string>
-    <string name="iptv_calendar_live_tv_this_episode">LIVE TV · ŠI SERIJA</string>
+    <string name="iptv_calendar_live_tv_options">Tiesioginė TV parinktys</string>
+    <string name="iptv_calendar_live_tv_next_episode">TIESIOGINĖ TV · KITA SERIJA</string>
+    <string name="iptv_calendar_live_tv_this_episode">TIESIOGINĖ TV · ŠI SERIJA</string>
     <string name="iptv_calendar_record_on_when">Įrašyti per %1$s · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Live TV parinktys (įrašyti, priminti, kanalas…)</string>
+    <string name="iptv_calendar_live_tv_options_menu">Tiesioginė TV parinktys (įrašyti, priminti, kanalas…)</string>
     <string name="iptv_calendar_series_premiere">Serialo premjera</string>
     <string name="iptv_calendar_season_premieres">%1$s sezono premjera</string>
     <string name="iptv_calendar_next_episode_finale">Kita serija (finalas)</string>
     <string name="iptv_calendar_next_episode">Kita serija</string>
-    <string name="iptv_rec_channel_description">Rodoma, kol Live TV įrašinėja</string>
-    <string name="iptv_rec_notification_recording">Įrašoma Live TV</string>
+    <string name="iptv_rec_channel_description">Rodoma, kol Tiesioginė TV įrašinėja</string>
+    <string name="iptv_rec_notification_recording">Įrašoma Tiesioginė TV</string>
     <string name="iptv_rec_show_already_on">Ta laida jau buvo rodoma</string>
     <string name="iptv_rec_couldnt_start_recording">Nepavyko pradėti įrašyti „%1$s“: %2$s</string>
     <string name="iptv_rec_start_failure_storage">saugykla nepasiekiama</string>
@@ -1245,7 +1245,7 @@
     <string name="iptv_multiview_protected_locked">Šio apsaugoto kanalo nepavyko atrakinti. Bandykite kitą kanalą.</string>
     <string name="iptv_multiview_cant_reach">Nepavyko pasiekti šio srauto. Patikrinkite ryšį arba bandykite dar kartą.</string>
     <string name="iptv_multiview_couldnt_play">Šis srautas nepaleidžiamas. Bandykite dar kartą arba pasirinkite kitą kanalą.</string>
-    <string name="iptv_loading_updating_live_tv">Atnaujinama Live TV…</string>
+    <string name="iptv_loading_updating_live_tv">Atnaujinama Tiesioginė TV…</string>
     <string name="iptv_sports_sport_american_football">Amerikietiškas futbolas</string>
     <string name="iptv_sports_sport_basketball">Krepšinis</string>
     <string name="iptv_sports_sport_hockey">Ledo ritulys</string>
@@ -1525,11 +1525,11 @@
     <string name="iptv_sports_age_min">%1$d min.</string>
     <string name="iptv_sports_age_hours">%1$d val.</string>
     <string name="iptv_sports_age_days">%1$d d.</string>
-    <string name="iptv_multiview_queue_full">Multiview jau turi %1$d kanalus. Atidarykite Multiview, kad juos pakeistumėte.</string>
-    <string name="iptv_multiview_queue_already">Jau Multiview (%1$d iš %2$d).</string>
-    <string name="iptv_multiview_queue_added">Pridėta į Multiview (%1$d iš %2$d). Atidarykite Multiview iš programos viršutinės eilutės.</string>
+    <string name="iptv_multiview_queue_full">Kelių vaizdų režimas jau turi %1$d kanalus. Atidarykite Kelių vaizdų režimas, kad juos pakeistumėte.</string>
+    <string name="iptv_multiview_queue_already">Jau Kelių vaizdų režimas (%1$d iš %2$d).</string>
+    <string name="iptv_multiview_queue_added">Pridėta į Kelių vaizdų režimas (%1$d iš %2$d). Atidarykite Kelių vaizdų režimas iš programos viršutinės eilutės.</string>
     <string name="iptv_multiview_couldnt_start">Šis televizorius nepaleido šio srauto. Bandykite kitą kanalą.</string>
-    <string name="iptv_od_streams_group">📡 On Demand</string>
+    <string name="iptv_od_streams_group">📡 Pagal užsakymą</string>
     <string name="iptv_channel_fallback">Kanalas</string>
     <string name="iptv_sports_region_us">Jungtinės Amerikos Valstijos</string>
     <string name="iptv_sports_region_uk">Jungtinė Karalystė</string>
@@ -1553,7 +1553,7 @@
     <string name="iptv_sports_region_us_short">JAV</string>
     <string name="iptv_sports_region_au_short">Australija</string>
     <string name="iptv_stalker_external_unavailable">Stalker srautai šiuo metu leidžiami tik Nuvio viduje. Išorinis atkūrimas nepasiekiamas.</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Transliacija</string>
+    <string name="iptv_brand_tagline">Tiesioginė TV  ·  Pagal užsakymą  ·  Transliacija</string>
     <string name="iptv_sports_hint_autoplay">Tiesioginės rungtynės  ·  OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija</string>
     <string name="iptv_sports_hint_autoplay_rows">Tiesioginės rungtynės  ·  OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija  ·  ◀ ▶ per eilutę</string>
     <string name="iptv_sports_hub_live_autoplay">OK – žiūrėti per visą ekraną  ·  Palaikykite OK – rungtynių informacija</string>

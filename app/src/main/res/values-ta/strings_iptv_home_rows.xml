@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">ஒரு வரிசையைச் சேர்க்கவும்</string>
-    <string name="home_rows_add_button_hint">Live TV சேனல்கள், விளையாட்டுகள் அல்லது On Demand தலைப்புகள்</string>
+    <string name="home_rows_add_button_hint">நேரலை TV சேனல்கள், விளையாட்டுகள் அல்லது ஆன் டிமாண்ட் தலைப்புகள்</string>
     <string name="home_rows_edit">திருத்து</string>
-    <string name="home_rows_type_live">Live TV</string>
+    <string name="home_rows_type_live">நேரலை TV</string>
     <string name="home_rows_type_sports">விளையாட்டு</string>
     <string name="home_rows_desc_channels">%1$s · %2$d சேனல்கள் வரை</string>
     <string name="home_rows_desc_sports">%1$s · %2$d விளையாட்டுகள் வரை</string>
-    <string name="home_rows_type_vod">On Demand</string>
+    <string name="home_rows_type_vod">ஆன் டிமாண்ட்</string>
     <string name="home_rows_desc_vod">%1$s · %2$d தலைப்புகள் வரை</string>
     <string name="home_rows_hidden_empty">இப்போது காட்ட எதுவும் இல்லை – முகப்பில் மறைக்கப்பட்டுள்ளது</string>
     <string name="home_rows_add_title">ஒரு வரிசையைச் சேர்க்கவும்</string>
     <string name="home_rows_add_subtitle">இது முகப்பின் மேலே செல்லும். வேறு எந்த வரிசையையும் போல இந்தப் பட்டியலிலிருந்து அதை நகர்த்தவும்.</string>
     <string name="home_rows_add_hint">வரிசை எதைக் காட்டுகிறது என்பதைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="home_rows_section_live">Live TV</string>
+    <string name="home_rows_section_live">நேரலை TV</string>
     <string name="home_rows_section_sports">விளையாட்டு</string>
     <string name="home_rows_pick_favorites">பிடித்தவை</string>
     <string name="home_rows_pick_favorites_hint">இப்போது என்ன ஒளிபரப்பாகிறது என்பதுடன் உங்கள் பிடித்த சேனல்கள்.</string>
@@ -30,10 +30,10 @@
     <string name="home_rows_pick_sports_one_title">ஒரு விளையாட்டு அல்லது லீக்கைத் தேர்ந்தெடுக்கவும்</string>
     <string name="home_rows_sports_heading">விளையாட்டு</string>
     <string name="home_rows_leagues_heading">லீக்குகள்</string>
-    <string name="home_rows_section_vod">On Demand</string>
+    <string name="home_rows_section_vod">ஆன் டிமாண்ட்</string>
     <string name="home_rows_pick_vod_group">ஒரு திரைப்படம் அல்லது தொடர் வகை</string>
     <string name="home_rows_pick_vod_group_title">ஒரு வகையைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="home_rows_pick_vod_none">இன்னும் On Demand வகைகள் இல்லை. அமைப்புகள் → Live TV இல் ஒரு பிளேலிஸ்ட்டுக்கு On Demand ஐ இயக்கவும், அல்லது Manage VOD Groups இல் சில குழுக்களைக் காட்டவும்.</string>
+    <string name="home_rows_pick_vod_none">இன்னும் ஆன் டிமாண்ட் வகைகள் இல்லை. அமைப்புகள் → நேரலை TV இல் ஒரு பிளேலிஸ்ட்டுக்கு ஆன் டிமாண்ட் ஐ இயக்கவும், அல்லது Manage VOD Groups இல் சில குழுக்களைக் காட்டவும்.</string>
     <string name="home_rows_pick_vod_recent">சமீபத்தில் சேர்க்கப்பட்டவை</string>
     <string name="home_rows_pick_vod_recent_hint">திரைப்படங்கள் அல்லது தொடர்கள்</string>
     <string name="home_rows_vod_movies">திரைப்படங்கள்</string>
@@ -53,9 +53,9 @@
     <string name="home_rows_upcoming_today">இன்று %1$s</string>
     <string name="home_rows_upcoming_tomorrow">நாளை %1$s</string>
     <string name="home_rows_upcoming_day">%1$s %2$s</string>
-    <string name="home_rows_options_channels_subtitle">Live TV வரிசை</string>
+    <string name="home_rows_options_channels_subtitle">நேரலை TV வரிசை</string>
     <string name="home_rows_options_sports_subtitle">விளையாட்டு வரிசை</string>
-    <string name="home_rows_options_vod_subtitle">On Demand வரிசை</string>
+    <string name="home_rows_options_vod_subtitle">ஆன் டிமாண்ட் வரிசை</string>
     <string name="home_rows_option_vod">தலைப்புகள் இதிலிருந்து</string>
     <string name="home_rows_option_name">வரிசை பெயர்</string>
     <string name="home_rows_option_name_hint">குழுவின் சொந்தப் பெயருக்குக் காலியாக விடவும்</string>
@@ -83,7 +83,7 @@
     <string name="home_rows_shape_portrait">செங்குத்து</string>
     <string name="home_rows_shape_landscape">கிடைமட்டம்</string>
     <string name="home_rows_option_remove">இந்த வரிசையை அகற்றவும்</string>
-    <string name="home_rows_vod_continue_title">On Demand இல் தொடர்ந்து பார்க்கவும்</string>
+    <string name="home_rows_vod_continue_title">ஆன் டிமாண்ட் இல் தொடர்ந்து பார்க்கவும்</string>
     <string name="home_rows_vod_continue_hint">நீங்கள் தொடங்கி முடிக்காத உங்கள் வழங்குநரின் திரைப்படங்கள் மற்றும் அத்தியாயங்கள், கடைசியாகப் பார்த்தவை முதலில். OK நீங்கள் விட்ட இடத்திலிருந்து தொடர்கிறது</string>
     <string name="home_rows_add_pick_subtitle">ஒன்றைத் தேர்ந்தெடுக்கவும். அது முகப்பில் அதன் சொந்த வரிசையாக மாறும்.</string>
     <string name="home_rows_add_position">%2$d இல் %1$d</string>
@@ -107,7 +107,7 @@
     <string name="home_rows_shape_recommended">"பரிந்துரைக்கப்பட்டது"</string>
     <string name="home_rows_until">"%1$s வரை"</string>
     <string name="home_rows_playlist_names">"வரிசைத் தலைப்புகளில் பிளேலிஸ்ட் பெயர்"</string>
-    <string name="home_rows_playlist_names_hint">"பிளேலிஸ்ட்டின் குழுவிலிருந்து Live TV மற்றும் On Demand வரிசைகள் அது எந்தப் பிளேலிஸ்ட் என்பதைக் காட்டுகின்றன (UK: Entertainment - HBStrong)."</string>
+    <string name="home_rows_playlist_names_hint">"பிளேலிஸ்ட்டின் குழுவிலிருந்து நேரலை TV மற்றும் ஆன் டிமாண்ட் வரிசைகள் அது எந்தப் பிளேலிஸ்ட் என்பதைக் காட்டுகின்றன (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"அனைத்தும்"</string>
     <string name="home_hero_live">நேரலை</string>
     <string name="home_hero_min_left">%1$d நிமிடம் மீதம்</string>
@@ -120,7 +120,7 @@
     <string name="home_rows_downloads_title">பதிவிறக்கியவை</string>
     <string name="home_rows_pick_downloads_hint">நீங்கள் பதிவிறக்கிய திரைப்படங்கள் மற்றும் நிகழ்ச்சிகள், புதியவை முதலில்</string>
     <string name="home_rows_recordings_title">பதிவுகள்</string>
-    <string name="home_rows_pick_recordings_hint">Live TV இலிருந்து நீங்கள் பதிவு செய்த நிகழ்ச்சிகள், புதியவை முதலில்</string>
+    <string name="home_rows_pick_recordings_hint">நேரலை TV இலிருந்து நீங்கள் பதிவு செய்த நிகழ்ச்சிகள், புதியவை முதலில்</string>
     <string name="home_rows_options_saved_subtitle">சேமித்த வரிசை</string>
     <string name="home_rows_sports_live_title">விளையாட்டில் இப்போது நேரலை</string>
     <string name="home_rows_started_at">%1$s-இல் தொடங்கியது</string>

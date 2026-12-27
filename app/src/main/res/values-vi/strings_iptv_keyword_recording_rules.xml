@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Bản ghi cần giữ</string>
     <string name="iptv_keyword_recording_keep_all">Giữ tất cả bản ghi</string>
     <string name="iptv_keyword_recording_retention_help">Nếu bạn đặt giới hạn, các bản ghi cũ từ quy tắc này sẽ bị xóa khi có bản ghi mới.</string>
-    <string name="iptv_keyword_recording_padding_help">Áp dụng cho mọi nội dung khớp quy tắc này, kể cả các bản ghi đã lên lịch. Mặc định theo cài đặt Ghi hình của Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Áp dụng cho mọi nội dung khớp quy tắc này, kể cả các bản ghi đã lên lịch. Mặc định theo cài đặt Ghi hình của TV trực tiếp.</string>
 </resources>

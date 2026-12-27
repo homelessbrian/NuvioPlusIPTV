@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"Adicionar uma fileira"</string>
-    <string name="home_rows_add_button_hint">"Canais do Live TV ou jogos de Esportes ao vivo"</string>
+    <string name="home_rows_add_button_hint">"Canais do TV ao vivo ou jogos de Esportes ao vivo"</string>
     <string name="home_rows_edit">"Editar"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"TV ao vivo"</string>
     <string name="home_rows_type_sports">"Esportes"</string>
     <string name="home_rows_desc_channels">"%1$s · até %2$d canais"</string>
     <string name="home_rows_desc_sports">"%1$s · até %2$d jogos"</string>
     <string name="home_rows_add_title">"Adicionar uma fileira"</string>
     <string name="home_rows_add_subtitle">"Ela vai para o topo do Início. Mova-a nesta lista como qualquer outra fileira."</string>
     <string name="home_rows_add_hint">"Escolha o que a fileira mostra."</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"TV ao vivo"</string>
     <string name="home_rows_section_sports">"Esportes"</string>
     <string name="home_rows_pick_favorites">"Favoritos"</string>
     <string name="home_rows_pick_favorites_hint">"Seus canais favoritos com o que está passando agora."</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_sports_title">"Esportes ao vivo"</string>
     <string name="home_rows_sports_one_title">"Ao vivo: %1$s"</string>
     <string name="home_rows_next">"A seguir: %1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"Fileira do Live TV"</string>
+    <string name="home_rows_options_channels_subtitle">"Fileira do TV ao vivo"</string>
     <string name="home_rows_options_sports_subtitle">"Fileira de Esportes"</string>
     <string name="home_rows_option_name">"Nome da fileira"</string>
     <string name="home_rows_option_name_hint">"Deixe vazio para usar o nome do grupo"</string>
@@ -61,7 +61,7 @@
     <string name="home_rows_shape_portrait">"Retrato"</string>
     <string name="home_rows_shape_landscape">"Paisagem"</string>
     <string name="home_rows_option_remove">"Remover esta fileira"</string>
-    <string name="home_rows_vod_continue_title">"Continuar assistindo On Demand"</string>
+    <string name="home_rows_vod_continue_title">"Continuar assistindo A pedido"</string>
     <string name="home_rows_vod_continue_hint">"Os filmes e episódios do seu provedor que você começou e não terminou, o último assistido primeiro. OK continua de onde parou"</string>
     <string name="home_rows_add_pick_subtitle">"Escolha uma. Torna-se uma linha própria no Início."</string>
     <string name="home_rows_add_position">"%1$d de %2$d"</string>
@@ -85,15 +85,15 @@
     <string name="home_rows_shape_recommended">"Recomendado"</string>
     <string name="home_rows_until">"Até às %1$s"</string>
     <string name="home_rows_playlist_names">"Nome da playlist nos títulos das filas"</string>
-    <string name="home_rows_playlist_names_hint">"As filas de TV em direto e On Demand de um grupo de uma playlist mostram de que playlist são (UK: Entertainment - HBStrong)."</string>
+    <string name="home_rows_playlist_names_hint">"As filas de TV em direto e A pedido de um grupo de uma playlist mostram de que playlist são (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Todos"</string>
-    <string name="home_rows_type_vod">"On Demand"</string>
+    <string name="home_rows_type_vod">"A pedido"</string>
     <string name="home_rows_desc_vod">"%1$s · até %2$d títulos"</string>
     <string name="home_rows_hidden_empty">"Nada para mostrar agora – oculta no Início"</string>
-    <string name="home_rows_section_vod">"On Demand"</string>
+    <string name="home_rows_section_vod">"A pedido"</string>
     <string name="home_rows_pick_vod_group">"Uma categoria de filmes ou séries"</string>
     <string name="home_rows_pick_vod_group_title">"Escolher uma categoria"</string>
-    <string name="home_rows_pick_vod_none">"Ainda não há categorias On Demand. Ative On Demand para uma playlist em Configurações → Live TV, ou mostre alguns grupos em Gerenciar grupos VOD."</string>
+    <string name="home_rows_pick_vod_none">"Ainda não há categorias A pedido. Ative A pedido para uma playlist em Configurações → TV ao vivo, ou mostre alguns grupos em Gerenciar grupos VOD."</string>
     <string name="home_rows_pick_vod_recent">"Adicionados recentemente"</string>
     <string name="home_rows_pick_vod_recent_hint">"Filmes ou séries"</string>
     <string name="home_rows_vod_movies">"Filmes"</string>
@@ -108,7 +108,7 @@
     <string name="home_rows_upcoming_today">"Hoje %1$s"</string>
     <string name="home_rows_upcoming_tomorrow">"Amanhã %1$s"</string>
     <string name="home_rows_upcoming_day">"%1$s %2$s"</string>
-    <string name="home_rows_options_vod_subtitle">"Fileira On Demand"</string>
+    <string name="home_rows_options_vod_subtitle">"Fileira A pedido"</string>
     <string name="home_rows_option_vod">"Títulos de"</string>
     <string name="home_hero_live">"AO VIVO"</string>
     <string name="home_hero_min_left">"Faltam %1$d min"</string>
@@ -121,7 +121,7 @@
     <string name="home_rows_downloads_title">"Baixados"</string>
     <string name="home_rows_pick_downloads_hint">"Filmes e séries que você baixou, mais recentes primeiro"</string>
     <string name="home_rows_recordings_title">"Gravações"</string>
-    <string name="home_rows_pick_recordings_hint">"Programas que você gravou da Live TV, mais recentes primeiro"</string>
+    <string name="home_rows_pick_recordings_hint">"Programas que você gravou da TV ao vivo, mais recentes primeiro"</string>
     <string name="home_rows_options_saved_subtitle">"Linha de salvos"</string>
     <string name="home_rows_sports_live_title">Ao vivo agora em Esportes</string>
     <string name="home_rows_started_at">Começou %1$s</string>

@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">HASZNÁLATBAN</string>
     <string name="iptv_guide_iptv_org_library">iptv-org könyvtár</string>
     <string name="iptv_guide_its_own">Saját</string>
-    <string name="iptv_guide_live_tv_settings">Live TV beállítások…</string>
+    <string name="iptv_guide_live_tv_settings">Élő TV beállítások…</string>
     <string name="iptv_guide_loading_body">A nagy lejátszási listák és műsorújságok első alkalommal több percig is eltarthatnak. Tovább dolgozik, ha elhagyod ezt a képernyőt, és legközelebb azonnal megnyílik.</string>
     <string name="iptv_guide_loading_guide_channels">Műsorújságcsatornák betöltése…</string>
     <string name="iptv_guide_lock_with_pin">Zárás PIN-kóddal</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Egy csatorna sem egyezik ezzel: „%1$s”</string>
     <string name="iptv_guide_no_description">Nincs elérhető leírás.</string>
     <string name="iptv_guide_no_guide_channels_match">Egy műsorújságcsatorna sem egyezik.</string>
-    <string name="iptv_guide_no_guides_loaded">Nincsenek betöltött műsorújságok. Adj hozzá egy EPG-forrást a Live TV beállításaiban.</string>
+    <string name="iptv_guide_no_guides_loaded">Nincsenek betöltött műsorújságok. Adj hozzá egy EPG-forrást a Élő TV beállításaiban.</string>
     <string name="iptv_guide_no_information">Nincs információ</string>
     <string name="iptv_guide_no_logos_found">Nem található logó ehhez a csatornához. Próbáld a Keresést egy másik névvel.</string>
     <string name="iptv_guide_no_logos_match">Nincs logó, amely illene erre: \"%1$s\"</string>
-    <string name="iptv_guide_no_playlists_action">Nyomd meg az OK gombot a Live TV beállítások megnyitásához</string>
-    <string name="iptv_guide_no_playlists_body">Adj hozzá egy M3U lejátszási listát, Xtream bejelentkezést vagy XMLTV műsorújságot a Beállítások › Live TV menüpontban.</string>
+    <string name="iptv_guide_no_playlists_action">Nyomd meg az OK gombot a Élő TV beállítások megnyitásához</string>
+    <string name="iptv_guide_no_playlists_body">Adj hozzá egy M3U lejátszási listát, Xtream bejelentkezést vagy XMLTV műsorújságot a Beállítások › Élő TV menüpontban.</string>
     <string name="iptv_guide_no_playlists_title">Még nincsenek lejátszási listák</string>
     <string name="iptv_guide_no_program_info">Nincs műsorinformáció</string>
     <string name="iptv_guide_nothing_by_name">Semmi nincs a műsorújságban ezen a néven</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Nem sikerült elindítani a(z) „%1$s” felvételét: %2$s</string>
     <string name="iptv_guide_storage_unavailable">a tárhely nem elérhető</string>
     <string name="iptv_guide_last_channel">az utolsó csatorna</string>
-    <string name="iptv_guide_closed_while_starting">A Live TV bezárult, miközben %1$s legutóbb indult, ezért nem indult újra. Válaszd ki az újrapróbálkozáshoz.</string>
+    <string name="iptv_guide_closed_while_starting">A Élő TV bezárult, miközben %1$s legutóbb indult, ezért nem indult újra. Válaszd ki az újrapróbálkozáshoz.</string>
     <string name="iptv_guide_read_more_down">▼  Le: további olvasás</string>
     <string name="iptv_guide_read_back_up">▲  Fel: vissza</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Fel / Le: olvasás</string>

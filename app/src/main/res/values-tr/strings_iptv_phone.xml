@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">"Kullanıcı adı"</string>
     <string name="iptv_phone_password_label">"Şifre"</string>
     <string name="iptv_phone_include_live">"TV kanallarını dahil et"</string>
-    <string name="iptv_phone_include_vod">"Filmleri ve dizileri dahil et (On Demand)"</string>
+    <string name="iptv_phone_include_vod">"Filmleri ve dizileri dahil et (İsteğe Bağlı)"</string>
     <string name="iptv_phone_epg_label">"EPG bağlantısı"</string>
     <string name="iptv_phone_send">"TV’ye gönder"</string>
     <string name="iptv_phone_network_note">"Yalnızca TV’nle aynı Wi‑Fi ağında çalışır. TV’deki ekranı kapattığında bu sayfa çalışmayı bırakır."</string>

@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">ĐANG DÙNG</string>
     <string name="iptv_guide_iptv_org_library">Thư viện iptv-org</string>
     <string name="iptv_guide_its_own">Của riêng nó</string>
-    <string name="iptv_guide_live_tv_settings">Cài đặt Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Cài đặt TV trực tiếp…</string>
     <string name="iptv_guide_loading_body">Danh sách phát và hướng dẫn lớn có thể mất vài phút trong lần đầu. Quá trình vẫn tiếp tục nếu bạn rời khỏi màn hình này, và lần sau sẽ mở ngay.</string>
     <string name="iptv_guide_loading_guide_channels">Đang tải các kênh trong hướng dẫn…</string>
     <string name="iptv_guide_lock_with_pin">Khóa bằng mã PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Không có kênh nào khớp với \"%1$s\"</string>
     <string name="iptv_guide_no_description">Không có mô tả.</string>
     <string name="iptv_guide_no_guide_channels_match">Không có kênh hướng dẫn nào khớp.</string>
-    <string name="iptv_guide_no_guides_loaded">Chưa tải hướng dẫn nào. Thêm nguồn EPG trong cài đặt Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Chưa tải hướng dẫn nào. Thêm nguồn EPG trong cài đặt TV trực tiếp.</string>
     <string name="iptv_guide_no_information">Không có thông tin</string>
     <string name="iptv_guide_no_logos_found">Không tìm thấy logo cho kênh này. Hãy thử Tìm kiếm với tên khác.</string>
     <string name="iptv_guide_no_logos_match">Không có logo nào khớp với \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Nhấn OK để mở cài đặt Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Thêm danh sách phát M3U, tài khoản Xtream hoặc hướng dẫn XMLTV trong Cài đặt › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Nhấn OK để mở cài đặt TV trực tiếp</string>
+    <string name="iptv_guide_no_playlists_body">Thêm danh sách phát M3U, tài khoản Xtream hoặc hướng dẫn XMLTV trong Cài đặt › TV trực tiếp.</string>
     <string name="iptv_guide_no_playlists_title">Chưa có danh sách phát</string>
     <string name="iptv_guide_no_program_info">Không có thông tin chương trình</string>
     <string name="iptv_guide_nothing_by_name">Không có gì trong hướng dẫn trùng tên đó</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Không thể bắt đầu ghi \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">bộ nhớ không khả dụng</string>
     <string name="iptv_guide_last_channel">kênh cuối cùng</string>
-    <string name="iptv_guide_closed_while_starting">Live TV đã đóng trong lúc %1$s đang bắt đầu lần trước, nên lần này không tự bắt đầu lại. Hãy chọn kênh đó để thử lại.</string>
+    <string name="iptv_guide_closed_while_starting">TV trực tiếp đã đóng trong lúc %1$s đang bắt đầu lần trước, nên lần này không tự bắt đầu lại. Hãy chọn kênh đó để thử lại.</string>
     <string name="iptv_guide_read_more_down">▼  Xuống để đọc thêm</string>
     <string name="iptv_guide_read_back_up">▲  Lên để quay lại</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Lên / Xuống để đọc</string>

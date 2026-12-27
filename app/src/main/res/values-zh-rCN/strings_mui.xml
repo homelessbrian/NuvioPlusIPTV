@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="iptv_settings_modern_size">界面大小</string>
-    <string name="iptv_settings_modern_size_summary">将新版 Live TV 和体育的全部内容一起调大或调小，适合任何屏幕和视力。不会裁切任何内容。</string>
+    <string name="iptv_settings_modern_size_summary">将新版 电视直播 和体育的全部内容一起调大或调小，适合任何屏幕和视力。不会裁切任何内容。</string>
     <string name="iptv_settings_modern_size_compact">紧凑</string>
     <string name="iptv_settings_modern_size_default">默认</string>
     <string name="iptv_settings_modern_size_large">大</string>
@@ -23,16 +23,16 @@
     <string name="mui_channels">频道</string>
     <string name="mui_guide">节目指南</string>
     <string name="mui_options">选项</string>
-    <string name="mui_live_tv_settings">Live TV 设置</string>
+    <string name="mui_live_tv_settings">电视直播 设置</string>
     <string name="mui_recordings">录制</string>
-    <string name="mui_multiview">Multiview</string>
+    <string name="mui_multiview">多画面</string>
     <string name="mui_refresh_playlists_and_guide">刷新播放列表和节目指南</string>
     <string name="mui_search_channels">搜索频道</string>
-    <string name="mui_live_tv">Live TV</string>
+    <string name="mui_live_tv">电视直播</string>
     <string name="mui_tools">工具</string>
     <string name="mui_cancel">取消</string>
     <string name="mui_done">完成</string>
-    <string name="mui_add_to_multiview">添加到 Multiview</string>
+    <string name="mui_add_to_multiview">添加到 多画面</string>
     <string name="mui_hide_channel">隐藏频道</string>
     <string name="mui_move_channel_up">上移频道</string>
     <string name="mui_move_channel_down">下移频道</string>
@@ -77,7 +77,7 @@
     <string name="mui_tap_a_team_to_follow_it">点按球队即可关注</string>
     <string name="mui_move_left">左移</string>
     <string name="mui_move_right">右移</string>
-    <string name="mui_add_playlist_hint">在 Live TV 设置中添加播放列表</string>
+    <string name="mui_add_playlist_hint">在 电视直播 设置中添加播放列表</string>
     <string name="mui_no_channels_here">这里没有频道</string>
     <string name="mui_recents">最近</string>
     <string name="mui_loading_scores">正在加载比分…</string>

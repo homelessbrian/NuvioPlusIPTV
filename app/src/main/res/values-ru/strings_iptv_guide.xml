@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">ИСПОЛЬЗУЕТСЯ</string>
     <string name="iptv_guide_iptv_org_library">библиотека iptv-org</string>
     <string name="iptv_guide_its_own">Свой</string>
-    <string name="iptv_guide_live_tv_settings">Настройки Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Настройки «Прямой эфир»…</string>
     <string name="iptv_guide_loading_body">Большие плейлисты и гиды в первый раз могут загружаться несколько минут. Загрузка продолжается, даже если вы уйдёте с этого экрана, а в следующий раз откроется сразу.</string>
     <string name="iptv_guide_loading_guide_channels">Загружаю каналы гида…</string>
     <string name="iptv_guide_lock_with_pin">Заблокировать PIN-кодом</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Нет каналов, совпадающих с «%1$s»</string>
     <string name="iptv_guide_no_description">Описание недоступно.</string>
     <string name="iptv_guide_no_guide_channels_match">Нет совпадений с каналами гида.</string>
-    <string name="iptv_guide_no_guides_loaded">Гиды не загружены. Добавьте источник EPG в настройках Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">Гиды не загружены. Добавьте источник EPG в настройках «Прямой эфир».</string>
     <string name="iptv_guide_no_information">Нет информации</string>
     <string name="iptv_guide_no_logos_found">Логотипов для этого канала не найдено. Попробуйте поиск с другим названием.</string>
     <string name="iptv_guide_no_logos_match">Нет логотипов, соответствующих \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Нажмите OK, чтобы открыть настройки Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Добавьте плейлист M3U, вход Xtream или гид XMLTV в «Настройки › Live TV».</string>
+    <string name="iptv_guide_no_playlists_action">Нажмите OK, чтобы открыть настройки «Прямой эфир»</string>
+    <string name="iptv_guide_no_playlists_body">Добавьте плейлист M3U, вход Xtream или гид XMLTV в «Настройки › Прямой эфир».</string>
     <string name="iptv_guide_no_playlists_title">Плейлистов еще нет</string>
     <string name="iptv_guide_no_program_info">Нет информации о программе</string>
     <string name="iptv_guide_nothing_by_name">В гиде ничего с таким названием нет</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Не удалось начать запись «%1$s»: %2$s</string>
     <string name="iptv_guide_storage_unavailable">хранилище недоступно</string>
     <string name="iptv_guide_last_channel">последний канал</string>
-    <string name="iptv_guide_closed_while_starting">Live TV закрылся, когда %1$s запускался в прошлый раз, поэтому он не был запущен снова. Выберите его, чтобы попробовать ещё раз.</string>
+    <string name="iptv_guide_closed_while_starting">Прямой эфир закрылся, когда %1$s запускался в прошлый раз, поэтому он не был запущен снова. Выберите его, чтобы попробовать ещё раз.</string>
     <string name="iptv_guide_read_more_down">▼  Вниз, чтобы читать дальше</string>
     <string name="iptv_guide_read_back_up">▲  Вверх, чтобы вернуться</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Вверх/Вниз, чтобы читать</string>

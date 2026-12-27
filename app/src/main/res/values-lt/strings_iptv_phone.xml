@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">Naudotojo vardas</string>
     <string name="iptv_phone_password_label">Slaptažodis</string>
     <string name="iptv_phone_include_live">Įtraukti TV kanalus</string>
-    <string name="iptv_phone_include_vod">Įtraukti filmus ir serialus (On Demand)</string>
+    <string name="iptv_phone_include_vod">Įtraukti filmus ir serialus (Pagal užsakymą)</string>
     <string name="iptv_phone_epg_label">EPG nuoroda</string>
     <string name="iptv_phone_send">Siųsti į televizorių</string>
     <string name="iptv_phone_network_note">Veikia tik tame pačiame „Wi‑Fi“ tinkle kaip jūsų televizorius. Šis puslapis nustos veikti, kai uždarysite ekraną televizoriuje.</string>

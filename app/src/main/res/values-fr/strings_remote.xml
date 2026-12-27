@@ -10,9 +10,9 @@
     <string name="remote_guide_find_add">Ajouter à votre guide</string>
     <string name="remote_guide_entry_subtitle">Découvrez ce que fait chaque touche, ou changez-la pour ce téléviseur</string>
     <string name="remote_guide_subtitle">Choisissez une touche. Appuyez sur OK pour utiliser ses options à droite.</string>
-    <string name="remote_guide_close">Retour aux paramètres Live TV</string>
+    <string name="remote_guide_close">Retour aux paramètres TV en direct</string>
     <string name="remote_guide_context">Lors de l’utilisation</string>
-    <string name="remote_screen_live_tv">Visionnage de Live TV</string>
+    <string name="remote_screen_live_tv">Visionnage de TV en direct</string>
     <string name="remote_screen_tv_guide">"Guide TV"</string>
     <string name="remote_screen_sports">Sports</string>
     <string name="remote_screen_multiview">Multi-vue</string>
@@ -152,7 +152,7 @@
     <string name="remote_action_stream_info">Afficher les informations du flux</string>
     <string name="remote_action_stream_info_help">Affichez les détails techniques sur la vidéo, l’audio et les codecs dans le lecteur intégré de Nuvio.</string>
     <string name="remote_action_channel_info">Afficher les informations de la chaîne</string>
-    <string name="remote_action_channel_info_help">Affichez une petite bannière avec la chaîne et le programme en cours pendant que Live TV continue.</string>
+    <string name="remote_action_channel_info_help">Affichez une petite bannière avec la chaîne et le programme en cours pendant que TV en direct continue.</string>
     <string name="remote_action_next_channel">Chaîne suivante</string>
     <string name="remote_action_next_channel_help">Passez à la chaîne suivante dans la liste de chaînes actuelle.</string>
     <string name="remote_action_previous_channel">Chaîne précédente dans la liste</string>
@@ -164,11 +164,11 @@
     <string name="remote_action_last_channel">Revenir à la dernière chaîne regardée</string>
     <string name="remote_action_last_channel_help">Pendant que vous regardez une chaîne, utilisez cette touche pour revenir à la dernière chaîne regardée.</string>
     <string name="remote_action_play_pause">Lire ou mettre en pause</string>
-    <string name="remote_action_play_pause_help">Mettez en pause ce qui est en cours de lecture, ou reprenez-le. Live TV nécessite que la pause / le retour rapide soit disponible.</string>
+    <string name="remote_action_play_pause_help">Mettez en pause ce qui est en cours de lecture, ou reprenez-le. TV en direct nécessite que la pause / le retour rapide soit disponible.</string>
     <string name="remote_action_play">Regarder</string>
     <string name="remote_action_play_help">Lancez ou reprenez la vidéo.</string>
     <string name="remote_action_pause">Pause</string>
-    <string name="remote_action_pause_help">Mettez la vidéo en pause. Live TV nécessite que la pause / le retour rapide soit disponible.</string>
+    <string name="remote_action_pause_help">Mettez la vidéo en pause. TV en direct nécessite que la pause / le retour rapide soit disponible.</string>
     <string name="remote_action_next_chapter">Chapitre suivant</string>
     <string name="remote_action_next_chapter_help">Allez au chapitre suivant quand la vidéo a des chapitres.</string>
     <string name="remote_action_previous_chapter">Chapitre précédent</string>

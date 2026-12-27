@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Doppelte Sender gruppieren</string>
     <string name="mui7_hidden">Ausgeblendet</string>
     <string name="mui7_hide_group">Gruppe „%1$s“ ausblenden</string>
-    <string name="mui7_live_settings">Live TV-Einstellungen</string>
+    <string name="mui7_live_settings">Live-TV-Einstellungen</string>
     <string name="mui7_lock_removed">Sperre entfernt</string>
     <string name="mui7_manage_visibility">Sichtbarkeit verwalten</string>
     <string name="mui7_manage_visibility_hint">Wähle, welche Gruppen angezeigt werden</string>

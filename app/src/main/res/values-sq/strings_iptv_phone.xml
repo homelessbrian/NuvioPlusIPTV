@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">Emri i përdoruesit</string>
     <string name="iptv_phone_password_label">Fjalëkalimi</string>
     <string name="iptv_phone_include_live">Përfshi kanalet televizive</string>
-    <string name="iptv_phone_include_vod">Përfshi filma dhe seriale (On Demand)</string>
+    <string name="iptv_phone_include_vod">Përfshi filma dhe seriale (Sipas kërkesës)</string>
     <string name="iptv_phone_epg_label">Lidhja EPG</string>
     <string name="iptv_phone_send">Dërgo në televizor</string>
     <string name="iptv_phone_network_note">Funksionon vetëm në të njëjtin Wi‑Fi si televizori yt. Kjo faqe ndalon së punuari kur mbyll ekranin në televizorin tënd.</string>

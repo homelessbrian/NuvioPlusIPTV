@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">प्रोफ़ाइल पर दिखाएँ: %1$s</string>
     <string name="iptv_settings_show_on_profiles_all">सभी</string>
     <string name="iptv_settings_show_on_profiles_count">%2$d में से %1$d</string>
-    <string name="iptv_settings_show_on_profiles_description">यहाँ बंद की गई प्रोफ़ाइल को %1$s से कोई चैनल, On Demand या स्पोर्ट्स नहीं मिलता। प्लेलिस्ट स्वयं सभी के लिए रहती है</string>
+    <string name="iptv_settings_show_on_profiles_description">यहाँ बंद की गई प्रोफ़ाइल को %1$s से कोई चैनल, ऑन डिमांड या स्पोर्ट्स नहीं मिलता। प्लेलिस्ट स्वयं सभी के लिए रहती है</string>
     <string name="iptv_backup_file">बैकअप फ़ाइल</string>
     <string name="iptv_backup_file_summary">अपना सेटअप फ़ाइल के रूप में सहेजें, या एक बहाल करें</string>
-    <string name="iptv_backup_file_description">आपके Live TV सेटअप की एक कॉपी एक .nptv फ़ाइल में: प्लेलिस्ट और उनके लॉगिन, गाइड, पसंदीदा, ग्रुप, स्पोर्ट्स और सेटिंग्स। Setup Sync के बिना उपयोगी, या अपनी खुद की कॉपी रखने के लिए।</string>
+    <string name="iptv_backup_file_description">आपके लाइव टीवी सेटअप की एक कॉपी एक .nptv फ़ाइल में: प्लेलिस्ट और उनके लॉगिन, गाइड, पसंदीदा, ग्रुप, स्पोर्ट्स और सेटिंग्स। Setup Sync के बिना उपयोगी, या अपनी खुद की कॉपी रखने के लिए।</string>
     <string name="iptv_backup_with_phone">अपने फ़ोन से बैकअप लें या बहाल करें</string>
     <string name="iptv_backup_with_phone_description">फ़ाइल अपने फ़ोन पर सहेजने के लिए कोड स्कैन करें, या एक वापस भेजें</string>
     <string name="iptv_backup_save_on_tv">इस टीवी पर बैकअप सहेजें</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">बैकअप बहाल किया गया। बदली हुई प्लेलिस्ट और गाइड लोड हो रही हैं।</string>
     <string name="iptv_backup_restore_failed">वह बैकअप बहाल नहीं किया जा सका (इसमें कोई प्लेलिस्ट या गाइड नहीं है)।</string>
     <string name="iptv_backup_restore_confirm_title">यह बैकअप पुनर्स्थापित करें?</string>
-    <string name="iptv_backup_restore_confirm_message">%2$s पर %1$s सहेजा गया। यह इस टीवी के Live TV सेटअप को बदल देता है। Setup Sync चालू होने पर, आपके अन्य टीवी भी बदल जाते हैं।</string>
+    <string name="iptv_backup_restore_confirm_message">%2$s पर %1$s सहेजा गया। यह इस टीवी के लाइव टीवी सेटअप को बदल देता है। Setup Sync चालू होने पर, आपके अन्य टीवी भी बदल जाते हैं।</string>
     <string name="iptv_backup_restore_confirm_button">बहाल करें</string>
     <string name="iptv_backup_not_a_backup">वह Nuvio + IPTV बैकअप फ़ाइल (.nptv) नहीं है।</string>
     <string name="iptv_backup_private_note">बैकअप फ़ाइल में आपके प्लेलिस्ट लॉगिन हैं। इसे निजी रखें।</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">भेज दिया गया। पूरा करने के लिए अपने टीवी पर Restore चुनें।</string>
     <string name="iptv_backup_phone_title">Nuvio + IPTV बैकअप</string>
     <string name="iptv_backup_phone_save_heading">बैकअप सहेजें</string>
-    <string name="iptv_backup_phone_save_text">इस टीवी का Live TV सेटअप आपके फ़ोन पर .nptv फ़ाइल के रूप में सहेजता है।</string>
+    <string name="iptv_backup_phone_save_text">इस टीवी का लाइव टीवी सेटअप आपके फ़ोन पर .nptv फ़ाइल के रूप में सहेजता है।</string>
     <string name="iptv_backup_phone_save_button">बैकअप फ़ाइल सहेजें</string>
     <string name="iptv_backup_phone_restore_heading">बैकअप रीस्टोर करें</string>
     <string name="iptv_backup_phone_restore_text">टीवी पर भेजने के लिए .nptv फ़ाइल चुनें। जब तक आप टीवी पर पुष्टि नहीं करते, कुछ नहीं बदलता।</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">अपना कनेक्शन देखें और फिर कोशिश करें।</string>
     <string name="iptv_calendar_load_failed">कैलेंडर लोड नहीं हो सका</string>
     <string name="iptv_calendar_empty_nothing_yet">यहाँ अभी कुछ नहीं है। जो शो आप देखते हैं, आपकी लाइब्रेरी और जिन शोज़ पर आप घंटी बजाते हैं, वे यहाँ अपने नए एपिसोड के साथ दिखेंगे।</string>
-    <string name="iptv_calendar_empty_none_in_guide">आपका कोई भी शो अभी आपके Live TV गाइड में नहीं है। आपका गाइड आमतौर पर अगले कुछ दिनों का होता है।</string>
+    <string name="iptv_calendar_empty_none_in_guide">आपका कोई भी शो अभी आपके लाइव टीवी गाइड में नहीं है। आपका गाइड आमतौर पर अगले कुछ दिनों का होता है।</string>
     <string name="iptv_calendar_empty_nothing_coming">अगले चार महीनों में कुछ नहीं आ रहा।</string>
     <string name="iptv_calendar_all_caught_up">आप पूरी तरह अपडेट हैं।</string>
     <string name="iptv_calendar_empty_nothing_aired">पिछले महीने कुछ प्रसारित नहीं हुआ।</string>
@@ -112,13 +112,13 @@
     <string name="iptv_calendar_getting_today">आज के शो ला रहे हैं…</string>
     <string name="iptv_calendar_no_new_today">आज के लिए कोई नया एपिसोड नहीं मिला।</string>
     <string name="iptv_calendar_nothing_with_filter">इस फ़िल्टर के साथ यहाँ कुछ नहीं है।</string>
-    <string name="iptv_calendar_following_empty_note">जो शो आप देख रहे हैं या अपनी लाइब्रेरी में रखते हैं (और आपकी Trakt, Simkl या MDBList सूचियाँ) वे आपके लिए फ़ॉलो किए जाते हैं। किसी शो के पेज पर, Live TV में या खोज में (OK दबाकर रखें) घंटी बजाकर जोड़ें।</string>
+    <string name="iptv_calendar_following_empty_note">जो शो आप देख रहे हैं या अपनी लाइब्रेरी में रखते हैं (और आपकी Trakt, Simkl या MDBList सूचियाँ) वे आपके लिए फ़ॉलो किए जाते हैं। किसी शो के पेज पर, लाइव टीवी में या खोज में (OK दबाकर रखें) घंटी बजाकर जोड़ें।</string>
     <string name="iptv_calendar_nothing_followed">अभी कुछ फ़ॉलो नहीं किया</string>
     <string name="iptv_calendar_no_hidden_shows">कोई छिपा हुआ शो नहीं है।</string>
     <string name="iptv_calendar_show_again_hint">OK: इसे कैलेंडर पर फिर दिखाएँ</string>
     <string name="iptv_calendar_open_movie_page">फ़िल्म का पेज खोलें</string>
     <string name="iptv_calendar_show_page">शो का पेज</string>
-    <string name="iptv_calendar_episodes_sources_note">एपिसोड, और On Demand देखने के आपके स्रोत</string>
+    <string name="iptv_calendar_episodes_sources_note">एपिसोड, और ऑन डिमांड देखने के आपके स्रोत</string>
     <string name="iptv_calendar_open_in_sports">स्पोर्ट्स में खोलें</string>
     <string name="iptv_calendar_find_sources">इस एपिसोड के स्रोत खोजें</string>
     <string name="iptv_calendar_open_show_at_episode">इस एपिसोड पर शो का पेज खोलें</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">सप्ताह ›</string>
     <string name="iptv_calendar_detail_hint">किसी चीज़ को हाइलाइट करें और उसका विवरण यहाँ देखें</string>
     <string name="iptv_calendar_ok_open_sports">OK  स्पोर्ट्स में खोलें</string>
-    <string name="iptv_calendar_ok_live_options">OK  Live TV विकल्प</string>
+    <string name="iptv_calendar_ok_live_options">OK  लाइव टीवी विकल्प</string>
     <string name="iptv_calendar_ok_show_page">OK  शो का पेज</string>
     <string name="iptv_calendar_hold_ok_more">OK दबाकर रखें  और विकल्प</string>
     <string name="iptv_calendar_nothing_on_day">इस दिन कुछ नहीं है</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">\"%1$s\" ने अभी कुछ भी रिकॉर्ड नहीं किया है। कुछ सेकंड रुकें।</string>
     <string name="iptv_rec_new_button">+ नई रिकॉर्डिंग</string>
     <string name="iptv_rec_empty_title">अभी कोई रिकॉर्डिंग नहीं है</string>
-    <string name="iptv_rec_empty_hint">Live TV गाइड में, किसी शो पर OK दबाकर रखें और रिकॉर्ड या रिकॉर्ड सीरीज़ चुनें। समय या कीवर्ड से शेड्यूल करने के लिए + नई रिकॉर्डिंग इस्तेमाल करें।</string>
+    <string name="iptv_rec_empty_hint">लाइव टीवी गाइड में, किसी शो पर OK दबाकर रखें और रिकॉर्ड या रिकॉर्ड सीरीज़ चुनें। समय या कीवर्ड से शेड्यूल करने के लिए + नई रिकॉर्डिंग इस्तेमाल करें।</string>
     <string name="iptv_rec_more_recording_now">और %1$d अभी रिकॉर्ड हो रहा है</string>
     <string name="iptv_rec_tab_recorded">रिकॉर्ड किया गया</string>
     <string name="iptv_rec_tab_scheduled">शेड्यूल किया गया</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">दोहराना रोकें</string>
     <string name="iptv_rec_start_early">जल्दी रिकॉर्डिंग शुरू करें</string>
     <string name="iptv_rec_keep_after">बाद तक रिकॉर्डिंग जारी रखें</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: हर एपिसोड से इतनी देर पहले शुरू होता है। पहले से तय एपिसोड भी बदल जाते हैं। डिफ़ॉल्ट सेटिंग्स › Live TV › रिकॉर्डिंग से लिया जाता है।</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: हर एपिसोड के बाद इतनी देर तक चलता रहता है, उन शोज़ के लिए जो अक्सर देर तक चलते हैं। पहले से तय एपिसोड भी बदल जाते हैं। डिफ़ॉल्ट सेटिंग्स › Live TV › रिकॉर्डिंग से लिया जाता है।</string>
+    <string name="iptv_rec_pad_detail_pre">%1$s: हर एपिसोड से इतनी देर पहले शुरू होता है। पहले से तय एपिसोड भी बदल जाते हैं। डिफ़ॉल्ट सेटिंग्स › लाइव टीवी › रिकॉर्डिंग से लिया जाता है।</string>
+    <string name="iptv_rec_pad_detail_post">%1$s: हर एपिसोड के बाद इतनी देर तक चलता रहता है, उन शोज़ के लिए जो अक्सर देर तक चलते हैं। पहले से तय एपिसोड भी बदल जाते हैं। डिफ़ॉल्ट सेटिंग्स › लाइव टीवी › रिकॉर्डिंग से लिया जाता है।</string>
     <string name="iptv_rec_keep_detail">%1$s: नए एपिसोड रिकॉर्ड होते ही पुराने एपिसोड हटा दिए जाते हैं।</string>
     <string name="iptv_rec_keep_the_last">आखिरी %1$d रखें</string>
     <string name="iptv_rec_keep_all_episodes">सभी एपिसोड रखें</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">आज · %1$s</string>
     <string name="iptv_rec_day_tomorrow">कल · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">स्कोर %1$s पहले अपडेट हुए</string>
-    <string name="iptv_sports_no_playlist_notice">अभी कोई प्लेलिस्ट नहीं है। सेटिंग्स › Live TV › प्लेलिस्ट और गाइड में जाएँ और Xtream लॉगिन या M3U लिंक जोड़ें।</string>
+    <string name="iptv_sports_no_playlist_notice">अभी कोई प्लेलिस्ट नहीं है। सेटिंग्स › लाइव टीवी › प्लेलिस्ट और गाइड में जाएँ और Xtream लॉगिन या M3U लिंक जोड़ें।</string>
     <string name="iptv_sports_looking_for_channel">%1$s के लिए चैनल ढूँढ रहे हैं…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s इसे शुरुआत से फिर नहीं चला सकता</string>
     <string name="iptv_sports_found_channel">%2$s के लिए %1$s मिला</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: गेम की जानकारी  ·  OK दबाकर रखें: देखें  ·  ◀ ▶ पंक्ति में घूमें</string>
     <string name="iptv_sports_hint_window">OK: गेम की जानकारी  ·  OK दबाकर रखें: विंडो में देखें</string>
     <string name="iptv_sports_hint">OK: गेम की जानकारी  ·  OK दबाकर रखें: देखें</string>
-    <string name="iptv_sports_no_playlist_list">अभी कोई प्लेलिस्ट नहीं है: यहाँ से गेम देखने के लिए सेटिंग्स › Live TV › प्लेलिस्ट और गाइड में एक जोड़ें। स्कोर और समय अब भी दिखते हैं।</string>
+    <string name="iptv_sports_no_playlist_list">अभी कोई प्लेलिस्ट नहीं है: यहाँ से गेम देखने के लिए सेटिंग्स › लाइव टीवी › प्लेलिस्ट और गाइड में एक जोड़ें। स्कोर और समय अब भी दिखते हैं।</string>
     <string name="iptv_sports_live_now">अभी लाइव</string>
     <string name="iptv_sports_coming_up">आने वाले</string>
     <string name="iptv_sports_schedule">शेड्यूल</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">सिर्फ़ %1$s चैनल</string>
     <string name="iptv_sports_more_other_regions">+ दूसरे क्षेत्रों से %1$d</string>
     <string name="iptv_sports_looking_through_channels">आपके चैनल देख रहे हैं…</string>
-    <string name="iptv_sports_no_playlist_add_one">अभी कोई प्लेलिस्ट नहीं है। सेटिंग्स › Live TV › प्लेलिस्ट और गाइड में एक जोड़ें।</string>
+    <string name="iptv_sports_no_playlist_add_one">अभी कोई प्लेलिस्ट नहीं है। सेटिंग्स › लाइव टीवी › प्लेलिस्ट और गाइड में एक जोड़ें।</string>
     <string name="iptv_sports_channels_checked_from">इस गेम के लिए आपके चैनल %1$s से जाँचे जाते हैं। अभी खोजने के लिए चैनल ठीक करें खोलें और चैनल खोजें चुनें।</string>
     <string name="iptv_sports_not_found_yet">"आपके चैनलों में अभी नहीं मिला। जब तक यह पेज खुला है, हर मिनट फिर जाँचा जाता है। "</string>
     <string name="iptv_sports_not_in_guides">"अभी आपके चैनलों के गाइड में नहीं है। गाइड दिन भर अपडेट होते हैं, इसलिए शुरू होने के करीब फिर देखें। "</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">स्कोर देरी</string>
     <string name="iptv_sports_score_delay_hint">IPTV लाइव गेम से पीछे चलता है। स्कोर, गेम की घड़ियाँ, परिणाम और स्कोरिंग अलर्ट इतनी देर रुकते हैं ताकि वे आपके देखने से पहले न दिखें</string>
     <string name="iptv_sports_score_info_bar">जानकारी बार पर स्कोर</string>
-    <string name="iptv_sports_score_info_bar_hint">गेम देखते हुए Live TV के जानकारी बार पर लाइव स्कोर दिखाता है</string>
+    <string name="iptv_sports_score_info_bar_hint">गेम देखते हुए लाइव टीवी के जानकारी बार पर लाइव स्कोर दिखाता है</string>
     <string name="iptv_sports_game_card_panel">जानकारी पैनल पर गेम कार्ड</string>
     <string name="iptv_sports_game_card_panel_hint">देखते हुए OK दबाने पर गेम का कार्ड ऊपर दाएँ कोने में दिखाता है। बंद: जानकारी बार पर सिर्फ़ छोटा स्कोर</string>
     <string name="iptv_sports_pinned_scoreboards">पिन किए गए स्कोरबोर्ड</string>
@@ -560,7 +560,7 @@
     <string name="iptv_sports_leagues_on_page">स्पोर्ट्स पेज पर लीग</string>
     <string name="iptv_sports_leagues_on_page_hint">OK से एक चालू या बंद होती है। जिन लीग में आप किसी टीम को फ़ॉलो करते हैं वे हमेशा दिखती हैं।</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OK से ग्रुप पर टिक लगता है। उसके चैनल हर गेम की सूची में सबसे ऊपर आते हैं, दूसरी जगहों के चैनलों से ऊपर। Fix Channel से चुने चैनल अब भी पहले आते हैं।</string>
-    <string name="iptv_sports_no_groups_yet">अभी कोई चैनल ग्रुप नहीं है। पहले Live TV में प्लेलिस्ट जोड़ें।</string>
+    <string name="iptv_sports_no_groups_yet">अभी कोई चैनल ग्रुप नहीं है। पहले लाइव टीवी में प्लेलिस्ट जोड़ें।</string>
     <string name="iptv_sports_channel_links_dialog">आपके चैनल लिंक</string>
     <string name="iptv_sports_channel_links_dialog_hint">OK से लिंक हटता है। उसके गेम फिर से खुद अपना चैनल ढूँढने लगते हैं।</string>
     <string name="iptv_sports_no_links_yet">अभी कोई लिंक नहीं है। किसी गेम पर OK दबाकर रखें → चैनल ठीक करें, सही चैनल चुनें, फिर उसे इस्तेमाल करते रहने के लिए नेटवर्क या टीम चुनें।</string>
@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">रिकॉर्ड</string>
     <string name="iptv_sports_stat_streak">सिलसिला</string>
     <string name="iptv_sports_stat_home">होम</string>
-    <string name="iptv_sports_stat_away">बाहर</string>
+    <string name="iptv_sports_stat_away">अवे</string>
     <string name="iptv_sports_player_age">उम्र %1$s</string>
     <string name="iptv_sports_player_height">ऊँचाई %1$s</string>
     <string name="iptv_sports_player_weight">वज़न %1$s</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">रिकॉर्डिंग का नाम सहेजा नहीं जा सका</string>
     <string name="iptv_sports_pick_game_see_here">यहाँ देखने के लिए गेम चुनें</string>
     <string name="iptv_sports_hold_ok_watch_here">ब्राउज़ करते हुए यहाँ देखने के लिए किसी गेम पर OK दबाकर रखें।</string>
-    <string name="iptv_sports_no_playlist_watch_here">अभी कोई प्लेलिस्ट नहीं है: यहाँ गेम देखने के लिए सेटिंग्स › Live TV › प्लेलिस्ट और गाइड में एक जोड़ें</string>
+    <string name="iptv_sports_no_playlist_watch_here">अभी कोई प्लेलिस्ट नहीं है: यहाँ गेम देखने के लिए सेटिंग्स › लाइव टीवी › प्लेलिस्ट और गाइड में एक जोड़ें</string>
     <string name="iptv_sports_finished_ok_results">"समाप्त  ·  OK: परिणाम, हाइलाइट्स और रिप्ले"</string>
     <string name="iptv_sports_not_found_ok_page">"आपके चैनलों पर अभी नहीं मिला  ·  OK: गेम पेज"</string>
     <string name="iptv_sports_on_channel_hold_ok">"%1$s पर  ·  यहाँ देखने के लिए OK दबाकर रखें"</string>
@@ -868,7 +868,7 @@
     <string name="iptv_multiview_loading_games_hint">आज के गेम ला रहे हैं और उनके चैनल ढूँढ रहे हैं। पहली बार थोड़ा समय लग सकता है।</string>
     <string name="iptv_multiview_no_live_games">कोई लाइव गेम उपलब्ध नहीं है</string>
     <string name="iptv_multiview_no_live_games_hint">आपके स्पोर्ट्स गेम यहाँ तब दिखते हैं जब वे लाइव हों या शुरू होने वाले हों।</string>
-    <string name="iptv_multiview_no_channels">कोई उपलब्ध चैनल नहीं है। Live TV सेटिंग्स में प्लेलिस्ट जोड़ें।</string>
+    <string name="iptv_multiview_no_channels">कोई उपलब्ध चैनल नहीं है। लाइव टीवी सेटिंग्स में प्लेलिस्ट जोड़ें।</string>
     <string name="iptv_multiview_no_matching_channels">कोई मेल खाता चैनल नहीं है।</string>
     <string name="iptv_multiview_folded">मोड़ा हुआ</string>
     <string name="iptv_multiview_playing_here">यहाँ चल रहा है</string>
@@ -1089,17 +1089,17 @@
     <string name="iptv_calendar_recording_new_episodes">नए एपिसोड रिकॉर्ड हो रहे हैं</string>
     <string name="iptv_calendar_record_on">%1$s पर रिकॉर्ड करें</string>
     <string name="iptv_calendar_records_when_in_guide">जब यह आपके गाइड में हो तब रिकॉर्ड करता है</string>
-    <string name="iptv_calendar_live_tv_options">Live TV विकल्प</string>
-    <string name="iptv_calendar_live_tv_next_episode">Live TV · अगला एपिसोड</string>
-    <string name="iptv_calendar_live_tv_this_episode">Live TV · यह एपिसोड</string>
+    <string name="iptv_calendar_live_tv_options">लाइव टीवी विकल्प</string>
+    <string name="iptv_calendar_live_tv_next_episode">लाइव टीवी · अगला एपिसोड</string>
+    <string name="iptv_calendar_live_tv_this_episode">लाइव टीवी · यह एपिसोड</string>
     <string name="iptv_calendar_record_on_when">%1$s पर रिकॉर्ड करें · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Live TV विकल्प (रिकॉर्ड, रिमाइंड, चैनल…)</string>
+    <string name="iptv_calendar_live_tv_options_menu">लाइव टीवी विकल्प (रिकॉर्ड, रिमाइंड, चैनल…)</string>
     <string name="iptv_calendar_series_premiere">सीरीज़ प्रीमियर</string>
     <string name="iptv_calendar_season_premieres">सीज़न %1$s का प्रीमियर</string>
     <string name="iptv_calendar_next_episode_finale">अगला एपिसोड (फ़िनाले)</string>
     <string name="iptv_calendar_next_episode">अगला एपिसोड</string>
-    <string name="iptv_rec_channel_description">Live TV रिकॉर्ड हो रहा हो तब दिखता है</string>
-    <string name="iptv_rec_notification_recording">Live TV रिकॉर्ड हो रहा है</string>
+    <string name="iptv_rec_channel_description">लाइव टीवी रिकॉर्ड हो रहा हो तब दिखता है</string>
+    <string name="iptv_rec_notification_recording">लाइव टीवी रिकॉर्ड हो रहा है</string>
     <string name="iptv_rec_show_already_on">वह शो पहले ही आ चुका है</string>
     <string name="iptv_rec_couldnt_start_recording">\"%1$s\" की रिकॉर्डिंग शुरू नहीं हो सकी: %2$s</string>
     <string name="iptv_rec_start_failure_storage">स्टोरेज उपलब्ध नहीं है</string>
@@ -1243,7 +1243,7 @@
     <string name="iptv_multiview_protected_locked">यह सुरक्षित चैनल अनलॉक नहीं हो सका। दूसरा चैनल आज़माएँ।</string>
     <string name="iptv_multiview_cant_reach">इस स्ट्रीम तक नहीं पहुँच सके। कनेक्शन देखें या फिर कोशिश करें।</string>
     <string name="iptv_multiview_couldnt_play">यह स्ट्रीम नहीं चल सकी। फिर कोशिश करें या दूसरा चैनल चुनें।</string>
-    <string name="iptv_loading_updating_live_tv">Live TV अपडेट हो रहा है…</string>
+    <string name="iptv_loading_updating_live_tv">लाइव टीवी अपडेट हो रहा है…</string>
     <string name="iptv_sports_sport_american_football">अमेरिकन फ़ुटबॉल</string>
     <string name="iptv_sports_sport_basketball">बास्केटबॉल</string>
     <string name="iptv_sports_sport_hockey">हॉकी</string>
@@ -1527,7 +1527,7 @@
     <string name="iptv_multiview_queue_already">पहले से मल्टीव्यू में है (%1$d / %2$d)।</string>
     <string name="iptv_multiview_queue_added">मल्टीव्यू में जोड़ा गया (%1$d / %2$d)। गाइड की ऊपरी पंक्ति से मल्टीव्यू खोलें।</string>
     <string name="iptv_multiview_couldnt_start">यह टीवी इस स्ट्रीम को शुरू नहीं कर सका। दूसरा चैनल आज़माएँ।</string>
-    <string name="iptv_od_streams_group">📡 On Demand</string>
+    <string name="iptv_od_streams_group">📡 ऑन डिमांड</string>
     <string name="iptv_channel_fallback">चैनल</string>
     <string name="iptv_sports_region_us">संयुक्त राज्य अमेरिका</string>
     <string name="iptv_sports_region_uk">यूनाइटेड किंगडम</string>
@@ -1551,7 +1551,7 @@
     <string name="iptv_sports_region_us_short">USA</string>
     <string name="iptv_sports_region_au_short">ऑस्ट्रेलिया</string>
     <string name="iptv_stalker_external_unavailable">Stalker स्ट्रीम अभी सिर्फ़ Nuvio के अंदर चलती हैं। बाहरी प्लेबैक उपलब्ध नहीं है।</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  स्ट्रीमिंग</string>
+    <string name="iptv_brand_tagline">लाइव टीवी  ·  ऑन डिमांड  ·  स्ट्रीमिंग</string>
     <string name="iptv_sports_hint_autoplay">लाइव मैच: फ़ुल स्क्रीन में देखने के लिए OK  ·  मैच की जानकारी के लिए OK दबाए रखें</string>
     <string name="iptv_sports_hint_autoplay_rows">लाइव मैच: फ़ुल स्क्रीन में देखने के लिए OK  ·  मैच की जानकारी के लिए OK दबाए रखें  ·  ◀ ▶ पंक्ति में घूमें</string>
     <string name="iptv_sports_hub_live_autoplay">फ़ुल स्क्रीन में देखने के लिए OK  ·  मैच की जानकारी के लिए OK दबाए रखें</string>

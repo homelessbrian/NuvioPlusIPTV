@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">I BRUG</string>
     <string name="iptv_guide_iptv_org_library">iptv-org-bibliotek</string>
     <string name="iptv_guide_its_own">Dens egen</string>
-    <string name="iptv_guide_live_tv_settings">Live TV-indstillinger…</string>
+    <string name="iptv_guide_live_tv_settings">Live-tv-indstillinger…</string>
     <string name="iptv_guide_loading_body">Store playlister og guides kan tage flere minutter første gang. Det fortsætter, hvis du forlader denne skærm, og næste gang åbner det med det samme.</string>
     <string name="iptv_guide_loading_guide_channels">Indlæser guidekanaler…</string>
     <string name="iptv_guide_lock_with_pin">Lås med PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Ingen kanaler passer til \"%1$s\"</string>
     <string name="iptv_guide_no_description">Ingen beskrivelse tilgængelig.</string>
     <string name="iptv_guide_no_guide_channels_match">Ingen guidekanaler passer.</string>
-    <string name="iptv_guide_no_guides_loaded">Ingen guides indlæst. Tilføj en EPG-kilde i Live TV-indstillingerne.</string>
+    <string name="iptv_guide_no_guides_loaded">Ingen guides indlæst. Tilføj en EPG-kilde i Live-tv-indstillingerne.</string>
     <string name="iptv_guide_no_information">Ingen oplysninger</string>
     <string name="iptv_guide_no_logos_found">Ingen logoer fundet til denne kanal. Prøv Søg med et andet navn.</string>
     <string name="iptv_guide_no_logos_match">Ingen logoer passer til \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Tryk OK for at åbne Live TV-indstillinger</string>
-    <string name="iptv_guide_no_playlists_body">Tilføj en M3U-playlist, et Xtream-login eller en XMLTV-guide i Indstillinger › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Tryk OK for at åbne Live-tv-indstillinger</string>
+    <string name="iptv_guide_no_playlists_body">Tilføj en M3U-playlist, et Xtream-login eller en XMLTV-guide i Indstillinger › Live-tv.</string>
     <string name="iptv_guide_no_playlists_title">Ingen playlister endnu</string>
     <string name="iptv_guide_no_program_info">Ingen programoplysninger</string>
     <string name="iptv_guide_nothing_by_name">Intet i guiden med det navn</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Kunne ikke starte optagelse af \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">lager utilgængeligt</string>
     <string name="iptv_guide_last_channel">den sidste kanal</string>
-    <string name="iptv_guide_closed_while_starting">Live TV lukkede, mens %1$s startede sidste gang, så det blev ikke startet igen. Vælg det for at prøve igen.</string>
+    <string name="iptv_guide_closed_while_starting">Live-tv lukkede, mens %1$s startede sidste gang, så det blev ikke startet igen. Vælg det for at prøve igen.</string>
     <string name="iptv_guide_read_more_down">▼  Ned for at læse mere</string>
     <string name="iptv_guide_read_back_up">▲  Op for at gå tilbage</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Op / Ned for at læse</string>

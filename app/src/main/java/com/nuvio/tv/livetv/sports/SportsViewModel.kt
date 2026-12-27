@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -159,7 +160,7 @@ class SportsViewModel @Inject constructor(
     }
 
     internal val profile = profiles.activeProfileId
-    private val rowSnapshot = SportsRowSnapshot(context.cacheDir) { context.getString(com.nuvio.tv.R.string.iptv_sports_live_upcoming) }
+    private val rowSnapshot = SportsRowSnapshot(context.cacheDir) { context.inAppLanguage().getString(com.nuvio.tv.R.string.iptv_sports_live_upcoming) }
 
     internal val pageData: StateFlow<SportsPageSet?> = kotlinx.coroutines.flow.combine(
         kotlinx.coroutines.flow.combine(pageQuery.filterNotNull(), events, knownGames, matches) { q, ev, kn, m ->
@@ -288,10 +289,10 @@ class SportsViewModel @Inject constructor(
         videoJob = viewModelScope.launch {
             channelProbeHost.stopAndJoin()
             if (request != playbackRequest || !stillAllowed()) return@launch
-            com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(R.string.iptv_sports_opening_video))
+            com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_sports_opening_video))
             val ch = runCatching { repo.playableVideo(m.channel) }.getOrNull()
             if (ch == null) {
-                com.nuvio.tv.livetv.record.LiveTvNotice.show(context.getString(R.string.iptv_sports_video_cant_play))
+                com.nuvio.tv.livetv.record.LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_sports_video_cant_play))
                 return@launch
             }
             if (request != playbackRequest || !stillAllowed()) return@launch

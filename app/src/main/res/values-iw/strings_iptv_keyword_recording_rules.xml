@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">הקלטות לשמירה</string>
     <string name="iptv_keyword_recording_keep_all">שמירת כל ההקלטות</string>
     <string name="iptv_keyword_recording_retention_help">אם מגדירים מגבלה, הקלטות ישנות מהכלל הזה נמחקות כשנוצרות חדשות.</string>
-    <string name="iptv_keyword_recording_padding_help">חל על כל התאמה של כלל זה, כולל הקלטות שכבר מתוזמנות. ברירת המחדל עוקבת אחרי הגדרות הקלטות Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">חל על כל התאמה של כלל זה, כולל הקלטות שכבר מתוזמנות. ברירת המחדל עוקבת אחרי הגדרות הקלטות טלוויזיה בשידור חי.</string>
 </resources>

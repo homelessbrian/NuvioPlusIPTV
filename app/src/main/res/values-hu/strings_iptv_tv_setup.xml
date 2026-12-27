@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">Ez a képernyő tud frissítési frekvenciát váltani (%1$s Hz), így a filmek saját sebességükön, akadozás nélkül játszódnak le.</string>
     <string name="tv_setup_afr_already">Már be van kapcsolva. Ez a képernyő tud frissítési frekvenciát váltani (%1$s Hz).</string>
     <string name="tv_setup_afr_single">Ez a képernyő csak %1$s Hz-et kínál, így a váltás nem tesz semmit, de elsötétítheti a képet.</string>
-    <string name="tv_setup_live_afr_title">Képkockasebesség illesztése (Live TV)</string>
+    <string name="tv_setup_live_afr_title">Képkockasebesség illesztése (Élő TV)</string>
     <string name="tv_setup_live_afr_on_reason">Ez a képernyő tud frissítési frekvenciát váltani, így az 50 Hz-es és 60 Hz-es csatornák zökkenőmentesen játszódnak le.</string>
     <string name="tv_setup_res_title">Felbontás egyeztetése</string>
     <string name="tv_setup_res_choice">Eldönti, hogy a TV vagy ez a box skálázza fel az alacsonyabb felbontásokat. Hogy melyik néz ki jobban, a TV-den múlik, így rajtad áll.</string>

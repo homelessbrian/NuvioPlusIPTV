@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -34,18 +35,18 @@ internal fun leagueColor(l: League?): Color = Color(l?.color ?: 0xFF2A2F3A)
 internal fun startLabel(context: Context, ev: SportsEvent, use24h: Boolean): String = when {
     ev.hasTime -> formatClock(ev.startMs, use24h)
     // Several days (a tournament, a race weekend): when it begins, not "All day".
-    ev.endMs != null && ev.endMs - ev.startMs > 20 * 3_600_000L -> context.getString(R.string.iptv_sports_starts)
-    else -> context.getString(R.string.iptv_calendar_all_day)
+    ev.endMs != null && ev.endMs - ev.startMs > 20 * 3_600_000L -> context.inAppLanguage().getString(R.string.iptv_sports_starts)
+    else -> context.inAppLanguage().getString(R.string.iptv_calendar_all_day)
 }
 
 /** "in 1 h 51", "in 12 min", "Tonight", "Tomorrow". */
 internal fun untilLabel(context: Context, startMs: Long, now: Long, dayEnd: Long): String {
     val m = ((startMs - now) / 60_000L).toInt()
     return when {
-        m <= 0 -> context.getString(R.string.iptv_sports_starting)
-        m < 60 -> context.getString(R.string.iptv_sports_in_minutes, m)
-        m < 6 * 60 -> context.getString(R.string.iptv_sports_in_hours_minutes, m / 60, m % 60)
-        startMs < dayEnd -> context.getString(R.string.iptv_sports_later_today)
+        m <= 0 -> context.inAppLanguage().getString(R.string.iptv_sports_starting)
+        m < 60 -> context.inAppLanguage().getString(R.string.iptv_sports_in_minutes, m)
+        m < 6 * 60 -> context.inAppLanguage().getString(R.string.iptv_sports_in_hours_minutes, m / 60, m % 60)
+        startMs < dayEnd -> context.inAppLanguage().getString(R.string.iptv_sports_later_today)
         else -> ""
     }
 }
@@ -53,9 +54,9 @@ internal fun untilLabel(context: Context, startMs: Long, now: Long, dayEnd: Long
 /** What the corner of a card says: the game clock, "Started 1:00", "Final", or the start time. */
 internal fun cornerStatus(context: Context, ev: SportsEvent, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
     GameState.LIVE -> if (!hideScores && displayStatus(context, ev) != null && ev.source != EventSource.GUIDE && ev.hasScore) displayStatus(context, ev)!!
-    else context.getString(R.string.iptv_sports_started_at, formatClock(ev.startMs, use24h))
-    GameState.POST -> if (ev.source == EventSource.GUIDE) context.getString(R.string.iptv_sports_status_ended) else (displayStatus(context, ev, hideScores) ?: context.getString(R.string.iptv_sports_status_final))
-    GameState.OFF -> displayStatus(context, ev) ?: context.getString(R.string.iptv_sports_postponed)
+    else context.inAppLanguage().getString(R.string.iptv_sports_started_at, formatClock(ev.startMs, use24h))
+    GameState.POST -> if (ev.source == EventSource.GUIDE) context.inAppLanguage().getString(R.string.iptv_sports_status_ended) else (displayStatus(context, ev, hideScores) ?: context.inAppLanguage().getString(R.string.iptv_sports_status_final))
+    GameState.OFF -> displayStatus(context, ev) ?: context.inAppLanguage().getString(R.string.iptv_sports_postponed)
     GameState.PRE -> startLabel(context, ev, use24h)
 }
 
@@ -66,13 +67,13 @@ internal fun cornerStatus(context: Context, ev: SportsEvent, use24h: Boolean, hi
  * or when scores are hidden and the text would tell how the game stands ([statusTellsScore]).
  */
 internal fun displayStatus(context: Context, ev: SportsEvent, hideScores: Boolean = false): String? = when (ev.statusCode) {
-    "final", "ft" -> context.getString(R.string.iptv_sports_status_final)
-    "live" -> context.getString(R.string.iptv_sports_status_live)
-    "postponed" -> context.getString(R.string.iptv_sports_postponed)
-    "halftime" -> context.getString(R.string.iptv_sports_half_time)
-    "half1" -> context.getString(R.string.iptv_sports_first_half)
-    "half2" -> context.getString(R.string.iptv_sports_second_half)
-    "ended" -> context.getString(R.string.iptv_sports_status_ended)
+    "final", "ft" -> context.inAppLanguage().getString(R.string.iptv_sports_status_final)
+    "live" -> context.inAppLanguage().getString(R.string.iptv_sports_status_live)
+    "postponed" -> context.inAppLanguage().getString(R.string.iptv_sports_postponed)
+    "halftime" -> context.inAppLanguage().getString(R.string.iptv_sports_half_time)
+    "half1" -> context.inAppLanguage().getString(R.string.iptv_sports_first_half)
+    "half2" -> context.inAppLanguage().getString(R.string.iptv_sports_second_half)
+    "ended" -> context.inAppLanguage().getString(R.string.iptv_sports_status_ended)
     else -> ev.status?.takeUnless { hideScores && statusTellsScore(ev) }
 }
 
@@ -97,16 +98,16 @@ internal fun statusTellsScore(ev: SportsEvent): Boolean {
 
 /** A game's short note in the language on screen, from its [SportsEvent.noteCode]. Null when there is no code and no stored note. */
 internal fun displayNote(context: Context, ev: SportsEvent): String? = when (ev.noteCode) {
-    "tbc" -> context.getString(R.string.iptv_sports_time_to_be_confirmed)
-    "starts_today" -> context.getString(R.string.iptv_sports_starts_today)
-    "until" -> ev.endMs?.let { context.getString(R.string.iptv_sports_until_date, SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(it))) } ?: ev.note
-    "race" -> context.getString(R.string.iptv_sports_race)
-    "race_live" -> context.getString(R.string.iptv_sports_race_live)
-    "race_session_live" -> ev.noteArg?.let { context.getString(R.string.iptv_sports_session_live, it) } ?: ev.note
+    "tbc" -> context.inAppLanguage().getString(R.string.iptv_sports_time_to_be_confirmed)
+    "starts_today" -> context.inAppLanguage().getString(R.string.iptv_sports_starts_today)
+    "until" -> ev.endMs?.let { context.inAppLanguage().getString(R.string.iptv_sports_until_date, SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(it))) } ?: ev.note
+    "race" -> context.inAppLanguage().getString(R.string.iptv_sports_race)
+    "race_live" -> context.inAppLanguage().getString(R.string.iptv_sports_race_live)
+    "race_session_live" -> ev.noteArg?.let { context.inAppLanguage().getString(R.string.iptv_sports_session_live, it) } ?: ev.note
     "race_next" -> {
         val race = ev.sessions.lastOrNull { it.race } ?: ev.sessions.lastOrNull()
         val day = race?.let { SimpleDateFormat("EEEE", Locale.getDefault()).format(Date(it.startMs)) }
-        if (ev.noteArg != null && day != null) context.getString(R.string.iptv_sports_race_next, ev.noteArg, day) else ev.note
+        if (ev.noteArg != null && day != null) context.inAppLanguage().getString(R.string.iptv_sports_race_next, ev.noteArg, day) else ev.note
     }
     else -> ev.note
 }
@@ -119,9 +120,9 @@ internal fun displayNote(context: Context, ev: SportsEvent): String? = when (ev.
 internal fun displaySubtitle(context: Context, ev: SportsEvent): String? {
     var out = ev.subtitle ?: return null
     if (ev.round != null) out = Regex("""^Round \d+""").replaceFirst(out,
-        Regex.escapeReplacement(context.getString(R.string.iptv_sports_round, ev.round)))
+        Regex.escapeReplacement(context.inAppLanguage().getString(R.string.iptv_sports_round, ev.round)))
     if (ev.week != null) out = Regex("""Week \d+""").replaceFirst(out,
-        Regex.escapeReplacement(context.getString(R.string.iptv_sports_week, ev.week)))
+        Regex.escapeReplacement(context.inAppLanguage().getString(R.string.iptv_sports_week, ev.week)))
     return out
 }
 

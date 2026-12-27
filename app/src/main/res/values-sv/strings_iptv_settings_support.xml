@@ -14,12 +14,12 @@
     <string name="iptv_settings_support_remote_canceled">avbruten</string>
     <string name="iptv_settings_support_remote_held">hölls %1$d ms</string>
     <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s kod %3$-4d  +%4$5d ms  %5$s</string>
-    <string name="iptv_settings_support_report_title">Live TV-startrapport</string>
+    <string name="iptv_settings_support_report_title">Live-tv-startrapport</string>
     <string name="iptv_settings_support_report_subtitle">Sedan appen startade. ▲ ▼ för att bläddra.</string>
-    <string name="iptv_settings_support_report_empty">Inget än: öppna Live TV först.</string>
+    <string name="iptv_settings_support_report_empty">Inget än: öppna Live-tv först.</string>
     <string name="iptv_settings_support_capture_start">Fånga skärmprestanda i 5 minuter</string>
     <string name="iptv_settings_support_capture_stop">Stoppa prestandafångst</string>
-    <string name="iptv_settings_support_capture_hint">Stäng den här rapporten och använd TV-guide, Sport eller Multiview. Öppna den igen för att se bildrute- och stoppmätningar. Fångsten stoppas medan appen är i bakgrunden.</string>
+    <string name="iptv_settings_support_capture_hint">Stäng den här rapporten och använd TV-guide, Sport eller Multivy. Öppna den igen för att se bildrute- och stoppmätningar. Fångsten stoppas medan appen är i bakgrunden.</string>
     <string name="iptv_settings_support_report_send">Skicka hela rapporten</string>
     <string name="iptv_settings_support_report_no_network">Anslut den här TV:n till Wi-Fi för att skicka rapporten från din telefon.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Sätt din telefon på samma Wi-Fi som den här TV:n.\n2. Skanna den här koden med din telefons kamera, eller skriv adressen nedan.\n3. Tryck på Kopiera kort rapport (den får plats i ett Discord-meddelande) och klistra sedan in den i ditt meddelande.</string>

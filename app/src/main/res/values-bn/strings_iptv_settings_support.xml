@@ -14,9 +14,9 @@
     <string name="iptv_settings_support_remote_canceled">বাতিল হয়েছে</string>
     <string name="iptv_settings_support_remote_held">%1$d ms ধরে রাখা</string>
     <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s</string>
-    <string name="iptv_settings_support_report_title">Live TV স্টার্ট-আপ রিপোর্ট</string>
+    <string name="iptv_settings_support_report_title">লাইভ টিভি স্টার্ট-আপ রিপোর্ট</string>
     <string name="iptv_settings_support_report_subtitle">অ্যাপ শুরু হওয়ার পর থেকে। স্ক্রল করতে ▲ ▼।</string>
-    <string name="iptv_settings_support_report_empty">এখনো কিছু নেই: প্রথমে Live TV খুলুন।</string>
+    <string name="iptv_settings_support_report_empty">এখনো কিছু নেই: প্রথমে লাইভ টিভি খুলুন।</string>
     <string name="iptv_settings_support_capture_start">৫ মিনিটের জন্য স্ক্রিন পারফরম্যান্স ক্যাপচার করুন</string>
     <string name="iptv_settings_support_capture_stop">পারফরম্যান্স ক্যাপচার বন্ধ করুন</string>
     <string name="iptv_settings_support_capture_hint">এই রিপোর্ট বন্ধ করে গাইড, স্পোর্টস বা মাল্টিভিউ ব্যবহার করুন। ফ্রেম ও স্টল পরিমাপ দেখতে আবার খুলুন। অ্যাপ ব্যাকগ্রাউন্ডে থাকলে ক্যাপচার বন্ধ থাকে।</string>

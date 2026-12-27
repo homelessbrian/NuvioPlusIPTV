@@ -131,6 +131,7 @@ import com.nuvio.tv.ui.util.localizeEpisodeTitle
 import com.nuvio.tv.ui.util.SmoothDownscaleTransformation
 import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
 import com.nuvio.tv.ui.util.toAbsoluteAlignment
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 private const val EPISODE_CARD_CONTENT_TYPE = "episode_card"
 private const val EPISODE_SCROLL_REPEAT_THROTTLE_MS = 80L
@@ -260,7 +261,7 @@ fun SeasonTabs(
                         if (pendingSeason != null) {
                             cancelFocusChange()
                         } else {
-                            selectedTabFocusRequester.requestFocus()
+                            selectedTabFocusRequester.tryRequestFocus()
                         }
                     }
                 }

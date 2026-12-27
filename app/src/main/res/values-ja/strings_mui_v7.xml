@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">重複チャンネルをグループ化</string>
     <string name="mui7_hidden">非表示</string>
     <string name="mui7_hide_group">グループ「%1$s」を隠す</string>
-    <string name="mui7_live_settings">Live TV 設定</string>
+    <string name="mui7_live_settings">ライブTV 設定</string>
     <string name="mui7_lock_removed">ロックを解除しました</string>
     <string name="mui7_manage_visibility">表示を管理</string>
     <string name="mui7_manage_visibility_hint">表示するグループを選択</string>

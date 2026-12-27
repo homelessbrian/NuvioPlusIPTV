@@ -41,7 +41,6 @@ import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Search
@@ -1192,7 +1191,7 @@ private fun MuiBrowse(
     val guide = tab == 1
     val panelHeight = if (settings.smallHeader) 104.dp else 156.dp
     val previewWidth = if (guide && settings.showPreview) {
-        (panelHeight + MuiTopBarRowHeight + 23.dp + guidePreviewDrop(LocalLayoutDirection.current)) * (16f / 9f)
+        (panelHeight + MuiTopBarRowHeight + 23.dp + guidePreviewDrop(LocalLayoutDirection.current, settings.smallHeader)) * (16f / 9f)
     } else 0.dp
     val endInset = if (previewWidth > 0.dp) previewWidth + 20.dp else 0.dp
     // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up and
@@ -1935,7 +1934,7 @@ private fun MuiPlaylistHeading(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                if (folded) Icons.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
+                if (folded) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowDown, null,
                 tint = if (focused) Mui.Text else Mui.accent, modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(10.dp))

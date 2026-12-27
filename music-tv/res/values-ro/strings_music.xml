@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Fără pauze folosește fluxul următor preîncărcat; o estompare înmoaie îmbinarea."</string>
     <string name="music_settings_downloads_wait">"Descărcările așteaptă o rețea fără limită de date."</string>
     <string name="music_account_waiting_approval">"Se așteaptă aprobarea conectării"</string>
-    <string name="music_settings_detail_keep_playing">"Muzica continuă în timp ce răsfoiești filme, Live TV și bibliotecile tale. Se pune pauză când începe un videoclip."</string>
+    <string name="music_settings_detail_keep_playing">"Muzica continuă în timp ce răsfoiești filme, TV live și bibliotecile tale. Se pune pauză când începe un videoclip."</string>
     <string name="music_settings_downloads_mobile">"Descărcările pot folosi date mobile."</string>
     <string name="music_settings_detail_lyrics_speed">"Versurile și progresul urmează viteza."</string>
     <string name="music_settings_pauses_after">"Pune pauză redării după timpul ales."</string>

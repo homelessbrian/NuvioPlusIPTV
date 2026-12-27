@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Išsaugomų įrašų skaičius</string>
     <string name="iptv_keyword_recording_keep_all">Išsaugoti visus įrašus</string>
     <string name="iptv_keyword_recording_retention_help">Nustačius limitą, senesni šios taisyklės įrašai bus ištrinami, kai bus sukuriami nauji.</string>
-    <string name="iptv_keyword_recording_padding_help">Taikoma kiekvienam šios taisyklės atitikmeniui, įskaitant jau suplanuotus įrašus. Pagal numatytuosius nustatymus taikomi Live TV įrašų nustatymai.</string>
+    <string name="iptv_keyword_recording_padding_help">Taikoma kiekvienam šios taisyklės atitikmeniui, įskaitant jau suplanuotus įrašus. Pagal numatytuosius nustatymus taikomi Tiesioginė TV įrašų nustatymai.</string>
 </resources>

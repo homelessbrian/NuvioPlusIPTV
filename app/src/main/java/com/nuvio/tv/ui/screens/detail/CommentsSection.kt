@@ -93,6 +93,7 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.keepLtr
 import com.nuvio.tv.ui.util.localizeEpisodeTitle
+import com.nuvio.tv.ui.util.tryRequestFocus
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.math.max
@@ -416,7 +417,7 @@ fun CommentsSection(
                         }
                         .focusProperties {
                             onEnter = {
-                                commentsTargetFocusRequester?.requestFocus()
+                                commentsTargetFocusRequester?.tryRequestFocus()
                             }
                         }
                         .focusGroup(),

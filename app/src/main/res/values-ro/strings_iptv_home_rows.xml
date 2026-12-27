@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">Adaugă un rând</string>
-    <string name="home_rows_add_button_hint">Canale Live TV, meciuri Sport sau titluri On Demand</string>
+    <string name="home_rows_add_button_hint">Canale TV live, meciuri Sport sau titluri La cerere</string>
     <string name="home_rows_edit">Editează</string>
-    <string name="home_rows_type_live">Live TV</string>
+    <string name="home_rows_type_live">TV live</string>
     <string name="home_rows_type_sports">Sport</string>
     <string name="home_rows_desc_channels">%1$s · până la %2$d canale</string>
     <string name="home_rows_desc_sports">%1$s · până la %2$d meciuri</string>
-    <string name="home_rows_type_vod">On Demand</string>
+    <string name="home_rows_type_vod">La cerere</string>
     <string name="home_rows_desc_vod">%1$s · până la %2$d titluri</string>
     <string name="home_rows_hidden_empty">Nimic de afișat acum – ascuns pe Acasă</string>
     <string name="home_rows_add_title">Adaugă un rând</string>
     <string name="home_rows_add_subtitle">Merge în partea de sus a paginii Acasă. Mută-l din această listă ca pe orice alt rând.</string>
     <string name="home_rows_add_hint">Alege ce arată rândul.</string>
-    <string name="home_rows_section_live">Live TV</string>
+    <string name="home_rows_section_live">TV live</string>
     <string name="home_rows_section_sports">Sport</string>
     <string name="home_rows_pick_favorites">Favorite</string>
     <string name="home_rows_pick_favorites_hint">Canalele tale favorite, cu ce e acum.</string>
@@ -30,10 +30,10 @@
     <string name="home_rows_pick_sports_one_title">Alege un sport sau o ligă</string>
     <string name="home_rows_sports_heading">Sport</string>
     <string name="home_rows_leagues_heading">Ligi</string>
-    <string name="home_rows_section_vod">On Demand</string>
+    <string name="home_rows_section_vod">La cerere</string>
     <string name="home_rows_pick_vod_group">O categorie de filme sau seriale</string>
     <string name="home_rows_pick_vod_group_title">Alege o categorie</string>
-    <string name="home_rows_pick_vod_none">Încă nu există categorii On Demand. Activează On Demand pentru un playlist în Setări → Live TV sau afișează câteva grupuri în Gestionează grupurile VOD.</string>
+    <string name="home_rows_pick_vod_none">Încă nu există categorii La cerere. Activează La cerere pentru un playlist în Setări → TV live sau afișează câteva grupuri în Gestionează grupurile VOD.</string>
     <string name="home_rows_pick_vod_recent">Adăugate recent</string>
     <string name="home_rows_pick_vod_recent_hint">Filme sau seriale</string>
     <string name="home_rows_vod_movies">Filme</string>
@@ -54,9 +54,9 @@
     <string name="home_rows_upcoming_today">Azi %1$s</string>
     <string name="home_rows_upcoming_tomorrow">Mâine %1$s</string>
     <string name="home_rows_upcoming_day">%1$s %2$s</string>
-    <string name="home_rows_options_channels_subtitle">Rând Live TV</string>
+    <string name="home_rows_options_channels_subtitle">Rând TV live</string>
     <string name="home_rows_options_sports_subtitle">Rând Sport</string>
-    <string name="home_rows_options_vod_subtitle">Rând On Demand</string>
+    <string name="home_rows_options_vod_subtitle">Rând La cerere</string>
     <string name="home_rows_option_vod">Titluri din</string>
     <string name="home_rows_option_name">Numele rândului</string>
     <string name="home_rows_option_name_hint">Lasă gol pentru numele propriu al grupului</string>
@@ -84,7 +84,7 @@
     <string name="home_rows_shape_portrait">Portret</string>
     <string name="home_rows_shape_landscape">Peisaj</string>
     <string name="home_rows_option_remove">Elimină acest rând</string>
-    <string name="home_rows_vod_continue_title">Continuă vizionarea On Demand</string>
+    <string name="home_rows_vod_continue_title">Continuă vizionarea La cerere</string>
     <string name="home_rows_vod_continue_hint">Filmele și episoadele de la furnizorul tău pe care le-ai început și nu le-ai terminat, ultimele vizionate primele. OK continuă de unde ai rămas</string>
     <string name="home_rows_add_pick_subtitle">Alege unul. Devine propriul rând pe Acasă.</string>
     <string name="home_rows_add_position">%1$d din %2$d</string>
@@ -108,7 +108,7 @@
     <string name="home_rows_shape_recommended">"Recomandat"</string>
     <string name="home_rows_until">"Până la %1$s"</string>
     <string name="home_rows_playlist_names">"Numele playlistului în titlurile rândurilor"</string>
-    <string name="home_rows_playlist_names_hint">"Rândurile Live TV și On Demand dintr-un grup de playlist arată din ce playlist sunt (UK: Entertainment - HBStrong)."</string>
+    <string name="home_rows_playlist_names_hint">"Rândurile TV live și La cerere dintr-un grup de playlist arată din ce playlist sunt (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Toate"</string>
     <string name="home_hero_live">LIVE</string>
     <string name="home_hero_min_left">%1$d min rămase</string>
@@ -121,7 +121,7 @@
     <string name="home_rows_downloads_title">Descărcat</string>
     <string name="home_rows_pick_downloads_hint">Filme și emisiuni descărcate de tine, cele mai noi primele</string>
     <string name="home_rows_recordings_title">Înregistrări</string>
-    <string name="home_rows_pick_recordings_hint">Emisiuni înregistrate de tine din Live TV, cele mai noi primele</string>
+    <string name="home_rows_pick_recordings_hint">Emisiuni înregistrate de tine din TV live, cele mai noi primele</string>
     <string name="home_rows_options_saved_subtitle">Rând salvat</string>
     <string name="home_rows_sports_live_title">Acum în direct în Sport</string>
     <string name="home_rows_started_at">A început %1$s</string>

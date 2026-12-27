@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">Προσθήκη σειράς</string>
-    <string name="home_rows_add_button_hint">Κανάλια Live TV, αγώνες Sports ή τίτλοι On Demand</string>
+    <string name="home_rows_add_button_hint">Κανάλια Ζωντανή TV, αγώνες Sports ή τίτλοι Κατά παραγγελία</string>
     <string name="home_rows_edit">Επεξεργασία</string>
-    <string name="home_rows_type_live">Live TV</string>
+    <string name="home_rows_type_live">Ζωντανή TV</string>
     <string name="home_rows_type_sports">Αθλητικά</string>
     <string name="home_rows_desc_channels">%1$s · έως %2$d κανάλια</string>
     <string name="home_rows_desc_sports">%1$s · έως %2$d αγώνες</string>
-    <string name="home_rows_type_vod">On Demand</string>
+    <string name="home_rows_type_vod">Κατά παραγγελία</string>
     <string name="home_rows_desc_vod">%1$s · έως %2$d τίτλους</string>
     <string name="home_rows_hidden_empty">Τίποτα για εμφάνιση αυτή τη στιγμή – κρυμμένο στην Αρχική</string>
     <string name="home_rows_add_title">Προσθήκη σειράς</string>
     <string name="home_rows_add_subtitle">Μπαίνει στην κορυφή της αρχικής. Μετακινήστε την από αυτή τη λίστα όπως κάθε άλλη σειρά.</string>
     <string name="home_rows_add_hint">Επιλέξτε τι δείχνει η σειρά.</string>
-    <string name="home_rows_section_live">Live TV</string>
+    <string name="home_rows_section_live">Ζωντανή TV</string>
     <string name="home_rows_section_sports">Αθλητικά</string>
     <string name="home_rows_pick_favorites">Αγαπημένα</string>
     <string name="home_rows_pick_favorites_hint">Τα αγαπημένα σας κανάλια με ό,τι παίζει τώρα.</string>
@@ -30,10 +30,10 @@
     <string name="home_rows_pick_sports_one_title">Επιλέξτε άθλημα ή πρωτάθλημα</string>
     <string name="home_rows_sports_heading">Αθλητικά</string>
     <string name="home_rows_leagues_heading">Λίγκες</string>
-    <string name="home_rows_section_vod">On Demand</string>
+    <string name="home_rows_section_vod">Κατά παραγγελία</string>
     <string name="home_rows_pick_vod_group">Κατηγορία ταινίας ή σειράς</string>
     <string name="home_rows_pick_vod_group_title">Επιλέξτε κατηγορία</string>
-    <string name="home_rows_pick_vod_none">Δεν υπάρχουν ακόμα κατηγορίες On Demand. Ενεργοποιήστε το On Demand για μια λίστα αναπαραγωγής στις Ρυθμίσεις → Live TV ή εμφανίστε ομάδες στη Διαχείριση ομάδων VOD.</string>
+    <string name="home_rows_pick_vod_none">Δεν υπάρχουν ακόμα κατηγορίες Κατά παραγγελία. Ενεργοποιήστε το Κατά παραγγελία για μια λίστα αναπαραγωγής στις Ρυθμίσεις → Ζωντανή TV ή εμφανίστε ομάδες στη Διαχείριση ομάδων VOD.</string>
     <string name="home_rows_pick_vod_recent">Πρόσφατα προστέθηκαν</string>
     <string name="home_rows_pick_vod_recent_hint">Ταινίες ή σειρές</string>
     <string name="home_rows_vod_movies">Ταινίες</string>
@@ -53,9 +53,9 @@
     <string name="home_rows_upcoming_today">Σήμερα %1$s</string>
     <string name="home_rows_upcoming_tomorrow">Αύριο %1$s</string>
     <string name="home_rows_upcoming_day">%1$s %2$s</string>
-    <string name="home_rows_options_channels_subtitle">Σειρά Live TV</string>
+    <string name="home_rows_options_channels_subtitle">Σειρά Ζωντανή TV</string>
     <string name="home_rows_options_sports_subtitle">Σειρά αθλητικών</string>
-    <string name="home_rows_options_vod_subtitle">Σειρά On Demand</string>
+    <string name="home_rows_options_vod_subtitle">Σειρά Κατά παραγγελία</string>
     <string name="home_rows_option_vod">Τίτλοι από</string>
     <string name="home_rows_option_name">Όνομα σειράς</string>
     <string name="home_rows_option_name_hint">Αφήστε κενό για το όνομα της ομάδας</string>
@@ -83,7 +83,7 @@
     <string name="home_rows_shape_portrait">Πορτρέτο</string>
     <string name="home_rows_shape_landscape">Οριζόντια</string>
     <string name="home_rows_option_remove">Αφαίρεση αυτής της σειράς</string>
-    <string name="home_rows_vod_continue_title">Συνέχεια παρακολούθησης On Demand</string>
+    <string name="home_rows_vod_continue_title">Συνέχεια παρακολούθησης Κατά παραγγελία</string>
     <string name="home_rows_vod_continue_hint">Οι ταινίες και τα επεισόδια από τον πάροχό σας που ξεκινήσατε και δεν τελειώσατε, με το πιο πρόσφατα παρακολουθημένο πρώτο. Το OK συνεχίζει από εκεί που σταματήσατε</string>
     <string name="home_rows_add_pick_subtitle">Επιλέξτε ένα. Γίνεται δική του σειρά στην Αρχική.</string>
     <string name="home_rows_add_position">%1$d από %2$d</string>
@@ -107,7 +107,7 @@
     <string name="home_rows_shape_recommended">"Συνιστώμενο"</string>
     <string name="home_rows_until">"Έως %1$s"</string>
     <string name="home_rows_playlist_names">"Όνομα λίστας αναπαραγωγής στους τίτλους σειρών"</string>
-    <string name="home_rows_playlist_names_hint">"Οι σειρές Live TV και On Demand από ομάδα λίστας αναπαραγωγής δείχνουν ποια λίστα αναπαραγωγής είναι (UK: Entertainment - HBStrong)."</string>
+    <string name="home_rows_playlist_names_hint">"Οι σειρές Ζωντανή TV και Κατά παραγγελία από ομάδα λίστας αναπαραγωγής δείχνουν ποια λίστα αναπαραγωγής είναι (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Όλα"</string>
     <string name="home_hero_live">ΖΩΝΤΑΝΑ</string>
     <string name="home_hero_min_left">%1$d λεπ. απομένουν</string>
@@ -120,7 +120,7 @@
     <string name="home_rows_downloads_title">Ληφθέντα</string>
     <string name="home_rows_pick_downloads_hint">Ταινίες και σειρές που έχετε κατεβάσει, πρώτα οι νεότερες</string>
     <string name="home_rows_recordings_title">Εγγραφές</string>
-    <string name="home_rows_pick_recordings_hint">Σειρές που εγγράψατε από Live TV, οι νεότερες πρώτες</string>
+    <string name="home_rows_pick_recordings_hint">Σειρές που εγγράψατε από Ζωντανή TV, οι νεότερες πρώτες</string>
     <string name="home_rows_options_saved_subtitle">Αποθηκευμένη σειρά</string>
     <string name="home_rows_sports_live_title">Ζωντανά τώρα στα Αθλήματα</string>
     <string name="home_rows_started_at">Ξεκίνησε %1$s</string>

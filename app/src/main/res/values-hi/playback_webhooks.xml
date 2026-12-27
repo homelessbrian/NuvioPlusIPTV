@@ -11,8 +11,8 @@
     <string name="webhook_invalid">HTTPS या http://homeassistant.local:8123/api/webhook/… जैसा स्थानीय HTTP पता उपयोग करें</string>
     <string name="webhook_movies">फ़िल्में</string>
     <string name="webhook_episodes">टीवी एपिसोड</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">चैनल का नाम शामिल है। गाइड प्रिव्यू और Multiview शामिल नहीं हैं।</string>
+    <string name="webhook_live">लाइव टीवी</string>
+    <string name="webhook_live_detail">चैनल का नाम शामिल है। गाइड प्रिव्यू और मल्टीव्यू शामिल नहीं हैं।</string>
     <string name="webhook_chapters">अध्याय परिवर्तन</string>
     <string name="webhook_credits">क्रेडिट की शुरुआत</string>
     <string name="webhook_credits_detail">पहचाना गया क्रेडिट मार्कर आवश्यक है। केवल प्लेबैक समय कभी उपयोग नहीं होता।</string>

@@ -1,5 +1,8 @@
 package com.nuvio.tv.livetv.ui
 
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.nuvio.tv.remote.RemoteAction
 import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.host.RemoteActionHost
@@ -88,6 +91,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.PaddingValues
@@ -5447,17 +5451,44 @@ internal fun TextInputDialog(
     var text by remember { mutableStateOf(initial) }
     val confirm = { val typed = text; if (secret) text = ""; onConfirm(typed) }
     val fieldFocus = remember { FocusRequester() }
+    val confirmFocus = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
-        LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
+        // The TV keyboard only opens for a box that takes the highlight once the pop-up's own window has
+        // it, so wait for that (and go ahead anyway if it is never reported).
+        val window = LocalWindowInfo.current
+        val keyboard = LocalSoftwareKeyboardController.current
+        LaunchedEffect(Unit) {
+            withTimeoutOrNull(1000) { snapshotFlow { window.isWindowFocused }.first { it } }
+            delay(80)
+            runCatching { fieldFocus.requestFocus() }
+            keyboard?.show()
+        }
+        // Down is aimed at the confirm button: left to the text box it may stay put, and picked by
+        // position it lands on Cancel, which sits nearer the middle.
+        Box(Modifier.onPreviewKeyEvent { event ->
+            val down = event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown
+            if (down) runCatching { confirmFocus.requestFocus() }
+            // OK on the box brings the keyboard back.
+            val ok = event.key == Key.DirectionCenter
+            if (ok && event.type == KeyEventType.KeyUp) keyboard?.show()
+            down || ok
+        }) {
+            LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
+        }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LiveFocusRow(onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
-            LiveFocusRow(onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
+        // Cancel is reached from the confirm button only. A TV keyboard closing on Back can throw the
+        // highlight from the box onto Cancel, and Down stays there.
+        var onButtons by remember { mutableStateOf(false) }
+        // Lags one frame behind, so Cancel stays reachable while the highlight is moving onto it.
+        var wasOnButtons by remember { mutableStateOf(false) }
+        LaunchedEffect(onButtons) { wasOnButtons = onButtons }
+        Row(Modifier.onFocusChanged { onButtons = it.hasFocus }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            LiveFocusRow(modifier = Modifier.focusRequester(confirmFocus), onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
+            LiveFocusRow(modifier = Modifier.focusProperties { canFocus = onButtons || wasOnButtons }, onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
         }
     }
-    LaunchedEffect(Unit) { delay(80); runCatching { fieldFocus.requestFocus() } }
 }
 
 @Composable

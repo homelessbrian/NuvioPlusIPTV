@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Màn hình này đổi được tần số quét (%1$s Hz), nên phim phát đúng tốc độ gốc, không giật."</string>
     <string name="tv_setup_afr_already">"Đã bật. Màn hình này đổi được tần số quét (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"Màn hình này chỉ có %1$s Hz, nên chuyển đổi không có tác dụng mà có thể làm tối hình."</string>
-    <string name="tv_setup_live_afr_title">"Khớp tốc độ khung hình (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Khớp tốc độ khung hình (TV trực tiếp)"</string>
     <string name="tv_setup_live_afr_on_reason">"Màn hình này đổi được tần số quét, nên kênh 50 Hz và 60 Hz phát mượt."</string>
     <string name="tv_setup_res_title">"Khớp độ phân giải"</string>
     <string name="tv_setup_res_choice">"Quyết định TV hay hộp này phóng to độ phân giải thấp. Cái nào đẹp hơn tùy TV của bạn, nên bạn tự chọn."</string>

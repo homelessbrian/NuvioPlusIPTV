@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Usa Seekr</string>
+    <string name="iptv_seekr_subtitle">Mostra le immagini di Seekr dove non ce n\'è ancora una, per film e serie. Invia il titolo e la tua posizione a seekr.tv</string>
+    <string name="iptv_seekr_key">Chiave API Seekr</string>
+    <string name="iptv_seekr_key_desc">Ottieni una chiave gratuita su app.seekr.tv. Resta su questo televisore</string>
+    <string name="iptv_seekr_key_set">Salvata</string>
+    <string name="iptv_seekr_key_none">Non impostata</string>
+    <string name="iptv_seekr_key_hint">Scrivi o incolla la chiave</string>
+    <string name="iptv_seekr_phone">Inserisci dal telefono</string>
+    <string name="iptv_seekr_phone_scan">Scansiona con un telefono sulla stessa rete, poi incolla la chiave</string>
+    <string name="iptv_seekr_key_bad">Seekr non ha potuto confermare questa chiave</string>
+    <string name="iptv_seekr_page_label">Chiave API Seekr</string>
+    <string name="iptv_seekr_page_saved">Salvata. Puoi chiudere questa pagina</string>
+    <string name="iptv_seekr_page_invalid">Non sembra una chiave</string>
+</resources>

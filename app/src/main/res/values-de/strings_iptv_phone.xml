@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">"Benutzername"</string>
     <string name="iptv_phone_password_label">"Passwort"</string>
     <string name="iptv_phone_include_live">"TV-Sender einbeziehen"</string>
-    <string name="iptv_phone_include_vod">"Filme &amp; Serien einbeziehen (On Demand)"</string>
+    <string name="iptv_phone_include_vod">"Filme &amp; Serien einbeziehen (Auf Abruf)"</string>
     <string name="iptv_phone_epg_label">"EPG-Link"</string>
     <string name="iptv_phone_send">"An TV senden"</string>
     <string name="iptv_phone_network_note">"Funktioniert nur im selben WLAN wie dein Fernseher. Diese Seite funktioniert nicht mehr, sobald du den Bildschirm auf dem Fernseher schließt."</string>

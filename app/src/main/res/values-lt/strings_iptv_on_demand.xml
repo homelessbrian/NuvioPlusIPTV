@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Atsisiuntimai</string>
     <string name="iptv_od_see_all">Žiūrėti viską</string>
     <string name="iptv_od_nothing_yet">Kol kas nėra ką rodyti</string>
-    <string name="iptv_od_nothing_yet_hint">Įjunkite On Demand grojaraščiui skiltyje Nustatymai → Live TV arba parodykite grupes nustatymų mygtuku.</string>
+    <string name="iptv_od_nothing_yet_hint">Įjunkite Pagal užsakymą grojaraščiui skiltyje Nustatymai → Tiesioginė TV arba parodykite grupes nustatymų mygtuku.</string>
     <string name="iptv_od_folder_empty">Iš jūsų grojaraščių čia nieko nėra</string>
     <string name="iptv_od_sort_title">Rikiuoti: %1$s</string>
     <string name="iptv_od_sort_this_group">Rikiuoti šią grupę</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Tvarkyti VOD grupes</string>
     <string name="iptv_od_fix_scope">Jo plakatas, vaizdai ir informacija bei tai, ką jis atidaro</string>
     <string name="iptv_od_all_playlists">Visi grojaraščiai</string>
-    <string name="iptv_od_show_from">RODYTI ON DEMAND IŠ</string>
+    <string name="iptv_od_show_from">RODYTI PAGAL UŽSAKYMĄ IŠ</string>
     <string name="iptv_od_playlist">Grojaraštis</string>
     <string name="iptv_od_pl_hidden">Paslėptas šiam profiliui</string>
     <string name="iptv_od_pl_both">Filmai ir serialai</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Pasirinkti atsisiuntimų aplanką</string>
     <string name="iptv_od_change_folder">Keisti aplanką</string>
     <string name="iptv_od_no_downloads">Atsisiuntimų dar nėra</string>
-    <string name="iptv_od_no_downloads_folder">Pasirinkite atsisiuntimų aplanką, tada atsisiųskite filmus ir serijas iš On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Čia rodomi filmai ir serijos, atsisiųsti iš On Demand.</string>
+    <string name="iptv_od_no_downloads_folder">Pasirinkite atsisiuntimų aplanką, tada atsisiųskite filmus ir serijas iš Pagal užsakymą.</string>
+    <string name="iptv_od_no_downloads_hint">Čia rodomi filmai ir serijos, atsisiųsti iš Pagal užsakymą.</string>
     <string name="iptv_od_more_waiting">Eilėje: %1$d</string>
     <string name="iptv_od_queue">Eilė</string>
     <string name="iptv_od_no_movies">Išsaugotų filmų dar nėra.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Rodyti vėl</string>
     <string name="iptv_od_groups">Grupės</string>
     <string name="iptv_od_hide">Slėpti</string>
-    <string name="stream_notice_addons_retrying">Priedai neatsakė, todėl rodomas tik On Demand. Bandoma dar kartą…</string>
-    <string name="stream_notice_addons_failed">Priedai neatsakė, todėl rodomas tik On Demand. Paspauskite Atnaujinti, kad bandytumėte dar kartą.</string>
-    <string name="iptv_od_network_folder_hint">Atsisiuntimams naudokite tinklo aplanką. Nustatykite jį skiltyje Live TV → Įrašai.</string>
+    <string name="stream_notice_addons_retrying">Priedai neatsakė, todėl rodomas tik Pagal užsakymą. Bandoma dar kartą…</string>
+    <string name="stream_notice_addons_failed">Priedai neatsakė, todėl rodomas tik Pagal užsakymą. Paspauskite Atnaujinti, kad bandytumėte dar kartą.</string>
+    <string name="iptv_od_network_folder_hint">Atsisiuntimams naudokite tinklo aplanką. Nustatykite jį skiltyje Tiesioginė TV → Įrašai.</string>
     <string name="iptv_od_err_network_folder">Iš naujo prijunkite šiam atsisiuntimui naudojamą tinklo aplanką.</string>
     <string name="iptv_od_move_to">Perkelti į</string>
     <string name="iptv_od_move_all">Perkelti viską</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">%1$d serija</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min.</string>
     <string name="iptv_od_provider_more_than_once">Jūsų teikėjas šį pavadinimą turi daugiau nei vieną kartą.</string>
-    <string name="iptv_od_on_demand">On Demand</string>
-    <string name="iptv_od_header">On Demand</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">Pagal užsakymą</string>
+    <string name="iptv_od_header">Pagal užsakymą</string>
+    <string name="iptv_od_header_playlist">Pagal užsakymą - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Nepavyko atidaryti atsisiuntimų aplanko.</string>
     <string name="iptv_od_err_link">Šaltinis grąžino HTTP %1$d. Pasirinkite šaltinį dar kartą, kad gautumėte naują nuorodą.</string>
     <string name="iptv_od_err_transfer">Ryšys buvo nutrauktas. Bandykite atsisiųsti iš naujo arba pasirinkite kitą šaltinį.</string>

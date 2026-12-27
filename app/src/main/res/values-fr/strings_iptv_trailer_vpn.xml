@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Bandes-annonces hors VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">En mode « Appli entière », les bandes-annonces sont recherchées et lues avec votre connexion normale. YouTube voit alors l’adresse de votre domicile. Tout le reste passe par le VPN. Les autres modes VPN le font déjà.</string>
+</resources>

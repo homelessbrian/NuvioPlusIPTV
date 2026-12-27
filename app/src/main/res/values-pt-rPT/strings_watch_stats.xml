@@ -19,7 +19,7 @@
     <string name="watch_stats_activity">Atividade de visualização nesta TV</string>
     <string name="watch_stats_paused">O registo está desligado. A atividade registada anteriormente continua disponível.</string>
     <string name="watch_stats_no_activity">Não foi registada atividade de visualização neste período.</string>
-    <string name="watch_stats_live_time">Tempo de Live TV</string>
+    <string name="watch_stats_live_time">Tempo de TV em direto</string>
     <string name="watch_stats_on_demand_time">Tempo de filmes e séries</string>
     <string name="watch_stats_movie_plays">Reproduções de filmes</string>
     <string name="watch_stats_episode_plays">Reproduções de episódios</string>

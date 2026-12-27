@@ -272,7 +272,7 @@
     <string name="music_settings_detail_gapless">"Boşluksuz, önceden yüklenen sonraki akışı kullanır; bir geçiş birleşimi yumuşatır."</string>
     <string name="music_settings_downloads_wait">"İndirmeler sınırsız bir ağ bekler."</string>
     <string name="music_account_waiting_approval">"Giriş onayı bekleniyor"</string>
-    <string name="music_settings_detail_keep_playing">"Filmleri, Live TV’yi ve kitaplıklarınızı gezerken müzik devam eder. Bir video başladığında duraklar."</string>
+    <string name="music_settings_detail_keep_playing">"Filmleri, Canlı TV’yi ve kitaplıklarınızı gezerken müzik devam eder. Bir video başladığında duraklar."</string>
     <string name="music_settings_downloads_mobile">"İndirmeler mobil veri kullanabilir."</string>
     <string name="music_settings_detail_lyrics_speed">"Şarkı sözleri ve ilerleme hıza uyar."</string>
     <string name="music_settings_pauses_after">"Oynatmayı seçilen süreden sonra duraklatır."</string>

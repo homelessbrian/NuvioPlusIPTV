@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"Přidat řadu"</string>
-    <string name="home_rows_add_button_hint">"Kanály Live TV, sportovní zápasy nebo tituly On Demand"</string>
+    <string name="home_rows_add_button_hint">"Kanály Živá TV, sportovní zápasy nebo tituly Na vyžádání"</string>
     <string name="home_rows_edit">"Upravit"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"Živá TV"</string>
     <string name="home_rows_type_sports">"Sport"</string>
     <string name="home_rows_desc_channels">"%1$s · až %2$d kanálů"</string>
     <string name="home_rows_desc_sports">"%1$s · až %2$d zápasů"</string>
-    <string name="home_rows_type_vod">"On Demand"</string>
+    <string name="home_rows_type_vod">"Na vyžádání"</string>
     <string name="home_rows_desc_vod">"%1$s · až %2$d titulů"</string>
     <string name="home_rows_hidden_empty">"Teď není co ukázat – skryto na Domů"</string>
     <string name="home_rows_add_title">"Přidat řadu"</string>
     <string name="home_rows_add_subtitle">"Přidá se nahoru na Domů. Přesunete ji v tomto seznamu jako jakoukoli jinou řadu."</string>
     <string name="home_rows_add_hint">"Vyberte, co má řada ukazovat."</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"Živá TV"</string>
     <string name="home_rows_section_sports">"Sport"</string>
     <string name="home_rows_pick_favorites">"Oblíbené"</string>
     <string name="home_rows_pick_favorites_hint">"Vaše oblíbené kanály s tím, co právě běží."</string>
@@ -30,10 +30,10 @@
     <string name="home_rows_pick_sports_one_title">"Vyberte sport nebo ligu"</string>
     <string name="home_rows_sports_heading">"Sporty"</string>
     <string name="home_rows_leagues_heading">"Ligy"</string>
-    <string name="home_rows_section_vod">"On Demand"</string>
+    <string name="home_rows_section_vod">"Na vyžádání"</string>
     <string name="home_rows_pick_vod_group">"Kategorie filmů nebo seriálů"</string>
     <string name="home_rows_pick_vod_group_title">"Vyberte kategorii"</string>
-    <string name="home_rows_pick_vod_none">"Zatím žádné kategorie On Demand. Zapněte On Demand pro playlist v Nastavení → Live TV, nebo zobrazte některé skupiny ve Správě skupin VOD."</string>
+    <string name="home_rows_pick_vod_none">"Zatím žádné kategorie Na vyžádání. Zapněte Na vyžádání pro playlist v Nastavení → Živá TV, nebo zobrazte některé skupiny ve Správě skupin VOD."</string>
     <string name="home_rows_pick_vod_recent">"Nedávno přidané"</string>
     <string name="home_rows_pick_vod_recent_hint">"Filmy nebo seriály"</string>
     <string name="home_rows_vod_movies">"Filmy"</string>
@@ -55,9 +55,9 @@
     <string name="home_rows_upcoming_today">"Dnes %1$s"</string>
     <string name="home_rows_upcoming_tomorrow">"Zítra %1$s"</string>
     <string name="home_rows_upcoming_day">"%1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"Řada Live TV"</string>
+    <string name="home_rows_options_channels_subtitle">"Řada Živá TV"</string>
     <string name="home_rows_options_sports_subtitle">"Řada Sport"</string>
-    <string name="home_rows_options_vod_subtitle">"Řada On Demand"</string>
+    <string name="home_rows_options_vod_subtitle">"Řada Na vyžádání"</string>
     <string name="home_rows_option_vod">"Tituly z"</string>
     <string name="home_rows_option_name">"Název řady"</string>
     <string name="home_rows_option_name_hint">"Nechte prázdné pro vlastní název skupiny"</string>
@@ -85,7 +85,7 @@
     <string name="home_rows_shape_portrait">"Na výšku"</string>
     <string name="home_rows_shape_landscape">"Na šířku"</string>
     <string name="home_rows_option_remove">"Odebrat tuto řadu"</string>
-    <string name="home_rows_vod_continue_title">"Pokračovat ve sledování On Demand"</string>
+    <string name="home_rows_vod_continue_title">"Pokračovat ve sledování Na vyžádání"</string>
     <string name="home_rows_vod_continue_hint">"Filmy a díly od vašeho poskytovatele, které jste začali a nedokončili, naposledy sledované první. OK pokračuje tam, kde jste skončili"</string>
     <string name="home_rows_add_pick_subtitle">"Vyberte jednu. Stane se samostatnou řadou na Domů."</string>
     <string name="home_rows_add_position">"%1$d z %2$d"</string>
@@ -109,7 +109,7 @@
     <string name="home_rows_shape_recommended">"Doporučeno"</string>
     <string name="home_rows_until">"Do %1$s"</string>
     <string name="home_rows_playlist_names">"Název playlistu v názvech řad"</string>
-    <string name="home_rows_playlist_names_hint">"Řady Live TV a On Demand ze skupiny playlistu ukazují, o jaký playlist jde (UK: Entertainment - HBStrong)."</string>
+    <string name="home_rows_playlist_names_hint">"Řady Živá TV a Na vyžádání ze skupiny playlistu ukazují, o jaký playlist jde (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Vše"</string>
     <string name="home_hero_live">"ŽIVĚ"</string>
     <string name="home_hero_min_left">"Zbývá %1$d min"</string>
@@ -122,7 +122,7 @@
     <string name="home_rows_downloads_title">"Staženo"</string>
     <string name="home_rows_pick_downloads_hint">"Filmy a seriály, které jste stáhli, nejnovější první"</string>
     <string name="home_rows_recordings_title">"Nahrávky"</string>
-    <string name="home_rows_pick_recordings_hint">"Pořady nahrané z Live TV, nejnovější první"</string>
+    <string name="home_rows_pick_recordings_hint">"Pořady nahrané z Živá TV, nejnovější první"</string>
     <string name="home_rows_options_saved_subtitle">"Řádek uložených"</string>
     <string name="home_rows_sports_live_title">Právě živě ve Sportu</string>
     <string name="home_rows_started_at">Začalo %1$s</string>

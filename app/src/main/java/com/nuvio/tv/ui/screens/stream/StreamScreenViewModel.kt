@@ -1879,7 +1879,8 @@ class StreamScreenViewModel @Inject constructor(
 
     private suspend fun resolveYouTubeStreamForPlayback(stream: Stream): StreamPlaybackInfo? {
         Log.d(TAG, "resolveStreamForPlayback: resolving YouTube stream=${stream.name} addon=${stream.addonName}")
-        val showLoadingStatus = playerSettingsDataStore.playerSettings.first().showPlayerLoadingStatus
+        val playerSettings = playerSettingsDataStore.playerSettings.first()
+        val showLoadingStatus = playerSettings.showPlayerLoadingStatus
         updateUiStateIfChanged {
             it.copy(
                 showDirectAutoPlayOverlay = true,
@@ -1892,7 +1893,10 @@ class StreamScreenViewModel @Inject constructor(
             )
         }
 
-        val resolved = youTubeStreamResolver.resolve(stream)
+        val resolved = youTubeStreamResolver.resolve(
+            stream,
+            playedInApp = playerSettings.playerPreference != PlayerPreference.EXTERNAL
+        )
         if (resolved == null) {
             showDirectDebridPlaybackError(context.getString(R.string.youtube_resolution_failed), refreshStreams = false)
             return null

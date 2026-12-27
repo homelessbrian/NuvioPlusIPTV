@@ -12,7 +12,7 @@
     <string name="webhook_movies">Películas</string>
     <string name="webhook_episodes">Episodios de series</string>
     <string name="webhook_live">TV en vivo</string>
-    <string name="webhook_live_detail">Incluye el nombre del canal. Las vistas previas de la guía y Multiview quedan excluidas.</string>
+    <string name="webhook_live_detail">Incluye el nombre del canal. Las vistas previas de la guía y Multivista quedan excluidas.</string>
     <string name="webhook_chapters">Cambios de capítulo</string>
     <string name="webhook_credits">Inicio de los créditos</string>
     <string name="webhook_credits_detail">Requiere un marcador de créditos reconocido. Nunca se usa solo el tiempo de reproducción.</string>

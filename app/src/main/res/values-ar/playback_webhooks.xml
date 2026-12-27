@@ -11,8 +11,8 @@
     <string name="webhook_invalid">استخدم HTTPS أو عنوان HTTP محليًا مثل http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">الأفلام</string>
     <string name="webhook_episodes">حلقات المسلسلات</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">يشمل اسم القناة. معاينات الدليل وMultiview مستثناة.</string>
+    <string name="webhook_live">البث المباشر</string>
+    <string name="webhook_live_detail">يشمل اسم القناة. معاينات الدليل والعرض المتعدد مستثناة.</string>
     <string name="webhook_chapters">تغييرات الفصول</string>
     <string name="webhook_credits">بداية شارة النهاية</string>
     <string name="webhook_credits_detail">يتطلب علامة شارة نهاية معروفة. لا يُستخدم وقت التشغيل وحده أبدًا.</string>

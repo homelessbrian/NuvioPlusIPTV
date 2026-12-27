@@ -4,7 +4,7 @@
     <string name="dls_subtitle">Wo jeder Download gespeichert wird und in welcher Qualität</string>
     <string name="dls_where">Speicherort</string>
     <string name="dls_movies">Filme &amp; Serien</string>
-    <string name="dls_movies_hint">On Demand, Add-ons und Debrid</string>
+    <string name="dls_movies_hint">Auf Abruf, Add-ons und Debrid</string>
     <string name="dls_videos">NuTube-Videos</string>
     <string name="dls_videos_hint">Wie Filme &amp; Serien, außer du wählst einen Ordner</string>
     <string name="dls_music_hint">Alben bekommen einen eigenen Ordner: Künstler - Album</string>

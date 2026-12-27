@@ -14,12 +14,12 @@
     <string name="iptv_settings_support_remote_canceled">ακυρώθηκε</string>
     <string name="iptv_settings_support_remote_held">πατημένο για %1$d ms</string>
     <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s</string>
-    <string name="iptv_settings_support_report_title">Αναφορά εκκίνησης Live TV</string>
+    <string name="iptv_settings_support_report_title">Αναφορά εκκίνησης Ζωντανή TV</string>
     <string name="iptv_settings_support_report_subtitle">Από την εκκίνηση της εφαρμογής. ▲ ▼ για κύλιση.</string>
-    <string name="iptv_settings_support_report_empty">Τίποτα ακόμα: ανοίξτε πρώτα το Live TV.</string>
+    <string name="iptv_settings_support_report_empty">Τίποτα ακόμα: ανοίξτε πρώτα το Ζωντανή TV.</string>
     <string name="iptv_settings_support_capture_start">Καταγραφή απόδοσης οθόνης για 5 λεπτά</string>
     <string name="iptv_settings_support_capture_stop">Διακοπή καταγραφής απόδοσης</string>
-    <string name="iptv_settings_support_capture_hint">Κλείστε αυτή την αναφορά και χρησιμοποιήστε τον Οδηγό, τα Sports ή το Multiview. Ανοίξτε την ξανά για να δείτε μετρήσεις καρέ και κολλημάτων. Η καταγραφή σταματά όσο η εφαρμογή είναι στο παρασκήνιο.</string>
+    <string name="iptv_settings_support_capture_hint">Κλείστε αυτή την αναφορά και χρησιμοποιήστε τον Οδηγό, τα Sports ή το Πολλαπλή προβολή. Ανοίξτε την ξανά για να δείτε μετρήσεις καρέ και κολλημάτων. Η καταγραφή σταματά όσο η εφαρμογή είναι στο παρασκήνιο.</string>
     <string name="iptv_settings_support_report_send">Αποστολή ολόκληρης της αναφοράς</string>
     <string name="iptv_settings_support_report_no_network">Συνδέστε αυτή την τηλεόραση σε Wi-Fi για να στείλετε την αναφορά από το κινητό σας.</string>
     <string name="iptv_settings_support_report_phone_instructions">1. Βάλτε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\n2. Σαρώστε αυτόν τον κωδικό με την κάμερα του τηλεφώνου σας ή πληκτρολογήστε τη διεύθυνση παρακάτω.\n3. Πατήστε Αντιγραφή σύντομης αναφοράς (χωράει σε ένα μήνυμα Discord) και μετά επικολλήστε την στο μήνυμά σας.</string>

@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">"Questo schermo può cambiare frequenza (%1$s Hz), quindi i film vanno alla loro frequenza senza scatti."</string>
     <string name="tv_setup_afr_already">"Già attivo. Questo schermo può cambiare frequenza (%1$s Hz)."</string>
     <string name="tv_setup_afr_single">"Questo schermo offre solo %1$s Hz, quindi cambiare non serve ma può oscurare l’immagine."</string>
-    <string name="tv_setup_live_afr_title">"Adatta frequenza fotogrammi (Live TV)"</string>
+    <string name="tv_setup_live_afr_title">"Adatta frequenza fotogrammi (TV in diretta)"</string>
     <string name="tv_setup_live_afr_on_reason">"Questo schermo può cambiare frequenza, quindi i canali a 50 Hz e 60 Hz sono fluidi."</string>
     <string name="tv_setup_res_title">"Adatta risoluzione"</string>
     <string name="tv_setup_res_choice">"Decide se a scalare le risoluzioni più basse è la TV o questo box. Cosa si vede meglio dipende dalla tua TV, quindi decidi tu."</string>

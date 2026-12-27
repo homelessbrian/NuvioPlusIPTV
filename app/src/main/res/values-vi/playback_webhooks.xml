@@ -11,8 +11,8 @@
     <string name="webhook_invalid">Dùng HTTPS hoặc địa chỉ HTTP nội bộ như http://homeassistant.local:8123/api/webhook/…</string>
     <string name="webhook_movies">Phim</string>
     <string name="webhook_episodes">Tập TV</string>
-    <string name="webhook_live">Live TV</string>
-    <string name="webhook_live_detail">Gồm tên kênh. Không gồm bản xem trước lịch và Multiview.</string>
+    <string name="webhook_live">TV trực tiếp</string>
+    <string name="webhook_live_detail">Gồm tên kênh. Không gồm bản xem trước lịch và Đa màn hình.</string>
     <string name="webhook_chapters">Thay đổi chương</string>
     <string name="webhook_credits">Bắt đầu phần ghi công</string>
     <string name="webhook_credits_detail">Cần dấu ghi công được nhận diện. Không bao giờ chỉ dùng thời gian phát.</string>

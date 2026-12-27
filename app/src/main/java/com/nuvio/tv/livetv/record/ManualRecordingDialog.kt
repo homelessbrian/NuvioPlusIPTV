@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,6 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -39,6 +44,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.ui.LiveDialog
 import com.nuvio.tv.livetv.ui.LiveFocusRow
+import com.nuvio.tv.livetv.ui.LiveSteppedValue
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.LiveTextField
 import com.nuvio.tv.livetv.ui.MenuItem
@@ -160,77 +166,83 @@ internal fun ManualRecordingDialog(
     }
 
     LiveDialog(onDismiss = onDismiss, width = 520.dp) {
-        LiveText(stringResource(R.string.iptv_manual_recording_title), size = 20.sp, weight = FontWeight.Bold)
-        LiveText(stringResource(R.string.iptv_manual_recording_hint), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
-        Spacer(Modifier.height(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            ValueRow(
-                stringResource(R.string.iptv_manual_recording_channel),
-                stringResource(R.string.iptv_manual_recording_channel_label, channel.number, channel.name),
-                onChange = null, onClick = {}
-            )
-            ValueRow(
-                stringResource(R.string.iptv_manual_recording_repeat), repeatLabel(),
-                onChange = { d -> repeat = Math.floorMod(repeat + d, REPEATS.size); problem = null },
-                onClick = {
-                    if (REPEATS[repeat] == R.string.iptv_manual_recording_repeat_custom) pickingDays = true
-                    else { repeat = (repeat + 1) % REPEATS.size; problem = null }
+        // At the larger interface sizes the form is taller than the screen: the settings scroll, and
+        // the buttons stay in view under them.
+        Column {
+            LiveText(stringResource(R.string.iptv_manual_recording_title), size = 20.sp, weight = FontWeight.Bold)
+            LiveText(stringResource(R.string.iptv_manual_recording_hint), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+            Spacer(Modifier.height(12.dp))
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ValueRow(
+                        stringResource(R.string.iptv_manual_recording_channel),
+                        stringResource(R.string.iptv_manual_recording_channel_label, channel.number, channel.name),
+                        onChange = null, onClick = {}
+                    )
+                    ValueRow(
+                        stringResource(R.string.iptv_manual_recording_repeat), repeatLabel(),
+                        onChange = { d -> repeat = Math.floorMod(repeat + d, REPEATS.size); problem = null },
+                        onClick = {
+                            if (REPEATS[repeat] == R.string.iptv_manual_recording_repeat_custom) pickingDays = true
+                            else { repeat = (repeat + 1) % REPEATS.size; problem = null }
+                        }
+                    )
+                    // Repeating: it starts on the next day picked, so there's no day to choose.
+                    if (repeat == 0) ValueRow(
+                        stringResource(R.string.iptv_manual_recording_day), dayLabel(dayOffset),
+                        modifier = Modifier.focusRequester(first),
+                        onChange = { d -> dayOffset = (dayOffset + d).coerceIn(0, 7); problem = null },
+                        onClick = { dayOffset = (dayOffset + 1) % 8; problem = null }
+                    )
+                    ValueRow(
+                        stringResource(R.string.iptv_manual_recording_start_time), timeFmt.format(Date(startMs())),
+                        onChange = { d -> minuteOfDay = Math.floorMod(minuteOfDay + d * 5, 24 * 60); problem = null },
+                        onClick = { editing = "time" }
+                    )
+                    ValueRow(
+                        stringResource(R.string.iptv_manual_recording_length), lengthLabel(lengthMin),
+                        onChange = { d -> lengthMin = (lengthMin + d * 30).coerceIn(30, 8 * 60) },
+                        onClick = { lengthMin = if (lengthMin >= 8 * 60) 30 else lengthMin + 30 }
+                    )
+                    ValueRow(stringResource(R.string.iptv_manual_recording_name), name, onChange = null, onClick = { editing = "name" })
                 }
-            )
-            // Repeating: it starts on the next day picked, so there's no day to choose.
-            if (repeat == 0) ValueRow(
-                stringResource(R.string.iptv_manual_recording_day), dayLabel(dayOffset),
-                modifier = Modifier.focusRequester(first),
-                onChange = { d -> dayOffset = (dayOffset + d).coerceIn(0, 7); problem = null },
-                onClick = { dayOffset = (dayOffset + 1) % 8; problem = null }
-            )
-            ValueRow(
-                stringResource(R.string.iptv_manual_recording_start_time), timeFmt.format(Date(startMs())),
-                onChange = { d -> minuteOfDay = Math.floorMod(minuteOfDay + d * 5, 24 * 60); problem = null },
-                onClick = { editing = "time" }
-            )
-            ValueRow(
-                stringResource(R.string.iptv_manual_recording_length), lengthLabel(lengthMin),
-                onChange = { d -> lengthMin = (lengthMin + d * 30).coerceIn(30, 8 * 60) },
-                onClick = { lengthMin = if (lengthMin >= 8 * 60) 30 else lengthMin + 30 }
-            )
-            ValueRow(stringResource(R.string.iptv_manual_recording_name), name, onChange = null, onClick = { editing = "name" })
-        }
-        Spacer(Modifier.height(6.dp))
-        LiveText(
-            if (repeat != 0) stringResource(
-                R.string.iptv_manual_recording_ends_at_weekly, timeFmt.format(Date(startMs() + lengthMin * 60_000L))
-            ) else stringResource(
-                R.string.iptv_manual_recording_ends_at, timeFmt.format(Date(startMs() + lengthMin * 60_000L))
-            ),
-            color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 3
-        )
-        problem?.let {
-            Spacer(Modifier.height(4.dp))
-            LiveText(it, color = NuvioTheme.colors.Error, size = 13.sp, maxLines = 2)
-        }
-        Spacer(Modifier.height(12.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LiveFocusRow(onClick = {
-                val days = repeatDays()
-                if (repeat != 0) {
-                    if (days.isEmpty()) problem = pickDayError
-                    else {
-                        // The first airing: today's time if it's still to come, else the next day picked.
-                        val start = nextAiring(System.currentTimeMillis(), minuteOfDay, days)
-                        onSchedule(name, start, start + lengthMin * 60_000L, days)
+                Spacer(Modifier.height(6.dp))
+                LiveText(
+                    if (repeat != 0) stringResource(
+                        R.string.iptv_manual_recording_ends_at_weekly, timeFmt.format(Date(startMs() + lengthMin * 60_000L))
+                    ) else stringResource(
+                        R.string.iptv_manual_recording_ends_at, timeFmt.format(Date(startMs() + lengthMin * 60_000L))
+                    ),
+                    color = NuvioTheme.colors.TextSecondary, size = 13.sp, maxLines = 3
+                )
+                problem?.let {
+                    Spacer(Modifier.height(4.dp))
+                    LiveText(it, color = NuvioTheme.colors.Error, size = 13.sp, maxLines = 2)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LiveFocusRow(onClick = {
+                    val days = repeatDays()
+                    if (repeat != 0) {
+                        if (days.isEmpty()) problem = pickDayError
+                        else {
+                            // The first airing: today's time if it's still to come, else the next day picked.
+                            val start = nextAiring(System.currentTimeMillis(), minuteOfDay, days)
+                            onSchedule(name, start, start + lengthMin * 60_000L, days)
+                        }
+                    } else {
+                        val start = startMs()
+                        val stop = start + lengthMin * 60_000L
+                        if (stop <= System.currentTimeMillis()) {
+                            problem = timePassedError
+                        } else onSchedule(name, start, stop, emptySet())
                     }
-                } else {
-                    val start = startMs()
-                    val stop = start + lengthMin * 60_000L
-                    if (stop <= System.currentTimeMillis()) {
-                        problem = timePassedError
-                    } else onSchedule(name, start, stop, emptySet())
+                }) { f -> LiveText(stringResource(R.string.iptv_manual_recording_schedule), color = focusedTextColor(f)) }
+                LiveFocusRow(onClick = onDismiss) { f -> LiveText(stringResource(R.string.action_cancel), color = focusedTextColor(f)) }
+                LiveFocusRow(modifier = Modifier.focusRequester(keywordButton), onClick = { enteringKeyword = true }) { focused ->
+                    LiveText(stringResource(R.string.iptv_keyword_recording_dialog_title), color = focusedTextColor(focused))
                 }
-            }) { f -> LiveText(stringResource(R.string.iptv_manual_recording_schedule), color = focusedTextColor(f)) }
-            LiveFocusRow(onClick = onDismiss) { f -> LiveText(stringResource(R.string.action_cancel), color = focusedTextColor(f)) }
-            LiveFocusRow(modifier = Modifier.focusRequester(keywordButton), onClick = { enteringKeyword = true }) { focused ->
-                LiveText(stringResource(R.string.iptv_keyword_recording_dialog_title), color = focusedTextColor(focused))
             }
         }
     }
@@ -440,24 +452,25 @@ private fun ValueRow(
     onChange: ((Int) -> Unit)?,
     onClick: () -> Unit
 ) {
+    // Arabic and Hebrew mirror the row, so the arrows and their keys swap too.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val back = if (rtl) Key.DirectionRight else Key.DirectionLeft
+    val forward = if (rtl) Key.DirectionLeft else Key.DirectionRight
     LiveFocusRow(
         modifier = modifier
             .fillMaxWidth()
             .onPreviewKeyEvent { e ->
                 if (onChange == null || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
-                    Key.DirectionLeft -> { onChange(-1); true }
-                    Key.DirectionRight -> { onChange(1); true }
+                    back -> { onChange(-1); true }
+                    forward -> { onChange(1); true }
                     else -> false
                 }
             },
         onClick = onClick
     ) { f ->
         LiveText(label, color = focusedTextColor(f).copy(alpha = 0.75f), size = 15.sp, modifier = Modifier.width(120.dp))
-        LiveText(
-            (if (onChange != null && f) "◀  " else "") + value + (if (onChange != null && f) "  ▶" else ""),
-            color = focusedTextColor(f), size = 16.sp, weight = FontWeight.SemiBold, modifier = Modifier.weight(1f)
-        )
+        LiveSteppedValue(value, onChange != null && f, focusedTextColor(f), 16.sp, FontWeight.SemiBold, Modifier.weight(1f))
     }
 }
 

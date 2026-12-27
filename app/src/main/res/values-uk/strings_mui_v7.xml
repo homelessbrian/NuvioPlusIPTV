@@ -35,7 +35,7 @@
     <string name="mui7_group_dupes">Групувати повторювані канали</string>
     <string name="mui7_hidden">Прихований</string>
     <string name="mui7_hide_group">Приховати групу «%1$s»</string>
-    <string name="mui7_live_settings">Налаштування Live TV</string>
+    <string name="mui7_live_settings">Налаштування «Пряме ТБ»</string>
     <string name="mui7_lock_removed">Блокування знято</string>
     <string name="mui7_manage_visibility">Керувати видимістю</string>
     <string name="mui7_manage_visibility_hint">Виберіть, які групи показувати</string>

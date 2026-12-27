@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">EN USO</string>
     <string name="iptv_guide_iptv_org_library">Biblioteca iptv-org</string>
     <string name="iptv_guide_its_own">El suyo</string>
-    <string name="iptv_guide_live_tv_settings">Ajustes de Live TV…</string>
+    <string name="iptv_guide_live_tv_settings">Ajustes de TV en directo…</string>
     <string name="iptv_guide_loading_body">Las listas y guías grandes pueden tardar varios minutos la primera vez. Sigue aunque salgas de esta pantalla, y la próxima vez se abre directamente.</string>
     <string name="iptv_guide_loading_guide_channels">Cargando canales de la guía…</string>
     <string name="iptv_guide_lock_with_pin">Bloquear con PIN</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Ningún canal coincide con \"%1$s\"</string>
     <string name="iptv_guide_no_description">No hay descripción disponible.</string>
     <string name="iptv_guide_no_guide_channels_match">Ningún canal de guía coincide.</string>
-    <string name="iptv_guide_no_guides_loaded">No hay guías cargadas. Añade una fuente EPG en los ajustes de Live TV.</string>
+    <string name="iptv_guide_no_guides_loaded">No hay guías cargadas. Añade una fuente EPG en los ajustes de TV en directo.</string>
     <string name="iptv_guide_no_information">Sin información</string>
     <string name="iptv_guide_no_logos_found">No se encontraron logos para este canal. Prueba Buscar con otro nombre.</string>
     <string name="iptv_guide_no_logos_match">Ningún logo coincide con \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Pulsa OK para abrir los ajustes de Live TV</string>
-    <string name="iptv_guide_no_playlists_body">Añade una lista M3U, un inicio de sesión de Xtream o una guía XMLTV en Ajustes › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Pulsa OK para abrir los ajustes de TV en directo</string>
+    <string name="iptv_guide_no_playlists_body">Añade una lista M3U, un inicio de sesión de Xtream o una guía XMLTV en Ajustes › TV en directo.</string>
     <string name="iptv_guide_no_playlists_title">Aún no hay playlists</string>
     <string name="iptv_guide_no_program_info">Sin información del programa</string>
     <string name="iptv_guide_nothing_by_name">Nada en la guía con ese nombre</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">No se pudo empezar a grabar \"%1$s\": %2$s</string>
     <string name="iptv_guide_storage_unavailable">almacenamiento no disponible</string>
     <string name="iptv_guide_last_channel">el último canal</string>
-    <string name="iptv_guide_closed_while_starting">Live TV se cerró mientras %1$s se iniciaba la última vez, así que no se volvió a iniciar. Elígelo para intentarlo de nuevo.</string>
+    <string name="iptv_guide_closed_while_starting">TV en directo se cerró mientras %1$s se iniciaba la última vez, así que no se volvió a iniciar. Elígelo para intentarlo de nuevo.</string>
     <string name="iptv_guide_read_more_down">▼  Abajo para leer más</string>
     <string name="iptv_guide_read_back_up">▲  Arriba para volver</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Arriba / Abajo para leer</string>

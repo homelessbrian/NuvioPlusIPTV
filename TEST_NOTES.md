@@ -14,11 +14,17 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Sports
 
 ## Movies, Shows and Home
+- Home should scroll more smoothly while its rows are still loading.
+- NuTube and Music should feel quicker right after installing or updating the app.
 
 ## From Nuvio 1.2.0-beta.10
 
 ## Good to know
 
 ## Fixed
+- The app could close while moving quickly through Home.
+- Closing a movie or episode could leave some of its memory in use.
 
 ## Thanks
+- bArKEr
+- david325345

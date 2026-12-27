@@ -164,6 +164,7 @@ internal fun PlayerRuntimeController.recomputeChapterSkipIntervalsIfNeeded() {
 }
 
 internal fun PlayerRuntimeController.clearChapterSkipState() {
+    com.nuvio.tv.ui.screens.player.openings.OpeningSound.stop(this)
     exoChapterLoadJob?.cancel()
     exoChapterLoadJob = null
     mpvChaptersStreamUrl = null

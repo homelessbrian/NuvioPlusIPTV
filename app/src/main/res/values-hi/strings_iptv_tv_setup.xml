@@ -37,7 +37,7 @@
     <string name="tv_setup_afr_on_reason">यह स्क्रीन रिफ़्रेश रेट (%1$s Hz) बदल सकती है, ताकि फ़िल्में बिना झटके अपनी दर पर चलें।</string>
     <string name="tv_setup_afr_already">पहले से चालू है। यह स्क्रीन रीफ़्रेश रेट (%1$s Hz) बदल सकती है।</string>
     <string name="tv_setup_afr_single">यह स्क्रीन केवल %1$s Hz देती है, इसलिए स्विच करने से कुछ नहीं होता लेकिन चित्र खाली हो सकता है।</string>
-    <string name="tv_setup_live_afr_title">फ्रेम रेट मिलान (Live TV)</string>
+    <string name="tv_setup_live_afr_title">फ्रेम रेट मिलान (लाइव टीवी)</string>
     <string name="tv_setup_live_afr_on_reason">यह स्क्रीन रीफ़्रेश रेट बदल सकती है, इसलिए 50 Hz और 60 Hz चैनल स्मूद चलते हैं।</string>
     <string name="tv_setup_res_title">रिज़ॉल्यूशन मैचिंग</string>
     <string name="tv_setup_res_choice">यह तय करता है कि टीवी या यह बॉक्स कम रिज़ॉल्यूशन को अपस्केल करेगा। कौन सा बेहतर दिखता है यह आपके टीवी पर निर्भर करता है, इसलिए यह आप पर है।</string>

@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">डाउनलोड</string>
     <string name="iptv_od_see_all">सभी देखें</string>
     <string name="iptv_od_nothing_yet">अभी दिखाने के लिए कुछ नहीं है</string>
-    <string name="iptv_od_nothing_yet_hint">सेटिंग → Live TV में किसी प्लेलिस्ट के लिए On Demand चालू करें, या सेटिंग बटन से कुछ ग्रुप दिखाएँ।</string>
+    <string name="iptv_od_nothing_yet_hint">सेटिंग → लाइव टीवी में किसी प्लेलिस्ट के लिए ऑन डिमांड चालू करें, या सेटिंग बटन से कुछ ग्रुप दिखाएँ।</string>
     <string name="iptv_od_folder_empty">यहाँ आपकी प्लेलिस्ट से कुछ नहीं है</string>
     <string name="iptv_od_sort_title">%1$s क्रमबद्ध करें</string>
     <string name="iptv_od_sort_this_group">इस ग्रुप को क्रमबद्ध करें</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">VOD ग्रुप प्रबंधित करें</string>
     <string name="iptv_od_fix_scope">इसका पोस्टर, चित्र और विवरण, और यह क्या खोलता है</string>
     <string name="iptv_od_all_playlists">सभी प्लेलिस्ट</string>
-    <string name="iptv_od_show_from">ON DEMAND यहाँ से दिखाएँ</string>
+    <string name="iptv_od_show_from">ऑन डिमांड यहाँ से दिखाएँ</string>
     <string name="iptv_od_playlist">प्लेलिस्ट</string>
     <string name="iptv_od_pl_hidden">इस प्रोफ़ाइल के लिए छिपी</string>
     <string name="iptv_od_pl_both">फ़िल्में और सीरीज़</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">डाउनलोड फ़ोल्डर चुनें</string>
     <string name="iptv_od_change_folder">फ़ोल्डर बदलें</string>
     <string name="iptv_od_no_downloads">अभी कोई डाउनलोड नहीं</string>
-    <string name="iptv_od_no_downloads_folder">डाउनलोड फ़ोल्डर चुनें, फिर On Demand से फ़िल्में और एपिसोड डाउनलोड करें।</string>
-    <string name="iptv_od_no_downloads_hint">On Demand से डाउनलोड की गई फ़िल्में और एपिसोड यहाँ दिखते हैं।</string>
+    <string name="iptv_od_no_downloads_folder">डाउनलोड फ़ोल्डर चुनें, फिर ऑन डिमांड से फ़िल्में और एपिसोड डाउनलोड करें।</string>
+    <string name="iptv_od_no_downloads_hint">ऑन डिमांड से डाउनलोड की गई फ़िल्में और एपिसोड यहाँ दिखते हैं।</string>
     <string name="iptv_od_more_waiting">कतार में: %1$d</string>
     <string name="iptv_od_queue">कतार</string>
     <string name="iptv_od_no_movies">अभी कोई फ़िल्म सहेजी नहीं गई।</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">फिर से दिखाएँ</string>
     <string name="iptv_od_groups">समूह</string>
     <string name="iptv_od_hide">छिपाएँ</string>
-    <string name="stream_notice_addons_retrying">ऐड-ऑन ने जवाब नहीं दिया, इसलिए सिर्फ़ On Demand दिख रहा है। फिर से कोशिश की जा रही है…</string>
-    <string name="stream_notice_addons_failed">ऐड-ऑन ने जवाब नहीं दिया, इसलिए सिर्फ़ On Demand दिख रहा है। फिर से कोशिश करने के लिए रीफ़्रेश दबाएँ।</string>
-    <string name="iptv_od_network_folder_hint">डाउनलोड के लिए अपने Network Folder का उपयोग करें। इसे Live TV → रिकॉर्डिंग के तहत सेट करें।</string>
+    <string name="stream_notice_addons_retrying">ऐड-ऑन ने जवाब नहीं दिया, इसलिए सिर्फ़ ऑन डिमांड दिख रहा है। फिर से कोशिश की जा रही है…</string>
+    <string name="stream_notice_addons_failed">ऐड-ऑन ने जवाब नहीं दिया, इसलिए सिर्फ़ ऑन डिमांड दिख रहा है। फिर से कोशिश करने के लिए रीफ़्रेश दबाएँ।</string>
+    <string name="iptv_od_network_folder_hint">डाउनलोड के लिए अपने Network Folder का उपयोग करें। इसे लाइव टीवी → रिकॉर्डिंग के तहत सेट करें।</string>
     <string name="iptv_od_err_network_folder">इस डाउनलोड के लिए उपयोग किए गए Network Folder को फिर से कनेक्ट करें।</string>
     <string name="iptv_od_move_to">यहाँ ले जाएँ</string>
     <string name="iptv_od_move_all">सभी ले जाएँ</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">एपिसोड %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d मिनट</string>
     <string name="iptv_od_provider_more_than_once">आपके प्रोवाइडर के पास यह शीर्षक एक से ज़्यादा बार है।</string>
-    <string name="iptv_od_on_demand">On Demand</string>
-    <string name="iptv_od_header">On Demand</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">ऑन डिमांड</string>
+    <string name="iptv_od_header">ऑन डिमांड</string>
+    <string name="iptv_od_header_playlist">ऑन डिमांड - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">डाउनलोड फ़ोल्डर खुल नहीं सका।</string>
     <string name="iptv_od_err_link">स्रोत ने HTTP %1$d लौटाया। नया लिंक पाने के लिए स्रोत फिर चुनें।</string>
     <string name="iptv_od_err_transfer">कनेक्शन बाधित हुआ। डाउनलोड फिर कोशिश करें या दूसरा स्रोत चुनें।</string>

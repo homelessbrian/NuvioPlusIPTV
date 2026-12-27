@@ -4,6 +4,7 @@
     <string name="livetv_backups_addon_tag">"Dodatak"</string>
     <string name="livetv_backups_playlist_tag">"Lista"</string>
     <string name="livetv_backups_quality_other">"Drugi kvalitet"</string>
+    <string name="livetv_backups_country_unknown">"Nepoznata država"</string>
     <string name="iptv_backup_order_title">"Redoslijed kanala"</string>
     <string name="iptv_backup_order_row_subtitle">"Kako rezervni kanali, brzi kanali i stranice utakmica slažu izvore kanala i koji Sport bira"</string>
     <string name="iptv_backup_order_gear_hint">"Naslovi i njihov redoslijed"</string>

@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Prenosi</string>
     <string name="iptv_od_see_all">Prikaži vse</string>
     <string name="iptv_od_nothing_yet">Ni še ničesar za prikaz</string>
-    <string name="iptv_od_nothing_yet_hint">Vklopite On Demand za seznam predvajanja v Nastavitve → Live TV ali prikažite nekaj skupin z gumbom za nastavitve.</string>
+    <string name="iptv_od_nothing_yet_hint">Vklopite Na zahtevo za seznam predvajanja v Nastavitve → TV v živo ali prikažite nekaj skupin z gumbom za nastavitve.</string>
     <string name="iptv_od_folder_empty">Tu ni ničesar z vaših seznamov predvajanja</string>
     <string name="iptv_od_sort_title">Razvrsti: %1$s</string>
     <string name="iptv_od_sort_this_group">Razvrsti to skupino</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Upravljanje skupin VOD</string>
     <string name="iptv_od_fix_scope">Njegov plakat, slike in podrobnosti ter kaj odpre</string>
     <string name="iptv_od_all_playlists">Vsi seznami predvajanja</string>
-    <string name="iptv_od_show_from">PRIKAŽI ON DEMAND IZ</string>
+    <string name="iptv_od_show_from">PRIKAŽI NA ZAHTEVO IZ</string>
     <string name="iptv_od_playlist">Seznam predvajanja</string>
     <string name="iptv_od_pl_hidden">Skrito za ta profil</string>
     <string name="iptv_od_pl_both">Filmi in serije</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Izberi mapo za prenose</string>
     <string name="iptv_od_change_folder">Spremeni mapo</string>
     <string name="iptv_od_no_downloads">Še ni prenosov</string>
-    <string name="iptv_od_no_downloads_folder">Izberite mapo za prenose, nato prenašajte filme in epizode iz On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Filmi in epizode, ki jih prenesete iz On Demand, so prikazani tukaj.</string>
+    <string name="iptv_od_no_downloads_folder">Izberite mapo za prenose, nato prenašajte filme in epizode iz Na zahtevo.</string>
+    <string name="iptv_od_no_downloads_hint">Filmi in epizode, ki jih prenesete iz Na zahtevo, so prikazani tukaj.</string>
     <string name="iptv_od_more_waiting">V čakalni vrsti: %1$d</string>
     <string name="iptv_od_queue">Čakalna vrsta</string>
     <string name="iptv_od_no_movies">Še ni shranjenih filmov.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Znova prikaži</string>
     <string name="iptv_od_groups">Skupine</string>
     <string name="iptv_od_hide">Skrij</string>
-    <string name="stream_notice_addons_retrying">Dodatki se niso odzvali, zato je prikazan samo On Demand. Ponovni poskus…</string>
-    <string name="stream_notice_addons_failed">Dodatki se niso odzvali, zato je prikazan samo On Demand. Pritisnite Osveži za ponovni poskus.</string>
-    <string name="iptv_od_network_folder_hint">Za prenose uporabite svojo omrežno mapo. Nastavite jo v Live TV → Snemanja.</string>
+    <string name="stream_notice_addons_retrying">Dodatki se niso odzvali, zato je prikazan samo Na zahtevo. Ponovni poskus…</string>
+    <string name="stream_notice_addons_failed">Dodatki se niso odzvali, zato je prikazan samo Na zahtevo. Pritisnite Osveži za ponovni poskus.</string>
+    <string name="iptv_od_network_folder_hint">Za prenose uporabite svojo omrežno mapo. Nastavite jo v TV v živo → Snemanja.</string>
     <string name="iptv_od_err_network_folder">Znova povežite omrežno mapo, ki se uporablja za ta prenos.</string>
     <string name="iptv_od_move_to">Premakni v</string>
     <string name="iptv_od_move_all">Premakni vse</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Epizoda %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min</string>
     <string name="iptv_od_provider_more_than_once">Vaš ponudnik ima ta naslov več kot enkrat.</string>
-    <string name="iptv_od_on_demand">On Demand</string>
-    <string name="iptv_od_header">On Demand</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">Na zahtevo</string>
+    <string name="iptv_od_header">Na zahtevo</string>
+    <string name="iptv_od_header_playlist">Na zahtevo - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Mape za prenose ni bilo mogoče odpreti.</string>
     <string name="iptv_od_err_link">Vir je vrnil HTTP %1$d. Znova izberite vir za novo povezavo.</string>
     <string name="iptv_od_err_transfer">Povezava je bila prekinjena. Ponovite prenos ali izberite drug vir.</string>

@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">I BRUK</string>
     <string name="iptv_guide_iptv_org_library">iptv-org-biblioteket</string>
     <string name="iptv_guide_its_own">Sin egen</string>
-    <string name="iptv_guide_live_tv_settings">Live TV-innstillinger …</string>
+    <string name="iptv_guide_live_tv_settings">Direkte-TV-innstillinger …</string>
     <string name="iptv_guide_loading_body">Store spillelister og guider kan ta flere minutter første gang. Det fortsetter hvis du forlater denne skjermen, og neste gang åpnes det med en gang.</string>
     <string name="iptv_guide_loading_guide_channels">Laster guidekanaler …</string>
     <string name="iptv_guide_lock_with_pin">Lås med PIN-kode</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">Ingen kanaler passer «%1$s»</string>
     <string name="iptv_guide_no_description">Ingen beskrivelse tilgjengelig.</string>
     <string name="iptv_guide_no_guide_channels_match">Ingen guidekanaler passer.</string>
-    <string name="iptv_guide_no_guides_loaded">Ingen guider lastet. Legg til en EPG-kilde i Live TV-innstillingene.</string>
+    <string name="iptv_guide_no_guides_loaded">Ingen guider lastet. Legg til en EPG-kilde i Direkte-TV-innstillingene.</string>
     <string name="iptv_guide_no_information">Ingen informasjon</string>
     <string name="iptv_guide_no_logos_found">Ingen logoer funnet for denne kanalen. Prøv Søk med et annet navn.</string>
     <string name="iptv_guide_no_logos_match">Ingen logoer samsvarer med \"%1$s\".</string>
-    <string name="iptv_guide_no_playlists_action">Trykk OK for å åpne Live TV-innstillingene</string>
-    <string name="iptv_guide_no_playlists_body">Legg til en M3U-spilleliste, Xtream-pålogging eller XMLTV-guide i Innstillinger › Live TV.</string>
+    <string name="iptv_guide_no_playlists_action">Trykk OK for å åpne Direkte-TV-innstillingene</string>
+    <string name="iptv_guide_no_playlists_body">Legg til en M3U-spilleliste, Xtream-pålogging eller XMLTV-guide i Innstillinger › Direkte-TV.</string>
     <string name="iptv_guide_no_playlists_title">Ingen spillelister ennå</string>
     <string name="iptv_guide_no_program_info">Ingen programinformasjon</string>
     <string name="iptv_guide_nothing_by_name">Ingenting i guiden med det navnet</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">Kunne ikke starte opptak av «%1$s»: %2$s</string>
     <string name="iptv_guide_storage_unavailable">lagring utilgjengelig</string>
     <string name="iptv_guide_last_channel">den siste kanalen</string>
-    <string name="iptv_guide_closed_while_starting">Live TV ble lukket mens %1$s startet sist gang, så det ble ikke startet igjen. Velg den for å prøve igjen.</string>
+    <string name="iptv_guide_closed_while_starting">Direkte-TV ble lukket mens %1$s startet sist gang, så det ble ikke startet igjen. Velg den for å prøve igjen.</string>
     <string name="iptv_guide_read_more_down">▼  Ned for å lese mer</string>
     <string name="iptv_guide_read_back_up">▲  Opp for å gå tilbake</string>
     <string name="iptv_guide_read_up_down">▲ ▼  Opp / Ned for å lese</string>

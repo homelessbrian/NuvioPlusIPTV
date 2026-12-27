@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Dùng Seekr</string>
+    <string name="iptv_seekr_subtitle">Hiện hình của Seekr ở chỗ chưa có hình, cho phim lẻ và phim bộ. Gửi tên phim và vị trí đang xem đến seekr.tv</string>
+    <string name="iptv_seekr_key">Khóa API Seekr</string>
+    <string name="iptv_seekr_key_desc">Lấy khóa miễn phí tại app.seekr.tv. Khóa chỉ lưu trên TV này</string>
+    <string name="iptv_seekr_key_set">Đã lưu</string>
+    <string name="iptv_seekr_key_none">Chưa đặt</string>
+    <string name="iptv_seekr_key_hint">Nhập hoặc dán khóa</string>
+    <string name="iptv_seekr_phone">Nhập từ điện thoại</string>
+    <string name="iptv_seekr_phone_scan">Quét bằng điện thoại cùng mạng rồi dán khóa</string>
+    <string name="iptv_seekr_key_bad">Seekr không xác nhận được khóa này</string>
+    <string name="iptv_seekr_page_label">Khóa API Seekr</string>
+    <string name="iptv_seekr_page_saved">Đã lưu. Bạn có thể đóng trang này</string>
+    <string name="iptv_seekr_page_invalid">Đó không giống một khóa</string>
+</resources>

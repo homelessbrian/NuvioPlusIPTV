@@ -41,7 +41,10 @@ data class YouTubeAccountState(
     /** The code to enter at [url] while a sign-in is waiting. */
     val code: String? = null,
     val url: String = "youtube.com/activate",
-    val error: String? = null
+    val error: String? = null,
+    /** This sign-in applies to all profiles. */
+    val shared: Boolean = false,
+    val canShare: Boolean = false
 ) {
     /** What a phone should open to enter the code; the code is filled in when YouTube allows it. */
     val activateLink: String? get() = code?.let { "https://www.$url?user_code=${it.replace(" ", "-")}" }
@@ -103,7 +106,14 @@ class YouTubeAccountViewModel(
             val current = list.firstOrNull { it.isSelected }
             val currentName = current?.name?.takeIf(String::isNotBlank)
                 ?: current?.email?.takeIf(String::isNotBlank)
-            _state.update { it.copy(signedIn = signed, checked = true, accountName = currentName, accounts = items) }
+            val shared = YouTubeAccountScopes.isShared(scope)
+            val canShare = YouTubeAccountScopes.canShare(context, scope)
+            _state.update {
+                it.copy(
+                    signedIn = signed, checked = true, accountName = currentName, accounts = items,
+                    shared = shared, canShare = canShare
+                )
+            }
         }
     }
 
@@ -154,6 +164,16 @@ class YouTubeAccountViewModel(
                 .onFailure { Log.e(TAG, "couldn't switch account", it) }
             refresh()
             onDone()
+        }
+    }
+
+    /** "Applies to": all profiles, or this one only. */
+    fun setShared(shared: Boolean) {
+        Schedulers.io().scheduleDirect {
+            if (!YouTubeAccountScopes.active(scope)) return@scheduleDirect
+            runCatching { YouTubeAccountScopes.setShared(context, scope, shared) }
+                .onFailure { Log.e(TAG, "couldn't change who the sign-in applies to", it) }
+            refresh()
         }
     }
 

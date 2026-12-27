@@ -8,5 +8,5 @@
     <string name="iptv_keyword_recording_keep">Nahrávky k ponechání</string>
     <string name="iptv_keyword_recording_keep_all">Ponechat všechny nahrávky</string>
     <string name="iptv_keyword_recording_retention_help">Pokud nastavíte limit, starší nahrávky z tohoto pravidla se mažou, jak vznikají nové.</string>
-    <string name="iptv_keyword_recording_padding_help">Platí pro každou shodu tohoto pravidla, včetně už naplánovaných nahrávek. Výchozí nastavení se řídí nastavením Nahrávky Live TV.</string>
+    <string name="iptv_keyword_recording_padding_help">Platí pro každou shodu tohoto pravidla, včetně už naplánovaných nahrávek. Výchozí nastavení se řídí nastavením Nahrávky Živá TV.</string>
 </resources>

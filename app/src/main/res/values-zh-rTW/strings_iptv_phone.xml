@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">"使用者名稱"</string>
     <string name="iptv_phone_password_label">"密碼"</string>
     <string name="iptv_phone_include_live">"包含電影片道"</string>
-    <string name="iptv_phone_include_vod">"包含電影和劇集（On Demand）"</string>
+    <string name="iptv_phone_include_vod">"包含電影和劇集（隨選）"</string>
     <string name="iptv_phone_epg_label">"EPG 連結"</string>
     <string name="iptv_phone_send">"傳送到電視"</string>
     <string name="iptv_phone_network_note">"僅在與電視相同的 Wi‑Fi 下有效。關閉電視上的該介面後，此頁面將停止工作。"</string>

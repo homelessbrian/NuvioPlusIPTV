@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Usar o Seekr</string>
+    <string name="iptv_seekr_subtitle">Mostra imagens do Seekr onde ainda não há imagem, em filmes e séries. Envia o título e sua posição para seekr.tv</string>
+    <string name="iptv_seekr_key">Chave de API do Seekr</string>
+    <string name="iptv_seekr_key_desc">Obtenha uma chave grátis em app.seekr.tv. Ela fica nesta TV</string>
+    <string name="iptv_seekr_key_set">Salva</string>
+    <string name="iptv_seekr_key_none">Não definida</string>
+    <string name="iptv_seekr_key_hint">Digite ou cole sua chave</string>
+    <string name="iptv_seekr_phone">Inserir pelo celular</string>
+    <string name="iptv_seekr_phone_scan">Leia com um celular na mesma rede e cole sua chave</string>
+    <string name="iptv_seekr_key_bad">O Seekr não conseguiu confirmar esta chave</string>
+    <string name="iptv_seekr_page_label">Chave de API do Seekr</string>
+    <string name="iptv_seekr_page_saved">Salva. Você pode fechar esta página</string>
+    <string name="iptv_seekr_page_invalid">Isso não parece uma chave</string>
+</resources>

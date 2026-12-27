@@ -5,10 +5,10 @@
     <string name="iptv_settings_show_on_profiles_value">Zobraziť na profiloch: %1$s</string>
     <string name="iptv_settings_show_on_profiles_all">Všetky</string>
     <string name="iptv_settings_show_on_profiles_count">%1$d z %2$d</string>
-    <string name="iptv_settings_show_on_profiles_description">Profily, ktoré tu vypnete, nedostanú z %1$s žiadne kanály, On Demand ani Šport. Samotný playlist zostane pre všetkých</string>
+    <string name="iptv_settings_show_on_profiles_description">Profily, ktoré tu vypnete, nedostanú z %1$s žiadne kanály, Na požiadanie ani Šport. Samotný playlist zostane pre všetkých</string>
     <string name="iptv_backup_file">Súbor zálohy</string>
     <string name="iptv_backup_file_summary">Uložte si nastavenie ako súbor alebo obnovte existujúce</string>
-    <string name="iptv_backup_file_description">Kópia vášho nastavenia Live TV v jednom súbore .nptv: playlisty a ich prihlasovacie údaje, sprievodcovia, obľúbené, skupiny, Šport a nastavenia. Užitočné bez funkcie Setup Sync alebo na uchovanie vlastnej kópie.</string>
+    <string name="iptv_backup_file_description">Kópia vášho nastavenia Živá TV v jednom súbore .nptv: playlisty a ich prihlasovacie údaje, sprievodcovia, obľúbené, skupiny, Šport a nastavenia. Užitočné bez funkcie Setup Sync alebo na uchovanie vlastnej kópie.</string>
     <string name="iptv_backup_with_phone">Zálohovať alebo obnoviť pomocou telefónu</string>
     <string name="iptv_backup_with_phone_description">Naskenujte kód na uloženie súboru v telefóne alebo na odoslanie súboru späť</string>
     <string name="iptv_backup_save_on_tv">Uložiť zálohu v tomto televízore</string>
@@ -23,7 +23,7 @@
     <string name="iptv_backup_restored">Záloha obnovená. Zmenené playlisty a sprievodcovia sa načítavajú.</string>
     <string name="iptv_backup_restore_failed">Túto zálohu sa nepodarilo obnoviť (neobsahuje žiadne playlisty ani sprievodcov).</string>
     <string name="iptv_backup_restore_confirm_title">Obnoviť túto zálohu?</string>
-    <string name="iptv_backup_restore_confirm_message">Uložené %1$s na %2$s. Nahradí nastavenie Live TV v tomto televízore. Pri zapnutom Setup Sync sa zmenia aj vaše ostatné televízory.</string>
+    <string name="iptv_backup_restore_confirm_message">Uložené %1$s na %2$s. Nahradí nastavenie Živá TV v tomto televízore. Pri zapnutom Setup Sync sa zmenia aj vaše ostatné televízory.</string>
     <string name="iptv_backup_restore_confirm_button">Obnoviť</string>
     <string name="iptv_backup_not_a_backup">Toto nie je súbor zálohy Nuvio + IPTV (.nptv).</string>
     <string name="iptv_backup_private_note">Súbor zálohy obsahuje prihlasovacie údaje k vašim playlistom. Uchovajte ho v súkromí.</string>
@@ -31,7 +31,7 @@
     <string name="iptv_backup_phone_check_tv">Odoslané. Na dokončenie vyberte v televízore možnosť Obnoviť.</string>
     <string name="iptv_backup_phone_title">Záloha Nuvio + IPTV</string>
     <string name="iptv_backup_phone_save_heading">Uložiť zálohu</string>
-    <string name="iptv_backup_phone_save_text">Uloží nastavenie Live TV z tohto televízora do vášho telefónu ako súbor .nptv.</string>
+    <string name="iptv_backup_phone_save_text">Uloží nastavenie Živá TV z tohto televízora do vášho telefónu ako súbor .nptv.</string>
     <string name="iptv_backup_phone_save_button">Uložiť súbor zálohy</string>
     <string name="iptv_backup_phone_restore_heading">Obnoviť zálohu</string>
     <string name="iptv_backup_phone_restore_text">Vyberte súbor .nptv na odoslanie do televízora. Nič sa nezmení, kým to nepotvrdíte v televízore.</string>
@@ -59,7 +59,7 @@
     <string name="iptv_gear_screen_size_hint">Platí pre všetky kanály</string>
     <string name="iptv_gear_recording">Nahrávanie</string>
     <string name="iptv_gear_favorite">Obľúbený</string>
-    <string name="iptv_gear_add_to_multiview">Pridať do Multiview</string>
+    <string name="iptv_gear_add_to_multiview">Pridať do Viac obrazov</string>
     <string name="iptv_gear_previous_channel">Predchádzajúci kanál</string>
     <string name="iptv_gear_reload_stream">Znova načítať stream</string>
     <string name="iptv_gear_hide_channel">Skryť kanál</string>
@@ -103,7 +103,7 @@
     <string name="iptv_calendar_check_connection">Skontrolujte pripojenie a skúste to znova.</string>
     <string name="iptv_calendar_load_failed">Nepodarilo sa načítať kalendár</string>
     <string name="iptv_calendar_empty_nothing_yet">Zatiaľ tu nič nie je. Programy, ktoré sledujete, vaša knižnica a programy, pri ktorých ste zazvonili na zvonček, sa tu zobrazia s novými epizódami.</string>
-    <string name="iptv_calendar_empty_none_in_guide">Žiadny z vašich programov teraz nie je vo vašom sprievodcovi Live TV. Váš sprievodca zvyčajne pokrýva najbližších pár dní.</string>
+    <string name="iptv_calendar_empty_none_in_guide">Žiadny z vašich programov teraz nie je vo vašom sprievodcovi Živá TV. Váš sprievodca zvyčajne pokrýva najbližších pár dní.</string>
     <string name="iptv_calendar_empty_nothing_coming">V najbližších štyroch mesiacoch nič neprichádza.</string>
     <string name="iptv_calendar_all_caught_up">Máte všetko dobehnuté.</string>
     <string name="iptv_calendar_empty_nothing_aired">Za posledný mesiac sa nič nevysielalo.</string>
@@ -112,7 +112,7 @@
     <string name="iptv_calendar_getting_today">Načítavam dnešné programy…</string>
     <string name="iptv_calendar_no_new_today">Pre dnešok sa nenašli žiadne nové epizódy.</string>
     <string name="iptv_calendar_nothing_with_filter">S týmto filtrom tu nič nie je.</string>
-    <string name="iptv_calendar_following_empty_note">Programy, ktoré sledujete alebo máte v knižnici (a vo vašich zoznamoch Trakt, Simkl alebo MDBList), sa sledujú automaticky. Ak chcete pridať program, zazvoňte na zvonček na jeho stránke, v Live TV alebo vo vyhľadávaní (podržte OK).</string>
+    <string name="iptv_calendar_following_empty_note">Programy, ktoré sledujete alebo máte v knižnici (a vo vašich zoznamoch Trakt, Simkl alebo MDBList), sa sledujú automaticky. Ak chcete pridať program, zazvoňte na zvonček na jeho stránke, v Živá TV alebo vo vyhľadávaní (podržte OK).</string>
     <string name="iptv_calendar_nothing_followed">Zatiaľ nič nesledované</string>
     <string name="iptv_calendar_no_hidden_shows">Žiadne skryté programy.</string>
     <string name="iptv_calendar_show_again_hint">OK: znova ho zobraziť v kalendári</string>
@@ -154,7 +154,7 @@
     <string name="iptv_calendar_week_next_button">Týždeň ›</string>
     <string name="iptv_calendar_detail_hint">Zvýraznite niečo, aby ste tu videli jeho podrobnosti</string>
     <string name="iptv_calendar_ok_open_sports">OK  Otvoriť v Športe</string>
-    <string name="iptv_calendar_ok_live_options">OK  Možnosti Live TV</string>
+    <string name="iptv_calendar_ok_live_options">OK  Možnosti Živá TV</string>
     <string name="iptv_calendar_ok_show_page">OK  Stránka programu</string>
     <string name="iptv_calendar_hold_ok_more">Podržte OK  Ďalšie možnosti</string>
     <string name="iptv_calendar_nothing_on_day">V tento deň nič nie je</string>
@@ -181,7 +181,7 @@
     <string name="iptv_rec_nothing_yet_wait">„%1$s“ zatiaľ nič nenahral. Počkajte pár sekúnd.</string>
     <string name="iptv_rec_new_button">+ Nové nahrávanie</string>
     <string name="iptv_rec_empty_title">Zatiaľ žiadne nahrávky</string>
-    <string name="iptv_rec_empty_hint">V sprievodcovi Live TV podržte OK na programe a vyberte Nahrávať alebo Nahrávať seriál. Pomocou + Nové nahrávanie naplánujete nahrávanie podľa času alebo kľúčového slova.</string>
+    <string name="iptv_rec_empty_hint">V sprievodcovi Živá TV podržte OK na programe a vyberte Nahrávať alebo Nahrávať seriál. Pomocou + Nové nahrávanie naplánujete nahrávanie podľa času alebo kľúčového slova.</string>
     <string name="iptv_rec_more_recording_now">A ešte %1$d nahráva práve teraz</string>
     <string name="iptv_rec_tab_recorded">Nahrané</string>
     <string name="iptv_rec_tab_scheduled">Naplánované</string>
@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Zastaviť opakovanie</string>
     <string name="iptv_rec_start_early">Začať nahrávať skôr</string>
     <string name="iptv_rec_keep_after">Pokračovať v nahrávaní po skončení</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: začne sa nahrávať takto dlho pred každou epizódou. Zmenia sa aj už nastavené epizódy. Predvolené nastavenie je v Nastavenia › Live TV › Nahrávky.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: nahrávanie pokračuje takto dlho po každej epizóde, pre programy, ktoré často presiahnu. Zmenia sa aj už nastavené epizódy. Predvolené nastavenie je v Nastavenia › Live TV › Nahrávky.</string>
+    <string name="iptv_rec_pad_detail_pre">%1$s: začne sa nahrávať takto dlho pred každou epizódou. Zmenia sa aj už nastavené epizódy. Predvolené nastavenie je v Nastavenia › Živá TV › Nahrávky.</string>
+    <string name="iptv_rec_pad_detail_post">%1$s: nahrávanie pokračuje takto dlho po každej epizóde, pre programy, ktoré často presiahnu. Zmenia sa aj už nastavené epizódy. Predvolené nastavenie je v Nastavenia › Živá TV › Nahrávky.</string>
     <string name="iptv_rec_keep_detail">%1$s: staršie epizódy sa vymažú, keď sa nahrajú nové.</string>
     <string name="iptv_rec_keep_the_last">Ponechať posledných %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Ponechať všetky epizódy</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Dnes · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Zajtra · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Skóre aktualizované pred %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Zatiaľ žiadny zoznam skladieb. Prejdite do Nastavenia › Live TV › Zoznamy skladieb a sprievodcovia a pridajte prihlásenie Xtream alebo odkaz M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">Zatiaľ žiadny zoznam skladieb. Prejdite do Nastavenia › Živá TV › Zoznamy skladieb a sprievodcovia a pridajte prihlásenie Xtream alebo odkaz M3U.</string>
     <string name="iptv_sports_looking_for_channel">Hľadám kanál pre %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s to nemôže prehrať od začiatku</string>
     <string name="iptv_sports_found_channel">Našiel sa kanál %1$s pre %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: info o zápase  ·  Podržte OK: sledovať  ·  ◀ ▶ po riadku</string>
     <string name="iptv_sports_hint_window">OK: info o zápase  ·  Podržte OK: sledovať v okne</string>
     <string name="iptv_sports_hint">OK: info o zápase  ·  Podržte OK: sledovať</string>
-    <string name="iptv_sports_no_playlist_list">Zatiaľ žiadny zoznam skladieb: pridajte ho v Nastavenia › Live TV › Zoznamy skladieb a sprievodcovia, aby ste tu mohli sledovať zápasy. Skóre a časy sa zobrazujú aj tak.</string>
+    <string name="iptv_sports_no_playlist_list">Zatiaľ žiadny zoznam skladieb: pridajte ho v Nastavenia › Živá TV › Zoznamy skladieb a sprievodcovia, aby ste tu mohli sledovať zápasy. Skóre a časy sa zobrazujú aj tak.</string>
     <string name="iptv_sports_live_now">PRÁVE NAŽIVO</string>
     <string name="iptv_sports_coming_up">NASLEDUJÚCE</string>
     <string name="iptv_sports_schedule">ROZPIS</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Iba kanály %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d z iných regiónov</string>
     <string name="iptv_sports_looking_through_channels">Prezerám vaše kanály…</string>
-    <string name="iptv_sports_no_playlist_add_one">Zatiaľ žiadny zoznam skladieb. Pridajte ho v Nastavenia › Live TV › Zoznamy skladieb a sprievodcovia.</string>
+    <string name="iptv_sports_no_playlist_add_one">Zatiaľ žiadny zoznam skladieb. Pridajte ho v Nastavenia › Živá TV › Zoznamy skladieb a sprievodcovia.</string>
     <string name="iptv_sports_channels_checked_from">Vaše kanály sa pre tento zápas kontrolujú od %1$s. Ak chcete hľadať teraz, otvorte Opraviť kanál a vyberte Nájsť kanály.</string>
     <string name="iptv_sports_not_found_yet">"Zatiaľ sa nenašiel vo vašich kanáloch. Kontroluje sa znova každú minútu, kým je táto stránka otvorená. "</string>
     <string name="iptv_sports_not_in_guides">"Práve teraz nie je vo sprievodcoch vašich kanálov. Sprievodcovia sa počas dňa aktualizujú, takže to skontrolujte znova bližšie k začiatku. "</string>
@@ -511,7 +511,7 @@
     <string name="iptv_sports_score_delay">Oneskorenie skóre</string>
     <string name="iptv_sports_score_delay_hint">IPTV zaostáva za živým zápasom. Skóre, hodiny zápasu, výsledky a upozornenia na skórovanie počkajú takto dlho, aby sa nezobrazili skôr, ako ich uvidíte</string>
     <string name="iptv_sports_score_info_bar">Skóre na informačnej lište</string>
-    <string name="iptv_sports_score_info_bar_hint">Zobrazuje živé skóre na informačnej lište Live TV, kým sledujete zápas</string>
+    <string name="iptv_sports_score_info_bar_hint">Zobrazuje živé skóre na informačnej lište Živá TV, kým sledujete zápas</string>
     <string name="iptv_sports_game_card_panel">Karta zápasu na informačnom paneli</string>
     <string name="iptv_sports_game_card_panel_hint">Zobrazuje kartu zápasu v pravom hornom rohu, keď počas sledovania stlačíte OK. Vypnuté: iba malé skóre na informačnej lište</string>
     <string name="iptv_sports_pinned_scoreboards">Pripnuté tabuľky so skóre</string>
@@ -560,7 +560,7 @@
     <string name="iptv_sports_leagues_on_page">Ligy na stránke Šport</string>
     <string name="iptv_sports_leagues_on_page_hint">OK jednu zapne alebo vypne. Ligy, v ktorých sledujete tím, sa zobrazujú vždy.</string>
     <string name="iptv_sports_preferred_groups_dialog_hint">OK zaškrtne skupinu. Jej kanály idú na začiatok zoznamu každého zápasu, pred kanály odinakiaľ. Kanály, ktoré ste vybrali pomocou Opraviť kanál, sú stále prvé.</string>
-    <string name="iptv_sports_no_groups_yet">Zatiaľ žiadne skupiny kanálov. Najprv pridajte zoznam skladieb v Live TV.</string>
+    <string name="iptv_sports_no_groups_yet">Zatiaľ žiadne skupiny kanálov. Najprv pridajte zoznam skladieb v Živá TV.</string>
     <string name="iptv_sports_channel_links_dialog">Vaše odkazy na kanály</string>
     <string name="iptv_sports_channel_links_dialog_hint">OK odstráni odkaz. Jeho zápasy sa vrátia k samostatnému hľadaniu kanála.</string>
     <string name="iptv_sports_no_links_yet">Zatiaľ žiadne odkazy. Na zápase podržte OK → Opraviť kanál, vyberte správny kanál a potom vyberte sieť alebo tím, aby ste ho ďalej používali.</string>
@@ -775,7 +775,7 @@
     <string name="iptv_sports_stat_record">BILANCIA</string>
     <string name="iptv_sports_stat_streak">SÉRIA</string>
     <string name="iptv_sports_stat_home">DOMÁCI</string>
-    <string name="iptv_sports_stat_away">VONKU</string>
+    <string name="iptv_sports_stat_away">HOSTIA</string>
     <string name="iptv_sports_player_age">Vek %1$s</string>
     <string name="iptv_sports_player_height">Výška %1$s</string>
     <string name="iptv_sports_player_weight">Hmotnosť %1$s</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Názov nahrávky sa nepodarilo uložiť</string>
     <string name="iptv_sports_pick_game_see_here">Vyberte zápas, aby ste ho videli tu</string>
     <string name="iptv_sports_hold_ok_watch_here">Podržte OK na zápase, aby ste ho sledovali tu, kým prezeráte.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Zatiaľ žiadny zoznam skladieb: pridajte ho v Nastavenia › Live TV › Zoznamy skladieb a sprievodcovia, aby ste tu mohli sledovať zápasy</string>
+    <string name="iptv_sports_no_playlist_watch_here">Zatiaľ žiadny zoznam skladieb: pridajte ho v Nastavenia › Živá TV › Zoznamy skladieb a sprievodcovia, aby ste tu mohli sledovať zápasy</string>
     <string name="iptv_sports_finished_ok_results">Skončené  ·  OK: výsledky, zostrihy a záznamy</string>
     <string name="iptv_sports_not_found_ok_page">Zatiaľ sa nenašiel na vašich kanáloch  ·  OK: stránka zápasu</string>
     <string name="iptv_sports_on_channel_hold_ok">Na %1$s  ·  Podržte OK, aby ste to sledovali tu</string>
@@ -868,7 +868,7 @@
     <string name="iptv_multiview_loading_games_hint">Načítavam dnešné zápasy a hľadám ich kanály. Prvýkrát to môže chvíľu trvať.</string>
     <string name="iptv_multiview_no_live_games">Nie sú k dispozícii žiadne živé zápasy</string>
     <string name="iptv_multiview_no_live_games_hint">Vaše športové zápasy sa tu objavia, keď sú živé alebo sa čoskoro začnú.</string>
-    <string name="iptv_multiview_no_channels">Nie sú k dispozícii žiadne kanály. Pridajte zoznam skladieb v nastaveniach Live TV.</string>
+    <string name="iptv_multiview_no_channels">Nie sú k dispozícii žiadne kanály. Pridajte zoznam skladieb v nastaveniach Živá TV.</string>
     <string name="iptv_multiview_no_matching_channels">Žiadne zodpovedajúce kanály.</string>
     <string name="iptv_multiview_folded">Zbalené</string>
     <string name="iptv_multiview_playing_here">Prehráva sa tu</string>
@@ -884,7 +884,7 @@
     <string name="iptv_multiview_layout_big_left">1 veľká vľavo, 2 vpravo</string>
     <string name="iptv_multiview_layout_two_by_two">2 × 2</string>
     <string name="iptv_multiview_layout_one_wide_three_below">1 široká hore, 3 dole</string>
-    <string name="iptv_multiview_kicker">MULTIVIEW</string>
+    <string name="iptv_multiview_kicker">VIAC OBRAZOV</string>
     <string name="iptv_multiview_current">AKTUÁLNE</string>
     <string name="iptv_multiview_hint_layout">OK: použiť · Späť: zatvoriť</string>
     <string name="iptv_fix_match_title">Opraviť zhodu</string>
@@ -976,7 +976,7 @@
     <string name="iptv_sports_addon_stream_source">Stream doplnku · %1$s</string>
     <string name="iptv_sports_might_be_showing">Možno to vysiela</string>
     <string name="iptv_sports_choose_channel">vybrať kanál</string>
-    <string name="iptv_sports_multiview">Multiview</string>
+    <string name="iptv_sports_multiview">Viac obrazov</string>
     <string name="iptv_sports_playing_badge">▶ PREHRÁVA SA</string>
     <string name="iptv_sports_has_possession">%1$s má loptu</string>
     <string name="iptv_sports_batting">%1$s pálkuje</string>
@@ -1089,17 +1089,17 @@
     <string name="iptv_calendar_recording_new_episodes">Nahrávanie nových epizód</string>
     <string name="iptv_calendar_record_on">Nahrávať na %1$s</string>
     <string name="iptv_calendar_records_when_in_guide">Nahráva sa, keď je v sprievodcovi</string>
-    <string name="iptv_calendar_live_tv_options">Možnosti Live TV</string>
-    <string name="iptv_calendar_live_tv_next_episode">LIVE TV · NASLEDUJÚCA EPIZÓDA</string>
-    <string name="iptv_calendar_live_tv_this_episode">LIVE TV · TÁTO EPIZÓDA</string>
+    <string name="iptv_calendar_live_tv_options">Možnosti Živá TV</string>
+    <string name="iptv_calendar_live_tv_next_episode">ŽIVÁ TV · NASLEDUJÚCA EPIZÓDA</string>
+    <string name="iptv_calendar_live_tv_this_episode">ŽIVÁ TV · TÁTO EPIZÓDA</string>
     <string name="iptv_calendar_record_on_when">Nahrávať na %1$s · %2$s</string>
-    <string name="iptv_calendar_live_tv_options_menu">Možnosti Live TV (nahrať, pripomenúť, kanál…)</string>
+    <string name="iptv_calendar_live_tv_options_menu">Možnosti Živá TV (nahrať, pripomenúť, kanál…)</string>
     <string name="iptv_calendar_series_premiere">Premiéra seriálu</string>
     <string name="iptv_calendar_season_premieres">Sezóna %1$s má premiéru</string>
     <string name="iptv_calendar_next_episode_finale">Nasledujúca epizóda (finále)</string>
     <string name="iptv_calendar_next_episode">Nasledujúca epizóda</string>
-    <string name="iptv_rec_channel_description">Zobrazuje sa, kým Live TV nahráva</string>
-    <string name="iptv_rec_notification_recording">Nahrávanie Live TV</string>
+    <string name="iptv_rec_channel_description">Zobrazuje sa, kým Živá TV nahráva</string>
+    <string name="iptv_rec_notification_recording">Nahrávanie Živá TV</string>
     <string name="iptv_rec_show_already_on">Tento program už bol vysielaný</string>
     <string name="iptv_rec_couldnt_start_recording">Nepodarilo sa začať nahrávanie „%1$s“: %2$s</string>
     <string name="iptv_rec_start_failure_storage">úložisko nie je k dispozícii</string>
@@ -1245,7 +1245,7 @@
     <string name="iptv_multiview_protected_locked">Tento chránený kanál sa nepodarilo odomknúť. Skúste iný kanál.</string>
     <string name="iptv_multiview_cant_reach">K tomuto streamu sa nedá dostať. Skontrolujte pripojenie alebo skúste to znova.</string>
     <string name="iptv_multiview_couldnt_play">Tento stream sa nedal prehrať. Skúste to znova alebo vyberte iný kanál.</string>
-    <string name="iptv_loading_updating_live_tv">Aktualizujem Live TV…</string>
+    <string name="iptv_loading_updating_live_tv">Aktualizujem Živá TV…</string>
     <string name="iptv_sports_sport_american_football">Americký futbal</string>
     <string name="iptv_sports_sport_basketball">Basketbal</string>
     <string name="iptv_sports_sport_hockey">Hokej</string>
@@ -1525,11 +1525,11 @@
     <string name="iptv_sports_age_min">%1$d min</string>
     <string name="iptv_sports_age_hours">%1$d h</string>
     <string name="iptv_sports_age_days">%1$d dní</string>
-    <string name="iptv_multiview_queue_full">Multiview už má %1$d kanálov. Otvorte Multiview a zmeňte ich.</string>
-    <string name="iptv_multiview_queue_already">Už v Multiview (%1$d z %2$d).</string>
-    <string name="iptv_multiview_queue_added">Pridané do Multiview (%1$d z %2$d). Otvorte Multiview z horného riadku sprievodcu.</string>
+    <string name="iptv_multiview_queue_full">Viac obrazov už má %1$d kanálov. Otvorte Viac obrazov a zmeňte ich.</string>
+    <string name="iptv_multiview_queue_already">Už v Viac obrazov (%1$d z %2$d).</string>
+    <string name="iptv_multiview_queue_added">Pridané do Viac obrazov (%1$d z %2$d). Otvorte Viac obrazov z horného riadku sprievodcu.</string>
     <string name="iptv_multiview_couldnt_start">Tento televízor nemohol spustiť tento stream. Skúste iný kanál.</string>
-    <string name="iptv_od_streams_group">📡 On Demand</string>
+    <string name="iptv_od_streams_group">📡 Na požiadanie</string>
     <string name="iptv_channel_fallback">Kanál</string>
     <string name="iptv_sports_region_us">Spojené štáty</string>
     <string name="iptv_sports_region_uk">Spojené kráľovstvo</string>
@@ -1553,7 +1553,7 @@
     <string name="iptv_sports_region_us_short">USA</string>
     <string name="iptv_sports_region_au_short">Austrália</string>
     <string name="iptv_stalker_external_unavailable">Streamy Stalker sa zatiaľ prehrávajú iba v Nuvio. Externé prehrávanie nie je k dispozícii.</string>
-    <string name="iptv_brand_tagline">Live TV  ·  On Demand  ·  Streaming</string>
+    <string name="iptv_brand_tagline">Živá TV  ·  Na požiadanie  ·  Streaming</string>
     <string name="iptv_sports_hint_autoplay">Živé zápasy: OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase</string>
     <string name="iptv_sports_hint_autoplay_rows">Živé zápasy: OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase  ·  ◀ ▶ po riadku</string>
     <string name="iptv_sports_hub_live_autoplay">OK na sledovanie na celej obrazovke  ·  Podržte OK pre informácie o zápase</string>

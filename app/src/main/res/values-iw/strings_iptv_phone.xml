@@ -17,7 +17,7 @@
     <string name="iptv_phone_username_label">"שם משתמש"</string>
     <string name="iptv_phone_password_label">"סיסמה"</string>
     <string name="iptv_phone_include_live">"לכלול ערוצי טלוויזיה"</string>
-    <string name="iptv_phone_include_vod">"לכלול סרטים וסדרות (On Demand)"</string>
+    <string name="iptv_phone_include_vod">"לכלול סרטים וסדרות (לפי דרישה)"</string>
     <string name="iptv_phone_epg_label">"קישור EPG"</string>
     <string name="iptv_phone_send">"שליחה לטלוויזיה"</string>
     <string name="iptv_phone_network_note">"עובד רק באותה רשת Wi‑Fi של הטלוויזיה. הדף מפסיק לעבוד כשסוגרים את המסך בטלוויזיה."</string>

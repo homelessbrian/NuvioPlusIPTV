@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">Trailers buiten de VPN</string>
+    <string name="iptv_vpn_trailers_outside_detail">In de modus voor de hele app worden trailers via je normale verbinding gezocht en afgespeeld. YouTube ziet dan je thuisadres. Al het andere blijft in de VPN. De andere VPN-modi doen dit al.</string>
+</resources>

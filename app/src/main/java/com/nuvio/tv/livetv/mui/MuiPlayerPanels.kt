@@ -192,17 +192,26 @@ internal fun MuiPlayerSheet(
             val feeds = remember(channel.key) { vm.backupsFor(channel) }
             val playing = stringResource(R.string.mui7_backup_playing)
             val otherQuality = stringResource(R.string.livetv_backups_quality_other)
-            // The copies grouped by quality (FHD / HD / SD / other), the one playing marked.
-            val groups = remember(feeds) {
-                feeds.withIndex().groupBy { backupQuality(it.value.name) }
-                    .toList().sortedBy { QUALITY_ORDER.indexOf(it.first).let { i -> if (i < 0) QUALITY_ORDER.size else i } }
+            // The copies grouped by quality (FHD / HD / SD / other), the one playing marked. With copies
+            // from several countries, grouped by country instead, best quality first in each.
+            val countryName = com.nuvio.tv.livetv.ui.countryNames()
+            val groups = remember(feeds, countryName) {
+                val countries = vm.copyCountries(feeds)
+                fun rank(c: LiveChannel) = QUALITY_ORDER.indexOf(backupQuality(c.name)).let { i -> if (i < 0) QUALITY_ORDER.size else i }
+                if (feeds.map { countries[it.key].orEmpty() }.distinct().size > 1) {
+                    feeds.withIndex().groupBy { countryName(countries[it.value.key].orEmpty()) }
+                        .toList().map { (title, rows) -> title to rows.sortedBy { rank(it.value) } }
+                } else {
+                    feeds.withIndex().groupBy { backupQuality(it.value.name) }
+                        .toList().sortedBy { QUALITY_ORDER.indexOf(it.first).let { i -> if (i < 0) QUALITY_ORDER.size else i } }
+                }
             }
             MuiMenu(
                 title = stringResource(R.string.mui7_backups_title),
                 subtitle = if (feeds.size < 2) channel.name else "${channel.name} · " + pluralStringResource(R.plurals.iptv_code_copies, feeds.size, feeds.size), onClose = close, wide = true,
                 items = if (feeds.size < 2) listOf(MuiItem(stringResource(R.string.mui7_backups_none), header = true)) else buildList {
-                    groups.forEach { (quality, rows) ->
-                        add(MuiItem(if (quality == OTHER_QUALITY) otherQuality else quality, header = true))
+                    groups.forEach { (heading, rows) ->
+                        add(MuiItem(if (heading == OTHER_QUALITY) otherQuality else heading, header = true))
                         rows.forEach { (i, c) ->
                             add(MuiItem(c.name, hint = listOfNotNull(if (i == 0) playing.uppercase() else null, c.group.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { null },
                                 logo = c.logo, selected = i == 0, icon = Icons.Filled.Tv) { if (i > 0) onPickChannel(c) else close() })

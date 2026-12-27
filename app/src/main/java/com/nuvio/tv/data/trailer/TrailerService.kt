@@ -4,6 +4,7 @@ import android.util.Log
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.player.TrailerVideoPolicy
 import com.nuvio.tv.core.tmdb.TmdbService
+import com.nuvio.tv.core.vpn.TrailerVpnRoute
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.local.TrailerSettingsDataStore
 import com.nuvio.tv.data.remote.api.TmdbApi
@@ -88,7 +89,7 @@ class TrailerService(
         tmdbId: String? = null,
         type: String? = null,
         ignoreUseTrailersGate: Boolean = false
-    ): TrailerPlaybackSource? = withContext(Dispatchers.IO) {
+    ): TrailerPlaybackSource? = withContext(TrailerVpnRoute.lookupContext()) {
         if (!AppFeaturePolicy.youTubeTrailerPlaybackEnabled) return@withContext null
         // Read the TMDB settings once and reuse for both the "Disable Trailers"
         // gate and the trailer language lookup below. The gate respects the
@@ -105,7 +106,7 @@ class TrailerService(
         }
         val tmdbLanguage = normalizeTmdbTrailerLanguage(tmdbSettings?.language)
 
-        val cacheKey = "$title|$year|$tmdbId|$type|${maxTrailerVideoHeight()}"
+        val cacheKey = "$title|$year|$tmdbId|$type|${maxTrailerVideoHeight()}|${TrailerVpnRoute.outsideVpn()}"
 
         cache[cacheKey]?.let { cached ->
             val hit = cached !== NEGATIVE_CACHE
@@ -263,13 +264,13 @@ class TrailerService(
         youtubeUrl: String,
         title: String? = null,
         year: String? = null
-    ): TrailerPlaybackSource? = withContext(Dispatchers.IO) {
+    ): TrailerPlaybackSource? = withContext(TrailerVpnRoute.lookupContext()) {
         if (!AppFeaturePolicy.youTubeTrailerPlaybackEnabled) return@withContext null
         try {
             val maxHeight = maxTrailerVideoHeight()
             val youtubeKey = extractYouTubeVideoId(youtubeUrl)
             // Same video, different source per height cap, so the cap is part of the cache key.
-            val sourceCacheKey = youtubeKey?.takeIf { it.isNotBlank() }?.let { "$it|$maxHeight" }
+            val sourceCacheKey = youtubeKey?.takeIf { it.isNotBlank() }?.let { "$it|$maxHeight|${TrailerVpnRoute.outsideVpn()}" }
                 ?: return@withContext resolveYouTubeSource(youtubeUrl, null, maxHeight, title, year)
 
             getValidCachedYoutubeSource(sourceCacheKey)?.let { cached ->

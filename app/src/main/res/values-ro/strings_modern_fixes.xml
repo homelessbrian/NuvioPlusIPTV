@@ -92,6 +92,7 @@
     <string name="mui_past_hint">OK: redă de la început · Ține OK: înregistrează sau caută · ▲ / ▼ prin zile</string>
     <string name="mui_disp_time_slots">Intervale vizibile</string>
     <string name="mui_disp_half_hour_slots">%1$d × 30 min</string>
+    <string name="mui_disp_rows">Rânduri în ghid</string>
     <string name="mui_disp_two_line_program_titles">Titluri pe două rânduri</string>
     <string name="mui_disp_two_line_program_titles_note">Afișează titlurile lungi pe două rânduri când orele sunt ascunse în grilă.</string>
     <string name="msp_sections_hint_ok_plays">OK: Vezi în direct  ·  Ține apăsat OK: Canale și informații  ·  ◀ ▶</string>

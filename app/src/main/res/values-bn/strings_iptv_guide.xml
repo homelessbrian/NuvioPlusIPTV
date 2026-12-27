@@ -84,7 +84,7 @@
     <string name="iptv_guide_in_use">ব্যবহারে আছে</string>
     <string name="iptv_guide_iptv_org_library">iptv-org লাইব্রেরি</string>
     <string name="iptv_guide_its_own">নিজের</string>
-    <string name="iptv_guide_live_tv_settings">Live TV সেটিংস…</string>
+    <string name="iptv_guide_live_tv_settings">লাইভ টিভি সেটিংস…</string>
     <string name="iptv_guide_loading_body">বড় প্লেলিস্ট ও গাইড প্রথমবার কয়েক মিনিট লাগতে পারে। এই স্ক্রিন ছেড়ে গেলেও এটি চলতে থাকে, আর পরেরবার সরাসরি খোলে।</string>
     <string name="iptv_guide_loading_guide_channels">গাইড চ্যানেল লোড হচ্ছে…</string>
     <string name="iptv_guide_lock_with_pin">PIN দিয়ে লক করুন</string>
@@ -114,12 +114,12 @@
     <string name="iptv_guide_no_channels_match">\"%1$s\"-এর সঙ্গে কোনো চ্যানেল মেলেনি</string>
     <string name="iptv_guide_no_description">কোনো বিবরণ নেই।</string>
     <string name="iptv_guide_no_guide_channels_match">কোনো গাইড চ্যানেল মেলেনি।</string>
-    <string name="iptv_guide_no_guides_loaded">কোনো গাইড লোড হয়নি। Live TV সেটিংসে একটি EPG উৎস যোগ করুন।</string>
+    <string name="iptv_guide_no_guides_loaded">কোনো গাইড লোড হয়নি। লাইভ টিভি সেটিংসে একটি EPG উৎস যোগ করুন।</string>
     <string name="iptv_guide_no_information">কোনো তথ্য নেই</string>
     <string name="iptv_guide_no_logos_found">এই চ্যানেলের কোনো লোগো পাওয়া যায়নি। অন্য নাম দিয়ে সার্চ করুন।</string>
     <string name="iptv_guide_no_logos_match">\"%1$s\"-এর সাথে কোনো লোগো মেলে না।</string>
-    <string name="iptv_guide_no_playlists_action">Live TV সেটিংস খুলতে OK চাপুন</string>
-    <string name="iptv_guide_no_playlists_body">সেটিংস › Live TV-তে একটি M3U প্লেলিস্ট, Xtream লগিন বা XMLTV গাইড যোগ করুন।</string>
+    <string name="iptv_guide_no_playlists_action">লাইভ টিভি সেটিংস খুলতে OK চাপুন</string>
+    <string name="iptv_guide_no_playlists_body">সেটিংস › লাইভ টিভি-তে একটি M3U প্লেলিস্ট, Xtream লগিন বা XMLTV গাইড যোগ করুন।</string>
     <string name="iptv_guide_no_playlists_title">এখনও কোনো প্লেলিস্ট নেই</string>
     <string name="iptv_guide_no_program_info">কোনো অনুষ্ঠানের তথ্য নেই</string>
     <string name="iptv_guide_nothing_by_name">গাইডে সেই নামে কিছু নেই</string>
@@ -215,7 +215,7 @@
     <string name="iptv_guide_recording_start_failed">\"%1$s\" রেকর্ড শুরু করা যায়নি: %2$s</string>
     <string name="iptv_guide_storage_unavailable">স্টোরেজ নেই</string>
     <string name="iptv_guide_last_channel">শেষ চ্যানেল</string>
-    <string name="iptv_guide_closed_while_starting">গতবার %1$s শুরু হওয়ার সময় Live TV বন্ধ হয়ে গিয়েছিল, তাই এটি আবার শুরু হয়নি। আবার চেষ্টা করতে এটি বেছে নিন।</string>
+    <string name="iptv_guide_closed_while_starting">গতবার %1$s শুরু হওয়ার সময় লাইভ টিভি বন্ধ হয়ে গিয়েছিল, তাই এটি আবার শুরু হয়নি। আবার চেষ্টা করতে এটি বেছে নিন।</string>
     <string name="iptv_guide_read_more_down">▼  আরও পড়তে নিচে যান</string>
     <string name="iptv_guide_read_back_up">▲  ফিরতে উপরে যান</string>
     <string name="iptv_guide_read_up_down">▲ ▼  পড়তে উপরে / নিচে</string>

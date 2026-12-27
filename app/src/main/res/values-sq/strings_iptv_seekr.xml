@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_seekr_title">Përdor Seekr</string>
+    <string name="iptv_seekr_subtitle">Shfaq pamjet e Seekr aty ku nuk ka ende pamje, te filmat dhe serialet. Dërgon titullin dhe pozicionin tuaj te seekr.tv</string>
+    <string name="iptv_seekr_key">Çelësi API i Seekr</string>
+    <string name="iptv_seekr_key_desc">Merrni një çelës falas te app.seekr.tv. Mbetet në këtë televizor</string>
+    <string name="iptv_seekr_key_set">I ruajtur</string>
+    <string name="iptv_seekr_key_none">I pavendosur</string>
+    <string name="iptv_seekr_key_hint">Shkruani ose ngjisni çelësin</string>
+    <string name="iptv_seekr_phone">Fute nga telefoni</string>
+    <string name="iptv_seekr_phone_scan">Skanoni me një telefon në të njëjtin rrjet dhe ngjisni çelësin</string>
+    <string name="iptv_seekr_key_bad">Seekr nuk mundi ta konfirmojë këtë çelës</string>
+    <string name="iptv_seekr_page_label">Çelësi API i Seekr</string>
+    <string name="iptv_seekr_page_saved">U ruajt. Mund ta mbyllni faqen</string>
+    <string name="iptv_seekr_page_invalid">Kjo nuk duket si çelës</string>
+</resources>

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_rows_add_button">"添加一行"</string>
-    <string name="home_rows_add_button_hint">"Live TV 频道或正在进行的体育比赛"</string>
+    <string name="home_rows_add_button_hint">"电视直播 频道或正在进行的体育比赛"</string>
     <string name="home_rows_edit">"编辑"</string>
-    <string name="home_rows_type_live">"Live TV"</string>
+    <string name="home_rows_type_live">"电视直播"</string>
     <string name="home_rows_type_sports">"体育"</string>
     <string name="home_rows_desc_channels">"%1$s · 最多 %2$d 个频道"</string>
     <string name="home_rows_desc_sports">"%1$s · 最多 %2$d 场比赛"</string>
     <string name="home_rows_add_title">"添加一行"</string>
     <string name="home_rows_add_subtitle">"它会放在主页最上方。可以像其他行一样在此列表中移动。"</string>
     <string name="home_rows_add_hint">"选择这一行显示的内容。"</string>
-    <string name="home_rows_section_live">"Live TV"</string>
+    <string name="home_rows_section_live">"电视直播"</string>
     <string name="home_rows_section_sports">"体育"</string>
     <string name="home_rows_pick_favorites">"收藏"</string>
     <string name="home_rows_pick_favorites_hint">"你收藏的频道及正在播出的节目。"</string>
@@ -33,7 +33,7 @@
     <string name="home_rows_sports_title">"正在直播的体育"</string>
     <string name="home_rows_sports_one_title">"正在直播：%1$s"</string>
     <string name="home_rows_next">"下一个：%1$s %2$s"</string>
-    <string name="home_rows_options_channels_subtitle">"Live TV 行"</string>
+    <string name="home_rows_options_channels_subtitle">"电视直播 行"</string>
     <string name="home_rows_options_sports_subtitle">"体育行"</string>
     <string name="home_rows_option_name">"行名称"</string>
     <string name="home_rows_option_name_hint">"留空则使用分组自己的名称"</string>
@@ -61,7 +61,7 @@
     <string name="home_rows_shape_portrait">"竖版"</string>
     <string name="home_rows_shape_landscape">"横版"</string>
     <string name="home_rows_option_remove">"删除这一行"</string>
-    <string name="home_rows_vod_continue_title">"继续观看 On Demand"</string>
+    <string name="home_rows_vod_continue_title">"继续观看 点播"</string>
     <string name="home_rows_vod_continue_hint">"你开始看但还没看完的提供商电影和剧集，最近观看的在前。按 OK 从上次停下的地方继续"</string>
     <string name="home_rows_add_pick_subtitle">"选一个。它会成为主页上单独的一行。"</string>
     <string name="home_rows_add_position">"%1$d / %2$d"</string>
@@ -87,13 +87,13 @@
     <string name="home_rows_playlist_names">"行标题中显示播放列表名称"</string>
     <string name="home_rows_playlist_names_hint">"来自播放列表分组的直播和点播行会显示所属播放列表（UK: Entertainment - HBStrong）。"</string>
     <string name="home_rows_limit_all">"全部"</string>
-    <string name="home_rows_type_vod">"On Demand"</string>
+    <string name="home_rows_type_vod">"点播"</string>
     <string name="home_rows_desc_vod">"%1$s · 最多 %2$d 部"</string>
     <string name="home_rows_hidden_empty">"目前没有可显示的内容 – 已在首页隐藏"</string>
-    <string name="home_rows_section_vod">"On Demand"</string>
+    <string name="home_rows_section_vod">"点播"</string>
     <string name="home_rows_pick_vod_group">"一个电影或剧集分类"</string>
     <string name="home_rows_pick_vod_group_title">"选择分类"</string>
-    <string name="home_rows_pick_vod_none">"还没有 On Demand 分类。请在 设置 → Live TV 中为播放列表打开 On Demand，或在“管理 VOD 分组”中显示一些分组。"</string>
+    <string name="home_rows_pick_vod_none">"还没有 点播 分类。请在 设置 → 电视直播 中为播放列表打开 点播，或在“管理 VOD 分组”中显示一些分组。"</string>
     <string name="home_rows_pick_vod_recent">"最近添加"</string>
     <string name="home_rows_pick_vod_recent_hint">"电影或剧集"</string>
     <string name="home_rows_vod_movies">"电影"</string>
@@ -106,7 +106,7 @@
     <string name="home_rows_upcoming_today">"今天 %1$s"</string>
     <string name="home_rows_upcoming_tomorrow">"明天 %1$s"</string>
     <string name="home_rows_upcoming_day">"%1$s %2$s"</string>
-    <string name="home_rows_options_vod_subtitle">"On Demand 行"</string>
+    <string name="home_rows_options_vod_subtitle">"点播 行"</string>
     <string name="home_rows_option_vod">"内容来源"</string>
     <string name="home_hero_live">"直播"</string>
     <string name="home_hero_min_left">"剩余 %1$d 分钟"</string>
@@ -119,7 +119,7 @@
     <string name="home_rows_downloads_title">"已下载"</string>
     <string name="home_rows_pick_downloads_hint">"你下载的电影和剧集，最新的在前"</string>
     <string name="home_rows_recordings_title">"录像"</string>
-    <string name="home_rows_pick_recordings_hint">"你从 Live TV 录制的节目，最新的在前"</string>
+    <string name="home_rows_pick_recordings_hint">"你从 电视直播 录制的节目，最新的在前"</string>
     <string name="home_rows_options_saved_subtitle">"已保存行"</string>
     <string name="home_rows_sports_live_title">体育中的直播</string>
     <string name="home_rows_started_at">已于 %1$s 开始</string>

@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Pobrane</string>
     <string name="iptv_od_see_all">Zobacz wszystko</string>
     <string name="iptv_od_nothing_yet">Na razie nic do pokazania</string>
-    <string name="iptv_od_nothing_yet_hint">Włącz On Demand dla playlisty w Ustawienia → Live TV albo pokaż kilka grup przyciskiem ustawień.</string>
+    <string name="iptv_od_nothing_yet_hint">Włącz Na żądanie dla playlisty w Ustawienia → TV na żywo albo pokaż kilka grup przyciskiem ustawień.</string>
     <string name="iptv_od_folder_empty">Nic tu z Twoich playlist</string>
     <string name="iptv_od_sort_title">Sortuj: %1$s</string>
     <string name="iptv_od_sort_this_group">Sortuj tę grupę</string>
@@ -23,7 +23,7 @@
     <string name="iptv_od_manage_groups">Zarządzaj grupami VOD</string>
     <string name="iptv_od_fix_scope">Jego plakat, grafiki i szczegóły oraz to, co otwiera</string>
     <string name="iptv_od_all_playlists">Wszystkie playlisty</string>
-    <string name="iptv_od_show_from">POKAŻ ON DEMAND Z</string>
+    <string name="iptv_od_show_from">POKAŻ NA ŻĄDANIE Z</string>
     <string name="iptv_od_playlist">Playlista</string>
     <string name="iptv_od_pl_hidden">Ukryta dla tego profilu</string>
     <string name="iptv_od_pl_both">Filmy i seriale</string>
@@ -52,8 +52,8 @@
     <string name="iptv_od_choose_dl_folder">Wybierz folder pobierania</string>
     <string name="iptv_od_change_folder">Zmień folder</string>
     <string name="iptv_od_no_downloads">Brak pobranych</string>
-    <string name="iptv_od_no_downloads_folder">Wybierz folder pobierania, a potem pobieraj filmy i odcinki z On Demand.</string>
-    <string name="iptv_od_no_downloads_hint">Tu pojawią się filmy i odcinki pobrane z On Demand.</string>
+    <string name="iptv_od_no_downloads_folder">Wybierz folder pobierania, a potem pobieraj filmy i odcinki z Na żądanie.</string>
+    <string name="iptv_od_no_downloads_hint">Tu pojawią się filmy i odcinki pobrane z Na żądanie.</string>
     <string name="iptv_od_more_waiting">W kolejce: %1$d</string>
     <string name="iptv_od_queue">Kolejka</string>
     <string name="iptv_od_no_movies">Brak zapisanych filmów.</string>
@@ -162,9 +162,9 @@
     <string name="iptv_od_unhide">Pokaż ponownie</string>
     <string name="iptv_od_groups">Grupy</string>
     <string name="iptv_od_hide">Ukryj</string>
-    <string name="stream_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko On Demand. Ponowna próba…</string>
-    <string name="stream_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko On Demand. Naciśnij Odśwież, aby spróbować ponownie.</string>
-    <string name="iptv_od_network_folder_hint">Używaj Folderu sieciowego do pobierania. Skonfiguruj go w Live TV → Nagrania.</string>
+    <string name="stream_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Ponowna próba…</string>
+    <string name="stream_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Naciśnij Odśwież, aby spróbować ponownie.</string>
+    <string name="iptv_od_network_folder_hint">Używaj Folderu sieciowego do pobierania. Skonfiguruj go w TV na żywo → Nagrania.</string>
     <string name="iptv_od_err_network_folder">Połącz ponownie Folder sieciowy użyty do tego pobrania.</string>
     <string name="iptv_od_move_to">Przenieś do</string>
     <string name="iptv_od_move_all">Przenieś wszystko</string>
@@ -204,9 +204,9 @@
     <string name="iptv_ondemand_episode_number">Odcinek %1$d</string>
     <string name="iptv_ondemand_duration_minutes">%1$d min</string>
     <string name="iptv_od_provider_more_than_once">Twój dostawca ma ten tytuł więcej niż raz.</string>
-    <string name="iptv_od_on_demand">"On Demand"</string>
-    <string name="iptv_od_header">"On Demand"</string>
-    <string name="iptv_od_header_playlist">On Demand - %1$s</string>
+    <string name="iptv_od_on_demand">"Na żądanie"</string>
+    <string name="iptv_od_header">"Na żądanie"</string>
+    <string name="iptv_od_header_playlist">Na żądanie - %1$s</string>
     <string name="iptv_od_dl_cant_open_folder">Nie udało się otworzyć folderu pobierania.</string>
     <string name="iptv_od_err_link">Źródło zwróciło HTTP %1$d. Wybierz źródło ponownie, aby uzyskać nowy link.</string>
     <string name="iptv_od_err_transfer">Połączenie zostało przerwane. Ponów pobieranie lub wybierz inne źródło.</string>

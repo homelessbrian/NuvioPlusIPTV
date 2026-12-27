@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_trailers_outside">VPN-এর বাইরে ট্রেলার</string>
+    <string name="iptv_vpn_trailers_outside_detail">পুরো অ্যাপ মোডে আপনার সাধারণ সংযোগে ট্রেলার খোঁজা ও চালানো হয়। তখন YouTube আপনার বাড়ির ঠিকানা দেখতে পায়। বাকি সবকিছু VPN-এই থাকে। অন্য VPN মোডগুলো আগে থেকেই এমন করে।</string>
+</resources>
