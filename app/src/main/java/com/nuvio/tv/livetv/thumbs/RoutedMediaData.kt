@@ -11,8 +11,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Android's frame reader can't be given a proxy, so in the VPN's HTTP modes it reads the link
- * through this instead: byte ranges over the app's VPN routing, the same as the player's. The fast
- * reader can't open https links, so this is how those get thumbnails.
+ * through this instead: byte ranges over the app's VPN routing, the same as the player's. It takes
+ * over when the fast reader gets nothing from a link.
  */
 internal class RoutedMediaData(
     private val url: String,

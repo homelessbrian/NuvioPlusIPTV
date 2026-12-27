@@ -428,6 +428,13 @@ object SeekThumbs {
         /** How a link is read under the VPN, for as long as the VPN settings stay the same. */
         private var route: ThumbRoute? = null
         private var nativeOff = !NativeThumbs.available
+        /** The trusted certificates the MPV library ships, put on the box for its player and for ours. */
+        private val certificates: String? by lazy {
+            runCatching {
+                `is`.xyz.mpv.Utils.copyAssets(context)
+                File(context.filesDir, "cacert.pem").takeIf { it.length() > 0 }?.path
+            }.getOrNull()
+        }
         private var nativeMade = 0
         private var nativeMisses = 0
         @Volatile private var made = 0
@@ -859,7 +866,7 @@ object SeekThumbs {
             openAndroid: (MediaMetadataRetriever) -> Unit,
         ): Bitmap? {
             if (!nativeOff) {
-                val reader = native ?: NativeThumbs.Reader.open(url, headers, proxy)?.also { r ->
+                val reader = native ?: NativeThumbs.Reader.open(url, headers, proxy, certificates)?.also { r ->
                     native = r
                     videoWidth = r.width
                     videoHeight = r.height
