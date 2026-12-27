@@ -12,7 +12,7 @@ internal enum class SettingsRailGroup {
 internal enum class SettingsCategory(val group: SettingsRailGroup) {
     SEARCH(SettingsRailGroup.YOU),
     ACCOUNT(SettingsRailGroup.YOU),
-    // Profiles & Sync: Nuvio's profiles, sync to other devices and backups on one page.
+    // Profiles & Sync: sync to other devices, backups and each setting's choices.
     SHARING(SettingsRailGroup.YOU),
     PROFILES(SettingsRailGroup.YOU),
     WATCH_PARTY(SettingsRailGroup.YOU),
@@ -22,6 +22,8 @@ internal enum class SettingsCategory(val group: SettingsRailGroup) {
     CONTENT_DISCOVERY(SettingsRailGroup.WATCH),
     PLAYBACK(SettingsRailGroup.WATCH),
     REMOTE_BUTTONS(SettingsRailGroup.WATCH), // Live TV fork
+    // One menu entry for everything added; the pages below it are reached from there (ExtrasHubContent.kt).
+    EXTRAS(SettingsRailGroup.EXTRAS),
     LIVE_TV(SettingsRailGroup.EXTRAS), // Live TV fork
     ON_DEMAND(SettingsRailGroup.EXTRAS), // Live TV fork
     // Every download choice: folders and quality for movies, NuTube videos and songs.
@@ -47,8 +49,7 @@ internal fun visibleSettingsCategories(
 ): List<SettingsCategory> = SettingsCategory.entries.filter { category ->
     when (category) {
         SettingsCategory.ACCOUNT -> isPrimaryProfile
-        // Manage Profiles lives on Profiles & Sync now.
-        SettingsCategory.PROFILES -> false
+        SettingsCategory.PROFILES -> isPrimaryProfile
         SettingsCategory.WATCH_PARTY -> isWatchPartyAvailable
         SettingsCategory.DEBUG -> isDebugBuild && !isEssentialMode
         SettingsCategory.EXPERIENCE -> false

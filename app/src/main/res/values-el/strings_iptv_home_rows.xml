@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">Κατά παραγγελία</string>
     <string name="home_rows_pick_vod_group">Κατηγορία ταινίας ή σειράς</string>
     <string name="home_rows_pick_vod_group_title">Επιλέξτε κατηγορία</string>
-    <string name="home_rows_pick_vod_none">Δεν υπάρχουν ακόμα κατηγορίες Κατά παραγγελία. Ενεργοποιήστε το Κατά παραγγελία για μια λίστα αναπαραγωγής στις Ρυθμίσεις → Ζωντανή TV ή εμφανίστε ομάδες στη Διαχείριση ομάδων VOD.</string>
+    <string name="home_rows_pick_vod_none">"Δεν υπάρχουν ακόμη κατηγορίες On Demand. Ενεργοποιήστε το On Demand για μια λίστα στο Ρυθμίσεις › Ζωντανή TV + › Κανάλια και λίστες ή εμφανίστε ομάδες στο Διαχείριση ομάδων VOD."</string>
     <string name="home_rows_pick_vod_recent">Πρόσφατα προστέθηκαν</string>
     <string name="home_rows_pick_vod_recent_hint">Ταινίες ή σειρές</string>
     <string name="home_rows_vod_movies">Ταινίες</string>

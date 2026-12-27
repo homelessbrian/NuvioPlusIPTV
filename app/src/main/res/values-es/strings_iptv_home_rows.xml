@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"A la carta"</string>
     <string name="home_rows_pick_vod_group">"Una categoría de películas o series"</string>
     <string name="home_rows_pick_vod_group_title">"Elegir una categoría"</string>
-    <string name="home_rows_pick_vod_none">"Aún no hay categorías A la carta. Activa A la carta para una lista en Ajustes → TV en directo, o muestra algunos grupos en Gestionar grupos VOD."</string>
+    <string name="home_rows_pick_vod_none">"Aún no hay categorías a la carta. Activa A la carta para una lista en Ajustes › TV en directo + › Canales y listas, o muestra grupos en Gestionar grupos VOD."</string>
     <string name="home_rows_pick_vod_recent">"Añadidos recientemente"</string>
     <string name="home_rows_pick_vod_recent_hint">"Películas o series"</string>
     <string name="home_rows_vod_movies">"Películas"</string>

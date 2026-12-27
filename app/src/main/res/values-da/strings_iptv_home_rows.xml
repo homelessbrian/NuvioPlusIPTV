@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">On Demand</string>
     <string name="home_rows_pick_vod_group">En film- eller seriekategori</string>
     <string name="home_rows_pick_vod_group_title">Vælg en kategori</string>
-    <string name="home_rows_pick_vod_none">Ingen On Demand-kategorier endnu. Slå On Demand til for en playliste i Indstillinger → Live-tv, eller vis nogle grupper i Administrer VOD-grupper.</string>
+    <string name="home_rows_pick_vod_none">"Ingen On Demand-kategorier endnu. Slå On Demand til for en afspilningsliste i Indstillinger › Live-tv og ekstra › Kanaler og afspilningslister, eller vis grupper i Administrer VOD-grupper."</string>
     <string name="home_rows_pick_vod_recent">Tilføjet for nylig</string>
     <string name="home_rows_pick_vod_recent_hint">Film eller serier</string>
     <string name="home_rows_vod_movies">Film</string>

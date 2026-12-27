@@ -71,7 +71,8 @@ internal fun PlaybackVideoSection(
         titleTrailingIconTint = NuvioTheme.colors.Warning,
         enabled = enabled,
         modifier = Modifier.focusRequester(frameRateFocusRequester),
-        onClick = { onOpenDialog(PlaybackDialog.FRAME_RATE_MATCHING) }
+        onClick = { onOpenDialog(PlaybackDialog.FRAME_RATE_MATCHING) },
+        choice = "profile:player_settings/frame_rate_matching_mode profile:player_settings/frame_rate_matching"
     )
     SettingsToggleRow(
         title = stringResource(R.string.playback_resolution_matching),
@@ -87,7 +88,8 @@ internal fun PlaybackVideoSection(
             null
         },
         titleTrailingIconTint = NuvioTheme.colors.Warning,
-        enabled = enabled
+        enabled = enabled,
+        choice = "profile:player_settings/resolution_matching_enabled"
     )
     AfrCapabilityWarningCard(
         snapshot = displayCapabilities,
@@ -107,42 +109,48 @@ internal fun PlaybackVideoSection(
             subtitle = null,
             value = dv7HandlingModeLabel(settings.dv7HandlingMode),
             enabled = enabled,
-            onClick = { onOpenDialog(PlaybackDialog.DV7_HANDLING_MODE) }
+            onClick = { onOpenDialog(PlaybackDialog.DV7_HANDLING_MODE) },
+            choice = "profile:player_settings/dv7_handling_mode profile:player_settings/dv7_libdovi_mode_override profile:player_settings/map_dv7_to_hevc"
         )
         SettingsToggleRow(
             title = stringResource(R.string.audio_dv7_preserve_mapping_title),
             subtitle = stringResource(R.string.audio_dv7_preserve_mapping_sub),
             checked = settings.dv7ToDv81PreserveMappingEnabled && dv81Conversion,
             onToggle = { onUpdate { setDv7ToDv81PreserveMappingEnabled(!settings.dv7ToDv81PreserveMappingEnabled) } },
-            enabled = enabled && dv81Conversion
+            enabled = enabled && dv81Conversion,
+            choice = "profile:player_settings/experimental_dv7_to_dv81_preserve_mapping_enabled"
         )
         SettingsToggleRow(
             title = stringResource(R.string.audio_dv5_to_dv81_title),
             subtitle = stringResource(R.string.audio_dv5_to_dv81_sub),
             checked = settings.dv5ToDv81Enabled && dv81Conversion,
             onToggle = { onUpdate { setDv5ToDv81Enabled(!settings.dv5ToDv81Enabled) } },
-            enabled = enabled && dv81Conversion
+            enabled = enabled && dv81Conversion,
+            choice = "profile:player_settings/experimental_dv5_to_dv81_enabled"
         )
         SettingsToggleRow(
             title = stringResource(R.string.audio_zero_dovi_l5_title),
             subtitle = stringResource(R.string.audio_zero_dovi_l5_sub),
             checked = zeroDoviLevel5,
             onToggle = { onUpdate { setZeroDoviLevel5(!zeroDoviLevel5) } },
-            enabled = enabled
+            enabled = enabled,
+            choice = "global:device_player/zero_dovi_level5"
         )
         SettingsToggleRow(
             title = stringResource(R.string.audio_strip_hdr10plus_title),
             subtitle = stringResource(R.string.audio_strip_hdr10plus_sub),
             checked = settings.stripHdr10PlusSei,
             onToggle = { onUpdate { setStripHdr10PlusSei(!settings.stripHdr10PlusSei) } },
-            enabled = enabled
+            enabled = enabled,
+            choice = "profile:player_settings/strip_hdr10plus_sei"
         )
         SettingsToggleRow(
             title = stringResource(R.string.playback_true_black_letterbox),
             subtitle = stringResource(R.string.playback_true_black_letterbox_sub),
             checked = transparentLetterbox,
             onToggle = { onUpdate { setTransparentLetterbox(!transparentLetterbox) } },
-            enabled = enabled
+            enabled = enabled,
+            choice = "global:device_player/transparent_letterbox"
         )
     }
 
@@ -153,7 +161,8 @@ internal fun PlaybackVideoSection(
             subtitle = null,
             value = mpvHardwareDecodeModeLabel(settings.mpvHardwareDecodeMode),
             enabled = enabled,
-            onClick = { onOpenDialog(PlaybackDialog.MPV_HARDWARE_DECODE_MODE) }
+            onClick = { onOpenDialog(PlaybackDialog.MPV_HARDWARE_DECODE_MODE) },
+            choice = "profile:player_settings/mpv_hardware_decode_mode"
         )
         SettingsToggleRow(
             title = stringResource(R.string.audio_mpv_hi10p_gnext_sw_title),

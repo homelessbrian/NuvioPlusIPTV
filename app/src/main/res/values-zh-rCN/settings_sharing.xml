@@ -44,9 +44,9 @@
     <string name="sharing_part_open">选择单个设置</string>
     <string name="sharing_part_whole">同步全部</string>
     <string name="sharing_choose_what_syncs">选择同步内容</string>
-    <string name="sharing_choose_what_syncs_summary">打开“个人资料与同步”，在那里也可以选择单个设置。</string>
+    <string name="sharing_choose_what_syncs_summary">"打开“个人资料、同步和备份”，还可以单独挑选设置。"</string>
     <string name="sharing_choose_settings">选择设置…</string>
-    <string name="sharing_choose_settings_summary">在“设置 › 个人资料与同步”中只复制部分设置。</string>
+    <string name="sharing_choose_settings_summary">"在“设置 › 电视直播 + › 个人资料、同步和备份”中仅复制部分设置。"</string>
     <string name="sharing_err_main_profile_change">打开主个人资料以更改其他个人资料。</string>
     <string name="sharing_err_profile_removed">此个人资料已被移除。</string>
     <string name="sharing_err_not_saved">无法保存设置。</string>
@@ -699,7 +699,7 @@
     <string name="sharing_sec_subtitle_look">字幕外观</string>
     <string name="live_sync_shortcut_off">同步已关闭</string>
     <string name="live_sync_shortcut_on">同步已开启</string>
-    <string name="live_sync_shortcut_opens">打开 设置 › 个人资料与同步</string>
+    <string name="live_sync_shortcut_opens">"打开“设置 › 电视直播 + › 个人资料、同步和备份”"</string>
     <string name="live_sync_shortcut_title">同步和备份</string>
     <string name="sharing_copy_choose_label">要复制的设置</string>
     <string name="sharing_drive_disconnect">停止使用 Google 云端硬盘</string>

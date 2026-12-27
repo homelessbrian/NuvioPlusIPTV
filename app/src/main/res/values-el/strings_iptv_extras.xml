@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Διακοπή επανάληψης</string>
     <string name="iptv_rec_start_early">Πρόωρη έναρξη εγγραφής</string>
     <string name="iptv_rec_keep_after">Συνέχιση εγγραφής μετά</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: ξεκινά τόσο νωρίτερα πριν από κάθε επεισόδιο. Αλλάζουν και τα επεισόδια που έχουν ήδη οριστεί. Η προεπιλογή ακολουθεί Ρυθμίσεις › Ζωντανή TV › Εγγραφές.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: συνεχίζει τόσο μετά από κάθε επεισόδιο, για εκπομπές που συχνά ξεπερνούν την ώρα τους. Αλλάζουν και τα επεισόδια που έχουν ήδη οριστεί. Η προεπιλογή ακολουθεί Ρυθμίσεις › Ζωντανή TV › Εγγραφές.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: ξεκινά τόσο πριν από κάθε επεισόδιο. Αλλάζουν και τα ήδη ρυθμισμένα επεισόδια. Η προεπιλογή ακολουθεί το Ρυθμίσεις › Ζωντανή TV + › Εγγραφές και λήψεις."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: συνεχίζει τόσο μετά από κάθε επεισόδιο, για εκπομπές που συχνά ξεπερνούν την ώρα τους. Αλλάζουν και τα ήδη ρυθμισμένα επεισόδια. Η προεπιλογή ακολουθεί το Ρυθμίσεις › Ζωντανή TV + › Εγγραφές και λήψεις."</string>
     <string name="iptv_rec_keep_detail">%1$s: τα παλαιότερα επεισόδια διαγράφονται καθώς εγγράφονται νέα.</string>
     <string name="iptv_rec_keep_the_last">Κράτηση των τελευταίων %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Κράτηση όλων των επεισοδίων</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Σήμερα · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Αύριο · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Τα σκορ ενημερώθηκαν πριν από %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Δεν υπάρχει λίστα αναπαραγωγής ακόμα. Μεταβείτε στις Ρυθμίσεις › Ζωντανή TV › Λίστες αναπαραγωγής &amp; Οδηγοί και προσθέστε σύνδεση Xtream ή σύνδεσμο M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">"Δεν υπάρχει ακόμη λίστα. Μεταβείτε στο Ρυθμίσεις › Ζωντανή TV + › Κανάλια και λίστες και προσθέστε σύνδεση Xtream ή σύνδεσμο M3U."</string>
     <string name="iptv_sports_looking_for_channel">Αναζήτηση καναλιού για το %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">Το %1$s δεν μπορεί να το ξαναπαίξει από την αρχή</string>
     <string name="iptv_sports_found_channel">Βρέθηκε το %1$s για το %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: πληροφορίες αγώνα  ·  Κρατήστε πατημένο το OK: παρακολούθηση  ·  ◀ ▶ μέσα από μια σειρά</string>
     <string name="iptv_sports_hint_window">OK: πληροφορίες αγώνα  ·  Κρατήστε πατημένο το OK: παρακολούθηση στο παράθυρο</string>
     <string name="iptv_sports_hint">OK: πληροφορίες αγώνα  ·  Κρατήστε πατημένο το OK: παρακολούθηση</string>
-    <string name="iptv_sports_no_playlist_list">Δεν υπάρχει λίστα αναπαραγωγής ακόμα: προσθέστε μία στις Ρυθμίσεις › Ζωντανή TV › Λίστες αναπαραγωγής &amp; Οδηγοί για να παρακολουθείτε αγώνες από εδώ. Τα σκορ και οι ώρες εξακολουθούν να εμφανίζονται.</string>
+    <string name="iptv_sports_no_playlist_list">"Δεν υπάρχει ακόμη λίστα: προσθέστε μία στο Ρυθμίσεις › Ζωντανή TV + › Κανάλια και λίστες για να βλέπετε αγώνες από εδώ. Τα σκορ και οι ώρες εμφανίζονται κανονικά."</string>
     <string name="iptv_sports_live_now">ΖΩΝΤΑΝΑ ΤΩΡΑ</string>
     <string name="iptv_sports_coming_up">ΕΡΧΟΝΤΑΙ</string>
     <string name="iptv_sports_schedule">ΠΡΟΓΡΑΜΜΑ</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Μόνο κανάλια %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d από άλλες περιοχές</string>
     <string name="iptv_sports_looking_through_channels">Αναζήτηση στα κανάλια σας…</string>
-    <string name="iptv_sports_no_playlist_add_one">Δεν υπάρχει λίστα αναπαραγωγής ακόμα. Προσθέστε μία στις Ρυθμίσεις › Ζωντανή TV › Λίστες αναπαραγωγής &amp; Οδηγοί.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Δεν υπάρχει ακόμη λίστα. Προσθέστε μία στο Ρυθμίσεις › Ζωντανή TV + › Κανάλια και λίστες."</string>
     <string name="iptv_sports_channels_checked_from">Τα κανάλια σας ελέγχονται για αυτόν τον αγώνα από το %1$s. Για αναζήτηση τώρα, ανοίξτε τη Διόρθωση καναλιού και επιλέξτε Εύρεση καναλιών.</string>
     <string name="iptv_sports_not_found_yet">"Δεν βρέθηκε ακόμα στα κανάλια σας. Ελέγχεται ξανά κάθε λεπτό όσο αυτή η σελίδα είναι ανοιχτή. "</string>
     <string name="iptv_sports_not_in_guides">"Δεν είναι στους οδηγούς των καναλιών σας αυτή τη στιγμή. Οι οδηγοί ενημερώνονται κατά τη διάρκεια της ημέρας, οπότε ελέγξτε ξανά πιο κοντά στην έναρξη. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Οι έλεγχοι εκτελούνται σε σελίδες αγώνων και σε ομαδοποιημένους σταθμούς στον οδηγό τηλεόρασης.</string>
     <string name="iptv_sports_settings_subtitle">Σκορ και προγράμματα, και ποια από τα κανάλια σας δείχνουν κάθε αγώνα</string>
     <string name="iptv_sports_turned_off">Τα Αθλήματα είναι απενεργοποιημένα</string>
-    <string name="iptv_sports_turned_off_hint">Η σελίδα Αθλημάτων, οι υπενθυμίσεις αγώνων και τα σκορ στη μπάρα πληροφοριών είναι απενεργοποιημένα. Ενεργοποιείται και απενεργοποιείται στις Ρυθμίσεις → Μενού &amp; Λειτουργίες.</string>
+    <string name="iptv_sports_turned_off_hint">"Η σελίδα Αθλητικά, οι υπενθυμίσεις αγώνων και τα σκορ στη γραμμή πληροφοριών είναι απενεργοποιημένα. Ενεργοποιείται και απενεργοποιείται στο Ρυθμίσεις › Ζωντανή TV + › Αρχική και μενού."</string>
     <string name="iptv_sports_your_teams">Οι ομάδες μου</string>
     <string name="iptv_sports_teams_leagues_follow">Ομάδες και λίγκες που ακολουθώ</string>
     <string name="iptv_sports_follow_none">Τίποτα ακόμα. Ακολουθήστε ομάδες και λίγκες για να τις δείτε στα Αθλήματά μου.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Δεν ήταν δυνατή η αποθήκευση του ονόματος εγγραφής</string>
     <string name="iptv_sports_pick_game_see_here">Διαλέξτε έναν αγώνα για να τον δείτε εδώ</string>
     <string name="iptv_sports_hold_ok_watch_here">Κρατήστε πατημένο το OK σε έναν αγώνα για να τον δείτε εδώ ενώ περιηγείστε.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Δεν υπάρχει λίστα αναπαραγωγής ακόμα: προσθέστε μία στις Ρυθμίσεις › Ζωντανή TV › Λίστες αναπαραγωγής &amp; Οδηγοί για να παρακολουθείτε αγώνες εδώ</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Δεν υπάρχει ακόμη λίστα: προσθέστε μία στο Ρυθμίσεις › Ζωντανή TV + › Κανάλια και λίστες για να βλέπετε αγώνες εδώ"</string>
     <string name="iptv_sports_finished_ok_results">"Ολοκληρώθηκε  ·  OK: αποτελέσματα, στιγμιότυπα και επαναλήψεις"</string>
     <string name="iptv_sports_not_found_ok_page">"Δεν βρέθηκε ακόμα στα κανάλια σας  ·  OK: σελίδα αγώνα"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Στο %1$s  ·  Κρατήστε πατημένο το OK για να το δείτε εδώ"</string>

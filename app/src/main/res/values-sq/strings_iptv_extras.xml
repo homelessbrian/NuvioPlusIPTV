@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Ndalo përsëritjen</string>
     <string name="iptv_rec_start_early">Fillo regjistrimin herët</string>
     <string name="iptv_rec_keep_after">Vazhdo regjistrimin pas</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: nis kaq herët para çdo episodi. Ndryshojnë edhe episodet e caktuara tashmë. Parazgjedhja ndjek Cilësimet › TV live › Regjistrimet.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: vazhdon kaq gjatë pas çdo episodi, për emisionet që shpesh zgjaten. Ndryshojnë edhe episodet e caktuara tashmë. Parazgjedhja ndjek Cilësimet › TV live › Regjistrimet.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: fillon kaq herët para çdo episodi. Ndryshojnë edhe episodet e caktuara. Parazgjedhja ndjek Cilësimet › TV live + › Regjistrime dhe shkarkime."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: vazhdon kaq gjatë pas çdo episodi, për emisionet që shpesh zgjaten. Ndryshojnë edhe episodet e caktuara. Parazgjedhja ndjek Cilësimet › TV live + › Regjistrime dhe shkarkime."</string>
     <string name="iptv_rec_keep_detail">%1$s: episodet e vjetra fshihen ndërsa regjistrohen të rejat.</string>
     <string name="iptv_rec_keep_the_last">Mbaj %1$d të fundit</string>
     <string name="iptv_rec_keep_all_episodes">Mbaji të gjitha episodet</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Sot · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Nesër · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Rezultatet u përditësuan %1$s më parë</string>
-    <string name="iptv_sports_no_playlist_notice">Ende nuk ka listë luajtjeje. Shkoni te Cilësimet › TV live › Listat e luajtjes dhe Udhëzuesit dhe shtoni një hyrje Xtream ose një lidhje M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">"Ende nuk ka listë. Shko te Cilësimet › TV live + › Kanalet dhe listat dhe shto një hyrje Xtream ose lidhje M3U."</string>
     <string name="iptv_sports_looking_for_channel">Po kërkoj një kanal për %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s nuk mund ta riluajë këtë nga fillimi</string>
     <string name="iptv_sports_found_channel">U gjet %1$s për %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: info e ndeshjes  ·  Mbani shtypur OK: shikojeni  ·  ◀ ▶ nëpër rresht</string>
     <string name="iptv_sports_hint_window">OK: info e ndeshjes  ·  Mbani shtypur OK: shikojeni në dritare</string>
     <string name="iptv_sports_hint">OK: info e ndeshjes  ·  Mbani shtypur OK: shikojeni</string>
-    <string name="iptv_sports_no_playlist_list">Ende nuk ka listë luajtjeje: shtoni një te Cilësimet › TV live › Listat e luajtjes dhe Udhëzuesit për të parë ndeshjet nga këtu. Rezultatet dhe orët shfaqen gjithsesi.</string>
+    <string name="iptv_sports_no_playlist_list">"Ende nuk ka listë: shto një te Cilësimet › TV live + › Kanalet dhe listat për të parë ndeshje nga këtu. Rezultatet dhe oraret shfaqen ende."</string>
     <string name="iptv_sports_live_now">DIREKT TANI</string>
     <string name="iptv_sports_coming_up">NË VAZHDIM</string>
     <string name="iptv_sports_schedule">ORARI</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Vetëm kanalet %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d nga rajone të tjera</string>
     <string name="iptv_sports_looking_through_channels">Po kërkoj nëpër kanalet tuaja…</string>
-    <string name="iptv_sports_no_playlist_add_one">Ende nuk ka listë luajtjeje. Shtoni një te Cilësimet › TV live › Listat e luajtjes dhe Udhëzuesit.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Ende nuk ka listë. Shto një te Cilësimet › TV live + › Kanalet dhe listat."</string>
     <string name="iptv_sports_channels_checked_from">Kanalet tuaja kontrollohen për këtë ndeshje nga %1$s. Për të kërkuar tani, hapni Rregullo kanalin dhe zgjidhni Gjej kanale.</string>
     <string name="iptv_sports_not_found_yet">"Ende nuk u gjet në kanalet tuaja. Kontrollohet sërish çdo minutë sa kjo faqe është hapur. "</string>
     <string name="iptv_sports_not_in_guides">"Nuk është në udhëzuesit e kanaleve tuaja tani. Udhëzuesit përditësohen gjatë ditës, ndaj kontrolloni sërish më afër fillimit. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Kontrollet kryhen në faqet e ndeshjeve dhe te stacionet e grupuara në udhëzuesin TV.</string>
     <string name="iptv_sports_settings_subtitle">Rezultatet dhe oraret, dhe cilat nga kanalet tuaja tregojnë çdo ndeshje</string>
     <string name="iptv_sports_turned_off">Sportet janë fikur</string>
-    <string name="iptv_sports_turned_off_hint">Faqja e Sporteve, kujtesat e ndeshjeve dhe rezultatet në shiritin e infos janë fikur. Ndizet dhe fiket te Cilësimet → Menuja dhe Veçoritë.</string>
+    <string name="iptv_sports_turned_off_hint">"Faqja Sporti, kujtuesit e ndeshjeve dhe rezultatet në shiritin e informacionit janë çaktivizuar. Ndizet dhe fiket te Cilësimet › TV live + › Ballina dhe menuja."</string>
     <string name="iptv_sports_your_teams">Skuadrat tuaja</string>
     <string name="iptv_sports_teams_leagues_follow">Skuadrat dhe ligat që ndjek</string>
     <string name="iptv_sports_follow_none">Asgjë ende. Ndiqni skuadra dhe liga për t\'i parë te Sportet e mia.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Emri i regjistrimit nuk u ruajt dot</string>
     <string name="iptv_sports_pick_game_see_here">Zgjidhni një ndeshje për ta parë këtu</string>
     <string name="iptv_sports_hold_ok_watch_here">Mbani shtypur OK te një ndeshje për ta parë këtu ndërsa shfletoni.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Ende nuk ka listë luajtjeje: shtoni një te Cilësimet › TV live › Listat e luajtjes dhe Udhëzuesit për të parë ndeshjet këtu</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Ende nuk ka listë: shto një te Cilësimet › TV live + › Kanalet dhe listat për të parë ndeshje këtu"</string>
     <string name="iptv_sports_finished_ok_results">"Përfunduar  ·  OK: rezultatet, momentet dhe përsëritjet"</string>
     <string name="iptv_sports_not_found_ok_page">"Ende nuk u gjet në kanalet tuaja  ·  OK: faqja e ndeshjes"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Te %1$s  ·  Mbani shtypur OK për ta parë këtu"</string>

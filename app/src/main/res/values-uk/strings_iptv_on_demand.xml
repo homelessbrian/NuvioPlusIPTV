@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Завантаження</string>
     <string name="iptv_od_see_all">Дивитися все</string>
     <string name="iptv_od_nothing_yet">Поки нічого показати</string>
-    <string name="iptv_od_nothing_yet_hint">Увімкніть «На замовлення» для плейлиста в Налаштування → Пряме ТБ або покажіть групи кнопкою налаштувань.</string>
+    <string name="iptv_od_nothing_yet_hint">"Увімкніть «На вимогу» для плейлиста в Налаштування › Пряме ТБ + › Канали та плейлисти або покажіть групи кнопкою налаштувань."</string>
     <string name="iptv_od_folder_empty">Тут нічого з ваших плейлистів</string>
     <string name="iptv_od_sort_title">Сортування: %1$s</string>
     <string name="iptv_od_sort_this_group">Сортувати цю групу</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Приховати</string>
     <string name="stream_notice_addons_retrying">Доповнення не відповіли, тому показано лише «На замовлення». Повторна спроба…</string>
     <string name="stream_notice_addons_failed">Доповнення не відповіли, тому показано лише «На замовлення». Натисніть «Оновити», щоб спробувати ще раз.</string>
-    <string name="iptv_od_network_folder_hint">Використовуйте свою мережеву папку для завантажень. Налаштуйте її в «Пряме ТБ → Записи».</string>
+    <string name="iptv_od_network_folder_hint">Використовуйте свою мережеву папку для завантажень. Налаштуйте її в «Пряме ТБ + › Записи та завантаження».</string>
     <string name="iptv_od_err_network_folder">Підключіть знову мережеву папку, використану для цього завантаження.</string>
     <string name="iptv_od_move_to">Перемістити до</string>
     <string name="iptv_od_move_all">Перемістити все</string>

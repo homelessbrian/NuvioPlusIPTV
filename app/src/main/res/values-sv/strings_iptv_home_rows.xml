@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">On Demand</string>
     <string name="home_rows_pick_vod_group">En film- eller seriekategori</string>
     <string name="home_rows_pick_vod_group_title">Välj en kategori</string>
-    <string name="home_rows_pick_vod_none">Inga On Demand-kategorier än. Slå på On Demand för en spellista i Inställningar → Live-tv, eller visa några grupper i Hantera VOD-grupper.</string>
+    <string name="home_rows_pick_vod_none">"Inga On Demand-kategorier än. Slå på On Demand för en spellista i Inställningar › Live-tv och extra › Kanaler och spellistor, eller visa grupper i Hantera VOD-grupper."</string>
     <string name="home_rows_pick_vod_recent">Senast tillagda</string>
     <string name="home_rows_pick_vod_recent_hint">Filmer eller serier</string>
     <string name="home_rows_vod_movies">Filmer</string>

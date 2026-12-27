@@ -101,17 +101,24 @@ private fun NtGroup(title: String? = null, subtitle: String? = null, content: @C
 @Composable
 private fun NtToggle(
     title: String, subtitle: String?, checked: Boolean, onToggle: () -> Unit,
-    modifier: Modifier = Modifier, enabled: Boolean = true,
-) {
+    modifier: Modifier = Modifier, enabled: Boolean = true, choice: String? = null,
+) = NtChoice(title, choice) {
     if (LocalNtDrawer.current) MuiSwitchRow(title, subtitle, checked, onToggle, modifier, enabled)
     else SettingsToggleRow(title = title, subtitle = subtitle, checked = checked, onToggle = onToggle, modifier = modifier, enabled = enabled)
+}
+
+/** In Settings a saved NuTube setting also says who it is for; the drawer on the NuTube page shows the row alone. */
+@Composable
+private fun NtChoice(title: String, choice: String?, row: @Composable () -> Unit) {
+    if (choice == null) row() else ChoiceRow(title, "media:nutube/$choice", row = row)
 }
 
 @Composable
 private fun NtAction(
     title: String, subtitle: String?, onClick: () -> Unit, modifier: Modifier = Modifier,
     value: String? = null, enabled: Boolean = true, leadingIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-) {
+    choice: String? = null,
+) = NtChoice(title, choice) {
     if (LocalNtDrawer.current) MuiActionRow(title, subtitle, onClick, modifier, value, enabled, leadingIcon)
     else SettingsActionRow(title = title, subtitle = subtitle, value = value, onClick = onClick, modifier = modifier, enabled = enabled, leadingIcon = leadingIcon)
 }
@@ -225,6 +232,7 @@ private fun YouTubeSettingsBody(
         NtGroup(title = stringResource(R.string.nutube_settings_header)) {
             NtToggle(
                 title = stringResource(R.string.nutube_set_continue_home),
+                choice = "continue_watching_home",
                 subtitle = stringResource(R.string.nutube_set_continue_home_sub),
                 checked = homeRow,
                 onToggle = {
@@ -234,6 +242,7 @@ private fun YouTubeSettingsBody(
             )
             NtToggle(
                 title = stringResource(R.string.nutube_set_clock),
+                choice = "show_clock",
                 subtitle = stringResource(R.string.nutube_set_clock_sub),
                 checked = clockOn,
                 onToggle = {
@@ -246,6 +255,7 @@ private fun YouTubeSettingsBody(
         NtGroup(title = stringResource(R.string.nutube_settings_playback)) {
             NtToggle(
                 title = stringResource(R.string.nutube_set_previews),
+                choice = "video_previews",
                 subtitle = stringResource(R.string.nutube_set_previews_sub),
                 checked = videoPreviews,
                 onToggle = {
@@ -255,6 +265,7 @@ private fun YouTubeSettingsBody(
             )
             NtToggle(
                 title = stringResource(R.string.nutube_set_auto_subtitles),
+                choice = "auto_subtitles",
                 subtitle = stringResource(R.string.nutube_set_auto_subtitles_sub),
                 checked = autoSubtitles,
                 onToggle = {
@@ -264,12 +275,14 @@ private fun YouTubeSettingsBody(
             )
             NtAction(
                 title = stringResource(R.string.nutube_set_region),
+                choice = "content_region",
                 subtitle = stringResource(R.string.nutube_set_region_sub),
                 value = contentRegionLabel(contentRegion, stringResource(R.string.nutube_set_region_auto)),
                 onClick = { showContentRegion = true }
             )
             NtAction(
                 title = stringResource(R.string.nutube_set_posters),
+                choice = "poster_columns",
                 subtitle = stringResource(R.string.nutube_set_posters_sub),
                 value = "$posterColumns",
                 onClick = {
@@ -279,6 +292,7 @@ private fun YouTubeSettingsBody(
             )
             NtToggle(
                 title = stringResource(R.string.nutube_set_autoplay),
+                choice = "autoplay_next",
                 subtitle = stringResource(R.string.nutube_set_autoplay_sub),
                 checked = autoplay,
                 onToggle = {
@@ -288,6 +302,7 @@ private fun YouTubeSettingsBody(
             )
             NtAction(
                 title = stringResource(R.string.nutube_set_compat),
+                choice = "compatibility_mode",
                 subtitle = YouTubeSettings.compatibilityDescription(context, compatibility),
                 value = YouTubeSettings.compatibilityLabel(context, compatibility),
                 onClick = {
@@ -302,6 +317,7 @@ private fun YouTubeSettingsBody(
             )
             NtAction(
                 title = stringResource(R.string.nutube_set_format),
+                choice = "codec_preference",
                 subtitle = if (YouTubeSettings.compatibilityActive(context))
                     stringResource(R.string.nutube_set_format_compat_sub)
                 else stringResource(R.string.nutube_set_format_sub),
@@ -324,6 +340,7 @@ private fun YouTubeSettingsBody(
             )
             NtAction(
                 title = stringResource(R.string.nutube_set_quality),
+                choice = "preferred_height",
                 subtitle = if (quality <= 0 && YouTubeSettings.compatibilityActive(context))
                     stringResource(R.string.nutube_set_quality_compat_sub, YouTubeSettings.compatibilityMaxHeight(context))
                 else stringResource(R.string.nutube_set_quality_sub),
@@ -353,6 +370,7 @@ private fun YouTubeSettingsBody(
             )
             NtAction(
                 title = stringResource(R.string.nutube_set_volume),
+                choice = "volume_offset_db",
                 subtitle = stringResource(R.string.nutube_set_volume_sub),
                 value = YouTubeSettings.volumeOffsetLabel(volumeOffset),
                 onClick = {
@@ -369,6 +387,7 @@ private fun YouTubeSettingsBody(
         ) {
             NtToggle(
                 title = stringResource(R.string.nutube_set_titles),
+                choice = "dearrow_titles",
                 subtitle = stringResource(R.string.nutube_set_titles_sub),
                 checked = deTitles,
                 onToggle = {
@@ -378,6 +397,7 @@ private fun YouTubeSettingsBody(
             )
             NtToggle(
                 title = stringResource(R.string.nutube_set_thumbs),
+                choice = "dearrow_thumbnails",
                 subtitle = stringResource(R.string.nutube_set_thumbs_sub),
                 checked = deThumbs,
                 onToggle = {
@@ -393,6 +413,7 @@ private fun YouTubeSettingsBody(
         ) {
             NtToggle(
                 title = stringResource(R.string.nutube_set_hide_shorts),
+                choice = "hide_shorts",
                 subtitle = stringResource(R.string.nutube_set_hide_shorts_sub),
                 checked = hideShorts,
                 onToggle = {
@@ -402,6 +423,7 @@ private fun YouTubeSettingsBody(
             )
             NtToggle(
                 title = stringResource(R.string.nutube_set_hide_watched),
+                choice = "hide_watched",
                 subtitle = stringResource(R.string.nutube_set_hide_watched_sub),
                 checked = hideWatched,
                 onToggle = {
@@ -411,6 +433,7 @@ private fun YouTubeSettingsBody(
             )
             NtToggle(
                 title = stringResource(R.string.nutube_set_hide_upcoming),
+                choice = "hide_upcoming",
                 subtitle = stringResource(R.string.nutube_set_hide_upcoming_sub),
                 checked = hideUpcoming,
                 onToggle = {
@@ -434,6 +457,7 @@ private fun YouTubeSettingsBody(
             if (!addingWord) {
                 NtAction(
                     title = stringResource(R.string.nutube_set_add_word),
+                    choice = "hidden_keywords",
                     subtitle = stringResource(R.string.nutube_set_add_word_sub),
                     onClick = { addingWord = true },
                     modifier = Modifier.focusRequester(addWordFocus)
@@ -509,6 +533,7 @@ private fun YouTubeSettingsBody(
         ) {
             NtToggle(
                 title = stringResource(R.string.nutube_set_last_tab),
+                choice = "remember_last_tab",
                 subtitle = stringResource(R.string.nutube_set_last_tab_sub),
                 checked = rememberTab,
                 onToggle = {
@@ -523,6 +548,7 @@ private fun YouTubeSettingsBody(
             }
             NtAction(
                 title = stringResource(R.string.nutube_set_order),
+                choice = "tab_order",
                 subtitle = stringResource(R.string.nutube_set_order_sub),
                 onClick = { reordering = true },
                 modifier = Modifier.focusRequester(orderFocus)
@@ -539,23 +565,28 @@ private fun YouTubeSettingsBody(
                 )
             }
             // The switches show in your order, except while you're moving tabs around.
-            tabOrder.filter { !reordering }.forEach { tab ->
-                val shown = tab.name !in hiddenTabs
-                val onlyOneLeft = shown && YtTab.entries.count { it.name !in hiddenTabs } <= 1
-                NtToggle(
-                    title = stringResource(tab.titleRes),
-                    subtitle = when {
-                        onlyOneLeft -> stringResource(R.string.nutube_set_tab_last)
-                        tab.needsSignIn -> stringResource(R.string.nutube_set_tab_sign_in)
-                        else -> null
-                    },
-                    checked = shown,
-                    enabled = !onlyOneLeft,
-                    onToggle = {
-                        YouTubeSettings.setTabVisible(context, tab, !shown)
-                        hiddenTabs = YouTubeSettings.hiddenTabs(context)
+            // One button for the whole list: its switches are saved together.
+            ChoiceRow(stringResource(R.string.sharing_nutube_hidden_tabs), "media:nutube/hidden_tabs") {
+                Column(verticalArrangement = Arrangement.spacedBy(if (LocalNtDrawer.current) 4.dp else NuvioTheme.spacing.xs)) {
+                    tabOrder.filter { !reordering }.forEach { tab ->
+                        val shown = tab.name !in hiddenTabs
+                        val onlyOneLeft = shown && YtTab.entries.count { it.name !in hiddenTabs } <= 1
+                        NtToggle(
+                            title = stringResource(tab.titleRes),
+                            subtitle = when {
+                                onlyOneLeft -> stringResource(R.string.nutube_set_tab_last)
+                                tab.needsSignIn -> stringResource(R.string.nutube_set_tab_sign_in)
+                                else -> null
+                            },
+                            checked = shown,
+                            enabled = !onlyOneLeft,
+                            onToggle = {
+                                YouTubeSettings.setTabVisible(context, tab, !shown)
+                                hiddenTabs = YouTubeSettings.hiddenTabs(context)
+                            }
+                        )
                     }
-                )
+                }
             }
         }
 
@@ -565,6 +596,7 @@ private fun YouTubeSettingsBody(
         ) {
             NtToggle(
                 title = stringResource(R.string.nutube_set_skip),
+                choice = "sponsorblock_enabled",
                 subtitle = stringResource(R.string.nutube_set_skip_sub),
                 checked = sponsorOn,
                 onToggle = {
@@ -575,6 +607,7 @@ private fun YouTubeSettingsBody(
             if (sponsorOn) {
                 NtToggle(
                     title = stringResource(R.string.nutube_set_ask),
+                    choice = "sponsorblock_ask",
                     subtitle = stringResource(R.string.nutube_set_ask_sub),
                     checked = sponsorAsk,
                     onToggle = {
@@ -584,6 +617,7 @@ private fun YouTubeSettingsBody(
                 )
                 NtToggle(
                     title = stringResource(R.string.nutube_set_notice),
+                    choice = "sponsorblock_notice",
                     subtitle = stringResource(R.string.nutube_set_notice_sub),
                     checked = sponsorNotice,
                     onToggle = {
@@ -593,17 +627,22 @@ private fun YouTubeSettingsBody(
                 )
             }
             if (sponsorOn) {
-                YouTubeSettings.sponsorCategories.forEach { (key, labelRes) ->
-                    NtToggle(
-                        title = stringResource(labelRes),
-                        subtitle = null,
-                        checked = key in categories,
-                        onToggle = {
-                            val on = key !in categories
-                            YouTubeSettings.setSponsorCategory(context, key, on)
-                            categories = YouTubeSettings.sponsorCategoriesOn(context)
+                // One button for the whole list: its switches are saved together.
+                ChoiceRow(stringResource(R.string.sharing_nutube_sponsorblock_categories), "media:nutube/sponsorblock_categories") {
+                    Column(verticalArrangement = Arrangement.spacedBy(if (LocalNtDrawer.current) 4.dp else NuvioTheme.spacing.xs)) {
+                        YouTubeSettings.sponsorCategories.forEach { (key, labelRes) ->
+                            NtToggle(
+                                title = stringResource(labelRes),
+                                subtitle = null,
+                                checked = key in categories,
+                                onToggle = {
+                                    val on = key !in categories
+                                    YouTubeSettings.setSponsorCategory(context, key, on)
+                                    categories = YouTubeSettings.sponsorCategoriesOn(context)
+                                }
+                            )
                         }
-                    )
+                    }
                 }
             }
         }
@@ -643,3 +682,31 @@ private fun contentRegionLabel(region: String, automatic: String): String =
     else runCatching {
         Locale.Builder().setRegion(region).build().getDisplayCountry(Locale.getDefault())
     }.getOrNull()?.takeIf { it.isNotBlank() } ?: region
+
+/** Every saved choice the rows above stand for, for the line at the top of the Settings page. */
+internal val NUTUBE_CHOICE_KEYS: List<String> = listOf(
+    "media:nutube/continue_watching_home",
+    "media:nutube/show_clock",
+    "media:nutube/video_previews",
+    "media:nutube/auto_subtitles",
+    "media:nutube/content_region",
+    "media:nutube/poster_columns",
+    "media:nutube/autoplay_next",
+    "media:nutube/compatibility_mode",
+    "media:nutube/codec_preference",
+    "media:nutube/preferred_height",
+    "media:nutube/volume_offset_db",
+    "media:nutube/dearrow_titles",
+    "media:nutube/dearrow_thumbnails",
+    "media:nutube/hide_shorts",
+    "media:nutube/hide_watched",
+    "media:nutube/hide_upcoming",
+    "media:nutube/hidden_keywords",
+    "media:nutube/remember_last_tab",
+    "media:nutube/tab_order",
+    "media:nutube/sponsorblock_enabled",
+    "media:nutube/sponsorblock_ask",
+    "media:nutube/sponsorblock_notice",
+    "media:nutube/hidden_tabs",
+    "media:nutube/sponsorblock_categories",
+)

@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">По заявка</string>
     <string name="home_rows_pick_vod_group">Категория за филми или сериали</string>
     <string name="home_rows_pick_vod_group_title">Изберете категория</string>
-    <string name="home_rows_pick_vod_none">Все още няма категории в По заявка. Включете По заявка за плейлист в Настройки → Телевизия на живо или покажете някои групи в Управление на VOD групи.</string>
+    <string name="home_rows_pick_vod_none">"Още няма категории при поискване. Включете „При поискване“ за плейлист в Настройки › ТВ на живо + › Канали и плейлисти или покажете групи в Управление на VOD групи."</string>
     <string name="home_rows_pick_vod_recent">Наскоро добавени</string>
     <string name="home_rows_pick_vod_recent_hint">Филми или сериали</string>
     <string name="home_rows_vod_movies">Филми</string>

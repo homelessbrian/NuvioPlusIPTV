@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"Cette vidéo n'a aucune chaîne à laquelle s'abonner."</string>
     <string name="nutube_no_channel_hide">"Cette vidéo n'a aucune chaîne à cacher."</string>
     <string name="nutube_this_channel">"Cette chaîne"</string>
-    <string name="nutube_hidden">"Masqué : %1$s. Ramenez-le dans Paramètres, puis NuTube."</string>
+    <string name="nutube_hidden">"Masqué : %1$s. Réaffichez-le dans Paramètres, TV en direct +, puis Musique et NuTube."</string>
     <string name="nutube_comments_newest_off">"La première version la plus récente n'est pas disponible pour cette vidéo."</string>
     <string name="nutube_comments_off">"Les commentaires sont fermés pour cette vidéo."</string>
     <string name="nutube_comment_like_failed">"Ce commentaire ne peut pas être aimé d'ici."</string>

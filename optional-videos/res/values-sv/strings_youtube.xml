@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Den här videon har ingen kanal att prenumerera på."</string>
     <string name="nutube_no_channel_hide">"Den här videon har ingen kanal att dölja."</string>
     <string name="nutube_this_channel">"Den här kanalen"</string>
-    <string name="nutube_hidden">"Dold: %1$s. Ta tillbaka den i Inställningar och sedan NuTube."</string>
+    <string name="nutube_hidden">"Dold: %1$s. Ta fram den igen i Inställningar, Live-tv och extra och sedan Musik och NuTube."</string>
     <string name="nutube_comments_newest_off">"Nyast först är inte tillgängligt för den här videon."</string>
     <string name="nutube_comments_off">"Kommentarer är avstängda för den här videon."</string>
     <string name="nutube_comment_like_failed">"Den här kommentaren kan inte gillas härifrån."</string>

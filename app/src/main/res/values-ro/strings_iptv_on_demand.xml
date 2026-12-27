@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Descărcări</string>
     <string name="iptv_od_see_all">Vezi tot</string>
     <string name="iptv_od_nothing_yet">Încă nu e nimic de afișat</string>
-    <string name="iptv_od_nothing_yet_hint">Activează La cerere pentru un playlist din Setări → TV live sau afișează câteva grupuri cu butonul de setări.</string>
+    <string name="iptv_od_nothing_yet_hint">"Activează On Demand pentru o listă în Setări › TV live și extra › Canale și playlisturi sau afișează grupuri cu butonul de setări."</string>
     <string name="iptv_od_folder_empty">Nimic aici din playlisturile tale</string>
     <string name="iptv_od_sort_title">Sortează %1$s</string>
     <string name="iptv_od_sort_this_group">Sortează acest grup</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ascunde</string>
     <string name="stream_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar La cerere. Se reîncearcă…</string>
     <string name="stream_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar La cerere. Apasă Reîmprospătează pentru a încerca din nou.</string>
-    <string name="iptv_od_network_folder_hint">Folosește dosarul tău din rețea pentru descărcări. Configurează-l la TV live → Înregistrări.</string>
+    <string name="iptv_od_network_folder_hint">Folosește dosarul tău din rețea pentru descărcări. Configurează-l la TV live și extra › Înregistrări și descărcări.</string>
     <string name="iptv_od_err_network_folder">Reconectează dosarul din rețea folosit pentru această descărcare.</string>
     <string name="iptv_od_move_to">Mută în</string>
     <string name="iptv_od_move_all">Mută tot</string>

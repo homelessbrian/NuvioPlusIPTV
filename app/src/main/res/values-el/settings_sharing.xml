@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Επιλέξτε μεμονωμένες ρυθμίσεις</string>
     <string name="sharing_part_whole">Συγχρονισμός όλων αυτών</string>
     <string name="sharing_choose_what_syncs">Επιλέξτε τι συγχρονίζεται</string>
-    <string name="sharing_choose_what_syncs_summary">Ανοίγει τα Προφίλ &amp; Συγχρονισμός, όπου μπορείτε επίσης να επιλέξετε μεμονωμένες ρυθμίσεις.</string>
+    <string name="sharing_choose_what_syncs_summary">"Ανοίγει το Προφίλ, συγχρονισμός και αντίγραφα, όπου μπορείτε να επιλέξετε και μεμονωμένες ρυθμίσεις."</string>
     <string name="sharing_choose_settings">Επιλέξτε ρυθμίσεις…</string>
-    <string name="sharing_choose_settings_summary">Αντιγράψτε μόνο μερικές ρυθμίσεις, στις Ρυθμίσεις › Προφίλ &amp; Συγχρονισμός.</string>
+    <string name="sharing_choose_settings_summary">"Αντιγράψτε μόνο ορισμένες ρυθμίσεις, στο Ρυθμίσεις › Ζωντανή TV + › Προφίλ, συγχρονισμός και αντίγραφα."</string>
     <string name="sharing_err_main_profile_change">Ανοίξτε το κύριο προφίλ για να αλλάξετε άλλα προφίλ.</string>
     <string name="sharing_err_profile_removed">Αυτό το προφίλ αφαιρέθηκε.</string>
     <string name="sharing_err_not_saved">Οι ρυθμίσεις δεν μπόρεσαν να αποθηκευτούν.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Εμφάνιση υποτίτλων</string>
     <string name="live_sync_shortcut_off">Ο συγχρονισμός είναι ανενεργός</string>
     <string name="live_sync_shortcut_on">Ο συγχρονισμός είναι ενεργός</string>
-    <string name="live_sync_shortcut_opens">Ανοίγει Ρυθμίσεις › Προφίλ &amp; Συγχρονισμός</string>
+    <string name="live_sync_shortcut_opens">"Ανοίγει το Ρυθμίσεις › Ζωντανή TV + › Προφίλ, συγχρονισμός και αντίγραφα"</string>
     <string name="live_sync_shortcut_title">Συγχρονισμός και αντίγραφα ασφαλείας</string>
     <string name="sharing_copy_choose_label">Ρυθμίσεις για αντιγραφή</string>
     <string name="sharing_drive_disconnect">Διακοπή χρήσης του Google Drive</string>

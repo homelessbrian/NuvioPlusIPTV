@@ -43,7 +43,8 @@ internal fun UpdateChannelSettings(
             subtitle = stringResource(R.string.about_update_channel_subtitle),
             value = channelName,
             onClick = { showChannelDialog = true },
-            modifier = firstRow
+            modifier = firstRow,
+            choice = "global:updates/update_channel"
         )
     }
 
@@ -54,7 +55,8 @@ internal fun UpdateChannelSettings(
         modifier = if (privateTester) firstRow else Modifier,
         onToggle = {
             viewModel.setUpdateBannerEnabled(!state.updateBannerEnabled)
-        }
+        },
+        choice = "global:updates/update_banner_enabled"
     )
 
     if (state.optimizeDuringInstallSupported) {
@@ -64,7 +66,8 @@ internal fun UpdateChannelSettings(
             checked = state.optimizeDuringInstall,
             onToggle = {
                 viewModel.setOptimizeDuringInstall(!state.optimizeDuringInstall)
-            }
+            },
+            choice = "global:updates/optimize_during_install"
         )
     }
 
@@ -75,7 +78,8 @@ internal fun UpdateChannelSettings(
             checked = state.autoInstallEnabled,
             onToggle = {
                 viewModel.setAutoInstallEnabled(!state.autoInstallEnabled)
-            }
+            },
+            choice = "global:updates/auto_install_enabled"
         )
         if (state.autoInstallEnabled) {
             SettingsToggleRow(

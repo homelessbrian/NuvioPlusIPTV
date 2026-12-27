@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"此视频没有可订阅的频道。"</string>
     <string name="nutube_no_channel_hide">"此视频没有可隐藏的频道。"</string>
     <string name="nutube_this_channel">"此频道"</string>
-    <string name="nutube_hidden">"已隐藏：%1$s。在设置中的 NuTube 里可恢复。"</string>
+    <string name="nutube_hidden">"已隐藏：%1$s。可在“设置”的“电视直播 +”中的“音乐和 NuTube”里恢复。"</string>
     <string name="nutube_comments_newest_off">"此视频不支持按最新排序评论。"</string>
     <string name="nutube_comments_off">"此视频的评论已关闭。"</string>
     <string name="nutube_comment_like_failed">"无法在此喜欢此评论。"</string>

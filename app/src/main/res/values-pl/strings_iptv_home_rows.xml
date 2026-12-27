@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"Na żądanie"</string>
     <string name="home_rows_pick_vod_group">"Kategoria filmów lub seriali"</string>
     <string name="home_rows_pick_vod_group_title">"Wybierz kategorię"</string>
-    <string name="home_rows_pick_vod_none">"Brak kategorii Na żądanie. Włącz Na żądanie dla playlisty w Ustawienia → TV na żywo albo pokaż grupy w Zarządzaj grupami VOD."</string>
+    <string name="home_rows_pick_vod_none">"Nie ma jeszcze kategorii VOD. Włącz VOD dla playlisty w Ustawienia › TV na żywo + › Kanały i playlisty albo pokaż grupy w Zarządzaj grupami VOD."</string>
     <string name="home_rows_pick_vod_recent">"Ostatnio dodane"</string>
     <string name="home_rows_pick_vod_recent_hint">"Filmy lub seriale"</string>
     <string name="home_rows_vod_movies">"Filmy"</string>

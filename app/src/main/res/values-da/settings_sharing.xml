@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Vælg enkelte indstillinger</string>
     <string name="sharing_part_whole">Synkroniser alle disse</string>
     <string name="sharing_choose_what_syncs">Vælg, hvad der synkroniseres</string>
-    <string name="sharing_choose_what_syncs_summary">Åbner Profiler og synkronisering, hvor du også kan vælge enkelte indstillinger.</string>
+    <string name="sharing_choose_what_syncs_summary">"Åbner Profiler, synk og sikkerhedskopi, hvor du også kan vælge enkelte indstillinger."</string>
     <string name="sharing_choose_settings">Vælg indstillinger…</string>
-    <string name="sharing_choose_settings_summary">Kopier kun nogle indstillinger, i Indstillinger › Profiler og synkronisering.</string>
+    <string name="sharing_choose_settings_summary">"Kopiér kun nogle indstillinger i Indstillinger › Live-tv og ekstra › Profiler, synk og sikkerhedskopi."</string>
     <string name="sharing_err_main_profile_change">Åbn hovedprofilen for at ændre andre profiler.</string>
     <string name="sharing_err_profile_removed">Denne profil blev fjernet.</string>
     <string name="sharing_err_not_saved">Indstillingerne kunne ikke gemmes.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Undertekstudseende</string>
     <string name="live_sync_shortcut_off">Synkronisering er slået fra</string>
     <string name="live_sync_shortcut_on">Synkronisering er slået til</string>
-    <string name="live_sync_shortcut_opens">Åbner Indstillinger › Profiler og synkronisering</string>
+    <string name="live_sync_shortcut_opens">"Åbner Indstillinger › Live-tv og ekstra › Profiler, synk og sikkerhedskopi"</string>
     <string name="live_sync_shortcut_title">Synkronisering &amp; sikkerhedskopier</string>
     <string name="sharing_copy_choose_label">Indstillinger, der skal kopieres</string>
     <string name="sharing_drive_disconnect">Stop med at bruge Google Drev</string>

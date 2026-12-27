@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Toto video nemá kanál k odběru."</string>
     <string name="nutube_no_channel_hide">"Toto video nemá kanál ke skrytí."</string>
     <string name="nutube_this_channel">"Tento kanál"</string>
-    <string name="nutube_hidden">"Skryto: %1$s. Vraťte ho v Nastavení, pak NuTube."</string>
+    <string name="nutube_hidden">"Skryto: %1$s. Vrátíte to v Nastavení, Živá TV +, pak Hudba a NuTube."</string>
     <string name="nutube_comments_newest_off">"Nejnovější jako první není pro toto video dostupné."</string>
     <string name="nutube_comments_off">"Komentáře jsou u tohoto videa vypnuté."</string>
     <string name="nutube_comment_like_failed">"Tento komentář odsud nelze označit jako líbí se."</string>

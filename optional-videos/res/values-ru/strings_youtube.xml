@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"У этого видео нет канала, на который можно подписаться."</string>
     <string name="nutube_no_channel_hide">"У этого видео нет канала, который можно было бы скрыть."</string>
     <string name="nutube_this_channel">"Этот канал"</string>
-    <string name="nutube_hidden">"Скрыто: %1$s. Верните его в «Настройки», затем NuTube."</string>
+    <string name="nutube_hidden">"Скрыто: %1$s. Вернуть можно в Настройки, Прямой эфир +, затем Музыка и NuTube."</string>
     <string name="nutube_comments_newest_off">"Функция «Сначала новые» недоступна для этого видео."</string>
     <string name="nutube_comments_off">"Комментарии к этому видео отключены."</string>
     <string name="nutube_comment_like_failed">"Этот комментарий не может быть лайкнут отсюда."</string>

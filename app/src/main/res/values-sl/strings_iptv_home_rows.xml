@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">Na zahtevo</string>
     <string name="home_rows_pick_vod_group">Kategorija filmov ali serij</string>
     <string name="home_rows_pick_vod_group_title">Izberite kategorijo</string>
-    <string name="home_rows_pick_vod_none">Še ni kategorij Na zahtevo. Vklopite Na zahtevo za seznam predvajanja v Nastavitve → TV v živo ali prikažite nekaj skupin v Upravljanje skupin VOD.</string>
+    <string name="home_rows_pick_vod_none">"Ni še kategorij Na zahtevo. Vklopite Na zahtevo za seznam v Nastavitve › TV v živo + › Kanali in seznami ali pokažite skupine v Upravljanje skupin VOD."</string>
     <string name="home_rows_pick_vod_recent">Nedavno dodano</string>
     <string name="home_rows_pick_vod_recent_hint">Filmi ali serije</string>
     <string name="home_rows_vod_movies">Filmi</string>

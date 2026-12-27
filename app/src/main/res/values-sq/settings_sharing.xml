@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Zgjidh cilësime të veçanta</string>
     <string name="sharing_part_whole">Sinkronizo të gjitha këto</string>
     <string name="sharing_choose_what_syncs">Zgjidh çfarë sinkronizohet</string>
-    <string name="sharing_choose_what_syncs_summary">Hap Profilet &amp; Sinkronizimi, ku mund të zgjedhësh edhe cilësime të veçanta.</string>
+    <string name="sharing_choose_what_syncs_summary">"Hap Profile, sinkronizim dhe rezervë, ku mund të zgjedhësh edhe cilësime të veçanta."</string>
     <string name="sharing_choose_settings">Zgjidh cilësimet…</string>
-    <string name="sharing_choose_settings_summary">Kopjo vetëm disa cilësime, te Cilësimet › Profilet &amp; Sinkronizimi.</string>
+    <string name="sharing_choose_settings_summary">"Kopjo vetëm disa cilësime, te Cilësimet › TV live + › Profile, sinkronizim dhe rezervë."</string>
     <string name="sharing_err_main_profile_change">Hap profilin kryesor për të ndryshuar profilet e tjerë.</string>
     <string name="sharing_err_profile_removed">Ky profil u hoq.</string>
     <string name="sharing_err_not_saved">Cilësimet nuk mundën të ruhen.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Pamja e titrave</string>
     <string name="live_sync_shortcut_off">Sinkronizimi është joaktiv</string>
     <string name="live_sync_shortcut_on">Sinkronizimi është aktiv</string>
-    <string name="live_sync_shortcut_opens">Hap Cilësimet › Profilet &amp; Sinkronizimi</string>
+    <string name="live_sync_shortcut_opens">"Hap Cilësimet › TV live + › Profile, sinkronizim dhe rezervë"</string>
     <string name="live_sync_shortcut_title">Sinkronizimi dhe kopjet rezervë</string>
     <string name="sharing_copy_choose_label">Cilësimet për t\'u kopjuar</string>
     <string name="sharing_drive_disconnect">Ndalo përdorimin e Google Drive</string>

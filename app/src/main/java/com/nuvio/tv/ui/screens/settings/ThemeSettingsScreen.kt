@@ -325,7 +325,8 @@ fun ThemeSettingsContent(
                     title = stringResource(R.string.appearance_language),
                     subtitle = stringResource(R.string.appearance_language_subtitle),
                     value = currentLocaleName,
-                    onClick = { showLanguageDialog = true }
+                    onClick = { showLanguageDialog = true },
+                    choice = "shared:app_locale/locale_tag"
                 )
             }
         }

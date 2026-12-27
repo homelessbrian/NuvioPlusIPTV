@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Escolher definições individuais</string>
     <string name="sharing_part_whole">Sincronizar todas estas</string>
     <string name="sharing_choose_what_syncs">Escolher o que sincroniza</string>
-    <string name="sharing_choose_what_syncs_summary">Abre Perfis e Sincronização, onde também pode escolher definições individuais.</string>
+    <string name="sharing_choose_what_syncs_summary">"Abre Perfis, sincronização e cópia, onde também pode escolher definições individuais."</string>
     <string name="sharing_choose_settings">Escolher definições…</string>
-    <string name="sharing_choose_settings_summary">Copie apenas algumas definições, em Definições › Perfis e Sincronização.</string>
+    <string name="sharing_choose_settings_summary">"Copie apenas algumas definições, em Definições › TV em direto + › Perfis, sincronização e cópia."</string>
     <string name="sharing_err_main_profile_change">Abra o perfil principal para alterar outros perfis.</string>
     <string name="sharing_err_profile_removed">Este perfil foi removido.</string>
     <string name="sharing_err_not_saved">Não foi possível guardar as definições.</string>
@@ -701,7 +701,7 @@
     <string name="sharing_sec_subtitle_look">Aspeto das legendas</string>
     <string name="live_sync_shortcut_off">A sincronização está desligada</string>
     <string name="live_sync_shortcut_on">A sincronização está ligada</string>
-    <string name="live_sync_shortcut_opens">Abre Definições › Perfis e Sincronização</string>
+    <string name="live_sync_shortcut_opens">"Abre Definições › TV em direto + › Perfis, sincronização e cópia"</string>
     <string name="live_sync_shortcut_title">Sincronização e cópias de segurança</string>
     <string name="sharing_copy_choose_label">Definições a copiar</string>
     <string name="sharing_drive_disconnect">Deixar de usar o Google Drive</string>

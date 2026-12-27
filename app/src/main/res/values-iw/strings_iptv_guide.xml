@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">לא נמצאו לוגואים לערוץ הזה. נסו חיפוש עם שם אחר.</string>
     <string name="iptv_guide_no_logos_match">אין לוגואים תואמים ל\"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">לחצו OK כדי לפתוח את הגדרות טלוויזיה בשידור חי</string>
-    <string name="iptv_guide_no_playlists_body">הוסיפו רשימת השמעה M3U, התחברות Xtream או מדריך XMLTV בהגדרות › טלוויזיה בשידור חי.</string>
+    <string name="iptv_guide_no_playlists_body">"הוסיפו רשימת M3U, התחברות Xtream או מדריך XMLTV ב-הגדרות › שידור חי + › ערוצים ורשימות השמעה."</string>
     <string name="iptv_guide_no_playlists_title">אין עדיין רשימות השמעה</string>
     <string name="iptv_guide_no_program_info">אין מידע על התוכנית</string>
     <string name="iptv_guide_nothing_by_name">שום דבר במדריך בשם הזה</string>

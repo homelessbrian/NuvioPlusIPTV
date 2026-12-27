@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Belum diunduh"</string>
     <string name="iptv_settings_updating">"Memperbarui…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"TV Langsung Dinonaktifkan"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Panduan, barisnya di Beranda, dan semua fitur TV Langsung lainnya mati. Diaktifkan dan dinonaktifkan di Pengaturan → Menu &amp; Fitur."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Panduan, barisnya di Beranda, dan semua bagian lain TV Langsung nonaktif. Diaktifkan dan dimatikan di Pengaturan › TV Langsung + › Beranda &amp; menu."</string>
     <string name="iptv_settings_turn_on">"Aktifkan"</string>
     <string name="iptv_settings_import_from_google_drive">"Impor dari Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Cadangan Google Drive Anda digabungkan dengan penyiapan TV ini lalu disimpan. Tidak ada yang dihapus dari Google Drive Anda."</string>
@@ -836,7 +836,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Mati: tidak ada halaman Sesuai Permintaan, tidak ada Sesuai Permintaan di Pencarian atau di daftar stream"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Tidak di menu. Film dan serial penyediamu tetap tampil di Pencarian dan di daftar stream"</string>
     <string name="iptv_settings_on_demand_subtitle">"Film dan serial penyediamu: halaman, di Pencarian, dan di daftar stream"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Film dan serial penyediamu. Muncul begitu diimpor (Pengaturan → TV Langsung → Sesuai Permintaan)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Film dan serial penyedia Anda. Muncul setelah diimpor (Pengaturan › TV Langsung + › Film &amp; serial)"</string>
     <string name="iptv_settings_off_the_menu_only">"Hanya keluar dari menu"</string>
     <string name="iptv_settings_recordings_subtitle">"Di menu begitu ada yang direkam atau diatur untuk direkam. Selalu ada juga di TV Langsung (● di samping ⚙ panduan)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Hanya keluar dari menu: perekaman tetap berfungsi, dan Rekaman selalu ada di TV Langsung (● di samping ⚙ panduan)"</string>
@@ -914,7 +914,7 @@
     <string name="iptv_settings_country_za">"Afrika Selatan"</string>
     <string name="iptv_settings_stalker_portal">"Portal Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Simpan pengaturan TV Langsung-mu di semua perangkatmu?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Playlist-mu (termasuk loginnya), panduan, favorit, pilihan Olahraga dan Kalender, serta pengaturan TV Langsung disimpan, jadi setiap TV yang kamu masuki punya pengaturan yang sama. Ponsel tetap memakai tampilan dan tata letaknya sendiri. Kamu bisa mengubah isinya, atau mematikannya, kapan saja di Pengaturan → TV Langsung → Sinkronisasi Pengaturan."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Playlist Anda (beserta login), panduan, favorit, pilihan Olahraga dan Kalender, serta pengaturan TV Langsung disimpan, sehingga setiap TV tempat Anda masuk punya susunan yang sama. Ponsel mempertahankan tampilan dan tata letaknya sendiri. Anda bisa mengubah isinya, atau mematikannya, kapan saja di Pengaturan › TV Langsung + › Profil, sinkronisasi &amp; cadangan."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Simpan Pengaturanku"</string>
     <string name="iptv_settings_setup_sync_not_now">"Tidak Sekarang"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Kamu punya pengaturan TV Langsung yang tersimpan"</string>

@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"まだダウンロードされていません"</string>
     <string name="iptv_settings_updating">"更新中…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"ライブTV はオフです"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"番組表、ホームの行など ライブTV の機能はすべてオフです。設定 → メニューと機能 でオン／オフを切り替えられます。"</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"番組表、ホームの行、その他のLive TVの機能はすべてオフです。「設定 › ライブTV + › ホームとメニュー」でオン／オフを切り替えます。"</string>
     <string name="iptv_settings_turn_on">"オンにする"</string>
     <string name="iptv_settings_import_from_google_drive">"Google ドライブからインポートしますか？"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Google ドライブのバックアップがこのテレビの設定と統合されて保存されます。Google ドライブからは何も削除されません。"</string>
@@ -836,7 +836,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"オフ：オンデマンドページなし、検索やストリーム一覧にオンデマンドなし"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"メニューにはありません。プロバイダーの映画とシリーズは引き続き検索とストリーム一覧に表示されます"</string>
     <string name="iptv_settings_on_demand_subtitle">"プロバイダーの映画とシリーズ：ページ、検索、ストリーム一覧"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"プロバイダーの映画とシリーズ。取り込み後に表示されます（設定 → ライブTV → オンデマンド）"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"プロバイダーの映画とシリーズ。インポート後に表示されます（設定 › ライブTV + › 映画とドラマ）"</string>
     <string name="iptv_settings_off_the_menu_only">"メニューからのみ外す"</string>
     <string name="iptv_settings_recordings_subtitle">"何かを録画した、または録画予約があるとメニューに表示されます。ライブTVにも常にあります（番組表の⚙の横の●）"</string>
     <string name="iptv_settings_recordings_subtitle_off">"メニューからのみ外す：録画は引き続き動作し、録画は常にライブTVにあります（番組表の⚙の横の●）"</string>
@@ -914,7 +914,7 @@
     <string name="iptv_settings_country_za">"南アフリカ"</string>
     <string name="iptv_settings_stalker_portal">"Stalkerポータル"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"ライブTVの設定をすべてのデバイスで維持しますか？"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"プレイリスト（ログインを含む）、番組表、お気に入り、スポーツとカレンダーの選択、ライブTVの設定が保存され、サインインするすべてのテレビで同じ設定になります。スマートフォンは独自の見た目とレイアウトを維持します。含める内容の変更やオフはいつでも「設定 → ライブTV → セットアップ同期」でできます。"</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"プレイリスト（ログイン情報を含む）、番組表、お気に入り、スポーツとカレンダーの選択、Live TVの設定が保存され、サインインしたすべてのTVが同じ構成になります。スマートフォンは独自の外観とレイアウトを保ちます。対象の変更やオフはいつでも「設定 › ライブTV + › プロフィール・同期・バックアップ」で行えます。"</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"セットアップを保存"</string>
     <string name="iptv_settings_setup_sync_not_now">"今はしない"</string>
     <string name="iptv_settings_setup_sync_saved_title">"保存済みのライブTVセットアップがあります"</string>

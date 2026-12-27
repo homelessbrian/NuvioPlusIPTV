@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Parar repetição</string>
     <string name="iptv_rec_start_early">Começar a gravar mais cedo</string>
     <string name="iptv_rec_keep_after">Continuar a gravar depois</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: começa este tempo antes de cada episódio. Os episódios já definidos também mudam. A predefinição segue Definições › TV em direto › Gravações.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: continua este tempo depois de cada episódio, para programas que costumam prolongar-se. Os episódios já definidos também mudam. A predefinição segue Definições › TV em direto › Gravações.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: começa este tempo antes de cada episódio. Os episódios já definidos também mudam. A predefinição segue Definições › TV em direto + › Gravações e transferências."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: continua este tempo depois de cada episódio, para programas que costumam atrasar. Os episódios já definidos também mudam. A predefinição segue Definições › TV em direto + › Gravações e transferências."</string>
     <string name="iptv_rec_keep_detail">%1$s: os episódios mais antigos são eliminados à medida que se gravam novos.</string>
     <string name="iptv_rec_keep_the_last">Manter as últimas %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Manter todos os episódios</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Hoje · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Amanhã · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Resultados atualizados há %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Ainda não há lista de reprodução. Vá a Definições › TV em direto › Listas de reprodução e guias e adicione um login Xtream ou uma ligação M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">"Ainda não há lista. Vá a Definições › TV em direto + › Canais e listas e adicione um início de sessão Xtream ou uma ligação M3U."</string>
     <string name="iptv_sports_looking_for_channel">A procurar um canal para %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s não permite ver isto desde o início</string>
     <string name="iptv_sports_found_channel">Encontrado %1$s para %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: info do jogo  ·  Manter OK: vê-lo  ·  ◀ ▶ ao longo da fila</string>
     <string name="iptv_sports_hint_window">OK: info do jogo  ·  Manter OK: vê-lo na janela</string>
     <string name="iptv_sports_hint">OK: info do jogo  ·  Manter OK: vê-lo</string>
-    <string name="iptv_sports_no_playlist_list">Ainda não há lista de reprodução: adicione uma em Definições › TV em direto › Listas de reprodução e guias para ver os jogos aqui. Os resultados e as horas continuam a aparecer.</string>
+    <string name="iptv_sports_no_playlist_list">"Ainda não há lista: adicione uma em Definições › TV em direto + › Canais e listas para ver jogos a partir daqui. Os resultados e horários continuam visíveis."</string>
     <string name="iptv_sports_live_now">EM DIRETO AGORA</string>
     <string name="iptv_sports_coming_up">A SEGUIR</string>
     <string name="iptv_sports_schedule">CALENDÁRIO</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Só canais %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d de outras regiões</string>
     <string name="iptv_sports_looking_through_channels">A procurar nos seus canais…</string>
-    <string name="iptv_sports_no_playlist_add_one">Ainda não há lista de reprodução. Adicione uma em Definições › TV em direto › Listas de reprodução e guias.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Ainda não há lista. Adicione uma em Definições › TV em direto + › Canais e listas."</string>
     <string name="iptv_sports_channels_checked_from">Os seus canais são verificados para este jogo a partir de %1$s. Para pesquisar agora, abra Corrigir canal e escolha Encontrar canais.</string>
     <string name="iptv_sports_not_found_yet">"Ainda não foi encontrado nos seus canais. É verificado novamente a cada minuto enquanto esta página está aberta. "</string>
     <string name="iptv_sports_not_in_guides">"Não está nos guias dos seus canais neste momento. Os guias atualizam-se durante o dia, por isso volte a verificar mais perto do início. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">As verificações correm nas páginas dos jogos e nas estações agrupadas do guia de TV.</string>
     <string name="iptv_sports_settings_subtitle">Resultados e horários, e quais dos seus canais mostram cada jogo</string>
     <string name="iptv_sports_turned_off">O Desporto está desligado</string>
-    <string name="iptv_sports_turned_off_hint">A página de Desporto, os lembretes de jogos e os resultados na barra de informações estão desligados. Liga-se e desliga-se em Definições → Menu e funcionalidades.</string>
+    <string name="iptv_sports_turned_off_hint">"A página Desporto, os lembretes de jogos e os resultados na barra de informações estão desativados. Ativa-se e desativa-se em Definições › TV em direto + › Início e menu."</string>
     <string name="iptv_sports_your_teams">As suas equipas</string>
     <string name="iptv_sports_teams_leagues_follow">Equipas e ligas que sigo</string>
     <string name="iptv_sports_follow_none">Ainda nada. Siga equipas e ligas para as ver em O meu desporto.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Não foi possível guardar o nome da gravação</string>
     <string name="iptv_sports_pick_game_see_here">Escolha um jogo para o ver aqui</string>
     <string name="iptv_sports_hold_ok_watch_here">Mantenha OK premido num jogo para o ver aqui enquanto navega.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Ainda não há lista de reprodução: adicione uma em Definições › TV em direto › Listas de reprodução e guias para ver os jogos aqui</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Ainda não há lista: adicione uma em Definições › TV em direto + › Canais e listas para ver jogos aqui"</string>
     <string name="iptv_sports_finished_ok_results">"Terminado  ·  OK: resultados, destaques e repetições"</string>
     <string name="iptv_sports_not_found_ok_page">"Ainda não foi encontrado nos seus canais  ·  OK: página do jogo"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Em %1$s  ·  Manter OK premido para o ver aqui"</string>

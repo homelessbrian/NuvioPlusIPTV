@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Denne video har ingen kanal at abonnere på."</string>
     <string name="nutube_no_channel_hide">"Denne video har ingen kanal at skjule."</string>
     <string name="nutube_this_channel">"Denne kanal"</string>
-    <string name="nutube_hidden">"Skjult: %1$s. Hent den tilbage i Indstillinger og derefter NuTube."</string>
+    <string name="nutube_hidden">"Skjult: %1$s. Få den tilbage i Indstillinger, Live-tv og ekstra og derefter Musik og NuTube."</string>
     <string name="nutube_comments_newest_off">"Nyeste først er ikke tilgængeligt for denne video."</string>
     <string name="nutube_comments_off">"Kommentarer er slået fra for denne video."</string>
     <string name="nutube_comment_like_failed">"Denne kommentar kan ikke synes godt om herfra."</string>

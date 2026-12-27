@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"لم يُنزَّل بعد"</string>
     <string name="iptv_settings_updating">"جارٍ التحديث…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"البث المباشر متوقف"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"الدليل وصفه في الرئيسية وكل ما يخص البث المباشر متوقف. يُشغَّل ويُوقف من الإعدادات ← القائمة والميزات."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"الدليل وصفّه في الرئيسية وكل ما يخص البث المباشر متوقف. يتم تشغيله وإيقافه في الإعدادات › البث المباشر + › الرئيسية والقائمة."</string>
     <string name="iptv_settings_turn_on">"تشغيل"</string>
     <string name="iptv_settings_import_from_google_drive">"استيراد من Google Drive؟"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"تُدمج نسختك الاحتياطية في Google Drive مع إعداد هذا التلفاز وتُحفظ. لا يُحذف شيء من Google Drive."</string>
@@ -841,7 +841,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"متوقف: لا صفحة عند الطلب، ولا عند الطلب في البحث أو في قائمة البث"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"ليس في القائمة. ما زالت أفلام ومسلسلات مزوّدك تظهر في البحث وفي قائمة البث"</string>
     <string name="iptv_settings_on_demand_subtitle">"أفلام ومسلسلات مزوّدك: الصفحة، وفي البحث وفي قائمة البث"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"أفلام ومسلسلات مزوّدك. تظهر بعد استيرادها (الإعدادات ← البث المباشر ← عند الطلب)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"أفلام ومسلسلات مزوّدك. تظهر بعد استيرادها (الإعدادات › البث المباشر + › الأفلام والمسلسلات)"</string>
     <string name="iptv_settings_off_the_menu_only">"خارج القائمة فقط"</string>
     <string name="iptv_settings_recordings_subtitle">"في القائمة عند تسجيل أي شيء أو ضبطه للتسجيل. ودائمًا في البث المباشر أيضًا (● بجانب ⚙ الدليل)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"خارج القائمة فقط: ما زال التسجيل يعمل، والتسجيلات دائمًا في البث المباشر (● بجانب ⚙ الدليل)"</string>
@@ -919,7 +919,7 @@
     <string name="iptv_settings_country_za">"جنوب أفريقيا"</string>
     <string name="iptv_settings_stalker_portal">"بوابة Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"الاحتفاظ بإعدادات البث المباشر على كل أجهزتك؟"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"يتم حفظ قوائم التشغيل (بما فيها تسجيلات الدخول) والأدلة والمفضلة وخيارات الرياضة والتقويم وإعدادات البث المباشر، بحيث يكون لكل تلفاز تسجّل دخولك عليه الإعدادات نفسها. ويحتفظ الهاتف بمظهره وتخطيطه. يمكنك تغيير ما هو مشمول، أو إيقافه، في أي وقت في الإعدادات ← البث المباشر ← مزامنة الإعداد."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"تُحفظ قوائم التشغيل (مع بيانات الدخول) والأدلة والمفضلة وخيارات الرياضة والتقويم وإعدادات البث المباشر، ليكون لكل تلفزيون تسجّل الدخول فيه الإعداد نفسه. يحتفظ الهاتف بمظهره وتخطيطه. يمكنك تغيير ما يشمله ذلك أو إيقافه في أي وقت من الإعدادات › البث المباشر + › الملفات والمزامنة والنسخ."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"حفظ إعداداتي"</string>
     <string name="iptv_settings_setup_sync_not_now">"ليس الآن"</string>
     <string name="iptv_settings_setup_sync_saved_title">"لديك إعدادات البث المباشر محفوظة"</string>

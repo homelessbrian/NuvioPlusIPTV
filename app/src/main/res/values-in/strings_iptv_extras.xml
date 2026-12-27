@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Berhenti Mengulang</string>
     <string name="iptv_rec_start_early">Mulai Merekam Lebih Awal</string>
     <string name="iptv_rec_keep_after">Terus Merekam Setelahnya</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: mulai selama ini sebelum setiap episode. Episode yang sudah diatur ikut berubah. Default mengikuti Pengaturan › TV Langsung › Rekaman.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: terus merekam selama ini setelah setiap episode, untuk acara yang sering molor. Episode yang sudah diatur ikut berubah. Default mengikuti Pengaturan › TV Langsung › Rekaman.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: mulai selama ini sebelum setiap episode. Episode yang sudah diatur juga berubah. Bawaan mengikuti Pengaturan › TV Langsung + › Rekaman &amp; unduhan."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: terus merekam selama ini setelah setiap episode, untuk acara yang sering molor. Episode yang sudah diatur juga berubah. Bawaan mengikuti Pengaturan › TV Langsung + › Rekaman &amp; unduhan."</string>
     <string name="iptv_rec_keep_detail">%1$s: episode lama dihapus saat episode baru direkam.</string>
     <string name="iptv_rec_keep_the_last">Simpan %1$d Terakhir</string>
     <string name="iptv_rec_keep_all_episodes">Simpan Semua Episode</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Hari ini · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Besok · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Skor diperbarui %1$s lalu</string>
-    <string name="iptv_sports_no_playlist_notice">Belum ada playlist. Buka Pengaturan › TV Langsung › Playlist &amp; Panduan lalu tambahkan login Xtream atau tautan M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">"Belum ada playlist. Buka Pengaturan › TV Langsung + › Saluran &amp; daftar putar dan tambahkan login Xtream atau tautan M3U."</string>
     <string name="iptv_sports_looking_for_channel">Mencari channel untuk %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s tidak bisa memutar ulang ini dari awal</string>
     <string name="iptv_sports_found_channel">Menemukan %1$s untuk %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: info pertandingan  ·  Tahan OK: tonton  ·  ◀ ▶ menyusuri baris</string>
     <string name="iptv_sports_hint_window">OK: info pertandingan  ·  Tahan OK: tonton di jendela</string>
     <string name="iptv_sports_hint">OK: info pertandingan  ·  Tahan OK: tonton</string>
-    <string name="iptv_sports_no_playlist_list">Belum ada playlist: tambahkan di Pengaturan › TV Langsung › Playlist &amp; Panduan untuk menonton pertandingan dari sini. Skor dan waktu tetap tampil.</string>
+    <string name="iptv_sports_no_playlist_list">"Belum ada playlist: tambahkan di Pengaturan › TV Langsung + › Saluran &amp; daftar putar untuk menonton pertandingan dari sini. Skor dan waktu tetap ditampilkan."</string>
     <string name="iptv_sports_live_now">LIVE SEKARANG</string>
     <string name="iptv_sports_coming_up">SEGERA TAYANG</string>
     <string name="iptv_sports_schedule">JADWAL</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Hanya channel %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d dari wilayah lain</string>
     <string name="iptv_sports_looking_through_channels">Mencari di channel-mu…</string>
-    <string name="iptv_sports_no_playlist_add_one">Belum ada playlist. Tambahkan di Pengaturan › TV Langsung › Playlist &amp; Panduan.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Belum ada playlist. Tambahkan di Pengaturan › TV Langsung + › Saluran &amp; daftar putar."</string>
     <string name="iptv_sports_channels_checked_from">Channel-mu diperiksa untuk pertandingan ini sejak %1$s. Untuk mencari sekarang, buka Perbaiki channel lalu pilih Cari Channel.</string>
     <string name="iptv_sports_not_found_yet">"Belum ditemukan di channel-mu. Diperiksa lagi setiap menit selama halaman ini terbuka. "</string>
     <string name="iptv_sports_not_in_guides">"Tidak ada di panduan channel-mu saat ini. Panduan diperbarui sepanjang hari, jadi cek lagi mendekati waktu mulai. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Pemeriksaan berjalan di halaman pertandingan dan di stasiun yang dikelompokkan dalam panduan TV.</string>
     <string name="iptv_sports_settings_subtitle">Skor dan jadwal, serta channel-mu mana yang menayangkan tiap pertandingan</string>
     <string name="iptv_sports_turned_off">Olahraga Dimatikan</string>
-    <string name="iptv_sports_turned_off_hint">Halaman Olahraga, pengingat pertandingan, dan skor di bar info dimatikan. Dinyalakan dan dimatikan di Pengaturan → Menu &amp; Fitur.</string>
+    <string name="iptv_sports_turned_off_hint">"Halaman Olahraga, pengingat pertandingan, dan skor di bilah info nonaktif. Diaktifkan dan dimatikan di Pengaturan › TV Langsung + › Beranda &amp; menu."</string>
     <string name="iptv_sports_your_teams">Tim-timmu</string>
     <string name="iptv_sports_teams_leagues_follow">Tim dan Liga yang Kuikuti</string>
     <string name="iptv_sports_follow_none">Belum ada. Ikuti tim dan liga untuk melihatnya di Olahragaku.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Nama rekaman gagal disimpan</string>
     <string name="iptv_sports_pick_game_see_here">Pilih pertandingan untuk melihatnya di sini</string>
     <string name="iptv_sports_hold_ok_watch_here">Tahan OK pada pertandingan untuk menontonnya di sini sambil menjelajah.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Belum ada playlist: tambahkan di Pengaturan › TV Langsung › Playlist &amp; Panduan untuk menonton pertandingan di sini</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Belum ada playlist: tambahkan di Pengaturan › TV Langsung + › Saluran &amp; daftar putar untuk menonton pertandingan di sini"</string>
     <string name="iptv_sports_finished_ok_results">"Selesai  ·  OK: hasil, highlight, dan tayangan ulang"</string>
     <string name="iptv_sports_not_found_ok_page">"Belum ditemukan di channel-mu  ·  OK: halaman pertandingan"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Di %1$s  ·  Tahan OK untuk menontonnya di sini"</string>

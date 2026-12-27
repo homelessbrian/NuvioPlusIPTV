@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">இந்தச் சேனலுக்கு லோகோக்கள் எதுவும் கிடைக்கவில்லை. வேறு பெயருடன் தேடலை முயற்சிக்கவும்.</string>
     <string name="iptv_guide_no_logos_match">\"%1$s\"-க்குப் பொருந்தும் லோகோக்கள் இல்லை.</string>
     <string name="iptv_guide_no_playlists_action">நேரலை TV அமைப்புகளைத் திறக்க OK அழுத்தவும்</string>
-    <string name="iptv_guide_no_playlists_body">அமைப்புகள் › நேரலை TV என்பதில் M3U பிளேலிஸ்ட், Xtream உள்நுழைவு அல்லது XMLTV வழிகாட்டியைச் சேர்க்கவும்.</string>
+    <string name="iptv_guide_no_playlists_body">"அமைப்புகள் › நேரலை TV + › சேனல்கள் &amp; பிளேலிஸ்ட்கள் இல் M3U பிளேலிஸ்ட், Xtream உள்நுழைவு அல்லது XMLTV வழிகாட்டியைச் சேர்க்கவும்."</string>
     <string name="iptv_guide_no_playlists_title">இன்னும் பிளேலிஸ்ட்கள் இல்லை</string>
     <string name="iptv_guide_no_program_info">நிகழ்ச்சித் தகவல் இல்லை</string>
     <string name="iptv_guide_nothing_by_name">அந்தப் பெயரில் வழிகாட்டியில் எதுவும் இல்லை</string>

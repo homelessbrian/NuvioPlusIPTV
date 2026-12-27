@@ -1,7 +1,10 @@
-@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
+@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.layout.Box
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -77,7 +80,7 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
     // The top row (the connection card) takes the focus when the pane opens, and is where focus lands
     // if the row a dialog came from is gone.
     val ownTopRequester = remember { FocusRequester() }
-    val topRequester = initialFocusRequester ?: ownTopRequester
+    val topRequester = initialFocusRequester.unlessHeadings() ?: ownTopRequester
     val modeRequester = remember { FocusRequester() }
     val applyRequester = remember { FocusRequester() }
     val wireGuardRequester = remember { FocusRequester() }
@@ -195,6 +198,8 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                     }
                 }
             }
+            item(key = "choices") { SettingChoices { ChoicePageLine(listOf("live/vpn_profiles_v1")) } }
+
             item(key = "import") {
                 SettingsGroupCard(title = stringResource(VpnR.string.vpn_import_title)) {
                     SettingsActionRow(
@@ -214,10 +219,18 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                     // Import results and errors show right under the buttons that caused them.
                     val notice = current?.notice
                     if (notice != null) {
-                        SettingsNote(
-                            text = notice,
-                            tone = if (current?.noticeIsError == true) SettingsNoteTone.Danger else SettingsNoteTone.Info
-                        )
+                        // The headings push this card down, so scroll the result into view.
+                        val noticeView = remember { BringIntoViewRequester() }
+                        LaunchedEffect(notice) {
+                            delay(150)
+                            noticeView.bringIntoView()
+                        }
+                        Box(Modifier.bringIntoViewRequester(noticeView)) {
+                            SettingsNote(
+                                text = notice,
+                                tone = if (current?.noticeIsError == true) SettingsNoteTone.Danger else SettingsNoteTone.Info
+                            )
+                        }
                     }
                     SettingsNote(text = stringResource(VpnR.string.vpn_connection_limits))
                 }

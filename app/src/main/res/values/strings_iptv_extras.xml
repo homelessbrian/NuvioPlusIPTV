@@ -217,8 +217,8 @@
 <string name="iptv_rec_stop_repeating">Stop Repeating</string>
 <string name="iptv_rec_start_early">Start Recording Early</string>
 <string name="iptv_rec_keep_after">Keep Recording After</string>
-<string name="iptv_rec_pad_detail_pre">%1$s: starts this long before each episode. Episodes already set change too. Default follows Settings › Live TV › Recordings.</string>
-<string name="iptv_rec_pad_detail_post">%1$s: keeps going this long after each episode, for shows that often run over. Episodes already set change too. Default follows Settings › Live TV › Recordings.</string>
+<string name="iptv_rec_pad_detail_pre">%1$s: starts this long before each episode. Episodes already set change too. Default follows Settings › Live TV &amp; extras › Recordings &amp; downloads.</string>
+<string name="iptv_rec_pad_detail_post">%1$s: keeps going this long after each episode, for shows that often run over. Episodes already set change too. Default follows Settings › Live TV &amp; extras › Recordings &amp; downloads.</string>
 <string name="iptv_rec_keep_detail">%1$s: older episodes are deleted as new ones are recorded.</string>
 <string name="iptv_rec_keep_the_last">Keep the Last %1$d</string>
 <string name="iptv_rec_keep_all_episodes">Keep All Episodes</string>
@@ -266,7 +266,7 @@
 <string name="iptv_rec_day_today">Today · %1$s</string>
 <string name="iptv_rec_day_tomorrow">Tomorrow · %1$s</string>
 <string name="iptv_sports_scores_updated_ago">Scores updated %1$s ago</string>
-<string name="iptv_sports_no_playlist_notice">No playlist yet. Go to Settings › Live TV › Playlists &amp; Guides and add an Xtream login or M3U link.</string>
+<string name="iptv_sports_no_playlist_notice">No playlist yet. Go to Settings › Live TV &amp; extras › Channels &amp; playlists and add an Xtream login or M3U link.</string>
 <string name="iptv_sports_looking_for_channel">Looking for a channel for %1$s…</string>
 <string name="iptv_sports_cant_replay_from_start">%1$s can\'t replay this from the start</string>
 <string name="iptv_sports_found_channel">Found %1$s for %2$s</string>
@@ -293,7 +293,7 @@
 <string name="iptv_sports_hint_rows">OK: game info  ·  Hold OK: watch it  ·  ◀ ▶ through a row</string>
 <string name="iptv_sports_hint_window">OK: game info  ·  Hold OK: watch it in the window</string>
 <string name="iptv_sports_hint">OK: game info  ·  Hold OK: watch it</string>
-<string name="iptv_sports_no_playlist_list">No playlist yet: add one in Settings › Live TV › Playlists &amp; Guides to watch games from here. Scores and times still show.</string>
+<string name="iptv_sports_no_playlist_list">No playlist yet: add one in Settings › Live TV &amp; extras › Channels &amp; playlists to watch games from here. Scores and times still show.</string>
 <string name="iptv_sports_live_now">LIVE NOW</string>
 <string name="iptv_sports_coming_up">COMING UP</string>
 <string name="iptv_sports_schedule">SCHEDULE</string>
@@ -343,7 +343,7 @@
 <string name="iptv_sports_only_region_channels">Only %1$s channels</string>
 <string name="iptv_sports_more_other_regions">+ %1$d from other regions</string>
 <string name="iptv_sports_looking_through_channels">Looking through your channels…</string>
-<string name="iptv_sports_no_playlist_add_one">No playlist yet. Add one in Settings › Live TV › Playlists &amp; Guides.</string>
+<string name="iptv_sports_no_playlist_add_one">No playlist yet. Add one in Settings › Live TV &amp; extras › Channels &amp; playlists.</string>
 <string name="iptv_sports_channels_checked_from">Your channels are checked for this game from %1$s. To search now, open Fix channel and choose Find Channels.</string>
 <string name="iptv_sports_not_found_yet">"Not found in your channels yet. It\'s checked again every minute while this page is open. "</string>
 <string name="iptv_sports_not_in_guides">"Not in your channels\' guides right now. Guides update during the day, so check back closer to the start. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Checks run on game pages and on grouped stations in the TV guide.</string>
     <string name="iptv_sports_settings_subtitle">Scores and schedules, and which of your channels show each game</string>
     <string name="iptv_sports_turned_off">Sports Is Turned Off</string>
-    <string name="iptv_sports_turned_off_hint">The Sports page, game reminders and scores on the info bar are off. It\'s switched on and off in Settings → Menu &amp; Features.</string>
+    <string name="iptv_sports_turned_off_hint">The Sports page, game reminders and scores on the info bar are off. It\'s switched on and off in Settings → Live TV &amp; extras → Home &amp; menu.</string>
     <string name="iptv_sports_your_teams">Your Teams</string>
     <string name="iptv_sports_teams_leagues_follow">Teams and Leagues I Follow</string>
     <string name="iptv_sports_follow_none">Nothing yet. Follow teams and leagues to see them on My Sports.</string>
@@ -842,7 +842,7 @@
     <string name="iptv_rec_name_save_failed">The recording name could not be saved</string>
 <string name="iptv_sports_pick_game_see_here">Pick a game to see it here</string>
 <string name="iptv_sports_hold_ok_watch_here">Hold OK on a game to watch it here while you browse.</string>
-<string name="iptv_sports_no_playlist_watch_here">No playlist yet: add one in Settings › Live TV › Playlists &amp; Guides to watch games here</string>
+<string name="iptv_sports_no_playlist_watch_here">No playlist yet: add one in Settings › Live TV &amp; extras › Channels &amp; playlists to watch games here</string>
 <string name="iptv_sports_finished_ok_results">"Finished  ·  OK: results, highlights and replays"</string>
 <string name="iptv_sports_not_found_ok_page">"Not found on your channels yet  ·  OK: game page"</string>
 <string name="iptv_sports_on_channel_hold_ok">"On %1$s  ·  Hold OK to watch it here"</string>

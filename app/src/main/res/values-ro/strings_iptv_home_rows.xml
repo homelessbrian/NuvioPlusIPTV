@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">La cerere</string>
     <string name="home_rows_pick_vod_group">O categorie de filme sau seriale</string>
     <string name="home_rows_pick_vod_group_title">Alege o categorie</string>
-    <string name="home_rows_pick_vod_none">Încă nu există categorii La cerere. Activează La cerere pentru un playlist în Setări → TV live sau afișează câteva grupuri în Gestionează grupurile VOD.</string>
+    <string name="home_rows_pick_vod_none">"Încă nu există categorii On Demand. Activează On Demand pentru o listă în Setări › TV live și extra › Canale și playlisturi sau afișează grupuri în Gestionează grupurile VOD."</string>
     <string name="home_rows_pick_vod_recent">Adăugate recent</string>
     <string name="home_rows_pick_vod_recent_hint">Filme sau seriale</string>
     <string name="home_rows_vod_movies">Filme</string>

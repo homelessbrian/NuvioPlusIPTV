@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Ще не завантажено"</string>
     <string name="iptv_settings_updating">"Оновлення…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Пряме ТБ вимкнено"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Телегід, його рядок на головній і все інше в «Пряме ТБ» вимкнено. Вмикається й вимикається в Налаштування → Меню та функції."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Телегід, його ряд на головній і все інше в прямому ефірі вимкнено. Вмикається та вимикається в Налаштування › Пряме ТБ + › Головна та меню."</string>
     <string name="iptv_settings_turn_on">"Увімкнути"</string>
     <string name="iptv_settings_import_from_google_drive">"Імпортувати з Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Резервну копію з Google Drive буде об’єднано з налаштуваннями цього телевізора й збережено. З Google Drive нічого не видаляється."</string>
@@ -839,7 +839,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Вимкнено: немає сторінки «На замовлення», немає «На замовлення» у Пошуку чи в списку потоків"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Не в меню. Фільми та серіали вашого провайдера все одно показуються в Пошуку та в списку потоків"</string>
     <string name="iptv_settings_on_demand_subtitle">"Фільми та серіали вашого провайдера: сторінка, у Пошуку та в списку потоків"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Фільми та серіали вашого провайдера. З\'являється, щойно їх імпортовано (Налаштування → Пряме ТБ → На замовлення)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Фільми та серіали вашого провайдера. З’являються після імпорту (Налаштування › Пряме ТБ + › Фільми та серіали)"</string>
     <string name="iptv_settings_off_the_menu_only">"Лише не в меню"</string>
     <string name="iptv_settings_recordings_subtitle">"У меню, щойно щось записано або поставлено на запис. Завжди також у «Пряме ТБ» (● біля ⚙ гіда)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Лише не в меню: запис усе одно працює, а «Записи» завжди в «Пряме ТБ» (● біля ⚙ гіда)"</string>
@@ -917,7 +917,7 @@
     <string name="iptv_settings_country_za">"Південна Африка"</string>
     <string name="iptv_settings_stalker_portal">"Портал Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Зберігати налаштування «Пряме ТБ» на всіх ваших пристроях?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Ваші плейлисти (включно з їхніми входами), гіди, обране, вибори спорту та Календаря й налаштування «Пряме ТБ» зберігаються, тож кожен ТБ, на якому ви ввійдете, матиме те саме налаштування. Телефон зберігає власний вигляд і розташування. Ви можете будь-коли змінити, що включено, або вимкнути це в «Налаштування → Пряме ТБ → Синхронізація налаштувань»."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Ваші плейлисти (з логінами), телегіди, обране, вибір у «Спорті» та «Календарі» й налаштування прямого ефіру зберігаються, щоб на кожному телевізорі з вашим входом усе було налаштовано однаково. Телефон зберігає власний вигляд і розташування. Змінити склад або вимкнути можна будь-коли в Налаштування › Пряме ТБ + › Профілі, синхронізація та копії."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Зберегти моє налаштування"</string>
     <string name="iptv_settings_setup_sync_not_now">"Не зараз"</string>
     <string name="iptv_settings_setup_sync_saved_title">"У вас є збережене налаштування «Пряме ТБ»"</string>

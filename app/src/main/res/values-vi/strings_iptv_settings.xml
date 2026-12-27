@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Chưa tải xuống"</string>
     <string name="iptv_settings_updating">"Đang cập nhật…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"TV trực tiếp đang tắt"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Lịch, hàng của nó trên Trang chủ và mọi thứ khác của TV trực tiếp đều đang tắt. Bật hoặc tắt trong Cài đặt → Menu và tính năng."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Lịch phát sóng, hàng của nó trên Trang chủ và mọi phần khác của TV trực tiếp đang tắt. Bật và tắt trong Cài đặt › TV trực tiếp + › Trang chủ và menu."</string>
     <string name="iptv_settings_turn_on">"Bật"</string>
     <string name="iptv_settings_import_from_google_drive">"Nhập từ Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Bản sao lưu Google Drive sẽ được gộp với thiết lập của TV này và lưu lại. Không có gì bị xóa khỏi Google Drive."</string>
@@ -836,7 +836,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Tắt: không có trang Theo yêu cầu, không có Theo yêu cầu trong Tìm kiếm hay trong danh sách luồng"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Không có trong menu. Phim và loạt chương trình của nhà cung cấp vẫn hiện trong Tìm kiếm và trong danh sách luồng"</string>
     <string name="iptv_settings_on_demand_subtitle">"Phim và loạt chương trình của nhà cung cấp: trang, trong Tìm kiếm và trong danh sách luồng"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Phim và loạt chương trình của nhà cung cấp. Hiện khi chúng đã được nhập (Cài đặt → TV trực tiếp → Theo yêu cầu)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Phim và phim bộ của nhà cung cấp. Hiện sau khi được nhập (Cài đặt › TV trực tiếp + › Phim lẻ và phim bộ)"</string>
     <string name="iptv_settings_off_the_menu_only">"Chỉ tắt khỏi menu"</string>
     <string name="iptv_settings_recordings_subtitle">"Trong menu khi có gì đó đã ghi hoặc đã đặt ghi. Luôn có trong TV trực tiếp (● cạnh ⚙ của hướng dẫn)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Chỉ tắt khỏi menu: ghi hình vẫn hoạt động, và Bản ghi luôn có trong TV trực tiếp (● cạnh ⚙ của hướng dẫn)"</string>
@@ -914,7 +914,7 @@
     <string name="iptv_settings_country_za">"Nam Phi"</string>
     <string name="iptv_settings_stalker_portal">"Cổng Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Giữ thiết lập TV trực tiếp của bạn trên mọi thiết bị?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Danh sách phát (kể cả thông tin đăng nhập), hướng dẫn, mục yêu thích, lựa chọn Thể thao và Lịch cùng cài đặt TV trực tiếp của bạn được lưu, để mọi TV bạn đăng nhập đều có cùng thiết lập. Điện thoại giữ giao diện và bố cục riêng. Bạn có thể thay đổi nội dung được bao gồm, hoặc tắt tính năng, bất cứ lúc nào trong Cài đặt → TV trực tiếp → Đồng bộ thiết lập."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Danh sách phát (kèm đăng nhập), lịch phát sóng, mục yêu thích, lựa chọn Thể thao và Lịch cùng cài đặt TV trực tiếp được lưu, để mọi TV bạn đăng nhập có cùng thiết lập. Điện thoại giữ giao diện và bố cục riêng. Bạn có thể đổi nội dung được lưu hoặc tắt bất cứ lúc nào trong Cài đặt › TV trực tiếp + › Hồ sơ, đồng bộ và sao lưu."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Lưu thiết lập của tôi"</string>
     <string name="iptv_settings_setup_sync_not_now">"Để sau"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Bạn có thiết lập TV trực tiếp đã lưu"</string>

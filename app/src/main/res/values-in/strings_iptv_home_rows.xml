@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"Sesuai Permintaan"</string>
     <string name="home_rows_pick_vod_group">"Kategori film atau serial"</string>
     <string name="home_rows_pick_vod_group_title">"Pilih kategori"</string>
-    <string name="home_rows_pick_vod_none">"Belum ada kategori Sesuai Permintaan. Aktifkan Sesuai Permintaan untuk playlist di Pengaturan → TV Langsung, atau tampilkan beberapa grup di Kelola Grup VOD."</string>
+    <string name="home_rows_pick_vod_none">"Belum ada kategori On Demand. Aktifkan On Demand untuk sebuah playlist di Pengaturan › TV Langsung + › Saluran &amp; daftar putar, atau tampilkan grup di Kelola Grup VOD."</string>
     <string name="home_rows_pick_vod_recent">"Baru ditambahkan"</string>
     <string name="home_rows_pick_vod_recent_hint">"Film atau serial"</string>
     <string name="home_rows_vod_movies">"Film"</string>

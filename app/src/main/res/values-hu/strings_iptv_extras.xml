@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Ismétlés leállítása</string>
     <string name="iptv_rec_start_early">Korai felvételkezdés</string>
     <string name="iptv_rec_keep_after">Felvétel folytatása utána</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: ennyivel minden rész előtt kezdődik. A már beállított részek is változnak. Az alapértelmezett a Beállítások › Élő TV › Felvételek beállítást követi.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: ennyivel minden rész után is folytatódik, a gyakran túlfutó műsorok miatt. A már beállított részek is változnak. Az alapértelmezett a Beállítások › Élő TV › Felvételek beállítást követi.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: ennyivel minden rész előtt kezdődik. A már beállított részek is változnak. Az alapértelmezés ezt követi: Beállítások › Élő TV és extrák › Felvételek és letöltések."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: ennyivel tart tovább minden rész után, a gyakran elhúzódó műsorokhoz. A már beállított részek is változnak. Az alapértelmezés ezt követi: Beállítások › Élő TV és extrák › Felvételek és letöltések."</string>
     <string name="iptv_rec_keep_detail">%1$s: a régebbi részek törlődnek, ahogy újak kerülnek felvételre.</string>
     <string name="iptv_rec_keep_the_last">Az utolsó %1$d megtartása</string>
     <string name="iptv_rec_keep_all_episodes">Minden rész megtartása</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Ma · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Holnap · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Eredmények frissítve %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Még nincs lejátszási lista. Menj a Beállítások › Élő TV › Lejátszási listák és műsorújságok menüpontba, és adj hozzá egy Xtream bejelentkezést vagy egy M3U hivatkozást.</string>
+    <string name="iptv_sports_no_playlist_notice">"Még nincs lejátszási lista. Menj ide: Beállítások › Élő TV és extrák › Csatornák és lejátszási listák, és adj hozzá Xtream bejelentkezést vagy M3U hivatkozást."</string>
     <string name="iptv_sports_looking_for_channel">Csatorna keresése ehhez: %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s nem tudja ezt az elejétől visszajátszani</string>
     <string name="iptv_sports_found_channel">%1$s megtalálva ehhez: %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: meccs infó  ·  OK lenyomva: nézés  ·  ◀ ▶ soron végig</string>
     <string name="iptv_sports_hint_window">OK: meccs infó  ·  OK lenyomva: nézés az ablakban</string>
     <string name="iptv_sports_hint">OK: meccs infó  ·  OK lenyomva: nézés</string>
-    <string name="iptv_sports_no_playlist_list">Még nincs lejátszási lista: adj hozzá egyet a Beállítások › Élő TV › Lejátszási listák és műsorújságok menüpontban, hogy innen nézhess meccseket. Az eredmények és az időpontok továbbra is látszanak.</string>
+    <string name="iptv_sports_no_playlist_list">"Még nincs lejátszási lista: adj hozzá egyet itt: Beállítások › Élő TV és extrák › Csatornák és lejátszási listák, hogy innen nézhess meccseket. Az eredmények és az időpontok továbbra is látszanak."</string>
     <string name="iptv_sports_live_now">ÉLŐ MOST</string>
     <string name="iptv_sports_coming_up">KÖVETKEZIK</string>
     <string name="iptv_sports_schedule">MENETREND</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Csak %1$s csatornák</string>
     <string name="iptv_sports_more_other_regions">+ %1$d más régiókból</string>
     <string name="iptv_sports_looking_through_channels">Csatornáid áttekintése…</string>
-    <string name="iptv_sports_no_playlist_add_one">Még nincs lejátszási lista. Adj hozzá egyet a Beállítások › Élő TV › Lejátszási listák és műsorújságok menüpontban.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Még nincs lejátszási lista. Adj hozzá egyet itt: Beállítások › Élő TV és extrák › Csatornák és lejátszási listák."</string>
     <string name="iptv_sports_channels_checked_from">A csatornáidat %1$s óta ellenőrzik ehhez a meccshez. Azonnali kereséshez nyisd meg a Csatorna javítása lehetőséget, és válaszd a Csatornák keresése pontot.</string>
     <string name="iptv_sports_not_found_yet">"Még nem található a csatornáid között. Amíg ez az oldal nyitva van, percenként újra ellenőrzi. "</string>
     <string name="iptv_sports_not_in_guides">"Jelenleg nincs benne a csatornáid műsorújságában. A műsorújságok napközben frissülnek, nézz vissza közelebb a kezdéshez. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Az ellenőrzések a meccsoldalakon és a tévéműsorújság csoportosított állomásain futnak.</string>
     <string name="iptv_sports_settings_subtitle">Eredmények és menetrendek, és hogy melyik csatornád mutatja az egyes meccseket</string>
     <string name="iptv_sports_turned_off">A Sport ki van kapcsolva</string>
-    <string name="iptv_sports_turned_off_hint">A Sport oldal, a meccsemlékeztetők és az eredmények az infósávon ki vannak kapcsolva. A Beállítások → Menü és funkciók menüpontban kapcsolható be és ki.</string>
+    <string name="iptv_sports_turned_off_hint">"A Sport oldal, a meccsemlékeztetők és az infósáv eredményei ki vannak kapcsolva. Be- és kikapcsolható itt: Beállítások › Élő TV és extrák › Kezdőlap és menü."</string>
     <string name="iptv_sports_your_teams">A csapataid</string>
     <string name="iptv_sports_teams_leagues_follow">Követett csapatok és ligák</string>
     <string name="iptv_sports_follow_none">Még semmi. Követhetsz csapatokat és ligákat, hogy lásd őket a Saját Sportom oldalon.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">A felvétel neve nem menthető</string>
     <string name="iptv_sports_pick_game_see_here">Válassz egy meccset, hogy itt lásd</string>
     <string name="iptv_sports_hold_ok_watch_here">Tartsd lenyomva az OK gombot egy meccsen, hogy itt nézd böngészés közben.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Még nincs lejátszási lista: adj hozzá egyet a Beállítások › Élő TV › Lejátszási listák és műsorújságok menüpontban, hogy itt nézhess meccseket</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Még nincs lejátszási lista: adj hozzá egyet itt: Beállítások › Élő TV és extrák › Csatornák és lejátszási listák, hogy itt nézhess meccseket"</string>
     <string name="iptv_sports_finished_ok_results">"Befejezve  ·  OK: eredmények, összefoglalók és visszajátszások"</string>
     <string name="iptv_sports_not_found_ok_page">"Még nem található a csatornáidon  ·  OK: meccsoldal"</string>
     <string name="iptv_sports_on_channel_hold_ok">"%1$s csatornán  ·  OK lenyomva: nézés itt"</string>

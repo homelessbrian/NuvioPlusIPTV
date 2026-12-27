@@ -134,4 +134,33 @@ class SettingsSharingTest {
   assertEquals(listOf(2),r.privateSyncOverrides(portable,setOf(1,2,3)))
   assertTrue(r.withScope(portable,2,SharingScope.THIS_PROFILE).privateSyncOverrides(portable,setOf(1,2,3)).isEmpty())
  }
+
+ @org.junit.Test fun `a setting Nuvio's account carries stays with it after Applies to`() {
+  val field=SharingCatalog.byId.getValue("profile:player_settings/skip_silence")
+  val applied=SharingRules().withSync(field,1,true).manage(field,1)
+  org.junit.Assert.assertTrue(applied.handledByNuvio(field,1))
+  // Held back until someone picked "All devices"; Nuvio carries it without that now.
+  org.junit.Assert.assertTrue(SharingRules().canSync(field,1))
+  org.junit.Assert.assertFalse(SharingRules().withSync(field,1,false).canSync(field,1))
+  // One value for all profiles can't live in Nuvio's per-profile copy.
+  org.junit.Assert.assertFalse(SharingRules().withScope(field,1,SharingScope.ALL_PROFILES).handledByNuvio(field,1))
+  org.junit.Assert.assertFalse(SharingCatalog.byId.getValue("profile:player_settings/night_mode").nuvioSynced)
+ }
+
+ @org.junit.Test fun `a value held off the account stays on this TV for the first pull only`() {
+  val field=SharingCatalog.byId.getValue("profile:player_settings/skip_silence")
+  org.junit.Assert.assertTrue(SharingRules().heldBefore(field,1))
+  org.junit.Assert.assertFalse(SharingRules().handBack(1).heldBefore(field,1))
+  org.junit.Assert.assertFalse(SharingRules().withSync(field,1,false).heldBefore(field,1))
+  org.junit.Assert.assertTrue(SharingRules.decode(SharingRules().handBack(1).encode()).handedBack.contains("1"))
+ }
+
+ @org.junit.Test fun `a box or screen setting stays on this TV until it is shared`() {
+  val field=SharingCatalog.byId.getValue("profile:layout_settings/card_depth_enabled")
+  org.junit.Assert.assertFalse(SharingRules().canSync(field,1))
+  org.junit.Assert.assertFalse(SharingRules().heldBefore(field,1))
+  val shared=SharingRules().withSync(field,1,true).manage(field,1)
+  org.junit.Assert.assertTrue(shared.handledByNuvio(field,1) && shared.canSync(field,1))
+  org.junit.Assert.assertEquals(32,SharingCatalog.fields.filter { it.boxOrScreen }.map { it.id }.distinct().size)
+ }
 }

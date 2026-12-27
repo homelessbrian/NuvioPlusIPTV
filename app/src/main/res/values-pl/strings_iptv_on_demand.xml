@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Pobrane</string>
     <string name="iptv_od_see_all">Zobacz wszystko</string>
     <string name="iptv_od_nothing_yet">Na razie nic do pokazania</string>
-    <string name="iptv_od_nothing_yet_hint">Włącz Na żądanie dla playlisty w Ustawienia → TV na żywo albo pokaż kilka grup przyciskiem ustawień.</string>
+    <string name="iptv_od_nothing_yet_hint">"Włącz VOD dla playlisty w Ustawienia › TV na żywo + › Kanały i playlisty albo pokaż grupy przyciskiem ustawień."</string>
     <string name="iptv_od_folder_empty">Nic tu z Twoich playlist</string>
     <string name="iptv_od_sort_title">Sortuj: %1$s</string>
     <string name="iptv_od_sort_this_group">Sortuj tę grupę</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ukryj</string>
     <string name="stream_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Ponowna próba…</string>
     <string name="stream_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Naciśnij Odśwież, aby spróbować ponownie.</string>
-    <string name="iptv_od_network_folder_hint">Używaj Folderu sieciowego do pobierania. Skonfiguruj go w TV na żywo → Nagrania.</string>
+    <string name="iptv_od_network_folder_hint">Używaj Folderu sieciowego do pobierania. Skonfiguruj go w TV na żywo + › Nagrania i pobrane.</string>
     <string name="iptv_od_err_network_folder">Połącz ponownie Folder sieciowy użyty do tego pobrania.</string>
     <string name="iptv_od_move_to">Przenieś do</string>
     <string name="iptv_od_move_all">Przenieś wszystko</string>

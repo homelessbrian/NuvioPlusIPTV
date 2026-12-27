@@ -250,7 +250,8 @@ fun DebridSettingsContent(
                                     subtitle = stringResource(R.string.debrid_prepare_instant_playback_description),
                                     checked = prepareEnabled,
                                     onToggle = { viewModel.setInstantPlaybackPreparationEnabled(!prepareEnabled) },
-                                    enabled = true
+                                    enabled = true,
+                                    choice = "profile:debrid_settings/instant_playback_preparation_limit"
                                 )
                             }
 
@@ -261,7 +262,8 @@ fun DebridSettingsContent(
                                         subtitle = null,
                                         value = prepareCountLabel(uiState.instantPlaybackPreparationLimit),
                                         onClick = { showPrepareCountDialog = true },
-                                        enabled = true
+                                        enabled = true,
+                                        choice = "profile:debrid_settings/instant_playback_preparation_limit"
                                     )
                                 }
                             }

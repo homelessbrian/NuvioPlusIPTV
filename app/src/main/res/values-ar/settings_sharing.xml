@@ -44,9 +44,9 @@
     <string name="sharing_part_open">اختيار إعدادات مفردة</string>
     <string name="sharing_part_whole">مزامنة كل هذه</string>
     <string name="sharing_choose_what_syncs">اختيار ما يُزامَن</string>
-    <string name="sharing_choose_what_syncs_summary">يفتح «الملفات الشخصية والمزامنة»، حيث يمكنك أيضًا اختيار إعدادات مفردة.</string>
+    <string name="sharing_choose_what_syncs_summary">"يفتح الملفات والمزامنة والنسخ، حيث يمكنك أيضًا اختيار إعدادات مفردة."</string>
     <string name="sharing_choose_settings">اختيار الإعدادات…</string>
-    <string name="sharing_choose_settings_summary">انسخ بعض الإعدادات فقط، في الإعدادات › الملفات الشخصية والمزامنة.</string>
+    <string name="sharing_choose_settings_summary">"انسخ بعض الإعدادات فقط، من الإعدادات › البث المباشر + › الملفات والمزامنة والنسخ."</string>
     <string name="sharing_err_main_profile_change">افتح الملف الشخصي الرئيسي لتغيير الملفات الأخرى.</string>
     <string name="sharing_err_profile_removed">أُزيل هذا الملف الشخصي.</string>
     <string name="sharing_err_not_saved">تعذّر حفظ الإعدادات.</string>
@@ -704,7 +704,7 @@
     <string name="sharing_sec_subtitle_look">شكل الترجمة</string>
     <string name="live_sync_shortcut_off">المزامنة متوقفة</string>
     <string name="live_sync_shortcut_on">المزامنة تعمل</string>
-    <string name="live_sync_shortcut_opens">يفتح الإعدادات › الملفات الشخصية والمزامنة</string>
+    <string name="live_sync_shortcut_opens">"يفتح الإعدادات › البث المباشر + › الملفات والمزامنة والنسخ"</string>
     <string name="live_sync_shortcut_title">المزامنة والنسخ الاحتياطية</string>
     <string name="sharing_copy_choose_label">الإعدادات المراد نسخها</string>
     <string name="sharing_drive_disconnect">التوقف عن استخدام Google Drive</string>

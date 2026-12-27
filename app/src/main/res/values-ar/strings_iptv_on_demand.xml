@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">التنزيلات</string>
     <string name="iptv_od_see_all">عرض الكل</string>
     <string name="iptv_od_nothing_yet">لا يوجد شيء لعرضه بعد</string>
-    <string name="iptv_od_nothing_yet_hint">شغّل عند الطلب لقائمة تشغيل من الإعدادات ← البث المباشر، أو اعرض بعض المجموعات بزر الإعدادات.</string>
+    <string name="iptv_od_nothing_yet_hint">"شغّل «عند الطلب» لقائمة تشغيل في الإعدادات › البث المباشر + › القنوات وقوائم التشغيل، أو أظهر مجموعات بزر الإعدادات."</string>
     <string name="iptv_od_folder_empty">لا يوجد شيء هنا من قوائم التشغيل لديك</string>
     <string name="iptv_od_sort_title">ترتيب %1$s</string>
     <string name="iptv_od_sort_this_group">ترتيب هذه المجموعة</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">إخفاء</string>
     <string name="stream_notice_addons_retrying">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. تتم إعادة المحاولة…</string>
     <string name="stream_notice_addons_failed">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. اضغط تحديث للمحاولة مرة أخرى.</string>
-    <string name="iptv_od_network_folder_hint">استخدم مجلد الشبكة للتنزيلات. أعدّه من البث المباشر ← التسجيلات.</string>
+    <string name="iptv_od_network_folder_hint">استخدم مجلد الشبكة للتنزيلات. أعدّه من البث المباشر + › التسجيلات والتنزيلات.</string>
     <string name="iptv_od_err_network_folder">أعد توصيل مجلد الشبكة المستخدم لهذا التنزيل.</string>
     <string name="iptv_od_move_to">نقل إلى</string>
     <string name="iptv_od_move_all">نقل الكل</string>

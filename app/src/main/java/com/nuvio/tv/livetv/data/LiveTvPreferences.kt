@@ -2571,7 +2571,8 @@ class LiveTvPreferences @Inject internal constructor(
                 (it.profiled || profile == 1) &&
                     (if (backup) !it.ownerManaged && (it.owner != "live" || it.profiled) else it.canBridge) &&
                     (backup || rules.canSync(it, profile)) &&
-                    (backup || rules.isManaged(it, profile) || it.directBridge)
+                    (backup || rules.isManaged(it, profile) || it.directBridge) &&
+                    (backup || !rules.handledByNuvio(it, profile))
             }
             val values=sharingNative.read(profile,fields.filter { it.owner!="live" })+sharingRead(profile,fields.filter { it.owner=="live" })
             for(field in fields) {

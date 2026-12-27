@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Nicio siglă găsită pentru acest canal. Încearcă Căutarea cu alt nume.</string>
     <string name="iptv_guide_no_logos_match">Nicio siglă nu se potrivește cu \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Apasă OK pentru a deschide setările TV live</string>
-    <string name="iptv_guide_no_playlists_body">Adaugă o listă de redare M3U, o autentificare Xtream sau un ghid XMLTV în Setări › TV live.</string>
+    <string name="iptv_guide_no_playlists_body">"Adaugă o listă M3U, o autentificare Xtream sau un ghid XMLTV în Setări › TV live și extra › Canale și playlisturi."</string>
     <string name="iptv_guide_no_playlists_title">Încă nu există playlisturi</string>
     <string name="iptv_guide_no_program_info">Nicio informație despre program</string>
     <string name="iptv_guide_nothing_by_name">Nimic în ghid cu acest nume</string>

@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Välj enskilda inställningar</string>
     <string name="sharing_part_whole">Synka alla dessa</string>
     <string name="sharing_choose_what_syncs">Välj vad som synkas</string>
-    <string name="sharing_choose_what_syncs_summary">Öppnar Profiler &amp; synk, där du även kan välja enskilda inställningar.</string>
+    <string name="sharing_choose_what_syncs_summary">"Öppnar Profiler, synk och säkerhetskopia, där du också kan välja enskilda inställningar."</string>
     <string name="sharing_choose_settings">Välj inställningar…</string>
-    <string name="sharing_choose_settings_summary">Kopiera endast vissa inställningar, i Inställningar › Profiler &amp; synk.</string>
+    <string name="sharing_choose_settings_summary">"Kopiera bara vissa inställningar, i Inställningar › Live-tv och extra › Profiler, synk och säkerhetskopia."</string>
     <string name="sharing_err_main_profile_change">Öppna huvudprofilen för att ändra andra profiler.</string>
     <string name="sharing_err_profile_removed">Denna profil togs bort.</string>
     <string name="sharing_err_not_saved">Inställningarna kunde inte sparas.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Undertexternas utseende</string>
     <string name="live_sync_shortcut_off">Synk är av</string>
     <string name="live_sync_shortcut_on">Synk är på</string>
-    <string name="live_sync_shortcut_opens">Öppnar Inställningar › Profiler &amp; synk</string>
+    <string name="live_sync_shortcut_opens">"Öppnar Inställningar › Live-tv och extra › Profiler, synk och säkerhetskopia"</string>
     <string name="live_sync_shortcut_title">Synk &amp; säkerhetskopior</string>
     <string name="sharing_copy_choose_label">Inställningar att kopiera</string>
     <string name="sharing_drive_disconnect">Sluta använda Google Drive</string>

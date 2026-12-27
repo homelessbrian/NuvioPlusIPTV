@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Choose single settings</string>
     <string name="sharing_part_whole">Sync all of these</string>
     <string name="sharing_choose_what_syncs">Choose what syncs</string>
-    <string name="sharing_choose_what_syncs_summary">Opens Profiles &amp; Sync, where you can also pick single settings.</string>
+    <string name="sharing_choose_what_syncs_summary">Opens Profiles, sync &amp; backup, where you can also pick single settings.</string>
     <string name="sharing_choose_settings">Choose settings…</string>
-    <string name="sharing_choose_settings_summary">Copy only some settings, in Settings › Profiles &amp; Sync.</string>
+    <string name="sharing_choose_settings_summary">Copy only some settings, in Settings › Live TV &amp; extras › Profiles, sync &amp; backup.</string>
     <string name="sharing_err_main_profile_change">Open the main profile to change other profiles.</string>
     <string name="sharing_err_profile_removed">This profile was removed.</string>
     <string name="sharing_err_not_saved">Settings could not be saved.</string>
@@ -77,7 +77,7 @@
     <string name="live_sync_shortcut_title">Sync &amp; backups</string>
     <string name="live_sync_shortcut_on">Sync is on</string>
     <string name="live_sync_shortcut_off">Sync is off</string>
-    <string name="live_sync_shortcut_opens">Opens Settings › Profiles &amp; Sync</string>
+    <string name="live_sync_shortcut_opens">Opens Settings › Live TV &amp; extras › Profiles, sync &amp; backup</string>
     <!-- Categories -->
     <string name="sharing_cat_profiles">Profiles &amp; parental controls</string>
     <string name="sharing_cat_channels">Live TV &amp; channels</string>

@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Losse instellingen kiezen</string>
     <string name="sharing_part_whole">Dit alles synchroniseren</string>
     <string name="sharing_choose_what_syncs">Kiezen wat synchroniseert</string>
-    <string name="sharing_choose_what_syncs_summary">Opent Profielen &amp; synchronisatie, waar je ook losse instellingen kunt kiezen.</string>
+    <string name="sharing_choose_what_syncs_summary">"Opent Profielen, synchronisatie en back-up, waar je ook losse instellingen kunt kiezen."</string>
     <string name="sharing_choose_settings">Instellingen kiezen…</string>
-    <string name="sharing_choose_settings_summary">Kopieer alleen sommige instellingen, in Instellingen › Profielen &amp; synchronisatie.</string>
+    <string name="sharing_choose_settings_summary">"Kopieer alleen sommige instellingen, in Instellingen › Live-tv + › Profielen, synchronisatie en back-up."</string>
     <string name="sharing_err_main_profile_change">Open het hoofdprofiel om andere profielen te wijzigen.</string>
     <string name="sharing_err_profile_removed">Dit profiel is verwijderd.</string>
     <string name="sharing_err_not_saved">Instellingen konden niet worden opgeslagen.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Uiterlijk van ondertitels</string>
     <string name="live_sync_shortcut_off">Synchronisatie is uit</string>
     <string name="live_sync_shortcut_on">Synchronisatie is aan</string>
-    <string name="live_sync_shortcut_opens">Opent Instellingen › Profielen &amp; synchronisatie</string>
+    <string name="live_sync_shortcut_opens">"Opent Instellingen › Live-tv + › Profielen, synchronisatie en back-up"</string>
     <string name="live_sync_shortcut_title">Synchronisatie &amp; back-ups</string>
     <string name="sharing_copy_choose_label">Te kopiëren instellingen</string>
     <string name="sharing_drive_disconnect">Stoppen met Google Drive</string>

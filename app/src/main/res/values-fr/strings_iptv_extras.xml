@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Arrêter la répétition</string>
     <string name="iptv_rec_start_early">Commencer l\'enregistrement plus tôt</string>
     <string name="iptv_rec_keep_after">Poursuivre l\'enregistrement après</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s : commence aussi tôt avant chaque épisode. Les épisodes déjà programmés changent aussi. Par défaut, suit Réglages › TV en direct › Enregistrements.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s : se poursuit aussi longtemps après chaque épisode, pour les émissions qui dépassent souvent. Les épisodes déjà programmés changent aussi. Par défaut, suit Réglages › TV en direct › Enregistrements.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s : commence aussi longtemps avant chaque épisode. Les épisodes déjà programmés changent aussi. La valeur par défaut suit Paramètres › TV en direct + › Enregistrements et téléchargements."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s : continue aussi longtemps après chaque épisode, pour les émissions qui débordent souvent. Les épisodes déjà programmés changent aussi. La valeur par défaut suit Paramètres › TV en direct + › Enregistrements et téléchargements."</string>
     <string name="iptv_rec_keep_detail">%1$s : les épisodes plus anciens sont supprimés au fur et à mesure que de nouveaux sont enregistrés.</string>
     <string name="iptv_rec_keep_the_last">Garder les %1$d derniers</string>
     <string name="iptv_rec_keep_all_episodes">Garder tous les épisodes</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Aujourd\'hui · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Demain · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Scores mis à jour il y a %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Aucune playlist pour le moment. Allez dans Réglages › TV en direct › Playlists et guides et ajoutez un identifiant Xtream ou un lien M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">"Aucune playlist. Allez dans Paramètres › TV en direct + › Chaînes et listes et ajoutez un identifiant Xtream ou un lien M3U."</string>
     <string name="iptv_sports_looking_for_channel">Recherche d\'une chaîne pour %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s ne peut pas rediffuser ceci depuis le début</string>
     <string name="iptv_sports_found_channel">%1$s trouvé pour %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK : infos du match  ·  Maintenez OK : le regarder  ·  ◀ ▶ dans une rangée</string>
     <string name="iptv_sports_hint_window">OK : infos du match  ·  Maintenez OK : le regarder dans la fenêtre</string>
     <string name="iptv_sports_hint">OK : infos du match  ·  Maintenez OK : le regarder</string>
-    <string name="iptv_sports_no_playlist_list">Aucune playlist pour le moment : ajoutez-en une dans Réglages › TV en direct › Playlists et guides pour regarder les matchs d\'ici. Les scores et les horaires s\'affichent toujours.</string>
+    <string name="iptv_sports_no_playlist_list">"Aucune playlist : ajoutez-en une dans Paramètres › TV en direct + › Chaînes et listes pour regarder les matchs d\'ici. Les scores et horaires restent affichés."</string>
     <string name="iptv_sports_live_now">EN DIRECT</string>
     <string name="iptv_sports_coming_up">À VENIR</string>
     <string name="iptv_sports_schedule">PROGRAMME</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Chaînes %1$s seulement</string>
     <string name="iptv_sports_more_other_regions">+ %1$d d\'autres régions</string>
     <string name="iptv_sports_looking_through_channels">Recherche dans vos chaînes…</string>
-    <string name="iptv_sports_no_playlist_add_one">Aucune playlist pour le moment. Ajoutez-en une dans Réglages › TV en direct › Playlists et guides.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Aucune playlist. Ajoutez-en une dans Paramètres › TV en direct + › Chaînes et listes."</string>
     <string name="iptv_sports_channels_checked_from">Vos chaînes sont vérifiées pour ce match depuis %1$s. Pour chercher maintenant, ouvrez Corriger la chaîne et choisissez Trouver des chaînes.</string>
     <string name="iptv_sports_not_found_yet">"Pas encore trouvé dans vos chaînes. La recherche se répète chaque minute tant que cette page est ouverte. "</string>
     <string name="iptv_sports_not_in_guides">"Pas dans les guides de vos chaînes pour le moment. Les guides se mettent à jour au cours de la journée, revenez donc plus près du début. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Les vérifications s\'exécutent sur les pages de matchs et sur les stations groupées du guide TV.</string>
     <string name="iptv_sports_settings_subtitle">Scores et programmes, et lesquelles de vos chaînes diffusent chaque match</string>
     <string name="iptv_sports_turned_off">Le sport est désactivé</string>
-    <string name="iptv_sports_turned_off_hint">La page Sports, les rappels de matchs et les scores sur la barre d\'infos sont désactivés. Cela s\'active et se désactive dans Réglages → Menu et fonctionnalités.</string>
+    <string name="iptv_sports_turned_off_hint">"La page Sport, les rappels de match et les scores de la barre d\'infos sont désactivés. Activation et désactivation dans Paramètres › TV en direct + › Accueil et menu."</string>
     <string name="iptv_sports_your_teams">Vos équipes</string>
     <string name="iptv_sports_teams_leagues_follow">Équipes et ligues que je suis</string>
     <string name="iptv_sports_follow_none">Rien pour le moment. Suivez des équipes et des ligues pour les voir sur Mes Sports.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Le nom de l\'enregistrement n\'a pas pu être enregistré</string>
     <string name="iptv_sports_pick_game_see_here">Choisissez un match pour le voir ici</string>
     <string name="iptv_sports_hold_ok_watch_here">Maintenez OK sur un match pour le regarder ici pendant que vous parcourez.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Aucune playlist pour le moment : ajoutez-en une dans Réglages › TV en direct › Playlists et guides pour regarder les matchs ici</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Aucune playlist : ajoutez-en une dans Paramètres › TV en direct + › Chaînes et listes pour regarder les matchs ici"</string>
     <string name="iptv_sports_finished_ok_results">"Terminé  ·  OK : résultats, temps forts et rediffusions"</string>
     <string name="iptv_sports_not_found_ok_page">"Introuvable sur vos chaînes pour le moment  ·  OK : page du match"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Sur %1$s  ·  Maintenez OK pour le regarder ici"</string>

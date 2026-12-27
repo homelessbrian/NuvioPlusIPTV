@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Za ta kanal ni najdenih logotipov. Poskusite Iskanje z drugim imenom.</string>
     <string name="iptv_guide_no_logos_match">Nobeden logotip se ne ujema z »%1$s«.</string>
     <string name="iptv_guide_no_playlists_action">Pritisnite OK, da odprete nastavitve TV v živo</string>
-    <string name="iptv_guide_no_playlists_body">Dodajte seznam predvajanja M3U, prijavo Xtream ali vodnik XMLTV v Nastavitve › TV v živo.</string>
+    <string name="iptv_guide_no_playlists_body">"Dodajte seznam M3U, prijavo Xtream ali TV spored XMLTV v Nastavitve › TV v živo + › Kanali in seznami."</string>
     <string name="iptv_guide_no_playlists_title">Ni še seznamov predvajanja</string>
     <string name="iptv_guide_no_program_info">Ni podatkov o programu</string>
     <string name="iptv_guide_nothing_by_name">V vodniku ni ničesar s tem imenom</string>

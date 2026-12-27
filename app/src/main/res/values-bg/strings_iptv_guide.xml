@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Няма намерени лога за този канал. Опитайте Търсене с друго име.</string>
     <string name="iptv_guide_no_logos_match">Няма лога, съответстващи на „%1$s“.</string>
     <string name="iptv_guide_no_playlists_action">Натиснете OK, за да отворите настройките на Телевизия на живо</string>
-    <string name="iptv_guide_no_playlists_body">Добавете M3U плейлист, Xtream вход или XMLTV програма в Настройки › Телевизия на живо.</string>
+    <string name="iptv_guide_no_playlists_body">"Добавете M3U плейлист, вход Xtream или XMLTV програма в Настройки › ТВ на живо + › Канали и плейлисти."</string>
     <string name="iptv_guide_no_playlists_title">Все още няма плейлисти</string>
     <string name="iptv_guide_no_program_info">Няма информация за програмата</string>
     <string name="iptv_guide_nothing_by_name">Нищо в програмата с това име</string>

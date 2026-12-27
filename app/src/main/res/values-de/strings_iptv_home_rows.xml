@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"Auf Abruf"</string>
     <string name="home_rows_pick_vod_group">"Eine Film- oder Serienkategorie"</string>
     <string name="home_rows_pick_vod_group_title">"Kategorie wählen"</string>
-    <string name="home_rows_pick_vod_none">"Noch keine Auf-Abruf-Kategorien. Schalte Auf Abruf für eine Playlist unter Einstellungen → Live-TV ein oder blende Gruppen unter VOD-Gruppen verwalten ein."</string>
+    <string name="home_rows_pick_vod_none">"Noch keine On-Demand-Kategorien. Aktiviere On Demand für eine Playlist unter Optionen › Live-TV &amp; Extras › Sender &amp; Playlists oder blende unter VOD-Gruppen verwalten Gruppen ein."</string>
     <string name="home_rows_pick_vod_recent">"Kürzlich hinzugefügt"</string>
     <string name="home_rows_pick_vod_recent_hint">"Filme oder Serien"</string>
     <string name="home_rows_vod_movies">"Filme"</string>

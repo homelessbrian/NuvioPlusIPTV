@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Pre tento kanál sa nenašli žiadne logá. Skúste Hľadať s iným názvom.</string>
     <string name="iptv_guide_no_logos_match">Žiadne logá nezodpovedajú \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Stlačením OK otvoríte nastavenia Živá TV</string>
-    <string name="iptv_guide_no_playlists_body">Pridajte zoznam skladieb M3U, prihlásenie Xtream alebo sprievodcu XMLTV v Nastavenia › Živá TV.</string>
+    <string name="iptv_guide_no_playlists_body">"Pridajte playlist M3U, prihlásenie Xtream alebo sprievodcu XMLTV v Nastavenia › Živá TV + › Kanály a playlisty."</string>
     <string name="iptv_guide_no_playlists_title">Zatiaľ žiadne playlisty</string>
     <string name="iptv_guide_no_program_info">Žiadne info o programe</string>
     <string name="iptv_guide_nothing_by_name">V sprievodcovi nič s týmto názvom</string>

@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Jeszcze nie pobrano"</string>
     <string name="iptv_settings_updating">"Aktualizowanie…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Telewizja na żywo jest wyłączona"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Przewodnik, jego rząd na ekranie głównym i cała reszta telewizji na żywo są wyłączone. Włącza się i wyłącza w Ustawienia → Menu i funkcje."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Przewodnik, jego rząd na ekranie głównym i cała reszta telewizji na żywo są wyłączone. Włącza się to i wyłącza w Ustawienia › TV na żywo + › Ekran główny i menu."</string>
     <string name="iptv_settings_turn_on">"Włącz"</string>
     <string name="iptv_settings_import_from_google_drive">"Zaimportować z Dysku Google?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Twoja kopia z Dysku Google zostanie połączona z konfiguracją tego telewizora i zapisana. Nic nie zostanie usunięte z Dysku Google."</string>
@@ -839,7 +839,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Wyłączone: brak strony Na żądanie, brak Na żądanie w wyszukiwarce i na liście strumieni"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Nie ma w menu. Filmy i seriale Twojego dostawcy nadal pokazują się w wyszukiwarce i na liście strumieni"</string>
     <string name="iptv_settings_on_demand_subtitle">"Filmy i seriale Twojego dostawcy: strona, wyszukiwarka i lista strumieni"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Filmy i seriale Twojego dostawcy. Pokazuje się, gdy zostaną zaimportowane (Ustawienia → TV na żywo → Na żądanie)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Filmy i seriale od Twojego dostawcy. Pojawiają się po zaimportowaniu (Ustawienia › TV na żywo + › Filmy i seriale)"</string>
     <string name="iptv_settings_off_the_menu_only">"Tylko poza menu"</string>
     <string name="iptv_settings_recordings_subtitle">"W menu, gdy coś nagrano albo ustawiono do nagrania. Zawsze też w TV na żywo (● przy ⚙ przewodnika)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Tylko poza menu: nagrywanie nadal działa, a Nagrania są zawsze w TV na żywo (● przy ⚙ przewodnika)"</string>
@@ -917,7 +917,7 @@
     <string name="iptv_settings_country_za">"RPA"</string>
     <string name="iptv_settings_stalker_portal">"Portal Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Zachować ustawienia TV na żywo na wszystkich urządzeniach?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Twoje playlisty (w tym ich loginy), przewodniki, ulubione, wybory Sportu i Kalendarza oraz ustawienia TV na żywo są zapisywane, więc każdy telewizor, na którym się zalogujesz, ma te same ustawienia. Telefon zachowuje własny wygląd i układ. Możesz zmienić, co jest zawarte, albo to wyłączyć w dowolnym momencie w Ustawienia → TV na żywo → Synchronizacja ustawień."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Playlisty (z danymi logowania), przewodniki, ulubione, wybory w Sporcie i Kalendarzu oraz ustawienia telewizji na żywo są zapisywane, więc każdy telewizor, na którym się zalogujesz, ma tę samą konfigurację. Telefon zachowuje własny wygląd i układ. W każdej chwili możesz zmienić zakres lub to wyłączyć w Ustawienia › TV na żywo + › Profile, synchronizacja i kopia."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Zapisz moje ustawienia"</string>
     <string name="iptv_settings_setup_sync_not_now">"Nie teraz"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Masz zapisane ustawienia TV na żywo"</string>

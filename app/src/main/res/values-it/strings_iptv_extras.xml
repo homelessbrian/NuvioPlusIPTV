@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Interrompi ripetizione</string>
     <string name="iptv_rec_start_early">Inizia a registrare in anticipo</string>
     <string name="iptv_rec_keep_after">Continua a registrare dopo</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: inizia con questo anticipo prima di ogni episodio. Cambiano anche gli episodi già impostati. Il valore predefinito segue Impostazioni › TV in diretta › Registrazioni.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: continua per questo tempo dopo ogni episodio, per i programmi che spesso vanno oltre. Cambiano anche gli episodi già impostati. Il valore predefinito segue Impostazioni › TV in diretta › Registrazioni.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: inizia con questo anticipo su ogni episodio. Cambiano anche gli episodi già impostati. Il valore predefinito segue Impostazioni › TV in diretta + › Registrazioni e download."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: continua per questo tempo dopo ogni episodio, per i programmi che spesso sforano. Cambiano anche gli episodi già impostati. Il valore predefinito segue Impostazioni › TV in diretta + › Registrazioni e download."</string>
     <string name="iptv_rec_keep_detail">%1$s: gli episodi più vecchi vengono eliminati man mano che se ne registrano di nuovi.</string>
     <string name="iptv_rec_keep_the_last">Tieni gli ultimi %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Tieni tutti gli episodi</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Oggi · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Domani · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Punteggi aggiornati %1$s fa</string>
-    <string name="iptv_sports_no_playlist_notice">Ancora nessuna playlist. Vai in Impostazioni › TV in diretta › Playlist e guide e aggiungi un accesso Xtream o un link M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">"Ancora nessuna playlist. Vai in Impostazioni › TV in diretta + › Canali e playlist e aggiungi un accesso Xtream o un link M3U."</string>
     <string name="iptv_sports_looking_for_channel">Cerco un canale per %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s non può riprodurlo dall\'inizio</string>
     <string name="iptv_sports_found_channel">Trovato %1$s per %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: info partita  ·  Tieni premuto OK: guardala  ·  ◀ ▶ nella riga</string>
     <string name="iptv_sports_hint_window">OK: info partita  ·  Tieni premuto OK: guardala nella finestra</string>
     <string name="iptv_sports_hint">OK: info partita  ·  Tieni premuto OK: guardala</string>
-    <string name="iptv_sports_no_playlist_list">Ancora nessuna playlist: aggiungine una in Impostazioni › TV in diretta › Playlist e guide per guardare le partite da qui. Punteggi e orari si vedono comunque.</string>
+    <string name="iptv_sports_no_playlist_list">"Ancora nessuna playlist: aggiungine una in Impostazioni › TV in diretta + › Canali e playlist per guardare le partite da qui. Punteggi e orari restano visibili."</string>
     <string name="iptv_sports_live_now">IN DIRETTA ORA</string>
     <string name="iptv_sports_coming_up">IN ARRIVO</string>
     <string name="iptv_sports_schedule">CALENDARIO</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Solo canali %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d da altre regioni</string>
     <string name="iptv_sports_looking_through_channels">Cerco tra i tuoi canali…</string>
-    <string name="iptv_sports_no_playlist_add_one">Ancora nessuna playlist. Aggiungine una in Impostazioni › TV in diretta › Playlist e guide.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Ancora nessuna playlist. Aggiungine una in Impostazioni › TV in diretta + › Canali e playlist."</string>
     <string name="iptv_sports_channels_checked_from">I tuoi canali vengono controllati per questa partita da %1$s. Per cercare ora, apri Correggi canale e scegli Trova canali.</string>
     <string name="iptv_sports_not_found_yet">"Ancora non trovato nei tuoi canali. Viene ricontrollato ogni minuto mentre questa pagina è aperta. "</string>
     <string name="iptv_sports_not_in_guides">"Non è nelle guide dei tuoi canali al momento. Le guide si aggiornano durante il giorno, quindi ricontrolla più vicino all\'inizio. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">I controlli vengono eseguiti sulle pagine delle partite e sulle emittenti raggruppate nella guida TV.</string>
     <string name="iptv_sports_settings_subtitle">Punteggi e calendari, e quali dei tuoi canali trasmettono ogni partita</string>
     <string name="iptv_sports_turned_off">Lo Sport è disattivato</string>
-    <string name="iptv_sports_turned_off_hint">La pagina Sport, i promemoria delle partite e i punteggi sulla barra info sono disattivati. Si attiva e disattiva in Impostazioni → Menu e funzioni.</string>
+    <string name="iptv_sports_turned_off_hint">"La pagina Sport, i promemoria delle partite e i punteggi nella barra informazioni sono disattivati. Si attiva e disattiva in Impostazioni › TV in diretta + › Home e menu."</string>
     <string name="iptv_sports_your_teams">Le tue squadre</string>
     <string name="iptv_sports_teams_leagues_follow">Squadre e leghe che seguo</string>
     <string name="iptv_sports_follow_none">Ancora niente. Segui squadre e leghe per vederle in Il mio Sport.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Non è stato possibile salvare il nome della registrazione</string>
     <string name="iptv_sports_pick_game_see_here">Scegli una partita per vederla qui</string>
     <string name="iptv_sports_hold_ok_watch_here">Tieni premuto OK su una partita per guardarla qui mentre navighi.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Ancora nessuna playlist: aggiungine una in Impostazioni › TV in diretta › Playlist e guide per guardare le partite qui</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Ancora nessuna playlist: aggiungine una in Impostazioni › TV in diretta + › Canali e playlist per guardare le partite qui"</string>
     <string name="iptv_sports_finished_ok_results">"Finita  ·  OK: risultati, highlights e replay"</string>
     <string name="iptv_sports_not_found_ok_page">"Ancora non trovato sui tuoi canali  ·  OK: pagina della partita"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Su %1$s  ·  Tieni premuto OK per guardarla qui"</string>

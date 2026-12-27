@@ -135,7 +135,8 @@ internal fun LayoutContinueWatchingSection(
                     if (episodeThumbnailsApply) R.string.layout_blur_cw_next_up_sub else R.string.layout_blur_calendar_sub
                 ),
                 checked = uiState.blurContinueWatchingNextUp,
-                onToggle = { onEvent(LayoutSettingsEvent.SetBlurContinueWatchingNextUp(!uiState.blurContinueWatchingNextUp)) }
+                onToggle = { onEvent(LayoutSettingsEvent.SetBlurContinueWatchingNextUp(!uiState.blurContinueWatchingNextUp)) },
+                choice = "profile:layout_settings/blur_continue_watching_next_up"
             )
         }
         SettingsToggleRow(
@@ -224,7 +225,8 @@ internal fun LayoutFocusedPosterSection(
             checked = uiState.focusedPosterBackdropExpandEnabled,
             onToggle = {
                 onEvent(LayoutSettingsEvent.SetFocusedPosterBackdropExpandEnabled(!uiState.focusedPosterBackdropExpandEnabled))
-            }
+            },
+            choice = "profile:layout_settings/focused_poster_backdrop_expand_enabled"
         )
         if (uiState.focusedPosterBackdropExpandEnabled) {
             SliderSettingsItem(
@@ -237,7 +239,8 @@ internal fun LayoutFocusedPosterSection(
                 step = 1,
                 onValueChange = { seconds ->
                     onEvent(LayoutSettingsEvent.SetFocusedPosterBackdropExpandDelaySeconds(seconds))
-                }
+                },
+                choice = "profile:layout_settings/focused_poster_backdrop_expand_delay_seconds"
             )
         }
     }
@@ -258,7 +261,8 @@ internal fun LayoutFocusedPosterSection(
             checked = uiState.focusedPosterBackdropTrailerEnabled,
             onToggle = {
                 onEvent(LayoutSettingsEvent.SetFocusedPosterBackdropTrailerEnabled(!uiState.focusedPosterBackdropTrailerEnabled))
-            }
+            },
+            choice = "profile:layout_settings/focused_poster_backdrop_trailer_enabled profile:layout_settings/focused_poster_backdrop_trailer_playback_target"
         )
         if (uiState.focusedPosterBackdropTrailerEnabled) {
             SettingsToggleRow(
@@ -685,6 +689,13 @@ private fun CardDepthStyleControls(
         stringResource(R.string.settings_card_depth_surface_cast) to CardDepthSurface.CAST,
         stringResource(R.string.settings_card_depth_surface_trailers) to CardDepthSurface.TRAILERS
     )
+    val surfaceChoices = mapOf(
+        CardDepthSurface.POSTERS to "profile:layout_settings/card_depth_posters_enabled",
+        CardDepthSurface.CONTINUE_WATCHING to "profile:layout_settings/card_depth_continue_watching_enabled",
+        CardDepthSurface.EPISODE_CARDS to "profile:layout_settings/card_depth_episode_cards_enabled",
+        CardDepthSurface.CAST to "profile:layout_settings/card_depth_cast_enabled",
+        CardDepthSurface.TRAILERS to "profile:layout_settings/card_depth_trailers_enabled"
+    )
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -694,7 +705,8 @@ private fun CardDepthStyleControls(
             title = stringResource(R.string.settings_card_depth_enabled),
             subtitle = stringResource(R.string.settings_card_depth_description),
             checked = style.enabled,
-            onToggle = { onEnabledChange(!style.enabled) }
+            onToggle = { onEnabledChange(!style.enabled) },
+            choice = "profile:layout_settings/card_depth_enabled"
         )
 
         if (style.enabled) {
@@ -730,7 +742,8 @@ private fun CardDepthStyleControls(
                     checked = style.isSurfaceEnabled(surface),
                     onToggle = {
                         onSurfaceEnabledChange(surface, !style.isSurfaceEnabled(surface))
-                    }
+                    },
+                    choice = surfaceChoices[surface]
                 )
             }
         }
@@ -788,7 +801,8 @@ private fun CardDepthFineTuneDialog(
                     maxValue = 70,
                     step = 1,
                     onValueChange = onEdgeStrengthChange,
-                    modifier = Modifier.focusRequester(initialFocusRequester)
+                    modifier = Modifier.focusRequester(initialFocusRequester),
+                    choice = "profile:layout_settings/card_depth_edge_strength"
                 )
                 SliderSettingsItem(
                     title = stringResource(R.string.settings_card_depth_sheen_value),
@@ -797,7 +811,8 @@ private fun CardDepthFineTuneDialog(
                     minValue = 0,
                     maxValue = 25,
                     step = 1,
-                    onValueChange = onSheenStrengthChange
+                    onValueChange = onSheenStrengthChange,
+                    choice = "profile:layout_settings/card_depth_sheen_strength"
                 )
                 SliderSettingsItem(
                     title = stringResource(R.string.settings_card_depth_coverage_value),
@@ -806,7 +821,8 @@ private fun CardDepthFineTuneDialog(
                     minValue = 0,
                     maxValue = 100,
                     step = 1,
-                    onValueChange = onEdgeCoverageChange
+                    onValueChange = onEdgeCoverageChange,
+                    choice = "profile:layout_settings/card_depth_edge_coverage"
                 )
                 CardDepthResetButton(
                     onClick = onReset,

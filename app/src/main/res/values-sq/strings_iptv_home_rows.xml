@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">Sipas kërkesës</string>
     <string name="home_rows_pick_vod_group">Një kategori filmi ose seriali</string>
     <string name="home_rows_pick_vod_group_title">Zgjidh një kategori</string>
-    <string name="home_rows_pick_vod_none">Ende nuk ka kategori Sipas kërkesës. Aktivizo Sipas kërkesës për një listë kanalesh te Cilësimet → TV live ose shfaq disa grupe te Menaxho grupet VOD.</string>
+    <string name="home_rows_pick_vod_none">"Ende nuk ka kategori On Demand. Ndiz On Demand për një listë te Cilësimet › TV live + › Kanalet dhe listat, ose shfaq grupe te Menaxho grupet VOD."</string>
     <string name="home_rows_pick_vod_recent">Shtuar së fundi</string>
     <string name="home_rows_pick_vod_recent_hint">Filma ose seriale</string>
     <string name="home_rows_vod_movies">Filma</string>

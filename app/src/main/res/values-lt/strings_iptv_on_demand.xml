@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Atsisiuntimai</string>
     <string name="iptv_od_see_all">Žiūrėti viską</string>
     <string name="iptv_od_nothing_yet">Kol kas nėra ką rodyti</string>
-    <string name="iptv_od_nothing_yet_hint">Įjunkite Pagal užsakymą grojaraščiui skiltyje Nustatymai → Tiesioginė TV arba parodykite grupes nustatymų mygtuku.</string>
+    <string name="iptv_od_nothing_yet_hint">"Įjunkite „On Demand“ grojaraščiui: Nustatymai › Tiesioginė TV + › Kanalai ir grojaraščiai, arba parodykite grupes nustatymų mygtuku."</string>
     <string name="iptv_od_folder_empty">Iš jūsų grojaraščių čia nieko nėra</string>
     <string name="iptv_od_sort_title">Rikiuoti: %1$s</string>
     <string name="iptv_od_sort_this_group">Rikiuoti šią grupę</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Slėpti</string>
     <string name="stream_notice_addons_retrying">Priedai neatsakė, todėl rodomas tik Pagal užsakymą. Bandoma dar kartą…</string>
     <string name="stream_notice_addons_failed">Priedai neatsakė, todėl rodomas tik Pagal užsakymą. Paspauskite Atnaujinti, kad bandytumėte dar kartą.</string>
-    <string name="iptv_od_network_folder_hint">Atsisiuntimams naudokite tinklo aplanką. Nustatykite jį skiltyje Tiesioginė TV → Įrašai.</string>
+    <string name="iptv_od_network_folder_hint">Atsisiuntimams naudokite tinklo aplanką. Nustatykite jį skiltyje Tiesioginė TV + › Įrašai ir atsisiuntimai.</string>
     <string name="iptv_od_err_network_folder">Iš naujo prijunkite šiam atsisiuntimui naudojamą tinklo aplanką.</string>
     <string name="iptv_od_move_to">Perkelti į</string>
     <string name="iptv_od_move_all">Perkelti viską</string>

@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">Na požiadanie</string>
     <string name="home_rows_pick_vod_group">Kategória filmov alebo seriálov</string>
     <string name="home_rows_pick_vod_group_title">Vyberte kategóriu</string>
-    <string name="home_rows_pick_vod_none">Zatiaľ žiadne kategórie Na požiadanie. Zapnite Na požiadanie pre playlist v časti Nastavenia → Živá TV alebo zobrazte niektoré skupiny v časti Správa skupín VOD.</string>
+    <string name="home_rows_pick_vod_none">"Zatiaľ žiadne kategórie On Demand. Zapnite On Demand pre playlist v Nastavenia › Živá TV + › Kanály a playlisty alebo zobrazte skupiny v Spravovať skupiny VOD."</string>
     <string name="home_rows_pick_vod_recent">Nedávno pridané</string>
     <string name="home_rows_pick_vod_recent_hint">Filmy alebo seriály</string>
     <string name="home_rows_vod_movies">Filmy</string>

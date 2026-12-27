@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">إيقاف التكرار</string>
     <string name="iptv_rec_start_early">بدء التسجيل مبكرًا</string>
     <string name="iptv_rec_keep_after">مواصلة التسجيل بعد</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: يبدأ قبل كل حلقة بهذه المدة. تتغير الحلقات المضبوطة مسبقًا أيضًا. الافتراضي يتبع الإعدادات › البث المباشر › التسجيلات.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: يستمر بهذه المدة بعد كل حلقة، للعروض التي غالبًا ما تتجاوز وقتها. تتغير الحلقات المضبوطة مسبقًا أيضًا. الافتراضي يتبع الإعدادات › البث المباشر › التسجيلات.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: يبدأ قبل كل حلقة بهذه المدة. تتغير الحلقات المضبوطة مسبقًا أيضًا. الافتراضي يتبع الإعدادات › البث المباشر + › التسجيلات والتنزيلات."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: يستمر بهذه المدة بعد كل حلقة، للبرامج التي تتجاوز وقتها غالبًا. تتغير الحلقات المضبوطة مسبقًا أيضًا. الافتراضي يتبع الإعدادات › البث المباشر + › التسجيلات والتنزيلات."</string>
     <string name="iptv_rec_keep_detail">%1$s: تُحذف الحلقات الأقدم عند تسجيل حلقات جديدة.</string>
     <string name="iptv_rec_keep_the_last">الاحتفاظ بآخر %1$d</string>
     <string name="iptv_rec_keep_all_episodes">الاحتفاظ بكل الحلقات</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">اليوم · %1$s</string>
     <string name="iptv_rec_day_tomorrow">غدًا · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">تم تحديث النتائج منذ %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">لا توجد قائمة تشغيل بعد. انتقل إلى الإعدادات › البث المباشر › قوائم التشغيل والأدلة وأضف تسجيل دخول Xtream أو رابط M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">"لا توجد قائمة تشغيل بعد. انتقل إلى الإعدادات › البث المباشر + › القنوات وقوائم التشغيل وأضف تسجيل دخول Xtream أو رابط M3U."</string>
     <string name="iptv_sports_looking_for_channel">جارٍ البحث عن قناة لـ%1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">لا يمكن لـ%1$s إعادة تشغيل هذا من البداية</string>
     <string name="iptv_sports_found_channel">تم العثور على %1$s لـ%2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها  ·  ▶ ◀ للتنقل في الصف</string>
     <string name="iptv_sports_hint_window">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها في النافذة</string>
     <string name="iptv_sports_hint">OK: معلومات المباراة  ·  اضغط مطولًا على OK: مشاهدتها</string>
-    <string name="iptv_sports_no_playlist_list">لا توجد قائمة تشغيل بعد: أضف واحدة في الإعدادات › البث المباشر › قوائم التشغيل والأدلة لمشاهدة المباريات من هنا. ما زالت النتائج والأوقات تظهر.</string>
+    <string name="iptv_sports_no_playlist_list">"لا توجد قائمة تشغيل بعد: أضف واحدة في الإعدادات › البث المباشر + › القنوات وقوائم التشغيل لمشاهدة المباريات من هنا. تظل النتائج والأوقات ظاهرة."</string>
     <string name="iptv_sports_live_now">مباشر الآن</string>
     <string name="iptv_sports_coming_up">قادم</string>
     <string name="iptv_sports_schedule">الجدول</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">قنوات %1$s فقط</string>
     <string name="iptv_sports_more_other_regions">+ %1$d من مناطق أخرى</string>
     <string name="iptv_sports_looking_through_channels">جارٍ البحث في قنواتك…</string>
-    <string name="iptv_sports_no_playlist_add_one">لا توجد قائمة تشغيل بعد. أضف واحدة في الإعدادات › البث المباشر › قوائم التشغيل والأدلة.</string>
+    <string name="iptv_sports_no_playlist_add_one">"لا توجد قائمة تشغيل بعد. أضف واحدة في الإعدادات › البث المباشر + › القنوات وقوائم التشغيل."</string>
     <string name="iptv_sports_channels_checked_from">يتم فحص قنواتك لهذه المباراة من %1$s. للبحث الآن، افتح «إصلاح القناة» واختر «البحث عن قنوات».</string>
     <string name="iptv_sports_not_found_yet">"لم يتم العثور عليها في قنواتك بعد. تتم إعادة الفحص كل دقيقة أثناء فتح هذه الصفحة. "</string>
     <string name="iptv_sports_not_in_guides">"ليست في أدلة قنواتك الآن. تتحدث الأدلة خلال اليوم، لذا عُد للتحقق قرب وقت البدء. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">تعمل الفحوصات على صفحات المباريات وعلى المحطات المجمّعة في دليل التلفاز.</string>
     <string name="iptv_sports_settings_subtitle">النتائج والجداول، وأي قنواتك تعرض كل مباراة</string>
     <string name="iptv_sports_turned_off">الرياضة متوقفة</string>
-    <string name="iptv_sports_turned_off_hint">صفحة الرياضة وتذكيرات المباريات والنتائج على شريط المعلومات متوقفة. يتم تشغيلها وإيقافها في الإعدادات ← القائمة والميزات.</string>
+    <string name="iptv_sports_turned_off_hint">"صفحة الرياضة وتذكيرات المباريات والنتائج على شريط المعلومات متوقفة. يتم تشغيلها وإيقافها في الإعدادات › البث المباشر + › الرئيسية والقائمة."</string>
     <string name="iptv_sports_your_teams">فرقك</string>
     <string name="iptv_sports_teams_leagues_follow">الفرق والدوريات التي أتابعها</string>
     <string name="iptv_sports_follow_none">لا شيء بعد. تابع فرقًا ودوريات لتراها في «رياضتي».</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">تعذّر حفظ اسم التسجيل</string>
     <string name="iptv_sports_pick_game_see_here">اختر مباراة لرؤيتها هنا</string>
     <string name="iptv_sports_hold_ok_watch_here">اضغط مطولًا على OK على مباراة لمشاهدتها هنا أثناء التصفح.</string>
-    <string name="iptv_sports_no_playlist_watch_here">لا توجد قائمة تشغيل بعد: أضف واحدة في الإعدادات › البث المباشر › قوائم التشغيل والأدلة لمشاهدة المباريات هنا</string>
+    <string name="iptv_sports_no_playlist_watch_here">"لا توجد قائمة تشغيل بعد: أضف واحدة في الإعدادات › البث المباشر + › القنوات وقوائم التشغيل لمشاهدة المباريات هنا"</string>
     <string name="iptv_sports_finished_ok_results">"انتهت  ·  OK: النتائج وأبرز اللقطات والإعادات"</string>
     <string name="iptv_sports_not_found_ok_page">"لم يتم العثور عليها في قنواتك بعد  ·  OK: صفحة المباراة"</string>
     <string name="iptv_sports_on_channel_hold_ok">"على %1$s  ·  اضغط مطولًا على OK لمشاهدتها هنا"</string>

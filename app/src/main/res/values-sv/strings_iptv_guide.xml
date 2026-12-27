@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Inga logotyper hittades för den här kanalen. Prova Sök med ett annat namn.</string>
     <string name="iptv_guide_no_logos_match">Inga logotyper matchar \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Tryck på OK för att öppna Live-tv-inställningarna</string>
-    <string name="iptv_guide_no_playlists_body">Lägg till en M3U-spellista, Xtream-inloggning eller XMLTV-guide i Inställningar › Live-tv.</string>
+    <string name="iptv_guide_no_playlists_body">"Lägg till en M3U-spellista, en Xtream-inloggning eller en XMLTV-guide i Inställningar › Live-tv och extra › Kanaler och spellistor."</string>
     <string name="iptv_guide_no_playlists_title">Inga spellistor än</string>
     <string name="iptv_guide_no_program_info">Ingen programinformation</string>
     <string name="iptv_guide_nothing_by_name">Inget i guiden med det namnet</string>

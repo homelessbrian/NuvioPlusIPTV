@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Keine Logos für diesen Sender gefunden. Versuch die Suche mit einem anderen Namen.</string>
     <string name="iptv_guide_no_logos_match">Keine Logos passen zu \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Drücke OK, um die Live-TV-Einstellungen zu öffnen</string>
-    <string name="iptv_guide_no_playlists_body">Füge eine M3U-Playlist, einen Xtream-Login oder einen XMLTV-Guide in Einstellungen › Live-TV hinzu.</string>
+    <string name="iptv_guide_no_playlists_body">"Füge unter Optionen › Live-TV &amp; Extras › Sender &amp; Playlists eine M3U-Playlist, einen Xtream-Login oder einen XMLTV-Guide hinzu."</string>
     <string name="iptv_guide_no_playlists_title">Noch keine Playlists</string>
     <string name="iptv_guide_no_program_info">Keine Programminformationen</string>
     <string name="iptv_guide_nothing_by_name">Nichts im Guide unter diesem Namen</string>

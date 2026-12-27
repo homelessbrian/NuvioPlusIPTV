@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Még nincs letöltve"</string>
     <string name="iptv_settings_updating">"Frissítés…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"A Élő TV ki van kapcsolva"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"A műsorújság, a kezdőlapon lévő sora és a Élő TV minden más része ki van kapcsolva. A Beállítások → Menü és funkciók alatt kapcsolható be és ki."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"A műsorújság, a kezdőképernyős sora és az Élő TV minden más része ki van kapcsolva. Be- és kikapcsolható itt: Beállítások › Élő TV és extrák › Kezdőlap és menü."</string>
     <string name="iptv_settings_turn_on">"Bekapcsolás"</string>
     <string name="iptv_settings_import_from_google_drive">"Importálás a Google Drive-ról?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"A Google Drive-mentésed egyesül ennek a TV-nek a beállításaival, és mentésre kerül. Semmi nem törlődik a Google Drive-odról."</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Ki: nincs Igény szerint oldal, nincs Igény szerint a Keresésben vagy a streamlistában"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Nincs a menüben. A szolgáltatód filmjei és sorozatai továbbra is megjelennek a Keresésben és a streamlistában"</string>
     <string name="iptv_settings_on_demand_subtitle">"A szolgáltatód filmjei és sorozatai: az oldal, a Keresésben és a streamlistában"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"A szolgáltatód filmjei és sorozatai. Megjelenik, amint importálva vannak (Beállítások → Élő TV → Igény szerint)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"A szolgáltatód filmjei és sorozatai. Importálás után jelennek meg (Beállítások › Élő TV és extrák › Filmek és sorozatok)"</string>
     <string name="iptv_settings_off_the_menu_only">"Csak a menüből ki"</string>
     <string name="iptv_settings_recordings_subtitle">"A menüben, amint bármi felvételre kerül vagy be van állítva felvételre. Mindig a Élő TV-ben is (● a műsorújság ⚙ ikonjánál)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Csak a menüből ki: a felvétel továbbra is működik, és a Felvételek mindig a Élő TV-ben van (● a műsorújság ⚙ ikonjánál)"</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">"Dél-Afrika"</string>
     <string name="iptv_settings_stalker_portal">"Stalker portál"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Megtartod a Élő TV beállításodat az összes eszközödön?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"A lejátszási listáid (beleértve a bejelentkezéseiket), a műsorújságjaid, a kedvenceid, a Sport- és Naptár-választásaid és a Élő TV beállításaid mentésre kerülnek, így minden tévé, amelyre bejelentkezel, ugyanazt a beállítást kapja. Egy telefon megtartja a saját kinézetét és elrendezését. Bármikor módosíthatod, mi tartozik bele, vagy kikapcsolhatod a Beállítások → Élő TV → Beállítás szinkronizálása menüpontban."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"A lejátszási listáid (a bejelentkezésekkel), a műsorújságok, a kedvencek, a Sport és a Naptár választásai és az Élő TV beállításai mentésre kerülnek, így minden tévén, ahol bejelentkezel, ugyanaz a beállítás. A telefon megtartja saját megjelenését és elrendezését. Hogy mi tartozik bele, bármikor módosíthatod vagy kikapcsolhatod itt: Beállítások › Élő TV és extrák › Profilok, szinkron és mentés."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Beállításom mentése"</string>
     <string name="iptv_settings_setup_sync_not_now">"Most nem"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Van egy mentett Élő TV beállításod"</string>

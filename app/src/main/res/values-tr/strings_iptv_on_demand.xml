@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">İndirilenler</string>
     <string name="iptv_od_see_all">Tümünü gör</string>
     <string name="iptv_od_nothing_yet">Henüz gösterilecek bir şey yok</string>
-    <string name="iptv_od_nothing_yet_hint">Ayarlar → Canlı TV\'de bir oynatma listesi için İsteğe Bağlı\'i açın veya ayarlar düğmesiyle bazı grupları gösterin.</string>
+    <string name="iptv_od_nothing_yet_hint">"Ayarlar › Canlı TV + › Kanallar ve oynatma listeleri bölümünden bir çalma listesi için İsteğe Bağlı\'yı aç veya ayarlar düğmesiyle grup göster."</string>
     <string name="iptv_od_folder_empty">Oynatma listelerinizden burada bir şey yok</string>
     <string name="iptv_od_sort_title">Sırala: %1$s</string>
     <string name="iptv_od_sort_this_group">Bu grubu sırala</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Gizle</string>
     <string name="stream_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca İsteğe Bağlı gösteriliyor. Yeniden deneniyor…</string>
     <string name="stream_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca İsteğe Bağlı gösteriliyor. Yeniden denemek için Yenile\'ye basın.</string>
-    <string name="iptv_od_network_folder_hint">İndirmeler için Ağ Klasörünü kullan. Canlı TV → Kayıtlar altında kur.</string>
+    <string name="iptv_od_network_folder_hint">İndirmeler için Ağ Klasörünü kullan. Canlı TV + › Kayıtlar ve indirmeler altında kur.</string>
     <string name="iptv_od_err_network_folder">Bu indirme için kullanılan Ağ Klasörüne yeniden bağlan.</string>
     <string name="iptv_od_move_to">Şuraya Taşı</string>
     <string name="iptv_od_move_all">Tümünü Taşı</string>

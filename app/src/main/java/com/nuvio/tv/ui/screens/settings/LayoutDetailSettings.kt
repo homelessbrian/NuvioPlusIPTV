@@ -48,7 +48,8 @@ internal fun LayoutDetailPageSection(
         title = stringResource(R.string.layout_blur_unwatched),
         subtitle = stringResource(R.string.layout_blur_unwatched_sub),
         checked = uiState.blurUnwatchedEpisodes,
-        onToggle = { onEvent(LayoutSettingsEvent.SetBlurUnwatchedEpisodes(!uiState.blurUnwatchedEpisodes)) }
+        onToggle = { onEvent(LayoutSettingsEvent.SetBlurUnwatchedEpisodes(!uiState.blurUnwatchedEpisodes)) },
+        choice = "profile:layout_settings/blur_unwatched_episodes"
     )
     SettingsActionRow(
         title = stringResource(R.string.layout_episode_ratings),
@@ -68,7 +69,8 @@ internal fun LayoutDetailPageSection(
             checked = uiState.detailPageTrailerAutoplayEnabled,
             onToggle = {
                 onEvent(LayoutSettingsEvent.SetDetailPageTrailerAutoplayEnabled(!uiState.detailPageTrailerAutoplayEnabled))
-            }
+            },
+            choice = "profile:trailer_settings/trailer_enabled"
         )
         if (uiState.detailPageTrailerAutoplayEnabled) {
             SettingsToggleRow(
@@ -77,7 +79,8 @@ internal fun LayoutDetailPageSection(
                 checked = uiState.detailPageTrailerPlayInBackground,
                 onToggle = {
                     onEvent(LayoutSettingsEvent.SetDetailPageTrailerPlayInBackground(!uiState.detailPageTrailerPlayInBackground))
-                }
+                },
+                choice = "profile:trailer_settings/trailer_play_in_background"
             )
             if (uiState.detailPageTrailerPlayInBackground) {
                 SettingsToggleRow(
@@ -106,7 +109,8 @@ internal fun LayoutDetailPageSection(
                 title = stringResource(R.string.layout_trailer_4k),
                 subtitle = stringResource(R.string.layout_trailer_4k_sub),
                 checked = uiState.trailer4kEnabled,
-                onToggle = { onEvent(LayoutSettingsEvent.SetTrailer4kEnabled(!uiState.trailer4kEnabled)) }
+                onToggle = { onEvent(LayoutSettingsEvent.SetTrailer4kEnabled(!uiState.trailer4kEnabled)) },
+                choice = "profile:trailer_settings/trailer_allow_4k"
             )
             SettingsToggleRow(
                 title = stringResource(R.string.layout_trailer_subtitles),

@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Nessun logo trovato per questo canale. Prova Cerca con un altro nome.</string>
     <string name="iptv_guide_no_logos_match">Nessun logo corrisponde a \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Premi OK per aprire le impostazioni TV in diretta</string>
-    <string name="iptv_guide_no_playlists_body">Aggiungi una playlist M3U, un accesso Xtream o una guida XMLTV in Impostazioni › TV in diretta.</string>
+    <string name="iptv_guide_no_playlists_body">"Aggiungi una playlist M3U, un accesso Xtream o una guida XMLTV in Impostazioni › TV in diretta + › Canali e playlist."</string>
     <string name="iptv_guide_no_playlists_title">Ancora nessuna playlist</string>
     <string name="iptv_guide_no_program_info">Nessuna informazione sul programma</string>
     <string name="iptv_guide_nothing_by_name">Niente nella guida con quel nome</string>

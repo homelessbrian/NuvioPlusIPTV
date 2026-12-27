@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Ещё не загружено"</string>
     <string name="iptv_settings_updating">"Обновление…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Прямой эфир выключен"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Телегид, его ряд на главном экране и всё остальное, связанное с прямым эфиром, выключено. Включается и выключается в «Настройки → Меню и функции»."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Телегид, его ряд на главной и всё остальное в прямом эфире отключено. Включается и выключается в Настройки › Прямой эфир + › Главная и меню."</string>
     <string name="iptv_settings_turn_on">"Включить"</string>
     <string name="iptv_settings_import_from_google_drive">"Импортировать из Google Диска?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Резервная копия с Google Диска будет объединена с настройками этого телевизора и сохранена. С Google Диска ничего не удаляется."</string>
@@ -839,7 +839,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">Выкл.: нет страницы «По запросу», нет «По запросу» в поиске или в списке потоков</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Нет в меню. Фильмы и сериалы вашего провайдера всё равно показываются в поиске и в списке потоков</string>
     <string name="iptv_settings_on_demand_subtitle">Фильмы и сериалы вашего провайдера: страница, поиск и список потоков</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">Фильмы и сериалы вашего провайдера. Появляются после импорта (Настройки → Прямой эфир → По запросу)</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">Фильмы и сериалы вашего провайдера. Появляются после импорта (Настройки › Прямой эфир + › Фильмы и сериалы)</string>
     <string name="iptv_settings_off_the_menu_only">Только вне меню</string>
     <string name="iptv_settings_recordings_subtitle">В меню, когда что-то записано или задано к записи. Всегда есть и в «Прямой эфир» (● рядом с ⚙ гида)</string>
     <string name="iptv_settings_recordings_subtitle_off">«Только вне меню: запись всё равно работает, а «Записи» всегда есть в «Прямой эфир» (● рядом с ⚙ гида)»</string>
@@ -917,7 +917,7 @@
     <string name="iptv_settings_country_za">ЮАР</string>
     <string name="iptv_settings_stalker_portal">Портал Stalker</string>
     <string name="iptv_settings_setup_sync_prompt_title">Сохранить настройки «Прямой эфир» на всех ваших устройствах?</string>
-    <string name="iptv_settings_setup_sync_prompt_body">«Ваши плейлисты (включая входы), гиды, избранное, выборы «Спорта» и календаря и настройки «Прямой эфир» сохраняются, поэтому на каждом ТВ, куда вы войдёте, будет та же настройка. Телефон сохраняет свой вид и раскладку. Вы можете изменить, что включено, или выключить это в любое время в «Настройки → Прямой эфир → Синхронизация настроек».»</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Ваши плейлисты (с логинами), телегиды, избранное, выбор в «Спорте» и «Календаре» и настройки прямого эфира сохраняются, чтобы на каждом телевизоре с вашим входом всё было настроено одинаково. Телефон сохраняет собственный вид и расположение. Изменить состав или отключить можно в любое время в Настройки › Прямой эфир + › Профили, синхронизация и копии."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">Сохранить мои настройки</string>
     <string name="iptv_settings_setup_sync_not_now">Не сейчас</string>
     <string name="iptv_settings_setup_sync_saved_title">У вас есть сохранённая настройка «Прямой эфир»</string>

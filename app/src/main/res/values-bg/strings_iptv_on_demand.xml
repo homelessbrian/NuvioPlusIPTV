@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Изтегляния</string>
     <string name="iptv_od_see_all">Виж всички</string>
     <string name="iptv_od_nothing_yet">Все още няма какво да се покаже</string>
-    <string name="iptv_od_nothing_yet_hint">Включете По заявка за плейлист в Настройки → Телевизия на живо или покажете някои групи с бутона за настройки.</string>
+    <string name="iptv_od_nothing_yet_hint">"Включете „При поискване“ за плейлист в Настройки › ТВ на живо + › Канали и плейлисти или покажете групи с бутона за настройки."</string>
     <string name="iptv_od_folder_empty">Тук няма нищо от вашите плейлисти</string>
     <string name="iptv_od_sort_title">Сортиране: %1$s</string>
     <string name="iptv_od_sort_this_group">Сортирай тази група</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Скрий</string>
     <string name="stream_notice_addons_retrying">Добавките не отговориха, затова е показано само По заявка. Нов опит…</string>
     <string name="stream_notice_addons_failed">Добавките не отговориха, затова е показано само По заявка. Натиснете Опресни, за да опитате отново.</string>
-    <string name="iptv_od_network_folder_hint">Използвайте мрежовата си папка за изтегляния. Настройте я в Телевизия на живо → Записи.</string>
+    <string name="iptv_od_network_folder_hint">Използвайте мрежовата си папка за изтегляния. Настройте я в ТВ на живо + › Записи и изтегляния.</string>
     <string name="iptv_od_err_network_folder">Свържете отново мрежовата папка, използвана за това изтегляне.</string>
     <string name="iptv_od_move_to">Преместване в</string>
     <string name="iptv_od_move_all">Преместване на всички</string>

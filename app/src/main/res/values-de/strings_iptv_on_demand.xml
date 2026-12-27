@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Downloads</string>
     <string name="iptv_od_see_all">Alle ansehen</string>
     <string name="iptv_od_nothing_yet">Noch nichts zu zeigen</string>
-    <string name="iptv_od_nothing_yet_hint">Aktiviere Auf Abruf für eine Playlist unter Einstellungen → Live-TV oder blende mit der Einstellungen-Taste Gruppen ein.</string>
+    <string name="iptv_od_nothing_yet_hint">"Aktiviere On Demand für eine Playlist unter Optionen › Live-TV &amp; Extras › Sender &amp; Playlists oder blende mit der Einstellungen-Taste Gruppen ein."</string>
     <string name="iptv_od_folder_empty">Nichts aus deinen Playlists hier</string>
     <string name="iptv_od_sort_title">%1$s sortieren</string>
     <string name="iptv_od_sort_this_group">Diese Gruppe sortieren</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ausblenden</string>
     <string name="stream_notice_addons_retrying">Die Add-ons haben nicht geantwortet, daher wird nur Auf Abruf angezeigt. Neuer Versuch…</string>
     <string name="stream_notice_addons_failed">Die Add-ons haben nicht geantwortet, daher wird nur Auf Abruf angezeigt. Drücke Aktualisieren, um es erneut zu versuchen.</string>
-    <string name="iptv_od_network_folder_hint">Nutze deinen Netzwerkordner für Downloads. Richte ihn unter Live-TV → Aufnahmen ein.</string>
+    <string name="iptv_od_network_folder_hint">Nutze deinen Netzwerkordner für Downloads. Richte ihn unter Live-TV &amp; Extras › Aufnahmen &amp; Downloads ein.</string>
     <string name="iptv_od_err_network_folder">Verbinde den für diesen Download genutzten Netzwerkordner erneut.</string>
     <string name="iptv_od_move_to">Verschieben nach</string>
     <string name="iptv_od_move_all">Alles verschieben</string>

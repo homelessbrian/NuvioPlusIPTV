@@ -177,99 +177,122 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
     }
     val startLabel = if (startRoute == null) stringResource(R.string.nav_home) else startChoices.firstOrNull { it.first == s.openOn }?.second ?: stringResource(R.string.nav_home)
 
-    val first = initialFocusRequester ?: remember { FocusRequester() }
+    val first = initialFocusRequester.unlessHeadings() ?: remember { FocusRequester() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(
             title = stringResource(R.string.iptv_settings_menu_and_features),
             subtitle = stringResource(R.string.iptv_settings_menu_and_features_subtitle)
         )
-        LazyColumn(
-            state = rememberSettingsSearchListState(),
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(bottom = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
-        ) {
-            item(key = "start") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_settings_when_the_app_starts)) {
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_settings_open_the_app_on),
-                        subtitle = stringResource(R.string.iptv_settings_open_the_app_on_subtitle),
-                        value = startLabel,
-                        onClick = { dialog = "start" },
-                        modifier = Modifier.focusRequester(first)
-                    )
-                }
-            }
-            item(key = "pages") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_settings_pages), subtitle = stringResource(R.string.iptv_settings_pages_subtitle)) {
-                    order.forEachIndexed { index, id ->
-                        val r = rowFor(id)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (r.value != null) {
-                                SettingsActionRow(
-                                    title = r.title,
-                                    subtitle = r.subtitle,
-                                    value = r.value,
-                                    onClick = r.onClick,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            } else {
-                                SettingsToggleRow(
-                                    title = r.title,
-                                    subtitle = r.subtitle,
-                                    checked = r.on,
-                                    onToggle = r.onClick,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            ArrowButton(up = true, enabled = index > 0) { move(id, -1) }
-                            ArrowButton(up = false, enabled = index < order.lastIndex) { move(id, 1) }
+        SettingChoices {
+            LazyColumn(
+                state = rememberSettingsSearchListState(),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(bottom = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            ) {
+                item(key = "start") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_settings_when_the_app_starts)) {
+                        ChoiceRow(stringResource(R.string.iptv_settings_open_the_app_on), "live/open_on") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_settings_open_the_app_on),
+                                subtitle = stringResource(R.string.iptv_settings_open_the_app_on_subtitle),
+                                value = startLabel,
+                                onClick = { dialog = "start" },
+                                modifier = Modifier.focusRequester(first)
+                            )
                         }
                     }
                 }
-            }
-            if (s.musicEnabled) item(key = "music_browsing") {
-                SettingsGroupCard(title = stringResource(R.string.media_music_enabled)) {
-                    SettingsToggleRow(
-                        title = stringResource(R.string.media_music_while_browsing),
-                        subtitle = stringResource(R.string.media_browse_hint),
-                        checked = s.musicWhileBrowsing,
-                        onToggle = { update { it.copy(musicWhileBrowsing = !it.musicWhileBrowsing) } }
-                    )
-                    SettingsToggleRow(
-                        title = stringResource(R.string.media_music_background_play),
-                        subtitle = stringResource(R.string.media_music_background_play_hint),
-                        checked = s.musicBackgroundPlay,
-                        onToggle = { update { it.copy(musicBackgroundPlay = !it.musicBackgroundPlay) } }
-                    )
-                }
-            }
-            item(key = "look") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_settings_how_the_menu_looks)) {
-                    SettingsToggleRow(
-                        title = stringResource(R.string.iptv_settings_line_above_live_tv),
-                        subtitle = stringResource(R.string.iptv_settings_line_above_live_tv_subtitle),
-                        checked = s.sideMenuLine,
-                        onToggle = { update { it.copy(sideMenuLine = !it.sideMenuLine) } }
-                    )
-                    SettingsToggleRow(
-                        title = stringResource(R.string.iptv_settings_shrink_the_menu_to_fit),
-                        subtitle = stringResource(R.string.iptv_settings_shrink_the_menu_to_fit_subtitle),
-                        checked = s.sideMenuFit,
-                        onToggle = { update { it.copy(sideMenuFit = !it.sideMenuFit) } }
-                    )
-                }
-            }
-            item(key = "reset") {
-                SettingsGroupCard {
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_settings_put_back_the_usual_order),
-                        subtitle = stringResource(R.string.iptv_settings_usual_order),
-                        onClick = {
-                            update { it.copy(sideMenuOrder = "") }
-                            LiveTvNotice.show(menuOrderPutBackNotice)
+                item(key = "pages") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_settings_pages), subtitle = stringResource(R.string.iptv_settings_pages_subtitle)) {
+                        // One choice for the list: which pages show, and in what order.
+                        ChoicePageLine(
+                            remember {
+                                listOf(
+                                    "live/side_menu_order", "live/side_menu_hidden", "live/show_in_sidebar",
+                                    "live/on_demand_enabled", "live/on_demand_in_sidebar", "live/sports_in_sidebar",
+                                    "live/recordings_in_sidebar", "live/calendar_in_menu",
+                                )
+                            },
+                            label = R.string.choice_all_pages,
+                        )
+                        order.forEachIndexed { index, id ->
+                            val r = rowFor(id)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (r.value != null) {
+                                    SettingsActionRow(
+                                        title = r.title,
+                                        subtitle = r.subtitle,
+                                        value = r.value,
+                                        onClick = r.onClick,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                } else {
+                                    SettingsToggleRow(
+                                        title = r.title,
+                                        subtitle = r.subtitle,
+                                        checked = r.on,
+                                        onToggle = r.onClick,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                ArrowButton(up = true, enabled = index > 0) { move(id, -1) }
+                                ArrowButton(up = false, enabled = index < order.lastIndex) { move(id, 1) }
+                            }
                         }
-                    )
+                    }
+                }
+                if (s.musicEnabled) item(key = "music_browsing") {
+                    SettingsGroupCard(title = stringResource(R.string.media_music_enabled)) {
+                        ChoiceRow(stringResource(R.string.media_music_while_browsing), "live/music_while_browsing") {
+                            SettingsToggleRow(
+                                title = stringResource(R.string.media_music_while_browsing),
+                                subtitle = stringResource(R.string.media_browse_hint),
+                                checked = s.musicWhileBrowsing,
+                                onToggle = { update { it.copy(musicWhileBrowsing = !it.musicWhileBrowsing) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.media_music_background_play), "live/music_background_play") {
+                            SettingsToggleRow(
+                                title = stringResource(R.string.media_music_background_play),
+                                subtitle = stringResource(R.string.media_music_background_play_hint),
+                                checked = s.musicBackgroundPlay,
+                                onToggle = { update { it.copy(musicBackgroundPlay = !it.musicBackgroundPlay) } }
+                            )
+                        }
+                    }
+                }
+                item(key = "look") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_settings_how_the_menu_looks)) {
+                        ChoiceRow(stringResource(R.string.iptv_settings_line_above_live_tv), "live/side_menu_line") {
+                            SettingsToggleRow(
+                                title = stringResource(R.string.iptv_settings_line_above_live_tv),
+                                subtitle = stringResource(R.string.iptv_settings_line_above_live_tv_subtitle),
+                                checked = s.sideMenuLine,
+                                onToggle = { update { it.copy(sideMenuLine = !it.sideMenuLine) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_settings_shrink_the_menu_to_fit), "live/side_menu_fit") {
+                            SettingsToggleRow(
+                                title = stringResource(R.string.iptv_settings_shrink_the_menu_to_fit),
+                                subtitle = stringResource(R.string.iptv_settings_shrink_the_menu_to_fit_subtitle),
+                                checked = s.sideMenuFit,
+                                onToggle = { update { it.copy(sideMenuFit = !it.sideMenuFit) } }
+                            )
+                        }
+                    }
+                }
+                item(key = "reset") {
+                    SettingsGroupCard {
+                        SettingsActionRow(
+                            title = stringResource(R.string.iptv_settings_put_back_the_usual_order),
+                            subtitle = stringResource(R.string.iptv_settings_usual_order),
+                            onClick = {
+                                update { it.copy(sideMenuOrder = "") }
+                                LiveTvNotice.show(menuOrderPutBackNotice)
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -388,103 +411,123 @@ fun CalendarSettingsContent(initialFocusRequester: FocusRequester? = null) {
         "BE" to R.string.iptv_settings_country_be, "SE" to R.string.iptv_settings_country_se, "NO" to R.string.iptv_settings_country_no, "DK" to R.string.iptv_settings_country_dk, "FI" to R.string.iptv_settings_country_fi, "BR" to R.string.iptv_settings_country_br,
         "MX" to R.string.iptv_settings_country_mx, "AR" to R.string.iptv_settings_country_ar, "IN" to R.string.iptv_settings_india, "JP" to R.string.iptv_settings_country_jp, "KR" to R.string.iptv_settings_country_kr, "ZA" to R.string.iptv_settings_country_za
     )
-    val first = initialFocusRequester ?: remember { FocusRequester() }
+    val first = initialFocusRequester.unlessHeadings() ?: remember { FocusRequester() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(
             title = stringResource(R.string.calendar_title),
             subtitle = stringResource(R.string.iptv_settings_calendar_subtitle)
         )
-        LazyColumn(
-            state = rememberSettingsSearchListState(),
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(bottom = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
-        ) {
-            item(key = "home") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_settings_on_home)) {
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_settings_new_episode_cards),
-                        stringResource(R.string.iptv_settings_new_episode_cards_subtitle),
-                        s.calendarNewEpisodeCards,
-                        { update { it.copy(calendarNewEpisodeCards = !it.calendarNewEpisodeCards) } },
-                        modifier = Modifier.focusRequester(first)
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_settings_your_shows_in_upcoming_row),
-                        stringResource(R.string.iptv_settings_your_shows_in_upcoming_row_subtitle),
-                        s.calendarUpcomingRow,
-                        { update { it.copy(calendarUpcomingRow = !it.calendarUpcomingRow) } }
-                    )
+        SettingChoices {
+            LazyColumn(
+                state = rememberSettingsSearchListState(),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(bottom = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            ) {
+                item(key = "home") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_settings_on_home)) {
+                        ChoiceRow(stringResource(R.string.iptv_settings_new_episode_cards), "live/calendar_new_episode_cards") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_settings_new_episode_cards),
+                                stringResource(R.string.iptv_settings_new_episode_cards_subtitle),
+                                s.calendarNewEpisodeCards,
+                                { update { it.copy(calendarNewEpisodeCards = !it.calendarNewEpisodeCards) } },
+                                modifier = Modifier.focusRequester(first)
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_settings_your_shows_in_upcoming_row), "live/calendar_upcoming_row") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_settings_your_shows_in_upcoming_row),
+                                stringResource(R.string.iptv_settings_your_shows_in_upcoming_row_subtitle),
+                                s.calendarUpcomingRow,
+                                { update { it.copy(calendarUpcomingRow = !it.calendarUpcomingRow) } }
+                            )
+                        }
+                    }
                 }
-            }
-            item(key = "page") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_settings_the_calendar)) {
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_settings_games_for_teams_you_follow),
-                        stringResource(R.string.iptv_settings_games_for_teams_you_follow_subtitle),
-                        s.calendarSports,
-                        { update { it.copy(calendarSports = !it.calendarSports) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_settings_hide_spoilers),
-                        stringResource(R.string.iptv_settings_hide_spoilers_subtitle),
-                        s.calendarHideSpoilers,
-                        { update { it.copy(calendarHideSpoilers = !it.calendarHideSpoilers) } }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_settings_opens_in),
-                        subtitle = stringResource(R.string.iptv_settings_opens_in_subtitle),
-                        value = when (s.calendarView) { "MONTH" -> stringResource(R.string.calendar_view_month); "WEEK" -> stringResource(R.string.iptv_calendar_view_week); else -> stringResource(R.string.calendar_view_agenda) },
-                        onClick = {
-                            update {
-                                it.copy(calendarView = when (it.calendarView) { "MONTH" -> "LIST"; "WEEK" -> "MONTH"; else -> "WEEK" })
+                item(key = "page") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_settings_the_calendar)) {
+                        ChoiceRow(stringResource(R.string.iptv_settings_games_for_teams_you_follow), "live/calendar_sports") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_settings_games_for_teams_you_follow),
+                                stringResource(R.string.iptv_settings_games_for_teams_you_follow_subtitle),
+                                s.calendarSports,
+                                { update { it.copy(calendarSports = !it.calendarSports) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_settings_hide_spoilers), "live/calendar_hide_spoilers") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_settings_hide_spoilers),
+                                stringResource(R.string.iptv_settings_hide_spoilers_subtitle),
+                                s.calendarHideSpoilers,
+                                { update { it.copy(calendarHideSpoilers = !it.calendarHideSpoilers) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_settings_opens_in), "live/calendar_view") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_settings_opens_in),
+                                subtitle = stringResource(R.string.iptv_settings_opens_in_subtitle),
+                                value = when (s.calendarView) { "MONTH" -> stringResource(R.string.calendar_view_month); "WEEK" -> stringResource(R.string.iptv_calendar_view_week); else -> stringResource(R.string.calendar_view_agenda) },
+                                onClick = {
+                                    update {
+                                        it.copy(calendarView = when (it.calendarView) { "MONTH" -> "LIST"; "WEEK" -> "MONTH"; else -> "WEEK" })
+                                    }
+                                }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_settings_picking_an_episode_in_your_guide), "live/calendar_ok_action") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_settings_picking_an_episode_in_your_guide),
+                                subtitle = stringResource(R.string.iptv_settings_picking_an_episode_subtitle),
+                                value = if (s.calendarOkAction == "PAGE") stringResource(R.string.iptv_calendar_show_page) else stringResource(R.string.iptv_settings_live_tv_options),
+                                onClick = { update { it.copy(calendarOkAction = if (it.calendarOkAction == "PAGE") "LIVE" else "PAGE") } }
+                            )
+                        }
+                        var savedOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                        ChoiceRow(stringResource(R.string.iptv_settings_saved_channels), "live/calendar_channel_picks") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_settings_saved_channels),
+                                subtitle = stringResource(R.string.iptv_settings_saved_channels_subtitle),
+                                value = stringResource(R.string.layout_open),
+                                onClick = { savedOpen = true }
+                            )
+                        }
+                        if (savedOpen) com.nuvio.tv.livetv.calendar.CalendarSavedChannelsDialog(onDismiss = { savedOpen = false })
+                        ChoiceRow(stringResource(R.string.iptv_settings_your_country), "live/calendar_country") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_settings_your_country),
+                                subtitle = stringResource(R.string.iptv_settings_your_country_subtitle),
+                                value = countries.firstOrNull { it.first == s.calendarCountry }?.let { stringResource(it.second) } ?: s.calendarCountry,
+                                onClick = {
+                                    val i = countries.indexOfFirst { it.first == s.calendarCountry }
+                                    update { it.copy(calendarCountry = countries[(i + 1) % countries.size].first) }
+                                }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_settings_airing_today_leave_out_news), "live/calendar_skip_news_talk") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_settings_airing_today_leave_out_news),
+                                stringResource(R.string.iptv_settings_also_sports_and_panel_shows),
+                                s.calendarSkipNewsTalk,
+                                { update { it.copy(calendarSkipNewsTalk = !it.calendarSkipNewsTalk) } }
+                            )
+                        }
+                    }
+                }
+                item(key = "data") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_settings_your_shows)) {
+                        SettingsActionRow(
+                            title = stringResource(R.string.iptv_settings_look_up_all_shows_again),
+                            subtitle = if (state.loading) stringResource(R.string.iptv_settings_looking_up) else
+                                stringResource(R.string.iptv_settings_shows_on_your_calendar, state.showCount) + " · " +
+                                    stringResource(if (follows.size == 1) R.string.iptv_settings_bell_rung else R.string.iptv_settings_bells_rung, follows.size) +
+                                    if (hiddenShows.isNotEmpty()) " · " + stringResource(R.string.iptv_settings_hidden_count, hiddenShows.size) else "",
+                            onClick = {
+                                calendar.refresh(force = true)
+                                LiveTvNotice.show(lookingUpAgainNotice)
                             }
-                        }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_settings_picking_an_episode_in_your_guide),
-                        subtitle = stringResource(R.string.iptv_settings_picking_an_episode_subtitle),
-                        value = if (s.calendarOkAction == "PAGE") stringResource(R.string.iptv_calendar_show_page) else stringResource(R.string.iptv_settings_live_tv_options),
-                        onClick = { update { it.copy(calendarOkAction = if (it.calendarOkAction == "PAGE") "LIVE" else "PAGE") } }
-                    )
-                    var savedOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_settings_saved_channels),
-                        subtitle = stringResource(R.string.iptv_settings_saved_channels_subtitle),
-                        value = stringResource(R.string.layout_open),
-                        onClick = { savedOpen = true }
-                    )
-                    if (savedOpen) com.nuvio.tv.livetv.calendar.CalendarSavedChannelsDialog(onDismiss = { savedOpen = false })
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_settings_your_country),
-                        subtitle = stringResource(R.string.iptv_settings_your_country_subtitle),
-                        value = countries.firstOrNull { it.first == s.calendarCountry }?.let { stringResource(it.second) } ?: s.calendarCountry,
-                        onClick = {
-                            val i = countries.indexOfFirst { it.first == s.calendarCountry }
-                            update { it.copy(calendarCountry = countries[(i + 1) % countries.size].first) }
-                        }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_settings_airing_today_leave_out_news),
-                        stringResource(R.string.iptv_settings_also_sports_and_panel_shows),
-                        s.calendarSkipNewsTalk,
-                        { update { it.copy(calendarSkipNewsTalk = !it.calendarSkipNewsTalk) } }
-                    )
-                }
-            }
-            item(key = "data") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_settings_your_shows)) {
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_settings_look_up_all_shows_again),
-                        subtitle = if (state.loading) stringResource(R.string.iptv_settings_looking_up) else
-                            stringResource(R.string.iptv_settings_shows_on_your_calendar, state.showCount) + " · " +
-                                stringResource(if (follows.size == 1) R.string.iptv_settings_bell_rung else R.string.iptv_settings_bells_rung, follows.size) +
-                                if (hiddenShows.isNotEmpty()) " · " + stringResource(R.string.iptv_settings_hidden_count, hiddenShows.size) else "",
-                        onClick = {
-                            calendar.refresh(force = true)
-                            LiveTvNotice.show(lookingUpAgainNotice)
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }

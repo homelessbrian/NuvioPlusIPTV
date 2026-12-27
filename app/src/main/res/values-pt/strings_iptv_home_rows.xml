@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"A pedido"</string>
     <string name="home_rows_pick_vod_group">"Uma categoria de filmes ou séries"</string>
     <string name="home_rows_pick_vod_group_title">"Escolher uma categoria"</string>
-    <string name="home_rows_pick_vod_none">"Ainda não há categorias A pedido. Ative A pedido para uma playlist em Configurações → TV ao vivo, ou mostre alguns grupos em Gerenciar grupos VOD."</string>
+    <string name="home_rows_pick_vod_none">"Ainda não há categorias On Demand. Ative o On Demand para uma lista em Settings › TV ao vivo + › Canais e listas ou mostre grupos em Gerenciar grupos VOD."</string>
     <string name="home_rows_pick_vod_recent">"Adicionados recentemente"</string>
     <string name="home_rows_pick_vod_recent_hint">"Filmes ou séries"</string>
     <string name="home_rows_vod_movies">"Filmes"</string>

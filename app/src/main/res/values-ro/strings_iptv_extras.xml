@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Oprește repetarea</string>
     <string name="iptv_rec_start_early">Începe înregistrarea mai devreme</string>
     <string name="iptv_rec_keep_after">Continuă înregistrarea după</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: pornește cu atât mai devreme înainte de fiecare episod. Episoadele deja setate se modifică și ele. Valoarea implicită urmează Setări › TV live › Înregistrări.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: continuă atât după fiecare episod, pentru emisiunile care depășesc adesea ora. Episoadele deja setate se modifică și ele. Valoarea implicită urmează Setări › TV live › Înregistrări.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: începe cu atât timp înaintea fiecărui episod. Se schimbă și episoadele deja setate. Valoarea implicită urmează Setări › TV live și extra › Înregistrări și descărcări."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: continuă atât timp după fiecare episod, pentru emisiunile care depășesc des. Se schimbă și episoadele deja setate. Valoarea implicită urmează Setări › TV live și extra › Înregistrări și descărcări."</string>
     <string name="iptv_rec_keep_detail">%1$s: episoadele mai vechi sunt șterse pe măsură ce se înregistrează altele noi.</string>
     <string name="iptv_rec_keep_the_last">Păstrează ultimele %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Păstrează toate episoadele</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Azi · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Mâine · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Scoruri actualizate acum %1$s</string>
-    <string name="iptv_sports_no_playlist_notice">Nicio listă de redare încă. Mergi la Setări › TV live › Liste de redare și ghiduri și adaugă o autentificare Xtream sau un link M3U.</string>
+    <string name="iptv_sports_no_playlist_notice">"Încă nu există o listă. Mergi la Setări › TV live și extra › Canale și playlisturi și adaugă o autentificare Xtream sau un link M3U."</string>
     <string name="iptv_sports_looking_for_channel">Se caută un canal pentru %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s nu poate reda asta de la început</string>
     <string name="iptv_sports_found_channel">S-a găsit %1$s pentru %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: informații despre meci  ·  Ține apăsat OK: urmărește-l  ·  ◀ ▶ prin rând</string>
     <string name="iptv_sports_hint_window">OK: informații despre meci  ·  Ține apăsat OK: urmărește-l în fereastră</string>
     <string name="iptv_sports_hint">OK: informații despre meci  ·  Ține apăsat OK: urmărește-l</string>
-    <string name="iptv_sports_no_playlist_list">Nicio listă de redare încă: adaugă una în Setări › TV live › Liste de redare și ghiduri pentru a urmări meciuri de aici. Scorurile și orele se afișează în continuare.</string>
+    <string name="iptv_sports_no_playlist_list">"Încă nu există o listă: adaugă una în Setări › TV live și extra › Canale și playlisturi ca să vezi meciuri de aici. Scorurile și orele rămân vizibile."</string>
     <string name="iptv_sports_live_now">ACUM ÎN DIRECT</string>
     <string name="iptv_sports_coming_up">URMEAZĂ</string>
     <string name="iptv_sports_schedule">PROGRAM</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Doar canalele %1$s</string>
     <string name="iptv_sports_more_other_regions">+ %1$d din alte regiuni</string>
     <string name="iptv_sports_looking_through_channels">Se caută prin canalele tale…</string>
-    <string name="iptv_sports_no_playlist_add_one">Nicio listă de redare încă. Adaugă una în Setări › TV live › Liste de redare și ghiduri.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Încă nu există o listă. Adaugă una în Setări › TV live și extra › Canale și playlisturi."</string>
     <string name="iptv_sports_channels_checked_from">Canalele tale sunt verificate pentru acest meci din %1$s. Pentru a căuta acum, deschide Repară canalul și alege Găsește canale.</string>
     <string name="iptv_sports_not_found_yet">Nu s-a găsit încă în canalele tale. Se verifică din nou în fiecare minut cât timp pagina este deschisă. </string>
     <string name="iptv_sports_not_in_guides">Nu este în ghidurile canalelor tale acum. Ghidurile se actualizează pe parcursul zilei, așa că verifică mai aproape de început. </string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Verificările rulează pe paginile de meciuri și pe stațiile grupate din ghidul TV.</string>
     <string name="iptv_sports_settings_subtitle">Scoruri și programe și care dintre canalele tale difuzează fiecare meci</string>
     <string name="iptv_sports_turned_off">Sportul este dezactivat</string>
-    <string name="iptv_sports_turned_off_hint">Pagina Sport, mementourile de meciuri și scorurile de pe bara de informații sunt dezactivate. Se activează și se dezactivează în Setări → Meniu și funcții.</string>
+    <string name="iptv_sports_turned_off_hint">"Pagina Sport, mementourile de meci și scorurile din bara de informații sunt dezactivate. Se activează și se dezactivează în Setări › TV live și extra › Acasă și meniu."</string>
     <string name="iptv_sports_your_teams">Echipele mele</string>
     <string name="iptv_sports_teams_leagues_follow">Echipe și ligi pe care le urmăresc</string>
     <string name="iptv_sports_follow_none">Nimic încă. Urmărește echipe și ligi pentru a le vedea în Sportul meu.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Numele înregistrării nu a putut fi salvat</string>
     <string name="iptv_sports_pick_game_see_here">Alege un meci pentru a-l vedea aici</string>
     <string name="iptv_sports_hold_ok_watch_here">Ține apăsat OK pe un meci pentru a-l urmări aici în timp ce navighezi.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Nicio listă de redare încă: adaugă una în Setări › TV live › Liste de redare și ghiduri pentru a urmări meciuri aici</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Încă nu există o listă: adaugă una în Setări › TV live și extra › Canale și playlisturi ca să vezi meciuri aici"</string>
     <string name="iptv_sports_finished_ok_results">Terminat  ·  OK: rezultate, rezumate și reluări</string>
     <string name="iptv_sports_not_found_ok_page">Nu s-a găsit încă pe canalele tale  ·  OK: pagina meciului</string>
     <string name="iptv_sports_on_channel_hold_ok">Pe %1$s  ·  Ține apăsat OK pentru a-l urmări aici</string>

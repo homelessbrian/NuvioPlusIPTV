@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">停止重复录制</string>
     <string name="iptv_rec_start_early">提前开始录制</string>
     <string name="iptv_rec_keep_after">结束后继续录制</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s：每集提前这么久开始录制。已设置的剧集也会同步更改。默认跟随“设置 › 电视直播 › 录制”。</string>
-    <string name="iptv_rec_pad_detail_post">%1$s：每集结束后继续录制这么久，适合经常超时的节目。已设置的剧集也会同步更改。默认跟随“设置 › 电视直播 › 录制”。</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s：每集开始前提早这么久录制。已设置的剧集也会更改。默认值跟随“设置 › 电视直播 + › 录制和下载”。"</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s：每集结束后继续录制这么久，适用于经常超时的节目。已设置的剧集也会更改。默认值跟随“设置 › 电视直播 + › 录制和下载”。"</string>
     <string name="iptv_rec_keep_detail">%1$s：录制新剧集时删除较旧的剧集。</string>
     <string name="iptv_rec_keep_the_last">保留最近 %1$d 集</string>
     <string name="iptv_rec_keep_all_episodes">保留全部剧集</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">今天 · %1$s</string>
     <string name="iptv_rec_day_tomorrow">明天 · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">比分 %1$s 前更新</string>
-    <string name="iptv_sports_no_playlist_notice">还没有播放列表。请前往“设置 › 电视直播 › 播放列表与节目单”，添加 Xtream 账号或 M3U 链接。</string>
+    <string name="iptv_sports_no_playlist_notice">"还没有播放列表。请前往“设置 › 电视直播 + › 频道和播放列表”添加 Xtream 登录或 M3U 链接。"</string>
     <string name="iptv_sports_looking_for_channel">正在为 %1$s 查找频道…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s 无法从头回看</string>
     <string name="iptv_sports_found_channel">已为 %2$s 找到 %1$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK：比赛信息 · 按住 OK：观看 · ◀ ▶ 浏览行</string>
     <string name="iptv_sports_hint_window">OK：比赛信息 · 按住 OK：在窗口中观看</string>
     <string name="iptv_sports_hint">OK：比赛信息 · 按住 OK：观看</string>
-    <string name="iptv_sports_no_playlist_list">还没有播放列表：请在“设置 › 电视直播 › 播放列表与节目单”中添加，以便在此观看比赛。比分和时间仍会显示。</string>
+    <string name="iptv_sports_no_playlist_list">"还没有播放列表：请在“设置 › 电视直播 + › 频道和播放列表”中添加，即可从这里观看比赛。比分和时间仍会显示。"</string>
     <string name="iptv_sports_live_now">正在直播</string>
     <string name="iptv_sports_coming_up">即将开始</string>
     <string name="iptv_sports_schedule">赛程</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">仅 %1$s 的频道</string>
     <string name="iptv_sports_more_other_regions">+ 来自其他地区的 %1$d 个</string>
     <string name="iptv_sports_looking_through_channels">正在查找你的频道…</string>
-    <string name="iptv_sports_no_playlist_add_one">还没有播放列表。请在“设置 › 电视直播 › 播放列表与节目单”中添加。</string>
+    <string name="iptv_sports_no_playlist_add_one">"还没有播放列表。请在“设置 › 电视直播 + › 频道和播放列表”中添加。"</string>
     <string name="iptv_sports_channels_checked_from">你的频道会从 %1$s 起为本场比赛进行检查。要立即搜索，请打开“修复频道”并选择“查找频道”。</string>
     <string name="iptv_sports_not_found_yet">"在你的频道中暂未找到。本页打开期间会每分钟重新检查一次。 "</string>
     <string name="iptv_sports_not_in_guides">"目前不在你的频道节目单中。节目单会在一天内更新，临近开赛时再来查看。 "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">检查会在比赛页面和电视节目单中的分组频道上运行。</string>
     <string name="iptv_sports_settings_subtitle">比分和赛程，以及你的哪些频道播出每场比赛</string>
     <string name="iptv_sports_turned_off">体育已关闭</string>
-    <string name="iptv_sports_turned_off_hint">体育页面、比赛提醒和信息条上的比分都已关闭。请在“设置 → 菜单与功能”中开关。</string>
+    <string name="iptv_sports_turned_off_hint">"体育页面、比赛提醒和信息栏上的比分已关闭。在“设置 › 电视直播 + › 主页和菜单”中开启或关闭。"</string>
     <string name="iptv_sports_your_teams">你的球队</string>
     <string name="iptv_sports_teams_leagues_follow">我关注的球队与联赛</string>
     <string name="iptv_sports_follow_none">还没有内容。关注球队和联赛后，它们会显示在“我的体育”中。</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">无法保存录制名称</string>
     <string name="iptv_sports_pick_game_see_here">选择一场比赛以在此查看</string>
     <string name="iptv_sports_hold_ok_watch_here">按住 OK 可在浏览时在此观看比赛。</string>
-    <string name="iptv_sports_no_playlist_watch_here">还没有播放列表：请在“设置 › 电视直播 › 播放列表与节目单”中添加，以便在此观看比赛</string>
+    <string name="iptv_sports_no_playlist_watch_here">"还没有播放列表：请在“设置 › 电视直播 + › 频道和播放列表”中添加，即可在此观看比赛"</string>
     <string name="iptv_sports_finished_ok_results">已结束 · 按 OK：查看结果、集锦与回放</string>
     <string name="iptv_sports_not_found_ok_page">在你的频道中暂未找到 · 按 OK：比赛页面</string>
     <string name="iptv_sports_on_channel_hold_ok">在 %1$s 播出 · 按住 OK 在此观看</string>

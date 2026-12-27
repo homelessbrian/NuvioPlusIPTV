@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Tidak ada logo untuk channel ini. Coba Cari dengan nama lain.</string>
     <string name="iptv_guide_no_logos_match">Tidak ada logo yang cocok \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Tekan OK untuk membuka pengaturan TV Langsung</string>
-    <string name="iptv_guide_no_playlists_body">Tambahkan playlist M3U, login Xtream, atau panduan XMLTV di Pengaturan › TV Langsung.</string>
+    <string name="iptv_guide_no_playlists_body">"Tambahkan playlist M3U, login Xtream, atau panduan XMLTV di Pengaturan › TV Langsung + › Saluran &amp; daftar putar."</string>
     <string name="iptv_guide_no_playlists_title">Belum ada Playlist</string>
     <string name="iptv_guide_no_program_info">Tidak ada info acara</string>
     <string name="iptv_guide_nothing_by_name">Tidak ada di panduan dengan nama itu</string>

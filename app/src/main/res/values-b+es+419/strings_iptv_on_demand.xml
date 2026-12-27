@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Descargas</string>
     <string name="iptv_od_see_all">Ver todo</string>
     <string name="iptv_od_nothing_yet">Aún no hay nada que mostrar</string>
-    <string name="iptv_od_nothing_yet_hint">Activa A la carta para una playlist en Configuración → TV en vivo, o muestra algunos grupos con el botón de configuración.</string>
+    <string name="iptv_od_nothing_yet_hint">"Activa A la carta para una lista en Configuración › Live TV &amp; extras › Channels &amp; playlists, o muestra grupos con el botón de ajustes."</string>
     <string name="iptv_od_folder_empty">No hay nada aquí de tus playlists</string>
     <string name="iptv_od_sort_title">Ordenar %1$s</string>
     <string name="iptv_od_sort_this_group">Ordenar este grupo</string>

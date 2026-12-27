@@ -30,6 +30,7 @@ internal fun audioSyncSettingsItems(enabled: Boolean) {
         onToggle = { AudioSyncSettings.setFallbackEnabled(!fallbackOn) },
         enabled = enabled && autoSyncOn,
         expandSubtitleOnFocus = true,
+        choice = "shared:nuvio_audio_sync_settings/audio_sync_fallback_enabled"
     )
     if (autoSyncOn && fallbackOn) {
         val model by SubtitleSyncStatus.speechModel.collectAsStateWithLifecycle()
@@ -56,6 +57,7 @@ internal fun audioSyncSettingsItems(enabled: Boolean) {
             value = samplingLabel(sampling),
             enabled = enabled,
             onClick = { showSamplingDialog = true },
+            choice = "shared:nuvio_audio_sync_settings/audio_sync_sampling_mode"
         )
         if (showSamplingDialog) {
             SettingsSingleChoiceDialog(

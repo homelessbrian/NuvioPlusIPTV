@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Δεν έχει ληφθεί ακόμα"</string>
     <string name="iptv_settings_updating">"Ενημέρωση…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Το Ζωντανή TV είναι απενεργοποιημένο"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Ο οδηγός, η σειρά του στην Αρχική και όλα τα υπόλοιπα του Ζωντανή TV είναι απενεργοποιημένα. Ενεργοποιούνται και απενεργοποιούνται στις Ρυθμίσεις → Μενού &amp; Λειτουργίες."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Ο οδηγός, η σειρά του στην Αρχική και όλα τα άλλα της ζωντανής τηλεόρασης είναι απενεργοποιημένα. Ενεργοποιείται και απενεργοποιείται στο Ρυθμίσεις › Ζωντανή TV + › Αρχική και μενού."</string>
     <string name="iptv_settings_turn_on">"Ενεργοποίηση"</string>
     <string name="iptv_settings_import_from_google_drive">"Εισαγωγή από το Google Drive;"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Το αντίγραφο ασφαλείας του Google Drive συνδυάζεται με τη ρύθμιση αυτής της TV και αποθηκεύεται. Τίποτα δεν διαγράφεται από το Google Drive σας."</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Απενεργοποιημένο: καμία σελίδα Κατά παραγγελία, κανένα Κατά παραγγελία στην Αναζήτηση ή στη λίστα ροών"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Δεν είναι στο μενού. Οι ταινίες και οι σειρές του παρόχου σας εξακολουθούν να εμφανίζονται στην Αναζήτηση και στη λίστα ροών"</string>
     <string name="iptv_settings_on_demand_subtitle">"Οι ταινίες και οι σειρές του παρόχου σας: η σελίδα, στην Αναζήτηση και στη λίστα ροών"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Οι ταινίες και οι σειρές του παρόχου σας. Εμφανίζονται μόλις εισαχθούν (Ρυθμίσεις → Ζωντανή TV → Κατά παραγγελία)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Ταινίες και σειρές του παρόχου σας. Εμφανίζονται μόλις εισαχθούν (Ρυθμίσεις › Ζωντανή TV + › Ταινίες και σειρές)"</string>
     <string name="iptv_settings_off_the_menu_only">"Μόνο εκτός μενού"</string>
     <string name="iptv_settings_recordings_subtitle">"Στο μενού μόλις εγγραφεί ή οριστεί κάτι για εγγραφή. Πάντα και στο Ζωντανή TV (● δίπλα στο ⚙ του οδηγού)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Μόνο εκτός μενού: η εγγραφή εξακολουθεί να λειτουργεί και οι Εγγραφές είναι πάντα στο Ζωντανή TV (● δίπλα στο ⚙ του οδηγού)"</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">"Νότια Αφρική"</string>
     <string name="iptv_settings_stalker_portal">"Πύλη Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Διατήρηση της ρύθμισης Ζωντανή TV σε όλες τις συσκευές σας;"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Οι λίστες αναπαραγωγής σας (συμπεριλαμβανομένων των συνδέσεών τους), οι οδηγοί, τα αγαπημένα, οι επιλογές Αθλημάτων και Ημερολογίου και οι ρυθμίσεις Ζωντανή TV αποθηκεύονται, ώστε κάθε τηλεόραση στην οποία συνδέεστε να έχει την ίδια ρύθμιση. Ένα τηλέφωνο κρατά τη δική του εμφάνιση και διάταξη. Μπορείτε να αλλάξετε τι περιλαμβάνεται ή να το απενεργοποιήσετε οποιαδήποτε στιγμή στις Ρυθμίσεις → Ζωντανή TV → Συγχρονισμός ρύθμισης."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Οι λίστες σας (με τις συνδέσεις τους), οι οδηγοί, τα αγαπημένα, οι επιλογές σε Αθλητικά και Ημερολόγιο και οι ρυθμίσεις ζωντανής τηλεόρασης αποθηκεύονται, ώστε κάθε τηλεόραση όπου συνδέεστε να έχει την ίδια διαμόρφωση. Το τηλέφωνο διατηρεί τη δική του εμφάνιση και διάταξη. Μπορείτε να αλλάξετε τι περιλαμβάνεται ή να το απενεργοποιήσετε όποτε θέλετε στο Ρυθμίσεις › Ζωντανή TV + › Προφίλ, συγχρονισμός και αντίγραφα."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Αποθήκευση της ρύθμισής μου"</string>
     <string name="iptv_settings_setup_sync_not_now">"Όχι τώρα"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Έχετε αποθηκευμένη ρύθμιση Ζωντανή TV"</string>

@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Stoppa upprepning</string>
     <string name="iptv_rec_start_early">Börja spela in tidigt</string>
     <string name="iptv_rec_keep_after">Fortsätt spela in efter</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: börjar så här långt före varje avsnitt. Avsnitt som redan ställts in ändras också. Standardvärdet följer Inställningar › Live-tv › Inspelningar.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: fortsätter så här länge efter varje avsnitt, för program som ofta drar över tiden. Avsnitt som redan ställts in ändras också. Standardvärdet följer Inställningar › Live-tv › Inspelningar.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: börjar så länge före varje avsnitt. Redan inställda avsnitt ändras också. Standard följer Inställningar › Live-tv och extra › Inspelningar och nedladdningar."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: fortsätter så länge efter varje avsnitt, för program som ofta drar över. Redan inställda avsnitt ändras också. Standard följer Inställningar › Live-tv och extra › Inspelningar och nedladdningar."</string>
     <string name="iptv_rec_keep_detail">%1$s: äldre avsnitt raderas när nya spelas in.</string>
     <string name="iptv_rec_keep_the_last">Behåll de senaste %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Behåll alla avsnitt</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Idag · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Imorgon · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Resultat uppdaterade för %1$s sedan</string>
-    <string name="iptv_sports_no_playlist_notice">Ingen spellista än. Gå till Inställningar › Live-tv › Spellistor &amp; guider och lägg till en Xtream-inloggning eller en M3U-länk.</string>
+    <string name="iptv_sports_no_playlist_notice">"Ingen spellista än. Gå till Inställningar › Live-tv och extra › Kanaler och spellistor och lägg till en Xtream-inloggning eller M3U-länk."</string>
     <string name="iptv_sports_looking_for_channel">Letar efter en kanal för %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s kan inte spela upp detta från början</string>
     <string name="iptv_sports_found_channel">Hittade %1$s för %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: matchinfo  ·  Håll in OK: titta  ·  ◀ ▶ genom en rad</string>
     <string name="iptv_sports_hint_window">OK: matchinfo  ·  Håll in OK: titta i fönstret</string>
     <string name="iptv_sports_hint">OK: matchinfo  ·  Håll in OK: titta</string>
-    <string name="iptv_sports_no_playlist_list">Ingen spellista än: lägg till en i Inställningar › Live-tv › Spellistor &amp; guider för att titta på matcher härifrån. Resultat och tider visas ändå.</string>
+    <string name="iptv_sports_no_playlist_list">"Ingen spellista än: lägg till en i Inställningar › Live-tv och extra › Kanaler och spellistor för att se matcher härifrån. Ställningar och tider visas fortfarande."</string>
     <string name="iptv_sports_live_now">LIVE NU</string>
     <string name="iptv_sports_coming_up">KOMMER</string>
     <string name="iptv_sports_schedule">SCHEMA</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Endast %1$s-kanaler</string>
     <string name="iptv_sports_more_other_regions">+ %1$d från andra regioner</string>
     <string name="iptv_sports_looking_through_channels">Går igenom dina kanaler…</string>
-    <string name="iptv_sports_no_playlist_add_one">Ingen spellista än. Lägg till en i Inställningar › Live-tv › Spellistor &amp; guider.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Ingen spellista än. Lägg till en i Inställningar › Live-tv och extra › Kanaler och spellistor."</string>
     <string name="iptv_sports_channels_checked_from">Dina kanaler kontrolleras för den här matchen från %1$s. För att söka nu, öppna Åtgärda kanal och välj Hitta kanaler.</string>
     <string name="iptv_sports_not_found_yet">"Hittades inte i dina kanaler än. Det kontrolleras igen varje minut medan den här sidan är öppen. "</string>
     <string name="iptv_sports_not_in_guides">"Finns inte i dina kanalers guider just nu. Guider uppdateras under dagen, så kolla igen närmare start. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Kontroller körs på matchsidor och på grupperade stationer i TV-guiden.</string>
     <string name="iptv_sports_settings_subtitle">Resultat och scheman, och vilka av dina kanaler som visar varje match</string>
     <string name="iptv_sports_turned_off">Sport är avstängt</string>
-    <string name="iptv_sports_turned_off_hint">Sportsidan, matchpåminnelser och resultat i infofältet är av. Det slås på och av i Inställningar → Meny &amp; funktioner.</string>
+    <string name="iptv_sports_turned_off_hint">"Sportsidan, matchpåminnelser och ställningar i infofältet är av. Det slås på och av i Inställningar › Live-tv och extra › Hem och meny."</string>
     <string name="iptv_sports_your_teams">Dina lag</string>
     <string name="iptv_sports_teams_leagues_follow">Lag och ligor jag följer</string>
     <string name="iptv_sports_follow_none">Inget än. Följ lag och ligor för att se dem på Min sport.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">Inspelningsnamnet kunde inte sparas</string>
     <string name="iptv_sports_pick_game_see_here">Välj en match för att se den här</string>
     <string name="iptv_sports_hold_ok_watch_here">Håll in OK på en match för att titta på den här medan du bläddrar.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Ingen spellista än: lägg till en i Inställningar › Live-tv › Spellistor &amp; guider för att titta på matcher här</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Ingen spellista än: lägg till en i Inställningar › Live-tv och extra › Kanaler och spellistor för att se matcher här"</string>
     <string name="iptv_sports_finished_ok_results">"Avslutad  ·  OK: resultat, höjdpunkter och repriser"</string>
     <string name="iptv_sports_not_found_ok_page">"Hittades inte på dina kanaler än  ·  OK: matchsida"</string>
     <string name="iptv_sports_on_channel_hold_ok">"På %1$s  ·  Håll in OK för att titta här"</string>

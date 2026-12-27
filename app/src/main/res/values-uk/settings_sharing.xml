@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Виберіть окремі налаштування</string>
     <string name="sharing_part_whole">Синхронізувати все це</string>
     <string name="sharing_choose_what_syncs">Виберіть, що синхронізувати</string>
-    <string name="sharing_choose_what_syncs_summary">Відкриває «Профілі та синхронізація», де також можна вибрати окремі налаштування.</string>
+    <string name="sharing_choose_what_syncs_summary">"Відкриває Профілі, синхронізація та копії, де можна вибрати й окремі налаштування."</string>
     <string name="sharing_choose_settings">Виберіть налаштування…</string>
-    <string name="sharing_choose_settings_summary">Копіюйте лише деякі налаштування в «Налаштування › Профілі та синхронізація».</string>
+    <string name="sharing_choose_settings_summary">"Скопіюйте лише деякі налаштування в Налаштування › Пряме ТБ + › Профілі, синхронізація та копії."</string>
     <string name="sharing_err_main_profile_change">Відкрийте головний профіль, щоб змінювати інші профілі.</string>
     <string name="sharing_err_profile_removed">Цей профіль було видалено.</string>
     <string name="sharing_err_not_saved">Не вдалося зберегти налаштування.</string>
@@ -702,7 +702,7 @@
     <string name="sharing_sec_subtitle_look">Вигляд субтитрів</string>
     <string name="live_sync_shortcut_off">Синхронізацію вимкнено</string>
     <string name="live_sync_shortcut_on">Синхронізацію ввімкнено</string>
-    <string name="live_sync_shortcut_opens">Відкриває Налаштування › Профілі та синхронізація</string>
+    <string name="live_sync_shortcut_opens">"Відкриває Налаштування › Пряме ТБ + › Профілі, синхронізація та копії"</string>
     <string name="live_sync_shortcut_title">Синхронізація і резервні копії</string>
     <string name="sharing_copy_choose_label">Налаштування для копіювання</string>
     <string name="sharing_drive_disconnect">Більше не використовувати Google Диск</string>

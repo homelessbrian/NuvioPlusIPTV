@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Загрузки</string>
     <string name="iptv_od_see_all">Смотреть все</string>
     <string name="iptv_od_nothing_yet">Пока нечего показать</string>
-    <string name="iptv_od_nothing_yet_hint">Включите «По запросу» для плейлиста в Настройки → Прямой эфир или покажите группы кнопкой настроек.</string>
+    <string name="iptv_od_nothing_yet_hint">"Включите «По запросу» для плейлиста в Настройки › Прямой эфир + › Каналы и плейлисты или покажите группы кнопкой настроек."</string>
     <string name="iptv_od_folder_empty">Здесь нет ничего из ваших плейлистов</string>
     <string name="iptv_od_sort_title">Сортировка: %1$s</string>
     <string name="iptv_od_sort_this_group">Сортировать эту группу</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Скрыть</string>
     <string name="stream_notice_addons_retrying">Дополнения не ответили, поэтому показан только «По запросу». Повторная попытка…</string>
     <string name="stream_notice_addons_failed">Дополнения не ответили, поэтому показан только «По запросу». Нажмите «Обновить», чтобы попробовать снова.</string>
-    <string name="iptv_od_network_folder_hint">Используйте сетевую папку для загрузок. Настройте её в «Прямой эфир → Записи».</string>
+    <string name="iptv_od_network_folder_hint">Используйте сетевую папку для загрузок. Настройте её в «Прямой эфир + › Записи и загрузки».</string>
     <string name="iptv_od_err_network_folder">Подключите заново сетевую папку, используемую для этой загрузки.</string>
     <string name="iptv_od_move_to">Переместить в</string>
     <string name="iptv_od_move_all">Переместить всё</string>

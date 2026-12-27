@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Không tìm thấy logo cho kênh này. Hãy thử Tìm kiếm với tên khác.</string>
     <string name="iptv_guide_no_logos_match">Không có logo nào khớp với \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Nhấn OK để mở cài đặt TV trực tiếp</string>
-    <string name="iptv_guide_no_playlists_body">Thêm danh sách phát M3U, tài khoản Xtream hoặc hướng dẫn XMLTV trong Cài đặt › TV trực tiếp.</string>
+    <string name="iptv_guide_no_playlists_body">"Thêm danh sách M3U, đăng nhập Xtream hoặc lịch XMLTV trong Cài đặt › TV trực tiếp + › Kênh và danh sách phát."</string>
     <string name="iptv_guide_no_playlists_title">Chưa có danh sách phát</string>
     <string name="iptv_guide_no_program_info">Không có thông tin chương trình</string>
     <string name="iptv_guide_nothing_by_name">Không có gì trong hướng dẫn trùng tên đó</string>

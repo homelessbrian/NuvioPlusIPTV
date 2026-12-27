@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Chọn từng cài đặt</string>
     <string name="sharing_part_whole">Đồng bộ tất cả các mục này</string>
     <string name="sharing_choose_what_syncs">Chọn nội dung đồng bộ</string>
-    <string name="sharing_choose_what_syncs_summary">Mở Hồ sơ &amp; Đồng bộ, nơi bạn cũng có thể chọn từng cài đặt.</string>
+    <string name="sharing_choose_what_syncs_summary">"Mở Hồ sơ, đồng bộ và sao lưu, nơi bạn cũng có thể chọn từng cài đặt."</string>
     <string name="sharing_choose_settings">Chọn cài đặt…</string>
-    <string name="sharing_choose_settings_summary">Chỉ sao chép một số cài đặt, trong Cài đặt › Hồ sơ &amp; Đồng bộ.</string>
+    <string name="sharing_choose_settings_summary">"Chỉ sao chép một số cài đặt, trong Cài đặt › TV trực tiếp + › Hồ sơ, đồng bộ và sao lưu."</string>
     <string name="sharing_err_main_profile_change">Mở hồ sơ chính để thay đổi các hồ sơ khác.</string>
     <string name="sharing_err_profile_removed">Hồ sơ này đã bị xóa.</string>
     <string name="sharing_err_not_saved">Không thể lưu cài đặt.</string>
@@ -699,7 +699,7 @@
     <string name="sharing_sec_subtitle_look">Giao diện phụ đề</string>
     <string name="live_sync_shortcut_off">Đồng bộ đang tắt</string>
     <string name="live_sync_shortcut_on">Đồng bộ đang bật</string>
-    <string name="live_sync_shortcut_opens">Mở Cài đặt › Hồ sơ &amp; Đồng bộ</string>
+    <string name="live_sync_shortcut_opens">"Mở Cài đặt › TV trực tiếp + › Hồ sơ, đồng bộ và sao lưu"</string>
     <string name="live_sync_shortcut_title">Đồng bộ và bản sao lưu</string>
     <string name="sharing_copy_choose_label">Cài đặt cần sao chép</string>
     <string name="sharing_drive_disconnect">Ngừng dùng Google Drive</string>

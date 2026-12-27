@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"Theo yêu cầu"</string>
     <string name="home_rows_pick_vod_group">"Một thể loại phim hoặc phim bộ"</string>
     <string name="home_rows_pick_vod_group_title">"Chọn thể loại"</string>
-    <string name="home_rows_pick_vod_none">"Chưa có thể loại Theo yêu cầu. Hãy bật Theo yêu cầu cho một danh sách phát trong Cài đặt → TV trực tiếp, hoặc hiện vài nhóm trong Quản lý nhóm VOD."</string>
+    <string name="home_rows_pick_vod_none">"Chưa có danh mục theo yêu cầu. Bật Theo yêu cầu cho một danh sách phát trong Cài đặt › TV trực tiếp + › Kênh và danh sách phát, hoặc hiện nhóm trong Quản lý nhóm VOD."</string>
     <string name="home_rows_pick_vod_recent">"Mới thêm"</string>
     <string name="home_rows_pick_vod_recent_hint">"Phim lẻ hoặc phim bộ"</string>
     <string name="home_rows_vod_movies">"Phim lẻ"</string>

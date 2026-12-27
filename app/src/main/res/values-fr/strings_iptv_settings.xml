@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Pas encore téléchargé"</string>
     <string name="iptv_settings_updating">"Mise à jour…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"La TV en direct est désactivée"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Le guide, sa rangée sur l’accueil et tout le reste de la TV en direct sont désactivés. Cela s’active et se désactive dans Paramètres → Menu et fonctionnalités."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Le guide, sa rangée sur l\'Accueil et tout le reste de la TV en direct sont désactivés. Activation et désactivation dans Paramètres › TV en direct + › Accueil et menu."</string>
     <string name="iptv_settings_turn_on">"Activer"</string>
     <string name="iptv_settings_import_from_google_drive">"Importer depuis Google Drive ?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Votre sauvegarde Google Drive est fusionnée avec la configuration de ce téléviseur et enregistrée. Rien n’est supprimé de votre Google Drive."</string>
@@ -838,7 +838,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Désactivé : pas de page À la demande, pas de À la demande dans Recherche ni dans la liste des flux"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Pas dans le menu. Les films et séries de votre fournisseur s\'affichent toujours dans Recherche et dans la liste des flux"</string>
     <string name="iptv_settings_on_demand_subtitle">"Les films et séries de votre fournisseur : la page, dans Recherche et dans la liste des flux"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Les films et séries de votre fournisseur. S\'affiche une fois qu\'ils sont importés (Réglages → TV en direct → À la demande)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Films et séries de votre fournisseur. Apparaissent après leur importation (Paramètres › TV en direct + › Films et séries)"</string>
     <string name="iptv_settings_off_the_menu_only">"Hors du menu seulement"</string>
     <string name="iptv_settings_recordings_subtitle">"Dans le menu une fois que quelque chose est enregistré ou programmé pour être enregistré. Toujours dans TV en direct aussi (● près du ⚙ du guide)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Hors du menu seulement : l\'enregistrement fonctionne toujours, et Enregistrements est toujours dans TV en direct (● près du ⚙ du guide)"</string>
@@ -916,7 +916,7 @@
     <string name="iptv_settings_country_za">"Afrique du Sud"</string>
     <string name="iptv_settings_stalker_portal">"Portail Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Garder votre configuration TV en direct sur tous vos appareils ?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Vos playlists (y compris leurs identifiants), guides, favoris, choix Sports et Calendrier et réglages TV en direct sont enregistrés, pour que chaque téléviseur sur lequel vous vous connectez ait la même configuration. Un téléphone garde son propre aspect et sa propre disposition. Vous pouvez changer ce qui est inclus, ou le désactiver, à tout moment dans Réglages → TV en direct → Synchro de la configuration."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Vos playlists (avec leurs identifiants), guides, favoris, choix Sport et Calendrier et réglages TV en direct sont enregistrés, pour que chaque TV connectée ait la même configuration. Un téléphone garde son apparence et sa disposition. Vous pouvez à tout moment changer ce qui est inclus, ou désactiver, dans Paramètres › TV en direct + › Profils, synchro et sauvegarde."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Enregistrer ma configuration"</string>
     <string name="iptv_settings_setup_sync_not_now">"Pas maintenant"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Vous avez une configuration TV en direct enregistrée"</string>

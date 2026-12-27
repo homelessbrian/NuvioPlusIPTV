@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Velg enkeltinnstillinger</string>
     <string name="sharing_part_whole">Synkroniser alle disse</string>
     <string name="sharing_choose_what_syncs">Velg hva som synkroniseres</string>
-    <string name="sharing_choose_what_syncs_summary">Åpner Profiler og synkronisering, der du også kan velge enkeltinnstillinger.</string>
+    <string name="sharing_choose_what_syncs_summary">"Åpner Profiler, synk og sikkerhetskopi, der du også kan velge enkeltinnstillinger."</string>
     <string name="sharing_choose_settings">Velg innstillinger…</string>
-    <string name="sharing_choose_settings_summary">Kopier bare noen innstillinger, i Innstillinger › Profiler og synkronisering.</string>
+    <string name="sharing_choose_settings_summary">"Kopier bare noen innstillinger, i Innstillinger › Direkte-TV + › Profiler, synk og sikkerhetskopi."</string>
     <string name="sharing_err_main_profile_change">Åpne hovedprofilen for å endre andre profiler.</string>
     <string name="sharing_err_profile_removed">Denne profilen ble fjernet.</string>
     <string name="sharing_err_not_saved">Innstillingene kunne ikke lagres.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Utseende på undertekster</string>
     <string name="live_sync_shortcut_off">Synkronisering er av</string>
     <string name="live_sync_shortcut_on">Synkronisering er på</string>
-    <string name="live_sync_shortcut_opens">Åpner Innstillinger › Profiler og synkronisering</string>
+    <string name="live_sync_shortcut_opens">"Åpner Innstillinger › Direkte-TV + › Profiler, synk og sikkerhetskopi"</string>
     <string name="live_sync_shortcut_title">Synkronisering og sikkerhetskopier</string>
     <string name="sharing_copy_choose_label">Innstillinger som skal kopieres</string>
     <string name="sharing_drive_disconnect">Slutt å bruke Google Disk</string>

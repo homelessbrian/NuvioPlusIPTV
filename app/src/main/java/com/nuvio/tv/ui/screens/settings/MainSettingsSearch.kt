@@ -46,6 +46,8 @@ internal data class SettingsSearchResult(
     val breadcrumb: String,
     val description: String = "",
     val destination: SettingsSearchDestination? = null,
+    /** An earlier name of this row. */
+    val was: String = "",
 )
 
 internal class SettingsSearchJump(val destination: SettingsSearchDestination, val title: String) {
@@ -170,11 +172,12 @@ internal fun findSettings(catalogue: List<SettingsSearchResult>, query: String):
     val words = normalizedQuery.split(Regex("\\s+"))
     return catalogue.mapNotNull { entry ->
         val title = entry.title.lowercase()
+        val was = entry.was.lowercase()
         val context = "${entry.breadcrumb} ${entry.description}".lowercase()
         val rank = when {
-            title == normalizedQuery -> 0
-            title.startsWith(normalizedQuery) -> 1
-            words.all(title::contains) -> 2
+            title == normalizedQuery || was == normalizedQuery -> 0
+            title.startsWith(normalizedQuery) || was.startsWith(normalizedQuery) -> 1
+            words.all(title::contains) || words.all(was::contains) -> 2
             words.all { it in title || it in context } -> 3
             else -> return@mapNotNull null
         }

@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"সাবস্ক্রাইব করার মতো এই ভিডিওর চ্যানেল নেই।"</string>
     <string name="nutube_no_channel_hide">"লুকানোর মতো এই ভিডিওর চ্যানেল নেই।"</string>
     <string name="nutube_this_channel">"এই চ্যানেল"</string>
-    <string name="nutube_hidden">"লুকানো: %1$s। সেটিংস, তারপর NuTube-এ ফিরিয়ে আনুন।"</string>
+    <string name="nutube_hidden">"লুকানো: %1$s। সেটিংস, লাইভ টিভি +, তারপর মিউজিক ও NuTube-এ ফিরিয়ে আনুন।"</string>
     <string name="nutube_comments_newest_off">"এই ভিডিওর জন্য সবচেয়ে নতুন আগে পাওয়া যায় না।"</string>
     <string name="nutube_comments_off">"এই ভিডিওর মন্তব্য বন্ধ।"</string>
     <string name="nutube_comment_like_failed">"এই মন্তব্য এখান থেকে পছন্দ করা যায় না।"</string>

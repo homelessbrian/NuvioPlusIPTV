@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">没有找到该频道的标志。请换个名称搜索。</string>
     <string name="iptv_guide_no_logos_match">没有与 \"%1$s\" 匹配的标志。</string>
     <string name="iptv_guide_no_playlists_action">按 OK 打开 电视直播 设置</string>
-    <string name="iptv_guide_no_playlists_body">请在“设置 › 电视直播”中添加 M3U 播放列表、Xtream 账号或 XMLTV 节目单。</string>
+    <string name="iptv_guide_no_playlists_body">"请在“设置 › 电视直播 + › 频道和播放列表”中添加 M3U 播放列表、Xtream 登录或 XMLTV 节目单。"</string>
     <string name="iptv_guide_no_playlists_title">尚无播放列表</string>
     <string name="iptv_guide_no_program_info">没有节目信息</string>
     <string name="iptv_guide_nothing_by_name">节目单中没有该名称的内容</string>

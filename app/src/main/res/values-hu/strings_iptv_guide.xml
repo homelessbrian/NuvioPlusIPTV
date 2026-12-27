@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Nem található logó ehhez a csatornához. Próbáld a Keresést egy másik névvel.</string>
     <string name="iptv_guide_no_logos_match">Nincs logó, amely illene erre: \"%1$s\"</string>
     <string name="iptv_guide_no_playlists_action">Nyomd meg az OK gombot a Élő TV beállítások megnyitásához</string>
-    <string name="iptv_guide_no_playlists_body">Adj hozzá egy M3U lejátszási listát, Xtream bejelentkezést vagy XMLTV műsorújságot a Beállítások › Élő TV menüpontban.</string>
+    <string name="iptv_guide_no_playlists_body">"Adj hozzá M3U lejátszási listát, Xtream bejelentkezést vagy XMLTV műsorújságot itt: Beállítások › Élő TV és extrák › Csatornák és lejátszási listák."</string>
     <string name="iptv_guide_no_playlists_title">Még nincsenek lejátszási listák</string>
     <string name="iptv_guide_no_program_info">Nincs műsorinformáció</string>
     <string name="iptv_guide_nothing_by_name">Semmi nincs a műsorújságban ezen a néven</string>

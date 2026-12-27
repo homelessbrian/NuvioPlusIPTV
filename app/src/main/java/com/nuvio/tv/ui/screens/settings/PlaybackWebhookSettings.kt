@@ -59,7 +59,8 @@ internal fun PlaybackWebhookSettings(focus: FocusRequester) {
                             title = stringResource(R.string.webhook_url),
                             subtitle = stringResource(if (configured) R.string.webhook_configured else R.string.webhook_prompt),
                             onClick = { editing = true },
-                            modifier = Modifier.focusRequester(focus)
+                            // Searching "Webhooks" lands on the address row.
+                            modifier = Modifier.focusRequester(focus).settingsSearchTarget(stringResource(R.string.webhook_title), true)
                         )
                     }
                     item {

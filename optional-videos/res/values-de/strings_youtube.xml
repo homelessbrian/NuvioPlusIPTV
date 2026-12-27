@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"Für dieses Video gibt es keinen Kanal zum Abonnieren."</string>
     <string name="nutube_no_channel_hide">"Dieses Video hat keinen Kanal, den es zu verbergen gilt."</string>
     <string name="nutube_this_channel">"Dieser Kanal"</string>
-    <string name="nutube_hidden">"Versteckt: %1$s. Bringen Sie es zurück in die Einstellungen und dann zu NuTube."</string>
+    <string name="nutube_hidden">"Ausgeblendet: %1$s. Zurückholen unter Optionen, Live-TV &amp; Extras, dann Musik &amp; NuTube."</string>
     <string name="nutube_comments_newest_off">"„Neueste zuerst“ ist für dieses Video nicht verfügbar."</string>
     <string name="nutube_comments_off">"Für dieses Video besteht keine Kommentarfunktion."</string>
     <string name="nutube_comment_like_failed">"Dieser Kommentar kann von hier aus nicht geliked werden."</string>

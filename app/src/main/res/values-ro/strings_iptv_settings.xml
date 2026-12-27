@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Nedescărcat încă"</string>
     <string name="iptv_settings_updating">"Se actualizează…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"TV live e dezactivat"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Ghidul, rândul lui de pe Acasă și tot restul TV live sunt dezactivate. Se pornește și se oprește în Setări → Meniu și funcții."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Ghidul, rândul lui de pe Acasă și tot restul de la TV live sunt dezactivate. Se activează și se dezactivează în Setări › TV live și extra › Acasă și meniu."</string>
     <string name="iptv_settings_turn_on">"Activează"</string>
     <string name="iptv_settings_import_from_google_drive">"Importi din Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Copia ta de rezervă din Google Drive e combinată cu configurația acestui TV și salvată. Nu se șterge nimic din Google Drive."</string>
@@ -835,7 +835,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">Dezactivat: fără pagină La cerere, fără La cerere în Căutare sau în lista de fluxuri</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Nu este în meniu. Filmele și serialele furnizorului tău apar în continuare în Căutare și în lista de fluxuri</string>
     <string name="iptv_settings_on_demand_subtitle">Filmele și serialele furnizorului tău: pagina, în Căutare și în lista de fluxuri</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">Filmele și serialele furnizorului tău. Apare odată ce sunt importate (Setări → TV live → La cerere)</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">Filmele și serialele furnizorului tău. Apare odată ce sunt importate (Setări › TV live și extra › Filme și seriale)</string>
     <string name="iptv_settings_off_the_menu_only">Doar în afara meniului</string>
     <string name="iptv_settings_recordings_subtitle">În meniu odată ce ceva este înregistrat sau setat pentru înregistrare. Mereu și în TV live (● lângă ⚙ ghidului)</string>
     <string name="iptv_settings_recordings_subtitle_off">Doar în afara meniului: înregistrarea funcționează în continuare, iar Înregistrările sunt mereu în TV live (● lângă ⚙ ghidului)</string>
@@ -913,7 +913,7 @@
     <string name="iptv_settings_country_za">Africa de Sud</string>
     <string name="iptv_settings_stalker_portal">Portal Stalker</string>
     <string name="iptv_settings_setup_sync_prompt_title">Păstrezi configurarea TV live pe toate dispozitivele tale?</string>
-    <string name="iptv_settings_setup_sync_prompt_body">Listele tale de redare (inclusiv autentificările lor), ghidurile, favoritele, alegerile din Sport și Calendar și setările TV live sunt salvate, astfel încât fiecare televizor pe care te conectezi să aibă aceeași configurare. Un telefon își păstrează propriul aspect și aranjament. Poți schimba ce este inclus sau poți dezactiva oricând în Setări → TV live → Sincronizare configurare.</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Listele tale (cu autentificările), ghidurile, favoritele, alegerile din Sport și Calendar și setările TV live sunt salvate, ca fiecare televizor pe care te conectezi să aibă aceeași configurare. Un telefon își păstrează aspectul și dispunerea. Poți schimba oricând ce este inclus sau poți dezactiva în Setări › TV live și extra › Profiluri, sincronizare și copie."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">Salvează configurarea mea</string>
     <string name="iptv_settings_setup_sync_not_now">Nu acum</string>
     <string name="iptv_settings_setup_sync_saved_title">Ai o configurare TV live salvată</string>

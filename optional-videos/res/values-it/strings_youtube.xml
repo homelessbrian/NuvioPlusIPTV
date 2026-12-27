@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"Questo video non ha un canale a cui iscriversi."</string>
     <string name="nutube_no_channel_hide">"Questo video non ha canali da nascondere."</string>
     <string name="nutube_this_channel">"Questo canale"</string>
-    <string name="nutube_hidden">"Nascosto: %1$s. Riportalo in Impostazioni, quindi NuTube."</string>
+    <string name="nutube_hidden">"Nascosto: %1$s. Recuperalo in Impostazioni, TV in diretta +, poi Musica e NuTube."</string>
     <string name="nutube_comments_newest_off">"Il più recente non è disponibile per questo video."</string>
     <string name="nutube_comments_off">"I commenti per questo video sono disattivati."</string>
     <string name="nutube_comment_like_failed">"Non è possibile mettere &quot;Mi piace&quot; a questo commento da qui."</string>

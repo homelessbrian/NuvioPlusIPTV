@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Non ancora scaricato"</string>
     <string name="iptv_settings_updating">"Aggiornamento…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"La TV in diretta è disattivata"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"La guida, la sua riga nella Home e tutto il resto della TV in diretta sono disattivati. Si attiva e disattiva in Impostazioni → Menu e funzioni."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"La guida, la sua riga in Home e tutto il resto della TV in diretta sono disattivati. Si attiva e disattiva in Impostazioni › TV in diretta + › Home e menu."</string>
     <string name="iptv_settings_turn_on">"Attiva"</string>
     <string name="iptv_settings_import_from_google_drive">"Importare da Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Il tuo backup di Google Drive viene unito alla configurazione di questa TV e salvato. Nulla viene eliminato dal tuo Google Drive."</string>
@@ -838,7 +838,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Disattivato: niente pagina On Demand, niente On Demand in Cerca o nell\'elenco degli stream"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Non nel menu. I film e le serie del tuo fornitore si vedono comunque in Cerca e nell\'elenco degli stream"</string>
     <string name="iptv_settings_on_demand_subtitle">"I film e le serie del tuo fornitore: la pagina, in Cerca e nell\'elenco degli stream"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"I film e le serie del tuo fornitore. Appare quando vengono importati (Impostazioni → TV in diretta → On Demand)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Film e serie del tuo provider. Compaiono dopo l\'importazione (Impostazioni › TV in diretta + › Film e serie)"</string>
     <string name="iptv_settings_off_the_menu_only">"Solo fuori dal menu"</string>
     <string name="iptv_settings_recordings_subtitle">"Nel menu quando qualcosa viene registrato o impostato per la registrazione. Sempre anche in TV in diretta (● vicino all\'ingranaggio ⚙ della guida)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Solo fuori dal menu: la registrazione funziona comunque, e Registrazioni è sempre in TV in diretta (● vicino all\'ingranaggio ⚙ della guida)"</string>
@@ -916,7 +916,7 @@
     <string name="iptv_settings_country_za">"Sudafrica"</string>
     <string name="iptv_settings_stalker_portal">"Portale Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Mantenere la configurazione TV in diretta su tutti i tuoi dispositivi?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Le tue playlist (compresi gli accessi), le guide, i preferiti, le scelte di Sport e Calendario e le impostazioni TV in diretta vengono salvate, così ogni TV su cui accedi ha la stessa configurazione. Un telefono mantiene il suo aspetto e layout. Puoi cambiare cosa è incluso, o disattivarlo, in qualsiasi momento in Impostazioni → TV in diretta → Sincronizzazione configurazione."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Le tue playlist (con gli accessi), guide, preferiti, scelte di Sport e Calendario e impostazioni TV in diretta vengono salvati, così ogni TV con il tuo accesso ha la stessa configurazione. Un telefono mantiene aspetto e disposizione propri. Puoi cambiare cosa è incluso, o disattivare, quando vuoi in Impostazioni › TV in diretta + › Profili, sincronizzazione e backup."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Salva la mia configurazione"</string>
     <string name="iptv_settings_setup_sync_not_now">"Non ora"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Hai una configurazione TV in diretta salvata"</string>

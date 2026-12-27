@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Ennek a videónak nincs csatornája, amelyre feliratkozhatnál."</string>
     <string name="nutube_no_channel_hide">"Ennek a videónak nincs elrejthető csatornája."</string>
     <string name="nutube_this_channel">"Ez a csatorna"</string>
-    <string name="nutube_hidden">"Elrejtve: %1$s. A Beállításokban, majd a NuTube-ban hozhatod vissza."</string>
+    <string name="nutube_hidden">"Elrejtve: %1$s. Visszahozható itt: Beállítások, Élő TV és extrák, majd Zene és NuTube."</string>
     <string name="nutube_comments_newest_off">"A legújabbak előre sorrend nem érhető el ehhez a videóhoz."</string>
     <string name="nutube_comments_off">"A hozzászólások ki vannak kapcsolva ehhez a videóhoz."</string>
     <string name="nutube_comment_like_failed">"Ez a hozzászólás innen nem kedvelhető."</string>

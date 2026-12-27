@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Este video no tiene ningún canal al que suscribirse."</string>
     <string name="nutube_no_channel_hide">"Este video no tiene canal para ocultar."</string>
     <string name="nutube_this_channel">"este canal"</string>
-    <string name="nutube_hidden">"Oculto: %1$s. Vuelve a mostrarlo en Configuración, en NuTube."</string>
+    <string name="nutube_hidden">"Oculto: %1$s. Recupéralo en Configuración, Live TV &amp; extras y después Music &amp; NuTube."</string>
     <string name="nutube_comments_newest_off">"Lo más nuevo primero no está disponible para este video."</string>
     <string name="nutube_comments_off">"Los comentarios están desactivados para este video."</string>
     <string name="nutube_comment_like_failed">"No se puede dar Me gusta a este comentario desde aquí."</string>

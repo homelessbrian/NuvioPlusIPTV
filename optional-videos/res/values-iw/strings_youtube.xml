@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"לסרטון הזה אין ערוץ להירשם אליו כמנויים."</string>
     <string name="nutube_no_channel_hide">"לסרטון הזה אין ערוץ להסתיר."</string>
     <string name="nutube_this_channel">"הערוץ הזה"</string>
-    <string name="nutube_hidden">"מוסתר: %1$s. החזירו אותו בהגדרות, ואז NuTube."</string>
+    <string name="nutube_hidden">"מוסתר: %1$s. אפשר להחזיר ב-הגדרות, שידור חי +, ואז מוזיקה ו-NuTube."</string>
     <string name="nutube_comments_newest_off">"החדשים ביותר אינם זמינים לסרטון הזה."</string>
     <string name="nutube_comments_off">"התגובות כבויות לסרטון הזה."</string>
     <string name="nutube_comment_like_failed">"לא ניתן לאהוב את התגובה הזו מכאן."</string>

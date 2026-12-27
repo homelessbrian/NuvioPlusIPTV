@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Not downloaded yet"</string>
     <string name="iptv_settings_updating">"Updating…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Live TV Is Turned Off"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"The guide, its row on Home and everything else of Live TV\'s is off. It\'s switched on and off in Settings → Menu &amp; Features."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"The guide, its row on Home and everything else of Live TV\'s is off. It\'s switched on and off in Settings → Live TV &amp; extras → Home &amp; menu."</string>
     <string name="iptv_settings_turn_on">"Turn On"</string>
     <string name="iptv_settings_import_from_google_drive">"Import from Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Your Google Drive backup is combined with this TV\'s setup and saved. Nothing is deleted from your Google Drive."</string>
@@ -860,7 +860,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Off: no On Demand page, no On Demand in Search or in the stream list"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Not in the menu. Your provider\'s movies and series still show in Search and in the stream list"</string>
     <string name="iptv_settings_on_demand_subtitle">"Your provider\'s movies and series: the page, in Search and in the stream list"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Your provider\'s movies and series. Shows up once they\'re imported (Settings → Live TV → On Demand)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Your provider\'s movies and series. Shows up once they\'re imported (Settings → Live TV &amp; extras → Movies &amp; shows)"</string>
     <string name="iptv_settings_off_the_menu_only">"Off the menu only"</string>
     <string name="iptv_settings_recordings_subtitle">"In the menu once anything is recorded or set to record. Always in Live TV too (● by the guide\'s ⚙)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Off the menu only: recording still works, and Recordings is always in Live TV (● by the guide\'s ⚙)"</string>
@@ -938,7 +938,7 @@
     <string name="iptv_settings_country_za">"South Africa"</string>
     <string name="iptv_settings_stalker_portal">"Stalker portal"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Keep your Live TV setup on all your devices?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Your playlists (including their logins), guides, favorites, Sports and Calendar choices and Live TV settings are saved, so every TV you sign in on has the same setup. A phone keeps its own look and layout. You can change what\'s included, or turn it off, any time in Settings → Live TV → Setup Sync."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Your playlists (including their logins), guides, favorites, Sports and Calendar choices and Live TV settings are saved, so every TV you sign in on has the same setup. A phone keeps its own look and layout. You can change what\'s included, or turn it off, any time in Settings → Live TV &amp; extras → Profiles, sync &amp; backup."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Save My Setup"</string>
     <string name="iptv_settings_setup_sync_not_now">"Not Now"</string>
     <string name="iptv_settings_setup_sync_saved_title">"You have a saved Live TV setup"</string>

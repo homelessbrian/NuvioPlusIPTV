@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Egyedi beállítások kiválasztása</string>
     <string name="sharing_part_whole">Mindezek szinkronizálása</string>
     <string name="sharing_choose_what_syncs">Válaszd ki, mi szinkronizálódjon</string>
-    <string name="sharing_choose_what_syncs_summary">Megnyitja a Profilok és szinkronizálás részt, ahol egyedi beállításokat is kiválaszthatsz.</string>
+    <string name="sharing_choose_what_syncs_summary">"Megnyitja: Profilok, szinkron és mentés, ahol egyes beállításokat is kiválaszthatsz."</string>
     <string name="sharing_choose_settings">Beállítások kiválasztása…</string>
-    <string name="sharing_choose_settings_summary">Csak egyes beállításokat másolj, a Beállítások › Profilok és szinkronizálás részben.</string>
+    <string name="sharing_choose_settings_summary">"Csak néhány beállítás másolása itt: Beállítások › Élő TV és extrák › Profilok, szinkron és mentés."</string>
     <string name="sharing_err_main_profile_change">Nyisd meg a főprofilt a többi profil módosításához.</string>
     <string name="sharing_err_profile_removed">Ez a profil el lett távolítva.</string>
     <string name="sharing_err_not_saved">A beállításokat nem sikerült menteni.</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">Feliratok megjelenése</string>
     <string name="live_sync_shortcut_off">A szinkronizálás ki van kapcsolva</string>
     <string name="live_sync_shortcut_on">A szinkronizálás be van kapcsolva</string>
-    <string name="live_sync_shortcut_opens">Megnyitja: Beállítások › Profilok és szinkronizálás</string>
+    <string name="live_sync_shortcut_opens">"Megnyitja: Beállítások › Élő TV és extrák › Profilok, szinkron és mentés"</string>
     <string name="live_sync_shortcut_title">Szinkronizálás és biztonsági mentések</string>
     <string name="sharing_copy_choose_label">Másolandó beállítások</string>
     <string name="sharing_drive_disconnect">Google Drive használatának befejezése</string>

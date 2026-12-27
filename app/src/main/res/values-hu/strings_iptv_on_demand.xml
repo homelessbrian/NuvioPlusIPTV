@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Letöltések</string>
     <string name="iptv_od_see_all">Összes</string>
     <string name="iptv_od_nothing_yet">Még nincs mit mutatni</string>
-    <string name="iptv_od_nothing_yet_hint">Kapcsold be az Igény szerintot egy lejátszási listához a Beállítások → Élő TV alatt, vagy jeleníts meg csoportokat a beállítások gombbal.</string>
+    <string name="iptv_od_nothing_yet_hint">"Kapcsold be az On Demandet egy lejátszási listához itt: Beállítások › Élő TV és extrák › Csatornák és lejátszási listák, vagy jeleníts meg csoportokat a beállítás gombbal."</string>
     <string name="iptv_od_folder_empty">Nincs itt semmi a lejátszási listáidból</string>
     <string name="iptv_od_sort_title">Rendezés: %1$s</string>
     <string name="iptv_od_sort_this_group">Csoport rendezése</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Elrejtés</string>
     <string name="stream_notice_addons_retrying">A kiegészítők nem válaszoltak, ezért csak az Igény szerint látható. Újrapróbálkozás…</string>
     <string name="stream_notice_addons_failed">A kiegészítők nem válaszoltak, ezért csak az Igény szerint látható. Nyomd meg a Frissítést az újrapróbáláshoz.</string>
-    <string name="iptv_od_network_folder_hint">Használd a hálózati mappádat letöltésekhez. Állítsd be a Élő TV → Felvételek alatt.</string>
+    <string name="iptv_od_network_folder_hint">Használd a hálózati mappádat letöltésekhez. Állítsd be a Élő TV és extrák › Felvételek és letöltések alatt.</string>
     <string name="iptv_od_err_network_folder">Csatlakoztasd újra az ehhez a letöltéshez használt hálózati mappát.</string>
     <string name="iptv_od_move_to">Áthelyezés ide</string>
     <string name="iptv_od_move_all">Összes áthelyezése</string>

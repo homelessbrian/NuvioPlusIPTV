@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Alege setări individuale</string>
     <string name="sharing_part_whole">Sincronizează-le pe toate</string>
     <string name="sharing_choose_what_syncs">Alege ce se sincronizează</string>
-    <string name="sharing_choose_what_syncs_summary">Deschide Profiluri și sincronizare, unde poți alege și setări individuale.</string>
+    <string name="sharing_choose_what_syncs_summary">"Deschide Profiluri, sincronizare și copie, unde poți alege și setări individuale."</string>
     <string name="sharing_choose_settings">Alege setările…</string>
-    <string name="sharing_choose_settings_summary">Copiază doar unele setări, din Setări › Profiluri și sincronizare.</string>
+    <string name="sharing_choose_settings_summary">"Copiază doar unele setări, în Setări › TV live și extra › Profiluri, sincronizare și copie."</string>
     <string name="sharing_err_main_profile_change">Deschide profilul principal ca să schimbi alte profiluri.</string>
     <string name="sharing_err_profile_removed">Acest profil a fost eliminat.</string>
     <string name="sharing_err_not_saved">Setările nu au putut fi salvate.</string>
@@ -701,7 +701,7 @@
     <string name="sharing_sec_subtitle_look">Aspectul subtitrărilor</string>
     <string name="live_sync_shortcut_off">Sincronizarea este oprită</string>
     <string name="live_sync_shortcut_on">Sincronizarea este pornită</string>
-    <string name="live_sync_shortcut_opens">Deschide Setări › Profiluri și sincronizare</string>
+    <string name="live_sync_shortcut_opens">"Deschide Setări › TV live și extra › Profiluri, sincronizare și copie"</string>
     <string name="live_sync_shortcut_title">Sincronizare și copii de rezervă</string>
     <string name="sharing_copy_choose_label">Setări de copiat</string>
     <string name="sharing_drive_disconnect">Nu mai folosi Google Drive</string>

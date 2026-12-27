@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Tải xuống</string>
     <string name="iptv_od_see_all">Xem tất cả</string>
     <string name="iptv_od_nothing_yet">Chưa có gì để hiển thị</string>
-    <string name="iptv_od_nothing_yet_hint">Bật Theo yêu cầu cho một danh sách phát trong Cài đặt → TV trực tiếp, hoặc hiện một số nhóm bằng nút cài đặt.</string>
+    <string name="iptv_od_nothing_yet_hint">"Bật Theo yêu cầu cho một danh sách phát trong Cài đặt › TV trực tiếp + › Kênh và danh sách phát, hoặc hiện nhóm bằng nút cài đặt."</string>
     <string name="iptv_od_folder_empty">Không có gì ở đây từ danh sách phát của bạn</string>
     <string name="iptv_od_sort_title">Sắp xếp %1$s</string>
     <string name="iptv_od_sort_this_group">Sắp xếp nhóm này</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Ẩn</string>
     <string name="stream_notice_addons_retrying">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị Theo yêu cầu. Đang thử lại…</string>
     <string name="stream_notice_addons_failed">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị Theo yêu cầu. Nhấn Làm mới để thử lại.</string>
-    <string name="iptv_od_network_folder_hint">Dùng Thư mục mạng của bạn cho các lượt tải xuống. Thiết lập trong TV trực tiếp → Ghi hình.</string>
+    <string name="iptv_od_network_folder_hint">Dùng Thư mục mạng của bạn cho các lượt tải xuống. Thiết lập trong TV trực tiếp + › Bản ghi và tải xuống.</string>
     <string name="iptv_od_err_network_folder">Kết nối lại Thư mục mạng dùng cho bản tải xuống này.</string>
     <string name="iptv_od_move_to">Chuyển tới</string>
     <string name="iptv_od_move_all">Chuyển tất cả</string>

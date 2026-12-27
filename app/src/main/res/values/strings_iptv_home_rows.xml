@@ -36,7 +36,7 @@
     <string name="home_rows_section_vod">On Demand</string>
     <string name="home_rows_pick_vod_group">A movie or series category</string>
     <string name="home_rows_pick_vod_group_title">Pick a category</string>
-    <string name="home_rows_pick_vod_none">No On Demand categories yet. Turn on On Demand for a playlist in Settings → Live TV, or show some groups in Manage VOD Groups.</string>
+    <string name="home_rows_pick_vod_none">No On Demand categories yet. Turn on On Demand for a playlist in Settings → Live TV &amp; extras → Channels &amp; playlists, or show some groups in Manage VOD Groups.</string>
     <string name="home_rows_pick_vod_recent">Recently added</string>
     <string name="home_rows_pick_vod_recent_hint">Movies or series</string>
     <string name="home_rows_vod_movies">Movies</string>

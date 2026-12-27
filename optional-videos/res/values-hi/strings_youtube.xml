@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"इस वीडियो में सदस्यता लेने के लिए कोई चैनल नहीं है।"</string>
     <string name="nutube_no_channel_hide">"इस वीडियो में छिपाने के लिए कोई चैनल नहीं है।"</string>
     <string name="nutube_this_channel">"यह चैनल"</string>
-    <string name="nutube_hidden">"छिपा है: %1$s। इसे सेटिंग्स, फिर NuTube में वापस लाएँ।"</string>
+    <string name="nutube_hidden">"छिपाया गया: %1$s। इसे सेटिंग्स, लाइव टीवी +, फिर संगीत और NuTube में वापस लाएँ।"</string>
     <string name="nutube_comments_newest_off">"इस वीडियो के लिए नवीनतम पहले उपलब्ध नहीं है।"</string>
     <string name="nutube_comments_off">"इस वीडियो के लिए टिप्पणियाँ बंद हैं।"</string>
     <string name="nutube_comment_like_failed">"यह टिप्पणी यहाँ से पसंद नहीं की जा सकती।"</string>

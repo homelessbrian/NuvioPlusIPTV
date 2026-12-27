@@ -44,9 +44,9 @@
     <string name="sharing_part_open">আলাদা সেটিংস বেছে নিন</string>
     <string name="sharing_part_whole">এগুলোর সব সিঙ্ক করুন</string>
     <string name="sharing_choose_what_syncs">কী সিঙ্ক হবে বেছে নিন</string>
-    <string name="sharing_choose_what_syncs_summary">প্রোফাইল ও সিঙ্ক খোলে, যেখানে আপনি আলাদা সেটিংসও বেছে নিতে পারেন।</string>
+    <string name="sharing_choose_what_syncs_summary">"প্রোফাইল, সিঙ্ক ও ব্যাকআপ খোলে, যেখানে আলাদা সেটিংসও বেছে নিতে পারেন।"</string>
     <string name="sharing_choose_settings">সেটিংস বেছে নিন…</string>
-    <string name="sharing_choose_settings_summary">শুধু কিছু সেটিংস কপি করুন, সেটিংস › প্রোফাইল ও সিঙ্ক-এ।</string>
+    <string name="sharing_choose_settings_summary">"সেটিংস › লাইভ টিভি + › প্রোফাইল, সিঙ্ক ও ব্যাকআপ-এ শুধু কিছু সেটিংস কপি করুন।"</string>
     <string name="sharing_err_main_profile_change">অন্য প্রোফাইল বদলাতে প্রধান প্রোফাইল খুলুন।</string>
     <string name="sharing_err_profile_removed">এই প্রোফাইল সরানো হয়েছে।</string>
     <string name="sharing_err_not_saved">সেটিংস সেভ করা যায়নি।</string>
@@ -700,7 +700,7 @@
     <string name="sharing_sec_subtitle_look">সাবটাইটেলের চেহারা</string>
     <string name="live_sync_shortcut_off">সিঙ্ক বন্ধ</string>
     <string name="live_sync_shortcut_on">সিঙ্ক চালু</string>
-    <string name="live_sync_shortcut_opens">সেটিংস › প্রোফাইল ও সিঙ্ক খোলে</string>
+    <string name="live_sync_shortcut_opens">"সেটিংস › লাইভ টিভি + › প্রোফাইল, সিঙ্ক ও ব্যাকআপ খোলে"</string>
     <string name="live_sync_shortcut_title">সিঙ্ক ও ব্যাকআপ</string>
     <string name="sharing_copy_choose_label">কপি করার সেটিং</string>
     <string name="sharing_drive_disconnect">Google Drive ব্যবহার বন্ধ করুন</string>

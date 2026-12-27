@@ -217,8 +217,8 @@
     <string name="iptv_rec_stop_repeating">Herhaling stoppen</string>
     <string name="iptv_rec_start_early">Opname eerder starten</string>
     <string name="iptv_rec_keep_after">Opname langer door laten lopen</string>
-    <string name="iptv_rec_pad_detail_pre">%1$s: start zo lang vóór elke aflevering. Al geplande afleveringen veranderen mee. Standaard volgt Instellingen › Live-tv › Opnames.</string>
-    <string name="iptv_rec_pad_detail_post">%1$s: loopt zo lang door na elke aflevering, voor programma\'s die vaak uitlopen. Al geplande afleveringen veranderen mee. Standaard volgt Instellingen › Live-tv › Opnames.</string>
+    <string name="iptv_rec_pad_detail_pre">"%1$s: begint zo lang voor elke aflevering. Al ingestelde afleveringen veranderen ook. Standaard volgt Instellingen › Live-tv + › Opnamen en downloads."</string>
+    <string name="iptv_rec_pad_detail_post">"%1$s: loopt na elke aflevering zo lang door, voor programma\'s die vaak uitlopen. Al ingestelde afleveringen veranderen ook. Standaard volgt Instellingen › Live-tv + › Opnamen en downloads."</string>
     <string name="iptv_rec_keep_detail">%1$s: oudere afleveringen worden verwijderd naarmate er nieuwe worden opgenomen.</string>
     <string name="iptv_rec_keep_the_last">Bewaar de laatste %1$d</string>
     <string name="iptv_rec_keep_all_episodes">Bewaar alle afleveringen</string>
@@ -266,7 +266,7 @@
     <string name="iptv_rec_day_today">Vandaag · %1$s</string>
     <string name="iptv_rec_day_tomorrow">Morgen · %1$s</string>
     <string name="iptv_sports_scores_updated_ago">Scores %1$s geleden bijgewerkt</string>
-    <string name="iptv_sports_no_playlist_notice">Nog geen afspeellijst. Ga naar Instellingen › Live-tv › Afspeellijsten &amp; gidsen en voeg een Xtream-login of M3U-link toe.</string>
+    <string name="iptv_sports_no_playlist_notice">"Nog geen afspeellijst. Ga naar Instellingen › Live-tv + › Zenders en afspeellijsten en voeg een Xtream-login of M3U-link toe."</string>
     <string name="iptv_sports_looking_for_channel">Zoeken naar een zender voor %1$s…</string>
     <string name="iptv_sports_cant_replay_from_start">%1$s kan dit niet vanaf het begin opnieuw afspelen</string>
     <string name="iptv_sports_found_channel">%1$s gevonden voor %2$s</string>
@@ -293,7 +293,7 @@
     <string name="iptv_sports_hint_rows">OK: wedstrijdinfo  ·  Houd OK ingedrukt: kijken  ·  ◀ ▶ door een rij</string>
     <string name="iptv_sports_hint_window">OK: wedstrijdinfo  ·  Houd OK ingedrukt: kijk in het venster</string>
     <string name="iptv_sports_hint">OK: wedstrijdinfo  ·  Houd OK ingedrukt: kijken</string>
-    <string name="iptv_sports_no_playlist_list">Nog geen afspeellijst: voeg er een toe in Instellingen › Live-tv › Afspeellijsten &amp; gidsen om wedstrijden vanaf hier te kijken. Scores en tijden worden nog wel getoond.</string>
+    <string name="iptv_sports_no_playlist_list">"Nog geen afspeellijst: voeg er een toe in Instellingen › Live-tv + › Zenders en afspeellijsten om hier wedstrijden te kijken. Standen en tijden blijven zichtbaar."</string>
     <string name="iptv_sports_live_now">NU LIVE</string>
     <string name="iptv_sports_coming_up">BINNENKORT</string>
     <string name="iptv_sports_schedule">PROGRAMMA</string>
@@ -343,7 +343,7 @@
     <string name="iptv_sports_only_region_channels">Alleen %1$s-zenders</string>
     <string name="iptv_sports_more_other_regions">+ %1$d uit andere regio\'s</string>
     <string name="iptv_sports_looking_through_channels">Je zenders doorzoeken…</string>
-    <string name="iptv_sports_no_playlist_add_one">Nog geen afspeellijst. Voeg er een toe in Instellingen › Live-tv › Afspeellijsten &amp; gidsen.</string>
+    <string name="iptv_sports_no_playlist_add_one">"Nog geen afspeellijst. Voeg er een toe in Instellingen › Live-tv + › Zenders en afspeellijsten."</string>
     <string name="iptv_sports_channels_checked_from">Je zenders worden voor deze wedstrijd gecontroleerd vanaf %1$s. Om nu te zoeken, open Zender corrigeren en kies Zenders zoeken.</string>
     <string name="iptv_sports_not_found_yet">"Nog niet gevonden in je zenders. Er wordt elke minuut opnieuw gecontroleerd zolang deze pagina open is. "</string>
     <string name="iptv_sports_not_in_guides">"Niet in de gidsen van je zenders op dit moment. Gidsen worden gedurende de dag bijgewerkt, dus kijk dichter bij de start nog eens. "</string>
@@ -497,7 +497,7 @@
     <string name="iptv_sports_channel_checks_dialog_hint">Controles worden uitgevoerd op wedstrijdpagina\'s en op gegroepeerde zenders in de tv-gids.</string>
     <string name="iptv_sports_settings_subtitle">Scores en programma\'s, en welke van je zenders elke wedstrijd tonen</string>
     <string name="iptv_sports_turned_off">Sport staat uit</string>
-    <string name="iptv_sports_turned_off_hint">De Sportpagina, wedstrijdherinneringen en scores op de infobalk staan uit. Je schakelt ze aan en uit in Instellingen → Menu &amp; functies.</string>
+    <string name="iptv_sports_turned_off_hint">"De Sport-pagina, wedstrijdherinneringen en standen op de infobalk staan uit. Aan- en uitzetten doe je in Instellingen › Live-tv + › Start en menu."</string>
     <string name="iptv_sports_your_teams">Je teams</string>
     <string name="iptv_sports_teams_leagues_follow">Teams en competities die ik volg</string>
     <string name="iptv_sports_follow_none">Nog niets. Volg teams en competities om ze te zien op Mijn Sport.</string>
@@ -838,7 +838,7 @@
     <string name="iptv_rec_name_save_failed">De opnamenaam kon niet worden opgeslagen</string>
     <string name="iptv_sports_pick_game_see_here">Kies een wedstrijd om hem hier te zien</string>
     <string name="iptv_sports_hold_ok_watch_here">Houd OK ingedrukt op een wedstrijd om hem hier te kijken terwijl je bladert.</string>
-    <string name="iptv_sports_no_playlist_watch_here">Nog geen afspeellijst: voeg er een toe in Instellingen › Live-tv › Afspeellijsten &amp; gidsen om hier wedstrijden te kijken</string>
+    <string name="iptv_sports_no_playlist_watch_here">"Nog geen afspeellijst: voeg er een toe in Instellingen › Live-tv + › Zenders en afspeellijsten om hier wedstrijden te kijken"</string>
     <string name="iptv_sports_finished_ok_results">"Afgelopen  ·  OK: uitslagen, hoogtepunten en herhalingen"</string>
     <string name="iptv_sports_not_found_ok_page">"Nog niet gevonden op je zenders  ·  OK: wedstrijdpagina"</string>
     <string name="iptv_sports_on_channel_hold_ok">"Op %1$s  ·  Houd OK ingedrukt om het hier te kijken"</string>

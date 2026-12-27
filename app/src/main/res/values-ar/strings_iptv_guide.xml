@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">لم يتم العثور على شعارات لهذه القناة. جرّب البحث باسم آخر.</string>
     <string name="iptv_guide_no_logos_match">لا توجد شعارات تطابق \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">اضغط OK لفتح إعدادات البث المباشر</string>
-    <string name="iptv_guide_no_playlists_body">أضف قائمة تشغيل M3U أو تسجيل دخول Xtream أو دليل XMLTV في الإعدادات › البث المباشر.</string>
+    <string name="iptv_guide_no_playlists_body">"أضف قائمة تشغيل M3U أو تسجيل دخول Xtream أو دليل XMLTV في الإعدادات › البث المباشر + › القنوات وقوائم التشغيل."</string>
     <string name="iptv_guide_no_playlists_title">لا توجد قوائم تشغيل بعد</string>
     <string name="iptv_guide_no_program_info">لا توجد معلومات برنامج</string>
     <string name="iptv_guide_nothing_by_name">لا يوجد شيء في الدليل بهذا الاسم</string>

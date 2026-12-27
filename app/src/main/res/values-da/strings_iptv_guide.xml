@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">Ingen logoer fundet til denne kanal. Prøv Søg med et andet navn.</string>
     <string name="iptv_guide_no_logos_match">Ingen logoer passer til \"%1$s\".</string>
     <string name="iptv_guide_no_playlists_action">Tryk OK for at åbne Live-tv-indstillinger</string>
-    <string name="iptv_guide_no_playlists_body">Tilføj en M3U-playlist, et Xtream-login eller en XMLTV-guide i Indstillinger › Live-tv.</string>
+    <string name="iptv_guide_no_playlists_body">"Tilføj en M3U-afspilningsliste, et Xtream-login eller en XMLTV-guide i Indstillinger › Live-tv og ekstra › Kanaler og afspilningslister."</string>
     <string name="iptv_guide_no_playlists_title">Ingen playlister endnu</string>
     <string name="iptv_guide_no_program_info">Ingen programoplysninger</string>
     <string name="iptv_guide_nothing_by_name">Intet i guiden med det navn</string>

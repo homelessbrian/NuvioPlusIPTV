@@ -119,7 +119,7 @@
     <string name="iptv_guide_no_logos_found">このチャンネルのロゴが見つかりませんでした。別の名前で検索してみてください。</string>
     <string name="iptv_guide_no_logos_match">「%1$s」に一致するロゴがありません。</string>
     <string name="iptv_guide_no_playlists_action">OKを押してライブTVの設定を開きます</string>
-    <string name="iptv_guide_no_playlists_body">「設定 › ライブTV」でM3Uプレイリスト、Xtreamログイン、またはXMLTV番組表を追加してください。</string>
+    <string name="iptv_guide_no_playlists_body">"「設定 › ライブTV + › チャンネルとプレイリスト」でM3Uプレイリスト、Xtreamログイン、またはXMLTV番組表を追加してください。"</string>
     <string name="iptv_guide_no_playlists_title">まだプレイリストがありません</string>
     <string name="iptv_guide_no_program_info">番組情報がありません</string>
     <string name="iptv_guide_nothing_by_name">その名前の番組は番組表にありません</string>

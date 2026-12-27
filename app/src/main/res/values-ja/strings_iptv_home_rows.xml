@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"オンデマンド"</string>
     <string name="home_rows_pick_vod_group">"映画またはシリーズのカテゴリ"</string>
     <string name="home_rows_pick_vod_group_title">"カテゴリを選ぶ"</string>
-    <string name="home_rows_pick_vod_none">"オンデマンド のカテゴリはまだありません。設定 → ライブTV でプレイリストの オンデマンド をオンにするか、「VOD グループの管理」でグループを表示してください。"</string>
+    <string name="home_rows_pick_vod_none">"オンデマンドのカテゴリはまだありません。「設定 › ライブTV + › チャンネルとプレイリスト」でプレイリストのオンデマンドをオンにするか、「VOD グループを管理」でグループを表示してください。"</string>
     <string name="home_rows_pick_vod_recent">"最近追加"</string>
     <string name="home_rows_pick_vod_recent_hint">"映画またはシリーズ"</string>
     <string name="home_rows_vod_movies">"映画"</string>

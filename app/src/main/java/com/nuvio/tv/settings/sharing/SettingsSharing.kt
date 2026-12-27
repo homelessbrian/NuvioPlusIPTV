@@ -1,5 +1,6 @@
 package com.nuvio.tv.settings.sharing
 
+import com.nuvio.tv.core.sync.shouldExcludePreferenceFromProfileSettingsSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.*
@@ -31,10 +32,56 @@ internal data class SharingField(
     val id: String = owner + "/" + key + if (path.isEmpty()) "" else "#" + path.joinToString(".")
     val defaultSync: Boolean get() = !performance && deviceOnly == null && !ownerManaged
     val canCopy: Boolean get() = profiled && !ownerManaged
+    val boxOrScreen: Boolean get() = "$owner/$key" in BOX_OR_SCREEN
+    /** Signing in to a Nuvio account already carries this one, per profile. */
+    val nuvioSynced: Boolean get() = owner.startsWith("profile:") && coreFeature != null &&
+        (key in HOME_CATALOG_SYNCED || !shouldExcludePreferenceFromProfileSettingsSync(coreFeature, key))
     // These owners have no legacy sync path. Their individual switches are authoritative.
     val directBridge: Boolean get() = MediaSharing.owns(owner) || owner == "profile:library_preferences" || owner == "profile:discover_selection"
     val canBridge: Boolean get() = !ownerManaged && deviceOnly == null && !(owner == "live" && !profiled && key!="remote_buttons_v1")
 }
+
+/** Left out of Nuvio's settings sync, but its Home catalog sync carries them. */
+private val HOME_CATALOG_SYNCED = setOf("home_catalog_order_keys", "disabled_home_catalog_keys", "custom_catalog_titles")
+
+/**
+ * Nuvio settings that depend on the box's strength, its screen or its decoder. Each TV keeps its own
+ * unless someone shares it, so one TV's choice doesn't land on a weaker one.
+ */
+private val BOX_OR_SCREEN: Set<String> = listOf(
+    "profile:layout_settings" to """card_depth_cast_enabled
+        card_depth_continue_watching_enabled
+        card_depth_edge_coverage
+        card_depth_edge_strength
+        card_depth_enabled
+        card_depth_episode_cards_enabled
+        card_depth_posters_enabled
+        card_depth_sheen_strength
+        card_depth_trailers_enabled
+        focused_poster_backdrop_expand_delay_seconds
+        focused_poster_backdrop_expand_enabled
+        focused_poster_backdrop_trailer_enabled
+        focused_poster_backdrop_trailer_playback_target
+        glass_sidepanel_enabled
+        modern_sidebar_blur_enabled
+        blur_continue_watching_next_up
+        blur_unwatched_episodes""",
+    "profile:trailer_settings" to """trailer_enabled
+        trailer_play_in_background""",
+    "profile:player_settings" to """libass_render_mode
+        libass_render_scale
+        preload_next_episode_sources
+        subtitle_hdr_brightness
+        subtitle_hdr_dim_player_controls
+        subtitle_hdr_style_enabled
+        subtitle_hdr_text_color""",
+    "profile:debrid_settings" to """instant_playback_preparation_limit
+        stream_hdr_filter
+        stream_codec_filter
+        stream_dolby_vision_filter
+        stream_minimum_quality""",
+    "profile:ambient_mode_settings" to """ambient_enabled""",
+).flatMapTo(HashSet()) { (owner, keys) -> keys.trim().split(Regex("\\s+")).map { "$owner/$it" } }
 
 internal enum class SharingScope { THIS_PROFILE, ALL_PROFILES }
 
@@ -46,6 +93,8 @@ internal data class SharingRules(
     val revision: Long = 0,
     val managed: Set<String> = emptySet(),
     val switches: Map<String, String> = emptyMap(),
+    /** Profiles whose held-back values have already gone to the Nuvio account once. */
+    val handedBack: Set<String> = emptySet(),
 ) {
     private fun own(field: SharingField, profile: Int) = "${field.id}@${if(field.profiled) profile else 1}"
     fun scope(field: SharingField, profile: Int): SharingScope = when {
@@ -61,7 +110,15 @@ internal data class SharingRules(
     fun syncChoice(field: SharingField, profile: Int): Boolean? =
         sync[if (scope(field, profile) == SharingScope.ALL_PROFILES) field.id else own(field, profile)]
     fun canSync(field: SharingField, profile: Int, legacy: Boolean? = null): Boolean =
-        (!field.ownerManaged && field.deviceOnly == null && (syncChoice(field, profile) ?: SharingPolicy.legacyChoice(field) ?: legacy ?: field.defaultSync))
+        (!field.ownerManaged && field.deviceOnly == null && (syncChoice(field, profile) ?: SharingPolicy.legacyChoice(field) ?: legacy ?: sentByDefault(field, profile)))
+    /**
+     * Nuvio's account carries it, so this app's sync leaves it alone. A value picked for all profiles is
+     * the exception: Nuvio keeps one per profile, and another profile's copy would overwrite it.
+     */
+    fun handledByNuvio(field: SharingField, profile: Int): Boolean =
+        field.nuvioSynced && field.key !in HOME_CATALOG_SYNCED && scope(field, profile) == SharingScope.THIS_PROFILE
+    fun sentByDefault(field: SharingField, profile: Int): Boolean =
+        field.defaultSync || (handledByNuvio(field, profile) && !field.boxOrScreen)
     fun canSyncShared(field:SharingField,legacy:Boolean?=null):Boolean = (!field.ownerManaged && field.deviceOnly==null && (sync[field.id] ?: SharingPolicy.legacyChoice(field) ?: legacy ?: field.defaultSync))
     fun withSync(field: SharingField, profile: Int, on: Boolean): SharingRules {
         require(!field.ownerManaged && field.deviceOnly == null)
@@ -83,7 +140,18 @@ internal data class SharingRules(
         switches = switches.filterKeys { !it.endsWith("@$profile") },
         sync = sync.filterKeys { !it.endsWith("@$profile") },
         individual = individual.filterNot { it.endsWith("@$profile") }.toSet(),
-        managed = managed.filterNot { it.endsWith("@$profile") }.toSet(), revision = revision + 1)
+        managed = managed.filterNot { it.endsWith("@$profile") }.toSet(),
+        handedBack = handedBack - "$profile", revision = revision + 1)
+
+    /**
+     * Held off the Nuvio account until now, so what the account has for it is old: this TV's own value
+     * wins the first time and is sent up.
+     */
+    fun heldBefore(field: SharingField, profile: Int): Boolean =
+        "$profile" !in handedBack && handledByNuvio(field, profile) && canSync(field, profile) &&
+            (isManaged(field, profile) || !(syncChoice(field, profile) ?: SharingPolicy.legacyChoice(field) ?: field.defaultSync))
+    fun handBack(profile: Int): SharingRules =
+        if ("$profile" in handedBack) this else copy(handedBack = handedBack + "$profile", revision = revision + 1)
 
     fun encode(): String = buildJsonObject {
         put("version", 1)
@@ -92,6 +160,7 @@ internal data class SharingRules(
         put("all", JsonArray(allProfiles.sorted().map(::JsonPrimitive)))
         put("individual", JsonArray(individual.sorted().map(::JsonPrimitive)))
         put("managed", JsonArray(managed.sorted().map(::JsonPrimitive)))
+        if (handedBack.isNotEmpty()) put("back", JsonArray(handedBack.sorted().map(::JsonPrimitive)))
     }.toString()
 
     companion object {
@@ -107,7 +176,7 @@ internal data class SharingRules(
                 (value as? JsonPrimitive)?.booleanOrNull?.let { key to it }
             }.toMap()
             SharingRules(choices, keys("all"), keys("individual"), managed = keys("managed"),
-                switches = AccountSwitches.decode(root["switches"], local = true))
+                switches = AccountSwitches.decode(root["switches"], local = true), handedBack = keys("back"))
         }.getOrDefault(SharingRules())
     }
 }

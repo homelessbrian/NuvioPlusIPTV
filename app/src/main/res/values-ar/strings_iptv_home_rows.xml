@@ -93,7 +93,7 @@
     <string name="home_rows_section_vod">"عند الطلب"</string>
     <string name="home_rows_pick_vod_group">"فئة أفلام أو مسلسلات"</string>
     <string name="home_rows_pick_vod_group_title">"اختر فئة"</string>
-    <string name="home_rows_pick_vod_none">"لا توجد فئات عند الطلب بعد. شغّل عند الطلب لقائمة تشغيل من الإعدادات ← البث المباشر، أو أظهر بعض المجموعات في إدارة مجموعات VOD."</string>
+    <string name="home_rows_pick_vod_none">"لا توجد فئات عند الطلب بعد. شغّل «عند الطلب» لقائمة تشغيل في الإعدادات › البث المباشر + › القنوات وقوائم التشغيل، أو أظهر مجموعات في إدارة مجموعات VOD."</string>
     <string name="home_rows_pick_vod_recent">"أُضيف مؤخرًا"</string>
     <string name="home_rows_pick_vod_recent_hint">"أفلام أو مسلسلات"</string>
     <string name="home_rows_vod_movies">"أفلام"</string>

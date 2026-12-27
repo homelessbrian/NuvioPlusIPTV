@@ -167,7 +167,7 @@
     <string name="nutube_no_channel_sub">"Acest videoclip nu are un canal la care să te abonezi."</string>
     <string name="nutube_no_channel_hide">"Acest videoclip nu are un canal de ascuns."</string>
     <string name="nutube_this_channel">"Acest canal"</string>
-    <string name="nutube_hidden">"Ascuns: %1$s. Adu-l înapoi din Setări, apoi NuTube."</string>
+    <string name="nutube_hidden">"Ascuns: %1$s. Readu-l în Setări, TV live și extra, apoi Muzică și NuTube."</string>
     <string name="nutube_comments_newest_off">"Cele mai noi mai întâi nu este disponibil pentru acest videoclip."</string>
     <string name="nutube_comments_off">"Comentariile sunt oprite pentru acest videoclip."</string>
     <string name="nutube_comment_like_failed">"Acest comentariu nu poate fi apreciat de aici."</string>

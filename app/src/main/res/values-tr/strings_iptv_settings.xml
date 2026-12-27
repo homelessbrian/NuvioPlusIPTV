@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Henüz indirilmedi"</string>
     <string name="iptv_settings_updating">"Güncelleniyor…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Canlı TV kapalı"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Rehber, Ana sayfadaki satırı ve Canlı TV’nin diğer her şeyi kapalı. Ayarlar → Menü ve özellikler’den açılıp kapatılır."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Rehber, Ana Sayfa\'daki satırı ve Canlı TV\'nin diğer her şeyi kapalı. Ayarlar › Canlı TV + › Ana sayfa ve menü bölümünden açılıp kapatılır."</string>
     <string name="iptv_settings_turn_on">"Aç"</string>
     <string name="iptv_settings_import_from_google_drive">"Google Drive’dan içe aktarılsın mı?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Google Drive yedeğin bu TV’nin kurulumuyla birleştirilip kaydedilir. Google Drive’ından hiçbir şey silinmez."</string>
@@ -837,7 +837,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Kapalı: İsteğe Bağlı sayfası yok, Arama\'da veya yayın listesinde İsteğe Bağlı yok"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Menüde değil. Sağlayıcının filmleri ve dizileri Arama\'da ve yayın listesinde yine de görünür"</string>
     <string name="iptv_settings_on_demand_subtitle">"Sağlayıcının filmleri ve dizileri: sayfa, Arama\'da ve yayın listesinde"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Sağlayıcının filmleri ve dizileri. İçe aktarıldıktan sonra görünür (Ayarlar → Canlı TV → İsteğe Bağlı)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Sağlayıcının film ve dizileri. İçe aktarılınca görünür (Ayarlar › Canlı TV + › Filmler ve diziler)"</string>
     <string name="iptv_settings_off_the_menu_only">"Yalnızca menüden kapalı"</string>
     <string name="iptv_settings_recordings_subtitle">"Bir şey kaydedilince veya kayda ayarlanınca menüde. Canlı TV\'de de her zaman (rehberin ⚙ simgesinin yanındaki ●)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Yalnızca menüden kapalı: kayıt yine de çalışır ve Kayıtlar Canlı TV\'de her zaman vardır (rehberin ⚙ simgesinin yanındaki ●)"</string>
@@ -915,7 +915,7 @@
     <string name="iptv_settings_country_za">"Güney Afrika"</string>
     <string name="iptv_settings_stalker_portal">"Stalker portalı"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Canlı TV kurulumunu tüm cihazlarında koru?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Çalma listelerin (girişleri dahil), rehberlerin, favorilerin, Spor ve Takvim seçimlerin ve Canlı TV ayarların kaydedilir, böylece giriş yaptığın her TV aynı kuruluma sahip olur. Telefon kendi görünümünü ve düzenini korur. Nelerin dahil olduğunu değiştirebilir veya istediğin zaman Ayarlar → Canlı TV → Kurulum Eşitleme\'den kapatabilirsin."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Çalma listelerin (girişleriyle), rehberler, favoriler, Spor ve Takvim seçimleri ve Canlı TV ayarları kaydedilir; böylece giriş yaptığın her TV aynı kurulumu kullanır. Telefon kendi görünümünü ve düzenini korur. Nelerin dahil olduğunu istediğin zaman Ayarlar › Canlı TV + › Profiller, eşitleme ve yedek bölümünden değiştirebilir veya kapatabilirsin."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Kurulumumu Kaydet"</string>
     <string name="iptv_settings_setup_sync_not_now">"Şimdi Değil"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Kaydedilmiş bir Canlı TV kurulumun var"</string>

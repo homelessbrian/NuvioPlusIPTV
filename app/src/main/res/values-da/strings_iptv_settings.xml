@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Ikke downloadet endnu"</string>
     <string name="iptv_settings_updating">"Opdaterer…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Live-tv er slået fra"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Guiden, dens række på Hjem og alt andet fra Live-tv er slået fra. Det slås til og fra i Indstillinger → Menu og funktioner."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Guiden, dens række på Hjem og alt andet i Live TV er slået fra. Det slås til og fra i Indstillinger › Live-tv og ekstra › Start og menu."</string>
     <string name="iptv_settings_turn_on">"Slå til"</string>
     <string name="iptv_settings_import_from_google_drive">"Importer fra Google Drev?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Din sikkerhedskopi fra Google Drev kombineres med opsætningen på dette TV og gemmes. Intet slettes fra dit Google Drev."</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Fra: ingen On Demand-side, ingen On Demand i Søg eller i streamlisten"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Ikke i menuen. Din udbyders film og serier vises stadig i Søg og i streamlisten"</string>
     <string name="iptv_settings_on_demand_subtitle">"Din udbyders film og serier: siden, i Søg og i streamlisten"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Din udbyders film og serier. Vises, når de er importeret (Indstillinger → Live-tv → On Demand)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Din udbyders film og serier. Vises, når de er importeret (Indstillinger › Live-tv og ekstra › Film og serier)"</string>
     <string name="iptv_settings_off_the_menu_only">"Kun fra menuen"</string>
     <string name="iptv_settings_recordings_subtitle">"I menuen, når noget er optaget eller sat til optagelse. Altid i Live-tv også (● ved guidens ⚙)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Kun fra menuen: optagelse virker stadig, og Optagelser er altid i Live-tv (● ved guidens ⚙)"</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">"Sydafrika"</string>
     <string name="iptv_settings_stalker_portal">"Stalker-portal"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Behold din Live-tv-opsætning på alle dine enheder?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Dine playlister (inklusive deres logins), guides, favoritter, Sport- og Kalendervalg og Live-tv-indstillinger gemmes, så alle tv, du logger ind på, har samme opsætning. En telefon beholder sit eget udseende og layout. Du kan ændre, hvad der er med, eller slå det fra, når som helst i Indstillinger → Live-tv → Opsætningssynkronisering."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Dine playlister (inklusive deres logins), guides, favoritter, Sport- og Kalendervalg og Live-tv-indstillinger gemmes, så alle tv, du logger ind på, har samme opsætning. En telefon beholder sit eget udseende og layout. Du kan ændre, hvad der er med, eller slå det fra, når som helst i Indstillinger › Live-tv og ekstra › Profiler, synk og sikkerhedskopi."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Gem min opsætning"</string>
     <string name="iptv_settings_setup_sync_not_now">"Ikke nu"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Du har en gemt Live-tv-opsætning"</string>

@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Λήψεις</string>
     <string name="iptv_od_see_all">Προβολή όλων</string>
     <string name="iptv_od_nothing_yet">Δεν υπάρχει ακόμη τίποτα για προβολή</string>
-    <string name="iptv_od_nothing_yet_hint">Ενεργοποιήστε το Κατά παραγγελία για μια λίστα στις Ρυθμίσεις → Ζωντανή TV ή εμφανίστε ομάδες με το κουμπί ρυθμίσεων.</string>
+    <string name="iptv_od_nothing_yet_hint">"Ενεργοποιήστε το On Demand για μια λίστα στο Ρυθμίσεις › Ζωντανή TV + › Κανάλια και λίστες ή εμφανίστε ομάδες με το κουμπί ρυθμίσεων."</string>
     <string name="iptv_od_folder_empty">Δεν υπάρχει τίποτα εδώ από τις λίστες σας</string>
     <string name="iptv_od_sort_title">Ταξινόμηση: %1$s</string>
     <string name="iptv_od_sort_this_group">Ταξινόμηση αυτής της ομάδας</string>
@@ -164,7 +164,7 @@
     <string name="iptv_od_hide">Απόκρυψη</string>
     <string name="stream_notice_addons_retrying">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το Κατά παραγγελία. Νέα προσπάθεια…</string>
     <string name="stream_notice_addons_failed">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το Κατά παραγγελία. Πατήστε Ανανέωση για νέα προσπάθεια.</string>
-    <string name="iptv_od_network_folder_hint">Χρησιμοποιήστε τον Φάκελο δικτύου σας για λήψεις. Ρυθμίστε τον στο Ζωντανή TV → Εγγραφές.</string>
+    <string name="iptv_od_network_folder_hint">Χρησιμοποιήστε τον Φάκελο δικτύου σας για λήψεις. Ρυθμίστε τον στο Ζωντανή TV + › Εγγραφές και λήψεις.</string>
     <string name="iptv_od_err_network_folder">Επανασυνδέστε τον φάκελο δικτύου που χρησιμοποιήθηκε για αυτή τη λήψη.</string>
     <string name="iptv_od_move_to">Μετακίνηση σε</string>
     <string name="iptv_od_move_all">Μετακίνηση όλων</string>

@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Še ni preneseno"</string>
     <string name="iptv_settings_updating">"Posodabljanje…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"TV v živo je izklopljen"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Spored, njegova vrsta na zaslonu Domov in vse ostalo v TV v živo je izklopljeno. Vklopi in izklopi se v Nastavitve → Meni in funkcije."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Spored, njegova vrstica na Domov in vse drugo od TV v živo je izklopljeno. Vklopi in izklopi se v Nastavitve › TV v živo + › Domov in meni."</string>
     <string name="iptv_settings_turn_on">"Vklopi"</string>
     <string name="iptv_settings_import_from_google_drive">"Uvoz iz Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Varnostna kopija iz Google Drive se združi z nastavitvijo tega televizorja in shrani. Iz vašega Google Drive se nič ne izbriše."</string>
@@ -836,7 +836,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"Izklopljeno: ni strani Na zahtevo, ni Na zahtevo v Iskanju ali na seznamu tokov"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"Ni v meniju. Filmi in serije vašega ponudnika so še vedno prikazani v Iskanju in na seznamu tokov"</string>
     <string name="iptv_settings_on_demand_subtitle">"Filmi in serije vašega ponudnika: stran, v Iskanju in na seznamu tokov"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"Filmi in serije vašega ponudnika. Prikaže se, ko so uvoženi (Nastavitve → TV v živo → Na zahtevo)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"Filmi in serije vašega ponudnika. Prikažejo se po uvozu (Nastavitve › TV v živo + › Filmi in serije)"</string>
     <string name="iptv_settings_off_the_menu_only">"Samo iz menija"</string>
     <string name="iptv_settings_recordings_subtitle">"V meniju, ko je karkoli posneto ali nastavljeno za snemanje. Vedno tudi v TV v živo (● ob ⚙ vodnika)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"Samo iz menija: snemanje še vedno deluje, Posnetki pa so vedno v TV v živo (● ob ⚙ vodnika)"</string>
@@ -914,7 +914,7 @@
     <string name="iptv_settings_country_za">"Južna Afrika"</string>
     <string name="iptv_settings_stalker_portal">"Portal Stalker"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"Obdržati nastavitev TV v živo na vseh vaših napravah?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"Vaši seznami predvajanja (vključno z njihovimi prijavami), vodniki, priljubljene, izbire Športa in Koledarja ter nastavitve TV v živo so shranjeni, tako da ima vsak televizor, na katerega se prijavite, isto nastavitev. Telefon obdrži svoj videz in postavitev. Kaj je vključeno, lahko kadar koli spremenite ali izklopite v Nastavitve → TV v živo → Sinhronizacija nastavitve."</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"Vaši seznami (s prijavami), sporedi, priljubljene, izbire v Športu in Koledarju ter nastavitve TV v živo se shranijo, da ima vsak televizor, na katerem se prijavite, enako nastavitev. Telefon ohrani svoj videz in postavitev. Kadar koli lahko spremenite, kaj je vključeno, ali to izklopite v Nastavitve › TV v živo + › Profili, sinhronizacija in kopija."</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"Shrani mojo nastavitev"</string>
     <string name="iptv_settings_setup_sync_not_now">"Ne zdaj"</string>
     <string name="iptv_settings_setup_sync_saved_title">"Imate shranjeno nastavitev TV v živo"</string>

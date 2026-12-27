@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">"Ta video nima kanala za naročnino."</string>
     <string name="nutube_no_channel_hide">"Ta video nima kanala za skrivanje."</string>
     <string name="nutube_this_channel">"Ta kanal"</string>
-    <string name="nutube_hidden">"Skrito: %1$s. Vrnite ga v Nastavitvah, nato NuTube."</string>
+    <string name="nutube_hidden">"Skrito: %1$s. Vrnete ga v Nastavitve, TV v živo +, nato Glasba in NuTube."</string>
     <string name="nutube_comments_newest_off">"Najnovejši najprej za ta video ni na voljo."</string>
     <string name="nutube_comments_off">"Komentarji za ta video so izklopljeni."</string>
     <string name="nutube_comment_like_failed">"Tega komentarja od tukaj ni mogoče všečkati."</string>

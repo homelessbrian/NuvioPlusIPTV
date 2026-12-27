@@ -37,25 +37,29 @@ internal fun PlaybackP2pSection(
             } else {
                 onOpenDialog(PlaybackDialog.P2P_CONSENT)
             }
-        }
+        },
+        choice = "global:torrent/p2p_enabled global:torrent/enable_upload"
     )
     SettingsToggleRow(
         title = stringResource(R.string.settings_p2p_hide_stats_title),
         subtitle = stringResource(R.string.settings_p2p_hide_stats_subtitle),
         checked = p2p.hideStats,
-        onToggle = { onUpdate { setHideTorrentStats(!p2p.hideStats) } }
+        onToggle = { onUpdate { setHideTorrentStats(!p2p.hideStats) } },
+        choice = "global:torrent/hide_torrent_stats"
     )
     SettingsActionRow(
         title = stringResource(R.string.settings_p2p_profile_title),
         subtitle = stringResource(profileDescription(p2p.profile)),
         value = stringResource(profileLabel(p2p.profile)),
-        onClick = { onOpenDialog(PlaybackDialog.TORRENT_PROFILE) }
+        onClick = { onOpenDialog(PlaybackDialog.TORRENT_PROFILE) },
+        choice = "global:torrent/torrent_profile"
     )
     SettingsActionRow(
         title = stringResource(R.string.settings_p2p_cache_size_title),
         subtitle = stringResource(R.string.settings_p2p_cache_size_description),
         value = stringResource(cacheSizeLabel(p2p.cacheSize)),
-        onClick = { onOpenDialog(PlaybackDialog.TORRENT_CACHE_SIZE) }
+        onClick = { onOpenDialog(PlaybackDialog.TORRENT_CACHE_SIZE) },
+        choice = "global:torrent/cache_size"
     )
     SettingsActionRow(
         title = stringResource(R.string.settings_p2p_clear_cache_title),

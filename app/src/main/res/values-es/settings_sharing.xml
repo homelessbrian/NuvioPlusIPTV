@@ -44,9 +44,9 @@
     <string name="sharing_part_open">Elegir ajustes sueltos</string>
     <string name="sharing_part_whole">Sincronizar todo esto</string>
     <string name="sharing_choose_what_syncs">Elegir qué se sincroniza</string>
-    <string name="sharing_choose_what_syncs_summary">Abre Perfiles y sincronización, donde también puedes elegir ajustes sueltos.</string>
+    <string name="sharing_choose_what_syncs_summary">"Abre Perfiles, sincronización y copia, donde también puedes elegir ajustes sueltos."</string>
     <string name="sharing_choose_settings">Elegir ajustes…</string>
-    <string name="sharing_choose_settings_summary">Copia solo algunos ajustes, en Ajustes › Perfiles y sincronización.</string>
+    <string name="sharing_choose_settings_summary">"Copia solo algunos ajustes, en Ajustes › TV en directo + › Perfiles, sincronización y copia."</string>
     <string name="sharing_err_main_profile_change">Abre el perfil principal para cambiar otros perfiles.</string>
     <string name="sharing_err_profile_removed">Este perfil se eliminó.</string>
     <string name="sharing_err_not_saved">No se pudieron guardar los ajustes.</string>
@@ -701,7 +701,7 @@
     <string name="sharing_sec_subtitle_look">Aspecto de los subtítulos</string>
     <string name="live_sync_shortcut_off">La sincronización está desactivada</string>
     <string name="live_sync_shortcut_on">La sincronización está activada</string>
-    <string name="live_sync_shortcut_opens">Abre Ajustes › Perfiles y sincronización</string>
+    <string name="live_sync_shortcut_opens">"Abre Ajustes › TV en directo + › Perfiles, sincronización y copia"</string>
     <string name="live_sync_shortcut_title">Sincronización y copias de seguridad</string>
     <string name="sharing_copy_choose_label">Ajustes que copiar</string>
     <string name="sharing_drive_disconnect">Dejar de usar Google Drive</string>

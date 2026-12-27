@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"अभी तक डाउनलोड नहीं हुआ"</string>
     <string name="iptv_settings_updating">"अपडेट हो रहा है…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"लाइव टीवी बंद है"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"गाइड, होम पर उसकी रो और लाइव टीवी का बाकी सब बंद है। यह सेटिंग्स → Menu &amp; Features में चालू और बंद होता है।"</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"गाइड, होम पर उसकी पंक्ति और लाइव TV का बाकी सब बंद है। इसे सेटिंग्स › लाइव टीवी + › होम और मेनू में चालू या बंद करें।"</string>
     <string name="iptv_settings_turn_on">"चालू करें"</string>
     <string name="iptv_settings_import_from_google_drive">"Google Drive से आयात करें?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"आपका Google Drive बैकअप इस टीवी के सेटअप के साथ मिलाकर सहेजा जाता है। आपके Google Drive से कुछ भी नहीं हटाया जाता।"</string>
@@ -834,7 +834,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">"बंद: कोई ऑन डिमांड पेज नहीं, खोज या स्ट्रीम सूची में कोई ऑन डिमांड नहीं"</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">"मेनू में नहीं। आपके प्रोवाइडर की फ़िल्में और सीरीज़ अब भी खोज और स्ट्रीम सूची में दिखती हैं"</string>
     <string name="iptv_settings_on_demand_subtitle">"आपके प्रोवाइडर की फ़िल्में और सीरीज़: पेज, खोज में और स्ट्रीम सूची में"</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">"आपके प्रोवाइडर की फ़िल्में और सीरीज़। एक बार आयात होने पर दिखता है (सेटिंग्स → लाइव टीवी → ऑन डिमांड)"</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"आपके प्रदाता की फ़िल्में और सीरीज़। इम्पोर्ट होने पर दिखती हैं (सेटिंग्स › लाइव टीवी + › फ़िल्में और शो)"</string>
     <string name="iptv_settings_off_the_menu_only">"सिर्फ़ मेनू से बाहर"</string>
     <string name="iptv_settings_recordings_subtitle">"जब कुछ रिकॉर्ड हो जाए या रिकॉर्ड करने के लिए तय हो जाए तो मेनू में। लाइव टीवी में भी हमेशा (गाइड के ⚙ के पास ●)"</string>
     <string name="iptv_settings_recordings_subtitle_off">"सिर्फ़ मेनू से बाहर: रिकॉर्डिंग अब भी काम करती है, और रिकॉर्डिंग हमेशा लाइव टीवी में है (गाइड के ⚙ के पास ●)"</string>
@@ -912,7 +912,7 @@
     <string name="iptv_settings_country_za">"दक्षिण अफ़्रीका"</string>
     <string name="iptv_settings_stalker_portal">"Stalker पोर्टल"</string>
     <string name="iptv_settings_setup_sync_prompt_title">"अपना लाइव टीवी सेटअप अपने सभी डिवाइस पर रखना है?"</string>
-    <string name="iptv_settings_setup_sync_prompt_body">"आपकी प्लेलिस्ट (उनके लॉगिन सहित), गाइड, पसंदीदा, स्पोर्ट्स और कैलेंडर पसंद और लाइव टीवी सेटिंग्स सहेजी जाती हैं, ताकि हर टीवी जिस पर आप साइन इन करते हैं उसका सेटअप एक जैसा हो। फ़ोन अपना रूप और लेआउट खुद रखता है। आप क्या शामिल है उसे बदल सकते हैं, या इसे बंद कर सकते हैं, किसी भी समय सेटिंग्स → लाइव टीवी → सेटअप सिंक में।"</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"आपकी प्लेलिस्ट (लॉगिन सहित), गाइड, पसंदीदा, स्पोर्ट्स और कैलेंडर की पसंद और लाइव TV सेटिंग सहेजी जाती हैं, ताकि जिस भी TV पर आप साइन इन करें वहाँ वही सेटअप रहे। फ़ोन अपना रूप और लेआउट रखता है। क्या शामिल हो यह आप कभी भी सेटिंग्स › लाइव टीवी + › प्रोफ़ाइल, सिंक और बैकअप में बदल या बंद कर सकते हैं।"</string>
     <string name="iptv_settings_setup_sync_save_my_setup">"मेरा सेटअप सहेजें"</string>
     <string name="iptv_settings_setup_sync_not_now">"अभी नहीं"</string>
     <string name="iptv_settings_setup_sync_saved_title">"आपका सहेजा हुआ लाइव टीवी सेटअप है"</string>

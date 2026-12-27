@@ -46,7 +46,7 @@
     <string name="iptv_settings_not_downloaded_yet">"尚未下載"</string>
     <string name="iptv_settings_updating">"正在更新…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"電視直播 已關閉"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"節目指南、主頁上的行以及 電視直播 的所有功能都已關閉。可在 設定 → 選單和功能 中開啟或關閉。"</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"節目表、它在首頁的列以及直播電視的其他所有功能皆已關閉。在「設定 › 電視直播 + › 首頁與選單」中開啟或關閉。"</string>
     <string name="iptv_settings_turn_on">"開啟"</string>
     <string name="iptv_settings_import_from_google_drive">"從 Google Drive 匯入？"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"你的 Google Drive 備份將與這臺電視的設定合併並儲存。不會從 Google Drive 刪除任何內容。"</string>
@@ -836,7 +836,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">關閉：沒有 隨選 頁面，搜尋或訊號源清單中也沒有 隨選</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">不在選單中。你的提供方的電影和劇集仍會顯示在搜尋和訊號源清單中</string>
     <string name="iptv_settings_on_demand_subtitle">你的提供方的電影和劇集：頁面、搜尋和訊號源清單中都有</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">你的提供方的電影和劇集。匯入後顯示（設定 → 電視直播 → 隨選）</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">"您供應商的電影和影集。匯入後顯示（設定 › 電視直播 + › 電影與影集）"</string>
     <string name="iptv_settings_off_the_menu_only">僅從選單中移除</string>
     <string name="iptv_settings_recordings_subtitle">一旦有任何內容被錄製或設定錄製，就會出現在選單中。在 電視直播 中也始終顯示（節目單 ⚙ 旁的 ●）</string>
     <string name="iptv_settings_recordings_subtitle_off">僅從選單中移除：錄製仍可使用，“錄製”在 電視直播 中始終顯示（節目單 ⚙ 旁的 ●）</string>
@@ -914,7 +914,7 @@
     <string name="iptv_settings_country_za">南非</string>
     <string name="iptv_settings_stalker_portal">Stalker 門戶</string>
     <string name="iptv_settings_setup_sync_prompt_title">要在所有裝置上保留你的 電視直播 設定嗎？</string>
-    <string name="iptv_settings_setup_sync_prompt_body">你的播放清單（包括登入資訊）、節目單、收藏、體育和日曆選擇以及 電視直播 設定都會儲存，因此你登入的每臺電視都有相同的設定。手機保留自己的外觀和佈局。你可以隨時在“設定 → 電視直播 → 設定同步”中更改包含的內容，或將其關閉。</string>
+    <string name="iptv_settings_setup_sync_prompt_body">"您的播放清單（含登入資訊）、節目表、最愛、體育和行事曆的選擇以及直播電視設定都會儲存，讓您登入的每台電視設定相同。手機保留自己的外觀和版面。可隨時在「設定 › 電視直播 + › 個人資料、同步與備份」中變更包含內容或將其關閉。"</string>
     <string name="iptv_settings_setup_sync_save_my_setup">儲存我的設定</string>
     <string name="iptv_settings_setup_sync_not_now">暫不</string>
     <string name="iptv_settings_setup_sync_saved_title">你有一個已儲存的 電視直播 設定</string>
