@@ -83,6 +83,12 @@ internal fun MuiSyncColors() {
             else -> com.nuvio.tv.livetv.ui.GuideColors.backdrop("auto", c)
         }
     }
+    // The launcher's sports cards use the same card colour, also when the app isn't open.
+    val card = Mui.Card.toArgb()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(card) {
+        withContext(Dispatchers.IO) { com.nuvio.tv.livetv.home.LiveTvLauncherRows.keepCardColor(ctx.applicationContext, card) }
+    }
 }
 
 /**
@@ -676,7 +682,25 @@ private val TEAM_VIVID: List<Pair<Regex, Long>> = listOf(
 ).map { Regex("\\b(${it.first})\\b", RegexOption.IGNORE_CASE) to it.second }
 
 /** The exact vivid colour for a team the design render measured, else null. */
-internal fun measuredTeamColor(name: String): Color? = TEAM_VIVID.firstOrNull { it.first.containsMatchIn(name) }?.let { Color(it.second) }
+internal fun measuredTeamColor(name: String): Color? {
+    val kept = measuredColors.get(name) ?: (TEAM_VIVID.firstOrNull { it.first.containsMatchIn(name) }?.second ?: 0L).also { measuredColors.put(name, it) }
+    return if (kept == 0L) null else Color(kept)
+}
+
+private val measuredColors = android.util.LruCache<String, Long>(600)
+
+/**
+ * The one rule for a team's colour on every card and line: the measured colour, the feed's own colour that isn't black, white
+ * or grey, then the colour of its crest once that has been read. Null: none of these is known (yet).
+ */
+internal fun knownTeamPaint(team: TeamInfo): Color? =
+    measuredTeamColor(team.name)
+        ?: teamCardColor(TeamColors.paint(team))?.let { Color(it) }
+        ?: team.logo?.takeIf { it.isNotBlank() }?.let { MuiLogoColors.peek(it) }
+
+/** [knownTeamPaint] for cards made in the background (the launcher's): reads the crest when that is what it takes. */
+internal suspend fun teamPaint(team: TeamInfo): Color =
+    knownTeamPaint(team) ?: team.logo?.takeIf { it.isNotBlank() }?.let { runCatching { MuiLogoColors.dominant(it) }.getOrNull() } ?: teamColor(team)
 
 /** A second colour for a card that has only one (a fight card, a tour event): the same colour turned along the wheel. */
 internal fun companion(c: Color, degrees: Float = 32f): Color {

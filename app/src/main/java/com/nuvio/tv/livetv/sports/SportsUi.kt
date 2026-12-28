@@ -13,10 +13,12 @@ import java.util.Locale
 // ------------------------------------------------------------------ colors
 
 /**
- * A team's color that reads on a dark screen: the alternate color when the main one is near white.
- * Always the same for the same team (see [TeamColors]), wherever it's shown.
+ * A team's color that reads on a dark screen. Always the same for the same team, wherever it's shown: the rule the game
+ * cards follow ([com.nuvio.tv.livetv.mui.knownTeamPaint]), and for a team it knows nothing about, the feed's color, or the
+ * alternate one when the main one is near white.
  */
 internal fun teamColor(t: TeamInfo?): Color {
+    t?.let { com.nuvio.tv.livetv.mui.knownTeamPaint(it) }?.let { return it }
     val known = t?.let { TeamColors.paint(it) }
     val main = known?.color?.let { Color(it) }
     val alt = known?.altColor?.let { Color(it) }

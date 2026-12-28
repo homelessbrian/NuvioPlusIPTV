@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.calendar
 
+import androidx.compose.ui.graphics.toArgb
 import android.content.Context
 import androidx.annotation.StringRes
 import com.nuvio.tv.R
@@ -710,7 +711,8 @@ class CalendarRepository @Inject constructor(
                             name = sd.team.name,
                             abbr = sd.team.abbr.ifBlank { null },
                             logo = sd.team.logo,
-                            color = readableColor(sd.team.color, sd.team.altColor),
+                            color = com.nuvio.tv.livetv.mui.knownTeamPaint(sd.team)?.let { it.toArgb().toLong() and 0xFFFFFFFFL }
+                                ?: readableColor(sd.team.color, sd.team.altColor),
                             score = sd.score.takeIf { !ss.hideScores && ev.hasScore && ev.state != com.nuvio.tv.livetv.sports.GameState.PRE }
                         )
                     } else emptyList()

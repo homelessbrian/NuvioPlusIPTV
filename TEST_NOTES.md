@@ -17,9 +17,10 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Sports
 - Leagues you follow now send scoring alerts too, not just teams. Basketball, handball, netball and Aussie rules leagues only send the final score; a team you follow still sends every score. Scoring Alerts are off unless you turn them on.
 - With **Keep Live TV playing on Home** on, a channel in the Sports video window keeps playing when you go to Home, like the Guide preview.
-- Four game card styles to choose from: **Split** (the default), **Gradient**, **Stacked** and **Tiles**. The game rows, the My Sports banner, the side panel, the game page and Now Playing all follow the one you pick, and the dark parts follow your theme.
+- Four game card styles to choose from: **Split** (the default), **Gradient**, **Stacked** and **Tiles**. The Sports pages, the Sports rows on Home and the cards on your TV's own home screen all follow the one you pick, and the dark parts follow your theme.
 - Scores and the game clock are on the cards now. With Hide Scores on, every style has a version without them that doesn't give away who won.
 - Races and golf show the leaders on the card, and fight cards say who is fighting. Events with a real poster keep it.
+- A team has the same color on every card, wherever it shows up.
 - The first time you open Sports after this update, it shows the four styles so you can pick one. You can change it anytime in Settings, Sports, Match Card Design.
 
 ## Settings

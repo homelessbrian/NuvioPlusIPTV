@@ -521,10 +521,9 @@ private fun SportsRow(
 }
 
 /**
- * A game card drawn like the launcher's: each team's badge and name on its colour, the score
- * (unless scores are hidden) where "vs" goes, the channel on top, and the league with the clock
- * or start time at the bottom (LIVE on games that are on). Events without two teams (races, golf,
- * fight cards) get the launcher's show card: the channel's logo, the event and the league.
+ * A game card drawn like the launcher's ([GameCardArt]), in the design picked in Sports settings: the
+ * teams, the score unless scores are hidden, the channel on top, and the league with the clock or
+ * start time at the bottom. Races, golf and fight cards show who leads or who fights.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -545,30 +544,38 @@ private fun DrawnGameCard(
     val ev = game.event
     val league = SportsCatalog.league(ev.leagueId)
     val channel = game.channels.firstOrNull()?.channel
-    val status = listOfNotNull(
-        league?.short?.takeIf { it.isNotBlank() } ?: league?.name,
-        upcoming ?: cornerStatus(context, ev, use24h, hideScores)
-    ).joinToString("  ·  ").ifBlank { null }
+    val sport = league?.sport ?: Sport.OTHER
+    val sides = ev.ordered(sport)
+    val facts = remember(ev, hideScores, context) { com.nuvio.tv.livetv.mui.faceFacts(context, ev, league, sides, hideScores) }
+    val clock = upcoming ?: cornerStatus(context, ev, use24h, hideScores)
+    // With the running order on the card, the pill says which race it is.
+    val leads = facts.event?.rows?.isNotEmpty() == true
+    val status = when {
+        leads -> listOfNotNull(ev.title, displayStatus(context, ev, hideScores)?.takeIf { landscape && it.isNotBlank() })
+        // A tall card has no room for when a game began beside the league.
+        !landscape && ev.state == GameState.LIVE && !(ev.hasScore && !hideScores) -> listOfNotNull(league?.short?.takeIf { it.isNotBlank() } ?: league?.name)
+        else -> listOfNotNull(league?.short?.takeIf { it.isNotBlank() } ?: league?.name, clock)
+    }.joinToString("  ·  ").ifBlank { null }
     val tags = when (ev.state) {
         GameState.LIVE -> listOf(Tags.live(context))
         GameState.PRE -> listOf(Tags.soon(context))
         else -> emptyList()
     }
-    val spec = remember(ev, channel?.key, status, hideScores) {
-        val sides = league?.sport?.let { ev.ordered(it) } ?: ev.sides
-        if (sides.size == 2) {
-            fun team(side: com.nuvio.tv.livetv.sports.Side) = CardSpec.Team(
-                name = side.team.name.ifBlank { side.team.fullName },
-                abbr = side.team.abbr,
-                color = side.team.takeIf { it.color != null || it.altColor != null }
-                    ?.let { com.nuvio.tv.livetv.sports.teamColor(it).copy(alpha = 1f).toArgb() },
-                logo = side.team.logo
+    // The same design and colours as on the Sports page.
+    com.nuvio.tv.livetv.mui.MuiSyncColors()
+    val (first, second) = com.nuvio.tv.livetv.mui.rememberEndColors(sides, league, sport)
+    val look = GameLook(com.nuvio.tv.livetv.mui.CardStyles.current, com.nuvio.tv.livetv.mui.Mui.Card.toArgb(), 0.05f)
+    val spec = remember(ev, channel?.key, status, facts, first, second, look) {
+        val event = facts.event
+        if (event == null) {
+            fun team(i: Int, color: Color) = CardSpec.Team(
+                name = sides[i].team.name.ifBlank { sides[i].team.fullName }, abbr = facts.names[i].abbr,
+                color = color.toArgb(), logo = sides[i].team.logo
             )
-            val score = if (!hideScores && ev.hasScore) "${sides[0].score} – ${sides[1].score}" else null
-            CardSpec.Game(channel?.name, team(sides[0]), team(sides[1]), status, tags, score)
-        } else {
-            CardSpec.Show(channel?.logo, channel?.name ?: ev.title, ev.title, listOfNotNull(league?.name), status, tags)
-        }
+            CardSpec.Game(channel?.name, team(0, first), team(1, second), status, tags, look, facts.scores, facts.paler)
+        } else CardSpec.Event(
+            channel?.name, sport, first.toArgb(), event.league, event.leagueShort, event.title, event.detail, event.rows, event.first, status, tags, look
+        )
     }
     val shape = if (landscape) CardShape.WIDE else CardShape.TALL
     // The last picture stays up while a new score is drawn (no blank flash on every goal).
