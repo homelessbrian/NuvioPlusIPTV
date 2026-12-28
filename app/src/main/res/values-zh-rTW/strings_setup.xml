@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">您想設定什麼？</string>
+    <string name="setup_subtitle">選擇您使用的服務。略過的可以稍後在設定中新增。</string>
+    <string name="setup_skip">暫時略過</string>
+    <string name="setup_checking">正在檢查您的帳戶…</string>
+    <string name="setup_welcome_back">歡迎回來</string>
+    <string name="setup_bringing_back">正在恢復您的設定…</string>
+    <string name="setup_iptv_text">來自 M3U、Xtream、Stalker 或附加元件的直播電視</string>
+    <string name="setup_addons_text">來自您的附加元件的電影和節目</string>
+    <string name="setup_server">媒體伺服器</string>
+    <string name="setup_nutube_text">在應用程式內觀看 YouTube 影片</string>
+    <string name="setup_music_text">歌曲、專輯和播放清單</string>
+    <string name="setup_usenet_text">您的供應商和索引器</string>
+    <string name="setup_tag_loading">正在載入頻道…</string>
+    <string name="setup_tag_check">檢查登入資訊</string>
+    <string name="setup_scan_phone">用手機掃描</string>
+    <string name="setup_type_remote">或用遙控器輸入</string>
+    <string name="setup_iptv_title">新增您的頻道</string>
+    <string name="setup_iptv_subtitle">您完成設定時，頻道會同時載入。</string>
+    <string name="setup_iptv_try_again">移除並重試</string>
+    <string name="setup_addons_title">新增您的附加元件</string>
+    <string name="setup_addon_link">附加元件連結</string>
+    <string name="setup_debrid_title">連接您的 debrid 服務</string>
+    <string name="setup_debrid_real">使用 Real-Debrid？請在您的附加元件中設定。</string>
+    <string name="setup_server_title">連接您的媒體伺服器</string>
+    <string name="setup_with_code">使用代碼連接</string>
+    <string name="setup_with_login">伺服器位址和登入</string>
+    <string name="setup_code_scan">用手機掃描並登入。如果要求輸入代碼，請輸入：</string>
+    <string name="setup_code_moves_on">連接後此頁面會自動繼續。</string>
+    <string name="setup_turn_on">開啟 %1$s</string>
+    <string name="setup_adds_to_menu">將 %1$s 加入選單</string>
+    <string name="setup_nutube_signin">登入後可使用您的訂閱、播放清單和歷史記錄。</string>
+    <string name="setup_music_signin">登入後可使用您喜歡的歌曲和播放清單。</string>
+    <string name="setup_google_title">使用 Google 登入（選用）</string>
+    <string name="setup_google_skip">略過即可無需帳戶使用。</string>
+    <string name="setup_tracking_title">記錄您觀看的內容</string>
+    <string name="setup_tracking_subtitle">匯入您的觀看記錄和清單。</string>
+    <string name="setup_usenet_title">新增您的 Usenet 服務</string>
+    <string name="setup_usenet_subtitle">兩者都需要：供應商下載檔案，索引器尋找檔案。</string>
+    <string name="setup_usenet_save">檢查並儲存</string>
+    <string name="setup_debrid_text">Torbox或Premiumize</string>
+    <string name="setup_server_text">Plex、Jellyfin、Emby或Silo</string>
+    <string name="setup_tracking_text">Trakt、Simkl或MDBList</string>
+</resources>

@@ -16,6 +16,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## NuTube and Music
 
 ## Settings
+- First-time setup: right after signing in, one page asks what you want to set up: IPTV, add-ons, debrid, media servers, NuTube, Music, tracking and Usenet. Pick what you use and skip the rest. If your account is already set up, you go straight to the app.
 
 ## Movies, Shows and Home
 
@@ -27,3 +28,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - The Upcoming row on Home no longer shows when it's turned off, and episodes that aren't out yet stay hidden when Show Unaired Next Up Episodes is off.
 
 ## Thanks
+- dwk001, for the playlist step in first-time setup.

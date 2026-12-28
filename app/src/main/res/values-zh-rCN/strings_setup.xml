@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">您想设置什么？</string>
+    <string name="setup_subtitle">选择您使用的服务。跳过的可以稍后在设置中添加。</string>
+    <string name="setup_skip">暂时跳过</string>
+    <string name="setup_checking">正在检查您的账户…</string>
+    <string name="setup_welcome_back">欢迎回来</string>
+    <string name="setup_bringing_back">正在恢复您的设置…</string>
+    <string name="setup_iptv_text">来自 M3U、Xtream、Stalker 或插件的直播电视</string>
+    <string name="setup_addons_text">来自您的插件的电影和剧集</string>
+    <string name="setup_server">媒体服务器</string>
+    <string name="setup_nutube_text">在应用内观看 YouTube 视频</string>
+    <string name="setup_music_text">歌曲、专辑和播放列表</string>
+    <string name="setup_usenet_text">您的提供商和索引器</string>
+    <string name="setup_tag_loading">正在加载频道…</string>
+    <string name="setup_tag_check">检查登录信息</string>
+    <string name="setup_scan_phone">用手机扫描</string>
+    <string name="setup_type_remote">或用遥控器输入</string>
+    <string name="setup_iptv_title">添加您的频道</string>
+    <string name="setup_iptv_subtitle">您完成设置时，频道会同时加载。</string>
+    <string name="setup_iptv_try_again">移除并重试</string>
+    <string name="setup_addons_title">添加您的插件</string>
+    <string name="setup_addon_link">插件链接</string>
+    <string name="setup_debrid_title">连接您的 debrid 服务</string>
+    <string name="setup_debrid_real">使用 Real-Debrid？请在您的插件中设置。</string>
+    <string name="setup_server_title">连接您的媒体服务器</string>
+    <string name="setup_with_code">使用代码连接</string>
+    <string name="setup_with_login">服务器地址和登录</string>
+    <string name="setup_code_scan">用手机扫描并登录。如果要求输入代码，请输入：</string>
+    <string name="setup_code_moves_on">连接后此页面会自动继续。</string>
+    <string name="setup_turn_on">开启 %1$s</string>
+    <string name="setup_adds_to_menu">将 %1$s 添加到菜单</string>
+    <string name="setup_nutube_signin">登录后可使用您的订阅、播放列表和历史记录。</string>
+    <string name="setup_music_signin">登录后可使用您喜欢的歌曲和播放列表。</string>
+    <string name="setup_google_title">使用 Google 登录（可选）</string>
+    <string name="setup_google_skip">跳过即可无需账户使用。</string>
+    <string name="setup_tracking_title">记录您观看的内容</string>
+    <string name="setup_tracking_subtitle">导入您的观看历史和列表。</string>
+    <string name="setup_usenet_title">添加您的 Usenet 服务</string>
+    <string name="setup_usenet_subtitle">两者都需要：提供商下载文件，索引器查找文件。</string>
+    <string name="setup_usenet_save">检查并保存</string>
+    <string name="setup_debrid_text">Torbox或Premiumize</string>
+    <string name="setup_server_text">Plex、Jellyfin、Emby或Silo</string>
+    <string name="setup_tracking_text">Trakt、Simkl或MDBList</string>
+</resources>

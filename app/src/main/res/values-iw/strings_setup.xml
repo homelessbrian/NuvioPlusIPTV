@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">מה תרצו להגדיר?</string>
+    <string name="setup_subtitle">בחרו במה אתם משתמשים. מה שתדלגו עליו אפשר להוסיף אחר כך בהגדרות.</string>
+    <string name="setup_skip">דילוג לעת עתה</string>
+    <string name="setup_checking">בודק את החשבון שלך…</string>
+    <string name="setup_welcome_back">ברוכים השבים</string>
+    <string name="setup_bringing_back">משחזר את ההגדרות שלך…</string>
+    <string name="setup_iptv_text">טלוויזיה חיה מ-M3U, ‏Xtream, ‏Stalker או תוסף</string>
+    <string name="setup_addons_text">סרטים וסדרות מהתוספים שלך</string>
+    <string name="setup_server">שרת מדיה</string>
+    <string name="setup_nutube_text">סרטוני YouTube בתוך האפליקציה</string>
+    <string name="setup_music_text">שירים, אלבומים ופלייליסטים</string>
+    <string name="setup_usenet_text">הספק והאינדקסר שלך</string>
+    <string name="setup_tag_loading">טוען ערוצים…</string>
+    <string name="setup_tag_check">בדקו את פרטי הכניסה</string>
+    <string name="setup_scan_phone">סרקו עם הטלפון</string>
+    <string name="setup_type_remote">או הקלידו עם השלט</string>
+    <string name="setup_iptv_title">הוסיפו את הערוצים שלכם</string>
+    <string name="setup_iptv_subtitle">הערוצים נטענים בזמן שאתם מסיימים את ההגדרה.</string>
+    <string name="setup_iptv_try_again">הסרה וניסיון חוזר</string>
+    <string name="setup_addons_title">הוסיפו את התוספים שלכם</string>
+    <string name="setup_addon_link">קישור לתוסף</string>
+    <string name="setup_debrid_title">חברו את שירות ה-debrid</string>
+    <string name="setup_debrid_real">משתמשים ב-Real-Debrid? הגדירו אותו בתוך התוסף.</string>
+    <string name="setup_server_title">חברו את שרת המדיה</string>
+    <string name="setup_with_code">חיבור עם קוד</string>
+    <string name="setup_with_login">כתובת השרת ופרטי כניסה</string>
+    <string name="setup_code_scan">סרקו עם הטלפון והתחברו. אם מתבקש קוד, הזינו את זה:</string>
+    <string name="setup_code_moves_on">הדף ממשיך לבד ברגע שמתחברים.</string>
+    <string name="setup_turn_on">הפעלת %1$s</string>
+    <string name="setup_adds_to_menu">מוסיף את %1$s לתפריט</string>
+    <string name="setup_nutube_signin">התחברות מביאה את המינויים, הפלייליסטים וההיסטוריה שלך.</string>
+    <string name="setup_music_signin">התחברות מביאה את השירים שאהבת והפלייליסטים שלך.</string>
+    <string name="setup_google_title">כניסה עם Google (לא חובה)</string>
+    <string name="setup_google_skip">דלגו כדי להשתמש בלי חשבון.</string>
+    <string name="setup_tracking_title">עקבו אחרי מה שצפיתם</string>
+    <string name="setup_tracking_subtitle">מביא את היסטוריית הצפייה והרשימות שלך.</string>
+    <string name="setup_usenet_title">הוסיפו את שירותי ה-Usenet</string>
+    <string name="setup_usenet_subtitle">צריך את שניהם: הספק מוריד את הקבצים, האינדקסר מוצא אותם.</string>
+    <string name="setup_usenet_save">בדיקה ושמירה</string>
+    <string name="setup_debrid_text">Torbox או Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby או Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl או MDBList</string>
+</resources>

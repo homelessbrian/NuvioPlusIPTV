@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Co chcesz skonfigurować?</string>
+    <string name="setup_subtitle">Wybierz to, czego używasz. Pominięte rzeczy dodasz później w Ustawieniach.</string>
+    <string name="setup_skip">Pomiń na razie</string>
+    <string name="setup_checking">Sprawdzanie konta…</string>
+    <string name="setup_welcome_back">Witaj ponownie</string>
+    <string name="setup_bringing_back">Przywracanie Twojej konfiguracji…</string>
+    <string name="setup_iptv_text">Telewizja na żywo z M3U, Xtream, Stalker lub dodatku</string>
+    <string name="setup_addons_text">Filmy i seriale z Twoich dodatków</string>
+    <string name="setup_server">Serwer multimediów</string>
+    <string name="setup_nutube_text">Filmy z YouTube w aplikacji</string>
+    <string name="setup_music_text">Utwory, albumy i playlisty</string>
+    <string name="setup_usenet_text">Twój dostawca i indekser</string>
+    <string name="setup_tag_loading">Wczytywanie kanałów…</string>
+    <string name="setup_tag_check">Sprawdź dane logowania</string>
+    <string name="setup_scan_phone">Zeskanuj telefonem</string>
+    <string name="setup_type_remote">Albo wpisz pilotem</string>
+    <string name="setup_iptv_title">Dodaj swoje kanały</string>
+    <string name="setup_iptv_subtitle">Kanały wczytują się, gdy kończysz konfigurację.</string>
+    <string name="setup_iptv_try_again">Usuń i spróbuj ponownie</string>
+    <string name="setup_addons_title">Dodaj swoje dodatki</string>
+    <string name="setup_addon_link">Link do dodatku</string>
+    <string name="setup_debrid_title">Połącz usługę debrid</string>
+    <string name="setup_debrid_real">Używasz Real-Debrid? Skonfiguruj go w swoim dodatku.</string>
+    <string name="setup_server_title">Połącz swój serwer multimediów</string>
+    <string name="setup_with_code">Połącz za pomocą kodu</string>
+    <string name="setup_with_login">Adres serwera i logowanie</string>
+    <string name="setup_code_scan">Zeskanuj telefonem i zaloguj się. Jeśli pojawi się prośba o kod, wpisz ten:</string>
+    <string name="setup_code_moves_on">Ta strona sama przejdzie dalej po połączeniu.</string>
+    <string name="setup_turn_on">Włącz %1$s</string>
+    <string name="setup_adds_to_menu">Dodaje %1$s do menu</string>
+    <string name="setup_nutube_signin">Po zalogowaniu masz swoje subskrypcje, playlisty i historię.</string>
+    <string name="setup_music_signin">Po zalogowaniu masz swoje polubione utwory i playlisty.</string>
+    <string name="setup_google_title">Zaloguj się przez Google (opcjonalnie)</string>
+    <string name="setup_google_skip">Pomiń, aby używać bez konta.</string>
+    <string name="setup_tracking_title">Śledź to, co oglądasz</string>
+    <string name="setup_tracking_subtitle">Pobiera Twoją historię i listy.</string>
+    <string name="setup_usenet_title">Dodaj swoje usługi Usenet</string>
+    <string name="setup_usenet_subtitle">Potrzebujesz obu: dostawca pobiera pliki, indekser je znajduje.</string>
+    <string name="setup_usenet_save">Sprawdź i zapisz</string>
+    <string name="setup_debrid_text">Torbox lub Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby lub Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl lub MDBList</string>
+</resources>

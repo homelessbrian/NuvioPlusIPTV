@@ -2,7 +2,8 @@ package com.nuvio.tv.data.local
 
 import android.content.Context
 import com.nuvio.tv.livetv.model.PlaylistSource
-import com.nuvio.tv.ui.screens.settings.neverLoaded
+import com.nuvio.tv.ui.screens.setup.addedAddons
+import com.nuvio.tv.ui.screens.setup.neverLoaded
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -38,6 +39,12 @@ class AppOnboardingDataStoreTest {
     @Test fun `no gap between the two steps while the marks are being saved`() {
         assertTrue(AppOnboardingState(hasSeenAuthQr = false, playlistSetupPending = false).needsPlaylistSetup)
         assertFalse(AppOnboardingState(hasSeenAuthQr = true, playlistSetupPending = false).needsPlaylistSetup)
+    }
+
+    @Test fun `the add-ons every install starts with don't count as a setup`() {
+        val starters = listOf("https://v3-cinemeta.strem.io", "https://opensubtitles-v3.strem.io/manifest.json")
+        assertEquals(emptyList<String>(), addedAddons(starters))
+        assertEquals(listOf("https://example.com/addon"), addedAddons(starters + "https://example.com/addon"))
     }
 
     @Test fun `only a playlist that never came in counts as failed`() {

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Neyi kurmak istersin?</string>
+    <string name="setup_subtitle">Kullandıklarını seç. Atladıklarını daha sonra Ayarlar’dan ekleyebilirsin.</string>
+    <string name="setup_skip">Şimdilik atla</string>
+    <string name="setup_checking">Hesabın kontrol ediliyor…</string>
+    <string name="setup_welcome_back">Tekrar hoş geldin</string>
+    <string name="setup_bringing_back">Kurulumun geri getiriliyor…</string>
+    <string name="setup_iptv_text">M3U, Xtream, Stalker veya eklentiden canlı TV</string>
+    <string name="setup_addons_text">Eklentilerinden filmler ve diziler</string>
+    <string name="setup_server">Medya sunucusu</string>
+    <string name="setup_nutube_text">Uygulama içinde YouTube videoları</string>
+    <string name="setup_music_text">Şarkılar, albümler ve listeler</string>
+    <string name="setup_usenet_text">Sağlayıcın ve dizinleyicin</string>
+    <string name="setup_tag_loading">Kanallar yükleniyor…</string>
+    <string name="setup_tag_check">Girişi kontrol et</string>
+    <string name="setup_scan_phone">Telefonunla tara</string>
+    <string name="setup_type_remote">Ya da kumandayla yaz</string>
+    <string name="setup_iptv_title">Kanallarını ekle</string>
+    <string name="setup_iptv_subtitle">Sen kurulumu bitirirken kanalların yüklenir.</string>
+    <string name="setup_iptv_try_again">Kaldır ve tekrar dene</string>
+    <string name="setup_addons_title">Eklentilerini ekle</string>
+    <string name="setup_addon_link">Eklenti bağlantısı</string>
+    <string name="setup_debrid_title">Debrid hizmetini bağla</string>
+    <string name="setup_debrid_real">Real-Debrid mi kullanıyorsun? Eklentinin içinde kur.</string>
+    <string name="setup_server_title">Medya sunucunu bağla</string>
+    <string name="setup_with_code">Kodla bağlan</string>
+    <string name="setup_with_login">Sunucu adresi ve giriş</string>
+    <string name="setup_code_scan">Telefonunla tara ve giriş yap. Kod isterse bunu gir:</string>
+    <string name="setup_code_moves_on">Bağlanınca bu sayfa kendiliğinden ilerler.</string>
+    <string name="setup_turn_on">%1$s’i aç</string>
+    <string name="setup_adds_to_menu">Menüye %1$s ekler</string>
+    <string name="setup_nutube_signin">Giriş yapınca aboneliklerin, listelerin ve geçmişin gelir.</string>
+    <string name="setup_music_signin">Giriş yapınca beğendiğin şarkılar ve listelerin gelir.</string>
+    <string name="setup_google_title">Google ile giriş yap (isteğe bağlı)</string>
+    <string name="setup_google_skip">Hesapsız kullanmak için bunu atla.</string>
+    <string name="setup_tracking_title">İzlediklerini takip et</string>
+    <string name="setup_tracking_subtitle">İzleme geçmişini ve listelerini getirir.</string>
+    <string name="setup_usenet_title">Usenet hizmetlerini ekle</string>
+    <string name="setup_usenet_subtitle">İkisi de gerekli: sağlayıcı dosyaları indirir, dizinleyici bulur.</string>
+    <string name="setup_usenet_save">Kontrol et ve kaydet</string>
+    <string name="setup_debrid_text">Torbox veya Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby veya Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl veya MDBList</string>
+</resources>

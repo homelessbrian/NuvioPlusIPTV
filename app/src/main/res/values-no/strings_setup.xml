@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Hva vil du sette opp?</string>
+    <string name="setup_subtitle">Velg det du bruker. Det du hopper over, kan legges til senere i Innstillinger.</string>
+    <string name="setup_skip">Hopp over nå</string>
+    <string name="setup_checking">Sjekker kontoen din…</string>
+    <string name="setup_welcome_back">Velkommen tilbake</string>
+    <string name="setup_bringing_back">Henter tilbake oppsettet ditt…</string>
+    <string name="setup_iptv_text">Direkte-TV fra M3U, Xtream, Stalker eller et tillegg</string>
+    <string name="setup_addons_text">Filmer og serier fra tilleggene dine</string>
+    <string name="setup_server">Medieserver</string>
+    <string name="setup_nutube_text">YouTube-videoer i appen</string>
+    <string name="setup_music_text">Sanger, album og spillelister</string>
+    <string name="setup_usenet_text">Leverandøren og indekseren din</string>
+    <string name="setup_tag_loading">Laster kanaler…</string>
+    <string name="setup_tag_check">Sjekk innloggingen</string>
+    <string name="setup_scan_phone">Skann med telefonen</string>
+    <string name="setup_type_remote">Eller skriv med fjernkontrollen</string>
+    <string name="setup_iptv_title">Legg til kanalene dine</string>
+    <string name="setup_iptv_subtitle">Kanalene lastes mens du gjør ferdig oppsettet.</string>
+    <string name="setup_iptv_try_again">Fjern den og prøv igjen</string>
+    <string name="setup_addons_title">Legg til tilleggene dine</string>
+    <string name="setup_addon_link">Lenke til tillegget</string>
+    <string name="setup_debrid_title">Koble til debridtjenesten din</string>
+    <string name="setup_debrid_real">Bruker du Real-Debrid? Sett det opp i tillegget ditt.</string>
+    <string name="setup_server_title">Koble til medieserveren din</string>
+    <string name="setup_with_code">Koble til med en kode</string>
+    <string name="setup_with_login">Serveradresse og innlogging</string>
+    <string name="setup_code_scan">Skann med telefonen og logg inn. Hvis den ber om en kode, skriv inn denne:</string>
+    <string name="setup_code_moves_on">Siden går videre av seg selv når du er tilkoblet.</string>
+    <string name="setup_turn_on">Slå på %1$s</string>
+    <string name="setup_adds_to_menu">Legger %1$s til i menyen</string>
+    <string name="setup_nutube_signin">Når du logger inn, følger abonnementer, spillelister og historikk med.</string>
+    <string name="setup_music_signin">Når du logger inn, følger likte sanger og spillelister med.</string>
+    <string name="setup_google_title">Logg inn med Google (valgfritt)</string>
+    <string name="setup_google_skip">Hopp over for å bruke det uten konto.</string>
+    <string name="setup_tracking_title">Hold oversikt over det du ser</string>
+    <string name="setup_tracking_subtitle">Henter historikken og listene dine.</string>
+    <string name="setup_usenet_title">Legg til Usenet-tjenestene dine</string>
+    <string name="setup_usenet_subtitle">Du trenger begge: leverandøren laster ned filene, indekseren finner dem.</string>
+    <string name="setup_usenet_save">Sjekk og lagre</string>
+    <string name="setup_debrid_text">Torbox eller Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby eller Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl eller MDBList</string>
+</resources>

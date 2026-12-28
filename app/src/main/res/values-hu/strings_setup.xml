@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Mit szeretnél beállítani?</string>
+    <string name="setup_subtitle">Válaszd ki, amit használsz. Amit kihagysz, később hozzáadhatod a Beállításokban.</string>
+    <string name="setup_skip">Kihagyás most</string>
+    <string name="setup_checking">Fiók ellenőrzése…</string>
+    <string name="setup_welcome_back">Üdv újra</string>
+    <string name="setup_bringing_back">A beállításaid visszaállítása…</string>
+    <string name="setup_iptv_text">Élő TV M3U, Xtream, Stalker vagy kiegészítő alapján</string>
+    <string name="setup_addons_text">Filmek és sorozatok a kiegészítőidből</string>
+    <string name="setup_server">Médiaszerver</string>
+    <string name="setup_nutube_text">YouTube-videók az alkalmazásban</string>
+    <string name="setup_music_text">Dalok, albumok és lejátszási listák</string>
+    <string name="setup_usenet_text">A szolgáltatód és az indexelőd</string>
+    <string name="setup_tag_loading">Csatornák betöltése…</string>
+    <string name="setup_tag_check">Ellenőrizd a belépést</string>
+    <string name="setup_scan_phone">Olvasd be a telefonoddal</string>
+    <string name="setup_type_remote">Vagy írd be a távirányítóval</string>
+    <string name="setup_iptv_title">Add hozzá a csatornáidat</string>
+    <string name="setup_iptv_subtitle">A csatornák betöltődnek, amíg befejezed a beállítást.</string>
+    <string name="setup_iptv_try_again">Eltávolítás és újra</string>
+    <string name="setup_addons_title">Add hozzá a kiegészítőidet</string>
+    <string name="setup_addon_link">Kiegészítő linkje</string>
+    <string name="setup_debrid_title">Csatlakoztasd a debrid szolgáltatásod</string>
+    <string name="setup_debrid_real">Real-Debridet használsz? Állítsd be a kiegészítődben.</string>
+    <string name="setup_server_title">Csatlakoztasd a médiaszervered</string>
+    <string name="setup_with_code">Csatlakozás kóddal</string>
+    <string name="setup_with_login">Szervercím és belépés</string>
+    <string name="setup_code_scan">Olvasd be a telefonoddal, és jelentkezz be. Ha kódot kér, ezt írd be:</string>
+    <string name="setup_code_moves_on">Az oldal magától továbblép, amint csatlakoztál.</string>
+    <string name="setup_turn_on">%1$s bekapcsolása</string>
+    <string name="setup_adds_to_menu">%1$s hozzáadása a menühöz</string>
+    <string name="setup_nutube_signin">Bejelentkezve megkapod a feliratkozásaidat, listáidat és előzményeidet.</string>
+    <string name="setup_music_signin">Bejelentkezve megkapod a kedvelt dalaidat és listáidat.</string>
+    <string name="setup_google_title">Bejelentkezés Google-fiókkal (nem kötelező)</string>
+    <string name="setup_google_skip">Hagyd ki, ha fiók nélkül használnád.</string>
+    <string name="setup_tracking_title">Kövesd, mit nézel</string>
+    <string name="setup_tracking_subtitle">Behozza a nézési előzményeidet és listáidat.</string>
+    <string name="setup_usenet_title">Add hozzá a Usenet-szolgáltatásaidat</string>
+    <string name="setup_usenet_subtitle">Mindkettő kell: a szolgáltató letölti a fájlokat, az indexelő megtalálja őket.</string>
+    <string name="setup_usenet_save">Ellenőrzés és mentés</string>
+    <string name="setup_debrid_text">Torbox vagy Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby vagy Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl vagy MDBList</string>
+</resources>

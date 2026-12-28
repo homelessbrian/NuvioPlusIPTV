@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">आप क्या सेट अप करना चाहते हैं?</string>
+    <string name="setup_subtitle">जो इस्तेमाल करते हैं वह चुनें। जो छोड़ेंगे उसे बाद में सेटिंग्स में जोड़ सकते हैं।</string>
+    <string name="setup_skip">अभी छोड़ें</string>
+    <string name="setup_checking">आपका खाता जाँचा जा रहा है…</string>
+    <string name="setup_welcome_back">फिर से स्वागत है</string>
+    <string name="setup_bringing_back">आपका सेटअप वापस लाया जा रहा है…</string>
+    <string name="setup_iptv_text">M3U, Xtream, Stalker या ऐड-ऑन से लाइव टीवी</string>
+    <string name="setup_addons_text">आपके ऐड-ऑन से फ़िल्में और शो</string>
+    <string name="setup_server">मीडिया सर्वर</string>
+    <string name="setup_nutube_text">ऐप के अंदर YouTube वीडियो</string>
+    <string name="setup_music_text">गाने, एल्बम और प्लेलिस्ट</string>
+    <string name="setup_usenet_text">आपका प्रदाता और इंडेक्सर</string>
+    <string name="setup_tag_loading">चैनल लोड हो रहे हैं…</string>
+    <string name="setup_tag_check">लॉगिन जाँचें</string>
+    <string name="setup_scan_phone">अपने फ़ोन से स्कैन करें</string>
+    <string name="setup_type_remote">या रिमोट से टाइप करें</string>
+    <string name="setup_iptv_title">अपने चैनल जोड़ें</string>
+    <string name="setup_iptv_subtitle">जब तक आप सेटअप पूरा करते हैं, चैनल लोड होते रहते हैं।</string>
+    <string name="setup_iptv_try_again">हटाएँ और फिर कोशिश करें</string>
+    <string name="setup_addons_title">अपने ऐड-ऑन जोड़ें</string>
+    <string name="setup_addon_link">ऐड-ऑन लिंक</string>
+    <string name="setup_debrid_title">अपनी debrid सेवा जोड़ें</string>
+    <string name="setup_debrid_real">Real-Debrid इस्तेमाल करते हैं? उसे अपने ऐड-ऑन में सेट करें।</string>
+    <string name="setup_server_title">अपना मीडिया सर्वर जोड़ें</string>
+    <string name="setup_with_code">कोड से जोड़ें</string>
+    <string name="setup_with_login">सर्वर का पता और लॉगिन</string>
+    <string name="setup_code_scan">फ़ोन से स्कैन करके साइन इन करें। कोड माँगे तो यह डालें:</string>
+    <string name="setup_code_moves_on">कनेक्ट होते ही यह पेज अपने आप आगे बढ़ जाता है।</string>
+    <string name="setup_turn_on">%1$s चालू करें</string>
+    <string name="setup_adds_to_menu">मेनू में %1$s जोड़ता है</string>
+    <string name="setup_nutube_signin">साइन इन करने पर आपकी सदस्यताएँ, प्लेलिस्ट और इतिहास आ जाते हैं।</string>
+    <string name="setup_music_signin">साइन इन करने पर आपके पसंदीदा गाने और प्लेलिस्ट आ जाते हैं।</string>
+    <string name="setup_google_title">Google से साइन इन करें (वैकल्पिक)</string>
+    <string name="setup_google_skip">बिना खाते के इस्तेमाल के लिए इसे छोड़ें।</string>
+    <string name="setup_tracking_title">जो देखते हैं उसका हिसाब रखें</string>
+    <string name="setup_tracking_subtitle">आपका देखने का इतिहास और सूचियाँ लाता है।</string>
+    <string name="setup_usenet_title">अपनी Usenet सेवाएँ जोड़ें</string>
+    <string name="setup_usenet_subtitle">दोनों चाहिए: प्रदाता फ़ाइलें डाउनलोड करता है, इंडेक्सर उन्हें ढूँढता है।</string>
+    <string name="setup_usenet_save">जाँचें और सहेजें</string>
+    <string name="setup_debrid_text">Torbox या Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby या Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl या MDBList</string>
+</resources>

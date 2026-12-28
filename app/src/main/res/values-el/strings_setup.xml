@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Τι θέλετε να ρυθμίσετε;</string>
+    <string name="setup_subtitle">Επιλέξτε ό,τι χρησιμοποιείτε. Ό,τι παραλείψετε προστίθεται αργότερα στις Ρυθμίσεις.</string>
+    <string name="setup_skip">Παράλειψη προς το παρόν</string>
+    <string name="setup_checking">Έλεγχος του λογαριασμού σας…</string>
+    <string name="setup_welcome_back">Καλώς ήρθατε ξανά</string>
+    <string name="setup_bringing_back">Επαναφορά των ρυθμίσεών σας…</string>
+    <string name="setup_iptv_text">Ζωντανή TV από M3U, Xtream, Stalker ή πρόσθετο</string>
+    <string name="setup_addons_text">Ταινίες και σειρές από τα πρόσθετά σας</string>
+    <string name="setup_server">Διακομιστής πολυμέσων</string>
+    <string name="setup_nutube_text">Βίντεο YouTube μέσα στην εφαρμογή</string>
+    <string name="setup_music_text">Τραγούδια, άλμπουμ και λίστες</string>
+    <string name="setup_usenet_text">Ο πάροχος και ο indexer σας</string>
+    <string name="setup_tag_loading">Φόρτωση καναλιών…</string>
+    <string name="setup_tag_check">Ελέγξτε τη σύνδεση</string>
+    <string name="setup_scan_phone">Σαρώστε με το κινητό</string>
+    <string name="setup_type_remote">Ή πληκτρολογήστε με το τηλεχειριστήριο</string>
+    <string name="setup_iptv_title">Προσθέστε τα κανάλια σας</string>
+    <string name="setup_iptv_subtitle">Τα κανάλια φορτώνουν όσο ολοκληρώνετε τη ρύθμιση.</string>
+    <string name="setup_iptv_try_again">Αφαίρεση και νέα προσπάθεια</string>
+    <string name="setup_addons_title">Προσθέστε τα πρόσθετά σας</string>
+    <string name="setup_addon_link">Σύνδεσμος προσθέτου</string>
+    <string name="setup_debrid_title">Συνδέστε την υπηρεσία debrid</string>
+    <string name="setup_debrid_real">Χρησιμοποιείτε Real-Debrid; Ρυθμίστε το μέσα στο πρόσθετό σας.</string>
+    <string name="setup_server_title">Συνδέστε τον διακομιστή πολυμέσων</string>
+    <string name="setup_with_code">Σύνδεση με κωδικό</string>
+    <string name="setup_with_login">Διεύθυνση διακομιστή και στοιχεία σύνδεσης</string>
+    <string name="setup_code_scan">Σαρώστε με το κινητό και συνδεθείτε. Αν ζητήσει κωδικό, δώστε αυτόν:</string>
+    <string name="setup_code_moves_on">Η σελίδα συνεχίζει μόνη της μόλις συνδεθείτε.</string>
+    <string name="setup_turn_on">Ενεργοποίηση %1$s</string>
+    <string name="setup_adds_to_menu">Προσθέτει το %1$s στο μενού</string>
+    <string name="setup_nutube_signin">Με τη σύνδεση έρχονται οι συνδρομές, οι λίστες και το ιστορικό σας.</string>
+    <string name="setup_music_signin">Με τη σύνδεση έρχονται τα αγαπημένα τραγούδια και οι λίστες σας.</string>
+    <string name="setup_google_title">Σύνδεση με Google (προαιρετικά)</string>
+    <string name="setup_google_skip">Παραλείψτε το για χρήση χωρίς λογαριασμό.</string>
+    <string name="setup_tracking_title">Παρακολουθήστε τι βλέπετε</string>
+    <string name="setup_tracking_subtitle">Φέρνει το ιστορικό και τις λίστες σας.</string>
+    <string name="setup_usenet_title">Προσθέστε τις υπηρεσίες Usenet</string>
+    <string name="setup_usenet_subtitle">Χρειάζονται και τα δύο: ο πάροχος κατεβάζει τα αρχεία, ο indexer τα βρίσκει.</string>
+    <string name="setup_usenet_save">Έλεγχος και αποθήκευση</string>
+    <string name="setup_debrid_text">Torbox ή Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby ή Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl ή MDBList</string>
+</resources>

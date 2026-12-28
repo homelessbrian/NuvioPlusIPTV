@@ -3645,7 +3645,7 @@ internal fun BackupsOnTvDialog(
 
 /** Settings › Add channels from an add-on: the channel lists your installed add-ons offer, one to pick. */
 @Composable
-private fun AddFromAddonDialog(viewModel: LiveTvSettingsViewModel, playlists: List<PlaylistSource>, onDismiss: () -> Unit) {
+internal fun AddFromAddonDialog(viewModel: LiveTvSettingsViewModel, playlists: List<PlaylistSource>, onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     // The channel lists your installed add-ons offer (null while they're looked at).
     var lists by remember { mutableStateOf<List<com.nuvio.tv.livetv.data.AddonChannels.ListChoice>?>(null) }

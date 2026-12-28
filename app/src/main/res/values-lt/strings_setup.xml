@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Ką norite nustatyti?</string>
+    <string name="setup_subtitle">Pasirinkite, ką naudojate. Ką praleisite, galėsite pridėti vėliau Nustatymuose.</string>
+    <string name="setup_skip">Kol kas praleisti</string>
+    <string name="setup_checking">Tikrinama jūsų paskyra…</string>
+    <string name="setup_welcome_back">Sveiki sugrįžę</string>
+    <string name="setup_bringing_back">Grąžinami jūsų nustatymai…</string>
+    <string name="setup_iptv_text">Tiesioginė TV iš M3U, Xtream, Stalker arba priedo</string>
+    <string name="setup_addons_text">Filmai ir serialai iš jūsų priedų</string>
+    <string name="setup_server">Medijos serveris</string>
+    <string name="setup_nutube_text">„YouTube“ vaizdo įrašai programoje</string>
+    <string name="setup_music_text">Dainos, albumai ir grojaraščiai</string>
+    <string name="setup_usenet_text">Jūsų teikėjas ir indeksuotojas</string>
+    <string name="setup_tag_loading">Įkeliami kanalai…</string>
+    <string name="setup_tag_check">Patikrinkite prisijungimą</string>
+    <string name="setup_scan_phone">Nuskaitykite telefonu</string>
+    <string name="setup_type_remote">Arba įveskite nuotolinio valdymo pultu</string>
+    <string name="setup_iptv_title">Pridėkite savo kanalus</string>
+    <string name="setup_iptv_subtitle">Kanalai įkeliami, kol baigiate nustatymą.</string>
+    <string name="setup_iptv_try_again">Pašalinti ir bandyti dar kartą</string>
+    <string name="setup_addons_title">Pridėkite savo priedus</string>
+    <string name="setup_addon_link">Priedo nuoroda</string>
+    <string name="setup_debrid_title">Prijunkite savo debrid paslaugą</string>
+    <string name="setup_debrid_real">Naudojate Real-Debrid? Nustatykite jį savo priede.</string>
+    <string name="setup_server_title">Prijunkite savo medijos serverį</string>
+    <string name="setup_with_code">Prisijungti su kodu</string>
+    <string name="setup_with_login">Serverio adresas ir prisijungimas</string>
+    <string name="setup_code_scan">Nuskaitykite telefonu ir prisijunkite. Jei prašoma kodo, įveskite šį:</string>
+    <string name="setup_code_moves_on">Prisijungus šis puslapis pats eis toliau.</string>
+    <string name="setup_turn_on">Įjungti %1$s</string>
+    <string name="setup_adds_to_menu">Prideda %1$s į meniu</string>
+    <string name="setup_nutube_signin">Prisijungus atsiranda jūsų prenumeratos, grojaraščiai ir istorija.</string>
+    <string name="setup_music_signin">Prisijungus atsiranda pamėgtos dainos ir grojaraščiai.</string>
+    <string name="setup_google_title">Prisijungti su „Google“ (nebūtina)</string>
+    <string name="setup_google_skip">Praleiskite, jei norite naudoti be paskyros.</string>
+    <string name="setup_tracking_title">Sekite, ką žiūrite</string>
+    <string name="setup_tracking_subtitle">Perkelia jūsų istoriją ir sąrašus.</string>
+    <string name="setup_usenet_title">Pridėkite savo Usenet paslaugas</string>
+    <string name="setup_usenet_subtitle">Reikia abiejų: teikėjas atsiunčia failus, indeksuotojas juos randa.</string>
+    <string name="setup_usenet_save">Patikrinti ir išsaugoti</string>
+    <string name="setup_debrid_text">Torbox arba Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby arba Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl arba MDBList</string>
+</resources>

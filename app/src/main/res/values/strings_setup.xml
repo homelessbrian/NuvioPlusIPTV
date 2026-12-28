@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-time setup: "What do you want to set up?" and its steps. -->
+<resources>
+    <string name="setup_iptv" translatable="false">IPTV</string>
+    <string name="setup_debrid" translatable="false">Debrid</string>
+    <string name="setup_usenet" translatable="false">Usenet</string>
+    <string name="setup_title">What do you want to set up?</string>
+    <string name="setup_subtitle">Pick what you use. Anything you skip can be added later in Settings.</string>
+    <string name="setup_skip">Skip for now</string>
+    <string name="setup_checking">Checking your account…</string>
+    <string name="setup_welcome_back">Welcome back</string>
+    <string name="setup_bringing_back">Bringing back your setup…</string>
+    <string name="setup_iptv_text">Live TV from M3U, Xtream, Stalker or an add-on</string>
+    <string name="setup_addons_text">Movies and shows from your add-ons</string>
+    <string name="setup_server">Media server</string>
+    <string name="setup_nutube_text">YouTube videos inside the app</string>
+    <string name="setup_music_text">Songs, albums and playlists</string>
+    <string name="setup_usenet_text">Your provider and indexer</string>
+    <string name="setup_tag_loading">Loading channels…</string>
+    <string name="setup_tag_check">Check the login</string>
+    <string name="setup_scan_phone">Scan with your phone</string>
+    <string name="setup_type_remote">Or type it with the remote</string>
+    <string name="setup_iptv_title">Add your channels</string>
+    <string name="setup_iptv_subtitle">Your channels load while you finish setting up.</string>
+    <string name="setup_iptv_try_again">Remove it and try again</string>
+    <string name="setup_addons_title">Add your add-ons</string>
+    <string name="setup_addon_link">Add-on link</string>
+    <string name="setup_debrid_title">Connect your debrid service</string>
+    <string name="setup_debrid_real">Using Real-Debrid? Set it up inside your add-on.</string>
+    <string name="setup_server_title">Connect your media server</string>
+    <string name="setup_with_code">Connect with a code</string>
+    <string name="setup_with_login">Server address and login</string>
+    <string name="setup_code_scan">Scan with your phone and sign in. If it asks for a code, enter this one:</string>
+    <string name="setup_code_moves_on">This page moves on by itself once you’re connected.</string>
+    <string name="setup_turn_on">Turn on %1$s</string>
+    <string name="setup_adds_to_menu">Adds %1$s to the menu</string>
+    <string name="setup_nutube_signin">Signing in brings your subscriptions, playlists and history.</string>
+    <string name="setup_music_signin">Signing in brings your liked songs and playlists.</string>
+    <string name="setup_google_title">Sign in with Google (optional)</string>
+    <string name="setup_google_skip">Skip this to use it without an account.</string>
+    <string name="setup_tracking_title">Track what you watch</string>
+    <string name="setup_tracking_subtitle">Brings in your watch history and lists.</string>
+    <string name="setup_usenet_title">Add your Usenet services</string>
+    <string name="setup_usenet_subtitle">You need both: the provider downloads the files, the indexer finds them.</string>
+    <string name="setup_usenet_save">Check and save</string>
+    <string name="setup_debrid_text">Torbox or Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby or Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl or MDBList</string>
+</resources>

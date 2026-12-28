@@ -228,8 +228,8 @@ import com.nuvio.tv.ui.screens.party.PartyEffects
 import com.nuvio.tv.ui.membership.LocalMemberAccess
 import com.nuvio.tv.ui.screens.account.AuthQrSignInScreen
 import com.nuvio.tv.ui.screens.addon.EssentialAddonSetupScreen
+import com.nuvio.tv.ui.screens.setup.FirstTimeSetupScreen
 import com.nuvio.tv.ui.screens.profile.ProfileSelectionScreen
-import com.nuvio.tv.ui.screens.settings.PlaylistSetupScreen
 import com.nuvio.tv.ui.theme.NuvioComponents
 import com.nuvio.tv.ui.theme.NuvioLayout
 import com.nuvio.tv.ui.theme.NuvioMotion
@@ -1062,12 +1062,16 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     }
 
                     if (onboarding?.needsPlaylistSetup == true) {
-                        // Live TV fork: first-time setup also adds the playlist, before the choices
-                        // below, so its channels load while those are made.
+                        // Live TV fork: first-time setup, before the choices below, so a playlist's
+                        // channels load while those are made.
                         startupDestination = StartupDestination.Setup
-                        PlaylistSetupScreen(
-                            onDone = {
-                                lifecycleScope.launch { appOnboardingDataStore.setPlaylistSetupDone() }
+                        FirstTimeSetupScreen(
+                            onDone = { chosen ->
+                                lifecycleScope.launch {
+                                    // Add-ons were offered there, so they aren't asked about again.
+                                    if (chosen) experienceModeDataStore.setAddonSetupSkipped(true)
+                                    appOnboardingDataStore.setPlaylistSetupDone()
+                                }
                             }
                         )
                     } else if (needsEssentialAddonSetup) {

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Bạn muốn thiết lập gì?</string>
+    <string name="setup_subtitle">Chọn những gì bạn dùng. Mục bỏ qua có thể thêm sau trong Cài đặt.</string>
+    <string name="setup_skip">Bỏ qua lúc này</string>
+    <string name="setup_checking">Đang kiểm tra tài khoản…</string>
+    <string name="setup_welcome_back">Chào mừng trở lại</string>
+    <string name="setup_bringing_back">Đang khôi phục thiết lập của bạn…</string>
+    <string name="setup_iptv_text">TV trực tiếp từ M3U, Xtream, Stalker hoặc tiện ích</string>
+    <string name="setup_addons_text">Phim và chương trình từ tiện ích của bạn</string>
+    <string name="setup_server">Máy chủ đa phương tiện</string>
+    <string name="setup_nutube_text">Video YouTube ngay trong ứng dụng</string>
+    <string name="setup_music_text">Bài hát, album và danh sách phát</string>
+    <string name="setup_usenet_text">Nhà cung cấp và trình lập chỉ mục</string>
+    <string name="setup_tag_loading">Đang tải kênh…</string>
+    <string name="setup_tag_check">Kiểm tra đăng nhập</string>
+    <string name="setup_scan_phone">Quét bằng điện thoại</string>
+    <string name="setup_type_remote">Hoặc nhập bằng điều khiển</string>
+    <string name="setup_iptv_title">Thêm kênh của bạn</string>
+    <string name="setup_iptv_subtitle">Kênh sẽ tải trong khi bạn hoàn tất thiết lập.</string>
+    <string name="setup_iptv_try_again">Xóa và thử lại</string>
+    <string name="setup_addons_title">Thêm tiện ích của bạn</string>
+    <string name="setup_addon_link">Liên kết tiện ích</string>
+    <string name="setup_debrid_title">Kết nối dịch vụ debrid</string>
+    <string name="setup_debrid_real">Dùng Real-Debrid? Hãy thiết lập trong tiện ích của bạn.</string>
+    <string name="setup_server_title">Kết nối máy chủ đa phương tiện</string>
+    <string name="setup_with_code">Kết nối bằng mã</string>
+    <string name="setup_with_login">Địa chỉ máy chủ và đăng nhập</string>
+    <string name="setup_code_scan">Quét bằng điện thoại rồi đăng nhập. Nếu cần mã, hãy nhập mã này:</string>
+    <string name="setup_code_moves_on">Trang này tự chuyển tiếp khi bạn đã kết nối.</string>
+    <string name="setup_turn_on">Bật %1$s</string>
+    <string name="setup_adds_to_menu">Thêm %1$s vào menu</string>
+    <string name="setup_nutube_signin">Đăng nhập để có kênh đăng ký, danh sách phát và lịch sử.</string>
+    <string name="setup_music_signin">Đăng nhập để có bài hát đã thích và danh sách phát.</string>
+    <string name="setup_google_title">Đăng nhập bằng Google (tùy chọn)</string>
+    <string name="setup_google_skip">Bỏ qua để dùng không cần tài khoản.</string>
+    <string name="setup_tracking_title">Theo dõi những gì bạn xem</string>
+    <string name="setup_tracking_subtitle">Đưa lịch sử xem và danh sách của bạn vào.</string>
+    <string name="setup_usenet_title">Thêm dịch vụ Usenet</string>
+    <string name="setup_usenet_subtitle">Cần cả hai: nhà cung cấp tải tệp, trình lập chỉ mục tìm tệp.</string>
+    <string name="setup_usenet_save">Kiểm tra và lưu</string>
+    <string name="setup_debrid_text">Torbox hoặc Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby hoặc Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl hoặc MDBList</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Što želiš postaviti?</string>
+    <string name="setup_subtitle">Odaberi što koristiš. Što preskočiš, možeš dodati kasnije u Postavkama.</string>
+    <string name="setup_skip">Preskoči za sada</string>
+    <string name="setup_checking">Provjera tvog računa…</string>
+    <string name="setup_welcome_back">Dobro došao natrag</string>
+    <string name="setup_bringing_back">Vraćanje tvojih postavki…</string>
+    <string name="setup_iptv_text">TV uživo iz M3U-a, Xtreama, Stalkera ili dodatka</string>
+    <string name="setup_addons_text">Filmovi i serije iz tvojih dodataka</string>
+    <string name="setup_server">Medijski poslužitelj</string>
+    <string name="setup_nutube_text">YouTube videozapisi u aplikaciji</string>
+    <string name="setup_music_text">Pjesme, albumi i popisi</string>
+    <string name="setup_usenet_text">Tvoj pružatelj i indekser</string>
+    <string name="setup_tag_loading">Učitavanje kanala…</string>
+    <string name="setup_tag_check">Provjeri prijavu</string>
+    <string name="setup_scan_phone">Skeniraj telefonom</string>
+    <string name="setup_type_remote">Ili upiši daljinskim</string>
+    <string name="setup_iptv_title">Dodaj svoje kanale</string>
+    <string name="setup_iptv_subtitle">Kanali se učitavaju dok završavaš postavljanje.</string>
+    <string name="setup_iptv_try_again">Ukloni i pokušaj ponovno</string>
+    <string name="setup_addons_title">Dodaj svoje dodatke</string>
+    <string name="setup_addon_link">Poveznica dodatka</string>
+    <string name="setup_debrid_title">Poveži svoju debrid uslugu</string>
+    <string name="setup_debrid_real">Koristiš Real-Debrid? Postavi ga u svom dodatku.</string>
+    <string name="setup_server_title">Poveži svoj medijski poslužitelj</string>
+    <string name="setup_with_code">Poveži pomoću koda</string>
+    <string name="setup_with_login">Adresa poslužitelja i prijava</string>
+    <string name="setup_code_scan">Skeniraj telefonom i prijavi se. Ako traži kod, upiši ovaj:</string>
+    <string name="setup_code_moves_on">Stranica sama ide dalje kad se povežeš.</string>
+    <string name="setup_turn_on">Uključi %1$s</string>
+    <string name="setup_adds_to_menu">Dodaje %1$s u izbornik</string>
+    <string name="setup_nutube_signin">Prijavom dobivaš svoje pretplate, popise i povijest.</string>
+    <string name="setup_music_signin">Prijavom dobivaš omiljene pjesme i popise.</string>
+    <string name="setup_google_title">Prijava putem Googlea (neobavezno)</string>
+    <string name="setup_google_skip">Preskoči za korištenje bez računa.</string>
+    <string name="setup_tracking_title">Prati što gledaš</string>
+    <string name="setup_tracking_subtitle">Donosi tvoju povijest i popise.</string>
+    <string name="setup_usenet_title">Dodaj svoje Usenet usluge</string>
+    <string name="setup_usenet_subtitle">Trebaš oboje: pružatelj preuzima datoteke, indekser ih pronalazi.</string>
+    <string name="setup_usenet_save">Provjeri i spremi</string>
+    <string name="setup_debrid_text">Torbox ili Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby ili Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl ili MDBList</string>
+</resources>

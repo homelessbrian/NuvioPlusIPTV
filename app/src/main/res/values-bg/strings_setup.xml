@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Какво искате да настроите?</string>
+    <string name="setup_subtitle">Изберете какво използвате. Пропуснатото може да добавите по-късно в Настройки.</string>
+    <string name="setup_skip">Пропусни засега</string>
+    <string name="setup_checking">Проверка на профила ви…</string>
+    <string name="setup_welcome_back">Добре дошли отново</string>
+    <string name="setup_bringing_back">Връщане на настройките ви…</string>
+    <string name="setup_iptv_text">ТВ на живо от M3U, Xtream, Stalker или добавка</string>
+    <string name="setup_addons_text">Филми и сериали от вашите добавки</string>
+    <string name="setup_server">Медиен сървър</string>
+    <string name="setup_nutube_text">Видеа от YouTube в приложението</string>
+    <string name="setup_music_text">Песни, албуми и плейлисти</string>
+    <string name="setup_usenet_text">Вашият доставчик и индексатор</string>
+    <string name="setup_tag_loading">Зареждане на канали…</string>
+    <string name="setup_tag_check">Проверете входа</string>
+    <string name="setup_scan_phone">Сканирайте с телефона</string>
+    <string name="setup_type_remote">Или въведете с дистанционното</string>
+    <string name="setup_iptv_title">Добавете каналите си</string>
+    <string name="setup_iptv_subtitle">Каналите се зареждат, докато завършвате настройката.</string>
+    <string name="setup_iptv_try_again">Премахни и опитай пак</string>
+    <string name="setup_addons_title">Добавете добавките си</string>
+    <string name="setup_addon_link">Връзка към добавката</string>
+    <string name="setup_debrid_title">Свържете debrid услугата си</string>
+    <string name="setup_debrid_real">Използвате Real-Debrid? Настройте го в добавката си.</string>
+    <string name="setup_server_title">Свържете медийния си сървър</string>
+    <string name="setup_with_code">Свързване с код</string>
+    <string name="setup_with_login">Адрес на сървъра и вход</string>
+    <string name="setup_code_scan">Сканирайте с телефона и влезте. Ако поиска код, въведете този:</string>
+    <string name="setup_code_moves_on">Страницата продължава сама, щом се свържете.</string>
+    <string name="setup_turn_on">Включване на %1$s</string>
+    <string name="setup_adds_to_menu">Добавя %1$s в менюто</string>
+    <string name="setup_nutube_signin">С влизането идват абонаментите, плейлистите и историята ви.</string>
+    <string name="setup_music_signin">С влизането идват харесаните песни и плейлистите ви.</string>
+    <string name="setup_google_title">Вход с Google (по избор)</string>
+    <string name="setup_google_skip">Пропуснете, за да ползвате без профил.</string>
+    <string name="setup_tracking_title">Следете какво гледате</string>
+    <string name="setup_tracking_subtitle">Взема историята и списъците ви.</string>
+    <string name="setup_usenet_title">Добавете Usenet услугите си</string>
+    <string name="setup_usenet_subtitle">Нужни са и двете: доставчикът изтегля файловете, индексаторът ги намира.</string>
+    <string name="setup_usenet_save">Провери и запази</string>
+    <string name="setup_debrid_text">Torbox или Premiumize</string>
+    <string name="setup_server_text">Plex, Jellyfin, Emby или Silo</string>
+    <string name="setup_tracking_text">Trakt, Simkl или MDBList</string>
+</resources>
