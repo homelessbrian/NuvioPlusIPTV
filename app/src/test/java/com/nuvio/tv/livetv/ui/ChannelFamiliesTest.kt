@@ -76,10 +76,47 @@ class ChannelFamiliesTest {
         assertEquals(listOf(listOf(plain, exact)), index.rowGroups())
     }
 
-    @Test fun eastAndUnmarkedWithDifferentGuideChannelsStayApart() {
-        val plain = feed(1, "US: Canyon", id = "canyon.us")
-        val east = feed(2, "US: Canyon East", id = "canyonclassic.us")
-        assertTrue(families(plain, east).backups(plain.key).isEmpty())
+    @Test fun eastAndUnmarkedAreCopiesWhateverEachProvidersGuideIdSays() {
+        val names = listOf("CA: CTV Comedy East", "CA: CTV Comedy", "CA - CTV COMEDY EAST HD", "CTV Comedy Channel",
+            "CA| CTV COMEDY CHANNEL HD", "CA - CTV COMEDY CHANNEL HD")
+        // Guide ids written each provider's own way, or not at all.
+        val ids = listOf("ctvcomedyeast.ca", "CTVComedy.ca", null, "ctvcomedychannel.ca", "I123.guide.ca", null)
+        val channels = names.mapIndexed { i, name -> feed(i + 1, name, id = ids[i]) }
+        val index = ChannelFamilies.load(channels, null)
+        for (ch in channels) assertEquals(ch.name, channels.size - 1, index.backups(ch.key).size)
+    }
+
+    @Test fun channelAtTheEndOfALongerNameIsNotPartOfIt() {
+        val short = feed(1, "US: Summit News")
+        val long = feed(2, "US: Summit News Channel")
+        val golf = feed(3, "US: The Golf Channel")
+        val bare = feed(4, "US: Golf")
+        val index = families(short, long, golf, bare)
+        assertEquals(listOf(long), index.backups(short.key))
+        // A one-word name keeps it: "Golf Channel" is not any feed called "Golf".
+        assertTrue(index.backups(bare.key).isEmpty())
+    }
+
+    @Test fun accentsQuebecAndProviderTagsDoNotSplitAFrenchCanadianChannel() {
+        val names = listOf("QC: SUPER \u00c9CRAN 1", "CA: SUPER \u00c9CRAN 1", "PRIME| SUPER \u00c9CRAN 1 (RAW)", "Super Ecran 1",
+            "CA| SUPER ECRAN 1 HD", "CAFR - SUPER ECRAN 1 HEVC", "CAFR - SUPER ECRAN 1 HD")
+        val channels = names.mapIndexed { i, name -> feed(i + 1, name) }
+        val index = ChannelFamilies.load(channels, null)
+        for (ch in channels) assertEquals(ch.name, channels.size - 1, index.backups(ch.key).size)
+    }
+
+    @Test fun aFrenchCanadianCopyComesAfterEveryOtherCopy() {
+        val english = feed(1, "CA: Peak")
+        val french = feed(2, "CAFR - Peak")
+        val american = feed(3, "US: Peak")
+        val group = feed(4, "Peak", "CA FR| SPORTS")
+        val index = families(english, french, american, group)
+        assertEquals(setOf(american, group, french), index.automatic(english.key).toSet())
+        assertEquals(american, index.automatic(english.key).first())
+        assertTrue(index.sameCountry(english.key).isEmpty())
+        assertEquals(listOf(group), index.sameCountry(french.key))
+        // The guide keeps each language on its own row.
+        assertEquals(listOf(listOf(french, group)), index.rowGroups())
     }
 
     @Test fun numbersLanguagesAndEventSlotsStayApart() {
@@ -93,8 +130,8 @@ class ChannelFamiliesTest {
         val eventTwo = feed(2, "US| Event 1")
         val index = families(one, joined, two, english, french, frenchGroup, event, eventTwo)
         assertEquals(listOf(joined), index.backups(one.key))
-        assertEquals(listOf(frenchGroup), index.backups(french.key))
-        assertTrue(index.backups(english.key).isEmpty())
+        assertEquals(listOf(frenchGroup, english), index.backups(french.key))
+        assertEquals(listOf(french, frenchGroup), index.backups(english.key))
         assertTrue(index.backups(event.key).isEmpty())
     }
 
@@ -102,11 +139,11 @@ class ChannelFamiliesTest {
         val folder = java.nio.file.Files.createTempDirectory("families").toFile()
         val file = GuideStationCache.fileIn(folder)
         val catalog = listOf(feed(1, "CA: Summit"), feed(2, "US: Summit East"), feed(3, "Summit")) +
-            (1..1000).map { feed(1, "Local station $it") }
+            (1..1000).map { feed(1, "Local station $it") } + feed(4, "CAFR - Summit")
         val fresh = ChannelFamilies.load(catalog, file)
         assertTrue(file.isFile)
         val saved = ChannelFamilies.load(catalog, file) { error("matched again") }
-        for (ch in catalog.take(3)) {
+        for (ch in catalog.take(3) + catalog.last()) {
             assertEquals(names(fresh.backups(ch.key)), names(saved.backups(ch.key)))
             assertEquals(names(fresh.automatic(ch.key)), names(saved.automatic(ch.key)))
         }
