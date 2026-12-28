@@ -110,3 +110,10 @@ internal fun resolveSportsWindow(
     val game = playingEventId(key, events, matches, now, chosen?.eventId)
     return if (game != null || chosen != null) SportsWindow(key, game) else null
 }
+
+/**
+ * The profile and channel Modern Home should keep playing from the Sports window, or null. Home takes
+ * it only while the player's live channel is that one, so a highlights video or recording is left out.
+ */
+internal fun sportsHomeOffer(keep: Boolean, profileId: Int, channelKey: String?): Pair<Int, String>? =
+    channelKey?.takeIf { keep }?.let { profileId to it }

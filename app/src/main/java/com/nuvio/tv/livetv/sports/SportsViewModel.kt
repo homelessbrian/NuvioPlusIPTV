@@ -399,6 +399,17 @@ class SportsViewModel @Inject constructor(
         playback.stop()
     }
 
+    /**
+     * The window is on screen: offer its live channel to Modern Home, as the Guide's preview does
+     * ("Keep Live TV playing on Home").
+     */
+    internal fun offerWindowToHome(keep: Boolean) {
+        playback.guidePreview = sportsHomeOffer(
+            keep && profiles.activeProfileReady.value, profiles.activeProfileId.value,
+            playback.state.value.takeIf { it.catchupTitle == null }?.channelKey
+        )
+    }
+
     /** Plays the channel in the Sports page's window (no full screen), remembered as last watched. */
     fun playHere(m: ChannelMatch) {
         previewReturn.cancel()

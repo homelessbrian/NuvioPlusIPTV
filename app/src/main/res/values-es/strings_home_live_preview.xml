@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">TV en directo en Inicio moderno</string>
     <string name="home_live_keep">Mantener la TV en directo en Inicio</string>
-    <string name="home_live_keep_hint">Mantén la vista previa de la guía a la derecha mientras exploras películas y series.</string>
+    <string name="home_live_keep_hint">Mantén la vista previa de la guía o de Deportes a la derecha mientras exploras películas y series.</string>
     <string name="home_live_rows">Canales de vista previa en Inicio</string>
     <string name="home_live_rows_hint">Pulsa OK en un canal para verlo en vista previa. Pulsa OK otra vez para pantalla completa. Atrás vuelve a la guía.</string>
     <string name="home_live_mute">Silenciar la vista previa de Inicio</string>

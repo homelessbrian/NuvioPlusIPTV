@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Live-tv op Modern Home</string>
     <string name="home_live_keep">Live-tv laten doorspelen op Home</string>
-    <string name="home_live_keep_hint">Houd het gidsvoorbeeld rechts in beeld terwijl je door films en series bladert.</string>
+    <string name="home_live_keep_hint">Houd het gids- of sportvoorbeeld rechts in beeld terwijl je door films en series bladert.</string>
     <string name="home_live_rows">Zendervoorbeelden op Home</string>
     <string name="home_live_rows_hint">Druk op OK op een zender voor een voorbeeld. Nogmaals OK voor volledig scherm. Terug keert terug naar de Gids.</string>
     <string name="home_live_mute">Voorbeeld op Home dempen</string>

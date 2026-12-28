@@ -1083,7 +1083,7 @@ class LiveTvPlaybackController @Inject constructor(
     private var currentUrl: String? = null
     /** The link playing now (a backup or catch-up link when one is in use), or null. */
     val playingUrl: String? get() = currentUrl
-    /** Profile and channel offered by the Guide for the next trip to Modern Home. */
+    /** Profile and channel offered by the Guide or the Sports window for the next trip to Modern Home. */
     internal var guidePreview: Pair<Int, String>? = null
     private var attachCount = 0
     private var releaseJob: Job? = null

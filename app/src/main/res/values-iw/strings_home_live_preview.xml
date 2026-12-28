@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">טלוויזיה בשידור חי במסך הבית המודרני</string>
     <string name="home_live_keep">השארת טלוויזיה בשידור חי מתנגן במסך הבית</string>
-    <string name="home_live_keep_hint">השארת התצוגה המקדימה מהמדריך בצד ימין בזמן עיון בסרטים ובסדרות.</string>
+    <string name="home_live_keep_hint">השארת התצוגה המקדימה מהמדריך או מהספורט בצד ימין בזמן עיון בסרטים ובסדרות.</string>
     <string name="home_live_rows">ערוצי תצוגה מקדימה במסך הבית</string>
     <string name="home_live_rows_hint">לחצו OK על ערוץ כדי לצפות בו בתצוגה מקדימה. לחצו OK שוב למסך מלא. חזרה מחזירה למדריך.</string>
     <string name="home_live_mute">השתקת התצוגה המקדימה במסך הבית</string>

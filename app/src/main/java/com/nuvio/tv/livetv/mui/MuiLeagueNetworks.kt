@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.EpgProgram
@@ -283,6 +284,16 @@ internal fun MuiSportsVideo(vm: SportsViewModel, modifier: Modifier) {
             vm.detachPlayer()
             playerRef = null
         }
+    }
+    // Going to Home from here keeps this channel playing there. Run again on each resume: coming back from
+    // full screen, the Guide's own offer is withdrawn as it closes.
+    val keepOnHome by remember(vm) { vm.liveSettings.map { it.keepLiveOnHome }.distinctUntilChanged() }
+        .collectAsStateWithLifecycle(initialValue = false)
+    val windowChannel by vm.windowChannelState.collectAsStateWithLifecycle()
+    val profile by vm.profile.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(keepOnHome, windowChannel, profile) {
+        vm.offerWindowToHome(keepOnHome)
+        onPauseOrDispose { }
     }
     val playingNow by vm.playingNow.collectAsStateWithLifecycle()
     com.nuvio.tv.livetv.ui.KeepScreenAwake(playingNow)

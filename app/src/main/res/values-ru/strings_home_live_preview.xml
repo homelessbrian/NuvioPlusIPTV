@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Прямой эфир на современном главном экране</string>
     <string name="home_live_keep">Оставлять «Прямой эфир» включённым на главном экране</string>
-    <string name="home_live_keep_hint">Оставлять предпросмотр телегида справа, пока вы просматриваете фильмы и сериалы.</string>
+    <string name="home_live_keep_hint">Оставлять предпросмотр телегида или спорта справа, пока вы просматриваете фильмы и сериалы.</string>
     <string name="home_live_rows">Каналы предпросмотра на главном экране</string>
     <string name="home_live_rows_hint">Нажмите OK на канале для предпросмотра. Нажмите OK ещё раз, чтобы открыть во весь экран. «Назад» возвращает в телегид.</string>
     <string name="home_live_mute">Выключать звук предпросмотра на главном экране</string>

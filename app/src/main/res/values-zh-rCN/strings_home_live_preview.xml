@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">现代主页上的 电视直播</string>
     <string name="home_live_keep">在主页保持 电视直播 播放</string>
-    <string name="home_live_keep_hint">浏览电影和剧集时，在右侧保留节目指南预览。</string>
+    <string name="home_live_keep_hint">浏览电影和剧集时，在右侧保留节目指南或体育预览。</string>
     <string name="home_live_rows">主页预览频道</string>
     <string name="home_live_rows_hint">在频道上按 OK 预览。再按一次 OK 全屏。返回键回到节目指南。</string>
     <string name="home_live_mute">将主页预览静音</string>

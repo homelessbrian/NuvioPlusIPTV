@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Live-tv på Modern Hem</string>
     <string name="home_live_keep">Fortsätt spela Live-tv på Hem</string>
-    <string name="home_live_keep_hint">Behåll guidens förhandsvisning till höger medan du bläddrar bland filmer och serier.</string>
+    <string name="home_live_keep_hint">Behåll förhandsvisningen från guiden eller sport till höger medan du bläddrar bland filmer och serier.</string>
     <string name="home_live_rows">Förhandsvisa kanaler på Hem</string>
     <string name="home_live_rows_hint">Tryck på OK på en kanal för att förhandsvisa den. Tryck på OK igen för helskärm. Tillbaka återgår till guiden.</string>
     <string name="home_live_mute">Stäng av ljudet i förhandsvisningen på Hem</string>

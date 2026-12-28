@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">TV live në faqen kryesore moderne</string>
     <string name="home_live_keep">Mbaje TV live duke luajtur në faqen kryesore</string>
-    <string name="home_live_keep_hint">Mbaje parapamjen e udhëzuesit në të djathtë ndërsa shfleton filma dhe seriale.</string>
+    <string name="home_live_keep_hint">Mbaje parapamjen e udhëzuesit ose sportit në të djathtë ndërsa shfleton filma dhe seriale.</string>
     <string name="home_live_rows">Kanalet e parapamjes në faqen kryesore</string>
     <string name="home_live_rows_hint">Shtyp OK te një kanal për ta parë paraprakisht. Shtyp OK sërish për ekran të plotë. Prapa të kthen te udhëzuesi.</string>
     <string name="home_live_mute">Hesht parapamjen e faqes kryesore</string>

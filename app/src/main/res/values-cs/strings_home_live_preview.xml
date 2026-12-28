@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Živá TV na moderním Domů</string>
     <string name="home_live_keep">Nechávat Živá TV hrát na Domů</string>
-    <string name="home_live_keep_hint">Nechte náhled průvodce vpravo, zatímco procházíte filmy a seriály.</string>
+    <string name="home_live_keep_hint">Nechte náhled průvodce nebo sportu vpravo, zatímco procházíte filmy a seriály.</string>
     <string name="home_live_rows">Náhled kanálů na Domů</string>
     <string name="home_live_rows_hint">Stiskněte OK na kanálu pro náhled. Dalším OK na celou obrazovku. Zpět se vrátíte do průvodce.</string>
     <string name="home_live_mute">Ztlumit náhled na Domů</string>

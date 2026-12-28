@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Live-tv på Modern Start</string>
     <string name="home_live_keep">Hold Live-tv kørende på Start</string>
-    <string name="home_live_keep_hint">Behold guideforhåndsvisningen til højre, mens du bladrer i film og serier.</string>
+    <string name="home_live_keep_hint">Behold forhåndsvisningen fra guiden eller sport til højre, mens du bladrer i film og serier.</string>
     <string name="home_live_rows">Forhåndsvis kanaler på Start</string>
     <string name="home_live_rows_hint">Tryk på OK på en kanal for at få vist den. Tryk på OK igen for fuld skærm. Tilbage fører tilbage til guiden.</string>
     <string name="home_live_mute">Slå lyden fra på Start-forhåndsvisningen</string>

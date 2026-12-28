@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">Direkte-TV på Modern Home</string>
     <string name="home_live_keep">Hold Direkte-TV spillende på Hjem</string>
-    <string name="home_live_keep_hint">Hold guideforhåndsvisningen til høyre mens du blar i filmer og serier.</string>
+    <string name="home_live_keep_hint">Hold forhåndsvisningen fra guiden eller sport til høyre mens du blar i filmer og serier.</string>
     <string name="home_live_rows">Forhåndsvis kanaler på Hjem</string>
     <string name="home_live_rows_hint">Trykk OK på en kanal for å forhåndsvise den. Trykk OK igjen for fullskjerm. Tilbake går til guiden.</string>
     <string name="home_live_mute">Demp forhåndsvisningen på Hjem</string>

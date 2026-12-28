@@ -2,7 +2,7 @@
 <resources>
     <string name="home_live_heading">TV uživo na Modernom početnom ekranu</string>
     <string name="home_live_keep">Zadrži TV uživo da se pušta na Početnoj</string>
-    <string name="home_live_keep_hint">Zadržite pregled vodiča sa desne strane dok pregledate filmove i emisije.</string>
+    <string name="home_live_keep_hint">Zadržite pregled vodiča ili sporta sa desne strane dok pregledate filmove i emisije.</string>
     <string name="home_live_rows">Kanali za pregled na Početnoj</string>
     <string name="home_live_rows_hint">Pritisnite OK na kanalu da ga pogledate u pregledu. Pritisnite OK ponovo za ceo ekran. Nazad vas vraća u vodič.</string>
     <string name="home_live_mute">Isključi zvuk pregleda na Početnoj</string>
