@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">接下來播放和推薦</string>
+    <string name="nutube_live_start">直播開頭</string>
+    <string name="nutube_not_interested_done">此影片不會再顯示在這裡。</string>
+    <string name="nutube_description">說明</string>
+    <string name="nutube_description_hint">按 OK 開啟全文，▲ / ▼ 閱讀</string>
+</resources>

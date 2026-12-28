@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">ポッドキャスト</string>
+    <string name="pod_label">ポッドキャスト</string>
+    <string name="pod_min_left">残り%1$d分</string>
+    <string name="pod_resume">再開</string>
+    <string name="pod_played">再生済み</string>
+    <string name="pod_mark_podcast">ポッドキャストにする</string>
+    <string name="pod_mark_podcast_sub">ポッドキャストに移動し、シャッフルから除外</string>
+    <string name="pod_mark_music">音楽にする</string>
+    <string name="pod_mark_played">再生済みにする</string>
+    <string name="pod_mark_unplayed">未再生にする</string>
+    <string name="pod_play_from_start">最初から再生</string>
+    <string name="pod_mark_all_title">%1$s のすべてを設定しますか？</string>
+    <string name="pod_mark_all_count">現在のダウンロード %d 件と、この番組の新しいもの。</string>
+    <string name="pod_mark_all_new">この番組の新しいものも含みます。</string>
+    <string name="pod_only_this">これだけ</string>
+    <string name="pod_whole_show">番組全体</string>
+    <string name="pod_shuffle_all">すべてシャッフル</string>
+    <string name="pod_to_play">未再生 %d</string>
+    <string name="pod_ok_resumes">OKで再開</string>
+    <string name="pod_hint">エピソードでOKを長押し: 最初から再生 · 再生済みにする · 音楽にする · ダウンロードを削除</string>
+    <plurals name="pod_episodes">
+        <item quantity="other">%d エピソード</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="other">%d 番組</item>
+    </plurals>
+</resources>

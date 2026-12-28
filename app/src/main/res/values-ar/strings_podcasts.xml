@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">البودكاست</string>
+    <string name="pod_label">بودكاست</string>
+    <string name="pod_min_left">متبقٍ %1$d دقيقة</string>
+    <string name="pod_resume">استئناف</string>
+    <string name="pod_played">تم التشغيل</string>
+    <string name="pod_mark_podcast">تحديد كبودكاست</string>
+    <string name="pod_mark_podcast_sub">ينتقل إلى البودكاست ويبقى خارج التشغيل العشوائي</string>
+    <string name="pod_mark_music">تحديد كموسيقى</string>
+    <string name="pod_mark_played">تحديد كمُشغَّل</string>
+    <string name="pod_mark_unplayed">تحديد كغير مُشغَّل</string>
+    <string name="pod_play_from_start">التشغيل من البداية</string>
+    <string name="pod_mark_all_title">تحديد كل شيء من %1$s؟</string>
+    <string name="pod_mark_all_count">التنزيلات الآن: %d، والجديدة من هذا البرنامج أيضًا.</string>
+    <string name="pod_mark_all_new">والجديدة من هذا البرنامج أيضًا.</string>
+    <string name="pod_only_this">هذه فقط</string>
+    <string name="pod_whole_show">البرنامج كله</string>
+    <string name="pod_shuffle_all">تشغيل الكل عشوائيًا</string>
+    <string name="pod_to_play">%d للتشغيل</string>
+    <string name="pod_ok_resumes">OK للاستئناف</string>
+    <string name="pod_hint">اضغط مطولًا على OK على حلقة: التشغيل من البداية · تحديد كمُشغَّل · تحديد كموسيقى · إزالة التنزيل</string>
+    <plurals name="pod_episodes">
+        <item quantity="zero">لا حلقات</item>
+        <item quantity="one">حلقة واحدة</item>
+        <item quantity="two">حلقتان</item>
+        <item quantity="few">%d حلقات</item>
+        <item quantity="many">%d حلقة</item>
+        <item quantity="other">%d حلقة</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="zero">لا برامج</item>
+        <item quantity="one">برنامج واحد</item>
+        <item quantity="two">برنامجان</item>
+        <item quantity="few">%d برامج</item>
+        <item quantity="many">%d برنامجًا</item>
+        <item quantity="other">%d برنامج</item>
+    </plurals>
+</resources>

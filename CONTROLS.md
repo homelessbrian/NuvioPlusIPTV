@@ -407,13 +407,13 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Down** from the top bar | Goes to the first row of the page |
 | **Back** in a row | Like Home: first back to the row's first card, then the side menu, then Home. The top bar stays on screen while you scroll |
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
-| Hold **OK** on a Music song anywhere (Home and Explore cards, search, albums, playlists, Library, Local, Now playing's Up next) | Its menu: **Play**, **Download** (or Cancel / Retry / Remove download), **Save songs to** |
+| Hold **OK** on a Music song anywhere (Home and Explore cards, search, albums, playlists, Library, Local, Now playing's Up next) | Its menu: **Play**, **Mark as podcast** (a podcast episode: **Play from start**, **Mark as played** and **Mark as music**), **Download** (or Cancel / Retry / Remove download), **Save songs to** |
 | Hold **OK** on a Music album or playlist (Home, Explore, Search, Library) | Its menu: **Open**, **Download all** (Library also has **Play**). Artists have no menu |
 | **▲ / ▼** on Music's Now playing buttons (two rows at big interface sizes) | Between the rows · **▼** from the last row goes to the time bar |
 | Media keys while a music video is open | Control the video, not the song's audio |
 | Music **Library** tab | Chips **Playlists · Songs · Albums · Artists** (OK again shows everything), then sort, grid/list and **+** new playlist. **Liked songs** and **History** open one song list (Play, Shuffle, Download all, Search, Sort, and All / YouTube Music / This TV / Downloaded); **Back** returns. **Downloaded** opens the Local tab |
-| Downloads page **Music** tab | Albums on the left; **OK** moves onto its songs. **OK** on a saved song plays the album from it, **OK** on a grey song downloads it, hold **OK**: the song's menu. **Left** goes back to the albums |
-| Music **Local** tab | **Downloaded** comes first: an album's downloaded songs sit under one album line (**OK** opens or closes it), songs on their own as rows. The highlighted album or song shows on the right with **Play**, **Move To** and **Remove download**. Music found on this TV and USB drives follows below |
+| Downloads page **Music** tab | Albums on the left; **OK** moves onto its songs. **OK** on a saved song plays the album from it, **OK** on a grey song downloads it, hold **OK**: the song's menu. **Left** goes back to the albums. **Up** from the first album: **Shuffle all**. **Podcasts** come after the albums: **OK** on an episode resumes it, hold **OK**: Play from start, Mark as played, Mark as music, Remove |
+| Music **Local** tab | **Downloaded** comes first: an album's downloaded songs sit under one album line (**OK** opens or closes it), songs on their own as rows. The highlighted album or song shows on the right with **Play**, **Move To** and **Remove download**. **Shuffle all** is at the top right of the list; podcasts come after the songs, by show. Music found on this TV and USB drives follows below |
 | **OK** on **Retry** in NuTube | Load the next page again without leaving the current list |
 | NuTube **Subscriptions** tab | Your channels down the left (**All**, YouTube's top channels, then **A–Z**). Opens on **All**: Most relevant, Shorts from your channels, then everything newest first. **OK** on a channel shows its videos on the same screen (Shorts after the first row) and moves onto them; hold **OK** on a channel: its menu |
 | In the Subscriptions videos | The channel list shrinks to pictures so the videos get the width · **Left** from the first column or **Back**: the full list comes back on the channel you picked · **Down** from the top bar also lands on that channel |
@@ -429,9 +429,10 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Up** (bar hidden) or **Menu** | Shows the play bar |
 | **Down** (bar hidden) or **Info** | Opens Details & comments |
 | **Left / Right** on the bar | Move between the buttons |
-| **OK** on a button | Play / Pause, back 10 s / forward 30 s, next video, live chat on/off, chat appearance, captions, audio, download, quality, speed, loop, details & comments |
+| **OK** on a button | Play / Pause, **Go live** (while behind live), back 10 s / forward 30 s, next video, live chat on/off, chat appearance, captions, audio, download, quality, speed, loop, details & comments |
 | **OK** on **Download** | A side menu with the qualities and their sizes (OK on one adds it to Downloads) and **Save to** (with your other downloads, or a folder of their own). Shows **Downloaded** once the video is saved |
-| **Up** from the buttons | Selects the seek line (videos only) |
+| **Up** from the buttons | Selects the seek line (live streams too, when they can be gone back in: its right end is live) |
+| **Down** from the buttons | **Up next and suggestions**: **Left / Right** picks a video, **OK** plays it, **Up** or **Back** goes back to the buttons |
 | **Left / Right** on the seek line | Moves the marker 10 s a press; held, 30 s and then 1 min at a time. A picture of that spot shows above it |
 | **OK** on the seek line | Jumps to the marker |
 | **Down** on the seek line | Back to the buttons without jumping |
@@ -444,6 +445,7 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **Next / Previous** | Next / previous video |
 | **Captions** | Live: chat on/off. Videos: the captions list |
 | **Back** in a pop-up | Closes it; the remote goes back to the player |
+| **OK** on **Description** in Details | Opens the whole text; **▲ / ▼** read it, **OK** on a line that starts with a time jumps there, **Back** goes back to the list |
 
 ### NuTube Shorts
 Shorts (the Shorts tab, Shorts shelves, and any card YouTube marks as a Short) open in their own screen: the Short in a portrait frame with its title, channel and buttons beside it. Each Short loops.

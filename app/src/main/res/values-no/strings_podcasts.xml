@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podkaster</string>
+    <string name="pod_label">Podkast</string>
+    <string name="pod_min_left">%1$d min igjen</string>
+    <string name="pod_resume">Gjenoppta</string>
+    <string name="pod_played">Spilt av</string>
+    <string name="pod_mark_podcast">Merk som podkast</string>
+    <string name="pod_mark_podcast_sub">Går til Podkaster, holdes utenfor tilfeldig avspilling</string>
+    <string name="pod_mark_music">Merk som musikk</string>
+    <string name="pod_mark_played">Merk som spilt av</string>
+    <string name="pod_mark_unplayed">Merk som ikke spilt av</string>
+    <string name="pod_play_from_start">Spill fra start</string>
+    <string name="pod_mark_all_title">Merke alt fra %1$s?</string>
+    <string name="pod_mark_all_count">%d nedlastinger nå, og nye fra dette programmet.</string>
+    <string name="pod_mark_all_new">Også nye fra dette programmet.</string>
+    <string name="pod_only_this">Bare denne</string>
+    <string name="pod_whole_show">Hele programmet</string>
+    <string name="pod_shuffle_all">Spill alle tilfeldig</string>
+    <string name="pod_to_play">%d å spille av</string>
+    <string name="pod_ok_resumes">OK fortsetter</string>
+    <string name="pod_hint">Hold OK på en episode: Spill fra start · Merk som spilt av · Merk som musikk · Fjern nedlasting</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episoder</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d program</item>
+        <item quantity="other">%d programmer</item>
+    </plurals>
+</resources>

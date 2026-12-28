@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcast’ler</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">%1$d dk kaldı</string>
+    <string name="pod_resume">Devam Et</string>
+    <string name="pod_played">Dinlendi</string>
+    <string name="pod_mark_podcast">Podcast olarak işaretle</string>
+    <string name="pod_mark_podcast_sub">Podcast’lere gider, karıştırmaya girmez</string>
+    <string name="pod_mark_music">Müzik olarak işaretle</string>
+    <string name="pod_mark_played">Dinlendi olarak işaretle</string>
+    <string name="pod_mark_unplayed">Dinlenmedi olarak işaretle</string>
+    <string name="pod_play_from_start">Baştan oynat</string>
+    <string name="pod_mark_all_title">%1$s içeriğinin tümü işaretlensin mi?</string>
+    <string name="pod_mark_all_count">Şu anda %d indirme ve bu programın yenileri.</string>
+    <string name="pod_mark_all_new">Bu programın yenileri de.</string>
+    <string name="pod_only_this">Yalnızca bu</string>
+    <string name="pod_whole_show">Programın tamamı</string>
+    <string name="pod_shuffle_all">Tümünü karıştır</string>
+    <string name="pod_to_play">%d dinlenecek</string>
+    <string name="pod_ok_resumes">OK devam ettirir</string>
+    <string name="pod_hint">Bir bölümde OK’a basılı tut: Baştan oynat · Dinlendi olarak işaretle · Müzik olarak işaretle · İndirmeyi kaldır</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d bölüm</item>
+        <item quantity="other">%d bölüm</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d program</item>
+        <item quantity="other">%d program</item>
+    </plurals>
+</resources>

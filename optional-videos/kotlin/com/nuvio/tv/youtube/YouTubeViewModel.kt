@@ -313,6 +313,7 @@ class YouTubeViewModel(
     /** Your hidden words and channels, read again for every page. */
     private var hiddenWords: List<String> = emptyList()
     private var hiddenChannelIds: Set<String> = emptySet()
+    private var hiddenVideoIds: Set<String> = emptySet()
     private var hiddenChannelNames: Set<String> = emptySet()
 
     val canGoBack: Boolean get() = backStack.isNotEmpty()
@@ -1021,6 +1022,7 @@ class YouTubeViewModel(
 
     private fun refreshHidden() {
         hiddenWords = YouTubeSettings.hiddenKeywords(context)
+        hiddenVideoIds = YouTubeSettings.hiddenVideos(context).toSet()
         val channels = YouTubeSettings.hiddenChannels(context)
         hiddenChannelIds = channels.map { it.first }.toSet()
         hiddenChannelNames = channels.map { youtubeChannelKey(it.second) }.filter { it.isNotEmpty() }.toSet()
@@ -1309,43 +1311,42 @@ class YouTubeViewModel(
         }
     }
 
-    /** Removes a video card from the feed using YouTube's "Not interested" feedback. */
+    /** The open card's "Not interested". */
     fun menuNotInterested() {
-        val menu = _menu.value ?: return
-        val token = menu.item.source.feedbackToken?.takeIf { it.isNotBlank() }
-        if (token == null) {
-            _menu.update { it?.copy(message = text(R.string.nutube_card_no_remove)) }
-            return
+        val item = _menu.value?.item ?: return
+        closeMenu()
+        item.videoId?.let { notInterested(it, item) }
+    }
+
+    /**
+     * Not interested in [videoId]: YouTube is told when it gave a way to (its own feeds do; search, live and
+     * channel pages mostly don't), and the video stays off NuTube's pages here either way.
+     */
+    fun notInterested(videoId: String, item: YtItem? = null) {
+        YouTubeSettings.hideVideo(context, videoId)
+        refreshHidden()
+        val st = _state.value
+        val token = sequenceOf(listOfNotNull(item), st.rows.flatMap { it.items }, st.grid, st.subs?.relevant.orEmpty(), st.subs?.shorts.orEmpty(), queue)
+            .flatten().filter { it.videoId == videoId }
+            .firstNotNullOfOrNull { it.source.feedbackToken?.takeIf { t -> t.isNotBlank() } }
+        dropCards { it.videoId == videoId }
+        queue = queue.filterNot { it.videoId == videoId }
+        if (token != null) viewModelScope.launch(Dispatchers.IO) {
+            runCatching { service.mediaItemService.markAsNotInterestedObserve(token).ignoreElements().blockingAwait() }
+                .onFailure { Log.w(TAG, "couldn't tell YouTube about a video", it) }
         }
-        _menu.update { it?.copy(busy = true) }
-        viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching {
-                    service.mediaItemService.markAsNotInterestedObserve(token)
-                        .ignoreElements().blockingAwait()
-                }.isSuccess
-            }
-            if (ok) {
-                val key = menu.item.uniqueKey()
-                _menu.value = null
-                _state.update { st ->
-                    st.copy(
-                        rows = st.rows
-                            .map { row -> row.copy(items = row.items.filterNot { it.uniqueKey() == key }) }
-                            .filter { it.items.isNotEmpty() },
-                        grid = st.grid.filterNot { it.uniqueKey() == key },
-                        subs = st.subs?.let { sp ->
-                            sp.copy(
-                                relevant = sp.relevant.filterNot { it.uniqueKey() == key },
-                                shorts = sp.shorts.filterNot { it.uniqueKey() == key }
-                            )
-                        }
-                    )
-                }
-            } else {
-                _menu.update { it?.copy(busy = false, message = text(R.string.nutube_card_remove_failed)) }
-            }
-        }
+    }
+
+    /** A live stream ended while it was watched: its LIVE card goes. */
+    fun liveEnded(videoId: String) = dropCards { it.videoId == videoId && it.isLive }
+
+    private fun dropCards(gone: (YtItem) -> Boolean) = _state.update { st ->
+        st.copy(
+            rows = st.rows.map { row -> if (row.items.any(gone)) row.copy(items = row.items.filterNot(gone)) else row }
+                .filter { it.items.isNotEmpty() },
+            grid = st.grid.filterNot(gone),
+            subs = st.subs?.let { it.copy(relevant = it.relevant.filterNot(gone), shorts = it.shorts.filterNot(gone)) },
+        )
     }
 
     private fun toItems(g: MediaGroup, forceShorts: Boolean = false): List<YtItem> =
@@ -1377,6 +1378,7 @@ class YouTubeViewModel(
     private fun allowed(i: MediaItem): Boolean {
         if (!filtersOn) return true
         if (i.type == MediaItem.TYPE_CHANNEL || i.type == MediaItem.TYPE_PLAYLIST) return true
+        if (i.videoId != null && i.videoId in hiddenVideoIds) return false
         if (i.isShorts && YouTubeSettings.hideShorts(context)) return false
         // The Sports shelves come with Shorts in them; they aren't sports fixtures. A search or channel opened from
         // the Sports tab keeps its Shorts.
@@ -1483,6 +1485,10 @@ class YouTubeViewModel(
                 ?: info.dashManifestUrl
                 ?: info.urlFormats?.firstOrNull()?.url
         } ?: error(text(R.string.nutube_no_stream))
+        if (info.isLive) {
+            if (liveInfos.size >= 4) liveInfos.clear()
+            liveInfos[videoId] = info
+        }
         Log.i(TAG, "ready $videoId after ${since()}ms")
         // Stream URLs are tied to the client that asked for them, so the player has to present
         // the same user-agent.
@@ -1915,6 +1921,28 @@ class YouTubeViewModel(
             return info.containsHlsUrl() || !info.dashManifestUrl.isNullOrBlank() || info.containsUrlFormats()
         }
         return info.containsDashFormats()
+    }
+
+    /** Live streams looked up lately, for going back in them (see [liveRewind]). */
+    private val liveInfos = java.util.concurrent.ConcurrentHashMap<String, MediaItemFormatInfo>()
+
+    /**
+     * Everything YouTube still keeps of the live stream [videoId], up to now, as a finished video. The engine's live
+     * manifest is open-ended, which the player's DASH engine refuses; given a length it plays like any other.
+     */
+    internal suspend fun liveRewind(videoId: String): LiveRewindSource? = withContext(Dispatchers.IO) {
+        runCatching {
+            val info = liveInfos[videoId] ?: return@runCatching null
+            val started = info.startTimeMs
+            // The newest pieces may not be there yet.
+            val length = System.currentTimeMillis() - started - 20_000L
+            if (started <= 0L || length < 60_000L || !info.containsDashFormats()) return@runCatching null
+            val mpd = info.createMpdStream()?.use { it.readBytes() }?.toString(Charsets.UTF_8) ?: return@runCatching null
+            val closed = closeLiveManifest(mpd, length) ?: return@runCatching null
+            LiveRewindSource(
+                YouTubeMpdServer.publish(videoId + "_live", closed.toByteArray(), info.visitorCookie, captionKeepLanguages.value), length,
+            )
+        }.onFailure { Log.w(TAG, "no rewind for $videoId", it) }.getOrNull()
     }
 
     private fun dashUrl(videoId: String, info: MediaItemFormatInfo): String? {

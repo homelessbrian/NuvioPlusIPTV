@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">பாட்காஸ்ட்கள்</string>
+    <string name="pod_label">பாட்காஸ்ட்</string>
+    <string name="pod_min_left">%1$d நிமிடம் மீதம்</string>
+    <string name="pod_resume">தொடர்க</string>
+    <string name="pod_played">கேட்டது</string>
+    <string name="pod_mark_podcast">பாட்காஸ்டாகக் குறி</string>
+    <string name="pod_mark_podcast_sub">பாட்காஸ்ட்களுக்குச் செல்லும், ஷஃபிளில் வராது</string>
+    <string name="pod_mark_music">இசையாகக் குறி</string>
+    <string name="pod_mark_played">கேட்டதாகக் குறி</string>
+    <string name="pod_mark_unplayed">கேட்காததாகக் குறி</string>
+    <string name="pod_play_from_start">தொடக்கத்திலிருந்து இயக்கு</string>
+    <string name="pod_mark_all_title">%1$s இன் அனைத்தையும் குறிக்கவா?</string>
+    <string name="pod_mark_all_count">இப்போது %d பதிவிறக்கங்கள், இந்த நிகழ்ச்சியின் புதியவையும்.</string>
+    <string name="pod_mark_all_new">இந்த நிகழ்ச்சியின் புதியவையும்.</string>
+    <string name="pod_only_this">இது மட்டும்</string>
+    <string name="pod_whole_show">முழு நிகழ்ச்சி</string>
+    <string name="pod_shuffle_all">அனைத்தையும் ஷஃபிள் செய்</string>
+    <string name="pod_to_play">கேட்க %d</string>
+    <string name="pod_ok_resumes">OK தொடரும்</string>
+    <string name="pod_hint">ஒரு எபிசோடில் OK ஐ அழுத்திப் பிடிக்கவும்: தொடக்கத்திலிருந்து இயக்கு · கேட்டதாகக் குறி · இசையாகக் குறி · பதிவிறக்கத்தை அகற்று</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d எபிசோட்</item>
+        <item quantity="other">%d எபிசோட்கள்</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d நிகழ்ச்சி</item>
+        <item quantity="other">%d நிகழ்ச்சிகள்</item>
+    </plurals>
+</resources>

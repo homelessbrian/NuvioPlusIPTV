@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">पॉडकास्ट</string>
+    <string name="pod_label">पॉडकास्ट</string>
+    <string name="pod_min_left">%1$d मिनट बाकी</string>
+    <string name="pod_resume">जारी रखें</string>
+    <string name="pod_played">सुना गया</string>
+    <string name="pod_mark_podcast">पॉडकास्ट के रूप में चिह्नित करें</string>
+    <string name="pod_mark_podcast_sub">पॉडकास्ट में जाता है, शफ़ल से बाहर रहता है</string>
+    <string name="pod_mark_music">संगीत के रूप में चिह्नित करें</string>
+    <string name="pod_mark_played">सुना गया चिह्नित करें</string>
+    <string name="pod_mark_unplayed">नहीं सुना चिह्नित करें</string>
+    <string name="pod_play_from_start">शुरुआत से चलाएँ</string>
+    <string name="pod_mark_all_title">%1$s का सब कुछ चिह्नित करें?</string>
+    <string name="pod_mark_all_count">अभी %d डाउनलोड, और इस शो के नए भी।</string>
+    <string name="pod_mark_all_new">इस शो के नए भी।</string>
+    <string name="pod_only_this">केवल यह</string>
+    <string name="pod_whole_show">पूरा शो</string>
+    <string name="pod_shuffle_all">सभी शफ़ल करें</string>
+    <string name="pod_to_play">%d सुनना बाकी</string>
+    <string name="pod_ok_resumes">OK से फिर शुरू</string>
+    <string name="pod_hint">किसी एपिसोड पर OK दबाए रखें: शुरुआत से चलाएँ · सुना गया चिह्नित करें · संगीत के रूप में चिह्नित करें · डाउनलोड हटाएँ</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d एपिसोड</item>
+        <item quantity="other">%d एपिसोड</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d शो</item>
+        <item quantity="other">%d शो</item>
+    </plurals>
+</resources>

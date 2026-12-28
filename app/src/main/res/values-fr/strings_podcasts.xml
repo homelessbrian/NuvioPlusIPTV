@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasts</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Encore %1$d min</string>
+    <string name="pod_resume">Reprendre</string>
+    <string name="pod_played">Écouté</string>
+    <string name="pod_mark_podcast">Marquer comme podcast</string>
+    <string name="pod_mark_podcast_sub">Va dans Podcasts, hors lecture aléatoire</string>
+    <string name="pod_mark_music">Marquer comme musique</string>
+    <string name="pod_mark_played">Marquer comme écouté</string>
+    <string name="pod_mark_unplayed">Marquer comme non écouté</string>
+    <string name="pod_play_from_start">Lire depuis le début</string>
+    <string name="pod_mark_all_title">Tout marquer de %1$s ?</string>
+    <string name="pod_mark_all_count">%d téléchargements actuels, et les nouveaux de cette émission.</string>
+    <string name="pod_mark_all_new">Les nouveaux de cette émission aussi.</string>
+    <string name="pod_only_this">Seulement celui-ci</string>
+    <string name="pod_whole_show">Toute l’émission</string>
+    <string name="pod_shuffle_all">Tout en aléatoire</string>
+    <string name="pod_to_play">%d à écouter</string>
+    <string name="pod_ok_resumes">OK pour reprendre</string>
+    <string name="pod_hint">Maintenez OK sur un épisode: Lire depuis le début · Marquer comme écouté · Marquer comme musique · Supprimer le téléchargement</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d épisode</item>
+        <item quantity="many">%d épisodes</item>
+        <item quantity="other">%d épisodes</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d émission</item>
+        <item quantity="many">%d émissions</item>
+        <item quantity="other">%d émissions</item>
+    </plurals>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Poddar</string>
+    <string name="pod_label">Podd</string>
+    <string name="pod_min_left">%1$d min kvar</string>
+    <string name="pod_resume">Återuppta</string>
+    <string name="pod_played">Spelad</string>
+    <string name="pod_mark_podcast">Markera som podd</string>
+    <string name="pod_mark_podcast_sub">Hamnar i Poddar, utanför blandningen</string>
+    <string name="pod_mark_music">Markera som musik</string>
+    <string name="pod_mark_played">Markera som spelad</string>
+    <string name="pod_mark_unplayed">Markera som ospelad</string>
+    <string name="pod_play_from_start">Spela från början</string>
+    <string name="pod_mark_all_title">Markera allt från %1$s?</string>
+    <string name="pod_mark_all_count">%d nedladdningar nu, och nya från det här programmet.</string>
+    <string name="pod_mark_all_new">Även nya från det här programmet.</string>
+    <string name="pod_only_this">Bara den här</string>
+    <string name="pod_whole_show">Hela programmet</string>
+    <string name="pod_shuffle_all">Blanda alla</string>
+    <string name="pod_to_play">%d att spela</string>
+    <string name="pod_ok_resumes">OK återupptar</string>
+    <string name="pod_hint">Håll OK på ett avsnitt: Spela från början · Markera som spelad · Markera som musik · Ta bort nedladdning</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d avsnitt</item>
+        <item quantity="other">%d avsnitt</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d program</item>
+        <item quantity="other">%d program</item>
+    </plurals>
+</resources>

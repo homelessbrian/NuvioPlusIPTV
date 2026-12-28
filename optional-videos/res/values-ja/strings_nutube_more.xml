@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">次の動画とおすすめ</string>
+    <string name="nutube_live_start">配信の開始</string>
+    <string name="nutube_not_interested_done">この動画はここに表示されなくなります。</string>
+    <string name="nutube_description">説明</string>
+    <string name="nutube_description_hint">OKで全文を開く、▲ / ▼ で読む</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcast</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">%1$d mnt lagi</string>
+    <string name="pod_resume">Lanjutkan</string>
+    <string name="pod_played">Sudah diputar</string>
+    <string name="pod_mark_podcast">Tandai sebagai podcast</string>
+    <string name="pod_mark_podcast_sub">Masuk ke Podcast, tidak ikut acak</string>
+    <string name="pod_mark_music">Tandai sebagai musik</string>
+    <string name="pod_mark_played">Tandai sudah diputar</string>
+    <string name="pod_mark_unplayed">Tandai belum diputar</string>
+    <string name="pod_play_from_start">Putar dari awal</string>
+    <string name="pod_mark_all_title">Tandai semua dari %1$s?</string>
+    <string name="pod_mark_all_count">%d unduhan sekarang, dan yang baru dari acara ini.</string>
+    <string name="pod_mark_all_new">Yang baru dari acara ini juga.</string>
+    <string name="pod_only_this">Hanya ini</string>
+    <string name="pod_whole_show">Seluruh acara</string>
+    <string name="pod_shuffle_all">Acak semua</string>
+    <string name="pod_to_play">%d belum diputar</string>
+    <string name="pod_ok_resumes">OK melanjutkan</string>
+    <string name="pod_hint">Tahan OK pada episode: Putar dari awal · Tandai sudah diputar · Tandai sebagai musik · Hapus unduhan</string>
+    <plurals name="pod_episodes">
+        <item quantity="other">%d episode</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="other">%d acara</item>
+    </plurals>
+</resources>

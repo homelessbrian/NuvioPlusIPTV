@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasty</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Zostáva %1$d min</string>
+    <string name="pod_resume">Pokračovať</string>
+    <string name="pod_played">Prehrané</string>
+    <string name="pod_mark_podcast">Označiť ako podcast</string>
+    <string name="pod_mark_podcast_sub">Pôjde do Podcastov, mimo náhodného prehrávania</string>
+    <string name="pod_mark_music">Označiť ako hudbu</string>
+    <string name="pod_mark_played">Označiť ako prehrané</string>
+    <string name="pod_mark_unplayed">Označiť ako neprehrané</string>
+    <string name="pod_play_from_start">Prehrať od začiatku</string>
+    <string name="pod_mark_all_title">Označiť všetko z %1$s?</string>
+    <string name="pod_mark_all_count">Stiahnuté teraz: %d, a nové z tejto relácie.</string>
+    <string name="pod_mark_all_new">Aj nové z tejto relácie.</string>
+    <string name="pod_only_this">Len toto</string>
+    <string name="pod_whole_show">Celú reláciu</string>
+    <string name="pod_shuffle_all">Všetko náhodne</string>
+    <string name="pod_to_play">Zostáva prehrať: %d</string>
+    <string name="pod_ok_resumes">OK pokračuje</string>
+    <string name="pod_hint">Podržte OK na epizóde: Prehrať od začiatku · Označiť ako prehrané · Označiť ako hudbu · Odstrániť stiahnutý súbor</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d epizóda</item>
+        <item quantity="few">%d epizódy</item>
+        <item quantity="many">%d epizódy</item>
+        <item quantity="other">%d epizód</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d relácia</item>
+        <item quantity="few">%d relácie</item>
+        <item quantity="many">%d relácie</item>
+        <item quantity="other">%d relácií</item>
+    </plurals>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasts</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Nog %1$d min</string>
+    <string name="pod_resume">Hervatten</string>
+    <string name="pod_played">Afgespeeld</string>
+    <string name="pod_mark_podcast">Markeren als podcast</string>
+    <string name="pod_mark_podcast_sub">Gaat naar Podcasts, blijft uit shuffle</string>
+    <string name="pod_mark_music">Markeren als muziek</string>
+    <string name="pod_mark_played">Markeren als afgespeeld</string>
+    <string name="pod_mark_unplayed">Markeren als niet afgespeeld</string>
+    <string name="pod_play_from_start">Vanaf het begin afspelen</string>
+    <string name="pod_mark_all_title">Alles van %1$s markeren?</string>
+    <string name="pod_mark_all_count">Nu %d downloads, en nieuwe van dit programma.</string>
+    <string name="pod_mark_all_new">Ook nieuwe van dit programma.</string>
+    <string name="pod_only_this">Alleen deze</string>
+    <string name="pod_whole_show">Hele programma</string>
+    <string name="pod_shuffle_all">Alles in willekeurige volgorde</string>
+    <string name="pod_to_play">%d te beluisteren</string>
+    <string name="pod_ok_resumes">OK gaat verder</string>
+    <string name="pod_hint">Houd OK ingedrukt op een aflevering: Vanaf het begin afspelen · Markeren als afgespeeld · Markeren als muziek · Download verwijderen</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d aflevering</item>
+        <item quantity="other">%d afleveringen</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d programma</item>
+        <item quantity="other">%d programma’s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Tinklalaidės</string>
+    <string name="pod_label">Tinklalaidė</string>
+    <string name="pod_min_left">Liko %1$d min</string>
+    <string name="pod_resume">Tęsti</string>
+    <string name="pod_played">Išklausyta</string>
+    <string name="pod_mark_podcast">Žymėti kaip tinklalaidę</string>
+    <string name="pod_mark_podcast_sub">Keliauja į Tinklalaides, nepatenka į maišymą</string>
+    <string name="pod_mark_music">Žymėti kaip muziką</string>
+    <string name="pod_mark_played">Žymėti kaip išklausytą</string>
+    <string name="pod_mark_unplayed">Žymėti kaip neišklausytą</string>
+    <string name="pod_play_from_start">Leisti nuo pradžių</string>
+    <string name="pod_mark_all_title">Pažymėti viską iš %1$s?</string>
+    <string name="pod_mark_all_count">Atsisiuntimai dabar: %d, ir nauji iš šios laidos.</string>
+    <string name="pod_mark_all_new">Ir nauji iš šios laidos.</string>
+    <string name="pod_only_this">Tik šį</string>
+    <string name="pod_whole_show">Visą laidą</string>
+    <string name="pod_shuffle_all">Maišyti viską</string>
+    <string name="pod_to_play">Liko: %d</string>
+    <string name="pod_ok_resumes">OK tęsia</string>
+    <string name="pod_hint">Palaikykite OK ant epizodo: Leisti nuo pradžių · Žymėti kaip išklausytą · Žymėti kaip muziką · Pašalinti atsisiuntimą</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d epizodas</item>
+        <item quantity="few">%d epizodai</item>
+        <item quantity="many">%d epizodo</item>
+        <item quantity="other">%d epizodų</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d laida</item>
+        <item quantity="few">%d laidos</item>
+        <item quantity="many">%d laidos</item>
+        <item quantity="other">%d laidų</item>
+    </plurals>
+</resources>

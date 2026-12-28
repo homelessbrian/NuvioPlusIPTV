@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Naslednje in predlogi</string>
+    <string name="nutube_live_start">Začetek prenosa</string>
+    <string name="nutube_not_interested_done">Ta videoposnetek se tu ne bo več prikazal.</string>
+    <string name="nutube_description">Opis</string>
+    <string name="nutube_description_hint">OK odpre celotno besedilo, ▲ / ▼ za branje</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podkastet</string>
+    <string name="pod_label">Podkast</string>
+    <string name="pod_min_left">Edhe %1$d min</string>
+    <string name="pod_resume">Vazhdo</string>
+    <string name="pod_played">Dëgjuar</string>
+    <string name="pod_mark_podcast">Shëno si podkast</string>
+    <string name="pod_mark_podcast_sub">Shkon te Podkastet, jashtë përzierjes</string>
+    <string name="pod_mark_music">Shëno si muzikë</string>
+    <string name="pod_mark_played">Shëno si të dëgjuar</string>
+    <string name="pod_mark_unplayed">Shëno si të padëgjuar</string>
+    <string name="pod_play_from_start">Luaj nga fillimi</string>
+    <string name="pod_mark_all_title">Të shënohet gjithçka nga %1$s?</string>
+    <string name="pod_mark_all_count">%d shkarkime tani, dhe të rejat nga ky program.</string>
+    <string name="pod_mark_all_new">Edhe të rejat nga ky program.</string>
+    <string name="pod_only_this">Vetëm ky</string>
+    <string name="pod_whole_show">I gjithë programi</string>
+    <string name="pod_shuffle_all">Përziej të gjitha</string>
+    <string name="pod_to_play">%d për t’u dëgjuar</string>
+    <string name="pod_ok_resumes">OK vazhdon</string>
+    <string name="pod_hint">Mbaj OK mbi një episod: Luaj nga fillimi · Shëno si të dëgjuar · Shëno si muzikë · Hiq shkarkimin</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d episod</item>
+        <item quantity="other">%d episode</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d program</item>
+        <item quantity="other">%d programe</item>
+    </plurals>
+</resources>

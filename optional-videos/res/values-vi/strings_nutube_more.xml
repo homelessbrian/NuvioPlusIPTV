@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Tiếp theo và gợi ý</string>
+    <string name="nutube_live_start">Đầu buổi phát</string>
+    <string name="nutube_not_interested_done">Video này sẽ không hiện ở đây nữa.</string>
+    <string name="nutube_description">Mô tả</string>
+    <string name="nutube_description_hint">OK mở toàn bộ nội dung, ▲ / ▼ để đọc</string>
+</resources>

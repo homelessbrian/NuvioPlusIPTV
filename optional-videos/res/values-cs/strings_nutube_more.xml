@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Další a návrhy</string>
+    <string name="nutube_live_start">Začátek vysílání</string>
+    <string name="nutube_not_interested_done">Toto video se tu už nezobrazí.</string>
+    <string name="nutube_description">Popis</string>
+    <string name="nutube_description_hint">OK otevře celý text, ▲ / ▼ ke čtení</string>
+</resources>

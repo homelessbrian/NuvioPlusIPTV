@@ -70,7 +70,7 @@ import coil3.compose.AsyncImage
 import com.nuvio.tv.R
 import kotlinx.coroutines.delay
 
-private enum class PanelMode { HOME, MAIN, PLAYLISTS, COMMENTS, REPLIES, RELATED }
+private enum class PanelMode { HOME, MAIN, PLAYLISTS, COMMENTS, REPLIES, RELATED, DESCRIPTION, CHAPTERS }
 
 // The Modern look: the theme's pop-up colour (following Bar darkness), its rows and its accent.
 private val PanelBg: Color get() = com.nuvio.tv.livetv.ui.muiSheetColor(com.nuvio.tv.livetv.modern.ModernPrefs.barGlass)
@@ -84,6 +84,8 @@ private class PanelEntry(
     val titleLines: Int = 2,
     /** Holding OK on the row, when it has something to do for that. */
     val onLongClick: (() -> Unit)? = null,
+    /** A small heading inside the row, above the text (the description's card). */
+    val label: String? = null,
     val onClick: () -> Unit = {}
 )
 
@@ -99,6 +101,7 @@ fun BoxScope.YouTubePlayerPanel(
     onOpenChannel: (channelId: String, name: String) -> Unit,
     onPlayVideo: (YtItem) -> Unit = {},
     onSeekTo: (Long) -> Unit = {},
+    onNotInterested: () -> Unit = {},
     /** Opened with Down: show chapters and recommendations first, not the action list. */
     startWithRecommendations: Boolean = false,
     /** Opened by the player's Comments button: show the comments list first. */
@@ -135,7 +138,7 @@ fun BoxScope.YouTubePlayerPanel(
                 viewModel.clearReplies()
                 mode = PanelMode.COMMENTS
             }
-            PanelMode.COMMENTS, PanelMode.PLAYLISTS, PanelMode.RELATED -> mode = PanelMode.MAIN
+            PanelMode.COMMENTS, PanelMode.PLAYLISTS, PanelMode.RELATED, PanelMode.DESCRIPTION, PanelMode.CHAPTERS -> mode = PanelMode.MAIN
             PanelMode.HOME -> onClose()
             PanelMode.MAIN -> onClose()
         }
@@ -225,11 +228,13 @@ fun BoxScope.YouTubePlayerPanel(
                     )
                     info?.let {
                         Text(
-                            listOfNotNull(it.author.takeIf(String::isNotBlank), it.subscribers).joinToString("  ·  "),
+                            listOfNotNull(it.author.takeIf(String::isNotBlank), it.viewCount, it.publishedDate).joinToString("  ·  "),
                             color = Mui.Dim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
+                PanelMode.DESCRIPTION -> Text(stringResource(R.string.nutube_description), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                PanelMode.CHAPTERS -> Text(stringResource(R.string.nutube_chapters), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 PanelMode.PLAYLISTS -> Text(stringResource(R.string.nutube_save_to_playlist), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 PanelMode.COMMENTS -> Text(stringResource(R.string.nutube_comments), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 PanelMode.RELATED -> Text(stringResource(R.string.nutube_related_videos), color = Mui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -247,6 +252,7 @@ fun BoxScope.YouTubePlayerPanel(
             val busy = when (mode) {
                 PanelMode.HOME -> state.loading && info == null || state.relatedLoading && state.related.isEmpty()
                 PanelMode.MAIN -> state.loading && info == null
+                PanelMode.DESCRIPTION, PanelMode.CHAPTERS -> false
                 PanelMode.PLAYLISTS -> state.playlists == null
                 PanelMode.COMMENTS -> state.commentsLoading && state.comments.isEmpty()
                 PanelMode.REPLIES -> state.repliesLoading && state.replies.isEmpty()
@@ -256,6 +262,7 @@ fun BoxScope.YouTubePlayerPanel(
                 Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(color = Accent) }
             }
 
+            val notInterestedDone = stringResource(R.string.nutube_not_interested_done)
             val entries: List<PanelEntry> = when (mode) {
                 PanelMode.HOME -> buildList {
                     val chapters = info?.chapters.orEmpty()
@@ -282,9 +289,15 @@ fun BoxScope.YouTubePlayerPanel(
                     add(PanelEntry(stringResource(R.string.nutube_video_actions), null) { mode = PanelMode.MAIN })
                 }
                 PanelMode.MAIN -> if (info == null) emptyList() else buildList {
+                    info.description?.let { about ->
+                        add(PanelEntry(
+                            about, stringResource(R.string.nutube_description_hint), titleLines = 5,
+                            label = stringResource(R.string.nutube_description),
+                        ) { mode = PanelMode.DESCRIPTION })
+                    }
                     add(PanelEntry(if (info.liked) stringResource(R.string.nutube_liked) else stringResource(R.string.nutube_like), info.likeCount) { viewModel.toggleLike() })
                     add(PanelEntry(if (info.disliked) stringResource(R.string.nutube_disliked) else stringResource(R.string.nutube_dislike), null) { viewModel.toggleDislike() })
-                    add(PanelEntry(if (info.subscribed) stringResource(R.string.nutube_subscribed) else stringResource(R.string.nutube_subscribe), info.author.takeIf(String::isNotBlank)) {
+                    add(PanelEntry(if (info.subscribed) stringResource(R.string.nutube_subscribed) else stringResource(R.string.nutube_subscribe), info.subscribers ?: info.author.takeIf(String::isNotBlank)) {
                         viewModel.toggleSubscribe()
                     })
                     add(PanelEntry(stringResource(R.string.nutube_save_to_playlist), null) {
@@ -297,6 +310,9 @@ fun BoxScope.YouTubePlayerPanel(
                         mode = PanelMode.COMMENTS
                         viewModel.loadComments()
                     })
+                    if (info.chapters.isNotEmpty() && !info.isLive) add(PanelEntry(stringResource(R.string.nutube_chapters), info.chapters.size.toString()) {
+                        mode = PanelMode.CHAPTERS
+                    })
                     add(PanelEntry(stringResource(R.string.nutube_related_videos), null) {
                         mode = PanelMode.RELATED
                         viewModel.loadRelated()
@@ -305,6 +321,19 @@ fun BoxScope.YouTubePlayerPanel(
                         add(PanelEntry(stringResource(R.string.nutube_open_channel), info.author.takeIf(String::isNotBlank)) { onOpenChannel(channel, info.author) })
                         add(PanelEntry(stringResource(R.string.nutube_hide_channel), stringResource(R.string.nutube_hide_channel_sub)) { viewModel.hideChannel() })
                     }
+                    add(PanelEntry(stringResource(R.string.nutube_not_interested), null) {
+                        onNotInterested()
+                        viewModel.say(notInterestedDone)
+                    })
+                }
+                PanelMode.DESCRIPTION -> remember(info?.description) { descriptionParts(info?.description.orEmpty()) }.map { (text, at) ->
+                    // A line that starts with a time jumps there; the rest is only read.
+                    PanelEntry(text, null, titleLines = 60) {
+                        if (at != null && info?.isLive != true) { onSeekTo(at); onClose() }
+                    }
+                }
+                PanelMode.CHAPTERS -> info?.chapters.orEmpty().map { (title, startMs) ->
+                    PanelEntry(title, formatChapterTime(startMs)) { onSeekTo(startMs); onClose() }
                 }
                 PanelMode.PLAYLISTS -> state.playlists.orEmpty().map { row ->
                     PanelEntry(if (row.contains) "${row.title}   ✓" else row.title, null) { viewModel.togglePlaylist(row) }
@@ -359,6 +388,7 @@ fun BoxScope.YouTubePlayerPanel(
                     when (mode) {
                         PanelMode.HOME -> if (state.relatedLoading) stringResource(R.string.nutube_loading_recommendations) else stringResource(R.string.nutube_no_chapters)
                         PanelMode.MAIN -> stringResource(R.string.nutube_details_failed)
+                        PanelMode.DESCRIPTION, PanelMode.CHAPTERS -> ""
                         PanelMode.PLAYLISTS -> stringResource(R.string.nutube_no_playlists)
                         PanelMode.COMMENTS -> stringResource(R.string.nutube_no_comments)
                         PanelMode.REPLIES -> stringResource(R.string.nutube_no_replies)
@@ -633,6 +663,46 @@ private fun ChannelRecommendationCard(
     }
 }
 
+/** A time at the start of a description line: "0:00 Intro", "[1:02:15] Q&A", "- 6:12 …". */
+private val LINE_TIME = Regex("""^[\s\[(\-–•▶]*((?:(\d{1,2}):)?(\d{1,3}):(\d{2}))(?!\d)""")
+
+/**
+ * The description in pieces short enough for one press of Down each: a line that starts with a time on its own (with
+ * the moment it names), the lines between them together.
+ */
+internal fun descriptionParts(text: String): List<Pair<String, Long?>> {
+    val parts = mutableListOf<Pair<String, Long?>>()
+    val block = StringBuilder()
+    fun close() {
+        if (block.isNotBlank()) parts += (block.toString().trim() to null)
+        block.clear()
+    }
+    text.lines().forEach { line ->
+        val time = LINE_TIME.find(line)
+        when {
+            time != null -> {
+                close()
+                val (_, h, m, s) = time.destructured
+                parts += (line.trim() to ((h.toLongOrNull() ?: 0L) * 3600L + m.toLong() * 60L + s.toLong()) * 1000L)
+            }
+            line.isBlank() -> close()
+            else -> {
+                if (block.length + line.length > 420) close()
+                // One very long line is cut at spaces, so no piece is taller than the panel.
+                var rest = line
+                while (rest.length > 420) {
+                    val cut = rest.lastIndexOf(' ', 420).takeIf { it > 0 } ?: 420
+                    parts += (rest.take(cut).trim() to null)
+                    rest = rest.drop(cut)
+                }
+                block.append(rest).append('\n')
+            }
+        }
+    }
+    close()
+    return parts
+}
+
 private fun formatChapterTime(timeMs: Long): String {
     val totalSeconds = (timeMs / 1000L).coerceAtLeast(0L)
     val hours = totalSeconds / 3600L
@@ -794,6 +864,10 @@ private fun NavigableList(
                         .border(2.dp, if (isSelected) Mui.accent else Color.Transparent, RoundedCornerShape(10.dp))
                         .padding(horizontal = 14.dp, vertical = 11.dp)
                 ) {
+                    if (entry.label != null) Text(
+                        entry.label.uppercase(), color = Mui.Dim, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
                     Text(entry.title, color = Mui.Text, fontSize = 15.sp, maxLines = entry.titleLines, overflow = TextOverflow.Ellipsis)
                     if (!entry.detail.isNullOrBlank()) {
                         Text(entry.detail, color = Mui.Dim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

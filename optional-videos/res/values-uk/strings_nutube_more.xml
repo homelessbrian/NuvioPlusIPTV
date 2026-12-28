@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Далі та рекомендації</string>
+    <string name="nutube_live_start">Початок трансляції</string>
+    <string name="nutube_not_interested_done">Це відео більше тут не з’явиться.</string>
+    <string name="nutube_description">Опис</string>
+    <string name="nutube_description_hint">OK відкриває весь текст, ▲ / ▼ — читати</string>
+</resources>

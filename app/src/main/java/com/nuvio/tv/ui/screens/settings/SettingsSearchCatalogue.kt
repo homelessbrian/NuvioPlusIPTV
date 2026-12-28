@@ -313,6 +313,7 @@ internal fun settingsSearchCatalogue(
         row(R.string.music_settings_audio_quality)
         row(R.string.music_settings_sleep_timer, R.string.music_settings_pauses_after)
         row(R.string.music_settings_equalizer)
+        row(R.string.music_settings_download_quality)
         row(R.string.music_integrations_title, R.string.music_integrations_subtitle)
     }
     if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) group(SettingsCategory.NUTUBE) {

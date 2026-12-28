@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">পরবর্তী ও প্রস্তাবিত</string>
+    <string name="nutube_live_start">স্ট্রিমের শুরু</string>
+    <string name="nutube_not_interested_done">এই ভিডিও এখানে আর দেখাবে না।</string>
+    <string name="nutube_description">বিবরণ</string>
+    <string name="nutube_description_hint">OK চাপলে পুরো লেখা খোলে, ▲ / ▼ দিয়ে পড়ুন</string>
+</resources>

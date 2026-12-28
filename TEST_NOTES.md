@@ -14,6 +14,16 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## Sports
 
+## NuTube and Music
+- NuTube live streams: go back in the stream, see how far behind live you are, and jump back with **Go live**.
+- NuTube: the video's **description** is at the top of Details, and its times jump into the video.
+- NuTube full screen: **Up next and suggestions**, press Down on the play bar.
+- NuTube: **Not interested** now works on every video, live streams too, and the video stays away. A live stream that ends while you watch goes off the page.
+- Downloaded music: **Shuffle all** plays every downloaded song in a random order. Podcasts have their own **Podcasts** section, by show, and stay out of the shuffle.
+- Podcasts pick up where you stopped, downloaded or streamed. Each episode shows how much is left or that you played it.
+- Mark a download as a podcast (or back as music), one episode or the whole show, when YouTube Music doesn't label it.
+- Music settings: the download quality is there too, next to the streaming quality.
+
 ## Settings
 - Stalker portals: new **Box type** (MAG200 to MAG524) for providers that only accept one model, also when you add a portal from your phone.
 

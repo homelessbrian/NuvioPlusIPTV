@@ -590,6 +590,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         put("albumId", albumId ?: JSONObject.NULL)
         put("albumName", albumName ?: JSONObject.NULL)
         put("isVideo", isVideo)
+        put("isPodcast", isPodcast)
     }.toString().toByteArray(Charsets.UTF_8)
 
     private fun songFromDownloadData(data: ByteArray?): Song? = runCatching {
@@ -604,7 +605,8 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
             artistId = json.stringOrNull("artistId"),
             albumId = json.stringOrNull("albumId"),
             albumName = json.stringOrNull("albumName"),
-            isVideo = json.optBoolean("isVideo", false)
+            isVideo = json.optBoolean("isVideo", false),
+            isPodcast = json.optBoolean("isPodcast", false)
         )
     }.getOrNull()
 

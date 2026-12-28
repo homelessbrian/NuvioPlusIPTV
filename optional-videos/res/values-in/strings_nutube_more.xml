@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Berikutnya dan saran</string>
+    <string name="nutube_live_start">Awal siaran</string>
+    <string name="nutube_not_interested_done">Video ini tidak akan muncul lagi di sini.</string>
+    <string name="nutube_description">Deskripsi</string>
+    <string name="nutube_description_hint">OK membuka teks lengkap, ▲ / ▼ untuk membaca</string>
+</resources>

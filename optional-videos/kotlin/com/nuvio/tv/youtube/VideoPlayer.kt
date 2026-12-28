@@ -123,7 +123,13 @@ internal fun VideoPlayer(
     var upright by remember { mutableStateOf(false) }
     var quality by remember { mutableIntStateOf(YouTubeSettings.preferredHeight(context)) }
     val rootFocus = remember { FocusRequester() }
-    val canSeek = !video.isLive
+    // A live stream can be gone back in as far as YouTube keeps it (known once it plays).
+    var liveSpot by remember { mutableStateOf<LiveSpot?>(null) }
+    val canSeek = !video.isLive || liveSpot?.seekable == true
+    val behindLive = liveSpot?.takeIf { it.seekable && !it.atLive }?.behind
+    // The suggestions under the bar: open, and the card the remote is on.
+    var more by remember { mutableStateOf(false) }
+    var moreAt by remember { mutableIntStateOf(0) }
     val player = remember {
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(
@@ -134,6 +140,16 @@ internal fun VideoPlayer(
             .build()
     }
     val sponsor = remember { if (video.isLive) null else SponsorBlockSession(context, video.videoId) }
+    fun liveItem(): MediaItem = MediaItem.Builder().setUri(video.url)
+        .apply { if (video.url.contains("m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8) }.build()
+    val live = remember {
+        if (!video.isLive) null else LiveSeek(
+            player, scope,
+            loadRewind = { feed.liveRewind(video.videoId) },
+            openLive = { player.setMediaItem(liveItem()); player.prepare() },
+            openRewind = { source, at -> player.setMediaItem(MediaItem.fromUri(source.url), at); player.prepare() },
+        )
+    }
     fun save() {
         if (video.isLive || player.duration <= 0) return
         YouTubeProgress.record(context, YouTubeProgress.ID_PREFIX + video.videoId,
@@ -183,12 +199,11 @@ internal fun VideoPlayer(
     }
 
     fun prepare() {
-        val item = MediaItem.Builder().setUri(video.url)
-        if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
-        if (video.isLive) player.setMediaItem(item.build())
-        else player.setMediaItem(item.build(), if (video.fromStart) 0L else YouTubeProgress.resumeMs(context, video.videoId))
+        if (video.isLive) player.setMediaItem(liveItem())
+        else player.setMediaItem(MediaItem.fromUri(video.url), if (video.fromStart) 0L else YouTubeProgress.resumeMs(context, video.videoId))
         player.prepare()
         player.playWhenReady = true
+        live?.start()
     }
     DisposableEffect(player) {
         val maxHeight = YouTubeSettings.effectivePreferredHeight(context)
@@ -224,6 +239,7 @@ internal fun VideoPlayer(
                 if (!playWhenReady && active) bar = true
             }
             override fun onPlayerError(error: PlaybackException) {
+                if (active && live?.onError(error) == true) return
                 fun showFailure() {
                     refreshing = false
                     failure = error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName
@@ -247,7 +263,11 @@ internal fun VideoPlayer(
                 if (started) refreshing = true else showFailure()
             }
             override fun onPlaybackStateChanged(state: Int) {
+                if (state == Player.STATE_READY && active) live?.onReady()
                 if (state != Player.STATE_ENDED || !active) return
+                if (live?.onEnded() == true) return
+                // The stream is over: its LIVE card goes from the page too.
+                if (video.isLive) feed.liveEnded(video.videoId)
                 if (!video.isLive && YouTubeSettings.autoplayNext(context)) advance() else onClose()
             }
         }
@@ -291,6 +311,13 @@ internal fun VideoPlayer(
 
     // ---- the play bar's state
     fun refreshTime() {
+        if (live != null) {
+            val spot = live.spot()
+            liveSpot = spot
+            val ahead = (player.bufferedPosition - player.currentPosition).coerceAtLeast(0L)
+            time = BarTimeline(spot.position, spot.total, (spot.position + ahead).coerceAtMost(spot.total))
+            return
+        }
         val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0L } ?: 0L
         time = BarTimeline(player.currentPosition.coerceAtLeast(0L), duration, player.bufferedPosition.coerceAtLeast(0L))
     }
@@ -304,10 +331,13 @@ internal fun VideoPlayer(
     /** Jumps [delta] from where the video is. [tag]: the bar is hidden, so show how far on the jump tag. */
     fun jump(delta: Long, tag: Boolean) {
         if (!canSeek) return
+        if (live != null) live.jump(delta)
+        else {
         val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0L }
         var target = (player.currentPosition + delta).coerceAtLeast(0L)
         if (duration != null) target = target.coerceAtMost((duration - 1_000L).coerceAtLeast(0L))
         player.seekTo(target)
+        }
         refreshTime()
         if (tag) {
             val now = SystemClock.uptimeMillis()
@@ -322,6 +352,9 @@ internal fun VideoPlayer(
             barFocus = BarButton.PLAY
             onSeek = false
             pending = null
+            more = false
+            // Ready for Down (the suggestions under the bar).
+            if (info.related.isEmpty() && !info.relatedLoading) details.loadRelated()
         }
         bar = true
         refreshTime()
@@ -330,10 +363,12 @@ internal fun VideoPlayer(
         bar = false
         onSeek = false
         pending = null
+        more = false
     }
+    val suggestions = remember(info.related) { info.related.filter { it.kind == YtKind.VIDEO && it.videoId != null } }
     /** Left / Right on the seek line: 10 seconds a press; held, 30 seconds and then a minute at a time. */
     fun step(forward: Boolean, k: KeyEvent) {
-        val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0L } ?: return
+        val duration = (if (live != null) time.duration else player.duration).takeIf { it != C.TIME_UNSET && it > 0L } ?: return
         val now = SystemClock.uptimeMillis()
         if (k.repeatCount > 0 && now - lastStepAt < 110L) return
         lastStepAt = now
@@ -343,8 +378,10 @@ internal fun VideoPlayer(
             held < 4_000L -> 30_000L
             else -> 60_000L
         }
-        val from = pending ?: player.currentPosition
-        pending = (from + if (forward) size else -size).coerceIn(0L, (duration - 1_000L).coerceAtLeast(0L))
+        val from = pending ?: if (live != null) time.position else player.currentPosition
+        // A live stream's line ends at the live moment, so the marker may go right to it.
+        val last = if (live != null) duration else (duration - 1_000L).coerceAtLeast(0L)
+        pending = (from + if (forward) size else -size).coerceIn(0L, last)
     }
 
     val offLabel = stringResource(R.string.mpb_off)
@@ -353,9 +390,10 @@ internal fun VideoPlayer(
     val audio = remember(tracksVersion) { audioChoices(player, unnamed) }
     val captionsOn = captions.drop(1).any { it.selected }
     val downloaded = rememberVideoDownloaded(video.videoId)
-    val buttons = remember(captions.isNotEmpty(), audio.isNotEmpty(), video.isLive) {
+    val buttons = remember(captions.isNotEmpty(), audio.isNotEmpty(), video.isLive, canSeek, behindLive != null) {
         buildList {
             add(BarButton.PLAY)
+            if (behindLive != null) add(BarButton.GO_LIVE)
             if (canSeek) { add(BarButton.BACK); add(BarButton.FORWARD) }
             add(BarButton.NEXT)
             if (video.isLive) { add(BarButton.CHAT); add(BarButton.CHAT_STYLE) }
@@ -372,6 +410,7 @@ internal fun VideoPlayer(
     fun press(b: BarButton) {
         when (b) {
             BarButton.PLAY -> togglePlay()
+            BarButton.GO_LIVE -> { live?.goLive(); refreshTime() }
             BarButton.BACK -> jump(-NUTUBE_BACK_MS, tag = false)
             BarButton.FORWARD -> jump(NUTUBE_FORWARD_MS, tag = false)
             BarButton.NEXT -> advance()
@@ -418,8 +457,9 @@ internal fun VideoPlayer(
                     failure != null -> retryPlayback()
                     !bar && SponsorBlockUi.isShowing -> SponsorBlockUi.accept()
                     !bar -> showBar()
+                    more -> suggestions.getOrNull(moreAt)?.let { feed.activate(it, info.related, ::switch) }
                     onSeek -> pending?.let {
-                        player.seekTo(it)
+                        if (live != null) live.goTo(time.duration - it) else player.seekTo(it)
                         pending = null
                         refreshTime()
                     }
@@ -439,6 +479,7 @@ internal fun VideoPlayer(
                             jump(if (right) NUTUBE_FORWARD_MS else -NUTUBE_BACK_MS, tag = true)
                         }
                     }
+                    more -> if (suggestions.isNotEmpty()) moreAt = (moreAt + if (right) 1 else -1).coerceIn(0, suggestions.lastIndex)
                     onSeek -> step(right, k)
                     else -> {
                         val i = buttons.indexOf(focusShown)
@@ -450,6 +491,7 @@ internal fun VideoPlayer(
             KeyEvent.KEYCODE_DPAD_UP -> {
                 if (fresh) when {
                     !bar -> showBar()
+                    more -> more = false
                     !onSeek && canSeek && time.duration > 0L -> { onSeek = true; pending = null }
                 }
                 return true
@@ -458,6 +500,11 @@ internal fun VideoPlayer(
                 if (fresh) when {
                     !bar -> sheet = PlayerSheet.DETAILS
                     onSeek -> { onSeek = false; pending = null }
+                    !more -> {
+                        moreAt = 0
+                        more = true
+                        if (info.related.isEmpty() && !info.relatedLoading) details.loadRelated()
+                    }
                 }
                 return true
             }
@@ -473,9 +520,10 @@ internal fun VideoPlayer(
         }
     }
     // The bar hides itself 5 seconds after the last key while the video plays (never while paused or seeking).
-    LaunchedEffect(bar, lastKeyAt, paused, sheet, pending) {
+    // The suggestions stay three times as long: reading them takes a while.
+    LaunchedEffect(bar, lastKeyAt, paused, sheet, pending, more) {
         if (!bar || paused || sheet != PlayerSheet.NONE || pending != null) return@LaunchedEffect
-        delay(5_000L)
+        delay(if (more) 15_000L else 5_000L)
         hideBar()
     }
     LaunchedEffect(jumpAt) {
@@ -485,7 +533,7 @@ internal fun VideoPlayer(
     }
     // The picture of the spot the seek marker is on.
     val storyboardVersion by YouTubeStoryboards.version.collectAsState()
-    val storyboard = remember(video.videoId, storyboardVersion) { if (canSeek) YouTubeStoryboards.get(video.videoId) else null }
+    val storyboard = remember(video.videoId, storyboardVersion) { if (!video.isLive) YouTubeStoryboards.get(video.videoId) else null }
     val frames = remember(storyboard) { storyboard?.let { openYouTubeStoryboardFrameSource(context, it, video.videoId) } }
     DisposableEffect(frames) { onDispose { frames?.close() } }
     var preview by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -500,6 +548,11 @@ internal fun VideoPlayer(
     LaunchedEffect(player) {
         var lastSaved = player.currentPosition
         while (true) {
+            // Whether there's something to go back to, and whether it plays live; the bar follows the rest itself.
+            if (live != null) live.spot().let { now ->
+                val shown = liveSpot
+                if (shown == null || shown.seekable != now.seekable || shown.atLive != now.atLive) liveSpot = now
+            }
             if (player.isPlaying) {
                 val position = player.currentPosition
                 sponsor?.onPosition(position) { player.seekTo(it) }
@@ -519,6 +572,7 @@ internal fun VideoPlayer(
         onDismissRequest = {
             when {
                 sheet != PlayerSheet.NONE -> sheet = PlayerSheet.NONE
+                more -> more = false
                 pending != null -> pending = null
                 bar -> hideBar()
                 navigation.waiting || refreshing || failure != null -> onClose()
@@ -592,9 +646,13 @@ internal fun VideoPlayer(
                         qualityText = if (quality <= 0) stringResource(R.string.mpb_auto) else "${quality}p",
                         modifier = Modifier.align(Alignment.BottomCenter),
                         downloaded = downloaded,
+                        behindLiveMs = behindLive,
+                        suggestions = if (more) suggestions else null,
+                        suggestionsLoading = info.relatedLoading,
+                        suggestion = moreAt,
                     )
                 } else if (jumpShown) {
-                    NuTubeJumpTag(jumpTotal, time)
+                    NuTubeJumpTag(jumpTotal, time, if (video.isLive) behindLive ?: 0L else null)
                 }
                 }
                 if (failure != null || navigation.waiting || refreshing) Text(
@@ -607,7 +665,8 @@ internal fun VideoPlayer(
                     onClose = { sheet = PlayerSheet.NONE },
                     onOpenChannel = { id, name -> feed.openChannel(id, name); onClose() },
                     onPlayVideo = { item -> feed.activate(item, info.related, ::switch) },
-                    onSeekTo = { position -> player.seekTo(position); sheet = PlayerSheet.NONE })
+                    onSeekTo = { position -> if (!video.isLive) player.seekTo(position); sheet = PlayerSheet.NONE },
+                    onNotInterested = { feed.notInterested(video.videoId) })
                 PlayerSheet.CHAT_STYLE -> YouTubeChatSettingsPanel(appearance, {
                     appearance = it
                     saveChatAppearance(it, context)

@@ -130,6 +130,8 @@ data class Song(
     val sourceHiRes: Boolean = false,
     /** Explicit-content state from the catalogue; null when that source does not say. */
     val isExplicit: Boolean? = null,
+    /** YouTube Music lists this as a podcast episode. */
+    val isPodcast: Boolean = false,
     /**
      * The page, collection, or feed section that put this track in the queue.
      *

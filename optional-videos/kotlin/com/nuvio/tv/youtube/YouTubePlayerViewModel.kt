@@ -54,7 +54,9 @@ data class YtVideoInfo(
     /** The video's chapters, as (title, start in ms). */
     val chapters: List<Pair<String, Long>>,
     /** A live broadcast. */
-    val isLive: Boolean = false
+    val isLive: Boolean = false,
+    /** What the channel wrote under the video. */
+    val description: String? = null
 )
 
 data class YtPlaylistRow(val id: String, val title: String, val contains: Boolean)
@@ -205,7 +207,8 @@ class YouTubePlayerViewModel(
         newestCommentsKey = m.newestCommentsKey,
         liveChatKey = m.liveChatKey?.takeIf { it.isNotBlank() },
         chapters = m.chapters.orEmpty().mapNotNull { c -> c.title?.takeIf { it.isNotBlank() }?.let { it to c.startTimeMs } },
-        isLive = m.isLive
+        isLive = m.isLive,
+        description = m.description?.trim()?.takeIf { it.isNotEmpty() }
     )
 
     private fun item(info: YtVideoInfo) = YouTubeMediaItem.fromIds(info.videoId, info.channelId)
@@ -272,6 +275,9 @@ class YouTubePlayerViewModel(
             { if (subscribed) media.unsubscribeObserve(channel) else media.subscribeObserve(channel) },
             { it.copy(subscribed = !subscribed) })
     }
+
+    /** A one-line answer under the list. */
+    fun say(message: String) = _state.update { it.copy(message = message) }
 
     /** Keeps this video's channel off the YouTube page, until you bring it back in Settings. */
     fun hideChannel() {
@@ -432,6 +438,7 @@ class YouTubePlayerViewModel(
         if (_state.value.related.isNotEmpty()) return
         val gen = ++relatedGen
         _state.update { it.copy(relatedLoading = true, message = null) }
+        val hidden = YouTubeSettings.hiddenVideos(context).toSet()
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
@@ -439,6 +446,7 @@ class YouTubePlayerViewModel(
                         .flatMap { it.mediaItems.orEmpty() }
                         .mapNotNull { it.toRelated() }
                         .filter { it.videoId != id }
+                        .filter { it.kind != YtKind.VIDEO || it.videoId !in hidden }
                 }
             }
             if (gen != relatedGen) return@launch

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcast</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Απομένουν %1$d λεπτά</string>
+    <string name="pod_resume">Συνέχεια</string>
+    <string name="pod_played">Αναπαράχθηκε</string>
+    <string name="pod_mark_podcast">Σήμανση ως podcast</string>
+    <string name="pod_mark_podcast_sub">Πηγαίνει στα Podcast, εκτός τυχαίας αναπαραγωγής</string>
+    <string name="pod_mark_music">Σήμανση ως μουσική</string>
+    <string name="pod_mark_played">Σήμανση ως αναπαραχθέν</string>
+    <string name="pod_mark_unplayed">Σήμανση ως μη αναπαραχθέν</string>
+    <string name="pod_play_from_start">Αναπαραγωγή από την αρχή</string>
+    <string name="pod_mark_all_title">Σήμανση όλων από %1$s;</string>
+    <string name="pod_mark_all_count">Λήψεις τώρα: %d, και οι νέες από αυτή την εκπομπή.</string>
+    <string name="pod_mark_all_new">Και οι νέες από αυτή την εκπομπή.</string>
+    <string name="pod_only_this">Μόνο αυτό</string>
+    <string name="pod_whole_show">Όλη η εκπομπή</string>
+    <string name="pod_shuffle_all">Τυχαία όλα</string>
+    <string name="pod_to_play">%d για αναπαραγωγή</string>
+    <string name="pod_ok_resumes">OK συνεχίζει</string>
+    <string name="pod_hint">Κράτα OK σε ένα επεισόδιο: Αναπαραγωγή από την αρχή · Σήμανση ως αναπαραχθέν · Σήμανση ως μουσική · Αφαίρεση λήψης</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d επεισόδιο</item>
+        <item quantity="other">%d επεισόδια</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d εκπομπή</item>
+        <item quantity="other">%d εκπομπές</item>
+    </plurals>
+</resources>

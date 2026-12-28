@@ -42,6 +42,7 @@ private val MUSIC_CHOICES = listOf(
     R.string.music_settings_skip_silence to "media:music/skip_silence",
     R.string.music_settings_playback_speed to "media:music/playback_speed",
     R.string.music_settings_equalizer to "media:music/equalizer_preset",
+    R.string.music_settings_download_quality to "media:music/download_quality",
 )
 
 @Composable

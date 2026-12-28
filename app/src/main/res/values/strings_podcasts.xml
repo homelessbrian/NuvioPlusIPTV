@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasts</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">%1$d min left</string>
+    <string name="pod_resume">Resume</string>
+    <string name="pod_played">Played</string>
+    <string name="pod_mark_podcast">Mark as podcast</string>
+    <string name="pod_mark_podcast_sub">Goes to Podcasts, stays out of shuffle</string>
+    <string name="pod_mark_music">Mark as music</string>
+    <string name="pod_mark_played">Mark as played</string>
+    <string name="pod_mark_unplayed">Mark as unplayed</string>
+    <string name="pod_play_from_start">Play from start</string>
+    <string name="pod_mark_all_title">Mark everything from %1$s?</string>
+    <string name="pod_mark_all_count">%d downloads now, and new ones from this show.</string>
+    <string name="pod_mark_all_new">New ones from this show too.</string>
+    <string name="pod_only_this">Only this one</string>
+    <string name="pod_whole_show">Whole show</string>
+    <string name="pod_shuffle_all">Shuffle all</string>
+    <string name="pod_to_play">%d to play</string>
+    <string name="pod_ok_resumes">OK resumes</string>
+    <string name="pod_hint">Hold OK on an episode: Play from start · Mark as played · Mark as music · Remove download</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d show</item>
+        <item quantity="other">%d shows</item>
+    </plurals>
+</resources>

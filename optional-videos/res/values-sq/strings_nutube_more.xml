@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Në vazhdim dhe sugjerime</string>
+    <string name="nutube_live_start">Fillimi i transmetimit</string>
+    <string name="nutube_not_interested_done">Kjo video nuk do të shfaqet më këtu.</string>
+    <string name="nutube_description">Përshkrimi</string>
+    <string name="nutube_description_hint">OK hap tekstin e plotë, ▲ / ▼ për ta lexuar</string>
+</resources>

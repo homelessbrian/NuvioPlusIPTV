@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcasturi</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Mai sunt %1$d min</string>
+    <string name="pod_resume">Continuă</string>
+    <string name="pod_played">Ascultat</string>
+    <string name="pod_mark_podcast">Marchează ca podcast</string>
+    <string name="pod_mark_podcast_sub">Merge la Podcasturi, nu intră în redarea aleatorie</string>
+    <string name="pod_mark_music">Marchează ca muzică</string>
+    <string name="pod_mark_played">Marchează ca ascultat</string>
+    <string name="pod_mark_unplayed">Marchează ca neascultat</string>
+    <string name="pod_play_from_start">Redă de la început</string>
+    <string name="pod_mark_all_title">Marchezi tot de la %1$s?</string>
+    <string name="pod_mark_all_count">Descărcări acum: %d, și cele noi din această emisiune.</string>
+    <string name="pod_mark_all_new">Și cele noi din această emisiune.</string>
+    <string name="pod_only_this">Doar acesta</string>
+    <string name="pod_whole_show">Toată emisiunea</string>
+    <string name="pod_shuffle_all">Toate aleatoriu</string>
+    <string name="pod_to_play">%d de ascultat</string>
+    <string name="pod_ok_resumes">OK reia</string>
+    <string name="pod_hint">Ține apăsat OK pe un episod: Redă de la început · Marchează ca ascultat · Marchează ca muzică · Elimină descărcarea</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d episod</item>
+        <item quantity="few">%d episoade</item>
+        <item quantity="other">%d de episoade</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d emisiune</item>
+        <item quantity="few">%d emisiuni</item>
+        <item quantity="other">%d de emisiuni</item>
+    </plurals>
+</resources>

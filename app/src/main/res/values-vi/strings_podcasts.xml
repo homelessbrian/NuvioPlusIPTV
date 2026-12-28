@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">Podcast</string>
+    <string name="pod_label">Podcast</string>
+    <string name="pod_min_left">Còn %1$d phút</string>
+    <string name="pod_resume">Xem tiếp</string>
+    <string name="pod_played">Đã nghe</string>
+    <string name="pod_mark_podcast">Đánh dấu là podcast</string>
+    <string name="pod_mark_podcast_sub">Chuyển vào Podcast, không phát ngẫu nhiên</string>
+    <string name="pod_mark_music">Đánh dấu là nhạc</string>
+    <string name="pod_mark_played">Đánh dấu đã nghe</string>
+    <string name="pod_mark_unplayed">Đánh dấu chưa nghe</string>
+    <string name="pod_play_from_start">Phát từ đầu</string>
+    <string name="pod_mark_all_title">Đánh dấu mọi thứ từ %1$s?</string>
+    <string name="pod_mark_all_count">Hiện có %d bản tải xuống, và cả bản mới của chương trình này.</string>
+    <string name="pod_mark_all_new">Cả bản mới của chương trình này.</string>
+    <string name="pod_only_this">Chỉ mục này</string>
+    <string name="pod_whole_show">Cả chương trình</string>
+    <string name="pod_shuffle_all">Phát ngẫu nhiên tất cả</string>
+    <string name="pod_to_play">%d chưa nghe</string>
+    <string name="pod_ok_resumes">OK để nghe tiếp</string>
+    <string name="pod_hint">Giữ OK trên một tập: Phát từ đầu · Đánh dấu đã nghe · Đánh dấu là nhạc · Xóa nội dung tải xuống</string>
+    <plurals name="pod_episodes">
+        <item quantity="other">%d tập</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="other">%d chương trình</item>
+    </plurals>
+</resources>

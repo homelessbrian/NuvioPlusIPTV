@@ -660,6 +660,7 @@ internal fun ShortsPlayer(
                     onOpenChannel = { id, name -> feed.openChannel(id, name); onClose() },
                     onPlayVideo = { item -> feed.activate(item, info.related, ::switch) },
                     onSeekTo = { position -> player.seekTo(position); sheet = ShortsSheet.NONE },
+                    onNotInterested = { feed.notInterested(video.videoId) },
                     startInComments = sheet == ShortsSheet.COMMENTS
                 )
             }
