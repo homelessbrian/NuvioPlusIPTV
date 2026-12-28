@@ -142,7 +142,7 @@ private fun groupSongs(list: List<VodDownload>): List<SongGroup> {
 
 /** A download of a podcast episode; reads only what it needs of [VodDownload.songData], as the list can be long. */
 private fun MusicPodcasts.State.isPodcast(d: VodDownload): Boolean = isPodcast(
-    Song(videoId = d.videoId.orEmpty(), title = "", artist = d.artist, isPodcast = d.songData?.contains("\"isPodcast\":true") == true),
+    Song(videoId = d.videoId.orEmpty(), title = "", artist = d.artist, thumbnailUrl = null, isPodcast = d.songData?.contains("\"isPodcast\":true") == true),
 )
 
 private fun groupPodcasts(list: List<VodDownload>): List<SongGroup> = list.groupBy { it.artist.trim().lowercase() }
