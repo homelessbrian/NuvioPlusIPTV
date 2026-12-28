@@ -593,6 +593,13 @@ data class SportsFollows(
     /** Whether Scoring Alerts cover [teamId] in [leagueId]: a team you follow, or every game of the league. */
     fun alertsFor(leagueId: String, teamId: String?): Boolean = followsWholeLeague(leagueId) || followsTeam(leagueId, teamId)
 
+    /**
+     * Whether each score of [teamId] in [league] is an alert. A basketball league followed whole only
+     * sends final scores (every basket of every game would never stop); a team you follow sends them all.
+     */
+    fun everyScoreAlertsFor(league: League, teamId: String?): Boolean =
+        followsTeam(league.id, teamId) || (league.sport != Sport.BASKETBALL && followsWholeLeague(league.id))
+
     /** The followed team [team] is, if any. */
     fun followedTeam(team: TeamInfo): FollowedTeam? {
         val family = SportsCatalog.teamFamily(team.leagueId)

@@ -9,6 +9,7 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Shows side by side in the guide are as close together as the rows (#728). To test: move around the guide and check the highlight's outline is whole, the progress line stops at the red now line, and short shows can still be read.
 - The TV guide has a smaller gap between channels, and tiles in the guide and the Channels tab have slightly smaller rounded corners (bArKEr's #715, with the corners kept rounded). To test: move around the guide and check the highlight's outline is whole on every side, also on the first and last row; open the group list and check its tiles line up with the channels; turn on Mark the playing channel and check its outline is rounded; then look at the Channels tab.
 - Posters in the guide, play bar, overlay and Recordings now come from your custom poster source like the rest of the app, also for titles your add-ons don't have, titles picked with Fix match, and 24/7 channels that play one show or film. Changing the source changes them without clearing posters, and a title the source has no picture for keeps its normal poster. To test: Matilda in the guide, a title with Fix match, a 24/7 channel, then change or remove the poster source and open the guide again.
 - Guide updates are faster, use less storage and carry on in the background. To test: update with several guides, also while a channel plays and after pressing Home; check that rows don't show doubled shows.
@@ -26,6 +27,8 @@ uses the box instead and leaves this file alone.
 - Channels whose .ts link is really HLS record properly (#720). To test: record one for two minutes and play it, then do the same on a normal channel.
 
 ## Sports
+- Leagues you follow now send scoring alerts too, not just teams. Basketball leagues only send the final score; a basketball team you follow still sends every score. Scoring Alerts are off unless you turn them on. (#726, #727). To test: turn on Scoring Alerts, follow a whole hockey or football league and wait for a score; follow the NBA whole and check that only finals show up; then follow one NBA team and check its scores show. A game in an NBA followed whole should still have its Score alerts button.
+- With Keep Live TV playing on Home on, a channel in the Sports video window keeps playing on Home (#725). To test: play a channel in the window, go to Home; do the same from a game page and after full screen and Back; check nothing carries over after Stop, from a replay, or with the setting off.
 - Channel labels like UK, 8K or NM on a game's channel list no longer get cut off by long titles. To test: open a live game with a long title and check the label shows before the title on every row, also on the one that says PLAYING.
 - World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic". To test: open the World Juniors under Hockey, check the crests, and check that a USA game and a Czechia game find their channels.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.

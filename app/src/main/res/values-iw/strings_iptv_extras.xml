@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">מעבר אוטומטי למשחק</string>
     <string name="iptv_sports_auto_switch_game_hint">כשתזכורת מצלצלת, Nuvio עובר למשחק דקה לפני שהוא מתחיל (עם 10 שניות לביטול). רק בזמן ש-Nuvio פתוח. הבחירה של כל משחק בדף שלו קודמת</string>
     <string name="iptv_sports_scoring_alerts">התראות ניקוד</string>
-    <string name="iptv_sports_scoring_alerts_hint">כרטיס קטן בפינה כשאחת מהקבוצות שלכם מבקיעה, והתוצאה הסופית כשהמשחק מסתיים, בכל מקום באפליקציה. גם ליגות שאתם עוקבים אחריהן מקבלות התראות ניקוד.</string>
+    <string name="iptv_sports_scoring_alerts_hint">כרטיס קטן בפינה כשאחת מהקבוצות שלכם מבקיעה, והתוצאה הסופית כשהמשחק מסתיים, בכל מקום באפליקציה. גם ליגות שאתם עוקבים אחריהן מקבלות התראות ניקוד. בליגות כדורסל, רק התוצאה הסופית.</string>
     <string name="iptv_sports_find_channels_again">חיפוש ערוצים שוב</string>
     <string name="iptv_sports_find_channels_again_hint">מחפש עכשיו בערוצים ובמדריך שלכם את משחקי היום</string>
     <string name="iptv_sports_updating">מעדכן את הספורט…</string>

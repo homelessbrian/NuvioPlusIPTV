@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">Samodejno preklopi na tekmo</string>
     <string name="iptv_sports_auto_switch_game_hint">Ko se sproži opomnik, Nuvio minuto pred začetkom preklopi na tekmo (z 10 sekundami za preklic). Samo dokler je Nuvio odprt. Izbira posamezne tekme na njeni strani ima prednost</string>
     <string name="iptv_sports_scoring_alerts">Opozorila o zadetkih</string>
-    <string name="iptv_sports_scoring_alerts_hint">Majhna kartica v kotu, ko ena od vaših ekip zadene, in končni rezultat ob koncu tekme, kjer koli že ste v aplikaciji. Opozorila o zadetkih dobite tudi za lige, ki jim sledite.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Majhna kartica v kotu, ko ena od vaših ekip zadene, in končni rezultat ob koncu tekme, kjer koli že ste v aplikaciji. Opozorila o zadetkih dobite tudi za lige, ki jim sledite. Za košarkarske lige samo končni rezultat.</string>
     <string name="iptv_sports_find_channels_again">Znova poišči kanale</string>
     <string name="iptv_sports_find_channels_again_hint">Zdaj pregleduje vaše kanale in vodnik za današnje tekme</string>
     <string name="iptv_sports_updating">Posodabljanje športa …</string>

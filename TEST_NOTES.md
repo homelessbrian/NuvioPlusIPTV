@@ -10,11 +10,13 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
-- The TV guide has a smaller gap between channels, and tiles in the guide and the Channels tab have slightly smaller rounded corners.
+- The TV guide has a smaller, even gap between channels and between shows, and tiles in the guide and the Channels tab have slightly smaller rounded corners.
 - Long channel names keep their endings, so channels that differ only in the last word or number can be told apart.
 - Channels from providers that send HLS on .ts links start faster, mostly the second time you open them.
 
 ## Sports
+- Leagues you follow now send scoring alerts too, not just teams. Basketball leagues only send the final score; a basketball team you follow still sends every score. Scoring Alerts are off unless you turn them on.
+- With **Keep Live TV playing on Home** on, a channel in the Sports video window keeps playing when you go to Home, like the Guide preview.
 
 ## Settings
 - New VPN choice, **App information around the VPN**: when scores, artwork, ratings or trailers don't load through a Full app VPN, they can load over your normal connection. Those sites then see your home address. It's off unless you turn it on, and channels, playlists and add-ons always stay in the VPN.
@@ -34,3 +36,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - The app no longer waits for an attached hard drive to spin up before it opens. On a slow drive this could look like a crash.
 
 ## Thanks
+- bArKEr

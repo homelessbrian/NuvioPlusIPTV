@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">Превключвай към мача автоматично</string>
     <string name="iptv_sports_auto_switch_game_hint">Когато напомнянето изгасне, Nuvio превключва към мача минута преди да започне (с 10 секунди за отказ). Само докато Nuvio е отворен. Собственият избор на всеки мач на страницата му е с предимство</string>
     <string name="iptv_sports_scoring_alerts">Сигнали за точки</string>
-    <string name="iptv_sports_scoring_alerts_hint">Малка карта в ъгъла, когато някой от отборите ви отбележи, и крайния резултат, когато мачът свърши, където и да сте в приложението. Лигите, които следвате, също получават сигнали за точки.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Малка карта в ъгъла, когато някой от отборите ви отбележи, и крайния резултат, когато мачът свърши, където и да сте в приложението. Лигите, които следвате, също получават сигнали за точки. За баскетболните лиги получавате само крайния резултат.</string>
     <string name="iptv_sports_find_channels_again">Намери каналите отново</string>
     <string name="iptv_sports_find_channels_again_hint">Преглежда каналите и програмата ви за днешните мачове сега</string>
     <string name="iptv_sports_updating">Обновявам Спорт…</string>

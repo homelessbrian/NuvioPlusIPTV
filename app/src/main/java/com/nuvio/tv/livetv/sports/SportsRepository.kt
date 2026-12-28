@@ -3525,7 +3525,7 @@ class SportsRepository @Inject constructor(
             if (ev.state != GameState.LIVE || !ev.hasScore) continue
             if (!prev.hasScore) continue
             for (side in ev.sides) {
-                if (!chosen && !mine(side.team.id)) continue
+                if (!chosen && !(alerts && f.everyScoreAlertsFor(league, side.team.id))) continue
                 val was = prev.sides.firstOrNull { it.team.id == side.team.id }?.score?.toDoubleOrNull() ?: continue
                 val nowScore = side.score?.toDoubleOrNull() ?: continue
                 if (nowScore > was) SportsLive.alert(SportsAlert(RugbyLive.fix(ev, rugbyLive.value, System.currentTimeMillis()), side.team, league))
@@ -4010,9 +4010,13 @@ class SportsRepository @Inject constructor(
         else f.copy(alertGames = f.alertGames.filter { it.startMs > since } + GameAlertPick(ev.id, ev.leagueId, ev.startMs))
     }
 
-    /** Whether this game's scores come as alerts already: a team or league you follow, with Scoring Alerts on. */
+    /**
+     * Whether this game's scores come as alerts already: a team or league you follow, with Scoring Alerts on.
+     * Not for a basketball league followed whole (final scores only), so a game there can still be picked.
+     */
     fun alertsFromFollows(ev: SportsEvent, f: SportsFollows = follows.value): Boolean =
-        settings.value.scoringAlerts && (f.followsWholeLeague(ev.leagueId) || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) })
+        settings.value.scoringAlerts && ((f.followsWholeLeague(ev.leagueId) && SportsCatalog.league(ev.leagueId)?.sport != Sport.BASKETBALL) ||
+            ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) })
 
     /**
      * "This is the right channel" for [ev]. With [forNetwork] (one of its networks), also for

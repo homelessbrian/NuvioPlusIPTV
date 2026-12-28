@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">Переключаться на игру автоматически</string>
     <string name="iptv_sports_auto_switch_game_hint">Когда срабатывает напоминание, Nuvio переключается на игру за минуту до начала (с 10 секундами на отмену). Только пока Nuvio открыт. Выбор каждой отдельной игры на её странице важнее</string>
     <string name="iptv_sports_scoring_alerts">Оповещения о голах</string>
-    <string name="iptv_sports_scoring_alerts_hint">Небольшая карточка в углу, когда одна из ваших команд забивает, и итоговый счёт, когда игра заканчивается, где бы вы ни были в приложении. Лиги, за которыми вы следите, тоже получают оповещения о голах.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Небольшая карточка в углу, когда одна из ваших команд забивает, и итоговый счёт, когда игра заканчивается, где бы вы ни были в приложении. Лиги, за которыми вы следите, тоже получают оповещения о голах. Для баскетбольных лиг — только итоговый счёт.</string>
     <string name="iptv_sports_find_channels_again">Найти каналы снова</string>
     <string name="iptv_sports_find_channels_again_hint">Просматривает ваши каналы и гид для сегодняшних игр сейчас</string>
     <string name="iptv_sports_updating">Обновляю «Спорт»…</string>

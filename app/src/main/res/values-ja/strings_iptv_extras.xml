@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">試合へ自動的に切り替える</string>
     <string name="iptv_sports_auto_switch_game_hint">リマインダーが鳴ると、Nuvioは開始1分前に試合へ切り替えます（10秒以内にキャンセルできます）。Nuvioを開いている間のみ。各試合ページでの個別の設定が優先されます</string>
     <string name="iptv_sports_scoring_alerts">得点アラート</string>
-    <string name="iptv_sports_scoring_alerts_hint">フォロー中のチームが得点したときに隅に小さなカードが表示され、試合終了時には最終スコアが表示されます。アプリ内のどこにいても表示されます。フォロー中のリーグの得点アラートも届きます。</string>
+    <string name="iptv_sports_scoring_alerts_hint">フォロー中のチームが得点したときに隅に小さなカードが表示され、試合終了時には最終スコアが表示されます。アプリ内のどこにいても表示されます。フォロー中のリーグの得点アラートも届きます。バスケットボールのリーグは最終スコアのみです。</string>
     <string name="iptv_sports_find_channels_again">チャンネルをもう一度探す</string>
     <string name="iptv_sports_find_channels_again_hint">今日の試合について、チャンネルと番組表を今すぐ確認します</string>
     <string name="iptv_sports_updating">スポーツを更新しています…</string>

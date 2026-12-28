@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">Maça Otomatik Geç</string>
     <string name="iptv_sports_auto_switch_game_hint">Hatırlatma çalınca Nuvio maç başlamadan bir dakika önce maça geçer (iptal için 10 saniyen var). Yalnızca Nuvio açıkken. Her maçın kendi sayfasındaki seçimi önce gelir</string>
     <string name="iptv_sports_scoring_alerts">Skor Uyarıları</string>
-    <string name="iptv_sports_scoring_alerts_hint">Takımlarından biri gol atınca köşede küçük bir kart, maç bitince final skoru; uygulamada nerede olursan ol. Takip ettiğiniz ligler için de skor uyarıları gelir.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Takımlarından biri gol atınca köşede küçük bir kart, maç bitince final skoru; uygulamada nerede olursan ol. Takip ettiğiniz ligler için de skor uyarıları gelir. Basketbol ligleri için yalnızca final skoru.</string>
     <string name="iptv_sports_find_channels_again">Kanalları Yeniden Bul</string>
     <string name="iptv_sports_find_channels_again_hint">Bugünkü maçlar için kanallarını ve rehberini şimdi tarar</string>
     <string name="iptv_sports_updating">Spor güncelleniyor…</string>
