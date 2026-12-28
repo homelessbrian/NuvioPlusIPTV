@@ -188,6 +188,7 @@ import com.nuvio.tv.core.sync.StartupSyncService
 import com.nuvio.tv.core.tracking.TrackingProgressRefreshCoordinator
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import com.nuvio.tv.data.local.AppOnboardingDataStore
+import com.nuvio.tv.data.local.AppOnboardingState
 import com.nuvio.tv.data.local.AuthSessionNoticeDataStore
 import com.nuvio.tv.data.local.ExperienceModeDataStore
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
@@ -228,6 +229,7 @@ import com.nuvio.tv.ui.membership.LocalMemberAccess
 import com.nuvio.tv.ui.screens.account.AuthQrSignInScreen
 import com.nuvio.tv.ui.screens.addon.EssentialAddonSetupScreen
 import com.nuvio.tv.ui.screens.profile.ProfileSelectionScreen
+import com.nuvio.tv.ui.screens.settings.PlaylistSetupScreen
 import com.nuvio.tv.ui.theme.NuvioComponents
 import com.nuvio.tv.ui.theme.NuvioLayout
 import com.nuvio.tv.ui.theme.NuvioMotion
@@ -557,10 +559,11 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
             var focusedSplashTheme by remember { mutableStateOf<AppTheme?>(null) }
             var onboardingCompletedThisSession by remember { mutableStateOf(false) }
             var onboardingProfileSyncInProgress by remember { mutableStateOf(false) }
-            val hasSeenAuthQrFlow = remember(appOnboardingDataStore) {
-                appOnboardingDataStore.hasSeenAuthQrOnFirstLaunch.map<Boolean, Boolean?> { it }
+            val onboardingFlow = remember(appOnboardingDataStore) {
+                appOnboardingDataStore.state.map<AppOnboardingState, AppOnboardingState?> { it }
             }
-            val hasSeenAuthQrOnFirstLaunch by hasSeenAuthQrFlow.collectAsState(initial = null)
+            val onboarding by onboardingFlow.collectAsState(initial = null)
+            val hasSeenAuthQrOnFirstLaunch = onboarding?.hasSeenAuthQr
             val authState by authManager.authState.collectAsState()
             val context = LocalContext.current
 
@@ -1058,7 +1061,16 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         )
                     }
 
-                    if (needsEssentialAddonSetup) {
+                    if (onboarding?.needsPlaylistSetup == true) {
+                        // Live TV fork: first-time setup also adds the playlist, before the choices
+                        // below, so its channels load while those are made.
+                        startupDestination = StartupDestination.Setup
+                        PlaylistSetupScreen(
+                            onDone = {
+                                lifecycleScope.launch { appOnboardingDataStore.setPlaylistSetupDone() }
+                            }
+                        )
+                    } else if (needsEssentialAddonSetup) {
                         startupDestination = StartupDestination.Setup
                         EssentialAddonSetupScreen(
                             onSkip = {

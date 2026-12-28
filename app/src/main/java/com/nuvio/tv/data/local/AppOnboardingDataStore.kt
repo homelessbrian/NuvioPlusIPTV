@@ -19,6 +19,12 @@ private val Context.appOnboardingDataStore: DataStore<Preferences> by preference
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
+/** How far this TV's first-time setup has got. */
+data class AppOnboardingState(val hasSeenAuthQr: Boolean, val playlistSetupPending: Boolean) {
+    /** Both marks are saved in one go, so while the first is missing the second is on its way too. */
+    val needsPlaylistSetup: Boolean get() = playlistSetupPending || !hasSeenAuthQr
+}
+
 @Singleton
 class AppOnboardingDataStore @Inject constructor(
     @ApplicationContext private val context: Context
@@ -26,13 +32,24 @@ class AppOnboardingDataStore @Inject constructor(
     private val dataStore = context.appOnboardingDataStore
     private val hasSeenAuthQrOnFirstLaunchKey = booleanPreferencesKey("has_seen_auth_qr_on_first_launch")
 
-    val hasSeenAuthQrOnFirstLaunch: Flow<Boolean> = dataStore.data.map { prefs ->
-        prefs[hasSeenAuthQrOnFirstLaunchKey] ?: false
+    private val playlistSetupPendingKey = booleanPreferencesKey("playlist_setup_pending")
+
+    val state: Flow<AppOnboardingState> = dataStore.data.map { prefs ->
+        AppOnboardingState(
+            hasSeenAuthQr = prefs[hasSeenAuthQrOnFirstLaunchKey] ?: false,
+            playlistSetupPending = prefs[playlistSetupPendingKey] ?: false
+        )
     }
 
+    /** The first time only, the playlist step comes next. A TV that was set up before never gets it. */
     suspend fun setHasSeenAuthQrOnFirstLaunch(value: Boolean) {
         dataStore.edit { prefs ->
+            if (value && prefs[hasSeenAuthQrOnFirstLaunchKey] != true) prefs[playlistSetupPendingKey] = true
             prefs[hasSeenAuthQrOnFirstLaunchKey] = value
         }
+    }
+
+    suspend fun setPlaylistSetupDone() {
+        dataStore.edit { prefs -> prefs[playlistSetupPendingKey] = false }
     }
 }

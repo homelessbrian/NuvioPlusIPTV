@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-time setup's playlist step. -->
+<resources>
+    <string name="playlist_setup_title">Add your channels</string>
+    <string name="playlist_setup_subtitle">Connect your IPTV playlist now, and your channels load while you finish setting up.</string>
+    <string name="playlist_setup_phone">Scan with your phone</string>
+    <string name="playlist_setup_remote">Or type it with the remote</string>
+    <string name="playlist_setup_checking">Looking for playlists saved to your Nuvio account…</string>
+    <string name="playlist_setup_try_again">Remove it and try again</string>
+    <string name="playlist_setup_skip">Skip for now</string>
+</resources>

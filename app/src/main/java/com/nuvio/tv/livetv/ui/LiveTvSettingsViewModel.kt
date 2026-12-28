@@ -111,6 +111,8 @@ class LiveTvSettingsViewModel @Inject constructor(
 
     val playlists: StateFlow<List<PlaylistSource>> =
         prefs.playlists.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** Read from the saved setup itself: [playlists] is empty until that has been read. */
+    suspend fun hasPlaylists(): Boolean = prefs.playlists.first().isNotEmpty()
     val epgSources: StateFlow<List<EpgSource>> =
         prefs.epgSources.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val settings: StateFlow<LiveTvSettings> =

@@ -2750,55 +2750,9 @@ internal fun LiveTvSettingsContent(
     val close = { dialog = null }
     when (val d = dialog) {
         null -> Unit
-        LiveDialog.AddM3u -> SourceFormDialog(
-            title = context.getString(R.string.iptv_settings_add_m3u_playlist_2),
-            fields = listOf(
-                FormField(context.getString(R.string.iptv_settings_name), context.getString(R.string.iptv_settings_my_provider)),
-                FormField(context.getString(R.string.iptv_settings_playlist_url), "…/playlist.m3u", defaultHttp = true),
-                FormField(context.getString(R.string.iptv_settings_guide_link_optional), "http://…/epg.xml.gz"),
-                FormField(context.getString(R.string.iptv_settings_user_agent_optional), context.getString(R.string.iptv_settings_leave_empty_for_default))
-            ),
-            onDismiss = close,
-            onSave = { _, _ -> },
-            addressAt = 1,
-            toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to true,
-            onSaveAll = { v, _, vod, _, sports ->
-                viewModel.addPlaylist(v[0], v[1], v[3], epgUrl = v[2], importVod = vod, sportsOnly = sports)
-                close()
-            }
-        )
-        LiveDialog.AddXtream -> SourceFormDialog(
-            title = context.getString(R.string.iptv_settings_add_xtream_codes_login_2),
-            fields = listOf(
-                FormField(context.getString(R.string.iptv_settings_name), context.getString(R.string.iptv_settings_my_provider)),
-                FormField(context.getString(R.string.iptv_settings_server), "host:port", defaultHttp = true),
-                FormField(context.getString(R.string.iptv_settings_username), ""),
-                FormField(context.getString(R.string.iptv_settings_password), ""),
-                FormField(context.getString(R.string.iptv_settings_guide_link_optional), "http://…/epg.xml.gz"),
-                FormField(context.getString(R.string.iptv_xtream_backup_hosts), "https://backup.example, http://backup2.example:8080")
-            ),
-            validate = { values ->
-                context.getString(R.string.iptv_xtream_backup_hosts_error)
-                    .takeIf { com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(values[5], values[1]) == null }
-            },
-            onDismiss = close,
-            onSave = { _, _ -> },
-            addressAt = 1,
-            toggleLive = context.getString(R.string.iptv_settings_include_tv_channels) to true,
-            toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to true,
-            onSaveAll = { v, _, vod, live, sports ->
-                viewModel.addXtream(v[0], v[1], v[2], v[3], importVod = vod, importLive = live, epgUrl = v[4], sportsOnly = sports,
-                    backupHosts = checkNotNull(com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(v[5], v[1])))
-                close()
-            }
-        )
-        LiveDialog.AddStalker -> StalkerSourceDialog(
-            onDismiss = close,
-            onSave = { name, config, guide, vod, live, epgUrl, sports ->
-                viewModel.addStalker(name, config, vod, live, guide, epgUrl, sports)
-                close()
-            }
-        )
+        LiveDialog.AddM3u -> AddPlaylistDialog(PlaylistKind.M3U, viewModel, close)
+        LiveDialog.AddXtream -> AddPlaylistDialog(PlaylistKind.XTREAM, viewModel, close)
+        LiveDialog.AddStalker -> AddPlaylistDialog(PlaylistKind.STALKER, viewModel, close)
         LiveDialog.AddFromPhone -> AddFromPhoneDialog(viewModel = viewModel, onDismiss = close)
         LiveDialog.AddFromAddon -> AddFromAddonDialog(viewModel = viewModel, playlists = playlists, onDismiss = close)
         LiveDialog.AddEpg -> SourceFormDialog(
@@ -3733,15 +3687,23 @@ private fun AddFromAddonDialog(viewModel: LiveTvSettingsViewModel, playlists: Li
     }
 }
 
+/** The phone page while it's open: its address and QR code, and what has been added from it so far. */
+internal class AddFromPhone(
+    val url: String?,
+    val qr: android.graphics.Bitmap?,
+    val noNetwork: Boolean,
+    val added: List<String>
+)
+
 /**
  * "Add from your phone": a QR code opens a page on the home network where a playlist link, an
  * Xtream login or an EPG link can be pasted on the phone. Whatever is sent is added right away
- * (the code in the address means only someone who can see this screen can use it).
+ * (the code in the address means only someone who can see this screen can use it). The page is
+ * there for as long as this stays on screen.
  */
 @Composable
-private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: () -> Unit) {
+internal fun rememberAddFromPhone(viewModel: LiveTvSettingsViewModel): AddFromPhone {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val closeFocus = remember { FocusRequester() }
     var handle by remember { mutableStateOf<com.nuvio.tv.livetv.crash.AddFromPhoneServer.Handle?>(null) }
     var noNetwork by remember { mutableStateOf(false) }
     var added by remember { mutableStateOf(listOf<String>()) }
@@ -3827,15 +3789,24 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
         noNetwork = h == null
         onDispose { h?.stop() }
     }
+    val qrBitmap = remember(handle?.url) {
+        handle?.url?.let { runCatching { com.nuvio.tv.core.qr.QrCodeGenerator.generate(it, 420, margin = 1) }.getOrNull() }
+    }
+    return AddFromPhone(handle?.url, qrBitmap, noNetwork, added)
+}
+
+@Composable
+private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val closeFocus = remember { FocusRequester() }
+    val phone = rememberAddFromPhone(viewModel)
+    val added = phone.added
     LaunchedEffect(Unit) {
         delay(80)
         runCatching { closeFocus.requestFocus() }
     }
-    val qrBitmap = remember(handle?.url) {
-        handle?.url?.let { runCatching { com.nuvio.tv.core.qr.QrCodeGenerator.generate(it, 420, margin = 1) }.getOrNull() }
-    }
     NuvioDialog(onDismiss = onDismiss, title = context.getString(R.string.iptv_settings_add_from_your_phone), width = 620.dp) {
-        if (noNetwork) {
+        if (phone.noNetwork) {
             Text(
                 text = context.getString(R.string.iptv_settings_connect_this_tv_to_your_home_wi_fi),
                 style = MaterialTheme.typography.bodyMedium,
@@ -3847,7 +3818,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                qrBitmap?.let {
+                phone.qr?.let {
                     androidx.compose.foundation.Image(
                         bitmap = it.asImageBitmap(),
                         contentDescription = context.getString(R.string.iptv_settings_qr_code),
@@ -3864,7 +3835,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                         style = MaterialTheme.typography.bodyMedium,
                         color = NuvioTheme.colors.TextSecondary
                     )
-                    handle?.url?.let {
+                    phone.url?.let {
                         Text(
                             text = context.getString(R.string.iptv_settings_phone_address, it.removePrefix("http://")),
                             style = MaterialTheme.typography.bodySmall,
@@ -4017,6 +3988,66 @@ private fun PlaylistGuidesDialog(
         SettingsDialogActionRow {
             SettingsDialogActionButton(text = context.getString(R.string.iptv_settings_done), onClick = onDismiss, primary = true)
         }
+    }
+}
+
+/** The kinds of playlist that can be typed in with the remote. */
+internal enum class PlaylistKind { M3U, XTREAM, STALKER }
+
+/** The form for a new playlist, in Settings and in first-time setup. */
+@Composable
+internal fun AddPlaylistDialog(kind: PlaylistKind, viewModel: LiveTvSettingsViewModel, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    when (kind) {
+        PlaylistKind.M3U -> SourceFormDialog(
+            title = context.getString(R.string.iptv_settings_add_m3u_playlist_2),
+            fields = listOf(
+                FormField(context.getString(R.string.iptv_settings_name), context.getString(R.string.iptv_settings_my_provider)),
+                FormField(context.getString(R.string.iptv_settings_playlist_url), "…/playlist.m3u", defaultHttp = true),
+                FormField(context.getString(R.string.iptv_settings_guide_link_optional), "http://…/epg.xml.gz"),
+                FormField(context.getString(R.string.iptv_settings_user_agent_optional), context.getString(R.string.iptv_settings_leave_empty_for_default))
+            ),
+            onDismiss = onDismiss,
+            onSave = { _, _ -> },
+            addressAt = 1,
+            toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to true,
+            onSaveAll = { v, _, vod, _, sports ->
+                viewModel.addPlaylist(v[0], v[1], v[3], epgUrl = v[2], importVod = vod, sportsOnly = sports)
+                onDismiss()
+            }
+        )
+        PlaylistKind.XTREAM -> SourceFormDialog(
+            title = context.getString(R.string.iptv_settings_add_xtream_codes_login_2),
+            fields = listOf(
+                FormField(context.getString(R.string.iptv_settings_name), context.getString(R.string.iptv_settings_my_provider)),
+                FormField(context.getString(R.string.iptv_settings_server), "host:port", defaultHttp = true),
+                FormField(context.getString(R.string.iptv_settings_username), ""),
+                FormField(context.getString(R.string.iptv_settings_password), ""),
+                FormField(context.getString(R.string.iptv_settings_guide_link_optional), "http://…/epg.xml.gz"),
+                FormField(context.getString(R.string.iptv_xtream_backup_hosts), "https://backup.example, http://backup2.example:8080")
+            ),
+            validate = { values ->
+                context.getString(R.string.iptv_xtream_backup_hosts_error)
+                    .takeIf { com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(values[5], values[1]) == null }
+            },
+            onDismiss = onDismiss,
+            onSave = { _, _ -> },
+            addressAt = 1,
+            toggleLive = context.getString(R.string.iptv_settings_include_tv_channels) to true,
+            toggle2 = context.getString(R.string.iptv_settings_include_movies_series_on_demand) to true,
+            onSaveAll = { v, _, vod, live, sports ->
+                viewModel.addXtream(v[0], v[1], v[2], v[3], importVod = vod, importLive = live, epgUrl = v[4], sportsOnly = sports,
+                    backupHosts = checkNotNull(com.nuvio.tv.livetv.model.XtreamBackupHosts.parse(v[5], v[1])))
+                onDismiss()
+            }
+        )
+        PlaylistKind.STALKER -> StalkerSourceDialog(
+            onDismiss = onDismiss,
+            onSave = { name, config, guide, vod, live, epgUrl, sports ->
+                viewModel.addStalker(name, config, vod, live, guide, epgUrl, sports)
+                onDismiss()
+            }
+        )
     }
 }
 
