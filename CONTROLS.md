@@ -247,6 +247,8 @@ Added from **Reorder Home Catalogs → Add a row → Saved**.
 
 In Sports settings, press **Back** after choosing teams or arranging sports to return to the row you opened.
 
+The first time Sports opens it shows the four game card styles: **◀ / ▶** moves between them, **▼** goes to Show Scores, **OK** picks a style and **Back** keeps the one in use.
+
 When changing channel order, the remote skips unavailable arrows. Moving a row to the top or bottom keeps the highlight on its remaining arrow.
 
 | Button | Action |

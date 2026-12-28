@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">体育页面上比赛卡片的外观</string>
     <string name="mui_sports_card_gradient">渐变</string>
     <string name="mui_sports_card_split">分屏</string>
+    <string name="mui_sports_card_stacked">堆叠</string>
+    <string name="mui_sports_card_tiles">方块</string>
+    <string name="mui_style_pick_title">选择比赛卡片样式</string>
+    <string name="mui_style_pick_hint">你可以随时在体育设置中更改。</string>
     <string name="mui_sports_card_ghost">分屏幽灵</string>
     <string name="mui_sports_card_studio">演播室</string>
     <string name="mui_sports_logo_source">标志来源</string>

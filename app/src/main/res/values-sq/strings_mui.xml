@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Pamja e kartave të ndeshjeve në faqen Sports</string>
     <string name="mui_sports_card_gradient">Gradient</string>
     <string name="mui_sports_card_split">E ndarë</string>
+    <string name="mui_sports_card_stacked">Njëra mbi tjetrën</string>
+    <string name="mui_sports_card_tiles">Pllaka</string>
+    <string name="mui_style_pick_title">Zgjidh stilin e kartave të ndeshjeve</string>
+    <string name="mui_style_pick_hint">Mund ta ndryshosh në çdo kohë te cilësimet e Sportit.</string>
     <string name="mui_sports_card_ghost">E ndarë fantazmë</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Burimi i logove</string>

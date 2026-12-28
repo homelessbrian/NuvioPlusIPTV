@@ -3983,6 +3983,8 @@ class SportsRepository @Inject constructor(
 
     fun markSetUp() = updateFollows { it.copy(setUp = true) }
 
+    fun markCardStyleAsked() = updateFollows { it.copy(cardStyleAsked = true) }
+
     fun isReminded(ev: SportsEvent): Boolean = follows.value.reminders.any { it.eventId == ev.id }
 
     fun toggleReminder(ev: SportsEvent) = updateFollows { f ->

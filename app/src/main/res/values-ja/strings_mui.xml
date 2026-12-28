@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">スポーツページの試合カードの見た目</string>
     <string name="mui_sports_card_gradient">グラデーション</string>
     <string name="mui_sports_card_split">スプリット</string>
+    <string name="mui_sports_card_stacked">積み重ね</string>
+    <string name="mui_sports_card_tiles">タイル</string>
+    <string name="mui_style_pick_title">試合カードのスタイルを選択</string>
+    <string name="mui_style_pick_hint">スポーツ設定でいつでも変更できます。</string>
     <string name="mui_sports_card_ghost">スプリットゴースト</string>
     <string name="mui_sports_card_studio">スタジオ</string>
     <string name="mui_sports_logo_source">ロゴのソース</string>

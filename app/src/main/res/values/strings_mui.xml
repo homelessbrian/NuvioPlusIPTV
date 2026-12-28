@@ -103,6 +103,10 @@
     <string name="mui_sports_card_design_hint">The look of the game cards on the Sports page</string>
     <string name="mui_sports_card_gradient">Gradient</string>
     <string name="mui_sports_card_split">Split</string>
+    <string name="mui_sports_card_stacked">Stacked</string>
+    <string name="mui_sports_card_tiles">Tiles</string>
+    <string name="mui_style_pick_title">Pick your game card style</string>
+    <string name="mui_style_pick_hint">You can change this anytime in Sports settings.</string>
     <string name="mui_sports_card_ghost">Split Ghost</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Logo Source</string>

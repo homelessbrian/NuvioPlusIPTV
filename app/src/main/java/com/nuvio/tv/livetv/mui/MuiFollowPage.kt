@@ -752,7 +752,7 @@ private fun LeagueSwitchRow(league: League, on: Boolean, following: Boolean, onL
 
 /** The design's small switch: the accent colour with the knob on the right when on, grey with it on the left when off. */
 @Composable
-private fun MuiSwitch(on: Boolean) {
+internal fun MuiSwitch(on: Boolean) {
     Box(
         Modifier.width(44.dp).height(24.dp).clip(RoundedCornerShape(50)).background(if (on) Mui.accent else Mui.Track),
     ) {

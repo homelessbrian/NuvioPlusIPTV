@@ -399,8 +399,8 @@ data class SportsSettings(
     val plainGameRows: Boolean = false,
     /** Moving between games goes in one step instead of sliding. */
     val jumpBetweenCards: Boolean = false,
-    /** The look of the match cards: "gradient" (the default), "split", "ghost" or "studio". */
-    val cardDesign: String = "gradient",
+    /** The look of the match cards: "split" (the default), "color_fade", "stacked" or "tiles" (see CardStyle). */
+    val cardDesign: String = "split",
     /** Leagues taken off the Sports page. */
     val hiddenLeagues: Set<String> = emptySet(),
     /** Your own order of the leagues inside each sport (Edit League List, hold OK): league ids, first first. */
@@ -551,6 +551,8 @@ data class SportsFollows(
     val reminders: List<SportsReminder> = emptyList(),
     /** True once Pick Your Teams has been seen (it opens by itself the first time otherwise). */
     val setUp: Boolean = false,
+    /** True once the card designs have been shown (Sports opens with them once). */
+    val cardStyleAsked: Boolean = false,
     /** Leagues with their own button in the Sports top bar (and a row under My Teams), in order. */
     val pins: List<String> = emptyList(),
     /** Leagues taken off the top bar (not added back by themselves when you follow a team there). */
@@ -630,6 +632,7 @@ data class SportsFollows(
             reminders.forEach { r -> a.put(JSONObject().put("e", r.eventId).put("t", r.title).put("s", r.startMs).also { o -> r.autoSwitch?.let { o.put("a", it) } }) }
         })
         .put("setUp", setUp)
+        .put("cardStyleAsked", cardStyleAsked)
         .put("pins", JSONArray(pins))
         .put("unpinned", JSONArray(unpinned.toList()))
         .put("order", JSONArray(order))
@@ -672,6 +675,7 @@ data class SportsFollows(
                     excludedGuideTitles = SportsGuideTitleExclusions.unique(o.optJSONArray("excludedGuideTitles").strings()),
                     reminders = reminders,
                     setUp = o.optBoolean("setUp", false),
+                    cardStyleAsked = o.optBoolean("cardStyleAsked", false),
                     // "Every game" leagues (from before there was one Follow) are followed leagues now.
                     pins = (o.optJSONArray("pins").strings() + o.optJSONArray("leagues").strings()).distinct(),
                     unpinned = o.optJSONArray("unpinned").strings().toSet(),

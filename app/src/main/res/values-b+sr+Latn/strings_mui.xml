@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Izgled kartica utakmica na stranici Sport</string>
     <string name="mui_sports_card_gradient">Gradijent</string>
     <string name="mui_sports_card_split">Podeljeno</string>
+    <string name="mui_sports_card_stacked">Naslagano</string>
+    <string name="mui_sports_card_tiles">Pločice</string>
+    <string name="mui_style_pick_title">Izaberi stil kartica utakmica</string>
+    <string name="mui_style_pick_hint">Ovo možeš da promeniš bilo kada u podešavanjima Sporta.</string>
     <string name="mui_sports_card_ghost">Podeljeni duh</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Izvor logoa</string>

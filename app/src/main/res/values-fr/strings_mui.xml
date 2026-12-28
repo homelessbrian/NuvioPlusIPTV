@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">L\'apparence des cartes de match sur la page Sports</string>
     <string name="mui_sports_card_gradient">Dégradé</string>
     <string name="mui_sports_card_split">Split</string>
+    <string name="mui_sports_card_stacked">Empilé</string>
+    <string name="mui_sports_card_tiles">Tuiles</string>
+    <string name="mui_style_pick_title">Choisissez le style des cartes de match</string>
+    <string name="mui_style_pick_hint">Vous pouvez changer cela à tout moment dans les réglages Sports.</string>
     <string name="mui_sports_card_ghost">Split fantôme</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Source des logos</string>

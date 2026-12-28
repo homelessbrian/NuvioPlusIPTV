@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">விளையாட்டுப் பக்கத்தில் ஆட்ட அட்டைகளின் தோற்றம்</string>
     <string name="mui_sports_card_gradient">நிறச்சாய்வு</string>
     <string name="mui_sports_card_split">பிளவு</string>
+    <string name="mui_sports_card_stacked">அடுக்கியது</string>
+    <string name="mui_sports_card_tiles">ஓடுகள்</string>
+    <string name="mui_style_pick_title">உங்கள் ஆட்ட அட்டைகளின் பாணியைத் தேர்வுசெய்யவும்</string>
+    <string name="mui_style_pick_hint">விளையாட்டு அமைப்புகளில் இதை எப்போது வேண்டுமானாலும் மாற்றலாம்.</string>
     <string name="mui_sports_card_ghost">பிளவு நிழல்</string>
     <string name="mui_sports_card_studio">ஸ்டுடியோ</string>
     <string name="mui_sports_logo_source">லோகோ மூலம்</string>

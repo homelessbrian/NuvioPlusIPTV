@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Utseendet på kampkortene på Sportsiden</string>
     <string name="mui_sports_card_gradient">Gradient</string>
     <string name="mui_sports_card_split">Delt</string>
+    <string name="mui_sports_card_stacked">Stablet</string>
+    <string name="mui_sports_card_tiles">Fliser</string>
+    <string name="mui_style_pick_title">Velg stil for kampkortene</string>
+    <string name="mui_style_pick_hint">Du kan endre dette når som helst i innstillingene for Sport.</string>
     <string name="mui_sports_card_ghost">Delt Ghost</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Logokilde</string>

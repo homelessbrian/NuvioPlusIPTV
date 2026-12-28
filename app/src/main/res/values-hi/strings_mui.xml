@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">स्पोर्ट्स पेज पर मैच कार्ड का रूप</string>
     <string name="mui_sports_card_gradient">ग्रेडिएंट</string>
     <string name="mui_sports_card_split">स्प्लिट</string>
+    <string name="mui_sports_card_stacked">एक के ऊपर एक</string>
+    <string name="mui_sports_card_tiles">टाइलें</string>
+    <string name="mui_style_pick_title">अपने मैच कार्ड की शैली चुनें</string>
+    <string name="mui_style_pick_hint">इसे आप खेल सेटिंग में कभी भी बदल सकते हैं।</string>
     <string name="mui_sports_card_ghost">स्प्लिट घोस्ट</string>
     <string name="mui_sports_card_studio">स्टूडियो</string>
     <string name="mui_sports_logo_source">लोगो का स्रोत</string>

@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Wygląd kart meczów na stronie Sportu</string>
     <string name="mui_sports_card_gradient">Gradient</string>
     <string name="mui_sports_card_split">Dzielona</string>
+    <string name="mui_sports_card_stacked">Jedna pod drugą</string>
+    <string name="mui_sports_card_tiles">Kafelki</string>
+    <string name="mui_style_pick_title">Wybierz styl kart meczów</string>
+    <string name="mui_style_pick_hint">Możesz to zmienić w każdej chwili w ustawieniach Sportu.</string>
     <string name="mui_sports_card_ghost">Dzielona (widmo)</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Źródło logo</string>

@@ -22,16 +22,26 @@ import kotlin.math.sin
 // ------------------------------------------------------------------ the four formats and their tuned values
 
 enum class CardStyle(val id: String) {
-    /** The guide's gradient format (the bridge and two blooms): the default. */
-    GRADIENT("gradient"),
+    /** The default. */
     SPLIT("split"),
+    /**
+     * The teams' colours fading into the card. Saved under a new name: "gradient" used to be the default and is saved
+     * for everyone who never picked a design, and they get today's default.
+     */
+    GRADIENT("color_fade"),
+    /** Two bands, one per team, under each other. */
+    STACKED("stacked"),
+    /** Two tiles, one per team, side by side. */
+    TILES("tiles"),
     GHOST("ghost"),
     STUDIO("studio");
 
     companion object {
-        /** Any saved value that is not a current design (a removed gradient, "blend", "Gradient 2") becomes the default. */
-        /** Ghost and Studio are no longer offered (Ghost needed a fan logo site): a saved choice of either shows Gradient. */
-        fun of(id: String?) = entries.firstOrNull { it.id == id && it != GHOST && it != STUDIO } ?: GRADIENT
+        /** The designs offered, in the order they are listed. Ghost and Studio are no longer among them. */
+        val offered = listOf(SPLIT, GRADIENT, STACKED, TILES)
+
+        /** Any saved value that is not one of [offered] becomes the default. */
+        fun of(id: String?) = offered.firstOrNull { it.id == id } ?: SPLIT
     }
 }
 
@@ -48,10 +58,12 @@ class CardCfg(
 object CardLook {
     const val CMIN = 0.12
 
-    // Crests are 0.58 of the card height on all styles, their centres at 27% and 73% of the width
-    // (spread 0.46: 50% -/+ 23%), so the score in the middle and the league mark on top have room.
+    // [CardCfg.crest] is the largest crest a design draws, as a part of the card's height: crests are loaded at that
+    // size. Where they go is in MuiCardFace.kt.
     fun cfg(style: CardStyle): CardCfg = when (style) {
-        CardStyle.GRADIENT -> CardCfg(vivid = 1.30, lmin = 0.35, lmax = 0.70, crest = 0.58, cgap = 0.46, halo = 0.30)
+        CardStyle.GRADIENT -> CardCfg(vivid = 1.30, lmin = 0.35, lmax = 0.70, crest = 0.55, cgap = 0.60, halo = 0.30)
+        CardStyle.STACKED -> CardCfg(vivid = 1.05, lmin = 0.42, lmax = 0.58, crest = 0.27, cgap = 0.46, halo = 0.26)
+        CardStyle.TILES -> CardCfg(vivid = 1.05, lmin = 0.42, lmax = 0.58, crest = 0.44, cgap = 0.46, halo = 0.26)
         CardStyle.SPLIT -> CardCfg(vivid = 1.20, lmin = 0.42, lmax = 0.63, crest = 0.58, cgap = 0.46, halo = 0.26, shade = 0.21, shadeAngle = 210.0)
         CardStyle.GHOST -> CardCfg(vivid = 1.24, lmin = 0.42, lmax = 0.63, crest = 0.58, cgap = 0.46, halo = 0.26, shade = 0.17, ghostOp = 0.10, ghostSize = 1.3, ghostX = -28.0, ribbon = 0.22)
         CardStyle.STUDIO -> CardCfg(vivid = 1.08, lmin = 0.42, lmax = 0.64, crest = 0.58, cgap = 0.46, halo = 0.40, boltW = 2.1, boost = 0.20, beam = 0.11)
@@ -311,6 +323,17 @@ private fun studioArt(a: Lch, b: Lch, k: CardCfg): CardArt {
     return CardArt(layers)
 }
 
+// ------------------------------------------------------------------ the calmer colours of Gradient, Stacked and Tiles
+
+/** Each team's colour for a band, tile or fade, and the darker one it runs into. */
+class FaceTones(val a0: Int, val a1: Int, val b0: Int, val b1: Int)
+
+fun faceTones(rgbA: DoubleArray, rgbB: DoubleArray): FaceTones {
+    val (a, b) = pairColors(rgbA, rgbB, CardLook.cfg(CardStyle.STACKED))
+    fun dark(c: Lch) = lchArgb((c.l - 0.14).coerceAtLeast(0.16), c.c * 0.85, c.h)
+    return FaceTones(argbOf(a), dark(a), argbOf(b), dark(b))
+}
+
 // ------------------------------------------------------------------ entry point
 
 /** The art for a card of [style] from the two team colours (sRGB, 0 to 1 per channel). */
@@ -318,7 +341,7 @@ fun cardArt(style: CardStyle, rgbA: DoubleArray, rgbB: DoubleArray): CardArt {
     val k = CardLook.cfg(style)
     val (a, b) = pairColors(rgbA, rgbB, k)
     return when (style) {
-        CardStyle.GRADIENT -> gradientArt(a, b, k)
+        CardStyle.GRADIENT, CardStyle.STACKED, CardStyle.TILES -> gradientArt(a, b, k)
         CardStyle.SPLIT -> splitArt(a, b, k, ghost = false)
         CardStyle.GHOST -> splitArt(a, b, k, ghost = true)
         CardStyle.STUDIO -> studioArt(a, b, k)

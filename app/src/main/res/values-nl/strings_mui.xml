@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Het uiterlijk van de wedstrijdkaarten op de Sportpagina</string>
     <string name="mui_sports_card_gradient">Verloop</string>
     <string name="mui_sports_card_split">Gesplitst</string>
+    <string name="mui_sports_card_stacked">Gestapeld</string>
+    <string name="mui_sports_card_tiles">Tegels</string>
+    <string name="mui_style_pick_title">Kies de stijl van je wedstrijdkaarten</string>
+    <string name="mui_style_pick_hint">Je kunt dit altijd wijzigen in de sportinstellingen.</string>
     <string name="mui_sports_card_ghost">Gesplitst Ghost</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Logobron</string>

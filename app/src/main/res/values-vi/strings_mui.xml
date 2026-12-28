@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Giao diện thẻ trận đấu trên trang Thể thao</string>
     <string name="mui_sports_card_gradient">Chuyển màu</string>
     <string name="mui_sports_card_split">Chia đôi</string>
+    <string name="mui_sports_card_stacked">Xếp chồng</string>
+    <string name="mui_sports_card_tiles">Ô</string>
+    <string name="mui_style_pick_title">Chọn kiểu thẻ trận đấu</string>
+    <string name="mui_style_pick_hint">Bạn có thể đổi bất cứ lúc nào trong cài đặt Thể thao.</string>
     <string name="mui_sports_card_ghost">Chia đôi mờ</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Nguồn logo</string>

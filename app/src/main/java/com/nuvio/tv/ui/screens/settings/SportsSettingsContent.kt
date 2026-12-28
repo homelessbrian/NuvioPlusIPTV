@@ -42,6 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.livetv.mui.CardStyle
+import com.nuvio.tv.livetv.mui.labelRes
 import com.nuvio.tv.livetv.mui.MuiFollowPage
 import com.nuvio.tv.livetv.mui.MuiFollowTab
 import com.nuvio.tv.livetv.record.LiveTvNotice
@@ -274,17 +276,15 @@ fun SportsSettingsContent(
                                 )
                             }
                         }
-                        val designs = listOf(
-                            "gradient" to stringResource(R.string.mui_sports_card_gradient),
-                            "split" to stringResource(R.string.mui_sports_card_split)
-                        )
+                        val designs = CardStyle.offered
+                        val design = CardStyle.of(s.cardDesign)
                         ChoiceRow(stringResource(R.string.mui_sports_card_design), "live/sports#cardDesign") {
                             SettingsActionRow(
                                 title = stringResource(R.string.mui_sports_card_design),
                                 subtitle = stringResource(R.string.mui_sports_card_design_hint),
-                                value = designs.firstOrNull { it.first == s.cardDesign }?.second ?: stringResource(R.string.mui_sports_card_gradient),
+                                value = stringResource(design.labelRes),
                                 leadingIcon = Icons.Default.Tune,
-                                onClick = { update { it.copy(cardDesign = designs[(designs.indexOfFirst { d -> d.first == it.cardDesign } + 1).mod(designs.size)].first) } }
+                                onClick = { update { it.copy(cardDesign = designs[(designs.indexOf(CardStyle.of(it.cardDesign)) + 1).mod(designs.size)].id) } }
                             )
                         }
                         ChoiceRow(stringResource(R.string.iptv_sports_score_info_bar), "live/sports#scoreOnInfoBar") {

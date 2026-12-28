@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">L\'aspetto delle schede partita nella pagina Sport</string>
     <string name="mui_sports_card_gradient">Sfumatura</string>
     <string name="mui_sports_card_split">Divisa</string>
+    <string name="mui_sports_card_stacked">Impilata</string>
+    <string name="mui_sports_card_tiles">Riquadri</string>
+    <string name="mui_style_pick_title">Scegli lo stile delle schede partita</string>
+    <string name="mui_style_pick_hint">Puoi cambiarlo in qualsiasi momento nelle impostazioni Sport.</string>
     <string name="mui_sports_card_ghost">Divisa fantasma</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Fonte dei loghi</string>

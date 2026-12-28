@@ -42,7 +42,7 @@ import kotlin.math.sin
  * gradients, a polygon clip per half, a thin gold line on the cut, and (Split Ghost) a faint crest on each half's outer edge.
  */
 
-/** The design the user picked in Sports settings (Gradient, Gradient 2, Split, Split Ghost, Studio). */
+/** The design the user picked in Sports settings (Split, Gradient, Stacked, Tiles). */
 internal object CardStyles {
     val current: CardStyle get() = CardStyle.of(SportsLookPrefs.cardDesign)
 
@@ -87,7 +87,7 @@ internal fun DrawScope.drawLayer(layer: Layer) {
     if (layoutDirection == LayoutDirection.Rtl) scale(-1f, 1f) { drawUnmirrored(layer) } else drawUnmirrored(layer)
 }
 
-private fun DrawScope.drawUnmirrored(layer: Layer) {
+internal fun DrawScope.drawUnmirrored(layer: Layer) {
     when (layer) {
         is Layer.Linear -> {
             val brush = cssBrush(layer.angle, layer.stops, size)

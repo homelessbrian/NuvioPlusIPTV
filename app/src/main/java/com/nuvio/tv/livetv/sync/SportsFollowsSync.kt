@@ -32,6 +32,7 @@ internal object SportsFollowsSync {
         // The order of My Sports' rows: this device's if it rearranged them since the last sync.
         if (strings(l, "order") != strings(b, "order")) out.put("order", JSONArray(strings(l, "order")))
         out.put("setUp", l.optBoolean("setUp") || r.optBoolean("setUp"))
+        out.put("cardStyleAsked", l.optBoolean("cardStyleAsked") || r.optBoolean("cardStyleAsked"))
         // Which cards each league shows: per league, this device's choice if it changed it.
         val lsB = b.optJSONObject("listingSources") ?: JSONObject()
         val lsL = l.optJSONObject("listingSources") ?: JSONObject()
@@ -50,7 +51,7 @@ internal object SportsFollowsSync {
     }
 
     private val LISTS = listOf("pins", "unpinned", "words", "excludedGuideTitles")
-    private val HANDLED = LISTS.toSet() + setOf("teams", "reminders", "alertGames", "leagues", "order", "setUp", "listingSources")
+    private val HANDLED = LISTS.toSet() + setOf("teams", "reminders", "alertGames", "leagues", "order", "setUp", "cardStyleAsked", "listingSources")
 
     private fun parse(raw: String?): JSONObject? =
         if (raw.isNullOrBlank()) null else runCatching { JSONObject(raw) }.getOrNull()

@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Das Aussehen der Spielkarten auf der Sport-Seite</string>
     <string name="mui_sports_card_gradient">Farbverlauf</string>
     <string name="mui_sports_card_split">Geteilt</string>
+    <string name="mui_sports_card_stacked">Gestapelt</string>
+    <string name="mui_sports_card_tiles">Kacheln</string>
+    <string name="mui_style_pick_title">Wähle den Stil deiner Spielkarten</string>
+    <string name="mui_style_pick_hint">Du kannst das jederzeit in den Sport-Einstellungen ändern.</string>
     <string name="mui_sports_card_ghost">Geteilt Ghost</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Logo-Quelle</string>

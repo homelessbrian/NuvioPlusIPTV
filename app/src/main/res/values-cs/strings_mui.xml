@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Vzhled karet zápasů na stránce Sport</string>
     <string name="mui_sports_card_gradient">Přechod</string>
     <string name="mui_sports_card_split">Rozdělená</string>
+    <string name="mui_sports_card_stacked">Pod sebou</string>
+    <string name="mui_sports_card_tiles">Dlaždice</string>
+    <string name="mui_style_pick_title">Vyberte styl karet zápasů</string>
+    <string name="mui_style_pick_hint">Kdykoli to můžete změnit v nastavení Sportu.</string>
     <string name="mui_sports_card_ghost">Rozdělená – duch</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Zdroj loga</string>

@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Videz kartic tekem na strani Šport</string>
     <string name="mui_sports_card_gradient">Preliv</string>
     <string name="mui_sports_card_split">Razdeljena</string>
+    <string name="mui_sports_card_stacked">Naloženo</string>
+    <string name="mui_sports_card_tiles">Ploščice</string>
+    <string name="mui_style_pick_title">Izberi slog kartic tekem</string>
+    <string name="mui_style_pick_hint">To lahko kadar koli spremeniš v nastavitvah Športa.</string>
     <string name="mui_sports_card_ghost">Razdeljeni duh</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Vir logotipa</string>

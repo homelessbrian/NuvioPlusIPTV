@@ -9,6 +9,6 @@ import androidx.compose.runtime.setValue
  * from [SportsSettings] whenever it changes (see SportsRepository), so every card redraws without restarting anything.
  */
 object SportsLookPrefs {
-    /** "gradient", "split", "ghost" or "studio". */
-    var cardDesign: String by mutableStateOf("gradient")
+    /** "split", "color_fade", "stacked" or "tiles" (see CardStyle). */
+    var cardDesign: String by mutableStateOf("split")
 }

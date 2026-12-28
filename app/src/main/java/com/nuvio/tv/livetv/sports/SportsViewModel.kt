@@ -459,6 +459,9 @@ class SportsViewModel @Inject constructor(
         return !f.setUp && f.isEmpty
     }
 
+    /** The card designs haven't been shown to this profile yet. */
+    suspend fun asksCardStyle(): Boolean = !SportsFollows.fromJson(livePrefs.sportsMineJson.first()).cardStyleAsked
+
     /**
      * Records [ev] on [m]'s channel: from 5 minutes before the start (or Live TV's own "record
      * early", if that's more) for [minutes] from the start, plus Live TV's "record late".

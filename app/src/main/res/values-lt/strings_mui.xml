@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Rungtynių kortelių išvaizda Sporto puslapyje</string>
     <string name="mui_sports_card_gradient">Gradientas</string>
     <string name="mui_sports_card_split">Padalinta</string>
+    <string name="mui_sports_card_stacked">Viena po kita</string>
+    <string name="mui_sports_card_tiles">Plytelės</string>
+    <string name="mui_style_pick_title">Pasirinkite varžybų kortelių stilių</string>
+    <string name="mui_style_pick_hint">Tai galite bet kada pakeisti Sporto nustatymuose.</string>
     <string name="mui_sports_card_ghost">Padalinta vaiduokliška</string>
     <string name="mui_sports_card_studio">Studija</string>
     <string name="mui_sports_logo_source">Logotipų šaltinis</string>

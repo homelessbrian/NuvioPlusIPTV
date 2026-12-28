@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Вигляд карток ігор на сторінці «Спорт»</string>
     <string name="mui_sports_card_gradient">Градієнт</string>
     <string name="mui_sports_card_split">Розділена</string>
+    <string name="mui_sports_card_stacked">Одна під одною</string>
+    <string name="mui_sports_card_tiles">Плитки</string>
+    <string name="mui_style_pick_title">Виберіть стиль карток матчів</string>
+    <string name="mui_style_pick_hint">Це можна змінити будь-коли в налаштуваннях спорту.</string>
     <string name="mui_sports_card_ghost">Розділена «примара»</string>
     <string name="mui_sports_card_studio">Студія</string>
     <string name="mui_sports_logo_source">Джерело логотипів</string>

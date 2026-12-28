@@ -704,7 +704,7 @@ private fun GameHeader(
     if (ev.state == GameState.PRE && !hideScores && !compact) {
         val pre = remember(ev.id, table, x) { com.nuvio.tv.livetv.sports.preGameTeams(ev, sides, table, x) }
         if (pre.values.any { !it.isEmpty } || x?.meetings?.isNotEmpty() == true) {
-            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)).sportsGradient(c1, c2)) {
+            Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)).matchEnds(CardStyles.current, c1, c2, Mui.Card, 124.dp)) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 26.dp), verticalAlignment = Alignment.CenterVertically) {
                     PreTeam(sides[0], pre[sides[0].team.id], Modifier.weight(1f))
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -727,7 +727,7 @@ private fun GameHeader(
             return
         }
     }
-    Box(Modifier.fillMaxWidth().height(if (compact) 186.dp else 130.dp).clip(RoundedCornerShape(22.dp)).sportsGradient(c1, c2)) {
+    Box(Modifier.fillMaxWidth().height(if (compact) 186.dp else 130.dp).clip(RoundedCornerShape(22.dp)).matchEnds(CardStyles.current, c1, c2, Mui.Card, if (compact) 128.dp else 144.dp)) {
         Row(Modifier.fillMaxSize().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
             MuiTeamLogo(sides[0].team, if (compact) 64.dp else 80.dp)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {

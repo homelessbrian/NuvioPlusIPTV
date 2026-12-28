@@ -17,6 +17,10 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Sports
 - Leagues you follow now send scoring alerts too, not just teams. Basketball leagues only send the final score; a basketball team you follow still sends every score. Scoring Alerts are off unless you turn them on.
 - With **Keep Live TV playing on Home** on, a channel in the Sports video window keeps playing when you go to Home, like the Guide preview.
+- Four game card styles to choose from: **Split** (the default), **Gradient**, **Stacked** and **Tiles**. The game rows, the My Sports banner, the side panel, the game page and Now Playing all follow the one you pick, and the dark parts follow your theme.
+- Scores and the game clock are on the cards now. With Hide Scores on, every style has a version without them that doesn't give away who won.
+- Races and golf show the leaders on the card, and fight cards say who is fighting. Events with a real poster keep it.
+- The first time you open Sports after this update, it shows the four styles so you can pick one. You can change it anytime in Settings, Sports, Match Card Design.
 
 ## Settings
 - New VPN choice, **App information around the VPN**: when scores, artwork, ratings or trailers don't load through a Full app VPN, they can load over your normal connection. Those sites then see your home address. It's off unless you turn it on, and channels, playlists and add-ons always stay in the VPN.

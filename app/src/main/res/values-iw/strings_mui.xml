@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">המראה של כרטיסי המשחק בעמוד הספורט</string>
     <string name="mui_sports_card_gradient">מעבר צבעים</string>
     <string name="mui_sports_card_split">מפוצל</string>
+    <string name="mui_sports_card_stacked">זה מעל זה</string>
+    <string name="mui_sports_card_tiles">אריחים</string>
+    <string name="mui_style_pick_title">בחירת סגנון לכרטיסי המשחקים</string>
+    <string name="mui_style_pick_hint">אפשר לשנות את זה בכל עת בהגדרות הספורט.</string>
     <string name="mui_sports_card_ghost">מפוצל רפאים</string>
     <string name="mui_sports_card_studio">סטודיו</string>
     <string name="mui_sports_logo_source">מקור לוגואים</string>

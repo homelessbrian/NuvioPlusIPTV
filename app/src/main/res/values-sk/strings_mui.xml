@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Vzhľad kariet zápasov na stránke Šport</string>
     <string name="mui_sports_card_gradient">Gradient</string>
     <string name="mui_sports_card_split">Rozdelená</string>
+    <string name="mui_sports_card_stacked">Pod sebou</string>
+    <string name="mui_sports_card_tiles">Dlaždice</string>
+    <string name="mui_style_pick_title">Vyberte štýl kariet zápasov</string>
+    <string name="mui_style_pick_hint">Kedykoľvek to môžete zmeniť v nastaveniach Športu.</string>
     <string name="mui_sports_card_ghost">Rozdelený duch</string>
     <string name="mui_sports_card_studio">Štúdio</string>
     <string name="mui_sports_logo_source">Zdroj loga</string>

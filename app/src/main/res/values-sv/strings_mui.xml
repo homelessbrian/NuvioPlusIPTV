@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Utseendet på matchkorten på Sportsidan</string>
     <string name="mui_sports_card_gradient">Övertoning</string>
     <string name="mui_sports_card_split">Delad</string>
+    <string name="mui_sports_card_stacked">Staplad</string>
+    <string name="mui_sports_card_tiles">Rutor</string>
+    <string name="mui_style_pick_title">Välj stil på matchkorten</string>
+    <string name="mui_style_pick_hint">Du kan ändra detta när som helst i inställningarna för Sport.</string>
     <string name="mui_sports_card_ghost">Delad Ghost</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Logotypkälla</string>

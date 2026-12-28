@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Spor sayfasındaki maç kartlarının görünümü</string>
     <string name="mui_sports_card_gradient">Degrade</string>
     <string name="mui_sports_card_split">Bölünmüş</string>
+    <string name="mui_sports_card_stacked">Üst üste</string>
+    <string name="mui_sports_card_tiles">Kutular</string>
+    <string name="mui_style_pick_title">Maç kartı stilini seç</string>
+    <string name="mui_style_pick_hint">Bunu istediğin zaman Spor ayarlarından değiştirebilirsin.</string>
     <string name="mui_sports_card_ghost">Bölünmüş hayalet</string>
     <string name="mui_sports_card_studio">Stüdyo</string>
     <string name="mui_sports_logo_source">Logo kaynağı</string>

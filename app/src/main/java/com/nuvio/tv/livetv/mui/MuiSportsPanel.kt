@@ -270,23 +270,21 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
-    val two = sides.size == 2 && sport != Sport.TENNIS
-    val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
-    val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
+    val two = sides.size == 2
+    val (c1, c2) = rememberEndColors(sides, league, sport)
+    val style = CardStyles.current
+    if (!slim && (style == CardStyle.STACKED || style == CardStyle.TILES)) { PanelPlates(ev, league, sport, sides, c1, c2, style, now, use24h, hideScores); return }
+    val end = if (slim) 66.dp else 104.dp
+    // The one-line form has no room for bands or tiles: Stacked and Tiles fade there.
+    val back = if (slim && style != CardStyle.SPLIT) CardStyle.GRADIENT else style
     Row(
-        Modifier.fillMaxWidth().height(if (slim) 47.dp else 104.dp).clip(RoundedCornerShape(16.dp)).sportsGradient(c1, c2).padding(horizontal = 20.dp),
+        Modifier.fillMaxWidth().height(if (slim) 47.dp else 104.dp).clip(RoundedCornerShape(16.dp)).matchEnds(back, c1, c2, Mui.Card, end),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (two) MuiTeamLogo(sides[0].team, if (slim) 34.dp else 56.dp)
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val status = when (ev.state) {
-                GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · ")
-                GameState.PRE -> listOfNotNull(
-                    startLabel(ctx, ev, use24h).takeIf { !ev.hasTime || !sameDay(ev.startMs, now) },
-                    com.nuvio.tv.livetv.sports.countdownLabel(ctx, ev.startMs, now).takeIf { ev.hasTime && ev.startMs - now < 24 * 3_600_000L },
-                ).joinToString(" · ").uppercase(Locale.getDefault())
-                else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
-            }
+        val markSize = if (slim) 34.dp else 56.dp
+        Box(Modifier.width(end - 6.dp), contentAlignment = Alignment.Center) { EndMark(0, sides, league, sport, markSize) }
+        Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val status = panelStatus(ctx, ev, now, use24h, hideScores)
             val statusColor = if (ev.state == GameState.LIVE) Color(0xFFFFB3B5) else Color(0xFFCFD5DF)
             if (slim) {
                 BoxWithConstraints(Modifier.padding(horizontal = 10.dp)) {
@@ -310,9 +308,42 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
                 ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 28, weight = FontWeight.Black)
                 else -> MuiText("vs", size = 24, weight = FontWeight.Black)
             }
-            league?.let { SpotlightChip(it.name) }
+            val leader = if (two) null else remember(ev, hideScores) { faceFacts(ctx, ev, league, sides, hideScores).event?.rows?.firstOrNull() }
+            if (leader != null) MuiText(listOfNotNull(leader.pos, leader.name, leader.detail).joinToString(" "), size = 13, color = Color(0xFFCFD5DF))
+            else if (two) league?.let { MuiText(it.name, size = 13, color = Color(0xFFCFD5DF)) }
         }
-        if (two) MuiTeamLogo(sides[1].team, if (slim) 34.dp else 56.dp)
+        Box(Modifier.width(end - 6.dp), contentAlignment = Alignment.Center) { EndMark(1, sides, league, sport, markSize) }
+    }
+}
+
+@Composable
+private fun panelStatus(ctx: android.content.Context, ev: SportsEvent, now: Long, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
+    GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · ")
+    GameState.PRE -> listOfNotNull(
+        startLabel(ctx, ev, use24h).takeIf { !ev.hasTime || !sameDay(ev.startMs, now) },
+        com.nuvio.tv.livetv.sports.countdownLabel(ctx, ev.startMs, now).takeIf { ev.hasTime && ev.startMs - now < 24 * 3_600_000L },
+    ).joinToString(" · ").uppercase(Locale.getDefault())
+    else -> cornerStatus(ctx, ev, use24h, hideScores).uppercase(Locale.getDefault())
+}
+
+/** The game in short for Stacked and Tiles: the status and the league on a line, the bands or tiles under it. */
+@Composable
+private fun PanelPlates(
+    ev: SportsEvent, league: com.nuvio.tv.livetv.sports.League?, sport: Sport, sides: List<Side>, c1: Color, c2: Color, style: CardStyle,
+    now: Long, use24h: Boolean, hideScores: Boolean,
+) {
+    val ctx = LocalContext.current
+    val facts = remember(ev, hideScores, ctx) { faceFacts(ctx, ev, league, sides, hideScores) }
+    val icon = if (sides.size == 2) null else androidx.compose.ui.graphics.vector.rememberVectorPainter(sportVector(sport))
+    // Bands and tiles have no place for the start time: it goes in front of how long until then.
+    val time = if (ev.state == GameState.PRE && ev.hasTime && sameDay(ev.startMs, now)) formatClock(ev.startMs, use24h) else null
+    val status = listOfNotNull(time, panelStatus(ctx, ev, now, use24h, hideScores).takeIf { it.isNotBlank() }).joinToString(" · ")
+    Column(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(16.dp)).background(Mui.Card).padding(6.dp)) {
+        Row(Modifier.fillMaxWidth().height(22.dp).padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            MuiText(status, size = 12, weight = FontWeight.Bold, color = if (ev.state == GameState.LIVE) Color(0xFFFFB3B5) else Color(0xFFCFD5DF), modifier = Modifier.weight(1f))
+            MuiText((if (facts.event?.rows.isNullOrEmpty()) league?.name else ev.title).orEmpty(), size = 12, color = Color(0xFFCFD5DF), modifier = Modifier.widthIn(max = 170.dp))
+        }
+        FacePlates(style, facts, c1, c2, 0.94f, icon, Modifier.fillMaxWidth().weight(1f)) { i, size -> EndMark(i, sides, league, sport, size) }
     }
 }
 

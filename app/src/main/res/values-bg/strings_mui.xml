@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Външният вид на картите за мачове на страницата Спорт</string>
     <string name="mui_sports_card_gradient">Градиент</string>
     <string name="mui_sports_card_split">Разделен</string>
+    <string name="mui_sports_card_stacked">Един под друг</string>
+    <string name="mui_sports_card_tiles">Плочки</string>
+    <string name="mui_style_pick_title">Избери стил на картите за мачовете</string>
+    <string name="mui_style_pick_hint">Можеш да промениш това по всяко време в настройките за Спорт.</string>
     <string name="mui_sports_card_ghost">Разделен призрак</string>
     <string name="mui_sports_card_studio">Студио</string>
     <string name="mui_sports_logo_source">Източник на логото</string>

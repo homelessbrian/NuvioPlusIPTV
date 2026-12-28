@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Aspectul cardurilor de meci de pe pagina Sport</string>
     <string name="mui_sports_card_gradient">Gradient</string>
     <string name="mui_sports_card_split">Împărțit</string>
+    <string name="mui_sports_card_stacked">Suprapus</string>
+    <string name="mui_sports_card_tiles">Dale</string>
+    <string name="mui_style_pick_title">Alege stilul cardurilor de meci</string>
+    <string name="mui_style_pick_hint">Poți schimba asta oricând în setările Sport.</string>
     <string name="mui_sports_card_ghost">Împărțit fantomă</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Sursa siglelor</string>

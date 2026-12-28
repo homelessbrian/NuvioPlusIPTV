@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">運動頁面上比賽卡片的外觀</string>
     <string name="mui_sports_card_gradient">漸層</string>
     <string name="mui_sports_card_split">分割</string>
+    <string name="mui_sports_card_stacked">堆疊</string>
+    <string name="mui_sports_card_tiles">方塊</string>
+    <string name="mui_style_pick_title">選擇賽事卡片樣式</string>
+    <string name="mui_style_pick_hint">你可以隨時在體育設定中變更。</string>
     <string name="mui_sports_card_ghost">分割幽靈</string>
     <string name="mui_sports_card_studio">工作室</string>
     <string name="mui_sports_logo_source">標誌來源</string>

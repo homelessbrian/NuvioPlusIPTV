@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">স্পোর্টস পাতায় খেলার কার্ডের চেহারা</string>
     <string name="mui_sports_card_gradient">গ্রেডিয়েন্ট</string>
     <string name="mui_sports_card_split">স্প্লিট</string>
+    <string name="mui_sports_card_stacked">স্তূপীকৃত</string>
+    <string name="mui_sports_card_tiles">টাইল</string>
+    <string name="mui_style_pick_title">আপনার ম্যাচ কার্ডের ধরন বেছে নিন</string>
+    <string name="mui_style_pick_hint">স্পোর্টস সেটিংসে যেকোনো সময় এটি বদলাতে পারবেন।</string>
     <string name="mui_sports_card_ghost">স্প্লিট ঘোস্ট</string>
     <string name="mui_sports_card_studio">স্টুডিও</string>
     <string name="mui_sports_logo_source">লোগোর উৎস</string>

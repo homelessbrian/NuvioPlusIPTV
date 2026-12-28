@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Η εμφάνιση των καρτών αγώνων στη σελίδα Αθλημάτων</string>
     <string name="mui_sports_card_gradient">Διαβάθμιση</string>
     <string name="mui_sports_card_split">Διαιρεμένη</string>
+    <string name="mui_sports_card_stacked">Σε στοίβα</string>
+    <string name="mui_sports_card_tiles">Πλακίδια</string>
+    <string name="mui_style_pick_title">Διάλεξε στυλ για τις κάρτες αγώνων</string>
+    <string name="mui_style_pick_hint">Μπορείς να το αλλάξεις όποτε θέλεις στις ρυθμίσεις Αθλητικών.</string>
     <string name="mui_sports_card_ghost">Διαιρεμένη φάντασμα</string>
     <string name="mui_sports_card_studio">Στούντιο</string>
     <string name="mui_sports_logo_source">Πηγή λογοτύπου</string>

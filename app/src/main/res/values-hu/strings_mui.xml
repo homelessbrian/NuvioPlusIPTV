@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">A meccskártyák kinézete a Sport oldalon</string>
     <string name="mui_sports_card_gradient">Színátmenet</string>
     <string name="mui_sports_card_split">Osztott</string>
+    <string name="mui_sports_card_stacked">Egymás alatt</string>
+    <string name="mui_sports_card_tiles">Csempék</string>
+    <string name="mui_style_pick_title">Válaszd ki a meccskártyák stílusát</string>
+    <string name="mui_style_pick_hint">Ezt bármikor módosíthatod a Sport beállításaiban.</string>
     <string name="mui_sports_card_ghost">Osztott szellem</string>
     <string name="mui_sports_card_studio">Stúdió</string>
     <string name="mui_sports_logo_source">Logók forrása</string>

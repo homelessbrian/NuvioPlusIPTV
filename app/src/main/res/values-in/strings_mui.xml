@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">Tampilan kartu pertandingan di halaman Olahraga</string>
     <string name="mui_sports_card_gradient">Gradien</string>
     <string name="mui_sports_card_split">Belah</string>
+    <string name="mui_sports_card_stacked">Bertumpuk</string>
+    <string name="mui_sports_card_tiles">Ubin</string>
+    <string name="mui_style_pick_title">Pilih gaya kartu pertandingan</string>
+    <string name="mui_style_pick_hint">Anda bisa mengubahnya kapan saja di pengaturan Olahraga.</string>
     <string name="mui_sports_card_ghost">Belah Transparan</string>
     <string name="mui_sports_card_studio">Studio</string>
     <string name="mui_sports_logo_source">Sumber Logo</string>

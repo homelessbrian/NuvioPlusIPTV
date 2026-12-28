@@ -191,23 +191,13 @@ private fun SpotlightCard(
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
-    val two = sides.size == 2 && sport != Sport.TENNIS
-    val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
-    val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
-    // One line across: both crests and the score on the left, the game's details beside them.
-    Row(
-        modifier.clip(RoundedCornerShape(20.dp)).sportsGradient(c1, c2).padding(horizontal = 24.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        if (two) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                MuiTeamLogo(sides[0].team, 66.dp)
-                MuiText(if (ev.hasScore && !hideScores) "${sides[0].score} – ${sides[1].score}" else "vs", size = 38, weight = FontWeight.Black)
-                MuiTeamLogo(sides[1].team, 66.dp)
-            }
-        }
-        if (detailsOf != null) SpotlightDetails(vm, detailsOf, channels, use24h, hideScores, onScreen, Modifier.weight(1f))
+    val (c1, c2) = rememberEndColors(sides, league, sport)
+    val ctx = LocalContext.current
+    val facts = remember(ev, hideScores, ctx) { faceFacts(ctx, ev, league, sides, hideScores) }
+    val icon = if (sides.size == 2) null else androidx.compose.ui.graphics.vector.rememberVectorPainter(sportVector(sport))
+    MatchBanner(CardStyles.current, facts, c1, c2, icon, modifier, mark = { i, size -> EndMark(i, sides, league, sport, size) }) { room ->
+        if (detailsOf != null) SpotlightDetails(vm, detailsOf, channels, use24h, hideScores, onScreen, room)
+        else androidx.compose.foundation.layout.Spacer(room)
     }
 }
 
@@ -235,10 +225,14 @@ private fun SpotlightDetails(
         }
         val title = if (sides.size == 2) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
         MuiText(title, size = 22, strong = true, maxLines = if (two) 1 else 2)
+        // A race or a golf tournament: who leads, where a game has its scorers.
+        val order = if (sides.size == 2 || hideScores) "" else remember(ev) { faceFacts(ctx, ev, league, sides, hideScores).event?.rows.orEmpty() }
+            .joinToString(" · ") { r -> listOfNotNull(r.pos, r.name, r.detail?.takeIf { it.isNotBlank() }).joinToString(" ") }
         if (plays.isNotEmpty()) {
             val line = plays.asReversed().take(4).joinToString(" · ") { p -> listOfNotNull(p.text.takeIf { it.isNotBlank() }, p.clock.takeIf { it.isNotBlank() }).joinToString(" ") }
             if (line.isNotBlank()) MuiText(line, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
-        } else if (sides.size != 2 && !ev.subtitle.isNullOrBlank()) MuiText(ev.subtitle, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
+        } else if (order.isNotEmpty()) MuiText(order, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
+        else if (sides.size != 2 && !ev.subtitle.isNullOrBlank()) MuiText(ev.subtitle, size = 14, color = Color(0xFFCFD5DF), maxLines = 1)
         val mine = channels.sortedByDescending { it.score }
         if (mine.isNotEmpty() && ev.state != GameState.POST) {
             val first = stringResource(R.string.msp_on_channel, shortChannelName(mine[0].channel.name))
@@ -308,9 +302,8 @@ internal fun MuiMyNowPlaying(
     val league = ev?.let { SportsCatalog.league(it.leagueId) }
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev?.ordered(sport).orEmpty()
-    val two = sides.size == 2 && sport != Sport.TENNIS
-    val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
-    val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
+    val two = sides.size == 2
+    val (c1, c2) = rememberEndColors(sides, league, sport)
     // As tall as the top of My Sports so two rows of games still fit under it: a 16:9 window, Now playing beside it.
     Row(modifier.fillMaxWidth().height(SPOTLIGHT_H), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         Box(Modifier.width(SPOTLIGHT_H * 16f / 9f).fillMaxHeight()) {
@@ -324,8 +317,15 @@ internal fun MuiMyNowPlaying(
                 MuiText(shortChannelName(channelName), size = 13, weight = FontWeight.Bold, maxLines = 1)
             }
         }
+        val style = CardStyles.current
+        val end = 118.dp
+        Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).let { if (ev != null) it.matchEnds(style, c1, c2, Mui.Card, end) else it.background(Mui.Card) }) {
+        if (ev != null) {
+            Box(Modifier.align(Alignment.CenterStart).width(end - 8.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { EndMark(0, sides, league, sport, 66.dp) }
+            Box(Modifier.align(Alignment.CenterEnd).width(end - 8.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { EndMark(1, sides, league, sport, 66.dp) }
+        }
         Column(
-            Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).sportsGradient(c1, c2).padding(horizontal = 22.dp, vertical = 14.dp),
+            Modifier.fillMaxSize().padding(horizontal = if (ev != null) end + 14.dp else 22.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (ev != null) {
@@ -339,13 +339,9 @@ internal fun MuiMyNowPlaying(
                     if (ev.state == GameState.LIVE) MuiLiveTag(text = status) else SpotlightChip(status)
                     league?.let { SpotlightChip(it.name) }
                 }
-                // Crests, score and the game's name on one line, the channel under the name.
+                // The score and the game's name on one line, the channel under the name.
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    if (two) {
-                        MuiTeamLogo(sides[0].team, 42.dp)
-                        MuiText(if (ev.hasScore && !hideScores) "${sides[0].score} – ${sides[1].score}" else "vs", size = 30, weight = FontWeight.Black)
-                        MuiTeamLogo(sides[1].team, 42.dp)
-                    }
+                    if (two && ev.hasScore && !hideScores) MuiText(shortScore(sides[0].score.orEmpty(), sides[1].score.orEmpty()), size = 30, weight = FontWeight.Black)
                     Column(Modifier.weight(1f)) {
                         val title = if (sides.size == 2) "${sides[0].team.name} ${if (sport.homeFirst) "vs" else "at"} ${sides[1].team.name}" else ev.title
                         MuiText(title, size = 19, strong = true, maxLines = 1)
@@ -387,6 +383,7 @@ internal fun MuiMyNowPlaying(
                 }
                 MuiPill(stringResource(R.string.msp_stop), selected = false, height = 36.dp, off = Color(0x73000000), onClick = onStop)
             }
+        }
         }
     }
 }

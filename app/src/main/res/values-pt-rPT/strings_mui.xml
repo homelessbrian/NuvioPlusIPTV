@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">O aspeto dos cartões de jogo na página de Desportos</string>
     <string name="mui_sports_card_gradient">Gradiente</string>
     <string name="mui_sports_card_split">Dividido</string>
+    <string name="mui_sports_card_stacked">Empilhado</string>
+    <string name="mui_sports_card_tiles">Mosaicos</string>
+    <string name="mui_style_pick_title">Escolhe o estilo dos cartões de jogo</string>
+    <string name="mui_style_pick_hint">Podes alterar isto em qualquer altura nas definições de Desporto.</string>
     <string name="mui_sports_card_ghost">Dividido fantasma</string>
     <string name="mui_sports_card_studio">Estúdio</string>
     <string name="mui_sports_logo_source">Fonte dos logótipos</string>

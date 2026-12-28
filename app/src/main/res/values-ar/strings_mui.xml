@@ -97,6 +97,10 @@
     <string name="mui_sports_card_design_hint">مظهر بطاقات المباريات في صفحة الرياضة</string>
     <string name="mui_sports_card_gradient">متدرّج</string>
     <string name="mui_sports_card_split">مقسوم</string>
+    <string name="mui_sports_card_stacked">متراصّ</string>
+    <string name="mui_sports_card_tiles">مربّعات</string>
+    <string name="mui_style_pick_title">اختر نمط بطاقات المباريات</string>
+    <string name="mui_style_pick_hint">يمكنك تغيير هذا في أي وقت من إعدادات الرياضة.</string>
     <string name="mui_sports_card_ghost">مقسوم شبحي</string>
     <string name="mui_sports_card_studio">استوديو</string>
     <string name="mui_sports_logo_source">مصدر الشعارات</string>
