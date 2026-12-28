@@ -36,6 +36,7 @@ uses the box instead and leaves this file alone.
 - Game pages keep asking add-ons until 30 minutes after the start, the side panel says what each channel shows during a game, and Back from full screen returns to the game.
 - A failed channel's backup shows the game you picked (#711). To test: open a game on a channel that carries more than one game and doesn't play.
 - With Video Window in Sports off, the hints say Hold OK goes full screen (#723). To test: turn it off and read the hint line on All Events.
+- Opening a game again shows its add-on streams right away. Each add-on's streams stay until that add-on has answered, so a slow one no longer makes working links disappear. A search that's under way also finishes after you leave the game's page. To test: open a live game that has add-on streams, go back, open it again and check they are all there at once and stay while it looks again; open a game, start a channel full screen before the slow add-ons answer, then look in Backups; switch off an add-on and open the game again (its streams should be gone); switch profile and check the other profile's streams don't show.
 
 ## Settings
 - Everything this app adds is under Settings › Live TV & extras, with "Applies to" on each setting (bArKEr's #704). To test: open each of the 11 categories with the remote and go Back out; search for a few settings by name.

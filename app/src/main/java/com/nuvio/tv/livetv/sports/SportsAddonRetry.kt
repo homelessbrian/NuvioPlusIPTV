@@ -28,15 +28,42 @@ internal object SportsAddonRetry {
         return if (found) maxOf(wait, LATER) else wait
     }
 
+    /** An add-on that has given nothing for this long loses the streams it gave before. */
+    internal const val KEEP_MS = 30 * 60_000L
+
+    /** Which add-on a stream is from: its key is "addon:<which add-on>:<game>:<number>". */
+    private fun addonOf(m: ChannelMatch): String? = m.channel.key.split(':').getOrNull(1)
+
     /**
      * A later look's answer over the earlier ones: an add-on that answered replaces its own
-     * streams, one that gave nothing this time keeps what it gave before. One that's no longer
-     * [asked] (removed or switched off) loses its streams.
+     * streams, one that gave nothing (or hasn't answered yet) keeps what it gave before. One
+     * that's no longer [asked] (removed, switched off or set up differently) loses its streams.
+     * The add-ons stay in the order they were [asked], so rows don't jump about as they answer.
      */
     fun merge(earlier: List<ChannelMatch>, latest: List<ChannelMatch>, asked: Set<String>? = null): List<ChannelMatch> {
-        // A stream's key is "addon:<which add-on>:<game>:<number>".
-        fun addon(m: ChannelMatch) = m.channel.key.split(':').getOrNull(1)
-        val answered = latest.mapTo(HashSet()) { addon(it) }
-        return latest + earlier.filter { addon(it) !in answered && (asked == null || addon(it) in asked) }
+        val answered = latest.mapTo(HashSet()) { addonOf(it) }
+        val all = latest + earlier.filter { addonOf(it) !in answered && (asked == null || addonOf(it) in asked) }
+        if (asked == null) return all
+        val place = asked.withIndex().associate { it.value to it.index }
+        return all.sortedBy { place[addonOf(it)] ?: Int.MAX_VALUE }
+    }
+
+    /** A game's streams, and when each add-on last gave some. */
+    class Saved(val streams: List<ChannelMatch>, val givenAt: Map<String?, Long>)
+
+    /**
+     * What to keep for a game after (part of) a look. Once the look is [finished], streams from
+     * an add-on that has given nothing for [KEEP_MS] go too, except the one [playing].
+     */
+    fun update(
+        saved: Saved?, latest: List<ChannelMatch>, asked: Set<String>?, now: Long, finished: Boolean, playing: String? = null,
+    ): Saved {
+        val given = saved?.givenAt.orEmpty() + latest.map { addonOf(it) }.distinct().associateWith { now }
+        val merged = merge(saved?.streams.orEmpty(), latest, asked)
+        val kept = if (!finished) merged else merged.filter {
+            now - (given[addonOf(it)] ?: now) <= KEEP_MS || it.channel.key == playing
+        }
+        val left = kept.mapTo(HashSet()) { addonOf(it) }
+        return Saved(kept, given.filterKeys { it in left })
     }
 }

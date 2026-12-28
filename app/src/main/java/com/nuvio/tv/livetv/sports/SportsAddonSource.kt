@@ -45,7 +45,7 @@ class SportsAddonSource @Inject constructor(
         val vodAddons: List<String> = emptyList(),
         /** Nuvio Live Sports (replays of most games) isn't installed at all, not even switched off. */
         val suggestNuvioSports: Boolean = false,
-        /** The add-ons that were asked, as they appear in a stream's key (null: couldn't read your add-ons). */
+        /** The add-ons that were asked, in order, as they appear in a stream's key (null: couldn't read your add-ons). */
         val asked: Set<String>? = null
     )
 
@@ -84,13 +84,15 @@ class SportsAddonSource @Inject constructor(
         val vodAddons = installed.filter { a -> a.catalogs.any { isVodCatalog(it) && usableForVod(it) } }
             .map { it.displayName }.distinct()
         val suggest = all != null && all.none { isNuvioSports(it.id, it.baseUrl) }
-        val asked = all?.let { installed.mapTo(HashSet()) { addonKey(it.baseUrl) } }
+        val asked = all?.let { installed.mapTo(LinkedHashSet()) { addonKey(it.baseUrl) } }
         val parts = arrayOfNulls<Found>(installed.size)
         val lock = Any()
         fun soFar(): Found {
             val done = parts.filterNotNull()
             return Found(done.flatMap { it.live }, done.flatMap { it.vod }, vodAddons, suggestNuvioSports = suggest, asked = asked)
         }
+        // Before anything is asked: streams of add-ons you no longer have go straight away.
+        if (all != null) onPart?.invoke(soFar())
         installed.mapIndexed { i, a ->
             async {
                 val f = try {
