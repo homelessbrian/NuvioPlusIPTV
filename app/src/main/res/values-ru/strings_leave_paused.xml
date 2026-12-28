@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Выйти из ТВ на паузе?</string>
+    <string name="leave_paused_text">Место, где вы остановились на этом канале, будет потеряно.</string>
+    <string name="leave_paused_keep">Продолжить просмотр</string>
+    <string name="leave_paused_change">Сменить канал</string>
+    <string name="stalker_box_type">Тип приставки</string>
+</resources>

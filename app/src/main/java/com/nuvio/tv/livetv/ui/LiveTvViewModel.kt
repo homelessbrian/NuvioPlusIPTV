@@ -771,7 +771,7 @@ class LiveTvViewModel @Inject constructor(
         val pick = copiesOf(failed, automatic = true).firstOrNull { it.key != failedKey && canTry(it) } ?: return false
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${failed.name} won't play: switched to ${pick.name} (${pick.group})")
         com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_backup_switched, failed.name, pick.name, pick.group))
-        previewBackup(pick, failed)
+        previewBackup(pick, failed, ask = false)
         return true
     }
 
@@ -861,13 +861,45 @@ class LiveTvViewModel @Inject constructor(
         else previewBackup(picked, channel, startFullscreen)
     }
 
-    /** [watchedIn] is the group used for a selection outside the guide, such as Quick Channels. */
-    fun preview(channel: LiveChannel, watchedIn: String? = null, startFullscreen: Boolean = false) {
+    private val _leavePaused = MutableStateFlow<(() -> Unit)?>(null)
+    /** Another channel was picked while live TV is paused or behind live: what to do once you agree to lose your place. */
+    val leavePaused: StateFlow<(() -> Unit)?> = _leavePaused
+
+    /** The Live TV page is up, so the question above can be shown. */
+    var canAskToLeave = false
+    private var leaving = false
+
+    /**
+     * Asks before [go] changes channel, when that would lose your place in paused live TV. False
+     * when there's nothing to ask (at live, or [key] is the channel already on): carry on.
+     */
+    fun askToLeavePaused(key: String, go: () -> Unit): Boolean {
+        if (!canAskToLeave || leaving || playback.playingChannel?.key == key || !playback.losesPausedSpot()) return false
+        _leavePaused.value = go
+        return true
+    }
+
+    /** The answer: change channel ([leave]), or keep watching where you are. */
+    fun answerLeavePaused(leave: Boolean) {
+        val go = _leavePaused.value ?: return
+        _leavePaused.value = null
+        if (!leave) return
+        leaving = true
+        try { go() } finally { leaving = false }
+    }
+
+    /**
+     * [watchedIn] is the group used for a selection outside the guide, such as Quick Channels.
+     * [ask]: false when the app itself changes channel, which never waits for an answer.
+     */
+    fun preview(channel: LiveChannel, watchedIn: String? = null, startFullscreen: Boolean = false, ask: Boolean = true) {
+        if (ask && askToLeavePaused(channel.key) { preview(channel, watchedIn, startFullscreen) }) return
         startPreview(channel, watchedIn, startFullscreen, null)
     }
 
     /** Keep the guide position separate from the actual feed used for playback and history. */
-    internal fun previewBackup(channel: LiveChannel, station: LiveChannel? = playback.playingChannel, startFullscreen: Boolean = false) {
+    internal fun previewBackup(channel: LiveChannel, station: LiveChannel? = playback.playingChannel, startFullscreen: Boolean = false, ask: Boolean = true) {
+        if (ask && askToLeavePaused(channel.key) { previewBackup(channel, station, startFullscreen) }) return
         val origin = station?.let {
             uiState.value.backupReturnFor(activeProfileId.value, it.key, channel.key, session.backupReturn)
         }
@@ -878,6 +910,7 @@ class LiveTvViewModel @Inject constructor(
         session.backupReturn?.validFor(activeProfileId.value, key, ui)
 
     private fun startPreview(channel: LiveChannel, watchedIn: String?, startFullscreen: Boolean, origin: BackupGuideReturn?) {
+        _leavePaused.value = null
         session.backupReturn = origin
         cancelWaitingReplay()
         guideProbe?.stop()
@@ -1236,11 +1269,12 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /** Plays [program] from the archive, starting [offsetMs] into it. */
-    fun playCatchup(channel: LiveChannel, program: EpgProgram, offsetMs: Long = 0L): Boolean {
+    fun playCatchup(channel: LiveChannel, program: EpgProgram, offsetMs: Long = 0L, ask: Boolean = true): Boolean {
         if (program.channelNameSchedule != null) return false
         val catchup = channel.catchup ?: return false
         val now = System.currentTimeMillis()
         if (!CatchupUrlBuilder.isAvailable(catchup, program.startMs, now)) return false
+        if (ask && askToLeavePaused(channel.key) { playCatchup(channel, program, offsetMs) }) return true
         cancelWaitingReplay()
         channel.stalkerRef?.let { live ->
             // Portal archive identifiers refer to whole programmes, not Xtream timestamps.
@@ -1462,6 +1496,7 @@ class LiveTvViewModel @Inject constructor(
             return currentProgram(channel.key)?.let { playCatchup(channel, it, 0L) } ?: false
         }
         val rec = recorder.activeFor(channel.key) ?: return false
+        if (askToLeavePaused(channel.key) { watchFromStart(channel) }) return true
         cancelWaitingReplay()
         if (playback.playingChannel?.key != channel.key) preview(channel)
         playback.playFromRecording(recorder.playlistFile(rec), fromStart = true)

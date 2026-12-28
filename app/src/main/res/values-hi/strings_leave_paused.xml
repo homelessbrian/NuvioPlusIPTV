@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">रुका हुआ टीवी छोड़ें?</string>
+    <string name="leave_paused_text">इस चैनल पर आप जहाँ थे, वह जगह खो जाएगी।</string>
+    <string name="leave_paused_keep">देखना जारी रखें</string>
+    <string name="leave_paused_change">चैनल बदलें</string>
+    <string name="stalker_box_type">बॉक्स का प्रकार</string>
+</resources>

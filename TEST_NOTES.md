@@ -10,10 +10,12 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Paused TV: changing channel while live TV is paused or behind live now asks first, so you don't lose your place by accident.
 
 ## Sports
 
 ## Settings
+- Stalker portals: new **Box type** (MAG200 to MAG524) for providers that only accept one model, also when you add a portal from your phone.
 
 ## Movies, Shows and Home
 

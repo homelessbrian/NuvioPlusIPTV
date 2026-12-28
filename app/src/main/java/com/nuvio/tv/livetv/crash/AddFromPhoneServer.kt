@@ -78,6 +78,7 @@ object AddFromPhoneServer {
         val passwordOptional: String,
         val advanced: String,
         val advancedNote: String,
+        val boxTypeLabel: String,
         val serialLabel: String,
         val deviceIdLabel: String,
         val deviceId2Label: String,
@@ -148,6 +149,7 @@ object AddFromPhoneServer {
                     passwordOptional = resources.getString(R.string.iptv_settings_password_optional),
                     advanced = resources.getString(R.string.iptv_settings_advanced_provider_settings),
                     advancedNote = resources.getString(R.string.iptv_settings_only_enter_values_supplied_by_your_provider),
+                    boxTypeLabel = resources.getString(R.string.stalker_box_type),
                     serialLabel = resources.getString(R.string.iptv_settings_serial_number_optional),
                     deviceIdLabel = resources.getString(R.string.iptv_settings_device_id_optional),
                     deviceId2Label = resources.getString(R.string.iptv_settings_device_id_2_optional),
@@ -377,7 +379,8 @@ object AddFromPhoneServer {
                     else -> entry.copy(stalker = com.nuvio.stalker.StalkerConfig(
                         portal, mac, f["suser"].orEmpty(), f["spass"].orEmpty(), f["serial"].orEmpty(),
                         f["devid"].orEmpty(), f["devid2"].orEmpty(), f["sig"].orEmpty(),
-                        f["tz"].orEmpty().ifBlank { "UTC" }, f["lang"].orEmpty().ifBlank { "en" }
+                        f["tz"].orEmpty().ifBlank { "UTC" }, f["lang"].orEmpty().ifBlank { "en" },
+                        com.nuvio.stalker.StalkerBoxTypes.known(f["box"])
                     )) to null
                 }
             }
@@ -420,6 +423,10 @@ object AddFromPhoneServer {
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 
+    private fun boxTypeOptions() = com.nuvio.stalker.StalkerBoxTypes.ALL.joinToString("") {
+        "<option" + (if (it == com.nuvio.stalker.StalkerBoxTypes.DEFAULT) " selected" else "") + ">$it</option>"
+    }
+
     private fun page(token: String, texts: Texts, accent: String): String = """<!doctype html>
 <html lang="${esc(texts.languageTag)}" dir="${if (texts.isRtl) "rtl" else "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(texts.title)}</title>
@@ -441,8 +448,8 @@ form{display:flex;flex-direction:column;gap:16px}
 .field{display:flex;flex-direction:column;gap:6px}
 label{font-size:13px;font-weight:600;color:#C9C9D3}
 label span{font-weight:400;color:#8E8E9B}
-input[type=text],input[type=url],input[type=password]{height:48px;background:#17171D;border:1px solid #2E2E39;border-radius:10px;padding:0 14px;color:#F2F2F5;font-size:16px;font-family:inherit;width:100%}
-input:focus{outline:none;border-color:var(--accent)}
+input[type=text],input[type=url],input[type=password],select{height:48px;background:#17171D;border:1px solid #2E2E39;border-radius:10px;padding:0 14px;color:#F2F2F5;font-size:16px;font-family:inherit;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
 .check{display:flex;align-items:center;gap:10px;font-size:15px;color:#C9C9D3;min-height:44px}
 .check input{width:22px;height:22px;accent-color:var(--accent)}
 summary{font-size:14px;font-weight:600;color:#C9C9D3;min-height:44px;display:flex;align-items:center;cursor:pointer}
@@ -478,6 +485,7 @@ details .field{margin-bottom:16px}
 <div class="field" data-for="stalker" hidden><label for="suser">${esc(texts.usernameOptional)}</label><input id="suser" type="text" dir="auto" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
 <div class="field" data-for="stalker" hidden><label for="spass">${esc(texts.passwordOptional)}</label><input id="spass" type="password" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
 <details data-for="stalker" hidden><summary>${esc(texts.advanced)}</summary><p class="hint">${esc(texts.advancedNote)}</p>
+<div class="field"><label for="box">${esc(texts.boxTypeLabel)}</label><select id="box" dir="ltr">${boxTypeOptions()}</select></div>
 <div class="field"><label for="serial">${esc(texts.serialLabel)}</label><input id="serial" type="text" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
 <div class="field"><label for="devid">${esc(texts.deviceIdLabel)}</label><input id="devid" type="text" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
 <div class="field"><label for="devid2">${esc(texts.deviceId2Label)}</label><input id="devid2" type="text" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
@@ -516,7 +524,7 @@ var p=new URLSearchParams();p.set('kind',kind);p.set('name',v('name'));
 if(kind==='m3u'){p.set('url',v('url'));p.set('epg',v('epg'));p.set('ua',v('ua'));p.set('vod',document.getElementById('vod').checked?'1':'0')}
 else if(kind==='xtream'){p.set('server',v('server'));p.set('user',v('user'));p.set('pass',document.getElementById('pass').value);
 p.set('live',document.getElementById('live').checked?'1':'0');p.set('vod',document.getElementById('vod').checked?'1':'0');p.set('epg',v('epg'))}
-else if(kind==='stalker'){['portal','mac','suser','serial','devid','devid2','sig','tz','lang'].forEach(function(id){p.set(id,v(id))});p.set('spass',document.getElementById('spass').value);
+else if(kind==='stalker'){['portal','mac','suser','box','serial','devid','devid2','sig','tz','lang'].forEach(function(id){p.set(id,v(id))});p.set('spass',document.getElementById('spass').value);
 p.set('live',document.getElementById('live').checked?'1':'0');p.set('vod',document.getElementById('vod').checked?'1':'0');p.set('epg',v('epg'))}
 else{p.set('url',v('eurl'));p.set('ua',v('eua'))}
 var b=document.getElementById('send');b.disabled=true;msg(labels.sending,'');

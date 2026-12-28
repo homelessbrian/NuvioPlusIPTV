@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">இடைநிறுத்திய டிவியிலிருந்து வெளியேறவா?</string>
+    <string name="leave_paused_text">இந்த சேனலில் நீங்கள் இருந்த இடத்தை இழப்பீர்கள்.</string>
+    <string name="leave_paused_keep">தொடர்ந்து பார்</string>
+    <string name="leave_paused_change">சேனலை மாற்று</string>
+    <string name="stalker_box_type">பெட்டி வகை</string>
+</resources>

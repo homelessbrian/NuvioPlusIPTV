@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Pausiertes TV verlassen?</string>
+    <string name="leave_paused_text">Du verlierst deine Stelle auf diesem Sender.</string>
+    <string name="leave_paused_keep">Weiterschauen</string>
+    <string name="leave_paused_change">Sender wechseln</string>
+    <string name="stalker_box_type">Boxtyp</string>
+</resources>

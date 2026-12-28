@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Да се напусне ли паузираната телевизия?</string>
+    <string name="leave_paused_text">Ще загубите мястото, до което сте стигнали в този канал.</string>
+    <string name="leave_paused_keep">Продължи гледането</string>
+    <string name="leave_paused_change">Смени канала</string>
+    <string name="stalker_box_type">Тип устройство</string>
+</resources>

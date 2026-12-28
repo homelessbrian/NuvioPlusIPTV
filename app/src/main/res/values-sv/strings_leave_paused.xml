@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Lämna pausad TV?</string>
+    <string name="leave_paused_text">Du tappar din plats på den här kanalen.</string>
+    <string name="leave_paused_keep">Fortsätt titta</string>
+    <string name="leave_paused_change">Byt kanal</string>
+    <string name="stalker_box_type">Boxtyp</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Kilépsz a szüneteltetett adásból?</string>
+    <string name="leave_paused_text">Elveszíted, hogy hol tartottál ezen a csatornán.</string>
+    <string name="leave_paused_keep">Nézem tovább</string>
+    <string name="leave_paused_change">Csatornaváltás</string>
+    <string name="stalker_box_type">Eszköz típusa</string>
+</resources>

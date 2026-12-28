@@ -433,7 +433,7 @@ internal fun MuiLiveTvScreen(
             com.nuvio.tv.livetv.sports.SportsLaunch.takeCatchup()?.let { c ->
                 vm.sportsChannelByKey(c.channelKey)?.let { ch ->
                     openArchiveFullScreen()
-                    vm.playCatchup(ch, c.program)
+                    vm.playCatchup(ch, c.program, ask = false)
                 }
             }
             listWasShown = false // straight into full screen: no earlier list position to keep
@@ -444,14 +444,14 @@ internal fun MuiLiveTvScreen(
             val ch = vm.sportsChannelByKey(c.channelKey)
             if (ch != null) {
                 openArchiveFullScreen()
-                if (vm.playCatchup(ch, c.program)) return@LaunchedEffect
+                if (vm.playCatchup(ch, c.program, ask = false)) return@LaunchedEffect
                 full = false
             }
         }
         if (vm.playbackState.value.channelKey == null) {
             val auto = vm.autoPlayCandidate()
-            if (auto != null) { vm.preview(auto); full = true; return@LaunchedEffect }
-            vm.resumeCandidate()?.let { vm.preview(it) }
+            if (auto != null) { vm.preview(auto, ask = false); full = true; return@LaunchedEffect }
+            vm.resumeCandidate()?.let { vm.preview(it, ask = false) }
         }
     }
     val requests by LiveTvFullscreen.requests.collectAsStateWithLifecycle()
@@ -490,7 +490,7 @@ internal fun MuiLiveTvScreen(
                 LiveTvNotice.show(appCtx.getString(R.string.iptv_guide_stream_unavailable))
                 return@LaunchedEffect
             }
-            vm.preview(channel)
+            vm.preview(channel, ask = false)
             listWasShown = false // the list may have shown while the hand-off waited: open it on the channel's own category
             full = true
             com.nuvio.tv.livetv.sports.SportsWatchLaunch.finishSingleHandoff(h, source.currentProfile.value)
@@ -808,6 +808,16 @@ internal fun MuiLiveTvScreen(
         if (displayOpen) MuiGuideDisplayPanel(
             vm, onClose = { displayOpen = false; restoreFocus(toolsFocus) }, onSettings = onOpenSettings,
             startTab = if (tab == 0) MuiDisplayTab.GROUPS else MuiDisplayTab.GUIDE,
+        )
+        // Another channel picked while live TV is paused or behind live: changing loses that place.
+        val leavePaused by vm.leavePaused.collectAsStateWithLifecycle()
+        DisposableEffect(vm) {
+            vm.canAskToLeave = true
+            onDispose { vm.canAskToLeave = false; vm.answerLeavePaused(false) }
+        }
+        if (leavePaused != null) MuiLeavePausedDialog(
+            onKeep = { vm.answerLeavePaused(false) },
+            onLeave = { vm.answerLeavePaused(true) },
         )
         // A channel number being typed on the remote.
         if (numberBuffer.isNotEmpty()) {

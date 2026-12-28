@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Uscire dalla TV in pausa?</string>
+    <string name="leave_paused_text">Perderai il punto in cui eri su questo canale.</string>
+    <string name="leave_paused_keep">Continua a guardare</string>
+    <string name="leave_paused_change">Cambia canale</string>
+    <string name="stalker_box_type">Tipo di decoder</string>
+</resources>

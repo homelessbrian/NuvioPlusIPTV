@@ -592,6 +592,20 @@ fun LiveTvPlayerScreen(
         }
     }
 
+    // The "Leave paused TV?" question took the remote: the player needs it back once it's answered.
+    val leavePaused by viewModel.leavePaused.collectAsStateWithLifecycle()
+    var leaveAsked by remember { mutableStateOf(false) }
+    LaunchedEffect(leavePaused != null) {
+        if (leavePaused != null) { leaveAsked = true; swallowOkUp = false; return@LaunchedEffect }
+        if (!leaveAsked) return@LaunchedEffect
+        leaveAsked = false
+        for (wait in longArrayOf(60, 150, 300)) {
+            delay(wait)
+            if (dialog != PlayerDialog.NONE || sportsGamesOpen || channelOverlay != ChannelOverlay.NONE) break
+            runCatching { rootFocus.requestFocus() }
+        }
+    }
+
     fun zap(direction: Int) {
         viewModel.zap(playback.channelKey, direction)?.let { viewModel.preview(it) }
     }
@@ -639,6 +653,7 @@ fun LiveTvPlayerScreen(
     }
     fun playSportsGame(eventId: String, channelKey: String? = null): Boolean {
         val match = sports.resolve(eventId, channelKey) ?: return false
+        if (viewModel.askToLeavePaused(match.channel.key) { playSportsGame(eventId, channelKey) }) return true
         com.nuvio.tv.livetv.sports.SportsLaunch.openedFromSports(eventId)
         com.nuvio.tv.livetv.sports.SportsLaunch.pickGame(eventId, match.channel.key)
         viewModel.preview(match.channel)
@@ -729,6 +744,7 @@ fun LiveTvPlayerScreen(
     // Both backup menus used to tune the player without moving the game's selection.
     // Anchor to the currently tuned station, even when the list stays on its original base.
     fun playBackup(ch: LiveChannel) {
+        if (viewModel.askToLeavePaused(ch.key) { playBackup(ch) }) return
         val launch = com.nuvio.tv.livetv.sports.SportsLaunch
         val currentKey = viewModel.playbackState.value.channelKey
         val eventId = launch.pickedGame(currentKey)
@@ -2082,7 +2098,8 @@ fun LiveTvPlayerScreen(
                 onHide = {
                     viewModel.hideChannel(ch)
                     dialog = PlayerDialog.NONE
-                    zap(1)
+                    // Hiding the channel already asked first.
+                    viewModel.zap(playback.channelKey, 1)?.let { viewModel.preview(it, ask = false) }
                 },
                 onSettings = { dialog = PlayerDialog.NONE; onOpenSettings() },
                 onDismiss = { dialog = PlayerDialog.NONE; scope.launch { delay(60); runCatching { rootFocus.requestFocus() } } }

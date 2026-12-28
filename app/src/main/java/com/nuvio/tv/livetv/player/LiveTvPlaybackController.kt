@@ -400,6 +400,19 @@ class LiveTvPlaybackController @Inject constructor(
         return System.currentTimeMillis() - pos > 20_000
     }
 
+    /**
+     * Changing channel now would lose your place: live TV is paused, or playing more than 20
+     * seconds behind live, on the pause buffer (or an add-on game's own rewind window). False at live.
+     */
+    fun losesPausedSpot(): Boolean {
+        if (_recordingPlayback.value != null || _state.value.catchupTitle != null) return false
+        if (_ownTimeline.value) return _player?.isCurrentMediaItemDynamic == true && shiftIsBehind()
+        if (_shiftStartedAt.value == null) return false
+        if (_state.value.userPaused) return true
+        val position = shiftPositionWallMs() ?: return false
+        return System.currentTimeMillis() - position > 20_000
+    }
+
     @Volatile private var shiftReloads = 0
 
     /** Plays the buffer again from [positionMs] (after it ran dry or a read error). */

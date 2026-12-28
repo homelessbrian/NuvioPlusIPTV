@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Gepauzeerde tv verlaten?</string>
+    <string name="leave_paused_text">Je raakt je plek op deze zender kwijt.</string>
+    <string name="leave_paused_keep">Verder kijken</string>
+    <string name="leave_paused_change">Van zender wisselen</string>
+    <string name="stalker_box_type">Type kastje</string>
+</resources>

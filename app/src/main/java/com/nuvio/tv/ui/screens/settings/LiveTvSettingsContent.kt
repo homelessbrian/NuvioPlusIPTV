@@ -4043,6 +4043,7 @@ private fun StalkerSourceDialog(
         ) + listOf(
             FormField(context.getString(R.string.iptv_settings_username_optional), "", config?.username.orEmpty()),
             FormField(context.getString(R.string.iptv_settings_password_optional), "", config?.password.orEmpty(), secret = hidePassword),
+            FormField(context.getString(R.string.stalker_box_type), "", config?.boxType ?: com.nuvio.stalker.StalkerBoxTypes.DEFAULT, choices = com.nuvio.stalker.StalkerBoxTypes.ALL),
             FormField(context.getString(R.string.iptv_settings_serial_number_optional), "", config?.serialNumber.orEmpty()),
             FormField(context.getString(R.string.iptv_settings_device_id_optional), "", config?.deviceId.orEmpty()),
             FormField(context.getString(R.string.iptv_settings_device_id_2_optional), "", config?.deviceId2.orEmpty()),
@@ -4051,7 +4052,7 @@ private fun StalkerSourceDialog(
             FormField(context.getString(R.string.iptv_settings_language), "en", config?.language ?: "en")
         ),
         advancedFrom = 3 + o,
-        preserveWhitespaceAt = setOf(3, 4, 5, 6, 7, 8).map { it + o }.toSet(),
+        preserveWhitespaceAt = setOf(3, 4, 6, 7, 8, 9).map { it + o }.toSet(),
         validate = { values ->
             val address = runCatching { java.net.URI(values[1]) }.getOrNull()
             when {
@@ -4067,8 +4068,9 @@ private fun StalkerSourceDialog(
         onSave = { _, _ -> },
         sportsOnly = source?.sportsOnly ?: false,
         onSaveAll = { values, guide, vod, live, sports ->
-            onSave(values[0], com.nuvio.stalker.StalkerConfig(values[1], values[2], values[3 + o], values[4 + o], values[5 + o],
-                values[6 + o], values[7 + o], values[8 + o], values[9 + o].ifBlank { "UTC" }, values[10 + o].ifBlank { "en" }), guide, vod, live,
+            onSave(values[0], com.nuvio.stalker.StalkerConfig(values[1], values[2], values[3 + o], values[4 + o], values[6 + o],
+                values[7 + o], values[8 + o], values[9 + o], values[10 + o].ifBlank { "UTC" }, values[11 + o].ifBlank { "en" },
+                com.nuvio.stalker.StalkerBoxTypes.known(values[5 + o])), guide, vod, live,
                 if (o == 1) values[3] else "", sports)
         }
     )
@@ -4080,7 +4082,9 @@ private data class FormField(
     val initial: String = "",
     val defaultHttp: Boolean = false,
     /** Shown as dots (passwords, when playlist logins are locked). */
-    val secret: Boolean = false
+    val secret: Boolean = false,
+    /** Picked from this list instead of typed. */
+    val choices: List<String> = emptyList()
 )
 
 @Composable
@@ -4107,6 +4111,7 @@ private fun SourceFormDialog(
     val values = remember { fields.map { mutableStateOf(it.initial) } }
     var showAdvanced by remember { mutableStateOf(false) }
     var formError by remember { mutableStateOf<String?>(null) }
+    var choosing by remember { mutableStateOf<Int?>(null) }
     var toggleValue by remember { mutableStateOf(toggle?.second ?: true) }
     var toggle2Value by remember { mutableStateOf(toggle2?.second ?: true) }
     var toggleLiveValue by remember { mutableStateOf(toggleLive?.second ?: true) }
@@ -4130,7 +4135,10 @@ private fun SourceFormDialog(
             if (advancedFrom != null && i == advancedFrom) SettingsToggleRow(
                 title = context.getString(R.string.iptv_settings_advanced_provider_settings), subtitle = context.getString(R.string.iptv_settings_only_enter_values_supplied_by_your_provider),
                 checked = showAdvanced, onToggle = { showAdvanced = !showAdvanced })
-            if (advancedFrom == null || i < advancedFrom || showAdvanced) Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
+            if (field.choices.isNotEmpty()) {
+                if (advancedFrom == null || i < advancedFrom || showAdvanced) SettingsActionRow(
+                    title = field.label, subtitle = null, value = values[i].value, onClick = { choosing = i })
+            } else if (advancedFrom == null || i < advancedFrom || showAdvanced) Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
                 Text(
                     text = field.label,
                     style = MaterialTheme.typography.bodySmall,
@@ -4204,6 +4212,15 @@ private fun SourceFormDialog(
                 primary = true
             )
         }
+    }
+    choosing?.let { i ->
+        ActionListDialog(
+            title = fields[i].label,
+            actions = fields[i].choices.map { choice ->
+                (if (choice == values[i].value) "$choice  ✓" else choice) to { values[i].value = choice; choosing = null }
+            },
+            onDismiss = { choosing = null }
+        )
     }
 }
 

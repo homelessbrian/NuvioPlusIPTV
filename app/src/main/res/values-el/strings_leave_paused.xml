@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Έξοδος από την τηλεόραση σε παύση;</string>
+    <string name="leave_paused_text">Θα χάσετε το σημείο όπου βρίσκεστε σε αυτό το κανάλι.</string>
+    <string name="leave_paused_keep">Συνέχεια παρακολούθησης</string>
+    <string name="leave_paused_change">Αλλαγή καναλιού</string>
+    <string name="stalker_box_type">Τύπος συσκευής</string>
+</resources>

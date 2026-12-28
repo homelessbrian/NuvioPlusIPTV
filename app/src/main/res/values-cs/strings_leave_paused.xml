@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Opustit pozastavenou TV?</string>
+    <string name="leave_paused_text">Ztratíte místo, kde jste na tomto kanálu skončili.</string>
+    <string name="leave_paused_keep">Pokračovat ve sledování</string>
+    <string name="leave_paused_change">Změnit kanál</string>
+    <string name="stalker_box_type">Typ zařízení</string>
+</resources>

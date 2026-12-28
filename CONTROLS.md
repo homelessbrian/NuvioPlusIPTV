@@ -61,6 +61,7 @@ In the guide's **Gear** (Guide display), the arrows move between the switches an
 | Button | Action |
 |---|---|
 | **▲ / ▼**, **CH+ / CH−** | Next / previous channel |
+| Changing channel while paused or behind live | Asks first: **Keep watching** (highlighted; **Back** does the same) or **Change channel**. Also from numbers, the last channel, Quick Channels, Backups, overlay mode and the guide |
 | **OK** | Info panel (catch-up: pause / play) |
 | **◀** | Overlay mode (catch-up: skip back) |
 | **▶** | Catch-up: skip forward (hold to skip faster) |

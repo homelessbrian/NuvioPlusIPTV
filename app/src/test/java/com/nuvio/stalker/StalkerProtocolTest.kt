@@ -35,6 +35,22 @@ class StalkerProtocolTest {
         assertFalse(locator.toString().contains("source-with-space"))
     }
 
+    @Test fun boxTypeIsSavedOnlyWhenChangedAndSentToThePortal() = runBlocking {
+        assertFalse(config.toJson().containsKey("boxType"))
+        assertEquals("MAG250", StalkerConfig.fromJson(config.toJson())?.boxType)
+        val picked = config.copy(boxType = "MAG270")
+        assertEquals(picked, StalkerConfig.fromJson(picked.toJson()))
+        assertEquals("MAG250", StalkerBoxTypes.known("MAG270\r\nCookie: x"))
+        val seen = mutableListOf<Pair<Url, Map<String, String>>>()
+        StalkerClient(picked, StalkerTransport { url, headers ->
+            seen += Url(url) to headers
+            StalkerHttpResponse(200, if (Url(url).parameters["action"] == "handshake") """{"js":{"token":"fixture-token"}}"""
+                else """{"js":{"id":"fixture","status":0}}""")
+        }, { now }).authenticate()
+        assertTrue(seen.all { (_, headers) -> "MAG270" in headers["User-Agent"].orEmpty() && headers["X-User-Agent"] == "Model: MAG270; Link: Ethernet" })
+        assertEquals("MAG270", seen.first { it.first.parameters["action"] == "get_profile" }.first.parameters["stb_type"])
+    }
+
     @Test fun endpointKeepsInstallationPathAndCustomRoutingButReplacesProtocolQuery() = runBlocking {
         val requests = mutableListOf<Url>()
         val custom = config.copy(portalUrl = "https://portal.example.test/nested/custom.php?route=tenant&action=obsolete&token=old")

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">Tinggalkan TV yang dijeda?</string>
+    <string name="leave_paused_text">Posisi Anda di saluran ini akan hilang.</string>
+    <string name="leave_paused_keep">Lanjut menonton</string>
+    <string name="leave_paused_change">Ganti saluran</string>
+    <string name="stalker_box_type">Jenis perangkat</string>
+</resources>
