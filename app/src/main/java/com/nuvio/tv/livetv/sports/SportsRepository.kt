@@ -1212,14 +1212,14 @@ class SportsRepository @Inject constructor(
     /** A followed team's game on now (by the clock, from the saved scores), with Scoring Alerts on. */
     private fun followedGameOn(): Boolean {
         val f = follows.value
-        val alerts = settings.value.scoringAlerts && f.teams.isNotEmpty()
+        val alerts = settings.value.scoringAlerts && (f.teams.isNotEmpty() || f.pins.isNotEmpty() || f.leagues.isNotEmpty())
         val picked = f.alertGames.mapTo(HashSet()) { it.eventId }
         if (!alerts && picked.isEmpty()) return false
         val now = System.currentTimeMillis()
         return (leagueData.value.values + weekData.value.values).any { d ->
             d.events.any { ev ->
                 ev.hasTime && ev.state != GameState.POST && now >= ev.startMs - 5 * MINUTE && now < endEstimate(ev) &&
-                    (ev.id in picked || (alerts && ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) }))
+                    (ev.id in picked || (alerts && ev.sides.any { f.alertsFor(ev.leagueId, it.team.id) }))
             }
         }
     }
@@ -3513,7 +3513,7 @@ class SportsRepository @Inject constructor(
         for (ev in after) {
             val prev = old[ev.id] ?: continue
             val chosen = ev.id in picked
-            fun mine(teamId: String) = alerts && (f.followsTeam(league.id, teamId) || league.id in f.leagues)
+            fun mine(teamId: String) = alerts && f.alertsFor(league.id, teamId)
             // Full time: once, as the game goes from live to finished.
             if (ev.state == GameState.POST && prev.state == GameState.LIVE) {
                 if (ev.hasScore && (chosen || ev.sides.any { mine(it.team.id) })) {
@@ -4012,7 +4012,7 @@ class SportsRepository @Inject constructor(
 
     /** Whether this game's scores come as alerts already: a team or league you follow, with Scoring Alerts on. */
     fun alertsFromFollows(ev: SportsEvent, f: SportsFollows = follows.value): Boolean =
-        settings.value.scoringAlerts && (ev.leagueId in f.leagues || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) })
+        settings.value.scoringAlerts && (f.followsWholeLeague(ev.leagueId) || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) })
 
     /**
      * "This is the right channel" for [ev]. With [forNetwork] (one of its networks), also for

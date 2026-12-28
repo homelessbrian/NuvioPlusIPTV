@@ -2,8 +2,10 @@ package com.nuvio.tv.livetv.sports
 
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SportsScoreAlertsTest {
@@ -109,6 +111,17 @@ class SportsScoreAlertsTest {
             SportsLive.alert(SportsAlert(current, home, league))
             assertNull(SportsLive.alerts.value)
         }
+    }
+
+    @Test fun followingEveryGameOfALeagueCoversBothTeamsAfterAReload() {
+        // Follow every game pins the league; an old "leagues" entry is turned into a pin when read.
+        for (saved in listOf(SportsFollows(pins = listOf(league.id)), SportsFollows(leagues = setOf(league.id)))) {
+            val follows = SportsFollows.fromJson(saved.toJson())
+            assertTrue(follows.alertsFor(league.id, home.id))
+            assertTrue(follows.alertsFor(league.id, away.id))
+            assertFalse(follows.alertsFor("football/nfl", home.id))
+        }
+        assertFalse(SportsFollows().alertsFor(league.id, home.id))
     }
 
     private fun event(id: String) = SportsEvent(
