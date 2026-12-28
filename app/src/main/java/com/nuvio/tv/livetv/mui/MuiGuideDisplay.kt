@@ -321,12 +321,12 @@ internal fun MuiGuideDisplayPanel(
                         modifier = m,
                     ) { slots -> vm.updateSettings { it.copy(guideTimeSlots = slots) } }
                 }, { m ->
-                    val shown = guideRowShown(GuideRowFit.rows, settings.guideRows)
+                    val shown = guideRowShown(GuideRowFit.rows(settings), settings.guideRows)
                     FilterDropdown(
                         note = limited.of("live/guide_rows"),
                         label = stringResource(R.string.mui_disp_rows),
                         selected = shown,
-                        choices = guideRowChoices(GuideRowFit.rows, shown),
+                        choices = guideRowChoices(GuideRowFit.rows(settings), shown),
                         nameOf = { rows ->
                             if (rows == GuideRowCounts.AUTO) stringResource(R.string.iptv_settings_auto)
                             else String.format(java.util.Locale.getDefault(), "%d", rows)

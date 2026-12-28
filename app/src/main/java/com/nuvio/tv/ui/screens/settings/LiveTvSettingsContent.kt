@@ -1429,7 +1429,7 @@ internal fun LiveTvSettingsContent(
                             SettingsActionRow(
                                 title = context.getString(R.string.mui_disp_rows),
                                 subtitle = null,
-                                value = guideRowsLabel(context, com.nuvio.tv.livetv.mui.guideRowShown(com.nuvio.tv.livetv.mui.GuideRowFit.rows, s.guideRows)),
+                                value = guideRowsLabel(context, com.nuvio.tv.livetv.mui.guideRowShown(com.nuvio.tv.livetv.mui.GuideRowFit.rows(s), s.guideRows)),
                                 onClick = { dialog = LiveDialog.GuideRowCount }
                             )
                         }
@@ -3335,7 +3335,7 @@ internal fun LiveTvSettingsContent(
         )
         LiveDialog.GuideRowCount -> {
             // The same choices as the guide's own Display panel: no more rows than it has room for.
-            val fit = com.nuvio.tv.livetv.mui.GuideRowFit.rows
+            val fit = com.nuvio.tv.livetv.mui.GuideRowFit.rows(s)
             val current = com.nuvio.tv.livetv.mui.guideRowShown(fit, s.guideRows)
             SettingsSingleChoiceDialog(
                 title = context.getString(R.string.mui_disp_rows),

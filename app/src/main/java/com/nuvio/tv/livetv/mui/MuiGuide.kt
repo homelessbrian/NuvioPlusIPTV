@@ -260,7 +260,17 @@ internal fun MuiGuide(
     var rowsAreaPx by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     val minRowPx = with(density) { (GUIDE_MIN_ROW_DP.dp * density.fontScale.coerceAtLeast(1f)).roundToPx() }
     val rowH = guideRowHeightPx(rowsAreaPx, settings.guideRows, minRowPx)?.let { with(density) { it.toDp() } } ?: ROW_H
-    androidx.compose.runtime.SideEffect { if (rowsAreaPx > 0) GuideRowFit.rows = rowsAreaPx / minRowPx }
+    val pagePx = androidx.compose.ui.platform.LocalView.current.height
+    val sizeFactor = com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor
+    androidx.compose.runtime.SideEffect {
+        if (rowsAreaPx > 0) GuideRowFit.measured = GuideRowsMeasured(
+            areaPx = rowsAreaPx, pagePx = pagePx,
+            // The navigation pill keeps its size, and the top bar is centred on it (see muiTopBarInset).
+            fixedPx = if (MuiChrome.reserveNavPill) NavChrome.pillCenterYPx.intValue else 0,
+            density = density.density, fontScale = density.fontScale, sizeFactor = sizeFactor,
+            headerDp = guideHeaderDp(settings.smallHeader, settings.showProgramDetails, settings.showPreview),
+        )
+    }
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
     // reversal. The cache is bounded in rows regardless of the size of the playlist.
     val listState = rememberLazyListState(
@@ -880,7 +890,7 @@ internal fun MuiGuide(
         animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "guideGroupsW",
     )
-    val rulerH = if (settings.smallHeader) 42.dp else 46.dp
+    val rulerH = guideRulerDp(settings.smallHeader).dp
     // Read here: the list and timeline below are laid out left to right in every language.
     val previewOverSearch = settings.showPreview &&
         androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
