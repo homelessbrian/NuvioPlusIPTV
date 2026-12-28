@@ -270,7 +270,7 @@ internal fun MusicVideoPlayerScreen(
                     }
 
                     /** The links playing now: the video's own, or the newest ones that replaced them. */
-                    private var playing = stream
+                    private var playing: ResolvedMusicStream = stream
 
                     override fun onPlayerError(e: PlaybackException) {
                         val owner = this@apply

@@ -41,6 +41,7 @@ uses the box instead and leaves this file alone.
 - When an add-on stream of a game stops working, the app asks that add-on for a new link before it switches to another channel. To test: watch a game on an add-on stream for a long time, or open one whose links are old, and check it comes back on the same stream; with a stream that's really dead, check it still moves to another channel within a few seconds. A report has the line "trying a new link from its add-on" when it happened.
 
 ## Fixed
+- Music videos: fixed the line that stopped the last Beta from building. To test: play a music video for more than a minute.
 - NuTube and Music no longer stop after 30 to 60 seconds because YouTube refuses the video or song. If YouTube still refuses one, it's fetched another way and plays on, up to three times. To test: play several videos and songs for at least 3 minutes each, signed in and signed out, also a long video, a Short and a music video, and skip ahead a few times. Nothing should stop or pause for long. If one does stop, send a report right after: it has lines like "NuTube: HTTP 403 at 45000ms" and "NuTube: switched client from … to …".
 
 ## Settings
