@@ -18,16 +18,11 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Settings
 
 ## Movies, Shows and Home
-- **Posters match the rest of the app** everywhere in Live TV, Recordings, On Demand and Calendar: your poster service if you set one in Nuvio, otherwise the poster from the add-on highest in your list. TMDB's plain posters are only used when no add-on has the title. Posters update when you add, remove or move add-ons.
-- **On Demand has Home's hero**, with Tidy View on or off. In the Modern layout it follows the title you're on, and genres and directors get a picture of their own (directors with their bio). Classic and Grid get Home's banner of titles. The buttons at the top are now the same with Tidy View on or off.
 
 ## From Nuvio 1.2.0-beta.10
 
 ## Good to know
 
 ## Fixed
-- **Guide rows** can go up to 9 on every TV. When you pick more than used to fit, the empty space around the text goes first, and the text only gets smaller if it has to.
-- NuTube live streams should play again. YouTube had started refusing the links they used. If it refuses one again, NuTube gets another kind of link by itself.
-- NuTube and Music start faster when YouTube refuses a kind of link: the kind that worked last is used first.
 
 ## Thanks
