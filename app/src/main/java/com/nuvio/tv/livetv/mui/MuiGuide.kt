@@ -120,8 +120,13 @@ import kotlinx.coroutines.flow.combine
 private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
-/** The space above and below a channel's tiles; the gap between two channels is twice this. */
+/** The space on each side of a tile, above and below and left and right; two tiles are twice this apart. */
 private val GUIDE_ROW_INSET = 2.dp
+/**
+ * The space between the channel column and the shows, on the column's side. A show starting at the left edge adds its
+ * own inset (5 dp in all); one cut off by the edge adds nothing (3 dp). Both stay within 1 dp of the 4 dp elsewhere.
+ */
+private val GUIDE_NAME_GAP = 3.dp
 /** The channel, show and group tiles: the tightly packed lists' smaller corners. */
 private val GUIDE_TILE_SHAPE = MuiListTileShape
 private const val GUIDE_STEP_ROWS = 3
@@ -1338,7 +1343,7 @@ internal fun MuiGuide(
                                     val s = maxOf(p.startMs, windowStart)
                                     val e = minOf(p.stopMs, windowEnd)
                                     val x = ppm * ((s - windowStart) / 60_000L).toInt()
-                                    val w = (ppm * ((e - s) / 60_000L).toInt() - 4.dp).coerceAtLeast(28.dp)
+                                    val w = (ppm * ((e - s) / 60_000L).toInt()).coerceAtLeast(28.dp)
                                     // A block made from the channel's name (an event channel): no live bar, catch-up or marks, and it says where it came from.
                                     val schedule = p.channelNameSchedule
                                     val live = schedule == null && p.isLive(now)
@@ -1357,7 +1362,7 @@ internal fun MuiGuide(
                                         times = scheduleText ?: if (settings.showProgramTimes && w > 64.dp) com.nuvio.tv.livetv.ui.formatRange(p.startMs, p.stopMs, settings.use24HourClock) else null,
                                         // The bar runs to the now line: measured across the part of the show that's on screen
                                         // (the block is cut at the window's left edge), not the whole show.
-                                        progress = if (live) ((ppm * ((now - windowStart) / 60_000f) - x - 3.dp) / (w - 6.dp).coerceAtLeast(1.dp)).coerceIn(0f, 1f) else 0f,
+                                        progress = if (live) ((ppm * ((now - windowStart) / 60_000f) - x - GUIDE_ROW_INSET) / (w - GUIDE_ROW_INSET * 2).coerceAtLeast(1.dp)).coerceIn(0f, 1f) else 0f,
                                         replay = replay,
                                         requester = reqFor(cellKey(ch, p)), scrollPx = { hScroll.value },
                                         moving = { holdingLeft },
@@ -1516,7 +1521,7 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
     val nameColor = if (rowSel) Mui.Text else Mui.Text.copy(alpha = 0.86f)
     val accent = Mui.accent
     Row(
-        Modifier.width(nameW).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET).padding(end = 12.dp)
+        Modifier.width(nameW).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET).padding(end = GUIDE_NAME_GAP)
             .clip(GUIDE_TILE_SHAPE)
             // The channel of the show you are on is marked, so the eye can follow the row. Browsing by channel name,
             // the name under the highlight gets the same look as a highlighted show (lighter fill, accent bar).
@@ -1967,7 +1972,7 @@ private fun GuideEdgeScroll(slotPx: Float, content: @Composable () -> Unit) {
 // in measure avoids recomposing the row on every pixel of horizontal movement.
 private fun Modifier.guideVisibleContent(x: Dp, scrollPx: () -> Int): Modifier =
     layout { measurable, constraints ->
-        val hidden = (scrollPx() - x.roundToPx() - 3.dp.roundToPx()).coerceIn(0, constraints.maxWidth)
+        val hidden = (scrollPx() - x.roundToPx() - GUIDE_ROW_INSET.roundToPx()).coerceIn(0, constraints.maxWidth)
         val visible = constraints.maxWidth - hidden
         // Keep normal spacing on wide cells, but give compact cells the text area first.
         val inset = minOf(16.dp.roundToPx(), visible / 6, maxOf(4.dp.roundToPx(), (visible - 108.dp.roundToPx()) / 2))
@@ -1998,7 +2003,7 @@ internal fun GuideTitleTag(text: String, color: Color, modifier: Modifier = Modi
 private fun GuideGap(x: androidx.compose.ui.unit.Dp, w: androidx.compose.ui.unit.Dp, text: String) {
     if (w <= 8.dp) return
     Box(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp)
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(GUIDE_ROW_INSET)
             .clip(GUIDE_TILE_SHAPE).background(Mui.Sheer.copy(alpha = 0.5f)).padding(horizontal = 16.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -2020,7 +2025,7 @@ private fun GuideGapCell(
     onLong: () -> Unit,
 ) {
     MuiFocusBox(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp),
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(GUIDE_ROW_INSET),
         shape = GUIDE_TILE_SHAPE,
         scale = 1f,
         requester = requester,
@@ -2077,7 +2082,7 @@ internal fun GuideCell(
     onFocusChange: ((Boolean) -> Unit)? = null,
 ) {
     MuiFocusBox(
-        Modifier.offset(x = x).width(w).fillMaxHeight().padding(vertical = GUIDE_ROW_INSET, horizontal = 3.dp),
+        Modifier.offset(x = x).width(w).fillMaxHeight().padding(GUIDE_ROW_INSET),
         shape = GUIDE_TILE_SHAPE,
         scale = 1f,
         requester = requester,
