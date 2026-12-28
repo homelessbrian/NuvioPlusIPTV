@@ -3,7 +3,6 @@ package com.nuvio.tv.livetv.sports
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -179,7 +178,7 @@ private fun LengthPicker(minutes: Int, onChange: (Int) -> Unit) {
                     else -> false
                 }
             }
-            .focusable()
+            // clickable is the focus target itself: a focusable() ahead of it takes the highlight, and OK does nothing.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 onChange(steps[(steps.indexOf(minutes) + 1) % steps.size])
             }
