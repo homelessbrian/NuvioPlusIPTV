@@ -76,6 +76,11 @@ internal fun handleVideoBack(player: Player, onHome: () -> Unit, onClose: () -> 
     onClose()
 }
 
+/** Which links a live stream is on, for reports. Never the links themselves. */
+private fun reportLiveLinks(video: YtPlayable) = com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+    "NuTube live: client ${video.clientName ?: "unknown"}, ${if (video.livePieces) "own pieces" else "live playlist"}"
+)
+
 /** Keep signed media URLs and temporary manifests out of navigation, recordings and cloud progress. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
@@ -94,7 +99,7 @@ internal fun VideoPlayer(
     var active by remember { mutableStateOf(true) }
     val navigation = rememberVideoNavigation(video.videoId)
     val scope = rememberCoroutineScope()
-    val recovery = remember { HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES) }
+    val recovery = remember { HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES, live = video.isLive) }
     // The links playing now: the video's own, or the newest ones that replaced them.
     var playing by remember(video) { mutableStateOf(video) }
     var refreshing by remember { mutableStateOf(false) }
@@ -140,13 +145,19 @@ internal fun VideoPlayer(
             .build()
     }
     val sponsor = remember { if (video.isLive) null else SponsorBlockSession(context, video.videoId) }
-    fun liveItem(): MediaItem = MediaItem.Builder().setUri(video.url)
-        .apply { if (video.url.contains("m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8) }.build()
+    /** Puts the live stream on from the links playing now. */
+    fun openLiveStream() {
+        val item = MediaItem.Builder().setUri(playing.url)
+            .apply { if (playing.url.contains("m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8) }.build()
+        player.setMediaSource(DefaultMediaSourceFactory(videoDataSource(playing.headers)).createMediaSource(item))
+        player.prepare()
+    }
     val live = remember {
         if (!video.isLive) null else LiveSeek(
             player, scope,
-            loadRewind = { feed.liveRewind(video.videoId) },
-            openLive = { player.setMediaItem(liveItem()); player.prepare() },
+            // Its own pieces already reach as far back as YouTube keeps them.
+            loadRewind = { if (playing.livePieces) null else feed.liveRewind(video.videoId) },
+            openLive = ::openLiveStream,
             openRewind = { source, at -> player.setMediaItem(MediaItem.fromUri(source.url), at); player.prepare() },
         )
     }
@@ -175,7 +186,7 @@ internal fun VideoPlayer(
     }
     fun retryPlayback() {
         if (refreshing) return
-        if (video.saved || video.isLive) {
+        if (video.saved) {
             failure = null
             player.prepare()
             player.play()
@@ -188,6 +199,14 @@ internal fun VideoPlayer(
             if (!active) return@launch
             refreshing = false
             if (fresh == null) return@launch
+            if (live != null) {
+                failure = null
+                playing = fresh
+                reportLiveLinks(fresh)
+                live.reopen()
+                player.play()
+                return@launch
+            }
             val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                 .createMediaSource(MediaItem.fromUri(fresh.url))
             failure = null
@@ -199,9 +218,13 @@ internal fun VideoPlayer(
     }
 
     fun prepare() {
-        if (video.isLive) player.setMediaItem(liveItem())
-        else player.setMediaItem(MediaItem.fromUri(video.url), if (video.fromStart) 0L else YouTubeProgress.resumeMs(context, video.videoId))
-        player.prepare()
+        if (video.isLive) {
+            reportLiveLinks(playing)
+            openLiveStream()
+        } else {
+            player.setMediaItem(MediaItem.fromUri(video.url), if (video.fromStart) 0L else YouTubeProgress.resumeMs(context, video.videoId))
+            player.prepare()
+        }
         player.playWhenReady = true
         live?.start()
     }
@@ -242,20 +265,30 @@ internal fun VideoPlayer(
                 if (active && live?.onError(error) == true) return
                 fun showFailure() {
                     refreshing = false
+                    // Opening it again must not get the links that just failed.
+                    if (!video.saved) feed.forgetLinks(video.videoId)
                     failure = error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName
                 }
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
-                    eligible = active && !navigation.waiting && !video.isLive && !video.saved && player.playWhenReady,
-                    refresh = { feed.refreshPlayback(playing) },
+                    eligible = active && !navigation.waiting && !video.saved && player.playWhenReady,
+                    // Refused links: another client. Links that work but don't play: this client's live playlist.
+                    refresh = {
+                        feed.refreshPlayback(playing, playlistOnly = playing.livePieces && error.mediaHttpStatus() !in setOf(403, 410))
+                    },
                     current = { active && !navigation.waiting },
                     resume = { fresh, position ->
                         playing = fresh
                         report.clientName = fresh.clientName ?: "unknown"
-                        val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
-                            .createMediaSource(MediaItem.fromUri(fresh.url))
-                        player.setMediaSource(source, position)
-                        player.prepare()
+                        if (live != null) {
+                            reportLiveLinks(fresh)
+                            live.reopen()
+                        } else {
+                            val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
+                                .createMediaSource(MediaItem.fromUri(fresh.url))
+                            player.setMediaSource(source, position)
+                            player.prepare()
+                        }
                         refreshing = false
                     },
                     failed = ::showFailure

@@ -7,6 +7,7 @@
  */
 package com.nuvio.tv.youtube
 
+import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import kotlinx.coroutines.CancellationException
@@ -36,15 +37,24 @@ internal const val STREAM_RECOVERY_TIMEOUT_MS = 40_000L
 /** New links for one item: each lookup skips the clients YouTube refused before, so another try asks another one. */
 internal const val STREAM_REFRESH_TRIES = 3
 
+/** The stream came, but the player couldn't make sense of it. */
+internal fun Throwable.isUnreadableStream(): Boolean =
+    (this as? PlaybackException)?.errorCode in PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED..PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED
+
+private const val LIVE_BUDGET_NS = 10 * 60 * 1_000_000_000L
+
 /** Main-thread state for one item. Never reset the budget on buffering, seeking or STATE_READY. */
 internal class HttpStreamRecovery(
     private val section: String,
     private val timeoutMs: Long = STREAM_RECOVERY_TIMEOUT_MS,
     /** How often HTTP 403 gets this item new links. Other codes only get the first. */
     private val tries: Int = 1,
+    /** A live stream: every failure of its links or pieces gets [tries], and after ten good minutes they start over. */
+    private val live: Boolean = false,
     private val report: (String) -> Unit = { LiveTvLoadReport.add(it) }
 ) {
     private var used = 0
+    private var lastAt = 0L
     private var job: Job? = null
 
     fun cancel() {
@@ -61,17 +71,22 @@ internal class HttpStreamRecovery(
         resume: (T, Long) -> Unit,
         failed: () -> Unit
     ): Boolean {
-        val status = error.mediaHttpStatus() ?: return false
+        val status = error.mediaHttpStatus()
+        val unreadable = live && status == null && error.isUnreadableStream()
+        if (status == null && !unreadable) return false
         val position = positionMs.coerceAtLeast(0L)
         // HTTP 403/410 can mean stale playback URLs. A new manifest may also fix a stale byte range.
         // A signed URL can already be expired at the first request. Retry transient
         // gateway errors once too. Authentication, missing content and throttling stay terminal.
-        val retry = eligible && (used == 0 || (status == 403 && used < tries)) &&
-            (status in setOf(403, 410, 502, 503, 504) || (status == 416 && position > 0))
-        val prefix = "$section: HTTP $status at ${position}ms"
+        if (live && used > 0 && System.nanoTime() - lastAt > LIVE_BUDGET_NS) used = 0
+        val again = used == 0 || ((status == 403 || live) && used < tries)
+        val retry = eligible && again &&
+            (status in setOf(403, 410, 502, 503, 504) || (status == 416 && position > 0) || (live && (status == 404 || unreadable)))
+        val prefix = "$section: ${if (status != null) "HTTP $status" else "unreadable stream"} at ${position}ms"
         report(if (retry) "$prefix, refreshing stream" else "$prefix, no automatic refresh")
         if (!retry) return false
         used++
+        lastAt = System.nanoTime()
         val startedAt = System.nanoTime()
         fun took() = "after ${(System.nanoTime() - startedAt) / 1_000_000}ms"
         job = scope.launch {

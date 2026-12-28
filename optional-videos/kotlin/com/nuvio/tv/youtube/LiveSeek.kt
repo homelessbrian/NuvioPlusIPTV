@@ -53,6 +53,8 @@ internal class LiveSeek(
     /** The first one made: how far back this stream can go. */
     private var reach: LiveRewindSource? = null
     private var refused = false
+    /** YouTube refused the spot you went back to, so playing went on at live. Until you go back again. */
+    private var returned = false
     /** Where the player is on its way to, while the other source loads. */
     private var wanted: Long? = null
 
@@ -84,6 +86,7 @@ internal class LiveSeek(
         val spot = spot()
         val target = behindMs.coerceIn(0L, spot.total)
         val playing = rewind
+        if (target >= LIVE_EDGE_MS) returned = false
         if (target < LIVE_EDGE_MS) {
             wanted = null
             if (playing != null) backToLive(0L) else player.seekToDefaultPosition()
@@ -119,6 +122,12 @@ internal class LiveSeek(
         }
     }
 
+    /** New links for the live stream: goes on from the same spot. */
+    fun reopen() {
+        backToLive(spot().behind)
+        if (reach == null) start()
+    }
+
     private fun backToLive(behindMs: Long) {
         rewind = null
         wanted = behindMs.takeIf { it >= LIVE_EDGE_MS }
@@ -150,7 +159,15 @@ internal class LiveSeek(
             backToLive(0L)
             return true
         }
-        if (error.errorCode != PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) return false
+        if (error.errorCode != PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+            // Far back, the pieces may be gone while the links are fine: try live once before asking for new links.
+            if (returned || spot().behind < MIN_REWIND_MS || error.mediaHttpStatus() !in setOf(403, 404, 410)) return false
+            returned = true
+            wanted = null
+            player.seekToDefaultPosition()
+            player.prepare()
+            return true
+        }
         // Paused longer than the live window: on from the same spot in what YouTube keeps, else at live.
         val behind = spot().behind
         if (reach != null && !refused && behind >= LIVE_EDGE_MS) {

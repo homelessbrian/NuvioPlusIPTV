@@ -24,5 +24,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- NuTube live streams should play again. YouTube had started refusing the links they used. If it refuses one again, NuTube gets another kind of link by itself.
+- NuTube and Music start faster when YouTube refuses a kind of link: the kind that worked last is used first.
 
 ## Thanks

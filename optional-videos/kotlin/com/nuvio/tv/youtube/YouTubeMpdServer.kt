@@ -402,7 +402,7 @@ object YouTubeMpdServer {
         text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
     internal fun resolve(parts: List<String>): ByteArray? {
-        if (parts.size == 1 && parts[0].endsWith(".mpd")) return manifests[parts[0].removeSuffix(".mpd")]
+        if (parts.size == 1 && parts[0].endsWith(".mpd")) return manifests[parts[0].removeSuffix(".mpd")]?.let { withClock(it) }
         if (parts.size !in 3..4 || parts.first() != "cap") return null
         val index = parts[2].toIntOrNull() ?: return null
         if (parts.size == 3) return fetchTranslatedCaption(parts[1], index)?.first
