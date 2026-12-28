@@ -1429,7 +1429,7 @@ internal fun LiveTvSettingsContent(
                             SettingsActionRow(
                                 title = context.getString(R.string.mui_disp_rows),
                                 subtitle = null,
-                                value = guideRowsLabel(context, com.nuvio.tv.livetv.mui.guideRowShown(com.nuvio.tv.livetv.mui.GuideRowFit.rows(s), s.guideRows)),
+                                value = guideRowsLabel(context, s.guideRows),
                                 onClick = { dialog = LiveDialog.GuideRowCount }
                             )
                         }
@@ -3333,18 +3333,13 @@ internal fun LiveTvSettingsContent(
             onOptionSelected = { v -> update { it.copy(guideTimeSlots = v) }; close() },
             onDismiss = close
         )
-        LiveDialog.GuideRowCount -> {
-            // The same choices as the guide's own Display panel: no more rows than it has room for.
-            val fit = com.nuvio.tv.livetv.mui.GuideRowFit.rows(s)
-            val current = com.nuvio.tv.livetv.mui.guideRowShown(fit, s.guideRows)
-            SettingsSingleChoiceDialog(
-                title = context.getString(R.string.mui_disp_rows),
-                options = com.nuvio.tv.livetv.mui.guideRowChoices(fit, current).map { SettingsPickerOption(it, guideRowsLabel(context, it)) },
-                selectedValue = current,
-                onOptionSelected = { v -> if (v != current) update { it.copy(guideRows = v) }; close() },
-                onDismiss = close
-            )
-        }
+        LiveDialog.GuideRowCount -> SettingsSingleChoiceDialog(
+            title = context.getString(R.string.mui_disp_rows),
+            options = com.nuvio.tv.livetv.model.GuideRowCounts.choices.map { SettingsPickerOption(it, guideRowsLabel(context, it)) },
+            selectedValue = s.guideRows,
+            onOptionSelected = { v -> update { it.copy(guideRows = v) }; close() },
+            onDismiss = close
+        )
         LiveDialog.OpenGroupChoice -> SettingsSingleChoiceDialog(
             title = context.getString(R.string.choice_name_start_group),
             options = listOf(

@@ -258,19 +258,10 @@ internal fun MuiGuide(
     // Settings › Guide rows: that many rows fill the space under the times. The height is kept like the width
     // above, so coming back to the guide doesn't lay it out at the standard height first.
     var rowsAreaPx by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
-    val minRowPx = with(density) { (GUIDE_MIN_ROW_DP.dp * density.fontScale.coerceAtLeast(1f)).roundToPx() }
-    val rowH = guideRowHeightPx(rowsAreaPx, settings.guideRows, minRowPx)?.let { with(density) { it.toDp() } } ?: ROW_H
-    val pagePx = androidx.compose.ui.platform.LocalView.current.height
-    val sizeFactor = com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor
-    androidx.compose.runtime.SideEffect {
-        if (rowsAreaPx > 0) GuideRowFit.measured = GuideRowsMeasured(
-            areaPx = rowsAreaPx, pagePx = pagePx,
-            // The navigation pill keeps its size, and the top bar is centred on it (see muiTopBarInset).
-            fixedPx = if (MuiChrome.reserveNavPill) NavChrome.pillCenterYPx.intValue else 0,
-            density = density.density, fontScale = density.fontScale, sizeFactor = sizeFactor,
-            headerDp = guideHeaderDp(settings.smallHeader, settings.showProgramDetails, settings.showPreview),
-        )
-    }
+    val pickedRowPx = guideRowHeightPx(rowsAreaPx, settings.guideRows)
+    val rowH = pickedRowPx?.let { with(density) { it.toDp() } } ?: ROW_H
+    // More rows than fit with the standard layout: they get a tighter one, so the picked count is always what shows.
+    val tight = rememberGuideTightRows(pickedRowPx, with(density) { GUIDE_ROW_INSET.roundToPx() }, settings)
     // Let LazyColumn use idle frame time to prepare nearby rows, including one for a
     // reversal. The cache is bounded in rows regardless of the size of the playlist.
     val listState = rememberLazyListState(
@@ -890,7 +881,7 @@ internal fun MuiGuide(
         animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "guideGroupsW",
     )
-    val rulerH = guideRulerDp(settings.smallHeader).dp
+    val rulerH = if (settings.smallHeader) 42.dp else 46.dp
     // Read here: the list and timeline below are laid out left to right in every language.
     val previewOverSearch = settings.showPreview &&
         androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -905,7 +896,7 @@ internal fun MuiGuide(
         Row(Modifier.weight(1f).fillMaxWidth()) {
         if (groupsW > 1.dp) GuideGroupColumn(
             width = groupsW, rulerHeight = rulerH, searchHeight = guideSearchHeight(rulerH, previewOverSearch), rows = groupRows, groups = groups, selectedId = groupId,
-            collapsed = collapsed, settings = settings, listState = groupListState,
+            collapsed = collapsed, settings = settings, tight = tight, listState = groupListState,
             selectedReq = groupReq, searchReq = groupSearchReq,
             onPreviewGroup = {
                 if (groupsOpen || emptyGuide) {
@@ -1185,6 +1176,7 @@ internal fun MuiGuide(
                     else muiEmptyChannelsText(vm, groupId, searchQuery, vm.uiState.collectAsStateWithLifecycle().value.hasSources),
                     size = 17, color = Mui.Dim, maxLines = 6, modifier = Modifier.padding(24.dp))
             }
+            GuideRowText(tight) {
             GuideRowScroll {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize().onSizeChanged { rowsAreaPx = it.height }) {
                 items(channels, key = { it.key }) { ch ->
@@ -1404,6 +1396,7 @@ internal fun MuiGuide(
                 }
             }
             }
+            }
             // The red line for now: one line over all rows (and their cells), drawn from the scroll position.
             if (settings.showNowLine) Canvas(Modifier.fillMaxSize()) {
                 val x = nameWPx + (now - windowStart) / 60_000f * ppmPx - hScroll.value
@@ -1550,8 +1543,12 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
             .padding(start = 8.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val twoLines = guideNamesOnTwoLines(s, com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor)
-        val numberAside = s.showChannelNumbers && (!s.showChannelNames || (twoLines && !s.detailedGuideRows))
+        val tight = LocalGuideTightRows.current
+        // A bigger Interface size alone doesn't ask for a second line in tight rows: there is no room to give it.
+        val twoLines = if (tight != null) s.twoLineChannelNames else guideNamesOnTwoLines(s, com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor)
+        // Tight rows: the number goes between the logo and the name.
+        val numberByName = tight != null && s.showChannelNumbers && s.showChannelNames && !s.detailedGuideRows
+        val numberAside = !numberByName && s.showChannelNumbers && (!s.showChannelNames || (twoLines && !s.detailedGuideRows))
         if (numberAside) {
             val numberWidth = if (s.showChannelNames) {
                 Modifier.widthIn(min = 28.dp).padding(end = 6.dp)
@@ -1561,15 +1558,16 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
         }
         if (s.showChannelLogos) {
             // Wider slots so wide logos read at a glance; bigger still when names are off.
-            if (s.showChannelNames) MuiLogo(ch.logo, 44.dp, wide = 1.5f, name = ch.name)
-            else MuiLogo(ch.logo, LOGO_ONLY_H, wide = LOGO_ONLY_WIDE, name = ch.name)
-            if (s.showChannelNames) Spacer(Modifier.width(if (numberAside) 8.dp else 13.dp))
+            if (s.showChannelNames) MuiLogo(ch.logo, tight?.logo ?: 44.dp, wide = 1.5f, name = ch.name)
+            else MuiLogo(ch.logo, tight?.let { minOf(LOGO_ONLY_H, it.row - GUIDE_ROW_INSET * 2) } ?: LOGO_ONLY_H, wide = LOGO_ONLY_WIDE, name = ch.name)
+            if (s.showChannelNames) Spacer(Modifier.width(if (numberByName) 11.dp else if (numberAside) 8.dp else 13.dp))
         }
+        if (numberByName) MuiText("${ch.number}", size = 15, color = Mui.Dim, modifier = Modifier.padding(end = 11.dp))
         // In the standard two-row layout the number has room beside it for quality.
         // Keep the separate badge position when the channel column is very narrow.
         val numberBadge = quality?.takeIf {
             s.showQualityBadges && s.showChannelNames && s.showChannelNumbers &&
-                !twoLines && !s.detailedGuideRows && (nameW >= 260.dp || !s.showChannelLogos)
+                tight == null && !twoLines && !s.detailedGuideRows && (nameW >= 260.dp || !s.showChannelLogos)
         }
         if (s.showChannelNames) Column(Modifier.weight(1f)) {
             when {
@@ -1587,7 +1585,7 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
                             MuiText("${ch.number}", size = 15, color = Mui.Dim, modifier = Modifier.weight(1f))
                             MuiQualityBadge(numberBadge, rowSel, Modifier.padding(start = 6.dp))
                         }
-                    } else if (s.showChannelNumbers) MuiText("${ch.number}", size = 15, color = Mui.Dim)
+                    } else if (s.showChannelNumbers && !numberByName) MuiText("${ch.number}", size = 15, color = Mui.Dim)
                 }
             }
         }
@@ -2134,6 +2132,14 @@ internal fun GuideCell(
             // Marquee starts after 1.2 s. Only the focused cell needs to observe
             // the hold so we can start it once, when the user stops moving.
             val marquee = focused && !moving()
+            // Tight rows without show times: only a show with a line under its title is drawn smaller.
+            val tight = LocalGuideTightRows.current
+            val lineScale = if (tight != null && times != null) (tight.underTitleScale / tight.textScale).coerceAtMost(1f) else 1f
+            val textDensity = LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalDensity provides if (lineScale == 1f) textDensity
+                else androidx.compose.ui.unit.Density(textDensity.density, textDensity.fontScale * lineScale),
+            ) {
             Column(verticalArrangement = Arrangement.Center) {
             Row(verticalAlignment = Alignment.CenterVertically) {
             if (replay) {
@@ -2152,6 +2158,7 @@ internal fun GuideCell(
             if (newTag) GuideTitleTag(stringResource(R.string.iptv_panel_new), Mui.accent, Modifier.guideTitleAccessory())
             }
             if (times != null) MuiText(times, size = 13, color = Mui.Dim, maxLines = 1, marquee = marquee)
+            }
             }
         }
     }
@@ -2422,6 +2429,7 @@ private fun GuideGroupColumn(
     selectedId: String,
     collapsed: Set<String>,
     settings: com.nuvio.tv.livetv.model.LiveTvSettings,
+    tight: GuideTightRows?,
     listState: androidx.compose.foundation.lazy.LazyListState,
     selectedReq: FocusRequester,
     searchReq: FocusRequester,
@@ -2482,7 +2490,7 @@ private fun GuideGroupColumn(
         }
         // Rows the same height as the guide's, kept in the middle the same way, so the two lists line up.
         Box(Modifier.weight(1f).fillMaxWidth().guideEdgeFade(listState, right = false)) {
-            MuiCenterScroll {
+            GuideRowText(tight) { MuiCenterScroll {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     items(rows.size, key = { rows[it].key }) { i ->
                         val e = rows[i]
@@ -2507,7 +2515,7 @@ private fun GuideGroupColumn(
                         }
                     }
                 }
-            }
+            } }
         }
     }
 }
@@ -2530,7 +2538,7 @@ private fun GuideGroupTile(
     modifier: Modifier = Modifier,
 ) {
     MuiFocusBox(
-        modifier.fillMaxWidth().height(ROW_H).padding(vertical = GUIDE_ROW_INSET, horizontal = 2.dp),
+        modifier.fillMaxWidth().height(LocalGuideTightRows.current?.row ?: ROW_H).padding(vertical = GUIDE_ROW_INSET, horizontal = 2.dp),
         shape = GUIDE_TILE_SHAPE, scale = 1f, requester = requester,
         onClick = onOk, onLong = onLong,
     ) { focused ->
@@ -2601,7 +2609,7 @@ private fun GuidePlaylistHeading(
     modifier: Modifier = Modifier,
 ) {
     MuiFocusBox(
-        modifier.fillMaxWidth().height(ROW_H).padding(vertical = GUIDE_ROW_INSET, horizontal = 2.dp),
+        modifier.fillMaxWidth().height(LocalGuideTightRows.current?.row ?: ROW_H).padding(vertical = GUIDE_ROW_INSET, horizontal = 2.dp),
         shape = GUIDE_TILE_SHAPE, scale = 1f, requester = requester, onClick = onOk, onLong = onLong,
     ) { focused ->
         Row(

@@ -25,7 +25,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
-- **Guide rows** offers the right number of rows straight after you change Interface size, Smaller top, the info panel or the preview. Before, you had to open the guide first.
+- **Guide rows** can go up to 9 on every TV. When you pick more than used to fit, the empty space around the text goes first, and the text only gets smaller if it has to.
 - NuTube live streams should play again. YouTube had started refusing the links they used. If it refuses one again, NuTube gets another kind of link by itself.
 - NuTube and Music start faster when YouTube refuses a kind of link: the kind that worked last is used first.
 
