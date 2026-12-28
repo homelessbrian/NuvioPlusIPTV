@@ -470,8 +470,9 @@ class HomeViewModel @Inject constructor(
         // them in again without waiting for Continue Watching's next update.
         viewModelScope.launch {
             com.nuvio.tv.livetv.calendar.CalendarHomeFeed.version.collect {
+                val sortMode = layoutPreferenceDataStore.continueWatchingSortMode.first()
                 _uiState.update { st ->
-                    val (main, up) = com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(st.continueWatchingItems, st.upcomingItems)
+                    val (main, up) = com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(st.continueWatchingItems, st.upcomingItems, mode = sortMode)
                     if (main == st.continueWatchingItems && up == st.upcomingItems) st
                     else st.copy(continueWatchingItems = main, upcomingItems = up)
                 }

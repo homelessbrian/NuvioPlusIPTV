@@ -2039,7 +2039,7 @@ internal fun mergeContinueWatchingItems(
 /**
  * Splits items into (mainRow, upcomingRow) for [ContinueWatchingSortMode.SPLIT_UPCOMING].
  * Upcoming items are unaired NextUp episodes; everything else stays in the main row.
- * For other modes, all items go into mainRow and upcomingRow is empty.
+ * For other modes, all items go into mainRow and upcomingRow only holds the Calendar's row, when it's on.
  */
 internal fun splitUpcomingItems(
     items: List<ContinueWatchingItem>,
@@ -2048,13 +2048,13 @@ internal fun splitUpcomingItems(
     if (mode != ContinueWatchingSortMode.SPLIT_UPCOMING) {
         // Live TV fork: the Calendar's cards (new episodes of shows whose bell is rung, and the
         // Upcoming row) go in here, where every update of Continue Watching passes.
-        return com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(items, emptyList())
+        return com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(items, emptyList(), mode = mode)
     }
     val (upcoming, main) = items.partition { item ->
         item is ContinueWatchingItem.NextUp && !item.info.hasAired
     }
     val sortedUpcoming = upcoming.sortedWith(upcomingReleaseComparator)
-    return com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(main, sortedUpcoming)
+    return com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(main, sortedUpcoming, mode = mode)
 }
 
 private suspend fun HomeViewModel.buildNextUpItem(

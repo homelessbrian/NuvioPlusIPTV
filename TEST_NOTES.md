@@ -24,5 +24,6 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- The Upcoming row on Home no longer shows when it's turned off, and episodes that aren't out yet stay hidden when Show Unaired Next Up Episodes is off.
 
 ## Thanks

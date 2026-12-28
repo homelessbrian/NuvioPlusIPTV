@@ -3,11 +3,13 @@ package com.nuvio.tv.livetv.calendar
 import com.nuvio.tv.livetv.inAppLanguage
 import android.content.Context
 import com.nuvio.tv.R
+import com.nuvio.tv.domain.model.ContinueWatchingSortMode
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 import com.nuvio.tv.ui.screens.home.NextUpInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -22,6 +24,10 @@ object CalendarHomeFeed {
     private val _version = MutableStateFlow(0)
     /** Changes whenever the cards change (Home puts them in again). */
     val version: StateFlow<Int> = _version
+
+    private val _upcomingRowOn = MutableStateFlow(false)
+    /** "Your Shows in the Upcoming Row" is on and the Calendar is in use. */
+    val upcomingRowOn: StateFlow<Boolean> = _upcomingRowOn
 
     /** Known Calendar airing time for one episode, used to keep Home and Details in sync with Calendar. */
     data class CalendarAirInfo(
@@ -86,7 +92,9 @@ object CalendarHomeFeed {
         upcomingEntries: List<CalendarEntry>,
         movieEntries: List<CalendarEntry> = emptyList(),
         allEpisodes: List<CalendarEntry> = releasedEntries + upcomingEntries,
+        upcomingRow: Boolean = false,
     ) {
+        _upcomingRowOn.value = upcomingRow
         profileId = profile
         val (byKey, byVideoId) = buildEpisodeAirMaps(allEpisodes)
         episodeAirByKey = byKey
@@ -228,17 +236,25 @@ object CalendarHomeFeed {
         }
     }
 
-    /** Continue Watching and Upcoming with the Calendar's cards and airing dates applied. */
+    /**
+     * Continue Watching and Upcoming with the Calendar's cards and airing dates applied. Without
+     * the Calendar's Upcoming row or the "Separate Upcoming Row" order ([mode]) there is no
+     * Upcoming row, and episodes that aren't out yet stay in Continue Watching.
+     */
     fun apply(
         main: List<ContinueWatchingItem>,
         upcomingRow: List<ContinueWatchingItem>,
         nowMs: Long = System.currentTimeMillis(),
+        mode: ContinueWatchingSortMode = ContinueWatchingSortMode.DEFAULT,
+        rowOn: Boolean = upcomingRowOn.value,
     ): Pair<List<ContinueWatchingItem>, List<ContinueWatchingItem>> {
         fun mine(it: ContinueWatchingItem) = (it is ContinueWatchingItem.NextUp && it.info.fromCalendar) ||
             (it is ContinueWatchingItem.InProgress && it.progress.source == SOURCE)
         val rawMain = main.filterNot(::mine)
         val rawUp = upcomingRow.filterNot(::mine)
-        val (baseMain, baseUp) = reconcileWithCalendar(rawMain, rawUp, nowMs)
+        val (baseMain, baseUp) = reconcileWithCalendar(
+            rawMain, rawUp, nowMs, mode, separate = rowOn || mode == ContinueWatchingSortMode.SPLIT_UPCOMING
+        )
         val r = released
         val u = upcoming
         val mv = movies
@@ -283,8 +299,12 @@ object CalendarHomeFeed {
         main: List<ContinueWatchingItem>,
         upcomingRow: List<ContinueWatchingItem>,
         nowMs: Long,
+        mode: ContinueWatchingSortMode,
+        separate: Boolean,
     ): Pair<List<ContinueWatchingItem>, List<ContinueWatchingItem>> {
-        if (episodeAirByKey.isEmpty() && episodeAirByVideoId.isEmpty()) return main to upcomingRow
+        if (episodeAirByKey.isEmpty() && episodeAirByVideoId.isEmpty() && (separate || upcomingRow.isEmpty())) {
+            return main to upcomingRow
+        }
         val outMain = ArrayList<ContinueWatchingItem>(main.size)
         val outUp = ArrayList<ContinueWatchingItem>(upcomingRow.size)
         fun updateNextUp(item: ContinueWatchingItem.NextUp): Pair<ContinueWatchingItem.NextUp, Boolean> {
@@ -299,11 +319,32 @@ object CalendarHomeFeed {
                     hasAired = airedNow,
                     airDateLabel = if (airedNow) null else cal.airDateLabel,
                     releaseTimestamp = cal.releaseMs,
+                    sortTimestamp = if (airedNow) info.sortTimestamp else info.lastWatched,
                     isReleaseAlert = if (airedNow) info.isReleaseAlert else false,
                     isNewSeasonRelease = if (airedNow) info.isNewSeasonRelease else false,
                 )
             )
             return updated to airedNow
+        }
+        if (!separate) {
+            // Cards that weren't placed as "not out yet" in Continue Watching get their place now.
+            val toPlace = ArrayList<ContinueWatchingItem>()
+            for (item in main) {
+                if (item is ContinueWatchingItem.NextUp) {
+                    val (updated, airedNow) = updateNextUp(item)
+                    if (item.info.hasAired && !airedNow) toPlace += updated else outMain += updated
+                } else {
+                    outMain += item
+                }
+            }
+            upcomingRow.mapTo(toPlace) { if (it is ContinueWatchingItem.NextUp) updateNextUp(it).first else it }
+            for (item in toPlace) {
+                val last = mode == ContinueWatchingSortMode.STREAMING_STYLE &&
+                    item is ContinueWatchingItem.NextUp && !item.info.hasAired
+                val i = if (last) -1 else outMain.indexOfFirst { stamp(it) < stamp(item) }
+                if (i < 0) outMain += item else outMain.add(i, item)
+            }
+            return outMain to outUp
         }
         for (item in main) {
             if (item is ContinueWatchingItem.NextUp) {
@@ -322,6 +363,26 @@ object CalendarHomeFeed {
             }
         }
         return outMain to outUp
+    }
+
+    /**
+     * What Home shows with "Show Unaired Next Up Episodes" off: Nuvio's own cards for episodes that
+     * aren't out yet are left out, except the coming week's while the Calendar's Upcoming row is on.
+     * They stay in Home's own lists, so they show by themselves once they air.
+     */
+    fun withoutUnaired(
+        items: List<ContinueWatchingItem>,
+        rowOn: Boolean,
+        today: LocalDate = LocalDate.now(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): List<ContinueWatchingItem> {
+        fun hidden(item: ContinueWatchingItem): Boolean {
+            if (item !is ContinueWatchingItem.NextUp || item.info.hasAired || item.info.fromCalendar) return false
+            if (!rowOn) return true
+            val at = item.info.releaseTimestamp ?: return true
+            return Instant.ofEpochMilli(at).atZone(zone).toLocalDate().isAfter(today.plusDays(7))
+        }
+        return if (items.any(::hidden)) items.filterNot(::hidden) else items
     }
 
     private fun stamp(item: ContinueWatchingItem): Long = when (item) {
