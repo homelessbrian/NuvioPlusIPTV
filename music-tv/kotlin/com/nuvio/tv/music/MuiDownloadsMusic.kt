@@ -9,6 +9,8 @@
 
 package com.nuvio.tv.music
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -329,6 +331,9 @@ private fun MusicGroupCard(
     val bytes = group.songs.filter { it.status == VodDownloadStatus.COMPLETE }.sumOf { it.bytes }
     var confirmRemove by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<Song?>(null) }
+    // The list's way in is its first row on screen: one scrolled away isn't there to take the highlight.
+    val listState = remember(group.key) { LazyGridState() }
+    val entry by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex } }
     val buttonReq = remember(group.key) { FocusRequester() }
     val where = group.songs.firstNotNullOfOrNull { it.folderLabel.takeIf { l -> l.isNotBlank() } }
 
@@ -379,6 +384,7 @@ private fun MusicGroupCard(
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
+            state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth().muiGlowRoom(),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -390,7 +396,7 @@ private fun MusicGroupCard(
                 val downloading = saved != null && (saved.status == VodDownloadStatus.DOWNLOADING || saved.status == VodDownloadStatus.QUEUED)
                 val failed = saved?.status == VodDownloadStatus.FAILED
                 MuiFocusBox(
-                    modifier = Modifier.fillMaxWidth().then(if (i == 0) Modifier.focusRequester(firstTrack) else Modifier),
+                    modifier = Modifier.fillMaxWidth().then(if (i == entry) Modifier.focusRequester(firstTrack) else Modifier),
                     shape = RoundedCornerShape(10.dp),
                     scale = 1f,
                     // Hold OK: the song's menu (a shorter one while Music isn't running).
