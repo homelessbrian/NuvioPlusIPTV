@@ -38,7 +38,10 @@ internal object ChannelTags {
     /** A group may open with these without a separator ("CA ENTERTAINMENT", "Canada News"). */
     private val bareGroupWords = setOf("us", "usa", "uk", "ca", "au", "nz")
 
-    private val providerWords = setOf("vip", "4k", "8k", "uhd", "fhd", "hd", "sd", "raw", "hevc", "h264", "h265")
+    private val providerWords = setOf("prime", "vip", "4k", "8k", "uhd", "fhd", "hd", "sd", "raw", "hevc", "h264", "h265")
+
+    /** Providers' tags for French Canada: the country and the language in one word. */
+    private val frenchCanada = setOf("cafr", "qc")
 
     val languages = mapOf(
         "fr" to "fr", "french" to "fr", "français" to "fr", "francais" to "fr",
@@ -77,13 +80,20 @@ internal object ChannelTags {
             val end = match.end()
             var found: String? = countries[head]
             var spoken: String? = null
-            if (found == null) {
+            if (found == null && head in frenchCanada) {
+                found = "ca"
+                spoken = "fr"
+            } else if (found == null) {
                 val parts = words(head)
                 if (parts.isEmpty()) break
                 var known = true
                 for (part in parts) {
                     val code = countries[part]
                     when {
+                        part in frenchCanada -> {
+                            found = "ca"
+                            spoken = "fr"
+                        }
                         part in providerWords -> {}
                         found != null && part in languages -> spoken = languages[part]
                         code != null -> found = code
@@ -108,6 +118,7 @@ internal object ChannelTags {
         if (!tag.country.isNullOrEmpty()) return tag
         val parts = words(tag.rest)
         val first = parts.firstOrNull() ?: return tag
+        if (first in frenchCanada) return Tag(tag.rest, "ca", "fr")
         val country = parts.getOrNull(1)?.let { names["$first $it"] }
             ?: names[first]?.takeIf { it.isNotEmpty() && (first.length > 3 || first in bareGroupWords) }
             ?: first.takeIf { it in bareGroupWords }?.let { countries[it] }

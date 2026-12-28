@@ -10,6 +10,8 @@ internal data class GuideStationIdentity(
     val region: String?,
     val timeFeed: String?,
     val guideId: String,
+    /** "fr" for a French Canadian copy: the same channel, tried after the unmarked ones. */
+    val language: String?,
 )
 
 /** Owns the temporary name and group parsing state for one duplicate-feed index. */
@@ -41,6 +43,8 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
         private val coastSuffix = Regex("""\(\s*([ew])\s*\)""")
         /** "IT| MOVIES" may not be Italy; "ITALY MOVIES" is. */
         private val ambiguousCode = Regex("""^[^\p{L}]*(?:ar|es|it|in)(?![\p{L}])""")
+        /** An accent on a Latin letter: "Écran" and "Ecran" are one word. */
+        private val latinAccents = Regex("""(?<=[a-z])[\u0300-\u036f]+""")
         // "01" is 1; a longer run ("001") numbers a slot and stays.
         private val leadingZeros = Regex("""\b0(?=\d\b)""")
         private val beforeDirection = setOf("middle", "far", "big", "north", "south", "mid")
@@ -144,7 +148,9 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
             words.removeAt(words.lastIndex)
         }
         if (words.size > 1 && words[0] == "the" && words[1] != "cw") words.removeAt(0)
-        var station = words.joinToString(" ")
+        // "Comedy Channel" is "Comedy"; a one-word name ("Golf Channel") needs the word.
+        if (words.size > 2 && words.last() == "channel") words.removeAt(words.lastIndex)
+        var station = unaccented(words.joinToString(" "))
         if ('0' in station) station = matchers.forText(leadingZeros, station).replaceAll("")
         val suffixCountry = trailing ?: when (station) {
             "espn usa", "fox sports 1 us", "fox sports 1 usa", "fox sports 2 us", "fox sports 2 usa" -> "us"
@@ -175,9 +181,13 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
                 else -> station
             }
         }
-        // "(FR)" on a French channel says nothing new; on a Canadian one it is another feed.
-        val name = if (language == null || language == mainLanguage(region)) base else "$base $language~"
-        return GuideStationIdentity(name, region, timeFeed, guideId)
+        // "(FR)" on a French channel says nothing new. In Canada it is a copy to try last (many
+        // channels there are only French, and providers mark just some copies). Elsewhere it is
+        // another feed.
+        val other = language?.takeIf { it != mainLanguage(region) }
+        val canadianFrench = region == "ca" && other == "fr"
+        val name = if (other == null || canadianFrench) base else "$base $other~"
+        return GuideStationIdentity(name, region, timeFeed, guideId, other.takeIf { canadianFrench })
     }
 
     /** "NBA: Summit TV" is Summit TV; "NBA: TV" and "NHL: Summit Hawks" keep their tag. */
@@ -191,6 +201,12 @@ internal class GuideStationIdentities(private val matchers: ChannelNameMatchers)
         val words = plain.split(' ').filter { it.isNotEmpty() && it != "east" && it != "west" && it != "pacific" }
         val station = words.size >= 2 && (match.group(1) == "at&t" || words.last() == "tv" || words.last() == "network")
         return if (station) rest else label
+    }
+
+    private fun unaccented(text: String): String {
+        if (text.all { it.code < 128 }) return text
+        val parts = Normalizer.normalize(text, Normalizer.Form.NFD)
+        return Normalizer.normalize(matchers.forText(latinAccents, parts).replaceAll(""), Normalizer.Form.NFC)
     }
 
     private fun mainLanguage(country: String?): String? = when (country) {

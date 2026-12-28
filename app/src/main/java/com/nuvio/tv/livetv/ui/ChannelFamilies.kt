@@ -10,8 +10,11 @@ package com.nuvio.tv.livetv.ui
 import com.nuvio.tv.livetv.model.LiveChannel
 import java.io.File
 
-/** One copy of a channel. [country] is "" when it can't be told; [east] marks an East feed. */
-internal class FamilyMember(val channel: LiveChannel, val country: String, val east: Boolean)
+/**
+ * One copy of a channel. [country] is "" when it can't be told; [east] marks an East feed;
+ * [language] is set only for a copy in the country's other language (French in Canada).
+ */
+internal class FamilyMember(val channel: LiveChannel, val country: String, val east: Boolean, val language: String = "")
 
 /** Automatic switching may go to another country once every closer copy has failed. */
 private const val SWITCH_TO_OTHER_COUNTRIES = true
@@ -34,7 +37,7 @@ internal class ChannelFamilies private constructor(private val families: List<Li
 
     /**
      * The other copies of [key]: the same country first, then other countries, then unknown
-     * ones; inside each, the same East or unmarked feed first. [order] is the user's Channel
+     * ones; inside each, the same language first, then the same East or unmarked feed. [order] is the user's Channel
      * Order, kept inside each of those.
      */
     fun backups(key: String, order: (List<LiveChannel>) -> List<LiveChannel> = { it }): List<LiveChannel> {
@@ -50,11 +53,14 @@ internal class ChannelFamilies private constructor(private val families: List<Li
         }
     }
 
-    /** The order automatic switching tries: the same country, then unknown ones, then the rest. */
+    /**
+     * The order automatic switching tries: the same country, then unknown ones, then the rest,
+     * and copies in another language after all of those.
+     */
     fun automatic(key: String, order: (List<LiveChannel>) -> List<LiveChannel> = { it }): List<LiveChannel> {
         val me = member(key) ?: return emptyList()
         val others = compatible(me).filter { SWITCH_TO_OTHER_COUNTRIES || it.country == me.country || it.country.isEmpty() }
-        return sorted(me, others, order) { country ->
+        return sorted(me, others, order, languageFirst = true) { country ->
             when {
                 country == me.country -> 0
                 country.isEmpty() -> 1
@@ -66,39 +72,32 @@ internal class ChannelFamilies private constructor(private val families: List<Li
     /** Copies from [key]'s own country only (a series recording: another country airs differently). */
     fun sameCountry(key: String): List<LiveChannel> {
         val me = member(key) ?: return emptyList()
-        return sorted(me, compatible(me).filter { it.country == me.country }, { it }) { 0 }
+        return sorted(me, compatible(me).filter { it.country == me.country && it.language == me.language }, { it }) { 0 }
     }
 
-    private fun compatible(me: FamilyMember): List<FamilyMember> = byKey.getValue(me.channel.key).filter {
-        it.channel.key != me.channel.key && (it.east == me.east || sameGuide(me.channel.tvgId, it.channel.tvgId))
-    }
-
-    /** East and unmarked copies go together unless their guide ids name different channels. */
-    private fun sameGuide(a: String?, b: String?): Boolean {
-        fun plain(id: String?) = id.orEmpty().lowercase().filter { it.isLetterOrDigit() }.replace("east", "")
-        val left = plain(a)
-        val right = plain(b)
-        return left.isEmpty() || right.isEmpty() || left == right
-    }
+    /** East and unmarked copies go together: providers' guide ids for one station rarely agree. */
+    private fun compatible(me: FamilyMember): List<FamilyMember> =
+        byKey.getValue(me.channel.key).filter { it.channel.key != me.channel.key }
 
     private inline fun sorted(
         me: FamilyMember, others: List<FamilyMember>, order: (List<LiveChannel>) -> List<LiveChannel>,
-        crossinline countryRank: (String) -> Int,
+        languageFirst: Boolean = false, crossinline countryRank: (String) -> Int,
     ): List<LiveChannel> {
         val info = others.associateBy { it.channel.key }
         return order(others.map { it.channel }).sortedBy {
             val member = info.getValue(it.key)
-            countryRank(member.country) * 2 + if (member.east == me.east) 0 else 1
+            val language = if (member.language == me.language) 0 else if (languageFirst) 1_000_000 else 2
+            language + countryRank(member.country) * 4 + if (member.east == me.east) 0 else 1
         }
     }
 
     /**
-     * The guide's folded rows: one country and one feed each. A copy with no known country joins
+     * The guide's folded rows: one country, language and feed each. A copy with no known country joins
      * the only known one.
      */
     fun rowGroups(): List<List<LiveChannel>> = families.flatMap { family ->
         val only = family.map { it.country }.filter { it.isNotEmpty() }.distinct().singleOrNull().orEmpty()
-        family.groupBy({ it.country.ifEmpty { only } to it.east }, { it.channel }).values.filter { it.size > 1 }
+        family.groupBy({ Triple(it.country.ifEmpty { only }, it.east, it.language) }, { it.channel }).values.filter { it.size > 1 }
     }
 
     companion object {
@@ -151,7 +150,8 @@ internal class ChannelFamilies private constructor(private val families: List<Li
                         if (identity.guideId.isNotEmpty() && identity.region != null) byGuide.putIfAbsent(identity.guideId, identity.region)
                     }
                     families.add(distinct.map { (ch, identity) ->
-                        FamilyMember(ch, identity.region ?: byGuide[identity.guideId].orEmpty(), identity.timeFeed == "east")
+                        FamilyMember(ch, identity.region ?: byGuide[identity.guideId].orEmpty(), identity.timeFeed == "east",
+                            identity.language.orEmpty())
                     })
                 }
             }
