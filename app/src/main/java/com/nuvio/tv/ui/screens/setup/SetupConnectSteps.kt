@@ -63,7 +63,7 @@ import com.nuvio.tv.ui.screens.settings.RunPlexSignIn
 import com.nuvio.tv.ui.screens.settings.SiloCodePhase
 import com.nuvio.tv.ui.screens.settings.SiloSignInStep
 import com.nuvio.tv.ui.screens.settings.SiloStep
-import com.nuvio.tv.ui.screens.settings.SimklConnectionMode
+import com.nuvio.tv.data.simkl.SimklConnectionMode
 import com.nuvio.tv.ui.screens.settings.SimklSettingsViewModel
 import com.nuvio.tv.ui.screens.settings.TraktConnectionMode
 import com.nuvio.tv.ui.screens.settings.TraktViewModel

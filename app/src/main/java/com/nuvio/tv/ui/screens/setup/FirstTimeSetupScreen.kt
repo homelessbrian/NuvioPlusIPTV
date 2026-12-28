@@ -64,7 +64,7 @@ import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.DebridSettingsViewModel
 import com.nuvio.tv.ui.screens.settings.MdbListTrackerViewModel
 import com.nuvio.tv.ui.screens.settings.MediaServersViewModel
-import com.nuvio.tv.ui.screens.settings.SimklConnectionMode
+import com.nuvio.tv.data.simkl.SimklConnectionMode
 import com.nuvio.tv.ui.screens.settings.SimklSettingsViewModel
 import com.nuvio.tv.ui.screens.settings.TraktConnectionMode
 import com.nuvio.tv.ui.screens.settings.TraktViewModel
