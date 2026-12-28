@@ -66,6 +66,13 @@ class SportsAddonRetryTest {
         assertEquals(listOf("a1", "b2"), playing.streams.map { it.channel.url })
     }
 
+    @Test fun `a new link is only used for the same stream`() {
+        assertEquals(1, SportsAddonRetry.sameStream(listOf("HD", "HD"), "HD", 1))
+        assertEquals(0, SportsAddonRetry.sameStream(listOf("Home", "Away"), "Home", 1))
+        assertNull(SportsAddonRetry.sameStream(listOf("HD", "HD", "4K"), "HD", 2))
+        assertNull(SportsAddonRetry.sameStream(listOf("Away"), "Home", 0))
+    }
+
     @Test fun `a later answer replaces that add-on's streams and keeps the others`() {
         val earlier = listOf(stream("a", 0, "old"), stream("a", 1, "gone"), stream("b", 0, "kept"))
         val merged = SportsAddonRetry.merge(earlier, listOf(stream("a", 0, "new")))

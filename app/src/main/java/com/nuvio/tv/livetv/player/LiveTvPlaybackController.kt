@@ -3319,6 +3319,8 @@ class LiveTvPlaybackController @Inject constructor(
      * when none are left, or when "Switch to a backup channel" is off. Asked before [onLiveFailure].
      */
     var gameFailover: ((failedKey: String, canTry: (LiveChannel) -> Boolean) -> LiveChannel?)? = null
+    /** Sports: a game's stream from an add-on failed: the same stream with a new link from its add-on, or null. */
+    internal var renewGameStream: (suspend (LiveChannel) -> LiveChannel?)? = null
     /** Called after automatic playback has accepted a different channel. */
     internal var onBackupSwitched: ((LiveChannel) -> Unit)? = null
     private val triedBackups = HashSet<String>()
@@ -3403,6 +3405,21 @@ class LiveTvPlaybackController @Inject constructor(
             activeAddonChannel?.takeIf { it.key == ch.key && _state.value.catchupTitle == null }?.let { original ->
                 play(original, reconnectAttempt = attempt)
                 return@launch
+            }
+            // A game's stream from a sports add-on: its link may have run out, so the add-on is
+            // asked once for a new one before another channel takes over.
+            if (attempt == 1 && _state.value.catchupTitle == null && _recordingPlayback.value == null && !replayLocal &&
+                ch.sourceId == com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID
+            ) {
+                val fresh = kotlinx.coroutines.withTimeoutOrNull(RENEW_WAIT_MS) { renewGameStream?.invoke(ch) }
+                awaitForeground()
+                if (currentChannel?.key != ch.key) return@launch
+                if (fresh != null && fresh.url != currentUrl) {
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${ch.name}: trying a new link from its add-on")
+                    stopShift()
+                    playResolved(fresh, reconnectAttempt = attempt)
+                    return@launch
+                }
             }
             val url = currentUrl ?: return@launch
             val p = _player ?: return@launch
@@ -3611,6 +3628,8 @@ class LiveTvPlaybackController @Inject constructor(
         /** This much further behind live than it normally plays counts as "behind live" in a sports addon game. */
         private const val OWN_BEHIND_MS = 8_000L
         private const val MAX_RECONNECTS = 8
+        /** How long a sports add-on gets to give a new link. */
+        private const val RENEW_WAIT_MS = 5_000L
         /** How often the sleep timer looks at the clock. */
         private const val SLEEP_CHECK_MS = 15_000L
         /** Media3 keeps its network and read errors in the 2000s. */

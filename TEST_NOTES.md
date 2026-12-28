@@ -39,6 +39,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - The Sports hints say what Hold OK does when the video window is off.
 - The app no longer waits for an attached hard drive to spin up before it opens. On a slow drive this could look like a crash.
 - Opening a game again shows its add-on streams right away. Each add-on's streams stay until that add-on has answered, so a slow one no longer makes working links disappear.
+- When an add-on stream of a game stops working, the app asks that add-on for a new link before it switches to another channel.
 
 ## Thanks
 - bArKEr

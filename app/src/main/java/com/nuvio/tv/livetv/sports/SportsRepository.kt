@@ -874,6 +874,25 @@ class SportsRepository @Inject constructor(
     private suspend fun sharedLook(ev: SportsEvent): Boolean =
         addonLooks.look("${prefs.currentProfile}|${ev.id}|${ev.state == GameState.POST}") { lookInAddons(ev) }
 
+    /**
+     * [channel] (a game's stream from a sports add-on) stopped working: its add-on is asked for a
+     * new link, which also takes the old one's place in the game's list. Null when there isn't one.
+     */
+    suspend fun renewAddonStream(channel: LiveChannel): LiveChannel? {
+        val profile = prefs.currentProfile
+        val fresh = addonSource.renew(channel) ?: return null
+        savedAddonLive.update { all ->
+            val games = all[profile] ?: return@update all
+            all + (profile to games.mapValues { (_, saved) ->
+                if (saved.streams.none { it.channel.key == channel.key }) saved
+                else SportsAddonRetry.Saved(
+                    saved.streams.map { if (it.channel.key == channel.key) it.copy(channel = fresh) else it }, saved.givenAt
+                )
+            })
+        }
+        return fresh
+    }
+
     /** One look through your sports addons for [ev], shown add-on by add-on as each answers; true when something was found. */
     private suspend fun lookInAddons(ev: SportsEvent): Boolean {
         val profile = prefs.currentProfile
@@ -1001,6 +1020,7 @@ class SportsRepository @Inject constructor(
         // the next one showing it (wherever the game was started from: here, the Calendar, a
         // reminder, the guide).
         playback.gameFailover = ::nextChannelForGame
+        playback.renewGameStream = ::renewAddonStream
         playback.onBackupSwitched = { failed -> probeHistory.recordBackup(prefs.currentProfile, failed) }
         watchDelayedScores()
         // A game picked to watch, or streams found in your sports add-ons: the player's score,

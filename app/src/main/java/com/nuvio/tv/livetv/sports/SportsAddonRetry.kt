@@ -66,4 +66,13 @@ internal object SportsAddonRetry {
         val left = kept.mapTo(HashSet()) { addonOf(it) }
         return Saved(kept, given.filterKeys { it in left })
     }
+
+    /**
+     * Where the stream called [name], number [index] in its add-on's list before, is in the
+     * add-on's new list: the same name in the same place, or else the only one of that name.
+     * Null when it can't be told: another feed must not start in its place.
+     */
+    fun sameStream(names: List<String>, name: String, index: Int): Int? =
+        if (names.getOrNull(index) == name) index
+        else names.indices.filter { names[it] == name }.singleOrNull()
 }
