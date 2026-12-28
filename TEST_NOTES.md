@@ -18,6 +18,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Stalker portals: new **Box type** (MAG200 to MAG524) for providers that only accept one model, also when you add a portal from your phone.
 
 ## Movies, Shows and Home
+- NuTube Shorts: the next Shorts load in the background, so Down starts them almost at once, and the first one opens sooner.
 
 ## From Nuvio 1.2.0-beta.10
 

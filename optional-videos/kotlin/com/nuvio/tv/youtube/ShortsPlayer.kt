@@ -79,6 +79,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.preload.DefaultPreloadManager
@@ -91,6 +92,7 @@ import com.nuvio.tv.livetv.mui.Mui
 import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.livetv.mui.muiTakeFocus
 import com.nuvio.tv.livetv.ui.LiveText
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 
@@ -106,6 +108,9 @@ internal object ShortsMotion {
     @Volatile var fromBelow: Boolean = true
 }
 
+/** A Short that takes longer than this to show its first picture wasn't loaded ahead. */
+private const val SLOW_START_MS = 350L
+
 /** What the remote is on. VIDEO: the Short itself (nothing highlighted). */
 private enum class ShortsSpot { VIDEO, SUBSCRIBE, LIKE, COMMENTS, DOWNLOAD, MORE }
 
@@ -113,21 +118,29 @@ private enum class ShortsSpot { VIDEO, SUBSCRIBE, LIKE, COMMENTS, DOWNLOAD, MORE
 private enum class ShortsSheet { NONE, COMMENTS, MORE, DOWNLOAD }
 
 /**
- * One player for a whole run of Shorts, plus Media3's preload manager, which starts loading the next Short (and keeps
- * the one before) while the current one plays, so Up and Down switch at once. Each Short gets its own source (its own
- * stream headers); the manager only keeps the previous, current and next ones.
+ * One player for a whole run of Shorts, plus Media3's preload manager, which loads the start of the Shorts that come
+ * next (and of the one before) while the current one plays, so Up and Down switch at once. Each Short gets its own
+ * source (its own stream headers).
  */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 private class ShortsSession(context: Context) {
-    private class Entry(val item: MediaItem, val rank: Int, val url: String)
+    private class Entry(val item: MediaItem, val rank: Int, val lookedUpAt: Long)
 
     private val app = context.applicationContext
+    /** How many of the Shorts that come next are loaded. Small boxes only load one. */
+    private val aheadCount = if (MemoryBudget.isLowRamTier) 1 else 2
     private val entries = LinkedHashMap<String, Entry>()
     private var nextRank = 0
     private var currentId: String? = null
     private var previousId: String? = null
-    private var nextId: String? = null
-    /** Ranks the manager should load ahead (the next and previous Shorts). Read on the preload thread. */
+    private var aheadIds: List<String> = emptyList()
+    /** The current Short has enough loaded to play. Until then nothing else is started, so it gets the whole connection. */
+    private var currentReady = false
+    /**
+     * Ranks the manager may keep loaded: the current Short, the ones after it and the one before. The current one has to
+     * be in here: the manager empties a source it gets no answer for, which threw away what was loaded ahead just as the
+     * player was about to use it. Read on the preload thread.
+     */
     @Volatile private var wanted: Set<Int> = emptySet()
 
     private val manager: DefaultPreloadManager
@@ -145,6 +158,12 @@ private class ShortsSession(context: Context) {
             }
         )
             .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(emptyMap())))
+            // Starts sooner than the default (1 s), and holds less: a Short is brief, and what comes next is loaded too.
+            .setLoadControl(
+                DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(BUFFER_MS, BUFFER_MS, START_MS, RESTART_MS)
+                    .build()
+            )
             // The preloads and the player pick the same tracks, so what's loaded ahead is what plays.
             .setTrackSelectorFactory { ctx ->
                 DefaultTrackSelector(ctx).also { selector ->
@@ -162,17 +181,25 @@ private class ShortsSession(context: Context) {
         boost = applyNuTubeVolume(app, player, YouTubeSettings.volumeOffsetDb(app))
         // A Short plays round and round until you move on, like on YouTube.
         player.repeatMode = Player.REPEAT_MODE_ONE
+        player.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState != Player.STATE_READY || currentReady) return
+                currentReady = true
+                manager.invalidate()
+            }
+        })
     }
 
     private fun entryFor(video: YtPlayable): Entry {
         entries[video.videoId]?.let { old ->
-            if (old.url == video.url) return old
+            if (old.lookedUpAt == video.lookedUpAt) return old
+            // Newer links for the same Short.
             manager.remove(old.item)
             entries.remove(video.videoId)
         }
         val item = MediaItem.Builder().setUri(video.url).setMediaId(video.videoId).build()
         val source = DefaultMediaSourceFactory(videoDataSource(video.headers)).createMediaSource(item)
-        val entry = Entry(item, nextRank++, video.url)
+        val entry = Entry(item, RANK_STEP * nextRank++, video.lookedUpAt)
         manager.add(source, entry.rank)
         entries[video.videoId] = entry
         return entry
@@ -180,10 +207,10 @@ private class ShortsSession(context: Context) {
 
     /** Only the previous, current and next Shorts stay loaded. */
     private fun refresh() {
-        val keep = setOfNotNull(previousId, currentId, nextId)
+        val keep = aheadIds.toSet() + setOfNotNull(previousId, currentId)
         entries.keys.filter { it !in keep }.forEach { id -> entries.remove(id)?.let { manager.remove(it.item) } }
-        wanted = setOfNotNull(entries[previousId]?.rank, entries[nextId]?.rank)
-        manager.invalidate()
+        wanted = entries.values.mapTo(HashSet()) { it.rank }
+        if (currentReady) manager.invalidate()
     }
 
     /** Plays [video], from the preloaded source when there is one. */
@@ -191,23 +218,26 @@ private class ShortsSession(context: Context) {
         if (currentId != video.videoId) {
             previousId = currentId
             currentId = video.videoId
-            nextId = null
+            aheadIds = aheadIds - video.videoId
         }
+        currentReady = false
         val entry = entryFor(video)
-        manager.setCurrentPlayingIndex(entry.rank)
+        // One past its rank, so the Short after it is loaded before the one before it.
+        manager.setCurrentPlayingIndex(entry.rank + 1)
+        refresh()
         val source = manager.getMediaSource(entry.item)
             ?: DefaultMediaSourceFactory(videoDataSource(video.headers)).createMediaSource(entry.item)
         player.setMediaSource(source)
         player.prepare()
         player.playWhenReady = true
-        refresh()
     }
 
-    /** The Short after the current one is known: start loading it. */
-    fun preloadNext(after: String, next: YtPlayable) {
-        if (after != currentId || next.videoId == currentId) return
-        nextId = next.videoId
-        entryFor(next)
+    /** The Shorts after the current one are known, nearest first: load the start of them. */
+    fun preloadAhead(after: String, next: List<YtPlayable>) {
+        if (after != currentId) return
+        val load = next.filter { it.isShorts && !it.isLive && it.videoId != currentId }.take(aheadCount)
+        load.forEach(::entryFor)
+        aheadIds = load.map { it.videoId }
         refresh()
     }
 
@@ -218,8 +248,13 @@ private class ShortsSession(context: Context) {
     }
 
     private companion object {
-        /** How much of the next Short is loaded ahead. */
+        /** How much of a Short is loaded ahead. */
         const val PRELOAD_MS = 4_000L
+        const val BUFFER_MS = 30_000
+        const val START_MS = 500
+        const val RESTART_MS = 1_500
+        /** Room between ranks, see [start]. */
+        const val RANK_STEP = 4
     }
 }
 
@@ -259,6 +294,8 @@ internal fun ShortsPlayer(
     // 1 while the Short is coming in: covers the picture until its first frame, and slides the details in.
     val enter = remember(current) { Animatable(1f) }
     var firstFrame by remember(current) { mutableStateOf(false) }
+    // The Short wasn't loaded ahead (or not enough): it gets the spinner and the slower fade.
+    var slowStart by remember(current) { mutableStateOf(false) }
 
     fun retryPlayback() {
         if (refreshing) return
@@ -351,22 +388,26 @@ internal fun ShortsPlayer(
             }
         }
         player.addListener(listener)
-        details.load(video.videoId)
-        // Look up the next Short now; once it's found, the session starts loading it.
-        feed.prepareNext(video.videoId)
         session.start(video)
+        details.load(video.videoId)
+        // Look up the next Shorts now; as they're found, the session starts loading them.
+        feed.prepareNext(video.videoId)
         onDispose {
             recovery.cancel()
             player.removeListener(listener)
         }
     }
-    val nextReady by feed.nextReady.collectAsState()
-    LaunchedEffect(nextReady, current) {
-        val (after, next) = nextReady ?: return@LaunchedEffect
-        if (next.isShorts && !next.isLive) session.preloadNext(after, next)
+    val shortsAhead by feed.shortsAhead.collectAsState()
+    LaunchedEffect(shortsAhead, current) {
+        val (after, next) = shortsAhead ?: return@LaunchedEffect
+        session.preloadAhead(after, next)
+    }
+    LaunchedEffect(current) {
+        delay(SLOW_START_MS)
+        if (!firstFrame) slowStart = true
     }
     LaunchedEffect(current, firstFrame) {
-        if (firstFrame) enter.animateTo(0f, tween(240, easing = FastOutSlowInEasing))
+        if (firstFrame) enter.animateTo(0f, tween(if (slowStart) 240 else 90, easing = FastOutSlowInEasing))
     }
     // The thin line along the bottom of the frame.
     LaunchedEffect(player) {
@@ -504,7 +545,7 @@ internal fun ShortsPlayer(
                         Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(44.dp))
                     }
                 }
-                if (navigation.waiting || refreshing || (!firstFrame && failure == null)) {
+                if (navigation.waiting || refreshing || (slowStart && !firstFrame && failure == null)) {
                     androidx.compose.material3.CircularProgressIndicator(
                         color = Color.White, modifier = Modifier.align(Alignment.Center).size(40.dp)
                     )

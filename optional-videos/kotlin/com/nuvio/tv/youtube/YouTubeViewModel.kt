@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
@@ -205,6 +207,9 @@ class YouTubeViewModel(
         /** Total time a video may spend switching clients before the user gets an error. */
         const val LOOKUP_BUDGET_MS = 75_000L
         const val PREFETCH_DELAY_MS = 600L
+        const val SHORTS_PREFETCH_DELAY_MS = 250L
+        /** How many Shorts after the current one have their links looked up ahead. */
+        const val SHORTS_AHEAD = 3
         const val MAX_CACHED = 24
         const val MAX_HISTORY = 50
         /** How many more pages a Shorts session looks through for new Shorts before giving up. */
@@ -1426,6 +1431,15 @@ class YouTubeViewModel(
     private var prefetchLookupId: String? = null
     private val inflight = java.util.concurrent.ConcurrentHashMap<String, Deferred<Result<YtPlayable>>>()
 
+    /** Keeps [video]'s links; the oldest go first, so the ones looked up ahead are never thrown away by newer ones. */
+    private fun keepResolved(video: YtPlayable) {
+        while (resolved.size >= MAX_CACHED) {
+            val oldest = resolved.values.minByOrNull { it.lookedUpAt } ?: break
+            resolved.remove(oldest.videoId)
+        }
+        resolved[video.videoId] = video
+    }
+
     /** Rebuild signed playback URLs without reactivating the card or changing the queue. */
     internal fun refreshPlayback(video: YtPlayable): YtPlayable? {
         if (video.isLive || !YouTubeAccountScopes.active(videoScope)) return null
@@ -1435,8 +1449,7 @@ class YouTubeViewModel(
         val replacement = resolveBlocking(video.videoId, video.title, video.poster, avoidClients = refused)
             .copy(refused = refused)
         if (replacement.isLive || !YouTubeAccountScopes.active(videoScope)) return null
-        if (resolved.size >= MAX_CACHED) resolved.clear()
-        resolved[video.videoId] = replacement
+        keepResolved(replacement)
         return replacement
     }
 
@@ -1568,8 +1581,7 @@ class YouTubeViewModel(
             }.also { result ->
                 ensureActive()
                 result.getOrNull()?.let {
-                    if (resolved.size >= MAX_CACHED) resolved.clear()
-                    resolved[id] = it
+                    keepResolved(it)
                 }
             }
         }
@@ -1596,7 +1608,8 @@ class YouTubeViewModel(
         cancelPrefetchLookup()
         prefetchJob?.cancel()
         prefetchJob = viewModelScope.launch {
-            delay(PREFETCH_DELAY_MS)
+            // A Short plays as soon as it's opened, so its links are asked for sooner.
+            delay(if (item.isShorts) SHORTS_PREFETCH_DELAY_MS else PREFETCH_DELAY_MS)
             val lookup = lookup(item)
             prefetchLookup = lookup
             prefetchLookupId = id
@@ -1644,14 +1657,33 @@ class YouTubeViewModel(
         viewModelScope.launch {
             val next = pickNext(currentVideoId)
             if (upNextFor == currentVideoId) _upNext.value = next
-            val ready = next?.let { lookup(it).await().getOrNull() } ?: return@launch
-            if (upNextFor == currentVideoId) _nextReady.value = currentVideoId to ready
+            if (next == null) return@launch
+            if (currentVideoId in shortIds && next.isShorts) lookAhead(currentVideoId, next)
+            else lookup(next).await()
         }
     }
 
-    /** The stream of what plays next, once it's been looked up: (the video on now, the one after it). Shorts load it early. */
-    private val _nextReady = MutableStateFlow<Pair<String, YtPlayable>?>(null)
-    val nextReady: StateFlow<Pair<String, YtPlayable>?> = _nextReady.asStateFlow()
+    /** The next Shorts whose links are ready, nearest first: (the Short on now, the ones after it). Their start is loaded early. */
+    private val _shortsAhead = MutableStateFlow<Pair<String, List<YtPlayable>>?>(null)
+    val shortsAhead: StateFlow<Pair<String, List<YtPlayable>>?> = _shortsAhead.asStateFlow()
+
+    /** Looks up [first] and the Shorts after it, one after another, until you move on from [currentVideoId]. */
+    private suspend fun lookAhead(currentVideoId: String, first: YtItem) {
+        val ready = ArrayList<YtPlayable>()
+        var item: YtItem = first
+        for (n in 1..SHORTS_AHEAD) {
+            val stream = lookup(item).await().getOrNull()
+            if (upNextFor != currentVideoId) return
+            if (stream != null) {
+                ready += stream
+                _shortsAhead.value = currentVideoId to ready.toList()
+            }
+            if (n == SHORTS_AHEAD) return
+            val id = item.videoId ?: return
+            item = nextShortInQueue(id) ?: moreShorts(id) ?: return
+            if (upNextFor != currentVideoId) return
+        }
+    }
 
     /** The video after [currentVideoId]: on the feeds YouTube's related pick, else the list's next. */
     private suspend fun pickNext(currentVideoId: String): YtItem? {
@@ -1711,7 +1743,15 @@ class YouTubeViewModel(
      * The list a Short was opened from has no more Shorts: load its next page, and when it has none, YouTube's
      * Shorts feed. The new Shorts join the list, so Down keeps going through them.
      */
-    private suspend fun moreShorts(currentVideoId: String): YtItem? = withContext(Dispatchers.IO) {
+    private suspend fun moreShorts(currentVideoId: String): YtItem? = shortsPages.withLock {
+        // Looking ahead may just have loaded the page.
+        nextShortInQueue(currentVideoId) ?: loadMoreShorts(currentVideoId)
+    }
+
+    /** One page at a time: looking ahead and pressing Down can both reach the end of the list. */
+    private val shortsPages = Mutex()
+
+    private suspend fun loadMoreShorts(currentVideoId: String): YtItem? = withContext(Dispatchers.IO) {
         repeat(MAX_SHORTS_PAGES) {
             val group = queueGroup
             val nextPage = if (group?.nextPageKey != null)
