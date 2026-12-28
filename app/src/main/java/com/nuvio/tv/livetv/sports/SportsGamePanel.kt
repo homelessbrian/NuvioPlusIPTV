@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.ui.forLayout
 import com.nuvio.tv.livetv.mui.MuiGamePanelCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -180,6 +181,8 @@ internal fun LiveGamePanel(
         if (next != tabIndex) { tabIndex = next; scope.launch { list.scrollToItem(0) } }
     }
 
+    // In Arabic and Hebrew the tabs run right to left, so Left and Right swap with them.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val keys = Modifier
             .focusRequester(focus)
             .onPreviewKeyEvent { e ->
@@ -191,7 +194,7 @@ internal fun LiveGamePanel(
                     return@onPreviewKeyEvent true
                 }
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent true
-                when (e.key) {
+                when (e.key.forLayout(rtl)) {
                     Key.DirectionLeft -> if (zone != 2) moveTab(-1)
                     Key.DirectionRight -> if (zone != 2) moveTab(1)
                     Key.DirectionDown -> when (zone) {
