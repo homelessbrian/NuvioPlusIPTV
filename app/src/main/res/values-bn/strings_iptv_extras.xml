@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">রিমাইন্ডার কখন আসবে</string>
     <string name="iptv_sports_auto_switch_game">খেলায় অটোমেটিক বদলে যান</string>
     <string name="iptv_sports_auto_switch_game_hint">রিমাইন্ডার বাজলে, Nuvio শুরু হওয়ার এক মিনিট আগে খেলায় বদলে যায় (বাতিল করতে ১০ সেকেন্ড সময় থাকে)। শুধু Nuvio খোলা থাকলে। প্রতিটি খেলার নিজের পছন্দ তার পাতায় আগে আসে</string>
-    <string name="iptv_sports_scoring_alerts">আমার টিমের স্কোর অ্যালার্ট</string>
-    <string name="iptv_sports_scoring_alerts_hint">আপনার কোনো টিম গোল করলে কোণায় একটি ছোট কার্ড, আর খেলা শেষ হলে চূড়ান্ত স্কোর, অ্যাপে আপনি যেখানেই থাকুন</string>
+    <string name="iptv_sports_scoring_alerts">স্কোর অ্যালার্ট</string>
+    <string name="iptv_sports_scoring_alerts_hint">আপনার কোনো টিম গোল করলে কোণায় একটি ছোট কার্ড, আর খেলা শেষ হলে চূড়ান্ত স্কোর, অ্যাপে আপনি যেখানেই থাকুন। আপনার অনুসরণ করা লিগও স্কোর অ্যালার্ট পায়।</string>
     <string name="iptv_sports_find_channels_again">আবার চ্যানেল খুঁজুন</string>
     <string name="iptv_sports_find_channels_again_hint">আজকের খেলার জন্য এখনই আপনার চ্যানেল ও গাইড দেখে</string>
     <string name="iptv_sports_updating">স্পোর্টস আপডেট হচ্ছে…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">%1$d-এ বদলে যাচ্ছে</string>
     <string name="iptv_sports_switch_now">এখনই বদলান</string>
     <string name="iptv_sports_full_time">ফুল টাইম</string>
-    <string name="iptv_sports_picker_subtitle">টিম: তাদের খেলা, রিমাইন্ডার ও স্কোর অ্যালার্ট। লিগ: মাই স্পোর্টসে তাদের শিডিউল।</string>
+    <string name="iptv_sports_picker_subtitle">টিম: তাদের খেলা, রিমাইন্ডার ও স্কোর অ্যালার্ট। লিগ: মাই স্পোর্টসে তাদের শিডিউল। আপনার অনুসরণ করা লিগও স্কোর অ্যালার্ট পায়।</string>
     <string name="iptv_sports_search_teams_leagues">টিম ও লিগ সার্চ করুন</string>
     <string name="iptv_sports_arrange">↕  সাজান</string>
     <string name="iptv_sports_done">✓  সম্পন্ন</string>

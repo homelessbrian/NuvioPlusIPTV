@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Кога да излезе напомнянето</string>
     <string name="iptv_sports_auto_switch_game">Превключвай към мача автоматично</string>
     <string name="iptv_sports_auto_switch_game_hint">Когато напомнянето изгасне, Nuvio превключва към мача минута преди да започне (с 10 секунди за отказ). Само докато Nuvio е отворен. Собственият избор на всеки мач на страницата му е с предимство</string>
-    <string name="iptv_sports_scoring_alerts">Сигнали за точки за моите отбори</string>
-    <string name="iptv_sports_scoring_alerts_hint">Малка карта в ъгъла, когато някой от отборите ви отбележи, и крайния резултат, когато мачът свърши, където и да сте в приложението</string>
+    <string name="iptv_sports_scoring_alerts">Сигнали за точки</string>
+    <string name="iptv_sports_scoring_alerts_hint">Малка карта в ъгъла, когато някой от отборите ви отбележи, и крайния резултат, когато мачът свърши, където и да сте в приложението. Лигите, които следвате, също получават сигнали за точки.</string>
     <string name="iptv_sports_find_channels_again">Намери каналите отново</string>
     <string name="iptv_sports_find_channels_again_hint">Преглежда каналите и програмата ви за днешните мачове сега</string>
     <string name="iptv_sports_updating">Обновявам Спорт…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">ПРЕВКЛЮЧВАНЕ СЛЕД %1$d</string>
     <string name="iptv_sports_switch_now">Превключи сега</string>
     <string name="iptv_sports_full_time">КРАЙ НА МАЧА</string>
-    <string name="iptv_sports_picker_subtitle">Отбори: техните мачове, напомняния и сигнали за точки. Лиги: програмата им в Моят спорт.</string>
+    <string name="iptv_sports_picker_subtitle">Отбори: техните мачове, напомняния и сигнали за точки. Лиги: програмата им в Моят спорт. Лигите, които следвате, също получават сигнали за точки.</string>
     <string name="iptv_sports_search_teams_leagues">Търси отбори и лиги</string>
     <string name="iptv_sports_arrange">↕  Подреди</string>
     <string name="iptv_sports_done">✓  Готово</string>

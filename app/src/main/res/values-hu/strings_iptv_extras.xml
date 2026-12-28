@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Mikor jön az emlékeztető</string>
     <string name="iptv_sports_auto_switch_game">Automatikus váltás a meccsre</string>
     <string name="iptv_sports_auto_switch_game_hint">Amikor megszólal egy emlékeztető, a Nuvio egy perccel a kezdés előtt átvált a meccsre (10 másodperc a megszakításra). Csak amíg a Nuvio nyitva van. Az egyes meccsek saját választása az oldalukon az elsődleges</string>
-    <string name="iptv_sports_scoring_alerts">Eredményértesítések a csapataimról</string>
-    <string name="iptv_sports_scoring_alerts_hint">Egy kis kártya a sarokban, amikor az egyik csapatod gólt szerez, és a végeredmény, amikor a meccs véget ér, bárhol is vagy az appban</string>
+    <string name="iptv_sports_scoring_alerts">Eredményértesítések</string>
+    <string name="iptv_sports_scoring_alerts_hint">Egy kis kártya a sarokban, amikor az egyik csapatod gólt szerez, és a végeredmény, amikor a meccs véget ér, bárhol is vagy az appban. A követett ligákról is érkeznek eredményértesítések.</string>
     <string name="iptv_sports_find_channels_again">Csatornák újbóli keresése</string>
     <string name="iptv_sports_find_channels_again_hint">Most áttekinti a csatornáidat és a műsorújságodat a mai meccsekhez</string>
     <string name="iptv_sports_updating">Sport frissítése…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">VÁLTÁS %1$d MÚLVA</string>
     <string name="iptv_sports_switch_now">Váltás most</string>
     <string name="iptv_sports_full_time">VÉGE</string>
-    <string name="iptv_sports_picker_subtitle">Csapatok: a meccseik, emlékeztetőik és eredményértesítéseik. Ligák: a menetrendjük a Saját Sportom oldalon.</string>
+    <string name="iptv_sports_picker_subtitle">Csapatok: a meccseik, emlékeztetőik és eredményértesítéseik. Ligák: a menetrendjük a Saját Sportom oldalon. A követett ligákról is érkeznek eredményértesítések.</string>
     <string name="iptv_sports_search_teams_leagues">Csapatok és ligák keresése</string>
     <string name="iptv_sports_arrange">↕  Rendezés</string>
     <string name="iptv_sports_done">✓  Kész</string>

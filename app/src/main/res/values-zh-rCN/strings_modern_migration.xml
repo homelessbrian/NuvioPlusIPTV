@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">取消关注 %1$s</string>
     <string name="mui_pin_league">固定 %1$s</string>
     <string name="mui_league_off_hint">从“我的体育”和积分榜中移除</string>
-    <string name="mui_league_on_hint">在“我的体育”和积分榜中显示</string>
+    <string name="mui_league_on_hint">在“我的体育”和积分榜中显示。你关注的联赛也会有得分提醒。</string>
     <string name="mui_league_from_team">%1$s 来自你关注的球队</string>
     <string name="mui_unfollow_team_hint">取消关注该球队即可移除</string>
     <string name="mui_no_league_matches">没有 %1$s 比赛</string>

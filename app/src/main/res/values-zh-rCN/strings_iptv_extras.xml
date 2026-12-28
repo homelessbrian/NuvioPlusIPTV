@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">提醒出现的时间</string>
     <string name="iptv_sports_auto_switch_game">自动切换到比赛</string>
     <string name="iptv_sports_auto_switch_game_hint">提醒响起时，Nuvio 会在比赛开始前一分钟切换过去（有 10 秒可以取消）。仅在 Nuvio 打开时有效。每场比赛页面上的单独设置优先</string>
-    <string name="iptv_sports_scoring_alerts">我关注球队的得分提醒</string>
-    <string name="iptv_sports_scoring_alerts_hint">当你关注的球队得分时，在角落显示一张小卡片；比赛结束时显示最终比分，无论你在应用的哪个位置</string>
+    <string name="iptv_sports_scoring_alerts">得分提醒</string>
+    <string name="iptv_sports_scoring_alerts_hint">当你关注的球队得分时，在角落显示一张小卡片；比赛结束时显示最终比分，无论你在应用的哪个位置。你关注的联赛也会有得分提醒。</string>
     <string name="iptv_sports_find_channels_again">重新查找频道</string>
     <string name="iptv_sports_find_channels_again_hint">立即为今天的比赛查找你的频道和节目单</string>
     <string name="iptv_sports_updating">正在更新体育…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">%1$d 秒后切换</string>
     <string name="iptv_sports_switch_now">立即切换</string>
     <string name="iptv_sports_full_time">全场结束</string>
-    <string name="iptv_sports_picker_subtitle">球队：他们的比赛、提醒和得分提醒。联赛：它们在“我的体育”中的赛程。</string>
+    <string name="iptv_sports_picker_subtitle">球队：他们的比赛、提醒和得分提醒。联赛：它们在“我的体育”中的赛程。你关注的联赛也会有得分提醒。</string>
     <string name="iptv_sports_search_teams_leagues">搜索球队与联赛</string>
     <string name="iptv_sports_arrange">↕  整理</string>
     <string name="iptv_sports_done">✓  完成</string>

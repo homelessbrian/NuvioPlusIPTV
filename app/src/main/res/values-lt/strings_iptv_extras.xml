@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Kada pasirodo priminimas</string>
     <string name="iptv_sports_auto_switch_game">Automatiškai perjungti į rungtynes</string>
     <string name="iptv_sports_auto_switch_game_hint">Kai suveikia priminimas, Nuvio perjungia į rungtynes likus minutei iki pradžios (su 10 sekundžių atšaukti). Tik kol Nuvio atidarytas. Kiekvienų rungtynių pasirinkimas jų puslapyje yra svarbesnis</string>
-    <string name="iptv_sports_scoring_alerts">Įvarčių įspėjimai mano komandoms</string>
-    <string name="iptv_sports_scoring_alerts_hint">Maža kortelė kampe, kai viena jūsų komandų įmuša įvartį, ir galutinis rezultatas pasibaigus rungtynėms, kad ir kur būtumėte programoje</string>
+    <string name="iptv_sports_scoring_alerts">Įvarčių įspėjimai</string>
+    <string name="iptv_sports_scoring_alerts_hint">Maža kortelė kampe, kai viena jūsų komandų įmuša įvartį, ir galutinis rezultatas pasibaigus rungtynėms, kad ir kur būtumėte programoje. Sekamos lygos taip pat gauna įvarčių įspėjimus.</string>
     <string name="iptv_sports_find_channels_again">Ieškoti kanalų dar kartą</string>
     <string name="iptv_sports_find_channels_again_hint">Dabar peržiūri jūsų kanalus ir programą šiandienos rungtynėms</string>
     <string name="iptv_sports_updating">Atnaujinamas sportas…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">PERJUNGIAMA PO %1$d</string>
     <string name="iptv_sports_switch_now">Perjungti dabar</string>
     <string name="iptv_sports_full_time">PABAIGA</string>
-    <string name="iptv_sports_picker_subtitle">Komandos: jų rungtynės, priminimai ir įvarčių įspėjimai. Lygos: jų tvarkaraštis „Mano sportas“.</string>
+    <string name="iptv_sports_picker_subtitle">Komandos: jų rungtynės, priminimai ir įvarčių įspėjimai. Lygos: jų tvarkaraštis „Mano sportas“. Sekamos lygos taip pat gauna įvarčių įspėjimus.</string>
     <string name="iptv_sports_search_teams_leagues">Ieškoti komandų ir lygų</string>
     <string name="iptv_sports_arrange">↕  Tvarkyti</string>
     <string name="iptv_sports_done">✓  Atlikta</string>

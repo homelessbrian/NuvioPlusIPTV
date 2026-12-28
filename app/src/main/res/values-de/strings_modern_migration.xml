@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">%1$s nicht mehr folgen</string>
     <string name="mui_pin_league">%1$s anheften</string>
     <string name="mui_league_off_hint">Nimmt sie aus Mein Sport und Tabellen</string>
-    <string name="mui_league_on_hint">Zeigt sie in Mein Sport und Tabellen</string>
+    <string name="mui_league_on_hint">Zeigt sie in Mein Sport und Tabellen. Auch Ligen, denen du folgst, bekommen Tor-Alarme.</string>
     <string name="mui_league_from_team">%1$s kommt von einem Team, dem du folgst</string>
     <string name="mui_unfollow_team_hint">Entfolge dem Team, um sie zu entfernen</string>
     <string name="mui_no_league_matches">Keine Spiele: %1$s</string>

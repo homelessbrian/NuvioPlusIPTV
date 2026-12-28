@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Спри да следиш %1$s</string>
     <string name="mui_pin_league">Закачи %1$s</string>
     <string name="mui_league_off_hint">Маха я от Моите спортове и Таблиците</string>
-    <string name="mui_league_on_hint">Показва я в Моите спортове и Таблиците</string>
+    <string name="mui_league_on_hint">Показва я в Моите спортове и Таблиците. Лигите, които следвате, също получават сигнали за точки.</string>
     <string name="mui_league_from_team">%1$s идва от отбор, който следите</string>
     <string name="mui_unfollow_team_hint">Спрете да следите отбора, за да я премахнете</string>
     <string name="mui_no_league_matches">Няма мачове: %1$s</string>

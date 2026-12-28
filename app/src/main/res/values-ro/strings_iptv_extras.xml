@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Când apare mementoul</string>
     <string name="iptv_sports_auto_switch_game">Comută automat la meci</string>
     <string name="iptv_sports_auto_switch_game_hint">Când sună un memento, Nuvio comută la meci cu un minut înainte să înceapă (cu 10 secunde pentru anulare). Doar cât timp Nuvio este deschis. Alegerea proprie a fiecărui meci de pe pagina lui are prioritate</string>
-    <string name="iptv_sports_scoring_alerts">Alerte de scor pentru echipele mele</string>
-    <string name="iptv_sports_scoring_alerts_hint">Un mic cartonaș în colț când una dintre echipele tale marchează și scorul final la încheierea meciului, oriunde te afli în aplicație</string>
+    <string name="iptv_sports_scoring_alerts">Alerte de scor</string>
+    <string name="iptv_sports_scoring_alerts_hint">Un mic cartonaș în colț când una dintre echipele tale marchează și scorul final la încheierea meciului, oriunde te afli în aplicație. Și ligile pe care le urmărești primesc alerte de scor.</string>
     <string name="iptv_sports_find_channels_again">Caută din nou canale</string>
     <string name="iptv_sports_find_channels_again_hint">Caută acum prin canalele și ghidul tău meciurile de azi</string>
     <string name="iptv_sports_updating">Se actualizează Sportul…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">COMUTARE ÎN %1$d</string>
     <string name="iptv_sports_switch_now">Comută acum</string>
     <string name="iptv_sports_full_time">FINAL DE MECI</string>
-    <string name="iptv_sports_picker_subtitle">Echipe: meciurile, mementourile și alertele lor de scor. Ligi: programul lor în Sportul meu.</string>
+    <string name="iptv_sports_picker_subtitle">Echipe: meciurile, mementourile și alertele lor de scor. Ligi: programul lor în Sportul meu. Și ligile pe care le urmărești primesc alerte de scor.</string>
     <string name="iptv_sports_search_teams_leagues">Caută echipe și ligi</string>
     <string name="iptv_sports_arrange">↕  Aranjează</string>
     <string name="iptv_sports_done">✓  Gata</string>

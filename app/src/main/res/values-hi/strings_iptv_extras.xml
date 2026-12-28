@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">रिमाइंडर कब आता है</string>
     <string name="iptv_sports_auto_switch_game">गेम पर अपने आप जाएँ</string>
     <string name="iptv_sports_auto_switch_game_hint">जब रिमाइंडर बजता है, तो Nuvio शुरू होने से एक मिनट पहले गेम पर चला जाता है (रद्द करने के लिए 10 सेकंड के साथ)। सिर्फ़ जब Nuvio खुला हो। हर गेम की अपने पेज पर अपनी पसंद पहले आती है</string>
-    <string name="iptv_sports_scoring_alerts">मेरी टीमों के लिए स्कोरिंग अलर्ट</string>
-    <string name="iptv_sports_scoring_alerts_hint">जब आपकी कोई टीम स्कोर करती है तो कोने में एक छोटा कार्ड, और गेम खत्म होने पर अंतिम स्कोर, ऐप में आप जहाँ भी हों</string>
+    <string name="iptv_sports_scoring_alerts">स्कोरिंग अलर्ट</string>
+    <string name="iptv_sports_scoring_alerts_hint">जब आपकी कोई टीम स्कोर करती है तो कोने में एक छोटा कार्ड, और गेम खत्म होने पर अंतिम स्कोर, ऐप में आप जहाँ भी हों। आपकी फ़ॉलो की गई लीग के लिए भी स्कोरिंग अलर्ट आते हैं।</string>
     <string name="iptv_sports_find_channels_again">चैनल फिर से खोजें</string>
     <string name="iptv_sports_find_channels_again_hint">अभी आज के गेम्स के लिए आपके चैनल और गाइड देखता है</string>
     <string name="iptv_sports_updating">स्पोर्ट्स अपडेट हो रहा है…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">%1$d में बदल रहा है</string>
     <string name="iptv_sports_switch_now">अभी बदलें</string>
     <string name="iptv_sports_full_time">मैच समाप्त</string>
-    <string name="iptv_sports_picker_subtitle">टीमें: उनके गेम, रिमाइंडर और स्कोरिंग अलर्ट। लीग: My स्पोर्ट्स पर उनका शेड्यूल।</string>
+    <string name="iptv_sports_picker_subtitle">टीमें: उनके गेम, रिमाइंडर और स्कोरिंग अलर्ट। लीग: My स्पोर्ट्स पर उनका शेड्यूल। आपकी फ़ॉलो की गई लीग के लिए भी स्कोरिंग अलर्ट आते हैं।</string>
     <string name="iptv_sports_search_teams_leagues">टीमें और लीग खोजें</string>
     <string name="iptv_sports_arrange">↕  व्यवस्थित करें</string>
     <string name="iptv_sports_done">✓  हो गया</string>

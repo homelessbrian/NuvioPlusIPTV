@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Ndalo ndjekjen e %1$s</string>
     <string name="mui_pin_league">Fikso %1$s</string>
     <string name="mui_league_off_hint">E heq nga Sportet e mia dhe Tabelat</string>
-    <string name="mui_league_on_hint">E shfaq te Sportet e mia dhe Tabelat</string>
+    <string name="mui_league_on_hint">E shfaq te Sportet e mia dhe Tabelat. Edhe ligat që ndiqni marrin njoftime golash.</string>
     <string name="mui_league_from_team">%1$s vjen nga një ekip që ndiqni</string>
     <string name="mui_unfollow_team_hint">Ndaloni ndjekjen e ekipit për ta hequr</string>
     <string name="mui_no_league_matches">Asnjë ndeshje: %1$s</string>

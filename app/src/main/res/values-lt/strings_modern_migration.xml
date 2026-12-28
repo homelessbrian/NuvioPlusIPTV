@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Nebesekti %1$s</string>
     <string name="mui_pin_league">Prisegti %1$s</string>
     <string name="mui_league_off_hint">Pašalina iš Mano sporto ir Lentelių</string>
-    <string name="mui_league_on_hint">Rodo Mano sporte ir Lentelėse</string>
+    <string name="mui_league_on_hint">Rodo Mano sporte ir Lentelėse. Sekamos lygos taip pat gauna įvarčių įspėjimus.</string>
     <string name="mui_league_from_team">%1$s yra dėl komandos, kurią sekate</string>
     <string name="mui_unfollow_team_hint">Nebesekite komandos, kad pašalintumėte</string>
     <string name="mui_no_league_matches">Nėra rungtynių: %1$s</string>

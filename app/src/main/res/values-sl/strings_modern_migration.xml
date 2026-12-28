@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Prenehaj slediti %1$s</string>
     <string name="mui_pin_league">Pripni %1$s</string>
     <string name="mui_league_off_hint">Odstrani jo iz Mojega športa in Lestvic</string>
-    <string name="mui_league_on_hint">Prikaže jo v Mojem športu in Lestvicah</string>
+    <string name="mui_league_on_hint">Prikaže jo v Mojem športu in Lestvicah. Opozorila o zadetkih dobite tudi za lige, ki jim sledite.</string>
     <string name="mui_league_from_team">%1$s je tu zaradi ekipe, ki ji sledite</string>
     <string name="mui_unfollow_team_hint">Prenehajte slediti ekipi, da jo odstranite</string>
     <string name="mui_no_league_matches">Ni tekem: %1$s</string>

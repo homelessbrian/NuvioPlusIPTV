@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Не відстежувати %1$s</string>
     <string name="mui_pin_league">Закріпити %1$s</string>
     <string name="mui_league_off_hint">Прибирає з «Мого спорту» й таблиць</string>
-    <string name="mui_league_on_hint">Показує в «Моєму спорті» й таблицях</string>
+    <string name="mui_league_on_hint">Показує в «Моєму спорті» й таблицях. Ліги, за якими ви стежите, теж отримують сповіщення про голи.</string>
     <string name="mui_league_from_team">%1$s — через команду, яку ви відстежуєте</string>
     <string name="mui_unfollow_team_hint">Припиніть відстежувати команду, щоб прибрати</string>
     <string name="mui_no_league_matches">Немає матчів: %1$s</string>

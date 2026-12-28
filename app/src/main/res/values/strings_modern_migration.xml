@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Stop following %1$s</string>
     <string name="mui_pin_league">Pin %1$s</string>
     <string name="mui_league_off_hint">Takes it out of My Sports and Tables</string>
-    <string name="mui_league_on_hint">Shows it in My Sports and Tables</string>
+    <string name="mui_league_on_hint">Shows it in My Sports and Tables. Leagues you follow get scoring alerts too.</string>
     <string name="mui_league_from_team">%1$s comes from a team you follow</string>
     <string name="mui_unfollow_team_hint">Unfollow the team to remove it</string>
     <string name="mui_no_league_matches">No %1$s matches</string>

@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Quand le rappel apparaît</string>
     <string name="iptv_sports_auto_switch_game">Basculer vers le match automatiquement</string>
     <string name="iptv_sports_auto_switch_game_hint">Quand un rappel se déclenche, Nuvio bascule vers le match une minute avant le début (avec 10 secondes pour annuler). Seulement quand Nuvio est ouvert. Le choix propre à chaque match sur sa page passe en premier</string>
-    <string name="iptv_sports_scoring_alerts">Alertes de score pour mes équipes</string>
-    <string name="iptv_sports_scoring_alerts_hint">Une petite carte dans le coin quand l\'une de vos équipes marque, et le score final à la fin du match, où que vous soyez dans l\'appli</string>
+    <string name="iptv_sports_scoring_alerts">Alertes de score</string>
+    <string name="iptv_sports_scoring_alerts_hint">Une petite carte dans le coin quand l\'une de vos équipes marque, et le score final à la fin du match, où que vous soyez dans l\'appli. Les ligues que vous suivez ont aussi des alertes de score.</string>
     <string name="iptv_sports_find_channels_again">Rechercher les chaînes à nouveau</string>
     <string name="iptv_sports_find_channels_again_hint">Recherche dans vos chaînes et votre guide les matchs du jour, maintenant</string>
     <string name="iptv_sports_updating">Mise à jour de Sports…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">BASCULE DANS %1$d</string>
     <string name="iptv_sports_switch_now">Basculer maintenant</string>
     <string name="iptv_sports_full_time">FIN DU MATCH</string>
-    <string name="iptv_sports_picker_subtitle">Équipes : leurs matchs, rappels et alertes de score. Ligues : leur programme sur Mes Sports.</string>
+    <string name="iptv_sports_picker_subtitle">Équipes : leurs matchs, rappels et alertes de score. Ligues : leur programme sur Mes Sports. Les ligues que vous suivez ont aussi des alertes de score.</string>
     <string name="iptv_sports_search_teams_leagues">Rechercher des équipes et des ligues</string>
     <string name="iptv_sports_arrange">↕  Organiser</string>
     <string name="iptv_sports_done">✓  Terminé</string>

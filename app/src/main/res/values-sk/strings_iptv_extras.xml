@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Kedy sa pripomienka zobrazí</string>
     <string name="iptv_sports_auto_switch_game">Prepnúť na zápas automaticky</string>
     <string name="iptv_sports_auto_switch_game_hint">Keď sa spustí pripomienka, Nuvio sa prepne na zápas minútu pred jeho začiatkom (s 10 sekundami na zrušenie). Iba kým je Nuvio otvorené. Vlastná voľba každého zápasu na jeho stránke má prednosť</string>
-    <string name="iptv_sports_scoring_alerts">Upozornenia na skórovanie pre moje tímy</string>
-    <string name="iptv_sports_scoring_alerts_hint">Malá karta v rohu, keď jeden z vašich tímov skóruje, a konečné skóre, keď sa zápas skončí, kdekoľvek v aplikácii budete</string>
+    <string name="iptv_sports_scoring_alerts">Upozornenia na skórovanie</string>
+    <string name="iptv_sports_scoring_alerts_hint">Malá karta v rohu, keď jeden z vašich tímov skóruje, a konečné skóre, keď sa zápas skončí, kdekoľvek v aplikácii budete. Upozornenia na skórovanie chodia aj pre ligy, ktoré sledujete.</string>
     <string name="iptv_sports_find_channels_again">Znova nájsť kanály</string>
     <string name="iptv_sports_find_channels_again_hint">Práve teraz prehľadá vaše kanály a sprievodcu pre dnešné zápasy</string>
     <string name="iptv_sports_updating">Aktualizujem Šport…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">PREPÍNA SA O %1$d</string>
     <string name="iptv_sports_switch_now">Prepnúť teraz</string>
     <string name="iptv_sports_full_time">KONIEC ZÁPASU</string>
-    <string name="iptv_sports_picker_subtitle">Tímy: ich zápasy, pripomienky a upozornenia na skórovanie. Ligy: ich rozpis v časti Môj šport.</string>
+    <string name="iptv_sports_picker_subtitle">Tímy: ich zápasy, pripomienky a upozornenia na skórovanie. Ligy: ich rozpis v časti Môj šport. Upozornenia na skórovanie chodia aj pre ligy, ktoré sledujete.</string>
     <string name="iptv_sports_search_teams_leagues">Hľadať tímy a ligy</string>
     <string name="iptv_sports_arrange">↕  Usporiadať</string>
     <string name="iptv_sports_done">✓  Hotovo</string>

@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Когда появляется напоминание</string>
     <string name="iptv_sports_auto_switch_game">Переключаться на игру автоматически</string>
     <string name="iptv_sports_auto_switch_game_hint">Когда срабатывает напоминание, Nuvio переключается на игру за минуту до начала (с 10 секундами на отмену). Только пока Nuvio открыт. Выбор каждой отдельной игры на её странице важнее</string>
-    <string name="iptv_sports_scoring_alerts">Оповещения о голах моих команд</string>
-    <string name="iptv_sports_scoring_alerts_hint">Небольшая карточка в углу, когда одна из ваших команд забивает, и итоговый счёт, когда игра заканчивается, где бы вы ни были в приложении</string>
+    <string name="iptv_sports_scoring_alerts">Оповещения о голах</string>
+    <string name="iptv_sports_scoring_alerts_hint">Небольшая карточка в углу, когда одна из ваших команд забивает, и итоговый счёт, когда игра заканчивается, где бы вы ни были в приложении. Лиги, за которыми вы следите, тоже получают оповещения о голах.</string>
     <string name="iptv_sports_find_channels_again">Найти каналы снова</string>
     <string name="iptv_sports_find_channels_again_hint">Просматривает ваши каналы и гид для сегодняшних игр сейчас</string>
     <string name="iptv_sports_updating">Обновляю «Спорт»…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">ПЕРЕКЛЮЧЕНИЕ ЧЕРЕЗ %1$d</string>
     <string name="iptv_sports_switch_now">Переключить сейчас</string>
     <string name="iptv_sports_full_time">КОНЕЦ ИГРЫ</string>
-    <string name="iptv_sports_picker_subtitle">Команды: их игры, напоминания и оповещения о голах. Лиги: их расписание в «Моём спорте».</string>
+    <string name="iptv_sports_picker_subtitle">Команды: их игры, напоминания и оповещения о голах. Лиги: их расписание в «Моём спорте». Лиги, за которыми вы следите, тоже получают оповещения о голах.</string>
     <string name="iptv_sports_search_teams_leagues">Поиск команд и лиг</string>
     <string name="iptv_sports_arrange">↕  Упорядочить</string>
     <string name="iptv_sports_done">✓  Готово</string>

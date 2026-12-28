@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">Διακοπή παρακολούθησης %1$s</string>
     <string name="mui_pin_league">Καρφίτσωμα %1$s</string>
     <string name="mui_league_off_hint">Το αφαιρεί από τα Αθλήματά μου και τους Πίνακες</string>
-    <string name="mui_league_on_hint">Το εμφανίζει στα Αθλήματά μου και στους Πίνακες</string>
+    <string name="mui_league_on_hint">Το εμφανίζει στα Αθλήματά μου και στους Πίνακες. Και οι λίγκες που ακολουθείτε έχουν ειδοποιήσεις σκοραρίσματος.</string>
     <string name="mui_league_from_team">Το %1$s προέρχεται από ομάδα που ακολουθείτε</string>
     <string name="mui_unfollow_team_hint">Σταματήστε να ακολουθείτε την ομάδα για να το αφαιρέσετε</string>
     <string name="mui_no_league_matches">Κανένας αγώνας: %1$s</string>

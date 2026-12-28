@@ -533,8 +533,8 @@
     <string name="iptv_sports_how_early_hint">Πότε εμφανίζεται η υπενθύμιση</string>
     <string name="iptv_sports_auto_switch_game">Αυτόματη εναλλαγή στον αγώνα</string>
     <string name="iptv_sports_auto_switch_game_hint">Όταν χτυπά μια υπενθύμιση, το Nuvio αλλάζει στον αγώνα ένα λεπτό πριν ξεκινήσει (με 10 δευτερόλεπτα για ακύρωση). Μόνο όσο το Nuvio είναι ανοιχτό. Η επιλογή του κάθε αγώνα στη σελίδα του έχει προτεραιότητα</string>
-    <string name="iptv_sports_scoring_alerts">Ειδοποιήσεις σκοραρίσματος για τις ομάδες μου</string>
-    <string name="iptv_sports_scoring_alerts_hint">Μια μικρή κάρτα στη γωνία όταν σκοράρει μία από τις ομάδες σας, και το τελικό σκορ όταν τελειώσει ο αγώνας, όπου κι αν βρίσκεστε στην εφαρμογή</string>
+    <string name="iptv_sports_scoring_alerts">Ειδοποιήσεις σκοραρίσματος</string>
+    <string name="iptv_sports_scoring_alerts_hint">Μια μικρή κάρτα στη γωνία όταν σκοράρει μία από τις ομάδες σας, και το τελικό σκορ όταν τελειώσει ο αγώνας, όπου κι αν βρίσκεστε στην εφαρμογή. Και οι λίγκες που ακολουθείτε έχουν ειδοποιήσεις σκοραρίσματος.</string>
     <string name="iptv_sports_find_channels_again">Εύρεση καναλιών ξανά</string>
     <string name="iptv_sports_find_channels_again_hint">Ψάχνει τώρα στα κανάλια και τον οδηγό σας για τους σημερινούς αγώνες</string>
     <string name="iptv_sports_updating">Ενημέρωση Αθλημάτων…</string>
@@ -670,7 +670,7 @@
     <string name="iptv_sports_switching_in">ΕΝΑΛΛΑΓΗ ΣΕ %1$d</string>
     <string name="iptv_sports_switch_now">Αλλαγή τώρα</string>
     <string name="iptv_sports_full_time">ΛΗΞΗ</string>
-    <string name="iptv_sports_picker_subtitle">Ομάδες: οι αγώνες, οι υπενθυμίσεις και οι ειδοποιήσεις σκοραρίσματος τους. Λίγκες: το πρόγραμμά τους στα Αθλήματά μου.</string>
+    <string name="iptv_sports_picker_subtitle">Ομάδες: οι αγώνες, οι υπενθυμίσεις και οι ειδοποιήσεις σκοραρίσματος τους. Λίγκες: το πρόγραμμά τους στα Αθλήματά μου. Και οι λίγκες που ακολουθείτε έχουν ειδοποιήσεις σκοραρίσματος.</string>
     <string name="iptv_sports_search_teams_leagues">Αναζήτηση ομάδων και λιγκών</string>
     <string name="iptv_sports_arrange">↕  Τακτοποίηση</string>
     <string name="iptv_sports_done">✓  Ολοκληρώθηκε</string>

@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">إلغاء متابعة %1$s</string>
     <string name="mui_pin_league">تثبيت %1$s</string>
     <string name="mui_league_off_hint">يزيله من رياضاتي والجداول</string>
-    <string name="mui_league_on_hint">يعرضه في رياضاتي والجداول</string>
+    <string name="mui_league_on_hint">يعرضه في رياضاتي والجداول. تصلك تنبيهات الأهداف للدوريات التي تتابعها أيضًا.</string>
     <string name="mui_league_from_team">%1$s من فريق تتابعه</string>
     <string name="mui_unfollow_team_hint">ألغِ متابعة الفريق لإزالته</string>
     <string name="mui_no_league_matches">لا مباريات في %1$s</string>

@@ -20,7 +20,7 @@
     <string name="mui_stop_following_league">取消關注 %1$s</string>
     <string name="mui_pin_league">釘選 %1$s</string>
     <string name="mui_league_off_hint">從「我的體育」和積分榜中移除</string>
-    <string name="mui_league_on_hint">在「我的體育」和積分榜中顯示</string>
+    <string name="mui_league_on_hint">在「我的體育」和積分榜中顯示。你關注的聯賽也會有得分提醒。</string>
     <string name="mui_league_from_team">%1$s 來自你關注的球隊</string>
     <string name="mui_unfollow_team_hint">取消關注該球隊即可移除</string>
     <string name="mui_no_league_matches">沒有 %1$s 比賽</string>
