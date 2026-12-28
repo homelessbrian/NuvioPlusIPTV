@@ -142,6 +142,9 @@ class OnDemandViewModel @Inject constructor(
         return id
     }
 
+    /** This title's match was found with another add-on list than today's (it's shown, and looked up again). */
+    private fun foundWithOldList(uid: String) = homeHits[uid]?.let { it.list != resolver.listNow } == true
+
     private fun matchTitle(item: VodItem) = OnDemandDatabase.displayTitle(item.name)
 
     /**
@@ -164,8 +167,13 @@ class OnDemandViewModel @Inject constructor(
      * names. [imdb]: the provider's own id for it, when known, which picks out the right one
      * among same-named titles.
      */
-    private suspend fun matchAny(item: VodItem, urgent: Boolean, imdb: String? = null): LiveTvPosterResolver.Hit? {
-        pinned(item)?.let { return it }
+    private suspend fun matchAny(item: VodItem, urgent: Boolean, imdb: String? = null, forPoster: Boolean = true): LiveTvPosterResolver.Hit? {
+        // Picked with Fix match (from TMDB): that title, with your add-ons' poster for it.
+        pinned(item)?.let { pick ->
+            if (!forPoster) return pick
+            val own = if (settings.value.onDemandAddonPosters) resolver.addonPoster(pick.meta.id, pick.meta.imdbId, pick.type) else null
+            return pick.copy(meta = if (own == null) pick.meta else pick.meta.copy(poster = own, rawPosterUrl = null), list = resolver.addonListKey())
+        }
         repository.posterFix(item)?.let { (title, year) ->
             return resolver.matchFor(title, item.kind == VodKind.SERIES, year, urgent = urgent)
         }
@@ -199,7 +207,8 @@ class OnDemandViewModel @Inject constructor(
             type = if (series) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE,
             rawType = if (series) "series" else "movie",
             name = f.title?.takeIf { it.isNotBlank() } ?: OnDemandDatabase.displayTitle(item.name),
-            poster = f.poster,
+            // Known by its id now: your add-ons' poster for it (in their order), else TMDB's.
+            poster = (if (settings.value.onDemandAddonPosters) resolver.addonPoster("tmdb:$id", null, if (series) "series" else "movie") else null) ?: f.poster,
             posterShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
             background = f.backdrop,
             logo = null,
@@ -208,7 +217,7 @@ class OnDemandViewModel @Inject constructor(
             imdbRating = f.rating?.toFloat(),
             genres = item.genre?.split(',')?.map { it.trim() }?.filter { it.isNotBlank() }.orEmpty()
         )
-        return LiveTvPosterResolver.Hit(meta, VodMatchJson.TMDB_SOURCE, if (series) "series" else "movie")
+        return LiveTvPosterResolver.Hit(meta, VodMatchJson.TMDB_SOURCE, if (series) "series" else "movie", resolver.addonListKey())
     }
 
     /** True when the provider's id says the match is another title (a same-named film, a remake). */
@@ -448,13 +457,19 @@ class OnDemandViewModel @Inject constructor(
         if (!settings.value.onDemandAddonPosters) return item.icon
         // Picked with Fix match (maybe on another TV): that title's poster.
         matchFixes.fixes.value[com.nuvio.tv.livetv.data.TitleMatchFixes.vodKey(item.uid)]?.let { p ->
-            (p.meta.rawPosterUrl ?: p.meta.poster)?.let { posters[item.uid] = it; return withProvider(item, it, p.meta) }
+            (resolver.addonPoster(p.meta.id, p.meta.imdbId, p.type) ?: p.meta.rawPosterUrl ?: p.meta.poster)
+                ?.let { posters[item.uid] = it; return withProvider(item, it, p.meta) }
         }
         // Remembered from an earlier visit (kept between app starts).
+        // (Found with another add-on list, or before these were noted: looked up again, and kept if that finds nothing.)
+        var older: String? = null
         repository.cachedPoster(item)?.let { (cached, checked) ->
             val fresh = System.currentTimeMillis() - checked < WEEK_MS
-            if (cached.isNotBlank()) { posters[item.uid] = cached; return withProvider(item, cached) }
-            if (fresh) return item.icon
+            val foundWith = if (cached.isBlank()) null else repository.savedMatches(listOf(item))[item.uid]?.first?.list
+            val current = if (foundWith != null) foundWith == resolver.addonListKey() else fresh
+            if (cached.isNotBlank() && !current) older = cached
+            else if (cached.isNotBlank()) { posters[item.uid] = cached; return withProvider(item, cached) }
+            if (cached.isBlank() && fresh) return item.icon
         }
         // The provider's TMDB id, when it sends one, says exactly which title it is: same-named
         // films, remakes and titles in another language no longer get another title's poster.
@@ -472,11 +487,11 @@ class OnDemandViewModel @Inject constructor(
         // Nothing found only because lookups were paused or your addons didn't answer: not
         // remembered as "no poster" (that kept the provider's picture for a week).
         val raw = hit?.meta?.let { it.rawPosterUrl ?: it.poster }
-        if (hit != null || answered) repository.cachePoster(item, raw ?: byId, hit?.meta?.name)
+        if (hit != null || answered) repository.cachePoster(item, raw ?: byId ?: older, hit?.meta?.name)
         hit?.meta?.name?.let { names[item.uid] = it }
         // The same match carries the title's genres: keep them for "By genre".
         hit?.meta?.genres?.takeIf { it.isNotEmpty() }?.let { repository.fillGenres(item, it) }
-        val poster = raw ?: byId ?: item.icon
+        val poster = raw ?: byId ?: older ?: item.icon
         if (poster != null) posters[item.uid] = poster
         return poster?.let { withProvider(item, it, hit?.meta) }
     }
@@ -497,7 +512,7 @@ class OnDemandViewModel @Inject constructor(
         val (hit, imdb) = kotlinx.coroutines.coroutineScope {
             val idJob = async { kotlinx.coroutines.withTimeoutOrNull(3_000) { imdbFor(item) } }
             val hitJob = async {
-                kotlinx.coroutines.withTimeoutOrNull(4_000) { matchAny(item, urgent = true) }
+                kotlinx.coroutines.withTimeoutOrNull(4_000) { matchAny(item, urgent = true, forPoster = false) }
             }
             hitJob.await() to idJob.await()
         }
@@ -791,6 +806,16 @@ class OnDemandViewModel @Inject constructor(
         return state.copy(groups = groups, rows = rows)
     }
 
+    private var homeAddonList = ""
+
+    /** Add-ons added, removed or moved since the last time: every title's poster is looked at again. */
+    private suspend fun checkAddonList() {
+        val list = resolver.addonListKey()
+        if (list == homeAddonList) return
+        if (homeAddonList.isNotEmpty()) { posters.clear(); homeTried.retain(emptySet()); homeDetailed.retain(emptySet()) }
+        homeAddonList = list
+    }
+
     /** Builds the page: every group in your order, hidden and locked ones left out. */
     fun loadHome() {
         homeLoadJob?.cancel()
@@ -807,6 +832,7 @@ class OnDemandViewModel @Inject constructor(
         tidyRedrawPending = false
         homeLoadJob = viewModelScope.launch {
           try {
+            checkAddonList()
             val cats = repository.categories(VodKind.MOVIE) + repository.categories(VodKind.SERIES)
             val labelsBeforeRead = groupLabels
             val user = prefs.userState.first()
@@ -1340,7 +1366,7 @@ class OnDemandViewModel @Inject constructor(
                 val uid = VodHomeIds.uidOf(id) ?: continue
                 if (uid in homeDetailed) continue
                 val item = homeItemByUid(uid) ?: continue
-                if (!homeMatched.containsKey(uid) || !homeHits.containsKey(uid)) enrichOne(item)
+                if (!homeMatched.containsKey(uid) || !homeHits.containsKey(uid) || foundWithOldList(uid)) enrichOne(item)
                 if (homeMatched.containsKey(uid)) fetchDetails(uid)
                 updateHomeRows()
             }
@@ -1763,6 +1789,7 @@ class OnDemandViewModel @Inject constructor(
         // details), with no lookup, like a row from your addons.
         val saved = if (withDetails) repository.savedMatches(items.filter { !homeMatched.containsKey(it.uid) || !homeHits.containsKey(it.uid) }) else emptyMap()
         val cachedPosters = repository.cachedPosters(items.filter { !posters.containsKey(it.uid) })
+        val list = resolver.addonListKey()
         for (item in items) {
             var changed = false
             val previousPoster = posters[item.uid]
@@ -1777,7 +1804,8 @@ class OnDemandViewModel @Inject constructor(
                 homeMatched[item.uid] = hit.meta
                 rememberHomeMatch(item.uid, hit.meta.id)
                 changed = true
-                if (homeMatched.containsKey(item.uid) && homeHits.containsKey(item.uid)) {
+                // Found with another add-on list: shown, but looked up again.
+                if (homeMatched.containsKey(item.uid) && homeHits.containsKey(item.uid) && hit.list == list) {
                     homeTried += item.uid
                     if (detailed) homeDetailed += item.uid
                 }
@@ -1879,6 +1907,7 @@ class OnDemandViewModel @Inject constructor(
         val generation = ++homeRowsGeneration
         val revision = repository.version.value
         homeRowsJob = viewModelScope.launch {
+            checkAddonList()
             val user = prefs.userState.first()
             val s = prefs.settings.first()
             val cats = repository.categories(VodKind.MOVIE) + repository.categories(VodKind.SERIES)
@@ -2329,7 +2358,16 @@ class OnDemandViewModel @Inject constructor(
             if (t != null) { useMatch(item, t, detailed = true); return false }
             // Lookups paused or your addons not answering: tried again later (a title that came
             // up during a pause used to keep the provider's picture until the app restarted).
-            if (found == null) return !matchAnswered(item, imdb)
+            if (found == null) {
+                val answered = matchAnswered(item, imdb)
+                // Nothing better with today's add-ons: what it had stays, and isn't looked up again.
+                if (answered) homeHits[item.uid]?.takeIf { it.list != resolver.listNow }?.let { old ->
+                    val kept = old.copy(list = resolver.listNow)
+                    homeHits[item.uid] = kept
+                    repository.saveMatch(item, VodMatchJson.encode(kept), item.uid in homeDetailed)
+                }
+                return !answered
+            }
         }
         useMatch(item, found ?: return false, detailed = false)
         return false
@@ -2390,7 +2428,7 @@ class OnDemandViewModel @Inject constructor(
             if (refreshPictures(listOf(item))) updateHomeRows()
             if (uid in homeDetailed) return@launch
             homeTried += uid
-            if (!homeMatched.containsKey(uid) || !homeHits.containsKey(uid)) enrichOne(item, urgent = true)
+            if (!homeMatched.containsKey(uid) || !homeHits.containsKey(uid) || foundWithOldList(uid)) enrichOne(item, urgent = true)
             if (!homeMatched.containsKey(uid)) {
                 savePictures(listOf(item))
                 return@launch

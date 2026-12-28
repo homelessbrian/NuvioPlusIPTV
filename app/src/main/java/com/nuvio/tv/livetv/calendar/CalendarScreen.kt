@@ -522,6 +522,7 @@ fun CalendarScreen(
                                                 else -> null
                                             },
                                             badgeRed = base != null && (base.recording || base.series),
+                                            titleId = f.imdbId ?: f.id, titleType = if (f.type == "series") "series" else "movie",
                                             onOpen = {
                                                 if (f.id.startsWith("tvmaze:")) followOptions = fw
                                                 else if (!f.isAiring) onOpenDetail(f.id, f.type, f.addonBaseUrl, null, null)

@@ -1895,10 +1895,10 @@ class LiveTvViewModel @Inject constructor(
     /** The poster of the title picked with Fix match for this name, if one is set. */
     private suspend fun fixedPoster(title: String): String? = fixFor(title)?.let { posterResolver.posterOf(it) }
 
-    /** A 24/7 match's poster: your poster provider's for a show or film; collections and people keep TMDB's. */
+    /** A 24/7 match's poster: your poster provider's or your add-ons' for a show or film; collections and people keep TMDB's. */
     private suspend fun posterOf(match: com.nuvio.tv.livetv.data.LiveTv247Matcher.Match): String =
         if (match.tmdbId <= 0) match.poster
-        else posterResolver.withProvider(match.poster, "tmdb:${match.tmdbId}", null, match.kind)
+        else posterResolver.posterInOrder(match.poster, "tmdb:${match.tmdbId}", null, match.kind) ?: match.poster
 
     /** Shows and movies for the Fix match search. */
     suspend fun searchMatches(text: String, series: Boolean?, year: Int?) = titleFixes.search(text, series, year)

@@ -92,7 +92,10 @@ class LiveTvPosterResolverBackoffTest {
             override suspend fun setAddonEnabled(url: String, enabled: Boolean) = Unit
         }
         return LiveTvPosterResolver(mockk(relaxed = true), addons, catalogs, mockk(relaxed = true),
-            mockk(relaxed = true), mockk(relaxed = true))
+            mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk {
+                io.mockk.every { installedAddonUrls } returns flowOf(emptyList())
+                io.mockk.every { addonEnabledStates } returns flowOf(emptyMap())
+            })
     }
 
     private fun addon(id: String) = Addon(id, id, version = "1", description = null, logo = null,

@@ -109,6 +109,9 @@ internal class MuiCalRow(
     val tag: String?,
     val badge: String? = null,
     val badgeRed: Boolean = false,
+    /** Which title the poster is of (its id), and whether it's a "movie" or "series": for your add-ons' own poster. */
+    val titleId: String? = null,
+    val titleType: String = "series",
     val onOpen: () -> Unit,
     val onLong: () -> Unit,
 )
@@ -228,9 +231,28 @@ internal fun muiRow(e: CalendarEntry, st: CalendarLiveStatus, use24h: Boolean, o
         tag = muiTag(e),
         badge = badge,
         badgeRed = st.recording || st.series,
+        titleId = e.contentId.takeIf { e.kind != CalendarKind.GAME },
+        titleType = e.type,
         onOpen = onOpen,
         onLong = onLong,
     )
+}
+
+/**
+ * A title's poster by the rest of the app's rule (your poster provider, else the highest add-on that has it), looked up
+ * while the row is on screen; its own ([own]) until then, or when there's no other.
+ */
+@Composable
+private fun calendarPoster(own: String?, id: String?, type: String): String? {
+    if (own == null || id == null || !(id.startsWith("tt") || id.startsWith("tmdb:"))) return own
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resolver = remember {
+        dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java).posterResolver()
+    }
+    val found by androidx.compose.runtime.produceState<Pair<String, String?>?>(null, own, id, type) {
+        value = own to resolver.posterInOrder(own, id, null, type)
+    }
+    return found?.takeIf { it.first == own }?.second ?: own
 }
 
 @Composable
@@ -244,7 +266,8 @@ private fun MuiCalRowView(row: MuiCalRow, modifier: Modifier) {
         ) {
             if (row.time != null) MuiText(row.time, size = 14, color = Mui.Text.copy(alpha = 0.85f), modifier = Modifier.width(72.dp))
             Box(Modifier.size(width = 40.dp, height = 56.dp).clip(RoundedCornerShape(6.dp)).background(Mui.Raised)) {
-                if (row.poster != null) AsyncImage(model = row.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                val poster = calendarPoster(row.poster, row.titleId, row.titleType)
+                if (poster != null) AsyncImage(model = poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 MuiText(row.title, size = 16, strong = true)
@@ -995,7 +1018,7 @@ private fun MuiPanelRow(e: CalendarEntry, time: String?, st: CalendarLiveStatus)
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(Modifier.size(width = 34.dp, height = 50.dp).clip(RoundedCornerShape(6.dp))) {
-            MuiCalArt(e, Modifier.fillMaxSize(), 0.dp, image = if (e.spoiler) e.poster ?: e.background else e.poster ?: muiCardArt(e))
+            MuiCalArt(e, Modifier.fillMaxSize(), 0.dp, image = calendarPoster(e.poster, e.contentId.takeIf { e.kind != CalendarKind.GAME }, e.type) ?: if (e.spoiler) e.background else muiCardArt(e))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             MuiText(muiCardTitle(e), size = 13, strong = true)

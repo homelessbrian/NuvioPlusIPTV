@@ -18,6 +18,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Settings
 
 ## Movies, Shows and Home
+- **Posters match the rest of the app** everywhere in Live TV, Recordings, On Demand and Calendar: your poster service if you set one in Nuvio, otherwise the poster from the add-on highest in your list. TMDB's plain posters are only used when no add-on has the title. Posters update when you add, remove or move add-ons.
 - **On Demand has Home's hero**, with Tidy View on or off. In the Modern layout it follows the title you're on, and genres and directors get a picture of their own (directors with their bio). Classic and Grid get Home's banner of titles. The buttons at the top are now the same with Tidy View on or off.
 
 ## From Nuvio 1.2.0-beta.10
