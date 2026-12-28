@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -87,14 +88,16 @@ import com.nuvio.tv.livetv.mui.muiTopBarRow
  * On Demand with Tidy View on, in the Modern Interface (the approved "On Demand — Tidy View" board):
  * the top bar (playlist, Movies / Series / Downloads, the Tidy View switch, search and a labelled
  * settings button), then the Trending, Popular and Top Rated rows of the kind picked, the Genres
- * tiles (Adult last, with its lock) and the Directors. Only drawn while Tidy View is on: with it off,
- * and inside a genre or director's own page, On Demand keeps Home's layout (hero, trailers, Classic /
- * Grid / Modern). What everything does is the page's own (OnDemandHomeScreen passes it in).
+ * tiles (Adult last, with its lock) and the Directors, under the hero of Home's layout (OnDemandHero).
+ * The rows are only drawn while Tidy View is on: with it off, and inside a genre or director's own page,
+ * On Demand keeps Home's layout (trailers, Classic / Grid / Modern). The top bar is the same in both.
+ * What everything does is the page's own (OnDemandHomeScreen passes it in).
  */
 
 /** Where the highlight was, so coming back from a title's page lands on the same card. */
 internal object MuiTidyFocus {
     @Volatile var key: String? = null
+    @Volatile var spot: TidySpot? = null
     /** Set when a card, folder or See all leaves the page; anything else that shows the page starts on the first card. */
     @Volatile var leftFromCard: Boolean = false
 }
@@ -110,6 +113,7 @@ internal fun MuiTidyHeader(
     downloadsFocus: FocusRequester,
     tidyOn: Boolean,
     onTidy: () -> Unit,
+    tidyFocus: FocusRequester,
     onSearch: () -> Unit,
     searchFocus: FocusRequester,
     onSettings: () -> Unit,
@@ -123,7 +127,7 @@ internal fun MuiTidyHeader(
         }
         MuiTopRound(Icons.Filled.Download, stringResource(R.string.iptv_od_downloads), requester = downloadsFocus, onClick = onDownloads)
         Spacer(Modifier.weight(1f))
-        MuiTidySwitch(tidyOn, onTidy)
+        MuiTidySwitch(tidyOn, tidyFocus, onTidy)
         MuiTopRound(Icons.Default.Search, stringResource(R.string.nav_search), requester = searchFocus, onClick = onSearch)
         // A plain round ⚙ like the other round buttons; its name shows beside it while highlighted.
         MuiTopRound(Icons.Default.Settings, stringResource(R.string.mui_od_settings), onClick = onSettings)
@@ -132,8 +136,8 @@ internal fun MuiTidyHeader(
 
 /** "Tidy View" with a small switch in the accent colour. */
 @Composable
-private fun MuiTidySwitch(on: Boolean, onClick: () -> Unit) {
-    MuiFocusBox(shape = RoundedCornerShape(50), scale = 1f, onClick = onClick) { _ ->
+private fun MuiTidySwitch(on: Boolean, requester: FocusRequester, onClick: () -> Unit) {
+    MuiFocusBox(shape = RoundedCornerShape(50), scale = 1f, requester = requester, onClick = onClick) { _ ->
         Row(
             Modifier.height(MuiTopBarHeight).clip(RoundedCornerShape(50)).background(Mui.Card).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -179,6 +183,13 @@ internal fun MuiTidyBody(
     onLoadMore: (String) -> Unit,
     onFolder: (String, String) -> Unit,
     onFolderLong: ((String, String) -> Unit)?,
+    pageState: LazyListState = rememberLazyListState(),
+    /** The highlighted row stays at the top of the list (under the hero), as on Home, instead of moving just into view. */
+    pinRows: Boolean = false,
+    /** What is highlighted, for the Modern layout's hero. */
+    onSpot: (TidySpot) -> Unit = {},
+    /** The Classic and Grid layouts' banner, above the first row. */
+    banner: (@Composable (FocusRequester, onFocus: () -> Unit) -> Unit)? = null,
 ) {
     // Coming back from a title, folder or See all: the card you were on. Opening the page any other way
     // (from the menu, a fresh start): the first card of the first row, not a card from an earlier visit.
@@ -200,7 +211,7 @@ internal fun MuiTidyBody(
         }
         return r
     }
-    val firstKey = rows.firstOrNull()?.items?.firstOrNull()?.let { "c:" + rows.first().catalogId + ":" + it.id }
+    val firstKey = if (banner != null) BANNER_KEY else rows.firstOrNull()?.items?.firstOrNull()?.let { "c:" + rows.first().catalogId + ":" + it.id }
         ?: collections.firstOrNull()?.folders?.firstOrNull()?.let { "f:" + collections.first().id + ":" + it.id }
     LaunchedEffect(firstKey) {
         // Back from a title: the card you were on (once it's on screen).
@@ -211,17 +222,18 @@ internal fun MuiTidyBody(
     // Rows running off the bottom of the screen fade out instead of being cut off (only while there is more below),
     // and the highlighted row is kept clear of the fade. Going back up, a row stops where the first row sits
     // when the page opens (its name showing, the same gap under the top bar) instead of sliding up to it.
-    val pageState = rememberLazyListState()
-    FadeRoom(start = TOP_ROOM, end = BOTTOM_FADE) {
+    FadeRoom(start = TOP_ROOM, end = BOTTOM_FADE, pin = pinRows) {
         LazyColumn(
             Modifier.fillMaxSize().muiGlowRoom().muiBottomFade(if (pageState.canScrollForward) BOTTOM_FADE else 0.dp)
                 .focusRequester(contentFocus)
                 .focusProperties { enter = { (MuiTidyFocus.key?.let { reqs[it] } ?: firstKey?.let { reqs[it] }) ?: FocusRequester.Default } }
                 .focusGroup(),
             state = pageState,
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+            // (Under a hero, the row above is all the way off the list, its glow room included.)
+            verticalArrangement = Arrangement.spacedBy(if (pinRows) 22.dp + MuiGlowRoom else 22.dp),
             contentPadding = muiGlowPadding(top = 4.dp, bottom = 40.dp),
         ) {
+            if (banner != null) item(key = BANNER_KEY) { banner(reqFor(BANNER_KEY)) { MuiTidyFocus.key = BANNER_KEY } }
             items(rows, key = { "row:" + it.catalogId }) { row ->
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     MuiText(row.catalogName, size = 20, strong = true)
@@ -237,7 +249,7 @@ internal fun MuiTidyBody(
                                 val key = "c:" + row.catalogId + ":" + card.id
                                 MuiPosterCard(
                                     card = card, showLabel = showLabels, watched = isWatched(card), requester = reqFor(key),
-                                    onFocus = { MuiTidyFocus.key = key; onCardFocus(card) },
+                                    onFocus = { MuiTidyFocus.key = key; onSpot(TidySpot(row.catalogId, card.id)); onCardFocus(card) },
                                     onClick = { openIt(card.id) }, onLong = { onLong(card) },
                                 )
                             }
@@ -264,7 +276,7 @@ internal fun MuiTidyBody(
                             items(col.folders, key = { it.id }) { f ->
                                 val key = "f:" + col.id + ":" + f.id
                                 val req = reqFor(key)
-                                val focus = { MuiTidyFocus.key = key }
+                                val focus = { MuiTidyFocus.key = key; onSpot(TidySpot(col.id, f.id)) }
                                 val long = onFolderLong?.let { l -> { l(col.id, f.id) } }
                                 if (directors && f.id.startsWith("dir")) MuiDirector(f, req, focus, { folderIt(col.id, f.id) }, long)
                                 else MuiFolderTile(f, folderCount(f.id), req, focus, { folderIt(col.id, f.id) }, long)
@@ -276,6 +288,8 @@ internal fun MuiTidyBody(
         }
     }
 }
+
+private const val BANNER_KEY = "banner"
 
 /**
  * Tidy View's cards at Home's size. [scale] sizes the rows under the top bar as a whole (names, genres and directors go
@@ -445,11 +459,17 @@ private fun Modifier.rowEdgeFade(state: androidx.compose.foundation.lazy.LazyLis
  */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 @Composable
-internal fun FadeRoom(start: androidx.compose.ui.unit.Dp, end: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+internal fun FadeRoom(
+    start: androidx.compose.ui.unit.Dp,
+    end: androidx.compose.ui.unit.Dp,
+    /** Always moves the highlighted one to [start], instead of just far enough. */
+    pin: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val lead = with(density) { start.toPx() }
     val trail = with(density) { end.toPx() }
-    val spec = remember(lead, trail) {
+    val spec = remember(lead, trail, pin) {
         object : androidx.compose.foundation.gestures.BringIntoViewSpec {
             override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
                 get() = com.nuvio.tv.livetv.mui.muiScrollSpec()
@@ -457,7 +477,7 @@ internal fun FadeRoom(start: androidx.compose.ui.unit.Dp, end: androidx.compose.
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
                 val stop = offset + size
                 return when {
-                    size > containerSize - lead - trail -> offset - lead
+                    pin || size > containerSize - lead - trail -> offset - lead
                     offset < lead -> offset - lead
                     stop > containerSize - trail -> stop - (containerSize - trail)
                     else -> 0f

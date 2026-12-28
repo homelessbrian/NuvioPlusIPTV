@@ -130,7 +130,9 @@ fun GridHomeContent(
      * Live TV fork: a fixed title for the header at the top (On Demand shows "On Demand - the
      * playlist" there) instead of the name of the group scrolled to.
      */
-    stickyTitle: String? = null
+    stickyTitle: String? = null,
+    /** Live TV fork: room at the top for On Demand's top bar (the banner's picture still starts behind it). */
+    topInset: androidx.compose.ui.unit.Dp = 0.dp
 ) {
     // Live TV fork: where the Live TV row goes (null = hidden).
     val homeVideos = com.nuvio.tv.mediaextras.rememberHomeVideos(uiState.continueWatchingEnabled)
@@ -386,7 +388,17 @@ fun GridHomeContent(
 
     Box(modifier = Modifier.fillMaxSize().homeLayoutBackground()) {
         val contentFocusRequester = LocalContentFocusRequester.current
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Live TV fork: under On Demand's top bar the banner's picture is drawn here, behind the bar, and moves with the page.
+        val bannerItems = (gridItems.firstOrNull() as? GridItem.Hero)?.items
+        var bannerItem by remember(bannerItems?.firstOrNull()?.id) {
+            mutableStateOf(bannerItems?.let { it.getOrNull(savedHeroIndex.intValue) ?: it.firstOrNull() })
+        }
+        if (topInset > 0.dp && hasHero) com.nuvio.tv.livetv.ondemand.OnDemandBannerPicture(
+            item = bannerItem,
+            fullPage = false,
+            scrolledPx = { if (gridState.firstVisibleItemIndex > 0) null else gridState.firstVisibleItemScrollOffset }
+        )
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
         val gridWidth = maxWidth
         // Calculate actual columns from available width (matching GridCells.Adaptive logic)
         val horizontalPadding = NuvioTheme.spacing.xxxl + NuvioTheme.spacing.xl
@@ -524,6 +536,7 @@ fun GridHomeContent(
                                     activeCwRowKey.value = null
                                 },
                                 onActiveItemChanged = { item ->
+                                    bannerItem = item
                                     val idx = gridItem.items.indexOfFirst { it.id == item.id }
                                     if (idx >= 0) savedHeroIndex.intValue = idx
                                 },
@@ -536,6 +549,8 @@ fun GridHomeContent(
                                         )
                                     }
                                 },
+                                showBackdrop = topInset <= 0.dp,
+                                height = 400.dp - topInset,
                                 fullWidth = gridWidth,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -717,6 +732,7 @@ fun GridHomeContent(
                                     activeCwRowKey.value = null
                                 },
                                 onActiveItemChanged = { item ->
+                                    bannerItem = item
                                     val idx = gridItem.items.indexOfFirst { it.id == item.id }
                                     if (idx >= 0) savedHeroIndex.intValue = idx
                                 },
@@ -729,6 +745,8 @@ fun GridHomeContent(
                                         )
                                     }
                                 },
+                                showBackdrop = topInset <= 0.dp,
+                                height = 400.dp - topInset,
                                 fullWidth = gridWidth,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -880,12 +898,14 @@ fun GridHomeContent(
         } // end BoxWithConstraints
 
         // Sticky header overlay
-        GridStickyHeader(
-            gridState = gridState,
-            sectionMapping = sectionMapping,
-            isScrolledPastHeroState = isScrolledPastHeroState,
-            fixedTitle = stickyTitle
-        )
+        Box(Modifier.padding(top = topInset)) {
+            GridStickyHeader(
+                gridState = gridState,
+                sectionMapping = sectionMapping,
+                isScrolledPastHeroState = isScrolledPastHeroState,
+                fixedTitle = stickyTitle
+            )
+        }
     }
 }
 

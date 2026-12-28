@@ -155,6 +155,8 @@ fun ModernHomeContent(
     onRowItemFocusedCallback: (String, Int, Boolean) -> Unit = { _, _, _ -> },
     blockLeftOnFirstExpandedItem: Boolean = false,
     onTopRowUp: (() -> Boolean)? = null,
+    /** Live TV fork: how far On Demand's top bar comes down over the hero (0 on Home); its text stays clear of it. */
+    topInset: Dp = 0.dp,
 ) {
     val onRowItemFocusedPassedDown = rememberUpdatedState(onRowItemFocusedCallback)
     val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
@@ -197,6 +199,8 @@ fun ModernHomeContent(
     val livePreview = com.nuvio.tv.livetv.home.rememberHomePreview()
     val showingLive = livePreview?.active == true
     val fullScreenBackdrop = !showingLive && uiState.modernHeroFullScreenBackdropEnabled
+    // Live TV fork: On Demand's page. A title without a wide picture shows its poster there, not a stretched one.
+    val onDemand = com.nuvio.tv.livetv.mui.LocalPageCoat.current != null
     val trailerPlaybackTarget = uiState.focusedPosterBackdropTrailerPlaybackTarget
     val effectiveAutoplayEnabled =
         !showingLive && uiState.focusedPosterBackdropTrailerEnabled &&
@@ -885,7 +889,7 @@ fun ModernHomeContent(
                         item.heroPreview.backdrop?.takeIf { it.isNotBlank() }
                     }
                     
-                    val heroBackdrop = firstNonBlank(
+                    val heroBackdrop = if (onDemand) resolvedHero?.backdrop?.takeIf { it.isNotBlank() && it != resolvedHero?.poster } else firstNonBlank(
                         resolvedHero?.backdrop,
                         resolvedHero?.imageUrl,
                         resolvedHero?.poster,
@@ -1133,15 +1137,29 @@ fun ModernHomeContent(
                         .height(screenHeight - rowsViewportHeight - 32.dp)
                         .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
                 )
-            } else ModernHeroSection(
-                heroSceneState = heroSceneStateLambda,
-                isFullScreen = isFullScreenLambda,
-                heroMediaWidthPx = heroMediaWidthPx,
-                heroMediaHeightPx = heroMediaHeightPx,
-                modifier = heroMediaModifier,
-                onTrailerEnded = onTrailerEndedLambda,
-                onFirstFrameRendered = onFirstFrameRenderedLambda
-            )
+            } else {
+                // Live TV fork: On Demand's titles without a wide picture.
+                val posterOnly = if (!onDemand) null else com.nuvio.tv.livetv.ondemand.rememberPosterOnlyHero {
+                    heroSceneStateLambda().let { s ->
+                        s.preview?.takeIf { s.heroBackdrop.isNullOrBlank() }?.let { com.nuvio.tv.livetv.ondemand.NoWidePicture(it.poster) }
+                    }
+                }
+                ModernHeroSection(
+                    heroSceneState = heroSceneStateLambda,
+                    isFullScreen = isFullScreenLambda,
+                    heroMediaWidthPx = heroMediaWidthPx,
+                    heroMediaHeightPx = heroMediaHeightPx,
+                    modifier = if (posterOnly == null) heroMediaModifier else heroMediaModifier.graphicsLayer { alpha = posterOnly.pictureAlpha },
+                    onTrailerEnded = onTrailerEndedLambda,
+                    onFirstFrameRendered = onFirstFrameRenderedLambda
+                )
+                if (posterOnly != null) com.nuvio.tv.livetv.ondemand.OnDemandHeroPoster(
+                    posterOnly,
+                    Modifier.align(Alignment.TopEnd)
+                        .padding(top = topInset + NuvioTheme.spacing.sm, end = 112.dp)
+                        .height((screenHeight - rowsViewportHeight - topInset - NuvioTheme.spacing.xxl).coerceAtLeast(1.dp))
+                )
+            }
 
             val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
                 Modifier
@@ -1175,7 +1193,8 @@ fun ModernHomeContent(
                         mdbListShowOnHero = uiState.mdbListShowOnHero,
                         mdbListRatingOrder = uiState.mdbListRatingOrder,
                         descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                        modifier = heroMetadataModifier
+                        modifier = heroMetadataModifier,
+                        compact = topInset > 0.dp
                     )
                 }
             }

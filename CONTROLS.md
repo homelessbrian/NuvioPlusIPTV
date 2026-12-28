@@ -214,7 +214,9 @@ With the **Modern Interface**, the Backups list (**▶** twice in full screen, o
 | **See all** at the end of a row | Every title in that row, with **Sort** · **Back** returns to the row |
 | **Back** in a row (Tidy View too) | Like Home: first back to the row's first title, then the side menu, then Home |
 
-With the Modern Interface and Tidy View on, the page has the new look: the playlist button, **Movies** / **Series** / **Downloads**, the Tidy View switch, search and **On Demand settings** across the top, then the Trending, Popular and Top Rated rows of the kind picked, the Genres tiles (with how many titles; **Adult** shows a lock and asks for the PIN) and the Directors (Movies only). **OK** on a title opens it, everything above works the same, and a genre or director's own page keeps the usual layout. With Tidy View off, On Demand is unchanged.
+With the Modern Interface and Tidy View on, the page has the new look: the playlist button, **Movies** / **Series** / **Downloads**, the Tidy View switch, search and **On Demand settings** across the top, then the Trending, Popular and Top Rated rows of the kind picked, the Genres tiles (with how many titles; **Adult** shows a lock and asks for the PIN) and the Directors (Movies only). **OK** on a title opens it, everything above works the same, and a genre or director's own page keeps the usual layout. With Tidy View off, On Demand keeps Home's layout and your provider's groups, under the same buttons.
+
+The top of the page has Home's hero, with Tidy View on or off. In the **Modern** layout it shows the title, genre or director you're on. In **Classic** and **Grid** (when Home's hero is on) it's a banner: **◀ / ▶** change the title, **OK** opens it, **▼** goes to the rows and **▲** to the buttons.
 
 ### Downloads
 | Button | Action |

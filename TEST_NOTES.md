@@ -18,6 +18,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Settings
 
 ## Movies, Shows and Home
+- **On Demand has Home's hero**, with Tidy View on or off. In the Modern layout it follows the title you're on, and genres and directors get a picture of their own (directors with their bio). Classic and Grid get Home's banner of titles. The buttons at the top are now the same with Tidy View on or off.
 
 ## From Nuvio 1.2.0-beta.10
 

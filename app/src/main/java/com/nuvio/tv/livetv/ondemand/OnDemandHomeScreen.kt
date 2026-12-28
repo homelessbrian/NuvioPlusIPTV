@@ -4,7 +4,9 @@ import com.nuvio.tv.livetv.mui.BackdropPage
 import com.nuvio.tv.livetv.mui.LocalPageCoat
 import com.nuvio.tv.livetv.mui.pageCoatEdges
 import com.nuvio.tv.livetv.mui.rememberPageCoat
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
+import com.nuvio.tv.ui.util.asStable
 import com.nuvio.tv.livetv.ui.muiRowFocus
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusRequester
@@ -12,7 +14,6 @@ import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -29,9 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,10 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.nuvio.tv.domain.model.stableKey
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -268,9 +263,32 @@ fun OnDemandHomeScreen(
     val folderHero = remember(rows, inFolder) {
         if (!inFolder) emptyList() else rows.flatMap { it.items.take(6) }.filter { !it.background.isNullOrBlank() }.take(8)
     }
+    // Home's banner (Classic and Grid layouts), when Home shows one: this week's trending titles with Tidy View on, else
+    // the page's first titles that have a wide picture.
+    val pickedNow by viewModel.pickedPlaylist.collectAsStateWithLifecycle()
+    val bannerOn = base.heroSectionEnabled && base.homeLayout != HomeLayout.MODERN
+    val bannerPick = remember(shownKind, tidyOn, pickedNow) { OnDemandBanner() }
+    val mainBanner = remember(rows, bannerPick, bannerOn, inFolder, wantedType) {
+        if (!bannerOn || inFolder) emptyList() else {
+            val from = rows.filter { it.type == wantedType }
+            val titles = if (tidyOn) from.firstOrNull { r -> r.items.any { viewModel.widePicture(it) != null } }?.items?.take(40).orEmpty()
+                else from.take(6).flatMap { it.items.take(6) }.distinctBy { it.id }
+            bannerPick.update(titles) { viewModel.widePicture(it) }
+        }
+    }
+    val bannerIds = mainBanner.map { it.id }
+    LaunchedEffect(bannerIds) { if (bannerIds.isNotEmpty()) viewModel.warmBanner(bannerIds) }
+    // No picture found soon after the rows came in: the page goes on without a banner, rather than one pushing in later.
+    var bannerWaited by remember(bannerPick) { mutableStateOf(false) }
+    LaunchedEffect(bannerPick, rows.isEmpty()) { if (rows.isNotEmpty()) { kotlinx.coroutines.delay(4_000); bannerWaited = true } }
+    val bannerLate = remember(bannerPick) { mutableStateOf(false) }
+    if (bannerWaited && rows.isNotEmpty() && mainBanner.isEmpty() && !bannerPick.found) androidx.compose.runtime.SideEffect { bannerLate.value = true }
+    val heroNow = if (inFolder) folderHero else if (bannerLate.value) emptyList() else mainBanner
+    val heroWanted = if (inFolder) base.heroSectionEnabled && folderHero.isNotEmpty() else bannerOn && !bannerLate.value
     val homeRows = remember(rows, collections) { rows.map { HomeRow.Catalog(it) } + collections.map { HomeRow.CollectionRow(it) } }
-    val gridItems = remember(rows, collections, base.homeLayout) {
+    val gridItems = remember(rows, collections, base.homeLayout, heroNow, heroWanted) {
         if (base.homeLayout != HomeLayout.GRID) emptyList() else buildList {
+            if (heroWanted && heroNow.isNotEmpty()) add(GridItem.Hero(heroNow))
             rows.forEach { r ->
                 add(GridItem.SectionDivider(r.catalogName, r.catalogId, r.addonBaseUrl, r.addonId, r.apiType))
                 r.items.forEach { add(GridItem.Content(it, r.addonBaseUrl, r.catalogId, r.catalogName, r.addonId)) }
@@ -306,16 +324,17 @@ fun OnDemandHomeScreen(
             )
         }
     }
-    // Home's settings, with this page's rows (no Continue Watching, no addon hero, no trailers:
-    // those belong to Home).
+    // Home's settings, with this page's rows and its own banner (no Continue Watching: that belongs to Home).
     val ui = base.copy(
         catalogRows = rows,
         homeRows = homeRows,
         gridItems = gridItems,
         continueWatchingItems = emptyList(),
         upcomingItems = emptyList(),
-        heroItems = folderHero,
-        heroSectionEnabled = inFolder && base.heroSectionEnabled && folderHero.isNotEmpty(),
+        heroItems = heroNow,
+        heroSectionEnabled = heroWanted,
+        // (The Grid layout waits a moment for the banner only when there are catalogs for one.)
+        heroCatalogKeys = if (heroWanted) listOf(VodHomeIds.ADDON_ID) else emptyList(),
         isLoading = state.loading,
         error = null,
         modernHomePresentation = modernPresentation,
@@ -463,6 +482,16 @@ fun OnDemandHomeScreen(
     // Tidy View's cards are the size Home's are (Settings > Layout), not the guide's Interface size.
     val tidyCards = tidyCardSize(ui.homeLayout, ui.posterCardWidthDp, ui.posterCardCornerRadiusDp, com.nuvio.tv.ui.components.LocalLandscapePosterMode.current)
     val realDensity = androidx.compose.ui.platform.LocalDensity.current
+    val pageState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val pageConfig = androidx.compose.ui.platform.LocalConfiguration.current
+    // The top bar, and where the page's titles start below it (measured, as it follows the menu pill and the Interface size).
+    val showBar = seeAllUid == null && !inFolder
+    var barEndPx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val topInset = when {
+        !showBar -> 0.dp
+        barEndPx > 0f -> (barEndPx / realDensity.density).dp
+        else -> (95f * pageConfig.screenWidthDp / 1280f).dp
+    }
     androidx.compose.runtime.CompositionLocalProvider(
         com.nuvio.tv.core.player.LocalTrailerPlayerPool provides ownPool,
         LocalPageCoat provides pageCoat,
@@ -483,51 +512,99 @@ fun OnDemandHomeScreen(
     ) {
         when {
             modernTidy -> com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiScale(1280f) {
-                Column(
-                    Modifier.fillMaxSize().muiScreenBackground().muiPageFrame(),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
-                ) {
-                    val choices by viewModel.playlistChoices.collectAsStateWithLifecycle()
-                    val picked by viewModel.pickedPlaylist.collectAsStateWithLifecycle()
-                    MuiTidyHeader(
-                        playlist = if (choices.count { !it.hidden } > 1) ({ PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) }, modern = true) }) else null,
-                        moviesSelected = shownKind == VodKind.MOVIE,
-                        showKinds = hasMovies && hasSeries,
-                        onMovies = { switchTo(VodKind.MOVIE) },
-                        onSeries = { switchTo(VodKind.SERIES) },
-                        onDownloads = openDownloads,
-                        downloadsFocus = downloadsFocus,
-                        tidyOn = tidyOn,
-                        onTidy = { viewModel.setTidy(!tidyOn) },
-                        onSearch = openSearch,
-                        searchFocus = searchFocus,
-                        onSettings = { showManage = true },
-                    )
-                    val stillLoading = (state.loading || !state.tidyKnown || state.pendingKinds.isNotEmpty()) && rows.isEmpty() && collections.isEmpty()
-                    if (stillLoading) TidyAtHomeSize(realDensity, tidyCards) { MuiTidyPlaceholder() }
-                    else if (rows.isEmpty() && collections.isEmpty()) Column(Modifier.fillMaxWidth().padding(top = 80.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        LiveText(stringResource(R.string.iptv_od_nothing_yet), size = 20.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextPrimary)
-                        Spacer(Modifier.height(6.dp))
-                        LiveText(stringResource(R.string.iptv_od_nothing_yet_hint), size = 14.sp, color = NuvioTheme.colors.TextSecondary)
+                val landscape = tidyCards.landscape
+                val screenW = pageConfig.screenWidthDp.dp
+                val screenH = pageConfig.screenHeightDp.dp
+                // Modern: the rows take Home's part of the screen, under the hero. Otherwise all of it below the top bar.
+                val modernHero = ui.homeLayout == HomeLayout.MODERN
+                val rowsHeight = screenH * modernRowsFraction(landscape)
+                // Where the rows' first card (and the hero's text) starts, in the TV's own measure.
+                val edge = with(androidx.compose.ui.platform.LocalDensity.current) { com.nuvio.tv.livetv.mui.MuiMargin.toPx() } / realDensity.density
+                val kindRows = rows.filter { it.type == wantedType }
+                // Directors are movies only: not on the Series tab.
+                val kindCollections = collections.filter { shownKind == VodKind.MOVIE || it.id != TidyIds.DIRECTORS }
+                // Opened fresh: from the top. Back from a title, See all or a folder: where you were.
+                val cameBack = remember { MuiTidyFocus.leftFromCard }
+                LaunchedEffect(Unit) { if (!cameBack) pageState.scrollToItem(0) }
+                // The other kind starts at its top.
+                var listedKind by remember { mutableStateOf(shownKind) }
+                LaunchedEffect(shownKind) { if (listedKind != shownKind) { listedKind = shownKind; pageState.scrollToItem(0) } }
+                var spot by remember { mutableStateOf(if (cameBack) MuiTidyFocus.spot else null) }
+                // Before anything is highlighted (or when what was is gone): the page's first title.
+                val spotNow = spot?.takeIf { s -> kindRows.any { r -> r.catalogId == s.row && r.items.any { it.id == s.id } } || kindCollections.any { c -> c.id == s.row && c.folders.any { it.id == s.id } } }
+                    ?: kindRows.firstOrNull()?.let { r -> r.items.firstOrNull()?.let { TidySpot(r.catalogId, it.id) } }
+                    ?: kindCollections.firstOrNull()?.let { c -> c.folders.firstOrNull()?.let { TidySpot(c.id, it.id) } }
+                val showBanner = !modernHero && heroNow.isNotEmpty()
+                var bannerTitle by remember(heroNow.firstOrNull()?.id) { mutableStateOf(heroNow.firstOrNull()) }
+                val bannerAt = rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+                Box(Modifier.fillMaxSize().muiScreenBackground()) {
+                    // The hero is Home's, in the TV's own measure (not the Interface size the top bar follows).
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides realDensity) {
+                        if (modernHero) TidyModernHero(
+                            spot = spotNow, rows = kindRows, collections = kindCollections, kind = shownKind, ui = ui,
+                            topInset = topInset, screenWidth = screenW, screenHeight = screenH, rowsHeight = rowsHeight,
+                            startPadding = edge.dp + 4.dp * tidyCards.scale, landscape = landscape,
+                            viewModel = viewModel, trailersActive = trailersActive,
+                        ) else if (showBanner) OnDemandBannerPicture(
+                            item = bannerTitle,
+                            fullPage = ui.homeLayout == HomeLayout.CLASSIC,
+                            scrolledPx = { if (pageState.firstVisibleItemIndex > 0) null else pageState.firstVisibleItemScrollOffset },
+                        )
                     }
-                    else TidyAtHomeSize(realDensity, tidyCards) { MuiTidyBody(
-                        rows = rows.filter { it.type == wantedType },
-                        // Directors are movies only: not on the Series tab.
-                        collections = collections.filter { shownKind == VodKind.MOVIE || it.id != TidyIds.DIRECTORS },
-                        showLabels = ui.posterLabelsEnabled,
-                        isWatched = isWatched,
-                        folderCount = { id ->
-                            viewModel.tidyFolderCount(id).takeIf { viewModel.tidyFolderRows(id).all { it.startsWith("${shownKind.key}:") } }
-                        },
-                        contentFocus = topContentFocus,
-                        onOpen = { open(it) },
-                        onLong = longPress,
-                        onCardFocus = onItemFocus,
-                        onSeeAll = { seeAllUid = it },
-                        onLoadMore = { viewModel.loadMoreHome(it) },
-                        onFolder = openFolder,
-                        onFolderLong = folderLongPress,
-                    ) }
+                    val stillLoading = (state.loading || !state.tidyKnown || state.pendingKinds.isNotEmpty()) && rows.isEmpty() && collections.isEmpty()
+                    Box(
+                        Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                            .then(if (modernHero) Modifier.height(with(androidx.compose.ui.platform.LocalDensity.current) { (rowsHeight.value * realDensity.density).toDp() })
+                                else Modifier.fillMaxSize().padding(top = with(androidx.compose.ui.platform.LocalDensity.current) { (topInset.value * realDensity.density).toDp() }))
+                            .padding(horizontal = com.nuvio.tv.livetv.mui.MuiMargin)
+                    ) {
+                        if (stillLoading) TidyAtHomeSize(realDensity, tidyCards) { MuiTidyPlaceholder() }
+                        else if (rows.isEmpty() && collections.isEmpty()) Column(Modifier.fillMaxWidth().padding(top = if (modernHero) 0.dp else 80.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            LiveText(stringResource(R.string.iptv_od_nothing_yet), size = 20.sp, weight = FontWeight.SemiBold, color = NuvioTheme.colors.TextPrimary)
+                            Spacer(Modifier.height(6.dp))
+                            LiveText(stringResource(R.string.iptv_od_nothing_yet_hint), size = 14.sp, color = NuvioTheme.colors.TextSecondary)
+                        }
+                        else TidyAtHomeSize(realDensity, tidyCards) { MuiTidyBody(
+                            rows = kindRows,
+                            collections = kindCollections,
+                            showLabels = ui.posterLabelsEnabled,
+                            isWatched = isWatched,
+                            folderCount = { id -> viewModel.tidyFolderCount(id, shownKind) },
+                            contentFocus = topContentFocus,
+                            onOpen = { open(it) },
+                            onLong = longPress,
+                            onCardFocus = onItemFocus,
+                            onSeeAll = { seeAllUid = it },
+                            onLoadMore = { viewModel.loadMoreHome(it) },
+                            onFolder = openFolder,
+                            onFolderLong = folderLongPress,
+                            pageState = pageState,
+                            pinRows = modernHero || showBanner,
+                            onSpot = { spot = it; MuiTidyFocus.spot = it },
+                            banner = if (!showBanner) null else ({ requester, onFocus ->
+                                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides realDensity) {
+                                    com.nuvio.tv.ui.components.HeroCarousel(
+                                        items = heroNow.asStable(),
+                                        onItemClick = { MuiTidyFocus.leftFromCard = true; open(it.id) },
+                                        onItemFocus = { onFocus(); onItemFocus(it) },
+                                        onActiveItemChanged = { item ->
+                                            bannerTitle = item
+                                            bannerAt.intValue = heroNow.indexOfFirst { it.id == item.id }.coerceAtLeast(0)
+                                        },
+                                        focusRequester = requester,
+                                        showImdbRatings = ui.homeImdbRatingsVisibility.showRatings,
+                                        showBackdrop = false,
+                                        initialActiveIndex = bannerAt.intValue,
+                                        mdbListShowOnHero = ui.mdbListShowOnHero,
+                                        mdbListRatingOrder = ui.mdbListRatingOrder,
+                                        descriptionAutoScrollEnabled = ui.heroDescriptionAutoScrollEnabled,
+                                        height = (400.dp - topInset).coerceAtLeast(240.dp),
+                                        textStart = 4.dp * tidyCards.scale,
+                                    )
+                                }
+                            }),
+                        ) }
+                    }
                 }
             } }
             (state.loading || (!tidyOn && shownKind in state.pendingKinds) || (tidyOn && state.pendingKinds.isNotEmpty())) && rows.isEmpty() && collections.isEmpty() && seeAllUid == null ->
@@ -609,7 +686,8 @@ fun OnDemandHomeScreen(
                     },
                     onFocusedRowKeyChanged = rowFocused,
                     scrollToTopTrigger = 0,
-                    onRequestLazyCatalogLoad = {}
+                    onRequestLazyCatalogLoad = {},
+                    topInset = topInset
                 )
                 HomeLayout.GRID -> GridHomeContent(
                     uiState = ui,
@@ -639,7 +717,8 @@ fun OnDemandHomeScreen(
                       }
                     },
                     onFocusedRowKeyChanged = rowFocused,
-                    scrollToTopTrigger = 0
+                    scrollToTopTrigger = 0,
+                    topInset = topInset
                 )
                 HomeLayout.MODERN -> ModernHomeContent(
                     uiState = ui,
@@ -683,45 +762,52 @@ fun OnDemandHomeScreen(
                     },
                     onFocusedRowKeyChanged = rowFocused,
                     scrollToTopTrigger = 0,
-                    onRequestLazyCatalogLoad = {}
+                    onRequestLazyCatalogLoad = {},
+                    topInset = topInset
                 )
             } } }
         }
 
-        // Top right: Nuvio's search and Manage VOD Groups (not over See all or a folder's page).
-        if (seeAllUid == null && !inFolder && !modernTidy) Row(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 24.dp, end = 32.dp)
-                // Down from these buttons: into the titles. In the Grid layout there's nothing
-                // directly below them for Down to find, so it went nowhere (you had to go out to
-                // the menu and back); then it goes to where the page's highlight was.
-                .onPreviewKeyEvent { e ->
-                    if (e.type != KeyEventType.KeyDown || e.key != Key.DirectionDown) return@onPreviewKeyEvent false
-                    if (topFocusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)) true
-                    else { runCatching { topContentFocus.requestFocus() }; true }
-                },
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Which playlist the page shows: only when two or more have movies or series.
+        // The top bar, the same with Tidy View on or off (not over See all or a folder's page).
+        if (showBar) com.nuvio.tv.livetv.mui.MuiTheme { com.nuvio.tv.livetv.mui.MuiScale(1280f) {
             val choices by viewModel.playlistChoices.collectAsStateWithLifecycle()
             val picked by viewModel.pickedPlaylist.collectAsStateWithLifecycle()
-            if (choices.count { !it.hidden } > 1) {
-                PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) })
-                Spacer(Modifier.size(6.dp))
+            val gapPx = with(androidx.compose.ui.platform.LocalDensity.current) { BAR_GAP.toPx() }
+            Box(Modifier.fillMaxSize().muiPageFrame()) {
+                Box(
+                    Modifier
+                        .onGloballyPositioned { bar ->
+                            val page = pagePlace.place?.takeIf { it.isAttached } ?: return@onGloballyPositioned
+                            barEndPx = page.localPositionOf(bar, androidx.compose.ui.geometry.Offset(0f, bar.size.height.toFloat())).y + gapPx
+                        }
+                        // Down from these buttons: into the titles. In the Grid layout there's nothing
+                        // directly below them for Down to find, so it went nowhere (you had to go out to
+                        // the menu and back); then it goes to where the page's highlight was.
+                        .onPreviewKeyEvent { e ->
+                            if (e.type != KeyEventType.KeyDown || e.key != Key.DirectionDown) return@onPreviewKeyEvent false
+                            if (topFocusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)) true
+                            else { runCatching { topContentFocus.requestFocus() }; true }
+                        }
+                ) {
+                    MuiTidyHeader(
+                        // Which playlist the page shows: only when two or more have movies or series.
+                        playlist = if (choices.count { !it.hidden } > 1) ({ PlaylistPicker(choices, picked, onPick = { viewModel.pickPlaylist(it) }) }) else null,
+                        moviesSelected = shownKind == VodKind.MOVIE,
+                        showKinds = hasMovies && hasSeries,
+                        onMovies = { switchTo(VodKind.MOVIE) },
+                        onSeries = { switchTo(VodKind.SERIES) },
+                        onDownloads = openDownloads,
+                        downloadsFocus = downloadsFocus,
+                        tidyOn = tidyOn,
+                        onTidy = { viewModel.setTidy(!tidyOn) },
+                        tidyFocus = toolbarFocus,
+                        onSearch = openSearch,
+                        searchFocus = searchFocus,
+                        onSettings = { showManage = true },
+                    )
+                }
             }
-            TidySwitch(on = tidyOn, modifier = Modifier.focusRequester(toolbarFocus)) { viewModel.setTidy(!tidyOn) }
-            Spacer(Modifier.size(6.dp))
-            if (hasMovies && hasSeries && !tidyOn) {
-                KindTab(stringResource(R.string.iptv_od_movies), selected = shownKind == VodKind.MOVIE) { switchTo(VodKind.MOVIE) }
-                KindTab(stringResource(R.string.iptv_od_series), selected = shownKind == VodKind.SERIES) { switchTo(VodKind.SERIES) }
-                Spacer(Modifier.size(6.dp))
-            }
-            KindTab(stringResource(R.string.iptv_od_downloads), selected = false, modifier = Modifier.focusRequester(downloadsFocus), onClick = openDownloads)
-            TopButton(Icons.Default.Search, stringResource(R.string.nav_search), Modifier.focusRequester(searchFocus), onClick = openSearch)
-            TopButton(Icons.Default.Tune, stringResource(R.string.mui_od_settings), onClick = { showManage = true })
-        }
+        } }
     }
 
     }
@@ -823,59 +909,18 @@ internal fun FixMatchFor(item: VodItem, viewModel: OnDemandViewModel, onDone: ()
     )
 }
 
-@Composable
-private fun TopButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val colors = NuvioTheme.colors
-    var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(12.dp)
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .clip(shape)
-            .background(if (focused) colors.FocusBackground else Color.Black.copy(alpha = 0.45f))
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)), shape)
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = label, tint = colors.TextPrimary, modifier = Modifier.size(24.dp))
-    }
-}
-
 /** The playlist button at the top of the page and its list, opened just below it. */
 @Composable
 private fun PlaylistPicker(
     choices: List<OnDemandViewModel.VodPlaylistChoice>,
     picked: String?,
-    onPick: (String?) -> Unit,
-    /** The Modern Interface's button ("Playlist  All playlists ▾"); the list it opens is the same. */
-    modern: Boolean = false
+    onPick: (String?) -> Unit
 ) {
     val colors = NuvioTheme.colors
     var open by remember { mutableStateOf(false) }
-    var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(24.dp)
     val label = choices.firstOrNull { it.id == picked }?.name ?: stringResource(R.string.iptv_od_all_playlists)
     Box {
-        if (modern) {
-            MuiPlaylistButton(label, onClick = { open = true })
-        } else {
-        Row(
-            modifier = Modifier
-                .height(40.dp)
-                .clip(shape)
-                .background(if (focused) colors.FocusBackground else Color.Black.copy(alpha = 0.45f))
-                .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)), shape)
-                .onFocusChanged { focused = it.isFocused }
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { open = true }
-                .padding(start = 18.dp, end = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            LiveText(label, size = 15.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 1)
-            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = colors.TextPrimary, modifier = Modifier.size(20.dp))
-        }
-        }
+        MuiPlaylistButton(label, onClick = { open = true })
         if (open) {
             val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
             androidx.compose.ui.window.Popup(
@@ -938,6 +983,9 @@ private fun PlaylistChoiceRow(name: String, detail: String?, selected: Boolean, 
     }
 }
 
+/** The space between the top bar and the page's titles. */
+private val BAR_GAP = 18.dp
+
 /** Puts the playlist list just below its button, left edges lined up, kept on screen. */
 private class BelowButton(private val gapPx: Int) : androidx.compose.ui.window.PopupPositionProvider {
     override fun calculatePosition(
@@ -963,71 +1011,6 @@ class OnDemandTrailers(
 /** The Movies / Series choice, remembered while the app runs. */
 object OnDemandHomeTab {
     @Volatile var last: VodKind = VodKind.MOVIE
-}
-
-/** "Tidy View" with a small on/off switch: Trending rows and Genres / Directors instead of the groups. */
-@Composable
-private fun TidySwitch(on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val colors = NuvioTheme.colors
-    var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(24.dp)
-    Row(
-        modifier = modifier
-            .height(40.dp)
-            .clip(shape)
-            .background(if (focused) colors.FocusBackground else Color.Black.copy(alpha = 0.45f))
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)), shape)
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(start = 18.dp, end = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        LiveText(stringResource(R.string.iptv_od_tidy_view), size = 15.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 1)
-        // The switch: filled with the theme's accent when on.
-        val track = if (on) colors.Secondary else Color.White.copy(alpha = 0.22f)
-        val knob = Color.White
-        Box(
-            Modifier
-                .width(38.dp)
-                .height(22.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .background(track)
-                .padding(3.dp),
-            contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart
-        ) {
-            Box(Modifier.size(16.dp).clip(RoundedCornerShape(8.dp)).background(knob))
-        }
-    }
-}
-
-@Composable
-internal fun KindTab(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val colors = NuvioTheme.colors
-    var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(24.dp)
-    Box(
-        modifier = modifier
-            .height(40.dp)
-            .clip(shape)
-            .background(
-                when {
-                    selected -> colors.Secondary
-                    focused -> colors.FocusBackground
-                    else -> Color.Black.copy(alpha = 0.45f)
-                }
-            )
-            .border(if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = if (selected) 0f else 0.18f)), shape)
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(horizontal = 20.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        LiveText(
-            label, size = 15.sp, weight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) colors.OnSecondary else colors.TextPrimary
-        )
-    }
 }
 
 @dagger.hilt.EntryPoint

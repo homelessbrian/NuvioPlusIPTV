@@ -117,7 +117,9 @@ fun ClassicHomeContent(
     onSaveFocusState: (Int, Int, String?, Map<String, String>, Map<String, Int>, Map<String, String>, Int, Int) -> Unit,
     onFocusedRowKeyChanged: (String?) -> Unit = {},
     scrollToTopTrigger: Int = 0,
-    onRequestLazyCatalogLoad: (String) -> Unit = {}
+    onRequestLazyCatalogLoad: (String) -> Unit = {},
+    /** Live TV fork: room at the top for On Demand's top bar (the banner's picture still starts behind it). */
+    topInset: androidx.compose.ui.unit.Dp = 0.dp
 ) {
     // Live TV fork: where the Live TV row goes (null = hidden).
     val homeVideos = com.nuvio.tv.mediaextras.rememberHomeVideos(uiState.continueWatchingEnabled)
@@ -545,6 +547,7 @@ fun ClassicHomeContent(
         state = columnListState,
         modifier = Modifier
             .fillMaxSize()
+            .padding(top = topInset)
             .onFocusChanged { contentHasFocus.value = it.hasFocus }
             .focusRequester(contentFocusRequester)
             .focusRestorer()
@@ -624,6 +627,7 @@ fun ClassicHomeContent(
                         if (idx >= 0) savedHeroIndex.intValue = idx
                     },
                     showBackdrop = false,
+                    height = 400.dp - topInset,
                     onItemFocus = handleHeroFocus,
                     initialActiveIndex = savedHeroIndex.intValue,
                     onItemClick = { item ->
