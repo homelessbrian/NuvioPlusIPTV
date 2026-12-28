@@ -183,6 +183,8 @@ data class YtPlayable(
     val fromStart: Boolean = false,
     /** InnerTube playback client that produced these URLs (used to switch away on 403). */
     val clientName: String? = null,
+    /** Clients whose links for this video were refused before these ones; new links skip them too. */
+    val refused: Set<String> = emptySet(),
 ) {
     /** Still safe to play from, without asking YouTube again. */
     val isFresh: Boolean get() = android.os.SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
@@ -1429,7 +1431,9 @@ class YouTubeViewModel(
         if (video.isLive || !YouTubeAccountScopes.active(videoScope)) return null
         resolved.remove(video.videoId, video)
         PlaybackFormats.forgetLastFormat()
-        val replacement = resolveBlocking(video.videoId, video.title, video.poster, avoidClient = video.clientName)
+        val refused = video.refused + setOfNotNull(video.clientName)
+        val replacement = resolveBlocking(video.videoId, video.title, video.poster, avoidClients = refused)
+            .copy(refused = refused)
         if (replacement.isLive || !YouTubeAccountScopes.active(videoScope)) return null
         if (resolved.size >= MAX_CACHED) resolved.clear()
         resolved[video.videoId] = replacement
@@ -1438,11 +1442,11 @@ class YouTubeViewModel(
 
     /** Looks up the stream details for [videoId]; slow (several requests), so call off the main thread. */
     private fun resolveBlocking(
-        videoId: String, title: String, poster: String?, avoidClient: String? = null, ensureActive: () -> Unit = {},
+        videoId: String, title: String, poster: String?, avoidClients: Set<String> = emptySet(), ensureActive: () -> Unit = {},
     ): YtPlayable {
         val startedAt = android.os.SystemClock.elapsedRealtime()
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
-        val info = formatInfo(videoId, ensureActive, avoidClient)
+        val info = formatInfo(videoId, ensureActive, avoidClients)
         if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
         if (!info.isLive) {
             runCatching { info.createStoryboard() }.getOrNull()?.let { YouTubeStoryboards.put(videoId, it) }
@@ -1489,11 +1493,11 @@ class YouTubeViewModel(
     private fun formatInfo(
         videoId: String,
         ensureActive: () -> Unit = {},
-        avoidClient: String? = null,
+        avoidClients: Set<String> = emptySet(),
     ): MediaItemFormatInfo {
         // Start from the default client on normal lookups. On a 403 refresh, step off the
         // failing client instead of resetting right back onto it.
-        if (avoidClient != null) runCatching { service.switchNextClientNow() }
+        if (avoidClients.isNotEmpty()) runCatching { service.switchNextClientNow() }
         else runCatching { service.resetPlaybackClient() }
         val startedAt = android.os.SystemClock.elapsedRealtime()
         val deadline = startedAt + LOOKUP_BUDGET_MS
@@ -1502,7 +1506,7 @@ class YouTubeViewModel(
         // internal error for a null format. Carry the nullable payload inside a non-null reply.
         return try {
             val result = lookupVideoFormats(
-                maxSwitches = maxClientSwitches(avoidClient),
+                maxSwitches = maxClientSwitches(avoidClients),
                 remainingMs = { (deadline - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) },
                 read = { remaining ->
                     ensureActive()
@@ -1518,11 +1522,11 @@ class YouTubeViewModel(
                     service.switchNextClientNow()
                 },
                 clientName = { it.clientInfo?.clientName },
-                avoidClient = avoidClient,
+                avoidClients = avoidClients,
             ) ?: error(text(R.string.nutube_no_stream))
-            if (avoidClient != null) {
+            if (avoidClients.isNotEmpty()) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-                    "NuTube: switched client from $avoidClient to ${result.clientInfo?.clientName ?: "unknown"}"
+                    "NuTube: switched client from ${avoidClients.joinToString()} to ${result.clientInfo?.clientName ?: "unknown"}"
                 )
             }
             result

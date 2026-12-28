@@ -33,13 +33,18 @@ internal fun Throwable.mediaHttpStatus(): Int? =
  */
 internal const val STREAM_RECOVERY_TIMEOUT_MS = 40_000L
 
+/** New links for one item: each lookup skips the clients YouTube refused before, so another try asks another one. */
+internal const val STREAM_REFRESH_TRIES = 3
+
 /** Main-thread state for one item. Never reset the budget on buffering, seeking or STATE_READY. */
 internal class HttpStreamRecovery(
     private val section: String,
     private val timeoutMs: Long = STREAM_RECOVERY_TIMEOUT_MS,
+    /** How often HTTP 403 gets this item new links. Other codes only get the first. */
+    private val tries: Int = 1,
     private val report: (String) -> Unit = { LiveTvLoadReport.add(it) }
 ) {
-    private var used = false
+    private var used = 0
     private var job: Job? = null
 
     fun cancel() {
@@ -61,12 +66,12 @@ internal class HttpStreamRecovery(
         // HTTP 403/410 can mean stale playback URLs. A new manifest may also fix a stale byte range.
         // A signed URL can already be expired at the first request. Retry transient
         // gateway errors once too. Authentication, missing content and throttling stay terminal.
-        val retry = eligible && !used &&
+        val retry = eligible && (used == 0 || (status == 403 && used < tries)) &&
             (status in setOf(403, 410, 502, 503, 504) || (status == 416 && position > 0))
         val prefix = "$section: HTTP $status at ${position}ms"
-        report(if (retry) "$prefix, refreshing stream once" else "$prefix, no automatic refresh")
+        report(if (retry) "$prefix, refreshing stream" else "$prefix, no automatic refresh")
         if (!retry) return false
-        used = true
+        used++
         val startedAt = System.nanoTime()
         fun took() = "after ${(System.nanoTime() - startedAt) / 1_000_000}ms"
         job = scope.launch {

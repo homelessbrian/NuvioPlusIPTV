@@ -33,6 +33,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- NuTube and Music no longer stop after 30 to 60 seconds because YouTube refuses the video or song. If YouTube still refuses one, it's fetched another way and plays on, up to three times.
 - Recording, pause and Rewind Anytime work on channels whose .ts links are really HLS. Recordings of those channels used to save nothing.
 - When a game's channel fails, the backup channel shows the game you picked.
 - Trailers that YouTube sends as a stream play again.

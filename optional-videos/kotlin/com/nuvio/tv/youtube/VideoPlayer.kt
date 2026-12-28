@@ -94,7 +94,9 @@ internal fun VideoPlayer(
     var active by remember { mutableStateOf(true) }
     val navigation = rememberVideoNavigation(video.videoId)
     val scope = rememberCoroutineScope()
-    val recovery = remember { HttpStreamRecovery("NuTube") }
+    val recovery = remember { HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES) }
+    // The links playing now: the video's own, or the newest ones that replaced them.
+    var playing by remember(video) { mutableStateOf(video) }
     var refreshing by remember { mutableStateOf(false) }
     val info by details.state.collectAsState()
     var appearance by remember { mutableStateOf(loadChatAppearance(context)) }
@@ -166,13 +168,14 @@ internal fun VideoPlayer(
         val position = player.currentPosition.coerceAtLeast(0L)
         refreshing = true
         scope.launch {
-            val fresh = feed.refreshForRetry(video)
+            val fresh = feed.refreshForRetry(playing)
             if (!active) return@launch
             refreshing = false
             if (fresh == null) return@launch
             val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                 .createMediaSource(MediaItem.fromUri(fresh.url))
             failure = null
+            playing = fresh
             player.setMediaSource(source, position)
             player.prepare()
             player.play()
@@ -228,9 +231,10 @@ internal fun VideoPlayer(
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
                     eligible = active && !navigation.waiting && !video.isLive && !video.saved && player.playWhenReady,
-                    refresh = { feed.refreshPlayback(video) },
+                    refresh = { feed.refreshPlayback(playing) },
                     current = { active && !navigation.waiting },
                     resume = { fresh, position ->
+                        playing = fresh
                         report.clientName = fresh.clientName ?: "unknown"
                         val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                             .createMediaSource(MediaItem.fromUri(fresh.url))

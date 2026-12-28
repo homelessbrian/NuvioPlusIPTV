@@ -246,7 +246,9 @@ internal fun ShortsPlayer(
     val rootFocus = remember { FocusRequester() }
     // This Short's own state, fresh for each one.
     val current = video.videoId to video.lookedUpAt
-    val recovery = remember(current) { HttpStreamRecovery("NuTube") }
+    val recovery = remember(current) { HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES) }
+    // The links playing now: the video's own, or the newest ones that replaced them.
+    var playing by remember(current) { mutableStateOf(video) }
     val navigation = rememberVideoNavigation(current)
     var refreshing by remember(current) { mutableStateOf(false) }
     var failure by remember(current) { mutableStateOf<String?>(null) }
@@ -263,13 +265,14 @@ internal fun ShortsPlayer(
         val position = player.currentPosition.coerceAtLeast(0L)
         refreshing = true
         scope.launch {
-            val fresh = feed.refreshForRetry(video)
+            val fresh = feed.refreshForRetry(playing)
             if (!active) return@launch
             refreshing = false
             if (fresh == null) return@launch
             val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                 .createMediaSource(MediaItem.fromUri(fresh.url))
             failure = null
+            playing = fresh
             player.setMediaSource(source, position)
             player.prepare()
             player.play()
@@ -332,9 +335,10 @@ internal fun ShortsPlayer(
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
                     eligible = active && !navigation.waiting && player.playWhenReady,
-                    refresh = { feed.refreshPlayback(video) },
+                    refresh = { feed.refreshPlayback(playing) },
                     current = { active && !navigation.waiting },
                     resume = { fresh, position ->
+                        playing = fresh
                         val source = DefaultMediaSourceFactory(videoDataSource(fresh.headers))
                             .createMediaSource(MediaItem.fromUri(fresh.url))
                         player.setMediaSource(source, position)

@@ -33,6 +33,8 @@ data class ResolvedMusicStream(
     val refreshable: Boolean = false,
     /** InnerTube playback client that produced this stream (used to switch away on 403). */
     val clientName: String? = null,
+    /** Clients whose links for this track were refused before these ones; new links skip them too. */
+    val refused: Set<String> = emptySet(),
 ) {
     /** YouTube's stream links stop working after a few hours. */
     val isFresh: Boolean get() = SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
@@ -106,37 +108,39 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
     internal fun refreshPlayback(stream: ResolvedMusicStream): ResolvedMusicStream? {
         if (!stream.refreshable || !library.job.isActive) return null
         cache.remove(stream.videoId, stream)
-        return resolveYouTube(stream.videoId, refresh = true, avoidClient = stream.clientName).takeIf { it.refreshable }
+        return resolveYouTube(
+            stream.videoId, refresh = true, avoidClients = stream.refused + setOfNotNull(stream.clientName)
+        ).takeIf { it.refreshable }
     }
 
-    private fun resolveYouTube(videoId: String, refresh: Boolean, avoidClient: String? = null): ResolvedMusicStream {
+    private fun resolveYouTube(videoId: String, refresh: Boolean, avoidClients: Set<String> = emptySet()): ResolvedMusicStream {
         val context = appContext ?: error("MusicStreamResolver.init() has not been called")
         // Music has its own YouTube sign-in. Make the engine hold Music's profiles before asking
         // for the stream; otherwise it resolves with whichever profile NuTube used last.
         val manager = YouTubeAccountScopes.engine(context, library.account)
 
         if (refresh) PlaybackFormats.forgetLastFormat()
-        if (avoidClient != null) runCatching { manager.switchNextClientNow() }
+        if (avoidClients.isNotEmpty()) runCatching { manager.switchNextClientNow() }
         else runCatching { manager.resetPlaybackClient() }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
-        var fallbackSameClient: MediaItemFormatInfo? = null
+        var avoidedFallback: MediaItemFormatInfo? = null
         var attempts = 0
-        while (attempts < com.nuvio.tv.youtube.maxClientSwitches(avoidClient)) {
+        while (attempts < com.nuvio.tv.youtube.maxClientSwitches(avoidClients)) {
             val ok = playable(info)
-            val avoided = ok && avoidClient != null && info.clientInfo?.clientName == avoidClient
-            if (avoided && fallbackSameClient == null) fallbackSameClient = info
+            val avoided = ok && info.clientInfo?.clientName in avoidClients
+            if (avoided && avoidedFallback == null) avoidedFallback = info
             if (ok && !avoided) break
             attempts++
-            Log.i(TAG, "client ${info.clientInfo?.clientName} unusable for $videoId (avoid=$avoidClient); switching")
+            Log.i(TAG, "client ${info.clientInfo?.clientName} unusable for $videoId (avoid=$avoidClients); switching")
             runCatching { manager.switchNextClientNow() }
             info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         }
-        if ((!playable(info) || (avoidClient != null && info.clientInfo?.clientName == avoidClient)) && fallbackSameClient != null) {
-            info = fallbackSameClient
+        if ((!playable(info) || info.clientInfo?.clientName in avoidClients) && avoidedFallback != null) {
+            info = avoidedFallback
         }
-        if (avoidClient != null) {
+        if (avoidClients.isNotEmpty()) {
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
-                "Music: switched client from $avoidClient to ${info.clientInfo?.clientName ?: "unknown"}"
+                "Music: switched client from ${avoidClients.joinToString()} to ${info.clientInfo?.clientName ?: "unknown"}"
             )
         }
         if (info.isUnplayable) {
@@ -175,6 +179,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             videoId, address, headers, mimeType,
             refreshable = !info.isLive,
             clientName = info.clientInfo?.clientName,
+            refused = avoidClients,
         )
         if (cache.size >= 64) cache.clear()
         cache[videoId] = resolved

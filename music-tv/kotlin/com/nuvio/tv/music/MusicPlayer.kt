@@ -38,6 +38,7 @@ import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.mediaextras.livePlayback
 import com.nuvio.tv.ui.screens.player.PlayerPlaybackNetworking
 import com.nuvio.tv.youtube.HttpStreamRecovery
+import com.nuvio.tv.youtube.STREAM_REFRESH_TRIES
 import com.nuvio.tv.youtube.mediaHttpStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -110,7 +111,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     private var audioSessionId: Int = C.AUDIO_SESSION_ID_UNSET
     private var resolutionJob: Job? = null
     private var radioJob: Job? = null
-    private var recovery = HttpStreamRecovery("Music")
+    private var recovery = HttpStreamRecovery("Music", tries = STREAM_REFRESH_TRIES)
     private var onlineTrack: ResolvedMusicStream? = null
     private var prefetchJob: Job? = null
     private var videoJob: Job? = null
@@ -765,7 +766,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         radioJob?.cancel()
         recovery.cancel()
         onlineTrack = null
-        recovery = HttpStreamRecovery("Music")
+        recovery = HttpStreamRecovery("Music", tries = STREAM_REFRESH_TRIES)
         val song = _state.value.queue.getOrNull(_state.value.index) ?: return
         val p = player ?: return
         val paused = startPaused
