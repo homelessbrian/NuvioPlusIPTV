@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">Přepnout na zápas automaticky</string>
     <string name="iptv_sports_auto_switch_game_hint">Když zazvoní připomenutí, Nuvio se minutu před začátkem přepne na zápas (s 10 sekundami na zrušení). Jen když je Nuvio otevřené. Vlastní volba každého zápasu na jeho stránce má přednost</string>
     <string name="iptv_sports_scoring_alerts">Upozornění na skóre</string>
-    <string name="iptv_sports_scoring_alerts_hint">Malá karta v rohu, když některý z vašich týmů dá gól, a konečné skóre po konci zápasu, ať jste v aplikaci kdekoli. Upozornění na skóre chodí i pro ligy, které sledujete. U basketbalových lig jen konečné skóre.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Malá karta v rohu, když některý z vašich týmů dá gól, a konečné skóre po konci zápasu, ať jste v aplikaci kdekoli. Upozornění na skóre chodí i pro ligy, které sledujete. U lig ve sportech s mnoha body, jako je basketbal, jen konečné skóre.</string>
     <string name="iptv_sports_find_channels_again">Znovu najít kanály</string>
     <string name="iptv_sports_find_channels_again_hint">Teď prohledá vaše kanály a průvodce pro dnešní zápasy</string>
     <string name="iptv_sports_updating">Aktualizuji Sport…</string>

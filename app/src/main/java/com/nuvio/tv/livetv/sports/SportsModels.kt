@@ -33,6 +33,9 @@ enum class Sport(@StringRes val labelRes: Int, val icon: String) {
 
     /** Home team first with "v" (UK style) instead of away team first with "at" (US style). */
     val homeFirst: Boolean get() = this == FOOTBALL || this == RUGBY || this == CRICKET || this == AUSSIE_RULES || this == HANDBALL
+
+    /** So many scores that a league followed whole only sends final scores as alerts (a followed team sends them all). */
+    val leagueAlertsFinalOnly: Boolean get() = this == BASKETBALL || this == HANDBALL || this == NETBALL || this == AUSSIE_RULES
 }
 
 /** The score after a goal or play, its two sides in the order the teams are shown ([Sport.homeFirst]). */
@@ -596,11 +599,11 @@ data class SportsFollows(
     fun alertsFor(leagueId: String, teamId: String?): Boolean = followsWholeLeague(leagueId) || followsTeam(leagueId, teamId)
 
     /**
-     * Whether each score of [teamId] in [league] is an alert. A basketball league followed whole only
-     * sends final scores (every basket of every game would never stop); a team you follow sends them all.
+     * Whether each score of [teamId] in [league] is an alert. A league followed whole in a
+     * high-scoring sport ([Sport.leagueAlertsFinalOnly]) only sends final scores; a team you follow sends them all.
      */
     fun everyScoreAlertsFor(league: League, teamId: String?): Boolean =
-        followsTeam(league.id, teamId) || (league.sport != Sport.BASKETBALL && followsWholeLeague(league.id))
+        followsTeam(league.id, teamId) || (!league.sport.leagueAlertsFinalOnly && followsWholeLeague(league.id))
 
     /** The followed team [team] is, if any. */
     fun followedTeam(team: TeamInfo): FollowedTeam? {

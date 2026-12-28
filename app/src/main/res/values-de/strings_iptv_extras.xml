@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">Automatisch zum Spiel wechseln</string>
     <string name="iptv_sports_auto_switch_game_hint">Wenn eine Erinnerung auslöst, wechselt Nuvio eine Minute vor Beginn zum Spiel (mit 10 Sekunden zum Abbrechen). Nur solange Nuvio geöffnet ist. Die eigene Wahl jedes Spiels auf seiner Seite gilt zuerst</string>
     <string name="iptv_sports_scoring_alerts">Tor-Alarme</string>
-    <string name="iptv_sports_scoring_alerts_hint">Eine kleine Karte in der Ecke, wenn eines deiner Teams trifft, und der Endstand, wenn das Spiel endet, wo du auch in der App bist. Auch Ligen, denen du folgst, bekommen Tor-Alarme. Bei Basketball-Ligen nur der Endstand.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Eine kleine Karte in der Ecke, wenn eines deiner Teams trifft, und der Endstand, wenn das Spiel endet, wo du auch in der App bist. Auch Ligen, denen du folgst, bekommen Tor-Alarme. Bei Ligen in Sportarten mit vielen Punkten wie Basketball nur der Endstand.</string>
     <string name="iptv_sports_find_channels_again">Sender erneut suchen</string>
     <string name="iptv_sports_find_channels_again_hint">Durchsucht jetzt deine Sender und deinen Guide nach den heutigen Spielen</string>
     <string name="iptv_sports_updating">Sport wird aktualisiert…</string>

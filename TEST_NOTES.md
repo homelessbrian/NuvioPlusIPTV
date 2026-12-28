@@ -15,7 +15,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Channels from providers that send HLS on .ts links start faster, mostly the second time you open them.
 
 ## Sports
-- Leagues you follow now send scoring alerts too, not just teams. Basketball leagues only send the final score; a basketball team you follow still sends every score. Scoring Alerts are off unless you turn them on.
+- Leagues you follow now send scoring alerts too, not just teams. Basketball, handball, netball and Aussie rules leagues only send the final score; a team you follow still sends every score. Scoring Alerts are off unless you turn them on.
 - With **Keep Live TV playing on Home** on, a channel in the Sports video window keeps playing when you go to Home, like the Guide preview.
 - Four game card styles to choose from: **Split** (the default), **Gradient**, **Stacked** and **Tiles**. The game rows, the My Sports banner, the side panel, the game page and Now Playing all follow the one you pick, and the dark parts follow your theme.
 - Scores and the game clock are on the cards now. With Hide Scores on, every style has a version without them that doesn't give away who won.

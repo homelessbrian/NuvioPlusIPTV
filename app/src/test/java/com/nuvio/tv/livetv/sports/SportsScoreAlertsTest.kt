@@ -136,6 +136,13 @@ class SportsScoreAlertsTest {
         assertFalse(team.everyScoreAlertsFor(nba, "2"))
     }
 
+    @Test fun onlyHighScoringSportsAreFinalScoresOnly() {
+        assertEquals(
+            setOf(Sport.BASKETBALL, Sport.HANDBALL, Sport.NETBALL, Sport.AUSSIE_RULES),
+            Sport.entries.filter { it.leagueAlertsFinalOnly }.toSet()
+        )
+    }
+
     private fun event(id: String) = SportsEvent(
         id, league.id, 1_800_000_000_000L, true, GameState.LIVE, "Home vs Away", null, null,
         away = Side(away, "0", record = null, winner = false, home = false),

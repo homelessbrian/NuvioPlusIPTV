@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">Automatsko prebacivanje na utakmicu</string>
     <string name="iptv_sports_auto_switch_game_hint">Kad se podsjetnik oglasi, Nuvio se prebacuje na utakmicu minutu prije početka (s 10 sekundi za otkazivanje). Samo dok je Nuvio otvoren. Vlastiti izbor svake utakmice na njenoj stranici ima prednost</string>
     <string name="iptv_sports_scoring_alerts">Upozorenja o pogocima</string>
-    <string name="iptv_sports_scoring_alerts_hint">Mala kartica u uglu kad jedan od vaših timova postigne pogodak, i konačan rezultat kad utakmica završi, gdje god da ste u aplikaciji. I lige koje pratite dobijaju upozorenja o pogocima. Za košarkaške lige stiže samo konačan rezultat.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Mala kartica u uglu kad jedan od vaših timova postigne pogodak, i konačan rezultat kad utakmica završi, gdje god da ste u aplikaciji. I lige koje pratite dobijaju upozorenja o pogocima. Za lige u sportovima s mnogo poena, kao što je košarka, stiže samo konačan rezultat.</string>
     <string name="iptv_sports_find_channels_again">Ponovo pronađi kanale</string>
     <string name="iptv_sports_find_channels_again_hint">Sada pregledava vaše kanale i vodič za današnje utakmice</string>
     <string name="iptv_sports_updating">Ažuriranje Sporta…</string>

@@ -534,7 +534,7 @@
     <string name="iptv_sports_auto_switch_game">Beralih ke Pertandingan Otomatis</string>
     <string name="iptv_sports_auto_switch_game_hint">Saat pengingat berbunyi, Nuvio beralih ke pertandingan semenit sebelum mulai (dengan 10 detik untuk membatalkan). Hanya saat Nuvio terbuka. Pilihan masing-masing pertandingan di halamannya didahulukan</string>
     <string name="iptv_sports_scoring_alerts">Peringatan Skor</string>
-    <string name="iptv_sports_scoring_alerts_hint">Kartu kecil di pojok saat salah satu timmu mencetak gol, dan skor akhir saat pertandingan berakhir, di mana pun kamu berada di aplikasi. Liga yang Anda ikuti juga mendapat peringatan skor. Untuk liga bola basket, hanya skor akhir.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Kartu kecil di pojok saat salah satu timmu mencetak gol, dan skor akhir saat pertandingan berakhir, di mana pun kamu berada di aplikasi. Liga yang Anda ikuti juga mendapat peringatan skor. Untuk liga olahraga dengan banyak skor seperti bola basket, hanya skor akhir.</string>
     <string name="iptv_sports_find_channels_again">Cari Channel Lagi</string>
     <string name="iptv_sports_find_channels_again_hint">Mencari di channel dan panduanmu untuk pertandingan hari ini</string>
     <string name="iptv_sports_updating">Memperbarui Olahraga…</string>
