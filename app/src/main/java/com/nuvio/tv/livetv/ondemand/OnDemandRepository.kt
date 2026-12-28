@@ -279,8 +279,12 @@ class OnDemandRepository @Inject constructor(
         scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) { kotlinx.coroutines.delay(1_500); refresh(force = false) }
     }
 
+    /** A full update is running or waiting its turn: pressing again would only queue another one. */
+    private val updatingAll = java.util.concurrent.atomic.AtomicBoolean(false)
+
     fun refreshNow() {
-        scope.launch { refresh(force = true) }
+        if (!updatingAll.compareAndSet(false, true)) return
+        scope.launch { try { refresh(force = true) } finally { updatingAll.set(false) } }
     }
 
     /** "Update now" on one login: re-imports just that provider's movies and series. */
