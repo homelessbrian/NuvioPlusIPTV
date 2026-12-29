@@ -200,4 +200,5 @@
     <string name="nutube_set_order">"Change the order"</string>
     <string name="nutube_set_order_sub">"Pick a tab, then move it up or down"</string>
     <string name="nutube_set_drawer_sub">"Account, playback and what you see"</string>
+    <string name="nutube_playback_stopped">"Playback stopped (%1$s). Press OK to retry or Back to return."</string>
 </resources>

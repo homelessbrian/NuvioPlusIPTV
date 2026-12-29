@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"Zmień kolejność"</string>
     <string name="nutube_set_order_sub">"Wybierz kartę, a potem przesuń ją w górę lub w dół"</string>
     <string name="nutube_set_drawer_sub">"Konto, odtwarzanie i to, co widzisz"</string>
+    <string name="nutube_playback_stopped">"Odtwarzanie zatrzymane (%1$s). Naciśnij OK, aby spróbować ponownie, lub Wstecz, aby wrócić."</string>
 </resources>

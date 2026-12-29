@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Αλλαγή σειράς"</string>
     <string name="nutube_set_order_sub">"Επιλέξτε καρτέλα και μετά μετακινήστε την πάνω ή κάτω"</string>
     <string name="nutube_set_drawer_sub">"Λογαριασμός, αναπαραγωγή και όσα βλέπετε"</string>
+    <string name="nutube_playback_stopped">"Η αναπαραγωγή σταμάτησε (%1$s). Πατήστε OK για επανάληψη ή Πίσω για επιστροφή."</string>
 </resources>

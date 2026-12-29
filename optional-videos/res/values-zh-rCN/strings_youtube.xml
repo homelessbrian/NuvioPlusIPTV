@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"更改顺序"</string>
     <string name="nutube_set_order_sub">"选择标签页，然后上下移动"</string>
     <string name="nutube_set_drawer_sub">"账号、播放和你看到的内容"</string>
+    <string name="nutube_playback_stopped">"播放已停止（%1$s）。按确定重试，或按返回键返回。"</string>
 </resources>

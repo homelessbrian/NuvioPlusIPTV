@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Ubah urutan"</string>
     <string name="nutube_set_order_sub">"Pilih tab, lalu pindahkan ke atas atau bawah"</string>
     <string name="nutube_set_drawer_sub">"Akun, pemutaran, dan yang Anda lihat"</string>
+    <string name="nutube_playback_stopped">"Pemutaran berhenti (%1$s). Tekan OK untuk mencoba lagi atau Kembali untuk kembali."</string>
 </resources>

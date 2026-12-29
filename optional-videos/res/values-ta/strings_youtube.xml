@@ -196,4 +196,5 @@
     <string name="nutube_set_order">வரிசையை மாற்று</string>
     <string name="nutube_set_order_sub">தாவலைத் தேர்ந்தெடுத்து, மேலே அல்லது கீழே நகர்த்தவும்</string>
     <string name="nutube_set_drawer_sub">கணக்கு, இயக்கம் மற்றும் நீங்கள் பார்ப்பது</string>
+    <string name="nutube_playback_stopped">"இயக்கம் நின்றது (%1$s). மீண்டும் முயல OK அல்லது திரும்ப Back அழுத்தவும்."</string>
 </resources>

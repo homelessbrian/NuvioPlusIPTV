@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"क्रम बदलें"</string>
     <string name="nutube_set_order_sub">"टैब चुनें, फिर उसे ऊपर या नीचे ले जाएँ"</string>
     <string name="nutube_set_drawer_sub">"खाता, प्लेबैक और आप क्या देखते हैं"</string>
+    <string name="nutube_playback_stopped">"प्लेबैक रुक गया (%1$s)। फिर से कोशिश करने के लिए OK या लौटने के लिए Back दबाएँ।"</string>
 </resources>

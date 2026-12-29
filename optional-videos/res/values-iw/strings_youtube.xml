@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"שינוי הסדר"</string>
     <string name="nutube_set_order_sub">"בחרו לשונית, ואז הזיזו אותה למעלה או למטה"</string>
     <string name="nutube_set_drawer_sub">"חשבון, ניגון ומה שאתם רואים"</string>
+    <string name="nutube_playback_stopped">"ההפעלה נעצרה (%1$s). לחצו על OK כדי לנסות שוב או על חזרה כדי לחזור."</string>
 </resources>

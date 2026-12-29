@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Alterar a ordem"</string>
     <string name="nutube_set_order_sub">"Escolha uma aba e mova-a para cima ou para baixo"</string>
     <string name="nutube_set_drawer_sub">"Conta, reprodução e o que você vê"</string>
+    <string name="nutube_playback_stopped">"A reprodução parou (%1$s). Pressione OK para tentar novamente ou Voltar para retornar."</string>
 </resources>

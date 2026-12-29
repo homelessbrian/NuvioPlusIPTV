@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Змінити порядок"</string>
     <string name="nutube_set_order_sub">"Виберіть вкладку, потім перемістіть її вгору чи вниз"</string>
     <string name="nutube_set_drawer_sub">"Обліковий запис, відтворення і те, що ви бачите"</string>
+    <string name="nutube_playback_stopped">"Відтворення зупинено (%1$s). Натисніть OK, щоб повторити, або Назад, щоб повернутися."</string>
 </resources>

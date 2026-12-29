@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"Sırayı değiştir"</string>
     <string name="nutube_set_order_sub">"Bir sekme seçin, sonra yukarı veya aşağı taşıyın"</string>
     <string name="nutube_set_drawer_sub">"Hesap, oynatma ve gördükleriniz"</string>
+    <string name="nutube_playback_stopped">"Oynatma durdu (%1$s). Yeniden denemek için Tamam'a, dönmek için Geri'ye basın."</string>
 </resources>

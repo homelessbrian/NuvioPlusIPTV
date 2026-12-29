@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"Cambiar el orden"</string>
     <string name="nutube_set_order_sub">"Elige una pestaña y muévela arriba o abajo"</string>
     <string name="nutube_set_drawer_sub">"Cuenta, reproducción y lo que ves"</string>
+    <string name="nutube_playback_stopped">"La reproducción se detuvo (%1$s). Pulsa OK para reintentar o Atrás para volver."</string>
 </resources>

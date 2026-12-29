@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Ændr rækkefølgen"</string>
     <string name="nutube_set_order_sub">"Vælg en fane, og flyt den derefter op eller ned"</string>
     <string name="nutube_set_drawer_sub">"Konto, afspilning og det, du ser"</string>
+    <string name="nutube_playback_stopped">"Afspilningen stoppede (%1$s). Tryk på OK for at prøve igen eller Tilbage for at gå tilbage."</string>
 </resources>

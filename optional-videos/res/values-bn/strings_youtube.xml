@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"ক্রম বদলান"</string>
     <string name="nutube_set_order_sub">"একটি ট্যাব বেছে উপরে বা নিচে সরান"</string>
     <string name="nutube_set_drawer_sub">"অ্যাকাউন্ট, প্লেব্যাক ও আপনি যা দেখেন"</string>
+    <string name="nutube_playback_stopped">"প্লেব্যাক থেমে গেছে (%1$s)। আবার চেষ্টা করতে OK বা ফিরে যেতে Back চাপুন।"</string>
 </resources>

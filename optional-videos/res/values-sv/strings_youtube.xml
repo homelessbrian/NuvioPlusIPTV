@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Ändra ordningen"</string>
     <string name="nutube_set_order_sub">"Välj en flik och flytta den sedan upp eller ned"</string>
     <string name="nutube_set_drawer_sub">"Konto, uppspelning och vad du ser"</string>
+    <string name="nutube_playback_stopped">"Uppspelningen stoppades (%1$s). Tryck på OK för att försöka igen eller Tillbaka för att gå tillbaka."</string>
 </resources>

@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Ndrysho rendin"</string>
     <string name="nutube_set_order_sub">"Zgjidh një skedë, pastaj zhvendose lart ose poshtë"</string>
     <string name="nutube_set_drawer_sub">"Llogaria, luajtja dhe çfarë sheh"</string>
+    <string name="nutube_playback_stopped">"Luajtja u ndal (%1$s). Shtypni OK për të provuar përsëri ose Kthehu për t'u kthyer."</string>
 </resources>

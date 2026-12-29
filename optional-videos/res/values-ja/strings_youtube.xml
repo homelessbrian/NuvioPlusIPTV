@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"順序を変更"</string>
     <string name="nutube_set_order_sub">"タブを選んで、上下に移動してください"</string>
     <string name="nutube_set_drawer_sub">"アカウント、再生、表示内容"</string>
+    <string name="nutube_playback_stopped">"再生が停止しました（%1$s）。OKで再試行、戻るで前に戻ります。"</string>
 </resources>

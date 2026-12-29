@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Thay đổi thứ tự"</string>
     <string name="nutube_set_order_sub">"Chọn tab, rồi di chuyển lên hoặc xuống"</string>
     <string name="nutube_set_drawer_sub">"Tài khoản, phát lại và những gì bạn thấy"</string>
+    <string name="nutube_playback_stopped">"Đã dừng phát (%1$s). Nhấn OK để thử lại hoặc Quay lại để trở về."</string>
 </resources>

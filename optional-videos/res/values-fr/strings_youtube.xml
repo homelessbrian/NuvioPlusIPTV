@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"Changer l'ordre"</string>
     <string name="nutube_set_order_sub">"Choisissez un onglet, puis déplacez-le vers le haut ou le bas"</string>
     <string name="nutube_set_drawer_sub">"Compte, lecture et ce que vous voyez"</string>
+    <string name="nutube_playback_stopped">"La lecture s'est arrêtée (%1$s). Appuyez sur OK pour réessayer ou sur Retour pour revenir."</string>
 </resources>

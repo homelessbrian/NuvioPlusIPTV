@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"變更順序"</string>
     <string name="nutube_set_order_sub">"選擇分頁，再將它上移或下移"</string>
     <string name="nutube_set_drawer_sub">"帳戶、播放與你看到的內容"</string>
+    <string name="nutube_playback_stopped">"播放已停止（%1$s）。按確定重試，或按返回鍵返回。"</string>
 </resources>
