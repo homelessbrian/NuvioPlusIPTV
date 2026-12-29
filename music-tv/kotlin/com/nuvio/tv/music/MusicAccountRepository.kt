@@ -51,6 +51,8 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
     private val MAX_PAGES = 300
 
     private val scope = CoroutineScope(SupervisorJob(library.job) + Dispatchers.IO)
+    /** Likes reach the account one at a time, in the order they were pressed. */
+    private val likeOrder = Dispatchers.IO.limitedParallelism(1)
     private val groupItems = ConcurrentHashMap<String, MediaItem>()
     /** The playlist-list cards, so a private playlist can also be opened by its own group key. */
     private val playlistItems = ConcurrentHashMap<String, MediaItem>()
@@ -316,7 +318,7 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
     /** Best-effort sync of the heart to the account's Liked Music. The local like is immediate. */
     fun syncLike(song: Song, liked: Boolean) {
         if (song.videoId.isBlank() || song.localUri != null || !isSignedIn()) return
-        scope.launch {
+        scope.launch(likeOrder) {
             runCatching {
                 val item = YouTubeMediaItem.fromIds(song.videoId, song.artistId)
                 val call = if (liked) {
