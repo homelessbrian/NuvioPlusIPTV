@@ -201,8 +201,8 @@ internal fun ManualRecordingDialog(
                     )
                     ValueRow(
                         stringResource(R.string.iptv_manual_recording_length), lengthLabel(lengthMin),
-                        onChange = { d -> lengthMin = (lengthMin + d * 30).coerceIn(30, 8 * 60) },
-                        onClick = { lengthMin = if (lengthMin >= 8 * 60) 30 else lengthMin + 30 }
+                        onChange = { d -> lengthMin = (lengthMin + d * 30).coerceIn(30, 8 * 60); problem = null },
+                        onClick = { lengthMin = if (lengthMin >= 8 * 60) 30 else lengthMin + 30; problem = null }
                     )
                     ValueRow(stringResource(R.string.iptv_manual_recording_name), name, onChange = null, onClick = { editing = "name" })
                 }
@@ -421,8 +421,21 @@ private fun RepeatDaysPicker(selected: Set<Int>, onToggle: (Int) -> Unit, onDone
     LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
 }
 
-/** "8:30 PM", "8.30pm", "20:30", "2030", "8pm" → minutes after midnight. */
-private fun parseTime(raw: String): Int? {
+/**
+ * "8:30 PM", "8.30pm", "20:30", "2030", "8pm" → minutes after midnight. Also the time as the form
+ * itself writes it in the app's language ("8:30 p. m.", "8:30 ÖS"), which the box opens with.
+ */
+internal fun parseTime(raw: String, locale: Locale = Locale.getDefault()): Int? {
+    runCatching {
+        val format = SimpleDateFormat("h:mm a", locale).apply { isLenient = false }
+        val at = java.text.ParsePosition(0)
+        val text = raw.trim()
+        val parsed = format.parse(text, at)
+        if (parsed != null && at.index == text.length) {
+            val cal = Calendar.getInstance().apply { time = parsed }
+            return cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        }
+    }
     val t = raw.trim().lowercase(Locale.US).replace(".", ":").replace(" ", "")
     val pm = t.endsWith("pm") || t.endsWith("p")
     val am = t.endsWith("am") || t.endsWith("a")

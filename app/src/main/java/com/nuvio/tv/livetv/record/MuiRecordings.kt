@@ -161,7 +161,8 @@ internal fun MuiRecordingNow(
     onMenu: () -> Unit,
 ) {
     val context = LocalContext.current
-    val time = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
+    val use24h = com.nuvio.tv.livetv.mui.Mui.use24h
+    val time = remember(use24h) { SimpleDateFormat(if (use24h) "HH:mm" else "h:mm a", Locale.getDefault()) }
     val from = rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs
     val to = rec.programStopMs.takeIf { it > 0 } ?: rec.stopAtMs
     val status = when {
@@ -289,7 +290,7 @@ internal fun MuiRecordedTab(
                     extra = listOf(channelLine, detailLine).filter { it.isNotBlank() },
                     tag = when {
                         recordingNow -> stringResource(R.string.iptv_rec_info_recording_now).uppercase()
-                        nextMs != null -> stringResource(R.string.calendar_next_airing, shortDayLabel(context, nextMs) + " " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(Date(nextMs))).uppercase()
+                        nextMs != null -> stringResource(R.string.calendar_next_airing, shortDayLabel(context, nextMs) + " " + SimpleDateFormat(if (com.nuvio.tv.livetv.mui.Mui.use24h) "HH:mm" else "h:mm a", Locale.getDefault()).format(Date(nextMs))).uppercase()
                         else -> null
                     },
                     tagLive = recordingNow,
