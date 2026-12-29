@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">শব্দ শুনে ওপেনিং চেনা</string>
+    <string name="playback_recognize_openings_sub">আপনি যে ফাইল চালাচ্ছেন তাতে সুর শুনে ওপেনিং খুঁজে বের করে, সিজনের পর্বগুলো একে অপরের সঙ্গে এবং GitHub-এর উন্মুক্ত ডেটাবেস nuvio-openings-এর সঙ্গে মিলিয়ে। শব্দ কখনও এই ডিভাইসের বাইরে যায় না।</string>
+    <string name="playback_share_openings">পাওয়া ওপেনিং শেয়ার করুন</string>
+    <string name="playback_share_openings_sub">সময় ও ওপেনিংয়ের ফিঙ্গারপ্রিন্ট সেই পাবলিক ডেটাবেসে পাঠায়, সঙ্গে পর্ব এবং ফাইলের আকার, দৈর্ঘ্য ও হ্যাশ করা নাম। আপনার বা আপনার অ্যাড-অনের কিছুই নয়।</string>
+</resources>

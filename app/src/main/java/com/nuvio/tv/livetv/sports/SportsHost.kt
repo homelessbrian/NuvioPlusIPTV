@@ -136,7 +136,10 @@ fun SportsHost(navController: NavController) {
             val now = System.currentTimeMillis()
             val lead = s.remindMinutes.coerceAtLeast(0) * 60_000L
             val events = repo.events.value
-            val manual = f.reminders.mapNotNull { r -> events.firstOrNull { it.id == r.eventId } }
+            // Whichever profile set it: another one can be in use by the time the game starts.
+            val others = runCatching { repo.othersReminders() }.getOrDefault(emptyList()).filter { r -> f.reminders.none { it.eventId == r.eventId } }
+            val reminders = f.reminders + others
+            val manual = reminders.mapNotNull { r -> events.firstOrNull { it.id == r.eventId } }
             val auto = if (s.remindMyTeams) events.filter { ev ->
                 ev.state == GameState.PRE && ev.hasTime && ev.source != EventSource.GUIDE &&
                     (ev.leagueId in f.leagues || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) } ||
@@ -146,7 +149,7 @@ fun SportsHost(navController: NavController) {
                 ev.id !in shown && ev.hasTime && now >= ev.startMs - lead - 30_000 && SportsSwitches.stillOn(ev, now)
             } ?: run {
                 // A reminder whose game isn't in today's feed any more: still remind at its time.
-                f.reminders.firstOrNull { r -> r.eventId !in shown && events.none { it.id == r.eventId } && now >= r.startMs - lead && now < r.startMs + 10 * 60_000L }
+                reminders.firstOrNull { r -> r.eventId !in shown && events.none { it.id == r.eventId } && now >= r.startMs - lead && now < r.startMs + 10 * 60_000L }
                     ?.let { r ->
                         SportsEvent(r.eventId, SportsMatcher.OTHER_ID, r.startMs, true, GameState.PRE, r.title, null, null, null, null)
                     }
@@ -155,7 +158,8 @@ fun SportsHost(navController: NavController) {
                 shown += next.id
                 // Switches by itself (this game's choice, or the setting) to a channel we're sure of.
                 val best = repo.bestChannel(next.id, requireSure = true)
-                if (best != null && repo.switchesFor(next)) armed = SportsSwitches.add(armed, next to best)
+                // Never for another profile's reminder: that one only says so.
+                if (best != null && repo.switchesFor(next) && (others.none { it.eventId == next.id } || auto.any { it.id == next.id })) armed = SportsSwitches.add(armed, next to best)
                 val mins = ((next.startMs - now) / 60_000L).toInt()
                 due = next to when {
                     mins <= 0 -> context.getString(R.string.home_hero_starting)

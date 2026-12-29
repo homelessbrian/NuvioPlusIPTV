@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Känn igen intron på ljudet</string>
+    <string name="playback_recognize_openings_sub">Hittar introt på dess musik i filen du spelar, genom att jämföra säsongens avsnitt med varandra och med den öppna databasen nuvio-openings på GitHub. Ljudet lämnar aldrig den här enheten.</string>
+    <string name="playback_share_openings">Dela hittade intron</string>
+    <string name="playback_share_openings_sub">Skickar tiderna och introts fingeravtryck till den offentliga databasen, med avsnittet och filens storlek, längd och hashade namn. Inget om dig eller dina tillägg.</string>
+</resources>

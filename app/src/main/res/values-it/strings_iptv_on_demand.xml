@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">La sorgente ha restituito HTTP %1$d. Scegli di nuovo la sorgente per ottenere un nuovo link.</string>
     <string name="iptv_od_err_transfer">La connessione è stata interrotta. Riprova il download o scegli un\'altra sorgente.</string>
     <string name="iptv_od_err_write">Impossibile salvare il download. Controlla lo spazio libero e ricollega l\'unità o la cartella di rete.</string>
+    <string name="iptv_od_episodes_failed">Impossibile caricare gli episodi</string>
 </resources>

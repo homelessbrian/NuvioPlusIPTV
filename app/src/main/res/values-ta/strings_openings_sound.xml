@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">ஒலியால் தொடக்க இசையை அறிதல்</string>
+    <string name="playback_recognize_openings_sub">நீங்கள் இயக்கும் கோப்பில் தொடக்கத்தை அதன் இசையால் கண்டறிகிறது; சீசனின் எபிசோடுகளை ஒன்றோடொன்றும் GitHub-இல் உள்ள nuvio-openings திறந்த தரவுத்தளத்துடனும் ஒப்பிடுகிறது. ஒலி இந்தச் சாதனத்தை விட்டு ஒருபோதும் வெளியேறாது.</string>
+    <string name="playback_share_openings">கண்டறிந்த தொடக்கங்களைப் பகிர்</string>
+    <string name="playback_share_openings_sub">நேரங்களையும் தொடக்கத்தின் கைரேகையையும் அந்தப் பொதுத் தரவுத்தளத்துக்கு அனுப்புகிறது, எபிசோடு மற்றும் கோப்பின் அளவு, நீளம், ஹாஷ் செய்த பெயருடன். உங்களைப் பற்றியோ உங்கள் துணை நிரல்களைப் பற்றியோ எதுவும் இல்லை.</string>
+</resources>

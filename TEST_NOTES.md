@@ -32,6 +32,9 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Fixed
 - The Upcoming row on Home no longer shows when it's turned off, and episodes that aren't out yet stay hidden when Show Unaired Next Up Episodes is off.
 - A playlist that's turned off for a profile is no longer used for that profile's backup channels, in the Backups list, when a channel won't play, or for series recordings. Hidden channels and groups still show up as backups.
+- Groups locked with a PIN on your phone or another TV stay locked the first time two setups are combined, instead of only one side's locks being kept.
+- When a series' episodes can't be loaded, On Demand says so and has a Retry button, instead of saying the provider has no episodes.
+- Reminders for shows and games come up whichever profile is in use, not only the one that set them.
 
 ## Thanks
 - dwk001, for the playlist step in first-time setup.

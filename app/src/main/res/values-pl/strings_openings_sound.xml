@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Rozpoznawaj czołówki po dźwięku</string>
+    <string name="playback_recognize_openings_sub">Znajduje czołówkę po muzyce w odtwarzanym pliku, porównując odcinki sezonu ze sobą i z otwartą bazą nuvio-openings w serwisie GitHub. Dźwięk nigdy nie opuszcza tego urządzenia.</string>
+    <string name="playback_share_openings">Udostępniaj znalezione czołówki</string>
+    <string name="playback_share_openings_sub">Wysyła czasy i odcisk czołówki do tej publicznej bazy wraz z odcinkiem oraz rozmiarem, długością i zahaszowaną nazwą pliku. Nic o tobie ani twoich dodatkach.</string>
+</resources>

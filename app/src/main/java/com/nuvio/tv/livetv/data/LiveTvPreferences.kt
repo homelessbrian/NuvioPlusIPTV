@@ -1800,12 +1800,58 @@ class LiveTvPreferences @Inject internal constructor(
         }
     }
 
-    /** Drops reminders for shows that started more than [graceMs] ago. */
-    suspend fun pruneReminders(now: Long, graceMs: Long = 30 * 60_000L) {
-        store.edit { p ->
-            val cur = decodeReminders(p[my(Keys.reminders)])
-            val kept = cur.filter { it.startMs + graceMs > now }
-            if (kept.size != cur.size) p[my(Keys.reminders)] = encodeReminders(kept)
+    // ---------- reminders of every profile (a show can start while any of them is in use) ----------
+
+    private val reminderOwner = Regex("^(?:reminders|sports_mine)_p(\\d+)$")
+
+    /** The profiles that may have reminders of their own, the active one included. */
+    private fun reminderProfiles(p: Preferences): Set<Int> =
+        setOf(1, currentProfile) + p.asMap().keys.mapNotNull { reminderOwner.matchEntire(it.name)?.groupValues?.get(1)?.toIntOrNull() }
+
+    suspend fun allReminders(): List<Reminder> {
+        val p = rawStore.data.first()
+        val groups = groupsOf(p)
+        return reminderProfiles(p).flatMap { decodeReminders(p[my(Keys.reminders, it, groups)]) }
+            .distinctBy { it.channelKey to it.startMs }.sortedBy { it.startMs }
+    }
+
+    private suspend fun editEveryProfilesReminders(keep: (Reminder) -> Boolean) {
+        rawStore.edit { p ->
+            val groups = groupsOf(p)
+            reminderProfiles(p).forEach { id ->
+                val key = my(Keys.reminders, id, groups)
+                val cur = decodeReminders(p[key])
+                val kept = cur.filter(keep)
+                if (kept.size != cur.size) p[key] = encodeReminders(kept)
+            }
+        }
+    }
+
+    /** A reminder that was shown is done, on every profile that had it. */
+    suspend fun removeReminderEverywhere(channelKey: String, startMs: Long) {
+        val base = ChannelPlacement.baseKeyOf(channelKey)
+        editEveryProfilesReminders { it.channelKey != base || it.startMs != startMs }
+    }
+
+    /** Drops reminders for shows that started more than [graceMs] ago, on every profile. */
+    suspend fun pruneEveryProfilesReminders(now: Long, graceMs: Long = 30 * 60_000L) =
+        editEveryProfilesReminders { it.startMs + graceMs > now }
+
+    private fun othersSportsKeys(p: Preferences): Set<Preferences.Key<String>> {
+        val groups = groupsOf(p)
+        return reminderProfiles(p).mapTo(LinkedHashSet()) { my(Keys.sportsMine, it, groups) } - my(Keys.sportsMine, currentProfile, groups)
+    }
+
+    /** The Sports follows (with their game reminders) of every profile but the active one. */
+    suspend fun othersSportsMine(): List<String> {
+        val p = rawStore.data.first()
+        return othersSportsKeys(p).mapNotNull { p[it] }
+    }
+
+    /** Changes the Sports follows of every profile but the active one; null leaves one as it is. */
+    suspend fun editOthersSportsMine(transform: (String) -> String?) {
+        rawStore.edit { p ->
+            othersSportsKeys(p).forEach { key -> p[key]?.let(transform)?.let { p[key] = it } }
         }
     }
 

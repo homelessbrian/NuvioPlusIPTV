@@ -84,7 +84,8 @@ internal fun MuiProviderTitle(
     val download = rememberPlaylistDownloadAction()
     // Asked and answered, so a provider that gave nothing doesn't read "Loading details…" for good.
     var asked by remember(item.uid) { mutableStateOf(false) }
-    val info by produceState<VodInfo?>(initialValue = null, item.uid) { value = viewModel.info(item); asked = true }
+    var attempt by remember(item.uid) { mutableStateOf(0) }
+    val info by produceState<VodInfo?>(initialValue = null, item.uid, attempt) { asked = false; value = viewModel.info(item); asked = true }
     val poster by produceState<String?>(initialValue = item.icon, item.uid) { viewModel.posterFor(item)?.let { value = it } }
     val isMovie = item.kind == VodKind.MOVIE
     val versions by produceState(emptyList<OnDemandRepository.Version>(), item.uid) {
@@ -193,6 +194,13 @@ internal fun MuiProviderTitle(
                                     }
                                 }
                                 if (canDownload) MuiText(stringResource(R.string.mui_od_hold_download), size = 12, color = Mui.Dim, modifier = Modifier.padding(horizontal = 56.dp))
+                            } else if (info == null && (asked || attempt > 0)) {
+                                // The provider couldn't be asked, which isn't the same as having no episodes.
+                                MuiText(stringResource(if (asked) R.string.iptv_od_episodes_failed else R.string.iptv_od_loading_details), size = 15, color = Mui.Dim, modifier = Modifier.padding(horizontal = 56.dp))
+                                MuiPill(
+                                    text = stringResource(R.string.action_retry), selected = false, requester = first, height = 46.dp,
+                                    modifier = Modifier.padding(horizontal = 56.dp), onClick = { if (asked) attempt++ },
+                                )
                             } else if (asked) {
                                 MuiText(stringResource(R.string.iptv_od_no_episodes), size = 15, color = Mui.Dim, modifier = Modifier.padding(horizontal = 56.dp))
                             }
@@ -213,5 +221,5 @@ internal fun MuiProviderTitle(
             }
         }
     }
-    LaunchedEffect(info) { delay(80); runCatching { first.requestFocus() } }
+    LaunchedEffect(info, asked) { delay(80); runCatching { first.requestFocus() } }
 }

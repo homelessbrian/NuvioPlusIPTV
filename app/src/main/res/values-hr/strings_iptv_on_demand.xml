@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Izvor je vratio HTTP %1$d. Odaberi izvor ponovno za novu poveznicu.</string>
     <string name="iptv_od_err_transfer">Veza je prekinuta. Pokušaj preuzimanje ponovno ili odaberi drugi izvor.</string>
     <string name="iptv_od_err_write">Nije moguće spremiti preuzimanje. Provjeri slobodan prostor i ponovno poveži disk ili mrežnu mapu.</string>
+    <string name="iptv_od_episodes_failed">Epizode se nisu mogle učitati</string>
 </resources>

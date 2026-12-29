@@ -4044,7 +4044,26 @@ class SportsRepository @Inject constructor(
     fun switchesFor(ev: SportsEvent): Boolean =
         follows.value.reminders.firstOrNull { it.eventId == ev.id }?.autoSwitch ?: settings.value.autoSwitch
 
-    fun dropReminder(eventId: String) = updateFollows { f -> f.copy(reminders = f.reminders.filterNot { it.eventId == eventId }) }
+    /** A reminder that was shown is done, on every profile that had it. */
+    fun dropReminder(eventId: String) {
+        updateFollows { f -> f.copy(reminders = f.reminders.filterNot { it.eventId == eventId }) }
+        scope.launch {
+            prefs.editOthersSportsMine { raw ->
+                val theirs = SportsFollows.fromJson(raw)
+                if (theirs.reminders.none { it.eventId == eventId }) null
+                else theirs.copy(reminders = theirs.reminders.filterNot { it.eventId == eventId }).toJson()
+            }
+        }
+    }
+
+    private var othersRead: Pair<List<String>, List<SportsReminder>> = emptyList<String>() to emptyList()
+
+    /** Game reminders set on the other profiles. */
+    suspend fun othersReminders(): List<SportsReminder> {
+        val raw = prefs.othersSportsMine()
+        if (raw != othersRead.first) othersRead = raw to raw.flatMap { SportsFollows.fromJson(it).reminders }.distinctBy { it.eventId }
+        return othersRead.second
+    }
 
     /** Score alerts for just this game (its scores and the final result), without following its teams. */
     fun toggleGameAlerts(ev: SportsEvent) = updateFollows { f ->

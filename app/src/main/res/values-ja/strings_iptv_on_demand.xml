@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">ソースが HTTP %1$d を返しました。ソースを選び直して新しいリンクを取得してください。</string>
     <string name="iptv_od_err_transfer">接続が中断されました。ダウンロードを再試行するか、別のソースを選んでください。</string>
     <string name="iptv_od_err_write">ダウンロードを保存できませんでした。空き容量を確認し、ドライブやネットワークフォルダーを再接続してください。</string>
+    <string name="iptv_od_episodes_failed">エピソードを読み込めませんでした</string>
 </resources>

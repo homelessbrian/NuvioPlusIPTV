@@ -51,7 +51,7 @@ interface ReminderEntryPoint {
 
 /**
  * Shows "Remind me" messages anywhere in Nuvio: a minute before the show starts, with Watch
- * (switches to the channel, full screen) or Dismiss. Lives next to the app's navigation.
+ * (switches to the channel, full screen) or Dismiss. Whichever profile set it: another one can be in use by then. Lives next to the app's navigation.
  */
 @Composable
 fun LiveTvReminderHost(navController: NavController) {
@@ -74,14 +74,14 @@ fun LiveTvReminderHost(navController: NavController) {
         var loaded = false
         while (true) {
             // Load channels in the background once there's a reminder, so Watch can tune in.
-            if (!loaded && runCatching { prefs.userState.first().reminders.isNotEmpty() }.getOrDefault(false)) {
+            if (!loaded && runCatching { prefs.allReminders().isNotEmpty() }.getOrDefault(false)) {
                 entry.liveTvRepository().ensureLoaded(updateCheckDelayMs = 20_000)
                 loaded = true
             }
             val now = System.currentTimeMillis()
-            runCatching { prefs.pruneReminders(now) }
+            runCatching { prefs.pruneEveryProfilesReminders(now) }
             if (due == null) {
-                val reminders = runCatching { prefs.userState.first().reminders }.getOrDefault(emptyList())
+                val reminders = runCatching { prefs.allReminders() }.getOrDefault(emptyList())
                 due = reminders.firstOrNull { r ->
                     "${r.channelKey}|${r.startMs}" !in shown && now >= r.startMs - 60_000 && now < r.startMs + 10 * 60_000
                 }?.also { shown += "${it.channelKey}|${it.startMs}" }
@@ -93,7 +93,7 @@ fun LiveTvReminderHost(navController: NavController) {
     val r = due ?: return
     fun finish() {
         due = null
-        scope.launch { entry.liveTvPreferences().removeReminder(r.channelKey, r.startMs) }
+        scope.launch { entry.liveTvPreferences().removeReminderEverywhere(r.channelKey, r.startMs) }
     }
     // Goes away by itself after a couple of minutes.
     LaunchedEffect(r) { delay(120_000); if (due == r) finish() }

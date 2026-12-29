@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Källan returnerade HTTP %1$d. Välj källan igen för att få en ny länk.</string>
     <string name="iptv_od_err_transfer">Anslutningen avbröts. Försök ladda ned igen eller välj en annan källa.</string>
     <string name="iptv_od_err_write">Det gick inte att spara nedladdningen. Kontrollera ledigt utrymme och anslut enheten eller nätverksmappen igen.</string>
+    <string name="iptv_od_episodes_failed">Det gick inte att läsa in avsnitten</string>
 </resources>

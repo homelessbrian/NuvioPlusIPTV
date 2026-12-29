@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Šaltinis grąžino HTTP %1$d. Pasirinkite šaltinį dar kartą, kad gautumėte naują nuorodą.</string>
     <string name="iptv_od_err_transfer">Ryšys buvo nutrauktas. Bandykite atsisiųsti iš naujo arba pasirinkite kitą šaltinį.</string>
     <string name="iptv_od_err_write">Nepavyko išsaugoti atsisiuntimo. Patikrinkite laisvą vietą ir vėl prijunkite diską arba tinklo aplanką.</string>
+    <string name="iptv_od_episodes_failed">Nepavyko įkelti serijų</string>
 </resources>

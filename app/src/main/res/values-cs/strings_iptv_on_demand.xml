@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Zdroj vrátil HTTP %1$d. Vyberte zdroj znovu pro nový odkaz.</string>
     <string name="iptv_od_err_transfer">Spojení bylo přerušeno. Zkuste stahování znovu nebo vyberte jiný zdroj.</string>
     <string name="iptv_od_err_write">Stahování se nepodařilo uložit. Zkontrolujte volné místo a znovu připojte disk nebo síťovou složku.</string>
+    <string name="iptv_od_episodes_failed">Epizody se nepodařilo načíst</string>
 </resources>

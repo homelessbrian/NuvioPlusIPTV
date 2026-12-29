@@ -581,6 +581,7 @@ class LiveTvDriveSync @Inject constructor(
                 if (l == null || r == null) { (l ?: r)?.let { out.put(k, it) }; return@forEach }
                 runCatching { mergeItems(k, null, l, r) }.getOrNull()?.let { out.put(k, it) }
             }
+            keepStricterLocks(out, local, remote)
             return DeviceSettingsBackup.withoutRecordingOptimization(out)
         }
         val out = JSONObject(remote.toString())
@@ -640,6 +641,38 @@ class LiveTvDriveSync @Inject constructor(
             }
         }
         return DeviceSettingsBackup.withoutRecordingOptimization(out)
+    }
+
+    /**
+     * Combining two setups for the first time never loosens parental controls: a PIN either side
+     * has stays (this TV's if both do), groups locked on either stay locked, and adult content
+     * stays locked unless every side with a PIN had that turned off. The phone does the same.
+     */
+    private fun keepStricterLocks(out: JSONObject, local: JSONObject, remote: JSONObject) {
+        val sides = listOf(local, remote)
+        val suffixes = LinkedHashSet<String>()
+        sides.forEach { side ->
+            side.keys().forEach { key ->
+                val name = key.replace(PROFILE_SUFFIX, "")
+                if (name == "parental_pin" || name == "locked_groups") suffixes += key.removePrefix(name)
+            }
+        }
+        for (suffix in suffixes) {
+            val pinKey = "parental_pin$suffix"
+            val withPin = sides.filter { !it.optJSONObject(pinKey)?.optString("v").isNullOrBlank() }
+            withPin.firstOrNull()?.let { out.put(pinKey, it.get(pinKey)) }
+            val adultKey = "lock_adult_content$suffix"
+            if (withPin.isNotEmpty() && withPin.any { it.optJSONObject(adultKey)?.optBoolean("v", true) != false }) {
+                out.put(adultKey, JSONObject().put("t", "b").put("v", true))
+            }
+            val lockedKey = "locked_groups$suffix"
+            val lists = sides.mapNotNull { it.optJSONObject(lockedKey) }
+            if (lists.isNotEmpty()) {
+                val all = LinkedHashSet<String>()
+                lists.forEach { list -> list.optJSONArray("v")?.let { a -> for (i in 0 until a.length()) all += a.optString(i) } }
+                out.put(lockedKey, JSONObject(lists.first().toString()).put("v", JSONArray(all.toList())))
+            }
+        }
     }
 
     /** An older client omits the setting. An explicit empty string still clears it. */

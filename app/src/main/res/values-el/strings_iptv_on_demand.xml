@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Η πηγή επέστρεψε HTTP %1$d. Επιλέξτε ξανά την πηγή για νέο σύνδεσμο.</string>
     <string name="iptv_od_err_transfer">Η σύνδεση διακόπηκε. Δοκιμάστε ξανά τη λήψη ή επιλέξτε άλλη πηγή.</string>
     <string name="iptv_od_err_write">Δεν ήταν δυνατή η αποθήκευση της λήψης. Ελέγξτε τον ελεύθερο χώρο και επανασυνδέστε τη μονάδα ή τον φάκελο δικτύου.</string>
+    <string name="iptv_od_episodes_failed">Δεν ήταν δυνατή η φόρτωση των επεισοδίων</string>
 </resources>

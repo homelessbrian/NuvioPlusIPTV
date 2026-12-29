@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Die Quelle hat HTTP %1$d zurückgegeben. Wähle die Quelle erneut, um einen neuen Link zu erhalten.</string>
     <string name="iptv_od_err_transfer">Die Verbindung wurde unterbrochen. Versuche den Download erneut oder wähle eine andere Quelle.</string>
     <string name="iptv_od_err_write">Der Download konnte nicht gespeichert werden. Prüfe den freien Speicher und verbinde das Laufwerk oder den Netzwerkordner erneut.</string>
+    <string name="iptv_od_episodes_failed">Die Folgen konnten nicht geladen werden</string>
 </resources>

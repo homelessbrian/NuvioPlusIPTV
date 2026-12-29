@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">זיהוי פתיחים לפי הצליל</string>
+    <string name="playback_recognize_openings_sub">מוצא את הפתיח לפי המוזיקה שלו בקובץ שמתנגן, בהשוואת פרקי העונה זה לזה ולמאגר הפתוח nuvio-openings ב-GitHub. הצליל לעולם לא עוזב את המכשיר הזה.</string>
+    <string name="playback_share_openings">שיתוף פתיחים שנמצאו</string>
+    <string name="playback_share_openings_sub">שולח את הזמנים ואת טביעת האצבע של הפתיח למאגר הציבורי הזה, יחד עם הפרק ועם הגודל, האורך והשם המגובב של הקובץ. שום דבר עליך או על התוספים שלך.</string>
+</resources>

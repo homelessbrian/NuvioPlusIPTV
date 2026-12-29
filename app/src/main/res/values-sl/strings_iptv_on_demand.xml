@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Vir je vrnil HTTP %1$d. Znova izberite vir za novo povezavo.</string>
     <string name="iptv_od_err_transfer">Povezava je bila prekinjena. Ponovite prenos ali izberite drug vir.</string>
     <string name="iptv_od_err_write">Prenosa ni bilo mogoče shraniti. Preverite prosti prostor in znova povežite pogon ali omrežno mapo.</string>
+    <string name="iptv_od_episodes_failed">Epizod ni bilo mogoče naložiti</string>
 </resources>

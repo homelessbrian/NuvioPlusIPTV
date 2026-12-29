@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Източникът върна HTTP %1$d. Изберете източника отново, за да получите нова връзка.</string>
     <string name="iptv_od_err_transfer">Връзката беше прекъсната. Опитайте изтеглянето отново или изберете друг източник.</string>
     <string name="iptv_od_err_write">Изтеглянето не можа да се запази. Проверете свободното място и свържете отново устройството или мрежовата папка.</string>
+    <string name="iptv_od_episodes_failed">Епизодите не можаха да се заредят</string>
 </resources>

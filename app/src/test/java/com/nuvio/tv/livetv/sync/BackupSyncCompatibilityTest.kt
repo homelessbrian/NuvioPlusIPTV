@@ -33,6 +33,21 @@ import org.robolectric.annotation.Config
 class BackupSyncCompatibilityTest {
     private fun entry(value: String) = JSONObject().put("t", "str").put("v", value)
 
+    @Test fun `combining two setups for the first time keeps every lock`() {
+        val drive = LiveTvDriveSync(RuntimeEnvironment.getApplication(), mockk(), mockk())
+        fun locks(vararg groups: String) = JSONObject().put("t", "s").put("v", org.json.JSONArray(groups.toList()))
+        val local = JSONObject().put("locked_groups", locks("a")).put("parental_pin", entry("1111"))
+            .put("lock_adult_content", JSONObject().put("t", "b").put("v", true))
+        val remote = JSONObject().put("locked_groups", locks("b")).put("lock_adult_content", JSONObject().put("t", "b").put("v", false))
+        for (localWins in listOf(true, false)) {
+            val out = drive.merge(null, local, remote, localWins, emptySet())
+            val groups = out.getJSONObject("locked_groups").getJSONArray("v")
+            assertEquals(setOf("a", "b"), (0 until groups.length()).map { groups.getString(it) }.toSet())
+            assertEquals("1111", out.getJSONObject("parental_pin").getString("v"))
+            assertTrue(out.getJSONObject("lock_adult_content").getBoolean("v"))
+        }
+    }
+
     @Test fun `older playlist records retain a curated lineup without blocking an explicit clear`() {
         val drive = LiveTvDriveSync(RuntimeEnvironment.getApplication(), mockk(), mockk())
         val url = "https://lineup.example/playlist.m3u"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Főcímek felismerése hang alapján</string>
+    <string name="playback_recognize_openings_sub">A főcímet a zenéje alapján találja meg a lejátszott fájlban: összeveti az évad epizódjait egymással és a GitHubon lévő nyílt nuvio-openings adatbázissal. A hang soha nem hagyja el ezt az eszközt.</string>
+    <string name="playback_share_openings">Megtalált főcímek megosztása</string>
+    <string name="playback_share_openings_sub">Elküldi az időpontokat és a főcím ujjlenyomatát ebbe a nyilvános adatbázisba, az epizóddal és a fájl méretével, hosszával és hash-elt nevével együtt. Rólad vagy a kiegészítőidről semmit.</string>
+</resources>

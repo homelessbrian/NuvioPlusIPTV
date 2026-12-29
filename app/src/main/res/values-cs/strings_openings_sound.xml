@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_recognize_openings">Rozpoznávat úvodní znělky podle zvuku</string>
+    <string name="playback_recognize_openings_sub">Najde znělku podle hudby v přehrávaném souboru tak, že porovná díly řady mezi sebou a s otevřenou databází nuvio-openings na GitHubu. Zvuk nikdy neopustí toto zařízení.</string>
+    <string name="playback_share_openings">Sdílet nalezené znělky</string>
+    <string name="playback_share_openings_sub">Odešle časy a otisk znělky do této veřejné databáze spolu s dílem a velikostí, délkou a hashovaným názvem souboru. Nic o vás ani o vašich doplňcích.</string>
+</resources>

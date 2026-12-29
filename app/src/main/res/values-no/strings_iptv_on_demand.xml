@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Kilden returnerte HTTP %1$d. Velg kilden igjen for å få en ny lenke.</string>
     <string name="iptv_od_err_transfer">Tilkoblingen ble avbrutt. Prøv nedlastingen på nytt eller velg en annen kilde.</string>
     <string name="iptv_od_err_write">Kunne ikke lagre nedlastingen. Sjekk ledig plass og koble til stasjonen eller nettverksmappen igjen.</string>
+    <string name="iptv_od_episodes_failed">Kunne ikke laste inn episodene</string>
 </resources>

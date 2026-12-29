@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">Sursa a returnat HTTP %1$d. Alege din nou sursa pentru a obține un link nou.</string>
     <string name="iptv_od_err_transfer">Conexiunea a fost întreruptă. Reîncearcă descărcarea sau alege altă sursă.</string>
     <string name="iptv_od_err_write">Nu s-a putut salva descărcarea. Verifică spațiul liber și reconectează unitatea sau folderul de rețea.</string>
+    <string name="iptv_od_episodes_failed">Episoadele nu au putut fi încărcate</string>
 </resources>

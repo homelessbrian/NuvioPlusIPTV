@@ -211,4 +211,5 @@
     <string name="iptv_od_err_link">A forrás HTTP %1$d választ adott. Válaszd ki újra a forrást új linkért.</string>
     <string name="iptv_od_err_transfer">A kapcsolat megszakadt. Próbáld újra a letöltést, vagy válassz másik forrást.</string>
     <string name="iptv_od_err_write">Nem sikerült menteni a letöltést. Ellenőrizd a szabad helyet, és csatlakoztasd újra a meghajtót vagy a hálózati mappát.</string>
+    <string name="iptv_od_episodes_failed">Nem sikerült betölteni az epizódokat</string>
 </resources>
