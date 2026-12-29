@@ -417,6 +417,7 @@ private fun OverlayModeContent(
         if (onNow != null && !com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(onNow.title)) add(labelFind to { onFindInNuvio(onNow, c) })
     }
     if (actionIndex > actions.lastIndex) actionIndex = actions.lastIndex.coerceAtLeast(0)
+    val backHeld = (androidx.compose.ui.platform.LocalContext.current as? com.nuvio.tv.MainActivity)?.longPressBackHeld
 
     Box(
         modifier = Modifier
@@ -461,7 +462,12 @@ private fun OverlayModeContent(
                         e.key.forLayout(rtl) == Key.DirectionRight -> if (modern && focusedChannel != null) { actionIndex = 0; level = OverlayLevel.ACTIONS }
                             else focusedChannel?.let { scheduleFromActions = false; openSchedule(it) }
                         isOk -> if (e.nativeKeyEvent.repeatCount == 0) armOk()
-                        e.key == Key.Back -> onClose()
+                        e.key == Key.Back -> {
+                            // The rest of this Back press is swallowed: held a moment too long, its
+                            // repeats reached the player under the list and left full screen as well.
+                            backHeld?.value = true
+                            onClose()
+                        }
                     }
                     OverlayLevel.ACTIONS -> when {
                         e.key.forLayout(rtl) == Key.DirectionLeft -> if (actionIndex > 0) actionIndex-- else level = OverlayLevel.CHANNELS
@@ -1611,6 +1617,7 @@ private fun BackupFlyoutContent(
         delay(900)
         restingIndex = index
     }
+    val backHeld = (androidx.compose.ui.platform.LocalContext.current as? com.nuvio.tv.MainActivity)?.longPressBackHeld
     val keys = Modifier
             .focusRequester(focus)
             .onPreviewKeyEvent { e ->
@@ -1648,7 +1655,11 @@ private fun BackupFlyoutContent(
                         okHoldJob?.cancel()
                         openMenu()
                     }
-                    e.key.forLayout(rtl) == Key.DirectionLeft || e.key == Key.Back -> onClose()
+                    e.key.forLayout(rtl) == Key.DirectionLeft || e.key == Key.Back -> {
+                        // As in the channel list: a Back held a moment too long must not also leave full screen.
+                        if (e.key == Key.Back) backHeld?.value = true
+                        onClose()
+                    }
                 }
                 true
             }
