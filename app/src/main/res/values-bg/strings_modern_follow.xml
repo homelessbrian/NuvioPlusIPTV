@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Включи всички</string>
     <string name="mfo_turn_all_off">Изключи всички</string>
     <string name="mfo_from_your_guide">От вашата програма</string>
+    <string name="mfo_on_because" formatted="true">Включена, защото следвате: %1$s</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Bật tất cả</string>
     <string name="mfo_turn_all_off">Tắt tất cả</string>
     <string name="mfo_from_your_guide">Từ hướng dẫn của bạn</string>
+    <string name="mfo_on_because" formatted="true">Đang bật vì bạn theo dõi %1$s</string>
 </resources>

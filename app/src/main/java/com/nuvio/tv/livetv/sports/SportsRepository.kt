@@ -1313,14 +1313,14 @@ class SportsRepository @Inject constructor(
 
     /**
      * Leagues shown on the Sports page by default (your region), plus any league you follow a
-     * team or the whole league in, or have chosen to show from the Leagues dialog. This is a
+     * team or the whole league in, or have chosen to show from the Leagues dialog, minus those you turned off there. This is a
      * display scope, not a fetch one: every built-in league with live data is fetched for
      * everyone (see [allEspnLeagues], [updateOnce]) so browsing to a league outside this list
      * still works, just without the "your region" head start on the Hub's default view.
      */
     fun activeLeagues(s: SportsSettings = settings.value, f: SportsFollows = follows.value): List<League> {
         val mine = followedLeagueIds(f)
-        return SportsCatalog.ordered(s).filter { SportsCatalog.shown(it, s) || it.id in mine }
+        return SportsCatalog.ordered(s).filter { SportsCatalog.isOn(it, s, mine) }
     }
 
     /** Every built-in league ESPN has data for, region and follows aside: the fetch scope. */
@@ -4032,16 +4032,27 @@ class SportsRepository @Inject constructor(
     }
 
     /** A league's own button on the Sports top bar (and its row under My Teams): on or off. */
-    fun togglePin(leagueId: String) = updateFollows { f ->
-        if (leagueId in f.pins) f.copy(pins = f.pins - leagueId, unpinned = f.unpinned + leagueId)
-        else f.copy(pins = f.pins + leagueId, unpinned = f.unpinned - leagueId, setUp = true)
+    fun togglePin(leagueId: String) {
+        if (leagueId !in follows.value.pins) showAgain(listOf(leagueId))
+        updateFollows { f ->
+            if (leagueId in f.pins) f.copy(pins = f.pins - leagueId, unpinned = f.unpinned + leagueId)
+            else f.copy(pins = f.pins + leagueId, unpinned = f.unpinned - leagueId, setUp = true)
+        }
+    }
+
+    /** Following a whole league turns it back on in All Events, if you had turned it off there. */
+    private fun showAgain(ids: Collection<String>) {
+        if (ids.any { "-$it" in settings.value.hiddenLeagues }) updateSettings { SportsCatalog.withoutOff(ids, it) }
     }
 
     /** Follows (or stops following) every one of [ids] at once: a whole sport's leagues from the Follow screen. */
-    fun setPins(ids: Collection<String>, on: Boolean) = updateFollows { f ->
-        val set = ids.toSet()
-        if (on) f.copy(pins = f.pins + ids.filter { it !in f.pins }, unpinned = f.unpinned - set, setUp = true)
-        else f.copy(pins = f.pins.filter { it !in set }, unpinned = f.unpinned + set)
+    fun setPins(ids: Collection<String>, on: Boolean) {
+        if (on) showAgain(ids)
+        updateFollows { f ->
+            val set = ids.toSet()
+            if (on) f.copy(pins = f.pins + ids.filter { it !in f.pins }, unpinned = f.unpinned - set, setUp = true)
+            else f.copy(pins = f.pins.filter { it !in set }, unpinned = f.unpinned + set)
+        }
     }
 
     fun toggleLeague(leagueId: String) = updateFollows { f ->

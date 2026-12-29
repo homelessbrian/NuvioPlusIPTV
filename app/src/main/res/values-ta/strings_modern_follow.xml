@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">அனைத்தையும் இயக்கவும்</string>
     <string name="mfo_turn_all_off">அனைத்தையும் முடக்கவும்</string>
     <string name="mfo_from_your_guide">உங்கள் வழிகாட்டியிலிருந்து</string>
+    <string name="mfo_on_because" formatted="true">நீங்கள் %1$s ஐப் பின்தொடர்வதால் இயக்கத்தில் உள்ளது</string>
 </resources>

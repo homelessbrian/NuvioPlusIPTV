@@ -168,7 +168,7 @@ internal fun MuiFollowPage(vm: SportsViewModel, start: MuiFollowTab, reserveNavP
                     } else {
                         items(listLeagues, key = { "l:${it.first.name}" }) { (sport, leagues) ->
                             val mine = vm.repo.followedLeagueIds(follows)
-                            val on = leagues.count { it.id in mine || SportsCatalog.shown(it, settings) }
+                            val on = leagues.count { SportsCatalog.isOn(it, settings, mine) }
                             RailItem(sportVector(sport), stringResource(sport.labelRes), "$on/${leagues.size}", listKey == sport.name,
                                 requester = if (listKey == sport.name) entry else null) { railKey = sport.name }
                         }
@@ -669,7 +669,7 @@ private fun WordCard(word: String, modifier: Modifier, requester: FocusRequester
 private fun LeagueListPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, settings: SportsSettings, follows: SportsFollows, steps: MuiSteps) {
     val mine = remember(follows) { vm.repo.followedLeagueIds(follows) }
     var moving by remember { mutableStateOf<League?>(null) }
-    val on = leagues.count { it.id in mine || SportsCatalog.shown(it, settings) }
+    val on = leagues.count { SportsCatalog.isOn(it, settings, mine) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -690,11 +690,15 @@ private fun LeagueListPane(vm: SportsViewModel, sport: Sport, leagues: List<Leag
             contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 60.dp),
         ) {
             itemsIndexed(leagues, key = { _, l -> l.id }) { _, l ->
-                val following = l.id in mine
+                val isOn = SportsCatalog.isOn(l, settings, mine)
+                // On only because of a team you follow: the row says which.
+                val because = remember(l.id, isOn, settings, follows) {
+                    if (!isOn || SportsCatalog.shown(l, settings)) emptyList() else SportsCatalog.teamsBehind(l.id, follows)
+                }
                 LeagueSwitchRow(
-                    l, on = following || SportsCatalog.shown(l, settings), following = following,
+                    l, on = isOn, following = followsWhole(l, follows), because = because.joinToString(", ") { it.name },
                     onLong = { moving = l },
-                    onClick = { if (!following) vm.repo.updateSettings { SportsCatalog.toggleShown(l, it) } },
+                    onClick = { vm.repo.updateSettings { SportsCatalog.withOn(l, !isOn, mine, it) } },
                 )
             }
         }
@@ -720,7 +724,7 @@ private fun LeagueListPane(vm: SportsViewModel, sport: Sport, leagues: List<Leag
 }
 
 @Composable
-private fun LeagueSwitchRow(league: League, on: Boolean, following: Boolean, onLong: () -> Unit, onClick: () -> Unit) {
+private fun LeagueSwitchRow(league: League, on: Boolean, following: Boolean, because: String, onLong: () -> Unit, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     MuiFocusBox(Modifier.fillMaxWidth(), shape = shape, scale = 1f, onLong = onLong, onClick = onClick) { focused ->
         Row(
@@ -740,6 +744,7 @@ private fun LeagueSwitchRow(league: League, on: Boolean, following: Boolean, onL
                 MuiText(league.name, size = 18, weight = FontWeight.SemiBold, color = if (on) Mui.Text else Mui.Dim)
                 val detail = when {
                     following -> stringResource(R.string.mfo_following)
+                    because.isNotEmpty() -> stringResource(R.string.mfo_on_because, because)
                     league.guideOnly -> stringResource(R.string.mfo_from_your_guide)
                     else -> null
                 }

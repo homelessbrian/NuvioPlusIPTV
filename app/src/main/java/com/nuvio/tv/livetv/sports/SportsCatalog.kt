@@ -533,11 +533,13 @@ object SportsCatalog {
      * In All Events: the region's leagues, with your own choices from the Leagues dialog applied
      * on top (anything you follow is added separately, see SportsRepository.activeLeagues).
      * [SportsSettings.hiddenLeagues] holds a plain league id for one taken off that's normally
-     * shown in your region, and "+id" for one added from outside it.
+     * shown in your region, "+id" for one added from outside it, and "-id" for one taken off
+     * that something you follow puts on (see [isOn]).
      */
     fun shown(league: League, s: SportsSettings): Boolean {
         val inRegion = regionOf(s) in league.regions
         return when {
+            "-${league.id}" in s.hiddenLeagues -> false
             inRegion && league.id in s.hiddenLeagues -> false
             !inRegion && "+${league.id}" in s.hiddenLeagues -> true
             else -> inRegion
@@ -545,31 +547,49 @@ object SportsCatalog {
     }
 
     /**
-     * Turns a league on or off for All Events: in-region ones are taken off by id; ones from
-     * elsewhere are added with "+id" (see [shown]).
+     * Whether [league] is on in Edit League List (so in All Events): shown for your region or added, or
+     * one of [mine] (leagues you follow, or that a team you follow plays in), unless you turned it off.
      */
-    fun toggleShown(l: League, s: SportsSettings): SportsSettings {
-        val inRegion = regionOf(s) in l.regions
-        val set = s.hiddenLeagues.toMutableSet()
-        if (shown(l, s)) {
-            set.remove("+${l.id}")
-            if (inRegion) set.add(l.id)
+    fun isOn(league: League, s: SportsSettings, mine: Set<String>): Boolean =
+        "-${league.id}" !in s.hiddenLeagues && (shown(league, s) || league.id in mine)
+
+    /** [s] with [league] turned [on] or off (see [shown] for how the choice is stored). */
+    fun withOn(league: League, on: Boolean, mine: Set<String>, s: SportsSettings): SportsSettings {
+        if (isOn(league, s, mine) == on) return s
+        val inRegion = regionOf(s) in league.regions
+        val h = s.hiddenLeagues.toMutableSet()
+        h -= "-${league.id}"
+        if (on) {
+            // One of [mine] is on by itself again; any other goes back in by its region or with "+id".
+            if (league.id !in mine) {
+                h -= league.id
+                if (!inRegion) h += "+${league.id}"
+            }
         } else {
-            set.remove(l.id)
-            if (!inRegion) set.add("+${l.id}")
+            // One of [mine] needs its own mark: it would come back on otherwise.
+            if (league.id in mine) h += "-${league.id}"
+            else {
+                h -= "+${league.id}"
+                if (inRegion) h += league.id
+            }
         }
-        return s.copy(hiddenLeagues = set)
+        return s.copy(hiddenLeagues = h)
     }
 
-    /**
-     * Turns every one of [leagues] on or off for All Events in one go. Leagues you follow are left
-     * as they are (they always show, see [shown]).
-     */
-    fun setShown(leagues: Collection<League>, on: Boolean, followed: Set<String>, s: SportsSettings): SportsSettings {
-        var out = s
-        for (l in leagues) if (l.id !in followed && shown(l, out) != on) out = toggleShown(l, out)
-        return out
-    }
+    /** Turns every one of [leagues] on or off for All Events in one go, those of [mine] too (see [isOn]). */
+    fun setShown(leagues: Collection<League>, on: Boolean, mine: Set<String>, s: SportsSettings): SportsSettings =
+        leagues.fold(s) { out, l -> withOn(l, on, mine, out) }
+
+    /** The teams of yours that put [leagueId] on: followed in it, or in a league whose clubs play in it too. */
+    fun teamsBehind(leagueId: String, f: SportsFollows): List<FollowedTeam> =
+        f.teams.filter { it.leagueId == leagueId || leagueId in relatedLeagues(it.leagueId) }.distinctBy { it.name }
+
+    /** [s] with [ids] not turned off any more: following a whole league brings it back. */
+    fun withoutOff(ids: Collection<String>, s: SportsSettings): SportsSettings =
+        s.copy(hiddenLeagues = s.hiddenLeagues - ids.map { "-$it" }.toSet())
+
+    /** [s] with [league] turned on or off, follows aside. */
+    fun toggleShown(league: League, s: SportsSettings): SportsSettings = withOn(league, !shown(league, s), emptySet(), s)
 
     /** Leagues in the order the region cares about them. */
     fun ordered(s: SportsSettings): List<League> {

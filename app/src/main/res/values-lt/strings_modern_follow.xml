@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Įjungti viską</string>
     <string name="mfo_turn_all_off">Išjungti viską</string>
     <string name="mfo_from_your_guide">Iš jūsų programos</string>
+    <string name="mfo_on_because" formatted="true">Įjungta, nes sekate: %1$s</string>
 </resources>

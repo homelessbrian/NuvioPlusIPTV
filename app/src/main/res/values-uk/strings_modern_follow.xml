@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Увімкнути всі</string>
     <string name="mfo_turn_all_off">Вимкнути всі</string>
     <string name="mfo_from_your_guide">З вашого гіда</string>
+    <string name="mfo_on_because" formatted="true">Увімкнено, бо ви стежите за: %1$s</string>
 </resources>

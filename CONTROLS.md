@@ -321,7 +321,7 @@ Opened with the round **Follow** button (Pick Your Teams) or **Hold OK** on **Al
 | **OK** on **Exclude titles** (Following, and leagues without teams) | Guide titles to leave out of Sports: add one, or pick one to edit or remove it |
 | **OK** on **Scheduled events / TV guide listings / Both** (leagues found in your guide) | Which listings the league shows |
 | **OK** in **Following** | Stop following that team, league or name · a suggested team: follow it |
-| **OK** on a league (Edit League List) | Turn it on or off in Sports (leagues you follow stay on) |
+| **OK** on a league (Edit League List) | Turn it on or off in Sports, leagues you follow too (your teams' games stay in My Sports) |
 | **Hold OK** on a league (Edit League List) | Move it up or down (its place in Sports), or follow or stop following it |
 | **OK** on **Turn all on / Turn all off** | Every league of the sport at once |
 | **Back** | Close the page |

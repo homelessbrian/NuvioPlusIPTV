@@ -19,12 +19,28 @@ class SportsCatalogSetShownTest {
     }
 
     @Test
-    fun `leagues you follow are left as they are`() {
-        val mine = rugby.first()
-        val before = SportsSettings()
-        val off = SportsCatalog.setShown(rugby, false, setOf(mine.id), before)
-        assertEquals(SportsCatalog.shown(mine, before), SportsCatalog.shown(mine, off))
-        assertTrue(rugby.filter { it.id != mine.id }.none { SportsCatalog.shown(it, off) })
+    fun `leagues you follow can be turned off and on too`() {
+        for (region in listOf("US", "UK")) for (league in rugby) {
+            val mine = setOf(league.id)
+            val before = SportsSettings(region = region)
+            assertTrue(SportsCatalog.isOn(league, before, mine))
+            val off = SportsCatalog.setShown(rugby, false, mine, before)
+            assertTrue(rugby.none { SportsCatalog.isOn(it, off, mine) })
+            // It stays off once nothing you follow puts it on any more, and can still be turned on.
+            assertFalse(SportsCatalog.isOn(league, off, emptySet()))
+            assertTrue(SportsCatalog.isOn(league, SportsCatalog.withOn(league, true, emptySet(), off), emptySet()))
+            assertTrue(SportsCatalog.isOn(league, SportsCatalog.withOn(league, true, mine, off), mine))
+            assertTrue(SportsCatalog.isOn(league, SportsCatalog.withoutOff(mine, off), mine))
+        }
+    }
+
+    @Test
+    fun `a competition says which of your teams puts it on`() {
+        val club = FollowedTeam("soccer/ita.1", "111", "Juventus", "JUV", null, null)
+        val f = SportsFollows(teams = listOf(club))
+        assertEquals(listOf(club), SportsCatalog.teamsBehind("soccer/uefa.champions", f))
+        assertEquals(listOf(club), SportsCatalog.teamsBehind("soccer/ita.1", f))
+        assertTrue(SportsCatalog.teamsBehind("soccer/eng.1", f).isEmpty())
     }
 
     @Test

@@ -22,4 +22,5 @@
     <string name="mfo_turn_all_on">Vklopi vse</string>
     <string name="mfo_turn_all_off">Izklopi vse</string>
     <string name="mfo_from_your_guide">Iz vašega vodnika</string>
+    <string name="mfo_on_because" formatted="true">Vklopljeno, ker spremljate: %1$s</string>
 </resources>
