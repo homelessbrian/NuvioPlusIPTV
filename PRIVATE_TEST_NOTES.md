@@ -19,6 +19,8 @@ uses the box instead and leaves this file alone.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
+- TV guide: the dark fade on the right edge is half as wide and much lighter, so the last shows stay readable on very big TVs. It no longer grows with Interface size.
+  - To test (#322): open the guide and look at the shows at the right edge: only a thin strip is slightly dimmed and the titles are readable. Scroll right a few times, then try Interface size on the largest and smallest: the strip stays the same width. The fade at the bottom of the list is unchanged.
 - Sports: opening the app no longer pops up "Final" and score alerts for games that ended while it was closed, and a league you turned off is also gone from Home.
   - To test: open the app the morning after a followed team played: no pop-up for that game; a goal while the app is open still pops up. Follow one team, turn its league off in Edit League List: its games are gone from a Sports row on Home too.
 - Sports: games still on after midnight Eastern keep updating, and replays and your recording show up when a game ends while its page is open.

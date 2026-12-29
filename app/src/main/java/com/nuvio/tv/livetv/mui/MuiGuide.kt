@@ -120,6 +120,10 @@ import kotlinx.coroutines.flow.combine
 private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
+/** The guide's right-edge fade: a thin strip that only dims, so the last shows stay readable on very big TVs. */
+private val GUIDE_SIDE_FADE = 24.dp
+/** How visible a show still is at the very edge of the screen. */
+private const val GUIDE_SIDE_FADE_END = 0.5f
 /** The space on each side of a tile, above and below and left and right; two tiles are twice this apart. */
 private val GUIDE_ROW_INSET = 2.dp
 /**
@@ -2683,7 +2687,7 @@ private fun dayOrWord(startMs: Long, now: Long, word: String): String {
 }
 
 /**
- * The soft edges of the guide (as on the Sports pages): shows running past the right edge fade out, and while the
+ * The soft edges of the guide: shows running past the right edge dim a little right at the edge, and while the
  * list can still scroll down the last rows fade out at the bottom, so nothing looks cut off. The rows themselves fade
  * (no colour band is painted over them), so whatever background is picked shows through. One layer for the whole list.
  */
@@ -2702,9 +2706,10 @@ private fun Modifier.guideEdgeFade(
         .drawWithContent {
             drawContent()
             if (right) {
-                val w = 48.dp.toPx().coerceAtMost(size.width / 2f)
+                // The same thin share of the screen at every Interface size (dp here grow with it).
+                val w = (GUIDE_SIDE_FADE.toPx() / com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor).coerceAtMost(size.width / 2f)
                 if (w > 0f) drawRect(
-                    androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - w, endX = size.width),
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.Black.copy(alpha = GUIDE_SIDE_FADE_END)), startX = size.width - w, endX = size.width),
                     topLeft = Offset(size.width - w, 0f), size = Size(w, size.height),
                     blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
                 )
