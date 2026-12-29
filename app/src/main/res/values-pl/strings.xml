@@ -702,7 +702,7 @@
     <string name="trakt_description">Synchronizuj listę do obejrzenia, postęp oglądania, kontynuuj oglądanie, scrobble i osobiste listy z Trakt.</string>
     <string name="trakt_connected_as">Połączono jako %1$s</string>
     <string name="trakt_account_login">Logowanie do konta</string>
-    <string name="trakt_awaiting_instruction">Przejdź na trakt.tv/activate i wprowadź ten kod:</string>
+    <string name="trakt_awaiting_instruction">Przejdź na auth.trakt.tv/activate i wprowadź ten kod:</string>
     <string name="trakt_waiting_approval">Oczekiwanie na zatwierdzenie…</string>
     <string name="qr_login_approved">Logowanie zatwierdzone. Trwa kończenie…</string>
     <string name="qr_login_pending">Oczekiwanie na zatwierdzenie na telefonie…</string>
@@ -2257,7 +2257,7 @@
     <string name="trakt_error_token_polling_failed_code">Odpytywanie tokenu nie powiodło się (%1$d)</string>
     <string name="trakt_status_cw_window_updated">Okno kontynuowania oglądania zaktualizowane</string>
     <string name="trakt_status_disconnected">Rozłączono z Trakt</string>
-    <string name="trakt_status_enter_activation_code">Wprowadź kod na trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Wprowadź kod na auth.trakt.tv/activate</string>
     <string name="trakt_status_rate_limited_slowing_polling">Limit zapytań, spowalnianie odpytywania...</string>
     <string name="trakt_status_sync_completed">Synchronizacja zakończona</string>
     <string name="trakt_status_syncing">Synchronizowanie...</string>

@@ -319,9 +319,9 @@ internal fun TrackingStep(
             connected = traktState.mode == TraktConnectionMode.CONNECTED,
             account = traktState.username,
             busy = traktState.isLoading || traktState.isPolling,
-            link = traktState.deviceUserCode?.let { "https://trakt.tv/activate/$it" },
+            link = traktState.deviceUserCode?.let { "https://auth.trakt.tv/activate/$it" },
             code = traktState.deviceUserCode,
-            page = traktState.verificationUrl ?: "trakt.tv/activate",
+            page = traktState.verificationUrl ?: "auth.trakt.tv/activate",
             error = traktState.errorMessage,
             start = trakt::onConnectClick,
             stop = trakt::onCancelDeviceFlow

@@ -1623,7 +1623,7 @@
     <string name="trakt_description">Sinhronizirajte svoj seznam za ogled, napredek ogledov, nadaljevanje gledanja, beleženje in osebne sezname s Trakt.</string>
     <string name="trakt_connected_as">Povezan kot %1$s</string>
     <string name="trakt_account_login">Prijava v račun</string>
-    <string name="trakt_awaiting_instruction">Pojdite na trakt.tv/activate in vnesite to kodo:</string>
+    <string name="trakt_awaiting_instruction">Pojdite na auth.trakt.tv/activate in vnesite to kodo:</string>
     <string name="trakt_waiting_approval">Čakanje na odobritev…</string>
     <string name="qr_login_approved">Prijava odobrena. Dokončanje prijave…</string>
     <string name="qr_login_pending">Čakanje na odobritev na vašem telefonu…</string>
@@ -2690,7 +2690,7 @@
     <string name="trakt_error_public_request_failed">Zahteva Trakt ni uspela</string>
     <string name="trakt_error_list_not_found_or_private">Seznam Trakt ni najden ali pa ni javen</string>
     <string name="trakt_error_rate_limit_reached">Dosežena je bila omejitev zahtev Trakt</string>
-    <string name="trakt_status_enter_activation_code">Vnesite kodo na trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Vnesite kodo na auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Sinhroniziranje...</string>
     <string name="trakt_status_sync_completed">Sinhronizacija dokončana</string>
     <string name="trakt_status_disconnected">Povezava s Traktom je prekinjena</string>

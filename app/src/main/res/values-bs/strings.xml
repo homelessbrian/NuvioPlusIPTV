@@ -651,7 +651,7 @@
     <string name="trakt_description">Sinhronizuj svoju watchlistu, napredak gledanja, nastavi gledati, scrobble i lične liste sa Traktom.</string>
     <string name="trakt_connected_as">Prijavljen kao %1$s</string>
     <string name="trakt_account_login">Prijava na Račun</string>
-    <string name="trakt_awaiting_instruction">Idi na trakt.tv/activate i unesi ovaj kod:</string>
+    <string name="trakt_awaiting_instruction">Idi na auth.trakt.tv/activate i unesi ovaj kod:</string>
     <string name="trakt_waiting_approval">Čekanje na odobrenje…</string>
     <string name="qr_login_approved">Prijava odobrena. Završavanje prijave…</string>
     <string name="qr_login_pending">Čekanje na odobrenje na tvom telefonu…</string>

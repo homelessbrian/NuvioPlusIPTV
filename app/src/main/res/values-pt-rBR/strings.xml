@@ -1630,7 +1630,7 @@
     <string name="trakt_description">Sincronize sua Biblioteca, progresso, histórico de assistidos e listas pessoais com o Trakt.</string>
     <string name="trakt_connected_as">Conectado como %1$s</string>
     <string name="trakt_account_login">Login da Conta</string>
-    <string name="trakt_awaiting_instruction">Acesse trakt.tv/activate e insira este código:</string>
+    <string name="trakt_awaiting_instruction">Acesse auth.trakt.tv/activate e insira este código:</string>
     <string name="trakt_waiting_approval">Aguardando aprovação…</string>
     <string name="qr_login_approved">Login aprovado. Finalizando acesso…</string>
     <string name="qr_login_pending">Aguardando aprovação no seu celular…</string>
@@ -2693,7 +2693,7 @@
     <string name="trakt_error_public_request_failed">Falha na requisição ao Trakt</string>
     <string name="trakt_error_list_not_found_or_private">Lista do Trakt não encontrada ou não é pública</string>
     <string name="trakt_error_rate_limit_reached">Limite de taxa do Trakt atingido</string>
-    <string name="trakt_status_enter_activation_code">Insira o código em trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Insira o código em auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Sincronizando...</string>
     <string name="trakt_status_sync_completed">Sincronização concluída</string>
     <string name="trakt_status_disconnected">Desconectado do Trakt</string>

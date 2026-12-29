@@ -1158,7 +1158,7 @@
     <string name="trakt_description">Synkronisera din bevakningslista, dina uppspelningspositioner, Fortsätt titta, automatiskt registrerade uppspelningar och dina personliga listor med Trakt.</string>
     <string name="trakt_connected_as">Ansluten som %1$s</string>
     <string name="trakt_account_login">Kontoinloggning</string>
-    <string name="trakt_awaiting_instruction">Gå till trakt.tv/activate och ange denna kod:</string>
+    <string name="trakt_awaiting_instruction">Gå till auth.trakt.tv/activate och ange denna kod:</string>
     <string name="trakt_waiting_approval">Väntar på godkännande…</string>
     <string name="qr_login_approved">Inloggning godkänd. Slutför inloggning…</string>
     <string name="qr_login_pending">Väntar på godkännande på din telefon…</string>
@@ -3034,7 +3034,7 @@
     <string name="trakt_error_public_request_failed">Förfrågan till Trakt misslyckades</string>
     <string name="trakt_error_list_not_found_or_private">Trakt-listan hittades inte eller är privat</string>
     <string name="trakt_error_rate_limit_reached">Gränsen för antal förfrågningar till Trakt har nåtts</string>
-    <string name="trakt_status_enter_activation_code">Ange koden på trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Ange koden på auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Synkroniserar…</string>
     <string name="trakt_status_sync_completed">Synkroniseringen är klar</string>
     <string name="trakt_status_disconnected">Anslutningen till Trakt har kopplats från</string>

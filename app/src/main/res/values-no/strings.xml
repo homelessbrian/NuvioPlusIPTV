@@ -578,7 +578,7 @@
     <string name="trakt_description">Synkroniser ønskelisten, seeframgang, fortsett å se, skroblinger og personlige lister med Trakt.</string>
     <string name="trakt_connected_as">Tilkoblet som %1$s</string>
     <string name="trakt_account_login">Kontologging</string>
-    <string name="trakt_awaiting_instruction">Gå til trakt.tv/activate og skriv inn denne koden:</string>
+    <string name="trakt_awaiting_instruction">Gå til auth.trakt.tv/activate og skriv inn denne koden:</string>
     <string name="trakt_waiting_approval">Venter på godkjenning…</string>
     <string name="qr_login_approved">Login godkjent. Avslutter pålogging…</string>
     <string name="qr_login_pending">Venter på godkjenning på telefonen din…</string>

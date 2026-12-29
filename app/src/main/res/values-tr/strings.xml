@@ -1571,7 +1571,7 @@
     <string name="trakt_description">İzleme listenizi, oynatma ilerlemenizi, izlemeye devam ettiklerinizi ve kişisel listelerinizi Trakt ile eşitleyin.</string>
     <string name="trakt_connected_as">%1$s olarak bağlı</string>
     <string name="trakt_account_login">Hesap Girişi</string>
-    <string name="trakt_awaiting_instruction">trakt.tv/activate adresine gidin ve bu kodu girin:</string>
+    <string name="trakt_awaiting_instruction">auth.trakt.tv/activate adresine gidin ve bu kodu girin:</string>
     <string name="trakt_waiting_approval">Onay bekleniyor…</string>
     <string name="qr_login_approved">Giriş onaylandı. Oturum açılıyor…</string>
     <string name="qr_login_pending">Telefonunuzdan onay vermeniz bekleniyor…</string>
@@ -2826,7 +2826,7 @@
     <string name="trakt_error_public_request_failed">Trakt isteği başarısız</string>
     <string name="trakt_error_list_not_found_or_private">Trakt listesi bulunamadı veya herkese açık değil</string>
     <string name="trakt_error_rate_limit_reached">Trakt limitine ulaşıldı</string>
-    <string name="trakt_status_enter_activation_code">trakt.tv/activate adresine kodu girin</string>
+    <string name="trakt_status_enter_activation_code">auth.trakt.tv/activate adresine kodu girin</string>
     <string name="trakt_status_syncing">Senkronize ediliyor...</string>
     <string name="trakt_status_sync_completed">Senkronizasyon tamamlandı</string>
     <string name="trakt_status_disconnected">Trakt bağlantısı kesildi</string>

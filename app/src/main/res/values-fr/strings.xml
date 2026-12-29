@@ -1630,7 +1630,7 @@
     <string name="trakt_description">Synchronisez votre liste de suivi, votre progression de visionnage, la section Continuer à regarder, vos scrobbles et vos listes personnelles avec Trakt.</string>
     <string name="trakt_connected_as">Connecté en tant que %1$s</string>
     <string name="trakt_account_login">Connexion au compte</string>
-    <string name="trakt_awaiting_instruction">Rendez-vous sur trakt.tv/activate et saisissez ce code&#160;:</string>
+    <string name="trakt_awaiting_instruction">Rendez-vous sur auth.trakt.tv/activate et saisissez ce code&#160;:</string>
     <string name="trakt_waiting_approval">En attente d’approbation…</string>
     <string name="qr_login_approved">Connexion approuvée. Finalisation de la connexion…</string>
     <string name="qr_login_pending">En attente d’approbation sur votre téléphone…</string>
@@ -2693,7 +2693,7 @@
     <string name="trakt_error_public_request_failed">Échec de la requête Trakt.</string>
     <string name="trakt_error_list_not_found_or_private">Liste Trakt introuvable ou non publique.</string>
     <string name="trakt_error_rate_limit_reached">Limite de requêtes Trakt atteinte.</string>
-    <string name="trakt_status_enter_activation_code">Saisissez le code sur trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Saisissez le code sur auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Synchronisation…</string>
     <string name="trakt_status_sync_completed">Synchronisation terminée</string>
     <string name="trakt_status_disconnected">Déconnecté de Trakt.</string>
