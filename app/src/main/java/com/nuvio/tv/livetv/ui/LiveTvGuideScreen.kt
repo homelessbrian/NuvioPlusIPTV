@@ -830,13 +830,20 @@ private fun LiveTvGuideScreenBody(
                 .filter { it.offset >= gInfo.viewportStartOffset && it.offset + it.size <= gInfo.viewportEndOffset }
                 .map { it.index }
             if (idx !in visible) runCatching { groupsListState.scrollToItem((idx - 3).coerceAtLeast(0)) }
+            // Search results have no tile of their own in the list: the highlight goes to Search
+            // above the groups. It used to stay on the channels with the list open, where Left and
+            // OK did nothing and Back opened the side menu.
+            val onResults = ui.selectedGroupId == ChannelGroup.SEARCH
+            var taken = onResults && groupSearchFocus.tryRequestFocus()
             // Try a few times: the group's tile has to be on screen before it can take focus.
-            for (attempt in 0 until 4) {
+            if (!taken) for (attempt in 0 until 4) {
                 repeat(3) { androidx.compose.runtime.withFrameNanos { } }
-                if (fullscreenComing || fullscreen) break
-                if (groupsFocus.tryRequestFocus()) break
+                if (fullscreenComing || fullscreen) return@launch
+                if (groupsFocus.tryRequestFocus() || (onResults && groupSearchFocus.tryRequestFocus())) { taken = true; break }
                 runCatching { groupsListState.scrollToItem((idx - 3).coerceAtLeast(0)) }
             }
+            // Nothing in the list could take the highlight: it isn't left open behind the channels.
+            if (!taken && !groupSearchFocus.tryRequestFocus()) groupsOpen = false
         }
     }
 

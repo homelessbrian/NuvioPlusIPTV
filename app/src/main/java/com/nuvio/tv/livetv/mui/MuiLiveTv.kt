@@ -772,7 +772,8 @@ internal fun MuiLiveTvScreen(
                 title = stringResource(R.string.mui_search_channels), initial = ui.searchQuery,
                 onDone = { q ->
                     searchOpen = false
-                    if (q.isBlank()) vm.leaveSearch() else { vm.setSearchQuery(q); if (tab == 0) jumpGroup = ChannelGroup.SEARCH else sentSearch = q }
+                    // An empty box only leaves search results: sent from any other group, it used to switch groups.
+                    if (q.isBlank()) { if (ui.selectedGroupId == ChannelGroup.SEARCH) vm.leaveSearch() } else { vm.setSearchQuery(q); if (tab == 0) jumpGroup = ChannelGroup.SEARCH else sentSearch = q }
                 },
                 onClose = { searchOpen = false },
             )
