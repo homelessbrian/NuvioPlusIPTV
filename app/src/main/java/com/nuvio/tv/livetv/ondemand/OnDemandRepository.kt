@@ -37,6 +37,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import com.nuvio.tv.livetv.data.ForkHttp
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NAMED_4K = Regex("""\b(4k|uhd|2160p)\b""")
+private val NAMED_FULL_HD = Regex("""\b(fhd|1080p)\b""")
+private val NAMED_HD = Regex("""\b(hd|720p)\b""")
+private val NAMED_SD = Regex("""\b(sd|480p)\b""")
+private val NAMED_HEVC = Regex("""\b(hevc|x265|h265)\b""")
+private val YEAR_IN_TEXT = Regex("""(19|20)\d{2}""")
+
 /** What the provider reports about the file itself (from its own media scan). */
 data class VodTech(
     val width: Int?,
@@ -875,12 +883,12 @@ class OnDemandRepository @Inject constructor(
     private fun qualityOf(name: String): String? {
         val n = name.lowercase()
         return when {
-            Regex("""\b(4k|uhd|2160p)\b""").containsMatchIn(n) -> "4K"
-            Regex("""\b(fhd|1080p)\b""").containsMatchIn(n) -> "Full HD"
-            Regex("""\b(hd|720p)\b""").containsMatchIn(n) -> "HD"
-            Regex("""\b(sd|480p)\b""").containsMatchIn(n) -> "SD"
+            NAMED_4K.containsMatchIn(n) -> "4K"
+            NAMED_FULL_HD.containsMatchIn(n) -> "Full HD"
+            NAMED_HD.containsMatchIn(n) -> "HD"
+            NAMED_SD.containsMatchIn(n) -> "SD"
             else -> null
-        }?.let { q -> if (Regex("""\b(hevc|x265|h265)\b""").containsMatchIn(n)) "$q HEVC" else q }
+        }?.let { q -> if (NAMED_HEVC.containsMatchIn(n)) "$q HEVC" else q }
     }
 
     private fun qualityRank(label: String) = when {
@@ -1313,7 +1321,7 @@ class OnDemandRepository @Inject constructor(
     }
 
     private fun yearOf(s: String?): Int? =
-        s?.let { Regex("""(19|20)\d{2}""").find(it)?.value?.toIntOrNull() }
+        s?.let { YEAR_IN_TEXT.find(it)?.value?.toIntOrNull() }
 
     companion object {
         /** A movie's file info stays; a series can gain episodes, so its list is asked again after a day. */

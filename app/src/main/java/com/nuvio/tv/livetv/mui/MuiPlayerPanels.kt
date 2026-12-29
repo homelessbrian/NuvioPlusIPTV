@@ -37,6 +37,12 @@ import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val COPY_4K = Regex("\\b(4K|UHD)\\b")
+private val COPY_FHD = Regex("\\bFHD\\b")
+private val COPY_HD = Regex("\\bHD\\b")
+private val COPY_SD = Regex("\\bSD\\b")
+
 /** The player's side sheets besides the channel list. Each is a plain menu with its own icons. */
 internal enum class PlayerSheet { GEAR, SUBS, RECORD_UNTIL, SLEEP, INFO, SYNC, BACKUPS, QUICK }
 
@@ -251,10 +257,10 @@ private val QUALITY_ORDER = listOf("4K", "FHD", "HD", "SD", OTHER_QUALITY)
 private fun backupQuality(name: String): String {
     val u = name.uppercase()
     return when {
-        Regex("\\b(4K|UHD)\\b").containsMatchIn(u) -> "4K"
-        Regex("\\bFHD\\b").containsMatchIn(u) || "1080" in u -> "FHD"
-        Regex("\\bHD\\b").containsMatchIn(u) || "720" in u -> "HD"
-        Regex("\\bSD\\b").containsMatchIn(u) -> "SD"
+        COPY_4K.containsMatchIn(u) -> "4K"
+        COPY_FHD.containsMatchIn(u) || "1080" in u -> "FHD"
+        COPY_HD.containsMatchIn(u) || "720" in u -> "HD"
+        COPY_SD.containsMatchIn(u) -> "SD"
         else -> OTHER_QUALITY
     }
 }

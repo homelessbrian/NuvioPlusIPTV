@@ -10,6 +10,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val ROUND_AT_START = Regex("""^Round \d+""")
+private val WEEK_NUMBER = Regex("""Week \d+""")
+
 // ------------------------------------------------------------------ colors
 
 /**
@@ -121,9 +125,9 @@ internal fun displayNote(context: Context, ev: SportsEvent): String? = when (ev.
  */
 internal fun displaySubtitle(context: Context, ev: SportsEvent): String? {
     var out = ev.subtitle ?: return null
-    if (ev.round != null) out = Regex("""^Round \d+""").replaceFirst(out,
+    if (ev.round != null) out = ROUND_AT_START.replaceFirst(out,
         Regex.escapeReplacement(context.inAppLanguage().getString(R.string.iptv_sports_round, ev.round)))
-    if (ev.week != null) out = Regex("""Week \d+""").replaceFirst(out,
+    if (ev.week != null) out = WEEK_NUMBER.replaceFirst(out,
         Regex.escapeReplacement(context.inAppLanguage().getString(R.string.iptv_sports_week, ev.week)))
     return out
 }

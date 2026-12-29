@@ -4,6 +4,9 @@ import android.content.Context
 import com.nuvio.tv.R
 import java.util.Locale
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NOT_PLAIN_LOWER_CHAR = Regex("[^a-z0-9]")
+
 /*
  * The live table: the league table as it would be if every game on right now ended at its
  * current score. Built from the table we already have (ESPN's, or TheSportsDB's for the leagues
@@ -50,7 +53,7 @@ internal object SportsLiveTable {
         return null
     }
 
-    private fun norm(s: String?): String = (s ?: "").lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]"), "")
+    private fun norm(s: String?): String = (s ?: "").lowercase(Locale.ROOT).replace(NOT_PLAIN_LOWER_CHAR, "")
 
     /**
      * [table]'s group with the watched game's teams in it, with every live game in [events] (same

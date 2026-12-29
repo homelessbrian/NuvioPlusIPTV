@@ -11,6 +11,12 @@ import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 import com.nuvio.tv.livetv.data.ForkHttp
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NOT_FILE_SAFE = Regex("[^a-zA-Z0-9]+")
+private val SCORING_WORDS = Regex("(?i)goal|try|conversion|penalty")
+private val NOT_SCORED_OR_CARD = Regex("(?i)miss|disallow|saved|card")
+private val MISSED_OR_SAVED = Regex("(?i)miss|disallow|saved")
+
 /** A goal, touchdown or basket worth listing on the game page. */
 data class ScoringPlay(
     val clock: String, val teamAbbr: String?, val text: String, val awayScore: String?, val homeScore: String?,
@@ -414,7 +420,7 @@ internal class SportsFeeds(
         private const val DATE_ONLY_OVER_MS = 30 * 3_600_000L
 
         /** A league id as the shared ESPN cache file is named ("football/nfl" -> "football_nfl"). */
-        fun safeFileId(id: String): String = id.replace(Regex("[^a-zA-Z0-9]+"), "_")
+        fun safeFileId(id: String): String = id.replace(NOT_FILE_SAFE, "_")
 
         /**
          * A league from the nuvio-data files, with its teams (for Pick Your Teams). [tsdbId] is
@@ -631,8 +637,8 @@ internal class SportsFeeds(
                     val kind = m.str("kind").orEmpty()
                     val detail = m.str("detail").orEmpty()
                     // Goals and tries (not cards, not misses).
-                    if (!Regex("(?i)goal|try|conversion|penalty").containsMatchIn(kind + " " + detail)) continue
-                    if (Regex("(?i)miss|disallow|saved|card").containsMatchIn(kind + " " + detail)) continue
+                    if (!SCORING_WORDS.containsMatchIn(kind + " " + detail)) continue
+                    if (NOT_SCORED_OR_CARD.containsMatchIn(kind + " " + detail)) continue
                     val home = m.optBoolean("home")
                     if (home) hs++ else aS++
                     val who = m.str("player") ?: kind
@@ -662,7 +668,7 @@ internal class SportsFeeds(
                         words.contains("subst") -> "Substitution"
                         words.contains("red") && words.contains("card") -> "Red Card"
                         words.contains("card") -> "Yellow Card"
-                        Regex("(?i)miss|disallow|saved").containsMatchIn(words) -> continue
+                        MISSED_OR_SAVED.containsMatchIn(words) -> continue
                         words.contains("own goal") -> "Own Goal"
                         words.contains("penalty") && words.contains("goal") -> "Goal - Penalty"
                         words.contains("goal") || words.contains("try") -> "Goal"

@@ -19,6 +19,14 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NAMED_4K = Regex("""\b(4k|uhd|2160p)\b""")
+private val NAMED_FULL_HD = Regex("""\b(fhd|1080p)\b""")
+private val NAMED_HD = Regex("""\b(hd|720p)\b""")
+private val NAMED_SD = Regex("""\b(sd|480p)\b""")
+private val NAMED_HEVC = Regex("""\b(hevc|x265|h265)\b""")
+private val NOT_LETTERS_OR_DIGITS = Regex("""[^\p{L}\p{N}]+""")
+
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface OnDemandEntryPoint {
@@ -214,17 +222,17 @@ object OnDemandStreams {
     private fun nameQuality(name: String): String? {
         val n = name.lowercase()
         return when {
-            Regex("""\b(4k|uhd|2160p)\b""").containsMatchIn(n) -> "4K"
-            Regex("""\b(fhd|1080p)\b""").containsMatchIn(n) -> "1080p"
-            Regex("""\b(hd|720p)\b""").containsMatchIn(n) -> "720p"
-            Regex("""\b(sd|480p)\b""").containsMatchIn(n) -> "SD"
+            NAMED_4K.containsMatchIn(n) -> "4K"
+            NAMED_FULL_HD.containsMatchIn(n) -> "1080p"
+            NAMED_HD.containsMatchIn(n) -> "720p"
+            NAMED_SD.containsMatchIn(n) -> "SD"
             else -> null
         }
     }
 
     /** "HEVC" when the title says so (used only when the provider sends no file info). */
     private fun nameCodec(name: String): String? =
-        "HEVC".takeIf { Regex("""\b(hevc|x265|h265)\b""").containsMatchIn(name.lowercase()) }
+        "HEVC".takeIf { NAMED_HEVC.containsMatchIn(name.lowercase()) }
 
     private fun describe(s: OnDemandRepository.OnDemandSource, quality: String?): String {
         val t = s.tech
@@ -255,7 +263,7 @@ object OnDemandStreams {
         val res = when (quality) { "4K" -> "2160p"; "1080p" -> "1080p"; "720p" -> "720p"; "SD" -> "480p"; else -> null }
         val hdr = when (t?.hdr) { "Dolby Vision" -> "DV"; "HDR10" -> "HDR10"; "HLG" -> "HLG"; else -> null }
         return listOfNotNull(
-            s.title.replace(Regex("""[^\p{L}\p{N}]+"""), ".").trim('.'),
+            s.title.replace(NOT_LETTERS_OR_DIGITS, ".").trim('.'),
             s.year?.toString(),
             s.episodeTag,
             res,
