@@ -19,6 +19,32 @@ uses the box instead and leaves this file alone.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
+- Channel up and down, Last Channel and Back do what you expect after a backup channel or a jump to another group.
+  - To test: type the number of a channel in another group, then Channel Up: the next channel in the lineup plays. Watch A, then a channel that switches to its backup: Last Channel goes back to A. Watch A, open the guide, hold OK on another station and choose one of its streams: Last Channel goes back to A. Open the channel list in full screen and hold Back: only the list closes.
+- The remote's Play/Pause works while you're in Quick Channels, and picking a channel there no longer opens the bar again. A spot you marked on the seek line but didn't confirm is forgotten when the bar hides.
+  - To test: pause, open Quick Channels, press Play/Pause. Pick a channel there: the full bar stays closed. In a recording, move the seek marker, wait for the bar to hide, then press Right once: it jumps from where you are.
+- Pausing or recording some streams could fill the memory and close the app.
+  - To test: pause, rewind and record a normal .m3u8 channel and a .ts channel: they work as before. If you have a channel whose link says .m3u8 but isn't one, pause it and leave it a few minutes: the app stays open.
+- Rewind Anytime carries on from the right spot after a hiccup.
+  - To test: a 10-minute buffer on an .m3u8 channel, watch 30 minutes, rewind a little, then turn the network off and on for a moment.
+- Radio channels no longer restart when you go in and out of full screen.
+  - To test: play a radio channel in the guide, go to full screen and back: the sound doesn't drop. Do the same with a normal TV channel.
+- Multiview keeps playing when a playlist update only changes a channel's name, logo or number.
+  - To test: four channels in Multiview while a playlist updates: no pane goes black.
+- Guide search: Left from the results no longer gets stuck, and an empty search stays in the group you're in.
+  - To test: in a group that isn't the default one, open Search and press OK with nothing typed: you stay in that group.
+- Recordings: stopping a series puts the highlight back on the list, so a second OK can't stop another series.
+  - To test: Recordings › Series with two or more series: stop one from its card and press OK again.
+- Reminders that came due while the app was in the background no longer show up hours later.
+  - To test: set a reminder on a game, leave the app before it's due and come back an hour later: no pop-up. With the app open it still shows.
+- Sports: "Game page" opens the game page with Game Autoplay on too.
+  - To test: Game Autoplay on, play a live game in the video window, then Game page.
+- NuTube: likes, comments and channel details load again after they failed, and pressing Like twice counts once.
+  - To test: open a video with the network off for a moment, close it and open it again: Like works. Press Like twice quickly: the count moves by one.
+- Seekr works with Seek Thumbnails turned off.
+  - To test: with a Seekr key saved, turn Seek Thumbnails off and seek in a movie: Seekr's pictures show. Turn Use Seekr off too: none show.
+- Movies: less work in the background while a movie plays, which may help with short hitches on small devices.
+  - To test: play a big movie for ten minutes on the Fire TV and watch for hitches about once a minute.
 - More of the app is now translated in every language.
 - Sports: score alerts are only for the teams you follow again. To also get them for every game in the leagues you follow, turn on "Alerts for Leagues I Follow" under Scoring Alerts in Settings › Live TV & extras › Sports. It's off by default.
   - To test: follow the Premier League and one of its teams, with Scoring Alerts on. New switch off: only that team's goals and final scores pop up, also during a movie. Switch on: every game does. Scoring Alerts off: the switch is greyed out. Change it and its "Applies to" choice, and check the phone follows after about a minute.

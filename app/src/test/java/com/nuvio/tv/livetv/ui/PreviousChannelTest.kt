@@ -137,4 +137,19 @@ class PreviousChannelTest {
         assertSame(a, zapTarget(shown, "gone", 1, lineup))
         assertNull(zapTarget(emptyList(), "a", 1, lineup))
     }
+
+    @Test fun `a copy of another station is a change of channel, a copy of the one playing is not`() {
+        val ui = guide()
+        val forA = BackupGuideReturn(1, "a2", group, spotA)
+        // Watching A, and a copy of A takes over: A isn't the channel before.
+        assertEquals(a.key, ui.replacedByBackup(a.key, forA, null))
+        // Then a second copy of A takes over from the first.
+        assertEquals("a2", ui.replacedByBackup("a2", forA.copy(feed = "a3"), forA))
+        // Watching B, and a copy of A is picked in the guide: Last Channel goes back to B.
+        assertNull(ui.replacedByBackup(b.key, forA, null))
+        // The same from a copy of B.
+        assertNull(ui.replacedByBackup("b2", forA, BackupGuideReturn(1, "b2", group, spotB)))
+        // Not a backup at all.
+        assertNull(ui.replacedByBackup(a.key, null, forA))
+    }
 }

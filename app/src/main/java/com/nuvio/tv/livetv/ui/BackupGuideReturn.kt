@@ -35,3 +35,15 @@ internal fun LiveTvUiState.backupReturnFor(
         ?: return null
     return BackupGuideReturn(profile, feed, selectedGroupId, row.key)
 }
+
+/**
+ * The channel [playing] when the backup [origin] takes its place: it is that station itself, or
+ * another copy of it ([before] is the backup playing until now). Null when a copy of a different
+ * station was picked, e.g. in the guide: that is a change of channel, so Last Channel goes back to it.
+ */
+internal fun LiveTvUiState.replacedByBackup(playing: String?, origin: BackupGuideReturn?, before: BackupGuideReturn?): String? {
+    if (playing == null || origin == null) return null
+    val sameRow = rowKey(playing) == origin.row || ChannelPlacement.baseKeyOf(playing) == ChannelPlacement.baseKeyOf(origin.row)
+    val sameStation = before != null && before.feed == playing && before.group == origin.group && before.row == origin.row
+    return playing.takeIf { sameRow || sameStation }
+}

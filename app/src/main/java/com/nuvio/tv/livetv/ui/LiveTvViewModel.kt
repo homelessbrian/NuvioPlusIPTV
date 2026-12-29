@@ -914,7 +914,7 @@ class LiveTvViewModel @Inject constructor(
     private fun startPreview(channel: LiveChannel, watchedIn: String?, startFullscreen: Boolean, origin: BackupGuideReturn?) {
         _leavePaused.value = null
         // A backup takes the place of the channel it stands in for: that one isn't "the channel before".
-        val replaced = if (origin != null) playback.playingChannel?.key else null
+        val replaced = uiState.value.replacedByBackup(playback.playingChannel?.key, origin, session.backupReturn)
         session.backupReturn = origin
         cancelWaitingReplay()
         guideProbe?.stop()
