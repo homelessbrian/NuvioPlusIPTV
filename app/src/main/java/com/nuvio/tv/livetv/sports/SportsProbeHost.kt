@@ -391,7 +391,7 @@ class SportsProbeHost @Inject constructor(
             if (candidate.sourceId != SportsVideos.SOURCE_ID) return false
         } else {
             val game = event(replayGameId) ?: return false
-            if (game.leagueId in sports.hiddenLeagues) return false
+            if (SportsCatalog.takenOff(game.leagueId, sports)) return false
             val matches = SportsVideos.merge(
                 repository.vodMatches.value[replayGameId].orEmpty(),
                 repository.videoMatches.value[replayGameId].orEmpty(),
@@ -423,7 +423,7 @@ class SportsProbeHost @Inject constructor(
         }
         val event = event(id) ?: return false
         val sports = repository.settings.value
-        if (event.state == GameState.POST || !sports.showInSidebar || event.leagueId in sports.hiddenLeagues) return false
+        if (event.state == GameState.POST || !sports.showInSidebar || SportsCatalog.takenOff(event.leagueId, sports)) return false
         val rules = currentRules() ?: return false
         val fresh = if (candidate.sourceId == SportsAddonSource.SOURCE_ID) {
             repository.matches.value[id].orEmpty().firstOrNull { it.channel.key == candidate.key }?.channel
@@ -443,7 +443,7 @@ class SportsProbeHost @Inject constructor(
         val fresh = if (candidate.sourceId == SportsAddonSource.SOURCE_ID) {
             repository.matches.value.entries.firstNotNullOfOrNull { (id, matches) ->
                 matches.firstOrNull { sameTransport(it.channel, candidate) }?.channel
-                    ?.takeIf { event(id)?.let { game -> game.leagueId !in repository.settings.value.hiddenLeagues } == true && rules.permitsAddon(it) }
+                    ?.takeIf { event(id)?.let { game -> !SportsCatalog.takenOff(game.leagueId, repository.settings.value) } == true && rules.permitsAddon(it) }
             }
         } else {
             val source = sources.value?.firstOrNull { it.id == candidate.sourceId && it.enabled && it.liveEnabled }

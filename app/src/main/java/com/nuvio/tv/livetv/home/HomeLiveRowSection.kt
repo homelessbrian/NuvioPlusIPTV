@@ -664,7 +664,7 @@ internal fun homeRowFallbackEvents(
     val source = row.source
     val until = now + UPCOMING_DAYS * 24 * 3_600_000L
     return events.asSequence()
-        .filter { it.leagueId !in settings.hiddenLeagues }
+        .filter { !com.nuvio.tv.livetv.sports.SportsCatalog.takenOff(it.leagueId, settings) }
         .filter { ev ->
             when {
                 source.startsWith("league:") -> ev.leagueId == source.removePrefix("league:")

@@ -553,6 +553,13 @@ object SportsCatalog {
     fun isOn(league: League, s: SportsSettings, mine: Set<String>): Boolean =
         "-${league.id}" !in s.hiddenLeagues && (shown(league, s) || league.id in mine)
 
+    /**
+     * Whether [leagueId] was taken off in Edit League List, either way it can be stored (see [shown]):
+     * for the places that only have the settings (Home's sports row, the watch list, channel checks).
+     */
+    fun takenOff(leagueId: String, s: SportsSettings): Boolean =
+        leagueId in s.hiddenLeagues || "-$leagueId" in s.hiddenLeagues
+
     /** [s] with [league] turned [on] or off (see [shown] for how the choice is stored). */
     fun withOn(league: League, on: Boolean, mine: Set<String>, s: SportsSettings): SportsSettings {
         if (isOn(league, s, mine) == on) return s
