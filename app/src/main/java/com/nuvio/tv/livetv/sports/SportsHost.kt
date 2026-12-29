@@ -128,10 +128,21 @@ fun SportsHost(navController: NavController) {
         countdown = ev to m
     }
     val shown = remember { HashSet<String>() }
+    // When the reminder showing came due (see ReminderAge).
+    val dueAt = remember { longArrayOf(0L) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(15_000)
-            if (due != null) continue
+            val waiting = due
+            if (waiting != null) {
+                // It came due while the app was in the background and was never seen: dropped,
+                // as its own two minutes would have, rather than shown on the way back.
+                if (com.nuvio.tv.livetv.reminders.ReminderAge.expired(dueAt[0], System.currentTimeMillis())) {
+                    due = null
+                    if (armed.none { it.first.id == waiting.first.id }) repo.dropReminder(waiting.first.id)
+                }
+                continue
+            }
             val s = repo.settings.value
             val f = repo.follows.value
             val now = System.currentTimeMillis()
@@ -162,6 +173,7 @@ fun SportsHost(navController: NavController) {
                 // Never for another profile's reminder: that one only says so.
                 if (best != null && repo.switchesFor(next) && (others.none { it.eventId == next.id } || auto.any { it.id == next.id })) armed = SportsSwitches.add(armed, next to best)
                 val mins = ((next.startMs - now) / 60_000L).toInt()
+                dueAt[0] = now
                 due = next to when {
                     mins <= 0 -> context.getString(R.string.home_hero_starting)
                     mins == 1 -> context.getString(R.string.iptv_sports_starting_in_a_minute)
