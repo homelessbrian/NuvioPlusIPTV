@@ -534,7 +534,9 @@
     <string name="iptv_sports_auto_switch_game">Comută automat la meci</string>
     <string name="iptv_sports_auto_switch_game_hint">Când sună un memento, Nuvio comută la meci cu un minut înainte să înceapă (cu 10 secunde pentru anulare). Doar cât timp Nuvio este deschis. Alegerea proprie a fiecărui meci de pe pagina lui are prioritate</string>
     <string name="iptv_sports_scoring_alerts">Alerte de scor</string>
-    <string name="iptv_sports_scoring_alerts_hint">Un mic cartonaș în colț când una dintre echipele tale marchează și scorul final la încheierea meciului, oriunde te afli în aplicație. Și ligile pe care le urmărești primesc alerte de scor. Pentru ligile din sporturi cu multe puncte, precum baschetul, doar scorul final.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Un mic cartonaș în colț când una dintre echipele tale marchează și scorul final la încheierea meciului, oriunde te afli în aplicație.</string>
+    <string name="iptv_sports_league_alerts">Alerte pentru ligile urmărite</string>
+    <string name="iptv_sports_league_alerts_hint">Alerte de scor pentru fiecare meci din ligile pe care le urmărești, nu doar pentru echipele tale. Pentru ligile din sporturi cu multe puncte, precum baschetul, doar scorul final.</string>
     <string name="iptv_sports_find_channels_again">Caută din nou canale</string>
     <string name="iptv_sports_find_channels_again_hint">Caută acum prin canalele și ghidul tău meciurile de azi</string>
     <string name="iptv_sports_updating">Se actualizează Sportul…</string>

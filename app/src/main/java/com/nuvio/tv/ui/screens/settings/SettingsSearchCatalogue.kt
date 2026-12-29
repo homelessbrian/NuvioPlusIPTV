@@ -286,6 +286,7 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_sports_remind_my_teams, R.string.iptv_sports_remind_my_teams_hint)
         row(R.string.iptv_sports_auto_switch_game, R.string.iptv_sports_auto_switch_game_hint)
         row(R.string.iptv_sports_scoring_alerts, R.string.iptv_sports_scoring_alerts_hint)
+        row(R.string.iptv_sports_league_alerts, R.string.iptv_sports_league_alerts_hint)
     }
     group(SettingsCategory.SPORTS, "channels") {
         row(R.string.iptv_sports_find_channels_again, R.string.iptv_sports_find_channels_again_hint)

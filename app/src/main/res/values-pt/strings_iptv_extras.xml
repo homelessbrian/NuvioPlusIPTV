@@ -534,7 +534,9 @@
     <string name="iptv_sports_auto_switch_game">Trocar para o jogo automaticamente</string>
     <string name="iptv_sports_auto_switch_game_hint">Quando um lembrete dispara, o Nuvio troca para o jogo um minuto antes de começar (com 10 segundos para cancelar). Só enquanto o Nuvio estiver aberto. A escolha de cada jogo na sua própria página vem primeiro</string>
     <string name="iptv_sports_scoring_alerts">Alertas de pontuação</string>
-    <string name="iptv_sports_scoring_alerts_hint">Um cartão pequeno no canto quando um dos seus times marca, e o placar final quando o jogo termina, onde quer que você esteja no app. As ligas que você segue também têm alertas de pontuação. Nas ligas de esportes com muitos pontos, como o basquete, só o placar final.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Um cartão pequeno no canto quando um dos seus times marca, e o placar final quando o jogo termina, onde quer que você esteja no app.</string>
+    <string name="iptv_sports_league_alerts">Alertas das ligas que sigo</string>
+    <string name="iptv_sports_league_alerts_hint">Alertas de pontuação de todos os jogos das ligas que você segue, não só dos seus times. Nas ligas de esportes com muitos pontos, como o basquete, só o placar final.</string>
     <string name="iptv_sports_find_channels_again">Encontrar canais novamente</string>
     <string name="iptv_sports_find_channels_again_hint">Procura nos seus canais e no guia os jogos de hoje agora</string>
     <string name="iptv_sports_updating">Atualizando Esportes…</string>

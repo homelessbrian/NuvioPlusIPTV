@@ -593,6 +593,7 @@ internal object SharingCatalog {
         SharingField("live","sports","Score on the info bar",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("scoreOnInfoBar"),true,null,null,false),
         SharingField("live","sports","Game card on the info panel",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("cornerCard"),true,null,null,false),
         SharingField("live","sports","Scoring alerts",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("scoringAlerts"),true,null,null,false),
+        SharingField("live","sports","Alerts for leagues I follow",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("leagueAlerts"),true,null,null,false),
         SharingField("live","sports","Show condensed games",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("showCondensed"),true,null,null,false),
         SharingField("live","sports","Show highlights",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("showHighlights"),true,null,null,false),
         SharingField("live","sports_in_sidebar","Sports in the menu",SharingCategory.SPORTS,"Sports preferences",true,false,null,emptyList(),false,null,"b",false),

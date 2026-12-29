@@ -534,7 +534,9 @@
     <string name="iptv_sports_auto_switch_game">Kalo te ndeshja automatikisht</string>
     <string name="iptv_sports_auto_switch_game_hint">Kur bie një kujtesë, Nuvio kalon te ndeshja një minutë para se të fillojë (me 10 sekonda për ta anuluar). Vetëm ndërsa Nuvio është hapur. Zgjedhja e vetë çdo ndeshjeje në faqen e saj vjen e para</string>
     <string name="iptv_sports_scoring_alerts">Njoftimet e golave</string>
-    <string name="iptv_sports_scoring_alerts_hint">Një kartë e vogël në cep kur një nga skuadrat tuaja shënon gol, dhe rezultati përfundimtar kur mbaron ndeshja, kudo që të jeni në aplikacion. Edhe ligat që ndiqni marrin njoftime golash. Për ligat e sporteve me shumë pikë, si basketbolli, vetëm rezultati përfundimtar.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Një kartë e vogël në cep kur një nga skuadrat tuaja shënon gol, dhe rezultati përfundimtar kur mbaron ndeshja, kudo që të jeni në aplikacion.</string>
+    <string name="iptv_sports_league_alerts">Njoftime për ligat që ndjek</string>
+    <string name="iptv_sports_league_alerts_hint">Njoftime golash për çdo ndeshje në ligat që ndiqni, jo vetëm për skuadrat tuaja. Për ligat e sporteve me shumë pikë, si basketbolli, vetëm rezultati përfundimtar.</string>
     <string name="iptv_sports_find_channels_again">Gjej kanalet sërish</string>
     <string name="iptv_sports_find_channels_again_hint">Kërkon nëpër kanalet dhe udhëzuesin tuaj për ndeshjet e sotme tani</string>
     <string name="iptv_sports_updating">Po përditësohen Sportet…</string>

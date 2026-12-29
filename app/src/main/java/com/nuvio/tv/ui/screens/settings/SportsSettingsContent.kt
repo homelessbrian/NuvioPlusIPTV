@@ -155,6 +155,7 @@ private val SPORTS_SECTION_KEYS: Map<String, List<String>> = mapOf(
         "live/sports#remindMinutes",
         "live/sports#autoSwitch",
         "live/sports#scoringAlerts",
+        "live/sports#leagueAlerts",
     ),
     "channels" to listOf(
         "live/backup_group_by",
@@ -438,6 +439,14 @@ fun SportsSettingsContent(
                                 { update { it.copy(scoringAlerts = !it.scoringAlerts) } }
                             )
                         }
+                        SettingsToggleRow(
+                            title = stringResource(R.string.iptv_sports_league_alerts),
+                            subtitle = stringResource(R.string.iptv_sports_league_alerts_hint),
+                            checked = s.scoringAlerts && s.leagueAlerts,
+                            onToggle = { update { it.copy(leagueAlerts = !it.leagueAlerts) } },
+                            enabled = s.scoringAlerts,
+                            choice = "live/sports#leagueAlerts"
+                        )
                     }
                 }
                 if (shows("channels")) item(key = "channels") {

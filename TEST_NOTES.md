@@ -24,6 +24,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Sports: score alerts are only for the teams you follow again. To also get them for every game in the leagues you follow, turn on "Alerts for Leagues I Follow" under Scoring Alerts in Settings › Live TV & extras › Sports. It's off by default.
 - On Demand: trailers show their video at the top again with Tidy View on, there's no more line beside them with it off, and Tidy View's rows stay still when you go left and right.
 
 ## Thanks

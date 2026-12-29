@@ -534,7 +534,9 @@
     <string name="iptv_sports_auto_switch_game">খেলায় অটোমেটিক বদলে যান</string>
     <string name="iptv_sports_auto_switch_game_hint">রিমাইন্ডার বাজলে, Nuvio শুরু হওয়ার এক মিনিট আগে খেলায় বদলে যায় (বাতিল করতে ১০ সেকেন্ড সময় থাকে)। শুধু Nuvio খোলা থাকলে। প্রতিটি খেলার নিজের পছন্দ তার পাতায় আগে আসে</string>
     <string name="iptv_sports_scoring_alerts">স্কোর অ্যালার্ট</string>
-    <string name="iptv_sports_scoring_alerts_hint">আপনার কোনো টিম গোল করলে কোণায় একটি ছোট কার্ড, আর খেলা শেষ হলে চূড়ান্ত স্কোর, অ্যাপে আপনি যেখানেই থাকুন। আপনার অনুসরণ করা লিগও স্কোর অ্যালার্ট পায়। বাস্কেটবলের মতো বেশি স্কোরের খেলার লিগের জন্য শুধু চূড়ান্ত স্কোর।</string>
+    <string name="iptv_sports_scoring_alerts_hint">আপনার কোনো টিম গোল করলে কোণায় একটি ছোট কার্ড, আর খেলা শেষ হলে চূড়ান্ত স্কোর, অ্যাপে আপনি যেখানেই থাকুন।</string>
+    <string name="iptv_sports_league_alerts">আমার অনুসরণ করা লিগের অ্যালার্ট</string>
+    <string name="iptv_sports_league_alerts_hint">শুধু আপনার দল নয়, আপনার অনুসরণ করা লিগের প্রতিটি খেলার স্কোর অ্যালার্ট। বাস্কেটবলের মতো বেশি স্কোরের খেলার লিগের জন্য শুধু চূড়ান্ত স্কোর।</string>
     <string name="iptv_sports_find_channels_again">আবার চ্যানেল খুঁজুন</string>
     <string name="iptv_sports_find_channels_again_hint">আজকের খেলার জন্য এখনই আপনার চ্যানেল ও গাইড দেখে</string>
     <string name="iptv_sports_updating">স্পোর্টস আপডেট হচ্ছে…</string>

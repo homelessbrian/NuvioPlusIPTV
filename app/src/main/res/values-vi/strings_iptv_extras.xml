@@ -534,7 +534,9 @@
     <string name="iptv_sports_auto_switch_game">Tự chuyển sang trận đấu</string>
     <string name="iptv_sports_auto_switch_game_hint">Khi nhắc nhở vang lên, Nuvio chuyển sang trận đấu một phút trước khi bắt đầu (có 10 giây để hủy). Chỉ khi Nuvio đang mở. Lựa chọn riêng của từng trận trên trang của trận đó được ưu tiên</string>
     <string name="iptv_sports_scoring_alerts">Thông báo ghi bàn</string>
-    <string name="iptv_sports_scoring_alerts_hint">Một thẻ nhỏ ở góc khi một đội của bạn ghi bàn, và tỉ số cuối cùng khi trận đấu kết thúc, dù bạn đang ở đâu trong ứng dụng. Giải bạn theo dõi cũng có thông báo ghi bàn. Với các giải của môn ghi nhiều điểm như bóng rổ, chỉ có tỉ số cuối cùng.</string>
+    <string name="iptv_sports_scoring_alerts_hint">Một thẻ nhỏ ở góc khi một đội của bạn ghi bàn, và tỉ số cuối cùng khi trận đấu kết thúc, dù bạn đang ở đâu trong ứng dụng.</string>
+    <string name="iptv_sports_league_alerts">Thông báo cho giải tôi theo dõi</string>
+    <string name="iptv_sports_league_alerts_hint">Thông báo ghi bàn cho mọi trận trong các giải bạn theo dõi, không chỉ đội của bạn. Với các giải của môn ghi nhiều điểm như bóng rổ, chỉ có tỉ số cuối cùng.</string>
     <string name="iptv_sports_find_channels_again">Tìm kênh lại</string>
     <string name="iptv_sports_find_channels_again_hint">Tìm trong các kênh và hướng dẫn của bạn cho các trận hôm nay ngay bây giờ</string>
     <string name="iptv_sports_updating">Đang cập nhật Thể thao…</string>

@@ -392,6 +392,8 @@ data class SportsSettings(
     /** When a reminder goes off: switch to the game by itself, about a minute before it starts. */
     val autoSwitch: Boolean = false,
     val scoringAlerts: Boolean = false,
+    /** With [scoringAlerts]: also for every game of the leagues you follow whole, not only your teams. */
+    val leagueAlerts: Boolean = false,
     /** Leave out games none of your channels show (games of teams you follow always show). */
     val onlyOnMyChannels: Boolean = false,
     /** Channels in groups you've hidden from Live TV still count for games (hidden channels and playlists stay out). */
@@ -457,6 +459,7 @@ data class SportsSettings(
         .put("remindMinutes", remindMinutes)
         .put("autoSwitch", autoSwitch)
         .put("scoringAlerts", scoringAlerts)
+        .put("leagueAlerts", leagueAlerts)
         .put("onlyMyChannels", onlyOnMyChannels)
         .put("includeHiddenGroups", includeHiddenGroups)
         .put("videoWindow", videoWindow)
@@ -503,6 +506,7 @@ data class SportsSettings(
                     remindMinutes = o.optInt("remindMinutes", d.remindMinutes),
                     autoSwitch = o.optBoolean("autoSwitch", d.autoSwitch),
                     scoringAlerts = o.optBoolean("scoringAlerts", d.scoringAlerts),
+                    leagueAlerts = o.optBoolean("leagueAlerts", d.leagueAlerts),
                     // Saved under a new name: the old one was on for everyone by default, so it starts off.
                     onlyOnMyChannels = o.optBoolean("onlyMyChannels", d.onlyOnMyChannels),
                     includeHiddenGroups = o.optBoolean("includeHiddenGroups", d.includeHiddenGroups),
@@ -599,15 +603,15 @@ data class SportsFollows(
     /** Followed whole ("Follow every game"). That's saved as the league's pin; [leagues] is the older switch. */
     fun followsWholeLeague(leagueId: String): Boolean = leagueId in pins || leagueId in leagues
 
-    /** Whether Scoring Alerts cover [teamId] in [leagueId]: a team you follow, or every game of the league. */
-    fun alertsFor(leagueId: String, teamId: String?): Boolean = followsWholeLeague(leagueId) || followsTeam(leagueId, teamId)
+    /** Whether Scoring Alerts cover [teamId] in [leagueId]: a team you follow or, with [leagues] ([SportsSettings.leagueAlerts]), every game of the league. */
+    fun alertsFor(leagueId: String, teamId: String?, leagues: Boolean): Boolean = (leagues && followsWholeLeague(leagueId)) || followsTeam(leagueId, teamId)
 
     /**
      * Whether each score of [teamId] in [league] is an alert. A league followed whole in a
      * high-scoring sport ([Sport.leagueAlertsFinalOnly]) only sends final scores; a team you follow sends them all.
      */
-    fun everyScoreAlertsFor(league: League, teamId: String?): Boolean =
-        followsTeam(league.id, teamId) || (!league.sport.leagueAlertsFinalOnly && followsWholeLeague(league.id))
+    fun everyScoreAlertsFor(league: League, teamId: String?, leagues: Boolean): Boolean =
+        followsTeam(league.id, teamId) || (leagues && !league.sport.leagueAlertsFinalOnly && followsWholeLeague(league.id))
 
     /** The followed team [team] is, if any. */
     fun followedTeam(team: TeamInfo): FollowedTeam? {

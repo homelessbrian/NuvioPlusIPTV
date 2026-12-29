@@ -534,7 +534,9 @@
     <string name="iptv_sports_auto_switch_game">自動切換到比賽</string>
     <string name="iptv_sports_auto_switch_game_hint">提醒響起時，Nuvio 會在比賽開始前一分鐘切換過去（有 10 秒可以取消）。僅在 Nuvio 開啟時有效。每場比賽頁面上的單獨設定優先</string>
     <string name="iptv_sports_scoring_alerts">得分提醒</string>
-    <string name="iptv_sports_scoring_alerts_hint">當你關注的球隊得分時，在角落顯示一張小卡片；比賽結束時顯示最終比分，無論你在應用程式的哪個位置。你關注的聯賽也會有得分提醒。籃球等高得分運動的聯賽只提醒最終比分。</string>
+    <string name="iptv_sports_scoring_alerts_hint">當你關注的球隊得分時，在角落顯示一張小卡片；比賽結束時顯示最終比分，無論你在應用程式的哪個位置。</string>
+    <string name="iptv_sports_league_alerts">我關注的聯賽提醒</string>
+    <string name="iptv_sports_league_alerts_hint">你關注的聯賽中每場比賽的得分提醒，不只是你的球隊。籃球等高得分運動的聯賽只提醒最終比分。</string>
     <string name="iptv_sports_find_channels_again">重新查詢頻道</string>
     <string name="iptv_sports_find_channels_again_hint">立即為今天的比賽查詢你的頻道和節目單</string>
     <string name="iptv_sports_updating">正在更新體育…</string>
