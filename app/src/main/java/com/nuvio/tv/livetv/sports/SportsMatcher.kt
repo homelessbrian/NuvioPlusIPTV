@@ -684,6 +684,9 @@ internal class SportsMatcher(
                 val show = norm(p.title + " " + (p.episode ?: ""))
                 NowText(show, norm(p.title), hasWord(show, "disc golf"))
             }
+            // Whether a channel's show at this kickoff reads as this sport: the same answer for every game
+            // of a league, so it's worked out once per league and channel, not again for each game.
+            val sportyShows = HashMap<String, HashMap<String, Boolean>>()
             val at = kickoff + 20 * MINUTE
             // Your own channel for a network counts even when no channel is named like it (Sky
             // Sports F1 for "Apple TV"): nothing to look through, but the pick still applies.
@@ -699,6 +702,7 @@ internal class SportsMatcher(
             for (ev in slot) {
                 val league = SportsCatalog.league(ev.leagueId) ?: continue
                 val sporty = sportyWords.getOrPut(league.id) { (league.guideWords + SPORT_WORDS).map { norm(it).trim() } }
+                val sportyShow = sportyShows.getOrPut(league.id) { HashMap() }
                 for (b in ev.broadcasts) {
                     val n = networkKey(b)
                     input.settings.networkChannels[n]?.let { key -> add(ev.id, key, 75, MatchReason.YourChannel(b), onNow[key]) }
@@ -716,7 +720,9 @@ internal class SportsMatcher(
                                 p == null -> if (keys.size < 400 && national) 45 else 0
                                 // The guide says it's a different game: not this one.
                                 terms[ev.id]?.otherGame(nt!!.show) == true -> 0
-                                sporty.any { hasWord(nt!!.title, it) } && SportsCatalog.NOT_LIVE_WORDS.none { hasWord(nt!!.title, it) } ->
+                                sportyShow.getOrPut(ch.key) {
+                                    sporty.any { hasWord(nt!!.title, it) } && SportsCatalog.NOT_LIVE_WORDS.none { hasWord(nt!!.title, it) }
+                                } ->
                                     if (national) NATIONAL_GUIDE_SCORE else REGIONAL_GUIDE_SCORE
                                 else -> 0
                             }
