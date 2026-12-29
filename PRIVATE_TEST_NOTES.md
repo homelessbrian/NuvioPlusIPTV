@@ -19,6 +19,36 @@ uses the box instead and leaves this file alone.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
+- Sports: opening the app no longer pops up "Final" and score alerts for games that ended while it was closed, and a league you turned off is also gone from Home.
+  - To test: open the app the morning after a followed team played: no pop-up for that game; a goal while the app is open still pops up. Follow one team, turn its league off in Edit League List: its games are gone from a Sports row on Home too.
+- Sports: games still on after midnight Eastern keep updating, and replays and your recording show up when a game ends while its page is open.
+  - To test: follow a late West Coast game past midnight Eastern: the score keeps moving. Keep a game page open until the end: Full replay and Your recording appear.
+- Sports: OK works on the "Record for" row, Up reaches the row of teams you follow after scrolling it, and Left and Right follow the tabs in Arabic and Hebrew.
+  - To test: try each one; for the last, set the app to Arabic and open the Game panel while watching a game.
+- Rewind Anytime no longer gives up when a USB drive is slow to wake up.
+  - To test: with Rewind Anytime on and saving to a USB drive, change to several channels (.ts streams) and rewind each. Also on the Fire TV: no slowdown or crash when changing channels a lot.
+- Recordings: a recording that can't start or is stopped at once cleans up after itself, a drive pulled out ends the recording in the list, "Tomorrow" is right across New Year, and the 24-hour clock is used everywhere.
+  - To test: pull the USB drive out while recording: the recording ends in the list and the channel can be recorded again. On Dec 31, schedule something for Jan 1: it says Tomorrow. With the 24-hour clock on, check Recording now and episode rows. In Spanish, New Recording: OK on Start time, then Set.
+- Multiview: more channels start on the first try.
+  - To test: open .ts channels that answer with a playlist in Multiview.
+- Channels from an add-on no longer disappear when the add-on is busy and answers with an empty list. A list that really is empty clears after about an hour.
+  - To test: update an add-on list while the add-on is off or busy: the channels stay. A sports list with nothing on is empty after three updates spread over more than an hour.
+- Assign EPG lists the channels of a guide that is still being loaded.
+  - To test: add a guide and open Assign EPG while it loads.
+- A card you remove from Home's Upcoming row stays removed.
+  - To test: remove a Calendar card from Upcoming, open the Calendar, go back to Home.
+- Reminders no longer play a channel from a playlist that's turned off for the profile in use, and the rows on your TV's home screen use the right profile's favorites.
+  - To test: set a reminder, switch to a profile with that playlist off, press Watch when it comes up: nothing plays. On a second profile, close the app and check the launcher rows later.
+- Pressing Update now or Sync now several times no longer starts the same update over and over.
+  - To test: press Update now (all, and on one playlist) and Sync now several times quickly: it runs once.
+- NuTube live streams: going back many times quickly no longer loads the rewind again for every press.
+  - To test: in a live stream, press back many times quickly: it goes to the last spot you picked.
+- Music: a like and a quick undo reach your account in the right order.
+  - To test: like a song and undo it at once: the heart in YouTube Music is off.
+- Music downloads: Right goes back into a list you had scrolled.
+  - To test: scroll an album's songs, go Left to the albums, then Right.
+- Large channel lists use less memory, and Home, the Calendar and Sports do less work in the background.
+  - To test: use the app as usual with a large playlist; press Home during a live game and come back: scores catch up at once.
 - Setup pages you open on your phone (add-ons, debrid, Usenet, poster service and more) now show the right address when the TV is connected by cable and a VPN is on. They could show the VPN's address, which the phone couldn't open.
   - To test: connect the TV by cable with Wi-Fi off, turn the VPN on (Full app), open Manage add-ons from your phone and scan the code: the address is your home one (like 192.168.x.x) and the page opens. Try it with the VPN off and on Wi-Fi too.
 - Backup servers for Xtream playlists now sync to your other devices, and are included in backup files. Each device needs this update. To test: 1) Two devices on the same account, both on this build. Add a backup server to an Xtream playlist on one, wait a minute, open Live TV on the other and edit the playlist: it's filled in. 2) Change it on the second device and check the first. 3) Clear it on one: it clears on the other and stays cleared. 4) A phone and a TV together. 5) With one device still on an older version, the updated ones keep their backup servers. 6) Save a backup file, delete the playlist, restore: the backup servers are back.

@@ -8,6 +8,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LiveTsBufferTest {
+    @Test fun `small TVs keep a small buffer`() {
+        val mb = 1024L * 1024
+        assertEquals(32 * 1024 * 1024, LiveTsBuffer.roomFor(512 * mb))
+        assertEquals(16 * 1024 * 1024, LiveTsBuffer.roomFor(384 * mb))
+        assertEquals(6 * 1024 * 1024, LiveTsBuffer.roomFor(256 * mb))
+        assertEquals(2 * 1024 * 1024, LiveTsBuffer.roomFor(224 * mb))
+    }
+
     @Test fun `an early pause before Media3 opens can resume from byte zero`() {
         val pipe = LiveTsBuffer(4)
         pipe.setPaused(true)
