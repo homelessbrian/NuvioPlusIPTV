@@ -265,7 +265,7 @@ private fun TeamsPane(vm: SportsViewModel, sport: Sport, leagues: List<League>, 
     Column(Modifier.fillMaxSize()) {
         // ---- the leagues across the top (a league is shown as soon as it's highlighted)
         LazyRow(
-            Modifier.muiStep(steps, 1).fillMaxWidth().muiEdgeFade(start = 0.dp, end = 48.dp).focusProperties { enter = { pillReq } }.focusGroup(),
+            Modifier.muiStep(steps, 1).fillMaxWidth().muiEdgeFade(start = 0.dp, end = muiFade(small = true)).focusProperties { enter = { pillReq } }.focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             contentPadding = PaddingValues(start = 4.dp, end = 60.dp, top = 6.dp, bottom = 6.dp),
         ) {

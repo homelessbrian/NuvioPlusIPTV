@@ -1326,20 +1326,49 @@ internal fun MuiCenterScroll(snapRow: androidx.compose.ui.unit.Dp? = null, conte
 }
 
 
+/** The one length of every list's edge fade, and the shorter one of rows of small buttons: shares of the screen's width. */
+private const val FADE_SHARE = 20f / 1280f
+private const val SMALL_FADE_SHARE = 12f / 1280f
+
 /**
- * Fades the content to transparent over its last [height] at the bottom, so a list running past the bottom of the
- * screen dissolves instead of being cut off. 0 means no fade. (One off-screen layer.)
+ * How long the edge fades of the new look are, in pixels: the same narrow strip on every page and at every Interface
+ * size (it is taken from the screen, not from the page's own scale), so it stays small in inches on very big TVs.
+ * [small]: rows of small buttons (sports, dates, leagues), where the full strip would cover too much of a button.
  */
-internal fun Modifier.muiBottomFade(height: androidx.compose.ui.unit.Dp): Modifier =
+@Composable
+internal fun muiFadePx(small: Boolean = false): Float =
+    androidx.compose.ui.platform.LocalContext.current.resources.displayMetrics.widthPixels * (if (small) SMALL_FADE_SHARE else FADE_SHARE)
+
+/** [muiFadePx] in the page's own dp. */
+@Composable
+internal fun muiFade(small: Boolean = false): Dp {
+    val px = muiFadePx(small)
+    return with(LocalDensity.current) { px.toDp() }
+}
+
+/** How much of the row cut off by the list's bottom edge is showing, in pixels; 0 when the last row is whole. */
+internal fun androidx.compose.foundation.lazy.LazyListState.cutOffRowPx(): Int {
+    val info = layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull() ?: return 0
+    return if (last.offset + last.size > info.viewportEndOffset) (info.viewportEndOffset - last.offset).coerceAtLeast(0) else 0
+}
+
+/**
+ * Fades the content to transparent over [height] at the bottom, so a list running past the bottom of the
+ * screen dissolves instead of being cut off. 0 means no fade. [beyond]: how much of the list lies past the edge of the
+ * screen (its glow room); the fade ends at the edge itself. (One off-screen layer.)
+ */
+internal fun Modifier.muiBottomFade(height: androidx.compose.ui.unit.Dp, beyond: androidx.compose.ui.unit.Dp = 0.dp): Modifier =
     if (height <= 0.dp) this
     else this
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
-            val h = height.toPx().coerceAtMost(size.height / 2f)
-            if (h <= 0f) return@drawWithContent
+            val past = beyond.toPx()
+            val h = (height.toPx() + past).coerceAtMost(size.height / 2f)
+            if (h <= past) return@drawWithContent
             drawRect(
-                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
+                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height - past),
                 topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - h), size = androidx.compose.ui.geometry.Size(size.width, h),
                 blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
             )

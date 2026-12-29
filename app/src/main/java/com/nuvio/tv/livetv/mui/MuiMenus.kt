@@ -964,7 +964,7 @@ private fun MuiEpgTop(
     if (guides.size > 1) {
         Spacer(Modifier.height(8.dp))
         Row(
-            Modifier.fillMaxWidth().muiEdgeFade(start = 0.dp, end = 24.dp)
+            Modifier.fillMaxWidth().muiEdgeFade(start = 0.dp, end = muiFade(small = true))
                 .focusProperties { enter = { picked } }.focusGroup()
                 .horizontalScroll(rememberScrollState()).padding(start = 6.dp, end = 28.dp, top = 7.dp, bottom = 7.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

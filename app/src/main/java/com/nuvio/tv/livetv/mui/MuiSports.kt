@@ -548,7 +548,7 @@ internal fun MuiSportsScreen(
                         onClick = { view = "networks"; sportPick = null; leaguePick = null })
                 }
                 LazyRow(
-                    Modifier.weight(1f).muiEdgeFade(start = if (barBefore) 40.dp else 0.dp, end = if (barAfter) 56.dp else 0.dp),
+                    Modifier.weight(1f).muiEdgeFade(start = if (barBefore) muiFade(small = true) else 0.dp, end = if (barAfter) muiFade(small = true) else 0.dp),
                     state = barState, horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
                     contentPadding = PaddingValues(start = 9.dp, end = 48.dp, top = 6.dp, bottom = 6.dp),
                 ) {
@@ -841,15 +841,17 @@ private fun moveLeagueRow(vm: SportsViewModel, id: String, delta: Int) {
 /** On a flat Sports page, fading to its colour costs just the edge strips.
  * A tinted backdrop (or a different host) still needs an isolated alpha mask.
  * [right] is the end of the rows: in Arabic and Hebrew that is the left edge. */
+@Composable
 private fun Modifier.sportsFades(right: Boolean, bottom: Boolean, background: Color? = null): Modifier {
+    val strip = muiFadePx()
     if (!right && !bottom) return this
     val layer = if (background != null) this else graphicsLayer {
         compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
     }
     val blend = if (background == null) BlendMode.DstIn else BlendMode.SrcOver
     return layer.drawWithCache {
-        val h = if (bottom) 44.dp.toPx().coerceAtMost(size.height) else 0f
-        val w = if (right) 56.dp.toPx().coerceAtMost(size.width) else 0f
+        val h = if (bottom) strip.coerceAtMost(size.height) else 0f
+        val w = if (right) strip.coerceAtMost(size.width) else 0f
         val colors = if (background == null) {
             listOf(Color.Black, Color.Transparent)
         } else {
@@ -896,6 +898,7 @@ private fun Modifier.gameListFade(right: Boolean, bottom: Boolean = false): Modi
 private fun Modifier.fadeToBackdrop(tint: Color, page: BackdropPage, right: Boolean, bottom: Boolean): Modifier {
     // Where the list starts on the page, and how big the page is.
     var spot by remember(page) { mutableStateOf<Pair<Offset, Size>?>(null) }
+    val length = muiFadePx()
     return onGloballyPositioned { list ->
         page.place?.takeIf { it.isAttached }?.let {
             spot = it.localPositionOf(list, Offset.Zero) to Size(it.size.width.toFloat(), it.size.height.toFloat())
@@ -906,8 +909,8 @@ private fun Modifier.fadeToBackdrop(tint: Color, page: BackdropPage, right: Bool
         val wide = size.width.roundToInt()
         val tall = size.height.roundToInt()
         val clearToFull = listOf(Color.Transparent, Color.Black)
-        val w = if (right) 56.dp.toPx().coerceAtMost(size.width) else 0f
-        val h = if (bottom) 44.dp.toPx().coerceAtMost(size.height) else 0f
+        val w = if (right) length.coerceAtMost(size.width) else 0f
+        val h = if (bottom) length.coerceAtMost(size.height) else 0f
         val strip = kotlin.math.ceil(w).toInt()
         val turned = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
         val fromX = if (turned) 0 else wide - strip
@@ -930,6 +933,7 @@ private fun Modifier.fadeToBackdrop(tint: Color, page: BackdropPage, right: Bool
     }
 }
 
+@Composable
 internal fun Modifier.rightEdgeFade(): Modifier = sportsFades(right = true, bottom = false)
 
 @Composable
@@ -966,7 +970,7 @@ private fun DayPills(repo: SportsRepository, day: Int, modifier: Modifier = Modi
         state = state, horizontalArrangement = Arrangement.spacedBy(9.dp),
         contentPadding = PaddingValues(start = GLOW_ROOM, end = GLOW_ROOM, top = 6.dp, bottom = 6.dp),
         modifier = modifier.fillMaxWidth().glowRoom().padding(bottom = 10.dp)
-            .muiEdgeFade(start = if (moreBefore) 40.dp else 0.dp, end = if (moreAfter) 56.dp else 0.dp)
+            .muiEdgeFade(start = if (moreBefore) muiFade(small = true) else 0.dp, end = if (moreAfter) muiFade(small = true) else 0.dp)
             // Coming into the row lands on the day you are on.
             .focusProperties { enter = { pickedReq } }.focusGroup(),
     ) {

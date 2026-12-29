@@ -120,8 +120,6 @@ import kotlinx.coroutines.flow.combine
 private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
-/** The guide's fades, at the right edge and at the bottom. Narrow, so they stay small in inches on very big TVs too. */
-private val GUIDE_EDGE_FADE = 20.dp
 /** The space on each side of a tile, above and below and left and right; two tiles are twice this apart. */
 private val GUIDE_ROW_INSET = 2.dp
 /**
@@ -2698,13 +2696,12 @@ private fun Modifier.guideEdgeFade(
 ): Modifier {
     val canScroll by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
     val more = bottom && canScroll
+    val strip = muiFadePx()
     if (!right && !more) return this
     return this
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
-            // The same narrow strip on both edges and at every Interface size (dp here grow with it).
-            val strip = GUIDE_EDGE_FADE.toPx() / com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor
             if (right) {
                 val w = strip.coerceAtMost(size.width / 2f)
                 if (w > 0f) drawRect(
@@ -2715,11 +2712,7 @@ private fun Modifier.guideEdgeFade(
             }
             if (more) {
                 // Only the row cut off by the bottom edge fades, never a whole one (it can be the row you are on).
-                val info = state.layoutInfo
-                val cutOff = info.visibleItemsInfo.lastOrNull()
-                    ?.takeIf { it.offset + it.size > info.viewportEndOffset }
-                    ?.let { info.viewportEndOffset - it.offset } ?: 0
-                val h = strip.coerceAtMost(cutOff.toFloat())
+                val h = strip.coerceAtMost(state.cutOffRowPx().toFloat())
                 if (h > 0f) drawRect(
                     androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
                     topLeft = Offset(0f, size.height - h), size = Size(size.width, h),

@@ -19,8 +19,11 @@ uses the box instead and leaves this file alone.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
-- TV guide: the fades on the right edge and at the bottom are narrower and match, so they no longer cover the last shows or dim the channel you're on. They also stay the same size at every Interface size.
+- The fades at the edges of lists now match in the guide, Channels, Sports, the Calendar and On Demand. They're narrower, so they no longer cover the last shows on very big TVs or dim the channel you're on, and they stay the same size at every Interface size.
   - To test (#322): open the guide and look at the right edge: shows still fade out fully, in a strip less than half as wide as before, and their titles are readable. Scroll right a few times, then try the largest and smallest Interface size: the strip stays the same width. At the bottom, only the cut-off row fades, in a strip like the right one: move down to the last whole row and it stays fully bright, at each Interface size. Check the group list on the left the same way, and that the last channel in a group has no fade.
+  - Channels tab: go to the last channel and the last group: the one you're on is fully bright. In the middle of a list, only the cut-off row at the bottom fades.
+  - Sports (My Sports, All Events, a league), Calendar rows and On Demand with Tidy View on: cards fade in the same narrow strip at the edges, and scrolling stops where it did before. Try Sports with a tinted background too.
+  - The sport icons and dates in Sports, the leagues in Follow, and the guide sources in Assign EPG have a thinner fade.
 - Sports: opening the app no longer pops up "Final" and score alerts for games that ended while it was closed, and a league you turned off is also gone from Home.
   - To test: open the app the morning after a followed team played: no pop-up for that game; a goal while the app is open still pops up. Follow one team, turn its league off in Edit League List: its games are gone from a Sports row on Home too.
 - Sports: games still on after midnight Eastern keep updating, and replays and your recording show up when a game ends while its page is open.
