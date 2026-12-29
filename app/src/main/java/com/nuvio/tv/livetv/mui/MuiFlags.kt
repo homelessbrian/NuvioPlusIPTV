@@ -3,6 +3,9 @@ package com.nuvio.tv.livetv.mui
 import java.text.Normalizer
 import java.util.Locale
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val CODE_THEN_DASH = Regex("^([A-Z]{2,3})[-_ ]")
+
 /**
  * Which flag a category or channel title gets.
  *
@@ -174,7 +177,7 @@ internal object MuiFlags {
         val first = parts.firstOrNull() ?: return null
         // 1. The prefix: "FR", "UK", "DZ", "FR-TF1" (code then dash), or a country name.
         codeOf(first)?.let { return it }
-        Regex("^([A-Z]{2,3})[-_ ]").find(first)?.let { codeOf(it.groupValues[1])?.let { c -> return c } }
+        CODE_THEN_DASH.find(first)?.let { codeOf(it.groupValues[1])?.let { c -> return c } }
         nameIn(first)?.let { return it }
         // 2. The other parts: a name, or a lone capital code ("Sports | DZ").
         for (p in parts.drop(1)) {

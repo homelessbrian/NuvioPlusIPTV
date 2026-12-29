@@ -88,6 +88,9 @@ import java.util.Locale
 import javax.inject.Inject
 import com.nuvio.tv.livetv.mui.muiPageFrame
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /**
  * A recording's artwork: the show's backdrop, and its title logo to put over it; plus the
  * matched title's id (for Home's details look-ups) and the show's own description.
@@ -1775,7 +1778,7 @@ internal const val TAB_SERIES = 2
 private const val POSTER_COLUMNS = 6
 
 /** The same title written a little differently ("The Chase", "the chase ") finds the same poster. */
-internal fun posterKey(title: String): String = title.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+internal fun posterKey(title: String): String = title.trim().lowercase(Locale.ROOT).replace(WHITE_SPACE_RUN, " ")
 
 /** Recorded, Scheduled or Series: the one you're on filled in, the highlight its own ring. Highlighting it opens it. */
 @Composable

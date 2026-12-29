@@ -54,6 +54,9 @@ import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.ui.theme.NuvioTheme
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 data class LiveSearchHit(
     val channel: LiveChannel,
     /** The program to show on the card: what's on now, or the upcoming show that matched. */
@@ -623,11 +626,11 @@ object LiveTvSearchBridge {
     /** [raw] without the small raised words in [words] ("ᴸᴵⱽᴱ" when [words] has "live"). */
     internal fun withoutSmallWords(raw: String, words: Set<String>): String =
         if (raw.none { it in SMALL }) raw
-        else raw.replace(smallRun) { m -> if (plainOf(m.value) in words) " " else m.value }.replace(Regex("\\s+"), " ").trim()
+        else raw.replace(smallRun) { m -> if (plainOf(m.value) in words) " " else m.value }.replace(WHITE_SPACE_RUN, " ").trim()
 
     /** [raw] without its small raised letters ("Monday Night Football ᴸᴵⱽᴱ" -> "Monday Night Football"). */
     internal fun withoutSmallMarks(raw: String): String =
-        if (raw.none { it in SMALL }) raw else raw.replace(smallRun, " ").replace(Regex("\\s+"), " ").trim()
+        if (raw.none { it in SMALL }) raw else raw.replace(smallRun, " ").replace(WHITE_SPACE_RUN, " ").trim()
 
     internal fun cleanTitle(raw: String): String {
         // Small raised "ᴸᴵⱽᴱ" / "ᴺᴱᵂ" / "ᴴᴰ" marks aren't part of the name: searching with them
@@ -637,7 +640,7 @@ object LiveTvSearchBridge {
         t = t.replace(bracketed, " ")
             .replace(episodeCode, " ")
             .replace(trailingEpisode, "")
-        return t.replace(Regex("""\s+"""), " ").trim().trimEnd(':', '-', '–').trim()
+        return t.replace(WHITE_SPACE_RUN, " ").trim().trimEnd(':', '-', '–').trim()
     }
 }
 

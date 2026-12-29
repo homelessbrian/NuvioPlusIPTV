@@ -62,6 +62,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /** What the Recorded grid shows: a recording on its own, or a folder holding a show's episodes. */
 internal sealed interface RecordedEntry {
     val key: String
@@ -115,7 +118,7 @@ internal fun recordingTitleRest(title: String): String? =
  * matched the same show in Nuvio ([posters]: the same poster).
  */
 internal fun groupRecorded(done: List<LiveTvRecording>, posters: Map<String, String> = emptyMap()): List<RecordedEntry> {
-    fun norm(t: String) = t.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+    fun norm(t: String) = t.trim().lowercase(Locale.ROOT).replace(WHITE_SPACE_RUN, " ")
     fun foldable(r: LiveTvRecording) = r.status == RecordingStatus.DONE && r.title.isNotBlank()
     val byTitle = done.filter { foldable(it) }.groupBy { norm(it.title) }
     fun showOf(r: LiveTvRecording): String {

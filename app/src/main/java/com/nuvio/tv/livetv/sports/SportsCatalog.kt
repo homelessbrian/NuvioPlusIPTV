@@ -3,6 +3,9 @@ package com.nuvio.tv.livetv.sports
 import java.text.Normalizer
 import java.util.Locale
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /**
  * Every league and sport the Sports page knows. ESPN's free feed covers most of them (scores,
  * logos, team colors, US networks); sports it doesn't cover are found in your own TV guide.
@@ -654,7 +657,7 @@ object SportsCatalog {
     fun withoutSmallMarks(s: String): String =
         if (s.none { it in SMALL }) s
         else s.replace(SMALL_RUN) { m -> if (plainOf(m.value).split(' ').filter { it.isNotBlank() }.all { it in SMALL_MARKS }) " " else m.value }
-            .replace(Regex("\\s+"), " ").trim()
+            .replace(WHITE_SPACE_RUN, " ").trim()
 
     fun norm(raw: String): String {
         val s = joinInitials(raw)

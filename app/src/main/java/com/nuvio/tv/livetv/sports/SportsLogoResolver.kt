@@ -13,6 +13,10 @@ import java.io.File
 import java.text.Normalizer
 import java.util.concurrent.TimeUnit
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val ACCENT_MARKS = Regex("\\p{M}+")
+private val NOT_PLAIN_LOWER = Regex("[^a-z0-9]+")
+
 /*
  * One place that answers "which logo for this team?".
  *
@@ -268,8 +272,8 @@ internal object SportsLogoResolver {
     // ------------------------------------------------------------------ names
 
     private fun norm(s: String): String =
-        Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-            .replace(Regex("[^a-z0-9]+"), " ").trim()
+        Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(ACCENT_MARKS, "")
+            .replace(NOT_PLAIN_LOWER, " ").trim()
 
     private fun slug(s: String) = norm(s).replace(' ', '-')
 

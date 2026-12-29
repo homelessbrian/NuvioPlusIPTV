@@ -18,6 +18,9 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /**
  * "Fix match": the title you picked by hand for a recorded show (every recording with that name,
  * now and later) or for one On Demand title. Saved with the Live TV settings, so it follows
@@ -199,7 +202,7 @@ class TitleMatchFixes @Inject constructor(
         )
 
         /** Recordings: one pick per show name (all its recordings, and future ones). */
-        fun recordingKey(title: String): String = "rec:" + title.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+        fun recordingKey(title: String): String = "rec:" + title.trim().lowercase(Locale.ROOT).replace(WHITE_SPACE_RUN, " ")
 
         /** A pick as Fix match marks it among the results: name, year, and whether it's a show. */
         fun currentOf(hit: LiveTvPosterResolver.Hit?): Triple<String, Int?, Boolean>? = hit?.let {

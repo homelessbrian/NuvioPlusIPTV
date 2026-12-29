@@ -61,6 +61,9 @@ import java.util.TimeZone
 import javax.inject.Inject
 import javax.inject.Singleton
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NOT_FILE_SAFE = Regex("[^a-zA-Z0-9]+")
+
 /**
  * Everything behind the Sports page: today's games from ESPN (refreshed every 30 seconds while
  * a game is on and you're looking, much less otherwise), sports found in your guide, and which
@@ -4286,7 +4289,7 @@ class SportsRepository @Inject constructor(
         return listOf(now - DAY, now, now + DAY).map { f.format(java.util.Date(it)) }
     }
 
-    private fun safe(id: String) = id.replace(Regex("[^a-zA-Z0-9]+"), "_")
+    private fun safe(id: String) = id.replace(NOT_FILE_SAFE, "_")
 
     companion object {
         private const val TAG = "Sports"
