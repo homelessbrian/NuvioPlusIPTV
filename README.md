@@ -1,7 +1,6 @@
 <div align="center">
-<img width="1152" height="864" alt="image" src="https://github.com/user-attachments/assets/debfa991-605a-4f1f-8671-262835a7694d" />
+<img width="1147" height="842" alt="{4C8E2491-A99F-4E8E-A15D-DD2468899E53}" src="https://github.com/user-attachments/assets/7cf61df5-4cde-4360-9af8-c313a19588f9" />
 
-# Nuvio Elevated TV
 
 ### Live TV, Sports, On Demand, Music and videos, all in one app for your TV
 
