@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_username">\"Ім’я користувача\"</string>
+    <string name="servers_password">Пароль</string>
+    <string name="servers_connect">Підключити</string>
+    <string name="servers_connecting">Підключення…</string>
+    <string name="servers_enabled">Увімкнено</string>
+    <string name="servers_status_disabled">Вимкнено</string>
+    <string name="stream_info_server">Сервер</string>
+    <string name="plex_reach_offline">Не в мережі</string>
+    <string name="servers_has_pin">PIN-код</string>
+    <string name="servers_pin_hint">PIN-код</string>
+    <string name="servers_signing_in">\"Вхід…\"</string>
+    <string name="silo_code_waiting">Очікування підтвердження…</string>
+    <string name="silo_profiles_title">Хто дивиться?</string>
+    <string name="silo_profile_kids">Дитячий</string>
+</resources>

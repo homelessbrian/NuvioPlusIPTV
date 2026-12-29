@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_ranking_balanced">Збалансований</string>
+    <string name="usenet_ranking_customize">Налаштувати</string>
+    <string name="usenet_ranking_name">Ім\'я профілю</string>
+    <string name="usenet_ranking_languages">Бажані мови</string>
+    <string name="usenet_ranking_rules">Правила</string>
+    <string name="usenet_ranking_add_rule">Додати правило</string>
+    <string name="usenet_ranking_movies">Фільми</string>
+    <string name="usenet_ranking_episodes">Епізоди</string>
+    <string name="usenet_ranking_score">Гол</string>
+    <string name="usenet_ranking_export">Експорт</string>
+    <string name="usenet_ranking_import">Імпорт</string>
+    <string name="usenet_ranking_up">Перемістити вгору</string>
+    <string name="usenet_ranking_down">Перемістити вниз</string>
+    <string name="usenet_ranking_remove">Видалити</string>
+    <string name="usenet_ranking_enabled">Увімкнено</string>
+    <string name="usenet_ranking_key_resolution">Роздільна здатність</string>
+    <string name="usenet_ranking_key_size">Розмір</string>
+    <string name="usenet_ranking_field_codec">Відеокодек</string>
+    <string name="usenet_ranking_field_language">Мова</string>
+</resources>
