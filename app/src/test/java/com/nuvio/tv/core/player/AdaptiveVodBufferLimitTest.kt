@@ -38,6 +38,22 @@ class AdaptiveVodBufferLimitTest {
     }
 
     @Test
+    fun `a higher smallest size is kept when memory runs out`() {
+        var now = 0L
+        var usedHeap = 80L
+        val limit = AdaptiveVodBufferLimit({ now }, minTargetBytes = 64L * MIB) { sample(usedHeapMb = usedHeap) }
+        val footprint = { 20L * MIB }
+
+        assertEquals(90 * MIB, limit.targetBytes(90 * MIB, footprint))
+        usedHeap = 195L
+        now = 1_000
+        // Without the higher smallest size this would be 12 MiB.
+        assertEquals(64 * MIB, limit.targetBytes(90 * MIB, footprint))
+        // A buffer already smaller than that is never raised to it.
+        assertEquals(20 * MIB, limit.targetBytes(20 * MIB, footprint))
+    }
+
+    @Test
     fun `native mode uses system memory and still stops growing if heap reserve runs out`() {
         var now = 0L
         var availableRam = 512L

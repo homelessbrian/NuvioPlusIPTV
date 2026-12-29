@@ -14,10 +14,14 @@ import java.util.concurrent.atomic.AtomicBoolean
 @UnstableApi
 class AdaptiveVodBufferLimit internal constructor(
     private val nowMs: () -> Long,
+    /** The smallest target it shrinks to; null keeps the standard one. */
+    minTargetBytes: Long? = null,
     private val sampleMemory: (() -> Long) -> MemorySample
 ) {
-    constructor(context: Context, scope: CoroutineScope, nativeAllocator: Boolean) :
-        this(SystemClock::elapsedRealtime, AndroidMemorySampler(context, scope, nativeAllocator)::read)
+    constructor(context: Context, scope: CoroutineScope, nativeAllocator: Boolean, minTargetBytes: Long? = null) :
+        this(SystemClock::elapsedRealtime, minTargetBytes, AndroidMemorySampler(context, scope, nativeAllocator)::read)
+
+    private val minTargetBytes = minTargetBytes ?: MIN_TARGET_BYTES
 
     internal data class MemorySample(
         val maxHeapBytes: Long,
@@ -53,7 +57,7 @@ class AdaptiveVodBufferLimit internal constructor(
                 (memory.ramSampleAllocatorBytes ?: footprint) + it -
                     memory.lowMemoryThresholdBytes - SYSTEM_RESERVE_BYTES
             } ?: Long.MAX_VALUE
-            safeBytes = minOf(heapLimit, ramLimit).coerceAtLeast(MIN_TARGET_BYTES) / MIB * MIB
+            safeBytes = minOf(heapLimit, ramLimit).coerceAtLeast(minTargetBytes) / MIB * MIB
             lastSampleMs = now
         }
         val allowedBytes = minOf(safeBytes, baseBytes.toLong()).toInt()
