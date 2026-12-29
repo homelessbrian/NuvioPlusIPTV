@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_remove">அகற்று</string>
+    <string name="tracking_ratings_title">மதிப்பீடுகள்</string>
+</resources>

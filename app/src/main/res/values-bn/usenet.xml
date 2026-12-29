@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_title">ইউজনেট</string>
+    <string name="usenet_diag_nzb_saved">সংরক্ষিত</string>
+    <string name="usenet_automatic">স্বয়ংক্রিয়</string>
+    <string name="usenet_balanced">সুষম</string>
+</resources>

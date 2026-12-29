@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">स्वचालित</string>
+    <string name="usenet_search_both">दोनों</string>
+    <string name="usenet_source_name">नाम</string>
+    <string name="usenet_source_enabled">सक्षम</string>
+    <string name="usenet_source_disabled">अक्षम</string>
+    <string name="usenet_source_edit">संपादित करें</string>
+    <string name="usenet_move_up">ऊपर ले जाएँ</string>
+    <string name="usenet_move_down">नीचे ले जाएँ</string>
+    <string name="usenet_language_original">मूल</string>
+    <string name="usenet_sort_newest">नया पहले</string>
+    <string name="usenet_result_limit">अधिकतम परिणाम</string>
+    <string name="usenet_fetch_unlimited">असीमित</string>
+    <string name="usenet_provider_username">यूज़रनेम</string>
+    <string name="usenet_provider_password">पासवर्ड</string>
+    <string name="usenet_provider_tune_stop">रोकें</string>
+    <string name="usenet_provider_tune_close">बंद करें</string>
+    <string name="usenet_user_agent_reset">डिफ़ॉल्ट पर वापस लाएँ</string>
+    <string name="usenet_section_diagnostics">डायग्नोस्टिक्स</string>
+    <string name="usenet_stats_content_all">सभी</string>
+    <string name="usenet_stats_content_movies">फ़िल्में</string>
+    <string name="usenet_stats_content_shows">शो</string>
+    <string name="usenet_stats_reset_action">क्लियर</string>
+    <string name="usenet_stats_downloaded">डाउनलोड किया गया</string>
+    <string name="usenet_filter_resolution">रिज़ॉल्यूशन</string>
+    <string name="usenet_filter_quality">गुणवत्ता</string>
+    <string name="usenet_filter_languages">भाषा</string>
+    <string name="usenet_filter_size">आकार</string>
+    <string name="usenet_filter_source">स्रोत</string>
+    <string name="usenet_filter_category">श्रेणी</string>
+</resources>

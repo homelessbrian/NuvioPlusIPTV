@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">தானியங்கி</string>
+    <string name="usenet_search_both">இரண்டும்</string>
+    <string name="usenet_notice_turn_on">இயக்கு</string>
+    <string name="usenet_source_name">பெயர்</string>
+    <string name="usenet_source_enabled">இயக்கப்பட்டது</string>
+    <string name="usenet_source_disabled">முடக்கப்பட்டது</string>
+    <string name="usenet_source_edit">திருத்து</string>
+    <string name="usenet_move_up">மேலே நகர்த்து</string>
+    <string name="usenet_move_down">கீழே நகர்த்து</string>
+    <string name="usenet_sort_results">முடிவுகளை வரிசைப்படுத்து</string>
+    <string name="usenet_languages_required">தேவையான மொழிகள்</string>
+    <string name="usenet_languages_excluded">விலக்கப்பட்ட மொழிகள்</string>
+    <string name="usenet_languages_preferred">விருப்பமான மொழிகள்</string>
+    <string name="usenet_language_original">அசல்</string>
+    <string name="usenet_sort_largest">பெரிய அளவு முதலில்</string>
+    <string name="usenet_sort_smallest">சிறிய அளவு முதலில்</string>
+    <string name="usenet_sort_newest">புதியது முதலில்</string>
+    <string name="usenet_result_limit">அதிகபட்ச முடிவுகள்</string>
+    <string name="usenet_fetch_unlimited">வரம்பற்றது</string>
+    <string name="usenet_provider_username">பயனர்பெயர்</string>
+    <string name="usenet_provider_password">கடவுச்சொல்</string>
+    <string name="usenet_indexer_key">API விசை</string>
+    <string name="usenet_provider_tune_stop">நிறுத்து</string>
+    <string name="usenet_provider_tune_apply">பயன்படுத்து</string>
+    <string name="usenet_provider_tune_close">மூடு</string>
+    <string name="usenet_user_agent_reset">இயல்புநிலைக்கு மீட்டமை</string>
+    <string name="usenet_seconds">%1$d வி</string>
+    <string name="usenet_section_search">தேடல் முடிவுகள்</string>
+    <string name="usenet_section_diagnostics">கண்டறிதல்</string>
+    <string name="usenet_stats_period_all">எல்லா நேரமும்</string>
+    <string name="usenet_stats_content_all">அனைத்தும்</string>
+    <string name="usenet_stats_content_movies">திரைப்படங்கள்</string>
+    <string name="usenet_stats_content_shows">நிகழ்ச்சிகள்</string>
+    <string name="usenet_stats_reset_action">அழி</string>
+    <string name="usenet_stats_downloaded">பதிவிறக்கியவை</string>
+    <string name="usenet_filters">வடிகட்டிகள்</string>
+    <string name="usenet_filter_resolution">தெளிவுத்திறன்</string>
+    <string name="usenet_filter_quality">தரம்</string>
+    <string name="usenet_filter_languages">மொழி</string>
+    <string name="usenet_filter_size">அளவு</string>
+    <string name="usenet_filter_source">மூலம்</string>
+    <string name="usenet_filter_category">வகை</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_ranking_balanced">बैलेंस्ड</string>
+    <string name="usenet_ranking_name">प्रोफाइल नाम</string>
+    <string name="usenet_ranking_movies">फ़िल्में</string>
+    <string name="usenet_ranking_episodes">एपिसोड</string>
+    <string name="usenet_ranking_score">स्कोर</string>
+    <string name="usenet_ranking_up">ऊपर ले जाएँ</string>
+    <string name="usenet_ranking_down">नीचे ले जाएँ</string>
+    <string name="usenet_ranking_remove">हटाएँ</string>
+    <string name="usenet_ranking_enabled">सक्षम</string>
+    <string name="usenet_ranking_key_resolution">रिज़ॉल्यूशन</string>
+    <string name="usenet_ranking_key_size">आकार</string>
+    <string name="usenet_ranking_field_codec">वीडियो कोडेक</string>
+    <string name="usenet_ranking_field_language">भाषा</string>
+</resources>

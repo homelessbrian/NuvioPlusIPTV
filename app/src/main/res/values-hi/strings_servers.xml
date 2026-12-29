@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_username">यूज़रनेम</string>
+    <string name="servers_password">पासवर्ड</string>
+    <string name="servers_connecting">जोड़ रहे हैं…</string>
+    <string name="servers_enabled">सक्षम</string>
+    <string name="servers_status_disabled">अक्षम</string>
+    <string name="stream_info_server">सर्वर</string>
+    <string name="servers_has_pin">पिन</string>
+    <string name="servers_pin_hint">पिन</string>
+    <string name="servers_signing_in">साइन इन हो रहा है…</string>
+    <string name="silo_code_waiting">स्वीकृति की प्रतीक्षा हो रही है…</string>
+    <string name="silo_profiles_title">कौन देख रहा है?</string>
+</resources>

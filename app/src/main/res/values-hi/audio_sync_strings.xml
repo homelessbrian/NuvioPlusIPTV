@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_sync_model_download">डाउनलोड</string>
+    <string name="audio_sync_model_delete">हटाएँ</string>
+    <string name="audio_sync_sampling_off">ऑफ</string>
+</resources>

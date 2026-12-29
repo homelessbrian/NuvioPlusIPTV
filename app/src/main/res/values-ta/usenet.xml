@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_diag_nzb_saved">சேமித்தவை</string>
+    <string name="usenet_automatic">தானியங்கி</string>
+    <string name="usenet_balanced">சமநிலை</string>
+</resources>

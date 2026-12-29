@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_ranking_balanced">சமநிலை</string>
+    <string name="usenet_ranking_customize">தனிப்பயனாக்கு</string>
+    <string name="usenet_ranking_name">சுயவிவரப் பெயர்</string>
+    <string name="usenet_ranking_languages">விருப்பமான மொழிகள்</string>
+    <string name="usenet_ranking_rules">விதிகள்</string>
+    <string name="usenet_ranking_add_rule">விதியைச் சேர்</string>
+    <string name="usenet_ranking_movies">திரைப்படங்கள்</string>
+    <string name="usenet_ranking_episodes">அத்தியாயங்கள்</string>
+    <string name="usenet_ranking_score">கோல்</string>
+    <string name="usenet_ranking_export">ஏற்றுமதி</string>
+    <string name="usenet_ranking_import">இறக்குமதி</string>
+    <string name="usenet_ranking_up">மேலே நகர்த்து</string>
+    <string name="usenet_ranking_down">கீழே நகர்த்து</string>
+    <string name="usenet_ranking_remove">அகற்று</string>
+    <string name="usenet_ranking_enabled">இயக்கப்பட்டது</string>
+    <string name="usenet_ranking_key_resolution">தெளிவுத்திறன்</string>
+    <string name="usenet_ranking_key_size">அளவு</string>
+    <string name="usenet_ranking_field_codec">வீடியோ கோடெக்</string>
+    <string name="usenet_ranking_field_language">மொழி</string>
+</resources>
