@@ -40,6 +40,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Free disk space on runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL || true
+          df -h
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -111,6 +116,7 @@ jobs:
 
       - name: Build signed Full Release APKs
         run: |
+          set -o pipefail
           ARGS=""
           if [ -n "$INPUT_VERSION" ]; then
             ARGS="-PlivetvVersionName=$INPUT_VERSION"
@@ -119,10 +125,24 @@ jobs:
             ARGS="$ARGS -PlivetvTestBuild=true"
           fi
           chmod +x gradlew
-          ./gradlew :app:assembleFullRelease --no-daemon \
-            "-Dorg.gradle.jvmargs=-Xmx6144m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC -Dfile.encoding=UTF-8" \
-            "-Pkotlin.daemon.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC" \
-            $ARGS
+          LOG="$RUNNER_TEMP/gradle-build.log"
+          if ! ./gradlew :app:assembleFullRelease --no-daemon --stacktrace \
+            "-Dorg.gradle.jvmargs=-Xmx4608m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC -Dfile.encoding=UTF-8" \
+            "-Pkotlin.daemon.jvmargs=-Xmx4608m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC" \
+            $ARGS 2>&1 | tee "$LOG"; then
+            {
+              echo "## Build Failed — Diagnostics"
+              echo '```text'
+              grep -E "^e: |FAILURE:|What went wrong|Caused by:|OutOfMemoryError|No space left" "$LOG" | tail -n 60 || true
+              echo "--- LAST 80 LINES ---"
+              tail -n 80 "$LOG" || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            grep -E "^e: |OutOfMemoryError|No space left|Caused by:|Execution failed for task" "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
 
       - name: Resolve release metadata and publish
         env:
