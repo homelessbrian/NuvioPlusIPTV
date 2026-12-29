@@ -501,6 +501,7 @@ class LiveTvDriveSync @Inject constructor(
             val playlistsBefore = prefs.currentPlaylists()
             val changed = if (includeDeviceSettings) prefs.importFromBackup(data)
                 else prefs.importFromSync(data)
+            forgetPlaylistsGoneSince(playlistsBefore)
             val after = if (includeDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
             com.nuvio.tv.livetv.model.PlaylistServerChanges.lines(playlistsBefore, prefs.currentPlaylists())
                 .forEach { com.nuvio.tv.livetv.model.LiveTvLoadReport.add(it) }
@@ -521,6 +522,13 @@ class LiveTvDriveSync @Inject constructor(
             applying = false
             appliedAtMs = System.currentTimeMillis()
         }
+    }
+
+    /** Playlists this setup took away (deleted on another device): what was kept for their channels goes too. */
+    private suspend fun forgetPlaylistsGoneSince(before: List<com.nuvio.tv.livetv.model.PlaylistSource>) {
+        val now = prefs.currentPlaylists().mapTo(HashSet()) { it.id }
+        val gone = before.mapTo(HashSet()) { it.id } - now
+        if (now.isNotEmpty() && gone.isNotEmpty()) prefs.forgetDeletedPlaylists(gone)
     }
 
     /** The Live TV setup saved in Google Drive, or null if there isn't one or it can't be read. Changes nothing. */

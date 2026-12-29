@@ -192,16 +192,6 @@ class LiveTvRepository @Inject constructor(
                 val n = prefs.convertCopiesToPlacements(_channels.value)
                 if (n > 0) LIVE_REPORT.add("Copied channels: $n spot(s) given tags of their own, so hiding or deleting the original no longer takes the copy with it")
             }.onFailure { Log.w(TAG, "Converting copied channels failed", it) }
-            // Settings left behind by playlists deleted before this was done on delete (or deleted
-            // on another TV and synced here). Not with no playlists at all: a fresh install or a
-            // restore still on its way.
-            runCatching {
-                val ids = prefs.currentPlaylists().mapTo(HashSet()) { it.id }
-                if (ids.isNotEmpty()) {
-                    val n = prefs.forgetDeletedPlaylists(ids)
-                    if (n > 0) LIVE_REPORT.add("Took out $n saved settings for channels and groups of deleted playlists")
-                }
-            }.onFailure { Log.w(TAG, "Clean-up of deleted playlists failed", it) }
             // The servers channels play from get the player's automatic DNS retry.
             scope.launch { channels.collect { ForkDns.addProviderHosts(it) } }
             // A playlist running out within a week: say so (once per app start).
@@ -484,7 +474,7 @@ class LiveTvRepository @Inject constructor(
         dropPlaylistNow(id)
         // Its hidden groups, favorites, custom groups' channels, reminders and so on go with it.
         runCatching {
-            val n = prefs.forgetDeletedPlaylists(prefs.currentPlaylists().mapTo(HashSet()) { it.id })
+            val n = prefs.forgetDeletedPlaylists(setOf(id))
             if (n > 0) LIVE_REPORT.add("Playlist deleted: took out $n saved settings for its channels and groups")
         }.onFailure { Log.w(TAG, "Clean-up of deleted playlist failed", it) }
         scope.launch { rebuild() }
