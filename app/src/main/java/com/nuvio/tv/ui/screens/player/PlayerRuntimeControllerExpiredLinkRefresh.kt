@@ -16,7 +16,10 @@ internal data class CachedSourceIdentity(
     val streamName: String?,
     val infoHash: String?,
     val filename: String?,
-    val bingeGroup: String?
+    val bingeGroup: String?,
+    val fileIdx: Int? = null,
+    val videoSize: Long? = null,
+    val description: String? = null
 )
 
 /**
@@ -25,6 +28,7 @@ internal data class CachedSourceIdentity(
  * - a link reopened from the reuse-last-link cache, which may have expired since it was saved;
  * - a link with expiring credentials in its URL, which may already be stale when picked from
  *   cached results or may expire during playback.
+ * Only the same file is ever started again ([sameFile]); without it the usual error handling goes on.
  * Each failed URL is refreshed at most once.
  *
  * Returns `true` when a refresh was started and the error must not be shown yet.
@@ -44,7 +48,10 @@ internal fun PlayerRuntimeController.tryRefreshExpiredLinkAfterError(errorMessag
         streamName = state.currentStreamName ?: streamName,
         infoHash = state.currentStreamInfoHash ?: navigationArgs.infoHash,
         filename = currentFilename,
-        bingeGroup = currentStreamBingeGroup
+        bingeGroup = currentStreamBingeGroup,
+        fileIdx = state.currentStreamFileIdx,
+        videoSize = currentVideoSize,
+        description = currentStreamDescription
     )
     val season = currentSeason
     val episode = currentEpisode
@@ -98,15 +105,53 @@ internal fun PlayerRuntimeController.tryRefreshExpiredLinkAfterError(errorMessag
     return true
 }
 
+/**
+ * Whether [stream] is the file that was playing: the same torrent and file in it, or the same file name and size.
+ * Null when neither side says enough to tell; the entry's text then decides ([sameText]).
+ */
+private fun sameFile(stream: Stream, expected: CachedSourceIdentity): Boolean? {
+    val hash = stream.getEffectiveInfoHash()?.takeIf { it.isNotBlank() }
+    val expectedHash = expected.infoHash?.takeIf { it.isNotBlank() }
+    val name = stream.behaviorHints?.filename?.takeIf { it.isNotBlank() }
+    val expectedName = expected.filename?.takeIf { it.isNotBlank() }
+    val size = stream.behaviorHints?.videoSize?.takeIf { it > 0L }
+    val expectedSize = expected.videoSize?.takeIf { it > 0L }
+    val otherSize = size != null && expectedSize != null && size != expectedSize
+    val otherName = name != null && expectedName != null && !name.equals(expectedName, ignoreCase = true)
+
+    if (hash != null && hash.equals(expectedHash, ignoreCase = true)) {
+        val fileIdx = stream.getEffectiveFileIdx()
+        if (fileIdx != null && expected.fileIdx != null) return fileIdx == expected.fileIdx
+        return !(otherName && otherSize)
+    }
+    if (name != null && expectedName != null) return !otherName && !otherSize
+    // Some add-ons end every address in the same name, such as video.mp4, so there the size has to agree too.
+    val addressName = stream.getStreamUrl()?.let(::streamFilenameFromUrl)
+    if (addressName != null && addressName.equals(expectedName, ignoreCase = true) && size != null && size == expectedSize) return true
+    return if (otherSize || (hash != null && expectedHash != null)) false else null
+}
+
+private fun sameText(stream: Stream, expected: CachedSourceIdentity): Boolean {
+    val description = expected.description?.takeIf { it.isNotBlank() }
+    return (stream.name?.takeIf { it.isNotBlank() } ?: stream.addonName) == expected.streamName &&
+        (description == null || stream.description == description)
+}
+
+/** The playing file in the add-on's fresh list, with a new address or one that can be made. */
 internal fun findCachedSourceRefreshCandidate(
     streams: List<Stream>,
     failedUrl: String,
     expected: CachedSourceIdentity
 ): Stream? {
     val addonName = expected.addonName?.takeIf { it.isNotBlank() } ?: return null
-    return streams
+    val known = streams.filter { it.addonName == addonName }.map { it to sameFile(it, expected) }
+    val sameFiles = known.filter { it.second == true }.map { it.first }
+    // Told apart by their text alone, two entries that read the same could be different files.
+    val candidates = sameFiles.ifEmpty {
+        known.filter { it.second == null && sameText(it.first, expected) }.map { it.first }.takeIf { it.size == 1 }.orEmpty()
+    }
+    return candidates
         .asSequence()
-        .filter { it.addonName == addonName }
         .mapNotNull { stream ->
             val url = stream.getStreamUrl()
             val hasFreshUrl = !url.isNullOrBlank() && url != failedUrl

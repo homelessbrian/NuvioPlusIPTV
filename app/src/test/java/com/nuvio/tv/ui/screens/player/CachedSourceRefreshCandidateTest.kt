@@ -76,6 +76,25 @@ class CachedSourceRefreshCandidateTest {
     }
 
     @Test
+    fun anotherFileIsNeverStartedInstead() {
+        val known = expected.copy(infoHash = "abc", filename = "Movie.mkv")
+        val otherName = stream(url = "https://cdn.example.com/new", filename = "Other.mkv")
+        val otherTorrent = stream(infoHash = "other")
+
+        assertNull(findCachedSourceRefreshCandidate(listOf(otherName, otherTorrent), failedUrl, known))
+    }
+
+    @Test
+    fun entriesThatReadTheSameAreNotGuessedBetween() {
+        val one = stream(url = "https://cdn.example.com/one")
+        val two = stream(url = "https://cdn.example.com/two")
+
+        assertEquals(one, findCachedSourceRefreshCandidate(listOf(one), failedUrl, expected))
+        assertNull(findCachedSourceRefreshCandidate(listOf(one, two), failedUrl, expected))
+        assertNull(findCachedSourceRefreshCandidate(listOf(stream(name = "1080p", url = "https://cdn.example.com/hd")), failedUrl, expected))
+    }
+
+    @Test
     fun otherAddonIsNeverACandidate() {
         val other = stream(url = "https://other.example/new.mkv", addonName = "Other")
 
