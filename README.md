@@ -1,6 +1,6 @@
 <div align="center">
 
-# Nuvio + IPTV
+# Nuvio Elevated TV
 
 ### Live TV, Sports, On Demand, Music and videos, all in one app for your TV
 
