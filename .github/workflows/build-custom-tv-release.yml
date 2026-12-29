@@ -1,0 +1,132 @@
+name: Build Custom TV Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel: beta (public beta), stable, or tester (test-* prerelease)"
+        required: true
+        default: "beta"
+        type: choice
+        options:
+          - beta
+          - stable
+          - tester
+      version_name:
+        description: "Version name override (e.g. 1.2.1-beta.2), or leave blank for gradle default"
+        required: false
+        default: ""
+        type: string
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - ".github/workflows/sync-iptv-beta.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CHANNEL: ${{ github.event.inputs.channel || 'beta' }}
+      INPUT_VERSION: ${{ github.event.inputs.version_name || '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure signing keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TV_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.TV_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.TV_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.TV_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/custom-release.jks"
+            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/custom-release.jks" >> "$GITHUB_ENV"
+            echo "NUVIO_RELEASE_KEY_ALIAS=${KEY_ALIAS:-androiddebugkey}" >> "$GITHUB_ENV"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=${KEY_PASSWORD:-android}" >> "$GITHUB_ENV"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=${STORE_PASSWORD:-android}" >> "$GITHUB_ENV"
+            echo "CI_USE_DEBUG_SIGNING=false" >> "$GITHUB_ENV"
+          else
+            echo "::warning::TV_KEYSTORE_BASE64 secret not set; falling back to debug signing."
+            echo "CI_USE_DEBUG_SIGNING=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Configure updater & optional secrets
+        env:
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
+          SEEKR_API_KEY: ${{ secrets.SEEKR_API_KEY }}
+          WETRAKR_CLIENT_ID: ${{ secrets.WETRAKR_CLIENT_ID }}
+        run: |
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          echo "CUSTOM_GITHUB_OWNER=$OWNER" >> "$GITHUB_ENV"
+          echo "CUSTOM_GITHUB_REPO=$REPO" >> "$GITHUB_ENV"
+          echo "CUSTOM_UPDATES_ENABLED=true" >> "$GITHUB_ENV"
+          touch local.properties
+          if [ -n "$TRAKT_CLIENT_ID" ]; then echo "TRAKT_CLIENT_ID=$TRAKT_CLIENT_ID" >> local.properties; fi
+          if [ -n "$SIMKL_CLIENT_ID" ]; then echo "SIMKL_CLIENT_ID=$SIMKL_CLIENT_ID" >> local.properties; fi
+          if [ -n "$TMDB_API_KEY" ]; then echo "TMDB_API_KEY=$TMDB_API_KEY" >> local.properties; fi
+          if [ -n "$MDBLIST_API_KEY" ]; then echo "MDBLIST_API_KEY=$MDBLIST_API_KEY" >> local.properties; fi
+          if [ -n "$SEEKR_API_KEY" ]; then echo "SEEKR_API_KEY=$SEEKR_API_KEY" >> local.properties; fi
+          if [ -n "$WETRAKR_CLIENT_ID" ]; then echo "WETRAKR_CLIENT_ID=$WETRAKR_CLIENT_ID" >> local.properties; fi
+
+      - name: Build signed Full Release APKs
+        run: |
+          ARGS=""
+          if [ -n "$INPUT_VERSION" ]; then
+            ARGS="-PlivetvVersionName=$INPUT_VERSION"
+          fi
+          if [ "$CHANNEL" = "tester" ]; then
+            ARGS="$ARGS -PlivetvTestBuild=true"
+          fi
+          ./gradlew :app:assembleFullRelease --no-daemon \
+            "-Dorg.gradle.jvmargs=-Xmx6144m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC -Dfile.encoding=UTF-8" \
+            "-Pkotlin.daemon.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC" \
+            $ARGS
+
+      - name: Resolve release metadata and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          META_JSON="app/build/outputs/apk/full/release/output-metadata.json"
+          VERSION_NAME=$(python3 -c "import json; d=json.load(open('$META_JSON')); print(d['elements'][0]['versionName'])")
+          if [ "$CHANNEL" = "tester" ]; then
+            TAG="test-${VERSION_NAME}"
+            PRERELEASE="--prerelease"
+            TITLE="Nuvio TV Custom ${VERSION_NAME} (Tester)"
+          elif [ "$CHANNEL" = "beta" ]; then
+            TAG="v${VERSION_NAME}"
+            PRERELEASE="--prerelease"
+            TITLE="Nuvio TV Custom ${VERSION_NAME} (Beta)"
+          else
+            TAG="v${VERSION_NAME}"
+            PRERELEASE=""
+            TITLE="Nuvio TV Custom ${VERSION_NAME}"
+          fi
+          APKS=$(ls app/build/outputs/apk/full/release/*.apk)
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          git tag -d "$TAG" 2>/dev/null || true
+          gh release create "$TAG" $APKS \
+            --title "$TITLE" \
+            --notes "Custom Nuvio TV build (${CHANNEL}) with Focus Zoom (Subtle/Medium/Bold), Ambient Glow, Liquid Glass UI, Hero Banner, Floating Top Bar, and Trakt PKCE support." \
+            $PRERELEASE

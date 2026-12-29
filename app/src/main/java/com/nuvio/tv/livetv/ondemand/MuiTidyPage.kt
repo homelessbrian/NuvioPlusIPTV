@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -111,7 +113,14 @@ internal fun MuiTidyHeader(
             MuiTopRound(Icons.Filled.Movie, stringResource(R.string.iptv_od_movies), selected = moviesSelected, showName = moviesSelected, onClick = onMovies)
             MuiTopRound(Icons.Filled.VideoLibrary, stringResource(R.string.iptv_od_series), selected = !moviesSelected, showName = !moviesSelected, onClick = onSeries)
         }
-        MuiTopRound(Icons.Filled.Download, stringResource(R.string.iptv_od_downloads), requester = downloadsFocus, onClick = onDownloads)
+        val dlCtx = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.runtime.LaunchedEffect(dlCtx) {
+            com.nuvio.tv.ui.screens.settings.DownloadsPrefs.ensureLoaded(dlCtx)
+        }
+        val downloadsEnabled by com.nuvio.tv.ui.screens.settings.DownloadsPrefs.enabled.collectAsState()
+        if (downloadsEnabled) {
+            MuiTopRound(Icons.Filled.Download, stringResource(R.string.iptv_od_downloads), requester = downloadsFocus, onClick = onDownloads)
+        }
         Spacer(Modifier.weight(1f))
         MuiTidySwitch(tidyOn, onTidy)
         MuiTopRound(Icons.Default.Search, stringResource(R.string.nav_search), requester = searchFocus, onClick = onSearch)

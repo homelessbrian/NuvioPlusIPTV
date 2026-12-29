@@ -239,12 +239,17 @@ internal fun DetailChildHost(
                     )
                 ) { nestedEntry ->
                     val nestedArgs = nestedEntry.arguments
+                    val nestedCtx = androidx.compose.ui.platform.LocalContext.current
+                    androidx.compose.runtime.LaunchedEffect(nestedCtx) {
+                        com.nuvio.tv.ui.screens.settings.DownloadsPrefs.ensureLoaded(nestedCtx)
+                    }
+                    val nestedDownloadsEnabled by com.nuvio.tv.ui.screens.settings.DownloadsPrefs.enabled.collectAsState()
                     MetaDetailsScreen(
                         viewModel = hiltViewModel(nestedEntry),
                         heroBackdropUrl = nestedArgs?.getString("heroBackdropUrl")?.takeIf { it.isNotBlank() },
                         playOnLoad = nestedArgs?.getString("playOnLoad")?.toBooleanStrictOrNull() == true,
                         playOnLoadManually = nestedArgs?.getString("manualSelection")?.toBooleanStrictOrNull() == true,
-                        onDownload = { meta, video -> parentNavController.navigate(catalogDownloadRoute(meta, video)) },
+                        onDownload = if (nestedDownloadsEnabled) { meta, video -> parentNavController.navigate(catalogDownloadRoute(meta, video)) } else null,
                         onBackPress = { childNav.popBackStack() },
                         onNavigateToCastDetail = { personId, personName, preferCrew ->
                             childNav.navigate(Screen.CastDetail.createRoute(personId, personName, preferCrew))

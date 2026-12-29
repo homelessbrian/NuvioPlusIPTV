@@ -5,6 +5,8 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.liquidGlassSurface
+
 import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.ui.semantics.Role
@@ -50,6 +52,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -124,13 +127,28 @@ internal fun EpisodesSidePanel(
     }
 
     // Right panel only (scrim is handled in PlayerScreen)
+    val panelShape = RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp)
+    val liquidGlass = com.nuvio.tv.ui.components.LocalLiquidGlassEnabled.current
     Box(
         modifier = modifier
             .fillMaxHeight()
             .width(520.dp)
-            .clip(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg))
-            .background(NuvioTheme.colors.BackgroundElevated)
+            .clip(panelShape)
+            .liquidGlassSurface(
+                shape = panelShape,
+                enabled = liquidGlass,
+                topAlpha = 0.58f,
+                bottomAlpha = 0.72f,
+                drawBorder = false
+            )
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .width(1.dp)
+                .background(Color.White.copy(alpha = if (liquidGlass) 0.24f else 0.12f))
+                .align(Alignment.CenterStart)
+        )
         Column(modifier = Modifier.padding(NuvioTheme.spacing.xl)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -747,12 +765,12 @@ private fun EpisodesSeasonTabs(
                     },
                 shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.spacing.xl)),
                 colors = CardDefaults.colors(
-                    containerColor = if (isSelected) NuvioPrimitives.neutral100 else NuvioTheme.colors.BackgroundCard,
+                    containerColor = if (isSelected) NuvioPrimitives.neutral100 else Color.White.copy(alpha = 0.08f),
                     focusedContainerColor = if (isSelected) Color.White else NuvioTheme.colors.Secondary
                 ),
                 border = CardDefaults.border(
                     border = Border(
-                        border = BorderStroke(NuvioTheme.spacing.hairline, if (isSelected) Color.Transparent else NuvioTheme.colors.Border),
+                        border = BorderStroke(NuvioTheme.spacing.hairline, if (isSelected) Color.Transparent else Color.White.copy(alpha = 0.12f)),
                         shape = RoundedCornerShape(NuvioTheme.spacing.xl)
                     ),
                     focusedBorder = Border(
@@ -858,10 +876,17 @@ private fun EpisodeItem(
                 false
             },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            containerColor = if (isCurrent) NuvioTheme.colors.Primary.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.06f),
+            focusedContainerColor = Color.White.copy(alpha = 0.13f)
         ),
         border = CardDefaults.border(
+            border = Border(
+                border = BorderStroke(
+                    NuvioTheme.spacing.hairline,
+                    if (isCurrent) NuvioTheme.colors.Primary.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f)
+                ),
+                shape = RoundedCornerShape(NuvioTheme.radii.xl)
+            ),
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = RoundedCornerShape(NuvioTheme.radii.xl)

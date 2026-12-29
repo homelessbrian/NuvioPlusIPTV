@@ -101,6 +101,7 @@ internal fun SearchResultCard(
     var focused by remember { mutableStateOf(false) }
     val shape = remember(posterCardStyle.cornerRadius) { RoundedCornerShape(posterCardStyle.cornerRadius) }
     val depth = LocalCardDepthStyle.current
+    val focusZoomEnabled = com.nuvio.tv.ui.components.LocalFocusZoomEnabled.current
     Column(modifier = Modifier.width(posterCardStyle.width)) {
         Card(
             onClick = onClick,
@@ -111,9 +112,13 @@ internal fun SearchResultCard(
             shape = CardDefaults.shape(shape = shape),
             colors = CardDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent),
             border = CardDefaults.border(
-                focusedBorder = Border(border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth), shape = shape)
+                focusedBorder = if (focusZoomEnabled) {
+                    Border.None
+                } else {
+                    Border(border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth), shape = shape)
+                }
             ),
-            scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale)
+            scale = CardDefaults.scale(focusedScale = if (focusZoomEnabled) com.nuvio.tv.ui.components.LocalFocusZoomLevel.current.scale else posterCardStyle.focusedScale)
         ) {
             Box(
                 modifier = Modifier

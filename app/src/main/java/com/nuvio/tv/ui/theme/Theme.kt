@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -98,6 +99,18 @@ fun NuvioTheme(
         rating = colorScheme.Rating
     )
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(context) {
+        com.nuvio.tv.ui.components.FocusZoomPrefs.ensureLoaded(context)
+        com.nuvio.tv.ui.components.AmbientGlowPrefs.ensureLoaded(context)
+        com.nuvio.tv.ui.components.LiquidGlassPrefs.ensureLoaded(context)
+        true
+    }
+    val focusZoomEnabled = com.nuvio.tv.ui.components.FocusZoomPrefs.enabled.collectAsState().value
+    val focusZoomLevel = com.nuvio.tv.ui.components.FocusZoomPrefs.level.collectAsState().value
+    val ambientGlowEnabled = com.nuvio.tv.ui.components.AmbientGlowPrefs.enabled.collectAsState().value
+    val liquidGlassEnabled = com.nuvio.tv.ui.components.LiquidGlassPrefs.enabled.collectAsState().value
+
     CompositionLocalProvider(
         LocalNuvioColors provides colorScheme,
         LocalNuvioExtendedColors provides extendedColors,
@@ -105,7 +118,11 @@ fun NuvioTheme(
         LocalAppTheme provides appTheme,
         LocalThemePalette provides palette,
         LocalSettingsUiStyle provides settingsUiStyle,
-        LocalNuvioFocusRingStyle provides focusRingStyle
+        LocalNuvioFocusRingStyle provides focusRingStyle,
+        com.nuvio.tv.ui.components.LocalFocusZoomEnabled provides focusZoomEnabled,
+        com.nuvio.tv.ui.components.LocalFocusZoomLevel provides focusZoomLevel,
+        com.nuvio.tv.ui.components.LocalAmbientGlowEnabled provides ambientGlowEnabled,
+        com.nuvio.tv.ui.components.LocalLiquidGlassEnabled provides liquidGlassEnabled
     ) {
         MaterialTheme(
             colorScheme = materialColorScheme,

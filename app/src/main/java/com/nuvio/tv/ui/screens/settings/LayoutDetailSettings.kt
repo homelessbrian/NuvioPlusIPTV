@@ -11,6 +11,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.detail.DetailSectionsOrderSettings
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.streams.STREAM_BADGE_IMPORT_LIMIT
 import com.nuvio.tv.core.streams.StreamBadgePlacement
@@ -140,6 +141,7 @@ internal fun LayoutDetailPageSection(
         checked = uiState.showFullReleaseDate,
         onToggle = { onEvent(LayoutSettingsEvent.SetShowFullReleaseDate(!uiState.showFullReleaseDate)) }
     )
+    DetailSectionsOrderSettings()
 
     if (showOverlayStyleDialog) {
         EpisodeOptionsOverlayStyleDialog(

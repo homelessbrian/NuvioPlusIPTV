@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +84,9 @@ import com.nuvio.tv.domain.model.FolderViewMode
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.ui.components.CatalogRowSection
 import com.nuvio.tv.ui.components.ContentCard
+import com.nuvio.tv.ui.components.EchoBannerActions
+import com.nuvio.tv.ui.components.EchoBannerPrefs
+import com.nuvio.tv.ui.components.EchoHeroBannerCard
 import com.nuvio.tv.ui.components.GridContentCard
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.R
@@ -254,7 +259,10 @@ private fun FolderDetailContent(
                     },
                     onItemLongPress = { item, addonBaseUrl ->
                         viewModel.posterOptions.show(item, addonBaseUrl)
-                    }
+                    },
+                    trailerPreviewUrls = trailerPreviewUrls,
+                    trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                    onRequestTrailerPreview = viewModel::requestTrailerPreview
                 )
                 FolderViewMode.ROWS -> {
                     FolderHeader(folder = folder)
@@ -270,7 +278,10 @@ private fun FolderDetailContent(
                         onItemFocus = viewModel::onItemFocused,
                         onItemLongPress = { item, addonBaseUrl ->
                             viewModel.posterOptions.show(item, addonBaseUrl)
-                        }
+                        },
+                        trailerPreviewUrls = trailerPreviewUrls,
+                        trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                        onRequestTrailerPreview = viewModel::requestTrailerPreview
                     )
                 }
                 FolderViewMode.FOLLOW_LAYOUT -> {} // handled above
@@ -344,7 +355,10 @@ private fun TabbedGridContent(
     onSaveFocusState: (Int, Int, String?) -> Unit,
     onLoadMore: () -> Unit = {},
     isItemWatched: (MetaPreview) -> Boolean = { false },
-    onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> }
+    onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
+    trailerPreviewUrls: Map<String, String> = emptyMap(),
+    trailerPreviewAudioUrls: Map<String, String> = emptyMap(),
+    onRequestTrailerPreview: (String, String, String?, String) -> Unit = { _, _, _, _ -> }
 ) {
     val tabFocusRequesters = remember(uiState.tabs.size) { uiState.tabs.indices.map { FocusRequester() } }
     var gridHasFocus by remember { mutableStateOf(false) }
@@ -558,6 +572,15 @@ private fun TabbedGridContent(
                     }
             }
 
+            val echoContext = LocalContext.current
+            LaunchedEffect(echoContext) { EchoBannerPrefs.ensureLoaded(echoContext) }
+            val echoCollectionsEnabled by EchoBannerPrefs.collectionsEnabled.collectAsState()
+            val echoCollectionsShuffle by EchoBannerPrefs.collectionsShuffle.collectAsState()
+            val echoGridShuffleSeed = EchoBannerPrefs.sessionShuffleSeed
+            val echoGridBannerItems = remember(items, echoCollectionsShuffle) {
+                if (echoCollectionsShuffle && items.size > 1) items.shuffled(kotlin.random.Random(echoGridShuffleSeed))
+                else items
+            }
             val globalLandscape = LocalLandscapePosterMode.current
             LazyVerticalGrid(
                 state = gridState,
@@ -578,6 +601,42 @@ private fun TabbedGridContent(
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
             ) {
+                if (echoCollectionsEnabled && items.isNotEmpty()) {
+                    item(
+                        key = "echo_collection_banner",
+                        span = { GridItemSpan(maxLineSpan) },
+                        contentType = "echo_hero"
+                    ) {
+                        EchoHeroBannerCard(
+                            items = echoGridBannerItems,
+                            bannerHeight = 378.dp,
+                            horizontalPadding = 0.dp,
+                            topPadding = 2.dp,
+                            bottomPadding = 4.dp,
+                            trailerPreviewUrls = trailerPreviewUrls,
+                            trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                            onRequestTrailerPreview = { item ->
+                                onRequestTrailerPreview(item.id, item.name, item.releaseInfo, item.apiType)
+                            },
+                            onWatchNow = { item ->
+                                HeroBackdropState.update(item.backdropUrl)
+                                val playAction = EchoBannerActions.onPlayItem
+                                if (playAction != null) playAction(item, currentTab.catalogRow.addonBaseUrl, false)
+                                else onNavigateToDetail(item.id, item.apiType, currentTab.catalogRow.addonBaseUrl)
+                            },
+                            onPlayLongPress = { item ->
+                                HeroBackdropState.update(item.backdropUrl)
+                                val playAction = EchoBannerActions.onPlayItem
+                                if (playAction != null) playAction(item, currentTab.catalogRow.addonBaseUrl, true)
+                                else onNavigateToDetail(item.id, item.apiType, currentTab.catalogRow.addonBaseUrl)
+                            },
+                            onMoreInfo = { item ->
+                                HeroBackdropState.update(item.backdropUrl)
+                                onNavigateToDetail(item.id, item.apiType, currentTab.catalogRow.addonBaseUrl)
+                            },
+                        )
+                    }
+                }
                 itemsIndexed(
                     items = items,
                     key = { index, item -> "${item.id}_$index" }
@@ -682,7 +741,8 @@ private fun RowsContent(
     focusedPosterBackdropTrailerEnabled: Boolean = false,
     focusedPosterBackdropTrailerMuted: Boolean = true,
     trailerPreviewUrls: Map<String, String> = emptyMap(),
-    trailerPreviewAudioUrls: Map<String, String> = emptyMap()
+    trailerPreviewAudioUrls: Map<String, String> = emptyMap(),
+    onRequestTrailerPreview: (String, String, String?, String) -> Unit = { _, _, _, _ -> }
 ) {
     val sourceTabs = uiState.tabs.filter { tab ->
         if (tab.isAllTab) return@filter false
@@ -795,6 +855,49 @@ private fun RowsContent(
 
     val loadMoreLabel = stringResource(R.string.action_load_more)
 
+    val echoContext = LocalContext.current
+    LaunchedEffect(echoContext) { EchoBannerPrefs.ensureLoaded(echoContext) }
+    val echoCollectionsEnabled by EchoBannerPrefs.collectionsEnabled.collectAsState()
+    val echoCollectionsSourceKeys by EchoBannerPrefs.collectionsSourceKeys.collectAsState()
+    val echoCollectionsShuffle by EchoBannerPrefs.collectionsShuffle.collectAsState()
+    val echoShuffleSeed = EchoBannerPrefs.sessionShuffleSeed
+    LaunchedEffect(sourceTabs) {
+        val sources = sourceTabs.mapNotNull { tab ->
+            tab.catalogRow?.let { row -> "${row.addonId}_${row.catalogId}" to tab.label }
+        }
+        EchoBannerPrefs.updateAvailableCollectionSources(sources)
+    }
+    val echoBannerPairs = remember(sourceTabs, echoCollectionsSourceKeys, echoCollectionsShuffle) {
+        val filteredTabs = if (echoCollectionsSourceKeys.isNotEmpty()) {
+            sourceTabs.filter { tab ->
+                val row = tab.catalogRow
+                row != null && "${row.addonId}_${row.catalogId}" in echoCollectionsSourceKeys
+            }.ifEmpty { sourceTabs }
+        } else {
+            sourceTabs
+        }
+        val perTabGroups = filteredTabs.mapNotNull { tab ->
+            val row = tab.catalogRow ?: return@mapNotNull null
+            row.items.map { it to row.addonBaseUrl }
+                .filter { !it.first.backdropUrl.isNullOrBlank() }
+                .distinctBy { it.first.id }
+                .takeIf { it.isNotEmpty() }
+        }
+        val base = EchoBannerPrefs.interleaveGroups(perTabGroups)
+        val ordered = if (echoCollectionsShuffle && base.size > 1) {
+            base.shuffled(kotlin.random.Random(echoShuffleSeed))
+        } else {
+            base
+        }
+        ordered.take(7)
+    }
+    val echoAddonById = remember(echoBannerPairs) {
+        echoBannerPairs.associate { it.first.id to it.second }
+    }
+    val echoMetaItems = remember(echoBannerPairs) {
+        echoBannerPairs.map { it.first }
+    }
+
     LazyColumn(
         state = columnListState,
         modifier = Modifier
@@ -862,6 +965,43 @@ private fun RowsContent(
         contentPadding = PaddingValues(top = NuvioTheme.spacing.lg, bottom = NuvioTheme.spacing.xxxl),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxl)
     ) {
+        if (echoCollectionsEnabled && echoMetaItems.isNotEmpty()) {
+            item(key = "echo_collection_banner", contentType = "echo_hero") {
+                EchoHeroBannerCard(
+                    items = echoMetaItems,
+                    bannerHeight = 378.dp,
+                    horizontalPadding = 16.dp,
+                    topPadding = 2.dp,
+                    bottomPadding = 2.dp,
+                    trailerPreviewUrls = trailerPreviewUrls,
+                    trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                    onRequestTrailerPreview = { item ->
+                        onRequestTrailerPreview(item.id, item.name, item.releaseInfo, item.apiType)
+                    },
+                    onWatchNow = { item ->
+                        HeroBackdropState.update(item.backdropUrl)
+                        val addon = echoAddonById[item.id].orEmpty()
+                        val playAction = EchoBannerActions.onPlayItem
+                        if (playAction != null) playAction(item, addon, false)
+                        else onNavigateToDetail(item.id, item.apiType, addon)
+                    },
+                    onPlayLongPress = { item ->
+                        HeroBackdropState.update(item.backdropUrl)
+                        val addon = echoAddonById[item.id].orEmpty()
+                        val playAction = EchoBannerActions.onPlayItem
+                        if (playAction != null) playAction(item, addon, true)
+                        else onNavigateToDetail(item.id, item.apiType, addon)
+                    },
+                    onMoreInfo = { item ->
+                        HeroBackdropState.update(item.backdropUrl)
+                        onNavigateToDetail(item.id, item.apiType, echoAddonById[item.id].orEmpty())
+                    },
+                    onBannerFocused = {
+                        folderScope.launch { columnListState.animateScrollToItem(0, 0) }
+                    },
+                )
+            }
+        }
         sourceTabs.forEachIndexed { index, tab ->
             // Compute rowKey early so we can use it as item key for focus restoration
             val catalogRow = tab.catalogRow
@@ -1081,7 +1221,8 @@ private fun FollowLayoutContent(
                     focusedPosterBackdropTrailerEnabled = homeState.focusedPosterBackdropTrailerEnabled && rememberHomePreview()?.active != true,
                     focusedPosterBackdropTrailerMuted = homeState.focusedPosterBackdropTrailerMuted,
                     trailerPreviewUrls = trailerPreviewUrls,
-                    trailerPreviewAudioUrls = trailerPreviewAudioUrls
+                    trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                    onRequestTrailerPreview = onRequestTrailerPreview
                 )
             }
         }
@@ -1096,7 +1237,10 @@ private fun FollowLayoutContent(
                     isItemWatched = isItemWatched,
                     onLoadMore = onLoadMoreForSelectedTab,
                     onSaveFocusState = onSaveTabFocusState,
-                    onItemLongPress = onCatalogItemLongPress
+                    onItemLongPress = onCatalogItemLongPress,
+                    trailerPreviewUrls = trailerPreviewUrls,
+                    trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                    onRequestTrailerPreview = onRequestTrailerPreview
                 )
             }
         }
@@ -1122,7 +1266,8 @@ private fun FollowLayoutContent(
             onSaveFocusState = onSaveFocusState,
             onFocusedRowKeyChanged = onFocusedRowKeyChanged,
             scrollToTopTrigger = scrollToTopTrigger,
-            blockLeftOnFirstExpandedItem = true
+            blockLeftOnFirstExpandedItem = true,
+            isCollection = true
         )
     }
 }

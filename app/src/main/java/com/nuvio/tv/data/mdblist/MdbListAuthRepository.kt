@@ -6,6 +6,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
+const val MDBLIST_API_KEY_PREFIX = "apikey:"
+
 class MdbListAuthRepository(
     private val http: MdbListHttpClient,
     private val configuration: MdbListConfiguration,
@@ -18,6 +20,18 @@ class MdbListAuthRepository(
     val state = store.state
 
     fun hasRequiredCredentials(): Boolean = configuration.clientId.isNotBlank()
+
+    fun authorizeWithApiKey(apiKey: String, scope: MdbListAuthScope = store.scope()) {
+        store.checkScope(scope)
+        val trimmed = apiKey.trim()
+        require(trimmed.isNotEmpty()) { "MDBList API key cannot be blank" }
+        val tokens = MdbListTokens(
+            accessToken = "$MDBLIST_API_KEY_PREFIX$trimmed",
+            refreshToken = "",
+            expiresAtEpochMs = Long.MAX_VALUE / 2
+        )
+        if (!store.authorize(tokens, scope)) scopeChanged()
+    }
 
     suspend fun startDeviceAuthorization(scope: MdbListAuthScope = store.scope()): MdbListDeviceSession = deviceMutex.withLock {
         store.checkScope(scope)
@@ -101,6 +115,7 @@ class MdbListAuthRepository(
     ): MdbListAuthorization = refreshMutex.withLock {
         store.checkScope(scope)
         val current = store.authorization() ?: throw MdbListAuthException(MdbListAuthError.AUTHORIZATION_REVOKED)
+        if (current.tokens.accessToken.startsWith(MDBLIST_API_KEY_PREFIX)) return@withLock current
         if (rejectedAccessToken != null && current.tokens.accessToken != rejectedAccessToken) return@withLock current
         if (rejectedAccessToken == null && current.tokens.expiresAtEpochMs - nowEpochMs() > 60_000L) {
             return@withLock current
@@ -127,7 +142,7 @@ class MdbListAuthRepository(
         val current = store.authorization()
         if (current != null && current.scope != scope) scopeChanged()
         if (!store.clearAuth(scope)) scopeChanged()
-        if (current == null) return true
+        if (current == null || current.tokens.accessToken.startsWith(MDBLIST_API_KEY_PREFIX)) return true
         return try {
             val response = http.execute(
                 MdbListHttpRequest(

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -112,6 +113,7 @@ import com.nuvio.tv.ui.screens.player.focusChip
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.navigation.sourceSelectionRestoreTarget
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay as coroutineDelay
 import kotlinx.coroutines.CoroutineStart
@@ -512,6 +514,7 @@ fun StreamScreen(
                     error = uiState.error,
                     sourceNotice = uiState.sourceNotice,
                     streams = uiState.filteredStreams,
+                    totalStreamCount = uiState.allStreams.size,
                     availableAddons = uiState.availableAddons,
                     sourceChips = uiState.sourceChips,
                     selectedAddonFilter = uiState.selectedAddonFilter,
@@ -520,6 +523,7 @@ fun StreamScreen(
                     badgePlacement = streamBadgeSettings.badgePlacement,
                     hasBadgeRules = streamBadgeSettings.rules.hasImport,
                     onAddonFilterSelected = { viewModel.onEvent(StreamScreenEvent.OnAddonFilterSelected(it)) },
+                    onSmartFiltersChanged = { viewModel.reapplyFilters() },
                     onRefresh = { viewModel.onEvent(StreamScreenEvent.OnRefresh) },
                     sharedStream = sharedStream,
                     partySource = partySource,
@@ -833,6 +837,7 @@ private fun RightStreamSection(
     error: String?,
     sourceNotice: Int? = null,
     streams: List<Stream>,
+    totalStreamCount: Int = streams.size,
     availableAddons: List<String>,
     sourceChips: List<SourceChipItem>,
     selectedAddonFilter: String?,
@@ -841,6 +846,7 @@ private fun RightStreamSection(
     badgePlacement: StreamBadgePlacement,
     hasBadgeRules: Boolean = false,
     onAddonFilterSelected: (String?) -> Unit,
+    onSmartFiltersChanged: () -> Unit = {},
     onRefresh: () -> Unit,
     sharedStream: SharedStream?,
     partySource: PartySource?,
@@ -1002,7 +1008,12 @@ private fun RightStreamSection(
                 }
 
                 // Addon filter chips
-                Box(modifier = Modifier.height(NuvioTheme.spacing.huge)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 48.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = downloadMode || sourceChips.isNotEmpty() || (!isLoading && availableAddons.isNotEmpty()),
                         enter = fadeIn(animationSpec = tween(300)),
@@ -1025,6 +1036,55 @@ private fun RightStreamSection(
                             debugTag = "StreamScreen"
                         )
                     }
+                }
+
+                val filterContext = androidx.compose.ui.platform.LocalContext.current
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    com.nuvio.tv.core.streams.smart.SmartStreamSettingsRepository.ensureLoaded(filterContext)
+                    com.nuvio.tv.core.connection.ConnectionSpeedEstimator.ensureLoaded(filterContext)
+                }
+                val smartSettings by com.nuvio.tv.core.streams.smart.SmartStreamSettingsRepository.state.collectAsState()
+                val speedRev by com.nuvio.tv.core.connection.ConnectionSpeedEstimator.revision.collectAsState()
+                val measuredMbps = remember(speedRev) {
+                    com.nuvio.tv.core.connection.ConnectionSpeedEstimator.estimateMbps(filterContext)
+                }
+                var showSmartFilterDialog by remember { mutableStateOf(false) }
+                val searchBarFocusRequester = remember { FocusRequester() }
+                val showSmartFilterBar = !isLoading && totalStreamCount > 0
+
+                if (showSmartFilterBar) {
+                    SmartStreamFilterBar(
+                        settings = smartSettings,
+                        connectionMbps = measuredMbps,
+                        shownCount = streams.size,
+                        totalCount = totalStreamCount,
+                        searchBarFocusRequester = searchBarFocusRequester,
+                        onSearchQueryChange = { q ->
+                            com.nuvio.tv.core.streams.smart.SmartStreamSettingsRepository.update(filterContext) {
+                                it.copy(filters = it.filters.copy(searchQuery = q))
+                            }
+                            onSmartFiltersChanged()
+                        },
+                        onOpenFilters = { showSmartFilterDialog = true },
+                        onReset = {
+                            com.nuvio.tv.core.streams.smart.SmartStreamSettingsRepository.resetFilters(filterContext)
+                            onSmartFiltersChanged()
+                        },
+                    )
+                }
+                if (showSmartFilterDialog) {
+                    SmartStreamFilterDialog(
+                        settings = smartSettings,
+                        onUpdate = { transform ->
+                            com.nuvio.tv.core.streams.smart.SmartStreamSettingsRepository.update(filterContext, transform)
+                            onSmartFiltersChanged()
+                        },
+                        onReset = {
+                            com.nuvio.tv.core.streams.smart.SmartStreamSettingsRepository.resetFilters(filterContext)
+                            onSmartFiltersChanged()
+                        },
+                        onDismiss = { showSmartFilterDialog = false },
+                    )
                 }
 
                 if (sourceNotice != null) {
@@ -1076,6 +1136,9 @@ private fun RightStreamSection(
                                 onAddonFilterSelected = { onAddonFilterSelectedGuarded(it) },
                                 orderedAddonNames = orderedAddonNames,
                                 onRequestChipFocus = { requestChipFocus(it) },
+                                onRequestFilterBarFocus = if (showSmartFilterBar) {{
+                                    runCatching { searchBarFocusRequester.requestFocus() }
+                                }} else null,
                                 onUserNavigatedFromFirstResult = {
                                     userMovedFromFirstResult = true
                                 },
@@ -1203,6 +1266,7 @@ private fun StreamsList(
     onAddonFilterSelected: (String?) -> Unit = {},
     orderedAddonNames: List<String> = emptyList(),
     onRequestChipFocus: (Int) -> Unit = {},
+    onRequestFilterBarFocus: (() -> Unit)? = null,
     onUserNavigatedFromFirstResult: () -> Unit = {},
     onFocusedStreamKeyChanged: (String?) -> Unit = {},
     onFocusChanged: (Boolean) -> Unit = {},
@@ -1379,9 +1443,13 @@ private fun StreamsList(
                         focusRequester = sharedFocusRequester,
                         onFocusChanged = { focused -> sharedCardHasFocus = focused },
                         onUpKey = {
-                            val idx = if (selectedAddonFilter == null) 1
-                                      else orderedAddonNames.indexOf(selectedAddonFilter) + 2
-                            onRequestChipFocus(idx)
+                            if (onRequestFilterBarFocus != null) {
+                                onRequestFilterBarFocus()
+                            } else {
+                                val idx = if (selectedAddonFilter == null) 1
+                                          else orderedAddonNames.indexOf(selectedAddonFilter) + 2
+                                onRequestChipFocus(idx)
+                            }
                         },
                         outlined = true
                     )
@@ -1419,9 +1487,13 @@ private fun StreamsList(
                         }
                     },
                     onUpKey = if (index == 0 && sharedStream == null) {{
-                        val idx = if (selectedAddonFilter == null) 1
-                                  else orderedAddonNames.indexOf(selectedAddonFilter) + 2
-                        onRequestChipFocus(idx)
+                        if (onRequestFilterBarFocus != null) {
+                            onRequestFilterBarFocus()
+                        } else {
+                            val idx = if (selectedAddonFilter == null) 1
+                                      else orderedAddonNames.indexOf(selectedAddonFilter) + 2
+                            onRequestChipFocus(idx)
+                        }
                     }} else null
                 )
             }

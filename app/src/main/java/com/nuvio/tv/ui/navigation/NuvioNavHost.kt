@@ -319,6 +319,47 @@ private fun PlaybackNavHost(
                     homeVmForSettings.uiState.collect { com.nuvio.tv.livetv.ondemand.OnDemandHomeSettings.last = it }
                 }
             }
+            // Register direct-play action for Nuvio Echo hero banners on Home & Collections.
+            androidx.compose.runtime.DisposableEffect(navController) {
+                com.nuvio.tv.ui.components.EchoBannerActions.onPlayItem = { item, addonBaseUrl, manualSelection ->
+                    val isSeries = item.apiType.equals("series", ignoreCase = true) ||
+                        item.apiType.equals("tv", ignoreCase = true) ||
+                        item.apiType.equals("anime", ignoreCase = true)
+                    if (isSeries) {
+                        navController.navigate(
+                            Screen.Detail.createRoute(
+                                itemId = item.id,
+                                itemType = item.apiType,
+                                addonBaseUrl = addonBaseUrl.ifBlank { null },
+                                heroBackdropUrl = item.backdropUrl,
+                                playOnLoad = true,
+                                manualSelection = manualSelection,
+                            )
+                        )
+                    } else {
+                        val year = item.releaseInfo?.let { Regex("(19|20)\\d{2}").find(it)?.value }
+                        navController.navigate(
+                            Screen.Stream.createRoute(
+                                videoId = item.id,
+                                contentType = item.apiType,
+                                title = item.name,
+                                poster = item.poster,
+                                backdrop = item.backdropUrl,
+                                logo = item.logo,
+                                year = year,
+                                contentId = item.id,
+                                contentName = item.name,
+                                manualSelection = manualSelection,
+                                returnToDetailOnBack = true,
+                                returnToHomeOnBack = true,
+                            )
+                        )
+                    }
+                }
+                onDispose {
+                    com.nuvio.tv.ui.components.EchoBannerActions.onPlayItem = null
+                }
+            }
             fun createContinueWatchingRoute(
                 item: ContinueWatchingItem,
                 manualSelection: Boolean = false,
@@ -458,6 +499,11 @@ private fun PlaybackNavHost(
                 // Not as a menu page: Back comes straight back to Home.
                 onOpenRecordings = { navController.navigate(Screen.RecordingsOpened.route) { launchSingleTop = true } }
             ) {
+            val homeDownloadsCtx = androidx.compose.ui.platform.LocalContext.current
+            androidx.compose.runtime.LaunchedEffect(homeDownloadsCtx) {
+                com.nuvio.tv.ui.screens.settings.DownloadsPrefs.ensureLoaded(homeDownloadsCtx)
+            }
+            val homeDownloadsEnabled by com.nuvio.tv.ui.screens.settings.DownloadsPrefs.enabled.collectAsStateWithLifecycle()
             HomeScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     val heroBackdrop = HeroBackdropState.consumeAndClear()
@@ -506,7 +552,7 @@ private fun PlaybackNavHost(
                         createContinueWatchingRoute(item, manualSelection = true)
                     )
                 },
-                onDownloadCatalogMovie = { item ->
+                onDownloadCatalogMovie = if (homeDownloadsEnabled) { item ->
                     navController.navigate(Screen.Stream.createRoute(
                         videoId = item.id,
                         contentType = item.apiType,
@@ -517,15 +563,15 @@ private fun PlaybackNavHost(
                         contentId = item.id,
                         downloadMode = true
                     ))
-                },
-                onDownloadCatalogSeries = { item, addonBaseUrl ->
+                } else null,
+                onDownloadCatalogSeries = if (homeDownloadsEnabled) { item, addonBaseUrl ->
                     navController.navigate(Screen.Detail.createRoute(
                         item.id, item.apiType, addonBaseUrl, chooseDownloadEpisode = true
                     ))
-                },
-                onDownloadContinueWatching = { item ->
+                } else null,
+                onDownloadContinueWatching = if (homeDownloadsEnabled) { item ->
                     navController.navigate(createContinueWatchingRoute(item, downloadMode = true))
-                },
+                } else null,
                 onNavigateToCatalogSeeAll = { catalogId, addonId, type ->
                     navController.navigate(Screen.CatalogSeeAll.createRoute(catalogId, addonId, type))
                 },
@@ -658,9 +704,14 @@ private fun PlaybackNavHost(
                 season = detailArgs?.getString("entrySeason"),
                 episode = detailArgs?.getString("entryEpisode")
             )
+            val detailDownloadsCtx = androidx.compose.ui.platform.LocalContext.current
+            androidx.compose.runtime.LaunchedEffect(detailDownloadsCtx) {
+                com.nuvio.tv.ui.screens.settings.DownloadsPrefs.ensureLoaded(detailDownloadsCtx)
+            }
+            val detailDownloadsEnabled by com.nuvio.tv.ui.screens.settings.DownloadsPrefs.enabled.collectAsStateWithLifecycle()
             DetailChildHost(parentNavController = navController) { childNav ->
             MetaDetailsScreen(
-                onDownload = download,
+                onDownload = if (detailDownloadsEnabled) download else null,
                 entryEpisodeFocus = entryEpisodeFocus,
                 returnFocusSeason = returnFocusSeason,
                 returnFocusEpisode = returnFocusEpisode,
@@ -1692,6 +1743,7 @@ private fun PlaybackNavHost(
         rootComposable(Screen.Library.route) {
             LibraryScreen(
                 onOpenDownloads = { navController.navigate(Screen.PlaylistDownloads.route) },
+                onOpenCalendar = { navController.navigate(Screen.Calendar.route) { launchSingleTop = true } },
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))

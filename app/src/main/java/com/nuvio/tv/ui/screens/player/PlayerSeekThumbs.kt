@@ -8,12 +8,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.livetv.thumbs.SeekThumbSettings
 import com.nuvio.tv.livetv.thumbs.SeekThumbs
+import com.nuvio.tv.ui.screens.player.seekpreview.SeekPreviewCoordinator
 import kotlinx.coroutines.delay
 
 /**
- * Seek thumbnails for the main player (both engines: the pictures are read from the file
- * separately from playback). Checks every couple of seconds which video is playing, so a source
- * switch or the next episode gets its own thumbnails.
+ * Seek thumbnails for the main player: prefers Seekr.tv sprites when available and automatically
+ * falls back to on-device generation (libnuvioseekthumb) while scrubbing/playing when Seekr is
+ * unavailable or has no key configured.
  */
 @Composable
 internal fun PlayerSeekThumbsHook(viewModel: PlayerViewModel) {
@@ -26,20 +27,49 @@ internal fun PlayerSeekThumbsHook(viewModel: PlayerViewModel) {
             delay(2_000)
         }
     }
-    DisposableEffect(Unit) { onDispose { SeekThumbs.close(SeekThumbs.Owner.MAIN) } }
+    DisposableEffect(Unit) {
+        onDispose {
+            SeekPreviewCoordinator.close()
+            SeekThumbs.close(SeekThumbs.Owner.MAIN)
+        }
+    }
 }
 
 private fun update(context: android.content.Context, viewModel: PlayerViewModel) {
     val owner = SeekThumbs.Owner.MAIN
-    if (!SeekThumbSettings.values.value.enabled) { SeekThumbs.close(owner); return }
+    if (!SeekThumbSettings.values.value.enabled) {
+        SeekPreviewCoordinator.close()
+        SeekThumbs.close(owner)
+        return
+    }
     val c = viewModel.controller
     c._exoPlayer?.videoFormat.let { f -> SeekThumbs.playingFormat(owner, f?.sampleMimeType, f?.width ?: 0, f?.height ?: 0) }
     val timeline = viewModel.playbackTimeline.value
     val state = viewModel.uiState.value
     val url = viewModel.getCurrentStreamUrl()
-    if (timeline.isLive) { SeekThumbs.close(owner); return }
-    if (c.isTorrentStream) { SeekThumbs.unsupported(owner, SeekThumbs.MSG_TORRENT); return }
+    if (timeline.isLive) {
+        SeekPreviewCoordinator.close()
+        SeekThumbs.close(owner)
+        return
+    }
     if (url.isBlank() || timeline.duration <= 0L) return
+
+    // Always try Seekr first (works even for torrents & DASH streams).
+    SeekPreviewCoordinator.ensureLoaded(
+        context = context,
+        contentId = c.contentId,
+        videoId = c.currentVideoId,
+        contentType = c.contentType,
+        season = c.currentSeason,
+        episode = c.currentEpisode,
+        durationMs = timeline.duration,
+    )
+    if (!SeekPreviewCoordinator.shouldGenerateOnDevice()) {
+        SeekThumbs.close(owner)
+        return
+    }
+
+    if (c.isTorrentStream) { SeekThumbs.unsupported(owner, SeekThumbs.MSG_TORRENT); return }
     val file = url.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')
     val identity = c.currentVideoId ?: c.contentId ?: ""
     val key = "$identity|$file|${timeline.duration / 1000}"

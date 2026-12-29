@@ -5,6 +5,8 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.components.liquidGlassSurface
+
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -269,13 +272,28 @@ internal fun StreamSourcesSidePanel(
         streamListState.scrollToItem(0)
     }
 
+    val panelShape = RoundedCornerShape(topStart = 18.dp, bottomStart = 18.dp)
+    val liquidGlass = com.nuvio.tv.ui.components.LocalLiquidGlassEnabled.current
     Box(
         modifier = modifier
             .fillMaxHeight()
             .width(520.dp)
-            .clip(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg))
-            .background(NuvioTheme.colors.BackgroundElevated)
+            .clip(panelShape)
+            .liquidGlassSurface(
+                shape = panelShape,
+                enabled = liquidGlass,
+                topAlpha = 0.58f,
+                bottomAlpha = 0.72f,
+                drawBorder = false
+            )
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .width(1.dp)
+                .background(Color.White.copy(alpha = if (liquidGlass) 0.24f else 0.12f))
+                .align(Alignment.CenterStart)
+        )
         Column(modifier = Modifier.padding(NuvioTheme.spacing.xl)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

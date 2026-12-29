@@ -9,8 +9,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 /** True once this profile has anything downloaded or downloading (the side menu's Downloads entry). */
 @Composable
 fun rememberHasDownloads(): Boolean {
-    val profile = activeDownloadProfile() ?: return false
     val context = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(context) {
+        com.nuvio.tv.ui.screens.settings.DownloadsPrefs.ensureLoaded(context)
+    }
+    val downloadsEnabled by com.nuvio.tv.ui.screens.settings.DownloadsPrefs.enabled.collectAsStateWithLifecycle()
+    if (!downloadsEnabled) return false
+    val profile = activeDownloadProfile() ?: return false
     val downloads = remember(context) { vodDownloads(context) }
     val list by remember(downloads, profile) { downloads.entries(profile) }.collectAsStateWithLifecycle()
     // Songs count too: they have their own Music tab on the Downloads page.

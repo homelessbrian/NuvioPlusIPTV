@@ -199,9 +199,29 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_crash_report, R.string.iptv_settings_the_last_time_the_app_crashed_froze_or)
         row(R.string.iptv_settings_start_up_report, R.string.iptv_settings_what_live_tv_did_while_loading_this_time)
     }
+    group(SettingsCategory.TRACKING) {
+        row(
+            "Public Trakt comments (no login)",
+            "Show read-only Trakt comments on Details pages without connecting a Trakt account."
+        )
+        row(
+            "TMDB reviews",
+            "Show TMDB reviews alongside Trakt comments (changes header to just Comments)."
+        )
+        row(
+            "Trakt Client ID (1-slot multi-device)",
+            "Paste your own Trakt Client ID so your TV, Desktop, and other devices share 1 connected app slot on Trakt."
+        )
+    }
     group(SettingsCategory.APPEARANCE) {
         row(R.string.appearance_amoled_mode, R.string.appearance_amoled_mode_subtitle)
         row(R.string.appearance_app_icon_and_banner, R.string.appearance_app_icon_and_banner_subtitle)
+        row("Focus Zoom", "Zoom focused cards with a soft shadow instead of a colored focus ring.")
+        row("Focus Zoom strength", "Choose Subtle, Medium, or Bold zoom for focused cards.")
+        row("Ambient glow", "Show a soft color glow behind featured banners and hero art.")
+        row("Liquid Glass UI", "Use translucent glass panels with crisp highlights across menus and player overlays.")
+        row("Theme-colored profile ring", "Use each profile's theme color for its ring. Turn off for a plain white ring.")
+        row("Show star & PRIMARY on main profile", "Show the gold star badge and PRIMARY label on your main profile.")
         row(R.string.appearance_font, R.string.appearance_font_subtitle)
         row(R.string.appearance_language, R.string.appearance_language_subtitle)
     }
@@ -259,6 +279,8 @@ internal fun settingsSearchCatalogue(
         row("Hide Shorts", "Short vertical videos")
     }
     group(SettingsCategory.SIDE_MENU) {
+        row("Floating top bar navigation", "Show the floating pill bar at the top instead of the left sidebar")
+        row("Match top bar to theme", "Apply the selected app theme colors to the floating top bar, avatar ring, and clock")
         row("Open the App On", "The app opens straight on this page; Back opens the menu as usual. Takes effect the next time the app starts.")
         if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) row(R.string.media_videos_enabled, R.string.media_videos_hint)
         row(R.string.media_music_enabled, R.string.media_music_hint)
@@ -380,6 +402,13 @@ internal fun settingsSearchCatalogue(
             row(R.string.layout_fullscreen_hero_backdrop, R.string.layout_fullscreen_hero_backdrop_sub)
             row(R.string.layout_classic_focus_gradient, R.string.layout_classic_focus_gradient_sub)
             row(R.string.layout_show_hero, R.string.layout_show_hero_sub)
+            row("Hero Banner on Home", "Show the featured banner at the top of Home.")
+            row("Hero Banners in Collections", "Show the featured banner inside collection pages.")
+            row("Hero Banner style", "Choose Clean (rounded card) or Full bleed (edge-to-edge).")
+            row("Home Hero Banner sources", "Pick 1, 2, or more catalog rows to feed the Home Hero Banner.")
+            row("Shuffle Home Hero Banner", "Shuffle once each time you open the app.")
+            row("Collections Hero Banner sources", "Pick 1, 2, or more catalog tabs to feed Collection Hero Banners.")
+            row("Shuffle Collections Hero Banner", "Shuffle once each time you open the app.")
     }
     if (!essentialMode) layout(LayoutSection.HOME_CONTENT) {
             row(R.string.layout_poster_labels, R.string.layout_modern_poster_labels_sub)
@@ -390,6 +419,8 @@ internal fun settingsSearchCatalogue(
             row(R.string.layout_hero_description_auto_scroll, R.string.layout_hero_description_auto_scroll_sub)
     }
     if (!essentialMode) layout(LayoutSection.SIDEBAR) {
+            row("Top Bar navigation", "Show the floating pill bar at the top instead of the left sidebar.")
+            row("Match top bar to theme", "Apply the selected app theme colors to the floating top bar.")
             row(R.string.layout_modern_sidebar, R.string.layout_modern_sidebar_sub)
             row(R.string.layout_modern_sidebar_blur, R.string.layout_modern_sidebar_blur_sub)
             row(R.string.layout_hide_floating_pill, R.string.layout_hide_floating_pill_sub)
@@ -420,6 +451,8 @@ internal fun settingsSearchCatalogue(
             row(R.string.layout_trailer_button, R.string.layout_trailer_button_sub)
             row(R.string.layout_prefer_external_meta, R.string.layout_prefer_external_meta_sub)
             row(R.string.layout_show_full_release_date, R.string.layout_show_full_release_date_sub)
+            row("Arrange details sections", "Reorder or hide Episodes, Cast & Related, Comments, Show/Movie Details, and Networks.")
+            row("Show / Movie Details", "Status, Release Info, Runtime, Certification, Origin Country, Original Language")
     }
     if (!essentialMode) layout(LayoutSection.STREAMS) {
             row(R.string.settings_stream_size_badges_title, R.string.settings_stream_size_badges_description)

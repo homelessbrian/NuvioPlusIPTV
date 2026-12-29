@@ -126,15 +126,15 @@ internal fun StreamItem(
                 } else false
             } else Modifier),
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundElevated,
-            focusedContainerColor = NuvioTheme.colors.BackgroundElevated
+            containerColor = if (isCurrentStream) NuvioTheme.colors.Primary.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.06f),
+            focusedContainerColor = Color.White.copy(alpha = 0.13f)
         ),
         shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md)),
         border = CardDefaults.border(
             border = Border(
                 border = BorderStroke(
                     NuvioTheme.spacing.hairline,
-                    if (isCurrentStream) NuvioTheme.colors.Primary.copy(alpha = 0.65f) else Color.Transparent
+                    if (isCurrentStream) NuvioTheme.colors.Primary.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.10f)
                 ),
                 shape = RoundedCornerShape(NuvioTheme.radii.md)
             ),

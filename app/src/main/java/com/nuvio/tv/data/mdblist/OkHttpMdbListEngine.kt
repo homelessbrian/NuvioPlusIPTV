@@ -66,12 +66,18 @@ class OkHttpMdbListEngine(
         require(base.isHttps || base.host in setOf("localhost", "127.0.0.1", "::1"))
         val url = base.newBuilder().encodedPath(request.path).query(null).fragment(null).apply {
             request.query.forEach { (key, value) -> addQueryParameter(key, value) }
+            val apiKey = request.accessToken?.takeIf { it.startsWith(MDBLIST_API_KEY_PREFIX) }?.removePrefix(MDBLIST_API_KEY_PREFIX)
+            if (!apiKey.isNullOrBlank() && request.query["apikey"] == null) {
+                addQueryParameter("apikey", apiKey)
+            }
         }.build()
         return Request.Builder().url(url)
             .header("Accept", "application/json")
             .header("User-Agent", "NuvioTV/${configuration.appVersion}")
             .apply {
-                request.accessToken?.let { header("Authorization", "Bearer $it") }
+                if (request.accessToken?.startsWith(MDBLIST_API_KEY_PREFIX) != true) {
+                    request.accessToken?.let { header("Authorization", "Bearer $it") }
+                }
                 when (request.method) {
                     MdbListHttpMethod.GET -> get()
                     MdbListHttpMethod.POST, MdbListHttpMethod.PUT -> method(request.method.name,

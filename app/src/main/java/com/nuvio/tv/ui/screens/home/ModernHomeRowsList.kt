@@ -492,7 +492,7 @@ internal fun ModernHomeRowsList(
                 ) {
                 androidx.compose.foundation.layout.Column {
                 if (liveTvHere && (liveTvRowAbove == true || !hasContinueWatching)) {
-                    com.nuvio.tv.livetv.home.LiveTvHomeRow(hideUnlessFocused = true, above = liveTvRowAbove == true, startPadding = 52.dp, titleStyle = androidx.tv.material3.MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+                    com.nuvio.tv.livetv.home.LiveTvHomeRow(hideUnlessFocused = true, above = liveTvRowAbove == true, startPadding = 28.dp, titleStyle = androidx.tv.material3.MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
                 }
                 androidx.compose.runtime.CompositionLocalProvider(com.nuvio.tv.livetv.home.LocalLiveTvHintHere provides (liveTvHere && liveTvRowAbove == true)) {
                 // Live TV fork: a Live TV or Sports row, sized like this layout's cards.
@@ -505,7 +505,7 @@ internal fun ModernHomeRowsList(
                             portraitHeight = portraitCatalogCardHeight,
                             landscapeWidth = landscapeCatalogCardWidth,
                             landscapeHeight = landscapeCatalogCardHeight,
-                            startPadding = 52.dp,
+                            startPadding = 28.dp,
                             cornerRadius = posterCardCornerRadius,
                             titleStyle = androidx.tv.material3.MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
                             titleBottom = 14.dp
@@ -577,10 +577,10 @@ internal fun ModernHomeRowsList(
                 )
                 }
                 if (homeVideos.isNotEmpty() && (if (hasContinueWatching) row.key == MODERN_CONTINUE_WATCHING_ROW_KEY else rowIndex == 0)) {
-                    com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, 52.dp, cornerRadius = continueWatchingCornerRadius, topGap = NuvioTheme.spacing.xl)
+                    com.nuvio.tv.mediaextras.VideoHomeRow(homeVideos, 28.dp, cornerRadius = continueWatchingCornerRadius, topGap = NuvioTheme.spacing.xl)
                 }
                 if (liveTvHere && liveTvRowAbove == false && hasContinueWatching) {
-                    com.nuvio.tv.livetv.home.LiveTvHomeRow(hideUnlessFocused = true, above = false, startPadding = 52.dp, titleStyle = androidx.tv.material3.MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+                    com.nuvio.tv.livetv.home.LiveTvHomeRow(hideUnlessFocused = true, above = false, startPadding = 28.dp, titleStyle = androidx.tv.material3.MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
                 }
                 }
                 }

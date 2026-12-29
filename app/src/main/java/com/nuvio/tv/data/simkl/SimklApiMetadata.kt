@@ -7,8 +7,11 @@ data class SimklApiConfiguration(
     val clientId: String,
     val appName: String,
     val appVersion: String,
-    val baseUrl: String = "https://api.simkl.com"
-)
+    val baseUrl: String = "https://api.simkl.com",
+    val clientIdProvider: () -> String = { clientId }
+) {
+    fun resolvedClientId(): String = clientIdProvider().ifBlank { clientId }
+}
 
 fun buildSimklApiUrl(
     configuration: SimklApiConfiguration,
@@ -20,7 +23,7 @@ fun buildSimklApiUrl(
     query.filterKeys { it !in SIMKL_REQUIRED_QUERY_KEYS }.forEach { (key, value) ->
         builder.addQueryParameter(key, value)
     }
-    builder.addQueryParameter("client_id", configuration.clientId)
+    builder.addQueryParameter("client_id", configuration.resolvedClientId())
     builder.addQueryParameter("app-name", configuration.appName)
     builder.addQueryParameter("app-version", configuration.appVersion)
     return builder.build().toString()
@@ -39,10 +42,13 @@ fun simklRequestHeaders(
     if (contentTypeJson) put("Content-Type", "application/json")
 }
 
-fun defaultSimklApiConfiguration(): SimklApiConfiguration = SimklApiConfiguration(
+fun defaultSimklApiConfiguration(
+    context: android.content.Context? = null
+): SimklApiConfiguration = SimklApiConfiguration(
     clientId = BuildConfig.SIMKL_CLIENT_ID,
     appName = BuildConfig.SIMKL_APP_NAME.ifBlank { "nuvio" },
-    appVersion = BuildConfig.VERSION_NAME.ifBlank { "dev" }
+    appVersion = BuildConfig.VERSION_NAME.ifBlank { "dev" },
+    clientIdProvider = { com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveSimklClientId(context) }
 )
 
 private val SIMKL_REQUIRED_QUERY_KEYS = setOf("client_id", "app-name", "app-version")

@@ -9,7 +9,11 @@ package com.nuvio.tv.ui.screens.home
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -27,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.setValue
@@ -43,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import com.nuvio.tv.core.player.LocalBackgroundTrailerController
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
@@ -76,11 +83,16 @@ import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.ContinueWatchingOptionsDialog
+import com.nuvio.tv.ui.components.EchoBannerActions
+import com.nuvio.tv.ui.components.EchoBannerPrefs
+import com.nuvio.tv.ui.components.EchoHeroBannerCard
+import com.nuvio.tv.ui.components.LegacyTopBarPrefs
 import com.nuvio.tv.LocalSidebarExpanded
 import com.nuvio.tv.LocalContentFocusRequester
 import com.nuvio.tv.ui.util.LocalRecompositionHighlighterEnabled
@@ -153,7 +165,36 @@ fun ModernHomeContent(
     onRowItemFocusedCallback: (String, Int, Boolean) -> Unit = { _, _, _ -> },
     blockLeftOnFirstExpandedItem: Boolean = false,
     onTopRowUp: (() -> Boolean)? = null,
+    isCollection: Boolean = false,
 ) {
+    val echoContext = LocalContext.current
+    remember(echoContext) {
+        EchoBannerPrefs.ensureLoaded(echoContext)
+        LegacyTopBarPrefs.ensureLoaded(echoContext)
+        true
+    }
+    LaunchedEffect(echoContext) {
+        EchoBannerPrefs.ensureLoaded(echoContext)
+        LegacyTopBarPrefs.ensureLoaded(echoContext)
+    }
+    val echoHomeEnabled by EchoBannerPrefs.homeEnabled.collectAsState()
+    val echoCollectionsEnabled by EchoBannerPrefs.collectionsEnabled.collectAsState()
+    val cachedEchoHomePairs by EchoBannerPrefs.cachedHomePairs.collectAsState()
+    val topBarEnabled by LegacyTopBarPrefs.enabled.collectAsState()
+    val echoEnabled = if (isCollection) echoCollectionsEnabled else echoHomeEnabled
+    val echoTopInset = 10.dp
+    val echoBannerFocusRequester = remember { FocusRequester() }
+    val echoRowsDummyFocusRequester = remember { FocusRequester() }
+    val echoScope = rememberCoroutineScope()
+    var echoFocusRequestNonce by remember { mutableIntStateOf(0) }
+    var echoBannerMode by rememberSaveable(echoEnabled, isCollection) {
+        mutableStateOf(
+            echoEnabled &&
+                !focusState.hasSavedFocus &&
+                focusState.verticalScrollIndex == 0
+        )
+    }
+    var echoBannerHadFocus by remember { mutableStateOf(false) }
     val onRowItemFocusedPassedDown = rememberUpdatedState(onRowItemFocusedCallback)
     val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
     val sidebarExpanded = LocalSidebarExpanded.current
@@ -176,7 +217,25 @@ fun ModernHomeContent(
     }
 
     if (carouselRows.list.isEmpty()) {
-        if (uiState.heroSectionEnabled && uiState.heroItems.isNotEmpty()) {
+        val earlyEchoItems = uiState.heroItems.ifEmpty {
+            if (!isCollection) cachedEchoHomePairs.map { it.first } else emptyList()
+        }
+        if (echoEnabled && echoBannerMode && earlyEchoItems.isNotEmpty()) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                EchoHeroBannerCard(
+                    items = earlyEchoItems,
+                    topPadding = echoTopInset,
+                    bannerHeight = 320.dp,
+                    onWatchNow = { item ->
+                        val playAction = EchoBannerActions.onPlayItem
+                        if (playAction != null) playAction(item, "", false)
+                        else onNavigateToDetail(item.id, item.apiType, "")
+                    },
+                    onMoreInfo = { item -> onNavigateToDetail(item.id, item.apiType, "") },
+                    onUpFromBanner = { onTopRowUp?.invoke() ?: false },
+                )
+            }
+        } else if (uiState.heroSectionEnabled && uiState.heroItems.isNotEmpty()) {
             Box(modifier = Modifier.fillMaxSize()) {
                 com.nuvio.tv.ui.components.HeroCarousel(
                     items = uiState.heroItems.asStable(),
@@ -287,10 +346,14 @@ fun ModernHomeContent(
     val contentHasFocus = remember { mutableStateOf(false) }
     val fullscreenHeroTrailerPlaying = remember { mutableStateOf(false) }
     val stopHeroTrailer = remember { mutableStateOf<(() -> Unit)?>(null) }
+    val legacyTopBarEnabled by LegacyTopBarPrefs.enabled.collectAsState()
+    val restoreFromTopBarNonce by LegacyTopBarPrefs.restoreContentFocusNonce.collectAsState()
     val shouldInterceptBack = remember {
         derivedStateOf {
             if (!contentHasFocus.value) return@derivedStateOf false
             if (fullscreenHeroTrailerPlaying.value) return@derivedStateOf true
+            // When the floating top bar is enabled, let the FIRST Back press open it right away!
+            if (legacyTopBarEnabled) return@derivedStateOf false
             activeRowKey.value != null && activeItemIndex.intValue > 0
         }
     }
@@ -333,9 +396,16 @@ fun ModernHomeContent(
         }
     }
 
-    LaunchedEffect(scrollToTopTrigger) {
-        if (scrollToTopTrigger > 0) {
+    var lastHandledScrollToTopTrigger by remember { mutableIntStateOf(scrollToTopTrigger) }
+    LaunchedEffect(scrollToTopTrigger, echoEnabled) {
+        if (scrollToTopTrigger != lastHandledScrollToTopTrigger) {
+            lastHandledScrollToTopTrigger = scrollToTopTrigger
             verticalRowListState.scrollToItem(0, 0)
+            if (echoEnabled) {
+                echoBannerHadFocus = false
+                echoBannerMode = true
+                echoFocusRequestNonce++
+            }
         }
     }
 
@@ -570,7 +640,7 @@ fun ModernHomeContent(
             activeItemIndex.intValue = resolvedIndex
             focusedItemByRow[resolvedActive.key] = resolvedIndex
 
-            if (!focusState.hasSavedFocus && !hadActiveRow) {
+            if (!focusState.hasSavedFocus && !hadActiveRow && !echoEnabled) {
                 initialAutoSelectedKey = resolvedActive.key
                 pendingRowFocusKey.value = resolvedActive.key
                 pendingRowFocusIndex.value = resolvedIndex
@@ -764,7 +834,7 @@ fun ModernHomeContent(
             }
     ) {
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }
-            val rowHorizontalPadding = 52.dp
+            val rowHorizontalPadding = 28.dp
 
             val activeCarouselItemState = remember(carouselRows, rowByKey) {
                 derivedStateOf {
@@ -1117,6 +1187,167 @@ fun ModernHomeContent(
                 stopHeroTrailer.value = onTrailerEndedLambda
             }
 
+            val echoHomeSourceKeys by EchoBannerPrefs.homeSourceKeys.collectAsState()
+            val echoHomeShuffle by EchoBannerPrefs.homeShuffle.collectAsState()
+            val echoStyle by EchoBannerPrefs.style.collectAsState()
+            val echoShuffleSeed = EchoBannerPrefs.sessionShuffleSeed
+            LaunchedEffect(carouselRows.list, isCollection) {
+                if (!isCollection) {
+                    val catalogSources = carouselRows.list
+                        .filter { it.items.list.any { item -> item.metaPreview != null } && !com.nuvio.tv.livetv.home.isLiveHomeRowKey(it.key) }
+                        .map { it.key to it.title }
+                    EchoBannerPrefs.updateAvailableHomeSources(catalogSources)
+                }
+            }
+            val liveEchoBannerPairs = remember(carouselRows.list, uiState.heroItems, enrichedPreviews.value, echoHomeSourceKeys, echoHomeShuffle, isCollection) {
+                val enrichedMap = enrichedPreviews.value
+                val candidateRows = if (!isCollection && echoHomeSourceKeys.isNotEmpty()) {
+                    carouselRows.list.filter { it.key in echoHomeSourceKeys }.ifEmpty { carouselRows.list }
+                } else {
+                    carouselRows.list
+                }
+                val perRowPairs = candidateRows.map { row ->
+                    row.items.list.mapNotNull { item ->
+                        val base = item.metaPreview ?: return@mapNotNull null
+                        val enriched = enrichedMap[base.id]
+                        val mdbRatings = enriched?.mdbListRatings ?: base.mdbListRatings ?: item.heroPreview.mdbListRatings
+                        val mdbOrder = (enriched?.mdbListRatingOrder ?: base.mdbListRatingOrder)
+                            .ifEmpty { item.heroPreview.mdbListRatingOrder }
+                            .ifEmpty { uiState.mdbListRatingOrder }
+                        val merged = base.copy(
+                            background = enriched?.background ?: base.background ?: item.heroPreview.backdrop,
+                            logo = enriched?.logo ?: base.logo ?: item.heroPreview.logo,
+                            description = enriched?.description ?: base.description ?: item.heroPreview.description,
+                            imdbRating = enriched?.imdbRating ?: base.imdbRating ?: item.heroPreview.imdbText?.toFloatOrNull(),
+                            mdbListRatings = mdbRatings,
+                            mdbListRatingOrder = mdbOrder,
+                        )
+                        val addonUrl = (item.payload as? ModernPayload.Catalog)?.addonBaseUrl.orEmpty()
+                        merged to addonUrl
+                    }.filter { !it.first.backdropUrl.isNullOrBlank() }
+                        .distinctBy { it.first.id }
+                }.filter { it.isNotEmpty() }
+                val fromRows = EchoBannerPrefs.interleaveGroups(perRowPairs)
+                val baseList = if (fromRows.isNotEmpty()) fromRows
+                else uiState.heroItems.distinctBy { it.id }.map { it to "" }
+                val finalList = if (!isCollection && echoHomeShuffle && baseList.size > 1) {
+                    baseList.shuffled(kotlin.random.Random(echoShuffleSeed))
+                } else {
+                    baseList
+                }
+                finalList.take(7)
+            }
+            LaunchedEffect(liveEchoBannerPairs, isCollection) {
+                if (!isCollection && liveEchoBannerPairs.isNotEmpty()) {
+                    kotlinx.coroutines.delay(500L)
+                    EchoBannerPrefs.saveCachedHomePairs(echoContext, liveEchoBannerPairs)
+                }
+            }
+            val echoBannerPairs = remember(liveEchoBannerPairs, cachedEchoHomePairs, isCollection) {
+                if (liveEchoBannerPairs.isNotEmpty()) liveEchoBannerPairs
+                else if (!isCollection) cachedEchoHomePairs
+                else emptyList()
+            }
+            val echoAddonById = remember(echoBannerPairs) {
+                echoBannerPairs.associate { it.first.id to it.second }
+            }
+            val echoMetaItems = remember(echoBannerPairs) {
+                echoBannerPairs.map { it.first }
+            }
+            val echoActive = echoEnabled && !showingLive
+            val echoBannerHeight = remember(screenHeight) {
+                (screenHeight * 0.70f).coerceIn(240.dp, 388.dp)
+            }
+            // Hybrid Echo + Modern View: show the full Echo banner overlay at the top right from frame 1;
+            // pressing Down transitions smoothly into full Modern View (dynamic hero + trailers + rows).
+            // Pressing Up from the top row or pressing Home brings the full Echo banner back with Play focused!
+            val showEchoOverlay = echoBannerMode && echoActive
+            var pendingDownFocusNonce by remember { mutableIntStateOf(0) }
+            val echoFocusManager = LocalFocusManager.current
+            LaunchedEffect(showEchoOverlay, echoFocusRequestNonce) {
+                if (!showEchoOverlay) {
+                    echoBannerHadFocus = false
+                    return@LaunchedEffect
+                }
+                if (contentHasFocus.value && !echoBannerHadFocus &&
+                    verticalRowListState.firstVisibleItemIndex == 0 &&
+                    verticalRowListState.firstVisibleItemScrollOffset <= 24
+                ) {
+                    runCatching { echoFocusManager.clearFocus(force = true) }
+                }
+                repeat(12) {
+                    androidx.compose.runtime.withFrameNanos { }
+                    val ok = runCatching { echoBannerFocusRequester.requestFocus(); true }.getOrDefault(false)
+                    if (ok) return@LaunchedEffect
+                }
+            }
+            // Safety guard: never allow the Echo banner to remain stuck over Continue Watching or scrolled rows.
+            // Always increment pendingDownFocusNonce when dismissing so focus returns directly to the active movie card!
+            LaunchedEffect(showEchoOverlay, echoBannerHadFocus, verticalRowListState) {
+                if (!showEchoOverlay) return@LaunchedEffect
+                snapshotFlow {
+                    (echoBannerHadFocus && contentHasFocus.value) ||
+                        verticalRowListState.firstVisibleItemIndex > 0 ||
+                        verticalRowListState.firstVisibleItemScrollOffset > 24
+                }.collect { shouldDismiss ->
+                    if (shouldDismiss && echoBannerMode) {
+                        echoBannerHadFocus = false
+                        echoBannerMode = false
+                        pendingDownFocusNonce++
+                    }
+                }
+            }
+            // Wait until Echo banner detaches from composition & rows become focusable, then focus the actual card directly!
+            LaunchedEffect(pendingDownFocusNonce) {
+                if (pendingDownFocusNonce == 0) return@LaunchedEffect
+                repeat(3) { androidx.compose.runtime.withFrameNanos { } }
+                val targetRowKey = activeRowKey.value
+                    ?.takeIf { key -> carouselRows.list.any { it.key == key } }
+                    ?: carouselRows.list.firstOrNull { !com.nuvio.tv.livetv.home.isLiveHomeRowKey(it.key) }?.key
+                    ?: carouselRows.list.firstOrNull()?.key
+                    ?: return@LaunchedEffect
+                val targetIndex = focusedItemByRow[targetRowKey] ?: 0
+                pendingRowFocusKey.value = targetRowKey
+                pendingRowFocusIndex.value = targetIndex
+                pendingRowFocusNonce.intValue++
+            }
+            // Restore focus ring / zoom directly onto the active movie card or Hero Banner when the top bar closes via Down or Back!
+            var lastHandledTopBarRestore by remember { mutableIntStateOf(restoreFromTopBarNonce) }
+            LaunchedEffect(restoreFromTopBarNonce, showEchoOverlay) {
+                if (restoreFromTopBarNonce == lastHandledTopBarRestore) return@LaunchedEffect
+                lastHandledTopBarRestore = restoreFromTopBarNonce
+                repeat(4) { androidx.compose.runtime.withFrameNanos { } }
+                if (showEchoOverlay) {
+                    repeat(10) {
+                        if (runCatching { echoBannerFocusRequester.requestFocus(); true }.getOrDefault(false)) {
+                            return@LaunchedEffect
+                        }
+                        androidx.compose.runtime.withFrameNanos { }
+                    }
+                } else {
+                    val targetRowKey = activeRowKey.value
+                        ?.takeIf { key -> carouselRows.list.any { it.key == key } }
+                        ?: carouselRows.list.firstOrNull { !com.nuvio.tv.livetv.home.isLiveHomeRowKey(it.key) }?.key
+                        ?: carouselRows.list.firstOrNull()?.key
+                        ?: return@LaunchedEffect
+                    val targetIndex = focusedItemByRow[targetRowKey] ?: 0
+                    pendingRowFocusKey.value = targetRowKey
+                    pendingRowFocusIndex.value = targetIndex
+                    pendingRowFocusNonce.intValue++
+                }
+            }
+            val showEchoBanner: () -> Unit = {
+                echoBannerHadFocus = false
+                echoBannerMode = true
+                echoFocusRequestNonce++
+            }
+            val dismissEchoBannerToRows: () -> Unit = {
+                echoBannerHadFocus = false
+                echoBannerMode = false
+                pendingDownFocusNonce++
+            }
+            val showModernHero = !echoBannerMode && !showingLive
+            // Removed boxy radial oval overlay behind Modern Hero (backdrop already provides clean glow).
             if (livePreview?.active == true) {
                 com.nuvio.tv.livetv.home.HomePreviewSurface(
                     livePreview,
@@ -1125,7 +1356,7 @@ fun ModernHomeContent(
                         .height(screenHeight - rowsViewportHeight - 32.dp)
                         .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
                 )
-            } else ModernHeroSection(
+            } else if (showModernHero) ModernHeroSection(
                 heroSceneState = heroSceneStateLambda,
                 isFullScreen = isFullScreenLambda,
                 heroMediaWidthPx = heroMediaWidthPx,
@@ -1155,7 +1386,7 @@ fun ModernHomeContent(
                 val liveHero = liveHeroShownState.value
                 if (liveHero != null) {
                     com.nuvio.tv.livetv.home.LiveHeroTitle(liveHero, heroMetadataModifier)
-                } else {
+                } else if (showModernHero) {
                     HeroTitleBlock(
                         previewProvider = {
                             val state = heroSceneStateLambda()
@@ -1222,6 +1453,23 @@ fun ModernHomeContent(
             val stableOnItemFocus = remember(onItemFocus) { { item: MetaPreview -> onItemFocus(item) } }
             val stableOnPreloadAdjacentItem = remember(onPreloadAdjacentItem) { { item: MetaPreview -> onPreloadAdjacentItem(item) } }
 
+            val effectiveRowsViewportHeight = if (showEchoOverlay) {
+                val isFullBleedStyle = echoStyle == com.nuvio.tv.ui.components.HeroBannerStyle.FULL_BLEED
+                val topUsed = if (isFullBleedStyle) 0.dp else echoTopInset
+                val bottomGap = if (isFullBleedStyle) 0.dp else 4.dp
+                (screenHeight - topUsed - echoBannerHeight - bottomGap).coerceAtLeast(130.dp)
+            } else {
+                rowsViewportHeight
+            }
+            val effectiveOnTopRowUp: (() -> Boolean)? = if (echoActive && !showEchoOverlay) {
+                {
+                    showEchoBanner()
+                    true
+                }
+            } else {
+                onTopRowUp
+            }
+
             ModernHomeRowsList(
                 homePreview = livePreview,
                 carouselRows = carouselRows,
@@ -1234,8 +1482,8 @@ fun ModernHomeContent(
                 activeItemIndex = activeItemIndex,
                 isFastScrolling = isFastScrolling,
                 onFastScrollingChanged = onFastScrollingChangedLambda,
-                contentFocusRequester = contentFocusRequester,
-                rowsViewportHeight = rowsViewportHeight,
+                contentFocusRequester = if (showEchoOverlay) echoRowsDummyFocusRequester else contentFocusRequester,
+                rowsViewportHeight = effectiveRowsViewportHeight,
                 catalogBottomPadding = NuvioTheme.spacing.none,
                 verticalRowBringIntoViewSpec = verticalRowBringIntoViewSpec,
                 onRowItemFocusedInternal = onRowItemFocusedInternalLambda,
@@ -1295,12 +1543,62 @@ fun ModernHomeContent(
                 onFocusedHeroMediaNonceChange = onFocusedHeroMediaNonceChangeLambda,
                 onExpansionInteractionNonceChange = onExpansionInteractionNonceChangeLambda,
                 blockLeftOnFirstExpandedItem = blockLeftOnFirstExpandedItem,
-                onTopRowUp = onTopRowUp,
+                onTopRowUp = effectiveOnTopRowUp,
                 isVerticalRowsScrollingState = isVerticalRowsScrollingState,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
+                    .focusProperties { canFocus = !showEchoOverlay }
                     .onFocusChanged { contentHasFocus.value = it.hasFocus }
             )
+
+            // Full unclipped Nuvio Echo hero banner overlay at the top — only shown before scrolling down
+            // (and smoothly brought back whenever you press Up from the top row or press Home).
+            // No AnimatedVisibility exit delay so pressing Down ALWAYS drops focus straight into Modern View!
+            if (showEchoOverlay) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .zIndex(2f),
+                ) {
+                    EchoHeroBannerCard(
+                        items = echoMetaItems,
+                        bannerHeight = echoBannerHeight,
+                        horizontalPadding = if (echoStyle == com.nuvio.tv.ui.components.HeroBannerStyle.FULL_BLEED) 0.dp else 16.dp,
+                        topPadding = if (echoStyle == com.nuvio.tv.ui.components.HeroBannerStyle.FULL_BLEED) 0.dp else echoTopInset,
+                        bottomPadding = if (echoStyle == com.nuvio.tv.ui.components.HeroBannerStyle.FULL_BLEED) 0.dp else 4.dp,
+                        firstButtonFocusRequester = echoBannerFocusRequester,
+                        secondaryButtonFocusRequester = contentFocusRequester,
+                        mdbListRatingOrder = uiState.mdbListRatingOrder,
+                        trailerPreviewUrls = trailerPreviewUrls,
+                        trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                        onRequestTrailerPreview = { item ->
+                            onRequestTrailerPreview(item.id, item.name, item.releaseInfo, item.apiType)
+                        },
+                        onRequestEnrichment = { item ->
+                            onItemFocus(item)
+                        },
+                        onWatchNow = { item ->
+                            val addon = echoAddonById[item.id].orEmpty()
+                            val playAction = EchoBannerActions.onPlayItem
+                            if (playAction != null) playAction(item, addon, false)
+                            else onNavigateToDetail(item.id, item.apiType, addon)
+                        },
+                        onPlayLongPress = { item ->
+                            val addon = echoAddonById[item.id].orEmpty()
+                            val playAction = EchoBannerActions.onPlayItem
+                            if (playAction != null) playAction(item, addon, true)
+                            else onNavigateToDetail(item.id, item.apiType, addon)
+                        },
+                        onMoreInfo = { item ->
+                            onNavigateToDetail(item.id, item.apiType, echoAddonById[item.id].orEmpty())
+                        },
+                        onUpFromBanner = { onTopRowUp?.invoke() ?: false },
+                        onDownFromBanner = dismissEchoBannerToRows,
+                        onBannerFocused = { echoBannerHadFocus = true },
+                    )
+                }
+            }
     }
 
     val selectedOptionsItem = optionsItem.value

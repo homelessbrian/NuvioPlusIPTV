@@ -667,6 +667,8 @@ fun ContinueWatchingCard(
     val bgCardColor = NuvioTheme.colors.BackgroundCard
     val backgroundPainter = remember(bgCardColor) { androidx.compose.ui.graphics.painter.ColorPainter(bgCardColor) }
 
+    val focusZoomEnabled = LocalFocusZoomEnabled.current
+    val focusZoomLevel = LocalFocusZoomLevel.current
     LightweightCard(
         onClick = {
             if (longPressTriggered) {
@@ -709,14 +711,16 @@ fun ContinueWatchingCard(
         shape = cwCardShape,
         containerColor = Color.Transparent,
         // With text under the artwork the card border would ring the text too, so the artwork draws its own.
-        focusedBorder = if (textBelowArtwork) {
+        focusedBorder = if (focusZoomEnabled || textBelowArtwork) {
             Border.None
         } else {
             Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = cwCardShape
             )
-        }
+        },
+        focusedScale = if (focusZoomEnabled) focusZoomLevel.scale else 1f,
+        focusedShadowElevation = if (focusZoomEnabled && !textBelowArtwork) focusZoomLevel.shadowElevationDp.dp else 0.dp
     ) {
         if (isWideStyle) {
             WideCardContent(
@@ -779,7 +783,7 @@ fun ContinueWatchingCard(
                     )
                     .clip(cwClipShape)
                     .then(
-                        if (textBelowArtwork && isFocused) {
+                        if (!focusZoomEnabled && textBelowArtwork && isFocused) {
                             Modifier.border(
                                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                                 shape = cwClipShape

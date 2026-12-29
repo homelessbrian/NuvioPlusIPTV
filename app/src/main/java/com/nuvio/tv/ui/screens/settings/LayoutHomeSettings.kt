@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -20,6 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -47,6 +51,7 @@ import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.HomeImdbRatingsVisibility
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.ui.components.ClassicLayoutPreview
+import com.nuvio.tv.ui.components.EchoBannerPrefs
 import com.nuvio.tv.ui.components.GridLayoutPreview
 import com.nuvio.tv.ui.components.ModernLayoutPreview
 
@@ -138,6 +143,179 @@ internal fun LayoutHomeLayoutSection(
             }
         }
     }
+
+    val echoContext = LocalContext.current
+    LaunchedEffect(echoContext) { EchoBannerPrefs.ensureLoaded(echoContext) }
+    val echoHomeEnabled by EchoBannerPrefs.homeEnabled.collectAsState()
+    val echoCollectionsEnabled by EchoBannerPrefs.collectionsEnabled.collectAsState()
+    val echoStyle by EchoBannerPrefs.style.collectAsState()
+    val echoHomeSourceKeys by EchoBannerPrefs.homeSourceKeys.collectAsState()
+    val echoHomeShuffle by EchoBannerPrefs.homeShuffle.collectAsState()
+    val echoCollectionsSourceKeys by EchoBannerPrefs.collectionsSourceKeys.collectAsState()
+    val echoCollectionsShuffle by EchoBannerPrefs.collectionsShuffle.collectAsState()
+    val availableHomeSources by EchoBannerPrefs.availableHomeSources.collectAsState()
+    val availableCollectionSources by EchoBannerPrefs.availableCollectionSources.collectAsState()
+    var showHeroStyleDialog by remember { mutableStateOf(false) }
+    var showHomeSourceDialog by remember { mutableStateOf(false) }
+    var showCollectionsSourceDialog by remember { mutableStateOf(false) }
+
+    SettingsToggleRow(
+        title = "Hero Banner on Home",
+        subtitle = "Show the featured banner at the top of Home.",
+        checked = echoHomeEnabled,
+        onToggle = { EchoBannerPrefs.setHomeEnabled(echoContext, !echoHomeEnabled) }
+    )
+    SettingsToggleRow(
+        title = "Hero Banners in Collections",
+        subtitle = "Show the featured banner inside collection pages.",
+        checked = echoCollectionsEnabled,
+        onToggle = { EchoBannerPrefs.setCollectionsEnabled(echoContext, !echoCollectionsEnabled) }
+    )
+    if (echoHomeEnabled || echoCollectionsEnabled) {
+        SettingsActionRow(
+            title = "Hero Banner style",
+            subtitle = "Choose Clean (rounded card) or Full bleed (edge-to-edge).",
+            value = echoStyle.label,
+            onClick = { showHeroStyleDialog = true }
+        )
+    }
+    if (echoHomeEnabled) {
+        val currentHomeSourceLabel = heroSourcesSummary(echoHomeSourceKeys, availableHomeSources, "All rows (Auto)")
+        SettingsActionRow(
+            title = "Home Hero Banner sources",
+            subtitle = "Pick 1, 2, or more catalog rows to feed the Home Hero Banner.",
+            value = currentHomeSourceLabel,
+            onClick = { showHomeSourceDialog = true }
+        )
+        SettingsToggleRow(
+            title = "Shuffle Home Hero Banner",
+            subtitle = "Shuffle once each time you open the app.",
+            checked = echoHomeShuffle,
+            onToggle = { EchoBannerPrefs.setHomeShuffle(echoContext, !echoHomeShuffle) }
+        )
+    }
+    if (echoCollectionsEnabled) {
+        val currentColSourceLabel = heroSourcesSummary(echoCollectionsSourceKeys, availableCollectionSources, "All tabs (Auto)")
+        SettingsActionRow(
+            title = "Collections Hero Banner sources",
+            subtitle = "Pick 1, 2, or more catalog tabs to feed Collection Hero Banners.",
+            value = currentColSourceLabel,
+            onClick = { showCollectionsSourceDialog = true }
+        )
+        SettingsToggleRow(
+            title = "Shuffle Collections Hero Banner",
+            subtitle = "Shuffle once each time you open the app.",
+            checked = echoCollectionsShuffle,
+            onToggle = { EchoBannerPrefs.setCollectionsShuffle(echoContext, !echoCollectionsShuffle) }
+        )
+    }
+
+    if (showHeroStyleDialog) {
+        SettingsSingleChoiceDialog(
+            title = "Hero Banner style",
+            subtitle = "Choose Clean (rounded card) or Full bleed (edge-to-edge).",
+            options = com.nuvio.tv.ui.components.HeroBannerStyle.entries.map { styleOption ->
+                SettingsPickerOption(styleOption, styleOption.label)
+            },
+            selectedValue = echoStyle,
+            onOptionSelected = { selectedStyle ->
+                EchoBannerPrefs.setStyle(echoContext, selectedStyle)
+                showHeroStyleDialog = false
+            },
+            onDismiss = { showHeroStyleDialog = false },
+            width = 560.dp,
+            maxHeight = 280.dp
+        )
+    }
+    if (showHomeSourceDialog) {
+        HeroBannerSourcePickerDialog(
+            title = "Home Hero Banner sources",
+            autoLabel = "All rows (Auto)",
+            sources = availableHomeSources,
+            selectedKeys = echoHomeSourceKeys,
+            onToggleKey = { EchoBannerPrefs.toggleHomeSourceKey(echoContext, it) },
+            onSelectAll = { EchoBannerPrefs.setHomeSourceKeys(echoContext, emptySet()) },
+            onDismiss = { showHomeSourceDialog = false }
+        )
+    }
+    if (showCollectionsSourceDialog) {
+        HeroBannerSourcePickerDialog(
+            title = "Collections Hero Banner sources",
+            autoLabel = "All tabs (Auto)",
+            sources = availableCollectionSources,
+            selectedKeys = echoCollectionsSourceKeys,
+            onToggleKey = { EchoBannerPrefs.toggleCollectionsSourceKey(echoContext, it) },
+            onSelectAll = { EchoBannerPrefs.setCollectionsSourceKeys(echoContext, emptySet()) },
+            onDismiss = { showCollectionsSourceDialog = false }
+        )
+    }
+}
+
+private fun heroSourcesSummary(
+    selectedKeys: Set<String>,
+    availableSources: List<Pair<String, String>>,
+    autoLabel: String
+): String {
+    if (selectedKeys.isEmpty()) return autoLabel
+    if (selectedKeys.size == 1) {
+        val key = selectedKeys.first()
+        return availableSources.firstOrNull { it.first == key }?.second ?: "1 selected"
+    }
+    return "${selectedKeys.size} sources"
+}
+
+@Composable
+private fun HeroBannerSourcePickerDialog(
+    title: String,
+    autoLabel: String,
+    sources: List<Pair<String, String>>,
+    selectedKeys: Set<String>,
+    onToggleKey: (String) -> Unit,
+    onSelectAll: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    com.nuvio.tv.ui.components.NuvioDialog(
+        onDismiss = onDismiss,
+        title = title,
+        subtitle = if (sources.isEmpty()) {
+            "Open Home or a Collection once to populate available catalogs."
+        } else {
+            "Select 2 or more sources to mix them together."
+        }
+    ) {
+        androidx.compose.foundation.lazy.LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 320.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item(key = "__auto__") {
+                val isAutoSelected = selectedKeys.isEmpty()
+                SettingsActionRow(
+                    title = autoLabel,
+                    subtitle = if (isAutoSelected) "Currently active" else "Use all available catalogs",
+                    value = if (isAutoSelected) "Selected" else "",
+                    onClick = onSelectAll
+                )
+            }
+            itemsIndexed(sources, key = { _, pair -> pair.first }) { _, (key, label) ->
+                val isSelected = key in selectedKeys
+                SettingsActionRow(
+                    title = label,
+                    subtitle = if (isSelected) "Included in Hero Banner" else "Tap to add",
+                    value = if (isSelected) "Selected" else "",
+                    onClick = { onToggleKey(key) }
+                )
+            }
+        }
+        SettingsDialogActionRow {
+            SettingsDialogActionButton(
+                text = "Done",
+                onClick = onDismiss,
+                primary = true
+            )
+        }
+    }
 }
 
 @Composable
@@ -220,6 +398,25 @@ internal fun LayoutSidebarSection(
     uiState: LayoutSettingsUiState,
     onEvent: (LayoutSettingsEvent) -> Unit
 ) {
+    val topBarContext = LocalContext.current
+    LaunchedEffect(topBarContext) {
+        com.nuvio.tv.ui.components.LegacyTopBarPrefs.ensureLoaded(topBarContext)
+    }
+    val topBarEnabled by com.nuvio.tv.ui.components.LegacyTopBarPrefs.enabled.collectAsState()
+    val topBarMatchTheme by com.nuvio.tv.ui.components.LegacyTopBarPrefs.matchTheme.collectAsState()
+    SettingsToggleRow(
+        title = "Top Bar navigation",
+        subtitle = "Show the floating pill bar at the top instead of the left sidebar.",
+        checked = topBarEnabled,
+        onToggle = { com.nuvio.tv.ui.components.LegacyTopBarPrefs.setEnabled(topBarContext, !topBarEnabled) }
+    )
+    SettingsToggleRow(
+        title = "Match top bar to theme",
+        subtitle = "Apply the selected app theme colors to the floating top bar.",
+        checked = topBarMatchTheme,
+        enabled = topBarEnabled,
+        onToggle = { com.nuvio.tv.ui.components.LegacyTopBarPrefs.setMatchTheme(topBarContext, !topBarMatchTheme) }
+    )
     SettingsToggleRow(
         title = stringResource(R.string.layout_modern_sidebar),
         subtitle = stringResource(R.string.layout_modern_sidebar_sub),

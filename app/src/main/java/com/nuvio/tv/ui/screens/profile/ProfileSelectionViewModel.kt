@@ -107,6 +107,9 @@ class ProfileSelectionViewModel @Inject constructor(
     private val _profileThemes = MutableStateFlow<Map<Int, com.nuvio.tv.domain.model.AppTheme>>(emptyMap())
     val profileThemes: StateFlow<Map<Int, com.nuvio.tv.domain.model.AppTheme>> = _profileThemes.asStateFlow()
 
+    private val _profileCustomThemes = MutableStateFlow<Map<Int, com.nuvio.tv.domain.model.CustomThemeColors>>(emptyMap())
+    val profileCustomThemes: StateFlow<Map<Int, com.nuvio.tv.domain.model.CustomThemeColors>> = _profileCustomThemes.asStateFlow()
+
     init {
         refreshProfilePinStates()
         viewModelScope.launch {
@@ -137,6 +140,27 @@ class ProfileSelectionViewModel @Inject constructor(
                 }
             }.collectLatest { themes ->
                 _profileThemes.value = themes
+            }
+        }
+        viewModelScope.launch {
+            combine(
+                profiles,
+                memberAccessRepository.access.map { it.tier }.distinctUntilChanged()
+            ) { profileList, tier -> profileList to tier }.flatMapLatest { (profileList, tier) ->
+                if (profileList.isEmpty()) {
+                    flowOf(emptyMap())
+                } else {
+                    combine(
+                        profileList.map { profile ->
+                            themeDataStore.observeCustomThemeForProfile(profile.id)
+                                .map { colors ->
+                                    profile.id to com.nuvio.tv.domain.model.resolveCustomThemeColors(colors, tier)
+                                }
+                        }
+                    ) { entries -> entries.toMap() }
+                }
+            }.collectLatest { customThemes ->
+                _profileCustomThemes.value = customThemes
             }
         }
     }

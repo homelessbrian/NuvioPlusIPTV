@@ -279,6 +279,7 @@ private fun FolderCard(
         enabled = collection.focusGlowEnabled
     )
 
+    val focusZoomEnabled = LocalFocusZoomEnabled.current
     Card(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -296,12 +297,16 @@ private fun FolderCard(
             focusedContainerColor = NuvioTheme.colors.BackgroundCard
         ),
         border = CardDefaults.border(
-            focusedBorder = Border(
-                border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
-                shape = shape
-            )
+            focusedBorder = if (focusZoomEnabled) {
+                Border.None
+            } else {
+                Border(
+                    border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
+                    shape = shape
+                )
+            }
         ),
-        scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale),
+        scale = CardDefaults.scale(focusedScale = if (focusZoomEnabled) LocalFocusZoomLevel.current.scale else posterCardStyle.focusedScale),
         glow = cardGlow
     ) {
         Box(

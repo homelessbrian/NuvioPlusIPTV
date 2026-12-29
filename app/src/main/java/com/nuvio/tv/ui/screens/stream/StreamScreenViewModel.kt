@@ -1535,10 +1535,40 @@ class StreamScreenViewModel @Inject constructor(
      */
     private fun viewOf(all: List<Stream>, addonName: String?): List<Stream> {
         val chosen = if (addonName == null) all else all.filter { it.addonGroupName == addonName }
-        if (!listSortBestFirst || all.isEmpty()) return groupStreamsByProvider(chosen)
-        val order = listOrder
-        if (order == null || !order.covers(all)) scheduleListOrder(all)
-        return order?.takeIf { it.covers(chosen) }?.apply(chosen) ?: groupStreamsByProvider(chosen)
+        val base = if (!listSortBestFirst || all.isEmpty()) {
+            groupStreamsByProvider(chosen)
+        } else {
+            val order = listOrder
+            if (order == null || !order.covers(all)) scheduleListOrder(all)
+            order?.takeIf { it.covers(chosen) }?.apply(chosen) ?: groupStreamsByProvider(chosen)
+        }
+        val effectiveRuntime = _uiState.value.runtime ?: runtime
+        com.nuvio.tv.core.streams.smart.SmartStreamSettingsRepository.ensureLoaded(context)
+        val smartSettings = com.nuvio.tv.core.streams.smart.SmartStreamSettingsRepository.state.value
+        val connectionMbps = com.nuvio.tv.core.connection.ConnectionSpeedEstimator.estimateMbps(context)
+        val smartApplied = com.nuvio.tv.core.streams.smart.SmartStreamRanking.apply(
+            streams = base,
+            settings = smartSettings,
+            runtimeMinutes = effectiveRuntime,
+            isEpisode = season != null && episode != null,
+            connectionMbps = connectionMbps
+        )
+        val connectionFit = com.nuvio.tv.core.connection.StreamConnectionFit.capture(context, effectiveRuntime)
+        return connectionFit?.apply(smartApplied) ?: smartApplied
+    }
+
+    internal fun reapplyFilters() {
+        streamFilterExpandJob?.cancel()
+        updateUiStateIfChanged { state ->
+            val fullFiltered = viewOf(state.allStreams, state.selectedAddonFilter)
+            streamFilterFullList = fullFiltered
+            val paginatedStreams = if (fullFiltered.size > STREAM_FILTER_PAGE_SIZE) {
+                fullFiltered.subList(0, STREAM_FILTER_PAGE_SIZE)
+            } else {
+                fullFiltered
+            }
+            state.copy(filteredStreams = paginatedStreams)
+        }
     }
 
     private fun scheduleListOrder(all: List<Stream>) {

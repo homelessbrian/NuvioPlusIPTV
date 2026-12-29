@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.settings
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +57,8 @@ internal fun QualityRulesRows(
         ),
         onClick = { picker = QualityPicker.ListSort }
     )
+
+    ConnectionSpeedFitSettingsRow()
 
     if (expanded) {
         SettingsActionRow(
@@ -265,4 +268,28 @@ private fun RuleDialog(
         )
         else -> Unit
     }
+}
+
+@Composable
+internal fun ConnectionSpeedFitSettingsRow() {
+    val context = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        com.nuvio.tv.core.connection.ConnectionSpeedEstimator.ensureLoaded(context)
+    }
+    val enabled by com.nuvio.tv.core.connection.ConnectionSpeedEstimator.enabled.collectAsState()
+    val revision by com.nuvio.tv.core.connection.ConnectionSpeedEstimator.revision.collectAsState()
+    val estimateMbps = remember(revision) {
+        com.nuvio.tv.core.connection.ConnectionSpeedEstimator.estimateMbps(context)
+    }
+    val status = if (estimateMbps == null) {
+        "Still learning your connection speed (needs 2 playbacks)"
+    } else {
+        "Measured speed: ~${kotlin.math.round(estimateMbps).toInt()} Mbps"
+    }
+    SettingsToggleRow(
+        title = "Match streams to connection",
+        subtitle = "Moves streams too heavy for your measured connection to the bottom of the list.\n$status",
+        checked = enabled,
+        onToggle = { com.nuvio.tv.core.connection.ConnectionSpeedEstimator.setEnabled(context, !enabled) }
+    )
 }

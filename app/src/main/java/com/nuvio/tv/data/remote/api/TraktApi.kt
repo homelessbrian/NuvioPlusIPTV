@@ -194,7 +194,7 @@ interface TraktApi {
 
     @GET("movies/{id}/comments/{sort}")
     suspend fun getMovieComments(
-        @Header("Authorization") authorization: String,
+        @Header("Authorization") authorization: String? = null,
         @Path("id") id: String,
         @Path("sort") sort: String = "likes",
         @Query("page") page: Int = 1,
@@ -203,7 +203,7 @@ interface TraktApi {
 
     @GET("shows/{id}/comments/{sort}")
     suspend fun getShowComments(
-        @Header("Authorization") authorization: String,
+        @Header("Authorization") authorization: String? = null,
         @Path("id") id: String,
         @Path("sort") sort: String = "likes",
         @Query("page") page: Int = 1,
@@ -212,7 +212,7 @@ interface TraktApi {
 
     @GET("shows/{id}/seasons/{season}/episodes/{episode}/comments/{sort}")
     suspend fun getEpisodeComments(
-        @Header("Authorization") authorization: String,
+        @Header("Authorization") authorization: String? = null,
         @Path("id") id: String,
         @Path("season") season: Int,
         @Path("episode") episode: Int,
@@ -241,7 +241,7 @@ interface TraktApi {
 
     @GET("search/{id_type}/{id}")
     suspend fun searchById(
-        @Header("Authorization") authorization: String,
+        @Header("Authorization") authorization: String? = null,
         @Path("id_type") idType: String,
         @Path("id") id: String,
         @Query("type") type: String

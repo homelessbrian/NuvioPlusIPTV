@@ -686,7 +686,9 @@ class StartupSyncService @Inject constructor(
         coroutineScope {
             val libraryJob = async {
                 val isTrackingLibrary = libraryRepository.sourceMode.first() != LibrarySourceMode.LOCAL
-                if (!isTrackingLibrary) {
+                val shouldPullLocal = !isTrackingLibrary ||
+                    com.nuvio.tv.core.tracking.CustomTrackingKeys.includeNuvioLibraryWithTracker.value
+                if (shouldPullLocal) {
                     libraryRepository.isSyncingFromRemote = true
                     try {
                         val result = librarySyncService.syncFromRemote(profileId).getOrElse { throw it }
@@ -820,7 +822,9 @@ class StartupSyncService @Inject constructor(
 
     private suspend fun pullNuvioLibrary(profileId: Int): Boolean {
         val isTrackingLibrary = libraryRepository.sourceMode.first() != LibrarySourceMode.LOCAL
-        if (isTrackingLibrary) {
+        val shouldPullLocal = !isTrackingLibrary ||
+            com.nuvio.tv.core.tracking.CustomTrackingKeys.includeNuvioLibraryWithTracker.value
+        if (!shouldPullLocal) {
             libraryRepository.hasCompletedInitialPull = true
             Log.d(TAG, "Skipping Nuvio library pull for profile $profileId because a tracking library provider is active")
             return true

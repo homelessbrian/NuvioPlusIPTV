@@ -759,6 +759,7 @@ private fun DiscoverActionCard(
         DiscoverGridAction.None -> ""
     }
     val cardDepthStyle = LocalCardDepthStyle.current
+    val focusZoomEnabled = com.nuvio.tv.ui.components.LocalFocusZoomEnabled.current
     val globalLandscape = com.nuvio.tv.ui.components.LocalLandscapePosterMode.current
     val endKey = RtlKeyUtils.endDpadKey(
         androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -791,12 +792,16 @@ private fun DiscoverActionCard(
                 focusedContainerColor = NuvioTheme.colors.FocusBackground
             ),
             border = CardDefaults.border(
-                focusedBorder = Border(
-                    border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
-                    shape = cardShape
-                )
+                focusedBorder = if (focusZoomEnabled) {
+                    Border.None
+                } else {
+                    Border(
+                        border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
+                        shape = cardShape
+                    )
+                }
             ),
-            scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale)
+            scale = CardDefaults.scale(focusedScale = if (focusZoomEnabled) com.nuvio.tv.ui.components.LocalFocusZoomLevel.current.scale else posterCardStyle.focusedScale)
         ) {
             Box(
                 modifier = Modifier

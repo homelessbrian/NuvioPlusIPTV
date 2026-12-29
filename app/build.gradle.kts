@@ -161,6 +161,9 @@ android {
         buildConfigField("String", "SIMKL_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_CLIENT_ID")))
         buildConfigField("String", "SIMKL_APP_NAME", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_APP_NAME", "nuvio")))
         buildConfigField("String", "MDBLIST_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "MDBLIST_CLIENT_ID")))
+        buildConfigField("String", "MDBLIST_API_KEY", buildConfigString(resolveProperty(devProperties, localProperties, "MDBLIST_API_KEY")))
+        buildConfigField("String", "SEEKR_API_KEY", buildConfigString(resolveProperty(devProperties, localProperties, "SEEKR_API_KEY")))
+        buildConfigField("String", "WETRAKR_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "WETRAKR_CLIENT_ID")))
         buildConfigField("String", "TMDB_API_KEY", "\"${localProperties.getProperty("TMDB_API_KEY", "")}\"")
         // TheSportsDB (Sports event posters and fanart). A build secret (CI writes it to local.properties) or the
         // THESPORTSDB_API_KEY environment variable; blank means the public demo key "123". Never put the key in the source.
@@ -203,17 +206,21 @@ android {
         buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
-        // In-app updater (GitHub Releases)
-        buildConfigField("String", "GITHUB_OWNER", "\"homelessbrian\"")
-        buildConfigField("String", "GITHUB_REPO", "\"NuvioPlusIPTV\"")
+        // In-app updater (GitHub Releases — override via env/local.properties for custom forks)
+        val githubOwner = (env("CUSTOM_GITHUB_OWNER") ?: localProperties.getProperty("CUSTOM_GITHUB_OWNER") ?: "homelessbrian").trim()
+        val githubRepo = (env("CUSTOM_GITHUB_REPO") ?: localProperties.getProperty("CUSTOM_GITHUB_REPO") ?: "NuvioPlusIPTV").trim()
+        buildConfigField("String", "GITHUB_OWNER", buildConfigString(githubOwner))
+        buildConfigField("String", "GITHUB_REPO", buildConfigString(githubRepo))
     }
 
     flavorDimensions += "distribution"
     productFlavors {
         create("full") {
             dimension = "distribution"
+            val customUpdatesEnabled = (env("CUSTOM_UPDATES_ENABLED") ?: localProperties.getProperty("CUSTOM_UPDATES_ENABLED") ?: "false")
+                .equals("true", ignoreCase = true)
             buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "true")
-            buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
+            buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", customUpdatesEnabled.toString())
             buildConfigField("boolean", "FEATURE_IN_APP_TRAILERS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_EXTERNAL_TRAILERS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_EXTERNAL_PLAYBACK_KEEP_ALIVE_ENABLED", "true")
@@ -250,7 +257,11 @@ android {
         debug {
             buildConfigField("boolean", "FAST_TS_REWIND",
                 (providers.gradleProperty("fastTsRewind").orNull?.toBoolean() ?: true).toString())
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (useDebugReleaseSigning) {
+                signingConfigs.getByName("debug")
+            } else {
+                signingConfigs.getByName("release")
+            }
             isDebuggable = parseBooleanProperty(providers.gradleProperty("debuggable").orNull)
             isMinifyEnabled = false
 

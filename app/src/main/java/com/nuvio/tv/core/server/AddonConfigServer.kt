@@ -18,7 +18,7 @@ class AddonConfigServer(
     private val traktSearchProvider: ((TraktSourceSearchRequest) -> List<TraktSourceSearchResultInfo>)? = null,
     private val logoProvider: (() -> ByteArray?)? = null,
     port: Int = 8080
-) : NanoHTTPD(port) {
+) : NanoHTTPD("0.0.0.0", port) {
 
     private val gson = Gson()
     private val pendingChanges = ConcurrentHashMap<String, PendingAddonChange>()

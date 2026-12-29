@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -245,7 +246,26 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
                 }
             }
             item(key = "look") {
+                val topBarCtx = androidx.compose.ui.platform.LocalContext.current
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    com.nuvio.tv.ui.components.LegacyTopBarPrefs.ensureLoaded(topBarCtx)
+                }
+                val topBarEnabled by com.nuvio.tv.ui.components.LegacyTopBarPrefs.enabled.collectAsState()
+                val topBarMatchTheme by com.nuvio.tv.ui.components.LegacyTopBarPrefs.matchTheme.collectAsState()
                 SettingsGroupCard(title = stringResource(R.string.iptv_settings_how_the_menu_looks)) {
+                    SettingsToggleRow(
+                        title = "Floating top bar navigation",
+                        subtitle = "Show the floating pill bar at the top instead of the left sidebar",
+                        checked = topBarEnabled,
+                        onToggle = { com.nuvio.tv.ui.components.LegacyTopBarPrefs.setEnabled(topBarCtx, !topBarEnabled) }
+                    )
+                    SettingsToggleRow(
+                        title = "Match top bar to theme",
+                        subtitle = "Apply the selected app theme colors to the floating top bar, avatar ring, and clock",
+                        checked = topBarMatchTheme,
+                        enabled = topBarEnabled,
+                        onToggle = { com.nuvio.tv.ui.components.LegacyTopBarPrefs.setMatchTheme(topBarCtx, !topBarMatchTheme) }
+                    )
                     SettingsToggleRow(
                         title = stringResource(R.string.iptv_settings_line_above_live_tv),
                         subtitle = stringResource(R.string.iptv_settings_line_above_live_tv_subtitle),

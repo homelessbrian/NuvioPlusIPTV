@@ -118,7 +118,7 @@ class TraktAuthService @Inject constructor(
     }
 
     fun hasRequiredCredentials(): Boolean {
-        return BuildConfig.TRAKT_CLIENT_ID.isNotBlank() && BuildConfig.TRAKT_CLIENT_SECRET.isNotBlank()
+        return com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveTraktClientId(context).isNotBlank()
     }
 
     suspend fun getCurrentAuthState(): TraktAuthState = traktAuthDataStore.getCurrentState()
@@ -157,7 +157,9 @@ class TraktAuthService @Inject constructor(
         // Retry-After header when the server supplies a short back-off.
         suspend fun requestOnce(): Response<TraktDeviceCodeResponseDto> =
             traktApi.requestDeviceCode(
-                TraktDeviceCodeRequestDto(clientId = BuildConfig.TRAKT_CLIENT_ID)
+                TraktDeviceCodeRequestDto(
+                    clientId = com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveTraktClientId(context)
+                )
             )
 
         var response = try {
@@ -212,8 +214,8 @@ class TraktAuthService @Inject constructor(
             traktApi.requestDeviceToken(
                 TraktDeviceTokenRequestDto(
                     code = deviceCode,
-                    clientId = BuildConfig.TRAKT_CLIENT_ID,
-                    clientSecret = BuildConfig.TRAKT_CLIENT_SECRET
+                    clientId = com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveTraktClientId(context),
+                    clientSecret = BuildConfig.TRAKT_CLIENT_SECRET.ifBlank { null }
                 )
             )
         } catch (e: IOException) {
@@ -275,8 +277,8 @@ class TraktAuthService @Inject constructor(
                 traktApi.refreshToken(
                     TraktRefreshTokenRequestDto(
                         refreshToken = refreshToken,
-                        clientId = BuildConfig.TRAKT_CLIENT_ID,
-                        clientSecret = BuildConfig.TRAKT_CLIENT_SECRET,
+                        clientId = com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveTraktClientId(context),
+                        clientSecret = BuildConfig.TRAKT_CLIENT_SECRET.ifBlank { null },
                         redirectUri = traktRedirectUri()
                     )
                 )
@@ -313,8 +315,8 @@ class TraktAuthService @Inject constructor(
                     traktApi.revokeToken(
                         TraktRevokeRequestDto(
                             token = accessToken,
-                            clientId = BuildConfig.TRAKT_CLIENT_ID,
-                            clientSecret = BuildConfig.TRAKT_CLIENT_SECRET
+                            clientId = com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveTraktClientId(context),
+                            clientSecret = BuildConfig.TRAKT_CLIENT_SECRET.ifBlank { null }
                         )
                     )
                 }

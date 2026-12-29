@@ -94,6 +94,12 @@ class TraktViewModel @Inject constructor(
         }
     }
 
+    fun refreshCredentialsConfigured() {
+        _uiState.update {
+            it.copy(credentialsConfigured = traktAuthService.hasRequiredCredentials())
+        }
+    }
+
     fun onContinueWatchingDaysCapSelected(days: Int) {
         viewModelScope.launch {
             traktSettingsDataStore.setContinueWatchingDaysCap(days)

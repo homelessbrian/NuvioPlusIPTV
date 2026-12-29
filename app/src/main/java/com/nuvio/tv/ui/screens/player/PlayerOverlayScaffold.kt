@@ -102,6 +102,7 @@ internal fun PlayerOverlayScaffold(
                     }
                 )
         ) {
+            val liquidGlass = com.nuvio.tv.ui.components.LocalLiquidGlassEnabled.current
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -111,7 +112,7 @@ internal fun PlayerOverlayScaffold(
                         val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
                         val horizontalGradient = Brush.horizontalGradient(
                             colors = listOf(
-                                Color.Black.copy(alpha = 0.88f),
+                                Color(if (liquidGlass) 0xFF0A0E18 else 0xFF000000).copy(alpha = if (liquidGlass) 0.72f else 0.88f),
                                 Color.Transparent
                             ),
                             startX = if (rtl) size.width else 0f,

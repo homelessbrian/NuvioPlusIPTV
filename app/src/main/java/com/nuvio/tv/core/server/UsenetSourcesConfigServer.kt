@@ -45,7 +45,7 @@ class UsenetSourcesConfigServer(
     private val text: (Int) -> String,
     private val logo: () -> ByteArray? = { null },
     port: Int = 8100
-) : NanoHTTPD(port) {
+) : NanoHTTPD("0.0.0.0", port) {
     val token: String = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 

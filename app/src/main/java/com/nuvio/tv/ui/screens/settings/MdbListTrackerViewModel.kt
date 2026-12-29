@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.R
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
+import com.nuvio.tv.data.local.MDBListSettingsDataStore
+import com.nuvio.tv.data.mdblist.MdbListApiClient
 import com.nuvio.tv.data.mdblist.MdbListAuthError
 import com.nuvio.tv.data.mdblist.MdbListAuthException
 import com.nuvio.tv.data.mdblist.MdbListAuthRepository
@@ -41,6 +43,7 @@ data class MdbListTrackerUiState(
     val username: String? = null,
     val session: MdbListDeviceSession? = null,
     val credentialsConfigured: Boolean = true,
+    val savedApiKey: String = "",
     val isLoading: Boolean = false,
     val isPolling: Boolean = false,
     val isSyncing: Boolean = false,
@@ -71,6 +74,8 @@ private data class MdbListTrackerAction(
 class MdbListTrackerViewModel @Inject constructor(
     private val auth: MdbListAuthRepository,
     private val authStore: MdbListAuthStore,
+    private val api: MdbListApiClient,
+    private val mdbListSettings: MDBListSettingsDataStore,
     private val sync: MdbListSyncRepository,
     private val library: MdbListLibraryService,
     private val profiles: ProfileManager,
@@ -80,7 +85,7 @@ class MdbListTrackerViewModel @Inject constructor(
     private var connectionJob: Job? = null
     private var disconnectJob: Job? = null
     private val listsAction = MutableStateFlow(MdbListLibraryListsAction())
-    val uiState = combine(authStore.state, sync.state, action, profiles.activeProfileId) { authorization, syncState, action, profileId ->
+    val uiState = combine(authStore.state, sync.state, action, profiles.activeProfileId, mdbListSettings.settings) { authorization, syncState, action, profileId, mdbSettings ->
         val current = authorization.scope.profileId == profileId
         val transient = action.takeIf { it.scope == authorization.scope && current } ?: MdbListTrackerAction()
         val currentSync = syncState.takeIf { it.scope == authorization.scope && current }
@@ -90,6 +95,7 @@ class MdbListTrackerViewModel @Inject constructor(
             username = authorization.user?.username.takeIf { current },
             session = authorization.session.takeIf { current },
             credentialsConfigured = auth.hasRequiredCredentials(),
+            savedApiKey = mdbSettings.apiKey.trim(),
             isLoading = transient.loading,
             isPolling = transient.polling,
             isSyncing = currentSync?.isLoading == true,
@@ -166,6 +172,39 @@ class MdbListTrackerViewModel @Inject constructor(
     }
 
     fun onRetryPolling() = onConnect()
+
+    fun onConnectWithApiKey(apiKey: String) {
+        if (connectionJob?.isActive == true || disconnectJob?.isActive == true) return
+        val trimmed = apiKey.trim()
+        if (trimmed.isEmpty()) return
+        val requestedScope = authStore.scope()
+        if (requestedScope.profileId != profiles.activeProfileId.value) return
+        action.value = MdbListTrackerAction(requestedScope, loading = true)
+        connectionJob = viewModelScope.launch(Dispatchers.IO) {
+            var authorizedScope: MdbListAuthScope? = null
+            try {
+                auth.authorizeWithApiKey(trimmed, requestedScope)
+                authorizedScope = authStore.scope()
+                api.refreshUser(authorizedScope)
+                mdbListSettings.setApiKey(trimmed)
+                action.value = MdbListTrackerAction(authorizedScope)
+                sync.refresh(TrackingRefreshIntent.USER_INITIATED)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                authorizedScope?.let { authStore.clearAuth(it) }
+                val activeScope = authStore.scope()
+                if (activeScope.profileId == profiles.activeProfileId.value) {
+                    action.value = MdbListTrackerAction(activeScope, error = error.messageForUser())
+                }
+            } finally {
+                val current = action.value
+                if (current.scope?.profileId == requestedScope.profileId) {
+                    action.value = current.copy(loading = false, polling = false)
+                }
+            }
+        }
+    }
 
     fun onCancel() {
         connectionJob?.cancel()

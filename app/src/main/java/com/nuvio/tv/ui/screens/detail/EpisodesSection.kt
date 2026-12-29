@@ -1046,7 +1046,9 @@ private fun EpisodeCard(
 
     val primaryColor = NuvioTheme.colors.Secondary
     val textPrimary = NuvioTheme.colors.TextPrimary
-    val focusRingBorder = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
+    val focusZoomEnabled = com.nuvio.tv.ui.components.LocalFocusZoomEnabled.current
+    val focusZoomLevel = com.nuvio.tv.ui.components.LocalFocusZoomLevel.current
+    val focusRingBorder = if (focusZoomEnabled) null else NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
 
     LightweightCard(
         onClick = {
@@ -1105,10 +1107,16 @@ private fun EpisodeCard(
             },
         shape = shape,
         containerColor = Color.Transparent,
-        focusedBorder = Border(
-            border = focusRingBorder,
-            shape = shape
-        )
+        focusedBorder = if (focusRingBorder == null) {
+            Border.None
+        } else {
+            Border(
+                border = focusRingBorder,
+                shape = shape
+            )
+        },
+        focusedScale = if (focusZoomEnabled) focusZoomLevel.scale else 1f,
+        focusedShadowElevation = if (focusZoomEnabled) focusZoomLevel.shadowElevationDp.dp else 0.dp
     ) {
         Box(
             modifier = Modifier

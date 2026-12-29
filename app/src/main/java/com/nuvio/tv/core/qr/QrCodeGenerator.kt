@@ -20,45 +20,23 @@ object QrCodeGenerator {
             BarcodeFormat.QR_CODE,
             size,
             size,
-            mapOf(EncodeHintType.MARGIN to margin.coerceAtLeast(0))
+            mapOf(
+                EncodeHintType.MARGIN to margin.coerceAtLeast(3),
+                EncodeHintType.ERROR_CORRECTION to com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.M,
+                EncodeHintType.CHARACTER_SET to "UTF-8",
+            )
         )
 
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        // Clip to rounded corners up front so modules never draw past the rounded background
-        val cornerRadius = size * 0.06f
-        val bgRect = RectF(0f, 0f, size.toFloat(), size.toFloat())
-        canvas.clipPath(
-            Path().apply { addRoundRect(bgRect, cornerRadius, cornerRadius, Path.Direction.CW) }
-        )
-        canvas.drawColor(Color.WHITE)
-
-        val fgPaint = Paint().apply {
-            color = Color.BLACK
-            style = Paint.Style.FILL
-        }
-
-        // Draw one rect per QR module instead of per pixel; the matrix is scaled by the writer
-        val grid = moduleGrid(bitMatrix)
-        val step = grid.moduleSize
-        for (row in 0 until grid.modules) {
-            val y = grid.top + row * step
-            for (col in 0 until grid.modules) {
-                val x = grid.left + col * step
-                if (bitMatrix[x, y]) {
-                    canvas.drawRect(
-                        x.toFloat(),
-                        y.toFloat(),
-                        (x + step).toFloat(),
-                        (y + step).toFloat(),
-                        fgPaint
-                    )
-                }
+        val w = bitMatrix.width
+        val h = bitMatrix.height
+        val pixels = IntArray(w * h)
+        for (y in 0 until h) {
+            val offset = y * w
+            for (x in 0 until w) {
+                pixels[offset + x] = if (bitMatrix[x, y]) Color.BLACK else Color.WHITE
             }
         }
-
-        return bitmap
+        return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
     }
 
     internal data class ModuleGrid(val left: Int, val top: Int, val moduleSize: Int, val modules: Int)

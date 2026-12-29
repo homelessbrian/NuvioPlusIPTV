@@ -25,7 +25,7 @@ class StreamBadgeConfigServer(
     private val context: Context? = null,
     private val logoProvider: (() -> ByteArray?)? = null,
     port: Int = 8091
-) : NanoHTTPD(port) {
+) : NanoHTTPD("0.0.0.0", port) {
     private val gson = Gson()
     private val settingsMapType = object : TypeToken<Map<String, Any?>>() {}.type
     @OptIn(ExperimentalSerializationApi::class)

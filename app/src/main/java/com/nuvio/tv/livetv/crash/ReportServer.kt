@@ -37,11 +37,16 @@ object ReportServer {
     }
 
     private fun bind(): ServerSocket? {
+        val anyIpv4 = runCatching { java.net.InetAddress.getByName("0.0.0.0") }.getOrNull()
         for (port in 8080..8090) {
-            val s = runCatching { ServerSocket(port) }.getOrNull()
+            val s = runCatching {
+                if (anyIpv4 != null) ServerSocket(port, 50, anyIpv4) else ServerSocket(port)
+            }.getOrNull()
             if (s != null) return s
         }
-        return runCatching { ServerSocket(0) }.getOrNull()
+        return runCatching {
+            if (anyIpv4 != null) ServerSocket(0, 50, anyIpv4) else ServerSocket(0)
+        }.getOrNull()
     }
 
     private fun randomToken(): String {
@@ -53,7 +58,11 @@ object ReportServer {
     /** This device's address on the home network (Wi-Fi or cable), or null. */
     private fun localAddress(): String? = runCatching {
         val found = NetworkInterface.getNetworkInterfaces().toList()
-            .filter { it.isUp && !it.isLoopback }
+            .filter {
+                it.isUp && !it.isLoopback &&
+                    !it.name.startsWith("tun") && !it.name.startsWith("tap") &&
+                    !it.name.startsWith("wg") && !it.name.startsWith("ppp")
+            }
             .flatMap { nif -> nif.inetAddresses.toList().filter { it is Inet4Address && it.isSiteLocalAddress }.map { nif.name to it.hostAddress } }
         (found.firstOrNull { it.first.startsWith("wlan") || it.first.startsWith("eth") } ?: found.firstOrNull())?.second
     }.getOrNull()
