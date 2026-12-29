@@ -120,8 +120,8 @@ import kotlinx.coroutines.flow.combine
 private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
-/** The guide's right-edge fade. Narrow, so it stays small in inches on very big TVs too. */
-private val GUIDE_SIDE_FADE = 20.dp
+/** The guide's fades, at the right edge and at the bottom. Narrow, so they stay small in inches on very big TVs too. */
+private val GUIDE_EDGE_FADE = 20.dp
 /** The space on each side of a tile, above and below and left and right; two tiles are twice this apart. */
 private val GUIDE_ROW_INSET = 2.dp
 /**
@@ -2686,7 +2686,7 @@ private fun dayOrWord(startMs: Long, now: Long, word: String): String {
 
 /**
  * The soft edges of the guide (as on the Sports pages): shows running past the right edge fade out, and while the
- * list can still scroll down the last rows fade out at the bottom, so nothing looks cut off. The rows themselves fade
+ * list can still scroll down the row cut off at the bottom fades out, so nothing looks cut off. The rows themselves fade
  * (no colour band is painted over them), so whatever background is picked shows through. One layer for the whole list.
  */
 @Composable
@@ -2703,9 +2703,10 @@ private fun Modifier.guideEdgeFade(
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
+            // The same narrow strip on both edges and at every Interface size (dp here grow with it).
+            val strip = GUIDE_EDGE_FADE.toPx() / com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor
             if (right) {
-                // The same narrow strip at every Interface size (dp here grow with it).
-                val w = (GUIDE_SIDE_FADE.toPx() / com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor).coerceAtMost(size.width / 2f)
+                val w = strip.coerceAtMost(size.width / 2f)
                 if (w > 0f) drawRect(
                     androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - w, endX = size.width),
                     topLeft = Offset(size.width - w, 0f), size = Size(w, size.height),
@@ -2713,7 +2714,12 @@ private fun Modifier.guideEdgeFade(
                 )
             }
             if (more) {
-                val h = 44.dp.toPx().coerceAtMost(size.height / 2f)
+                // Only the row cut off by the bottom edge fades, never a whole one (it can be the row you are on).
+                val info = state.layoutInfo
+                val cutOff = info.visibleItemsInfo.lastOrNull()
+                    ?.takeIf { it.offset + it.size > info.viewportEndOffset }
+                    ?.let { info.viewportEndOffset - it.offset } ?: 0
+                val h = strip.coerceAtMost(cutOff.toFloat())
                 if (h > 0f) drawRect(
                     androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
                     topLeft = Offset(0f, size.height - h), size = Size(size.width, h),
