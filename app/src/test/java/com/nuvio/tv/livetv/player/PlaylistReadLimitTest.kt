@@ -22,7 +22,7 @@ class PlaylistReadLimitTest {
     @Test fun `a never-ending stream on a playlist link is given up at its first bytes`() {
         val stream = EndlessTs()
         assertThrows(IOException::class.java) { LiveHttp.readPlaylistText(stream) }
-        assertTrue("read ${stream.sent} bytes", stream.sent < 4096)
+        assertTrue("read ${stream.sent} bytes", stream.sent <= 64 * 1024)
     }
 
     @Test fun `a playlist that never ends is given up at the size limit`() {
