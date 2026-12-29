@@ -64,6 +64,7 @@ private val BOX_OR_SCREEN: Set<String> = listOf(
         focused_poster_backdrop_trailer_playback_target
         glass_sidepanel_enabled
         modern_sidebar_blur_enabled
+        modern_sidebar_glass
         blur_continue_watching_next_up
         blur_unwatched_episodes""",
     "profile:trailer_settings" to """trailer_enabled

@@ -161,7 +161,7 @@ class SettingsSharingTest {
   org.junit.Assert.assertFalse(SharingRules().heldBefore(field,1))
   val shared=SharingRules().withSync(field,1,true).manage(field,1)
   org.junit.Assert.assertTrue(shared.handledByNuvio(field,1) && shared.canSync(field,1))
-  org.junit.Assert.assertEquals(32,SharingCatalog.fields.filter { it.boxOrScreen }.map { it.id }.distinct().size)
+  org.junit.Assert.assertEquals(33,SharingCatalog.fields.filter { it.boxOrScreen }.map { it.id }.distinct().size)
  }
 
  /** One TV: its sharing choices and the values it has stored. The account keeps one value per setting. */

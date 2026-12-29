@@ -718,4 +718,6 @@
     <string name="sharing_f_live_sports_plaingamerows">简洁比赛列表</string>
     <string name="sharing_f_live_sports_jumpbetweencards">在卡片间跳转</string>
     <string name="account_applies_to">应用于</string>
+    <string name="sharing_f_profile_layout_settings_home_background_mode">首页背景模式（现代布局）</string>
+    <string name="sharing_f_profile_layout_settings_detail_background_mode">详情页面背景模式</string>
 </resources>

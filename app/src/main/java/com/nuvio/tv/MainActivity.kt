@@ -93,6 +93,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -116,6 +117,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -144,7 +146,6 @@ import com.nuvio.tv.ui.components.StartupDestination
 import com.nuvio.tv.ui.components.shouldShowStartupSplash
 import com.nuvio.tv.ui.components.startupDestinationForRoute
 import com.nuvio.tv.core.runtime.PluginRuntimeHooks
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -209,6 +210,7 @@ import com.nuvio.tv.domain.model.MemberAccess
 import com.nuvio.tv.domain.model.ProfileBackgroundSelection
 import com.nuvio.tv.domain.model.resolveProfileBackgroundSelection
 import com.nuvio.tv.domain.model.SettingsUiStyle
+import com.nuvio.tv.domain.model.SidebarGlass
 import com.nuvio.tv.domain.model.resolveAppTheme
 import com.nuvio.tv.domain.model.resolveCustomThemeColors
 import com.nuvio.tv.domain.deeplink.AppDeepLink
@@ -228,6 +230,7 @@ import com.nuvio.tv.ui.screens.party.PartyEffects
 import com.nuvio.tv.ui.membership.LocalMemberAccess
 import com.nuvio.tv.ui.screens.account.AuthQrSignInScreen
 import com.nuvio.tv.ui.screens.addon.EssentialAddonSetupScreen
+import com.nuvio.tv.ui.screens.home.HeroArtworkState
 import com.nuvio.tv.ui.screens.setup.FirstTimeSetupScreen
 import com.nuvio.tv.ui.screens.profile.ProfileSelectionScreen
 import com.nuvio.tv.ui.theme.NuvioComponents
@@ -240,6 +243,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.ThemeColors
 import com.nuvio.tv.ui.theme.accentBrush
 import com.nuvio.tv.ui.theme.brandWordmarkResource
+import com.nuvio.tv.ui.theme.rememberTvWindowMetrics
 import com.nuvio.tv.ui.util.LocalFastHorizontalNavigationEnabled
 import com.nuvio.tv.ui.util.LocalRecompositionHighlighterEnabled
 import com.nuvio.tv.ui.util.rememberDrawerItemFocusRequesters
@@ -285,8 +289,6 @@ val LocalSplashBackground = compositionLocalOf { SplashBackground() }
 private const val SIDEBAR_AUTO_COLLAPSE_DELAY_MS = 3_000L
 private const val SIDEBAR_FOCUS_RECOVERY_ATTEMPTS = 15
 
-private const val MAX_SUPPORTED_FONT_SCALE = 1.15f
-
 data class DrawerItem(
     val route: String,
     val label: String,
@@ -325,7 +327,7 @@ private data class MainUiPrefs(
     val addonSetupSkipped: Boolean = false,
     val sidebarCollapsed: Boolean = false,
     val modernSidebarEnabled: Boolean = false,
-    val modernSidebarBlurPref: Boolean = false,
+    val modernSidebarGlass: SidebarGlass = SidebarGlass.NONE,
     val discoverLocation: DiscoverLocation? = null,
     val hideCalendar: Boolean = false,
     val smoothBringIntoViewEnabled: Boolean = true,
@@ -713,18 +715,18 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     layoutPreferenceDataStore.hasChosenLayout,
                     layoutPreferenceDataStore.sidebarCollapsedByDefault,
                     layoutPreferenceDataStore.modernSidebarEnabled,
-                    layoutPreferenceDataStore.modernSidebarBlurEnabled,
+                    layoutPreferenceDataStore.modernSidebarGlass,
                     combine(
                         layoutPreferenceDataStore.discoverLocation,
                         layoutPreferenceDataStore.hideCalendar,
                         ::Pair
                     ),
-                ) { hasChosenLayout, sidebarCollapsed, modernSidebarEnabled, modernSidebarBlurPref, (discoverLocation, hideCalendar) ->
+                ) { hasChosenLayout, sidebarCollapsed, modernSidebarEnabled, modernSidebarGlass, (discoverLocation, hideCalendar) ->
                     MainUiPrefs(
                         hasChosenLayout = hasChosenLayout,
                         sidebarCollapsed = sidebarCollapsed,
                         modernSidebarEnabled = modernSidebarEnabled,
-                        modernSidebarBlurPref = modernSidebarBlurPref,
+                        modernSidebarGlass = modernSidebarGlass,
                         discoverLocation = discoverLocation,
                         hideCalendar = hideCalendar,
                     )
@@ -760,7 +762,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         hasChosenLayout = layoutPrefs.hasChosenLayout,
                         sidebarCollapsed = layoutPrefs.sidebarCollapsed,
                         modernSidebarEnabled = layoutPrefs.modernSidebarEnabled,
-                        modernSidebarBlurPref = layoutPrefs.modernSidebarBlurPref,
+                        modernSidebarGlass = layoutPrefs.modernSidebarGlass,
                         discoverLocation = layoutPrefs.discoverLocation,
                         hideCalendar = layoutPrefs.hideCalendar,
                         addonSetupSkipped = extraPrefs.addonSetupSkipped,
@@ -799,13 +801,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                 } else {
                     defaultBringIntoViewSpec
                 }
-                val systemDensity = LocalDensity.current
-                val clampedFontScaleDensity = remember(systemDensity) {
-                    Density(
-                        density = systemDensity.density,
-                        fontScale = systemDensity.fontScale.coerceAtMost(MAX_SUPPORTED_FONT_SCALE)
-                    )
-                }
+                val tvWindow = rememberTvWindowMetrics()
                 val highlighterEnabled = BuildConfig.IS_DEBUG_BUILD && mainUiPrefs.composeHighlighterEnabled
                 com.nuvio.tv.ui.util.RecompositionHighlighterFlag.enabled = highlighterEnabled
                 val profileBgSelection = resolveProfileBackgroundSelection(
@@ -894,7 +890,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                 }.collectAsState(initial = com.nuvio.tv.core.tracking.LibraryMembershipLookup { _, _ -> false })
                 CompositionLocalProvider(
                     com.nuvio.tv.ui.components.LocalLibraryMembershipLookup provides libraryMembershipLookup,
-                    LocalDensity provides clampedFontScaleDensity,
+                    LocalDensity provides tvWindow.density,
+                    LocalConfiguration provides tvWindow.configuration,
                     LocalBringIntoViewSpec provides bringIntoViewSpec,
                     LocalFastHorizontalNavigationEnabled provides mainUiPrefs.fastHorizontalNavigationEnabled,
                     LocalRecompositionHighlighterEnabled provides highlighterEnabled,
@@ -1086,8 +1083,11 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                     } else {
                     val sidebarCollapsed = mainUiPrefs.sidebarCollapsed
                     val modernSidebarEnabled = mainUiPrefs.modernSidebarEnabled
-                    val modernSidebarBlurEnabled =
-                        mainUiPrefs.modernSidebarBlurPref && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+                    val modernSidebarGlass = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                        mainUiPrefs.modernSidebarGlass
+                    } else {
+                        SidebarGlass.NONE
+                    }
                     val hideBuiltInHeadersForFloatingPill = modernSidebarEnabled && !sidebarCollapsed
 
                     // Live TV fork: "Open the App On": that page is the first screen, in place of
@@ -1582,7 +1582,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                         selectedDrawerRoute = selectedDrawerRoute,
                                         selectedDrawerItem = selectedDrawerItem,
                                         sidebarCollapsed = sidebarCollapsed,
-                                        modernSidebarBlurEnabled = modernSidebarBlurEnabled,
+                                        modernSidebarGlass = modernSidebarGlass,
                                         hideBuiltInHeaders = hideBuiltInHeadersForFloatingPill,
                                         activeProfileName = activeProfile?.name ?: "",
                                         activeProfileColorHex = activeProfile?.avatarColorHex ?: "#1E88E5",
@@ -2030,6 +2030,8 @@ private fun LegacySidebarScaffold(
     val liveTvFullscreen by com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.collectAsState()
     val showSidebar = currentRoute in rootRoutes && !liveTvFullscreen &&
         !com.nuvio.tv.livetv.ui.LiveTvFullscreen.pending
+    var sidebarRoute by remember { mutableStateOf(currentRoute) }
+    if (showSidebar) sidebarRoute = currentRoute
     val legacySidebarPresence by animateFloatAsState(
         targetValue = if (showSidebar) 1f else 0f,
         animationSpec = tween(
@@ -2137,6 +2139,16 @@ private fun LegacySidebarScaffold(
         drawerContent = { drawerValue ->
             if (showSidebar || legacySidebarPresence > 0.01f) {
                 val drawerWidth = if (drawerValue == DrawerValue.Open) openDrawerWidth else closedDrawerWidth
+                val drawerBackground = NuvioTheme.colors.Background
+                val drawerBackgroundAlpha = animateFloatAsState(
+                    targetValue = if (
+                        drawerValue == DrawerValue.Closed &&
+                        sidebarRoute == Screen.Home.route &&
+                        HeroArtworkState.reachesUnderSidebar
+                    ) 0f else 1f,
+                    animationSpec = tween(NuvioMotion.tokens.durations.medium),
+                    label = "legacySidebarBackground"
+                )
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
@@ -2145,7 +2157,7 @@ private fun LegacySidebarScaffold(
                             alpha = legacySidebarPresence
                             translationX = -(1f - legacySidebarPresence) * 80.dp.toPx()
                         }
-                        .background(NuvioTheme.colors.Background)
+                        .drawBehind { drawRect(drawerBackground, alpha = drawerBackgroundAlpha.value) }
                         .padding(NuvioTheme.spacing.card.outer)
                         .selectableGroup()
                         .onFocusChanged { drawerHasFocus = it.hasFocus }
@@ -2592,7 +2604,7 @@ private fun ModernSidebarScaffold(
     selectedDrawerRoute: String?,
     selectedDrawerItem: DrawerItem,
     sidebarCollapsed: Boolean,
-    modernSidebarBlurEnabled: Boolean,
+    modernSidebarGlass: SidebarGlass,
     hideBuiltInHeaders: Boolean,
     activeProfileName: String,
     activeProfileColorHex: String,
@@ -2722,6 +2734,7 @@ private fun ModernSidebarScaffold(
         animationSpec = tween(durationMillis = if (isSidebarExpanded) 280 else 200, easing = animationEasing),
         label = "sidebarSurfaceAlpha"
     )
+    val modernSidebarBlurEnabled = modernSidebarGlass != SidebarGlass.NONE
     val shouldApplySidebarHaze = showSidebar && modernSidebarBlurEnabled
     val sidebarTransition = updateTransition(
         targetState = isSidebarExpanded,
@@ -3021,7 +3034,7 @@ private fun ModernSidebarScaffold(
                         sidebarLabelAlpha = sidebarLabelAlpha,
                         sidebarIconScale = sidebarIconScale,
                         sidebarExpandProgressState = sidebarExpandProgressState,
-                        blurEnabled = modernSidebarBlurEnabled,
+                        glass = modernSidebarGlass,
                         sidebarHazeState = sidebarHazeState,
                         panelShape = panelShape,
                         drawerItemFocusRequesters = drawerItemFocusRequesters,
@@ -3065,7 +3078,7 @@ private fun ModernSidebarScaffold(
                     // Live TV fork: the Guide page shows as "Live TV" in the pill.
                     icon = if (selectedDrawerItem.route == Screen.LiveTv.route) Icons.Default.LiveTv else selectedDrawerItem.icon,
                     iconOnly = isFloatingPillIconOnly && !keepFloatingPillExpanded,
-                    blurEnabled = modernSidebarBlurEnabled,
+                    glass = modernSidebarGlass,
                     hazeState = if (modernSidebarBlurEnabled) sidebarHazeState else null,
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -3102,7 +3115,7 @@ private fun CollapsedSidebarPill(
     iconRes: Int?,
     icon: ImageVector?,
     iconOnly: Boolean,
-    blurEnabled: Boolean,
+    glass: SidebarGlass,
     hazeState: HazeState? = null,
     modifier: Modifier = Modifier,
     onExpand: () -> Unit
@@ -3113,13 +3126,10 @@ private fun CollapsedSidebarPill(
     val bgCard = colors.BackgroundCard
     val borderBase = colors.Border
     val mediaColors = colors.media
-    val pillBackgroundBrush = remember(blurEnabled) {
-        val alpha = if (blurEnabled) 0.65f else 0.96f
-        Brush.verticalGradient(listOf(
-            Color(0xFF1C1C1E).copy(alpha = alpha),
-            Color(0xFF1C1C1E).copy(alpha = alpha)
-        ))
-    }
+    val blurEnabled = glass != SidebarGlass.NONE
+    val pillColor = sidebarGlassColor(glass, Color(0xFF1C1C1E).copy(alpha = if (blurEnabled) 0.65f else 0.96f))
+    val pillBackgroundBrush = remember(pillColor) { Brush.verticalGradient(listOf(pillColor, pillColor)) }
+    val behindGlass = colors.Background
 
     // Live TV fork: the redesigned Live TV / Sports top bars start after the pill, so they need its real edge.
     val pillRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -3162,6 +3172,7 @@ private fun CollapsedSidebarPill(
                         Modifier.hazeEffect(state = hazeState) {
                             blurRadius = 24.dp
                             inputScale = HazeInputScale.Fixed(0.66f)
+                            applySidebarGlass(glass, behindGlass)
                         }
                     } else {
                         Modifier

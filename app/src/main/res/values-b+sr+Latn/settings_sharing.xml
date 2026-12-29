@@ -720,4 +720,6 @@
     <string name="sharing_f_live_sports_plaingamerows">Jednostavni redovi utakmica</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Skok između kartica</string>
     <string name="account_applies_to">Primenjuje se na</string>
+    <string name="sharing_f_profile_layout_settings_home_background_mode">Režim pozadine početne stranice (Moderni raspored)</string>
+    <string name="sharing_f_profile_layout_settings_detail_background_mode">Režim pozadine stranica sa detaljima</string>
 </resources>

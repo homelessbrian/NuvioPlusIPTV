@@ -94,7 +94,7 @@ class AssignEpgClosingTest {
             val channels = mockk<LiveTvChannelStore> { every { displayChannels } returns MutableStateFlow(emptyList()) }
             val layout = mockk<LayoutPreferenceDataStore> {
                 every { modernSidebarEnabled } returns MutableStateFlow(false)
-                every { modernSidebarBlurEnabled } returns MutableStateFlow(false)
+                every { modernSidebarGlass } returns MutableStateFlow(com.nuvio.tv.domain.model.SidebarGlass.NONE)
             }
             val scheduler = mockk<LiveTvRecordingScheduler>(relaxed = true)
             every { scheduler.schedules } returns MutableStateFlow(emptyList())

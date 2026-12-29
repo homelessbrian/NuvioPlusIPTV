@@ -720,4 +720,6 @@
     <string name="sharing_f_live_sports_plaingamerows">Rânduri simple de meciuri</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Salt între carduri</string>
     <string name="account_applies_to">Se aplică la</string>
+    <string name="sharing_f_profile_layout_settings_home_background_mode">Modul de fundal al paginii principale (aranjament Modern)</string>
+    <string name="sharing_f_profile_layout_settings_detail_background_mode">Modul de fundal al paginilor de detalii</string>
 </resources>

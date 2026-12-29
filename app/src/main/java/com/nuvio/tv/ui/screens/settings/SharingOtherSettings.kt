@@ -266,6 +266,7 @@ internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
     "profile:layout_settings/focused_poster_backdrop_trailer_enabled",
     "profile:layout_settings/focused_poster_backdrop_trailer_playback_target",
     "profile:layout_settings/modern_sidebar_blur_enabled",
+    "profile:layout_settings/modern_sidebar_glass",
     "profile:player_settings/adaptive_vod_buffer_enabled",
     "profile:player_settings/allow_large_target_buffer",
     "profile:player_settings/audio_output_channels",

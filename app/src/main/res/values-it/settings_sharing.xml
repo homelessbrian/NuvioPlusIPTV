@@ -720,4 +720,6 @@
     <string name="sharing_f_live_sports_plaingamerows">Righe partite semplici</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Salta tra le schede</string>
     <string name="account_applies_to">Si applica a</string>
+    <string name="sharing_f_profile_layout_settings_home_background_mode">Modalità sfondo della home (layout Moderno)</string>
+    <string name="sharing_f_profile_layout_settings_detail_background_mode">Modalità sfondo delle pagine dettaglio</string>
 </resources>

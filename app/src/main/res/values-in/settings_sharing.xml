@@ -718,4 +718,6 @@
     <string name="sharing_f_live_sports_plaingamerows">Baris pertandingan sederhana</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Lompat antar kartu</string>
     <string name="account_applies_to">Berlaku untuk</string>
+    <string name="sharing_f_profile_layout_settings_home_background_mode">Mode latar beranda (Tata letak Modern)</string>
+    <string name="sharing_f_profile_layout_settings_detail_background_mode">Mode latar halaman detail</string>
 </resources>

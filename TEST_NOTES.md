@@ -25,7 +25,14 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## Movies, Shows and Home
 
-## From Nuvio 1.2.0-beta.10
+## From Nuvio 1.2.0-beta.11
+- Background Mode for Modern Home and for movie and show pages: keep the normal background, spread a soft blurred picture behind the page, or color it to match the artwork. On Demand keeps your theme's background.
+- The modern side menu comes in dark or light glass.
+- Opening a title while its trailer plays on Home carries the trailer on into its page.
+- Smoother movie and show pages, especially for long-running series, and pictures on Home no longer flash while the next one loads.
+- Recent searches no longer crash the app, and DTS-HD and DTS:X sound pass through again in MKV files.
+- The audio track you picked stays when the player restarts, and Back from a playback error opens the episode you were on.
+- Skip Intro looks again when its service didn't answer the first time.
 
 ## Good to know
 

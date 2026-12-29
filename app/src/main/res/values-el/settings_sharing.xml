@@ -719,4 +719,6 @@
     <string name="sharing_f_live_sports_plaingamerows">Απλές σειρές αγώνων</string>
     <string name="sharing_f_live_sports_jumpbetweencards">Άλμα μεταξύ καρτών</string>
     <string name="account_applies_to">Ισχύει για</string>
+    <string name="sharing_f_profile_layout_settings_home_background_mode">Λειτουργία φόντου αρχικής (διάταξη Modern)</string>
+    <string name="sharing_f_profile_layout_settings_detail_background_mode">Λειτουργία φόντου στις σελίδες λεπτομερειών</string>
 </resources>

@@ -719,4 +719,6 @@
     <string name="sharing_f_live_sports_plaingamerows">मैचों की सादी कतारें</string>
     <string name="sharing_f_live_sports_jumpbetweencards">कार्ड सीधे बदलें</string>
     <string name="account_applies_to">इन पर लागू</string>
+    <string name="sharing_f_profile_layout_settings_home_background_mode">होम बैकग्राउंड मोड (Modern लेआउट)</string>
+    <string name="sharing_f_profile_layout_settings_detail_background_mode">विवरण पेज का बैकग्राउंड मोड</string>
 </resources>
