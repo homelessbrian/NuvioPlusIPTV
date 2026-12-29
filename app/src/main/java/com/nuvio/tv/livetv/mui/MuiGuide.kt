@@ -495,6 +495,13 @@ internal fun MuiGuide(
         timeline.start + (hScroll.value / ppmPx * 60_000f).toLong() > guideSlot(focusTime) + 60_000L
 
     /**
+     * The times sit more than a half hour before now, as after Left went back to the beginning of a long show.
+     * Measured against how far the page can scroll, so late in the day it can't stay true for ever.
+     */
+    fun behindNow(): Boolean =
+        hScroll.value < minOf(slotScrollPx(now - HALF_HOUR, timeline.start), hScroll.maxValue) - ppmPx
+
+    /**
      * Moves the times by an hour under the highlight, reading the next page when they reach its edge. For a stretch
      * with nothing after it, where there is no next cell to step to.
      */
@@ -804,7 +811,7 @@ internal fun MuiGuide(
     }
     /**
      * Back to what's on now on row [row], like the classic guide's reset: the times put back with the left edge on the
-     * selected live programme, and the next Up / Down measured from now. The highlight moves onto the row's show on now
+     * current half hour, and the next Up / Down measured from now. The highlight moves onto the row's show on now
      * before the earlier hours are dropped: left on a show that went away, it fell on some other show, which slid the
      * times sideways, and Up / Down then jumped left and right. The times are put back once more after the highlight
      * has landed, so nothing that scrolled on the way can leave them off.
@@ -815,12 +822,12 @@ internal fun MuiGuide(
             val live = cells(ch).firstOrNull { it.isLive(now) }
             if (!toName) runCatching { reqFor(cellKey(ch, live)).requestFocus() }
             timeline = opening
-            hScroll.scrollTo(liveScrollPx(live, baseStart))
+            hScroll.scrollTo(slotScrollPx(now, baseStart))
             withFrameNanos { }
             if (toName) runCatching { reqFor(nameKey(ch)).requestFocus() } else focusNow(row, centre = false)
             withFrameNanos { }
             withFrameNanos { }
-            hScroll.scrollTo(liveScrollPx(live, baseStart))
+            hScroll.scrollTo(slotScrollPx(now, baseStart))
             nav.vertical = false
             nav.anchor = now
         }
@@ -845,7 +852,13 @@ internal fun MuiGuide(
         val toName = settings.browseByChannelName && !onName
         // A stretch with nothing listed stays highlighted while the times move under it.
         val movedOn = (p == null || p.isGuideGap) && aheadOfOpening()
-        if (!toName && !wasExtended && !movedOn && (p == null || p.isLive(now))) return false
+        if (!toName && !wasExtended && !movedOn && (p == null || p.isLive(now))) {
+            if (today != calendarToday || !behindNow()) return false
+            // On the show on now with the times still back at its beginning: the times return to now first.
+            nav.anchor = now
+            scope.launch { hScroll.scrollTo(slotScrollPx(now, timeline.start)) }
+            return true
+        }
         if (today != calendarToday) {
             // Midnight has passed since: back to now means the new day's page.
             pendingNowRow = row
@@ -1036,7 +1049,7 @@ internal fun MuiGuide(
                     val on = selected?.first
                     if (settings.browseByChannelName && !onName && on != null) {
                         scope.launch {
-                            hScroll.scrollTo(liveScrollPx(listings(on).firstOrNull { it.isLive(now) }, windowStart))
+                            hScroll.scrollTo(slotScrollPx(now, windowStart))
                             runCatching { reqFor(nameKey(on)).requestFocus() }
                         }
                     } else openGroups()
@@ -1372,9 +1385,8 @@ internal fun MuiGuide(
                                             onName = false
                                             onChannelFocus(ch.key)
                                             selected = ch to p
-                                            // Covers direct jumps, a late listing replacing a placeholder and
-                                            // restored focus. Up/Down must keep the shared time axis steady.
-                                            if (!nav.vertical && day == today && p.isLive(now)) revealStart(p)
+                                            // Taking the highlight never moves the times back to a show's beginning: entering
+                                            // a group would shift every channel by hours. Only Left does (revealStart).
                                             nav.focused(now, p, windowStart + (hScroll.value / ppmPx * 60_000f).toLong())
                                         },
                                         onOk = {

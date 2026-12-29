@@ -17,6 +17,8 @@ uses the box instead and leaves this file alone.
 ## Sports
 
 ## Fixed
+- The guide stays on the current time when you open a group. It used to jump back up to two hours when the first channel was showing a long movie. **Back** also returns the guide to the current time now.
+  - To test: open a group whose first channel is over an hour into a movie; the times should start at the current half hour. Press Right, then Left back onto the movie (the times go back to its start), then Back: the times return to now, and Back again opens the groups. Try it with Change channel from the names list on, and late in the evening.
 - A playlist that's turned off for a profile is no longer used for that profile's backup channels, in the Backups list, when a channel won't play, or for series recordings. Hidden channels and groups still show up as backups.
   - To test (#317): with the same channel in two playlists, turn one playlist off for a profile. On that profile its copy is gone from Backups and from a series' Backup Channels, and a failing channel never switches to it. Another profile still has it. A hidden channel or group in a playlist that's on still shows in Backups.
 

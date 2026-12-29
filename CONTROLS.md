@@ -47,7 +47,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **Stop** | Stop the preview |
 | **Long-press OK** on a playlist heading (in the groups) | **Rename playlist…** · add-on lists also **Guide matching** on/off · **Update now** |
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
-| **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
+| **Back** | Back to "now" (the times too, if they are on earlier hours) → the group list → the side menu · from a search, back to your group |
 | **Manage visibility** (channels or groups) | **OK** shows or hides · **◀** hide all and **▶** show all (each asks first; **Cancel** is highlighted) · **Back** saves and keeps the highlight where you were |
 | **Assign EPG** | **OK** on a guide channel assigns it (the panel stays open) · **▶** in the list jumps up to **Search** and the other buttons · **▼** goes to the guide tabs, then back to the row you were on · **Back** closes |
 | **Manage visibility / Pick favorites** (Modern side lists) | **OK** ticks or unticks · **◀** none · **▶** all · **Back** saves (Save at the top saves too) |
@@ -76,7 +76,7 @@ Live TV opens on the **Guide** (Settings › Live TV & extras › Home & menu �
 
 | Button | Guide tab |
 |---|---|
-| **Back** on a show that isn't on now (later, earlier or another day) | Back to what's on now on the same channel and the guide returns to its normal start, dropping the earlier hours that holding ◀ loaded (another day: back to today first) |
+| **Back** on a show that isn't on now (later, earlier or another day) | Back to what's on now on the same channel and the guide returns to its normal start, dropping the earlier hours that holding ◀ loaded (another day: back to today first). The times always return to the current half hour, also when the show on now is highlighted but ◀ took the times back to its beginning |
 | **OK** on the show that's on now, while a past show plays in the preview | Goes to live on that channel |
 | **Change channel from the names list** on (Settings › Live TV & extras › Watching) | **▲ / ▼** move between channel names · **▶** goes to the show on now · **◀** (tap) or **Back** from the shows goes back to the name · **OK** on a name plays the channel · Hold **OK** on a name: channel options |
 | **◀** (tap) on the show that's on now (on any channel), on the first show of a row, or **Back** on a show that's on now | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in. A tap never goes back into earlier shows |
