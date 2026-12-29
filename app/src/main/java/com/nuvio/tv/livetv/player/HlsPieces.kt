@@ -306,7 +306,7 @@ internal object HlsPieces {
             // Use the owned connector for manifests as well as pieces (VPN/session policy).
             val connection = connect(url, headers)
             try {
-                val text = connection.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+                val text = connection.inputStream.use { LiveHttp.readPlaylistText(it) }
                 url = connection.url.toString()
                 return HlsPieces.parseMedia(text, target, recordCommercialCues).also { target = it.target }
             } finally { connection.disconnect() }
