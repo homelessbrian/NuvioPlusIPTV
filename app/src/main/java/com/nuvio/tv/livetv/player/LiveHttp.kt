@@ -76,6 +76,7 @@ object LiveHttp {
      * memory until the app closed, and nothing could stop it.
      */
     fun readPlaylistText(input: java.io.InputStream): String =
-        HlsRepair.readPlaylist(input)?.toString(Charsets.UTF_8)
+        // Buffered: the check of the first bytes reads them one at a time.
+        HlsRepair.readPlaylist(java.io.BufferedInputStream(input))?.toString(Charsets.UTF_8)
             ?: throw java.io.IOException("The provider did not send a playlist.")
 }
