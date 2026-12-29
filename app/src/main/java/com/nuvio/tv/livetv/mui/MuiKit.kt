@@ -12,7 +12,10 @@ import androidx.compose.ui.semantics.onLongClick as accessibilityLongClick
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.positionInWindow
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
@@ -320,6 +323,9 @@ internal class PageCoat(private val tint: Color?, private val flat: Color, priva
         }
     }
 
+    /** Where the page sits in the app's window. */
+    fun inWindow(): Offset = page.place?.takeIf { it.isAttached }?.positionInWindow() ?: Offset.Zero
+
     /** Where something sits on the page, and how big the page is. */
     fun spotOf(part: androidx.compose.ui.layout.LayoutCoordinates): Pair<Offset, Size>? =
         page.place?.takeIf { it.isAttached }?.let {
@@ -355,6 +361,33 @@ internal fun Modifier.pageCoat(coat: PageCoat, alpha: () -> Float): Modifier = d
             picture.alpha = a
             drawRecorded(picture)
         }
+    }
+}
+
+/**
+ * Paints the page's background behind a page-sized box, leaving out only the spot where the hero's trailer shows (it plays
+ * on a layer behind the whole page). The rest keeps the page's background, so the video's faded edges meet the same colour.
+ */
+internal fun Modifier.pageCoatAroundTrailer(
+    coat: PageCoat,
+    trailers: com.nuvio.tv.core.player.BackgroundTrailerController?,
+    owner: String,
+): Modifier = drawWithCache {
+    val whole = size
+    val paint = coat.painter(whole)
+    val picture = obtainGraphicsLayer().keep(this, IntSize(whole.width.roundToInt(), whole.height.roundToInt())) { paint(false) }
+    onDrawBehind {
+        if (trailers?.isRenderingFor(owner) != true) {
+            drawRecorded(picture)
+            return@onDrawBehind
+        }
+        // No bounds: the trailer fills the whole screen.
+        val video = trailers.activeRequest?.bounds ?: return@onDrawBehind
+        val at = coat.inWindow()
+        clipRect(
+            left = video.left - at.x, top = video.top - at.y, right = video.right - at.x, bottom = video.bottom - at.y,
+            clipOp = ClipOp.Difference,
+        ) { drawRecorded(picture) }
     }
 }
 

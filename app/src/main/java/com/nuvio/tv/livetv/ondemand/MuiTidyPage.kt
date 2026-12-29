@@ -223,7 +223,7 @@ internal fun MuiTidyBody(
     // Rows running off the bottom of the screen fade out instead of being cut off (only while there is more below),
     // and the highlighted row is kept clear of the fade. Going back up, a row stops where the first row sits
     // when the page opens (its name showing, the same gap under the top bar) instead of sliding up to it.
-    FadeRoom(start = TOP_ROOM, end = BOTTOM_ROOM, pin = pinRows) {
+    FadeRoom(start = TOP_ROOM, end = BOTTOM_ROOM, pinned = pageState.takeIf { pinRows }) {
         LazyColumn(
             Modifier.fillMaxSize().muiGlowRoom().muiBottomFade(if (pageState.canScrollForward) muiFade() else 0.dp, beyond = MuiGlowRoom)
                 .focusRequester(contentFocus)
@@ -464,22 +464,35 @@ private fun Modifier.rowEdgeFade(state: androidx.compose.foundation.lazy.LazyLis
 internal fun FadeRoom(
     start: androidx.compose.ui.unit.Dp,
     end: androidx.compose.ui.unit.Dp,
-    /** Always moves the highlighted one to [start], instead of just far enough. */
-    pin: Boolean = false,
+    /**
+     * This list always moves the highlighted row to its top, instead of just far enough. It goes by the row, not the card
+     * in it: the card grows while it is highlighted, and following that made the rows jiggle on Left and Right.
+     */
+    pinned: LazyListState? = null,
     content: @Composable () -> Unit,
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val lead = with(density) { start.toPx() }
     val trail = with(density) { end.toPx() }
-    val spec = remember(lead, trail, pin) {
+    val spec = remember(lead, trail, pinned) {
         object : androidx.compose.foundation.gestures.BringIntoViewSpec {
             override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
                 get() = com.nuvio.tv.livetv.mui.muiScrollSpec()
 
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
                 val stop = offset + size
+                if (pinned != null) {
+                    val info = pinned.layoutInfo
+                    // The card's middle stays put while it grows. (Rows are counted from below the list's top padding.)
+                    val middle = offset + size / 2f + info.viewportStartOffset
+                    val row = info.visibleItemsInfo.firstOrNull { middle >= it.offset && middle < it.offset + it.size }
+                        ?: return offset - lead
+                    if (row.offset < 0 && !pinned.canScrollBackward) return 0f
+                    if (row.offset > 0 && !pinned.canScrollForward) return 0f
+                    return row.offset.toFloat()
+                }
                 return when {
-                    pin || size > containerSize - lead - trail -> offset - lead
+                    size > containerSize - lead - trail -> offset - lead
                     offset < lead -> offset - lead
                     stop > containerSize - trail -> stop - (containerSize - trail)
                     else -> 0f

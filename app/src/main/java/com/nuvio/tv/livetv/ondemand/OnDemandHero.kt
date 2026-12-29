@@ -88,10 +88,11 @@ internal fun rememberPosterOnlyHero(noPicture: () -> NoWidePicture?): PosterOnly
     return remember(fade) { PosterOnlyHero(fade, poster) }
 }
 
-/** The upright poster of a title without a wide picture. [modifier] gives its height. */
+/** The upright poster of a title without a wide picture. [modifier] gives its height. It makes way for the title's trailer. */
 @Composable
-internal fun OnDemandHeroPoster(hero: PosterOnlyHero, modifier: Modifier) {
-    Crossfade(hero.poster, modifier.aspectRatio(2f / 3f, matchHeightConstraintsFirst = true), tween(260), label = "odHeroPoster") { url ->
+internal fun OnDemandHeroPoster(hero: PosterOnlyHero, modifier: Modifier, trailerShowing: () -> Boolean) {
+    val shown = animateFloatAsState(if (trailerShowing()) 0f else 1f, tween(480), label = "odHeroPosterTrailer")
+    Crossfade(hero.poster, modifier.aspectRatio(2f / 3f, matchHeightConstraintsFirst = true).graphicsLayer { alpha = shown.value }, tween(260), label = "odHeroPoster") { url ->
         if (url != null) AsyncImage(
             model = url, contentDescription = null, contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
@@ -294,6 +295,7 @@ internal fun BoxScope.TidyModernHero(
         posterOnly,
         Modifier.align(Alignment.TopEnd).padding(top = topInset, end = 112.dp)
             .height((screenHeight - rowsHeight - topInset - NuvioTheme.spacing.lg).coerceAtLeast(1.dp)),
+        trailerShowing = { playing && firstFrame },
     )
     HeroTitleBlock(
         previewProvider = { latestScene.value.preview },

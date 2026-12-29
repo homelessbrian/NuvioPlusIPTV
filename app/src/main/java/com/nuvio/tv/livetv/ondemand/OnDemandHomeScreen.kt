@@ -2,6 +2,7 @@ package com.nuvio.tv.livetv.ondemand
 
 import com.nuvio.tv.livetv.mui.BackdropPage
 import com.nuvio.tv.livetv.mui.LocalPageCoat
+import com.nuvio.tv.livetv.mui.pageCoatAroundTrailer
 import com.nuvio.tv.livetv.mui.pageCoatEdges
 import com.nuvio.tv.livetv.mui.rememberPageCoat
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -537,7 +538,10 @@ fun OnDemandHomeScreen(
                 val showBanner = !modernHero && heroNow.isNotEmpty()
                 var bannerTitle by remember(heroNow.firstOrNull()?.id) { mutableStateOf(heroNow.firstOrNull()) }
                 val bannerAt = rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
-                Box(Modifier.fillMaxSize().muiScreenBackground()) {
+                // The hero's trailer plays behind the page, so the background leaves its spot open.
+                Box(Modifier.fillMaxSize().pageCoatAroundTrailer(
+                    pageCoat, com.nuvio.tv.core.player.LocalBackgroundTrailerController.current, com.nuvio.tv.ui.screens.home.HOME_HERO_TRAILER_OWNER,
+                )) {
                     // The hero is Home's, in the TV's own measure (not the Interface size the top bar follows).
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides realDensity) {
                         if (modernHero) TidyModernHero(

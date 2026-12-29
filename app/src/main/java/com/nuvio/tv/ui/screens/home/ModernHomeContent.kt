@@ -7,7 +7,7 @@
 package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.livetv.mui.LocalPageCoat
-import com.nuvio.tv.livetv.mui.pageCoat
+import com.nuvio.tv.livetv.mui.pageCoatAroundTrailer
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -777,9 +777,7 @@ fun ModernHomeContent(
             .then(
                 if (pageCoat == null) Modifier.drawBehind {
                     if (backgroundMode == BackgroundMode.NORMAL && backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) drawRect(rootBackgroundColor)
-                } else Modifier.pageCoat(pageCoat) {
-                    if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) 1f else 0f
-                }
+                } else Modifier.pageCoatAroundTrailer(pageCoat, backgroundTrailerController, HOME_HERO_TRAILER_OWNER)
             )
     ) {
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }
@@ -1179,7 +1177,8 @@ fun ModernHomeContent(
                     posterOnly,
                     Modifier.align(Alignment.TopEnd)
                         .padding(top = topInset + NuvioTheme.spacing.sm, end = 112.dp)
-                        .height((screenHeight - rowsViewportHeight - topInset - NuvioTheme.spacing.xxl).coerceAtLeast(1.dp))
+                        .height((screenHeight - rowsViewportHeight - topInset - NuvioTheme.spacing.xxl).coerceAtLeast(1.dp)),
+                    trailerShowing = { heroSceneStateLambda().let { it.shouldPlayTrailer && it.trailerFirstFrameRendered } },
                 )
             }
 
