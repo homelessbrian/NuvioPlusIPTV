@@ -1600,9 +1600,12 @@ class SportsRepository @Inject constructor(
                         else {
                             // A league being asked directly while a game is on: today alone is enough
                             // most of the time (yesterday and tomorrow hardly change), a third of the requests.
-                            val busy = data[l.id]?.events?.any { it.state == GameState.LIVE || (it.state == GameState.PRE && it.startMs in (now - 15 * MINUTE)..(now + 10 * MINUTE)) } == true
+                            val busyGames = data[l.id]?.events?.filter { it.state == GameState.LIVE || (it.state == GameState.PRE && it.startMs in (now - 15 * MINUTE)..(now + 10 * MINUTE)) }.orEmpty()
+                            val busy = busyGames.isNotEmpty()
+                            // A game still on after midnight US Eastern is under yesterday's ESPN day.
+                            val busyDays = busyGames.mapTo(HashSet()) { SportsFetchPlan.espnDay(it.startMs) }
                             var direct = (useDirect && !espnRefused) || feeds.sharedDead(now)
-                            var askDays = if (direct) SportsFetchPlan.daysToFetch(days, busy, leagueData.value[l.id] != null, fullAt[l.id] ?: 0L, now) else days
+                            var askDays = if (direct) SportsFetchPlan.daysToFetch(days, busy, leagueData.value[l.id] != null, fullAt[l.id] ?: 0L, now, busyDays) else days
                             // The days that answered: the others keep their saved games.
                             val answered: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
                             val raws = if (!direct) fetchViaSharedCache(l, days, now, answered = answered)
