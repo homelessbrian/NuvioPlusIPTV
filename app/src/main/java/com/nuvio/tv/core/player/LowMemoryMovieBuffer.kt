@@ -14,9 +14,10 @@ import com.nuvio.tv.ui.screens.player.NuvioExoPlayerPerformanceHelper
  * performance mode, are left exactly as they were.
  */
 internal object LowMemoryMovieBuffer {
-    // A box sold with 2 GB reports about 1.9 GB; one sold with 3 GB, about 2.8 GB. Only the box's
-    // own memory counts: the app's memory limit says nothing about how much the box has.
-    internal const val MAX_RAM_BYTES = 2_560L shl 20
+    // Under 2 GB: a box sold with 2 GB reports about 1.7 to 1.9 GB, so it is inside, and one sold
+    // with 3 GB (about 2.8 GB) is not. Only the box's own memory counts: the app's memory limit
+    // says nothing about how much the box has.
+    internal const val MAX_RAM_BYTES = 2_048L shl 20
 
     /**
      * The guard never shrinks the buffer below this. The switch's own smallest size (12 MB) is

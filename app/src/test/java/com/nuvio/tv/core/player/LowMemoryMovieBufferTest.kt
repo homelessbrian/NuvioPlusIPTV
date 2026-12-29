@@ -17,7 +17,8 @@ class LowMemoryMovieBufferTest {
     }
 
     @Test
-    fun `boxes sold with 3 GB or more are left alone, whatever the app's own memory limit`() {
+    fun `boxes with 2 GB or more are left alone, whatever the app's own memory limit`() {
+        assertFalse(LowMemoryMovieBuffer.guards(mb(2_048), customBuffers = false, performanceMode = false))
         assertFalse(LowMemoryMovieBuffer.guards(mb(2_800), customBuffers = false, performanceMode = false))
         assertFalse(LowMemoryMovieBuffer.guards(mb(3_715), customBuffers = false, performanceMode = false))
     }
