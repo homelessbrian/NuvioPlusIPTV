@@ -2,4 +2,19 @@
 <resources>
     <string name="rating_remove">அகற்று</string>
     <string name="tracking_ratings_title">மதிப்பீடுகள்</string>
+    <string name="rating_rate">மதிப்பிடவும்</string>
+    <string name="rating_your_rating">உங்கள் மதிப்பீடு</string>
+    <string name="rating_rate_episode">அத்தியாயத்தை மதிப்பிடவும்</string>
+    <string name="rating_rated">%1$s/10 என மதிப்பிடப்பட்டது</string>
+    <string name="rating_value">10-இல் %1$s</string>
+    <string name="rating_syncs_to">%1$s-உடன் ஒத்திசைகிறது</string>
+    <string name="rating_saved">மதிப்பீடு சேமிக்கப்பட்டது</string>
+    <string name="rating_removed">மதிப்பீடு நீக்கப்பட்டது</string>
+    <string name="rating_failed">%1$s-இல் உங்கள் மதிப்பீட்டைப் புதுப்பிக்க முடியவில்லை</string>
+    <string name="tracking_ratings_subtitle">உங்கள் மதிப்பீடுகள் எங்கு சேமிக்கப்பட்டு காட்டப்படுகின்றன</string>
+    <string name="tracking_ratings_dialog_subtitle">தலைப்புகளை அவற்றின் விவரப் பக்கத்திலிருந்து மதிப்பிடவும். உங்கள் மதிப்பீடுகள் நீங்கள் தேர்ந்தெடுக்கும் சேவையில் சேமிக்கப்பட்டு அங்கிருந்து காட்டப்படும்.</string>
+    <string name="tracking_ratings_off_description">மதிப்பீட்டு பொத்தானை மறைக்கவும்.</string>
+    <string name="tracking_ratings_simkl_description">திரைப்படங்கள் மற்றும் நிகழ்ச்சிகளை மதிப்பிடவும். உங்கள் Simkl பட்டியல்களில் இல்லாத தலைப்பை மதிப்பிடுவது அதை அவற்றில் சேர்க்கும்.</string>
+    <string name="tracking_ratings_mdblist_description">திரைப்படங்கள், நிகழ்ச்சிகள் மற்றும் அத்தியாயங்களை மதிப்பிடவும்.</string>
+    <string name="tracking_ratings_trakt_description">திரைப்படங்கள், நிகழ்ச்சிகள் மற்றும் அத்தியாயங்களை மதிப்பிடவும்.</string>
 </resources>

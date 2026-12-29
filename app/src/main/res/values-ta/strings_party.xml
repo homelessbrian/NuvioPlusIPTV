@@ -64,4 +64,16 @@
     <string name="party_share_title">என் ஸ்ட்ரீமைப் பகிரவும்</string>
     <string name="party_share_description">நண்பர்கள் தங்கள் சொந்தத்தைத் தேர்ந்தெடுப்பதற்குப் பதிலாக உங்கள் இணைப்பை இயக்கலாம். இதில் உங்கள் debrid விசை இருக்கலாம்.</string>
     <string name="party_shared_by">%1$s பகிர்ந்தது</string>
+    <string name="party_unavailable">பார்வைக் குழுக்கள் இப்போது கிடைக்கவில்லை.</string>
+    <string name="party_remove_message">அவர்களால் இந்தக் குழுவில் மீண்டும் சேர முடியாது.</string>
+    <string name="party_error_removed">இந்தப் பார்வைக் குழுவில் நீங்கள் சேர முடியாது.</string>
+    <string name="party_error_network">பார்வைக் குழுவை அடைய முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்க்கவும்.</string>
+    <string name="party_source">குழுவின் மூலம்</string>
+    <string name="party_behind_title">நீங்கள் குழுவைவிட %1$s பின்னால் உள்ளீர்கள்</string>
+    <string name="party_joined_title">நீங்கள் உள்ளே வந்துவிட்டீர்கள்</string>
+    <string name="party_share_unavailable">இந்த ஸ்ட்ரீமைப் பகிர முடியாது.</string>
+    <string name="party_invite_scan">சேர தொலைபேசியால் ஸ்கேன் செய்யவும்</string>
+    <string name="party_invite_share">அல்லது குறியீட்டைப் பகிரவும். நண்பர்கள் எந்த Nuvio செயலியிலும் பார்வைக் குழுவில் அதை உள்ளிடலாம்.</string>
+    <string name="party_invite_qr">பார்வைக் குழு அழைப்பு QR குறியீடு</string>
+    <string name="party_phone_chat_note">அரட்டையடிக்க இந்த சுயவிவரத்துடன் உங்கள் தொலைபேசியில் பார்வைக் குழுவைத் திறக்கவும்.</string>
 </resources>
