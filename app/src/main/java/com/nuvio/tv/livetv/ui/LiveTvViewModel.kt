@@ -1622,7 +1622,10 @@ class LiveTvViewModel @Inject constructor(
      * groups), loaded first at start-up so the row fills in straight away.
      */
     private val homeRowKeys: kotlinx.coroutines.flow.Flow<List<String>> =
-        combine(displayChannels, userState, settings) { channels, user, s ->
+        // Only what the lists use, as for the guide's own lists: saving the last channel, its picture
+        // quality or audio track (several saves on every channel change) rebuilt the row's list over
+        // every channel each time.
+        combine(displayChannels, userState.distinctUntilChanged { a, b -> sameForLists(a, b) }, settings) { channels, user, s ->
             if (!s.homeRowEnabled || channels.isEmpty()) emptyList()
             else {
                 val groupId = when (s.homeRowSource) {
