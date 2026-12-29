@@ -84,4 +84,20 @@ class AddonChannelsAnswersTest {
             assertEquals(1, asked.count { "skip=5" in it })
         }
     }
+
+    @Test fun `an empty first page says the list has no channels`() = runBlocking {
+        MockWebServer().use { server ->
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val body = if (request.path.orEmpty().endsWith("/manifest.json"))
+                        """{"catalogs":[{"type":"tv","id":"all","name":"Channels","extra":[{"name":"skip"}]}]}"""
+                    else """{"metas":[]}"""
+                    return MockResponse().setBody(body)
+                }
+            }
+            val source = PlaylistSource("one", "List", server.url("/manifest.json").toString(), addonCatalog = "all", addonType = "tv")
+            // The saved list is kept on this answer (LiveTvRepository.downloadAddonList).
+            assertEquals(0, AddonChannels.download(source, StringBuilder()).channels)
+        }
+    }
 }

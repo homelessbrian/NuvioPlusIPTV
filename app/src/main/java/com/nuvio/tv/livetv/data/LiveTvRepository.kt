@@ -604,9 +604,6 @@ class LiveTvRepository @Inject constructor(
     /** A picker that shows the lists is open: only then are they kept in memory. */
     @Volatile private var listsWanted = false
 
-    /** Stops reading a guide once its channel list has been read (the programmes aren't needed). */
-    private class ChannelListRead(val channels: Map<String, XmltvChannel>) : RuntimeException()
-
     /** Short label shown under each guide channel in the picker, e.g. "github.com". */
     private fun guideLabel(t: EpgTarget): String =
         runCatching { java.net.URI(t.url).host?.removePrefix("www.") }.getOrNull()?.takeIf { it.isNotBlank() } ?: t.name
@@ -614,12 +611,7 @@ class LiveTvRepository @Inject constructor(
     /** Just a guide file's channel list (the short part at the top of the file), for a guide not stored yet. */
     private fun readChannelList(t: EpgTarget): List<EpgChannelEntry> {
         val channels: Map<String, XmltvChannel> = try {
-            openMaybeGzip(epgFile(t.fileId)).use { input ->
-                XmltvParser.parse(input, 0L, 0L) { xc -> throw ChannelListRead(LinkedHashMap(xc)) }
-            }
-            emptyMap()
-        } catch (e: ChannelListRead) {
-            e.channels
+            openMaybeGzip(epgFile(t.fileId)).use { input -> XmltvParser.channelList(input) }
         } catch (e: Exception) {
             Log.w(TAG, "Couldn't read the channel list of ${t.name}", e)
             emptyMap()
@@ -5459,6 +5451,12 @@ class LiveTvRepository @Inject constructor(
                 // The add-on changed (new address or list id): found again and saved, then read from there.
                 val moved = addonListMoved(pl) ?: throw e
                 fastGzip(tmp.outputStream()).bufferedWriter().use { out -> AddonChannels.download(moved, out) }
+            }
+            // "No channels" from a list that had some (a busy add-on answers an empty page): the
+            // saved list stays, instead of every channel going until the next update.
+            if (result.channels == 0 && target.exists()) {
+                LIVE_REPORT.add("Add-on list \"${pl.name}\": the add-on answered with no channels; kept the saved list")
+                return
             }
             val order = result.order
             // Lists that bring their own guide (Stremio's native EPG) get it as their built-in guide.
