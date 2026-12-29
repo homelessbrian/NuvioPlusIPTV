@@ -35,6 +35,22 @@ class SportsCatalogSetShownTest {
     }
 
     @Test
+    fun `a league turned off counts as taken off however it is stored`() {
+        for (region in listOf("US", "UK")) for (league in rugby) {
+            val mine = setOf(league.id)
+            val before = SportsSettings(region = region)
+            assertFalse(SportsCatalog.takenOff(league.id, before))
+            // Off while a team you follow puts it on, and off with nothing followed.
+            assertTrue(SportsCatalog.takenOff(league.id, SportsCatalog.setShown(listOf(league), false, mine, before)))
+            if (SportsCatalog.shown(league, before)) {
+                assertTrue(SportsCatalog.takenOff(league.id, SportsCatalog.setShown(listOf(league), false, emptySet(), before)))
+            }
+            val back = SportsCatalog.withOn(league, true, mine, SportsCatalog.setShown(listOf(league), false, mine, before))
+            assertFalse(SportsCatalog.takenOff(league.id, back))
+        }
+    }
+
+    @Test
     fun `a competition says which of your teams puts it on`() {
         val club = FollowedTeam("soccer/ita.1", "111", "Juventus", "JUV", null, null)
         val f = SportsFollows(teams = listOf(club))

@@ -151,7 +151,7 @@ internal object SportsWatchPolicy {
     ): List<SportsWatchGame> {
         if (!settings.showInSidebar) return emptyList()
         return events.asSequence()
-            .filter { liveEvent(it, now) && it.leagueId !in settings.hiddenLeagues }
+            .filter { liveEvent(it, now) && !SportsCatalog.takenOff(it.leagueId, settings) }
             .distinctBy { it.id }
             .sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }
                 .thenBy { it.startMs }.thenBy { it.id })
