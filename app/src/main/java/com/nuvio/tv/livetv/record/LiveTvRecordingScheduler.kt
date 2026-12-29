@@ -1143,7 +1143,7 @@ class LiveTvRecordingScheduler @Inject constructor(
             if (pending == null) { recorder.stopServiceIfIdle(); return@launch }
             // Older queued recordings may only have a guide-grid title and time.
             val s = pending.withGuideDetails()
-            if (_schedules.value.none { it == pending }) return@launch
+            if (_schedules.value.none { it == pending }) { recorder.stopServiceIfIdle(); return@launch }
             val now = System.currentTimeMillis()
             if (!s.useCatchup) {
                 if (now >= s.stopMs) { drop(s, context.inAppLanguage().getString(R.string.iptv_rec_missed, s.title)); return@launch }

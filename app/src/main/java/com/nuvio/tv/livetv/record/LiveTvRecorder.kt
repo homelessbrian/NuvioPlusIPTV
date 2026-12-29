@@ -395,6 +395,8 @@ class LiveTvRecorder @Inject constructor(
             ).copy(status = RecordingStatus.FAILED, endedAtMs = failedAt, problem = problem,
                 problemCode = RecordingProblemCode.STORAGE)
             runCatching { onFinished(failed) }
+            // A scheduled start woke the recording service before coming here: nothing is recording, let it go.
+            stopServiceIfIdle()
             return failed
         }
         val now = prepared.startedAtMs
@@ -427,6 +429,7 @@ class LiveTvRecorder @Inject constructor(
             save(failed); update(failed)
             LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_rec_not_enough_space_title, title))
             runCatching { onFinished(failed) }
+            stopServiceIfIdle()
             return failed
         }
         save(rec)
@@ -509,7 +512,9 @@ class LiveTvRecorder @Inject constructor(
             problem = if (hasPieces) null else context.inAppLanguage().getString(R.string.iptv_rec_problem_stopped_before_anything),
             problemCode = null
         )
-        forced += id
+        // Only a recording whose work is still running comes back to clear this. One stopped before
+        // it began (in its start delay) never does, and a leftover id kept every optimization waiting.
+        if (jobs[id]?.isCompleted == false) forced += id
         resumeNotes.remove(id)
         stopReasons.remove(id)
         save(done); update(done)
@@ -1211,6 +1216,10 @@ class LiveTvRecorder @Inject constructor(
                 if (keep) {
                     save(done); update(done); optimizationWorker.request(done)
                     if (!listed) com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" had dropped out of the list while it recorded: its final state is saved and it's listed again")
+                } else if (listed && done.id !in deletedIds) {
+                    // Its folder is gone (the drive was pulled out): nothing to write, but the list must
+                    // stop saying "recording", or the channel can't be recorded again until a restart.
+                    update(done)
                 }
                 deletedIds.remove(done.id)
                 resumeNotes.remove(rec.id)
