@@ -784,19 +784,21 @@ class LiveTvRecordingScheduler @Inject constructor(
 
     /**
      * The same channel in your other playlists, for a series' Backup Channels: the copies the Backups
-     * list finds, from the same country only (locked groups left out), in your Channel Order. Only
-     * copies with catch-up can be used.
+     * list finds, from the same country only (locked groups and playlists this profile doesn't show
+     * left out), in your Channel Order. Only copies with catch-up can be used.
      */
     suspend fun backupCopies(rule: SeriesRule): List<SeriesBackupCopy> = withContext(Dispatchers.Default) {
         val channels = repository.guideChannels.value
         val main = channels.firstOrNull { it.key == rule.channel.key } ?: rule.channel.toChannel()
         val settings = prefs.currentSettings()
-        val locked = runCatching { prefs.userState.first().lockedGroups }.getOrDefault(emptySet())
+        val user = runCatching { prefs.userState.first() }.getOrNull()
+        val locked = user?.lockedGroups.orEmpty()
         val names = prefs.currentPlaylists().associate { it.id to it.name }
         val cache = com.nuvio.tv.livetv.ui.GuideStationCache.fileIn(context.cacheDir)
         val found = com.nuvio.tv.livetv.ui.ChannelFamilies.load(channels, cache)
             .sameCountry(com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(main.key)).asSequence()
             .filter { it.sourceId != main.sourceId && !com.nuvio.tv.livetv.model.BackupOrder.isAddon(it) }
+            .filter { user?.hidesPlaylistOf(it) != true }
             .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, settings, locked) }
             .distinctBy { com.nuvio.tv.livetv.model.ChannelPlacement.baseKeyOf(it.key) }
             .toList()

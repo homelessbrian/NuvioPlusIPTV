@@ -777,7 +777,8 @@ class LiveTvViewModel @Inject constructor(
 
     /**
      * The bar's backup button: [ch] first, then every other copy of it (see [ChannelFamilies]):
-     * its own country first. Hidden channels and groups are included; locked groups are not.
+     * its own country first. Hidden channels and groups are included; locked groups and
+     * playlists this profile doesn't show are not.
      * Empty when there are no others.
      */
     fun backupsFor(ch: LiveChannel): List<LiveChannel> {
@@ -817,9 +818,9 @@ class LiveTvViewModel @Inject constructor(
         return guideFilters.value.matchesLanguage(ch.name, ch.group, ch.guideLanguage)
     }
 
-    /** Backup lists: false for channels in a locked group (as in [backupsFor]). */
+    /** Backup lists: false for channels in a locked group or a playlist this profile doesn't show (as in [backupsFor]). */
     fun canOfferAsBackup(ch: LiveChannel): Boolean =
-        !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, settings.value, userState.value.lockedGroups)
+        !userState.value.hidesPlaylistOf(ch) && !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(ch.groupId, ch.group, settings.value, userState.value.lockedGroups)
 
     internal val automaticStationChecks = sportsRepository.settings.map { it.autoCheckChannels }.distinctUntilChanged()
 

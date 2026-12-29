@@ -17,6 +17,8 @@ uses the box instead and leaves this file alone.
 ## Sports
 
 ## Fixed
+- A playlist that's turned off for a profile is no longer used for that profile's backup channels, in the Backups list, when a channel won't play, or for series recordings. Hidden channels and groups still show up as backups.
+  - To test (#317): with the same channel in two playlists, turn one playlist off for a profile. On that profile its copy is gone from Backups and from a series' Backup Channels, and a failing channel never switches to it. Another profile still has it. A hidden channel or group in a playlist that's on still shows in Backups.
 
 ## NuTube and Music
 - New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.

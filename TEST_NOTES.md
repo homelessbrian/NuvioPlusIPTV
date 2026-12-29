@@ -28,6 +28,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## Fixed
 - The Upcoming row on Home no longer shows when it's turned off, and episodes that aren't out yet stay hidden when Show Unaired Next Up Episodes is off.
+- A playlist that's turned off for a profile is no longer used for that profile's backup channels, in the Backups list, when a channel won't play, or for series recordings. Hidden channels and groups still show up as backups.
 
 ## Thanks
 - dwk001, for the playlist step in first-time setup.
