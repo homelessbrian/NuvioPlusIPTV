@@ -1581,6 +1581,7 @@ private fun MetaDetailsContent(
     val commentsTitleModeFocusRequester = remember { FocusRequester() }
     val commentsEpisodeModeFocusRequester = remember { FocusRequester() }
     val commentsRowEntryFocusRequester = remember { FocusRequester() }
+    val detailsSectionFocusRequester = remember { FocusRequester() }
     val networkSectionFocusRequester = remember { FocusRequester() }
     val productionSectionFocusRequester = remember { FocusRequester() }
     var pendingRestoreType by rememberSaveable { mutableStateOf<RestoreTarget?>(null) }
@@ -2891,6 +2892,10 @@ private fun MetaDetailsContent(
 
         val showSeasonTabs = isSeries && seasons.isNotEmpty() && !(seasons.size == 1 && meta.apiType.equals("other", ignoreCase = true))
         val showEpisodesRow = isSeries && seasons.isNotEmpty()
+        val showDetailsInfo = hasDetailAdditionalInfo(meta)
+        val detailsSectionIndex = orderedDetailSections.indexOfFirst { it.enabled && it.key == TvDetailSectionKey.DETAILS }
+        val companiesSectionIndex = orderedDetailSections.indexOfFirst { it.enabled && it.key == TvDetailSectionKey.COMPANIES }
+        val detailsBeforeCompanies = showDetailsInfo && detailsSectionIndex >= 0 && companiesSectionIndex > detailsSectionIndex
         orderedDetailSections.forEach { sectionPref ->
             if (!sectionPref.enabled) return@forEach
             when (sectionPref.key) {
@@ -3379,11 +3384,30 @@ private fun MetaDetailsContent(
                 }
 
                 TvDetailSectionKey.DETAILS -> {
-                    item(key = "show_movie_details", contentType = "details_info") {
-                        DetailAdditionalInfoSection(
-                            meta = meta,
-                            isSeries = isSeries
-                        )
+                    if (showDetailsInfo) {
+                        item(key = "show_movie_details", contentType = "details_info") {
+                            DetailAdditionalInfoSection(
+                                meta = meta,
+                                isSeries = isSeries,
+                                sectionFocusRequester = detailsSectionFocusRequester,
+                                upFocusRequester = if (shouldShowCommentsSection) {
+                                    commentsRowEntryFocusRequester
+                                } else {
+                                    commentsUpFocusRequester
+                                },
+                                downFocusRequester = if (companiesSectionIndex > detailsSectionIndex) {
+                                    when {
+                                        isTvShow && meta.networks.isNotEmpty() -> networkSectionFocusRequester
+                                        isTvShow && meta.productionCompanies.isNotEmpty() -> productionSectionFocusRequester
+                                        !isTvShow && meta.productionCompanies.isNotEmpty() -> productionSectionFocusRequester
+                                        !isTvShow && meta.networks.isNotEmpty() -> networkSectionFocusRequester
+                                        else -> null
+                                    }
+                                } else {
+                                    null
+                                }
+                            )
+                        }
                     }
                 }
 
@@ -3401,10 +3425,10 @@ private fun MetaDetailsContent(
                             onLastFocusedCompanyIdChange = { lastFocusedNetworkCompanyId = it },
                             onRestoreFocusHandled = { clearPendingRestore() },
                             onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
-                            upFocusRequester = if (shouldShowCommentsSection) {
-                                commentsRowEntryFocusRequester
-                            } else {
-                                commentsUpFocusRequester
+                            upFocusRequester = when {
+                                detailsBeforeCompanies -> detailsSectionFocusRequester
+                                shouldShowCommentsSection -> commentsRowEntryFocusRequester
+                                else -> commentsUpFocusRequester
                             },
                             sectionFocusRequester = networkSectionFocusRequester,
                             allowPageScroll = ::allowCompanyPageScroll,
@@ -3432,6 +3456,7 @@ private fun MetaDetailsContent(
                             onRestoreFocusHandled = { clearPendingRestore() },
                             onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
                             upFocusRequester = when {
+                                meta.networks.isEmpty() && detailsBeforeCompanies -> detailsSectionFocusRequester
                                 shouldShowCommentsSection && meta.networks.isEmpty() -> commentsRowEntryFocusRequester
                                 meta.networks.isEmpty() -> commentsUpFocusRequester
                                 else -> null
@@ -3461,10 +3486,10 @@ private fun MetaDetailsContent(
                             onLastFocusedCompanyIdChange = { lastFocusedProductionCompanyId = it },
                             onRestoreFocusHandled = { clearPendingRestore() },
                             onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
-                            upFocusRequester = if (shouldShowCommentsSection) {
-                                commentsRowEntryFocusRequester
-                            } else {
-                                commentsUpFocusRequester
+                            upFocusRequester = when {
+                                detailsBeforeCompanies -> detailsSectionFocusRequester
+                                shouldShowCommentsSection -> commentsRowEntryFocusRequester
+                                else -> commentsUpFocusRequester
                             },
                             sectionFocusRequester = productionSectionFocusRequester,
                             allowPageScroll = ::allowCompanyPageScroll,
@@ -3492,6 +3517,7 @@ private fun MetaDetailsContent(
                             onRestoreFocusHandled = { clearPendingRestore() },
                             onCompanyFocused = { overflow -> onCompanyRowFocused(overflow) },
                             upFocusRequester = when {
+                                meta.productionCompanies.isEmpty() && detailsBeforeCompanies -> detailsSectionFocusRequester
                                 shouldShowCommentsSection && meta.productionCompanies.isEmpty() -> commentsRowEntryFocusRequester
                                 meta.productionCompanies.isEmpty() -> commentsUpFocusRequester
                                 else -> null

@@ -683,23 +683,16 @@ private class HeroGradient(
         startX = if (isRtl) size.width else 0f,
         endX = if (isRtl) horizontalFadeLeft else horizontalFadeWidth
     )
-    private val bottomFadeTop = size.height - fadeSize.height * if (fullScreen) 0.36f else 0.18f
+    private val bottomFadeTop = size.height - fadeSize.height * if (fullScreen) 0.44f else 0.42f
     private val verticalGradient = Brush.verticalGradient(
-        colorStops = if (fullScreen) {
-            arrayOf(
-                0.0f to Color.Transparent,
-                0.30f to bgColor.copy(alpha = 0.35f),
-                0.60f to bgColor.copy(alpha = 0.75f),
-                1.0f to bgColor
-            )
-        } else {
-            arrayOf(
-                0.0f to Color.Transparent,
-                0.40f to bgColor.copy(alpha = 0.25f),
-                0.75f to bgColor.copy(alpha = 0.65f),
-                1.0f to bgColor
-            )
-        },
+        colorStops = arrayOf(
+            0.0f to Color.Transparent,
+            0.22f to bgColor.copy(alpha = 0.10f),
+            0.45f to bgColor.copy(alpha = 0.34f),
+            0.68f to bgColor.copy(alpha = 0.68f),
+            0.86f to bgColor.copy(alpha = 0.92f),
+            1.0f to bgColor
+        ),
         startY = bottomFadeTop,
         endY = size.height
     )

@@ -2,10 +2,12 @@ package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.ui.theme.NuvioTheme
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.Icon
@@ -188,7 +192,9 @@ private fun PauseMetadataView(
                         contentDescription = title,
                         contentScale = ContentScale.Fit,
                         alignment = Alignment.BottomStart,
-                        modifier = Modifier.height(96.dp),
+                        modifier = Modifier
+                            .height(84.dp)
+                            .widthIn(max = 520.dp),
                         onError = { logoFailed = true }
                     )
                 } else {
@@ -248,26 +254,29 @@ private fun PauseMetadataView(
                     style = MaterialTheme.typography.bodyLarge.copy(
                         textDirection = description.contentTextDirection()
                     ),
-                    color = NuvioTheme.colors.TextSecondary,
+                    color = Color.White.copy(alpha = 0.82f),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = NuvioTheme.spacing.lg)
+                    modifier = Modifier
+                        .widthIn(max = 700.dp)
+                        .padding(top = NuvioTheme.spacing.md)
                 )
             }
 
             if (cast.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 Text(
                     text = stringResource(R.string.pause_cast_label),
                     style = MaterialTheme.typography.titleSmall,
-                    color = NuvioTheme.colors.TextTertiary
+                    color = Color.White.copy(alpha = 0.72f)
                 )
 
-                Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
+                Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
 
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(end = 24.dp),
                     content = {
                         items(mergePauseCast(cast).take(8)) { member ->
                             CastChip(member = member, onClick = { onCastSelected(member) })
@@ -279,25 +288,38 @@ private fun PauseMetadataView(
     }
 }
 
+@OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
 @Composable
 private fun CastChip(
     member: MetaCastMember,
     onClick: () -> Unit
 ) {
+    val shape = RoundedCornerShape(NuvioTheme.radii.md)
     Card(
         onClick = onClick,
         colors = CardDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.1f),
-            focusedContainerColor = Color.White.copy(alpha = 0.18f)
+            containerColor = Color.Black.copy(alpha = 0.56f),
+            focusedContainerColor = Color.White.copy(alpha = 0.20f)
         ),
-        shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md))
+        border = CardDefaults.border(
+            border = Border(
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
+                shape = shape
+            ),
+            focusedBorder = Border(
+                border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.85f)),
+                shape = shape
+            )
+        ),
+        shape = CardDefaults.shape(shape = shape)
     ) {
         Text(
             text = member.name,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = Color.White,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis
         )
     }

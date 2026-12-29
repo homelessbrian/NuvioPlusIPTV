@@ -45,7 +45,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import com.nuvio.tv.ui.components.LoadingIndicator
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.MaterialTheme
@@ -72,6 +74,14 @@ fun LoadingOverlay(
         modifier = modifier
     ) {
         val context = LocalContext.current
+        val configuration = LocalConfiguration.current
+        val density = LocalDensity.current
+        val backdropWidthPx = remember(configuration, density) {
+            with(density) { configuration.screenWidthDp.dp.roundToPx() }
+        }
+        val backdropHeightPx = remember(configuration, density) {
+            with(density) { configuration.screenHeightDp.dp.roundToPx() }
+        }
         val logoAlpha by animateFloatAsState(
             targetValue = 1f,
             animationSpec = tween(durationMillis = 700, delayMillis = 400, easing = LinearEasing),
@@ -87,11 +97,12 @@ fun LoadingOverlay(
             ),
             label = "loadingLogoScale"
         )
-        val backdropRequest = remember(context, backdropUrl) {
+        val backdropRequest = remember(context, backdropUrl, backdropWidthPx, backdropHeightPx) {
             backdropUrl?.takeIf { it.isNotBlank() }?.let { url ->
                 ImageRequest.Builder(context)
                     .data(url)
-                    .crossfade(true)
+                    .size(width = backdropWidthPx, height = backdropHeightPx)
+                    .crossfade(false)
                     .build()
             }
         }
@@ -99,7 +110,7 @@ fun LoadingOverlay(
             logoUrl?.takeIf { it.isNotBlank() }?.let { url ->
                 ImageRequest.Builder(context)
                     .data(url)
-                    .crossfade(true)
+                    .crossfade(false)
                     .build()
             }
         }

@@ -27,10 +27,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-custom-tv-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       CHANNEL: ${{ github.event.inputs.channel || 'beta' }}
       INPUT_VERSION: ${{ github.event.inputs.version_name || '' }}

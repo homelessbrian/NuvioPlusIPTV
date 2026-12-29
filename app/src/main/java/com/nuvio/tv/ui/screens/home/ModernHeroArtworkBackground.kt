@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
 private const val SIDE_FADE_FRACTION = 0.45f
-private const val BOTTOM_FADE_FRACTION = 0.3f
+private const val BOTTOM_FADE_FRACTION = 0.42f
 private const val FULLSCREEN_SIDE_FADE_FRACTION = 0.9f
 private const val FULLSCREEN_BOTTOM_FADE_FRACTION = 0.43f
 

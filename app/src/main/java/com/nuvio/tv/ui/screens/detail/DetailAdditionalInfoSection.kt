@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.detail
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -20,6 +23,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -168,11 +176,22 @@ internal object TvDetailSectionOrderStore {
     }
 }
 
+internal fun hasDetailAdditionalInfo(meta: Meta): Boolean =
+    !meta.status.isNullOrBlank() ||
+        !meta.releaseInfo.isNullOrBlank() ||
+        !meta.runtime.isNullOrBlank() ||
+        !meta.ageRating.isNullOrBlank() ||
+        !meta.country.isNullOrBlank() ||
+        !meta.language.isNullOrBlank()
+
 @Composable
 internal fun DetailAdditionalInfoSection(
     meta: Meta,
     isSeries: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sectionFocusRequester: FocusRequester? = null,
+    upFocusRequester: FocusRequester? = null,
+    downFocusRequester: FocusRequester? = null
 ) {
     val title = if (isSeries) "Show Details" else "Movie Details"
     val rows = remember(meta.status, meta.releaseInfo, meta.runtime, meta.ageRating, meta.country, meta.language, isSeries) {
@@ -199,6 +218,9 @@ internal fun DetailAdditionalInfoSection(
     }
     if (rows.isEmpty()) return
 
+    var isFocused by remember { mutableStateOf(false) }
+    val cardShape = remember { RoundedCornerShape(14.dp) }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -211,7 +233,34 @@ internal fun DetailAdditionalInfoSection(
             fontWeight = FontWeight.SemiBold,
             color = NuvioTheme.colors.TextPrimary
         )
-        Column(modifier = Modifier.widthIn(max = 720.dp)) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 720.dp)
+                .then(
+                    if (sectionFocusRequester != null) Modifier.focusRequester(sectionFocusRequester) else Modifier
+                )
+                .focusProperties {
+                    if (upFocusRequester != null) up = upFocusRequester
+                    if (downFocusRequester != null) down = downFocusRequester
+                }
+                .onFocusChanged { isFocused = it.isFocused }
+                .background(
+                    color = if (isFocused) NuvioTheme.colors.BackgroundCard.copy(alpha = 0.65f) else Color.Transparent,
+                    shape = cardShape
+                )
+                .then(
+                    if (isFocused) {
+                        Modifier.border(
+                            border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                            shape = cardShape
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
+                .focusable()
+                .padding(horizontal = if (isFocused) 16.dp else 0.dp, vertical = if (isFocused) 8.dp else 0.dp)
+        ) {
             rows.forEachIndexed { index, (label, value) ->
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(

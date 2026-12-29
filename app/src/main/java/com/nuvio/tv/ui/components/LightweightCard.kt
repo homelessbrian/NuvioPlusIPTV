@@ -84,7 +84,7 @@ fun LightweightCard(
     focusedBorder: Border = Border.None,
     focusedGlow: Glow = Glow.None,
     focusedScale: Float = 1f,
-    focusedShadowElevation: Dp = 14.dp,
+    focusedShadowElevation: Dp = 0.dp,
     suppressFocusChrome: State<Boolean>? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -113,7 +113,7 @@ fun LightweightBoxCard(
     focusedBorder: Border = Border.None,
     focusedGlow: Glow = Glow.None,
     focusedScale: Float = 1f,
-    focusedShadowElevation: Dp = 14.dp,
+    focusedShadowElevation: Dp = 0.dp,
     suppressFocusChrome: State<Boolean>? = null,
     contentModifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit

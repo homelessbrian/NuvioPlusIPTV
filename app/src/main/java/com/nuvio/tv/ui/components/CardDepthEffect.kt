@@ -25,9 +25,9 @@ enum class FocusZoomLevel(
     val castScale: Float,
     val shadowElevationDp: Int
 ) {
-    SUBTLE("subtle", "Subtle", 1.045f, 1.055f, 10),
-    MEDIUM("medium", "Medium", 1.075f, 1.085f, 14),
-    BOLD("bold", "Bold", 1.11f, 1.12f, 18);
+    SUBTLE("subtle", "Subtle", 1.045f, 1.055f, 0),
+    MEDIUM("medium", "Medium", 1.075f, 1.085f, 0),
+    BOLD("bold", "Bold", 1.11f, 1.12f, 0);
 
     companion object {
         fun fromStoredKey(key: String?): FocusZoomLevel =
@@ -37,7 +37,7 @@ enum class FocusZoomLevel(
 
 const val APPLE_TV_FOCUS_SCALE = 1.075f
 const val APPLE_TV_CAST_FOCUS_SCALE = 1.08f
-const val APPLE_TV_SHADOW_ELEVATION_DP = 14
+const val APPLE_TV_SHADOW_ELEVATION_DP = 0
 
 val LocalCardDepthStyle = staticCompositionLocalOf { CardDepthStyle() }
 val LocalFocusZoomEnabled = staticCompositionLocalOf { true }

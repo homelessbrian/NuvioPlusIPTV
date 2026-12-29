@@ -891,7 +891,7 @@ fun CommentOverlay(
                         }
                     }
                 }
-                .padding(horizontal = NuvioTheme.spacing.xl, vertical = 10.dp)
+                .padding(horizontal = 40.dp, vertical = 28.dp)
         ) {
             AnimatedContent(
                 targetState = review,
@@ -911,7 +911,6 @@ fun CommentOverlay(
                 label = "comment_overlay_transition",
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(end = 10.dp)
             ) {
                 currentReview ->
                 CommentOverlayContent(
@@ -926,8 +925,7 @@ fun CommentOverlay(
             Column(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .width(168.dp)
-                    .padding(top = 6.dp, end = NuvioTheme.spacing.xs)
+                    .padding(top = 2.dp)
                     .focusRequester(primaryFocusRequester)
                     .focusable()
                     // The node itself has no text: it is the Trakt wordmark plus the
@@ -937,7 +935,7 @@ fun CommentOverlay(
                         down = mainContentFocusRequester
                     },
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (review.source == CommentSource.TMDB) {
                     val context = LocalContext.current
@@ -951,7 +949,7 @@ fun CommentOverlay(
                         AsyncImage(
                             model = tmdbModel,
                             contentDescription = "TMDB",
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(24.dp),
                             contentScale = ContentScale.Fit
                         )
                         Text(
@@ -965,15 +963,15 @@ fun CommentOverlay(
                     Image(
                         painter = painterResource(id = R.drawable.trakt_logo_wordmark),
                         contentDescription = stringResource(R.string.cd_trakt_logo),
-                        modifier = Modifier.width(168.dp),
+                        modifier = Modifier.height(28.dp),
+                        contentScale = ContentScale.Fit,
                         colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.92f))
                     )
                 }
                 Text(
                     text = stringResource(R.string.detail_comments_back_hint),
-                    modifier = Modifier.padding(end = 2.dp),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.34f)
+                    color = Color.White.copy(alpha = 0.48f)
                 )
             }
         }

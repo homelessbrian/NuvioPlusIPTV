@@ -102,7 +102,6 @@ internal fun PlayerOverlayScaffold(
                     }
                 )
         ) {
-            val liquidGlass = com.nuvio.tv.ui.components.LocalLiquidGlassEnabled.current
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -111,18 +110,20 @@ internal fun PlayerOverlayScaffold(
                         // the left in LTR, the right in RTL (drawing is not mirrored automatically).
                         val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
                         val horizontalGradient = Brush.horizontalGradient(
-                            colors = listOf(
-                                Color(if (liquidGlass) 0xFF0A0E18 else 0xFF000000).copy(alpha = if (liquidGlass) 0.72f else 0.88f),
-                                Color.Transparent
+                            colorStops = arrayOf(
+                                0f to Color.Black.copy(alpha = 0.90f),
+                                0.35f to Color.Black.copy(alpha = 0.64f),
+                                0.70f to Color.Black.copy(alpha = 0.24f),
+                                1f to Color.Transparent
                             ),
                             startX = if (rtl) size.width else 0f,
                             endX = if (rtl) 0f else size.width
                         )
                         val verticalGradient = Brush.verticalGradient(
                             colorStops = arrayOf(
-                                0f to Color.Black.copy(alpha = 0.6f),
-                                0.3f to Color.Black.copy(alpha = 0.4f),
-                                0.6f to Color.Black.copy(alpha = 0.2f),
+                                0f to Color.Black.copy(alpha = 0.56f),
+                                0.35f to Color.Black.copy(alpha = 0.32f),
+                                0.70f to Color.Black.copy(alpha = 0.10f),
                                 1f to Color.Transparent
                             )
                         )
