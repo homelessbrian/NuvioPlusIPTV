@@ -406,7 +406,7 @@ class SportsAddonSource @Inject constructor(
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
     private suspend fun gamesOf(a: Addon, c: CatalogDescriptor, extra: Map<String, String>, ttl: Long): List<AddonGame> {
-        val key = a.baseUrl + "|" + c.id + "|" + extra.entries.joinToString("&") { it.key + "=" + it.value }
+        val key = a.baseUrl + "|" + c.apiType + "|" + c.id + "|" + extra.entries.joinToString("&") { it.key + "=" + it.value }
         val now = System.currentTimeMillis()
         cache[key]?.let { c -> if (now - c.at < ttl) return c.list }
         val (path, query) = base(a)
