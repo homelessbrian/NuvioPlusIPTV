@@ -85,6 +85,8 @@ uses the box instead and leaves this file alone.
   - To test: play a few channels and a movie from a Stalker portal, best one that said a channel's link was unavailable before.
 - onn 4K Pro: DTS sound no longer makes the picture stall.
   - To test: only on an onn 4K Pro: play a movie with DTS sound through a receiver or soundbar for a while, skip and pause. On other TVs nothing changes.
+- NuTube: the message shown when a video stops is now in your language.
+  - To test: set the app to another language, play a NuTube video and unplug the network until it stops: the message is in that language, and OK tries again.
 
 ## NuTube and Music
 - New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.
