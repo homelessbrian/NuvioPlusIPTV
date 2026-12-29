@@ -263,8 +263,11 @@ internal fun VideoPlayer(
             }
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 paused = !playWhenReady
-                // A paused video keeps its bar up, as the old controls did.
-                if (!playWhenReady && active) bar = true
+                // A paused video keeps its bar up, as the old controls did. It comes up on Play, as it does on OK.
+                if (!playWhenReady && active) {
+                    if (!bar) barFocus = BarButton.PLAY
+                    bar = true
+                }
             }
             override fun onPlayerError(error: PlaybackException) {
                 if (active && live?.onError(error) == true) return

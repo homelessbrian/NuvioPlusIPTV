@@ -97,6 +97,13 @@ data class YtComment(
     }
 }
 
+/**
+ * Whether [id]'s details are asked for: a new video always; the one already here only when its details never arrived
+ * (they failed, and nothing is on its way).
+ */
+internal fun shouldLoadDetails(current: String?, id: String, state: YtPlayerState): Boolean =
+    current != id || (state.info == null && !state.loading)
+
 data class YtChatLine(val id: String, val author: String, val message: String)
 
 data class YtPlayerState(
@@ -153,7 +160,8 @@ class YouTubePlayerViewModel(
     private var repliesGen = 0
 
     fun load(id: String) {
-        if (videoId == id) return
+        // The same video opened again keeps what it has. Details that never arrived are asked for again.
+        if (!shouldLoadDetails(videoId, id, _state.value)) return
         videoId = id
         commentsGen++
         repliesGen++
@@ -214,24 +222,33 @@ class YouTubePlayerViewModel(
     private fun item(info: YtVideoInfo) = YouTubeMediaItem.fromIds(info.videoId, info.channelId)
 
     /** Runs a change on YouTube, then [apply]s its effect to what's shown. Signed-out users are told why not. */
-    private fun act(okMessage: String, call: (YtVideoInfo) -> Observable<Void>, apply: (YtVideoInfo) -> YtVideoInfo) {
+    private fun act(kind: String, okMessage: String, call: (YtVideoInfo) -> Observable<Void>, apply: (YtVideoInfo) -> YtVideoInfo) {
         val info = _state.value.info ?: return
         if (!_state.value.signedIn) {
             _state.update { it.copy(message = text(R.string.nutube_sign_in_first)) }
             return
         }
+        // A second press before YouTube answered would send the same change again and count it twice.
+        if (!underWay.add(kind)) return
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { call(info).ignoreElements().blockingAwait() } }
-            if (videoId != info.videoId) return@launch
-            result.fold(
-                onSuccess = { _state.update { s -> s.copy(info = s.info?.let(apply), message = okMessage) } },
-                onFailure = {
-                    Log.e(TAG, "action failed", it)
-                    _state.update { s -> s.copy(message = text(R.string.nutube_try_again)) }
-                }
-            )
+            try {
+                val result = withContext(Dispatchers.IO) { runCatching { call(info).ignoreElements().blockingAwait() } }
+                if (videoId != info.videoId) return@launch
+                result.fold(
+                    onSuccess = { _state.update { s -> s.copy(info = s.info?.let(apply), message = okMessage) } },
+                    onFailure = {
+                        Log.e(TAG, "action failed", it)
+                        _state.update { s -> s.copy(message = text(R.string.nutube_try_again)) }
+                    }
+                )
+            } finally {
+                underWay.remove(kind)
+            }
         }
     }
+
+    /** What is being changed on YouTube right now: "rate" (like and dislike), "subscribe", a playlist's id. Main thread only. */
+    private val underWay = HashSet<String>()
 
     /**
      * The like count moved by [by] when YouTube wrote it as a plain number. Short forms such as
@@ -248,14 +265,14 @@ class YouTubePlayerViewModel(
 
     fun toggleLike() {
         val liked = _state.value.info?.liked == true
-        act(if (liked) text(R.string.nutube_like_removed) else text(R.string.nutube_liked),
+        act("rate", if (liked) text(R.string.nutube_like_removed) else text(R.string.nutube_liked),
             { if (liked) media.removeLikeObserve(item(it)) else media.setLikeObserve(item(it)) },
             { it.copy(liked = !liked, disliked = false).moveLikeCount(if (liked) -1 else 1) })
     }
 
     fun toggleDislike() {
         val disliked = _state.value.info?.disliked == true
-        act(if (disliked) text(R.string.nutube_dislike_removed) else text(R.string.nutube_disliked),
+        act("rate", if (disliked) text(R.string.nutube_dislike_removed) else text(R.string.nutube_disliked),
             { if (disliked) media.removeDislikeObserve(item(it)) else media.setDislikeObserve(item(it)) },
             {
                 // Disliking a video you liked takes that like away.
@@ -271,7 +288,7 @@ class YouTubePlayerViewModel(
             _state.update { it.copy(message = text(R.string.nutube_no_channel_sub)) }
             return
         }
-        act(if (subscribed) text(R.string.nutube_unsubscribed) else text(R.string.nutube_subscribed),
+        act("subscribe", if (subscribed) text(R.string.nutube_unsubscribed) else text(R.string.nutube_subscribed),
             { if (subscribed) media.unsubscribeObserve(channel) else media.subscribeObserve(channel) },
             { it.copy(subscribed = !subscribed) })
     }
@@ -431,11 +448,13 @@ class YouTubePlayerViewModel(
     // ---- related ----
 
     private var relatedGen = 0
+    /** YouTube answered for this video, with or without suggestions: not asked again each time the bar comes up. */
+    private var relatedAnswered = false
 
     /** Loads YouTube's suggestions for the video on now. */
     fun loadRelated() {
         val id = videoId ?: return
-        if (_state.value.related.isNotEmpty()) return
+        if (_state.value.related.isNotEmpty() || relatedAnswered || _state.value.relatedLoading) return
         val gen = ++relatedGen
         _state.update { it.copy(relatedLoading = true, message = null) }
         val hidden = YouTubeSettings.hiddenVideos(context).toSet()
@@ -450,6 +469,7 @@ class YouTubePlayerViewModel(
                 }
             }
             if (gen != relatedGen) return@launch
+            relatedAnswered = result.isSuccess
             _state.update { s ->
                 s.copy(
                     relatedLoading = false,
@@ -467,6 +487,7 @@ class YouTubePlayerViewModel(
 
     fun clearRelated() {
         relatedGen++
+        relatedAnswered = false
         _state.update { it.copy(related = emptyList(), relatedLoading = false) }
     }
 
