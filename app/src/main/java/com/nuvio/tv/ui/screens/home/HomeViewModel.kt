@@ -386,6 +386,8 @@ class HomeViewModel @Inject constructor(
     internal var pendingTmdbEnrichItemId: String? = null
     /** Item that was focused during startup grace period — will be enriched once grace ends. */
     internal var deferredEnrichItem: MetaPreview? = null
+    /** Trailer preview requested during startup grace period — fired once grace ends. */
+    internal var deferredTrailerPreviewRequest: (() -> Unit)? = null
     internal var adjacentItemPrefetchJob: Job? = null
     internal var pendingAdjacentPrefetchItemId: String? = null
     internal val movieWatchedObserverJobs = mutableMapOf<String, Job>()
@@ -610,6 +612,10 @@ class HomeViewModel @Inject constructor(
             deferredEnrichItem?.let { item ->
                 deferredEnrichItem = null
                 onItemFocusPipeline(item)
+            }
+            deferredTrailerPreviewRequest?.let { request ->
+                deferredTrailerPreviewRequest = null
+                request()
             }
         }
 

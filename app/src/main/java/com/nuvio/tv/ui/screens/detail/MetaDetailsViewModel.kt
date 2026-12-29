@@ -198,6 +198,8 @@ class MetaDetailsViewModel @Inject constructor(
     private var hideUnreleasedContent = false
     private var traktCommentsEnabled = false
     private var traktAuthenticated = false
+    private var publicTraktCommentsEnabled = true
+    private var hasTraktClientId = false
     private var moreLikeThisSourcePreference = com.nuvio.tv.data.local.MoreLikeThisSourcePreference.TRAKT
 
     /** Content ID used for watch-progress and watched-items lookups.
@@ -313,19 +315,29 @@ class MetaDetailsViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            com.nuvio.tv.core.tracking.CustomTrackingKeys.init(localizedContext)
             combine(
                 traktSettingsDataStore.showMetaComments,
-                traktAuthDataStore.isAuthenticated
-            ) { enabled, authenticated ->
-                enabled to authenticated
+                traktAuthDataStore.isAuthenticated,
+                com.nuvio.tv.core.tracking.CustomTrackingKeys.publicTraktCommentsEnabled,
+                com.nuvio.tv.core.tracking.CustomTrackingKeys.customTraktClientId
+            ) { enabled, authenticated, publicEnabled, _ ->
+                Triple(
+                    enabled to authenticated,
+                    publicEnabled,
+                    com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveTraktClientId(localizedContext).isNotBlank()
+                )
             }
                 .distinctUntilChanged()
-                .collectLatest { (enabled, authenticated) ->
+                .collectLatest { (traktPair, publicEnabled, hasClientId) ->
+                    val (enabled, authenticated) = traktPair
                     traktCommentsEnabled = enabled
                     traktAuthenticated = authenticated
+                    publicTraktCommentsEnabled = publicEnabled
+                    hasTraktClientId = hasClientId
 
                     val meta = _uiState.value.meta
-                    val shouldShow = enabled && authenticated && supportsComments(meta)
+                    val shouldShow = canLoadComments(meta)
                     if (!shouldShow) {
                         cancelCommentsRequests()
                     }
@@ -1128,7 +1140,7 @@ class MetaDetailsViewModel @Inject constructor(
                 nextToWatch = effectiveNextToWatch,
                 error = null,
                 commentsEpisodeTarget = null,
-                shouldShowCommentsSection = traktCommentsEnabled && traktAuthenticated && supportsComments(meta),
+                shouldShowCommentsSection = canLoadComments(meta),
                 mdbListRatings = cachedMdbListRatings?.ratings ?: it.mdbListRatings,
                 mdbListRatingOrder = cachedMdbListRatings?.order ?: it.mdbListRatingOrder
             )
@@ -1140,7 +1152,7 @@ class MetaDetailsViewModel @Inject constructor(
         // Start fetching trailer after meta is loaded
         fetchTrailerUrl()
 
-        if (traktCommentsEnabled && traktAuthenticated && supportsComments(meta)) {
+        if (canLoadComments(meta)) {
             loadComments(meta)
         }
     }
@@ -1219,7 +1231,7 @@ class MetaDetailsViewModel @Inject constructor(
     }
 
     private fun loadComments(meta: Meta, forceRefresh: Boolean = false) {
-        if (!traktCommentsEnabled || !traktAuthenticated || !supportsComments(meta)) {
+        if (!canLoadComments(meta)) {
             cancelCommentsRequests()
             _uiState.update { state ->
                 state.copy(
@@ -1309,6 +1321,15 @@ class MetaDetailsViewModel @Inject constructor(
         }
     }
 
+    private fun canLoadComments(meta: Meta?): Boolean {
+        if (!supportsComments(meta)) return false
+        return if (traktAuthenticated) {
+            traktCommentsEnabled
+        } else {
+            publicTraktCommentsEnabled && hasTraktClientId
+        }
+    }
+
     private fun supportsComments(meta: Meta?): Boolean {
         if (meta == null || isServerItem) return false
         return when (meta.type) {
@@ -1321,7 +1342,7 @@ class MetaDetailsViewModel @Inject constructor(
     private fun loadMoreComments(selectNextAfterLoad: Boolean = false) {
         val state = _uiState.value
         val meta = state.meta ?: return
-        if (!traktCommentsEnabled || !traktAuthenticated || !supportsComments(meta)) return
+        if (!canLoadComments(meta)) return
         if (state.isCommentsLoading || state.isCommentsLoadingMore || state.commentsCurrentPage == 0) return
         if (state.commentsPageCount > 0 && state.commentsCurrentPage >= state.commentsPageCount) return
 
@@ -1937,7 +1958,7 @@ class MetaDetailsViewModel @Inject constructor(
                 selectedComment = null
             )
         }
-        if (traktCommentsEnabled && traktAuthenticated && supportsComments(meta)) {
+        if (canLoadComments(meta)) {
             loadComments(meta, forceRefresh = true)
         }
     }
@@ -1954,7 +1975,7 @@ class MetaDetailsViewModel @Inject constructor(
                 selectedComment = null
             )
         }
-        if (traktCommentsEnabled && traktAuthenticated && supportsComments(meta)) {
+        if (canLoadComments(meta)) {
             loadComments(meta, forceRefresh = true)
         }
     }

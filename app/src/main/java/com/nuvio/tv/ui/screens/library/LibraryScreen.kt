@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.focusable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.DropdownMenu
@@ -154,6 +155,7 @@ fun LibraryScreen(
     serversViewModel: LibraryServersViewModel = hiltViewModel(),
     showBuiltInHeader: Boolean = true,
     onOpenDownloads: () -> Unit,
+    onOpenCalendar: (() -> Unit)? = null,
     onNavigateToDetail: (String, String, String?) -> Unit,
     onNavigateToCatalogSeeAll: (String, String, String) -> Unit = { _, _, _ -> },
     onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {}
@@ -162,6 +164,10 @@ fun LibraryScreen(
     val watchedMovieIds by viewModel.watchedMovieIds.collectAsState()
     val watchedSeriesIds by viewModel.watchedSeriesIds.collectAsState()
     val activityContext = LocalContext.current
+    LaunchedEffect(activityContext) {
+        com.nuvio.tv.ui.screens.settings.DownloadsPrefs.ensureLoaded(activityContext)
+    }
+    val downloadsEnabled by com.nuvio.tv.ui.screens.settings.DownloadsPrefs.enabled.collectAsState()
     val scope = rememberCoroutineScope()
     var showDeleteConfirm by remember(uiState.showManageDialog) { mutableStateOf(false) }
     var expandedPicker by remember { mutableStateOf<String?>(null) }
@@ -408,14 +414,32 @@ fun LibraryScreen(
                             )
                         }
                     }
-                    Button(
-                        onClick = onOpenDownloads,
-                        colors = ButtonDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundCard,
-                            contentColor = NuvioTheme.colors.TextPrimary
-                        )
-                    ) {
-                        Text(stringResource(R.string.iptv_od_downloads))
+                    if (onOpenCalendar != null) {
+                        Button(
+                            onClick = onOpenCalendar,
+                            colors = ButtonDefaults.colors(
+                                containerColor = NuvioTheme.colors.BackgroundCard,
+                                contentColor = NuvioTheme.colors.TextPrimary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CalendarMonth,
+                                contentDescription = null,
+                                modifier = Modifier.padding(end = NuvioTheme.spacing.xs)
+                            )
+                            Text(stringResource(R.string.nav_calendar))
+                        }
+                    }
+                    if (downloadsEnabled) {
+                        Button(
+                            onClick = onOpenDownloads,
+                            colors = ButtonDefaults.colors(
+                                containerColor = NuvioTheme.colors.BackgroundCard,
+                                contentColor = NuvioTheme.colors.TextPrimary
+                            )
+                        ) {
+                            Text(stringResource(R.string.iptv_od_downloads))
+                        }
                     }
                     }
                 }

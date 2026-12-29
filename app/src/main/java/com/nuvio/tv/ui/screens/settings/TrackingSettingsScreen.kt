@@ -2,7 +2,9 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,14 +27,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Border
+import androidx.tv.material3.Card
+import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
+import com.nuvio.tv.core.tracking.CustomTrackingKeys
 import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.data.local.MoreLikeThisSourcePreference
 import com.nuvio.tv.data.local.TraktSettingsDataStore
@@ -73,6 +93,15 @@ fun TrackingSettingsContent(
     trackingViewModel: TrackingSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null
 ) {
+    val context = LocalContext.current
+    remember(context) {
+        CustomTrackingKeys.init(context)
+        true
+    }
+    val publicTraktCommentsEnabled by CustomTrackingKeys.publicTraktCommentsEnabled.collectAsStateWithLifecycle()
+    val tmdbReviewsEnabled by CustomTrackingKeys.tmdbReviewsEnabled.collectAsStateWithLifecycle()
+    val customTraktClientId by CustomTrackingKeys.customTraktClientId.collectAsStateWithLifecycle()
+    val includeNuvioLibraryWithTracker by CustomTrackingKeys.includeNuvioLibraryWithTracker.collectAsStateWithLifecycle()
     val traktState by traktViewModel.uiState.collectAsStateWithLifecycle()
     val simklState by simklViewModel.uiState.collectAsStateWithLifecycle()
     val mdbListState by mdbListViewModel.uiState.collectAsStateWithLifecycle()
@@ -101,6 +130,7 @@ fun TrackingSettingsContent(
     var showAnimeIdDialog by remember { mutableStateOf(false) }
     var showRewatchModeDialog by remember { mutableStateOf(false) }
     var showMdbListLibraryListsDialog by remember { mutableStateOf(false) }
+    var showTraktClientIdDialog by remember { mutableStateOf(false) }
 
     val hasOverlay = activeProvider != null ||
         disconnectProvider != null ||
@@ -112,7 +142,8 @@ fun TrackingSettingsContent(
         showAnimeIdDialog ||
         showRewatchModeDialog ||
         rewatchUpgradeRequested ||
-        showMdbListLibraryListsDialog
+        showMdbListLibraryListsDialog ||
+        showTraktClientIdDialog
 
     LaunchedEffect(
         activeProvider,
@@ -242,7 +273,18 @@ fun TrackingSettingsContent(
         onRatingsClick = {
             restoreFocusTarget = TrackingFocusTarget.RATINGS
             showRatingSourceDialog = true
-        }
+        },
+        publicTraktCommentsEnabled = publicTraktCommentsEnabled,
+        onPublicTraktCommentsChanged = { enabled ->
+            CustomTrackingKeys.setPublicTraktCommentsEnabled(context, enabled)
+        },
+        tmdbReviewsEnabled = tmdbReviewsEnabled,
+        onTmdbReviewsChanged = { enabled ->
+            CustomTrackingKeys.setTmdbReviewsEnabled(context, enabled)
+        },
+        customTraktClientId = customTraktClientId,
+        onTraktClientIdClick = { showTraktClientIdDialog = true },
+        includeNuvioLibraryWithTracker = includeNuvioLibraryWithTracker
     )
 
     when (activeProvider) {
@@ -290,6 +332,7 @@ fun TrackingSettingsContent(
             MdbListAccountDialog(
                 state = mdbListState,
                 onStartConnection = mdbListViewModel::onConnect,
+                onConnectApiKey = mdbListViewModel::onConnectWithApiKey,
                 onRetryPolling = mdbListViewModel::onRetryPolling,
                 onSync = mdbListViewModel::onSyncNow,
                 onDisconnect = {
@@ -355,20 +398,41 @@ fun TrackingSettingsContent(
     }
 
     if (showLibrarySourceDialog) {
+        val libraryOptions = buildList {
+            add(LibrarySourceChoice(LibrarySourceMode.LOCAL, includeNuvioLibrary = false))
+            if (LibrarySourceMode.TRAKT in trackingState.availableLibrarySourceModes) {
+                add(LibrarySourceChoice(LibrarySourceMode.TRAKT, includeNuvioLibrary = true))
+                add(LibrarySourceChoice(LibrarySourceMode.TRAKT, includeNuvioLibrary = false))
+            }
+            if (LibrarySourceMode.SIMKL in trackingState.availableLibrarySourceModes) {
+                add(LibrarySourceChoice(LibrarySourceMode.SIMKL, includeNuvioLibrary = true))
+                add(LibrarySourceChoice(LibrarySourceMode.SIMKL, includeNuvioLibrary = false))
+            }
+            if (LibrarySourceMode.MDBLIST in trackingState.availableLibrarySourceModes) {
+                add(LibrarySourceChoice(LibrarySourceMode.MDBLIST, includeNuvioLibrary = true))
+                add(LibrarySourceChoice(LibrarySourceMode.MDBLIST, includeNuvioLibrary = false))
+            }
+        }
+        val selectedChoice = if (trackingState.librarySourceMode == LibrarySourceMode.LOCAL) {
+            LibrarySourceChoice(LibrarySourceMode.LOCAL, includeNuvioLibrary = false)
+        } else {
+            LibrarySourceChoice(trackingState.librarySourceMode, includeNuvioLibraryWithTracker)
+        }
         SettingsSingleChoiceDialog(
             title = stringResource(R.string.trakt_library_source_dialog_title),
             subtitle = stringResource(R.string.tracking_library_source_dialog_subtitle),
-            options = trackingState.availableLibrarySourceModes.map { mode ->
-                SettingsPickerOption(mode, librarySourceLabel(mode))
+            options = libraryOptions.map { choice ->
+                SettingsPickerOption(choice, librarySourceChoiceLabel(choice))
             },
-            selectedValue = trackingState.librarySourceMode,
-            onOptionSelected = { mode ->
-                trackingViewModel.selectLibrarySourceMode(mode)
+            selectedValue = selectedChoice,
+            onOptionSelected = { choice ->
+                trackingViewModel.selectLibrarySourceMode(choice.mode)
+                CustomTrackingKeys.setIncludeNuvioLibraryWithTracker(context, choice.includeNuvioLibrary)
                 showLibrarySourceDialog = false
             },
             onDismiss = { showLibrarySourceDialog = false },
-            width = 620.dp,
-            maxHeight = 340.dp
+            width = 640.dp,
+            maxHeight = 400.dp
         )
     }
 
@@ -536,6 +600,26 @@ fun TrackingSettingsContent(
     if (rewatchUpgradeRequested) {
         SimklRewatchUpgradeDialog(onDismiss = trackingViewModel::dismissRewatchUpgrade)
     }
+
+    if (showTraktClientIdDialog) {
+        TrackingClientIdDialog(
+            title = "Trakt Client ID (1-slot multi-device)",
+            subtitle = "Paste your own Trakt Client ID so your TV, Desktop, and other devices share 1 connected app slot on Trakt. Leave blank to use the built-in key. Sign out and back in after changing.",
+            placeholder = "Enter your Trakt Client ID...",
+            initialValue = customTraktClientId,
+            onSave = { value ->
+                CustomTrackingKeys.setCustomTraktClientId(context, value)
+                traktViewModel.refreshCredentialsConfigured()
+                showTraktClientIdDialog = false
+            },
+            onClear = {
+                CustomTrackingKeys.setCustomTraktClientId(context, "")
+                traktViewModel.refreshCredentialsConfigured()
+                showTraktClientIdDialog = false
+            },
+            onDismiss = { showTraktClientIdDialog = false }
+        )
+    }
 }
 
 @Composable
@@ -566,7 +650,14 @@ internal fun TrackingSettingsOverview(
     mdbListLibraryLists: MdbListLibraryListsUiState = MdbListLibraryListsUiState(),
     onMdbListLibraryListsClick: () -> Unit = {},
     ratingsFocusRequester: FocusRequester? = null,
-    onRatingsClick: () -> Unit = {}
+    onRatingsClick: () -> Unit = {},
+    publicTraktCommentsEnabled: Boolean = true,
+    onPublicTraktCommentsChanged: (Boolean) -> Unit = {},
+    tmdbReviewsEnabled: Boolean = true,
+    onTmdbReviewsChanged: (Boolean) -> Unit = {},
+    customTraktClientId: String = "",
+    onTraktClientIdClick: () -> Unit = {},
+    includeNuvioLibraryWithTracker: Boolean = false
 ) {
     val listState = rememberLazyListState()
     val traktPresentation = traktConnectionPresentation(traktState)
@@ -643,7 +734,13 @@ internal fun TrackingSettingsOverview(
                         SettingsActionRow(
                             title = stringResource(R.string.trakt_library_source_title),
                             subtitle = stringResource(R.string.trakt_library_source_subtitle),
-                            value = librarySourceLabel(trackingState.librarySourceMode),
+                            value = librarySourceChoiceLabel(
+                                LibrarySourceChoice(
+                                    mode = trackingState.librarySourceMode,
+                                    includeNuvioLibrary = includeNuvioLibraryWithTracker &&
+                                        trackingState.librarySourceMode != LibrarySourceMode.LOCAL
+                                )
+                            ),
                             enabled = trackingState.isReady,
                             onClick = onLibrarySourceClick,
                             modifier = Modifier
@@ -683,6 +780,37 @@ internal fun TrackingSettingsOverview(
                                     .testTag(TrackingSettingsTestTags.RATINGS)
                             )
                         }
+                    }
+                }
+                item(key = "tracking_custom_keys") {
+                    SettingsGroupCard(
+                        title = "Public Comments & App Keys",
+                        subtitle = "Read Trakt comments without signing in, or paste your own app Client IDs"
+                    ) {
+                        SettingsToggleRow(
+                            title = "Public Trakt comments (no login)",
+                            subtitle = "Show read-only Trakt comments on Details pages even when using SIMKL, MDBList, or no Trakt account.",
+                            checked = publicTraktCommentsEnabled,
+                            enabled = true,
+                            onToggle = { onPublicTraktCommentsChanged(!publicTraktCommentsEnabled) },
+                            modifier = Modifier.testTag(TrackingSettingsTestTags.PUBLIC_TRAKT_COMMENTS)
+                        )
+                        SettingsToggleRow(
+                            title = "TMDB reviews",
+                            subtitle = "Show TMDB reviews alongside Trakt comments (changes header to just Comments).",
+                            checked = tmdbReviewsEnabled,
+                            enabled = true,
+                            onToggle = { onTmdbReviewsChanged(!tmdbReviewsEnabled) },
+                            modifier = Modifier.testTag(TrackingSettingsTestTags.TMDB_REVIEWS)
+                        )
+                        SettingsActionRow(
+                            title = "Trakt Client ID (1-slot multi-device)",
+                            subtitle = "Paste your own Trakt Client ID so your TV, Desktop, and other devices share 1 connected app slot on Trakt. Leave blank for default.",
+                            value = clientIdStatusLabel(customTraktClientId, BuildConfig.TRAKT_CLIENT_ID),
+                            enabled = true,
+                            onClick = onTraktClientIdClick,
+                            modifier = Modifier.testTag(TrackingSettingsTestTags.CUSTOM_TRAKT_CLIENT_ID)
+                        )
                     }
                 }
                 if (traktConnected) {
@@ -967,6 +1095,128 @@ private fun simklRewatchModeOptions(): List<SettingsPickerOption<SimklRewatchMod
     )
 )
 
+private data class LibrarySourceChoice(
+    val mode: LibrarySourceMode,
+    val includeNuvioLibrary: Boolean
+)
+
+@Composable
+private fun librarySourceChoiceLabel(choice: LibrarySourceChoice): String {
+    val nuvioLabel = stringResource(R.string.trakt_library_source_nuvio)
+    return if (choice.mode == LibrarySourceMode.LOCAL) {
+        nuvioLabel
+    } else if (choice.includeNuvioLibrary) {
+        "$nuvioLabel + ${librarySourceLabel(choice.mode)}"
+    } else {
+        librarySourceLabel(choice.mode)
+    }
+}
+
+private fun clientIdStatusLabel(customValue: String, builtInValue: String): String = when {
+    customValue.isNotBlank() -> "Custom (…${customValue.takeLast(6)})"
+    builtInValue.isNotBlank() -> "Built-in"
+    else -> "Not set"
+}
+
+@Composable
+private fun TrackingClientIdDialog(
+    title: String,
+    subtitle: String,
+    placeholder: String,
+    initialValue: String,
+    onSave: (String) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var value by remember(initialValue) { mutableStateOf(initialValue) }
+    var isInputFocused by remember { mutableStateOf(false) }
+    val inputFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    NuvioDialog(
+        onDismiss = onDismiss,
+        title = title,
+        subtitle = subtitle,
+        width = 700.dp
+    ) {
+        Card(
+            onClick = { inputFocusRequester.requestFocus() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { isInputFocused = it.isFocused || it.hasFocus },
+            colors = CardDefaults.colors(
+                containerColor = NuvioTheme.colors.BackgroundElevated,
+                focusedContainerColor = NuvioTheme.colors.BackgroundElevated
+            ),
+            border = CardDefaults.border(
+                border = Border(
+                    border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
+                    shape = RoundedCornerShape(10.dp)
+                ),
+                focusedBorder = Border(
+                    border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                    shape = RoundedCornerShape(10.dp)
+                )
+            ),
+            shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
+            scale = CardDefaults.scale(focusedScale = 1f)
+        ) {
+            Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.md)) {
+                BasicTextField(
+                    value = value,
+                    onValueChange = { value = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(inputFocusRequester)
+                        .onKeyEvent { event ->
+                            event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_CENTER &&
+                                event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN
+                        },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = { keyboardController?.hide() }
+                    ),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = NuvioTheme.colors.TextPrimary,
+                        textDirection = TextDirection.Content
+                    ),
+                    cursorBrush = SolidColor(
+                        if (isInputFocused) NuvioTheme.colors.Primary else Color.Transparent
+                    ),
+                    decorationBox = { innerTextField ->
+                        if (value.isBlank()) {
+                            Text(
+                                text = placeholder,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = NuvioTheme.colors.TextTertiary
+                            )
+                        }
+                        innerTextField()
+                    }
+                )
+            }
+        }
+        SettingsDialogActionRow {
+            SettingsDialogActionButton(
+                text = stringResource(R.string.action_cancel),
+                onClick = onDismiss
+            )
+            if (initialValue.isNotBlank()) {
+                SettingsDialogActionButton(
+                    text = "Use default",
+                    onClick = onClear
+                )
+            }
+            SettingsDialogActionButton(
+                text = "Save",
+                onClick = { onSave(value.trim()) },
+                primary = true
+            )
+        }
+    }
+}
+
 private enum class TrackingFocusTarget {
     TRAKT,
     SIMKL,
@@ -993,4 +1243,7 @@ internal object TrackingSettingsTestTags {
     const val WATCHED_THRESHOLD = "tracking_simkl_watched_threshold"
     const val REWATCH_MODE = "tracking_simkl_rewatch_mode"
     const val RATINGS = "tracking_source_ratings"
+    const val PUBLIC_TRAKT_COMMENTS = "tracking_public_trakt_comments"
+    const val TMDB_REVIEWS = "tracking_tmdb_reviews"
+    const val CUSTOM_TRAKT_CLIENT_ID = "tracking_custom_trakt_client_id"
 }

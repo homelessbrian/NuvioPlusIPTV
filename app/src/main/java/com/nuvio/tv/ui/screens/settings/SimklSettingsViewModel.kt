@@ -99,6 +99,12 @@ class SimklSettingsViewModel @Inject constructor(
         }
     }
 
+    fun refreshCredentialsConfigured() {
+        _uiState.update {
+            it.copy(credentialsConfigured = authRepository.hasRequiredCredentials())
+        }
+    }
+
     fun onConnect() {
         if (connectJob?.isActive == true || _uiState.value.isLoading) return
         if (!authRepository.hasRequiredCredentials()) {

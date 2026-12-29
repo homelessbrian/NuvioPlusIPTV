@@ -478,7 +478,19 @@ internal fun HomeViewModel.requestTrailerPreviewPipeline(
     fallbackUrl: String? = null
 ) {
     if (!AppFeaturePolicy.inAppTrailerPlaybackEnabled) return
-    if (startupGracePeriodActive) return
+    if (startupGracePeriodActive) {
+        deferredTrailerPreviewRequest = {
+            requestTrailerPreviewPipeline(
+                itemId = itemId,
+                title = title,
+                releaseInfo = releaseInfo,
+                apiType = apiType,
+                fallbackYtId = fallbackYtId,
+                fallbackUrl = fallbackUrl
+            )
+        }
+        return
+    }
     if (ServerItemRef.isServerId(itemId)) return
 
     // Resolve fallbackYtId from catalog item if not provided

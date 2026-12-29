@@ -1507,6 +1507,11 @@ private fun MetaDetailsContent(
     val isSeries = remember(meta.type, meta.videos) {
         meta.type == ContentType.SERIES || meta.videos.isNotEmpty()
     }
+    val detailContext = LocalContext.current
+    LaunchedEffect(detailContext) {
+        TvDetailSectionOrderStore.ensureLoaded(detailContext)
+    }
+    val orderedDetailSections by TvDetailSectionOrderStore.prefs.collectAsStateWithLifecycle()
     val defaultSeriesVideo = remember(meta.behaviorHints?.defaultVideoId, meta.videos) {
         val defaultVideoId = meta.behaviorHints?.defaultVideoId
         meta.videos.firstOrNull { it.id == defaultVideoId && it.available != false }
@@ -2884,9 +2889,13 @@ private fun MetaDetailsContent(
                 }
             }
 
+        val showSeasonTabs = isSeries && seasons.isNotEmpty() && !(seasons.size == 1 && meta.apiType.equals("other", ignoreCase = true))
+        val showEpisodesRow = isSeries && seasons.isNotEmpty()
+        orderedDetailSections.forEach { sectionPref ->
+            if (!sectionPref.enabled) return@forEach
+            when (sectionPref.key) {
+                TvDetailSectionKey.EPISODES -> {
             // Season tabs and episodes for series
-            val showSeasonTabs = isSeries && seasons.isNotEmpty() && !(seasons.size == 1 && meta.apiType.equals("other", ignoreCase = true))
-            val showEpisodesRow = isSeries && seasons.isNotEmpty()
             if (showSeasonTabs) {
                 item(key = "season_tabs", contentType = "season_tabs") {
                     Box(
@@ -3093,7 +3102,9 @@ private fun MetaDetailsContent(
                     }
             }
         }
+                }
 
+                TvDetailSectionKey.CAST_AND_RELATED -> {
         // Cast / More like this section
         if (hasVisiblePeopleSection) {
                 if (hasVisiblePeopleTabs) {
@@ -3283,7 +3294,9 @@ private fun MetaDetailsContent(
                     }
                 }
             }
-            
+                }
+
+                TvDetailSectionKey.COLLECTION -> {
             // Collection as separate section when there are too many tabs
             if (shouldSplitCollection && collection.isNotEmpty()) {
                 item(key = "collection_section", contentType = "horizontal_row") {
@@ -3327,7 +3340,9 @@ private fun MetaDetailsContent(
                     )
                 }
             }
+                }
 
+                TvDetailSectionKey.COMMENTS -> {
             if (shouldShowCommentsSection) {
                 item(key = "trakt_comments", contentType = "horizontal_row") {
                     CommentsSection(
@@ -3361,7 +3376,18 @@ private fun MetaDetailsContent(
                     )
                 }
             }
+                }
 
+                TvDetailSectionKey.DETAILS -> {
+                    item(key = "show_movie_details", contentType = "details_info") {
+                        DetailAdditionalInfoSection(
+                            meta = meta,
+                            isSeries = isSeries
+                        )
+                    }
+                }
+
+                TvDetailSectionKey.COMPANIES -> {
             if (isTvShow) {
                 if (meta.networks.isNotEmpty()) {
                     item(key = "networks", contentType = "horizontal_row") {
@@ -3483,6 +3509,9 @@ private fun MetaDetailsContent(
                     }
                 }
             }
+                }
+            }
+        }
         }
         }
 

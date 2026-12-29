@@ -1,5 +1,11 @@
 package com.nuvio.tv.ui.screens.detail
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import com.nuvio.tv.core.tracking.CustomTrackingKeys
+import com.nuvio.tv.domain.model.CommentSource
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -37,6 +43,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -196,12 +203,20 @@ fun CommentsSection(
     } else {
         Modifier
     }
+    val commentsHeaderContext = LocalContext.current
+    remember(commentsHeaderContext) {
+        CustomTrackingKeys.init(commentsHeaderContext)
+        true
+    }
+    val tmdbReviewsEnabled by CustomTrackingKeys.tmdbReviewsEnabled.collectAsState()
     val subtitleText = if (commentsMode == CommentsMode.EPISODE && selectedEpisode != null) {
         stringResource(
             R.string.detail_comments_subtitle_episode,
             selectedEpisode.season ?: 0,
             selectedEpisode.episode ?: 0
         )
+    } else if (tmdbReviewsEnabled) {
+        "Reviews and comments from Trakt and TMDB"
     } else {
         stringResource(R.string.detail_comments_subtitle)
     }
@@ -252,15 +267,17 @@ fun CommentsSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.trakt_logo_wordmark),
-                contentDescription = stringResource(R.string.cd_trakt_logo),
-                modifier = Modifier
-                    .offset(y = (-1).dp)
-                    .width(47.dp)
-                    .height(20.dp),
-                colorFilter = ColorFilter.tint(NuvioTheme.colors.TextPrimary)
-            )
+            if (!tmdbReviewsEnabled) {
+                Image(
+                    painter = painterResource(id = R.drawable.trakt_logo_wordmark),
+                    contentDescription = stringResource(R.string.cd_trakt_logo),
+                    modifier = Modifier
+                        .offset(y = (-1).dp)
+                        .width(47.dp)
+                        .height(20.dp),
+                    colorFilter = ColorFilter.tint(NuvioTheme.colors.TextPrimary)
+                )
+            }
             Text(
                 text = stringResource(R.string.detail_comments_title),
                 style = MaterialTheme.typography.titleLarge,
@@ -558,7 +575,7 @@ private fun CommentCard(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -587,27 +604,69 @@ private fun CommentCard(
                 },
                 maxLines = 5,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
+                modifier = Modifier.weight(1f, fill = true)
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
-                review.rating?.let { rating ->
-                    Text(
-                        text = stringResource(R.string.detail_comments_badge_rating, rating),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = NuvioTheme.colors.TextTertiary,
-                        maxLines = 1
-                    )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    review.rating?.let { rating ->
+                        Text(
+                            text = stringResource(R.string.detail_comments_badge_rating, rating),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = NuvioTheme.colors.TextTertiary,
+                            maxLines = 1
+                        )
+                    }
+                    if (review.source == CommentSource.TRAKT) {
+                        Text(
+                            text = stringResource(R.string.detail_comments_likes, review.likes),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = NuvioTheme.colors.TextTertiary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
-                Text(
-                    text = stringResource(R.string.detail_comments_likes, review.likes),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = NuvioTheme.colors.TextTertiary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                CommentSourceBadge(source = review.source)
             }
         }
+    }
+}
+
+@Composable
+private fun CommentSourceBadge(
+    source: CommentSource,
+    textColor: Color = NuvioTheme.colors.TextTertiary
+) {
+    val context = LocalContext.current
+    val logoRes = if (source == CommentSource.TMDB) com.nuvio.tv.R.raw.mdblist_tmdb else com.nuvio.tv.R.raw.mdblist_trakt
+    val label = if (source == CommentSource.TMDB) "TMDB" else "Trakt"
+    val model = remember(context, logoRes) {
+        ImageRequest.Builder(context).data(logoRes).build()
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        AsyncImage(
+            model = model,
+            contentDescription = label,
+            modifier = Modifier.size(15.dp),
+            contentScale = ContentScale.Fit
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor,
+            maxLines = 1
+        )
     }
 }
 
@@ -877,18 +936,42 @@ fun CommentOverlay(
                     .focusProperties {
                         down = mainContentFocusRequester
                     },
-                horizontalAlignment = Alignment.Start,
+                horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.trakt_logo_wordmark),
-                    contentDescription = stringResource(R.string.cd_trakt_logo),
-                    modifier = Modifier.width(168.dp),
-                    colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.92f))
-                )
+                if (review.source == CommentSource.TMDB) {
+                    val context = LocalContext.current
+                    val tmdbModel = remember(context) {
+                        ImageRequest.Builder(context).data(com.nuvio.tv.R.raw.mdblist_tmdb).build()
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AsyncImage(
+                            model = tmdbModel,
+                            contentDescription = "TMDB",
+                            modifier = Modifier.size(28.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                        Text(
+                            text = "TMDB Review",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White.copy(alpha = 0.92f),
+                            maxLines = 1
+                        )
+                    }
+                } else {
+                    Image(
+                        painter = painterResource(id = R.drawable.trakt_logo_wordmark),
+                        contentDescription = stringResource(R.string.cd_trakt_logo),
+                        modifier = Modifier.width(168.dp),
+                        colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.92f))
+                    )
+                }
                 Text(
                     text = stringResource(R.string.detail_comments_back_hint),
-                    modifier = Modifier.padding(start = 18.dp),
+                    modifier = Modifier.padding(end = 2.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.34f)
                 )
@@ -1024,28 +1107,40 @@ private fun CommentOverlayContent(
                 )
             }
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
             ) {
-                Text(
-                    text = stringResource(R.string.detail_comments_likes, review.likes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.56f)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (review.source == CommentSource.TRAKT) {
+                        Text(
+                            text = stringResource(R.string.detail_comments_likes, review.likes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.56f)
+                        )
+                    }
+                    if (review.hasSpoilerContent && !isSpoilerRevealed) {
+                        Text(
+                            text = stringResource(R.string.detail_comments_reveal_spoiler_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.62f)
+                        )
+                    }
+                    if (isLoadingNext) {
+                        Text(
+                            text = "...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.42f)
+                        )
+                    }
+                }
+                CommentSourceBadge(
+                    source = review.source,
+                    textColor = Color.White.copy(alpha = 0.72f)
                 )
-                if (review.hasSpoilerContent && !isSpoilerRevealed) {
-                    Text(
-                        text = stringResource(R.string.detail_comments_reveal_spoiler_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.62f)
-                    )
-                }
-                if (isLoadingNext) {
-                    Text(
-                        text = "...",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.42f)
-                    )
-                }
             }
         }
     }

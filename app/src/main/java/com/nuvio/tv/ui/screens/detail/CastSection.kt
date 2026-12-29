@@ -457,6 +457,7 @@ private fun CastMemberItem(
 
     var isFocused by remember { mutableStateOf(false) }
     val cardDepthStyle = LocalCardDepthStyle.current
+    val focusZoomEnabled = com.nuvio.tv.ui.components.LocalFocusZoomEnabled.current
     val labelAreaHeight = remember(density, nameStyle, characterStyle) {
         with(density) {
             nameStyle.lineHeight.toDp() * 2 +
@@ -498,11 +499,16 @@ private fun CastMemberItem(
                 focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent
             ),
             border = CardDefaults.border(
-                focusedBorder = Border(
-                    border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                    shape = CircleShape
-                )
-            )
+                focusedBorder = if (focusZoomEnabled) {
+                    Border.None
+                } else {
+                    Border(
+                        border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                        shape = CircleShape
+                    )
+                }
+            ),
+            scale = CardDefaults.scale(focusedScale = if (focusZoomEnabled) com.nuvio.tv.ui.components.LocalFocusZoomLevel.current.castScale else 1f)
         ) {
             Box(
                 modifier = Modifier

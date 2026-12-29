@@ -108,6 +108,20 @@ interface TmdbApi {
         @Query("include_image_language") includeImageLanguage: String = "en,null"
     ): Response<TmdbImagesResponse>
 
+    @GET("movie/{movie_id}/reviews")
+    suspend fun getMovieReviews(
+        @Path("movie_id") movieId: Int,
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int = 1
+    ): Response<TmdbReviewsResponse>
+
+    @GET("tv/{tv_id}/reviews")
+    suspend fun getTvReviews(
+        @Path("tv_id") tvId: Int,
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int = 1
+    ): Response<TmdbReviewsResponse>
+
     @GET("movie/{movie_id}/release_dates")
     suspend fun getMovieReleaseDates(
         @Path("movie_id") movieId: Int,
@@ -845,4 +859,29 @@ data class TmdbNetworkDetailsResponse(
     @Json(name = "homepage") val homepage: String? = null,
     @Json(name = "logo_path") val logoPath: String? = null,
     @Json(name = "origin_country") val originCountry: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbReviewsResponse(
+    @Json(name = "page") val page: Int = 1,
+    @Json(name = "results") val results: List<TmdbReviewDto> = emptyList(),
+    @Json(name = "total_pages") val totalPages: Int = 0,
+    @Json(name = "total_results") val totalResults: Int = 0
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbReviewDto(
+    @Json(name = "id") val id: String = "",
+    @Json(name = "author") val author: String? = null,
+    @Json(name = "author_details") val authorDetails: TmdbReviewAuthorDetailsDto? = null,
+    @Json(name = "content") val content: String? = null,
+    @Json(name = "created_at") val createdAt: String? = null,
+    @Json(name = "updated_at") val updatedAt: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbReviewAuthorDetailsDto(
+    @Json(name = "name") val name: String? = null,
+    @Json(name = "username") val username: String? = null,
+    @Json(name = "rating") val rating: Double? = null
 )

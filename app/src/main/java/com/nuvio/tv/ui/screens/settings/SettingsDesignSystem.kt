@@ -1314,10 +1314,10 @@ internal fun SettingsChoiceChip(
                     border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Secondary.copy(alpha = 0.6f)),
                     shape = RoundedCornerShape(SettingsPillRadius)
                 ) else Border.None,
-                focusedBorder = if (selected) Border(
-                    border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Secondary.copy(alpha = 0.6f)),
+                focusedBorder = Border(
+                    border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Secondary.copy(alpha = 0.85f)),
                     shape = RoundedCornerShape(SettingsPillRadius)
-                ) else Border.None
+                )
             )
         } else {
             CardDefaults.border(

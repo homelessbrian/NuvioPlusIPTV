@@ -173,6 +173,43 @@ private object ProfileSelectionSpacing {
     val PinSupportMaxWidth = 720.dp
 }
 
+internal object ProfileSelectionPrefs {
+    private const val PREFS_NAME = "nuvio_tv_profile_selection"
+    private const val KEY_THEME_RING = "theme_ring_enabled"
+    private const val KEY_PRIMARY_STAR = "primary_star_enabled"
+
+    @Volatile private var prefs: android.content.SharedPreferences? = null
+
+    private val _themeRingEnabled = kotlinx.coroutines.flow.MutableStateFlow(true)
+    val themeRingEnabled: kotlinx.coroutines.flow.StateFlow<Boolean> = _themeRingEnabled
+
+    private val _primaryStarEnabled = kotlinx.coroutines.flow.MutableStateFlow(true)
+    val primaryStarEnabled: kotlinx.coroutines.flow.StateFlow<Boolean> = _primaryStarEnabled
+
+    fun ensureLoaded(context: android.content.Context) {
+        if (prefs != null) return
+        synchronized(this) {
+            if (prefs != null) return
+            val sp = context.applicationContext.getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE)
+            _themeRingEnabled.value = sp.getBoolean(KEY_THEME_RING, true)
+            _primaryStarEnabled.value = sp.getBoolean(KEY_PRIMARY_STAR, true)
+            prefs = sp
+        }
+    }
+
+    fun setThemeRingEnabled(context: android.content.Context, enabled: Boolean) {
+        ensureLoaded(context)
+        _themeRingEnabled.value = enabled
+        prefs?.edit()?.putBoolean(KEY_THEME_RING, enabled)?.apply()
+    }
+
+    fun setPrimaryStarEnabled(context: android.content.Context, enabled: Boolean) {
+        ensureLoaded(context)
+        _primaryStarEnabled.value = enabled
+        prefs?.edit()?.putBoolean(KEY_PRIMARY_STAR, enabled)?.apply()
+    }
+}
+
 private sealed interface ProfileBackgroundArtwork {
     data class Catalog(val background: ProfileBackgroundCatalogItem) : ProfileBackgroundArtwork
     data class Custom(val url: String) : ProfileBackgroundArtwork
@@ -264,6 +301,13 @@ fun ProfileSelectionScreen(
     }
     val focusedProfile = profiles.firstOrNull { it.id == focusedProfileId }
     val profileThemes by viewModel.profileThemes.collectAsState()
+    val profileCustomThemes by viewModel.profileCustomThemes.collectAsState()
+    remember(context) {
+        ProfileSelectionPrefs.ensureLoaded(context)
+        true
+    }
+    val themeRingEnabled by ProfileSelectionPrefs.themeRingEnabled.collectAsState()
+    val primaryStarEnabled by ProfileSelectionPrefs.primaryStarEnabled.collectAsState()
     val focusedBrandWordmarkRes = remember(focusedProfileId, profileThemes) {
         val pid = focusedProfileId ?: return@remember null
         val theme = profileThemes[pid]
@@ -413,6 +457,9 @@ fun ProfileSelectionScreen(
                     avatarImageUrlsById = avatarImageUrlsById,
                     brandWordmarkRes = focusedBrandWordmarkRes,
                     profileThemes = profileThemes,
+                    profileCustomThemes = profileCustomThemes,
+                    themeRingEnabled = themeRingEnabled,
+                    primaryStarEnabled = primaryStarEnabled,
                     onProfileFocused = onProfileFocusedChange,
                     onProfileSelected = { profile ->
                         if (isManagementMode) {
@@ -967,6 +1014,9 @@ private fun ProfileSelectionMainContent(
     avatarImageUrlsById: Map<String, String>,
     brandWordmarkRes: Int? = null,
     profileThemes: Map<Int, com.nuvio.tv.domain.model.AppTheme> = emptyMap(),
+    profileCustomThemes: Map<Int, com.nuvio.tv.domain.model.CustomThemeColors> = emptyMap(),
+    themeRingEnabled: Boolean = true,
+    primaryStarEnabled: Boolean = true,
     onProfileFocused: (UserProfile?) -> Unit,
     onProfileSelected: (UserProfile) -> Unit,
     onProfileLongPress: (UserProfile) -> Unit,
@@ -1017,6 +1067,9 @@ private fun ProfileSelectionMainContent(
             profilePinEnabled = profilePinEnabled,
             avatarImageUrlsById = avatarImageUrlsById,
             profileThemes = profileThemes,
+            profileCustomThemes = profileCustomThemes,
+            themeRingEnabled = themeRingEnabled,
+            primaryStarEnabled = primaryStarEnabled,
             onProfileFocused = onProfileFocused,
             onProfileSelected = onProfileSelected,
             onProfileLongPress = onProfileLongPress,
@@ -1044,6 +1097,9 @@ internal fun ProfileGrid(
     profilePinEnabled: Map<Int, Boolean>,
     avatarImageUrlsById: Map<String, String>,
     profileThemes: Map<Int, com.nuvio.tv.domain.model.AppTheme> = emptyMap(),
+    profileCustomThemes: Map<Int, com.nuvio.tv.domain.model.CustomThemeColors> = emptyMap(),
+    themeRingEnabled: Boolean = true,
+    primaryStarEnabled: Boolean = true,
     onProfileFocused: (UserProfile?) -> Unit,
     onProfileSelected: (UserProfile) -> Unit,
     onProfileLongPress: (UserProfile) -> Unit,
@@ -1110,6 +1166,9 @@ internal fun ProfileGrid(
                         enabled = enabled,
                         compact = useCompactCards,
                         profileTheme = profileThemes[profile.id],
+                        profileCustomColors = profileCustomThemes[profile.id],
+                        themeRingEnabled = themeRingEnabled,
+                        primaryStarEnabled = primaryStarEnabled,
                         onFocused = {
                             lastFocusedIndex = index
                             onProfileFocused(profile)
@@ -1153,6 +1212,9 @@ private fun ProfileCard(
     enabled: Boolean,
     compact: Boolean,
     profileTheme: com.nuvio.tv.domain.model.AppTheme? = null,
+    profileCustomColors: com.nuvio.tv.domain.model.CustomThemeColors? = null,
+    themeRingEnabled: Boolean = true,
+    primaryStarEnabled: Boolean = true,
     onFocused: () -> Unit,
     onClick: () -> Unit,
     onLongPress: () -> Unit
@@ -1166,9 +1228,18 @@ private fun ProfileCard(
         animationSpec = tween(durationMillis = 210, easing = ProfileCardFocusEasing),
         label = "profileFocusProgress"
     )
-    val profileFocusRing = remember(profileTheme) {
-        profileTheme?.let {
-            createFocusRingStyle(ThemeColors.getColorPalette(it))
+    val profileFocusRing = remember(profileTheme, profileCustomColors, themeRingEnabled) {
+        if (!themeRingEnabled) {
+            createFocusRingStyle(ThemeColors.getColorPalette(com.nuvio.tv.domain.model.AppTheme.WHITE))
+        } else {
+            profileTheme?.let {
+                createFocusRingStyle(
+                    ThemeColors.getColorPalette(
+                        it,
+                        profileCustomColors ?: com.nuvio.tv.domain.model.CustomThemeColors.Default
+                    )
+                )
+            }
         }
     }
     val itemScale = 1f + (0.04f * focusProgress)
@@ -1277,7 +1348,7 @@ private fun ProfileCard(
                 )
             }
 
-            if (profile.isPrimary) {
+            if (profile.isPrimary && primaryStarEnabled) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
@@ -1329,7 +1400,7 @@ private fun ProfileCard(
             modifier = Modifier.height(ProfileSelectionSpacing.MetaSlotHeight),
             contentAlignment = Alignment.TopCenter
         ) {
-            if (profile.isPrimary) {
+            if (profile.isPrimary && primaryStarEnabled) {
                 Text(
                     text = stringResource(R.string.profile_selection_primary_badge),
                     color = Color(0xFFFFB300),

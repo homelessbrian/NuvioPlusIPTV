@@ -602,7 +602,7 @@ internal fun ModernRowSection(
         val rowTitle = row.title
         val textColor = NuvioTheme.colors.TextPrimary
         val textModifier = remember(rowTitleBottom) {
-            Modifier.padding(start = 52.dp, bottom = rowTitleBottom)
+            Modifier.padding(start = 28.dp, bottom = rowTitleBottom)
         }
         val rowTitleStyleWithDir = remember(rowTitle, rowTitleStyle) {
             rowTitleStyle.copy(textDirection = rowTitle.contentTextDirection())
@@ -674,6 +674,14 @@ internal fun ModernRowSection(
             if (!rowListState.isScrollInProgress) {
                 runCatching { rowListState.scrollToItem(targetIndex) }
             }
+            repeat(8) {
+                androidx.compose.runtime.withFrameNanos { }
+                if (pendingRowFocusKey.value != row.key) return@LaunchedEffect
+                val req = itemFocusRequesters[targetIndex]
+                if (req != null && runCatching { req.requestFocus(); true }.getOrDefault(false)) {
+                    return@LaunchedEffect
+                }
+            }
         }
 
         if (canObserveLoadMore) {
@@ -715,7 +723,7 @@ internal fun ModernRowSection(
         }
 
         val density = LocalDensity.current
-        val rowStartPadding = 52.dp
+        val rowStartPadding = 28.dp
         val context = LocalContext.current
         val imageLoader = context.imageLoader
 
@@ -1156,6 +1164,11 @@ private fun ModernCarouselCard(
     }
     val payload = item.payload as? ModernPayload.CollectionFolder
     val isCollectionFolder = item.payload is ModernPayload.CollectionFolder
+    val labelFocusedState = if (showLabels) {
+        remember { mutableStateOf(false) }
+    } else {
+        null
+    }
     val collectionFocusedState = if (isCollectionFolder) {
         remember { mutableStateOf(false) }
     } else {
@@ -1331,15 +1344,14 @@ private fun ModernCarouselCard(
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
     val backgroundCardColor = NuvioTheme.colors.BackgroundCard
-    val focusRingBorder = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
+    val focusZoomEnabled = com.nuvio.tv.ui.components.LocalFocusZoomEnabled.current
+    val focusZoomLevel = com.nuvio.tv.ui.components.LocalFocusZoomLevel.current
+    val focusRingBorder = if (focusZoomEnabled) null else NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
+    val focusedBorder = remember(cardShape, focusRingBorder) {
+        if (focusRingBorder == null) Border.None else Border(border = focusRingBorder, shape = cardShape)
+    }
     val titleMedium = MaterialTheme.typography.titleMedium
     val backgroundPainter = remember(backgroundCardColor) { ColorPainter(backgroundCardColor) }
-    val focusedBorder = remember(cardShape, focusRingBorder) {
-        Border(
-            border = focusRingBorder,
-            shape = cardShape
-        )
-    }
     val isFastScrollingState = LocalFastScrollActive.current
     val loadedCover = if (isCollectionFolder) {
         remember(imageModel) { mutableStateOf<Image?>(null) }
@@ -1372,6 +1384,7 @@ private fun ModernCarouselCard(
         .focusRequester(focusRequester)
         .onFocusChanged {
             cardFocusedRef[0] = it.isFocused
+            labelFocusedState?.value = it.isFocused
             collectionFocusedState?.value = it.isFocused
             onFocusStateChanged(it.isFocused)
             if (it.isFocused) {
@@ -1429,6 +1442,8 @@ private fun ModernCarouselCard(
             containerColor = backgroundCardColor,
             focusedBorder = focusedBorder,
             focusedGlow = cardFocusGlow,
+            focusedScale = if (focusZoomEnabled) focusZoomLevel.scale else 1f,
+            focusedShadowElevation = if (focusZoomEnabled) focusZoomLevel.shadowElevationDp.dp else 0.dp,
             suppressFocusChrome = isFastScrollingState,
             contentModifier = cardDepthModifier
         ) {
@@ -1594,6 +1609,7 @@ private fun ModernCarouselCard(
     if (showLabels) {
         Column(
             modifier = modifier
+                .zIndex(if (labelFocusedState?.value == true) 1f else 0f)
                 .animatedWidth(animatedCardWidthState)
                 .recompositionHighlighter()
         ) {
@@ -1612,7 +1628,7 @@ private fun ModernCarouselCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(
-                        top = NuvioTheme.spacing.sm,
+                        top = if (focusZoomEnabled) 10.dp else NuvioTheme.spacing.sm,
                         start = labelHorizontalPadding,
                         end = labelHorizontalPadding
                     )

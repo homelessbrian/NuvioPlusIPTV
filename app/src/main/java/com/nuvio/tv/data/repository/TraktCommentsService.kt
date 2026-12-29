@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.repository
 
+import com.nuvio.tv.core.tracking.CustomTrackingKeys
 import com.nuvio.tv.data.remote.api.TraktApi
 import com.nuvio.tv.data.remote.dto.trakt.TraktCommentDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktIdsDto
@@ -7,8 +8,11 @@ import com.nuvio.tv.data.remote.dto.trakt.TraktSearchResultDto
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.TraktCommentReview
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,7 +49,8 @@ data class TraktCommentsPage(
 class TraktCommentsService @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     private val traktApi: TraktApi,
-    private val traktAuthService: TraktAuthService
+    private val traktAuthService: TraktAuthService,
+    private val tmdbReviewsService: TmdbReviewsService
 ) {
     private data class TimedCache(
         val pages: Map<Int, List<TraktCommentReview>>,
@@ -58,6 +63,66 @@ class TraktCommentsService @Inject constructor(
     private val cache = mutableMapOf<String, TimedCache>()
 
     suspend fun getCommentsPage(
+        meta: Meta,
+        fallbackItemId: String? = null,
+        fallbackItemType: String? = null,
+        targetEpisode: com.nuvio.tv.domain.model.Video? = null,
+        page: Int = 1,
+        forceRefresh: Boolean = false
+    ): TraktCommentsPage = coroutineScope {
+        CustomTrackingKeys.init(appContext)
+        val tmdbDeferred: kotlinx.coroutines.Deferred<List<TraktCommentReview>>? =
+            if (page == 1 && targetEpisode == null && CustomTrackingKeys.tmdbReviewsEnabled.value) {
+                async { runCatching { tmdbReviewsService.getReviews(meta) }.getOrDefault(emptyList()) }
+            } else {
+                null
+            }
+        val traktPageResult = runCatching {
+            getTraktCommentsPageInternal(meta, fallbackItemId, fallbackItemType, targetEpisode, page, forceRefresh)
+        }
+        val tmdbReviews = tmdbDeferred?.await().orEmpty()
+        val traktPage = traktPageResult.getOrNull()
+        if (traktPage == null) {
+            if (tmdbReviews.isNotEmpty()) {
+                return@coroutineScope TraktCommentsPage(
+                    items = tmdbReviews,
+                    currentPage = 1,
+                    pageCount = 1,
+                    itemCount = tmdbReviews.size
+                )
+            }
+            throw traktPageResult.exceptionOrNull()
+                ?: IllegalStateException(appContext.getString(com.nuvio.tv.R.string.trakt_comments_error_request_failed))
+        }
+        if (tmdbReviews.isEmpty()) return@coroutineScope traktPage
+        val merged = interleaveComments(traktPage.items, tmdbReviews)
+        TraktCommentsPage(
+            items = merged,
+            currentPage = traktPage.currentPage,
+            pageCount = traktPage.pageCount,
+            itemCount = traktPage.itemCount + tmdbReviews.size
+        )
+    }
+
+    private fun interleaveComments(
+        traktItems: List<TraktCommentReview>,
+        tmdbItems: List<TraktCommentReview>
+    ): List<TraktCommentReview> {
+        if (traktItems.isEmpty()) return tmdbItems
+        if (tmdbItems.isEmpty()) return traktItems
+        val out = ArrayList<TraktCommentReview>(traktItems.size + tmdbItems.size)
+        var ti = 0
+        var mi = 0
+        while (ti < traktItems.size || mi < tmdbItems.size) {
+            repeat(2) {
+                if (ti < traktItems.size) out.add(traktItems[ti++])
+            }
+            if (mi < tmdbItems.size) out.add(tmdbItems[mi++])
+        }
+        return out
+    }
+
+    private suspend fun getTraktCommentsPageInternal(
         meta: Meta,
         fallbackItemId: String? = null,
         fallbackItemType: String? = null,
@@ -108,7 +173,7 @@ class TraktCommentsService @Inject constructor(
             }
         }
 
-        val response = traktAuthService.executeAuthorizedRequest { authHeader ->
+        val response = executeCommentsRequest { authHeader ->
             when (target.type) {
                 TraktCommentsType.MOVIE -> traktApi.getMovieComments(
                     authorization = authHeader,
@@ -190,7 +255,7 @@ class TraktCommentsService @Inject constructor(
         }
 
         val tmdbId = resolveTmdbCandidate(meta = meta, fallbackItemId = fallbackItemId) ?: return null
-        val searchResponse = traktAuthService.executeAuthorizedRequest { authHeader ->
+        val searchResponse = executeCommentsRequest { authHeader ->
             traktApi.searchById(
                 authorization = authHeader,
                 idType = "tmdb",
@@ -217,6 +282,23 @@ class TraktCommentsService @Inject constructor(
                 episode = targetEpisode?.episode
             )
         }
+    }
+
+    private suspend fun <T> executeCommentsRequest(
+        call: suspend (authorizationHeader: String?) -> Response<T>
+    ): Response<T>? {
+        val authState = traktAuthService.getCurrentAuthState()
+        if (authState.isAuthenticated) {
+            return traktAuthService.executeAuthorizedRequest { authHeader -> call(authHeader) }
+        }
+        CustomTrackingKeys.init(appContext)
+        if (
+            CustomTrackingKeys.publicTraktCommentsEnabled.value &&
+            CustomTrackingKeys.effectiveTraktClientId(appContext).isNotBlank()
+        ) {
+            return call(null)
+        }
+        return null
     }
 
     private fun resolveCommentsType(

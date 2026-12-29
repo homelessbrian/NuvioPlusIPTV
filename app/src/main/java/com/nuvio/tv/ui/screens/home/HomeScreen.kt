@@ -63,9 +63,14 @@ import com.nuvio.tv.ui.components.shouldShowHomeStartupLoader
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.PosterCardDefaults
 import com.nuvio.tv.ui.components.PosterCardStyle
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.LocalRootContentInset
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.components.EchoBannerActions
+import com.nuvio.tv.ui.components.EchoBannerPrefs
+import com.nuvio.tv.ui.components.EchoHeroBannerCard
 import com.nuvio.tv.ui.components.posteroptions.PosterListPickerDialog
 import com.nuvio.tv.ui.components.posteroptions.PosterOptionsDialog
 import com.nuvio.tv.core.tracking.supportsMembershipFor
@@ -101,6 +106,16 @@ fun HomeScreen(
 ) {
     // Live TV fork: with no add-ons, Continue Watching still shows.
     val uiState by com.nuvio.tv.livetv.home.rememberHomeShowingContinueWatching(viewModel.uiState.collectAsStateWithLifecycle())
+    val homeContext = LocalContext.current
+    remember(homeContext) {
+        EchoBannerPrefs.ensureLoaded(homeContext)
+        true
+    }
+    val echoHomeEnabled by EchoBannerPrefs.homeEnabled.collectAsStateWithLifecycle()
+    val cachedEchoHomePairs by EchoBannerPrefs.cachedHomePairs.collectAsStateWithLifecycle()
+    val cachedEchoHomeReady = uiState.homeLayout == HomeLayout.MODERN &&
+        echoHomeEnabled &&
+        cachedEchoHomePairs.isNotEmpty()
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.
@@ -318,11 +333,21 @@ fun HomeScreen(
         sharedSplashEnabled = LocalStartupSplashEnabled.current,
         startupComplete = startupLoadingState?.complete != false
     )
-    LaunchedEffect(showStartupLoader, startupLoadingState) {
-        if (!showStartupLoader) {
+    LaunchedEffect(showStartupLoader, cachedEchoHomeReady, startupLoadingState) {
+        if (!showStartupLoader || cachedEchoHomeReady) {
             startupLoadingState?.complete = true
         }
     }
+
+    val modernRouteReady = uiState.layoutPreferencesReady &&
+        !(uiState.isLoading && !hasAnyContent) &&
+        !(uiState.error == noAddonsError && uiState.catalogRows.isEmpty()) &&
+        !(uiState.error == noCatalogAddonsError && uiState.catalogRows.isEmpty() && !hasCollectionContent && !hasHeroContent) &&
+        !(uiState.error != null && uiState.catalogRows.isEmpty()) &&
+        !(!uiState.isLoading && !hasAnyContent) &&
+        effectiveGateReleased &&
+        modernPresentationReady
+    val showCachedEchoBanner = cachedEchoHomeReady && !modernRouteReady && !homeStableGateReleased && !(homeStableGateReleased && videosOnly.isNotEmpty())
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -338,7 +363,7 @@ fun HomeScreen(
 
             homeStableGateReleased && videosOnly.isNotEmpty() -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                    com.nuvio.tv.mediaextras.VideoHomeRow(videosOnly, 52.dp, initialFocus = true)
+                    com.nuvio.tv.mediaextras.VideoHomeRow(videosOnly, 28.dp, initialFocus = true)
                 }
             }
 
@@ -486,7 +511,53 @@ fun HomeScreen(
             }
         }
 
-        if (showHomeLoader) {
+        if (showCachedEchoBanner) {
+            val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+            val bannerHeight = (screenHeight * 0.70f).coerceIn(240.dp, 388.dp)
+            val cachedAddonById = remember(cachedEchoHomePairs) {
+                cachedEchoHomePairs.associate { it.first.id to it.second }
+            }
+            val cachedItems = remember(cachedEchoHomePairs) {
+                cachedEchoHomePairs.map { it.first }
+            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                EchoHeroBannerCard(
+                    items = cachedItems,
+                    bannerHeight = bannerHeight,
+                    horizontalPadding = 16.dp,
+                    topPadding = 10.dp,
+                    bottomPadding = 4.dp,
+                    mdbListRatingOrder = uiState.mdbListRatingOrder,
+                    trailerPreviewUrls = viewModel.trailerPreviewUrls,
+                    trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
+                    onRequestTrailerPreview = { item -> viewModel.requestTrailerPreview(item) },
+                    onWatchNow = { item ->
+                        val addon = cachedAddonById[item.id].orEmpty()
+                        val playAction = EchoBannerActions.onPlayItem
+                        if (playAction != null) playAction(item, addon, false)
+                        else onNavigateToDetail(item.id, item.apiType, addon)
+                    },
+                    onPlayLongPress = { item ->
+                        val addon = cachedAddonById[item.id].orEmpty()
+                        val playAction = EchoBannerActions.onPlayItem
+                        if (playAction != null) playAction(item, addon, true)
+                        else onNavigateToDetail(item.id, item.apiType, addon)
+                    },
+                    onMoreInfo = { item ->
+                        onNavigateToDetail(item.id, item.apiType, cachedAddonById[item.id].orEmpty())
+                    },
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 52.dp),
+                ) {
+                    LoadingIndicator()
+                }
+            }
+        }
+
+        if (showHomeLoader && !showCachedEchoBanner) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -716,6 +787,11 @@ private fun GridHomeRoute(
             { vi, vo, key ->
                 viewModel.saveGridFocusState(vi, vo, focusedItemKey = key)
             }
+        },
+        trailerPreviewUrls = viewModel.trailerPreviewUrls,
+        trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
+        onRequestTrailerPreview = remember(viewModel) {
+            { item -> viewModel.requestTrailerPreview(item) }
         }
     )
 }

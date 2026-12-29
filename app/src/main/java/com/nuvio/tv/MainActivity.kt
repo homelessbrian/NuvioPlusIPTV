@@ -495,6 +495,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         }
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        com.nuvio.tv.ui.components.EchoBannerPrefs.prefetchHomeBanner(this)
         isFirstResumeAfterCreate = true
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
 
@@ -541,7 +542,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                         Image(
                             painter = painterResource(firstIntro.icon),
                             contentDescription = null,
-                            modifier = Modifier.size(288.dp)
+                            modifier = Modifier.size(220.dp)
                         )
                     }
                 } else {
@@ -584,8 +585,8 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
 
             val activeProfileId by profileManager.activeProfileId.collectAsState()
             val startupSplashEnabled by profileManager.startupSplashEnabled.collectAsState()
-            val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]
-            val intro = launchAnimation?.takeIf { startupSplashEnabled && motionScale?.scaleFactor != 0f }
+            // Play the official Nuvio launch intro even if TV developer options set animator scale to 0.0.
+            val intro = launchAnimation?.takeIf { startupSplashEnabled }
             LaunchedEffect(intro) {
                 if (intro == null) launchAnimation?.playing = false
             }
@@ -1571,7 +1572,174 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                 LocalNavViewModelStoreOwner provides navViewModelStoreOwner,
                                 com.nuvio.tv.livetv.ui.LocalSideMenuFit provides liveTvSettingsNow.sideMenuFit
                             ) {
-                                if (modernSidebarEnabled) {
+                                val topBarCtx = androidx.compose.ui.platform.LocalContext.current
+                                LaunchedEffect(Unit) {
+                                    com.nuvio.tv.ui.components.LegacyTopBarPrefs.ensureLoaded(topBarCtx)
+                                }
+                                val legacyTopBarEnabled by com.nuvio.tv.ui.components.LegacyTopBarPrefs.enabled.collectAsState()
+                                if (legacyTopBarEnabled) {
+                                    val liveTvFullscreenNow by com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.collectAsState()
+                                    val isRootRoute = currentRoute in rootRoutes && !liveTvFullscreenNow &&
+                                        !com.nuvio.tv.livetv.ui.LiveTvFullscreen.pending
+                                    val topBarFocusRequester = remember { FocusRequester() }
+                                    val topBarContentFocusRequester = remember { FocusRequester() }
+                                    var topBarOpen by remember { mutableStateOf(false) }
+                                    var topBarHasFocus by remember { mutableStateOf(false) }
+                                    var pendingTopBarFocus by remember { mutableStateOf(false) }
+                                    val focusManager = LocalFocusManager.current
+
+                                    // Collapse the bar automatically when navigating or leaving root pages.
+                                    LaunchedEffect(isRootRoute, currentRoute) {
+                                        if (!isRootRoute) {
+                                            topBarOpen = false
+                                            pendingTopBarFocus = false
+                                        }
+                                    }
+
+                                    var pendingContentFocus by remember { mutableStateOf(false) }
+
+                                    // Focus the bar once AnimatedVisibility brings it onto the screen (retry up to 12 frames).
+                                    LaunchedEffect(topBarOpen, pendingTopBarFocus, isRootRoute) {
+                                        if (isRootRoute && topBarOpen && pendingTopBarFocus) {
+                                            repeat(12) {
+                                                withFrameNanos { }
+                                                if (runCatching { topBarFocusRequester.requestFocus(); true }.getOrDefault(false)) {
+                                                    pendingTopBarFocus = false
+                                                    return@LaunchedEffect
+                                                }
+                                            }
+                                            pendingTopBarFocus = false
+                                        }
+                                    }
+
+                                    // Return focus cleanly to content after closing the top bar (wait for bar to start exiting).
+                                    LaunchedEffect(pendingContentFocus, topBarOpen) {
+                                        if (pendingContentFocus && !topBarOpen) {
+                                            repeat(4) { withFrameNanos { } }
+                                            repeat(12) {
+                                                if (runCatching { topBarContentFocusRequester.requestFocus(); true }.getOrDefault(false)) {
+                                                    pendingContentFocus = false
+                                                    return@LaunchedEffect
+                                                }
+                                                withFrameNanos { }
+                                            }
+                                            pendingContentFocus = false
+                                        }
+                                    }
+
+                                    val summonTopBar = {
+                                        if (isRootRoute) {
+                                            pendingContentFocus = false
+                                            topBarOpen = true
+                                            pendingTopBarFocus = true
+                                        }
+                                    }
+
+                                    BackHandler(enabled = isRootRoute && !topBarOpen) {
+                                        summonTopBar()
+                                    }
+                                    BackHandler(enabled = isRootRoute && topBarOpen) {
+                                        if (longPressBackHeld.value) return@BackHandler
+                                        topBarOpen = false
+                                        pendingContentFocus = true
+                                        com.nuvio.tv.ui.components.LegacyTopBarPrefs.requestRestoreContentFocus()
+                                    }
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .onPreviewKeyEvent { keyEvent ->
+                                                    // Block content keys while the top bar is open so clicks never bleed through to Home cards!
+                                                    if (isRootRoute && topBarOpen &&
+                                                        isBlockedContentKey(keyEvent.key)
+                                                    ) {
+                                                        true
+                                                    } else {
+                                                        false
+                                                    }
+                                                }
+                                                .onKeyEvent { keyEvent ->
+                                                    // Going UP at the very top of a root screen summons the top bar just like nuvio-native-legacy!
+                                                    if (isRootRoute && !topBarOpen &&
+                                                        keyEvent.type == KeyEventType.KeyDown &&
+                                                        keyEvent.key == Key.DirectionUp
+                                                    ) {
+                                                        val moved = focusManager.moveFocus(FocusDirection.Up)
+                                                        if (!moved) {
+                                                            summonTopBar()
+                                                            true
+                                                        } else {
+                                                            true
+                                                        }
+                                                    } else {
+                                                        false
+                                                    }
+                                                }
+                                        ) {
+                                            CompositionLocalProvider(
+                                                LocalSidebarExpanded provides topBarOpen,
+                                                LocalContentFocusRequester provides topBarContentFocusRequester,
+                                                LocalOpenSidebar provides summonTopBar
+                                            ) {
+                                                NuvioNavHost(
+                                                    navController = navController,
+                                                    startDestination = startDestination,
+                                                    hideBuiltInHeaders = false
+                                                )
+                                            }
+                                        }
+                                        AnimatedVisibility(
+                                            visible = isRootRoute && topBarOpen && currentRoute != Screen.Home.route,
+                                            enter = androidx.compose.animation.fadeIn(tween(170)),
+                                            exit = androidx.compose.animation.fadeOut(tween(140)),
+                                            modifier = Modifier.align(Alignment.TopCenter)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(92.dp)
+                                                    .background(
+                                                        Brush.verticalGradient(
+                                                            colors = listOf(
+                                                                Color.Black.copy(alpha = 0.88f),
+                                                                Color.Black.copy(alpha = 0.58f),
+                                                                Color.Transparent
+                                                            )
+                                                        )
+                                                    )
+                                            )
+                                        }
+                                        com.nuvio.tv.ui.components.LegacyTopBarNavigation(
+                                            visible = isRootRoute && topBarOpen,
+                                            drawerItems = drawerItems,
+                                            selectedRoute = selectedDrawerRoute,
+                                            activeProfileName = activeProfile?.name ?: "",
+                                            activeProfileColorHex = activeProfile?.avatarColorHex ?: "#1E88E5",
+                                            activeProfileAvatarImageUrl = activeProfileAvatarImageUrl,
+                                            showProfileSelector = profiles.size > 1,
+                                            barFocusRequester = topBarFocusRequester,
+                                            onSwitchProfile = handleSwitchProfile,
+                                            onSelectRoute = { route ->
+                                                optimisticRoute = route
+                                                navigateToDrawerRoute(navController, currentRoute, route)
+                                                if (route == Screen.Home.route && currentRoute != Screen.Home.route) {
+                                                    runCatching {
+                                                        val homeEntry = navController.getBackStackEntry(Screen.Home.route)
+                                                        androidx.lifecycle.ViewModelProvider(homeEntry)[com.nuvio.tv.ui.screens.home.HomeViewModel::class.java].requestScrollToTop()
+                                                    }
+                                                }
+                                                topBarOpen = false
+                                            },
+                                            onFocusDownToContent = {
+                                                topBarOpen = false
+                                                pendingContentFocus = true
+                                                com.nuvio.tv.ui.components.LegacyTopBarPrefs.requestRestoreContentFocus()
+                                            },
+                                            onFocusChanged = { topBarHasFocus = it },
+                                            modifier = Modifier.align(Alignment.TopCenter)
+                                        )
+                                    }
+                                } else if (modernSidebarEnabled) {
                                     ModernSidebarScaffold(
                                         longPressBackHeld = longPressBackHeld,
                                         navController = navController,

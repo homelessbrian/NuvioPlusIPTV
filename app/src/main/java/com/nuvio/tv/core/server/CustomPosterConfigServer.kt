@@ -10,7 +10,7 @@ class CustomPosterConfigServer(
     private val onPatternChanged: (String) -> Unit,
     private val context: Context? = null,
     port: Int = 8092
-) : NanoHTTPD(port) {
+) : NanoHTTPD("0.0.0.0", port) {
 
     override fun serve(session: IHTTPSession): Response {
         return when {

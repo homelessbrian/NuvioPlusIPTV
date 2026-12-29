@@ -1,0 +1,74 @@
+name: Sync Upstream Nuvio Plus IPTV Beta
+
+on:
+  schedule:
+    # Check daily for new NuvioPlusIPTV beta/stable releases
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "Specific upstream tag/branch (leave blank for latest prerelease/beta)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch latest NuvioPlusIPTV tag
+        id: upstream
+        env:
+          INPUT_REF: ${{ github.event.inputs.upstream_ref || '' }}
+        run: |
+          git remote add iptv https://github.com/homelessbrian/NuvioPlusIPTV.git || true
+          git fetch --tags --force iptv
+          if [ -n "$INPUT_REF" ]; then
+            TARGET="$INPUT_REF"
+          else
+            TARGET=$(git ls-remote --tags iptv | awk '{print $2}' | sed 's|refs/tags/||' | grep -v '\^{}' | grep -E '^(test-|v)?[0-9]+\.[0-9]+' | sort -V | tail -n 1)
+          fi
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "Latest upstream tag: $TARGET"
+
+      - name: Check if already merged
+        id: check
+        run: |
+          TAG="${{ steps.upstream.outputs.target }}"
+          if git merge-base --is-ancestor "refs/tags/$TAG" HEAD 2>/dev/null; then
+            echo "already_merged=true" >> "$GITHUB_OUTPUT"
+            echo "Already up to date with $TAG"
+          else
+            echo "already_merged=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge upstream keeping custom features
+        if: steps.check.outputs.already_merged == 'false'
+        env:
+          TAG: ${{ steps.upstream.outputs.target }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="sync/upstream-${TAG//[^a-zA-Z0-9._-]/-}"
+          git checkout -B "$BRANCH"
+          # Merge with -X ours so our custom features (Focus Zoom, Liquid Glass, Top Bar, Trakt PKCE, etc.) win conflicts.
+          if git merge --no-edit -X ours -m "chore: sync upstream NuvioPlusIPTV ${TAG} (keeping custom features)" "refs/tags/$TAG"; then
+            git checkout main
+            git merge --ff-only "$BRANCH"
+            git push origin main
+            echo "Merged $TAG cleanly into main!"
+          else
+            git merge --abort || true
+            echo "::warning::Automatic merge of $TAG needs manual conflict review."
+            exit 1
+          fi

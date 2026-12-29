@@ -35,6 +35,7 @@ import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import androidx.media3.extractor.ts.TsExtractor
 import com.nuvio.tv.NuvioApplication
 import com.nuvio.tv.R
+import com.nuvio.tv.core.connection.PlaybackThroughput
 import com.nuvio.tv.core.player.PgsPassthroughSubtitleParserFactory
 import com.nuvio.tv.core.util.findCause
 import kotlinx.coroutines.CoroutineScope
@@ -240,16 +241,20 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
             // Stalker links can be single-use: no extra segment reads (HLS start check) here.
             DefaultDataSource.Factory(context, stalkerMediaPolicy!!.httpFactory())
         } else if (isHls || isDash) {
-            val adaptiveFactory = DefaultDataSource.Factory(
-                context,
-                PlayerPlaybackNetworking.createHttpDataSourceFactory(
-                    sanitizedHeaders,
-                    useLongReadTimeout = isLoopbackUrl(url),
-                ),
+            val adaptiveFactory = PlaybackThroughput.countingNetworkBytes(
+                DefaultDataSource.Factory(
+                    context,
+                    PlayerPlaybackNetworking.createHttpDataSourceFactory(
+                        sanitizedHeaders,
+                        useLongReadTimeout = isLoopbackUrl(url),
+                    ),
+                )
             )
             if (isHls) HlsParameterSetInitDataSource.Factory(adaptiveFactory) else adaptiveFactory
         } else {
-            PlayerPlaybackNetworking.createDataSourceFactory(context, sanitizedHeaders)
+            PlaybackThroughput.countingNetworkBytes(
+                PlayerPlaybackNetworking.createDataSourceFactory(context, sanitizedHeaders)
+            )
         }
 
         val mediaItemBuilder = MediaItem.Builder().setUri(url)
@@ -291,6 +296,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
         val networkProgressiveFactory: DataSource.Factory = if (useChunkSessionSource) {
             val sessionConnections = parallelConnectionCount
             val okHttpFactory = OkHttpDataSource.Factory(com.nuvio.vpn.android.VpnHttpClient.wrap(playbackHttpClient)).apply {
+                setTransferListener(PlaybackThroughput.networkByteCounter)
                 setDefaultRequestProperties(sanitizedHeaders)
                 if (sanitizedHeaders.none { it.key.equals("User-Agent", ignoreCase = true) }) {
                     setUserAgent(DEFAULT_USER_AGENT)

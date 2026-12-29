@@ -394,11 +394,16 @@ fun ContentCard(
                 ),
             shape = cardShape,
             containerColor = Color.Transparent,
-            focusedBorder = Border(
-                border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
-                shape = cardShape
-            ),
-            focusedScale = posterCardStyle.focusedScale
+            focusedBorder = if (LocalFocusZoomEnabled.current) {
+                Border.None
+            } else {
+                Border(
+                    border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
+                    shape = cardShape
+                )
+            },
+            focusedScale = if (LocalFocusZoomEnabled.current) LocalFocusZoomLevel.current.scale else posterCardStyle.focusedScale,
+            focusedShadowElevation = if (LocalFocusZoomEnabled.current) LocalFocusZoomLevel.current.shadowElevationDp.dp else 0.dp
         ) {
             Box(
                 modifier = Modifier

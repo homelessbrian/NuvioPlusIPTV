@@ -3,6 +3,9 @@
 package com.nuvio.tv.livetv.home
 
 import com.nuvio.tv.livetv.calendar.keepFocusIn
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -223,19 +227,25 @@ private fun ChannelsRow(
         LazyRow(
             modifier = Modifier.keepFocusIn(right = true),
             state = listState,
-            contentPadding = PaddingValues(start = style.startPadding, end = maxOf(style.startPadding, 24.dp), top = 4.dp, bottom = 4.dp),
+            contentPadding = PaddingValues(start = style.startPadding, end = maxOf(style.startPadding, 24.dp), top = 8.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(style.cardSpacing)
         ) {
             itemsIndexed(entries, key = { _, it -> it.channel.key }) { index, e ->
                 // Highlighted: Home's hero shows this channel (not the last movie's picture), and
                 // the card moves to the start of the row, as on your addons' rows (only the end
                 // of the row lets the highlight move along).
-                Box(Modifier.onFocusChanged {
-                    if (it.hasFocus) {
-                        viewModel.focusChannel(row.key, e, row.showNumber)
-                        scope.launch { runCatching { listState.animateScrollToItem(index) } }
-                    }
-                }) {
+                var boxFocused by remember { mutableStateOf(false) }
+                Box(
+                    Modifier
+                        .zIndex(if (boxFocused) 1f else 0f)
+                        .onFocusChanged {
+                            boxFocused = it.hasFocus
+                            if (it.hasFocus) {
+                                viewModel.focusChannel(row.key, e, row.showNumber)
+                                scope.launch { runCatching { listState.animateScrollToItem(index) } }
+                            }
+                        }
+                ) {
                 ChannelCard(
                     entry = e,
                     landscape = landscape,
@@ -269,17 +279,48 @@ private fun ChannelsRow(
     }
 }
 
-/** A focusable card frame: the theme's highlight ring and a small lift when highlighted. */
+/** A focusable card frame: Apple TV+ zoom when enabled, or the classic highlight ring when disabled. */
 @Composable
 private fun Modifier.homeCardFrame(focused: Boolean, corner: Dp, background: Color): Modifier {
     val shape = RoundedCornerShape(corner)
+    val focusZoomEnabled = com.nuvio.tv.ui.components.LocalFocusZoomEnabled.current
+    val focusZoomLevel = com.nuvio.tv.ui.components.LocalFocusZoomLevel.current
+    val scale by animateFloatAsState(
+        targetValue = if (focused) {
+            if (focusZoomEnabled) focusZoomLevel.scale else 1.04f
+        } else {
+            1f
+        },
+        animationSpec = if (focused) {
+            spring(dampingRatio = 0.78f, stiffness = 360f, visibilityThreshold = 0.001f)
+        } else {
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 460f, visibilityThreshold = 0.001f)
+        },
+        label = "homeLiveCardScale"
+    )
     return this
-        .graphicsLayer { val s = if (focused) 1.04f else 1f; scaleX = s; scaleY = s }
+        .zIndex(if (focused) 1f else 0f)
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+            if (focusZoomEnabled) {
+                val denom = (focusZoomLevel.scale - 1f).coerceAtLeast(0.01f)
+                val progress = ((scale - 1f) / denom).coerceIn(0f, 1f)
+                shadowElevation = progress * focusZoomLevel.shadowElevationDp.dp.toPx()
+                this.shape = shape
+                clip = false
+            } else {
+                shadowElevation = 0f
+            }
+        }
         .clip(shape)
         .background(background)
         .then(
-            if (focused) Modifier.border(2.dp, NuvioTheme.focusRing.brush(), shape)
-            else Modifier.border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+            if (!focusZoomEnabled && focused) {
+                Modifier.border(2.dp, NuvioTheme.focusRing.brush(), shape)
+            } else {
+                Modifier.border(1.dp, Color.White.copy(alpha = if (focused) 0.24f else 0.14f), shape)
+            }
         )
 }
 
@@ -487,7 +528,7 @@ private fun SportsRow(
         LazyRow(
             modifier = Modifier.keepFocusIn(right = true),
             state = listState,
-            contentPadding = PaddingValues(start = style.startPadding, end = maxOf(style.startPadding, 24.dp), top = 4.dp, bottom = 4.dp),
+            contentPadding = PaddingValues(start = style.startPadding, end = maxOf(style.startPadding, 24.dp), top = 8.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(style.cardSpacing)
         ) {
             itemsIndexed(games, key = { _, it -> it.event.id }) { index, game ->
@@ -500,12 +541,18 @@ private fun SportsRow(
                     upcomingLabel(game.event.startMs, clockNow, use24h)
                 } else null
                 // Highlighted: Home's hero shows this game (not the last movie's picture).
-                Box(Modifier.onFocusChanged {
-                    if (it.hasFocus) {
-                        viewModel.focusGame(row.key, game, sportsSettings.hideScores)
-                        scope.launch { runCatching { listState.animateScrollToItem(index) } }
-                    }
-                }) {
+                var boxFocused by remember { mutableStateOf(false) }
+                Box(
+                    Modifier
+                        .zIndex(if (boxFocused) 1f else 0f)
+                        .onFocusChanged {
+                            boxFocused = it.hasFocus
+                            if (it.hasFocus) {
+                                viewModel.focusGame(row.key, game, sportsSettings.hideScores)
+                                scope.launch { runCatching { listState.animateScrollToItem(index) } }
+                            }
+                        }
+                ) {
                     // The same card as the launcher rows (both teams on their colours), with the
                     // live score and clock, redrawn as they change.
                     DrawnGameCard(

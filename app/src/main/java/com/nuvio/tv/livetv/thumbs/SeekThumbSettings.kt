@@ -19,7 +19,7 @@ object SeekThumbSettings {
     }
 
     data class Values(
-        val enabled: Boolean = false,
+        val enabled: Boolean = true,
         val include4k: Boolean = false,
         val whenToMake: When = When.SEEKING,
         val storageMb: Int = 50,
@@ -46,7 +46,7 @@ object SeekThumbSettings {
             if (loaded) return _values.value
             val p = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
             _values.value = Values(
-                enabled = p.getBoolean(ENABLED, false),
+                enabled = p.getBoolean(ENABLED, true),
                 // Not chosen yet: on for devices with plenty of memory, off for lower-end ones (anyone can change it).
                 include4k = if (p.contains(INCLUDE_4K)) p.getBoolean(INCLUDE_4K, false) else !isLowMemoryDevice(context.applicationContext),
                 whenToMake = runCatching { When.valueOf(p.getString(WHEN, null) ?: When.SEEKING.name) }.getOrDefault(When.SEEKING),

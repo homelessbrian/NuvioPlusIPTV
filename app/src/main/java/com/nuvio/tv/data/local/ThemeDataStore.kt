@@ -127,4 +127,9 @@ class ThemeDataStore @Inject constructor(
         factory.get(profileId, FEATURE).data.map { prefs ->
             prefs[themeKey]?.let { name -> AppTheme.entries.firstOrNull { it.name == name } }
         }
+
+    fun observeCustomThemeForProfile(profileId: Int): Flow<CustomThemeColors> =
+        factory.get(profileId, FEATURE).data.map { prefs ->
+            CustomThemeColors.decode(prefs[customThemeColorsKey])
+        }
 }

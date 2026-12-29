@@ -16,12 +16,24 @@ object DeviceIpAddress {
             return formatIp(wifiIp)
         }
 
-        // Fallback: iterate NetworkInterface for Ethernet / other connections
+        // Fallback: iterate NetworkInterface for Ethernet / Wi-Fi, skipping VPN tunnels (tun/tap/wg/ppp)
         return try {
-            NetworkInterface.getNetworkInterfaces()?.toList()
-                ?.flatMap { it.inetAddresses.toList() }
-                ?.firstOrNull { !it.isLoopbackAddress && it is Inet4Address }
-                ?.hostAddress
+            val candidates = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+                .filter { nif ->
+                    nif.isUp && !nif.isLoopback &&
+                        !nif.name.startsWith("tun") &&
+                        !nif.name.startsWith("tap") &&
+                        !nif.name.startsWith("wg") &&
+                        !nif.name.startsWith("ppp")
+                }
+                .flatMap { nif ->
+                    nif.inetAddresses.toList()
+                        .filter { !it.isLoopbackAddress && it is Inet4Address && it.isSiteLocalAddress }
+                        .map { nif.name to it.hostAddress }
+                }
+            (candidates.firstOrNull { it.first.startsWith("wlan") || it.first.startsWith("eth") }
+                ?: candidates.firstOrNull())
+                ?.second
         } catch (e: Exception) {
             null
         }

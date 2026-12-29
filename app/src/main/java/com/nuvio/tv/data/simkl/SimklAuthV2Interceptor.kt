@@ -27,8 +27,10 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class SimklAuthV2Interceptor(
     context: Context,
-    private val clientId: String
+    private val clientIdProvider: () -> String
 ) : Interceptor {
+
+    constructor(context: Context, clientId: String) : this(context, { clientId })
 
     private val prefs = context.applicationContext.getSharedPreferences("simkl_auth_v2", Context.MODE_PRIVATE)
     private val deviceCodes = ConcurrentHashMap<String, String>()
@@ -74,7 +76,7 @@ class SimklAuthV2Interceptor(
         }
         val response = chain.proceed(
             post(request, "/oauth2/device", FormBody.Builder()
-                .add("client_id", clientId)
+                .add("client_id", clientIdProvider())
                 .add("scope", SCOPE)
                 .build())
         )
@@ -108,7 +110,7 @@ class SimklAuthV2Interceptor(
             post(request, "/oauth2/token", FormBody.Builder()
                 .add("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
                 .add("device_code", deviceCode)
-                .add("client_id", clientId)
+                .add("client_id", clientIdProvider())
                 .build())
         )
         val json = response.use { runCatching { JSONObject(it.body?.string().orEmpty()) }.getOrNull() }
@@ -155,7 +157,7 @@ class SimklAuthV2Interceptor(
                     .post(FormBody.Builder()
                         .add("grant_type", "refresh_token")
                         .add("refresh_token", latest.refresh)
-                        .add("client_id", clientId)
+                        .add("client_id", clientIdProvider())
                         .build())
                     .header("Accept", "application/json")
                     .build()

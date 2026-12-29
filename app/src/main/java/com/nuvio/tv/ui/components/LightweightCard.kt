@@ -4,9 +4,8 @@ import android.os.Build
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -53,6 +52,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
@@ -84,6 +84,7 @@ fun LightweightCard(
     focusedBorder: Border = Border.None,
     focusedGlow: Glow = Glow.None,
     focusedScale: Float = 1f,
+    focusedShadowElevation: Dp = 14.dp,
     suppressFocusChrome: State<Boolean>? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -95,6 +96,7 @@ fun LightweightCard(
         focusedBorder = focusedBorder,
         focusedGlow = focusedGlow,
         focusedScale = focusedScale,
+        focusedShadowElevation = focusedShadowElevation,
         suppressFocusChrome = suppressFocusChrome
     )
     CompositionLocalProvider(LocalContentColor provides contentColorFor(containerColor)) {
@@ -111,6 +113,7 @@ fun LightweightBoxCard(
     focusedBorder: Border = Border.None,
     focusedGlow: Glow = Glow.None,
     focusedScale: Float = 1f,
+    focusedShadowElevation: Dp = 14.dp,
     suppressFocusChrome: State<Boolean>? = null,
     contentModifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
@@ -123,6 +126,7 @@ fun LightweightBoxCard(
         focusedBorder = focusedBorder,
         focusedGlow = focusedGlow,
         focusedScale = focusedScale,
+        focusedShadowElevation = focusedShadowElevation,
         suppressFocusChrome = suppressFocusChrome,
         contentModifier = contentModifier
     )
@@ -140,9 +144,11 @@ private fun buildLightweightCardModifier(
     focusedBorder: Border,
     focusedGlow: Glow,
     focusedScale: Float,
+    focusedShadowElevation: Dp,
     suppressFocusChrome: State<Boolean>?,
     contentModifier: Modifier = Modifier
 ): Modifier {
+    val density = LocalDensity.current
     val hasEligibleGlow = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
         focusedGlow != Glow.None &&
         focusedGlow.elevation > 0.dp
@@ -154,10 +160,15 @@ private fun buildLightweightCardModifier(
         } else {
             focusedGlow.elevationColor
         }
-        glowBlurRadiusPx = with(LocalDensity.current) { focusedGlow.elevation.toPx() }
+        glowBlurRadiusPx = with(density) { focusedGlow.elevation.toPx() }
     } else {
         glowColor = Color.Transparent
         glowBlurRadiusPx = 0f
+    }
+    val focusedShadowElevationPx = if (focusedScale > 1f && focusedShadowElevation > 0.dp) {
+        with(density) { focusedShadowElevation.toPx() }
+    } else {
+        0f
     }
 
     val bridge = remember { LightweightCardFocusBridge() }
@@ -179,6 +190,7 @@ private fun buildLightweightCardModifier(
                 glowBlurRadiusPx = glowBlurRadiusPx,
                 glowColor = glowColor,
                 focusedScale = focusedScale,
+                focusedShadowElevationPx = focusedShadowElevationPx,
                 suppressFocusChrome = suppressFocusChrome
             )
         )
@@ -190,11 +202,18 @@ private fun buildLightweightCardModifier(
         .then(contentModifier)
 }
 
-private const val FOCUSED_Z_INDEX = 0.5f
+private const val FOCUSED_Z_INDEX = 1f
 private val Z_INDEX_SPRING = spring(visibilityThreshold = 0.01f)
-private const val FOCUS_SCALE_DURATION_MS = 300
-private const val UNFOCUS_SCALE_DURATION_MS = 150
-private val SCALE_EASING = CubicBezierEasing(0f, 0f, 0.2f, 1f)
+private val FOCUS_SCALE_SPRING = spring<Float>(
+    dampingRatio = 0.78f,
+    stiffness = 360f,
+    visibilityThreshold = 0.001f
+)
+private val UNFOCUS_SCALE_SPRING = spring<Float>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = 460f,
+    visibilityThreshold = 0.001f
+)
 private const val NON_FOCUSED_Z_INDEX = 0f
 
 private val SELECT_KEY_CODES = intArrayOf(
@@ -345,6 +364,7 @@ private data class LightweightCardVisualElement(
     val glowBlurRadiusPx: Float,
     val glowColor: Color,
     val focusedScale: Float,
+    val focusedShadowElevationPx: Float,
     val suppressFocusChrome: State<Boolean>?
 ) : ModifierNodeElement<LightweightCardVisualNode>() {
     override fun create() = LightweightCardVisualNode(
@@ -355,6 +375,7 @@ private data class LightweightCardVisualElement(
         glowBlurRadiusPx = glowBlurRadiusPx,
         glowColor = glowColor,
         focusedScale = focusedScale,
+        focusedShadowElevationPx = focusedShadowElevationPx,
         suppressFocusChrome = suppressFocusChrome
     )
 
@@ -367,6 +388,7 @@ private data class LightweightCardVisualElement(
             glowBlurRadiusPx = glowBlurRadiusPx,
             glowColor = glowColor,
             focusedScale = focusedScale,
+            focusedShadowElevationPx = focusedShadowElevationPx,
             suppressFocusChrome = suppressFocusChrome
         )
     }
@@ -384,6 +406,7 @@ private class LightweightCardVisualNode(
     private var glowBlurRadiusPx: Float,
     private var glowColor: Color,
     private var focusedScale: Float,
+    private var focusedShadowElevationPx: Float,
     private var suppressFocusChrome: State<Boolean>?
 ) : LayoutModifierNode,
     DrawModifierNode,
@@ -420,6 +443,7 @@ private class LightweightCardVisualNode(
         glowBlurRadiusPx: Float,
         glowColor: Color,
         focusedScale: Float,
+        focusedShadowElevationPx: Float,
         suppressFocusChrome: State<Boolean>?
     ) {
         val prevBorder = this.focusedBorder
@@ -428,6 +452,7 @@ private class LightweightCardVisualNode(
         val prevGlowBlur = this.glowBlurRadiusPx
         val prevGlowColor = this.glowColor
         val prevScale = this.focusedScale
+        val prevShadow = this.focusedShadowElevationPx
         val prevSuppress = this.suppressFocusChrome
 
         val bridgeChanged = this.bridge !== bridge
@@ -442,6 +467,7 @@ private class LightweightCardVisualNode(
         this.glowBlurRadiusPx = glowBlurRadiusPx
         this.glowColor = glowColor
         this.focusedScale = focusedScale
+        this.focusedShadowElevationPx = focusedShadowElevationPx
         this.suppressFocusChrome = suppressFocusChrome
 
         if (hasEligibleGlow && (!prevHasGlow || prevGlowBlur != glowBlurRadiusPx || prevGlowColor != glowColor)) {
@@ -452,7 +478,10 @@ private class LightweightCardVisualNode(
             return
         }
         if (prevScale != focusedScale && focused && !pressed && isAttached && (focusedScale != 1f || scaleAnimatable != null)) {
-            animateScaleTo(focusedScale, if (focusedScale != 1f) FOCUS_SCALE_DURATION_MS else UNFOCUS_SCALE_DURATION_MS)
+            animateScaleTo(focusedScale, isFocusing = focusedScale > 1f)
+        }
+        if (isAttached && (prevShadow != focusedShadowElevationPx || prevShape != shape)) {
+            invalidatePlacement()
         }
         if (isAttached && (focused || pressed)) {
             if (prevBorder != focusedBorder || prevShape != shape || prevHasGlow != hasEligibleGlow ||
@@ -487,7 +516,12 @@ private class LightweightCardVisualNode(
                 }
                 zIndexJob?.cancel()
                 zIndexJob = coroutineScope.launch {
-                    anim.animateTo(zTarget, Z_INDEX_SPRING)
+                    if (nowFocused) {
+                        // Snap to top immediately so the zooming card renders above neighbors in both directions.
+                        anim.snapTo(zTarget)
+                    } else {
+                        anim.animateTo(zTarget, Z_INDEX_SPRING)
+                    }
                 }
             } else {
                 zIndexJob?.cancel()
@@ -501,7 +535,7 @@ private class LightweightCardVisualNode(
         }
     }
 
-    private fun animateScaleTo(target: Float, durationMs: Int) {
+    private fun animateScaleTo(target: Float, isFocusing: Boolean) {
         val anim = scaleAnimatable ?: Animatable(1f).also {
             scaleAnimatable = it
             if (isAttached) {
@@ -514,7 +548,7 @@ private class LightweightCardVisualNode(
         scaleJob = coroutineScope.launch {
             anim.animateTo(
                 targetValue = target,
-                animationSpec = tween(durationMillis = durationMs, easing = SCALE_EASING)
+                animationSpec = if (isFocusing) FOCUS_SCALE_SPRING else UNFOCUS_SCALE_SPRING
             )
         }
     }
@@ -528,9 +562,9 @@ private class LightweightCardVisualNode(
         if (stateChanged || targetFocused || targetPressed) {
             applyZIndexTarget(targetFocused)
             if (isAttached && (focusedScale != 1f || scaleAnimatable != null)) {
+                val isExpanding = targetFocused && !targetPressed && focusedScale > 1f
                 val scaleTarget = if (targetFocused && !targetPressed) focusedScale else 1f
-                val durationMs = if (targetFocused && !targetPressed) FOCUS_SCALE_DURATION_MS else UNFOCUS_SCALE_DURATION_MS
-                animateScaleTo(scaleTarget, durationMs)
+                animateScaleTo(scaleTarget, isFocusing = isExpanding)
             }
         }
         if (invalidateChromeAlways || stateChanged || targetFocused || targetPressed) {
@@ -584,9 +618,9 @@ private class LightweightCardVisualNode(
         applyZIndexTarget(nowFocused)
 
         if (isAttached && (focusedScale != 1f || scaleAnimatable != null)) {
+            val isExpanding = nowFocused && !pressed && focusedScale > 1f
             val scaleTarget = if (nowFocused && !pressed) focusedScale else 1f
-            val durationMs = if (nowFocused && !pressed) FOCUS_SCALE_DURATION_MS else UNFOCUS_SCALE_DURATION_MS
-            animateScaleTo(scaleTarget, durationMs)
+            animateScaleTo(scaleTarget, isFocusing = isExpanding)
         }
 
         invalidateChrome()
@@ -596,9 +630,9 @@ private class LightweightCardVisualNode(
         if (pressed == nowPressed) return
         pressed = nowPressed
         if (isAttached && (focusedScale != 1f || scaleAnimatable != null)) {
+            val isExpanding = !nowPressed && focused && focusedScale > 1f
             val scaleTarget = if (!nowPressed && focused) focusedScale else 1f
-            val durationMs = if (!nowPressed && focused) FOCUS_SCALE_DURATION_MS else UNFOCUS_SCALE_DURATION_MS
-            animateScaleTo(scaleTarget, durationMs)
+            animateScaleTo(scaleTarget, isFocusing = isExpanding)
         }
         invalidateChrome()
     }
@@ -609,10 +643,25 @@ private class LightweightCardVisualNode(
             val z = zIndexAnimatable?.value ?: directZIndex
             val scaleAnim = scaleAnimatable
             if (scaleAnim != null) {
+                val shadowMaxPx = focusedShadowElevationPx
+                val maxScale = focusedScale
+                val cardShape = shape
                 placeable.placeWithLayer(0, 0, zIndex = z) {
                     val s = scaleAnim.value
                     scaleX = s
                     scaleY = s
+                    if (shadowMaxPx > 0f && maxScale > 1f && suppressFocusChrome?.value != true) {
+                        val progress = ((s - 1f) / (maxScale - 1f)).coerceIn(0f, 1f)
+                        shadowElevation = progress * shadowMaxPx
+                        this.shape = cardShape
+                        clip = false
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            ambientShadowColor = Color.Black.copy(alpha = 0.65f)
+                            spotShadowColor = Color.Black.copy(alpha = 0.85f)
+                        }
+                    } else {
+                        shadowElevation = 0f
+                    }
                 }
             } else {
                 placeable.place(0, 0, zIndex = z)

@@ -310,6 +310,116 @@ fun ThemeSettingsContent(
 
             AmbientModeSettingsCard()
 
+            remember(context) {
+                com.nuvio.tv.ui.components.FocusZoomPrefs.ensureLoaded(context)
+                com.nuvio.tv.ui.components.AmbientGlowPrefs.ensureLoaded(context)
+                com.nuvio.tv.ui.components.LiquidGlassPrefs.ensureLoaded(context)
+                com.nuvio.tv.ui.screens.profile.ProfileSelectionPrefs.ensureLoaded(context)
+                true
+            }
+            val focusZoomEnabled by com.nuvio.tv.ui.components.FocusZoomPrefs.enabled.collectAsStateWithLifecycle()
+            val focusZoomLevel by com.nuvio.tv.ui.components.FocusZoomPrefs.level.collectAsStateWithLifecycle()
+            val ambientGlowEnabled by com.nuvio.tv.ui.components.AmbientGlowPrefs.enabled.collectAsStateWithLifecycle()
+            val liquidGlassEnabled by com.nuvio.tv.ui.components.LiquidGlassPrefs.enabled.collectAsStateWithLifecycle()
+            SettingsGroupCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = "Focus style & visual polish",
+                subtitle = "Customize card zoom, ambient hero glow, and translucent glass UI"
+            ) {
+                SettingsToggleRow(
+                    title = "Focus Zoom",
+                    subtitle = "Zoom focused cards with a soft shadow instead of a colored focus ring.",
+                    checked = focusZoomEnabled,
+                    onToggle = {
+                        com.nuvio.tv.ui.components.FocusZoomPrefs.setEnabled(
+                            context,
+                            !focusZoomEnabled
+                        )
+                    }
+                )
+                if (focusZoomEnabled) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = NuvioTheme.spacing.xs, vertical = NuvioTheme.spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Focus Zoom strength",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = NuvioTheme.colors.TextPrimary
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            com.nuvio.tv.ui.components.FocusZoomLevel.entries.forEach { level ->
+                                SettingsChoiceChip(
+                                    label = level.label,
+                                    selected = focusZoomLevel == level,
+                                    onClick = {
+                                        com.nuvio.tv.ui.components.FocusZoomPrefs.setLevel(context, level)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                SettingsToggleRow(
+                    title = "Ambient glow",
+                    subtitle = "Show a soft color glow behind featured banners and hero art.",
+                    checked = ambientGlowEnabled,
+                    onToggle = {
+                        com.nuvio.tv.ui.components.AmbientGlowPrefs.setEnabled(
+                            context,
+                            !ambientGlowEnabled
+                        )
+                    }
+                )
+                SettingsToggleRow(
+                    title = "Liquid Glass UI",
+                    subtitle = "Use translucent glass panels with crisp highlights across menus and player overlays.",
+                    checked = liquidGlassEnabled,
+                    onToggle = {
+                        com.nuvio.tv.ui.components.LiquidGlassPrefs.setEnabled(
+                            context,
+                            !liquidGlassEnabled
+                        )
+                    }
+                )
+            }
+
+            val profileThemeRingEnabled by com.nuvio.tv.ui.screens.profile.ProfileSelectionPrefs.themeRingEnabled.collectAsStateWithLifecycle()
+            val profilePrimaryStarEnabled by com.nuvio.tv.ui.screens.profile.ProfileSelectionPrefs.primaryStarEnabled.collectAsStateWithLifecycle()
+            SettingsGroupCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = "Profile selection",
+                subtitle = "Customize the profile ring and main profile star badge"
+            ) {
+                SettingsToggleRow(
+                    title = "Theme-colored profile ring",
+                    subtitle = "Use each profile's theme color for its ring. Turn off for a plain white ring.",
+                    checked = profileThemeRingEnabled,
+                    onToggle = {
+                        com.nuvio.tv.ui.screens.profile.ProfileSelectionPrefs.setThemeRingEnabled(
+                            context,
+                            !profileThemeRingEnabled
+                        )
+                    }
+                )
+                SettingsToggleRow(
+                    title = "Show star & PRIMARY on main profile",
+                    subtitle = "Show the gold star badge and PRIMARY label on your main profile.",
+                    checked = profilePrimaryStarEnabled,
+                    onToggle = {
+                        com.nuvio.tv.ui.screens.profile.ProfileSelectionPrefs.setPrimaryStarEnabled(
+                            context,
+                            !profilePrimaryStarEnabled
+                        )
+                    }
+                )
+            }
+
             SettingsGroupCard(
                 modifier = Modifier.fillMaxWidth(),
                 title = stringResource(R.string.appearance_font_and_language),

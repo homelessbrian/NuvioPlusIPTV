@@ -12,7 +12,7 @@ class SubtitleFontUploadServer(
     private val onFontUploaded: (fileName: String, bytes: ByteArray) -> Boolean,
     private val logoProvider: () -> ByteArray?,
     port: Int
-) : NanoHTTPD(port) {
+) : NanoHTTPD("0.0.0.0", port) {
 
     override fun serve(session: IHTTPSession): Response = when {
         session.method == Method.GET && session.uri == "/" -> newFixedLengthResponse(

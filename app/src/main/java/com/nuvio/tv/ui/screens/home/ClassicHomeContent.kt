@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +49,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import com.nuvio.tv.ui.util.dpadVerticalFastScroll
 import com.nuvio.tv.ui.util.asStable
@@ -66,6 +68,10 @@ import androidx.compose.ui.Alignment
 import com.nuvio.tv.ui.components.CatalogRowSection
 import com.nuvio.tv.ui.components.CollectionRowSection
 import com.nuvio.tv.ui.components.ContinueWatchingSection
+import com.nuvio.tv.ui.components.EchoBannerActions
+import com.nuvio.tv.ui.components.EchoBannerPrefs
+import com.nuvio.tv.ui.components.EchoHeroBannerCard
+import com.nuvio.tv.ui.components.LegacyTopBarPrefs
 import com.nuvio.tv.ui.components.LocalLandscapePosterMode
 import com.nuvio.tv.core.poster.withCustomPosterUrls
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
@@ -256,8 +262,10 @@ fun ClassicHomeContent(
     val activeRowItemIndexState = remember { mutableIntStateOf(0) }
     val cwPendingScrollToStart = remember { mutableIntStateOf(0) }
     val upcomingPendingScrollToStart = remember { mutableIntStateOf(0) }
+    val legacyTopBarEnabled by com.nuvio.tv.ui.components.LegacyTopBarPrefs.enabled.collectAsState()
     val backToRowStartEnabled by remember {
         derivedStateOf {
+            if (legacyTopBarEnabled) return@derivedStateOf false
             if (!contentHasFocus.value) return@derivedStateOf false
             val rowKey = activeRowKeyState.value ?: return@derivedStateOf false
             val isCwRow = rowKey == "continue_watching" || rowKey == "upcoming_section"
@@ -330,7 +338,14 @@ fun ClassicHomeContent(
         }
     }
 
-    val heroVisible = uiState.heroSectionEnabled && uiState.heroItems.isNotEmpty()
+    val echoContext = LocalContext.current
+    LaunchedEffect(echoContext) {
+        EchoBannerPrefs.ensureLoaded(echoContext)
+        LegacyTopBarPrefs.ensureLoaded(echoContext)
+    }
+    val echoHomeEnabled by EchoBannerPrefs.homeEnabled.collectAsState()
+    val topBarEnabled by LegacyTopBarPrefs.enabled.collectAsState()
+    val heroVisible = (uiState.heroSectionEnabled || echoHomeEnabled) && uiState.heroItems.isNotEmpty()
 
     val heroExpected = uiState.heroSectionEnabled
     val heroResolved = !heroExpected || heroVisible
@@ -517,7 +532,7 @@ fun ClassicHomeContent(
             .fillMaxSize()
             .homeLayoutBackground()
     ) {
-    if (heroVisible) {
+    if (heroVisible && !echoHomeEnabled) {
         ClassicImmersiveHeroBackdrop(
             activeHeroItemProvider = { activeHeroItem },
             immersiveBackdropVisible = immersiveBackdropVisible
@@ -616,30 +631,59 @@ fun ClassicHomeContent(
     ) {
         if (heroVisible) {
             item(key = "hero_carousel", contentType = "hero") {
-                HeroCarousel(
-                    items = uiState.heroItems.asStable(),
-                    focusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
-                    showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
-                    mdbListShowOnHero = uiState.mdbListShowOnHero,
-                    mdbListRatingOrder = uiState.mdbListRatingOrder,
-                    descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                    onActiveItemChanged = { item ->
-                        activeHeroItem = item
-                        val idx = uiState.heroItems.indexOfFirst { it.id == item.id }
-                        if (idx >= 0) savedHeroIndex.intValue = idx
-                    },
-                    showBackdrop = false,
-                    height = 400.dp - topInset,
-                    onItemFocus = handleHeroFocus,
-                    initialActiveIndex = savedHeroIndex.intValue,
-                    onItemClick = { item ->
-                        onNavigateToDetail(
-                            item.id,
-                            item.apiType,
-                            ""
-                        )
-                    }
-                )
+                if (echoHomeEnabled) {
+                    EchoHeroBannerCard(
+                        items = uiState.heroItems,
+                        bannerHeight = 372.dp,
+                        horizontalPadding = 16.dp,
+                        topPadding = 10.dp,
+                        bottomPadding = 4.dp,
+                        firstButtonFocusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
+                        mdbListRatingOrder = uiState.mdbListRatingOrder,
+                        trailerPreviewUrls = trailerPreviewUrls,
+                        trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                        onRequestTrailerPreview = onRequestTrailerPreview,
+                        onWatchNow = { item ->
+                            val playAction = EchoBannerActions.onPlayItem
+                            if (playAction != null) playAction(item, "", false)
+                            else onNavigateToDetail(item.id, item.apiType, "")
+                        },
+                        onPlayLongPress = { item ->
+                            val playAction = EchoBannerActions.onPlayItem
+                            if (playAction != null) playAction(item, "", true)
+                            else onNavigateToDetail(item.id, item.apiType, "")
+                        },
+                        onMoreInfo = { item -> onNavigateToDetail(item.id, item.apiType, "") },
+                        onBannerFocused = {
+                            scope.launch { columnListState.animateScrollToItem(0, 0) }
+                        },
+                    )
+                } else {
+                    HeroCarousel(
+                        items = uiState.heroItems.asStable(),
+                        focusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
+                        showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
+                        mdbListShowOnHero = uiState.mdbListShowOnHero,
+                        mdbListRatingOrder = uiState.mdbListRatingOrder,
+                        descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                        onActiveItemChanged = { item ->
+                            activeHeroItem = item
+                            val idx = uiState.heroItems.indexOfFirst { it.id == item.id }
+                            if (idx >= 0) savedHeroIndex.intValue = idx
+                        },
+                        showBackdrop = false,
+                        height = 400.dp - topInset,
+                        onItemFocus = handleHeroFocus,
+                        initialActiveIndex = savedHeroIndex.intValue,
+                        onItemClick = { item ->
+                            onNavigateToDetail(
+                                item.id,
+                                item.apiType,
+                                ""
+                            )
+                        }
+                    )
+                }
             }
         }
 

@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import com.nuvio.tv.ui.util.asStable
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.dpadRepeatThrottle
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -91,7 +93,11 @@ import com.nuvio.tv.ui.components.LocalLandscapePosterMode
 import com.nuvio.tv.ui.components.GridContinueWatchingSection
 import com.nuvio.tv.core.poster.withCustomPosterUrls
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
+import com.nuvio.tv.ui.components.EchoBannerActions
+import com.nuvio.tv.ui.components.EchoBannerPrefs
+import com.nuvio.tv.ui.components.EchoHeroBannerCard
 import com.nuvio.tv.ui.components.HeroCarousel
+import com.nuvio.tv.ui.components.LegacyTopBarPrefs
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.LocalStartupSplashEnabled
 import com.nuvio.tv.ui.components.PosterCardDefaults
@@ -126,6 +132,9 @@ fun GridHomeContent(
     onSaveGridFocusState: (Int, Int, String?) -> Unit,
     onFocusedRowKeyChanged: (String?) -> Unit = {},
     scrollToTopTrigger: Int = 0,
+    trailerPreviewUrls: Map<String, String> = emptyMap(),
+    trailerPreviewAudioUrls: Map<String, String> = emptyMap(),
+    onRequestTrailerPreview: ((MetaPreview) -> Unit)? = null,
     /**
      * Live TV fork: a fixed title for the header at the top (On Demand shows "On Demand - the
      * playlist" there) instead of the name of the group scrolled to.
@@ -134,6 +143,13 @@ fun GridHomeContent(
     /** Live TV fork: room at the top for On Demand's top bar (the banner's picture still starts behind it). */
     topInset: androidx.compose.ui.unit.Dp = 0.dp
 ) {
+    val echoContext = LocalContext.current
+    LaunchedEffect(echoContext) {
+        EchoBannerPrefs.ensureLoaded(echoContext)
+        LegacyTopBarPrefs.ensureLoaded(echoContext)
+    }
+    val echoHomeEnabled by EchoBannerPrefs.homeEnabled.collectAsState()
+    val topBarEnabled by LegacyTopBarPrefs.enabled.collectAsState()
     // Live TV fork: where the Live TV row goes (null = hidden).
     val homeVideos = com.nuvio.tv.mediaextras.rememberHomeVideos(uiState.continueWatchingEnabled)
     val liveTvRowAbove = com.nuvio.tv.livetv.home.rememberLiveTvHomeRowPosition()
@@ -161,7 +177,8 @@ fun GridHomeContent(
     val activeCwRowKey = remember { mutableStateOf<String?>(null) }
     val cwPendingScrollToStart = remember { mutableIntStateOf(0) }
     val upcomingPendingScrollToStart = remember { mutableIntStateOf(0) }
-    BackHandler(enabled = contentHasFocus.value && run {
+    val legacyTopBarEnabled by com.nuvio.tv.ui.components.LegacyTopBarPrefs.enabled.collectAsState()
+    BackHandler(enabled = !legacyTopBarEnabled && contentHasFocus.value && run {
         val key = activeCwRowKey.value ?: return@run false
         val idx = if (key == "continue_watching") lastFocusedCwIndex.intValue else lastFocusedUpcomingIndex.intValue
         idx > 0
@@ -523,37 +540,62 @@ fun GridHomeContent(
                 ) { (gridItem, itemKey) ->
                     when (gridItem) {
                         is GridItem.Hero -> {
-                            HeroCarousel(
-                                items = gridItem.items.asStable(),
-                                focusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
-                                showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
-                                mdbListShowOnHero = uiState.mdbListShowOnHero,
-                                mdbListRatingOrder = uiState.mdbListRatingOrder,
-                                descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                                initialActiveIndex = savedHeroIndex.intValue,
-                                onItemFocus = {
-                                    lastFocusedGridItemKey.value = "hero"
-                                    activeCwRowKey.value = null
-                                },
-                                onActiveItemChanged = { item ->
-                                    bannerItem = item
-                                    val idx = gridItem.items.indexOfFirst { it.id == item.id }
-                                    if (idx >= 0) savedHeroIndex.intValue = idx
-                                },
-                                onItemClick = remember(onNavigateToDetail) {
-                                    { item ->
-                                        onNavigateToDetail(
-                                            item.id,
-                                            item.apiType,
-                                            ""
-                                        )
-                                    }
-                                },
-                                showBackdrop = topInset <= 0.dp,
-                                height = 400.dp - topInset,
-                                fullWidth = gridWidth,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            if (echoHomeEnabled) {
+                                EchoHeroBannerCard(
+                                    items = gridItem.items,
+                                    bannerHeight = 350.dp,
+                                    horizontalPadding = 0.dp,
+                                    topPadding = 10.dp,
+                                    firstButtonFocusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
+                                    trailerPreviewUrls = trailerPreviewUrls,
+                                    trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                                    onRequestTrailerPreview = onRequestTrailerPreview,
+                                    onWatchNow = { item ->
+                                        val playAction = EchoBannerActions.onPlayItem
+                                        if (playAction != null) playAction(item, "", false)
+                                        else onNavigateToDetail(item.id, item.apiType, "")
+                                    },
+                                    onPlayLongPress = { item ->
+                                        val playAction = EchoBannerActions.onPlayItem
+                                        if (playAction != null) playAction(item, "", true)
+                                        else onNavigateToDetail(item.id, item.apiType, "")
+                                    },
+                                    onMoreInfo = { item -> onNavigateToDetail(item.id, item.apiType, "") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            } else {
+                                HeroCarousel(
+                                    items = gridItem.items.asStable(),
+                                    focusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
+                                    showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
+                                    mdbListShowOnHero = uiState.mdbListShowOnHero,
+                                    mdbListRatingOrder = uiState.mdbListRatingOrder,
+                                    descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                                    initialActiveIndex = savedHeroIndex.intValue,
+                                    onItemFocus = {
+                                        lastFocusedGridItemKey.value = "hero"
+                                        activeCwRowKey.value = null
+                                    },
+                                    onActiveItemChanged = { item ->
+                                        bannerItem = item
+                                        val idx = gridItem.items.indexOfFirst { it.id == item.id }
+                                        if (idx >= 0) savedHeroIndex.intValue = idx
+                                    },
+                                    onItemClick = remember(onNavigateToDetail) {
+                                        { item ->
+                                            onNavigateToDetail(
+                                                item.id,
+                                                item.apiType,
+                                                ""
+                                            )
+                                        }
+                                    },
+                                    showBackdrop = topInset <= 0.dp,
+                                    height = 400.dp - topInset,
+                                    fullWidth = gridWidth,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                         else -> { /* pre-section should only contain Hero */ }
                     }
@@ -719,37 +761,62 @@ fun GridHomeContent(
                 ) { (gridItem, itemKey) ->
                 when (gridItem) {
                         is GridItem.Hero -> {
-                            HeroCarousel(
-                                items = gridItem.items.asStable(),
-                                focusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
-                                showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
-                                mdbListShowOnHero = uiState.mdbListShowOnHero,
-                                mdbListRatingOrder = uiState.mdbListRatingOrder,
-                                descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                                initialActiveIndex = savedHeroIndex.intValue,
-                                onItemFocus = {
-                                    lastFocusedGridItemKey.value = "hero"
-                                    activeCwRowKey.value = null
-                                },
-                                onActiveItemChanged = { item ->
-                                    bannerItem = item
-                                    val idx = gridItem.items.indexOfFirst { it.id == item.id }
-                                    if (idx >= 0) savedHeroIndex.intValue = idx
-                                },
-                                onItemClick = remember(onNavigateToDetail) {
-                                    { item ->
-                                        onNavigateToDetail(
-                                            item.id,
-                                            item.apiType,
-                                            ""
-                                        )
-                                    }
-                                },
-                                showBackdrop = topInset <= 0.dp,
-                                height = 400.dp - topInset,
-                                fullWidth = gridWidth,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            if (echoHomeEnabled) {
+                                EchoHeroBannerCard(
+                                    items = gridItem.items,
+                                    bannerHeight = 350.dp,
+                                    horizontalPadding = 0.dp,
+                                    topPadding = 10.dp,
+                                    firstButtonFocusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
+                                    trailerPreviewUrls = trailerPreviewUrls,
+                                    trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                                    onRequestTrailerPreview = onRequestTrailerPreview,
+                                    onWatchNow = { item ->
+                                        val playAction = EchoBannerActions.onPlayItem
+                                        if (playAction != null) playAction(item, "", false)
+                                        else onNavigateToDetail(item.id, item.apiType, "")
+                                    },
+                                    onPlayLongPress = { item ->
+                                        val playAction = EchoBannerActions.onPlayItem
+                                        if (playAction != null) playAction(item, "", true)
+                                        else onNavigateToDetail(item.id, item.apiType, "")
+                                    },
+                                    onMoreInfo = { item -> onNavigateToDetail(item.id, item.apiType, "") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            } else {
+                                HeroCarousel(
+                                    items = gridItem.items.asStable(),
+                                    focusRequester = if (shouldRequestInitialFocus || shouldRestoreHeroFocus) heroFocusRequester else null,
+                                    showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
+                                    mdbListShowOnHero = uiState.mdbListShowOnHero,
+                                    mdbListRatingOrder = uiState.mdbListRatingOrder,
+                                    descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                                    initialActiveIndex = savedHeroIndex.intValue,
+                                    onItemFocus = {
+                                        lastFocusedGridItemKey.value = "hero"
+                                        activeCwRowKey.value = null
+                                    },
+                                    onActiveItemChanged = { item ->
+                                        bannerItem = item
+                                        val idx = gridItem.items.indexOfFirst { it.id == item.id }
+                                        if (idx >= 0) savedHeroIndex.intValue = idx
+                                    },
+                                    onItemClick = remember(onNavigateToDetail) {
+                                        { item ->
+                                            onNavigateToDetail(
+                                                item.id,
+                                                item.apiType,
+                                                ""
+                                            )
+                                        }
+                                    },
+                                    showBackdrop = topInset <= 0.dp,
+                                    height = 400.dp - topInset,
+                                    fullWidth = gridWidth,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
 
                     is GridItem.SectionDivider -> {
@@ -999,6 +1066,7 @@ private fun SeeAllGridCard(
     modifier: Modifier = Modifier
 ) {
     val seeAllCardShape = RoundedCornerShape(posterCardStyle.cornerRadius)
+    val focusZoomEnabled = com.nuvio.tv.ui.components.LocalFocusZoomEnabled.current
     val cardDepthStyle = LocalCardDepthStyle.current
     val globalLandscape = LocalLandscapePosterMode.current
     val effectiveCardHeight = if (globalLandscape) {
@@ -1023,16 +1091,20 @@ private fun SeeAllGridCard(
             ),
             colors = CardDefaults.colors(
                 containerColor = NuvioTheme.colors.BackgroundCard,
-                focusedContainerColor = NuvioTheme.colors.BackgroundCard
+                focusedContainerColor = if (focusZoomEnabled) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard
             ),
             border = CardDefaults.border(
-                focusedBorder = Border(
-                    border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
-                    shape = seeAllCardShape
-                )
+                focusedBorder = if (focusZoomEnabled) {
+                    Border.None
+                } else {
+                    Border(
+                        border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
+                        shape = seeAllCardShape
+                    )
+                }
             ),
             scale = CardDefaults.scale(
-                focusedScale = posterCardStyle.focusedScale
+                focusedScale = if (focusZoomEnabled) com.nuvio.tv.ui.components.LocalFocusZoomLevel.current.scale else posterCardStyle.focusedScale
             )
         ) {
             Box(
@@ -1106,6 +1178,7 @@ private fun GridCollectionFolderCard(
         PosterShape.SQUARE -> 1f
         PosterShape.POSTER -> posterCardStyle.aspectRatio
     }
+    val focusZoomEnabled = com.nuvio.tv.ui.components.LocalFocusZoomEnabled.current
     Card(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -1123,12 +1196,16 @@ private fun GridCollectionFolderCard(
             focusedContainerColor = NuvioTheme.colors.BackgroundCard
         ),
         border = CardDefaults.border(
-            focusedBorder = Border(
-                border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
-                shape = cardShape
-            )
+            focusedBorder = if (focusZoomEnabled) {
+                Border.None
+            } else {
+                Border(
+                    border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
+                    shape = cardShape
+                )
+            }
         ),
-        scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale),
+        scale = CardDefaults.scale(focusedScale = if (focusZoomEnabled) com.nuvio.tv.ui.components.LocalFocusZoomLevel.current.scale else posterCardStyle.focusedScale),
         glow = cardGlow
     ) {
         Box(

@@ -211,18 +211,27 @@ object NetworkModule {
     @Named("simkl")
     fun provideSimklOkHttpClient(
         @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
-    ): OkHttpClient = OkHttpClient.Builder()
-        // Live TV fork: Simkl "Auth V2" client IDs (device flow + refresh tokens).
-        .addInterceptor(com.nuvio.tv.data.simkl.SimklAuthV2Interceptor(context, BuildConfig.SIMKL_CLIENT_ID))
-        .dns(IPv4FirstDns())
-        .socketFactory(NoDelaySocketFactory)
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .build()
+    ): OkHttpClient {
+        com.nuvio.tv.core.tracking.CustomTrackingKeys.init(context)
+        return OkHttpClient.Builder()
+            // Live TV fork: Simkl "Auth V2" client IDs (device flow + refresh tokens).
+            .addInterceptor(
+                com.nuvio.tv.data.simkl.SimklAuthV2Interceptor(context) {
+                    com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveSimklClientId(context)
+                }
+            )
+            .dns(IPv4FirstDns())
+            .socketFactory(NoDelaySocketFactory)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .build()
+    }
 
     @Provides
     @Singleton
-    fun provideSimklApiConfiguration(): SimklApiConfiguration = defaultSimklApiConfiguration()
+    fun provideSimklApiConfiguration(
+        @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
+    ): SimklApiConfiguration = defaultSimklApiConfiguration(context)
 
     @Provides
     @Singleton
@@ -247,17 +256,20 @@ object NetworkModule {
     @Singleton
     @Named("trakt")
     fun provideTraktOkHttpClient(
-        okHttpClient: OkHttpClient
-    ): OkHttpClient = okHttpClient.newBuilder()
-        .addInterceptor { chain ->
-            val request = chain.request()
-            val version = BuildConfig.NUVIO_BASE_VERSION.ifBlank { BuildConfig.VERSION_NAME }.ifBlank { "dev" } // Live TV fork: identify as the Nuvio version it is built on
-            val newRequest = request.newBuilder()
-                .header("Content-Type", "application/json")
-                .header("User-Agent", "NuvioTV/$version")
-                .header("trakt-api-key", BuildConfig.TRAKT_CLIENT_ID)
-                .header("trakt-api-version", "2")
-                .build()
+        okHttpClient: OkHttpClient,
+        @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
+    ): OkHttpClient {
+        com.nuvio.tv.core.tracking.CustomTrackingKeys.init(context)
+        return okHttpClient.newBuilder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                val version = BuildConfig.NUVIO_BASE_VERSION.ifBlank { BuildConfig.VERSION_NAME }.ifBlank { "dev" } // Live TV fork: identify as the Nuvio version it is built on
+                val newRequest = request.newBuilder()
+                    .header("Content-Type", "application/json")
+                    .header("User-Agent", "NuvioTV/$version")
+                    .header("trakt-api-key", com.nuvio.tv.core.tracking.CustomTrackingKeys.effectiveTraktClientId(context))
+                    .header("trakt-api-version", "2")
+                    .build()
 
             if (!BuildConfig.DEBUG) {
                 return@addInterceptor chain.proceed(newRequest)
@@ -303,6 +315,7 @@ object NetworkModule {
             }
         }
         .build()
+    }
 
     @Provides
     @Singleton

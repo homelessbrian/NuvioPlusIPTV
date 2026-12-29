@@ -14,7 +14,7 @@ class RepositoryConfigServer(
     private val onChangeProposed: (PendingRepoChange) -> Unit,
     private val logoProvider: (() -> ByteArray?)? = null,
     port: Int = 8090
-) : NanoHTTPD(port) {
+) : NanoHTTPD("0.0.0.0", port) {
 
     data class RepositoryInfo(
         val url: String,

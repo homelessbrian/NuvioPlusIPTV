@@ -417,6 +417,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     }
                     val pos = view.currentPositionMs().coerceAtLeast(0L)
                     val playerDuration = view.durationMs().coerceAtLeast(0L)
+                    view.sampleThroughput(context, currentStreamUrl, isLive = _playbackTimeline.value.isLive)
                     applyPendingMpvSeekIfNeeded(
                         view = view,
                         currentPositionMs = pos,
@@ -568,6 +569,12 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     lastKnownDuration = playerDuration
                 }
                 val displayPosition = pendingPreviewSeekPosition ?: pos
+                com.nuvio.tv.core.connection.PlaybackThroughput.onExoTick(
+                    context = context,
+                    streamUrl = currentStreamUrl,
+                    isLoading = playerDuration != androidx.media3.common.C.TIME_UNSET && player.isLoading,
+                    isLive = player.isCurrentMediaItemLive || _playbackTimeline.value.isLive
+                )
                 publishPlaybackTimeline(
                     currentPosition = displayPosition,
                     duration = playerDuration.coerceAtLeast(0L),

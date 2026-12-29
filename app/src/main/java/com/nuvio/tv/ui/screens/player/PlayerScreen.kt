@@ -60,6 +60,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -1961,7 +1962,7 @@ fun PlayerScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
+                    .background(Color.Black.copy(alpha = 0.20f))
             )
         }
 
@@ -2008,7 +2009,7 @@ fun PlayerScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
+                    .background(Color.Black.copy(alpha = 0.20f))
             )
         }
 
@@ -2054,7 +2055,7 @@ fun PlayerScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
+                    .background(Color.Black.copy(alpha = 0.20f))
             )
         }
 
@@ -3160,15 +3161,34 @@ private fun PlayerControlsOverlay(
                     } else {
                         uiState.title
                     }
+                    val playerLogoUrl = uiState.logo?.takeIf { it.isNotBlank() }
+                    var playerLogoFailed by remember(playerLogoUrl) { mutableStateOf(false) }
 
-                    Text(
-                        text = displayName,
-                        modifier = Modifier.reportRightEdge("name", titleRights),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (playerLogoUrl != null && !playerLogoFailed) {
+                        coil3.compose.AsyncImage(
+                            model = playerLogoUrl,
+                            contentDescription = displayName,
+                            onError = { playerLogoFailed = true },
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                            alignment = Alignment.BottomStart,
+                            modifier = Modifier
+                                .heightIn(min = 28.dp, max = 56.dp)
+                                .widthIn(max = 260.dp)
+                                .padding(bottom = NuvioTheme.spacing.xs)
+                                .reportRightEdge("name", titleRights)
+                        )
+                    } else {
+                        Text(
+                            text = displayName,
+                            modifier = Modifier.reportRightEdge("name", titleRights),
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontFamily = com.nuvio.tv.ui.theme.InterFamily
+                            ),
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
 
                     if (uiState.currentSeason != null && uiState.currentEpisode != null) {
                         val seasonEpisodeCode = stringResource(
@@ -3569,11 +3589,10 @@ private const val SEEK_THUMB_LINGER_MS = 1_500L
 @Composable
 private fun BoxScope.SeekThumbOverBar(viewModel: PlayerViewModel, positionMs: Long, durationMs: Long) {
     val pending = rememberSeekThumbShown(viewModel)
-    com.nuvio.tv.livetv.thumbs.SeekThumbAbove(
+    com.nuvio.tv.ui.screens.player.seekpreview.SeekPreviewFilmstripAboveBar(
         owner = com.nuvio.tv.livetv.thumbs.SeekThumbs.Owner.MAIN,
         positionMs = positionMs,
-        fraction = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f,
-        timeLabel = com.nuvio.tv.livetv.thumbs.seekThumbTime(positionMs),
+        durationMs = durationMs,
         visible = pending && durationMs > 0,
         modifier = Modifier.align(Alignment.TopStart)
     )
@@ -3693,9 +3712,9 @@ private fun ControlButton(
             },
         colors = IconButtonDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = Color.White,
+            focusedContainerColor = NuvioTheme.colors.Secondary,
             contentColor = contentColor,
-            focusedContentColor = Color.Black
+            focusedContentColor = NuvioTheme.colors.OnSecondary
         ),
         shape = IconButtonDefaults.shape(shape = CircleShape)
     ) {
@@ -3939,12 +3958,10 @@ private fun SeekOverlay(
                     bufferedPosition = bufferedPosition,
                     chapters = chapters
                 )
-                // Live TV fork: this overlay only shows while seeking.
-                com.nuvio.tv.livetv.thumbs.SeekThumbAbove(
+                com.nuvio.tv.ui.screens.player.seekpreview.SeekPreviewFilmstripAboveBar(
                     owner = com.nuvio.tv.livetv.thumbs.SeekThumbs.Owner.MAIN,
                     positionMs = currentPosition,
-                    fraction = if (duration > 0) currentPosition.toFloat() / duration else 0f,
-                    timeLabel = com.nuvio.tv.livetv.thumbs.seekThumbTime(currentPosition),
+                    durationMs = duration,
                     visible = thumbVisible && duration > 0,
                     modifier = Modifier.align(Alignment.TopStart)
                 )
@@ -4210,7 +4227,7 @@ private fun SubtitleDelayOverlay(
 ) {
     val fraction = ((subtitleDelayMs - SUBTITLE_DELAY_MIN_MS).toFloat() /
         (SUBTITLE_DELAY_MAX_MS - SUBTITLE_DELAY_MIN_MS).toFloat()).coerceIn(0f, 1f)
-    val sliderAccent = if (isSliderFocused) Color(0xFF4AA3FF) else Color.White
+    val sliderAccent = if (isSliderFocused) NuvioTheme.colors.Secondary else Color.White
 
     Column(
         modifier = Modifier
@@ -4301,11 +4318,11 @@ private fun SubtitleDelayOverlay(
                     },
                 colors = CardDefaults.colors(
                     containerColor = if (isResetButtonFocused) {
-                        Color.White.copy(alpha = 0.22f)
+                        NuvioTheme.colors.Secondary.copy(alpha = 0.34f)
                     } else {
                         Color.White.copy(alpha = 0.11f)
                     },
-                    focusedContainerColor = Color.White.copy(alpha = 0.22f)
+                    focusedContainerColor = NuvioTheme.colors.Secondary.copy(alpha = 0.38f)
                 ),
                 shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
             ) {
@@ -4337,11 +4354,11 @@ private fun SubtitleDelayOverlay(
                     },
                 colors = CardDefaults.colors(
                     containerColor = if (isSyncLineButtonFocused) {
-                        Color.White.copy(alpha = 0.22f)
+                        NuvioTheme.colors.Secondary.copy(alpha = 0.34f)
                     } else {
                         Color.White.copy(alpha = 0.11f)
                     },
-                    focusedContainerColor = Color.White.copy(alpha = 0.22f)
+                    focusedContainerColor = NuvioTheme.colors.Secondary.copy(alpha = 0.38f)
                 ),
                 shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
             ) {

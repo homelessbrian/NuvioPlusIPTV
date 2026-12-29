@@ -519,6 +519,7 @@ fun CatalogRowSection(
                     val globalLandscape = LocalLandscapePosterMode.current
                     val seeAllCardWidth = if (globalLandscape) posterCardStyle.height else posterCardStyle.width
                     val seeAllCardHeight = if (globalLandscape) posterCardStyle.height / PosterShape.LANDSCAPE.aspectRatio() else posterCardStyle.height
+                    val focusZoomEnabled = LocalFocusZoomEnabled.current
                     Card(
                         onClick = onSeeAll,
                         modifier = Modifier
@@ -528,15 +529,19 @@ fun CatalogRowSection(
                         shape = CardDefaults.shape(shape = seeAllCardShape),
                         colors = CardDefaults.colors(
                             containerColor = NuvioTheme.colors.BackgroundCard,
-                            focusedContainerColor = NuvioTheme.colors.BackgroundCard
+                            focusedContainerColor = if (focusZoomEnabled) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard
                         ),
                         border = CardDefaults.border(
-                            focusedBorder = Border(
-                                border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
-                                shape = seeAllCardShape
-                            )
+                            focusedBorder = if (focusZoomEnabled) {
+                                Border.None
+                            } else {
+                                Border(
+                                    border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
+                                    shape = seeAllCardShape
+                                )
+                            }
                         ),
-                        scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale)
+                        scale = CardDefaults.scale(focusedScale = if (focusZoomEnabled) LocalFocusZoomLevel.current.scale else posterCardStyle.focusedScale)
                     ) {
                         Box(
                             modifier = Modifier

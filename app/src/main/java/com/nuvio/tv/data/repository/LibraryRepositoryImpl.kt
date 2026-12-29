@@ -6,6 +6,7 @@ import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.sync.LibrarySyncService
+import com.nuvio.tv.core.tracking.CustomTrackingKeys
 import com.nuvio.tv.core.tracking.LibraryMembershipLookup
 import com.nuvio.tv.core.tracking.TrackingListManager
 import com.nuvio.tv.core.tracking.TrackingLibraryProviderRegistry
@@ -121,46 +122,87 @@ class LibraryRepositoryImpl @Inject constructor(
         }
         .distinctUntilChanged()
 
-    override val libraryItems: Flow<List<LibraryEntry>> = sourceMode
-        .flatMapLatest { mode ->
-            val provider = mode.providerId?.let(trackingProviders::provider)
-            if (provider != null) {
-                provider.items
+    init {
+        CustomTrackingKeys.init(appContext)
+    }
+
+    private val localLibraryEntries: Flow<List<LibraryEntry>> = libraryPreferences.libraryItems.map { items ->
+        items.map { saved ->
+            LibraryEntry(
+                id = saved.id,
+                type = saved.type,
+                name = saved.name,
+                poster = saved.poster,
+                posterShape = saved.posterShape,
+                background = saved.background,
+                logo = saved.logo,
+                description = saved.description,
+                releaseInfo = saved.releaseInfo,
+                imdbRating = saved.imdbRating,
+                genres = saved.genres,
+                addonBaseUrl = saved.addonBaseUrl,
+                listKeys = setOf(LOCAL_LIBRARY_ALL_KEY, localLibraryStatusKey(saved.effectiveStatus)),
+                listedAt = saved.addedAt,
+                rawPosterUrl = saved.poster
+            )
+        }
+    }
+
+    private fun mergeLibraryEntries(
+        providerItems: List<LibraryEntry>,
+        localItems: List<LibraryEntry>
+    ): List<LibraryEntry> {
+        val merged = LinkedHashMap<Pair<String, String>, LibraryEntry>(providerItems.size + localItems.size)
+        providerItems.forEach { entry ->
+            merged[entry.type.lowercase() to entry.id] = entry
+        }
+        localItems.forEach { local ->
+            val key = local.type.lowercase() to local.id
+            val existing = merged[key]
+            merged[key] = if (existing != null) {
+                existing.copy(listKeys = existing.listKeys + local.listKeys)
             } else {
-                libraryPreferences.libraryItems.map { items ->
-                    items.map { saved ->
-                        LibraryEntry(
-                            id = saved.id,
-                            type = saved.type,
-                            name = saved.name,
-                            poster = saved.poster,
-                            posterShape = saved.posterShape,
-                            background = saved.background,
-                            logo = saved.logo,
-                            description = saved.description,
-                            releaseInfo = saved.releaseInfo,
-                            imdbRating = saved.imdbRating,
-                            genres = saved.genres,
-                            addonBaseUrl = saved.addonBaseUrl,
-                            listKeys = setOf(LOCAL_LIBRARY_ALL_KEY, localLibraryStatusKey(saved.effectiveStatus)),
-                            listedAt = saved.addedAt,
-                            rawPosterUrl = saved.poster
-                        )
-                    }
-                }
+                local
+            }
+        }
+        return merged.values.toList()
+    }
+
+    override val libraryItems: Flow<List<LibraryEntry>> = combine(
+        sourceMode,
+        CustomTrackingKeys.includeNuvioLibraryWithTracker
+    ) { mode, includeLocal -> mode to includeLocal }
+        .flatMapLatest { (mode, includeLocal) ->
+            val provider = mode.providerId?.let(trackingProviders::provider)
+            when {
+                provider != null && includeLocal -> combine(
+                    provider.items,
+                    localLibraryEntries,
+                    ::mergeLibraryEntries
+                )
+                provider != null -> provider.items
+                else -> localLibraryEntries
             }
         }
         .distinctUntilChanged()
 
-    override val listTabs: Flow<List<LibraryListTab>> = sourceMode
-        .flatMapLatest { mode ->
+    override val listTabs: Flow<List<LibraryListTab>> = combine(
+        sourceMode,
+        CustomTrackingKeys.includeNuvioLibraryWithTracker
+    ) { mode, includeLocal -> mode to includeLocal }
+        .flatMapLatest { (mode, includeLocal) ->
             if (mode == LibrarySourceMode.LOCAL) {
                 flowOf(localLibraryListTabs)
             } else {
-                mode.providerId
+                val providerTabsFlow = mode.providerId
                     ?.let(trackingProviders::provider)
                     ?.tabs
                     ?: flowOf(emptyList())
+                if (includeLocal) {
+                    providerTabsFlow.map { providerTabs -> providerTabs + localLibraryListTabs }
+                } else {
+                    providerTabsFlow
+                }
             }
         }
         .distinctUntilChanged()
@@ -174,26 +216,48 @@ class LibraryRepositoryImpl @Inject constructor(
     ) { tabs -> localLibraryStatusTabs + tabs.flatMap { it } }
         .distinctUntilChanged()
 
-    override val membershipLookup: Flow<LibraryMembershipLookup> = sourceMode
-        .flatMapLatest { mode ->
+    override val membershipLookup: Flow<LibraryMembershipLookup> = combine(
+        sourceMode,
+        CustomTrackingKeys.includeNuvioLibraryWithTracker
+    ) { mode, includeLocal -> mode to includeLocal }
+        .flatMapLatest { (mode, includeLocal) ->
             val provider = mode.providerId?.let(trackingProviders::provider)
-            provider?.observeMembershipLookup()
-                ?: libraryPreferences.libraryItems.map { items ->
-                    val keys = items.mapTo(HashSet()) { item -> item.type.lowercase() to item.id }
-                    LibraryMembershipLookup { itemId, itemType -> (itemType.lowercase() to itemId) in keys }
+            val localLookup = libraryPreferences.libraryItems.map { items ->
+                val keys = items.mapTo(HashSet()) { item -> item.type.lowercase() to item.id }
+                LibraryMembershipLookup { itemId, itemType -> (itemType.lowercase() to itemId) in keys }
+            }
+            when {
+                provider != null && includeLocal -> combine(
+                    provider.observeMembershipLookup(),
+                    localLookup
+                ) { providerLookup, nuvioLookup ->
+                    LibraryMembershipLookup { itemId, itemType ->
+                        providerLookup.contains(itemId, itemType) || nuvioLookup.contains(itemId, itemType)
+                    }
                 }
+                provider != null -> provider.observeMembershipLookup()
+                else -> localLookup
+            }
         }
 
     override fun isInLibrary(itemId: String, itemType: String): Flow<Boolean> {
-        return sourceMode.flatMapLatest { mode ->
-            val provider = mode.providerId?.let(trackingProviders::provider)
-            if (provider != null) {
-                provider.observeMembership(itemId, itemType)
-                    .map { memberships -> memberships.isNotEmpty() }
-            } else {
-                libraryPreferences.isInLibrary(itemId = itemId, itemType = itemType)
-            }
-        }.distinctUntilChanged()
+        return combine(
+            sourceMode,
+            CustomTrackingKeys.includeNuvioLibraryWithTracker
+        ) { mode, includeLocal -> mode to includeLocal }
+            .flatMapLatest { (mode, includeLocal) ->
+                val provider = mode.providerId?.let(trackingProviders::provider)
+                val localFlow = libraryPreferences.isInLibrary(itemId = itemId, itemType = itemType)
+                when {
+                    provider != null && includeLocal -> combine(
+                        provider.observeMembership(itemId, itemType).map { it.isNotEmpty() },
+                        localFlow
+                    ) { inProvider, inLocal -> inProvider || inLocal }
+                    provider != null -> provider.observeMembership(itemId, itemType)
+                        .map { memberships -> memberships.isNotEmpty() }
+                    else -> localFlow
+                }
+            }.distinctUntilChanged()
     }
 
     override fun isInWatchlist(itemId: String, itemType: String): Flow<Boolean> {

@@ -2,6 +2,11 @@ package com.nuvio.tv.domain.model
 
 import androidx.compose.runtime.Immutable
 
+enum class CommentSource {
+    TRAKT,
+    TMDB
+}
+
 @Immutable
 data class TraktCommentReview(
     val id: Long,
@@ -14,7 +19,8 @@ data class TraktCommentReview(
     val likes: Int = 0,
     val rating: Int? = null,
     val createdAt: String? = null,
-    val updatedAt: String? = null
+    val updatedAt: String? = null,
+    val source: CommentSource = CommentSource.TRAKT
 ) {
     val hasSpoilerContent: Boolean
         get() = spoiler || containsInlineSpoilers
