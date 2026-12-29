@@ -730,7 +730,7 @@ internal fun VideoPlayer(
                 }
                 }
                 if (failure != null || navigation.waiting || refreshing) Text(
-                    if (failure != null) "Playback stopped ($failure). Press OK to retry or Back to return." else "Loading…",
+                    if (failure != null) stringResource(R.string.nutube_playback_stopped, failure.orEmpty()) else stringResource(R.string.mui_loading),
                     color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color.Black).padding(16.dp)
                 )
             }

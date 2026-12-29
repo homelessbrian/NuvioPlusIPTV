@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"Schimbă ordinea"</string>
     <string name="nutube_set_order_sub">"Alege o filă, apoi mut-o în sus sau în jos"</string>
     <string name="nutube_set_drawer_sub">"Cont, redare și ce vezi"</string>
+    <string name="nutube_playback_stopped">"Redarea s-a oprit (%1$s). Apăsați OK pentru a reîncerca sau Înapoi pentru a reveni."</string>
 </resources>

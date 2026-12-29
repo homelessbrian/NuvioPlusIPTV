@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"Cambia l'ordine"</string>
     <string name="nutube_set_order_sub">"Scegli una scheda, poi spostala su o giù"</string>
     <string name="nutube_set_drawer_sub">"Account, riproduzione e cosa vedi"</string>
+    <string name="nutube_playback_stopped">"Riproduzione interrotta (%1$s). Premi OK per riprovare o Indietro per tornare."</string>
 </resources>

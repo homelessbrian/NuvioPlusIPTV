@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Sorrend módosítása"</string>
     <string name="nutube_set_order_sub">"Válassz lapot, majd mozgasd fel vagy le"</string>
     <string name="nutube_set_drawer_sub">"Fiók, lejátszás és amit látsz"</string>
+    <string name="nutube_playback_stopped">"A lejátszás leállt (%1$s). Nyomja meg az OK gombot az újrapróbáláshoz vagy a Vissza gombot a visszalépéshez."</string>
 </resources>

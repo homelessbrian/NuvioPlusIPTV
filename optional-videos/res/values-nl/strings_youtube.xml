@@ -197,4 +197,5 @@
     <string name="nutube_set_order">"Volgorde wijzigen"</string>
     <string name="nutube_set_order_sub">"Kies een tabblad en verplaats het omhoog of omlaag"</string>
     <string name="nutube_set_drawer_sub">"Account, afspelen en wat je ziet"</string>
+    <string name="nutube_playback_stopped">"Afspelen gestopt (%1$s). Druk op OK om het opnieuw te proberen of op Terug om terug te gaan."</string>
 </resources>

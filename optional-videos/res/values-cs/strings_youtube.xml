@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Změnit pořadí"</string>
     <string name="nutube_set_order_sub">"Vyberte kartu a posuňte ji nahoru nebo dolů"</string>
     <string name="nutube_set_drawer_sub">"Účet, přehrávání a co vidíte"</string>
+    <string name="nutube_playback_stopped">"Přehrávání se zastavilo (%1$s). Stiskněte OK pro opakování nebo Zpět pro návrat."</string>
 </resources>

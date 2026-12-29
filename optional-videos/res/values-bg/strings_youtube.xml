@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Промяна на реда"</string>
     <string name="nutube_set_order_sub">"Изберете раздел, после го преместете нагоре или надолу"</string>
     <string name="nutube_set_drawer_sub">"Акаунт, възпроизвеждане и какво виждате"</string>
+    <string name="nutube_playback_stopped">"Възпроизвеждането спря (%1$s). Натиснете OK за нов опит или Назад за връщане."</string>
 </resources>

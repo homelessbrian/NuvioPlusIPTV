@@ -196,4 +196,5 @@
     <string name="nutube_set_order">"Keisti tvarką"</string>
     <string name="nutube_set_order_sub">"Pasirinkite skirtuką, tada perkelkite jį aukštyn arba žemyn"</string>
     <string name="nutube_set_drawer_sub">"Paskyra, atkūrimas ir tai, ką matote"</string>
+    <string name="nutube_playback_stopped">"Atkūrimas sustojo (%1$s). Paspauskite OK, kad bandytumėte dar kartą, arba Atgal, kad grįžtumėte."</string>
 </resources>
