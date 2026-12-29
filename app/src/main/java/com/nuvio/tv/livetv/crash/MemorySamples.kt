@@ -30,9 +30,18 @@ internal data class MemorySample(
     val freeKb: Long?,
     val boxLow: Boolean?,
     val onScreen: Boolean,
+    /** A quick reading taken while the video plays: what is in memory, without the split by kind. */
+    val quick: Boolean = false,
 ) {
     fun line(): String {
         fun mb(kb: Long?) = kb?.let { (it / 1024).toString() } ?: "?"
+        if (quick) {
+            val low = when (boxLow) { true -> " LOW"; false -> ""; null -> " (low: ?)" }
+            return "    ${secondsOpen / 60}m${(secondsOpen % 60).toString().padStart(2, '0')}s: " +
+                "in memory ${mb(totalKb)} · Java ${mb(javaKb)} · native ${mb(nativeKb)} " +
+                "· swapped ${mb(swapKb)} · box free ${mb(freeKb)}$low" +
+                (if (onScreen) "" else " · background")
+        }
         val parts = listOf(javaKb, nativeKb, graphicsKb, codeKb)
         val other = totalKb?.let { total ->
             if (parts.any { it == null }) null else (total - parts.sumOf { it!! }).coerceAtLeast(0)
@@ -81,6 +90,11 @@ internal class MemoryHistory {
  * Samples only while a movie or episode is open in Nuvio's player: one as it opens, then one a
  * minute. Changing source or episode keeps the player open, so the history carries straight on.
  * Each sample is saved at once, because an app Android kills gets no chance to save later.
+ *
+ * Only the one taken as the player opens is split by kind. That split makes Android walk through
+ * all of the app's memory, which takes longer the more the player has buffered and holds up the
+ * app's other threads meanwhile: once a minute, that showed as a hitch in the video on a slow
+ * box. The samples after it read the totals Android already keeps, which costs next to nothing.
  */
 internal object MemorySamples {
     private const val TAG = "MemorySamples"
@@ -94,7 +108,7 @@ internal object MemorySamples {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             record(
                 open = BackgroundWork.onDemandPlaying,
-                sample = { timed(app) },
+                sample = { full -> timed(app, full) },
                 save = { save(File(app.filesDir, FILE), Process.myPid(), it) },
             )
         }
@@ -110,7 +124,7 @@ internal object MemorySamples {
     }
 
     /** Runs until cancelled; does nothing at all until [open] turns true. */
-    suspend fun record(open: Flow<Boolean>, sample: () -> MemorySample, save: (List<String>) -> Unit) {
+    suspend fun record(open: Flow<Boolean>, sample: (full: Boolean) -> MemorySample, save: (List<String>) -> Unit) {
         val history = MemoryHistory()
         // Like the freeze checker, this must never be what closes the app.
         fun quietly(step: () -> Unit) {
@@ -126,9 +140,12 @@ internal object MemorySamples {
                 if (lines.isNotEmpty()) quietly { save(lines + CLOSED) }
                 return@collectLatest
             }
+            var full = true
             while (true) {
                 quietly {
-                    history.add(sample())
+                    val split = full
+                    full = false
+                    history.add(sample(split))
                     save(history.lines())
                 }
                 delay(EVERY_MS)
@@ -137,31 +154,61 @@ internal object MemorySamples {
     }
 
     /** One sample, with what it cost written to the app's log. */
-    private fun timed(app: Context): MemorySample {
+    private fun timed(app: Context, full: Boolean): MemorySample {
         val started = SystemClock.elapsedRealtimeNanos()
         val processor = SystemClock.currentThreadTimeMillis()
-        return sample(app).also {
+        return (if (full) sample(app) else quickSample(app)).also {
             Log.i(
                 TAG,
-                "sample took ${(SystemClock.elapsedRealtimeNanos() - started) / 1_000_000} ms " +
+                (if (full) "full " else "quick ") + "sample took ${(SystemClock.elapsedRealtimeNanos() - started) / 1_000_000} ms " +
                     "(${SystemClock.currentThreadTimeMillis() - processor} ms of processor)",
             )
         }
     }
 
+    /** A size in kB from the text of /proc/self/status ("VmRSS:   123456 kB"), or null when it isn't there. */
+    internal fun statusKb(status: String, name: String): Long? =
+        status.lineSequence().firstOrNull { it.startsWith("$name:") }
+            ?.substringAfter(':')?.trim()?.substringBefore(' ')?.toLongOrNull()
+
+    private fun box(app: Context) = runCatching {
+        ActivityManager.MemoryInfo().also { app.getSystemService(ActivityManager::class.java)!!.getMemoryInfo(it) }
+    }.getOrNull()
+
+    private fun onScreen() = runCatching {
+        val info = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(info)
+        info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    }.getOrDefault(false)
+
+    private fun secondsOpen() = (SystemClock.uptimeMillis() - Process.getStartUptimeMillis()) / 1000
+
+    /** Totals Android keeps up to date anyway: nothing here walks through the app's memory. */
+    private fun quickSample(app: Context): MemorySample {
+        val status = runCatching { File("/proc/self/status").readText() }.getOrNull().orEmpty()
+        val box = box(app)
+        return MemorySample(
+            secondsOpen = secondsOpen(),
+            totalKb = statusKb(status, "VmRSS"),
+            javaKb = runCatching { Runtime.getRuntime().let { (it.totalMemory() - it.freeMemory()) / 1024 } }.getOrNull(),
+            nativeKb = runCatching { Debug.getNativeHeapAllocatedSize() / 1024 }.getOrNull(),
+            graphicsKb = null,
+            codeKb = null,
+            swapKb = statusKb(status, "VmSwap"),
+            freeKb = box?.availMem?.div(1024),
+            boxLow = box?.lowMemory,
+            onScreen = onScreen(),
+            quick = true,
+        )
+    }
+
     private fun sample(app: Context): MemorySample {
         val own = runCatching { Debug.MemoryInfo().also { Debug.getMemoryInfo(it) } }.getOrNull()
         fun kb(name: String) = runCatching { own?.getMemoryStat("summary.$name")?.toLongOrNull() }.getOrNull()
-        val box = runCatching {
-            ActivityManager.MemoryInfo().also { app.getSystemService(ActivityManager::class.java)!!.getMemoryInfo(it) }
-        }.getOrNull()
-        val onScreen = runCatching {
-            val info = ActivityManager.RunningAppProcessInfo()
-            ActivityManager.getMyMemoryState(info)
-            info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
-        }.getOrDefault(false)
+        val box = box(app)
+        val onScreen = onScreen()
         return MemorySample(
-            secondsOpen = (android.os.SystemClock.uptimeMillis() - Process.getStartUptimeMillis()) / 1000,
+            secondsOpen = secondsOpen(),
             totalKb = kb("total-pss"),
             javaKb = kb("java-heap"),
             nativeKb = kb("native-heap"),
