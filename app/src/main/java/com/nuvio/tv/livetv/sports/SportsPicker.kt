@@ -476,6 +476,8 @@ private fun FollowingBar(follows: SportsFollows, viewModel: SportsViewModel, fir
     // Taking one off: the highlight moves to the one next to it (the last one: the one before).
     val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
     var refocus by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    // Up from the results comes in on the first pill on screen: one scrolled away isn't there to take the highlight.
+    val entry by remember(rowState) { androidx.compose.runtime.derivedStateOf { rowState.firstVisibleItemIndex } }
     LaunchedEffect(entries.map { it.key }, refocus) {
         val (removed, at) = refocus ?: return@LaunchedEffect
         if (entries.any { it.key == removed }) return@LaunchedEffect
@@ -513,7 +515,7 @@ private fun FollowingBar(follows: SportsFollows, viewModel: SportsViewModel, fir
                         FollowPill(
                             label = e.label,
                             badge = e.badge,
-                            modifier = Modifier.focusRequester(req(e.key)).then(if (i == 0) Modifier.focusRequester(firstReq) else Modifier),
+                            modifier = Modifier.focusRequester(req(e.key)).then(if (i == entry) Modifier.focusRequester(firstReq) else Modifier),
                             onClick = { refocus = e.key to i; e.remove() }
                         )
                     }
