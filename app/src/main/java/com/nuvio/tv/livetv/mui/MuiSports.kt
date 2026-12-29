@@ -623,6 +623,7 @@ internal fun MuiSportsScreen(
                             // One video surface at a time: while a game page is open, its own window shows the video.
                             videoOn = settings.videoWindow && drawer == null, events = remember(known, events) { (known + events).distinctBy { it.id } },
                             onFullScreen = { com.nuvio.tv.livetv.ui.LiveTvFullscreen.request(); onOpenLive() },
+                            onGamePage = { event, opener -> gameOpener = opener; drawer = event },
                             onHold = { ev, opener -> holdGame(ev, opener) },
                             onLeague = { l -> chipSaved = CHIP_ALL; sportPick = l.sport.name; leaguePick = l.id },
                             onMoveLeague = { moveLeague = it })
@@ -1910,6 +1911,8 @@ private fun MyRows(
     videoOn: Boolean = true,
     events: List<SportsEvent> = emptyList(),
     onFullScreen: () -> Unit = {},
+    /** Now playing's "Game page": always the page, where OK on a card may start the game instead (Game Autoplay). */
+    onGamePage: (SportsEvent, FocusRequester) -> Unit = onOpen,
     onHold: ((SportsEvent, FocusRequester) -> Unit)? = null,
 ) {
     // Today's games have the top row to themselves; the one under it starts with the next days.
@@ -1959,7 +1962,7 @@ private fun MyRows(
     Column(Modifier.fillMaxSize()) {
     if (current != null) {
         // Board 34: the video and what's playing, with Full screen, Game page and Stop.
-        MuiMyNowPlaying(vm, events.firstOrNull { it.id == playingId }, matches, current.key, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onOpen, onStop = {
+        MuiMyNowPlaying(vm, events.firstOrNull { it.id == playingId }, matches, current.key, now, use24h, hideScores, onFullScreen = onFullScreen, onGamePage = onGamePage, onStop = {
                 // Stop takes this panel and its buttons away: the highlight goes to the games first.
                 runCatching { games.requestFocus() }
                 vm.stopWindow()
