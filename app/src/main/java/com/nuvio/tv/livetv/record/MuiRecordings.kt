@@ -750,6 +750,16 @@ internal fun MuiSeriesTab(
         val art = if (keyword) null else titleArt[posterKey(shown.title)]
         val recorded = recordedCount(shown.title)
         val buttonReq = remember(shown.id) { FocusRequester() }
+        // Stop takes its rule out of the list and the card moves on to another rule: the highlight goes
+        // back to that rule's row, so a second OK can't stop a series nobody chose.
+        var stoppedFromCard by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(shown.id) {
+            if (stoppedFromCard) {
+                stoppedFromCard = false
+                kotlinx.coroutines.delay(60)
+                runCatching { rowReqs[shown.id]?.requestFocus() }
+            }
+        }
         val backups by androidx.compose.runtime.produceState<Int?>(null, rule) {
             value = null
             if (rule != null && !rule.matchKeyword && !rule.backupsOff) value = runCatching { backupCount(rule) }.getOrNull()
@@ -781,6 +791,8 @@ internal fun MuiSeriesTab(
                 fill = true,
                 modifier = Modifier.weight(1f),
             )
+            // New buttons for each rule: a button of the rule just stopped never stays highlighted.
+            androidx.compose.runtime.key(shown.id) {
             Row(
                 Modifier.padding(horizontal = 26.dp).padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -804,8 +816,9 @@ internal fun MuiSeriesTab(
                             else -> R.string.iptv_rec_stop_series
                         }
                     ),
-                    onClick = { onStop(shown) },
+                    onClick = { stoppedFromCard = true; onStop(shown) },
                 )
+            }
             }
             // ---- The rule's settings, as tiles (OK on one: the options where it's changed).
             Row(Modifier.padding(horizontal = 26.dp).padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
