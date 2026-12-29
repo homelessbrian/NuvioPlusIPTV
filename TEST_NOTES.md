@@ -35,6 +35,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Groups locked with a PIN on your phone or another TV stay locked the first time two setups are combined, instead of only one side's locks being kept.
 - When a series' episodes can't be loaded, On Demand says so and has a Retry button, instead of saying the provider has no episodes.
 - Reminders for shows and games come up whichever profile is in use, not only the one that set them.
+- The settings for recognizing openings by their sound are now in every language.
 
 ## Thanks
 - dwk001, for the playlist step in first-time setup.

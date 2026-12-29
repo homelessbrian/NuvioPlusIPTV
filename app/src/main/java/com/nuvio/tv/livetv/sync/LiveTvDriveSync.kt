@@ -670,7 +670,7 @@ class LiveTvDriveSync @Inject constructor(
             if (lists.isNotEmpty()) {
                 val all = LinkedHashSet<String>()
                 lists.forEach { list -> list.optJSONArray("v")?.let { a -> for (i in 0 until a.length()) all += a.optString(i) } }
-                out.put(lockedKey, JSONObject(lists.first().toString()).put("v", JSONArray(all.toList())))
+                out.put(lockedKey, JSONObject(lists.first().toString()).put("v", org.json.JSONArray(all.toList())))
             }
         }
     }

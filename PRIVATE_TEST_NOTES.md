@@ -24,6 +24,7 @@ uses the box instead and leaves this file alone.
 - Groups locked with a PIN on your phone or another TV stay locked the first time two setups are combined, instead of only one side's locks being kept. To test: Lock a group on the phone and a different one on a TV that hasn't synced yet, then turn sync on: both stay locked and the PIN still works.
 - When a series' episodes can't be loaded, On Demand says so and has a Retry button, instead of saying the provider has no episodes. To test: Turn the internet off, open a provider series that isn't on TMDB, then turn it back on and press Retry. The highlight should land on the first episode.
 - Reminders for shows and games come up whichever profile is in use, not only the one that set them. To test: Set a show reminder and a game reminder on one profile, switch to another and wait. Each pops up once, and is gone from the first profile after. Another profile's game never switches the channel by itself.
+- The settings for recognizing openings by their sound are now in every language. To test: Switch the app to another language and open Playback, Skip Segments.
 
 ## NuTube and Music
 - New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.
