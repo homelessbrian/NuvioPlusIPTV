@@ -94,6 +94,21 @@ class XmltvParserDocumentTest {
         assertEquals("2x05", episodeOf("2x05"))
     }
 
+    @Test fun `the channel list alone is read from a guide with shows`() {
+        val channels = """<channel id="station"><display-name>Station</display-name></channel>
+            <channel id="other"><display-name>Other</display-name></channel>"""
+        val list = XmltvParser.channelList("<tv>$channels$programme$programme</tv>".byteInputStream())
+        assertEquals(listOf("station", "other"), list.keys.toList())
+        assertEquals("Station", list.getValue("station").displayNames.first())
+    }
+
+    @Test fun `the channel list alone is read from a guide with no shows`() {
+        val list = XmltvParser.channelList(
+            """<tv><channel id="station"><display-name>Station</display-name></channel></tv>""".byteInputStream()
+        )
+        assertEquals(setOf("station"), list.keys)
+    }
+
     private fun parse(document: String): XmltvResult =
         XmltvParser.parse(document.byteInputStream(), 0L, Long.MAX_VALUE) { null }
 }

@@ -78,6 +78,17 @@ object XmltvParser {
         selectChannels: (Map<String, XmltvChannel>) -> Set<String>?
     ): XmltvResult = read(input, windowStartMs, windowEndMs, keepUnlisted, onPrograms, selectLater, selectChannels = selectChannels)
 
+    /**
+     * Just the guide's channel list (the short part at the top of the file): reading stops at the
+     * first show. The stop is made by throwing from [parse]'s channel choice, which [read] takes
+     * for a guide broken at that point and keeps what was read, so the list is in the result. A
+     * guide with channels and no shows is read to its end.
+     */
+    fun channelList(input: InputStream): Map<String, XmltvChannel> =
+        parse(input, 0L, 0L) { throw ChannelListRead() }.channels
+
+    private class ChannelListRead : RuntimeException("channel list read")
+
     /** [parse], with the choices the tests need: which way to read, and a count of what was read how. */
     internal fun read(
         input: InputStream,

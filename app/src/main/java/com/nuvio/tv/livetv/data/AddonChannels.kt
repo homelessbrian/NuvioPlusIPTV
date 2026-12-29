@@ -199,7 +199,7 @@ object AddonChannels {
     // ------------------------------------------------------------------ reading a list
 
     /** What [download] found: the groups in the add-on's order, and whether the list brings its own guide. */
-    class Downloaded(val order: List<String>, val guide: Boolean)
+    class Downloaded(val order: List<String>, val guide: Boolean, val channels: Int = 0)
 
     /**
      * The list's channels written as an M3U playlist into [out] (the same file every playlist is
@@ -279,7 +279,7 @@ object AddonChannels {
             (if (failures > 0) ", $failures group(s) couldn't be read" else ""))
         val guide = hasGuide(manifest, catalog)
         if (guide) LiveTvLoadReport.add("Add-on list \"${pl.name}\": brings its own guide")
-        Downloaded(order, guide)
+        Downloaded(order, guide, count)
     }
 
     private data class Meta(val id: String, val type: String, val name: String, val logo: String?, val genre: String?)
