@@ -19,6 +19,8 @@ uses the box instead and leaves this file alone.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
+- Live games stay on Today in All Events after midnight until they end, instead of moving to Yesterday.
+  - To test: All Events with a game on at midnight (or set the clock/time zone so one is): it stays under Today and leaves Yesterday; once finished it is under Yesterday. Also with a sport and a league picked, and UFC.
 - Channel up and down, Last Channel and Back do what you expect after a backup channel or a jump to another group.
   - To test: type the number of a channel in another group, then Channel Up: the next channel in the lineup plays. Watch A, then a channel that switches to its backup: Last Channel goes back to A. Watch A, open the guide, hold OK on another station and choose one of its streams: Last Channel goes back to A. Open the channel list in full screen and hold Back: only the list closes.
 - The remote's Play/Pause works while you're in Quick Channels, and picking a channel there no longer opens the bar again. A spot you marked on the seek line but didn't confirm is forgotten when the bar hides.

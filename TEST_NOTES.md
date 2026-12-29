@@ -24,6 +24,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Live games stay on Today in All Events after midnight until they end, instead of moving to Yesterday.
 - Channel up and down, Last Channel and Back do what you expect after a backup channel or a jump to another group.
 - The remote's Play/Pause works while you're in Quick Channels, and picking a channel there no longer opens the bar again. A spot you marked on the seek line but didn't confirm is forgotten when the bar hides.
 - Pausing or recording some streams could fill the memory and close the app.

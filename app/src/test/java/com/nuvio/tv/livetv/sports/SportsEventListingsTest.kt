@@ -156,4 +156,13 @@ class SportsEventListingsTest {
         every { repo.activeLeagues(any(), any()) } returns SportsCatalog.all
         return SportsPageLists.build(repo, query, events, known, emptyMap(), follows, SportsSettings(), false, now)
     }
+
+    @Test fun `a live game counts for today after midnight until it ends`() {
+        val live = event("late", EventSource.ESPN, at = now - 13 * hour).copy(state = GameState.LIVE)
+        assertEquals(now, SportsEventListings.dayMoment(live, now))
+        assertEquals(live.startMs, SportsEventListings.dayMoment(live.copy(state = GameState.POST), now))
+        assertEquals(live.startMs, SportsEventListings.dayMoment(live.copy(state = GameState.PRE), now))
+        assertEquals(now - 30 * hour, SportsEventListings.dayMoment(live.copy(startMs = now - 30 * hour), now))
+        assertEquals(now + hour, SportsEventListings.dayMoment(live.copy(startMs = now + hour), now))
+    }
 }
