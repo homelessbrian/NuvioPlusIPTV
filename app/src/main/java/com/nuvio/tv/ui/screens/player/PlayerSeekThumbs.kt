@@ -42,7 +42,12 @@ internal fun PlayerSeekThumbsHook(viewModel: PlayerViewModel) {
 
 private fun update(context: android.content.Context, viewModel: PlayerViewModel) {
     val owner = SeekThumbs.Owner.MAIN
-    if (!SeekThumbSettings.values.value.enabled) { SeekThumbs.close(owner); SeekrThumbs.close(); return }
+    // Seekr has its own switch: it works with this TV's own thumbnails off.
+    val make = SeekThumbSettings.values.value.enabled
+    if (!make) {
+        SeekThumbs.close(owner)
+        if (!SeekrSettings.values.value.ready) { SeekrThumbs.close(); return }
+    }
     val c = viewModel.controller
     c._exoPlayer?.videoFormat.let { f -> SeekThumbs.playingFormat(owner, f?.sampleMimeType, f?.width ?: 0, f?.height ?: 0, f?.colorInfo?.colorTransfer) }
     val timeline = viewModel.playbackTimeline.value
@@ -51,6 +56,7 @@ private fun update(context: android.content.Context, viewModel: PlayerViewModel)
     if (timeline.isLive) { SeekThumbs.close(owner); SeekrThumbs.close(); return }
     // Before the returns below: Seekr also covers videos no pictures can be made from here.
     SeekrThumbs.open(seekrTitle(c), timeline.duration)
+    if (!make) return
     if (c.isTorrentStream) { SeekThumbs.unsupported(owner, SeekThumbs.MSG_TORRENT); return }
     if (url.isBlank() || timeline.duration <= 0L) return
     val file = url.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')

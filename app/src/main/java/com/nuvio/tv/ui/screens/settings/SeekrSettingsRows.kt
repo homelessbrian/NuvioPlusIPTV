@@ -49,7 +49,7 @@ import tv.seekr.previews.android.Seekr
 
 /** Settings > Playback > Seek Thumbnails: the Seekr rows. */
 @Composable
-internal fun SeekrSettingsRows(thumbnailsOn: Boolean) {
+internal fun SeekrSettingsRows() {
     val context = LocalContext.current
     LaunchedEffect(Unit) { SeekrSettings.load(context) }
     val s by SeekrSettings.values.collectAsState()
@@ -66,7 +66,6 @@ internal fun SeekrSettingsRows(thumbnailsOn: Boolean) {
         title = stringResource(R.string.iptv_seekr_title),
         subtitle = stringResource(R.string.iptv_seekr_subtitle),
         checked = s.enabled,
-        enabled = thumbnailsOn,
         onToggle = {
             val on = !s.enabled
             SeekrSettings.save(context) { it.copy(enabled = on) }
@@ -77,7 +76,6 @@ internal fun SeekrSettingsRows(thumbnailsOn: Boolean) {
         title = stringResource(R.string.iptv_seekr_key),
         subtitle = stringResource(R.string.iptv_seekr_key_desc),
         value = stringResource(if (s.apiKey.isEmpty()) R.string.iptv_seekr_key_none else R.string.iptv_seekr_key_set),
-        enabled = thumbnailsOn,
         leadingIcon = Icons.Default.VpnKey,
         onClick = { editing = true }
     )
