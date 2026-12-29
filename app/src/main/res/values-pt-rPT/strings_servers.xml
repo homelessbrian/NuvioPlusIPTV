@@ -57,4 +57,9 @@
     <string name="library_servers_empty_title">Nenhuma biblioteca selecionada</string>
     <string name="library_servers_empty_message">Escolhe quais as bibliotecas a mostrar nas Definições, em Conteúdo e Descoberta, e depois em Servidores multimédia.</string>
     <string name="library_server_load_failed">Não foi possível carregar %1$s</string>
+    <string name="plex_reach_offline">Sem ligação</string>
+    <string name="servers_signing_in">A iniciar sessão…</string>
+    <string name="silo_code_waiting">A aguardar aprovação…</string>
+    <string name="silo_profiles_title">Quem está a ver?</string>
+    <string name="silo_profile_kids">Crianças</string>
 </resources>

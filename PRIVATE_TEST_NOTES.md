@@ -19,6 +19,7 @@ uses the box instead and leaves this file alone.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
+- More of the app is now translated in every language.
 - Sports: score alerts are only for the teams you follow again. To also get them for every game in the leagues you follow, turn on "Alerts for Leagues I Follow" under Scoring Alerts in Settings › Live TV & extras › Sports. It's off by default.
   - To test: follow the Premier League and one of its teams, with Scoring Alerts on. New switch off: only that team's goals and final scores pop up, also during a movie. Switch on: every game does. Scoring Alerts off: the switch is greyed out. Change it and its "Applies to" choice, and check the phone follows after about a minute.
 - On Demand: trailers show their video at the top again with Tidy View on, there's no more line beside them with it off, and Tidy View's rows stay still when you go left and right.

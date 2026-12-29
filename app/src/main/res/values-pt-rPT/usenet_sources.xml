@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">Automático</string>
+    <string name="usenet_search_both">Ambos</string>
+    <string name="usenet_notice_turn_on">Ativar</string>
+    <string name="usenet_source_name">Nome</string>
+    <string name="usenet_source_enabled">Ativado</string>
+    <string name="usenet_source_disabled">Desativado</string>
+    <string name="usenet_source_edit">Editar</string>
+    <string name="usenet_move_up">Mover para cima</string>
+    <string name="usenet_move_down">Mover para baixo</string>
+    <string name="usenet_sort_results">Ordenar resultados</string>
+    <string name="usenet_languages_required">Idiomas obrigatórios</string>
+    <string name="usenet_languages_excluded">Idiomas excluídos</string>
+    <string name="usenet_languages_preferred">Idiomas preferidos</string>
+    <string name="usenet_sort_largest">Maiores primeiro</string>
+    <string name="usenet_sort_smallest">Menores primeiro</string>
+    <string name="usenet_sort_newest">Mais recentes primeiro</string>
+    <string name="usenet_result_limit">Número máximo de resultados</string>
+    <string name="usenet_fetch_unlimited">Ilimitado</string>
+    <string name="usenet_provider_username">Nome de utilizador</string>
+    <string name="usenet_provider_password">Palavra-passe</string>
+    <string name="usenet_provider_tune_stop">Parar</string>
+    <string name="usenet_provider_tune_apply">Aplicar</string>
+    <string name="usenet_provider_tune_close">Fechar</string>
+    <string name="usenet_phone_formatter">Formatador</string>
+    <string name="usenet_user_agent_reset">Repor predefinições</string>
+    <string name="usenet_section_search">Resultados da pesquisa</string>
+    <string name="usenet_section_diagnostics">Diagnóstico</string>
+    <string name="usenet_stats_content_all">Todos</string>
+    <string name="usenet_stats_content_movies">Filmes</string>
+    <string name="usenet_stats_content_shows">Séries</string>
+    <string name="usenet_stats_reset_action">Limpar</string>
+    <string name="usenet_stats_downloaded">Transferidos</string>
+    <string name="usenet_filter_resolution">Resolução</string>
+    <string name="usenet_filter_quality">Qualidade</string>
+    <string name="usenet_filter_languages">Idioma</string>
+    <string name="usenet_filter_size">Tamanho</string>
+    <string name="usenet_filter_source">Fonte</string>
+    <string name="usenet_filter_category">Categoria</string>
+</resources>

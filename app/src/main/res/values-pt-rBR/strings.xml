@@ -3660,4 +3660,12 @@
     <string name="stream_resume_from_percent">Continuar a partir de %1$d%%</string>
     <string name="settings_home_screen_rows">Linhas da tela inicial</string>
     <string name="settings_home_screen_rows_subtitle">Escolha a ordem das linhas na sua tela inicial</string>
+    <string name="playback_recognize_openings">Reconhecer aberturas pelo som</string>
+    <string name="playback_share_openings">Compartilhar aberturas encontradas</string>
+    <string name="layout_background_mode">Modo de plano de fundo</string>
+    <string name="layout_background_mode_normal_desc">Usar o plano de fundo padrão do app.</string>
+    <string name="layout_background_mode_cinematic">Cinematográfico</string>
+    <string name="layout_background_mode_cinematic_desc">Exibe uma imagem de fundo suavemente desfocada atrás da página.</string>
+    <string name="layout_background_mode_dominant_color">Cor dominante</string>
+    <string name="layout_background_mode_dominant_color_desc">Combina o plano de fundo da página com a cor dominante da imagem.</string>
 </resources>
