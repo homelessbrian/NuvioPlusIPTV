@@ -236,7 +236,7 @@ class RecordingsViewModel @Inject constructor(
     /** "Saving from catch-up at 7:10 PM", "Not ready yet: trying again at 7:40 PM (2 of 3)". */
     fun catchupNote(s: RecordingSchedule): String {
         val at = scheduler.startsAt(s)
-        val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(at))
+        val time = java.text.SimpleDateFormat(if (com.nuvio.tv.livetv.mui.Mui.use24h) "HH:mm" else "h:mm a", java.util.Locale.getDefault()).format(java.util.Date(at))
         val context = recorder.appContext.inAppLanguage()
         return when {
             s.attempts > 0 -> context.getString(R.string.iptv_rec_catchup_retry, time, s.attempts + 1, LiveTvRecordingScheduler.MAX_TRIES + 1)
@@ -1658,7 +1658,8 @@ private fun RecordingNowCard(
     var watchFocused by remember { mutableStateOf(false) }
     var stopFocused by remember { mutableStateOf(false) }
     val (bg, ring) = cardColors(watchFocused || stopFocused)
-    val time = SimpleDateFormat("h:mm a", Locale.getDefault())
+    val use24h = com.nuvio.tv.livetv.mui.Mui.use24h
+    val time = remember(use24h) { SimpleDateFormat(if (use24h) "HH:mm" else "h:mm a", Locale.getDefault()) }
     val from = rec.programStartMs.takeIf { it > 0 } ?: rec.startedAtMs
     val to = rec.programStopMs.takeIf { it > 0 } ?: rec.stopAtMs
     val fraction = recordingProgress(rec, nowMs)
@@ -2202,7 +2203,7 @@ private fun RecordingInfoDialog(rec: LiveTvRecording, savedOn: String, playlist:
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
     val day = SimpleDateFormat("EEE d MMM", Locale.getDefault())
-    val time = SimpleDateFormat("h:mm a", Locale.getDefault())
+    val time = SimpleDateFormat(if (com.nuvio.tv.livetv.mui.Mui.use24h) "HH:mm" else "h:mm a", Locale.getDefault())
     val aired = if (rec.programStartMs > 0 && rec.programStopMs > rec.programStartMs)
         day.format(Date(rec.programStartMs)) + ", " + time.format(Date(rec.programStartMs)) + " – " + time.format(Date(rec.programStopMs))
     else day.format(Date(rec.startedAtMs)) + ", " + time.format(Date(rec.startedAtMs))
@@ -2258,17 +2259,23 @@ private fun savedOnLabel(context: android.content.Context, storage: RecordingsVi
 
 internal fun dateLabel(context: android.content.Context, ms: Long): String {
     val day = shortDayLabel(context, ms)
-    return context.getString(R.string.iptv_rec_date_time, day, SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(ms)))
+    return context.getString(R.string.iptv_rec_date_time, day, SimpleDateFormat(if (com.nuvio.tv.livetv.mui.Mui.use24h) "HH:mm" else "h:mm a", Locale.getDefault()).format(Date(ms)))
 }
 
-/** Whole days from today to the day [ms] falls on (0 = today, 1 = tomorrow, -1 = yesterday). */
-private fun dayOffset(ms: Long): Long {
-    val cal = java.util.Calendar.getInstance()
-    fun dayIndex(t: Long): Long {
+/**
+ * Whole days from today to the day [ms] falls on (0 = today, 1 = tomorrow, -1 = yesterday).
+ * Counted between the two local midnights, so it also holds across New Year and clock changes.
+ */
+internal fun dayOffset(ms: Long, now: Long = System.currentTimeMillis(), zone: java.util.TimeZone = java.util.TimeZone.getDefault()): Long {
+    val cal = java.util.Calendar.getInstance(zone)
+    fun dayStart(t: Long): Long {
         cal.timeInMillis = t
-        return cal.get(java.util.Calendar.YEAR) * 400L + cal.get(java.util.Calendar.DAY_OF_YEAR)
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0)
+        cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
+        return cal.timeInMillis
     }
-    return dayIndex(ms) - dayIndex(System.currentTimeMillis())
+    // A day is 23 or 25 hours long when the clocks change: round to the nearest whole day.
+    return Math.floorDiv(dayStart(ms) - dayStart(now) + 12 * 3_600_000L, 86_400_000L)
 }
 
 /** "Today", "Tomorrow", "Yesterday", the weekday within a week, else the date. */
