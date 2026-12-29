@@ -82,8 +82,8 @@ jobs:
             echo "NUVIO_RELEASE_STORE_PASSWORD=${STORE_PASSWORD:-android}" >> "$GITHUB_ENV"
             echo "CI_USE_DEBUG_SIGNING=false" >> "$GITHUB_ENV"
           else
-            echo "::warning::TV_KEYSTORE_BASE64 secret not set; falling back to debug signing."
-            echo "CI_USE_DEBUG_SIGNING=true" >> "$GITHUB_ENV"
+            echo "::error::TV_KEYSTORE_BASE64 secret is missing! Refusing to publish with a random temporary debug key so users never have to uninstall."
+            exit 1
           fi
 
       - name: Configure updater & optional secrets

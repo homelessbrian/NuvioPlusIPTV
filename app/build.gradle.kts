@@ -207,8 +207,8 @@ android {
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
         // In-app updater (GitHub Releases — override via env/local.properties for custom forks)
-        val githubOwner = (env("CUSTOM_GITHUB_OWNER") ?: localProperties.getProperty("CUSTOM_GITHUB_OWNER") ?: "homelessbrian").trim()
-        val githubRepo = (env("CUSTOM_GITHUB_REPO") ?: localProperties.getProperty("CUSTOM_GITHUB_REPO") ?: "NuvioPlusIPTV").trim()
+        val githubOwner = (env("CUSTOM_GITHUB_OWNER") ?: localProperties.getProperty("CUSTOM_GITHUB_OWNER") ?: "aravayaan01-dev").trim()
+        val githubRepo = (env("CUSTOM_GITHUB_REPO") ?: localProperties.getProperty("CUSTOM_GITHUB_REPO") ?: "NuvioElevatedTV").trim()
         buildConfigField("String", "GITHUB_OWNER", buildConfigString(githubOwner))
         buildConfigField("String", "GITHUB_REPO", buildConfigString(githubRepo))
     }
@@ -217,7 +217,7 @@ android {
     productFlavors {
         create("full") {
             dimension = "distribution"
-            val customUpdatesEnabled = (env("CUSTOM_UPDATES_ENABLED") ?: localProperties.getProperty("CUSTOM_UPDATES_ENABLED") ?: "false")
+            val customUpdatesEnabled = (env("CUSTOM_UPDATES_ENABLED") ?: localProperties.getProperty("CUSTOM_UPDATES_ENABLED") ?: "true")
                 .equals("true", ignoreCase = true)
             buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", customUpdatesEnabled.toString())
