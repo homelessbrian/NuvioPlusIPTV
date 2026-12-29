@@ -16,4 +16,5 @@
     <string name="tracking_ratings_off_description">Sakrij dugme za ocenjivanje.</string>
     <string name="tracking_ratings_simkl_description">Ocenjujte filmove i serije. Ocenjivanje naslova koji nije na vašim Simkl listama dodaje ga na njih.</string>
     <string name="tracking_ratings_mdblist_description">Ocenjujte filmove, serije i epizode.</string>
+    <string name="tracking_ratings_trakt_description">Ocenjujte filmove, serije i epizode.</string>
 </resources>

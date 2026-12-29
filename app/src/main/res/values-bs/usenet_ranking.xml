@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_ranking_balanced">Balansirano</string>
+    <string name="usenet_ranking_customize">Prilagodi</string>
+    <string name="usenet_ranking_name">Ime profila</string>
+    <string name="usenet_ranking_movies">Filmovi</string>
+    <string name="usenet_ranking_episodes">Epizode</string>
+    <string name="usenet_ranking_score">Rezultat</string>
+    <string name="usenet_ranking_export">Eksportuj</string>
+    <string name="usenet_ranking_import">Importuj</string>
+    <string name="usenet_ranking_up">Pomjeri gore</string>
+    <string name="usenet_ranking_down">Pomjeri dolje</string>
+    <string name="usenet_ranking_remove">Ukloni</string>
+    <string name="usenet_ranking_enabled">Omogućeno</string>
+    <string name="usenet_ranking_key_resolution">Rezolucija</string>
+    <string name="usenet_ranking_key_size">Veličina</string>
+    <string name="usenet_ranking_field_codec">Video kodek</string>
+    <string name="usenet_ranking_field_language">Jezik</string>
+</resources>

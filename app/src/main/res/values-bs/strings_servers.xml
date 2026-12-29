@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_username">Korisničko ime</string>
+    <string name="servers_password">Lozinka</string>
+    <string name="servers_connecting">Povezivanje…</string>
+    <string name="servers_enabled">Omogućeno</string>
+    <string name="servers_status_disabled">Onemogućeno</string>
+    <string name="plex_reach_offline">Van mreže</string>
+    <string name="servers_signing_in">Prijava…</string>
+    <string name="silo_code_waiting">Čekanje na odobrenje…</string>
+    <string name="silo_profiles_title">Ko gleda?</string>
+    <string name="silo_profile_kids">Dječiji</string>
+</resources>

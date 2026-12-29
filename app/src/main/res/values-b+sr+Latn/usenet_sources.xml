@@ -282,4 +282,5 @@
     <string name="usenet_sort_ties">Sortiraj preostale nerešene</string>
     <string name="usenet_sort_oldest">Najstarije prvo</string>
     <string name="usenet_filter_category">Kategorija</string>
+    <string name="usenet_user_agent_use_global">Koristi globalno podešavanje</string>
 </resources>

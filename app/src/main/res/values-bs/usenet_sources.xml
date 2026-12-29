@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">Automatski</string>
+    <string name="usenet_search_both">Oboje</string>
+    <string name="usenet_source_name">Ime</string>
+    <string name="usenet_source_enabled">Omogućeno</string>
+    <string name="usenet_source_disabled">Onemogućeno</string>
+    <string name="usenet_source_edit">Uredi</string>
+    <string name="usenet_move_up">Pomjeri gore</string>
+    <string name="usenet_move_down">Pomjeri dolje</string>
+    <string name="usenet_language_original">Originalno</string>
+    <string name="usenet_sort_newest">Prvo najnovije</string>
+    <string name="usenet_result_limit">Maksimalan broj rezultata</string>
+    <string name="usenet_fetch_unlimited">Neograničeno</string>
+    <string name="usenet_provider_username">Korisničko ime</string>
+    <string name="usenet_provider_password">Lozinka</string>
+    <string name="usenet_provider_tune_stop">Zaustavi</string>
+    <string name="usenet_provider_tune_close">Zatvori</string>
+    <string name="usenet_user_agent_reset">Vrati na zadano</string>
+    <string name="usenet_section_diagnostics">Dijagnostika</string>
+    <string name="usenet_stats_content_all">Sve</string>
+    <string name="usenet_stats_content_movies">Filmovi</string>
+    <string name="usenet_stats_content_shows">Serije</string>
+    <string name="usenet_stats_reset_action">Očisti</string>
+    <string name="usenet_stats_downloaded">Preuzeto</string>
+    <string name="usenet_filter_resolution">Rezolucija</string>
+    <string name="usenet_filter_quality">Kvalitet</string>
+    <string name="usenet_filter_languages">Jezik</string>
+    <string name="usenet_filter_size">Veličina</string>
+    <string name="usenet_filter_source">Izvor</string>
+    <string name="usenet_filter_category">Kategorija</string>
+</resources>

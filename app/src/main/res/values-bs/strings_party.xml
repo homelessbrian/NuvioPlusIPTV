@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_status_ready">Gledanje</string>
+    <string name="party_status_offline">Van mreže</string>
+    <string name="party_remove">Ukloni</string>
+</resources>
