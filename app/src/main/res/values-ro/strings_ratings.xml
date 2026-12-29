@@ -16,4 +16,5 @@
     <string name="tracking_ratings_off_description">Ascunde butonul de notare.</string>
     <string name="tracking_ratings_simkl_description">Acordă note filmelor și serialelor. Dacă notezi un titlu care nu este în listele tale Simkl, acesta va fi adăugat automat.</string>
     <string name="tracking_ratings_mdblist_description">Acordă note filmelor, serialelor și episoadelor.</string>
+    <string name="tracking_ratings_trakt_description">Acordă note filmelor, serialelor și episoadelor.</string>
 </resources>

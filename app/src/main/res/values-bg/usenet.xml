@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_diag_nzb_saved">Запазено</string>
+    <string name="usenet_automatic">Автоматично</string>
+    <string name="usenet_balanced">Балансиран</string>
+</resources>

@@ -208,4 +208,19 @@
     <string name="usenet_stats_first_byte">Primul octet</string>
     <string name="usenet_stats_sessions">Sesiuni</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d nu s-au deschis)</string>
+    <string name="usenet_search_auto">Automat</string>
+    <string name="usenet_search_both">Ambele</string>
+    <string name="usenet_languages_required">Limbi obligatorii</string>
+    <string name="usenet_languages_excluded">Limbi excluse</string>
+    <string name="usenet_languages_preferred">Limbi preferate</string>
+    <string name="usenet_language_original">Originală</string>
+    <string name="usenet_phone_formatter">Formatare</string>
+    <string name="usenet_user_agent_use_global">Folosește setarea globală</string>
+    <string name="usenet_filters">Filtre</string>
+    <string name="usenet_filter_resolution">Rezoluție</string>
+    <string name="usenet_filter_quality">Calitate</string>
+    <string name="usenet_filter_languages">Limbă</string>
+    <string name="usenet_filter_size">Dimensiune</string>
+    <string name="usenet_filter_source">Sursă</string>
+    <string name="usenet_filter_category">Categorie</string>
 </resources>

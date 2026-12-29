@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_remove">Премахване</string>
+    <string name="tracking_ratings_title">Оценки</string>
+</resources>

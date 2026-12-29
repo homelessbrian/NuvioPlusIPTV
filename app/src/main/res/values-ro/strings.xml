@@ -3571,4 +3571,21 @@
         <item quantity="few">%d clipuri</item>
         <item quantity="other">%d de clipuri</item>
     </plurals>
+    <string name="settings_content_discovery_section_sources">Surse</string>
+    <string name="settings_content_discovery_section_home">Acasă</string>
+    <string name="layout_background_mode">Mod fundal</string>
+    <string name="layout_background_mode_normal">Normală</string>
+    <string name="layout_background_mode_normal_desc">Folosește fundalul standard al aplicației.</string>
+    <string name="layout_background_mode_cinematic">Cinematografic</string>
+    <string name="layout_background_mode_cinematic_desc">Afișează un fundal estompat subtil în spatele paginii.</string>
+    <string name="layout_background_mode_dominant_color">Culoare dominantă</string>
+    <string name="layout_background_mode_dominant_color_desc">Potrivește fundalul paginii cu culoarea principală din imaginea de fundal.</string>
+    <string name="subtitle_no_subtitles_found">Nu s-au găsit subtitrări</string>
+    <string name="calendar_today">Azi</string>
+    <string name="calendar_tomorrow">Mâine</string>
+    <string name="calendar_yesterday">Ieri</string>
+    <string name="calendar_view_month">Lună</string>
+    <string name="calendar_upcoming">În curând</string>
+    <string name="calendar_next_airing">Urmează: %1$s</string>
+    <string name="subtitle_sync_panel_title">Sincronizare subtitrări</string>
 </resources>
