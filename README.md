@@ -1,4 +1,5 @@
 <div align="center">
+<img width="1152" height="864" alt="image" src="https://github.com/user-attachments/assets/debfa991-605a-4f1f-8671-262835a7694d" />
 
 # Nuvio Elevated TV
 
