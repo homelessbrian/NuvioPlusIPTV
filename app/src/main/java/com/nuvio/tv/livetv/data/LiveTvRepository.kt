@@ -1304,8 +1304,9 @@ class LiveTvRepository @Inject constructor(
                 // switched off): left out, and the saved copy is put right.
                 val liveIds = livePlaylists.mapTo(HashSet()) { it.id }
                 var strayFound = false
+                val shared = ChannelValueSharing()
                 repeat(count) {
-                    val channel = readSavedChannel(input, table, storedVersion)
+                    val channel = readSavedChannel(input, table, storedVersion, shared)
                     if (channel.sourceId !in liveIds) strayFound = true else list += channel
                 }
                 embeddedEpgUrls.clear()
@@ -3441,6 +3442,8 @@ class LiveTvRepository @Inject constructor(
         val multi = playlists.size > 1
         val out = ArrayList<LiveChannel>()
         val usedKeys = HashSet<String>()
+        // Groups, headers and catch-up settings repeat down a playlist: one copy, not one a channel.
+        val shared = ChannelValueSharing()
         // In playlist order, like [channelsFingerprint], so the saved list matches it next time.
         val segments = LinkedHashMap<String, String>()
         playlists.forEach { segments[it.id] = playlistSegment(it) }
@@ -3466,7 +3469,7 @@ class LiveTvRepository @Inject constructor(
                     val number = if (c.autoNumber) counter else c.number
                     counter = maxOf(counter, number) + 1
                     usedKeys += c.key
-                    val groupId = if (multi) "${pl.id}::${c.group}" else c.group
+                    val groupId = if (multi) shared.groupId(pl.id, c.group) else c.group
                     out += if (number == c.number && groupId == c.groupId) c else c.copy(number = number, groupId = groupId)
                 }
                 continue
@@ -3503,6 +3506,7 @@ class LiveTvRepository @Inject constructor(
                             val groupTitle = if (portalRef != null && e.group?.startsWith("stalker-group:") == true) {
                                 runCatching { String(android.util.Base64.decode(e.group.removePrefix("stalker-group:"), android.util.Base64.NO_WRAP), Charsets.UTF_8) }.getOrDefault(statusText(R.string.iptv_repository_uncategorized))
                             } else e.group?.ifBlank { null } ?: statusText(R.string.iptv_repository_uncategorized)
+                            val groupName = shared.text(groupTitle)
                             val baseKey = if (portalRef != null) "${pl.id}|stalker|${portalRef.providerId.encodeURLParameter()}" else "${pl.id}|${e.tvgId ?: ""}|${e.name}"
                             var key = baseKey
                             var n = 2
@@ -3518,21 +3522,21 @@ class LiveTvRepository @Inject constructor(
                                 sourceName = pl.name,
                                 name = e.name,
                                 tvgId = portalRef?.providerId ?: e.tvgId,
-                                tvgName = if (portalRef != null) e.name else e.tvgName,
+                                tvgName = if (portalRef != null) e.name else shared.tvgName(e.name, e.tvgName),
                                 logo = e.logo,
-                                groupId = if (multi) "${pl.id}::$groupTitle" else groupTitle,
+                                groupId = if (multi) shared.groupId(pl.id, groupName) else groupName,
                                 // Names stay exactly as the playlist has them (the playlist is shown, if you want
                                 // it, with "Group by playlist").
-                                group = groupTitle,
+                                group = groupName,
                                 number = number,
                                 url = if (portalRef != null) "stalker:${pl.id}:${portalRef.providerId}" else pl.m3uStreamLink(e.url),
-                                headers = headers,
-                                catchup = e.catchup,
+                                headers = shared.headers(headers),
+                                catchup = shared.catchup(e.catchup),
                                 drm = e.drm,
                                 tvgShiftMinutes = e.tvgShiftMinutes,
                                 autoNumber = e.chno == null,
                                 stalkerRef = portalRef,
-                                guideLanguage = e.guideLanguage
+                                guideLanguage = e.guideLanguage?.let(shared::text)
                             )
                         } catch (failure: Throwable) {
                             // Conversion used to run after parsing, outside its recoverable failure

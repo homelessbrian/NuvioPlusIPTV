@@ -137,7 +137,9 @@ internal object SavedChannelIndex {
 internal const val CHANNELS_CACHE_VERSION = 10
 
 /** Both the sequential reader and the indexed reader decode exactly the same channel records. */
-internal fun readSavedChannel(input: DataInput, strings: Array<String>, version: Int): LiveChannel {
+internal fun readSavedChannel(
+    input: DataInput, strings: Array<String>, version: Int, sharing: ChannelValueSharing? = null
+): LiveChannel {
     fun shared(): String = strings[input.readInt()]
     fun opt(): String? = if (input.readBoolean()) input.readUTF() else null
     val key = input.readUTF()
@@ -145,7 +147,7 @@ internal fun readSavedChannel(input: DataInput, strings: Array<String>, version:
     val sourceName = shared()
     val name = input.readUTF()
     val tvgId = opt()
-    val tvgName = opt()
+    val tvgName = opt().let { if (sharing != null) sharing.tvgName(name, it) else it }
     val logo = opt()
     val groupId = shared()
     val group = shared()
@@ -155,7 +157,9 @@ internal fun readSavedChannel(input: DataInput, strings: Array<String>, version:
     val headerCount = input.readInt()
     val headers = if (headerCount == 0) emptyMap()
         else HashMap<String, String>(headerCount * 2).apply { repeat(headerCount) { put(shared(), input.readUTF()) } }
-    val catchup = if (input.readBoolean()) CatchupInfo(shared(), opt(), input.readInt(), input.readDouble()) else null
+            .let { sharing?.headers(it) ?: it }
+    val catchup = (if (input.readBoolean()) CatchupInfo(shared(), opt(), input.readInt(), input.readDouble()) else null)
+        .let { if (sharing != null) sharing.catchup(it) else it }
     val drm = if (input.readBoolean()) {
         val scheme = shared()
         val license = input.readUTF()
@@ -164,7 +168,7 @@ internal fun readSavedChannel(input: DataInput, strings: Array<String>, version:
     } else null
     val tvgShift = input.readInt()
     val stalkerRef = if (version >= 9) opt()?.let(StalkerStreamRef::decode) else null
-    val guideLanguage = if (version >= 10) opt() else null
+    val guideLanguage = (if (version >= 10) opt() else null).let { if (sharing != null) it?.let(sharing::text) else it }
     return LiveChannel(key, sourceId, sourceName, name, tvgId, tvgName, logo, groupId, group, number,
         url, headers, catchup, drm, tvgShift, autoNumber, stalkerRef, guideLanguage = guideLanguage)
 }
