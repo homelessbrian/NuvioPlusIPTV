@@ -3661,4 +3661,11 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clip</item>
     </plurals>
+    <string name="layout_background_mode">Chế độ ảnh nền</string>
+    <string name="layout_background_mode_normal">Mặc định</string>
+    <string name="layout_background_mode_normal_desc">Sử dụng ảnh nền mặc định của ứng dụng</string>
+    <string name="layout_background_mode_cinematic">Điện ảnh</string>
+    <string name="layout_background_mode_cinematic_desc">Hiển thị phông nền mờ nhẹ phía sau trang.</string>
+    <string name="layout_background_mode_dominant_color">Màu chủ đạo</string>
+    <string name="layout_background_mode_dominant_color_desc">Đổi màu nền của trang theo màu chủ đạo của phông nền</string>
 </resources>

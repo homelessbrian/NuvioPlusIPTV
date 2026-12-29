@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">Automatiškai</string>
+    <string name="usenet_search_both">Abu</string>
+    <string name="usenet_notice_turn_on">Įjungti</string>
+    <string name="usenet_source_name">Pavadinimas</string>
+    <string name="usenet_source_enabled">Įjungta</string>
+    <string name="usenet_source_disabled">Išjungta</string>
+    <string name="usenet_source_edit">Redaguoti</string>
+    <string name="usenet_move_up">Perkelti aukštyn</string>
+    <string name="usenet_move_down">Perkelti žemyn</string>
+    <string name="usenet_sort_results">Rikiuoti rezultatus</string>
+    <string name="usenet_languages_required">Privalomos kalbos</string>
+    <string name="usenet_languages_excluded">Neįtraukiamos kalbos</string>
+    <string name="usenet_languages_preferred">Pageidaujamos kalbos</string>
+    <string name="usenet_language_original">Originali</string>
+    <string name="usenet_sort_largest">Pirmiausia didžiausi</string>
+    <string name="usenet_sort_smallest">Pirmiausia mažiausi</string>
+    <string name="usenet_sort_newest">Naujausi pirmi</string>
+    <string name="usenet_result_limit">Maksimalus rezultatų skaičius</string>
+    <string name="usenet_fetch_unlimited">Neribotas</string>
+    <string name="usenet_provider_username">Naudotojo vardas</string>
+    <string name="usenet_provider_password">Slaptažodis</string>
+    <string name="usenet_provider_tune_stop">Stabdyti</string>
+    <string name="usenet_provider_tune_apply">Taikyti</string>
+    <string name="usenet_provider_tune_close">Uždaryti</string>
+    <string name="usenet_phone_formatter">Formatavimas</string>
+    <string name="usenet_user_agent_reset">Atkurti numatytąsias</string>
+    <string name="usenet_section_search">Paieškos rezultatai</string>
+    <string name="usenet_section_diagnostics">Diagnostika</string>
+    <string name="usenet_stats_content_all">Visi</string>
+    <string name="usenet_stats_content_movies">Filmai</string>
+    <string name="usenet_stats_content_shows">Serialai</string>
+    <string name="usenet_stats_reset_action">Išvalyti</string>
+    <string name="usenet_stats_downloaded">Atsisiųsta</string>
+    <string name="usenet_filter_resolution">Skiriamoji geba</string>
+    <string name="usenet_filter_quality">Kokybė</string>
+    <string name="usenet_filter_languages">Kalba</string>
+    <string name="usenet_filter_size">Dydis</string>
+    <string name="usenet_filter_source">Šaltinis</string>
+    <string name="usenet_filter_category">Kategorija</string>
+</resources>

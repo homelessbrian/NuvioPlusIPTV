@@ -182,4 +182,20 @@
     <string name="usenet_stats_first_byte">İlk bayt</string>
     <string name="usenet_stats_sessions">Oturumlar</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d açılamadı)</string>
+    <string name="usenet_search_auto">Otomatik</string>
+    <string name="usenet_search_both">İkisi de</string>
+    <string name="usenet_languages_required">Zorunlu diller</string>
+    <string name="usenet_languages_excluded">Hariç tutulan diller</string>
+    <string name="usenet_languages_preferred">Tercih edilen diller</string>
+    <string name="usenet_language_original">Orijinal</string>
+    <string name="usenet_phone_formatter">Biçimlendirici</string>
+    <string name="usenet_user_agent_use_global">Genel ayarı kullan</string>
+    <string name="usenet_seconds">%1$d sn</string>
+    <string name="usenet_filters">Filtreler</string>
+    <string name="usenet_filter_resolution">Çözünürlük</string>
+    <string name="usenet_filter_quality">Kalite</string>
+    <string name="usenet_filter_languages">Dil</string>
+    <string name="usenet_filter_size">Boyut</string>
+    <string name="usenet_filter_source">Kaynak</string>
+    <string name="usenet_filter_category">Kategori</string>
 </resources>

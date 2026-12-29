@@ -57,4 +57,9 @@
     <string name="library_servers_empty_title">Nepasirinkta bibliotekų</string>
     <string name="library_servers_empty_message">Nustatymų skiltyje „Turinys ir atradimas“, tada „Medijos serveriai“ pasirinkite, kurias bibliotekas rodyti.</string>
     <string name="library_server_load_failed">Nepavyko įkelti: %1$s</string>
+    <string name="plex_reach_offline">Neprisijungta</string>
+    <string name="servers_signing_in">Prisijungiama…</string>
+    <string name="silo_code_waiting">Laukiama patvirtinimo…</string>
+    <string name="silo_profiles_title">Kas žiūri?</string>
+    <string name="silo_profile_kids">Vaikams</string>
 </resources>

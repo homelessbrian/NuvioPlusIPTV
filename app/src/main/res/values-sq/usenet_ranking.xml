@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_ranking_balanced">I balancuar</string>
+    <string name="usenet_ranking_customize">Personalizo</string>
+    <string name="usenet_ranking_name">Emri i profilit</string>
+    <string name="usenet_ranking_languages">Gjuhët e preferuara</string>
+    <string name="usenet_ranking_movies">Filmat</string>
+    <string name="usenet_ranking_episodes">Episodet</string>
+    <string name="usenet_ranking_score">Rezultati</string>
+    <string name="usenet_ranking_export">Eksporto</string>
+    <string name="usenet_ranking_import">Importo</string>
+    <string name="usenet_ranking_up">Zhvendos lart</string>
+    <string name="usenet_ranking_down">Zhvendos poshtë</string>
+    <string name="usenet_ranking_remove">Hiq</string>
+    <string name="usenet_ranking_enabled">Aktivizuar</string>
+    <string name="usenet_ranking_key_resolution">Rezolucioni</string>
+    <string name="usenet_ranking_key_size">Madhësia</string>
+    <string name="usenet_ranking_field_codec">Kodeku i videos</string>
+    <string name="usenet_ranking_field_language">Gjuha</string>
+</resources>

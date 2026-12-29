@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">Automatike</string>
+    <string name="usenet_search_both">Të dyja</string>
+    <string name="usenet_notice_turn_on">Aktivizo</string>
+    <string name="usenet_source_name">Emri</string>
+    <string name="usenet_source_enabled">Aktivizuar</string>
+    <string name="usenet_source_disabled">Çaktivizuar</string>
+    <string name="usenet_source_edit">Redakto</string>
+    <string name="usenet_move_up">Zhvendos lart</string>
+    <string name="usenet_move_down">Zhvendos poshtë</string>
+    <string name="usenet_sort_results">Rendit rezultatet</string>
+    <string name="usenet_languages_required">Gjuhët e kërkuara</string>
+    <string name="usenet_languages_excluded">Gjuhët e përjashtuara</string>
+    <string name="usenet_languages_preferred">Gjuhët e preferuara</string>
+    <string name="usenet_language_original">Origjinal</string>
+    <string name="usenet_sort_largest">Më të mëdhatë të parat</string>
+    <string name="usenet_sort_smallest">Më të voglat të parat</string>
+    <string name="usenet_sort_newest">Më të rejat të parat</string>
+    <string name="usenet_result_limit">Rezultatet maksimale</string>
+    <string name="usenet_fetch_unlimited">Pa kufi</string>
+    <string name="usenet_provider_username">Emri i përdoruesit</string>
+    <string name="usenet_provider_password">Fjalëkalimi</string>
+    <string name="usenet_provider_tune_stop">Ndalo</string>
+    <string name="usenet_provider_tune_apply">Apliko</string>
+    <string name="usenet_provider_tune_close">Mbyll</string>
+    <string name="usenet_phone_formatter">Formatuesi</string>
+    <string name="usenet_user_agent_reset">Rikthe te parazgjedhja</string>
+    <string name="usenet_section_search">Rezultatet e kërkimit</string>
+    <string name="usenet_section_diagnostics">Diagnostikimi</string>
+    <string name="usenet_stats_content_all">Të gjitha</string>
+    <string name="usenet_stats_content_movies">Filmat</string>
+    <string name="usenet_stats_content_shows">Seriale</string>
+    <string name="usenet_stats_reset_action">Pastro</string>
+    <string name="usenet_stats_downloaded">Të shkarkuarat</string>
+    <string name="usenet_filter_resolution">Rezolucioni</string>
+    <string name="usenet_filter_quality">Cilësia</string>
+    <string name="usenet_filter_languages">Gjuha</string>
+    <string name="usenet_filter_size">Madhësia</string>
+    <string name="usenet_filter_source">Burimi</string>
+    <string name="usenet_filter_category">Kategoria</string>
+</resources>

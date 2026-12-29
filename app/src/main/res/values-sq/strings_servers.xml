@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_username">Emri i përdoruesit</string>
+    <string name="servers_password">Fjalëkalimi</string>
+    <string name="servers_connecting">Po lidhet…</string>
+    <string name="servers_enabled">Aktivizuar</string>
+    <string name="servers_status_disabled">Çaktivizuar</string>
+    <string name="stream_info_server">Serveri</string>
+    <string name="plex_reach_offline">Jashtë linje</string>
+    <string name="servers_signing_in">Duke hyrë…</string>
+    <string name="silo_code_waiting">Në pritje të miratimit…</string>
+    <string name="silo_profiles_title">Kush po shikon?</string>
+    <string name="silo_profile_kids">Fëmijë</string>
+</resources>

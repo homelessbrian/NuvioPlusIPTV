@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_ranking_balanced">Subalansuotas</string>
+    <string name="usenet_ranking_customize">Tinkinti</string>
+    <string name="usenet_ranking_name">Profilio pavadinimas</string>
+    <string name="usenet_ranking_languages">Pageidaujamos kalbos</string>
+    <string name="usenet_ranking_movies">Filmai</string>
+    <string name="usenet_ranking_episodes">Serijos</string>
+    <string name="usenet_ranking_score">Rezultatas</string>
+    <string name="usenet_ranking_export">Eksportuoti</string>
+    <string name="usenet_ranking_import">Importuoti</string>
+    <string name="usenet_ranking_up">Perkelti aukštyn</string>
+    <string name="usenet_ranking_down">Perkelti žemyn</string>
+    <string name="usenet_ranking_remove">Pašalinti</string>
+    <string name="usenet_ranking_enabled">Įjungta</string>
+    <string name="usenet_ranking_key_resolution">Skiriamoji geba</string>
+    <string name="usenet_ranking_key_size">Dydis</string>
+    <string name="usenet_ranking_field_codec">Vaizdo kodekas</string>
+    <string name="usenet_ranking_field_language">Kalba</string>
+</resources>
