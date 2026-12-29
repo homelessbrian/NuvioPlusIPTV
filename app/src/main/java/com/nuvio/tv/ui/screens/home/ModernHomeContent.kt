@@ -21,6 +21,7 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -133,6 +134,43 @@ internal fun findRelocatedItemIndex(
     return currentIdentities.indexOf(previousIdentity).takeIf { it >= 0 }
 }
 
+private class ModernHomeContentArgs(
+    val uiState: HomeUiState,
+    val modernPresentation: ModernHomePresentationState,
+    val focusState: HomeScreenFocusState,
+    val enrichingItemId: State<String?>,
+    val enrichedPreviews: State<Map<String, MetaPreview>>,
+    val failedEnrichmentIds: State<Set<String>>,
+    val trailerPreviewUrls: Map<String, String>,
+    val trailerPreviewAudioUrls: Map<String, String>,
+    val onNavigateToDetail: (String, String, String) -> Unit,
+    val onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
+    val onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
+    val onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit,
+    val onContinueWatchingPlayManually: (ContinueWatchingItem) -> Unit,
+    val showContinueWatchingManualPlayOption: Boolean,
+    val onRequestTrailerPreview: (String, String, String?, String) -> Unit,
+    val onLoadMoreCatalog: (String, String, String) -> Unit,
+    val onRemoveContinueWatching: (String, Int?, Int?, Boolean) -> Unit,
+    val onMarkContinueWatchingWatched: (ContinueWatchingItem) -> Unit,
+    val isCatalogItemWatched: (MetaPreview) -> Boolean,
+    val onCatalogItemLongPress: (MetaPreview, String) -> Unit,
+    val onNavigateToFolderDetail: (String, String) -> Unit,
+    val onFolderLongPress: ((String, String) -> Unit)?,
+    val onItemFocus: (MetaPreview) -> Unit,
+    val onPreloadAdjacentItem: (MetaPreview) -> Unit,
+    val onSaveFocusState: (Int, Int, String?, Map<String, String>, Map<String, Int>, Map<String, String>, Int, Int) -> Unit,
+    val onFocusedRowKeyChanged: (String?) -> Unit,
+    val scrollToTopTrigger: Int,
+    val onRequestLazyCatalogLoad: (String) -> Unit,
+    val onRowItemFocusedCallback: (String, Int, Boolean) -> Unit,
+    val blockLeftOnFirstExpandedItem: Boolean,
+    val onTopRowUp: (() -> Boolean)?,
+    val topInset: Dp,
+    val artworkStartInset: Dp,
+    val isCollection: Boolean,
+)
+
 @Composable
 fun ModernHomeContent(
     uiState: HomeUiState,
@@ -176,6 +214,82 @@ fun ModernHomeContent(
     artworkStartInset: Dp = 0.dp,
     isCollection: Boolean = false,
 ) {
+    ModernHomeContentBody(
+        args = ModernHomeContentArgs(
+            uiState = uiState,
+            modernPresentation = modernPresentation,
+            focusState = focusState,
+            enrichingItemId = enrichingItemId,
+            enrichedPreviews = enrichedPreviews,
+            failedEnrichmentIds = failedEnrichmentIds,
+            trailerPreviewUrls = trailerPreviewUrls,
+            trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+            onNavigateToDetail = onNavigateToDetail,
+            onContinueWatchingClick = onContinueWatchingClick,
+            onContinueWatchingDetails = onContinueWatchingDetails,
+            onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
+            onContinueWatchingPlayManually = onContinueWatchingPlayManually,
+            showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,
+            onRequestTrailerPreview = onRequestTrailerPreview,
+            onLoadMoreCatalog = onLoadMoreCatalog,
+            onRemoveContinueWatching = onRemoveContinueWatching,
+            onMarkContinueWatchingWatched = onMarkContinueWatchingWatched,
+            isCatalogItemWatched = isCatalogItemWatched,
+            onCatalogItemLongPress = onCatalogItemLongPress,
+            onNavigateToFolderDetail = onNavigateToFolderDetail,
+            onFolderLongPress = onFolderLongPress,
+            onItemFocus = onItemFocus,
+            onPreloadAdjacentItem = onPreloadAdjacentItem,
+            onSaveFocusState = onSaveFocusState,
+            onFocusedRowKeyChanged = onFocusedRowKeyChanged,
+            scrollToTopTrigger = scrollToTopTrigger,
+            onRequestLazyCatalogLoad = onRequestLazyCatalogLoad,
+            onRowItemFocusedCallback = onRowItemFocusedCallback,
+            blockLeftOnFirstExpandedItem = blockLeftOnFirstExpandedItem,
+            onTopRowUp = onTopRowUp,
+            topInset = topInset,
+            artworkStartInset = artworkStartInset,
+            isCollection = isCollection,
+        )
+    )
+}
+
+@Composable
+private fun ModernHomeContentBody(args: ModernHomeContentArgs) {
+    val uiState = args.uiState
+    val modernPresentation = args.modernPresentation
+    val focusState = args.focusState
+    val enrichingItemId = args.enrichingItemId
+    val enrichedPreviews = args.enrichedPreviews
+    val failedEnrichmentIds = args.failedEnrichmentIds
+    val trailerPreviewUrls = args.trailerPreviewUrls
+    val trailerPreviewAudioUrls = args.trailerPreviewAudioUrls
+    val onNavigateToDetail = args.onNavigateToDetail
+    val onContinueWatchingClick = args.onContinueWatchingClick
+    val onContinueWatchingDetails = args.onContinueWatchingDetails
+    val onContinueWatchingStartFromBeginning = args.onContinueWatchingStartFromBeginning
+    val onContinueWatchingPlayManually = args.onContinueWatchingPlayManually
+    val showContinueWatchingManualPlayOption = args.showContinueWatchingManualPlayOption
+    val onRequestTrailerPreview = args.onRequestTrailerPreview
+    val onLoadMoreCatalog = args.onLoadMoreCatalog
+    val onRemoveContinueWatching = args.onRemoveContinueWatching
+    val onMarkContinueWatchingWatched = args.onMarkContinueWatchingWatched
+    val isCatalogItemWatched = args.isCatalogItemWatched
+    val onCatalogItemLongPress = args.onCatalogItemLongPress
+    val onNavigateToFolderDetail = args.onNavigateToFolderDetail
+    val onFolderLongPress = args.onFolderLongPress
+    val onItemFocus = args.onItemFocus
+    val onPreloadAdjacentItem = args.onPreloadAdjacentItem
+    val onSaveFocusState = args.onSaveFocusState
+    val onFocusedRowKeyChanged = args.onFocusedRowKeyChanged
+    val scrollToTopTrigger = args.scrollToTopTrigger
+    val onRequestLazyCatalogLoad = args.onRequestLazyCatalogLoad
+    val onRowItemFocusedCallback = args.onRowItemFocusedCallback
+    val blockLeftOnFirstExpandedItem = args.blockLeftOnFirstExpandedItem
+    val onTopRowUp = args.onTopRowUp
+    val topInset = args.topInset
+    val artworkStartInset = args.artworkStartInset
+    val isCollection = args.isCollection
     val echoContext = LocalContext.current
     remember(echoContext) {
         EchoBannerPrefs.ensureLoaded(echoContext)
@@ -226,37 +340,17 @@ fun ModernHomeContent(
     }
 
     if (carouselRows.list.isEmpty()) {
-        val earlyEchoItems = uiState.heroItems.ifEmpty {
-            if (!isCollection) cachedEchoHomePairs.map { it.first } else emptyList()
-        }
-        if (echoEnabled && echoBannerMode && earlyEchoItems.isNotEmpty()) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                EchoHeroBannerCard(
-                    items = earlyEchoItems,
-                    topPadding = echoTopInset,
-                    bannerHeight = 320.dp,
-                    onWatchNow = { item ->
-                        val playAction = EchoBannerActions.onPlayItem
-                        if (playAction != null) playAction(item, "", false)
-                        else onNavigateToDetail(item.id, item.apiType, "")
-                    },
-                    onMoreInfo = { item -> onNavigateToDetail(item.id, item.apiType, "") },
-                    onUpFromBanner = { onTopRowUp?.invoke() ?: false },
-                )
-            }
-        } else if (uiState.heroSectionEnabled && uiState.heroItems.isNotEmpty()) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                com.nuvio.tv.ui.components.HeroCarousel(
-                    items = uiState.heroItems.asStable(),
-                    showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
-                    descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                    onItemClick = { item ->
-                        onNavigateToDetail(item.id, item.apiType, "")
-                    },
-                    onItemFocus = { item -> onItemFocus(item) }
-                )
-            }
-        }
+        ModernEmptyCarouselHero(
+            uiState = uiState,
+            isCollection = isCollection,
+            echoEnabled = echoEnabled,
+            echoBannerMode = echoBannerMode,
+            echoTopInset = echoTopInset,
+            cachedEchoHomePairs = cachedEchoHomePairs,
+            onNavigateToDetail = onNavigateToDetail,
+            onItemFocus = onItemFocus,
+            onTopRowUp = onTopRowUp
+        )
         return
     }
 
@@ -359,14 +453,13 @@ fun ModernHomeContent(
     val contentHasFocus = remember { mutableStateOf(false) }
     val fullscreenHeroTrailerPlaying = remember { mutableStateOf(false) }
     val stopHeroTrailer = remember { mutableStateOf<(() -> Unit)?>(null) }
-    val legacyTopBarEnabled by LegacyTopBarPrefs.enabled.collectAsState()
     val restoreFromTopBarNonce by LegacyTopBarPrefs.restoreContentFocusNonce.collectAsState()
     val shouldInterceptBack = remember {
         derivedStateOf {
             if (!contentHasFocus.value) return@derivedStateOf false
             if (fullscreenHeroTrailerPlaying.value) return@derivedStateOf true
             // When the floating top bar is enabled, let the FIRST Back press open it right away!
-            if (legacyTopBarEnabled) return@derivedStateOf false
+            if (topBarEnabled) return@derivedStateOf false
             activeRowKey.value != null && activeItemIndex.intValue > 0
         }
     }
@@ -1380,39 +1473,24 @@ fun ModernHomeContent(
             }
             val showModernHero = !echoBannerMode && !showingLive
             // Removed boxy radial oval overlay behind Modern Hero (backdrop already provides clean glow).
-            if (livePreview?.active == true) {
-                com.nuvio.tv.livetv.home.HomePreviewSurface(
-                    livePreview,
-                    Modifier.align(Alignment.TopEnd)
-                        .padding(top = 16.dp, end = 28.dp)
-                        .height(screenHeight - rowsViewportHeight - 32.dp)
-                        .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
-                )
-            } else if (showModernHero) {
-                // Live TV fork: On Demand's titles without a wide picture.
-                val posterOnly = if (!onDemand) null else com.nuvio.tv.livetv.ondemand.rememberPosterOnlyHero {
-                    heroSceneStateLambda().let { s ->
-                        s.preview?.takeIf { s.heroBackdrop.isNullOrBlank() }?.let { com.nuvio.tv.livetv.ondemand.NoWidePicture(it.poster) }
-                    }
-                }
-                ModernHeroSection(
-                    heroSceneState = heroSceneStateLambda,
-                    isFullScreen = isFullScreenLambda,
-                    heroMediaWidthPx = heroMediaWidthPx,
-                    heroMediaHeightPx = heroMediaHeightPx,
-                    modifier = if (posterOnly == null) heroMediaModifier else heroMediaModifier.graphicsLayer { alpha = posterOnly.pictureAlpha },
-                    onTrailerEnded = onTrailerEndedLambda,
-                    onFirstFrameRendered = onFirstFrameRenderedLambda,
-                    artworkSpec = artworkSpec,
-                    artworkStartInset = artworkStartInset
-                )
-                if (posterOnly != null) com.nuvio.tv.livetv.ondemand.OnDemandHeroPoster(
-                    posterOnly,
-                    Modifier.align(Alignment.TopEnd)
-                        .padding(top = topInset + NuvioTheme.spacing.sm, end = 112.dp)
-                        .height((screenHeight - rowsViewportHeight - topInset - NuvioTheme.spacing.xxl).coerceAtLeast(1.dp))
-                )
-            }
+            ModernHeroMediaLayer(
+                livePreview = livePreview,
+                showModernHero = showModernHero,
+                onDemand = onDemand,
+                screenHeight = screenHeight,
+                rowsViewportHeight = rowsViewportHeight,
+                topInset = topInset,
+                heroSceneStateLambda = heroSceneStateLambda,
+                isFullScreenLambda = isFullScreenLambda,
+                heroMediaWidthPx = heroMediaWidthPx,
+                heroMediaHeightPx = heroMediaHeightPx,
+                heroMediaModifier = heroMediaModifier,
+                onTrailerEndedLambda = onTrailerEndedLambda,
+                onFirstFrameRenderedLambda = onFirstFrameRenderedLambda,
+                artworkSpec = artworkSpec,
+                artworkStartInset = artworkStartInset,
+                scope = this,
+            )
 
             val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight) {
                 Modifier
@@ -1731,4 +1809,104 @@ private fun ModernHeroSection(
 @Composable
 private fun IsolatedReadScope(content: @Composable () -> Unit) {
     content()
+}
+
+@Composable
+private fun ModernEmptyCarouselHero(
+    uiState: HomeUiState,
+    isCollection: Boolean,
+    echoEnabled: Boolean,
+    echoBannerMode: Boolean,
+    echoTopInset: Dp,
+    cachedEchoHomePairs: List<Pair<MetaPreview, String>>,
+    onNavigateToDetail: (String, String, String) -> Unit,
+    onItemFocus: (MetaPreview) -> Unit,
+    onTopRowUp: (() -> Boolean)?
+) {
+    val earlyEchoItems = uiState.heroItems.ifEmpty {
+        if (!isCollection) cachedEchoHomePairs.map { it.first } else emptyList()
+    }
+    if (echoEnabled && echoBannerMode && earlyEchoItems.isNotEmpty()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            EchoHeroBannerCard(
+                items = earlyEchoItems,
+                topPadding = echoTopInset,
+                bannerHeight = 320.dp,
+                onWatchNow = { item ->
+                    val playAction = EchoBannerActions.onPlayItem
+                    if (playAction != null) playAction(item, "", false)
+                    else onNavigateToDetail(item.id, item.apiType, "")
+                },
+                onMoreInfo = { item -> onNavigateToDetail(item.id, item.apiType, "") },
+                onUpFromBanner = { onTopRowUp?.invoke() ?: false },
+            )
+        }
+    } else if (uiState.heroSectionEnabled && uiState.heroItems.isNotEmpty()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            com.nuvio.tv.ui.components.HeroCarousel(
+                items = uiState.heroItems.asStable(),
+                showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
+                descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                onItemClick = { item ->
+                    onNavigateToDetail(item.id, item.apiType, "")
+                },
+                onItemFocus = { item -> onItemFocus(item) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ModernHeroMediaLayer(
+    livePreview: com.nuvio.tv.livetv.home.HomePreview?,
+    showModernHero: Boolean,
+    onDemand: Boolean,
+    screenHeight: Dp,
+    rowsViewportHeight: Dp,
+    topInset: Dp,
+    heroSceneStateLambda: () -> ModernHeroSceneState,
+    isFullScreenLambda: () -> Boolean,
+    heroMediaWidthPx: Int,
+    heroMediaHeightPx: Int,
+    heroMediaModifier: Modifier,
+    onTrailerEndedLambda: () -> Unit,
+    onFirstFrameRenderedLambda: () -> Unit,
+    artworkSpec: ArtworkBackgroundSpec?,
+    artworkStartInset: Dp,
+    scope: BoxScope
+) {
+    with(scope) {
+        if (livePreview?.active == true) {
+            com.nuvio.tv.livetv.home.HomePreviewSurface(
+                livePreview,
+                Modifier.align(Alignment.TopEnd)
+                    .padding(top = 16.dp, end = 28.dp)
+                    .height(screenHeight - rowsViewportHeight - 32.dp)
+                    .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
+            )
+        } else if (showModernHero) {
+            val posterOnly = if (!onDemand) null else com.nuvio.tv.livetv.ondemand.rememberPosterOnlyHero {
+                heroSceneStateLambda().let { s ->
+                    s.preview?.takeIf { s.heroBackdrop.isNullOrBlank() }?.let { com.nuvio.tv.livetv.ondemand.NoWidePicture(it.poster) }
+                }
+            }
+            ModernHeroSection(
+                heroSceneState = heroSceneStateLambda,
+                isFullScreen = isFullScreenLambda,
+                heroMediaWidthPx = heroMediaWidthPx,
+                heroMediaHeightPx = heroMediaHeightPx,
+                modifier = if (posterOnly == null) heroMediaModifier else heroMediaModifier.graphicsLayer { alpha = posterOnly.pictureAlpha },
+                onTrailerEnded = onTrailerEndedLambda,
+                onFirstFrameRendered = onFirstFrameRenderedLambda,
+                artworkSpec = artworkSpec,
+                artworkStartInset = artworkStartInset
+            )
+            if (posterOnly != null) com.nuvio.tv.livetv.ondemand.OnDemandHeroPoster(
+                posterOnly,
+                Modifier.align(Alignment.TopEnd)
+                    .padding(top = topInset + NuvioTheme.spacing.sm, end = 112.dp)
+                    .height((screenHeight - rowsViewportHeight - topInset - NuvioTheme.spacing.xxl).coerceAtLeast(1.dp))
+            )
+        }
+    }
 }

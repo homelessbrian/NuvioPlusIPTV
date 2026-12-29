@@ -88,6 +88,9 @@ jobs:
 
       - name: Configure updater & optional secrets
         env:
+          NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+          NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+          NUVIO_SUPABASE_FALLBACK_URL: ${{ secrets.NUVIO_SUPABASE_FALLBACK_URL }}
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -101,6 +104,9 @@ jobs:
           echo "CUSTOM_GITHUB_REPO=$REPO" >> "$GITHUB_ENV"
           echo "CUSTOM_UPDATES_ENABLED=true" >> "$GITHUB_ENV"
           touch local.properties
+          echo "NUVIO_SUPABASE_URL=${NUVIO_BACKEND_URL:-https://api.nuvio.tv}" >> local.properties
+          echo "NUVIO_SUPABASE_FALLBACK_URL=${NUVIO_SUPABASE_FALLBACK_URL:-https://api-two.nuvioapp.space}" >> local.properties
+          if [ -n "$NUVIO_BACKEND_KEY" ]; then echo "NUVIO_SUPABASE_ANON_KEY=$NUVIO_BACKEND_KEY" >> local.properties; fi
           if [ -n "$TRAKT_CLIENT_ID" ]; then echo "TRAKT_CLIENT_ID=$TRAKT_CLIENT_ID" >> local.properties; fi
           if [ -n "$SIMKL_CLIENT_ID" ]; then echo "SIMKL_CLIENT_ID=$SIMKL_CLIENT_ID" >> local.properties; fi
           if [ -n "$TMDB_API_KEY" ]; then echo "TMDB_API_KEY=$TMDB_API_KEY" >> local.properties; fi
