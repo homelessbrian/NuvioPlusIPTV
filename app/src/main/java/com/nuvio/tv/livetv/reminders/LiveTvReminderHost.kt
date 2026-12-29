@@ -68,6 +68,8 @@ fun LiveTvReminderHost(navController: NavController) {
     }
     var due by remember { mutableStateOf<Reminder?>(null) }
     val shown = remember { HashSet<String>() }
+    // When the reminder showing came due (see ReminderAge).
+    val dueAt = remember { longArrayOf(0L) }
 
     LaunchedEffect(Unit) {
         val prefs = entry.liveTvPreferences()
@@ -80,11 +82,18 @@ fun LiveTvReminderHost(navController: NavController) {
             }
             val now = System.currentTimeMillis()
             runCatching { prefs.pruneEveryProfilesReminders(now) }
+            // It came due while the app was in the background and was never seen: dropped, as
+            // its own two minutes would have, rather than shown on the way back.
+            val waiting = due
+            if (waiting != null && ReminderAge.expired(dueAt[0], now)) {
+                due = null
+                runCatching { prefs.removeReminderEverywhere(waiting.channelKey, waiting.startMs) }
+            }
             if (due == null) {
                 val reminders = runCatching { prefs.allReminders() }.getOrDefault(emptyList())
                 due = reminders.firstOrNull { r ->
                     "${r.channelKey}|${r.startMs}" !in shown && now >= r.startMs - 60_000 && now < r.startMs + 10 * 60_000
-                }?.also { shown += "${it.channelKey}|${it.startMs}" }
+                }?.also { shown += "${it.channelKey}|${it.startMs}"; dueAt[0] = now }
             }
             delay(10_000)
         }
