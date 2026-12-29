@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">Automatisk</string>
+    <string name="usenet_search_both">Begge</string>
+    <string name="usenet_source_name">Navn</string>
+    <string name="usenet_source_enabled">Aktiveret</string>
+    <string name="usenet_source_disabled">Deaktiveret</string>
+    <string name="usenet_source_edit">Rediger</string>
+    <string name="usenet_move_up">Flyt op</string>
+    <string name="usenet_move_down">Flyt ned</string>
+    <string name="usenet_sort_results">Sortér resultater</string>
+    <string name="usenet_languages_required">Påkrævede sprog</string>
+    <string name="usenet_languages_excluded">Udelukkede sprog</string>
+    <string name="usenet_languages_preferred">Foretrukne sprog</string>
+    <string name="usenet_sort_largest">Størst først</string>
+    <string name="usenet_sort_smallest">Mindst først</string>
+    <string name="usenet_sort_newest">Nyeste først</string>
+    <string name="usenet_result_limit">Maks. resultater</string>
+    <string name="usenet_fetch_unlimited">Ubegrænset</string>
+    <string name="usenet_provider_username">Brugernavn</string>
+    <string name="usenet_provider_password">Adgangskode</string>
+    <string name="usenet_provider_tune_apply">Anvend</string>
+    <string name="usenet_provider_tune_close">Luk</string>
+    <string name="usenet_user_agent_reset">Nulstil til standard</string>
+    <string name="usenet_section_search">Søgeresultater</string>
+    <string name="usenet_section_diagnostics">Diagnostik</string>
+    <string name="usenet_stats_content_all">Alle</string>
+    <string name="usenet_stats_content_movies">Film</string>
+    <string name="usenet_stats_content_shows">Serier</string>
+    <string name="usenet_stats_reset_action">Ryd</string>
+    <string name="usenet_stats_downloaded">Downloadet</string>
+    <string name="usenet_filter_resolution">Opløsning</string>
+    <string name="usenet_filter_quality">Kvalitet</string>
+    <string name="usenet_filter_languages">Sprog</string>
+    <string name="usenet_filter_size">Størrelse</string>
+    <string name="usenet_filter_source">Kilde</string>
+    <string name="usenet_filter_category">Kategori</string>
+</resources>

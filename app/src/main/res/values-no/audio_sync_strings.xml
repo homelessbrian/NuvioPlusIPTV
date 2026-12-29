@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_sync_model_download">Nedlasting</string>
+    <string name="audio_sync_model_delete">Slett</string>
+    <string name="audio_sync_sampling_off">Av</string>
+    <string name="audio_sync_sampling_low">Lav</string>
+    <string name="audio_sync_sampling_high">Høy</string>
+</resources>

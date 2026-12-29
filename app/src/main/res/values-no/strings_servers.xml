@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_username">Brukernavn</string>
+    <string name="servers_password">Passord</string>
+    <string name="servers_connect">Koble til</string>
+    <string name="servers_connecting">Kobler til…</string>
+    <string name="servers_enabled">Aktivert</string>
+    <string name="servers_status_disabled">Deaktivert</string>
+    <string name="plex_reach_offline">Frakoblet</string>
+    <string name="servers_signing_in">Logger inn…</string>
+    <string name="silo_code_waiting">Venter på godkjenning…</string>
+    <string name="silo_profiles_title">Hvem er det som ser?</string>
+</resources>

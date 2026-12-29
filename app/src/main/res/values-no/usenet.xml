@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_diag_nzb_saved">Lagret</string>
+    <string name="usenet_automatic">Automatisk</string>
+    <string name="usenet_balanced">Balansert</string>
+</resources>

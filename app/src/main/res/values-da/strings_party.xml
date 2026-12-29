@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_host">Vært</string>
+    <string name="party_status_ready">Ser</string>
+    <string name="party_remove">Fjern</string>
+</resources>

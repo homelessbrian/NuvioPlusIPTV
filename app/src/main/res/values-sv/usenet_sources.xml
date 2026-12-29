@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">Automatiskt</string>
+    <string name="usenet_search_both">Båda</string>
+    <string name="usenet_languages_required">Obligatoriska språk</string>
+    <string name="usenet_languages_excluded">Uteslutna språk</string>
+    <string name="usenet_languages_preferred">Föredragna språk</string>
+    <string name="usenet_language_original">Ursprunglig</string>
+    <string name="usenet_phone_formatter">Formatering</string>
+    <string name="usenet_user_agent_use_global">Använd den globala inställningen</string>
+    <string name="usenet_filter_resolution">Upplösning</string>
+    <string name="usenet_filter_quality">Kvalitet</string>
+    <string name="usenet_filter_languages">Språk</string>
+    <string name="usenet_filter_size">Storlek</string>
+    <string name="usenet_filter_source">Källa</string>
+    <string name="usenet_filter_category">Kategori</string>
+</resources>
