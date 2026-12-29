@@ -21,7 +21,7 @@ internal object LowMemoryMovieBuffer {
     /**
      * The guard never shrinks the buffer below this. The switch's own smallest size (12 MB) is
      * about two seconds of a 40 GB film, which would trade a hitch for a buffering circle; this is
-     * about eleven seconds of one, and six of the heaviest films.
+     * about twelve seconds of one, and over six of the heaviest films.
      */
     internal const val FLOOR_BYTES = 64L shl 20
 
