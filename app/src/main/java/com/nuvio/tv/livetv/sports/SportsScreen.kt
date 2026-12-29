@@ -3221,9 +3221,13 @@ internal fun rememberScoringPlays(
 ): List<ScoringPlay> {
     var plays by remember(ev.id) { mutableStateOf(if (hideScores) emptyList() else viewModel.knownPlays(ev)) }
     val latest = androidx.compose.runtime.rememberUpdatedState(ev)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(ev.id, ev.state, ev.away?.score, ev.home?.score, hideScores) {
         if (hideScores) return@LaunchedEffect
         while (true) {
+            // Not while the app is in the background: scores aren't read there, so the game
+            // would stay "live" and this would go on asking for as long as the app is kept.
+            lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
             if (!onScreen()) snapshotFlow(onScreen).first { it }
             val e = latest.value
             if (e.state != GameState.PRE) plays = viewModel.plays(e)
