@@ -14,6 +14,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Sports
 
 ## NuTube and Music
+- New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.
+- In NuTube videos, Down now brings up the play bar (it used to open the side panel). Press Down again for the next videos.
 
 ## Settings
 - First-time setup: right after signing in, one page asks what you want to set up: IPTV, add-ons, debrid, media servers, NuTube, Music, tracking and Usenet. Pick what you use and skip the rest. If your account is already set up, you go straight to the app.

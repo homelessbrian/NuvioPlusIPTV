@@ -428,13 +428,14 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 |---|---|
 | **OK** (bar hidden) | Shows the play bar, highlight on Play / Pause (or skips the SponsorBlock part the card is asking about) |
 | **Left / Right** (bar hidden) | Jumps back 10 seconds / forward 30 seconds; presses in a row add up (+30, +60…), shown on a tag at the right. Held: one jump every quarter second |
-| **Up** (bar hidden) or **Menu** | Shows the play bar |
-| **Down** (bar hidden) or **Info** | Opens Details & comments |
+| **Up** or **Down** (bar hidden), or **Menu** | Shows the play bar, with the tops of the next videos peeking out under it |
+| **Info** | Opens Details & comments (everything about the video in one side panel) |
 | **Left / Right** on the bar | Move between the buttons |
-| **OK** on a button | Play / Pause, **Go live** (while behind live), back 10 s / forward 30 s, next video, live chat on/off, chat appearance, captions, audio, download, quality, speed, loop, details & comments |
+| **OK** on a button | Left: the channel's picture (opens the channel), description, subscribe. Middle: back 10 s, previous video, Play / Pause, next video, forward 30 s. Right: **Go live** (while behind live), like, dislike, comments (live: live chat on/off), save to playlist, download, captions, settings |
+| **OK** on the **gear** | A side menu: quality, playback speed, audio, chapters, loop, not interested, hide this channel (live: chat appearance and comments too). Picking something closes it; **Back** in a list opened from it goes back to it |
 | **OK** on **Download** | A side menu with the qualities and their sizes (OK on one adds it to Downloads) and **Save to** (with your other downloads, or a folder of their own). Shows **Downloaded** once the video is saved |
 | **Up** from the buttons | Selects the seek line (live streams too, when they can be gone back in: its right end is live) |
-| **Down** from the buttons | **Up next and suggestions**: **Left / Right** picks a video, **OK** plays it, **Up** or **Back** goes back to the buttons |
+| **Down** from the buttons | Opens the row of videos peeking out below, **Up next and suggestions**: **Left / Right** picks a video, **OK** plays it, **Up** or **Back** goes back to the buttons |
 | **Left / Right** on the seek line | Moves the marker 10 s a press; held, 30 s and then 1 min at a time. A picture of that spot shows above it |
 | **OK** on the seek line | Jumps to the marker |
 | **Down** on the seek line | Back to the buttons without jumping |

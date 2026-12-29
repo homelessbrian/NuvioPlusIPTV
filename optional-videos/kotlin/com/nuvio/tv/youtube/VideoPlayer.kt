@@ -112,6 +112,11 @@ internal fun VideoPlayer(
     var sheet by remember { mutableStateOf(PlayerSheet.NONE) }
     var bar by remember { mutableStateOf(false) }
     var barFocus by remember { mutableStateOf(BarButton.PLAY) }
+    // The gear's pop-up: a pop-up opened from it goes back to it, on the line that opened it.
+    var fromSettings by remember { mutableStateOf(false) }
+    var settingsAt by remember { mutableIntStateOf(0) }
+    // A like, subscribe… was just pressed on the bar: its answer shows above the seek line for a moment.
+    var answering by remember { mutableStateOf(false) }
     var onSeek by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<Long?>(null) }
     var lastKeyAt by remember { mutableLongStateOf(0L) }
@@ -132,7 +137,7 @@ internal fun VideoPlayer(
     var liveSpot by remember { mutableStateOf<LiveSpot?>(null) }
     val canSeek = !video.isLive || liveSpot?.seekable == true
     val behindLive = liveSpot?.takeIf { it.seekable && !it.atLive }?.behind
-    // The suggestions under the bar: open, and the card the remote is on.
+    // The suggestions under the bar (their tops always peek out below the buttons): open, and the card the remote is on.
     var more by remember { mutableStateOf(false) }
     var moreAt by remember { mutableIntStateOf(0) }
     val player = remember {
@@ -386,8 +391,7 @@ internal fun VideoPlayer(
             onSeek = false
             pending = null
             more = false
-            // Ready for Down (the suggestions under the bar).
-            if (info.related.isEmpty() && !info.relatedLoading) details.loadRelated()
+            moreAt = 0
         }
         bar = true
         refreshTime()
@@ -397,6 +401,19 @@ internal fun VideoPlayer(
         onSeek = false
         pending = null
         more = false
+        answering = false
+    }
+    /** Closes the pop-up, back to the gear's when it was opened from there. */
+    fun closeSheet() {
+        sheet = if (fromSettings) PlayerSheet.SETTINGS else PlayerSheet.NONE
+        fromSettings = false
+    }
+    /** Does something about the video on YouTube and shows what came of it on the bar. */
+    fun act(action: () -> Unit) {
+        details.clearMessage()
+        answering = true
+        if (info.info != null) action()
+        else if (!info.loading) details.say(context.getString(R.string.nutube_details_failed))
     }
     val suggestions = remember(info.related) { info.related.filter { it.kind == YtKind.VIDEO && it.videoId != null } }
     /** Left / Right on the seek line: 10 seconds a press; held, 30 seconds and then a minute at a time. */
@@ -423,42 +440,55 @@ internal fun VideoPlayer(
     val audio = remember(tracksVersion) { audioChoices(player, unnamed) }
     val captionsOn = captions.drop(1).any { it.selected }
     val downloaded = rememberVideoDownloaded(video.videoId)
-    val buttons = remember(captions.isNotEmpty(), audio.isNotEmpty(), video.isLive, canSeek, behindLive != null) {
+    val about = info.info
+    val hasChannel = about?.channelId != null
+    // Shown while the details load, so the bar doesn't change under the highlight; gone when there is no text.
+    val hasDescription = about == null || !about.description.isNullOrBlank()
+    val buttons = remember(captions.isNotEmpty(), video.isLive, canSeek, behindLive != null, hasChannel, hasDescription) {
         buildList {
+            if (hasChannel) add(BarButton.CHANNEL)
+            if (hasDescription) add(BarButton.DESCRIPTION)
+            add(BarButton.SUBSCRIBE)
+            if (canSeek) add(BarButton.BACK)
+            add(BarButton.PREVIOUS)
             add(BarButton.PLAY)
-            if (behindLive != null) add(BarButton.GO_LIVE)
-            if (canSeek) { add(BarButton.BACK); add(BarButton.FORWARD) }
             add(BarButton.NEXT)
-            if (video.isLive) { add(BarButton.CHAT); add(BarButton.CHAT_STYLE) }
-            if (captions.isNotEmpty()) add(BarButton.CAPTIONS)
-            if (audio.isNotEmpty()) add(BarButton.AUDIO)
+            if (canSeek) add(BarButton.FORWARD)
+            if (behindLive != null) add(BarButton.GO_LIVE)
+            add(BarButton.LIKE)
+            add(BarButton.DISLIKE)
+            add(if (video.isLive) BarButton.CHAT else BarButton.COMMENTS)
+            add(BarButton.SAVE)
             if (!video.isLive) add(BarButton.DOWNLOAD)
-            add(BarButton.QUALITY)
-            if (!video.isLive) { add(BarButton.SPEED); add(BarButton.LOOP) }
-            add(BarButton.DETAILS)
+            if (captions.isNotEmpty()) add(BarButton.CAPTIONS)
+            add(BarButton.SETTINGS)
         }
     }
     val focusShown = barFocus.takeIf { it in buttons } ?: BarButton.PLAY
 
     fun press(b: BarButton) {
         when (b) {
+            BarButton.CHANNEL -> about?.channelId?.let { feed.openChannel(it, about.author); onClose() }
+            BarButton.DESCRIPTION -> sheet = PlayerSheet.DESCRIPTION
+            BarButton.SUBSCRIBE -> act { details.toggleSubscribe() }
             BarButton.PLAY -> togglePlay()
-            BarButton.GO_LIVE -> { live?.goLive(); refreshTime() }
+            BarButton.GO_LIVE -> { live?.goLive(); refreshTime(); barFocus = BarButton.PLAY }
             BarButton.BACK -> jump(-NUTUBE_BACK_MS, tag = false)
             BarButton.FORWARD -> jump(NUTUBE_FORWARD_MS, tag = false)
+            BarButton.PREVIOUS -> advance(previous = true)
             BarButton.NEXT -> advance()
+            BarButton.LIKE -> act { details.toggleLike() }
+            BarButton.DISLIKE -> act { details.toggleDislike() }
+            BarButton.COMMENTS -> act { answering = false; sheet = PlayerSheet.COMMENTS }
             BarButton.CHAT -> chat = !chat
-            BarButton.CHAT_STYLE -> sheet = PlayerSheet.CHAT_STYLE
-            BarButton.CAPTIONS -> sheet = PlayerSheet.CAPTIONS
-            BarButton.AUDIO -> sheet = PlayerSheet.AUDIO
-            BarButton.DOWNLOAD -> sheet = PlayerSheet.DOWNLOAD
-            BarButton.QUALITY -> sheet = PlayerSheet.QUALITY
-            BarButton.SPEED -> sheet = PlayerSheet.SPEED
-            BarButton.LOOP -> {
-                looping = !looping
-                player.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+            // Signed out, there are no playlists to wait for: this only says to sign in.
+            BarButton.SAVE -> act {
+                if (info.signedIn) { answering = false; sheet = PlayerSheet.PLAYLISTS }
+                details.loadPlaylists()
             }
-            BarButton.DETAILS -> sheet = PlayerSheet.DETAILS
+            BarButton.CAPTIONS -> sheet = PlayerSheet.CAPTIONS
+            BarButton.DOWNLOAD -> sheet = PlayerSheet.DOWNLOAD
+            BarButton.SETTINGS -> { settingsAt = 0; sheet = PlayerSheet.SETTINGS }
         }
     }
 
@@ -524,17 +554,16 @@ internal fun VideoPlayer(
             KeyEvent.KEYCODE_DPAD_UP -> {
                 if (fresh) when {
                     !bar -> showBar()
-                    more -> more = false
+                    more -> { more = false; moreAt = 0 }
                     !onSeek && canSeek && time.duration > 0L -> { onSeek = true; pending = null }
                 }
                 return true
             }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (fresh) when {
-                    !bar -> sheet = PlayerSheet.DETAILS
+                    !bar -> showBar()
                     onSeek -> { onSeek = false; pending = null }
                     !more -> {
-                        moreAt = 0
                         more = true
                         if (info.related.isEmpty() && !info.relatedLoading) details.loadRelated()
                     }
@@ -558,6 +587,16 @@ internal fun VideoPlayer(
         if (!bar || paused || sheet != PlayerSheet.NONE || pending != null) return@LaunchedEffect
         delay(if (more) 15_000L else 5_000L)
         hideBar()
+    }
+    // The cards that peek out under the buttons, asked for whenever the bar comes up (pausing brings it up too).
+    LaunchedEffect(bar) {
+        if (bar && info.related.isEmpty() && !info.relatedLoading) details.loadRelated()
+    }
+    LaunchedEffect(answering, info.message) {
+        if (!answering || info.message == null) return@LaunchedEffect
+        delay(4_000L)
+        answering = false
+        details.clearMessage()
     }
     LaunchedEffect(jumpAt) {
         if (!jumpShown) return@LaunchedEffect
@@ -604,8 +643,8 @@ internal fun VideoPlayer(
     Dialog(
         onDismissRequest = {
             when {
-                sheet != PlayerSheet.NONE -> sheet = PlayerSheet.NONE
-                more -> more = false
+                sheet != PlayerSheet.NONE -> closeSheet()
+                more -> { more = false; moreAt = 0 }
                 pending != null -> pending = null
                 bar -> hideBar()
                 navigation.waiting || refreshing || failure != null -> onClose()
@@ -654,11 +693,11 @@ internal fun VideoPlayer(
                 // The bar runs left to right in every language: Right goes forward, and to the button on the right.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 if (bar) {
-                    val about = info.info
                     NuTubePlayBar(
                         title = about?.title?.takeIf { it.isNotBlank() } ?: video.title,
                         channel = about?.author,
                         avatar = about?.authorImage,
+                        subscribers = about?.subscribers,
                         meta = listOfNotNull(about?.viewCount, about?.publishedDate).joinToString("  ·  "),
                         live = video.isLive,
                         paused = paused,
@@ -673,15 +712,17 @@ internal fun VideoPlayer(
                         preview = preview,
                         qualityChip = videoHeight.takeIf { it > 0 }?.let { "${it}p" },
                         captionsOn = captionsOn,
-                        looping = looping,
                         chatOn = chat,
-                        speed = speed,
-                        qualityText = if (quality <= 0) stringResource(R.string.mpb_auto) else "${quality}p",
-                        modifier = Modifier.align(Alignment.BottomCenter),
+                        liked = about?.liked == true,
+                        disliked = about?.disliked == true,
+                        likeCount = about?.likeCount,
+                        subscribed = about?.subscribed == true,
+                        message = info.message.takeIf { answering },
                         downloaded = downloaded,
                         behindLiveMs = behindLive,
-                        suggestions = if (more) suggestions else null,
+                        suggestions = suggestions,
                         suggestionsLoading = info.relatedLoading,
+                        browsing = more,
                         suggestion = moreAt,
                     )
                 } else if (jumpShown) {
@@ -700,12 +741,64 @@ internal fun VideoPlayer(
                     onPlayVideo = { item -> feed.activate(item, info.related, ::switch) },
                     onSeekTo = { position -> if (!video.isLive) player.seekTo(position); sheet = PlayerSheet.NONE },
                     onNotInterested = { feed.notInterested(video.videoId) })
+                PlayerSheet.DESCRIPTION, PlayerSheet.COMMENTS, PlayerSheet.PLAYLISTS, PlayerSheet.CHAPTERS -> YouTubePlayerPanel(
+                    video.videoId, details,
+                    onClose = ::closeSheet,
+                    onOpenChannel = { id, name -> feed.openChannel(id, name); onClose() },
+                    onSeekTo = { position ->
+                        if (!video.isLive) player.seekTo(position)
+                        fromSettings = false
+                        sheet = PlayerSheet.NONE
+                    },
+                    only = when (sheet) {
+                        PlayerSheet.COMMENTS -> PanelPage.COMMENTS
+                        PlayerSheet.PLAYLISTS -> PanelPage.PLAYLISTS
+                        PlayerSheet.CHAPTERS -> PanelPage.CHAPTERS
+                        else -> PanelPage.DESCRIPTION
+                    })
+                PlayerSheet.SETTINGS -> {
+                    val openSheet: (PlayerSheet) -> Unit = { fromSettings = true; sheet = it }
+                    val on = stringResource(R.string.mpb_on)
+                    val off = stringResource(R.string.mpb_off)
+                    val hiddenDone = stringResource(R.string.nutube_not_interested_done)
+                    val rows = mutableListOf<PlayerSetting>()
+                    rows += PlayerSetting(stringResource(R.string.mpb_quality), if (quality <= 0) stringResource(R.string.mpb_auto) else "${quality}p") { openSheet(PlayerSheet.QUALITY) }
+                    if (!video.isLive) rows += PlayerSetting(
+                        stringResource(R.string.cd_playback_speed), if (speed == 1f) stringResource(R.string.player_speed_normal) else speedText(speed)
+                    ) { openSheet(PlayerSheet.SPEED) }
+                    if (audio.isNotEmpty()) rows += PlayerSetting(stringResource(R.string.mpb_audio), audio.firstOrNull { it.selected }?.label) { openSheet(PlayerSheet.AUDIO) }
+                    if (!video.isLive && !about?.chapters.isNullOrEmpty()) rows += PlayerSetting(
+                        stringResource(R.string.nutube_chapters), about?.chapters?.size?.toString()
+                    ) { openSheet(PlayerSheet.CHAPTERS) }
+                    if (!video.isLive) rows += PlayerSetting(stringResource(R.string.nutube_loop), if (looping) on else off) {
+                        looping = !looping
+                        player.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+                    }
+                    if (video.isLive) {
+                        rows += PlayerSetting(stringResource(R.string.nutube_chat_appearance)) { openSheet(PlayerSheet.CHAT_STYLE) }
+                        // The bar has the live chat; a stream can have comments as well.
+                        if (!about?.commentsKey.isNullOrBlank()) rows += PlayerSetting(stringResource(R.string.nutube_comments)) { openSheet(PlayerSheet.COMMENTS) }
+                    }
+                    rows += PlayerSetting(stringResource(R.string.nutube_not_interested)) {
+                        sheet = PlayerSheet.NONE
+                        feed.notInterested(video.videoId)
+                        act { details.say(hiddenDone) }
+                    }
+                    if (hasChannel) rows += PlayerSetting(stringResource(R.string.nutube_hide_channel)) {
+                        sheet = PlayerSheet.NONE
+                        act { details.hideChannel() }
+                    }
+                    NuTubeSettingsSheet(rows, settingsAt, onPicked = { settingsAt = it }, onClose = { sheet = PlayerSheet.NONE })
+                }
                 PlayerSheet.CHAT_STYLE -> YouTubeChatSettingsPanel(appearance, {
                     appearance = it
                     saveChatAppearance(it, context)
-                }) { sheet = PlayerSheet.NONE }
-                PlayerSheet.CAPTIONS -> NuTubeChoiceSheet(stringResource(R.string.iptv_player_captions), captions) { sheet = PlayerSheet.NONE }
-                PlayerSheet.AUDIO -> NuTubeChoiceSheet(stringResource(R.string.mpb_audio), audio) { sheet = PlayerSheet.NONE }
+                }, ::closeSheet)
+                PlayerSheet.CAPTIONS -> NuTubeChoiceSheet(stringResource(R.string.iptv_player_captions), captions, ::closeSheet)
+                // Picking something in a pop-up opened from the gear closes both; Back goes back to the gear.
+                PlayerSheet.AUDIO -> NuTubeChoiceSheet(stringResource(R.string.mpb_audio), audio.map { c ->
+                    SheetChoice(c.label, c.selected) { c.apply(); fromSettings = false }
+                }, ::closeSheet)
                 PlayerSheet.QUALITY -> {
                     val auto = stringResource(R.string.mpb_auto)
                     val heights = YouTubeSettings.qualityCycle(context).distinct()
@@ -715,16 +808,17 @@ internal fun VideoPlayer(
                             YouTubeSettings.onUserSelectedQuality(context, h)
                             YouTubeSettings.setPreferredHeight(context, h)
                             quality = h
+                            fromSettings = false
                             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                                 .limitQuality(YouTubeSettings.effectivePreferredHeight(context), upright).build()
                         }
-                    }) { sheet = PlayerSheet.NONE }
+                    }, ::closeSheet)
                 }
                 PlayerSheet.SPEED -> {
                     val normal = stringResource(R.string.player_speed_normal)
                     NuTubeChoiceSheet(stringResource(R.string.cd_playback_speed), NUTUBE_SPEEDS.map { s ->
-                        SheetChoice(if (s == 1f) normal else speedText(s), s == speed) { player.setPlaybackSpeed(s) }
-                    }) { sheet = PlayerSheet.NONE }
+                        SheetChoice(if (s == 1f) normal else speedText(s), s == speed) { player.setPlaybackSpeed(s); fromSettings = false }
+                    }, ::closeSheet)
                 }
                 PlayerSheet.DOWNLOAD -> {
                     val about = info.info
@@ -737,8 +831,8 @@ internal fun VideoPlayer(
                             thumbnail = video.poster,
                             durationSec = (time.duration.takeIf { it > 0L } ?: player.duration.takeIf { it > 0L } ?: 0L).div(1000L).toInt(),
                         ),
-                        feed,
-                    ) { sheet = PlayerSheet.NONE }
+                        feed, ::closeSheet,
+                    )
                 }
                 PlayerSheet.NONE -> Unit
             }

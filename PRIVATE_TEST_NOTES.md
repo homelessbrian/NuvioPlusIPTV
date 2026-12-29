@@ -19,6 +19,9 @@ uses the box instead and leaves this file alone.
 ## Fixed
 
 ## NuTube and Music
+- New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.
+- In NuTube videos, Down now brings up the play bar (it used to open the side panel). Press Down again for the next videos.
+  - To test: Down, Down, Up and Back on the bar; every button and every line in the gear; Description, Comments and Save to playlist close with one Back; like while signed out says to sign in; a live stream (Go live, Live chat); a theme other than White; a large Interface size.
 
 ## Settings
 

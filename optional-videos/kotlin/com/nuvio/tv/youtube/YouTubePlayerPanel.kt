@@ -77,6 +77,9 @@ private val PanelBg: Color get() = com.nuvio.tv.livetv.ui.muiSheetColor(com.nuvi
 private val RowBg: Color get() = Mui.Raised.copy(alpha = 0.6f)
 private val Accent: Color get() = Mui.accent
 
+/** One page of the panel opened by itself, by its own button on the play bar: Back closes it. */
+internal enum class PanelPage { DESCRIPTION, COMMENTS, PLAYLISTS, CHAPTERS }
+
 /** One row in the panel's lists. */
 private class PanelEntry(
     val title: String,
@@ -94,7 +97,7 @@ private class PanelEntry(
  * YouTube button in the controls; Back goes up a level, then closes it.
  */
 @Composable
-fun BoxScope.YouTubePlayerPanel(
+internal fun BoxScope.YouTubePlayerPanel(
     videoId: String,
     viewModel: YouTubePlayerViewModel,
     onClose: () -> Unit,
@@ -106,14 +109,24 @@ fun BoxScope.YouTubePlayerPanel(
     startWithRecommendations: Boolean = false,
     /** Opened by the player's Comments button: show the comments list first. */
     startInComments: Boolean = false,
+    /** Only this page, not the whole panel. */
+    only: PanelPage? = null,
     /** 0 = video at full screen, 1 = recommendations fill the screen. */
     scrollFraction: Float = 0f,
     onScrollFractionChange: (Float) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
-    var mode by remember(videoId, startWithRecommendations, startInComments) {
+    val onlyMode = when (only) {
+        PanelPage.DESCRIPTION -> PanelMode.DESCRIPTION
+        PanelPage.COMMENTS -> PanelMode.COMMENTS
+        PanelPage.PLAYLISTS -> PanelMode.PLAYLISTS
+        PanelPage.CHAPTERS -> PanelMode.CHAPTERS
+        null -> null
+    }
+    var mode by remember(videoId, startWithRecommendations, startInComments, only) {
         mutableStateOf(
             when {
+                onlyMode != null -> onlyMode
                 startInComments -> PanelMode.COMMENTS
                 startWithRecommendations -> PanelMode.HOME
                 else -> PanelMode.MAIN
@@ -126,13 +139,17 @@ fun BoxScope.YouTubePlayerPanel(
 
     LaunchedEffect(videoId) {
         viewModel.load(videoId)
-        if (startInComments) viewModel.loadComments()
+        if (startInComments || only == PanelPage.COMMENTS) viewModel.loadComments()
         if (com.nuvio.tv.ui.screens.player.YouTubePageScrollUi.ENABLED) {
             viewModel.loadRelated()
         }
     }
     // One Back press moves one level: replies → comments → the panel's main page → closed.
-    val goBack: () -> Unit = {
+    val goBack: () -> Unit = back@{
+        if (mode == onlyMode) {
+            onClose()
+            return@back
+        }
         when (mode) {
             PanelMode.REPLIES -> {
                 viewModel.clearReplies()
@@ -252,7 +269,7 @@ fun BoxScope.YouTubePlayerPanel(
             val busy = when (mode) {
                 PanelMode.HOME -> state.loading && info == null || state.relatedLoading && state.related.isEmpty()
                 PanelMode.MAIN -> state.loading && info == null
-                PanelMode.DESCRIPTION, PanelMode.CHAPTERS -> false
+                PanelMode.DESCRIPTION, PanelMode.CHAPTERS -> state.loading && info == null
                 PanelMode.PLAYLISTS -> state.playlists == null
                 PanelMode.COMMENTS -> state.commentsLoading && state.comments.isEmpty()
                 PanelMode.REPLIES -> state.repliesLoading && state.replies.isEmpty()
@@ -388,7 +405,7 @@ fun BoxScope.YouTubePlayerPanel(
                     when (mode) {
                         PanelMode.HOME -> if (state.relatedLoading) stringResource(R.string.nutube_loading_recommendations) else stringResource(R.string.nutube_no_chapters)
                         PanelMode.MAIN -> stringResource(R.string.nutube_details_failed)
-                        PanelMode.DESCRIPTION, PanelMode.CHAPTERS -> ""
+                        PanelMode.DESCRIPTION, PanelMode.CHAPTERS -> if (info == null) stringResource(R.string.nutube_details_failed) else ""
                         PanelMode.PLAYLISTS -> stringResource(R.string.nutube_no_playlists)
                         PanelMode.COMMENTS -> stringResource(R.string.nutube_no_comments)
                         PanelMode.REPLIES -> stringResource(R.string.nutube_no_replies)
