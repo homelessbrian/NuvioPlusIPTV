@@ -210,10 +210,15 @@ class LiveTvCloudSync @Inject constructor(
 
     // ------------------------------------------------------------------ what the settings screen does
 
+    /** A sync is already waiting for its turn: asking again adds nothing, it will take up whatever changed by then. */
+    private val syncWaiting = java.util.concurrent.atomic.AtomicBoolean()
+
     fun syncNow() {
         val uid = userId ?: return
+        if (!syncWaiting.compareAndSet(false, true)) return
         scope.launch {
             mutex.withLock {
+                syncWaiting.set(false)
                 if (tokenFor(uid) == null) return@withLock
                 if (isEnabled(uid)) reconcileAndReport(uid, doneMessage = text(R.string.iptv_status_sync_up_to_date))
             }
