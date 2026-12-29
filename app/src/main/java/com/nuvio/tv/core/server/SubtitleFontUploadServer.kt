@@ -2,7 +2,6 @@ package com.nuvio.tv.core.server
 
 import android.content.Context
 import com.nuvio.tv.core.player.SubtitleFonts
-import fi.iki.elonen.NanoHTTPD
 import java.io.ByteArrayInputStream
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
@@ -12,14 +11,15 @@ class SubtitleFontUploadServer(
     private val onFontUploaded: (fileName: String, bytes: ByteArray) -> Boolean,
     private val logoProvider: () -> ByteArray?,
     port: Int
-) : NanoHTTPD(port) {
+) : PhonePageServer(port, context) {
 
-    override fun serve(session: IHTTPSession): Response = when {
-        session.method == Method.GET && session.uri == "/" -> newFixedLengthResponse(
-            Response.Status.OK,
-            "text/html; charset=utf-8",
-            SubtitleFontWebPage.html(context)
-        )
+    override fun page(): Response = newFixedLengthResponse(
+        Response.Status.OK,
+        "text/html; charset=utf-8",
+        SubtitleFontWebPage.html(context)
+    )
+
+    override fun answer(session: IHTTPSession): Response = when {
         session.method == Method.GET && session.uri == "/logo.png" -> serveLogo()
         session.method == Method.POST && session.uri == "/api/font" -> handleUpload(session)
         else -> newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "Not found")
