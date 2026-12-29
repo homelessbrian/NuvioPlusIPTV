@@ -956,6 +956,12 @@ fun LiveTvPlayerScreen(
                     }
                     return@onPreviewKeyEvent true
                 }
+                // ---- the remote's Play/Pause button: wherever the highlight is (the Channel Row and its
+                // list buttons take every other key), once per press however long it's held.
+                if (e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause) {
+                    if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) viewModel.playback.togglePause()
+                    return@onPreviewKeyEvent true
+                }
                 if (mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_FAST_FORWARD || mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_REWIND ||
                     mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_SKIP_FORWARD || mediaCode == AndroidKeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD
                 ) {
@@ -1057,6 +1063,8 @@ fun LiveTvPlayerScreen(
                                 toast = context.getString(R.string.iptv_guide_recent_cleared)
                             }
                             else -> rowChannels.getOrNull(rf - 1)?.let { ch ->
+                                // The release of this OK mustn't open the bar again.
+                                swallowOkUp = true
                                 closeFull()
                                 // Already watching it: just close the bar.
                                 if (ch.key != playback.channelKey) {
@@ -1324,11 +1332,8 @@ fun LiveTvPlayerScreen(
                     }
                     e.key == Key.Info -> { showBanner(); true }
                     e.key == Key.Menu -> { openGear(); true }
-                    e.key == Key.MediaPlayPause || e.key == Key.MediaPlay || e.key == Key.MediaPause -> {
-                        viewModel.playback.togglePause(); true
-                    }
                     code == AndroidKeyEvent.KEYCODE_LAST_CHANNEL -> {
-                        viewModel.previousChannel()?.let { viewModel.preview(it) }
+                        if (e.nativeKeyEvent.repeatCount == 0) viewModel.previousChannel()?.let { viewModel.preview(it) }
                         true
                     }
                     code in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> {
@@ -1401,7 +1406,12 @@ fun LiveTvPlayerScreen(
         // and not while the gear panel or another dialog is open over it).
         // Follows "Info Bar Stays For".
         LaunchedEffect(bannerToken, panelFull, pausedNow, dialog, settings.infoBannerSeconds) {
-            if (panelFull && !pausedNow && dialog == PlayerDialog.NONE) { delay(settings.infoBannerSeconds.coerceAtLeast(2) * 1000L); closeFull(); bannerVisible = false }
+            if (panelFull && !pausedNow && dialog == PlayerDialog.NONE) {
+                delay(settings.infoBannerSeconds.coerceAtLeast(2) * 1000L)
+                // A place marked on the seek line but never confirmed with OK goes with the bar.
+                if (controlFocus == PanelControl.TIMELINE) scrubTargetMs = null
+                closeFull(); bannerVisible = false
+            }
         }
         // The always-on corner clock, out of the way while the panel, channel list or a menu is
         // up (the panel shows the time itself).
