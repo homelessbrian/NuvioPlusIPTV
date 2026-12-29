@@ -786,6 +786,11 @@ private fun LiveTvGuideScreenBody(
             val idx = channels.indexOfFirst { it.number == n }
             if (idx >= 0) {
                 row = idx
+                // The list follows: the highlight used to move to a row that was off screen.
+                val shown = listState.layoutInfo.visibleItemsInfo
+                val whole = shown.filter { it.offset >= listState.layoutInfo.viewportStartOffset &&
+                    it.offset + it.size <= listState.layoutInfo.viewportEndOffset }.map { it.index }
+                if (idx !in whole) runCatching { listState.scrollToItem((idx - 3).coerceAtLeast(0)) }
             } else {
                 viewModel.channelByNumber(n)?.let { target ->
                     viewModel.selectGroup(ui.groupFor(target))
@@ -1836,8 +1841,8 @@ private fun LiveTvGuideScreenBody(
                                         event.key == Key.DirectionDown -> moveRow(1)
                                         event.key == Key.PageUp || event.key == Key.ChannelUp -> moveRow(-8)
                                         event.key == Key.PageDown || event.key == Key.ChannelDown -> moveRow(8)
-                                        event.key == Key.DirectionLeft -> pendingFavorites = pendingFavorites - channels.map { it.key }.toSet()
-                                        event.key == Key.DirectionRight -> pendingFavorites = pendingFavorites + channels.map { it.key }
+                                        event.key == Key.DirectionLeft -> pendingFavorites = pendingFavorites - favoritesChannels.map { it.key }.toSet()
+                                        event.key == Key.DirectionRight -> pendingFavorites = pendingFavorites + favoritesChannels.map { it.key }
                                         event.key == Key.Back -> {
                                             val all = favoritesChannels
                                             val before = all.count { it.key in user.favorites }
@@ -1974,6 +1979,9 @@ private fun LiveTvGuideScreenBody(
                                             upTopJob = scope.launch {
                                                 delay(LONG_PRESS_MS)
                                                 upTopFired = true
+                                                // The press is over for the list: its release goes to the ⚙, so
+                                                // nothing here cleared this and the next Up was swallowed.
+                                                upTopPending = false
                                                 runCatching { guideGearFocus.requestFocus() }
                                             }
                                         } else if (row == 0 && event.nativeKeyEvent.repeatCount > 0 && !visibilityMode && channels.size > 1) {
@@ -2611,8 +2619,11 @@ private fun LiveTvGuideScreenBody(
                 onRemoveCopy = { viewModel.removeCopy(ui.selectedGroupId, target.channel); menuTarget = null },
                 onPickFavorites = {
                     menuTarget = null
-                    favoritesChannels = if (ui.stations == null) channels else ui.ungroupedChannels
-                    pendingFavorites = user.favorites.toSet() intersect channels.map { it.key }.toSet()
+                    val list = if (ui.stations == null) channels else ui.ungroupedChannels
+                    favoritesChannels = list
+                    // Every channel listed keeps its star: with duplicates grouped, a favorite that
+                    // wasn't its station's row started unticked and was removed on Back.
+                    pendingFavorites = user.favorites.toSet() intersect list.map { it.key }.toSet()
                     favoritesMode = true
                     row = favoritesChannels.indexOfFirst { it.key == target.channel.key }.coerceAtLeast(0)
                     scope.launch { delay(60); runCatching { gridFocus.requestFocus() } }
