@@ -612,7 +612,8 @@ internal fun MuiSportsScreen(
                     if (chip != CHIP_MINE) DayPills(vm.repo, day, Modifier.padding(end = SIDE_PANEL_ROOM)) { day = it }
 
                     val d = data
-                    androidx.compose.runtime.CompositionLocalProvider(LocalReadSportsCards provides rememberSportsReader(), LocalPlainGameRows provides settings.plainGameRows, LocalBackdropPage provides backdropPage) {
+                    val spreads = if (settings.showSpread) com.nuvio.tv.livetv.sports.SportsSpreads.lines.collectAsStateWithLifecycle().value else null
+                    androidx.compose.runtime.CompositionLocalProvider(LocalReadSportsCards provides rememberSportsReader(), LocalPlainGameRows provides settings.plainGameRows, LocalBackdropPage provides backdropPage, LocalSpreads provides spreads) {
                     when {
                         d == null -> Note(if (loading) stringResource(R.string.mui_loading_scores) else (problem ?: stringResource(R.string.mui_loading)))
                         chip == CHIP_MINE -> MyRows(vm, d, follows, matches, now, use24h, settings.hideScores, verticalAnimation, onOpen = { event, opener ->
@@ -2208,6 +2209,7 @@ internal fun MuiMatchCard(
         ?: if (ev.state != GameState.LIVE && !midnightFight) startLabel(LocalContext.current, ev, use24h) else null
     val day = remember(ev.startMs, midnightFight, dates) { dates.label(ev.startMs, midnightFight) }
     val tag = remember(channelName) { channelName?.let { shortChannelName(it) } }
+    val spread = rememberSpread(ev, hideScores)
     if (plainRows) {
         val plain = remember(ev, hideScores) {
             if (two) sides.map { side ->
@@ -2223,7 +2225,7 @@ internal fun MuiMatchCard(
         MuiPlainCard(
             header = listOfNotNull(if (reminded) "🔔" else null, league?.name).joinToString(" "),
             status = status, live = ev.state == GameState.LIVE && !playing, sides = plain,
-            footer = listOfNotNull(day, tag, more).joinToString("  "),
+            footer = listOfNotNull(day, spread?.short, tag, more).joinToString("  "),
             modifier = modifier, requester = requester, onLong = onLong, onClick = onClick,
         )
         return
@@ -2294,6 +2296,7 @@ internal fun MuiMatchCard(
         MuiText(caption, size = 16, strong = true, modifier = Modifier.padding(top = 8.dp), maxLines = 1)
         Row(Modifier.padding(top = 4.dp).height(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (day != null) MuiText(day, size = 13, color = Mui.Dim, maxLines = 1)
+            if (spread != null) MuiText(spread.short, size = 13, color = spread.color, maxLines = 1)
             if (tag != null) MuiText(tag, size = 12, weight = FontWeight.SemiBold, color = Mui.Text, maxLines = 1,
                 modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(5.dp)).background(Mui.Raised).padding(horizontal = 6.dp, vertical = 1.dp))
             if (tag != null && moreChannels > 0) MuiText("+$moreChannels", size = 13, color = Mui.Dim, maxLines = 1)

@@ -49,6 +49,18 @@
     <string name="msp_attendance">Attendance</string>
     <string name="msp_weather">Weather</string>
     <string name="msp_on_tv">On TV</string>
+    <string name="msp_spread">Spread</string>
+    <string name="msp_spread_opened">Opening Spread</string>
+    <string name="msp_spread_result">Against the Spread</string>
+    <string name="msp_spread_covering" formatted="true">%1$s covering</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s not covering</string>
+    <string name="msp_spread_covered" formatted="true">%1$s covered</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s didn\'t cover</string>
+    <string name="msp_spread_push" formatted="true">%1$s push</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s covering by %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s covered by %2$s</string>
+    <string name="msp_spread_push_now">Even with the spread</string>
+    <string name="msp_spread_push_final">Push</string>
     <string name="msp_round">Round</string>
     <string name="msp_sports_settings">Sports settings</string>
     <string name="msp_now" formatted="true">Now %1$s</string>

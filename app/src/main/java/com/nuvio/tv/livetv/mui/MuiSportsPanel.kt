@@ -310,7 +310,7 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
             }
             val leader = if (two) null else remember(ev, hideScores) { faceFacts(ctx, ev, league, sides, hideScores).event?.rows?.firstOrNull() }
             if (leader != null) MuiText(listOfNotNull(leader.pos, leader.name, leader.detail).joinToString(" "), size = 13, color = Color(0xFFCFD5DF))
-            else if (two) league?.let { MuiText(it.name, size = 13, color = Color(0xFFCFD5DF)) }
+            else if (two) league?.let { MuiText(listOfNotNull(rememberSpread(ev, hideScores)?.short, it.name).joinToString(" · "), size = 13, color = Color(0xFFCFD5DF)) }
         }
         Box(Modifier.width(end - 6.dp), contentAlignment = Alignment.Center) { EndMark(1, sides, league, sport, markSize) }
     }
@@ -341,7 +341,8 @@ private fun PanelPlates(
     Column(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(16.dp)).background(Mui.Card).padding(6.dp)) {
         Row(Modifier.fillMaxWidth().height(22.dp).padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             MuiText(status, size = 12, weight = FontWeight.Bold, color = if (ev.state == GameState.LIVE) Color(0xFFFFB3B5) else Color(0xFFCFD5DF), modifier = Modifier.weight(1f))
-            MuiText((if (facts.event?.rows.isNullOrEmpty()) league?.name else ev.title).orEmpty(), size = 12, color = Color(0xFFCFD5DF), modifier = Modifier.widthIn(max = 170.dp))
+            val name = if (facts.event?.rows.isNullOrEmpty()) league?.name else ev.title
+            MuiText(listOfNotNull(rememberSpread(ev, hideScores)?.short, name).joinToString(" · "), size = 12, color = Color(0xFFCFD5DF), modifier = Modifier.widthIn(max = 170.dp))
         }
         FacePlates(style, facts, c1, c2, 0.94f, icon, Modifier.fillMaxWidth().weight(1f)) { i, size -> EndMark(i, sides, league, sport, size) }
     }

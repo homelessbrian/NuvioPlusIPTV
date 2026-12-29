@@ -402,6 +402,8 @@ data class SportsSettings(
     val plainGameRows: Boolean = false,
     /** Moving between games goes in one step instead of sliding. */
     val jumpBetweenCards: Boolean = false,
+    /** The betting line on game cards and game pages ("KC -3.5", see [SportsSpreads]). */
+    val showSpread: Boolean = false,
     /** The look of the match cards: "split" (the default), "color_fade", "stacked" or "tiles" (see CardStyle). */
     val cardDesign: String = "split",
     /** Leagues taken off the Sports page. */
@@ -460,6 +462,7 @@ data class SportsSettings(
         .put("videoWindow", videoWindow)
         .put("plainGameRows", plainGameRows)
         .put("jumpBetweenCards", jumpBetweenCards)
+        .put("showSpread", showSpread)
         .put("cardDesign", cardDesign)
         .put("hiddenLeagues", JSONArray(hiddenLeagues.toList()))
         .put("leagueOrder", JSONArray(leagueOrder))
@@ -506,6 +509,7 @@ data class SportsSettings(
                     videoWindow = o.optBoolean("videoWindow", d.videoWindow),
                     plainGameRows = o.optBoolean("plainGameRows", d.plainGameRows),
                     jumpBetweenCards = o.optBoolean("jumpBetweenCards", d.jumpBetweenCards),
+                    showSpread = o.optBoolean("showSpread", d.showSpread),
                     cardDesign = o.optString("cardDesign", d.cardDesign).ifBlank { d.cardDesign },
                     hiddenLeagues = o.optJSONArray("hiddenLeagues").strings().toSet(),
                     leagueOrder = o.optJSONArray("leagueOrder").strings(),

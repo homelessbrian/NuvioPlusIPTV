@@ -143,7 +143,7 @@ private class Arrivals {
 /** Everything one card shows, worked out without composing anything. Equal when nothing on it changed. */
 private data class StripCard(
     val ev: SportsEvent, val league: League?, val sides: List<Side>, val two: Boolean, val crests: Boolean,
-    val caption: String, val badge: String?, val day: String?, val tag: String?, val more: Int,
+    val caption: String, val badge: String?, val day: String?, val spread: SpreadText?, val tag: String?, val more: Int,
     val reminded: Boolean, val playing: Boolean,
     /** The LIVE tag, with the clock when scores are shown. */
     val live: String, val facts: FaceFacts,
@@ -235,7 +235,8 @@ internal fun MuiGameStrip(
     val captionH = with(density) { text("Ag", 16, white, cardW, strong = true).size.height.toDp() }
     val captionBlock = 8.dp + captionH + 4.dp + 20.dp
 
-    val cards = remember(events, matches, reminders, playingId, hideScores, use24h, dates) { HashMap<String, StripCard>() }
+    val spreads = LocalSpreads.current
+    val cards = remember(events, matches, reminders, playingId, hideScores, use24h, dates, spreads) { HashMap<String, StripCard>() }
     fun makeCard(ev: SportsEvent): StripCard {
         val league = SportsCatalog.league(ev.leagueId)
         val sport = league?.sport ?: Sport.OTHER
@@ -253,6 +254,7 @@ internal fun MuiGameStrip(
             badge = finishedCardLabel(context, ev, hideScores)
                 ?: if (ev.state != GameState.LIVE && !midnight) startLabel(context, ev, use24h) else null,
             day = dates.label(ev.startMs, midnight),
+            spread = spreads?.of(ev, hideScores),
             tag = channels?.firstOrNull()?.channel?.name?.let { shortChannelName(it) },
             more = ((channels?.size ?: 0) - 1).coerceAtLeast(0),
             reminded = ev.id in reminders,
@@ -262,6 +264,13 @@ internal fun MuiGameStrip(
         )
     }
     fun cardAt(i: Int): StripCard = events[i].let { ev -> cards.getOrPut(ev.id) { makeCard(ev) } }
+    // The games on screen and one beyond: asks for the lines that aren't known yet.
+    val spreadsOn = spreads != null
+    LaunchedEffect(events, spreadsOn) {
+        if (spreadsOn) snapshotFlow { cursor.index }.collectLatest { index ->
+            events.subList((index - 1).coerceIn(0, events.lastIndex), minOf(events.size, index + 6)).forEach { SportsSpreads.want(it) }
+        }
+    }
 
     val graphics = LocalGraphicsContext.current
     val shelf = artwork.shelf
@@ -531,13 +540,15 @@ internal fun MuiGameStrip(
         val space = 6.dp.toPx()
         val padX = 6.dp.toPx()
         val day = card.day?.let { text(it, 13, dim, cardW) }
+        val spread = card.spread?.let { text(it.short, 13, it.color, cardW) }
         val more = if (card.tag != null && card.more > 0) text("+${card.more}", 13, dim, cardW) else null
-        val used = (day?.size?.width?.plus(space) ?: 0f) + (more?.size?.width?.plus(space) ?: 0f)
+        val used = listOfNotNull(day, spread, more).fold(0f) { sum, it -> sum + it.size.width + space }
         val tag = card.tag?.let { text(it, 12, white, (cardW - used - 2 * padX).coerceAtLeast(1f)) }
         val total = used + (tag?.let { it.size.width + 2 * padX } ?: -space)
         var x = ((cardW - total) / 2f).coerceAtLeast(0f)
         fun put(label: TextLayoutResult, left: Float) = drawText(label, topLeft = Offset(left, y + (line - label.size.height) / 2f))
         day?.let { put(it, x); x += it.size.width + space }
+        spread?.let { put(it, x); x += it.size.width + space }
         tag?.let {
             val tall = it.size.height + 2.dp.toPx()
             drawRoundRect(raised, Offset(x, y + (line - tall) / 2f), Size(it.size.width + 2 * padX, tall), CornerRadius(5.dp.toPx()))

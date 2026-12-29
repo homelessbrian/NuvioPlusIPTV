@@ -67,7 +67,7 @@ internal class SportsReply private constructor(private val body: Buffer) {
 /**
  * Reads a JSON reply without the branches the app has no use for: everything under a name in [skip],
  * at any depth, is passed over without being made into objects. In ESPN's replies that is most of it
- * (links, articles, tickets, betting, calendars). The rest comes out exactly as [JSONObject] reads it.
+ * (links, articles, tickets, most of the betting, calendars). The rest comes out exactly as [JSONObject] reads it.
  *
  * Never put a name in [skip] that a parser reads (SportsReplyTest looks for that).
  * [known]: names that come up all the time, so they aren't made anew for every game or play.
@@ -129,10 +129,32 @@ internal class JsonSkim(skip: Set<String>, known: Set<String>, inside: Map<Strin
     }
 
     companion object {
+        /** A bookmaker's odds on a scoreboard, for [SportsSpreads.read]: the spread alone, and what it opened at. */
+        val ODDS = JsonSkim(
+            skip = setOf(
+                "provider", "overUnder", "overOdds", "underOdds", "homeTeamOdds", "awayTeamOdds", "drawOdds", "moneyline",
+                "total", "open", "current", "link", "links", "header", "footer",
+            ),
+            known = setOf("details", "spread", "pointSpread"),
+            inside = mapOf("pointSpread" to JsonSkim(skip = setOf("away", "close", "current", "odds", "link"), known = setOf("home", "open", "line")))
+        )
+
+        /** Every book's odds for one game, for [SportsSpreads.readOdds]. */
+        val GAME_ODDS = JsonSkim(
+            skip = setOf(
+                "\$ref", "links", "team", "moneyLine", "total", "over", "under", "overUnder", "overOdds", "underOdds", "drawOdds",
+                "propBets", "bettingOdds", "spreadOdds", "fraction", "decimal",
+            ),
+            known = setOf(
+                "items", "provider", "name", "details", "spread", "homeTeamOdds", "awayTeamOdds", "open", "close", "current",
+                "pointSpread", "american", "alternateDisplayValue", "displayValue", "id", "priority", "favorite", "underdog",
+            )
+        )
+
         /** For [SportsFeeds.parseScoreboard]. */
         val SCOREBOARD = JsonSkim(
             skip = setOf(
-                "links", "leaders", "statistics", "odds", "tickets", "headlines", "highlights", "calendar",
+                "links", "leaders", "statistics", "tickets", "headlines", "highlights", "calendar",
                 "season", "format", "probables", "series", "details", "athletesInvolved", "lastPlay", "address",
                 "images", "uid", "guid", "featuredAthletes", "relatedVideos", "videos", "news", "weather",
             ),
@@ -141,10 +163,11 @@ internal class JsonSkim(skip: Set<String>, known: Set<String>, inside: Map<Strin
                 "competitors", "completed", "conferenceCompetition", "date", "description", "detail", "displayClock",
                 "displayName", "displayValue", "events", "fullName", "geoBroadcasts", "headline", "homeAway", "id",
                 "isActive", "lang", "linescores", "location", "logo", "market", "media", "name", "names", "neutralSite",
-                "notes", "order", "period", "recent", "records", "region", "score", "shortDetail", "shortDisplayName",
+                "notes", "odds", "order", "period", "recent", "records", "region", "score", "shortDetail", "shortDisplayName",
                 "shortName", "situation", "state", "status", "summary", "team", "timeValid", "type", "value", "venue",
                 "winner",
-            )
+            ),
+            inside = mapOf("odds" to ODDS)
         )
 
         /** For [SportsFeeds.parseSchedule]: a season's games come in the scoreboard's shape. */

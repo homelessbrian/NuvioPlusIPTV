@@ -523,6 +523,8 @@
     <string name="iptv_sports_plain_rows_hint">Flat cards with team names and scores, no logos or artwork. Scrolls the most smoothly</string>
     <string name="iptv_sports_jump_cards">Jump Between Cards</string>
     <string name="iptv_sports_jump_cards_hint">The highlight moves in one step instead of the cards sliding</string>
+    <string name="iptv_sports_spread">Point Spread</string>
+    <string name="iptv_sports_spread_hint">Shows the favorite and the betting line on games, like KC -3.5. During and after a game, ✓ means the favorite is covering and ✗ that it isn\'t. Lines come from ESPN, which has none for some leagues and for games more than a few days away</string>
     <string name="iptv_sports_video_window_hint">Games play in a window on the Sports page while you browse. Off: games open full screen, and the page uses the whole width</string>
     <string name="iptv_sports_only_my_channels">Only Games on My Channels</string>
     <string name="iptv_sports_only_my_channels_hint">Leaves out games none of your channels show. Games of teams you follow always show</string>
