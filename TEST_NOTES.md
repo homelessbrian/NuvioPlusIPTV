@@ -24,6 +24,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Setup pages you open on your phone (add-ons, debrid, Usenet, poster service and more) now show the right address when the TV is connected by cable and a VPN is on. They could show the VPN's address, which the phone couldn't open.
 - Backup servers for Xtream playlists now sync to your other devices, and are included in backup files. Each device needs this update.
 - Edit League List: every league can be turned on or off again. Leagues were stuck on "Following" when you only followed a team that plays there; now "Following" means you follow the whole league, and a league that is on because of a team says which team. Turning one off hides it from All Events; your teams' games stay in My Sports.
 
