@@ -39,7 +39,7 @@ private val PreviewBack = Color(0xF20E1218)
 /**
  * The seek thumbnail above the seek bar: the picture (or why there's none) and the time.
  * Put it in a Box over the bar with [fraction] = where on the bar the seek is; it takes no room,
- * so nothing on screen moves. Shows nothing while seek thumbnails are off.
+ * so nothing on screen moves. With seek thumbnails off, shows only Seekr's pictures, in the main player.
  */
 @Composable
 fun SeekThumbAbove(
@@ -51,14 +51,14 @@ fun SeekThumbAbove(
     modifier: Modifier = Modifier,
 ) {
     val settings by SeekThumbSettings.values.collectAsState()
-    if (!settings.enabled || !visible) return
+    val seekr by SeekrSettings.values.collectAsState()
+    val useSeekr = owner == SeekThumbs.Owner.MAIN && seekr.ready
+    if ((!settings.enabled && !useSeekr) || !visible) return
     val version by SeekThumbs.version.collectAsState()
     val messages by SeekThumbs.messages.collectAsState()
     LaunchedEffect(owner, positionMs) { SeekThumbs.want(owner, positionMs) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val seekr by SeekrSettings.values.collectAsState()
     val seekrVersion by SeekrThumbs.version.collectAsState()
-    val useSeekr = owner == SeekThumbs.Owner.MAIN && seekr.ready
     if (useSeekr) {
         // Seekr is only asked about a spot this TV has no picture of.
         val missing = remember(owner, positionMs, version) { !SeekThumbs.made(owner, positionMs) }

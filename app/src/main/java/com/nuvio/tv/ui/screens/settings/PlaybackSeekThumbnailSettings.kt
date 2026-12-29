@@ -28,8 +28,7 @@ import java.util.Date
 @Composable
 internal fun PlaybackSeekThumbnailSection() {
     SeekThumbnailRows()
-    val thumbs by SeekThumbSettings.values.collectAsState()
-    SeekrSettingsRows(thumbnailsOn = thumbs.enabled)
+    SeekrSettingsRows()
 }
 
 @Composable
