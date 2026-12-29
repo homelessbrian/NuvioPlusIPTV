@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_you">Du</string>
+    <string name="party_status_ready">Wird angesehen</string>
+    <string name="party_remove">Entfernen</string>
+    <string name="party_remove_title">%1$s entfernen?</string>
+</resources>
