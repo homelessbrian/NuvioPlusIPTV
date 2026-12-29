@@ -9,6 +9,8 @@
 
 package com.nuvio.tv.music
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -234,6 +236,9 @@ internal fun PodcastShowCard(
     var confirmRemove by remember { mutableStateOf<List<VodDownload>?>(null) }
     var confirmRest by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<EpisodeRow?>(null) }
+    // The list's way in is its first row on screen: one scrolled away isn't there to take the highlight.
+    val listState = remember(show) { LazyListState() }
+    val entry by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex } }
     val buttonReq = remember(show) { FocusRequester() }
 
     Column(
@@ -278,6 +283,7 @@ internal fun PodcastShowCard(
         }
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth().muiGlowRoom(),
+            state = listState,
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = muiGlowPadding(bottom = 4.dp),
         ) {
@@ -288,7 +294,7 @@ internal fun PodcastShowCard(
                 val spot = pods.started(r.song.videoId)
                 val played = pods.played(r.song.videoId)
                 MuiFocusBox(
-                    modifier = Modifier.fillMaxWidth().then(if (i == 0) Modifier.focusRequester(firstTrack) else Modifier),
+                    modifier = Modifier.fillMaxWidth().then(if (i == entry) Modifier.focusRequester(firstTrack) else Modifier),
                     shape = RoundedCornerShape(12.dp),
                     scale = 1f,
                     onLong = { menuFor = r },
