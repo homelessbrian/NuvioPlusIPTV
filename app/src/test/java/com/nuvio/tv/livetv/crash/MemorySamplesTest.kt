@@ -26,13 +26,16 @@ class MemorySamplesTest {
     /** What [MemorySamples.record] did while the app's own navigation was driven. */
     private class Recording(scope: TestScope) {
         var taken = 0
+        /** Whether each sample asked for the split by kind, in order. */
+        val split = ArrayList<Boolean>()
         var saved = emptyList<String>()
 
         init {
             scope.backgroundScope.launch {
                 MemorySamples.record(
                     open = BackgroundWork.onDemandPlaying,
-                    sample = {
+                    sample = { full ->
+                        split += full
                         MemorySample(
                             secondsOpen = scope.testScheduler.currentTime / 1000, totalKb = 1024, javaKb = 0,
                             nativeKb = 0, graphicsKb = 0, codeKb = 0, swapKb = 0, freeKb = 0, boxLow = false,
@@ -74,6 +77,35 @@ class MemorySamplesTest {
         minutes(3)
         assertEquals(4, recording.taken)
         assertEquals(4, recording.saved.size)
+    }
+
+    @Test
+    fun `only the sample taken as the player opens is split by kind`() = runTest {
+        val recording = Recording(this)
+        open("player/movie")
+        minutes(3)
+        open("player/next-episode")
+        minutes(1)
+        assertEquals(listOf(true, false, false, false, false), recording.split)
+        open("home")
+        open("player/second")
+        minutes(1)
+        assertEquals(listOf(true, false), recording.split.takeLast(2))
+    }
+
+    @Test
+    fun `a quick sample says what is in memory without the split`() {
+        val line = sample(2).copy(graphicsKb = null, codeKb = null, quick = true).line()
+        assertEquals("    2m30s: in memory 600 · Java 130 · native 200 · swapped 20 · box free 150", line)
+    }
+
+    @Test
+    fun `sizes are read from the status text and missing ones are null`() {
+        val status = "Name:\tnuvio\nVmRSS:\t  492000 kB\nRssAnon:\t  300000 kB\nVmSwap:\t   20480 kB\n"
+        assertEquals(492000L, MemorySamples.statusKb(status, "VmRSS"))
+        assertEquals(20480L, MemorySamples.statusKb(status, "VmSwap"))
+        assertEquals(null, MemorySamples.statusKb(status, "VmHWM"))
+        assertEquals(null, MemorySamples.statusKb("", "VmRSS"))
     }
 
     @Test
