@@ -57,6 +57,8 @@ internal class LiveSeek(
     private var returned = false
     /** Where the player is on its way to, while the other source loads. */
     private var wanted: Long? = null
+    /** That source is being made: more presses only move [wanted]. */
+    private var loading = false
 
     /** Finds out how far back the stream goes. */
     fun start() {
@@ -107,8 +109,10 @@ internal class LiveSeek(
 
     private fun openFrom(behindMs: Long) {
         wanted = behindMs
+        if (loading) return
+        loading = true
         scope.launch {
-            val source = loadRewind()
+            val source = try { loadRewind() } finally { loading = false }
             // Moved on to another spot (or back to live) while this was being made.
             val target = wanted ?: return@launch
             wanted = null
