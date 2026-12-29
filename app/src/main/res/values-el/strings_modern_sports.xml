@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Βαθμολογία %1$s</string>
     <string name="msp_your_teams_live_today">Ζωντανά και σήμερα</string>
     <string name="msp_upcoming">Επερχόμενα</string>
+    <string name="msp_spread">Χάντικαπ</string>
+    <string name="msp_spread_opened">Αρχικό χάντικαπ</string>
+    <string name="msp_spread_result">Σε σχέση με το χάντικαπ</string>
+    <string name="msp_spread_covering" formatted="true">%1$s καλύπτεται</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s δεν καλύπτεται</string>
+    <string name="msp_spread_covered" formatted="true">%1$s καλύφθηκε</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s δεν καλύφθηκε</string>
+    <string name="msp_spread_push" formatted="true">%1$s ισοπαλία</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s καλύπτει κατά %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s κάλυψε κατά %2$s</string>
+    <string name="msp_spread_push_now">Ακριβώς στο χάντικαπ</string>
+    <string name="msp_spread_push_final">Ισοπαλία με το χάντικαπ</string>
 </resources>

@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Tabell %1$s</string>
     <string name="msp_your_teams_live_today">Direkte og i dag</string>
     <string name="msp_upcoming">Kommende</string>
+    <string name="msp_spread">Handikap</string>
+    <string name="msp_spread_opened">Åpningshandikap</string>
+    <string name="msp_spread_result">Mot handikapet</string>
+    <string name="msp_spread_covering" formatted="true">%1$s dekkes</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s dekkes ikke</string>
+    <string name="msp_spread_covered" formatted="true">%1$s dekket</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s ikke dekket</string>
+    <string name="msp_spread_push" formatted="true">%1$s uavgjort</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s dekker med %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s dekket med %2$s</string>
+    <string name="msp_spread_push_now">Likt med handikapet</string>
+    <string name="msp_spread_push_final">Uavgjort mot handikapet</string>
 </resources>

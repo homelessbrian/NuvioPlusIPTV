@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">%1$s तालिका</string>
     <string name="msp_your_teams_live_today">लाइव और आज</string>
     <string name="msp_upcoming">आने वाले</string>
+    <string name="msp_spread">स्प्रेड</string>
+    <string name="msp_spread_opened">शुरुआती स्प्रेड</string>
+    <string name="msp_spread_result">स्प्रेड के मुकाबले</string>
+    <string name="msp_spread_covering" formatted="true">%1$s कवर हो रहा है</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s कवर नहीं हो रहा</string>
+    <string name="msp_spread_covered" formatted="true">%1$s कवर हुआ</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s कवर नहीं हुआ</string>
+    <string name="msp_spread_push" formatted="true">%1$s बराबर</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s %2$s से कवर कर रही है</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s ने %2$s से कवर किया</string>
+    <string name="msp_spread_push_now">स्प्रेड के बराबर</string>
+    <string name="msp_spread_push_final">स्प्रेड से बराबर</string>
 </resources>

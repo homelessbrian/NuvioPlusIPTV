@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">%1$s tablosu</string>
     <string name="msp_your_teams_live_today">Canlı ve bugün</string>
     <string name="msp_upcoming">Yaklaşan</string>
+    <string name="msp_spread">Handikap</string>
+    <string name="msp_spread_opened">Açılış handikabı</string>
+    <string name="msp_spread_result">Handikaba göre</string>
+    <string name="msp_spread_covering" formatted="true">%1$s geçiliyor</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s geçilmiyor</string>
+    <string name="msp_spread_covered" formatted="true">%1$s geçildi</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s geçilemedi</string>
+    <string name="msp_spread_push" formatted="true">%1$s berabere</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s handikabı %2$s farkla geçiyor</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s handikabı %2$s farkla geçti</string>
+    <string name="msp_spread_push_now">Handikapla eşit</string>
+    <string name="msp_spread_push_final">Handikapla berabere</string>
 </resources>

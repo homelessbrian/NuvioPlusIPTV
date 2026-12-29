@@ -1564,4 +1564,6 @@
     <string name="iptv_sports_source_filter_all">Všetky</string>
     <string name="iptv_sports_source_filter_addons">Doplnky</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Bodový hendikep</string>
+    <string name="iptv_sports_spread_hint">Zobrazuje pri zápasoch favorita a stávkovú líniu, napríklad KC -3.5. Počas zápasu a po ňom ✓ znamená, že favorit hendikep plní, a ✗, že nie. Línie pochádzajú z ESPN, ktorá ich nemá pre niektoré ligy a pre zápasy vzdialené viac ako pár dní</string>
 </resources>

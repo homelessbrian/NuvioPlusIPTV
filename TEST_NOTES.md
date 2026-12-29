@@ -13,6 +13,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - The guide stays on the current time when you open a group. It used to jump back up to two hours when the first channel was showing a long movie. **Back** also returns the guide to the current time now.
 
 ## Sports
+- Point Spread, off by default: shows the favorite and the betting line on games, like KC -3.5, and whether the favorite is covering during and after the game. Turn it on in Settings › Live TV & extras › Sports › Watching.
 
 ## NuTube and Music
 - New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.
@@ -45,4 +46,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - The settings for recognizing openings by their sound are now in every language.
 
 ## Thanks
-- dwk001, for the playlist step in first-time setup.
+- dwk001, for the playlist step in first-time setup and Point Spread in Sports.

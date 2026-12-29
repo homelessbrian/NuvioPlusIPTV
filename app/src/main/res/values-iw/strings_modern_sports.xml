@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">טבלת %1$s</string>
     <string name="msp_your_teams_live_today">בשידור חי והיום</string>
     <string name="msp_upcoming">בקרוב</string>
+    <string name="msp_spread">הפרש</string>
+    <string name="msp_spread_opened">הפרש פתיחה</string>
+    <string name="msp_spread_result">מול ההפרש</string>
+    <string name="msp_spread_covering" formatted="true">%1$s מכוסה כרגע</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s לא מכוסה כרגע</string>
+    <string name="msp_spread_covered" formatted="true">%1$s כוסה</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s לא כוסה</string>
+    <string name="msp_spread_push" formatted="true">%1$s תיקו</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s מכסה ב-%2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s כיסתה ב-%2$s</string>
+    <string name="msp_spread_push_now">בדיוק על ההפרש</string>
+    <string name="msp_spread_push_final">תיקו מול ההפרש</string>
 </resources>

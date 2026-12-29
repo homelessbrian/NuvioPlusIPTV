@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Tabulka: %1$s</string>
     <string name="msp_your_teams_live_today">Živě a dnes</string>
     <string name="msp_upcoming">Nadcházející</string>
+    <string name="msp_spread">Handicap</string>
+    <string name="msp_spread_opened">Úvodní handicap</string>
+    <string name="msp_spread_result">Vůči handicapu</string>
+    <string name="msp_spread_covering" formatted="true">%1$s se plní</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s se neplní</string>
+    <string name="msp_spread_covered" formatted="true">%1$s splněno</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s nesplněno</string>
+    <string name="msp_spread_push" formatted="true">%1$s nerozhodně</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s plní o %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s – splněno o %2$s</string>
+    <string name="msp_spread_push_now">Přesně na handicapu</string>
+    <string name="msp_spread_push_final">Nerozhodně vůči handicapu</string>
 </resources>

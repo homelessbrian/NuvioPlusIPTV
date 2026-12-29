@@ -1561,4 +1561,6 @@
     <string name="iptv_sports_source_filter_all">全部</string>
     <string name="iptv_sports_source_filter_addons">扩展</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">让分</string>
+    <string name="iptv_sports_spread_hint">在比赛上显示热门球队和让分盘口，例如 KC -3.5。比赛进行中和结束后，✓ 表示热门球队赢盘，✗ 表示没有。盘口来自 ESPN，部分联赛和几天之后的比赛没有数据</string>
 </resources>

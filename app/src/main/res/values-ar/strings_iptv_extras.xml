@@ -1566,4 +1566,6 @@
     <string name="iptv_sports_source_filter_all">الكل</string>
     <string name="iptv_sports_source_filter_addons">إضافات</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">فارق النقاط</string>
+    <string name="iptv_sports_spread_hint">يعرض الفريق المرشح وخط الرهان للمباريات، مثل KC -3.5. أثناء المباراة وبعدها، تعني ✓ أن المرشح يغطي الفارق و✗ أنه لا يغطيه. تأتي الخطوط من ESPN، ولا تتوفر لبعض الدوريات وللمباريات التي تبعد أكثر من بضعة أيام</string>
 </resources>

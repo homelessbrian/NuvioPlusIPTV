@@ -1563,4 +1563,6 @@
     <string name="iptv_sports_source_filter_all">Toate</string>
     <string name="iptv_sports_source_filter_addons">Addon-uri</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Handicap de puncte</string>
+    <string name="iptv_sports_spread_hint">Arată favorita și linia de pariere a meciurilor, de exemplu KC -3.5. În timpul meciului și după, ✓ înseamnă că favorita acoperă handicapul, iar ✗ că nu îl acoperă. Liniile vin de la ESPN, care nu le are pentru unele ligi și pentru meciuri aflate la mai mult de câteva zile</string>
 </resources>

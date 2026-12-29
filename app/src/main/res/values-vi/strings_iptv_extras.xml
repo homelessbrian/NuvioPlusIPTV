@@ -1561,4 +1561,6 @@
     <string name="iptv_sports_source_filter_all">Tất cả</string>
     <string name="iptv_sports_source_filter_addons">Tiện ích</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Kèo chấp điểm</string>
+    <string name="iptv_sports_spread_hint">Hiện đội cửa trên và mức chấp của trận đấu, ví dụ KC -3.5. Trong và sau trận, ✓ nghĩa là đội cửa trên đang thắng kèo, ✗ là không. Mức chấp lấy từ ESPN, nơi không có cho một số giải và các trận còn cách hơn vài ngày</string>
 </resources>

@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">அனைத்தும்</string>
     <string name="iptv_sports_source_filter_addons">ஆடான்கள்</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">புள்ளி வித்தியாசம்</string>
+    <string name="iptv_sports_spread_hint">ஆட்டங்களில் வெல்லும் வாய்ப்புள்ள அணியையும் பந்தயக் கோட்டையும் காட்டும், எ.கா. KC -3.5. ஆட்டத்தின் போதும் பிறகும் ✓ என்றால் அந்த அணி வித்தியாசத்தை எட்டுகிறது, ✗ என்றால் எட்டவில்லை. இவை ESPN-இலிருந்து வருகின்றன; சில லீக்குகளுக்கும் சில நாட்களுக்கு மேல் உள்ள ஆட்டங்களுக்கும் இருக்காது</string>
 </resources>

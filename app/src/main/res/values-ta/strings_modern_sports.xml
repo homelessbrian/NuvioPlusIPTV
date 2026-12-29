@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">%1$s அட்டவணை</string>
     <string name="msp_your_teams_live_today">நேரலையும் இன்றும்</string>
     <string name="msp_upcoming">வரவிருப்பவை</string>
+    <string name="msp_spread">வித்தியாசம்</string>
+    <string name="msp_spread_opened">தொடக்க வித்தியாசம்</string>
+    <string name="msp_spread_result">வித்தியாசத்திற்கு எதிராக</string>
+    <string name="msp_spread_covering" formatted="true">%1$s எட்டப்படுகிறது</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s எட்டப்படவில்லை</string>
+    <string name="msp_spread_covered" formatted="true">%1$s எட்டப்பட்டது</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s எட்டப்படாமல் முடிந்தது</string>
+    <string name="msp_spread_push" formatted="true">%1$s சமம்</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s %2$s கூடுதலாக எட்டுகிறது</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s %2$s கூடுதலாக எட்டியது</string>
+    <string name="msp_spread_push_now">வித்தியாசத்திற்குச் சமம்</string>
+    <string name="msp_spread_push_final">வித்தியாசத்துடன் சமன்</string>
 </resources>

@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Tabela e %1$s</string>
     <string name="msp_your_teams_live_today">Live dhe sot</string>
     <string name="msp_upcoming">Në vazhdim</string>
+    <string name="msp_spread">Hendikepi</string>
+    <string name="msp_spread_opened">Hendikepi fillestar</string>
+    <string name="msp_spread_result">Kundrejt hendikepit</string>
+    <string name="msp_spread_covering" formatted="true">%1$s po mbulohet</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s nuk po mbulohet</string>
+    <string name="msp_spread_covered" formatted="true">%1$s u mbulua</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s nuk u mbulua</string>
+    <string name="msp_spread_push" formatted="true">%1$s barazim</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s mbulon me %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s mbuloi me %2$s</string>
+    <string name="msp_spread_push_now">Baras me hendikepin</string>
+    <string name="msp_spread_push_final">Barazim me hendikepin</string>
 </resources>

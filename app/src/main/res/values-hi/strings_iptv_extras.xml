@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">सभी</string>
     <string name="iptv_sports_source_filter_addons">ऐडऑन</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">पॉइंट स्प्रेड</string>
+    <string name="iptv_sports_spread_hint">मैचों पर पसंदीदा टीम और सट्टे की लाइन दिखाता है, जैसे KC -3.5. मैच के दौरान और बाद में ✓ का मतलब है कि पसंदीदा टीम स्प्रेड कवर कर रही है और ✗ का मतलब है कि नहीं. लाइनें ESPN से आती हैं, जिसके पास कुछ लीग और कुछ दिनों से ज़्यादा दूर के मैचों के लिए ये नहीं होतीं</string>
 </resources>

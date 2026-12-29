@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">Alle</string>
     <string name="iptv_sports_source_filter_addons">Add-ons</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Punkte-Handicap</string>
+    <string name="iptv_sports_spread_hint">Zeigt bei Spielen den Favoriten und die Wettlinie, zum Beispiel KC -3.5. Während und nach einem Spiel bedeutet ✓, dass der Favorit das Handicap schafft, und ✗, dass er es nicht schafft. Die Linien kommen von ESPN. Für manche Ligen und für Spiele, die mehr als ein paar Tage entfernt sind, gibt es keine</string>
 </resources>

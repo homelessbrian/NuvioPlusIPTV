@@ -1563,4 +1563,6 @@
     <string name="iptv_sports_source_filter_all">Tutto</string>
     <string name="iptv_sports_source_filter_addons">Addon</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Handicap punti</string>
+    <string name="iptv_sports_spread_hint">Mostra la favorita e la linea delle scommesse sulle partite, ad esempio KC -3.5. Durante e dopo una partita, ✓ significa che la favorita copre l’handicap e ✗ che non lo copre. Le linee arrivano da ESPN, che non le ha per alcuni campionati e per le partite oltre qualche giorno</string>
 </resources>

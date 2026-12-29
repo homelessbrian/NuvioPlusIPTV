@@ -1563,4 +1563,6 @@
     <string name="iptv_sports_source_filter_all">Tous</string>
     <string name="iptv_sports_source_filter_addons">Addons</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Écart de points</string>
+    <string name="iptv_sports_spread_hint">Affiche le favori et la cote d’écart des matchs, par exemple KC -3.5. Pendant et après un match, ✓ signifie que le favori couvre l’écart et ✗ qu’il ne le couvre pas. Les écarts viennent d’ESPN, qui n’en a pas pour certaines ligues ni pour les matchs à plus de quelques jours</string>
 </resources>

@@ -277,6 +277,7 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_sports_pinned_scoreboards, R.string.iptv_sports_pinned_scoreboards_hint)
         row(R.string.iptv_sports_goal_popups, R.string.iptv_sports_goal_popups_hint)
         row(R.string.choice_name_simple_cards, R.string.iptv_sports_plain_rows_hint, was = R.string.iptv_sports_plain_rows)
+        row(R.string.iptv_sports_spread, R.string.iptv_sports_spread_hint)
         row(R.string.iptv_sports_video_window, R.string.iptv_sports_video_window_hint)
         row(R.string.iptv_sports_only_my_channels, R.string.iptv_sports_only_my_channels_hint)
         row(R.string.iptv_sports_best_channel_first, R.string.iptv_sports_best_channel_first_hint)

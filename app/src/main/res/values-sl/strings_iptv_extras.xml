@@ -1564,4 +1564,6 @@
     <string name="iptv_sports_source_filter_all">Vse</string>
     <string name="iptv_sports_source_filter_addons">Dodatki</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Točkovni hendikep</string>
+    <string name="iptv_sports_spread_hint">Pri tekmah pokaže favorita in stavno linijo, na primer KC -3.5. Med tekmo in po njej ✓ pomeni, da favorit pokriva hendikep, ✗ pa, da ga ne. Linije so iz ESPN-a, ki jih nima za nekatere lige in za tekme, oddaljene več kot nekaj dni</string>
 </resources>

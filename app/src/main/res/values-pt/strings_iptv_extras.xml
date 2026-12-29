@@ -1563,4 +1563,6 @@
     <string name="iptv_sports_source_filter_all">Todos</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Add-ons</string>
+    <string name="iptv_sports_spread">Handicap de pontos</string>
+    <string name="iptv_sports_spread_hint">Mostra o favorito e a linha de apostas dos jogos, como KC -3.5. Durante e depois de um jogo, ✓ significa que o favorito está cobrindo o handicap e ✗ que não está. As linhas vêm da ESPN, que não tem para algumas ligas nem para jogos a mais de alguns dias</string>
 </resources>

@@ -1564,4 +1564,6 @@
     <string name="iptv_sports_source_filter_all">Wszystkie</string>
     <string name="iptv_sports_source_filter_addons">Dodatki</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Handicap punktowy</string>
+    <string name="iptv_sports_spread_hint">Pokazuje faworyta i linię bukmacherską meczów, np. KC -3.5. W trakcie meczu i po nim ✓ oznacza, że faworyt pokrywa handicap, a ✗, że nie. Linie pochodzą z ESPN, które nie ma ich dla niektórych lig i meczów odległych o więcej niż kilka dni</string>
 </resources>

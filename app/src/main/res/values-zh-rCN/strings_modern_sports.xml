@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">%1$s 积分榜</string>
     <string name="msp_your_teams_live_today">直播与今日</string>
     <string name="msp_upcoming">即将开始</string>
+    <string name="msp_spread">让分</string>
+    <string name="msp_spread_opened">初始让分</string>
+    <string name="msp_spread_result">让分结果</string>
+    <string name="msp_spread_covering" formatted="true">%1$s 暂时赢盘</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s 暂未赢盘</string>
+    <string name="msp_spread_covered" formatted="true">%1$s 赢盘</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s 输盘</string>
+    <string name="msp_spread_push" formatted="true">%1$s 走盘</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s 暂时赢盘 %2$s 分</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s 赢盘 %2$s 分</string>
+    <string name="msp_spread_push_now">与让分持平</string>
+    <string name="msp_spread_push_final">走盘</string>
 </resources>

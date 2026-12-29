@@ -1561,4 +1561,6 @@
     <string name="iptv_sports_source_filter_all">Semua</string>
     <string name="iptv_sports_source_filter_addons">Addon</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Selisih poin</string>
+    <string name="iptv_sports_spread_hint">Menampilkan tim favorit dan garis taruhan pada pertandingan, seperti KC -3.5. Selama dan setelah pertandingan, ✓ berarti favorit menutup selisih dan ✗ berarti tidak. Garis berasal dari ESPN, yang tidak memilikinya untuk beberapa liga dan untuk pertandingan lebih dari beberapa hari lagi</string>
 </resources>

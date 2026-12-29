@@ -1564,4 +1564,6 @@
     <string name="iptv_sports_source_filter_all">Vše</string>
     <string name="iptv_sports_source_filter_addons">Doplňky</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Bodový handicap</string>
+    <string name="iptv_sports_spread_hint">Zobrazuje u zápasů favorita a sázkovou linii, například KC -3.5. Během zápasu a po něm ✓ znamená, že favorit handicap plní, a ✗, že ne. Linie pocházejí z ESPN, která je nemá pro některé ligy a pro zápasy vzdálené více než pár dní</string>
 </resources>

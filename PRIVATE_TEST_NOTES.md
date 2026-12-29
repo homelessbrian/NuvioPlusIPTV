@@ -15,6 +15,8 @@ uses the box instead and leaves this file alone.
 ## Recordings
 
 ## Sports
+- Point Spread, off by default: shows the favorite and the betting line on games, like KC -3.5, and whether the favorite is covering during and after the game. Turn it on in Settings › Live TV & extras › Sports › Watching.
+  - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
 - The guide stays on the current time when you open a group. It used to jump back up to two hours when the first channel was showing a long movie. **Back** also returns the guide to the current time now.
@@ -40,3 +42,4 @@ uses the box instead and leaves this file alone.
   - To test: Settings › Layout, Background Mode on Cinematic and on Dominant Color: Modern Home, a Live TV row, a channel playing on Home, then On Demand (it keeps the theme's background). Side menu on Light glass, with all our pages in it. Classic and Grid Home. A trailer on Home, then OK. Text sizes everywhere at 1080p and 4K.
 
 ## Thanks
+- dwk001, for Point Spread in Sports.

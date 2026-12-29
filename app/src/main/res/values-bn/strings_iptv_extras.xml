@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">সব</string>
     <string name="iptv_sports_source_filter_addons">অ্যাডনসমূহ</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">পয়েন্ট স্প্রেড</string>
+    <string name="iptv_sports_spread_hint">ম্যাচে ফেভারিট দল ও বাজির লাইন দেখায়, যেমন KC -3.5। ম্যাচ চলাকালে ও পরে ✓ মানে ফেভারিট স্প্রেড কভার করছে আর ✗ মানে করছে না। লাইনগুলো ESPN থেকে আসে, কিছু লিগ ও কয়েক দিনের বেশি দূরের ম্যাচের জন্য এগুলো থাকে না</string>
 </resources>

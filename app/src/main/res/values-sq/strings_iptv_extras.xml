@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">Të gjitha</string>
     <string name="iptv_sports_source_filter_addons">Shtesa</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Hendikepi i pikëve</string>
+    <string name="iptv_sports_spread_hint">Tregon favoritin dhe linjën e basteve te ndeshjet, si KC -3.5. Gjatë dhe pas ndeshjes, ✓ do të thotë që favoriti e mbulon hendikepin dhe ✗ që nuk e mbulon. Linjat vijnë nga ESPN, që nuk i ka për disa liga dhe për ndeshje më larg se disa ditë</string>
 </resources>

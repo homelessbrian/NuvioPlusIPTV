@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">%1$s 順位表</string>
     <string name="msp_your_teams_live_today">ライブと今日</string>
     <string name="msp_upcoming">今後の予定</string>
+    <string name="msp_spread">スプレッド</string>
+    <string name="msp_spread_opened">開始時のスプレッド</string>
+    <string name="msp_spread_result">スプレッドとの比較</string>
+    <string name="msp_spread_covering" formatted="true">%1$s カバー中</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s カバーできていない</string>
+    <string name="msp_spread_covered" formatted="true">%1$s カバー</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s カバー失敗</string>
+    <string name="msp_spread_push" formatted="true">%1$s プッシュ</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$sが%2$s差でカバー中</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$sが%2$s差でカバー</string>
+    <string name="msp_spread_push_now">スプレッドと同点</string>
+    <string name="msp_spread_push_final">プッシュ</string>
 </resources>

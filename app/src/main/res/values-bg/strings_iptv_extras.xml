@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">Всички</string>
     <string name="iptv_sports_source_filter_addons">Добавки</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Хандикап по точки</string>
+    <string name="iptv_sports_spread_hint">Показва фаворита и линията за залози на мачовете, например KC -3.5. По време на мача и след него ✓ означава, че фаворитът покрива хандикапа, а ✗, че не го покрива. Линиите идват от ESPN, която няма такива за някои лиги и за мачове след повече от няколко дни</string>
 </resources>

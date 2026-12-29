@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">Alla</string>
     <string name="iptv_sports_source_filter_addons">Tillägg</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Poänghandikapp</string>
+    <string name="iptv_sports_spread_hint">Visar favoriten och spellinjen på matcher, till exempel KC -3.5. Under och efter en match betyder ✓ att favoriten täcker handikappet och ✗ att den inte gör det. Linjerna kommer från ESPN, som saknar dem för vissa ligor och för matcher mer än några dagar bort</string>
 </resources>

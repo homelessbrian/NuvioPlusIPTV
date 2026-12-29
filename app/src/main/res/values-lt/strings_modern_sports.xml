@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Lentelė: %1$s</string>
     <string name="msp_your_teams_live_today">Tiesiogiai ir šiandien</string>
     <string name="msp_upcoming">Artimiausios</string>
+    <string name="msp_spread">Fora</string>
+    <string name="msp_spread_opened">Pradinė fora</string>
+    <string name="msp_spread_result">Pagal forą</string>
+    <string name="msp_spread_covering" formatted="true">%1$s įveikiama</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s neįveikiama</string>
+    <string name="msp_spread_covered" formatted="true">%1$s įveikta</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s neįveikta</string>
+    <string name="msp_spread_push" formatted="true">%1$s lygu</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s įveikia forą %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s įveikė forą %2$s</string>
+    <string name="msp_spread_push_now">Lygiai su fora</string>
+    <string name="msp_spread_push_final">Lygu su fora</string>
 </resources>

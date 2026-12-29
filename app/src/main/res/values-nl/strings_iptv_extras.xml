@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">Alle</string>
     <string name="iptv_sports_source_filter_addons">Add-ons</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Puntenhandicap</string>
+    <string name="iptv_sports_spread_hint">Toont de favoriet en de weddenschapslijn bij wedstrijden, zoals KC -3.5. Tijdens en na een wedstrijd betekent ✓ dat de favoriet de handicap haalt en ✗ dat dat niet zo is. De lijnen komen van ESPN, dat ze niet heeft voor sommige competities en voor wedstrijden die meer dan een paar dagen weg zijn</string>
 </resources>

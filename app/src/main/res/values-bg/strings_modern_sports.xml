@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Класиране: %1$s</string>
     <string name="msp_your_teams_live_today">На живо и днес</string>
     <string name="msp_upcoming">Предстоящи</string>
+    <string name="msp_spread">Хандикап</string>
+    <string name="msp_spread_opened">Начален хандикап</string>
+    <string name="msp_spread_result">Спрямо хандикапа</string>
+    <string name="msp_spread_covering" formatted="true">%1$s се покрива</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s не се покрива</string>
+    <string name="msp_spread_covered" formatted="true">%1$s покрит</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s непокрит</string>
+    <string name="msp_spread_push" formatted="true">%1$s равенство</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s покрива с %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s – покрит с %2$s</string>
+    <string name="msp_spread_push_now">Точно на хандикапа</string>
+    <string name="msp_spread_push_final">Равенство с хандикапа</string>
 </resources>

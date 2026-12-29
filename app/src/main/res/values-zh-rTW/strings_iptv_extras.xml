@@ -1561,4 +1561,6 @@
     <string name="iptv_sports_source_filter_all">全部</string>
     <string name="iptv_sports_source_filter_addons">擴充套件</string>
     <string name="iptv_sports_source_filter_iptv">"IPTV"</string>
+    <string name="iptv_sports_spread">讓分</string>
+    <string name="iptv_sports_spread_hint">在比賽上顯示熱門球隊和讓分盤口，例如 KC -3.5。比賽進行中和結束後，✓ 表示熱門球隊贏盤，✗ 表示沒有。盤口來自 ESPN，部分聯賽和幾天之後的比賽沒有資料</string>
 </resources>

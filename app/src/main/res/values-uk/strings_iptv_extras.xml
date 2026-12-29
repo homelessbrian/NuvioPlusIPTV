@@ -1564,4 +1564,6 @@
     <string name="iptv_sports_source_filter_all">Всі</string>
     <string name="iptv_sports_source_filter_addons">Адони</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Фора за очками</string>
+    <string name="iptv_sports_spread_hint">Показує фаворита й букмекерську фору матчів, наприклад KC -3.5. Під час матчу та після нього ✓ означає, що фаворит проходить фору, а ✗ — що ні. Дані надходять з ESPN, де їх немає для деяких ліг і для матчів далі ніж за кілька днів</string>
 </resources>

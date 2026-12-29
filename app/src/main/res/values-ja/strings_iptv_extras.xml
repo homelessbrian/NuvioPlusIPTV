@@ -1561,4 +1561,6 @@
     <string name="iptv_sports_source_filter_all">すべて</string>
     <string name="iptv_sports_source_filter_addons">アドオン</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">ポイントスプレッド</string>
+    <string name="iptv_sports_spread_hint">試合に本命チームとハンデ（例: KC -3.5）を表示します。試合中と試合後の✓は本命がハンデをカバーしていること、✗はしていないことを示します。データはESPN提供で、一部のリーグや数日以上先の試合にはありません</string>
 </resources>

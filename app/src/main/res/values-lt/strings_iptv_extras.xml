@@ -1564,4 +1564,6 @@
     <string name="iptv_sports_source_filter_all">Visi</string>
     <string name="iptv_sports_source_filter_addons">Priedai</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Taškų fora</string>
+    <string name="iptv_sports_spread_hint">Prie rungtynių rodo favoritą ir lažybų liniją, pvz., KC -3.5. Per rungtynes ir po jų ✓ reiškia, kad favoritas įveikia forą, o ✗ – kad ne. Linijos gaunamos iš ESPN, kuri jų neturi kai kurioms lygoms ir rungtynėms, iki kurių daugiau nei kelios dienos</string>
 </resources>

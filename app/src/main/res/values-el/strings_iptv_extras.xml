@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">Όλα</string>
     <string name="iptv_sports_source_filter_addons">Πρόσθετα</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Χάντικαπ πόντων</string>
+    <string name="iptv_sports_spread_hint">Δείχνει το φαβορί και τη γραμμή στοιχήματος στους αγώνες, όπως KC -3.5. Κατά τη διάρκεια και μετά τον αγώνα, ✓ σημαίνει ότι το φαβορί καλύπτει το χάντικαπ και ✗ ότι δεν το καλύπτει. Οι γραμμές έρχονται από το ESPN, που δεν έχει για κάποιες λίγκες και για αγώνες μετά από λίγες μέρες</string>
 </resources>

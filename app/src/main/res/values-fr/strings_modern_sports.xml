@@ -64,4 +64,16 @@
     <string name="msp_league_table" formatted="true">Classement %1$s</string>
     <string name="msp_your_teams_live_today">En direct et aujourd’hui</string>
     <string name="msp_upcoming">À venir</string>
+    <string name="msp_spread">Écart</string>
+    <string name="msp_spread_opened">Écart d’ouverture</string>
+    <string name="msp_spread_result">Par rapport à l’écart</string>
+    <string name="msp_spread_covering" formatted="true">%1$s couvert pour l’instant</string>
+    <string name="msp_spread_not_covering" formatted="true">%1$s non couvert pour l’instant</string>
+    <string name="msp_spread_covered" formatted="true">%1$s couvert</string>
+    <string name="msp_spread_not_covered" formatted="true">%1$s non couvert</string>
+    <string name="msp_spread_push" formatted="true">%1$s à égalité</string>
+    <string name="msp_spread_covering_by" formatted="true">%1$s couvre l’écart de %2$s</string>
+    <string name="msp_spread_covered_by" formatted="true">%1$s a couvert l’écart de %2$s</string>
+    <string name="msp_spread_push_now">Exactement à l’écart</string>
+    <string name="msp_spread_push_final">Égalité avec l’écart</string>
 </resources>

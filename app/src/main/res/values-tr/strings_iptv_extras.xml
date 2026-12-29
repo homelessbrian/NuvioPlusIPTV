@@ -1562,4 +1562,6 @@
     <string name="iptv_sports_source_filter_all">Hepsi</string>
     <string name="iptv_sports_source_filter_addons">Eklentiler</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_spread">Puan handikabı</string>
+    <string name="iptv_sports_spread_hint">Maçlarda favoriyi ve bahis çizgisini gösterir, örneğin KC -3.5. Maç sırasında ve sonrasında ✓ favorinin handikabı geçtiğini, ✗ geçemediğini gösterir. Çizgiler ESPN’den gelir; bazı ligler ve birkaç günden uzak maçlar için yoktur</string>
 </resources>
