@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usenet_search_auto">自动</string>
+    <string name="usenet_search_both">两者</string>
+    <string name="usenet_notice_turn_on">开启</string>
+    <string name="usenet_source_name">名称</string>
+    <string name="usenet_source_enabled">已启用</string>
+    <string name="usenet_source_disabled">已禁用</string>
+    <string name="usenet_source_edit">编辑</string>
+    <string name="usenet_move_up">上移</string>
+    <string name="usenet_move_down">下移</string>
+    <string name="usenet_sort_results">排序结果</string>
+    <string name="usenet_languages_required">必需的语言</string>
+    <string name="usenet_languages_excluded">排除的语言</string>
+    <string name="usenet_languages_preferred">偏好的语言</string>
+    <string name="usenet_language_original">原始</string>
+    <string name="usenet_sort_largest">最大优先</string>
+    <string name="usenet_sort_smallest">最小优先</string>
+    <string name="usenet_sort_newest">最新在前</string>
+    <string name="usenet_result_limit">最大结果数</string>
+    <string name="usenet_fetch_unlimited">无限制</string>
+    <string name="usenet_provider_username">\"用户名\"</string>
+    <string name="usenet_provider_password">密码</string>
+    <string name="usenet_indexer_url">网址</string>
+    <string name="usenet_indexer_key">API 密钥</string>
+    <string name="usenet_provider_tune_stop">停止</string>
+    <string name="usenet_provider_tune_apply">应用</string>
+    <string name="usenet_provider_tune_close">关闭</string>
+    <string name="usenet_phone_formatter">格式化器</string>
+    <string name="usenet_user_agent_reset">恢复默认</string>
+    <string name="usenet_seconds">%1$d 秒</string>
+    <string name="usenet_section_search">搜索结果</string>
+    <string name="usenet_section_diagnostics">诊断</string>
+    <string name="usenet_stats_period_all">全部时间</string>
+    <string name="usenet_stats_content_all">全部</string>
+    <string name="usenet_stats_content_movies">电影</string>
+    <string name="usenet_stats_content_shows">节目</string>
+    <string name="usenet_stats_reset_action">清除</string>
+    <string name="usenet_stats_downloaded">\"已下载\"</string>
+    <string name="usenet_filters">筛选条件</string>
+    <string name="usenet_filter_resolution">分辨率</string>
+    <string name="usenet_filter_quality">质量</string>
+    <string name="usenet_filter_languages">语言</string>
+    <string name="usenet_filter_size">大小</string>
+    <string name="usenet_filter_source">来源</string>
+    <string name="usenet_filter_category">分类</string>
+</resources>

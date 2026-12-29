@@ -3692,4 +3692,11 @@
     <string name="web_stream_badge_load_error">تعذر تحميل إعدادات شارات البث</string>
     <string name="settings_home_screen_rows">صفوف الشاشة الرئيسية</string>
     <string name="settings_home_screen_rows_subtitle">اختر ترتيب الصفوف على شاشتك الرئيسية</string>
+    <string name="layout_background_mode">نمط الخلفية</string>
+    <string name="layout_background_mode_normal">عادية</string>
+    <string name="layout_background_mode_normal_desc">استخدام خلفية التطبيق القياسية.</string>
+    <string name="layout_background_mode_cinematic">سينمائي</string>
+    <string name="layout_background_mode_cinematic_desc">إظهار خلفية ناعمة ومموهة خلف الصفحة.</string>
+    <string name="layout_background_mode_dominant_color">اللون السائد</string>
+    <string name="layout_background_mode_dominant_color_desc">مطابقة خلفية الصفحة مع اللون الرئيسي المستخرج من صورة الخلفية.</string>
 </resources>

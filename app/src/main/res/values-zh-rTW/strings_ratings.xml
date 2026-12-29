@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">評分</string>
+    <string name="rating_your_rating">你的評分</string>
+    <string name="rating_rate_episode">為單集評分</string>
+    <string name="rating_rated">已評分 %1$s/10</string>
+    <string name="rating_value">%1$s 分（滿分 10 分）</string>
+    <string name="rating_syncs_to">同步至 %1$s</string>
+    <string name="rating_saved">已儲存評分</string>
+    <string name="rating_removed">已移除評分</string>
+    <string name="rating_remove">移除</string>
+    <string name="tracking_ratings_title">評分</string>
+    <string name="tracking_ratings_subtitle">儲存及顯示你評分的來源服務</string>
+    <string name="tracking_ratings_dialog_subtitle">在影片詳情頁面進行評分，你的評分將會儲存並顯示於所選的服務中。</string>
+    <string name="tracking_ratings_off_description">隱藏評分按鈕。</string>
+    <string name="tracking_ratings_mdblist_description">為電影、影集與單集評分。</string>
+    <string name="tracking_ratings_trakt_description">為電影、影集與單集評分。</string>
+</resources>

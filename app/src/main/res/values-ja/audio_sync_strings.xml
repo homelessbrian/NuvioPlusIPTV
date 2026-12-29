@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_sync_model_download">ダウンロード</string>
+    <string name="audio_sync_model_delete">削除</string>
+    <string name="audio_sync_sampling_off">オフ</string>
+    <string name="audio_sync_sampling_low">低</string>
+    <string name="audio_sync_sampling_high">高</string>
+</resources>
