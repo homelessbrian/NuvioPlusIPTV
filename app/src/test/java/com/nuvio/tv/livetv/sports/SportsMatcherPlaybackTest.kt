@@ -212,6 +212,25 @@ class SportsMatcherPlaybackTest {
         assertEquals(listOf(espn.key), channelsForLateGame(listOf(early, late)))
     }
 
+    @Test fun `games of one league at the same kickoff each get the network's channel showing the sport`() {
+        val news = channel("guide-5", "ESPN FHD") // A copy showing the news: never a game channel.
+        val first = input().events.single()
+        val second = first.copy(id = "other", title = "Chicago Bears at Minnesota Vikings",
+            away = side("chi", "Chicago Bears", "CHI", false), home = side("min", "Minnesota Vikings", "MIN", true))
+        val third = second.copy(id = "third", title = "Dallas Cowboys at New York Giants",
+            away = side("dal", "Dallas Cowboys", "DAL", false), home = side("nyg", "New York Giants", "NYG", true))
+        fun networkChannels(events: List<SportsEvent>) = SportsMatcher(database).match(
+            SportsMatcher.Input(events, channels + news, emptyMap(), 0, SportsSettings(), now)
+        ).matches.mapValues { (_, hits) -> hits.filter { it.how is MatchReason.ListedByEspn }.map { it.channel.key } }
+
+        val together = networkChannels(listOf(first, second, third))
+        for (game in listOf(first, second, third)) {
+            assertEquals(game.id, listOf("network-at-end"), together[game.id])
+            // The same as when the game is matched on its own.
+            assertEquals(game.id, networkChannels(listOf(game))[game.id], together[game.id])
+        }
+    }
+
     private fun input(channels: List<LiveChannel> = this.channels) = SportsMatcher.Input(
         events = listOf(SportsEvent(
             id = "game", leagueId = "football/nfl", startMs = now, hasTime = true, state = GameState.LIVE,
