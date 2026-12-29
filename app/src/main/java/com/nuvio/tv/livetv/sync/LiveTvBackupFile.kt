@@ -41,7 +41,7 @@ object LiveTvBackupFile {
         .put("createdAt", now)
         .put("app", com.nuvio.tv.BuildConfig.VERSION_NAME)
         .put("device", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
-        .put("data", projectXtreamBackupHosts(data))
+        .put("data", data)
         .toString()
         .toByteArray(Charsets.UTF_8)
 

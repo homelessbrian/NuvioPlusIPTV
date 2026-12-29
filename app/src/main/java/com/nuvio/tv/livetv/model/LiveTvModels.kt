@@ -119,8 +119,8 @@ data class PlaylistSource(
      * have no guide ids of their own). Switched off when the matches are wrong.
      */
     val guideNameMatch: Boolean = true,
-    /** Ordered alternate addresses for this same Xtream login. */
-    val xtreamBackupHosts: List<String> = emptyList(),
+    /** Ordered alternate addresses for this same Xtream login. Null = never set here (older apps leave it out), empty = cleared. */
+    val xtreamBackupHosts: List<String>? = null,
     /** Import live channels and listings for Sports Hub, but omit them from normal Live TV. */
     val sportsOnly: Boolean = false
 ) {
@@ -1257,7 +1257,7 @@ object DeveloperTools {
  */
 object LiveTvLoadReport {
     /** Which Live TV kit this app was built from: changed with every kit, so a report shows the exact build. */
-    const val KIT_STAMP = "2026-12-29 16:45"
+    const val KIT_STAMP = "2026-12-29 19:37"
 
     /** The first line of every report: kit and app version, so it's clear which build wrote it. */
     val buildLine: String

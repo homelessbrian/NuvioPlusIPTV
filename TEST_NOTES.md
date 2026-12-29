@@ -24,6 +24,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Backup servers for Xtream playlists now sync to your other devices, and are included in backup files. Each device needs this update.
 - Edit League List: every league can be turned on or off again. Leagues were stuck on "Following" when you only followed a team that plays there; now "Following" means you follow the whole league, and a league that is on because of a team says which team. Turning one off hides it from All Events; your teams' games stay in My Sports.
 
 ## Thanks

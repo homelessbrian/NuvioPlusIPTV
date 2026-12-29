@@ -2760,7 +2760,7 @@ class LiveTvPreferences @Inject internal constructor(
                 if (SyncParts.partOf(name) !in setOf(SyncPart.LOGINS, SyncPart.VPN)) current.put(name, data.get(name))
             }
         } else data
-        val changed = importFromSync(com.nuvio.tv.livetv.sync.projectXtreamBackupHosts(setup, currentPlaylists()))
+        val changed = importFromSync(setup)
         DeviceSettingsBackup.networkFolder(device)?.let { folder ->
             check(kotlinx.coroutines.withContext(Dispatchers.IO) { NetworkFolderStore.restoreFromBackup(context, folder) }) {
                 "Unable to restore the network folder"
@@ -2872,15 +2872,17 @@ class LiveTvPreferences @Inject internal constructor(
                             v = encodePlaylists(decodePlaylists(v).map { r ->
                                 localPlaylists[r.id]?.let { l ->
                                     if (l.url != r.url || l.xtreamServer != r.xtreamServer || l.xtreamUsername != r.xtreamUsername ||
-                                        l.xtreamPassword != r.xtreamPassword || l.xtreamBackupHosts != r.xtreamBackupHosts || l.sourceType != r.sourceType || l.stalkerConfig != r.stalkerConfig || l.userAgent != r.userAgent || l.streamFormat != r.streamFormat
+                                        l.xtreamPassword != r.xtreamPassword || l.sourceType != r.sourceType || l.stalkerConfig != r.stalkerConfig || l.userAgent != r.userAgent || l.streamFormat != r.streamFormat
                                     ) changed += r.id
-                                    val lineupUrl = r.lineupM3uUrl ?: l.lineupM3uUrl.takeIf {
-                                        l.isXtream && r.isXtream && l.xtreamServer == r.xtreamServer &&
-                                            l.xtreamUsername == r.xtreamUsername && l.xtreamPassword == r.xtreamPassword
-                                    }
+                                    val sameLogin = l.isXtream && r.isXtream && l.xtreamServer == r.xtreamServer &&
+                                        l.xtreamUsername == r.xtreamUsername && l.xtreamPassword == r.xtreamPassword
+                                    val lineupUrl = r.lineupM3uUrl ?: l.lineupM3uUrl.takeIf { sameLogin }
+                                    val backupHosts = r.xtreamBackupHosts ?: l.xtreamBackupHosts.takeIf { sameLogin }
+                                    if (l.xtreamBackupHosts.orEmpty() != backupHosts.orEmpty()) changed += r.id
                                     if (l.lineupM3uUrl != lineupUrl) changed += r.id
                                     r.copy(
                                         lineupM3uUrl = lineupUrl,
+                                        xtreamBackupHosts = backupHosts,
                                         lastUpdatedMs = l.lastUpdatedMs, lastError = l.lastError, channelCount = l.channelCount,
                                         serverTimezone = l.serverTimezone, catchupNoHlsSince = l.catchupNoHlsSince,
                                         dispatcharr = l.dispatcharr || r.dispatcharr,
@@ -2937,7 +2939,7 @@ class LiveTvPreferences @Inject internal constructor(
                     xtreamPassword = o.optString("xtreamPassword"),
                     xtreamBackupHosts = o.optJSONArray("xtreamBackupHosts")?.let { hosts ->
                         (0 until hosts.length()).map { hosts.optString(it) }
-                    }.orEmpty(),
+                    },
                     lastUpdatedMs = o.optLong("lastUpdatedMs"),
                     lastError = o.optString("lastError").ifBlank { null },
                     channelCount = o.optInt("channelCount"),
@@ -2984,7 +2986,7 @@ class LiveTvPreferences @Inject internal constructor(
                     .put("useEmbeddedEpg", s.useEmbeddedEpg)
                     .put("xtreamServer", s.xtreamServer).put("xtreamUsername", s.xtreamUsername)
                     .put("xtreamPassword", s.xtreamPassword)
-                    .apply { if (s.xtreamBackupHosts.isNotEmpty()) put("xtreamBackupHosts", org.json.JSONArray(s.xtreamBackupHosts)) }
+                    .apply { s.xtreamBackupHosts?.let { put("xtreamBackupHosts", org.json.JSONArray(it)) } }
                     .put("linkServer", s.linkServer).put("linkUsername", s.linkUsername)
                     .put("linkPassword", s.linkPassword).put("vodInPlaylist", s.vodInPlaylist).put("vodSwitchSet", s.vodSwitchSet)
                     .put("lastUpdatedMs", s.lastUpdatedMs).put("lastError", s.lastError ?: "")

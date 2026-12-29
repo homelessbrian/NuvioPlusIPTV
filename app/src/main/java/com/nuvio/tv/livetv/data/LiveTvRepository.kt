@@ -375,7 +375,7 @@ class LiveTvRepository @Inject constructor(
                 id = id, name = name.ifBlank { "Xtream" }, url = "",
                 xtreamServer = PlaylistSource.cleanXtreamServer(server),
                 xtreamUsername = user, xtreamPassword = pass,
-                xtreamBackupHosts = backupHosts,
+                xtreamBackupHosts = backupHosts.ifEmpty { null },
                 sportsOnly = sportsOnly,
                 importVod = importVod,
                 importLive = importLive

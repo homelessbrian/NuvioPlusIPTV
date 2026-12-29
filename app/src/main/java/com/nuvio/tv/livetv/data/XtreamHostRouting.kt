@@ -28,10 +28,10 @@ internal class XtreamEndpoints {
     fun update(sources: List<PlaylistSource>) {
         val old = rules.associateBy { it.id }
         val next = sources.asSequence()
-            .filter { it.enabled && it.isXtream && it.xtreamBackupHosts.isNotEmpty() }
+            .filter { it.enabled && it.isXtream && !it.xtreamBackupHosts.isNullOrEmpty() }
             .mapNotNull { source ->
                 val primary = source.xtreamBase().toHttpUrlOrNull() ?: return@mapNotNull null
-                val hosts = (listOf(primary) + source.xtreamBackupHosts.take(5).mapNotNull { it.toHttpUrlOrNull() })
+                val hosts = (listOf(primary) + source.xtreamBackupHosts.orEmpty().take(5).mapNotNull { it.toHttpUrlOrNull() })
                     .filter { it.encodedUsername.isEmpty() && it.encodedPassword.isEmpty() && it.query == null && it.fragment == null }
                     .distinct()
                 if (hosts.size < 2 || hosts[0] != primary) return@mapNotNull null
