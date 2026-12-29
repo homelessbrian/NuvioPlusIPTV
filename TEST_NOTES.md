@@ -43,6 +43,12 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Setup pages you open on your phone (add-ons, debrid, Usenet, poster service and more) now show the right address when the TV is connected by cable and a VPN is on. They could show the VPN's address, which the phone couldn't open.
 - Backup servers for Xtream playlists now sync to your other devices, and are included in backup files. Each device needs this update.
 - Edit League List: every league can be turned on or off again. Leagues were stuck on "Following" when you only followed a team that plays there; now "Following" means you follow the whole league, and a league that is on because of a team says which team. Turning one off hides it from All Events; your teams' games stay in My Sports.
+- Trakt: signing in uses Trakt's new address, which it requires from February 1, and you're no longer signed out of Trakt when it only has a passing problem.
+- When a movie or episode's link has expired, only the same file is opened again, never a different one from the same add-on.
+- A new TV no longer replaces your account's add-on list when you add an add-on right after signing in; it's added to the list.
+- The setup pages you open on your phone (add-ons, plugins, debrid text, badges, posters and subtitle fonts) now need the code in the address on the TV, so nobody else on your Wi-Fi can open them.
+- More Stalker portals play: some write their links in a way that wasn't understood.
+- onn 4K Pro: DTS sound no longer makes the picture stall.
 
 ## Thanks
 - @markroffey for the Rewind Anytime fix.

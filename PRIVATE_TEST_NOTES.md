@@ -63,6 +63,18 @@ uses the box instead and leaves this file alone.
 - When a series' episodes can't be loaded, On Demand says so and has a Retry button, instead of saying the provider has no episodes. To test: Turn the internet off, open a provider series that isn't on TMDB, then turn it back on and press Retry. The highlight should land on the first episode.
 - Reminders for shows and games come up whichever profile is in use, not only the one that set them. To test: Set a show reminder and a game reminder on one profile, switch to another and wait. Each pops up once, and is gone from the first profile after. Another profile's game never switches the channel by itself.
 - The settings for recognizing openings by their sound are now in every language. To test: Switch the app to another language and open Playback, Skip Segments.
+- Trakt: signing in uses Trakt's new address, which it requires from February 1, and you're no longer signed out of Trakt when it only has a passing problem.
+  - To test: disconnect Trakt and connect it again; the address shown is auth.trakt.tv/activate. Watch something and check it shows up on Trakt. A sign-in from before the update should just keep working.
+- When a movie or episode's link has expired, only the same file is opened again, never a different one from the same add-on.
+  - To test: open something you started a day or more ago with Reuse last link on, from a debrid add-on: it should carry on with the same file at the same spot. If that file is gone, you get the error or the next source, like with any dead link.
+- A new TV no longer replaces your account's add-on list when you add an add-on right after signing in; it's added to the list.
+  - To test: on a TV with the app's data cleared, sign in and add an add-on right away, before your own add-ons show up. After a minute your other devices should still have all their add-ons, plus the new one. Then remove one on the TV and check it goes on the others too.
+- The setup pages you open on your phone (add-ons, plugins, debrid text, badges, posters and subtitle fonts) now need the code in the address on the TV, so nobody else on your Wi-Fi can open them.
+  - To test: open each page by scanning the QR code, change something and check the TV gets it; do one by typing the address by hand. The same address without its last part should say the link is no longer valid.
+- More Stalker portals play: some write their links in a way that wasn't understood.
+  - To test: play a few channels and a movie from a Stalker portal, best one that said a channel's link was unavailable before.
+- onn 4K Pro: DTS sound no longer makes the picture stall.
+  - To test: only on an onn 4K Pro: play a movie with DTS sound through a receiver or soundbar for a while, skip and pause. On other TVs nothing changes.
 
 ## NuTube and Music
 - New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.
