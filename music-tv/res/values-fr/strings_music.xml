@@ -363,7 +363,8 @@
     <plurals name="music_track_count">
         <item quantity="one">"%1$d piste"</item>
         <item quantity="other">"%1$d pistes"</item>
-    </plurals>
+            <item quantity="many">"%1$d de pistes"</item>
+</plurals>
     <string name="music_home_quick_picks">"Choix rapides"</string>
     <string name="music_home_quick_picks_sub">"De nouvelles trouvailles mélangées à des chansons que vous aimez – fraîches chaque jour"</string>
     <string name="music_home_jump_back">"Revenez dedans"</string>
@@ -489,7 +490,8 @@
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d piste"</item>
         <item quantity="other">"%1$d pistes"</item>
-    </plurals>
+            <item quantity="many">"%1$d de pistes"</item>
+</plurals>
     <string name="music_downloads_channel_name">Téléchargements de Music</string>
     <string name="music_party_channel_name">Soirée Music</string>
 </resources>

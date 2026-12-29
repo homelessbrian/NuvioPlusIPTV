@@ -3656,4 +3656,5 @@
     <string name="subtitle_sync_stat_user_delay">Tu desfase</string>
     <string name="player_subtitles_turned_on">Subtítulos activados</string>
     <string name="player_subtitles_turned_off">Subtítulos desactivados</string>
+    <string name="settings_content_discovery_addons_subtitle">Administra complementos, el orden de los catálogos y las colecciones</string>
 </resources>

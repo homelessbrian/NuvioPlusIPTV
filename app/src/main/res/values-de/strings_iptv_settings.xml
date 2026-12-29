@@ -684,8 +684,8 @@
     <string name="iptv_settings_stalker_portal_1_s">"Stalker-Portal „%1$s“"</string>
     <string name="iptv_settings_1_s_and_its_guide">"%1$s und sein Guide"</string>
     <string name="iptv_settings_guide_link_optional">"Guide-Link (EPG) (optional)"</string>
-    <string name="iptv_settings_guides">"Guides"</string>
-    <string name="iptv_settings_guides_value">"Guides: %1$s"</string>
+    <string name="iptv_settings_guides">"Programmführer"</string>
+    <string name="iptv_settings_guides_value">"Programmführer: %1$s"</string>
     <string name="iptv_settings_guides_all">"Alle"</string>
     <string name="iptv_settings_guides_count">"%1$d von %2$d"</string>
     <string name="iptv_settings_guides_description">"Aus welchen Guides %1$s seine Sendungen bezieht. „EPG zuweisen“ zeigt für seine Sender nur diese Guides."</string>
@@ -942,7 +942,7 @@
     <string name="iptv_settings_detailed_guide_rows">Detaillierte Zeilen</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Zeigt Begegnungen über Feed-Namen und Sendernummern. Markiere einen langen Titel, um ihn durchlaufen zu lassen.</string>
     <string name="iptv_settings_enter_the_address">"Gib zuerst die Adresse ein."</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"Moderne Oberfläche"</string>
     <string name="iptv_settings_modern_motion">"Bewegung und Leistung"</string>
     <string name="iptv_settings_modern_motion_summary">"Sanft: Fokus-Zoom und Überblendungen. Leicht: nur Überblendungen. Aus: keine Animation, am schonendsten für langsamere TV-Boxen."</string>
     <string name="iptv_settings_modern_motion_smooth">"Sanft"</string>

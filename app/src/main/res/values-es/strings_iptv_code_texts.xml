@@ -16,5 +16,6 @@
     <plurals name="iptv_code_copies">
         <item quantity="one">%1$d copia</item>
         <item quantity="other">%1$d copias</item>
-    </plurals>
+            <item quantity="many">%1$d de copias</item>
+</plurals>
 </resources>

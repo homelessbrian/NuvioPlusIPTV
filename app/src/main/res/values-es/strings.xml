@@ -3679,4 +3679,5 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
 
     <string name="settings_home_screen_rows">Filas de la pantalla de inicio</string>
     <string name="settings_home_screen_rows_subtitle">Elige el orden de las filas en tu pantalla de inicio</string>
+    <string name="settings_content_discovery_addons_subtitle">Administra complementos, el orden de los catálogos y las colecciones</string>
 </resources>

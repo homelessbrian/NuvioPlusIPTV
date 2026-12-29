@@ -25,6 +25,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- More of the features we've added are now translated in every language.
 - Live games stay on Today in All Events after midnight until they end, instead of moving to Yesterday.
 - Sports: games with the USA or Czechia now find their streams in your add-ons.
 - Channel up and down, Last Channel and Back do what you expect after a backup channel or a jump to another group.

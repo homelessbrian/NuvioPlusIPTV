@@ -37,11 +37,13 @@
     <plurals name="iptv_repository_status_adding_playlists">
         <item quantity="one">Añadiendo canales de %1$d lista de reproducción nueva…</item>
         <item quantity="other">Añadiendo canales de %1$d listas de reproducción nuevas…</item>
-    </plurals>
+            <item quantity="many">Añadiendo canales de %1$d de listas de reproducción nuevas…</item>
+</plurals>
     <plurals name="iptv_repository_status_expires_days">
         <item quantity="one">«%1$s» caduca dentro de %2$d día</item>
         <item quantity="other">«%1$s» caduca dentro de %2$d días</item>
-    </plurals>
+            <item quantity="many">«%1$s» caduca dentro de %2$d de días</item>
+</plurals>
     <string name="iptv_repository_status_storage_full_short">"No hay suficiente espacio de almacenamiento en este dispositivo. Se mantiene la guía anterior."</string>
     <string name="iptv_repository_default_guide_name">Guía de %1$s</string>
     <string name="iptv_repository_default_addon_name">Canales de addons</string>

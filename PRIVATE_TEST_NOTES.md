@@ -19,6 +19,7 @@ uses the box instead and leaves this file alone.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
+- More of the features we've added are now translated in every language.
 - Live games stay on Today in All Events after midnight until they end, instead of moving to Yesterday.
   - To test: All Events with a game on at midnight (or set the clock/time zone so one is): it stays under Today and leaves Yesterday; once finished it is under Yesterday. Also with a sport and a league picked, and UFC.
 - Channel up and down, Last Channel and Back do what you expect after a backup channel or a jump to another group.

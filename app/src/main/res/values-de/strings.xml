@@ -2289,4 +2289,5 @@
 
     <string name="settings_home_screen_rows">Startbildschirm-Reihen</string>
     <string name="settings_home_screen_rows_subtitle">Lege die Reihenfolge der Reihen auf deinem Startbildschirm fest</string>
+    <string name="settings_content_discovery_addons_subtitle">Verwalte Add-ons, Katalogreihenfolge und Sammlungen</string>
 </resources>
