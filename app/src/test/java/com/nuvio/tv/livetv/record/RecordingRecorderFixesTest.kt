@@ -133,6 +133,38 @@ class RecordingRecorderFixesTest {
         recorder.stop(rec.id)
     }
 
+    @Test fun `a start that fails for want of a folder lets the recording service go`() {
+        every { RecordingStorage.resolve(any(), any()) } throws java.io.IOException("The folder can't be made")
+        var stops = 0
+        every { LiveTvRecordingService.stop(any()) } answers { stops++ }
+        val recorder = recorder()
+
+        val rec = start(recorder, "https://example.invalid/a.ts", stopInMs = 60_000L)
+
+        assertEquals(RecordingStatus.FAILED, rec.status)
+        assertTrue("the service was left running", stops > 0)
+    }
+
+    @Test fun `a recording stopped before it begins does not hold up later optimizing`() {
+        every { LiveHttp.open(any(), any(), any(), any()) } returns
+            connection("https://example.invalid/a.ts", ByteArrayInputStream(ByteArray(188)))
+        val recorder = recorder()
+        val channel = LiveChannel(
+            "news", "playlist", "Playlist", "News Channel", null, null, null,
+            "news-group", "News", 1, "https://example.invalid/a.ts"
+        )
+        val now = System.currentTimeMillis()
+        val rec = recorder.start(channel, channel.url, "News", null, null, now, now + 60_000L, now + 60_000L, startDelayMs = 3_000L)
+
+        recorder.stop(rec.id)
+        // Past the check a stop makes after 4 s.
+        Thread.sleep(6_000)
+
+        assertFalse(recorder.recordings.value.any { it.isRecording })
+        val forced = LiveTvRecorder::class.java.getDeclaredField("forced").apply { isAccessible = true }.get(recorder) as Set<*>
+        assertTrue(forced.toString(), forced.isEmpty())
+    }
+
     private fun recorder(): LiveTvRecorder {
         val prefs = mockk<LiveTvPreferences>(relaxed = true)
         val settings = LiveTvSettings(detectCommercials = false)
