@@ -40,11 +40,24 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.3"
+          cache-dependency-path: vpn-android/native/go.sum
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Make sure CMake 3.22.1 is installed
+        run: |
+          if [ ! -x "$ANDROID_HOME/cmake/3.22.1/bin/cmake" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1"
+          fi
+          ls "$ANDROID_HOME/cmake"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -89,6 +102,12 @@ jobs:
           if [ -n "$MDBLIST_API_KEY" ]; then echo "MDBLIST_API_KEY=$MDBLIST_API_KEY" >> local.properties; fi
           if [ -n "$SEEKR_API_KEY" ]; then echo "SEEKR_API_KEY=$SEEKR_API_KEY" >> local.properties; fi
           if [ -n "$WETRAKR_CLIENT_ID" ]; then echo "WETRAKR_CLIENT_ID=$WETRAKR_CLIENT_ID" >> local.properties; fi
+          echo "INTRODB_API_URL=https://api.introdb.app/" >> local.properties
+          echo "DOVI_NATIVE_ENABLED=true" >> local.properties
+          echo "DOVI_EXTRACTOR_HOOK_READY=true" >> local.properties
+          echo "DOVI_ENABLE_REAL_LINK=true" >> local.properties
+          echo "DOVI_LIBDOVI_PREBUILT_ROOT=DV7/libdovi" >> local.properties
+          cp local.properties local.dev.properties
 
       - name: Build signed Full Release APKs
         run: |
@@ -99,6 +118,7 @@ jobs:
           if [ "$CHANNEL" = "tester" ]; then
             ARGS="$ARGS -PlivetvTestBuild=true"
           fi
+          chmod +x gradlew
           ./gradlew :app:assembleFullRelease --no-daemon \
             "-Dorg.gradle.jvmargs=-Xmx6144m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC -Dfile.encoding=UTF-8" \
             "-Pkotlin.daemon.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC" \
