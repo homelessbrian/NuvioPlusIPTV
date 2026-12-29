@@ -728,8 +728,18 @@ class SportsAddonSource @Inject constructor(
         private val DAY_FIRST_DAY = Regex("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+([A-Za-z]{3})[A-Za-z]*\\.?,?\\s+(\\d{4})\\b")
         private val ISO_DAY = Regex("\\b(\\d{4})-(\\d{2})-(\\d{2})\\b")
 
-        private fun teamNames(t: TeamInfo): List<String> =
-            listOf(t.fullName, t.name).map { SportsCatalog.norm(it) }.filter { it.trim().length >= 4 }.distinct()
+        /** National teams addons write another way, or too shortly for [teamNames]' own rule ("USA"). */
+        private val NATIONS = listOf(
+            listOf(" usa ", " united states ", " united states of america "),
+            listOf(" czechia ", " czech republic ")
+        )
+
+        /** Names under four letters are left out (they turn up in other names), except a national team's. */
+        private fun teamNames(t: TeamInfo): List<String> {
+            val names = listOf(t.fullName, t.name).map { SportsCatalog.norm(it) }
+            val nation = NATIONS.firstOrNull { same -> names.any { it in same } }.orEmpty()
+            return (names.filter { it.trim().length >= 4 } + nation).distinct()
+        }
 
         /** One side of an addon's title is this team: "Leeds" is Leeds United, "Baltimore Ravens" is the Ravens. */
         private fun sideIs(t: TeamInfo, side: String): Boolean {

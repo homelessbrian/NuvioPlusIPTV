@@ -129,6 +129,11 @@ uses the box instead and leaves this file alone.
 ## Other
 - Newest Nuvio (1.2.0-beta.11) is in: Background Mode for Home and title pages, light or dark glass for the side menu, trailers that carry on into the title's page, and Nuvio's own fixes.
   - To test: Settings › Layout, Background Mode on Cinematic and on Dominant Color: Modern Home, a Live TV row, a channel playing on Home, then On Demand (it keeps the theme's background). Side menu on Light glass, with all our pages in it. Classic and Grid Home. A trailer on Home, then OK. Text sizes everywhere at 1080p and 4K.
+- Sports: games with the USA or Czechia now find their streams in your add-ons.
+  - To test: a USA game at the World Juniors with a sports add-on (HighFly and the like) on: its page lists the add-on's streams, and never another game's.
+- Sports: winter sports are here: biathlon, alpine and cross-country skiing, ski jumping and more. Follow them in Pick Your Teams, under More Sports.
+  - To test: after the daily data update (about 4:15 AM Eastern), Sports › Pick Your Teams › More Sports lists them. Follow Alpine Skiing: races show their place, two downhills in a row both show, and a race with no time yet says "Time to be confirmed".
 
 ## Thanks
+- deirdeezy, who found why USA games missed their add-on streams and sent a fix.
 - dwk001, for Point Spread in Sports.

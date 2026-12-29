@@ -168,4 +168,23 @@ class SportsAddonCatalogTest {
         assertTrue(rank("nuvio_sports_replays_football_premier_league", "Premier League Replays", Sport.FOOTBALL, listOf("La Liga", "LaLiga"), 3) <
             rank("nuvio_sports_replays_football", "⚽ All Football Replays", Sport.FOOTBALL, listOf("La Liga", "LaLiga"), 3))
     }
+
+    @Test fun `national teams match however an addon writes them, and only with the right opponent`() {
+        fun team(name: String) = TeamInfo("tsdb/5998", name, name, name, name.take(3), null, null, null, null)
+        fun game(away: String, home: String, listed: String): Int {
+            val now = System.currentTimeMillis()
+            val ev = SportsEvent("game", "tsdb/5998", now, true, GameState.LIVE, "$away at $home", null, null,
+                Side(team(away), null, null, false, false), Side(team(home), null, null, false, true))
+            val addon = Addon(id = "fixture", name = "Fixture", version = "1", description = null, logo = null,
+                baseUrl = "https://sports.example.invalid", catalogs = emptyList(), types = emptyList(), resources = emptyList())
+            val name = SportsCatalog.norm(listed)
+            return SportsAddonSource.gameScore(ev, SportsAddonSource.AddonGame(addon, "sport", "g", listed, name, name, now), false)
+        }
+        assertEquals(100, game("USA", "Finland", "Finland U20 vs USA U20"))
+        assertEquals(100, game("USA", "Finland", "United States vs Finland"))
+        assertEquals(100, game("United States", "Finland", "USA vs Finland"))
+        assertEquals(100, game("Czechia", "Norway", "Czech Republic U20 vs Norway U20"))
+        assertEquals(0, game("USA", "Finland", "USA U20 vs Sweden U20"))
+        assertEquals(0, game("USA", "Finland", "Canada U20 vs Finland U20"))
+    }
 }
