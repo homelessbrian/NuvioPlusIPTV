@@ -2605,6 +2605,10 @@ private class SubtitleOffsetRenderersFactory(
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
             .setAudioProcessors(arrayOf(gainAudioProcessor, nightModeAudioProcessor))
+        // The onn 4K Pro: its DTS playback counter can jump back, which stalls the picture.
+        if (Build.DEVICE == "jarvis2" && !bluetoothForcePcm && !forceOpticalPassthrough) {
+            builder.setAudioTrackProvider(OnnDtsAudioTrackProvider)
+        }
         val baseAudioSink = builder.build()
         // Audio sync hook: tap the base sink so the returned sink stays a PlaybackSpeedAwareAudioSink
         // and buildAudioRenderers keeps installing PlaybackSpeedAwareAudioRenderer.
