@@ -272,7 +272,11 @@ object CalendarHomeFeed {
         val gone = synchronized(dismissed) { dismissed.toSet() }
         val profile = profileId
         val addMain = r.filter { it.info.contentId !in native && cardKeys(profile, it.info.contentId, it.info.season, it.info.episode).none { k -> k in gone || isSnoozed(k) } }
-        val addUp = u.filter { it.info.contentId !in native && it.info.contentId !in addMain.map { a -> a.info.contentId } }
+        // A card removed from the Upcoming row stays away too: the Calendar builds the list again on every load.
+        val addUp = u.filter {
+            it.info.contentId !in native && it.info.contentId !in addMain.map { a -> a.info.contentId } &&
+                cardKeys(profile, it.info.contentId, it.info.season, it.info.episode).none { k -> k in gone }
+        }
         val addMovies = mv.filter { it.progress.contentId !in native && cardKeys(profile, it.progress.contentId, null, null).none { k -> k in gone } }
         injected = (addMain + addUp).map { "${it.info.contentId}|${it.info.videoId}" }.toSet()
         injectedMovies = addMovies.map { it.progress.contentId }.toSet()
