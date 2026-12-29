@@ -203,14 +203,26 @@ internal class MultiviewSessionCore(
         onChanged()
     }
 
+    /** The same stream request: what a pane's player was opened with. */
+    private fun sameStream(a: LiveChannel, b: LiveChannel): Boolean =
+        a.sourceId == b.sourceId && a.url == b.url && a.headers == b.headers && a.drm == b.drm && a.stalkerRef == b.stalkerRef
+
     fun validateAllowedChannels(allowed: List<LiveChannel>) {
         if (released) return
         if (channels.none { it != null }) return
         val byKey = allowed.associateBy { it.key }
         var changed = false
+        var renamed = false
         for (id in 0 until layout.paneCount) {
             val selected = channels[id] ?: continue
             val refreshed = byKey[selected.key]
+            if (refreshed != null && refreshed != selected && sameStream(refreshed, selected) && isChannelAllowed(refreshed)) {
+                // Only its name, logo, number or guide details changed (an auto-given number moves
+                // whenever a playlist before it changes): the picture keeps playing.
+                channels[id] = refreshed
+                renamed = true
+                continue
+            }
             if (refreshed != selected) {
                 if (!changed) muteAll()
                 releasePane(id)
@@ -219,7 +231,7 @@ internal class MultiviewSessionCore(
                 changed = true
             }
         }
-        if (!changed) return
+        if (!changed) { if (renamed) onChanged(); return }
         // Publish every refreshed request record before permission checks/playback can prune a
         // second pane whose old URL changed in the same provider/allowed-list update.
         reconcileAudioFocus()

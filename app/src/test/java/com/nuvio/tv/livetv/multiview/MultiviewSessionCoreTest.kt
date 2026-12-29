@@ -375,6 +375,20 @@ class MultiviewSessionCoreTest {
     }
 
     @Test
+    fun `a refresh that only renames or renumbers a channel keeps its pane playing`() {
+        val h = Harness()
+        h.openFour()
+        val players = (0..3).map { h.current(it) }
+        val refreshed = (0..3).map { channel(it.toString()).copy(name = "Renamed $it", number = 100 + it, logo = "https://example.invalid/logo/$it.png") }
+        h.core.validateAllowedChannels(refreshed)
+        for (id in 0..3) {
+            assertSame(players[id], h.current(id))
+            assertFalse(players[id].released)
+            assertEquals(refreshed[id], h.core.channelAt(id))
+        }
+    }
+
+    @Test
     fun `one allowed list refresh updates every changed request before permission pruning`() {
         val h = Harness()
         h.openFour()
