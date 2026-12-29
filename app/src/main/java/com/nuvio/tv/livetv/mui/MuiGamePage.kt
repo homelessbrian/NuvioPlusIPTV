@@ -344,8 +344,8 @@ internal fun MuiGamePage(
     val replays = remember(vod[ev.id], vids[ev.id], settings.showHighlights, settings.showCondensed) {
         SportsVideos.merge(vod[ev.id].orEmpty(), vids[ev.id].orEmpty(), settings.showHighlights, settings.showCondensed)
     }
-    val catchups = remember(ownChannels) { if (finished) ownChannels.filter { it.catchup }.take(3) else emptyList() }
-    val recording = remember(recorded, ev.id) { if (finished) vm.recordingFor(ev, recorded) else null }
+    val catchups = remember(ownChannels, finished) { if (finished) ownChannels.filter { it.catchup }.take(3) else emptyList() }
+    val recording = remember(recorded, ev.id, finished) { if (finished) vm.recordingFor(ev, recorded) else null }
     val replayCount = catchups.size + replays.size + (if (recording != null) 1 else 0)
 
     // ---- tabs
