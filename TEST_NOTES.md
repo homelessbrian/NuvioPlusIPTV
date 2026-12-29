@@ -18,6 +18,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - In NuTube videos, Down now brings up the play bar (it used to open the side panel). Press Down again for the next videos.
 
 ## Settings
+- The Usenet page now says that your providers and indexers sync, encrypted, with your playlists. They already did between TVs; the phone app joins in with its next update.
+- Your backup channel order now syncs under Behavior and options, the same as on the phone.
 - First-time setup: right after signing in, one page asks what you want to set up: IPTV, add-ons, debrid, media servers, NuTube, Music, tracking and Usenet. Pick what you use and skip the rest. If your account is already set up, you go straight to the app.
 
 ## Movies, Shows and Home
