@@ -24,6 +24,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- TV guide: the fade on the right edge is narrower, so it no longer covers the last shows on very big TVs. It also stays the same width at every Interface size.
 - Sports: opening the app no longer pops up "Final" and score alerts for games that ended while it was closed, and a league you turned off is also gone from Home.
 - Sports: games still on after midnight Eastern keep updating, and replays and your recording show up when a game ends while its page is open.
 - Sports: OK works on the "Record for" row, Up reaches the row of teams you follow after scrolling it, and Left and Right follow the tabs in Arabic and Hebrew.

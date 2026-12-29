@@ -120,6 +120,8 @@ import kotlinx.coroutines.flow.combine
 private const val HALF_HOUR = 30 * 60_000L
 private val NAME_W = 313.dp
 private val ROW_H = 64.dp
+/** The guide's right-edge fade. Narrow, so it stays small in inches on very big TVs too. */
+private val GUIDE_SIDE_FADE = 20.dp
 /** The space on each side of a tile, above and below and left and right; two tiles are twice this apart. */
 private val GUIDE_ROW_INSET = 2.dp
 /**
@@ -2702,7 +2704,8 @@ private fun Modifier.guideEdgeFade(
         .drawWithContent {
             drawContent()
             if (right) {
-                val w = 48.dp.toPx().coerceAtMost(size.width / 2f)
+                // The same narrow strip at every Interface size (dp here grow with it).
+                val w = (GUIDE_SIDE_FADE.toPx() / com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor).coerceAtMost(size.width / 2f)
                 if (w > 0f) drawRect(
                     androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - w, endX = size.width),
                     topLeft = Offset(size.width - w, 0f), size = Size(w, size.height),
