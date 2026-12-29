@@ -103,8 +103,11 @@ fun LiveTvReminderHost(navController: NavController) {
         scope.launch {
             if (channel == null) return@launch
             val prefs = entry.liveTvPreferences()
+            val user = prefs.userState.first()
+            // Another profile's reminder, for a playlist this profile has switched off: its channels aren't played here.
+            if (user.hidesPlaylistOf(channel)) return@launch
             // A locked group's channel asks for its PIN in the guide.
-            if (com.nuvio.tv.livetv.ui.channelNeedsPin(channel, prefs.currentSettings(), prefs.userState.first())) {
+            if (com.nuvio.tv.livetv.ui.channelNeedsPin(channel, prefs.currentSettings(), user)) {
                 navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
                 return@launch
             }
