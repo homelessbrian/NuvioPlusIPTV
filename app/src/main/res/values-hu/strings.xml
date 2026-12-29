@@ -3632,11 +3632,4 @@
 
     <string name="settings_home_screen_rows">Kezdőképernyő sorai</string>
     <string name="settings_home_screen_rows_subtitle">Válaszd ki a sorok sorrendjét a kezdőképernyőn</string>
-    <string name="layout_background_mode">Háttérmód</string>
-    <string name="layout_background_mode_normal">Normál</string>
-    <string name="layout_background_mode_normal_desc">Az alkalmazás szabványos hátterének használata.</string>
-    <string name="layout_background_mode_cinematic">Mozis</string>
-    <string name="layout_background_mode_cinematic_desc">Lágyan elmosott háttérkép megjelenítése az oldal mögött.</string>
-    <string name="layout_background_mode_dominant_color">Domináns szín</string>
-    <string name="layout_background_mode_dominant_color_desc">Az oldal hátterének igazítása a háttérkép fő színéhez.</string>
 </resources>

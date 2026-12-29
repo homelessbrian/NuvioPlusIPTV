@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="audio_sync_model_download">Завантаження</string>
-    <string name="audio_sync_model_delete">Видалити</string>
-    <string name="audio_sync_sampling_off">Вимк</string>
-    <string name="audio_sync_sampling_low">Низька</string>
-    <string name="audio_sync_sampling_high">Висока</string>
-</resources>

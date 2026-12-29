@@ -205,20 +205,4 @@
     <string name="usenet_stats_first_byte">בית ראשון</string>
     <string name="usenet_stats_sessions">סשנים</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d נכשלו בפתיחה)</string>
-    <string name="usenet_search_auto">אוטומטי</string>
-    <string name="usenet_search_both">שניהם</string>
-    <string name="usenet_languages_required">שפות נדרשות</string>
-    <string name="usenet_languages_excluded">שפות שהוחרגו</string>
-    <string name="usenet_languages_preferred">שפות מועדפות</string>
-    <string name="usenet_language_original">מקורי</string>
-    <string name="usenet_phone_formatter">עיצוב</string>
-    <string name="usenet_user_agent_use_global">שימוש בהגדרה הכללית</string>
-    <string name="usenet_seconds">%1$d שנ\'</string>
-    <string name="usenet_filters">מסננים</string>
-    <string name="usenet_filter_resolution">רזולוציה</string>
-    <string name="usenet_filter_quality">איכות</string>
-    <string name="usenet_filter_languages">שפה</string>
-    <string name="usenet_filter_size">גודל</string>
-    <string name="usenet_filter_source">מקור</string>
-    <string name="usenet_filter_category">קטגוריה</string>
 </resources>

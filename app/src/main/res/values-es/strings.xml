@@ -3679,10 +3679,4 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
 
     <string name="settings_home_screen_rows">Filas de la pantalla de inicio</string>
     <string name="settings_home_screen_rows_subtitle">Elige el orden de las filas en tu pantalla de inicio</string>
-    <string name="layout_background_mode">Modo de fondo</string>
-    <string name="layout_background_mode_normal_desc">Usar el fondo estándar de la aplicación.</string>
-    <string name="layout_background_mode_cinematic">Cinematográfico</string>
-    <string name="layout_background_mode_cinematic_desc">Mostrar un fondo suavemente desenfocado detrás de la página.</string>
-    <string name="layout_background_mode_dominant_color">Color dominante</string>
-    <string name="layout_background_mode_dominant_color_desc">Ajustar el fondo de la página al color principal de la imagen de fondo.</string>
 </resources>

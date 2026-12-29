@@ -3623,15 +3623,4 @@
         <item quantity="two">שני קטעים</item>
         <item quantity="other">%d קטעים</item>
     </plurals>
-    <string name="settings_content_discovery_section_sources">מקורות</string>
-    <string name="settings_content_discovery_section_home">מסך הבית</string>
-    <string name="layout_background_mode">מצב רקע</string>
-    <string name="layout_background_mode_normal">רגיל</string>
-    <string name="layout_background_mode_normal_desc">שימוש ברקע הרגיל של האפליקציה.</string>
-    <string name="layout_background_mode_cinematic">קולנועי</string>
-    <string name="layout_background_mode_cinematic_desc">הצגת רקע מטושטש עדין מאחורי הדף.</string>
-    <string name="layout_background_mode_dominant_color">צבע דומיננטי</string>
-    <string name="layout_background_mode_dominant_color_desc">התאמת רקע הדף לצבע הראשי של התמונה האחורית.</string>
-    <string name="subtitle_sync_panel_title">סנכרון כתוביות</string>
-    <string name="subtitle_sync_source_audio">שמע</string>
 </resources>

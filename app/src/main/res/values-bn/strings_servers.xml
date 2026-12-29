@@ -58,11 +58,4 @@
     <string name="library_servers_empty_title">কোনো লাইব্রেরি নির্বাচন করা হয়নি</string>
     <string name="library_servers_empty_message">সেটিংস-এ কন্টেন্ট ও ডিসকভারি-র অধীনে মিডিয়া সার্ভার থেকে কোন লাইব্রেরিগুলো দেখাবেন তা বাছুন।</string>
     <string name="library_server_load_failed">%1$s লোড করা যায়নি</string>
-    <string name="plex_reach_offline">অফলাইন</string>
-    <string name="servers_has_pin">পিন</string>
-    <string name="servers_pin_hint">পিন</string>
-    <string name="servers_signing_in">সাইন ইন করা হচ্ছে…</string>
-    <string name="silo_code_waiting">অনুমোদনের অপেক্ষায়…</string>
-    <string name="silo_profiles_title">কে দেখছেন?</string>
-    <string name="silo_profile_kids">কিডস</string>
 </resources>

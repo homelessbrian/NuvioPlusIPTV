@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="audio_sync_model_download">Herunterladen</string>
-    <string name="audio_sync_model_delete">Löschen</string>
-    <string name="audio_sync_sampling_off">Aus</string>
-    <string name="audio_sync_sampling_low">Niedrig</string>
-    <string name="audio_sync_sampling_high">Hoch</string>
-</resources>

@@ -294,6 +294,4 @@
     <string name="usenet_filter_category">الفئة</string>
     <string name="usenet_filter_audio">وسوم الصوت</string>
     <string name="usenet_filter_age">عمر الإصدار</string>
-    <string name="usenet_user_agent_use_global">استخدام الإعداد العام</string>
-    <string name="usenet_seconds">%1$d ث</string>
 </resources>

@@ -3468,34 +3468,4 @@
 
     <string name="settings_home_screen_rows">Baris Layar Beranda</string>
     <string name="settings_home_screen_rows_subtitle">Pilih urutan baris di layar beranda Anda</string>
-    <string name="settings_content_discovery_section_sources">Sumber</string>
-    <string name="settings_content_discovery_section_home">Beranda</string>
-    <string name="settings_tracking_rewatch_off">Mati</string>
-    <string name="settings_tracking_rewatch_automatic">Otomatis</string>
-    <string name="settings_tracking_rewatch_pro_not_now">Nanti saja</string>
-    <string name="rewatch_prompt_confirm">Ya</string>
-    <string name="rewatch_prompt_dismiss">Tidak</string>
-    <string name="addon_tracking_consent_unchecked">Belum diperiksa</string>
-    <string name="addon_tracking_consent_cancel">Batal</string>
-    <string name="addon_tracking_consent_install">Pasang</string>
-    <string name="catalog_order_pinned">Disematkan</string>
-    <string name="catalog_order_pinned_to_top">Disematkan ke atas</string>
-    <string name="catalog_order_pin_to_move_toast">Lepas sematkan ke atas dari koleksi untuk memindahkan</string>
-    <string name="subtitle_no_subtitles_found">Tidak ada subtitle ditemukan</string>
-    <string name="calendar_title">Kalender</string>
-    <string name="calendar_today">Hari ini</string>
-    <string name="calendar_tomorrow">Besok</string>
-    <string name="calendar_yesterday">Kemarin</string>
-    <string name="calendar_view_month">Bulan</string>
-    <string name="calendar_upcoming">Akan Datang</string>
-    <string name="calendar_next_airing">Berikutnya: %1$s</string>
-    <string name="cast_detail_filter_all">Semua</string>
-    <string name="nav_calendar">Kalender</string>
-    <string name="plugin_repo_delete_confirm_message">Anda yakin ingin menghapusnya?</string>
-    <string name="plugin_repo_delete_no">Tidak</string>
-    <string name="plugin_repo_delete_yes">Ya</string>
-    <string name="cd_reorder">Urutkan Ulang</string>
-    <string name="collections_pinned">Disematkan</string>
-    <string name="autosync_status_failed">Gagal</string>
-    <string name="subtitle_sync_panel_title">Sinkronisasi subtitel</string>
 </resources>

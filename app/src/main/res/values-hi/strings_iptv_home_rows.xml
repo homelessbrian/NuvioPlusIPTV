@@ -109,7 +109,7 @@
     <string name="home_rows_playlist_names">"रो टाइटल में प्लेलिस्ट नाम"</string>
     <string name="home_rows_playlist_names_hint">"किसी प्लेलिस्ट के ग्रुप से लाइव टीवी और ऑन डिमांड रो दिखाती हैं कि वह कौन सी प्लेलिस्ट है (UK: Entertainment - HBStrong)।"</string>
     <string name="home_rows_limit_all">"सभी"</string>
-    <string name="home_hero_live">लाइव</string>
+    <string name="home_hero_live">LIVE</string>
     <string name="home_hero_min_left">%1$d मिनट बचे</string>
     <string name="home_hero_starting">अभी शुरू हो रहा है</string>
     <string name="home_hero_starts_in_min">%1$d मिनट में शुरू होता है</string>

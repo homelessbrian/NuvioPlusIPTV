@@ -208,19 +208,4 @@
     <string name="usenet_stats_first_byte">Prvi bajt</string>
     <string name="usenet_stats_sessions">Sesije</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d se nije otvorilo)</string>
-    <string name="usenet_search_auto">Automatski</string>
-    <string name="usenet_search_both">Oboje</string>
-    <string name="usenet_languages_required">Obavezni jezici</string>
-    <string name="usenet_languages_excluded">Isključeni jezici</string>
-    <string name="usenet_languages_preferred">Preferirani jezici</string>
-    <string name="usenet_language_original">Izvorno</string>
-    <string name="usenet_phone_formatter">Oblikovanje</string>
-    <string name="usenet_user_agent_use_global">Koristi globalnu postavku</string>
-    <string name="usenet_filters">Filtri</string>
-    <string name="usenet_filter_resolution">Rezolucija</string>
-    <string name="usenet_filter_quality">Kvaliteta</string>
-    <string name="usenet_filter_languages">Jezik</string>
-    <string name="usenet_filter_size">Veličina</string>
-    <string name="usenet_filter_source">Izvor</string>
-    <string name="usenet_filter_category">Kategorija</string>
 </resources>

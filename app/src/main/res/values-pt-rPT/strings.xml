@@ -3541,16 +3541,4 @@
     <string name="autosync_status_failed">Falhou</string>
     <string name="stream_resume_from_time">Retomar a partir de %1$s</string>
     <string name="stream_resume_from_percent">Retomar a partir de %1$d%%</string>
-    <string name="settings_content_discovery_section_sources">Fontes</string>
-    <string name="settings_content_discovery_section_home">Início</string>
-    <string name="settings_tracking_rewatch_off">Desativada</string>
-    <string name="settings_tracking_rewatch_automatic">Automático</string>
-    <string name="rewatch_prompt_confirm">Sim</string>
-    <string name="rewatch_prompt_dismiss">Não</string>
-    <string name="calendar_today">Hoje</string>
-    <string name="calendar_tomorrow">Amanhã</string>
-    <string name="calendar_yesterday">Ontem</string>
-    <string name="calendar_upcoming">Em breve</string>
-    <string name="calendar_next_airing">A seguir: %1$s</string>
-    <string name="subtitle_sync_source_audio">Áudio</string>
 </resources>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="audio_sync_model_download">Stahování</string>
-    <string name="audio_sync_model_delete">Odstranit</string>
-    <string name="audio_sync_sampling_off">Vypnuto</string>
-    <string name="audio_sync_sampling_low">Nízká</string>
-    <string name="audio_sync_sampling_high">Vysoká</string>
-</resources>

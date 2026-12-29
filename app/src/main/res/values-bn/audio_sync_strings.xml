@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="audio_sync_model_download">ডাউনলোড</string>
-    <string name="audio_sync_model_delete">মুছুন</string>
-    <string name="audio_sync_sampling_off">বন্ধ</string>
-    <string name="audio_sync_sampling_low">কম</string>
-    <string name="audio_sync_sampling_high">উচ্চ</string>
-</resources>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="usenet_diag_nzb_saved">保存済み</string>
-    <string name="usenet_automatic">自動</string>
-    <string name="usenet_balanced">バランス</string>
-</resources>

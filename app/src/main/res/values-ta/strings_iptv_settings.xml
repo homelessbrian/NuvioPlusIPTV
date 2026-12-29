@@ -66,7 +66,7 @@
     <string name="iptv_settings_automatic">"தானியங்கி"</string>
     <string name="iptv_settings_none">"எதுவும் இல்லை"</string>
     <string name="iptv_settings_1_s_2_s_h">"%1$s%2$s h"</string>
-    <string name="iptv_settings_1_s_2_s_h_3_s_min">\"%1$s%2$s மணி %3$s நிமிடம்\"</string>
+    <string name="iptv_settings_1_s_2_s_h_3_s_min">"%1$s%2$s h %3$s min"</string>
     <string name="iptv_settings_1_day">"1 நாள்"</string>
     <string name="iptv_settings_1_s_days">"%1$s நாட்கள்"</string>
     <string name="iptv_settings_sports">"விளையாட்டு"</string>

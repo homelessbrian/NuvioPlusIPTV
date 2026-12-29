@@ -202,19 +202,4 @@
     <string name="usenet_stats_first_byte">Primo byte</string>
     <string name="usenet_stats_sessions">Sessioni</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d non aperte)</string>
-    <string name="usenet_search_auto">Automatico</string>
-    <string name="usenet_search_both">Entrambi</string>
-    <string name="usenet_languages_required">Lingue richieste</string>
-    <string name="usenet_languages_excluded">Lingue escluse</string>
-    <string name="usenet_languages_preferred">Lingue preferite</string>
-    <string name="usenet_language_original">Originale</string>
-    <string name="usenet_phone_formatter">Formattatore</string>
-    <string name="usenet_user_agent_use_global">Usa l\'impostazione globale</string>
-    <string name="usenet_filters">Filtri</string>
-    <string name="usenet_filter_resolution">Risoluzione</string>
-    <string name="usenet_filter_quality">Qualità</string>
-    <string name="usenet_filter_languages">Lingua</string>
-    <string name="usenet_filter_size">Dimensione</string>
-    <string name="usenet_filter_source">Sorgente</string>
-    <string name="usenet_filter_category">Categoria</string>
 </resources>

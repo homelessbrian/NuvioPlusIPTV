@@ -3631,8 +3631,4 @@
 
     <string name="settings_home_screen_rows">Redovi početnog ekrana</string>
     <string name="settings_home_screen_rows_subtitle">Izaberite redosled redova na početnom ekranu</string>
-    <string name="settings_content_discovery_section_sources">Izvori</string>
-    <string name="settings_content_discovery_section_home">Početna</string>
-    <string name="layout_background_mode_normal">Normalno</string>
-    <string name="subtitle_sync_source_audio">Zvuk</string>
 </resources>

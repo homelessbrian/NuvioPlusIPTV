@@ -47,7 +47,6 @@ uses the box instead and leaves this file alone.
   - To test: with a Seekr key saved, turn Seek Thumbnails off and seek in a movie: Seekr's pictures show. Turn Use Seekr off too: none show.
 - Movies: less work in the background while a movie plays, which may help with short hitches on small devices.
   - To test: play a big movie for ten minutes on the Fire TV and watch for hitches about once a minute.
-- More of the app is now translated in every language.
 - Sports: score alerts are only for the teams you follow again. To also get them for every game in the leagues you follow, turn on "Alerts for Leagues I Follow" under Scoring Alerts in Settings › Live TV & extras › Sports. It's off by default.
   - To test: follow the Premier League and one of its teams, with Scoring Alerts on. New switch off: only that team's goals and final scores pop up, also during a movie. Switch on: every game does. Scoring Alerts off: the switch is greyed out. Change it and its "Applies to" choice, and check the phone follows after about a minute.
 - On Demand: trailers show their video at the top again with Tidy View on, there's no more line beside them with it off, and Tidy View's rows stay still when you go left and right.

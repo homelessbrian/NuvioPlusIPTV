@@ -3636,11 +3636,4 @@
 
     <string name="settings_home_screen_rows">Rijen op startscherm</string>
     <string name="settings_home_screen_rows_subtitle">Kies de volgorde van de rijen op je startscherm</string>
-    <string name="layout_background_mode">Achtergrondmodus</string>
-    <string name="layout_background_mode_normal">Normaal</string>
-    <string name="layout_background_mode_normal_desc">Gebruik de standaard app-achtergrond.</string>
-    <string name="layout_background_mode_cinematic">Filmisch</string>
-    <string name="layout_background_mode_cinematic_desc">Toon een zacht vervaagde achtergrond achter de pagina.</string>
-    <string name="layout_background_mode_dominant_color">Dominante kleur</string>
-    <string name="layout_background_mode_dominant_color_desc">Pas de paginaachtergrond aan op de hoofdkleur van de achtergrondafbeelding.</string>
 </resources>

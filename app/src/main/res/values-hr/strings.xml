@@ -3597,15 +3597,4 @@
         <item quantity="few">%d isječka</item>
         <item quantity="other">%d isječaka</item>
     </plurals>
-    <string name="settings_content_discovery_section_sources">Izvori</string>
-    <string name="settings_content_discovery_section_home">Početna</string>
-    <string name="layout_background_mode">Način pozadine</string>
-    <string name="layout_background_mode_normal">Obična</string>
-    <string name="layout_background_mode_normal_desc">Koristi zadanu pozadinu aplikacije.</string>
-    <string name="layout_background_mode_cinematic">Kinematografski</string>
-    <string name="layout_background_mode_cinematic_desc">Prikaži blago zamućenu pozadinsku sliku iza stranice.</string>
-    <string name="layout_background_mode_dominant_color">Dominantna boja</string>
-    <string name="layout_background_mode_dominant_color_desc">Uskladi pozadinu stranice s glavnom bojom pozadinske slike.</string>
-    <string name="subtitle_sync_panel_title">Sinkronizacija titlova</string>
-    <string name="subtitle_sync_source_audio">Zvuk</string>
 </resources>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="party_you">Deg</string>
-    <string name="party_status_ready">Ser på</string>
-    <string name="party_status_offline">Frakoblet</string>
-    <string name="party_remove">Fjern</string>
-    <string name="party_remove_title">Fjerne %1$s?</string>
-    <string name="party_switch_confirm">Bytt</string>
-</resources>

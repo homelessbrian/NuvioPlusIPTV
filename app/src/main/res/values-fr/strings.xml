@@ -3661,11 +3661,4 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
-    <string name="layout_background_mode">Mode d’arrière-plan</string>
-    <string name="layout_background_mode_normal">Normale</string>
-    <string name="layout_background_mode_normal_desc">Utiliser l’arrière-plan standard de l’application.</string>
-    <string name="layout_background_mode_cinematic">Cinématographique</string>
-    <string name="layout_background_mode_cinematic_desc">Afficher un fond légèrement flou derrière la page.</string>
-    <string name="layout_background_mode_dominant_color">Couleur dominante</string>
-    <string name="layout_background_mode_dominant_color_desc">Adapter l’arrière-plan de la page à la couleur principale du fond.</string>
 </resources>

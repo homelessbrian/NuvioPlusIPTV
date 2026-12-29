@@ -3663,11 +3663,4 @@
         <item quantity="few">%d posnetki</item>
         <item quantity="other">%d posnetkov</item>
     </plurals>
-    <string name="layout_background_mode">Način ozadja</string>
-    <string name="layout_background_mode_normal">Običajno</string>
-    <string name="layout_background_mode_normal_desc">Uporabi standardno ozadje aplikacije.</string>
-    <string name="layout_background_mode_cinematic">Kinematografsko</string>
-    <string name="layout_background_mode_cinematic_desc">Prikaži mehko zamegljeno ozadje za stranjo.</string>
-    <string name="layout_background_mode_dominant_color">Prevladujoča barva</string>
-    <string name="layout_background_mode_dominant_color_desc">Prilagodi ozadje strani glavni barvi slike ozadja.</string>
 </resources>

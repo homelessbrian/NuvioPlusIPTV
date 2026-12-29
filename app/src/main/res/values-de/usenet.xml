@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="usenet_diag_nzb_saved">\"Gespeichert\"</string>
-    <string name="usenet_automatic">Automatisch</string>
-    <string name="usenet_balanced">Ausgewogen</string>
-</resources>

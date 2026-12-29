@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="audio_sync_model_download">Shkarkimi</string>
-    <string name="audio_sync_model_delete">Fshi</string>
-    <string name="audio_sync_sampling_off">Joaktiv</string>
-</resources>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="audio_sync_model_download">Unduhan</string>
-    <string name="audio_sync_model_delete">Hapus</string>
-    <string name="audio_sync_sampling_off">Mati</string>
-    <string name="audio_sync_sampling_low">Rendah</string>
-    <string name="audio_sync_sampling_high">Tinggi</string>
-</resources>

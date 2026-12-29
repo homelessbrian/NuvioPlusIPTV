@@ -1499,10 +1499,10 @@
     <string name="iptv_sports_moment_off">முடக்கம்: %1$s</string>
     <string name="iptv_sports_table_p">P</string>
     <string name="iptv_sports_table_gd">GD</string>
-    <string name="iptv_sports_table_pts">புள்ளிகள்</string>
+    <string name="iptv_sports_table_pts">Pts</string>
     <string name="iptv_sports_table_w">W</string>
     <string name="iptv_sports_table_l">L</string>
-    <string name="iptv_sports_table_pct">வெற்றி விகிதம்</string>
+    <string name="iptv_sports_table_pct">PCT</string>
     <string name="iptv_sports_moment_unassisted">(உதவி இல்லாமல்)</string>
     <string name="iptv_sports_play_score">கோல்</string>
     <string name="iptv_report_copy_short">சிறிய அறிக்கையை நகலெடுக்கவும்</string>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="party_host">Hostitel</string>
-    <string name="party_you">Vy</string>
-    <string name="party_status_ready">Sleduji</string>
-    <string name="party_remove">Odebrat</string>
-    <string name="party_remove_title">Odebrat %1$s?</string>
-    <string name="party_switch_confirm">Přepnout</string>
-</resources>
