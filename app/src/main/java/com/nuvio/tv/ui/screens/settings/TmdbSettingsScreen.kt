@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -29,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import com.nuvio.tv.R
 import com.nuvio.tv.core.build.AppFeaturePolicy
+import com.nuvio.tv.core.tracking.CustomTrackingKeys
 import com.nuvio.tv.data.local.AVAILABLE_TMDB_LANGUAGES
 import com.nuvio.tv.data.local.displayName
 
@@ -53,6 +55,12 @@ fun TmdbSettingsContent(
     initialFocusRequester: FocusRequester? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    remember(context) {
+        CustomTrackingKeys.init(context)
+        true
+    }
+    val tmdbReviewsEnabled by CustomTrackingKeys.tmdbReviewsEnabled.collectAsStateWithLifecycle()
     var showLanguageDialog by remember { mutableStateOf(false) }
 
     Column(
@@ -256,6 +264,18 @@ fun TmdbSettingsContent(
                             viewModel.onEvent(
                                 TmdbSettingsEvent.ToggleCollections(!uiState.useCollections)
                             )
+                        }
+                    )
+                }
+
+                item(key = "tmdb_reviews") {
+                    SettingsToggleRow(
+                        title = "TMDB reviews",
+                        subtitle = "Show TMDB reviews alongside Trakt comments on Details pages.",
+                        checked = tmdbReviewsEnabled,
+                        enabled = true,
+                        onToggle = {
+                            CustomTrackingKeys.setTmdbReviewsEnabled(context, !tmdbReviewsEnabled)
                         }
                     )
                 }
