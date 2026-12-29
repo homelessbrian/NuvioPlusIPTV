@@ -691,7 +691,7 @@
     <string name="iptv_settings_backup_channel_description">"Če se kanal ne zažene ali neposredni vir nenehno zamrzuje, poskusite drug vir za isto postajo. Med tekmo v živo najprej poskusite drug kanal, ki predvaja tekmo."</string>
     <string name="iptv_settings_missing_drive_help">"Android sam ni našel pogona. Preverite, ali ga naprava prikazuje v svojih nastavitvah (Shramba). Veliki pogoni pogosto potrebujejo več energije, kot jo da vrata USB TV naprave: uporabite pogon z lastnim napajanjem ali napajano USB zvezdišče. Pogon naj bo formatiran kot exFAT (NTFS je na mnogih napravah samo za branje, FAT32 pa ne more hraniti datotek nad 4 GB). Ne nastavljajte ga kot \"shramba naprave\": uporabite ga kot izmenljivo shrambo."</string>
     <string name="iptv_settings_backdrop_onyx">"Oniks"</string>
-    <string name="iptv_settings_backdrop_original">"Original"</string>
+    <string name="iptv_settings_backdrop_original">"Izvirna"</string>
     <string name="iptv_settings_backdrop_arctic">"Arktično modra"</string>
     <string name="iptv_settings_backdrop_emerald">"Smaragdna"</string>
     <string name="iptv_settings_backdrop_rose">"Rožnato zlata"</string>

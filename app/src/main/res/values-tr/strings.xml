@@ -3588,4 +3588,5 @@
     <string name="player_disc_title_extra">Ek İçerik · %1$d dk</string>
     <string name="player_disc_title_subtitles">Altyazılar %1$s</string>
     <string name="player_disc_title_failed">Bu başlık oynatılamadı</string>
+    <string name="settings_content_discovery_addons_subtitle">Eklentileri, katalog sırasını ve koleksiyonları yönetin</string>
 </resources>

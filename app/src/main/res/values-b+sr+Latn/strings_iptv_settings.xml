@@ -351,7 +351,7 @@
     <string name="iptv_settings_picture_sound">"Slika i zvuk"</string>
     <string name="iptv_settings_captions_on_by_default">"Titlovi uključeni po podrazumevanom"</string>
     <string name="iptv_settings_turns_captions_on_when_a_channel_has_them">"Uključuje titlove kada ih kanal ima. I dalje ih možete isključiti dugmetom CC."</string>
-    <string name="iptv_settings_audio_passthrough">"Audio Passthrough"</string>
+    <string name="iptv_settings_audio_passthrough">"Prosleđivanje zvuka"</string>
     <string name="iptv_settings_sends_dolby_audio_untouched_to_your_tv_or">"Šalje Dolby zvuk nepromenjen na vaš TV ili zvučnik. Isključite ako zvuk prekida, naročito sa Echo zvučnicima ili Alexa Home Theater sistemom na Fire TV-u."</string>
     <string name="iptv_settings_match_frame_rate">"Uskladite brzinu kadrova"</string>
     <string name="iptv_settings_switches_the_tv_to_the_video_s_frame">"Prebacuje TV na brzinu kadrova videa (na primer 50 Hz za kanale iz UK i Evrope) radi tečnijeg kretanja, na televizorima koji to podržavaju"</string>
@@ -512,7 +512,7 @@
     <string name="iptv_settings_logos_prefer_logos_from_epg">"Logoi: Prednost logoima iz EPG"</string>
     <string name="iptv_settings_logos_prefer_logos_from_playlist">"Logoi: Prednost logoima iz plejliste"</string>
     <string name="iptv_settings_stream_format">"Format strima: "</string>
-    <string name="iptv_settings_auto">"Auto"</string>
+    <string name="iptv_settings_auto">"Automatski"</string>
     <string name="iptv_settings_as_in_playlist">"Kao u plejlisti"</string>
     <string name="iptv_settings_move_up">"Pomeri gore"</string>
     <string name="iptv_settings_move_down">"Pomeri dole"</string>
@@ -537,7 +537,7 @@
     <string name="iptv_settings_home_row_title">"Naslov reda na početnoj stranici"</string>
     <string name="iptv_settings_test_poster_lookup_2">"Testirajte pretragu postera"</string>
     <string name="iptv_settings_e_g_family_guy">"npr. Family Guy"</string>
-    <string name="iptv_settings_test">"Test"</string>
+    <string name="iptv_settings_test">"Testiraj"</string>
     <string name="iptv_settings_poster_lookup">"Pretraga postera"</string>
     <string name="iptv_settings_prefixes_and_suffixes_to_remove">"Prefiksi i sufiksi za uklanjanje"</string>
     <string name="iptv_settings_e_g_usa_us_uk_24_7_fhd">"npr. USA, US, UK, 24/7, FHD, HD"</string>

@@ -19,7 +19,7 @@
     <string name="music_webdav_root">"Muzička biblioteka"</string>
     <string name="music_webdav_folder_failed">"Ta fascikla nije mogla da se pročita."</string>
     <string name="music_notification_ready">"Spremno za puštanje"</string>
-    <string name="music_mix_daily">"Daily Mix %1$d"</string>
+    <string name="music_mix_daily">"Dnevni miks %1$d"</string>
     <string name="music_mix_because">"Zato što ste slušali %1$s"</string>
     <string name="music_lyrics_none">"Tekst pesme nije pronađen za ovu numeru."</string>
     <string name="music_track_age_restricted">"Ova numera ima starosno ograničenje i ne može se puštati ovde."</string>
@@ -44,5 +44,6 @@
     <plurals name="music_webdav_folder_count">
         <item quantity="one">"%1$d fascikla"</item>
         <item quantity="other">"%1$d fascikli"</item>
-    </plurals>
+            <item quantity="few">"%1$d fascikle"</item>
+</plurals>
 </resources>

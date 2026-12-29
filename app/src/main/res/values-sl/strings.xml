@@ -3663,4 +3663,5 @@
         <item quantity="few">%d posnetki</item>
         <item quantity="other">%d posnetkov</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Upravljajte dodatke, vrstni red katalogov in zbirke</string>
 </resources>

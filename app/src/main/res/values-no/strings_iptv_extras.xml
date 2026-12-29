@@ -732,7 +732,7 @@
     <string name="iptv_sports_getting_table">Henter tabellen …</string>
     <string name="iptv_sports_tables_hint">OK på et lag: kortet dens  ·  ◀ ▶ på ligaene: en annen tabell</string>
     <string name="iptv_sports_division">Divisjon</string>
-    <string name="iptv_sports_conference">Conference</string>
+    <string name="iptv_sports_conference">Konferanse</string>
     <string name="iptv_sports_league">Liga</string>
     <string name="iptv_sports_season">Sesong %1$s</string>
     <string name="iptv_sports_from_source">fra %1$s</string>

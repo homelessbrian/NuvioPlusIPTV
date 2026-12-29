@@ -371,9 +371,9 @@
     <string name="music_home_your_playlists">"Вашите плейлисти"</string>
     <string name="music_home_from_account">"От акаунта ви"</string>
     <string name="music_discover_learning">"Откриване все още се учи"</string>
-    <string name="music_discover_weekly">"Discover Weekly"</string>
+    <string name="music_discover_weekly">"Седмично откриване"</string>
     <string name="music_discover_weekly_sub">"Вашият седмичен микс от свежа музика — нов всяка седмица"</string>
-    <string name="music_discover_radar">"Release Radar"</string>
+    <string name="music_discover_radar">"Радар за нови издания"</string>
     <string name="music_discover_radar_sub">"Най-новите албуми и сингли от изпълнители, които пускате"</string>
     <string name="music_discover_fans">"Феновете също харесват"</string>
     <string name="music_discover_fans_sub">"Изпълнители, близки до тези, които пускате, които още не сте пускали"</string>

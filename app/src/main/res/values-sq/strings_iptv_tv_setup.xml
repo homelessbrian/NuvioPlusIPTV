@@ -42,7 +42,7 @@
     <string name="tv_setup_res_title">Përputhja e rezolucionit</string>
     <string name="tv_setup_res_choice">Vendos nëse televizori apo kjo kuti i rrit rezolucionet më të ulëta. Cila duket më mirë varet nga televizori yt, ndaj është zgjedhja jote.</string>
     <string name="tv_setup_res_inert">Ky ekran ka një rezolucion, ndaj kjo nuk bën asgjë.</string>
-    <string name="tv_setup_dv7_title">Dolby Vision Profile 7</string>
+    <string name="tv_setup_dv7_title">Dolby Vision Profili 7</string>
     <string name="tv_setup_dv7_dv_screen">Ky ekran shfaq Dolby Vision: Automatik e konverton Profile 7 që të luhet si Dolby Vision.</string>
     <string name="tv_setup_dv7_hdr_screen">Ky ekran shfaq HDR, por jo Dolby Vision: Automatik e luan Profile 7 si HDR10.</string>
     <string name="tv_setup_dv7_sdr_screen">Ky ekran nuk ka HDR: Automatik e luan Profile 7 si HDR10 të thjeshtë që kutia ta konvertojë.</string>

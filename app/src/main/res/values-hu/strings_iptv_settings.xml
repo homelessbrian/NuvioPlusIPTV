@@ -351,7 +351,7 @@
     <string name="iptv_settings_picture_sound">"Kép és hang"</string>
     <string name="iptv_settings_captions_on_by_default">"Feliratok alapértelmezetten be"</string>
     <string name="iptv_settings_turns_captions_on_when_a_channel_has_them">"Bekapcsolja a feliratokat, ha egy csatornán vannak. CC-vel továbbra is kikapcsolhatod őket."</string>
-    <string name="iptv_settings_audio_passthrough">"Audio Passthrough"</string>
+    <string name="iptv_settings_audio_passthrough">"Hang átengedése"</string>
     <string name="iptv_settings_sends_dolby_audio_untouched_to_your_tv_or">"Változatlanul küldi a Dolby hangot a TV-dre vagy hangszóródra. Kapcsold ki, ha a hang akadozik, különösen Echo hangszórókkal vagy Alexa Home Theaterrel Fire TV-n."</string>
     <string name="iptv_settings_match_frame_rate">"Képkockasebesség illesztése"</string>
     <string name="iptv_settings_switches_the_tv_to_the_video_s_frame">"A TV-t a videó képkockasebességére váltja (például 50 Hz brit és európai csatornákhoz) a folyamatosabb mozgásért, az ezt támogató TV-ken"</string>

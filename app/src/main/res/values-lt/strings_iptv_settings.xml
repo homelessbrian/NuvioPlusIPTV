@@ -941,7 +941,7 @@
     <string name="iptv_settings_detailed_guide_rows">Išsamios eilutės</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Rodo rungtynes virš transliacijų pavadinimų ir kanalų numerių. Pažymėkite ilgą pavadinimą, kad jis slinktų.</string>
     <string name="iptv_settings_enter_the_address">"Pirmiausia įveskite adresą."</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"Moderni sąsaja"</string>
     <string name="iptv_settings_modern_motion">"Judėjimas ir našumas"</string>
     <string name="iptv_settings_modern_motion_summary">"Sklandu: fokusavimo didinimas ir išblukimai. Lengva: tik išblukimai. Išjungta: jokios animacijos, lengviausia lėtesniems TV priedėliams."</string>
     <string name="iptv_settings_modern_motion_smooth">"Sklandu"</string>

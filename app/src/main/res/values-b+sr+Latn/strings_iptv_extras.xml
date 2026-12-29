@@ -247,7 +247,7 @@
     <string name="iptv_rec_starting_problem">Pokretanje… (%1$s)</string>
     <string name="iptv_rec_duration_recorded">%1$s snimljeno</string>
     <string name="iptv_rec_watch">Gledajte</string>
-    <string name="iptv_rec_stop">Stop</string>
+    <string name="iptv_rec_stop">Zaustavi</string>
     <string name="iptv_rec_settings_cd">Podešavanja snimanja</string>
     <string name="iptv_rec_couldnt_record">Nije moglo da se snimi</string>
     <string name="iptv_rec_info_size">Veličina</string>
@@ -1503,7 +1503,7 @@
     <string name="iptv_sports_table_pts">Bod</string>
     <string name="iptv_sports_table_w">P</string>
     <string name="iptv_sports_table_l">I</string>
-    <string name="iptv_sports_table_pct">PCT</string>
+    <string name="iptv_sports_table_pct">PROC</string>
     <string name="iptv_sports_moment_unassisted">(bez asistencije)</string>
     <string name="iptv_sports_play_score">Rezultat</string>
     <string name="iptv_report_copy_short">Kopiraj kratak izveštaj</string>

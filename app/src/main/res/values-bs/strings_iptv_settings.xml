@@ -940,7 +940,7 @@
     <string name="iptv_settings_detailed_guide_rows">Detaljni redovi</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Prikaži mečeve iznad naziva prijenosa i brojeva kanala. Označite dug naslov da se pomjera.</string>
     <string name="iptv_settings_enter_the_address">"Prvo unesite adresu."</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"Moderni interfejs"</string>
     <string name="iptv_settings_modern_motion">"Pokret i performanse"</string>
     <string name="iptv_settings_modern_motion_summary">"Glatko: zumiranje fokusa i blijedjenja. Lagano: samo blijedjenja. Isključeno: bez animacije, najlakše na sporijim TV uređajima."</string>
     <string name="iptv_settings_modern_motion_smooth">"Glatko"</string>

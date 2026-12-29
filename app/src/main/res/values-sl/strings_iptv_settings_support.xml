@@ -6,7 +6,7 @@
     <string name="iptv_settings_support_remote_title">Preizkus gumbov daljinskega upravljalnika</string>
     <string name="iptv_settings_support_remote_instructions">Pritisnite kateri koli gumb. Najnovejši zgoraj; obarvane vrstice pomenijo drug gumb v 250 ms po prejšnjem (na primer OK, poslan z Up/Down). Za zapiranje trikrat zapored pritisnite Nazaj.</string>
     <string name="iptv_settings_support_remote_waiting">Čakanje na gumb…</string>
-    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_down">DOL</string>
     <string name="iptv_settings_support_remote_action_up">UP</string>
     <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
     <string name="iptv_settings_support_remote_repeat">ponovitev %1$d</string>

@@ -16,9 +16,9 @@
     <string name="iptv_od_folder_empty">Tidak ada apa pun dari playlist Anda di sini</string>
     <string name="iptv_od_sort_title">Urutkan %1$s</string>
     <string name="iptv_od_sort_this_group">Urutkan grup ini</string>
-    <string name="iptv_od_sort_default">Default (%1$s)</string>
+    <string name="iptv_od_sort_default">Bawaan (%1$s)</string>
     <string name="iptv_od_sort_button">Urutan: %1$s</string>
-    <string name="iptv_od_default">Default</string>
+    <string name="iptv_od_default">Bawaan</string>
     <string name="iptv_od_fix_match">Perbaiki Kecocokan</string>
     <string name="iptv_od_manage_groups">Kelola Grup VOD</string>
     <string name="iptv_od_fix_scope">Poster, gambar, dan detailnya, serta apa yang dibukanya</string>

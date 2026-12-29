@@ -3571,4 +3571,5 @@
         <item quantity="few">%d clipuri</item>
         <item quantity="other">%d de clipuri</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Gestionează addonuri, ordinea cataloagelor și colecții</string>
 </resources>

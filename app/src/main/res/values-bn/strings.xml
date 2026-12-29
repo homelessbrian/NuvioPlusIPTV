@@ -3213,4 +3213,5 @@
     </plurals>
     <string name="settings_home_screen_rows">হোম স্ক্রিনের সারি</string>
     <string name="settings_home_screen_rows_subtitle">আপনার হোম স্ক্রিনে সারিগুলোর ক্রম বেছে নিন</string>
+    <string name="settings_content_discovery_addons_subtitle">অ্যাড-অন, ক্যাটালগের ক্রম ও কালেকশন পরিচালনা করুন</string>
 </resources>

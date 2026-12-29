@@ -10,7 +10,7 @@
     <string name="iptv_drive_folder_here">Mapa: %1$s</string>
     <string name="iptv_drive_folder_save_here">✓  Spremi snimke ovdje</string>
     <string name="iptv_drive_folder_make">＋  Nova mapa \"%1$s\"</string>
-    <string name="iptv_drive_folder_default_name">Nuvio Recordings</string>
+    <string name="iptv_drive_folder_default_name">Nuvio snimke</string>
     <string name="iptv_drive_folder_up">‹  Natrag</string>
     <string name="iptv_drive_folder_cant_write">Ovaj uređaj ne dopušta aplikaciji spremanje u ovu mapu. Pokušaj drugu mapu ili drugi pogon. Pogon NTFS možda treba formatirati kao exFAT.</string>
     <string name="iptv_drive_folder_access_title">Dopusti pristup pogonima</string>

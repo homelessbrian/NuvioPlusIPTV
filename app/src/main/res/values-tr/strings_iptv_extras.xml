@@ -98,7 +98,7 @@
     <string name="iptv_calendar_view_week">Hafta</string>
     <string name="iptv_calendar_on_my_tv">TV\'mde</string>
     <string name="iptv_calendar_unwatched_only">Yalnızca izlenmemişler</string>
-    <string name="iptv_calendar_prime_time">Prime time</string>
+    <string name="iptv_calendar_prime_time">Ana kuşak</string>
     <string name="iptv_calendar_news_talk_shows">Haber ve sohbet programları</string>
     <string name="iptv_calendar_check_connection">Bağlantını kontrol edip tekrar dene.</string>
     <string name="iptv_calendar_load_failed">Takvim yüklenemedi</string>

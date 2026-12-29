@@ -3337,4 +3337,5 @@
     <string name="stream_resume_from_percent">Tęsti nuo %1$d%%</string>
     <string name="settings_home_screen_rows">Pradžios ekrano eilutės</string>
     <string name="settings_home_screen_rows_subtitle">Pasirinkite eilučių tvarką pradžios ekrane</string>
+    <string name="settings_content_discovery_addons_subtitle">Tvarkyti priedus, katalogų tvarką ir kolekcijas</string>
 </resources>

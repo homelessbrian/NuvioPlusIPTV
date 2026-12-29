@@ -212,7 +212,7 @@
     <string name="iptv_rec_keep_label_last">%1$s: %2$d Terakhir</string>
     <string name="iptv_rec_start_early_label">Mulai Merekam Lebih Awal: %1$s</string>
     <string name="iptv_rec_keep_after_label">Terus Merekam Setelahnya: %1$s</string>
-    <string name="iptv_rec_default_value">Default (%1$s)</string>
+    <string name="iptv_rec_default_value">Bawaan (%1$s)</string>
     <string name="iptv_rec_repeat_detail">%1$s · %2$s pukul %3$s. Menghentikannya juga membatalkan tayangan yang sudah diatur tapi belum mulai; yang sudah direkam tetap disimpan.</string>
     <string name="iptv_rec_stop_repeating">Berhenti Mengulang</string>
     <string name="iptv_rec_start_early">Mulai Merekam Lebih Awal</string>
@@ -1128,7 +1128,7 @@
     <string name="iptv_sports_player_of_game">PEMAIN TERBAIK PERTANDINGAN</string>
     <string name="iptv_sports_back">"‹  Kembali"</string>
     <string name="iptv_sports_record">Rekam</string>
-    <string name="iptv_sports_record_channel_heading">CHANNEL</string>
+    <string name="iptv_sports_record_channel_heading">SALURAN</string>
     <string name="iptv_sports_record_for">Rekam untuk</string>
     <string name="iptv_sports_record_starts_now">Mulai sekarang</string>
     <string name="iptv_sports_record_starts_at">Mulai %1$s (%2$d mnt lebih awal)</string>
@@ -1262,7 +1262,7 @@
     <string name="iptv_sports_sport_aussie_rules">Aussie Rules</string>
     <string name="iptv_sports_sport_volleyball">Bola Voli</string>
     <string name="iptv_sports_sport_lacrosse">Lacrosse</string>
-    <string name="iptv_sports_sport_gaelic">Gaelic Games</string>
+    <string name="iptv_sports_sport_gaelic">Permainan Gaelic</string>
     <string name="iptv_sports_sport_netball">Netball</string>
     <string name="iptv_sports_sport_handball">Bola Tangan</string>
     <string name="iptv_sports_sport_other">Olahraga Lainnya</string>
@@ -1529,7 +1529,7 @@
     <string name="iptv_multiview_queue_added">Ditambahkan ke Multitampilan (%1$d dari %2$d). Buka Multitampilan dari baris atas panduan.</string>
     <string name="iptv_multiview_couldnt_start">TV ini tidak bisa memulai stream ini. Coba channel lain.</string>
     <string name="iptv_od_streams_group">📡 Sesuai Permintaan</string>
-    <string name="iptv_channel_fallback">Channel</string>
+    <string name="iptv_channel_fallback">Saluran</string>
     <string name="iptv_sports_region_us">Amerika Serikat</string>
     <string name="iptv_sports_region_uk">Inggris Raya</string>
     <string name="iptv_sports_region_ie">Irlandia</string>

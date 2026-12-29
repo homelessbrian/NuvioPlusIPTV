@@ -64,7 +64,7 @@
     <string name="mui_disp_off">Oprit</string>
     <string name="mui_disp_part_channel">Numele și sigla canalului</string>
     <string name="mui_disp_part_tags">Etichete</string>
-    <string name="mui_disp_part_tags_note">Live, catch-up</string>
+    <string name="mui_disp_part_tags_note">Live, reluare</string>
     <string name="mui_disp_part_title">Titlul emisiunii</string>
     <string name="mui_disp_part_time">Început – sfârșit</string>
     <string name="mui_disp_part_left">Timp rămas</string>

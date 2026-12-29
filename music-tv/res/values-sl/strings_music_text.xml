@@ -44,5 +44,7 @@
     <plurals name="music_webdav_folder_count">
         <item quantity="one">"%1$d mapa"</item>
         <item quantity="other">"%1$d map"</item>
-    </plurals>
+            <item quantity="two">"%1$d mapi"</item>
+        <item quantity="few">"%1$d mape"</item>
+</plurals>
 </resources>

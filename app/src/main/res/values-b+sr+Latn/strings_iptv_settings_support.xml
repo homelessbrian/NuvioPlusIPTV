@@ -6,7 +6,7 @@
     <string name="iptv_settings_support_remote_title">Tester dugmadi daljinskog upravljača</string>
     <string name="iptv_settings_support_remote_instructions">Pritisnite bilo koje dugme. Najnovije je na vrhu; redovi u boji su drugo dugme u roku od 250 ms od prethodnog (na primer OK poslat sa Up/Down). Pritisnite Back 3 puta zaredom da zatvorite.</string>
     <string name="iptv_settings_support_remote_waiting">Čeka se dugme…</string>
-    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_down">DOLE</string>
     <string name="iptv_settings_support_remote_action_up">UP</string>
     <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
     <string name="iptv_settings_support_remote_repeat">ponavljanje %1$d</string>

@@ -5,7 +5,7 @@
     <string name="webhook_local">Samo na ovom TV-u. Važi za sve profile. Koristite pouzdanu adresu.</string>
     <string name="webhook_enable">Šalji događaje reprodukcije</string>
     <string name="webhook_privacy">Dijeli naslove, vremena reprodukcije i detalje odabranog poglavlja. Obrišite URL da se odspojite.</string>
-    <string name="webhook_url">Webhook URL</string>
+    <string name="webhook_url">URL webhooka</string>
     <string name="webhook_prompt">Unesite svoj privatni webhook URL</string>
     <string name="webhook_configured">Sačuvano na ovom TV-u. Odaberite za zamjenu ili brisanje.</string>
     <string name="webhook_invalid">Koristite HTTPS ili lokalnu HTTP adresu kao http://homeassistant.local:8123/api/webhook/…</string>

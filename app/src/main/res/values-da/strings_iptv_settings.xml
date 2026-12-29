@@ -939,7 +939,7 @@
     <string name="iptv_settings_detailed_guide_rows">Detaljerede rækker</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Vis kampe over feednavne og kanalnumre. Markér en lang titel for at rulle den.</string>
     <string name="iptv_settings_enter_the_address">"Indtast adressen først."</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"Moderne grænseflade"</string>
     <string name="iptv_settings_modern_motion">"Bevægelse og ydeevne"</string>
     <string name="iptv_settings_modern_motion_summary">"Blød: fokuszoom og udtoninger. Let: kun udtoninger. Fra: ingen animation, lettest på langsommere TV-bokse."</string>
     <string name="iptv_settings_modern_motion_smooth">"Blød"</string>

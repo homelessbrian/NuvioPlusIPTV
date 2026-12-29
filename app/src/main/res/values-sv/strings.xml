@@ -4330,4 +4330,5 @@
     <string name="usenet_stats_first_byte">Första byte</string>
     <string name="usenet_stats_sessions">Sessioner</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d kunde inte öppnas)</string>
+    <string name="settings_content_discovery_addons_subtitle">Hantera tillägg, katalogordning och samlingar</string>
 </resources>

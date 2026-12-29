@@ -371,9 +371,9 @@
     <string name="music_home_your_playlists">"Vaše plejliste"</string>
     <string name="music_home_from_account">"S vašeg naloga"</string>
     <string name="music_discover_learning">"Otkrij još uči"</string>
-    <string name="music_discover_weekly">"Discover Weekly"</string>
+    <string name="music_discover_weekly">"Sedmično otkriće"</string>
     <string name="music_discover_weekly_sub">"Vaš sedmični miks svježe muzike — nov svake sedmice"</string>
-    <string name="music_discover_radar">"Release Radar"</string>
+    <string name="music_discover_radar">"Radar izdanja"</string>
     <string name="music_discover_radar_sub">"Najnoviji albumi i singlovi izvođača koje puštate"</string>
     <string name="music_discover_fans">"Fanovi vole i"</string>
     <string name="music_discover_fans_sub">"Izvođači bliski onima koje puštate, a koje još niste puštali"</string>
@@ -399,7 +399,7 @@
     <string name="music_share_read_failed">"Nije moguće pročitati tu datoteku."</string>
     <string name="music_share_no_local">"Lokalna muzika nije pronađena. Skenirajte ponovo na TV-u nakon uključivanja diska."</string>
     <string name="music_share_this_device">"ovaj uređaj"</string>
-    <string name="music_share_page_title">"Nuvio Music"</string>
+    <string name="music_share_page_title">"Nuvio muzika"</string>
     <string name="music_share_download_all">"Preuzmi sve (.zip)"</string>
     <string name="music_share_footer">"Samo uređaji na ovoj mreži mogu otvoriti ovu stranicu. Zaustavite dijeljenje s TV-a da je zatvorite."</string>
     <plurals name="music_share_track_count">

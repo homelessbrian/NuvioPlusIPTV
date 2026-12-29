@@ -9,7 +9,7 @@
     <string name="iptv_keyword_recording_dialog_save_failed">Tidak dapat menyimpan rekaman kata kunci. Coba lagi.</string>
     <string name="iptv_manual_recording_title">Jadwalkan Rekaman</string>
     <string name="iptv_manual_recording_hint">◀ ▶ ubah pengaturan yang disorot</string>
-    <string name="iptv_manual_recording_channel">Channel</string>
+    <string name="iptv_manual_recording_channel">Saluran</string>
     <string name="iptv_manual_recording_channel_label">%1$d  %2$s</string>
     <string name="iptv_manual_recording_repeat">Ulangi</string>
     <string name="iptv_manual_recording_repeat_never">Tidak pernah</string>

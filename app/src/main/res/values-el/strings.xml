@@ -3567,4 +3567,5 @@
     <item quantity="one">%d κλιπ</item>
     <item quantity="other">%d κλιπ</item>
   </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Διαχείριση πρόσθετων, σειράς καταλόγων και συλλογών</string>
 </resources>

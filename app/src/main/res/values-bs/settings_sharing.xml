@@ -68,7 +68,7 @@
     <string name="sharing_cat_sports">Sport</string>
     <string name="sharing_cat_on_demand">Na zahtjev</string>
     <string name="sharing_cat_home">Početna, meni i Kalendar</string>
-    <string name="sharing_cat_playback">Playback</string>
+    <string name="sharing_cat_playback">Reprodukcija</string>
     <string name="sharing_cat_appearance">Izgled i pristupačnost</string>
     <string name="sharing_cat_recordings">Snimci, preuzimanja i prostor za pohranu</string>
     <string name="sharing_cat_services">Računi, addoni i integracije</string>
@@ -96,7 +96,7 @@
     <string name="sharing_sec_network_recordings">Mrežni snimci</string>
     <string name="sharing_sec_organization_sources">Organizacija i izvori</string>
     <string name="sharing_sec_parental_controls">Roditeljska kontrola</string>
-    <string name="sharing_sec_peer_to_peer_streaming">Peer-to-peer streaming</string>
+    <string name="sharing_sec_peer_to_peer_streaming">Peer-to-peer strimovanje</string>
     <string name="sharing_sec_player_preferences">Postavke plejera</string>
     <string name="sharing_sec_profile_behavior">Ponašanje profila</string>
     <string name="sharing_sec_recording_storage">Snimanje i prostor za pohranu</string>
@@ -257,7 +257,7 @@
     <string name="sharing_f_live_zap_mode">Režim prebacivanja kanala</string>
     <string name="sharing_f_shared_livetv_dns_choice">@string/iptv_settings_dns</string>
     <string name="sharing_f_live_catchup_cache">Catch-up keš</string>
-    <string name="sharing_f_live_catchup_prefer_hls">Catch-up format</string>
+    <string name="sharing_f_live_catchup_prefer_hls">Format catch-upa</string>
     <string name="sharing_f_live_catchup_shift_minutes">Pomak vremena catch-upa (minuta)</string>
     <string name="sharing_f_live_epg_future_days">@string/iptv_settings_guide_days_ahead</string>
     <string name="sharing_f_live_epg_offset_minutes">Pomak vremena vodiča (minuta)</string>
@@ -366,7 +366,7 @@
     <string name="sharing_f_global_torrent_cache_size">@string/settings_p2p_cache_size_title</string>
     <string name="sharing_f_global_torrent_enable_upload">Dozvoli otpremanje</string>
     <string name="sharing_f_global_torrent_hide_torrent_stats">@string/settings_p2p_hide_stats_title</string>
-    <string name="sharing_f_global_torrent_p2p_enabled">Peer-to-peer streaming</string>
+    <string name="sharing_f_global_torrent_p2p_enabled">Peer-to-peer strimovanje</string>
     <string name="sharing_f_global_torrent_torrent_profile">@string/settings_p2p_profile_title</string>
     <string name="sharing_f_live_vpn_profiles_v1">@string/iptv_settings_sync_vpn</string>
     <string name="sharing_f_live_clean_vod_group_names">Očisti nazive grupa Na zahtjeva</string>
@@ -483,7 +483,7 @@
     <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">Ukloni HDR10+ podatke</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Ciljana memorija bafera</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">Popunjavanje tunelirane površine</string>
-    <string name="sharing_f_profile_player_settings_tunneling_enabled">Tunneling</string>
+    <string name="sharing_f_profile_player_settings_tunneling_enabled">Tuneliranje</string>
     <string name="sharing_f_profile_player_settings_use_parallel_connections">Koristi paralelne veze</string>
     <string name="sharing_f_profile_player_settings_vod_cache_enabled">Video keš</string>
     <string name="sharing_f_profile_player_settings_vod_cache_size_mb">Veličina video keša (MB)</string>
@@ -722,4 +722,9 @@
     <string name="account_applies_to">Primjenjuje se na</string>
     <string name="sharing_f_profile_layout_settings_home_background_mode">Način pozadine početne stranice (moderni izgled)</string>
     <string name="sharing_f_profile_layout_settings_detail_background_mode">Način pozadine stranica s detaljima</string>
+    <string name="sharing_f_profile_player_settings_recognize_openings_enabled">@string/playback_recognize_openings</string>
+    <string name="sharing_f_profile_player_settings_share_openings_enabled">@string/playback_share_openings</string>
+    <string name="sharing_f_live_sports_showspread">@string/iptv_sports_spread</string>
+    <string name="sharing_f_live_sports_leaguealerts">@string/iptv_sports_league_alerts</string>
+    <string name="sharing_f_profile_layout_settings_modern_sidebar_glass">@string/layout_modern_sidebar_blur</string>
 </resources>

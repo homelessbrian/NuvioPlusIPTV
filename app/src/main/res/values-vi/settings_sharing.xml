@@ -483,7 +483,7 @@
     <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"Bỏ dữ liệu HDR10+"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Bộ nhớ đệm mục tiêu</string>
     <string name="sharing_f_global_device_player_tunneled_surface_fill">Lấp đầy bề mặt tunneled</string>
-    <string name="sharing_f_profile_player_settings_tunneling_enabled">Tunneling</string>
+    <string name="sharing_f_profile_player_settings_tunneling_enabled">Phát qua đường hầm</string>
     <string name="sharing_f_profile_player_settings_use_parallel_connections">Dùng kết nối song song</string>
     <string name="sharing_f_profile_player_settings_vod_cache_enabled">Bộ nhớ đệm video</string>
     <string name="sharing_f_profile_player_settings_vod_cache_size_mb">Cỡ bộ nhớ đệm video (MB)</string>
@@ -602,7 +602,7 @@
     <string name="sharing_f_profile_debrid_settings_real_debrid_api_key">Khóa API Real-Debrid</string>
     <string name="sharing_f_profile_plugin_settings_repositories">Kho plugin</string>
     <string name="sharing_f_profile_plugin_settings_scraper_settings">Cài đặt scraper</string>
-    <string name="sharing_f_profile_plugin_settings_scrapers">Scrapers</string>
+    <string name="sharing_f_profile_plugin_settings_scrapers">Trình thu thập dữ liệu</string>
     <string name="sharing_f_profile_debrid_settings_stream_hdr_filter">Bộ lọc HDR</string>
     <string name="sharing_f_profile_debrid_settings_stream_codec_filter">Bộ lọc codec</string>
     <string name="sharing_f_profile_debrid_settings_stream_dolby_vision_filter">Bộ lọc Dolby Vision</string>
@@ -720,4 +720,9 @@
     <string name="account_applies_to">Áp dụng cho</string>
     <string name="sharing_f_profile_layout_settings_home_background_mode">Chế độ nền trang chủ (bố cục Hiện đại)</string>
     <string name="sharing_f_profile_layout_settings_detail_background_mode">Chế độ nền trang chi tiết</string>
+    <string name="sharing_f_profile_player_settings_recognize_openings_enabled">@string/playback_recognize_openings</string>
+    <string name="sharing_f_profile_player_settings_share_openings_enabled">@string/playback_share_openings</string>
+    <string name="sharing_f_live_sports_showspread">@string/iptv_sports_spread</string>
+    <string name="sharing_f_live_sports_leaguealerts">@string/iptv_sports_league_alerts</string>
+    <string name="sharing_f_profile_layout_settings_modern_sidebar_glass">@string/layout_modern_sidebar_blur</string>
 </resources>

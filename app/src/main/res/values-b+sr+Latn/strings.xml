@@ -3631,4 +3631,5 @@
 
     <string name="settings_home_screen_rows">Redovi početnog ekrana</string>
     <string name="settings_home_screen_rows_subtitle">Izaberite redosled redova na početnom ekranu</string>
+    <string name="settings_content_discovery_addons_subtitle">Upravljajte dodacima, redosledom kataloga i kolekcijama</string>
 </resources>

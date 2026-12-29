@@ -2689,4 +2689,5 @@
     <string name="collections_editor_tmdb_collection_fallback">TMDB Collection %1$d</string>
     <string name="settings_home_screen_rows">Rækker på startskærmen</string>
     <string name="settings_home_screen_rows_subtitle">Vælg rækkefølgen af rækker på din startskærm</string>
+    <string name="settings_content_discovery_addons_subtitle">Administrer add-ons, katalogrækkefølge og samlinger</string>
 </resources>

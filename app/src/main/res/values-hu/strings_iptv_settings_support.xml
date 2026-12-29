@@ -13,7 +13,7 @@
     <string name="iptv_settings_support_remote_long_press">hosszú nyomás</string>
     <string name="iptv_settings_support_remote_canceled">megszakítva</string>
     <string name="iptv_settings_support_remote_held">lenyomva %1$d ms-ig</string>
-    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s</string>
+    <string name="iptv_settings_support_remote_event">%1$-5s %2$-16s kód %3$-4d  +%4$5d ms  %5$s</string>
     <string name="iptv_settings_support_report_title">Élő TV-indítási jelentés</string>
     <string name="iptv_settings_support_report_subtitle">Az alkalmazás indulása óta. ▲ ▼ a görgetéshez.</string>
     <string name="iptv_settings_support_report_empty">Még semmi: előbb nyisd meg a Élő TV-t.</string>

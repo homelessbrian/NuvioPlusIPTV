@@ -3392,4 +3392,5 @@
     <string name="stream_resume_from_percent">Възобновяване от %1$d%%</string>
     <string name="settings_home_screen_rows">Редове на началния екран</string>
     <string name="settings_home_screen_rows_subtitle">Изберете реда на редовете на началния екран</string>
+    <string name="settings_content_discovery_addons_subtitle">Управление на добавки, ред на каталозите и колекции</string>
 </resources>

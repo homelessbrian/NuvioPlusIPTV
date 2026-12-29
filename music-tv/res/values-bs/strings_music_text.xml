@@ -38,11 +38,12 @@
     <string name="music_output_lossy">"Trenutni izlaz ne može prenositi lossless zvuk"</string>
     <string name="music_output_usb">"USB zvuk"</string>
     <string name="music_output_wired">"žičani izlaz"</string>
-    <string name="music_output_dock">"dock"</string>
+    <string name="music_output_dock">"dok"</string>
     <string name="music_playlist_numbered">"Moja plejlista %1$d"</string>
     <string name="music_playlist_imported">"Uvezena plejlista"</string>
     <plurals name="music_webdav_folder_count">
         <item quantity="one">"%1$d mapa"</item>
         <item quantity="other">"%1$d mapa"</item>
-    </plurals>
+            <item quantity="few">"%1$d mape"</item>
+</plurals>
 </resources>

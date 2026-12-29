@@ -46,7 +46,7 @@
     <string name="iptv_repository_default_stalker_name">Portal Stalker</string>
     <string name="iptv_repository_built_in_guide_name">%1$s (bawaan)</string>
     <string name="iptv_repository_uncategorized">Tanpa kategori</string>
-    <string name="iptv_repository_unnamed_channel">Channel %1$s</string>
+    <string name="iptv_repository_unnamed_channel">Saluran %1$s</string>
     <string name="iptv_repository_not_a_playlist">Tautan mengirim %1$s, bukan daftar channel. Jika penyedia meminta user agent tertentu, masukkan di pengaturan playlist ini.</string>
     <string name="iptv_repository_not_a_playlist_video">video atau file lain</string>
     <string name="iptv_repository_not_a_playlist_web_page">halaman web</string>

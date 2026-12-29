@@ -6,7 +6,7 @@
     <string name="iptv_settings_support_remote_title">Tester tipki daljinskog upravljača</string>
     <string name="iptv_settings_support_remote_instructions">Pritisni bilo koju tipku. Najnovije na vrhu; obojene linije su druga tipka unutar 250 ms od prethodne (na primjer OK poslan s gore/dolje). Pritisni Natrag 3 puta zaredom za zatvaranje.</string>
     <string name="iptv_settings_support_remote_waiting">Čeka se tipka…</string>
-    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_down">DOLJE</string>
     <string name="iptv_settings_support_remote_action_up">UP</string>
     <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
     <string name="iptv_settings_support_remote_repeat">ponavljanje %1$d</string>

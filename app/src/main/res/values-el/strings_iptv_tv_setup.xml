@@ -42,7 +42,7 @@
     <string name="tv_setup_res_title">Ταίριασμα ανάλυσης</string>
     <string name="tv_setup_res_choice">Αποφασίζει αν η τηλεόραση ή αυτή η συσκευή θα κάνει upscale σε χαμηλότερες αναλύσεις. Το ποιο φαίνεται καλύτερο εξαρτάται από την τηλεόρασή σας, οπότε είναι δική σας επιλογή.</string>
     <string name="tv_setup_res_inert">Αυτή η οθόνη έχει μία ανάλυση, οπότε αυτό δεν κάνει τίποτα.</string>
-    <string name="tv_setup_dv7_title">Dolby Vision Profile 7</string>
+    <string name="tv_setup_dv7_title">Dolby Vision Προφίλ 7</string>
     <string name="tv_setup_dv7_dv_screen">Αυτή η οθόνη δείχνει Dolby Vision: το Αυτόματο μετατρέπει το Profile 7 ώστε να παίζει ως Dolby Vision.</string>
     <string name="tv_setup_dv7_hdr_screen">Αυτή η οθόνη δείχνει HDR αλλά όχι Dolby Vision: το Auto παίζει το Profile 7 ως HDR10.</string>
     <string name="tv_setup_dv7_sdr_screen">Αυτή η οθόνη δεν έχει HDR: το Auto αναπαράγει το Profile 7 ως απλό HDR10 για μετατροπή από τη συσκευή.</string>

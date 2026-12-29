@@ -1114,4 +1114,5 @@
     <string name="playback_player_auto_desc">ExoPlayer for filmer og serier · MPV for anime</string>
     <string name="settings_home_screen_rows">Rader på startskjermen</string>
     <string name="settings_home_screen_rows_subtitle">Velg rekkefølgen på radene på startskjermen</string>
+    <string name="settings_content_discovery_addons_subtitle">Administrer tillegg, katalogrekkefølge og samlinger</string>
 </resources>

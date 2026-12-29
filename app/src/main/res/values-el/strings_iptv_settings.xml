@@ -690,7 +690,7 @@
     <string name="iptv_settings_buffer_estimate">"%1$s · περίπου %2$s"</string>
     <string name="iptv_settings_backup_channel_description">"Αν ένα κανάλι δεν ξεκινά ή μια απευθείας ροή κολλάει συνεχώς, δοκιμάστε άλλη ροή για τον ίδιο σταθμό. Κατά τη διάρκεια ζωντανού αγώνα, δοκιμάστε πρώτα άλλο κανάλι που δείχνει τον αγώνα."</string>
     <string name="iptv_settings_missing_drive_help">"Το ίδιο το Android δεν βρήκε τον δίσκο. Ελέγξτε ότι η συσκευή τον δείχνει στις δικές της ρυθμίσεις (Αποθηκευτικός χώρος). Οι μεγάλοι δίσκοι συχνά χρειάζονται περισσότερη ισχύ από όση δίνει η θύρα USB μιας συσκευής TV: χρησιμοποιήστε δίσκο με δική του τροφοδοσία ή τροφοδοτούμενο διανομέα USB. Ο δίσκος πρέπει να είναι μορφοποιημένος ως exFAT (το NTFS είναι μόνο για ανάγνωση σε πολλές συσκευές και το FAT32 δεν μπορεί να περιέχει αρχεία πάνω από 4 GB). Μην τον ρυθμίσετε ως \"αποθηκευτικό χώρο συσκευής\": χρησιμοποιήστε τον ως αφαιρούμενο αποθηκευτικό χώρο."</string>
-    <string name="iptv_settings_backdrop_onyx">"Onyx"</string>
+    <string name="iptv_settings_backdrop_onyx">"Όνυχας"</string>
     <string name="iptv_settings_backdrop_original">"Αρχικό"</string>
     <string name="iptv_settings_backdrop_arctic">"Αρκτικό μπλε"</string>
     <string name="iptv_settings_backdrop_emerald">"Σμαραγδί"</string>
@@ -939,7 +939,7 @@
     <string name="iptv_settings_detailed_guide_rows">Αναλυτικές γραμμές</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Εμφανίζει τους αγώνες πάνω από τα ονόματα μετάδοσης και τους αριθμούς καναλιών. Επισημάνετε έναν μεγάλο τίτλο για να κυλήσει.</string>
     <string name="iptv_settings_enter_the_address">"Εισαγάγετε πρώτα τη διεύθυνση."</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"Διεπαφή Modern"</string>
     <string name="iptv_settings_modern_motion">"Κίνηση και απόδοση"</string>
     <string name="iptv_settings_modern_motion_summary">"Ομαλή: μεγέθυνση εστίασης και ξεθωριάσματα. Ελαφριά: μόνο ξεθωριάσματα. Απενεργοποιημένη: χωρίς κινούμενα σχέδια, η ελαφρύτερη για πιο αργά TV box."</string>
     <string name="iptv_settings_modern_motion_smooth">"Ομαλή"</string>

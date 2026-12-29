@@ -10,7 +10,7 @@
     <string name="iptv_drive_folder_here">Dosar: %1$s</string>
     <string name="iptv_drive_folder_save_here">✓  Salvează înregistrările aici</string>
     <string name="iptv_drive_folder_make">＋  Dosar nou \"%1$s\"</string>
-    <string name="iptv_drive_folder_default_name">Nuvio Recordings</string>
+    <string name="iptv_drive_folder_default_name">Înregistrări Nuvio</string>
     <string name="iptv_drive_folder_up">‹  Înapoi</string>
     <string name="iptv_drive_folder_cant_write">Acest dispozitiv nu lasă aplicația să salveze în acest dosar. Încearcă alt dosar sau altă unitate. O unitate NTFS ar putea necesita formatare ca exFAT.</string>
     <string name="iptv_drive_folder_access_title">Permite accesul la unități</string>
@@ -56,7 +56,7 @@
     <string name="iptv_place_network_remove">Elimină dosarul în rețea</string>
     <string name="iptv_place_network_remove_note">Înapoi la cum era înainte de configurare</string>
     <string name="iptv_place_network_remove_message">Acest televizor nu mai folosește %1$s. Înregistrările deja salvate acolo rămân pe el și nu sunt șterse.</string>
-    <string name="iptv_drive_folder_downloads_default_name">Nuvio Downloads</string>
+    <string name="iptv_drive_folder_downloads_default_name">Descărcări Nuvio</string>
     <string name="iptv_drive_folder_save_downloads_here">Salvează descărcările aici</string>
     <string name="iptv_drive_folder_pick_drive_downloads">Alege o unitate și un dosar pentru descărcări.</string>
 </resources>

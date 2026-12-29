@@ -596,7 +596,7 @@
     <string name="sharing_f_profile_mdblist_settings_mdblist_show_on_hero">MDBList: visa på hero</string>
     <string name="sharing_f_profile_mdblist_settings_mdblist_show_tomatoes">MDBList: visa Rotten Tomatoes</string>
     <string name="sharing_f_profile_mdblist_settings_mdblist_show_trakt">MDBList: visa Trakt</string>
-    <string name="sharing_f_profile_plugin_settings_plugins_enabled">Plugins</string>
+    <string name="sharing_f_profile_plugin_settings_plugins_enabled">Insticksmoduler</string>
     <string name="sharing_f_profile_debrid_settings_preferred_resolver_provider_id">Föredragen debridtjänst</string>
     <string name="sharing_f_profile_debrid_settings_premiumize_api_key">Premiumize API-nyckel</string>
     <string name="sharing_f_profile_debrid_settings_real_debrid_api_key">Real-Debrid API-nyckel</string>
@@ -721,4 +721,9 @@
     <string name="account_applies_to">Gäller för</string>
     <string name="sharing_f_profile_layout_settings_home_background_mode">Bakgrundsläge på Hem (Modern layout)</string>
     <string name="sharing_f_profile_layout_settings_detail_background_mode">Bakgrundsläge på detaljsidor</string>
+    <string name="sharing_f_profile_player_settings_recognize_openings_enabled">@string/playback_recognize_openings</string>
+    <string name="sharing_f_profile_player_settings_share_openings_enabled">@string/playback_share_openings</string>
+    <string name="sharing_f_live_sports_showspread">@string/iptv_sports_spread</string>
+    <string name="sharing_f_live_sports_leaguealerts">@string/iptv_sports_league_alerts</string>
+    <string name="sharing_f_profile_layout_settings_modern_sidebar_glass">@string/layout_modern_sidebar_blur</string>
 </resources>

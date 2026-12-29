@@ -42,7 +42,7 @@
     <string name="tv_setup_res_title">Ujemanje ločljivosti</string>
     <string name="tv_setup_res_choice">Določa, ali TV ali ta naprava poveča nižje ločljivosti. Kaj je videti bolje, je odvisno od vašega TV-ja, zato je odločitev vaša.</string>
     <string name="tv_setup_res_inert">Ta zaslon ima eno ločljivost, zato to ne naredi nič.</string>
-    <string name="tv_setup_dv7_title">Dolby Vision Profile 7</string>
+    <string name="tv_setup_dv7_title">Dolby Vision Profil 7</string>
     <string name="tv_setup_dv7_dv_screen">Ta zaslon prikazuje Dolby Vision: Samodejno pretvori Profile 7, da se predvaja kot Dolby Vision.</string>
     <string name="tv_setup_dv7_hdr_screen">Ta zaslon prikazuje HDR, ne pa Dolby Vision: Samodejno predvaja Profile 7 kot HDR10.</string>
     <string name="tv_setup_dv7_sdr_screen">Ta zaslon nima HDR: Samodejno predvaja Profile 7 kot navaden HDR10, da ga naprava pretvori.</string>

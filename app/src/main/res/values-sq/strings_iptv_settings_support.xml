@@ -6,7 +6,7 @@
     <string name="iptv_settings_support_remote_title">Testuesi i butonave të telekomandës</string>
     <string name="iptv_settings_support_remote_instructions">Shtyp çdo buton. Më të rejat në krye; rreshtat me ngjyra janë një buton tjetër brenda 250 ms nga ai më parë (për shembull OK dërguar me Lart/Poshtë). Shtyp Kthehu 3 herë radhazi për ta mbyllur.</string>
     <string name="iptv_settings_support_remote_waiting">Në pritje të një butoni…</string>
-    <string name="iptv_settings_support_remote_action_down">DOWN</string>
+    <string name="iptv_settings_support_remote_action_down">POSHTË</string>
     <string name="iptv_settings_support_remote_action_up">UP</string>
     <string name="iptv_settings_support_remote_action_multiple">MULTI</string>
     <string name="iptv_settings_support_remote_repeat">përsërit %1$d</string>

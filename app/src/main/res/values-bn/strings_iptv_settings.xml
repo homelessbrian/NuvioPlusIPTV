@@ -540,7 +540,7 @@
     <string name="iptv_settings_test">"টেস্ট"</string>
     <string name="iptv_settings_poster_lookup">"পোস্টার লুকআপ"</string>
     <string name="iptv_settings_prefixes_and_suffixes_to_remove">"সরাতে হবে এমন প্রিফিক্স ও সাফিক্স"</string>
-    <string name="iptv_settings_e_g_usa_us_uk_24_7_fhd">"e.g. USA, US, UK, 24/7, FHD, HD"</string>
+    <string name="iptv_settings_e_g_usa_us_uk_24_7_fhd">"যেমন USA, US, UK, 24/7, FHD, HD"</string>
     <string name="iptv_settings_open_the_app_on">"অ্যাপটি যেখানে খুলবে"</string>
     <string name="iptv_settings_no_reminders">"কোনো রিমাইন্ডার নেই"</string>
     <string name="iptv_settings_reminders_select_to_remove">"রিমাইন্ডার (সরাতে বেছে নিন)"</string>
@@ -939,7 +939,7 @@
     <string name="iptv_settings_detailed_guide_rows">বিস্তারিত সারি</string>
     <string name="iptv_settings_detailed_guide_rows_desc">ফিডের নাম ও চ্যানেল নম্বরের উপরে ম্যাচ দেখান। লম্বা শিরোনাম স্ক্রল করতে সেটি হাইলাইট করুন।</string>
     <string name="iptv_settings_enter_the_address">"আগে ঠিকানাটি লিখুন।"</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"মডার্ন ইন্টারফেস"</string>
     <string name="iptv_settings_modern_motion">"গতি ও পারফরম্যান্স"</string>
     <string name="iptv_settings_modern_motion_summary">"মসৃণ: ফোকাস জুম ও ফেড। হালকা: শুধু ফেড। বন্ধ: অ্যানিমেশন নেই, ধীর টিভি বক্সে সবচেয়ে হালকা।"</string>
     <string name="iptv_settings_modern_motion_smooth">"মসৃণ"</string>

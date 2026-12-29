@@ -64,7 +64,7 @@
     <string name="mui_disp_off">Joaktiv</string>
     <string name="mui_disp_part_channel">Emri dhe logoja e kanalit</string>
     <string name="mui_disp_part_tags">Etiketat</string>
-    <string name="mui_disp_part_tags_note">Live, catch-up</string>
+    <string name="mui_disp_part_tags_note">Direkt, catch-up</string>
     <string name="mui_disp_part_title">Titulli i emisionit</string>
     <string name="mui_disp_part_time">Fillimi – mbarimi</string>
     <string name="mui_disp_part_left">Koha e mbetur</string>

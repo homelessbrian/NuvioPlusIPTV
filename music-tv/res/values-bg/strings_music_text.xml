@@ -19,7 +19,7 @@
     <string name="music_webdav_root">"Музикална библиотека"</string>
     <string name="music_webdav_folder_failed">"Тази папка не можа да се прочете."</string>
     <string name="music_notification_ready">"Готово за възпроизвеждане"</string>
-    <string name="music_mix_daily">"Daily Mix %1$d"</string>
+    <string name="music_mix_daily">"Ежедневен микс %1$d"</string>
     <string name="music_mix_because">"Защото слушахте %1$s"</string>
     <string name="music_lyrics_none">"Не е намерен текст за тази песен."</string>
     <string name="music_track_age_restricted">"Тази песен е с възрастово ограничение и не може да се възпроизведе тук."</string>

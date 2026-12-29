@@ -3468,4 +3468,5 @@
 
     <string name="settings_home_screen_rows">Baris Layar Beranda</string>
     <string name="settings_home_screen_rows_subtitle">Pilih urutan baris di layar beranda Anda</string>
+    <string name="settings_content_discovery_addons_subtitle">Kelola add-on, urutan katalog, dan koleksi</string>
 </resources>

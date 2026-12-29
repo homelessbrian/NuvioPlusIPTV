@@ -109,7 +109,7 @@
     <string name="home_rows_playlist_names">"Име на плейлиста в заглавията на редовете"</string>
     <string name="home_rows_playlist_names_hint">"Редове Телевизия на живо и По заявка от група на плейлист показват кой е плейлистът (UK: Entertainment - HBStrong)."</string>
     <string name="home_rows_limit_all">"Всички"</string>
-    <string name="home_hero_live">LIVE</string>
+    <string name="home_hero_live">НА ЖИВО</string>
     <string name="home_hero_min_left">Остават %1$d мин</string>
     <string name="home_hero_starting">Започва сега</string>
     <string name="home_hero_starts_in_min">Започва след %1$d мин</string>

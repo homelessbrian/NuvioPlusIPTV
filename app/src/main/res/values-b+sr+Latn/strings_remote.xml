@@ -110,7 +110,7 @@
     <string name="remote_button_play_pause">Reprodukcija / pauza</string>
     <string name="remote_button_play">Pusti</string>
     <string name="remote_button_pause">Pauziraj</string>
-    <string name="remote_button_stop">Stop</string>
+    <string name="remote_button_stop">Zaustavi</string>
     <string name="remote_button_rewind">Premotavanje nazad</string>
     <string name="remote_button_fast_forward">Premotavanje napred</string>
     <string name="remote_button_previous">Prethodno</string>

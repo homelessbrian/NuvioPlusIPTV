@@ -24,13 +24,13 @@
     <string name="msp_catchup_from" formatted="true">Catch-up από %1$s</string>
     <string name="msp_condensed">Συμπυκνωμένος αγώνας</string>
     <string name="msp_recap">Ανασκόπηση</string>
-    <string name="msp_highlights">Highlights</string>
+    <string name="msp_highlights">Στιγμιότυπα</string>
     <string name="msp_your_recording">Η εγγραφή σου</string>
     <string name="msp_recorded_on" formatted="true">Εγγράφηκε %1$s</string>
     <string name="msp_tag_full">ΟΛΟΚΛΗΡΟΣ</string>
     <string name="msp_tag_condensed">ΣΥΜΠΥΚΝΩΜΕΝΟΣ</string>
     <string name="msp_tag_recap">ΑΝΑΣΚΟΠΗΣΗ</string>
-    <string name="msp_tag_highlights">HIGHLIGHTS</string>
+    <string name="msp_tag_highlights">ΣΤΙΓΜΙΟΤΥΠΑ</string>
     <string name="msp_tag_play">ΚΛΙΠ</string>
     <string name="msp_tag_recorded">ΕΓΓΡΑΦΗ</string>
     <string name="msp_no_replays">Τίποτα για να δεις ξανά στις λίστες σου. Το πρόσθετο Nuvio Live Sports έχει επαναλήψεις πολλών αγώνων.</string>

@@ -42,7 +42,7 @@
     <string name="tv_setup_res_title">Felbontás egyeztetése</string>
     <string name="tv_setup_res_choice">Eldönti, hogy a TV vagy ez a box skálázza fel az alacsonyabb felbontásokat. Hogy melyik néz ki jobban, a TV-den múlik, így rajtad áll.</string>
     <string name="tv_setup_res_inert">Ennek a képernyőnek egy felbontása van, így ez nem tesz semmit.</string>
-    <string name="tv_setup_dv7_title">Dolby Vision Profile 7</string>
+    <string name="tv_setup_dv7_title">Dolby Vision 7-es profil</string>
     <string name="tv_setup_dv7_dv_screen">Ez a képernyő mutat Dolby Visiont: az Automatikus átalakítja a Profile 7-et, hogy Dolby Visionként játsszon le.</string>
     <string name="tv_setup_dv7_hdr_screen">Ez a képernyő mutat HDR-t, de Dolby Visiont nem: az Automatikus HDR10-ként játssza le a Profile 7-et.</string>
     <string name="tv_setup_dv7_sdr_screen">Ennek a képernyőnek nincs HDR-je: az Automatikus sima HDR10-ként játssza le a Profile 7-et, hogy a box átalakítsa.</string>

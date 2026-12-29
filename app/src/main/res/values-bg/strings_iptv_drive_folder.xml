@@ -10,7 +10,7 @@
     <string name="iptv_drive_folder_here">Папка: %1$s</string>
     <string name="iptv_drive_folder_save_here">✓  Запазване на записите тук</string>
     <string name="iptv_drive_folder_make">＋  Нова папка \"%1$s\"</string>
-    <string name="iptv_drive_folder_default_name">Nuvio Recordings</string>
+    <string name="iptv_drive_folder_default_name">Записи на Nuvio</string>
     <string name="iptv_drive_folder_up">‹  Назад</string>
     <string name="iptv_drive_folder_cant_write">Това устройство не позволява на приложението да запазва в тази папка. Опитайте с друга папка или друг диск. Диск с NTFS може да се наложи да бъде форматиран като exFAT.</string>
     <string name="iptv_drive_folder_access_title">Разрешаване на достъп до дисковете</string>

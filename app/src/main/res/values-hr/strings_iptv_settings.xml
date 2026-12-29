@@ -940,7 +940,7 @@
     <string name="iptv_settings_detailed_guide_rows">Detaljni retci</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Prikaži susrete iznad naziva prijenosa i brojeva kanala. Označite dug naslov da se pomiče.</string>
     <string name="iptv_settings_enter_the_address">"Prvo unesite adresu."</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"Moderno sučelje"</string>
     <string name="iptv_settings_modern_motion">"Kretanje i performanse"</string>
     <string name="iptv_settings_modern_motion_summary">"Glatko: zumiranje fokusa i prijelazi. Lagano: samo prijelazi. Isključeno: bez animacije, najlakše na sporijim TV uređajima."</string>
     <string name="iptv_settings_modern_motion_smooth">"Glatko"</string>
