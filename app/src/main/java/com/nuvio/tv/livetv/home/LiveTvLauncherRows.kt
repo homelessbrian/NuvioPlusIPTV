@@ -165,6 +165,9 @@ object LiveTvLauncherRows {
         }
         val entry = EntryPointAccessors.fromApplication(context, LiveTvStartupEntryPoint::class.java)
         val prefs = entry.liveTvPreferences()
+        // An update with the app closed starts a new process, where the profile in use reads as
+        // the first one until it has been looked up: favourites, hidden channels and locks are per profile.
+        prefs.activeProfileReady.first { it }
         val settings = prefs.settings.first()
         val shape = CardShape.of(settings.launcherCardShape)
         // The three rows are always on offer: the launcher's own settings decide which to show.
