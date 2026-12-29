@@ -8,7 +8,9 @@ import java.io.InterruptedIOException
  * provider down, just as it would with a direct HTTP stream. Pausing or releasing that reader
  * lets recording continue. A disk reader that falls behind fails without holding up playback.
  */
-internal class LiveTsBuffer(capacity: Int = 2 * 1024 * 1024) {
+// 32 MB, so a short stall writing the rewind buffer (a GC pause, a drive waking up) doesn't drop it:
+// at a typical 4-8 Mbit/s channel that is about 30-60 s of slack (2 MB was only 2-4 s).
+internal class LiveTsBuffer(capacity: Int = 32 * 1024 * 1024) {
     private val data = ByteArray(capacity)
     private val monitor = Object()
     private var written = 0L

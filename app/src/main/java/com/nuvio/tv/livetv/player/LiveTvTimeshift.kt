@@ -436,12 +436,15 @@ class LiveTvTimeshift(private val context: Context) {
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             synchronized(this) {
                 if (writer.isActive && job === writer && session?.dir == dir) {
+                    // Say what actually went wrong, so a failing drive can be told apart from a slow
+                    // one. (Only for the current session: a channel change closing it is expected.)
+                    Log.w("LiveTvTimeshift", "Pause buffer history failed in $dir (wrote $position bytes)", e)
                     historyAvailable = false
                     savedMs = 0L
-                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: storage could not keep up or save history; live connection continues")
+                    com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Pause buffer: storage could not keep up or save history; live connection continues (${e.javaClass.simpleName}: ${e.message})")
                 }
             }
         } finally {
