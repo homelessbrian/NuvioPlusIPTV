@@ -2470,8 +2470,13 @@ class LiveTvPreferences @Inject internal constructor(
         }
     }
 
-    /** [addToRecent] false: adult channels, which never go in Recently watched. */
-    suspend fun recordWatched(key: String, addToRecent: Boolean = true) {
+    /**
+     * [addToRecent] false: adult channels, which never go in Recently watched. [backupOf]: the
+     * channel this one is a backup of (it wouldn't play, or the copy was picked from Backups).
+     * The channel before stays the one watched before that, so Last Channel doesn't go back to
+     * the channel that was just left for its backup.
+     */
+    suspend fun recordWatched(key: String, addToRecent: Boolean = true, backupOf: String? = null) {
         // Last/previous/recent are kept on the original channel, whichever spot was watched.
         val base = ChannelPlacement.baseKeyOf(key)
         // A game must not replace the last/previous Live TV channel, even for auto-resume.
@@ -2479,7 +2484,8 @@ class LiveTvPreferences @Inject internal constructor(
         if (currentPlaylists().any { it.id == sourceId && it.sportsOnly }) return
         store.edit { p ->
             val last = p[my(Keys.lastChannel)]
-            if (last != null && last != base) p[my(Keys.previousChannel)] = last
+            val stoodInFor = backupOf?.let { ChannelPlacement.baseKeyOf(it) }
+            if (last != null && last != base && last != stoodInFor) p[my(Keys.previousChannel)] = last
             p[my(Keys.lastChannel)] = base
             if (addToRecent) {
                 val recent = decodeStringList(p[my(Keys.recent)]).filter { it != base }

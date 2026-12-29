@@ -70,6 +70,23 @@ class LiveTvMenuProfilePreferencesTest {
         assertTrue(preferences.currentPlaylists().single().sportsOnly)
     }
 
+    @Test
+    fun `a backup does not become the channel to go back to`() = runTest {
+        preferences.recordWatched("main|x|X")
+        preferences.recordWatched("main|a|A")
+        // A won't play and its backup B takes over, then B's own backup C.
+        preferences.recordWatched("main|b|B", backupOf = "main|a|A")
+        preferences.recordWatched("main|c|C", backupOf = "main|b|B")
+        var state = preferences.userState.first()
+        assertEquals("main|c|C", state.lastChannelKey)
+        assertEquals("main|x|X", state.previousChannelKey)
+        // A channel picked by hand is a change of channel as before.
+        preferences.recordWatched("main|d|D")
+        state = preferences.userState.first()
+        assertEquals("main|d|D", state.lastChannelKey)
+        assertEquals("main|c|C", state.previousChannelKey)
+    }
+
     @After
     fun tearDown() {
         unmockkStatic(VpnBackup::class)

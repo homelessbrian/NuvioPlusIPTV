@@ -2205,7 +2205,8 @@ fun LiveTvPlayerScreen(
                 closeAll()
                 if (ch.key != playback.channelKey) {
                     if (fromBar) closeFull()
-                    viewModel.preview(ch)
+                    // As OK on the same row does: still this station's backup, not a channel change.
+                    playBackup(ch)
                     showBanner()
                 }
             },

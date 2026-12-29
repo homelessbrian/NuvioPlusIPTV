@@ -120,4 +120,21 @@ class PreviousChannelTest {
         com.nuvio.tv.livetv.parental.ParentalControls.unlock(channel.groupId, "4821", settings)
         assertEquals(false, channelNeedsPin(channel, settings, user.copy(lockedGroups = setOf(channel.groupId))))
     }
+
+    @Test fun `channel up and down step from the playing channel when it is not in the group on screen`() {
+        val c = a.copy(key = "c", name = "Films", number = 44, url = "https://example.invalid/c")
+        val d = a.copy(key = "d", name = "Music", number = 45, url = "https://example.invalid/d")
+        val lineup = listOf(a, b, c, d)
+        val shown = listOf(a, b)
+        // In the group: its neighbours there, wrapping round.
+        assertSame(b, zapTarget(shown, "a", 1, lineup))
+        assertSame(b, zapTarget(shown, "a", -1, lineup))
+        // Not in the group: its neighbours in the whole lineup, not the group's first channel both ways.
+        assertSame(d, zapTarget(shown, "c", 1, lineup))
+        assertSame(b, zapTarget(shown, "c", -1, lineup))
+        // Nothing playing, or a channel that is nowhere: the first one on screen, as before.
+        assertSame(a, zapTarget(shown, null, 1, lineup))
+        assertSame(a, zapTarget(shown, "gone", 1, lineup))
+        assertNull(zapTarget(emptyList(), "a", 1, lineup))
+    }
 }
