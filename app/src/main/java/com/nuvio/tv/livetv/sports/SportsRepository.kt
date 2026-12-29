@@ -1630,6 +1630,7 @@ class SportsRepository @Inject constructor(
                         lastScoreFailureAt.remove(l.id)
                         if (parsed == null) {
                             checkedAt[l.id] = System.currentTimeMillis()
+                            scoresReadAt[l.id] = System.currentTimeMillis()
                             touch(File(dir, "sb_${safe(l.id)}.json"))
                             same.incrementAndGet()
                             return@onSuccess
@@ -1640,14 +1641,19 @@ class SportsRepository @Inject constructor(
                         read.incrementAndGet()
                         val before = leagueData.value[l.id]?.events
                         val at = System.currentTimeMillis()
+                        // A copy saved before the app was closed, or held while it was in the
+                        // background, is too old to alert on: what changed since isn't news.
+                        val beforeRecent = SportsAlertAge.recent(maxOf(leagueData.value[l.id]?.fetchedAt ?: 0L, scoresReadAt[l.id] ?: 0L), at)
+                        if (before != null && !beforeRecent) alertsQuietUntil[l.id] = SportsAlertAge.quietUntil(at, scoreDelayMs.value)
                         checkedAt[l.id] = at
+                        scoresReadAt[l.id] = at
                         // Only when a game actually changed: everything built from the games
                         // (the page, rows, finding channels) is worked out again on every change.
                         if (before != parsed || leagueData.value[l.id]?.error != null) leagueData.update { it + (l.id to LeagueData(parsed, at, null)) }
                         val file = File(dir, "sb_${safe(l.id)}.json")
                         if (before != parsed || resave.remove("sb|" + l.id)) saveGames(file, at, parsed) else touch(file)
                         // With Score Delay on, alerts come from the delayed scores instead (see watchDelayedScores).
-                        if (before != null && scoreDelayMs.value <= 0) noticeScoring(l, before, parsed)
+                        if (before != null && beforeRecent && scoreDelayMs.value <= 0) noticeScoring(l, before, parsed)
                     }.onFailure { e ->
                         if (e is ScoreRefreshDeferred) return@onFailure
                         lastScoreFailureAt[l.id] = System.currentTimeMillis()
@@ -1770,6 +1776,10 @@ class SportsRepository @Inject constructor(
 
     /** When a league's games were last looked at (they may not have changed, so weren't replaced). */
     private val checkedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    /** When a league's scores were last really read, changed or not ([checkedAt] also moves when a league is passed over). */
+    private val scoresReadAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    /** Leagues whose last change came from an old copy: their delayed scores raise no alert until then (see [SportsAlertAge]). */
+    private val alertsQuietUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
     /** When each league last had all its days read (see [SportsFetchPlan]). */
     private val fullAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private fun lastChecked(key: String, d: LeagueData?): Long = maxOf(d?.fetchedAt ?: 0L, checkedAt[key] ?: 0L)
@@ -3567,6 +3577,7 @@ class SportsRepository @Inject constructor(
                         .groupBy { it.leagueId }
                         .forEach { (leagueId, changed) ->
                             val league = SportsCatalog.league(leagueId) ?: return@forEach
+                            if ((alertsQuietUntil[leagueId] ?: 0L) > System.currentTimeMillis()) return@forEach
                             noticeScoring(league, changed.mapNotNull { before[it.id] }, changed)
                         }
                 }
