@@ -285,8 +285,14 @@ class OnDemandRepository @Inject constructor(
 
     /** "Update now" on one login: re-imports just that provider's movies and series. */
     fun refreshNow(playlistId: String) {
-        scope.launch { kotlinx.coroutines.delay(500); refresh(force = true, onlyId = playlistId) }
+        if (!updatingOne.add(playlistId)) return
+        scope.launch {
+            try { kotlinx.coroutines.delay(500); refresh(force = true, onlyId = playlistId) } finally { updatingOne.remove(playlistId) }
+        }
     }
+
+    /** Logins whose own update is running or waiting its turn: pressing again would only queue another one. */
+    private val updatingOne: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /**
      * Imports providers that are due (or all, when [force]); drops ones that were turned off.
