@@ -17,10 +17,18 @@ internal object SportsFetchPlan {
     /**
      * The days to ask for. [all] is yesterday, today, tomorrow (in that order). Today alone when
      * the league's own games show it is busy, it has data already, and the last full read was
-     * recent; otherwise everything.
+     * recent; otherwise everything. [busyDays] are the ESPN days of the games that make it busy:
+     * a game still on after midnight US Eastern is filed under yesterday, so that day is asked too.
      */
-    fun daysToFetch(all: List<String>, busy: Boolean, haveData: Boolean, lastFullAt: Long, now: Long): List<String> =
-        if (all.size == 3 && busy && haveData && now - lastFullAt < FULL_EVERY_MS) listOf(all[1]) else all
+    fun daysToFetch(
+        all: List<String>,
+        busy: Boolean,
+        haveData: Boolean,
+        lastFullAt: Long,
+        now: Long,
+        busyDays: Collection<String> = emptyList()
+    ): List<String> =
+        if (all.size == 3 && busy && haveData && now - lastFullAt < FULL_EVERY_MS) all.filter { it == all[1] || it in busyDays } else all
 
     /**
      * [fresh] games read for [fetchedDays] replace what [old] had for those days; [old] games of
