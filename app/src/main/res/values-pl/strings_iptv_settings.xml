@@ -486,7 +486,7 @@
     <string name="iptv_settings_logos_prefer_logos_from_epg">"Loga: preferuj loga z EPG"</string>
     <string name="iptv_settings_logos_prefer_logos_from_playlist">"Loga: preferuj loga z playlisty"</string>
     <string name="iptv_settings_stream_format">"Format strumienia: "</string>
-    <string name="iptv_settings_auto">"Auto"</string>
+    <string name="iptv_settings_auto">"Automatycznie"</string>
     <string name="iptv_settings_as_in_playlist">"Jak w playliście"</string>
     <string name="iptv_settings_move_up">"Przenieś w górę"</string>
     <string name="iptv_settings_move_down">"Przenieś w dół"</string>

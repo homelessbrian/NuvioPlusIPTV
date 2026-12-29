@@ -3623,4 +3623,5 @@
         <item quantity="two">שני קטעים</item>
         <item quantity="other">%d קטעים</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">ניהול תוספים, סדר קטלוגים ואוספים</string>
 </resources>

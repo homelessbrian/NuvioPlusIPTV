@@ -941,7 +941,7 @@
     <string name="iptv_settings_detailed_guide_rows">詳細列</string>
     <string name="iptv_settings_detailed_guide_rows_desc">在來源名稱與頻道號碼上方顯示對戰。選取長標題即可捲動顯示。</string>
     <string name="iptv_settings_enter_the_address">"請先輸入網址。"</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"現代介面"</string>
     <string name="iptv_settings_modern_motion">"動態與效能"</string>
     <string name="iptv_settings_modern_motion_summary">"流暢：焦點縮放與淡入淡出。輕量：僅淡入淡出。關閉：無動畫，對較慢的電視盒最輕量。"</string>
     <string name="iptv_settings_modern_motion_smooth">"流暢"</string>

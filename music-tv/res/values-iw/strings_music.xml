@@ -391,7 +391,8 @@
         <item quantity="one">"%1$d רצועה"</item>
         <item quantity="two">"%1$d רצועות"</item>
         <item quantity="other">"%1$d רצועות"</item>
-    </plurals>
+            <item quantity="many">"%1$d רצועות"</item>
+</plurals>
     <string name="music_error_something">"משהו השתבש"</string>
     <string name="music_error_try_again">"נסו שוב"</string>
     <string name="music_share_no_network">"לא נמצאה כתובת רשת. חברו את הטלוויזיה ל-Wi-Fi או ל-Ethernet."</string>
@@ -406,7 +407,8 @@
         <item quantity="one">"%1$d רצועה"</item>
         <item quantity="two">"%1$d רצועות"</item>
         <item quantity="other">"%1$d רצועות"</item>
-    </plurals>
+            <item quantity="many">"%1$d רצועות"</item>
+</plurals>
     <string name="music_share_track_count_on_device">"%1$s ב-%2$s"</string>
     <string name="music_share_search_hint">"חיפוש כותרת, אמן או אלבום"</string>
     <string name="music_share_no_match">"אין רצועות שמתאימות לחיפוש הזה."</string>

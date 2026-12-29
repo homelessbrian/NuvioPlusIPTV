@@ -2721,4 +2721,5 @@
     <string name="collections_editor_tmdb_collection_fallback">Колекція TMDB %1$d</string>
     <string name="settings_home_screen_rows">Ряди головного екрана</string>
     <string name="settings_home_screen_rows_subtitle">Виберіть порядок рядів на головному екрані</string>
+    <string name="settings_content_discovery_addons_subtitle">Керувати аддонами, порядком каталогів і колекціями</string>
 </resources>

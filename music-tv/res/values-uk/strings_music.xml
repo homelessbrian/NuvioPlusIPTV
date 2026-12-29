@@ -371,9 +371,9 @@
     <string name="music_home_your_playlists">"Ваші плейлисти"</string>
     <string name="music_home_from_account">"З вашого облікового запису"</string>
     <string name="music_discover_learning">"«Відкрити для себе» ще навчається"</string>
-    <string name="music_discover_weekly">"Discover Weekly"</string>
+    <string name="music_discover_weekly">"Відкриття тижня"</string>
     <string name="music_discover_weekly_sub">"Ваш щотижневий мікстейп свіжої музики — новий щотижня"</string>
-    <string name="music_discover_radar">"Release Radar"</string>
+    <string name="music_discover_radar">"Радар релізів"</string>
     <string name="music_discover_radar_sub">"Найновіші альбоми й сингли виконавців, яких ви слухаєте"</string>
     <string name="music_discover_fans">"Шанувальникам також подобається"</string>
     <string name="music_discover_fans_sub">"Виконавці, близькі до тих, кого ви слухаєте, яких ви ще не слухали"</string>

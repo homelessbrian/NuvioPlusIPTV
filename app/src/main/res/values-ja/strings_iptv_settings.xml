@@ -941,7 +941,7 @@
     <string name="iptv_settings_detailed_guide_rows">詳細な行</string>
     <string name="iptv_settings_detailed_guide_rows_desc">フィード名とチャンネル番号の上に対戦カードを表示します。長いタイトルはハイライトするとスクロールします。</string>
     <string name="iptv_settings_enter_the_address">"先にアドレスを入力してください。"</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"モダンインターフェース"</string>
     <string name="iptv_settings_modern_motion">"動きとパフォーマンス"</string>
     <string name="iptv_settings_modern_motion_summary">"なめらか：フォーカスのズームとフェード。軽量：フェードのみ。オフ：アニメーションなしで、遅いテレビボックスでも最も軽くなります。"</string>
     <string name="iptv_settings_modern_motion_smooth">"なめらか"</string>

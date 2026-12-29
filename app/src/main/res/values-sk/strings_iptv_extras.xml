@@ -604,7 +604,7 @@
     <string name="iptv_player_shape_ignored">  (tvar streamu sa ignoruje: uvádza %1$s)</string>
     <string name="iptv_player_shape_stream">  (tvar streamu)</string>
     <string name="iptv_player_frame_rate">Snímková frekvencia</string>
-    <string name="iptv_player_video_bitrate">Video bitrate</string>
+    <string name="iptv_player_video_bitrate">Dátový tok videa</string>
     <string name="iptv_player_not_known_yet">Zatiaľ neznáme</string>
     <string name="iptv_player_mono">mono</string>
     <string name="iptv_player_stereo">stereo</string>

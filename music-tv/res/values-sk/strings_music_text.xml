@@ -45,5 +45,6 @@
         <item quantity="one">"%1$d priečinok"</item>
         <item quantity="few">"%1$d priečinky"</item>
         <item quantity="other">"%1$d priečinkov"</item>
-    </plurals>
+            <item quantity="many">"%1$d priečinkov"</item>
+</plurals>
 </resources>

@@ -52,7 +52,7 @@
     <string name="music_settings_track_transition">Przejście między utworami</string>
     <string name="music_settings_skip_silence">Pomijaj ciszę</string>
     <string name="music_settings_playback_speed">Prędkość odtwarzania</string>
-    <string name="music_settings_equalizer">Equalizer</string>
+    <string name="music_settings_equalizer">Korektor</string>
     <string name="music_settings_download_quality">Jakość pobierania</string>
     <string name="music_settings_wifi_only">Tylko Wi-Fi</string>
     <string name="music_settings_sleep_timer">Wyłącznik czasowy</string>

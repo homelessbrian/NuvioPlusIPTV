@@ -458,7 +458,7 @@
     <string name="iptv_calendar_found_on_channels">знайдено на %1$d із ваших каналів</string>
     <string name="iptv_calendar_forget_hint">OK: забути (Календар знову сам вибере канал)</string>
     <string name="iptv_calendar_none_found_note">Жоден із ваших каналів не показує це у вашому гіді. Пошукайте канал нижче: він використовуватиметься для цього шоу відтепер.</string>
-    <string name="iptv_calendar_catchup_lower">catch-up</string>
+    <string name="iptv_calendar_catchup_lower">архів</string>
     <string name="iptv_calendar_on_now_lower">зараз в ефірі</string>
     <string name="iptv_calendar_airs_later">йде %1$s (пізніше)</string>
     <string name="iptv_calendar_starts_at">починається %1$s</string>

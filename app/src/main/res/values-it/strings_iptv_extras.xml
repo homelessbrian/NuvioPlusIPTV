@@ -1487,7 +1487,7 @@
     <string name="iptv_sports_race_live">Gara · In diretta</string>
     <string name="iptv_sports_session_live">%1$s · In diretta</string>
     <string name="iptv_sports_race_next">Prossima: %1$s · Gara %2$s</string>
-    <string name="iptv_sports_round">Round %1$d</string>
+    <string name="iptv_sports_round">Turno %1$d</string>
     <string name="iptv_sports_week">Settimana %1$d</string>
     <string name="iptv_sports_break_halftime">Intervallo</string>
     <string name="iptv_sports_break_second_half">Secondo tempo</string>

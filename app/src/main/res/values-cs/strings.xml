@@ -2824,4 +2824,5 @@
 
     <string name="settings_home_screen_rows">Řádky domovské obrazovky</string>
     <string name="settings_home_screen_rows_subtitle">Vyberte pořadí řádků na domovské obrazovce</string>
+    <string name="settings_content_discovery_addons_subtitle">Spravujte doplňky, pořadí katalogů a kolekce</string>
 </resources>

@@ -3703,4 +3703,5 @@
         <item quantity="many">%d klipov</item>
         <item quantity="other">%d klipov</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Spravujte doplnky, poradie katalógov a kolekcie</string>
 </resources>

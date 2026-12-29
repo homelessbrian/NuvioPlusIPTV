@@ -11,5 +11,6 @@
     <plurals name="music_dl_songs">
         <item quantity="one">%d brano</item>
         <item quantity="other">%d brani</item>
-    </plurals>
+            <item quantity="many">%d di brani</item>
+</plurals>
 </resources>

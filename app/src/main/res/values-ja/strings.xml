@@ -3660,4 +3660,5 @@
         <item quantity="one">%d クリップ</item>
         <item quantity="other">%d クリップ</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">アドオン、カタログの順序、コレクションを管理</string>
 </resources>

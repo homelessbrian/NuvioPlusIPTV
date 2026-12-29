@@ -24,10 +24,12 @@
         <item quantity="one">פרק אחד</item>
         <item quantity="two">%d פרקים</item>
         <item quantity="other">%d פרקים</item>
-    </plurals>
+            <item quantity="many">%d פרקים</item>
+</plurals>
     <plurals name="pod_shows">
         <item quantity="one">תוכנית אחת</item>
         <item quantity="two">%d תוכניות</item>
         <item quantity="other">%d תוכניות</item>
-    </plurals>
+            <item quantity="many">%d תוכניות</item>
+</plurals>
 </resources>

@@ -760,7 +760,8 @@
         <item quantity="one">%d זרם</item>
         <item quantity="two">%d זרמים</item>
         <item quantity="other">%d זרמים</item>
-    </plurals>
+            <item quantity="many">%d זרמים</item>
+</plurals>
     <string name="iptv_choose_stream">בחירת זרם</string>
     <string name="iptv_settings_guide_display">תצוגת מדריך</string>
     <string name="iptv_settings_guide_display_changes_as_you_go">המדריך משתנה תוך כדי</string>

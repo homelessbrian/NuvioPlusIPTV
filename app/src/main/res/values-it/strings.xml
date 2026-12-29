@@ -3653,4 +3653,5 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clip</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Gestisci add-on, ordine dei cataloghi e raccolte</string>
 </resources>

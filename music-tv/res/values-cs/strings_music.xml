@@ -6,7 +6,7 @@
     <string name="music_tab_local">Místní</string>
     <string name="music_tab_search">Hledat</string>
     <string name="music_sidebar_webdav">WebDAV</string>
-    <string name="music_sidebar_party">Party</string>
+    <string name="music_sidebar_party">Společné sledování</string>
     <string name="music_sidebar_integrations">Integrace</string>
     <string name="music_sidebar_settings">Nastavení</string>
     <string name="music_section_jump_back_in">Vrátit se k poslechu</string>
@@ -84,7 +84,7 @@
     <string name="music_p2_download_rest">Stáhnout zbytek</string>
     <string name="music_p2_download_this_track">Stáhnout tuto skladbu</string>
     <string name="music_p2_downloaded">Staženo</string>
-    <string name="music_p2_drive">Drive</string>
+    <string name="music_p2_drive">Disk</string>
     <string name="music_p2_duration">Délka</string>
     <string name="music_p2_exit_canvas">Ukončit pozadí</string>
     <string name="music_p2_featured">Doporučené</string>

@@ -3218,4 +3218,5 @@
 
     <string name="settings_home_screen_rows">主屏幕行</string>
     <string name="settings_home_screen_rows_subtitle">选择主屏幕上各行的顺序</string>
+    <string name="settings_content_discovery_addons_subtitle">管理扩展、目录顺序和收藏</string>
 </resources>

@@ -38,12 +38,14 @@
         <item quantity="one">"מוסיף ערוצים מרשימת השמעה חדשה אחת…"</item>
         <item quantity="two">"מוסיף ערוצים מ-%1$d רשימות השמעה חדשות…"</item>
         <item quantity="other">"מוסיף ערוצים מ-%1$d רשימות השמעה חדשות…"</item>
-    </plurals>
+            <item quantity="many">"מוסיף ערוצים מ-%1$d רשימות השמעה חדשות…"</item>
+</plurals>
     <plurals name="iptv_repository_status_expires_days">
         <item quantity="one">"התוקף של \"%1$s\" פג בעוד יום (%2$d)"</item>
         <item quantity="two">"התוקף של \"%1$s\" פג בעוד %2$d ימים"</item>
         <item quantity="other">"התוקף של \"%1$s\" פג בעוד %2$d ימים"</item>
-    </plurals>
+            <item quantity="many">"התוקף של \"%1$s\" פג בעוד %2$d ימים"</item>
+</plurals>
     <string name="iptv_repository_status_storage_full_short">"אין מספיק שטח אחסון במכשיר הזה. המדריך הקודם נשמר."</string>
     <string name="iptv_repository_default_guide_name">המדריך של %1$s</string>
     <string name="iptv_repository_default_addon_name">ערוצי תוספים</string>

@@ -3218,4 +3218,5 @@
 
     <string name="settings_home_screen_rows">主畫面列</string>
     <string name="settings_home_screen_rows_subtitle">選擇主畫面上各列的順序</string>
+    <string name="settings_content_discovery_addons_subtitle">管理附加元件、目錄順序和收藏</string>
 </resources>

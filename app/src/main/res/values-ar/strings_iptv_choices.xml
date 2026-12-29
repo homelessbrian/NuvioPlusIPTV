@@ -32,7 +32,7 @@
     <string name="extras_replays">الإعادات</string>
     <string name="extras_sync_heading">المزامنة</string>
     <string name="extras_sources">المصادر</string>
-    <string name="extras_webhooks">Webhooks</string>
+    <string name="extras_webhooks">خطافات الويب</string>
     <string name="choice_all_quality_rules">كل قواعد الجودة</string>
     <string name="sharing_other_title">إعدادات أخرى</string>
     <string name="sharing_other_summary">اختر الأجهزة والملفات الشخصية التي تحصل على إعدادات Nuvio هذه</string>

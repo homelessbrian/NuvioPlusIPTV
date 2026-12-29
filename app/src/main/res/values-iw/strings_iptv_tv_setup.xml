@@ -67,10 +67,12 @@
         <item quantity="one">"הגדרה אחת לשינוי."</item>
         <item quantity="two">"%d הגדרות לשינוי."</item>
         <item quantity="other">"%d הגדרות לשינוי."</item>
-    </plurals>
+            <item quantity="many">"%d הגדרות לשינוי."</item>
+</plurals>
     <plurals name="tv_setup_applied">
         <item quantity="one">"שונתה אחת"</item>
         <item quantity="two">"שונו %d"</item>
         <item quantity="other">"שונו %d"</item>
-    </plurals>
+            <item quantity="many">"שונו %d"</item>
+</plurals>
 </resources>

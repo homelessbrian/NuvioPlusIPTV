@@ -944,7 +944,7 @@
     <string name="iptv_settings_detailed_guide_rows">Podrobné řádky</string>
     <string name="iptv_settings_detailed_guide_rows_desc">Zobrazí zápasy nad názvy přenosů a čísly kanálů. Dlouhý název se po zvýraznění posouvá.</string>
     <string name="iptv_settings_enter_the_address">"Nejprve zadejte adresu."</string>
-    <string name="iptv_settings_modern_interface">"Modern Interface"</string>
+    <string name="iptv_settings_modern_interface">"Moderní rozhraní"</string>
     <string name="iptv_settings_modern_motion">"Pohyb a výkon"</string>
     <string name="iptv_settings_modern_motion_summary">"Plynulé: přiblížení při zaměření a prolínání. Lehké: jen prolínání. Vypnuto: žádná animace, nejlehčí pro pomalejší TV boxy."</string>
     <string name="iptv_settings_modern_motion_smooth">"Plynulé"</string>

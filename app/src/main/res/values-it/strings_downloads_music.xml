@@ -12,5 +12,6 @@
     <plurals name="dl_music_song_count">
         <item quantity="one">%d brano</item>
         <item quantity="other">%d brani</item>
-    </plurals>
+            <item quantity="many">%d di brani</item>
+</plurals>
 </resources>

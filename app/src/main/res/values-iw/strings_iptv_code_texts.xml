@@ -17,5 +17,6 @@
         <item quantity="one">עותק אחד</item>
         <item quantity="two">%1$d עותקים</item>
         <item quantity="other">%1$d עותקים</item>
-    </plurals>
+            <item quantity="many">%1$d עותקים</item>
+</plurals>
 </resources>

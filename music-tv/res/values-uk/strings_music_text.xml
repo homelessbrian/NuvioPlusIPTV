@@ -44,5 +44,7 @@
     <plurals name="music_webdav_folder_count">
         <item quantity="one">"%1$d папка"</item>
         <item quantity="other">"%1$d папок"</item>
-    </plurals>
+            <item quantity="few">"%1$d папки"</item>
+        <item quantity="many">"%1$d папок"</item>
+</plurals>
 </resources>

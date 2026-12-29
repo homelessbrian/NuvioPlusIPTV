@@ -3636,4 +3636,5 @@
 
     <string name="settings_home_screen_rows">Rijen op startscherm</string>
     <string name="settings_home_screen_rows_subtitle">Kies de volgorde van de rijen op je startscherm</string>
+    <string name="settings_content_discovery_addons_subtitle">Beheer add-ons, catalogusvolgorde en collecties</string>
 </resources>

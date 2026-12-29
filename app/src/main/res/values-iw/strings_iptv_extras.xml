@@ -1201,7 +1201,8 @@
         <item quantity="one">+1 זרם</item>
         <item quantity="two">+2 זרמים</item>
         <item quantity="other">+%1$d זרמים</item>
-    </plurals>
+            <item quantity="many">+%1$d זרמים</item>
+</plurals>
     <string name="iptv_rec_stop_early_network">נעצר מוקדם: תיקיית הרשת לא הצליחה לקבל את זה (%1$s). מה שהוקלט נשמר</string>
     <string name="iptv_rec_stop_early_copy_lag">ההעתקה אליה לא עמדה בקצב</string>
     <string name="iptv_rec_markers_copy_to_failed">לא ניתן היה להעתיק את סמני הפרסומות לתיקיית הרשת</string>

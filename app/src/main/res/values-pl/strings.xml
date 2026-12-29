@@ -3762,4 +3762,5 @@
         <item quantity="many">%d klipów</item>
         <item quantity="other">%d klipu</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Zarządzaj dodatkami, kolejnością katalogów i kolekcjami</string>
 </resources>

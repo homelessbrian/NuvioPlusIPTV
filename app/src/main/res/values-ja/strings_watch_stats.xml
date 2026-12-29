@@ -32,6 +32,6 @@
     <string name="watch_stats_this_week">今週</string>
     <string name="watch_stats_all_time">全期間</string>
     <string name="watch_stats_minutes">%1$d分</string>
-    <string name="watch_stats_under_minute">&lt;1 min</string>
+    <string name="watch_stats_under_minute">&lt;1分</string>
     <string name="watch_stats_hours_minutes">%1$d時間%2$d分</string>
 </resources>

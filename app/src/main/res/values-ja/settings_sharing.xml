@@ -620,7 +620,7 @@
     <string name="sharing_f_profile_tmdb_settings_tmdb_use_credits">TMDB: キャストとスタッフ</string>
     <string name="sharing_f_profile_tmdb_settings_tmdb_use_details">TMDB: 詳細</string>
     <string name="sharing_f_profile_tmdb_settings_tmdb_use_episodes">TMDB: エピソード</string>
-    <string name="sharing_f_profile_tmdb_settings_tmdb_use_more_like_this">TMDB: More Like This</string>
+    <string name="sharing_f_profile_tmdb_settings_tmdb_use_more_like_this">TMDB: 関連作品</string>
     <string name="sharing_f_profile_tmdb_settings_tmdb_use_networks">TMDB: ネットワーク</string>
     <string name="sharing_f_profile_tmdb_settings_tmdb_use_productions">TMDB: 制作会社</string>
     <string name="sharing_f_profile_tmdb_settings_tmdb_use_season_posters">TMDB: シーズンポスター</string>
@@ -720,4 +720,9 @@
     <string name="account_applies_to">適用先</string>
     <string name="sharing_f_profile_layout_settings_home_background_mode">ホームの背景モード（モダンビュー）</string>
     <string name="sharing_f_profile_layout_settings_detail_background_mode">詳細ページの背景モード</string>
+    <string name="sharing_f_profile_player_settings_recognize_openings_enabled">@string/playback_recognize_openings</string>
+    <string name="sharing_f_profile_player_settings_share_openings_enabled">@string/playback_share_openings</string>
+    <string name="sharing_f_live_sports_showspread">@string/iptv_sports_spread</string>
+    <string name="sharing_f_live_sports_leaguealerts">@string/iptv_sports_league_alerts</string>
+    <string name="sharing_f_profile_layout_settings_modern_sidebar_glass">@string/layout_modern_sidebar_blur</string>
 </resources>

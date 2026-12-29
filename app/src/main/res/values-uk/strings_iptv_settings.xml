@@ -799,7 +799,7 @@
     <string name="iptv_settings_bar_quick_channels_hint">Вкладка під панеллю (▼ відкриває її)</string>
     <string name="iptv_settings_bar_bell">Дзвоник</string>
     <string name="iptv_settings_bar_bell_hint">Стежити за шоу або додати фільм до Календаря</string>
-    <string name="iptv_panel_catch_up">CATCH-UP</string>
+    <string name="iptv_panel_catch_up">АРХІВ</string>
     <string name="iptv_panel_paused_live">ПРИЗУПИНЕНО НАЖИВО</string>
     <string name="iptv_panel_new">НОВЕ</string>
     <string name="iptv_panel_game">Матч</string>

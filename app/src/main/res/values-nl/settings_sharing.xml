@@ -482,7 +482,7 @@
     <string name="sharing_f_profile_player_settings_stream_reuse_last_link_cache_hours">Laatste link hergebruiken voor (uur)</string>
     <string name="sharing_f_profile_player_settings_strip_hdr10plus_sei">"HDR10+-gegevens verwijderen"</string>
     <string name="sharing_f_profile_player_settings_target_buffer_size_mb">Doelbuffermemory</string>
-    <string name="sharing_f_global_device_player_tunneled_surface_fill">Tunneled surface fill</string>
+    <string name="sharing_f_global_device_player_tunneled_surface_fill">Getunnelde surfacevulling</string>
     <string name="sharing_f_profile_player_settings_tunneling_enabled">Tunneling</string>
     <string name="sharing_f_profile_player_settings_use_parallel_connections">Parallelle verbindingen gebruiken</string>
     <string name="sharing_f_profile_player_settings_vod_cache_enabled">Videocache</string>
@@ -628,7 +628,7 @@
     <string name="sharing_f_profile_debrid_settings_torbox_api_key">@string/debrid_dialog_title</string>
     <string name="sharing_f_shared_usenet_performance_allowprivatenetwork">Privénetwerkservers toestaan</string>
     <string name="sharing_f_shared_usenet_performance_cachenzb">NZB-bestanden cachen</string>
-    <string name="sharing_f_shared_usenet_performance_downloaduseragent">Download user agent</string>
+    <string name="sharing_f_shared_usenet_performance_downloaduseragent">User-Agent voor downloads</string>
     <string name="sharing_f_shared_usenet_performance_fallbackenabled">Andere release proberen bij mislukking</string>
     <string name="sharing_f_shared_usenet_performance_fallbackmaxattempts">Te proberen releases</string>
     <string name="sharing_f_shared_usenet_performance_fastmkvstartup">Snelle MKV-start</string>
@@ -721,4 +721,9 @@
     <string name="account_applies_to">Geldt voor</string>
     <string name="sharing_f_profile_layout_settings_home_background_mode">Achtergrondmodus van Home (Modern layout)</string>
     <string name="sharing_f_profile_layout_settings_detail_background_mode">Achtergrondmodus van detailpagina’s</string>
+    <string name="sharing_f_profile_player_settings_recognize_openings_enabled">@string/playback_recognize_openings</string>
+    <string name="sharing_f_profile_player_settings_share_openings_enabled">@string/playback_share_openings</string>
+    <string name="sharing_f_live_sports_showspread">@string/iptv_sports_spread</string>
+    <string name="sharing_f_live_sports_leaguealerts">@string/iptv_sports_league_alerts</string>
+    <string name="sharing_f_profile_layout_settings_modern_sidebar_glass">@string/layout_modern_sidebar_blur</string>
 </resources>

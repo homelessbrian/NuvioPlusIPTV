@@ -3692,4 +3692,5 @@
     <string name="web_stream_badge_load_error">تعذر تحميل إعدادات شارات البث</string>
     <string name="settings_home_screen_rows">صفوف الشاشة الرئيسية</string>
     <string name="settings_home_screen_rows_subtitle">اختر ترتيب الصفوف على شاشتك الرئيسية</string>
+    <string name="settings_content_discovery_addons_subtitle">إدارة الإضافات وترتيب القوائم والمجموعات</string>
 </resources>

@@ -98,7 +98,7 @@
     <string name="iptv_calendar_view_week">Tydzień</string>
     <string name="iptv_calendar_on_my_tv">Na moim telewizorze</string>
     <string name="iptv_calendar_unwatched_only">Tylko nieobejrzane</string>
-    <string name="iptv_calendar_prime_time">Prime time</string>
+    <string name="iptv_calendar_prime_time">Godziny szczytu</string>
     <string name="iptv_calendar_news_talk_shows">Wiadomości i talk-show</string>
     <string name="iptv_calendar_check_connection">Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="iptv_calendar_load_failed">Nie udało się wczytać kalendarza</string>
@@ -1053,7 +1053,7 @@
     <string name="iptv_player_captions_checking">Sprawdzanie…</string>
     <string name="iptv_player_captions_none">Brak</string>
     <string name="iptv_player_captions_not_checked">Nie sprawdzono dla tego typu strumienia</string>
-    <string name="iptv_player_audio_fallback">Audio</string>
+    <string name="iptv_player_audio_fallback">Dźwięk</string>
     <string name="iptv_player_track_number">Ścieżka %1$d</string>
     <string name="iptv_multiview_press_ok">Naciśnij OK</string>
     <string name="iptv_multiview_stream_unavailable">Strumień niedostępny</string>
