@@ -312,11 +312,14 @@ internal fun LiveTvPlayerPanel(
     playingRecording: Boolean = false,
     /** Modern bar: the seek preview card stays up until this elapsed time (set on every seek). */
     seekPreviewUntilMs: Long = 0L,
+    /** The game on this channel (or in the replay), for its card in the poster's place. */
+    game: com.nuvio.tv.livetv.sports.SportsEvent? = null,
+    gameAired: Boolean = false,
 ) {
     if (ModernLook.on) {
         ModernPlayBar(
             channel = channel, mode = mode, full = full, title = title, meta = meta, description = description,
-            poster = poster, showPosters = showPosters, timeline = timeline, paused = paused, controls = controls,
+            poster = poster, game = game, gameAired = gameAired, showPosters = showPosters, timeline = timeline, paused = paused, controls = controls,
             focused = focused, clock = clock, resolution = resolution, showNumber = showNumber,
             nextTitle = nextTitle, nextTime = nextTime, catchupAvailable = catchupAvailable,
             recent = recent, recentFocus = recentFocus, games = games, hideScores = hideScores, use24h = use24h,

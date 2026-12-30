@@ -319,6 +319,7 @@ fun LiveTvSearchRow(
             hit = hit,
             playlistName = results.playlistNames[hit.channel.sourceId],
             posterFor = results.posterFor,
+            gameCards = settingsNow?.showPosters ?: true,
             posterCardStyle = posterCardStyle,
             playing = hit.channel.key == results.previewKey,
             style = style,
@@ -475,6 +476,7 @@ private fun LiveSearchCard(
     hit: LiveSearchHit,
     playlistName: String?,
     posterFor: suspend (LiveSearchHit) -> String?,
+    gameCards: Boolean,
     posterCardStyle: com.nuvio.tv.ui.components.PosterCardStyle,
     playing: Boolean,
     style: String,
@@ -492,6 +494,17 @@ private fun LiveSearchCard(
         // Give Nuvio's own addon search a head start, so poster lookups never compete with it.
         kotlinx.coroutines.delay(2_500)
         posterFor(hit)?.let { value = it }
+    }
+    // A game: its card in the design picked in Sports settings (upright in the Posters view, else wide).
+    val game = if (gameCards) com.nuvio.tv.livetv.home.rememberGameOn(hit.channel.key, p) else null
+    val picture: (@Composable () -> Unit)? = game?.let { ev ->
+        {
+            com.nuvio.tv.livetv.home.GamePosterCard(
+                ev, Modifier.fillMaxSize(),
+                shape = if (style == "posters" && posterCardStyle.height > posterCardStyle.width) com.nuvio.tv.livetv.home.CardShape.TALL else com.nuvio.tv.livetv.home.CardShape.WIDE,
+                aired = p != null && p.stopMs <= now
+            )
+        }
     }
     val title = p?.title?.takeIf { !LiveTvRepository.isPlaceholderTitle(it) }?.let { titleMarks(it).title } ?: hit.channel.name
     val channelLine = if (title != hit.channel.name) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_channel_line, hit.channel.name) else null
@@ -530,7 +543,8 @@ private fun LiveSearchCard(
             modifier = modifier,
             onClick = onClick,
             onLongClick = onLongClick,
-            badge = tagBadge
+            badge = tagBadge,
+            picture = picture
         )
         "list" -> SearchResultListRow(
             title = title,
@@ -543,7 +557,8 @@ private fun LiveSearchCard(
             modifier = modifier,
             onClick = onClick,
             onLongClick = onLongClick,
-            badge = tagBadge
+            badge = tagBadge,
+            picture = picture
         )
         else -> SearchResultWideCard(
             title = title,
@@ -555,7 +570,8 @@ private fun LiveSearchCard(
             modifier = modifier,
             onClick = onClick,
             onLongClick = onLongClick,
-            badge = tagBadge
+            badge = tagBadge,
+            picture = picture
         )
     }
 }

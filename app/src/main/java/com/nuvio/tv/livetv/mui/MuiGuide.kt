@@ -2296,16 +2296,21 @@ private fun GuideInfoPanel(
                     }
                     if (p == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(p.title)) return@produceState
                     delay(lookupDelay)
-                    // Your poster service's poster; the guide's own image only if it has none.
-                    value = vm.posterFor(p.title, p, ch) ?: p.icon?.takeIf { it.isNotBlank() }
+                    // Your poster service's poster; the guide's own image only if it has none (never for a game: its card
+                    // or the channel's logo stands there).
+                    value = vm.posterFor(p.title, p, ch) ?: p.icon?.takeIf { it.isNotBlank() && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(ch, p) }
                 }
+                // A game: its card in the design picked in Sports settings, in the poster's place.
+                val game = if (!settings.showPosters) null
+                else com.nuvio.tv.livetv.home.rememberGameOn(ch?.key, p) { shown -> if (ch != null) vm.details(ch.key, shown) else shown }
                 // ---- poster (2:3), or the channel's logo
                 Box(
                     Modifier.fillMaxHeight().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(Mui.Raised),
                     contentAlignment = Alignment.Center,
                 ) {
                     val shown = poster
-                    if (!shown.isNullOrBlank()) {
+                    if (game != null) com.nuvio.tv.livetv.home.GamePosterCard(game, Modifier.fillMaxSize(), aired = p != null && p.stopMs <= now)
+                    else if (!shown.isNullOrBlank()) {
                         com.nuvio.tv.livetv.ui.LivePosterImage(shown, Modifier.fillMaxSize()) {
                             if (ch != null) MuiLogo(ch.logo, if (small) 40.dp else 54.dp, name = ch.name)
                         }

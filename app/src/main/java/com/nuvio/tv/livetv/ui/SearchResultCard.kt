@@ -95,6 +95,8 @@ internal fun SearchResultCard(
     modifier: Modifier = Modifier,
     posterCardStyle: PosterCardStyle = PosterCardDefaults.Style,
     badge: (@Composable BoxScope.() -> Unit)? = null,
+    /** Drawn in the poster's place (a game's card). */
+    picture: (@Composable () -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
@@ -125,6 +127,7 @@ internal fun SearchResultCard(
                 contentAlignment = Alignment.Center
             ) {
                 when {
+                    picture != null -> picture()
                     !poster.isNullOrBlank() -> AsyncImage(
                         model = poster,
                         contentDescription = title,
@@ -186,6 +189,8 @@ internal fun SearchResultWideCard(
     modifier: Modifier = Modifier,
     posterCardStyle: PosterCardStyle = PosterCardDefaults.Style,
     badge: (@Composable BoxScope.() -> Unit)? = null,
+    /** Drawn in the poster's place (a game's card). */
+    picture: (@Composable () -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
@@ -213,6 +218,7 @@ internal fun SearchResultWideCard(
                 contentAlignment = Alignment.Center
             ) {
                 when {
+                    picture != null -> picture()
                     !poster.isNullOrBlank() -> AsyncImage(model = poster, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     !logo.isNullOrBlank() -> AsyncImage(model = logo, contentDescription = title, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(8.dp))
                     else -> Text(text = thumbText, style = MaterialTheme.typography.titleLarge, color = NuvioTheme.colors.TextSecondary, maxLines = 1)
@@ -265,6 +271,8 @@ internal fun SearchResultListRow(
     modifier: Modifier = Modifier,
     posterCardStyle: PosterCardStyle = PosterCardDefaults.Style,
     badge: (@Composable BoxScope.() -> Unit)? = null,
+    /** Drawn in the poster's place (a game's card). */
+    picture: (@Composable () -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
@@ -294,6 +302,7 @@ internal fun SearchResultListRow(
                 contentAlignment = Alignment.Center
             ) {
                 when {
+                    picture != null -> picture()
                     !poster.isNullOrBlank() -> AsyncImage(model = poster, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     !logo.isNullOrBlank() -> AsyncImage(model = logo, contentDescription = title, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(6.dp))
                     else -> Text(text = thumbText, style = MaterialTheme.typography.titleMedium, color = NuvioTheme.colors.TextSecondary, maxLines = 1)

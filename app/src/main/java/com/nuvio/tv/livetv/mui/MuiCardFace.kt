@@ -527,6 +527,31 @@ internal fun MuiCardFace(
     crest: (@Composable (index: Int, size: Dp) -> Unit)?,
 ) = FaceBox(facts, a, b, modifier, { w, h, _, it -> FaceFrame.card(style, w, h, it) }, rememberFaceText(), Mui.Card, icon, crest)
 
+/** A card too small for words (the Calendar's month chips): the design's colours and the two crests. */
+@Composable
+internal fun MuiTinyFace(style: CardStyle, first: Color, second: Color, modifier: Modifier = Modifier, crest: @Composable (index: Int, size: Dp) -> Unit) {
+    val turned = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val a = if (turned) second else first
+    val b = if (turned) first else second
+    BoxWithConstraints(modifier) {
+        val density = LocalDensity.current
+        val w = constraints.maxWidth.toFloat()
+        val h = constraints.maxHeight.toFloat()
+        val u = h / 40f
+        val f = FaceFrame(style, w, h, u / 2f, u, u, u, scored = false, event = false)
+        Canvas(Modifier.fillMaxSize()) { faceBack(f, a, b, Mui.Card, FaceFacts()) }
+        val size = if (style == CardStyle.STACKED) h * 0.4f else h * 0.62f
+        val spots = f.plates.map { it.center }.ifEmpty { listOf(Offset(w * 0.25f, h / 2f), Offset(w * 0.75f, h / 2f)) }
+        spots.forEachIndexed { i, at ->
+            with(density) {
+                Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset((at.x - size / 2f).toDp(), (at.y - size / 2f).toDp())) {
+                    crest(if (turned) 1 - i else i, size.toDp())
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun FaceBox(
     given: FaceFacts, first: Color, second: Color, modifier: Modifier, frame: (Float, Float, Float, FaceFacts) -> FaceFrame,

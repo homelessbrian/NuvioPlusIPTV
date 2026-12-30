@@ -790,7 +790,13 @@ fun LiveTvPlayerScreen(
         value = watchingTitle?.let { viewModel.posterFor(it, hintProgram, current) }
             // A 24/7 channel with no guide: the show's poster, by the channel's name.
             ?: current?.takeIf { playback.catchupTitle == null }?.let { viewModel.channelPoster(it, hintProgram) }
-            ?: hintProgram?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) }?.icon
+            ?: hintProgram?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(current, it) }?.icon
+    }
+    // A game (live or in catch-up): its card stands in the poster's place. A recording already brings its own.
+    val replayed = catchupSession?.takeIf { it.recordingId == null }?.program
+    val posterGame = if (!settings.showPosters || catchupSession?.recordingId != null || (replayed == null && playback.catchupTitle != null)) null
+    else com.nuvio.tv.livetv.home.rememberGameOn(current?.key, replayed ?: nowProgram) { p ->
+        current?.let { viewModel.details(it.key, p) } ?: p
     }
 
     RemoteActionHost(
@@ -1445,8 +1451,11 @@ fun LiveTvPlayerScreen(
             val c = browseChannel?.takeIf { settledBrowseKey == it.key } ?: return@produceState
             value = browseProgram?.title?.let { viewModel.posterFor(it, browseProgram, c) }
                 ?: viewModel.channelPoster(c, browseProgram)
-                ?: browseProgram?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) }?.icon
+                ?: browseProgram?.takeIf { !LiveTvRepository.isPlaceholderTitle(it.title) && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(c, it) }?.icon
         }
+        val browseGame = if (browseSettled && settings.showPosters) com.nuvio.tv.livetv.home.rememberGameOn(browseChannel?.key, browseProgram) { p ->
+            browseChannel?.let { viewModel.details(it.key, p) } ?: p
+        } else null
         if (browseChannel != null && bannerVisible) {
             // What's actually playing, top right.
             current?.let { playingCh ->
@@ -1491,6 +1500,7 @@ fun LiveTvPlayerScreen(
                     ),
                     description = if (browseSettled) browseParts.text else null,
                     poster = browsePoster,
+                    game = browseGame,
                     showPosters = settings.showPosters,
                     timeline = browseProgram?.let { p ->
                         PanelTimeline(
@@ -1698,6 +1708,8 @@ fun LiveTvPlayerScreen(
                     ),
                     description = descParts.text,
                     poster = poster,
+                    game = posterGame,
+                    gameAired = replayed != null,
                     showPosters = settings.showPosters,
                     // Modern bar: the marker shows where OK would jump to.
                     timeline = timeline?.let { t ->

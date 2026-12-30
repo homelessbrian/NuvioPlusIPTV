@@ -95,6 +95,9 @@ object LiveTvLauncherRows {
         if (store.getInt(CARD_COLOR, 0) != color) store.edit().putInt(CARD_COLOR, color).apply()
     }
 
+    /** The theme's card colour as it was last on screen, for cards drawn in the background. */
+    internal fun keptCardColor(context: Context): Int = cardColor(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
+
     private fun cardColor(store: android.content.SharedPreferences): Int = store.getInt(CARD_COLOR, 0).takeIf { it != 0 } ?: 0xFF242424.toInt()
 
     @Volatile private var noTvProviderReported = false

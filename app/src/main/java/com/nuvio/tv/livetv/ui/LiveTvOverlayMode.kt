@@ -1389,7 +1389,8 @@ private fun ModernDetailsCard(
             delay(250); value = viewModel.channelPoster(channel, listed); return@produceState
         }
         if (listed == null || com.nuvio.tv.livetv.data.LiveTvRepository.isPlaceholderTitle(listed.title)) return@produceState
-        value = listed.icon?.takeIf { it.isNotBlank() }
+        // The guide's own image, but never for a game: its card or the channel's logo stands there.
+        value = listed.icon?.takeIf { it.isNotBlank() && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(channel, listed) }
         delay(250) // no lookup for every channel while moving quickly
         runCatching { viewModel.posterFor(listed.title, listed, channel) }.getOrNull()?.let { value = it }
     }
@@ -1421,7 +1422,9 @@ private fun ModernDetailsCard(
                 contentAlignment = Alignment.Center
             ) {
                 val shown = poster
-                if (shown != null) coil3.compose.AsyncImage(
+                val game = if (showPosters) com.nuvio.tv.livetv.home.rememberGameOn(channel.key, listed) { viewModel.details(channel.key, it) } else null
+                if (game != null) com.nuvio.tv.livetv.home.GamePosterCard(game, Modifier.fillMaxSize(), aired = listed != null && listed.stopMs <= now)
+                else if (shown != null) coil3.compose.AsyncImage(
                     model = shown, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 ) else ChannelLogo(channel.logo, backup = channel.logoBackup, size = odp(44f))

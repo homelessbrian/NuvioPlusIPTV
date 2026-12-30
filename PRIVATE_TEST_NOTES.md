@@ -15,6 +15,8 @@ uses the box instead and leaves this file alone.
 ## Recordings
 
 ## Sports
+- Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: the guide, the play bar, the overlay, search, Recordings, the Calendar, and Home's channel rows and big picture. Recordings and replays never show the score.
+  - To test, with a game on: 1) Guide: highlight the channel, both sizes of the info panel; another game later today; a game that is over (no score). 2) Play bar in full screen, channel up and down, and a game in catch-up (no score). 3) Overlay's details card. 4) Live TV search in all three views. 5) Home: a channel row with the channel in it, wide and tall cards, and the big picture on a Sports card and on that channel. 6) Calendar: Week, Month's small pictures and Agenda. 7) Record a game: its card shows in Recordings and Scheduled, still there a week later, never a score. 8) Change Match Card Design between all four, and the theme; turn Hide Scores on and off; turn Show Posters off (channel logo). A normal show and the show before a game keep their own poster.
 - Point Spread, off by default: shows the favorite and the betting line on games, like KC -3.5, and whether the favorite is covering during and after the game. Turn it on in Settings › Live TV & extras › Sports › Watching.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 

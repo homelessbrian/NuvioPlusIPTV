@@ -395,7 +395,7 @@ internal fun muiCardTitle(e: CalendarEntry): String =
 internal fun MuiCalArt(e: CalendarEntry, modifier: Modifier, logoWidth: androidx.compose.ui.unit.Dp, image: String? = muiCardArt(e)) {
     Box(modifier.background(Mui.Raised), contentAlignment = Alignment.Center) {
         if (e.kind == CalendarKind.GAME) {
-            MuiCalGameArt(e, if (logoWidth > 0.dp) logoWidth * 0.42f else 14.dp)
+            MuiCalGameArt(e, tiny = logoWidth <= 0.dp)
         } else {
             if (image != null) AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             val logo = muiTitleLogo(e)
@@ -414,23 +414,46 @@ internal fun MuiCalArt(e: CalendarEntry, modifier: Modifier, logoWidth: androidx
     }
 }
 
+/** A game in the design picked in Sports settings, as on the Sports pages. [tiny]: too small for the names and the score. */
 @Composable
-private fun MuiCalGameArt(e: CalendarEntry, crest: androidx.compose.ui.unit.Dp) {
-    if (e.teams.isEmpty()) {
-        if (e.poster != null) AsyncImage(model = e.poster, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(crest * 1.4f))
+private fun MuiCalGameArt(e: CalendarEntry, tiny: Boolean) {
+    val style = com.nuvio.tv.livetv.mui.CardStyles.current
+    if (e.teams.size != 2) {
+        // A race, a tournament, a fight card: the event's own card.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val event = remember(e.eventId) {
+            runCatching {
+                e.eventId?.let { dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, CalendarEntryPoint::class.java).sportsRepository().eventById(it) }
+            }.getOrNull()
+        }
+        val league = event?.let { com.nuvio.tv.livetv.sports.SportsCatalog.league(it.leagueId) }
+        if (event != null && event.sides.size != 2 && !tiny) {
+            val color = com.nuvio.tv.livetv.mui.officialLeagueColor(league)
+            val icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(com.nuvio.tv.livetv.mui.sportVector(league?.sport ?: com.nuvio.tv.livetv.sports.Sport.OTHER))
+            // Never the running order here: the Calendar doesn't show it anywhere else.
+            val facts = remember(event, context) { com.nuvio.tv.livetv.mui.faceFacts(context, event, league, event.sides, hideScores = true) }
+            com.nuvio.tv.livetv.mui.MuiCardFace(style, facts, color, color, icon, Modifier.fillMaxSize(), crest = null)
+        } else if (e.poster != null) AsyncImage(model = e.poster, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize(0.62f))
         return
     }
-    Row(Modifier.fillMaxSize()) {
-        e.teams.take(2).forEach { t ->
-            Box(
-                Modifier.weight(1f).fillMaxHeight().background(t.color?.let { androidx.compose.ui.graphics.Color(it).copy(alpha = 0.6f) } ?: Mui.Raised),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (t.logo != null) AsyncImage(model = t.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(crest))
-                else MuiText(t.abbr ?: t.name.take(3), size = 13, strong = true)
-            }
+    fun color(i: Int) = e.teams[i].color?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color(0xFF3A4150)
+    val crest: @Composable (Int, androidx.compose.ui.unit.Dp) -> Unit = { i, size ->
+        val t = e.teams[i]
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            if (t.logo != null) AsyncImage(model = t.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            else MuiText(t.abbr ?: t.name.take(3), size = if (tiny) 7 else 13, strong = true)
         }
     }
+    if (tiny) { com.nuvio.tv.livetv.mui.MuiTinyFace(style, color(0), color(1), Modifier.fillMaxSize(), crest); return }
+    val facts = remember(e.teams) {
+        val a = e.teams[0].score
+        val b = e.teams[1].score
+        com.nuvio.tv.livetv.mui.FaceFacts(
+            e.teams.map { com.nuvio.tv.livetv.mui.FaceName(it.name, it.abbr ?: it.name.take(3).uppercase()) },
+            if (a != null && b != null) a to b else null
+        )
+    }
+    com.nuvio.tv.livetv.mui.MuiCardFace(style, facts, color(0), color(1), null, Modifier.fillMaxSize(), crest)
 }
 
 /** A small dark label on a picture (the time, the day). [on]: in the accent colour. */

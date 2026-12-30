@@ -101,6 +101,19 @@ fun SportsHost(navController: NavController) {
     val settings by repo.settings.collectAsState()
     if (!settings.showInSidebar) return
 
+    // Recordings keep which game they are while it is still known, for their card later on.
+    val appContext = LocalContext.current.applicationContext
+    LaunchedEffect(Unit) {
+        val recorder = runCatching {
+            EntryPointAccessors.fromApplication(appContext, com.nuvio.tv.livetv.startup.LiveTvStartupEntryPoint::class.java).liveTvRecorder()
+        }.getOrNull() ?: return@LaunchedEffect
+        while (true) {
+            delay(90_000)
+            val since = System.currentTimeMillis() - 36 * 3_600_000L
+            com.nuvio.tv.livetv.record.RecordingGames.keep(appContext, repo, recorder.recordings.value.filter { it.startedAtMs > since })
+        }
+    }
+
     // ---- reminders
     var due by remember { mutableStateOf<Pair<SportsEvent, String>?>(null) }
     // Switch automatically: the games and channels to switch to, and the countdown showing.
@@ -448,77 +461,7 @@ fun rememberLiveGameOn(channelKey: String?): SportsEvent? {
     return ev.takeIf { it.away != null && it.home != null }
 }
 
-/**
- * A game as a poster, for the guide's poster space: the two teams on flat halves of their colours,
- * the score written straight on the colours (no box behind it, like the Calendar's game cards),
- * the team behind dimmed, and a LIVE tag with the clock under it. Sized to whatever poster box
- * it's in (the small info panel's too).
- */
+/** A game as a poster, in the design picked in Sports settings (see [com.nuvio.tv.livetv.home.GamePosterCard]). */
 @Composable
-fun SportsPosterCard(ev: SportsEvent, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val repo = remember {
-        runCatching { EntryPointAccessors.fromApplication(context.applicationContext, SportsEntryPoint::class.java).sportsRepository() }.getOrNull()
-    }
-    val hideScores = repo?.settings?.collectAsState()?.value?.hideScores ?: false
-    val league = SportsCatalog.league(ev.leagueId)
-    val sides = if (league != null) ev.ordered(league.sport) else listOfNotNull(ev.away, ev.home)
-    if (sides.size != 2) return
-    val top = bandColor(teamColor(sides[0].team))
-    val bottom = bandColor(teamColor(sides[1].team))
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(SportsLook.Ink)) {
-        val h = maxHeight
-        val logo = h * 0.25f
-        val tiny = h < 100.dp
-        Column(Modifier.fillMaxSize()) {
-            androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth().background(top))
-            androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth().background(bottom))
-        }
-        Column(
-            Modifier.fillMaxSize().padding(vertical = if (tiny) 4.dp else 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly
-        ) {
-            TeamLogo(sides[0].team, logo)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val showScore = !hideScores && ev.hasScore
-                if (showScore) {
-                    val a = sides[0].score.orEmpty()
-                    val b = sides[1].score.orEmpty()
-                    val da = a.toDoubleOrNull()
-                    val db = b.toDoubleOrNull()
-                    // The team behind is dimmed, as on the Sports cards; a tie stays bright.
-                    val dimA = da != null && db != null && da < db
-                    val dimB = da != null && db != null && db < da
-                    // A long score (112 – 124) steps down instead of running off the poster.
-                    val size = (h.value * (if (a.length + b.length >= 6) 0.10f else 0.12f)).sp
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        LiveText(a, color = Color.White.copy(alpha = if (dimA) 0.6f else 1f), size = size, weight = FontWeight.Black, shadow = true)
-                        LiveText(" – ", color = Color.White, size = size, weight = FontWeight.Black, shadow = true)
-                        LiveText(b, color = Color.White.copy(alpha = if (dimB) 0.6f else 1f), size = size, weight = FontWeight.Black, shadow = true)
-                    }
-                } else {
-                    LiveText(stringResource(R.string.iptv_calendar_vs), color = Color.White, size = (h.value * 0.10f).sp, weight = FontWeight.Black, maxLines = 1, shadow = true)
-                }
-                if (!tiny) {
-                    val status = displayStatus(context, ev, hideScores)?.takeIf { it.isNotBlank() }
-                    val live = ev.state == GameState.LIVE
-                    if (live || status != null) {
-                        Spacer(Modifier.height(2.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (live) {
-                                com.nuvio.tv.livetv.ui.LiveTag(stringResource(R.string.iptv_calendar_live_badge), SportsLook.Live, Color.White)
-                                if (status != null) Spacer(Modifier.width(6.dp))
-                            }
-                            status?.let {
-                                LiveText(it, color = Color.White, size = (h.value * 0.055f).coerceAtLeast(9f).sp, weight = FontWeight.Bold, maxLines = 1, shadow = true)
-                            }
-                        }
-                    }
-                }
-            }
-            TeamLogo(sides[1].team, logo)
-        }
-    }
-}
+fun SportsPosterCard(ev: SportsEvent, modifier: Modifier = Modifier) = com.nuvio.tv.livetv.home.GamePosterCard(ev, modifier)
 

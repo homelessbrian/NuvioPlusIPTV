@@ -297,9 +297,65 @@ class RecordingsViewModel @Inject constructor(
         if (todo.isEmpty()) return
         viewModelScope.launch {
             for (r in todo) {
-                // Sports recordings: the channel's logo (game titles found random films).
+                if (showGame(r)) continue
+                // Another sports recording: the channel's logo (game titles found random films).
                 val poster = runCatching { posterOf(askOf(r)) }.getOrNull()
                 if (poster != null && currentTitle(r)) _posters.value = _posters.value + (r.id to poster)
+            }
+        }
+        watchGames()
+    }
+
+    // ---- Games: a card with both teams in the design picked in Sports settings, never the score.
+    private val sportsRepo by lazy {
+        runCatching {
+            dagger.hilt.android.EntryPointAccessors.fromApplication(
+                recorder.appContext, com.nuvio.tv.livetv.sports.SportsEntryPoint::class.java
+            ).sportsRepository()
+        }.getOrNull()
+    }
+    private var gamesJob: kotlinx.coroutines.Job? = null
+    private val _scheduledGames = MutableStateFlow<Map<String, String>>(emptyMap())
+    /** Schedule id -> its game's card, for the Scheduled tab. */
+    val scheduledGames: StateFlow<Map<String, String>> = _scheduledGames.asStateFlow()
+    private var lastSchedules: List<RecordingSchedule> = emptyList()
+
+    /** Shows [r]'s game card in the poster's place; false when it isn't a game that's known. */
+    private suspend fun showGame(r: LiveTvRecording): Boolean {
+        val repo = sportsRepo ?: return false
+        val game = kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { RecordingGames.gameOf(recorder.appContext, repo, r) }.getOrNull() } ?: return false
+        val card = RecordingGames.card(recorder.appContext, repo, r.id, game) ?: return false
+        if (currentTitle(r)) _posters.value = _posters.value + (r.id to card)
+        return true
+    }
+
+    fun loadScheduledGames(list: List<RecordingSchedule>) {
+        lastSchedules = list
+        _scheduledGames.value = _scheduledGames.value.filterKeys { id -> list.any { it.id == id } }
+        watchGames()
+    }
+
+    /** The scores may load after this page, and the design can change while it's open. */
+    private fun watchGames() {
+        val repo = sportsRepo ?: return
+        if (gamesJob != null) gamesJob?.cancel()
+        gamesJob = viewModelScope.launch {
+            var design: String? = null
+            kotlinx.coroutines.flow.combine(repo.known, repo.matches, repo.settings) { _, _, s -> s.cardDesign }.collectLatest { picked ->
+                kotlinx.coroutines.delay(400)
+                val redraw = design != null && design != picked
+                val since = System.currentTimeMillis() - 8L * 24 * 3_600_000L
+                for (r in lastRecordings) {
+                    val shown = _posters.value[r.id]
+                    if (if (shown == null) r.startedAtMs > since else redraw && shown.startsWith("file:")) showGame(r)
+                }
+                for (s in lastSchedules) {
+                    if (!redraw && s.id in _scheduledGames.value) continue
+                    val listing = com.nuvio.tv.livetv.model.EpgProgram(s.startMs, s.stopMs, s.title, description = s.description, episode = s.episode)
+                    val game = kotlinx.coroutines.withContext(Dispatchers.Default) { RecordingGames.find(repo, s.channel.key, listing) } ?: continue
+                    RecordingGames.card(recorder.appContext, repo, "schedule:" + s.id, game)?.let { _scheduledGames.value = _scheduledGames.value + (s.id to it) }
+                }
+                design = picked
             }
         }
     }
@@ -610,6 +666,7 @@ class RecordingsViewModel @Inject constructor(
     fun stop(rec: LiveTvRecording) = recorder.stop(rec.id)
     fun delete(rec: LiveTvRecording) {
         recorder.delete(rec.id)
+        RecordingGames.forget(recorder.appContext, rec.id)
         runCatching { artPrefs.edit().remove(rec.id).apply() }
         runCatching { aboutPrefs.edit().remove(rec.id).apply() }
     }
@@ -772,6 +829,8 @@ fun RecordingsScreen(
     // Watch on the Recording now strip (Up from the list lands there).
     // Posters for the shows set to record (the recordings' own are looked up above).
     val titlePosters by viewModel.titlePosters.collectAsStateWithLifecycle()
+    val scheduledGames by viewModel.scheduledGames.collectAsStateWithLifecycle()
+    LaunchedEffect(schedules) { viewModel.loadScheduledGames(schedules) }
     LaunchedEffect(schedules, seriesRules, repeatRules) {
         viewModel.loadTitlePosters(
             schedules.map { RecordingsViewModel.TitleAsk(it.title, it.channel.name, !it.episode.isNullOrBlank()) } +
@@ -1005,7 +1064,7 @@ fun RecordingsScreen(
                         if (schedules.isEmpty()) EmptyNote(androidx.compose.ui.res.stringResource(R.string.iptv_rec_empty_scheduled))
                         else ScheduledByDay(
                             schedules = schedules,
-                            posterOf = { titlePosters[posterKey(it.title)] },
+                            posterOf = { scheduledGames[it.id] ?: titlePosters[posterKey(it.title)] },
                             channelLine = { withPlaylist(it.channel.name, it.channel.sourceId) },
                             noteOf = {
                                 when {

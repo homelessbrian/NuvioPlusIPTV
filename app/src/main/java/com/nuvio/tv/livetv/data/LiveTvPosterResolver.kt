@@ -1020,6 +1020,8 @@ class LiveTvPosterResolver @Inject constructor(
 
         /** "Lakers vs Celtics", "Arsenal v Chelsea", "Bears @ Packers". */
         private val VERSUS = Regex("""(?i)\S\s+(vs\.?|v\.?|@)\s+\S""")
+        /** "NBA Basketball", "College Football": a game even on a channel that isn't a sports one, with no category given. */
+        private val LEAGUE_GAME = Regex("""(?i)\b(nba|wnba|nfl|nhl|mlb|mls|ncaa|nwsl|(?:wo)?men's\s+college|college)\s+(basketball|football|hockey|baseball|soccer)\b""")
         /** "Bears at Packers" (only counted on sports channels: "Night at the Museum"). */
         private val AT_GAME = Regex("""\S\s+at\s+\S""")
 
@@ -1050,7 +1052,7 @@ class LiveTvPosterResolver @Inject constructor(
         fun isSportsTitle(title: String, category: String?, sportsChannel: Boolean): Boolean {
             val cat = category.orEmpty()
             if (cat.isNotBlank() && SHOW_CATEGORY.containsMatchIn(cat)) return false // a documentary, a series…
-            if (VERSUS.containsMatchIn(title)) return true
+            if (VERSUS.containsMatchIn(title) || LEAGUE_GAME.containsMatchIn(title)) return true
             if (cat.isNotBlank() && SPORT_CATEGORY.containsMatchIn(cat)) return true
             val sportsContext = sportsChannel || cat.contains("sport", ignoreCase = true)
             if (sportsContext && AT_GAME.containsMatchIn(title)) return true

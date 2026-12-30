@@ -332,7 +332,17 @@ private fun ChannelCard(
             )
     ) {
         val drawn = picture
-        if (drawn != null) {
+        // A game on this channel: the same card as in the launcher's rows, with the channel's name on top.
+        val game = rememberGameOn(entry.channel.key, p)
+        if (game != null) {
+            GamePosterCard(game, Modifier.fillMaxSize(), shape = shape, channelName = entry.channel.name)
+            if (playing) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(8.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape).background(NuvioTheme.colors.Error)
+                )
+            }
+        } else if (drawn != null) {
             AsyncImage(
                 model = drawn,
                 contentDescription = p?.title ?: entry.channel.name,

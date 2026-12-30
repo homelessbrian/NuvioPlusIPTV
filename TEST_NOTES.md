@@ -12,6 +12,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Live TV
 
 ## Sports
+- Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: the guide, the play bar, the overlay, search, Recordings, the Calendar, and Home's channel rows and big picture. Recordings and replays never show the score.
 
 ## NuTube and Music
 
