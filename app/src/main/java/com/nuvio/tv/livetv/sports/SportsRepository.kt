@@ -1624,7 +1624,10 @@ class SportsRepository @Inject constructor(
                             }
                             if (direct && askDays.size == days.size) fullAt[l.id] = now
                             // Same answer as last time (or the shared file hasn't changed): nothing to read or save.
-                            if (raws == null || sameAsLast("sb|" + l.id, raws) && leagueData.value[l.id] != null) null
+                            // A partially answered window may still have restored games; only parsed
+                            // replies should replace those. An unchanged full shared copy is fine.
+                            if (raws == null || sameAsLast("sb|" + l.id, raws) &&
+                                leagueData.value[l.id]?.events?.none { it.restoredScore } == true) null
                             else withContext(if (direct) Dispatchers.IO else com.nuvio.tv.livetv.data.BackgroundWork.quiet) {
                                 raws.flatMap { raw -> sportsCatching { SportsFeeds.parseScoreboard(l, raw) }.getOrElse { emptyList() } }
                                     .distinctBy { it.id }
@@ -1636,8 +1639,15 @@ class SportsRepository @Inject constructor(
                     r.onSuccess { parsed ->
                         lastScoreFailureAt.remove(l.id)
                         if (parsed == null) {
-                            checkedAt[l.id] = System.currentTimeMillis()
-                            scoresReadAt[l.id] = System.currentTimeMillis()
+                            val at = System.currentTimeMillis()
+                            // A full shared/compact snapshot was confirmed unchanged.
+                            leagueData.update { m ->
+                                val old = m[l.id]
+                                if (old == null || old.events.none { it.restoredScore }) m
+                                else m + (l.id to LeagueData(SportsScoreDelay.confirmed(old.events), at, null))
+                            }
+                            checkedAt[l.id] = at
+                            scoresReadAt[l.id] = at
                             touch(File(dir, "sb_${safe(l.id)}.json"))
                             same.incrementAndGet()
                             return@onSuccess
@@ -2680,7 +2690,7 @@ class SportsRepository @Inject constructor(
             val at = maxOf(savedAt, file.lastModified())
             if (now - at > 2 * DAY) return@runCatching null
             // Saved a while ago: counts as old, so it's checked again when wanted.
-            LeagueData(games, at, null)
+            LeagueData(games.map { it.copy(restoredScore = true) }, at, null)
         }.getOrNull()
     }
 
@@ -3580,7 +3590,7 @@ class SportsRepository @Inject constructor(
                 val now = list.associateBy { it.id }
                 if (scoreDelayMs.value > 0 && before.isNotEmpty()) {
                     runCatching { rebuildLiveScores() }
-                    list.filter { ev -> before[ev.id].let { it != null && it !== ev && (it.sides != ev.sides || it.state != ev.state) } }
+                    list.filter { ev -> SportsScoreDelay.alertChanged(before[ev.id], ev) }
                         .groupBy { it.leagueId }
                         .forEach { (leagueId, changed) ->
                             val league = SportsCatalog.league(leagueId) ?: return@forEach
