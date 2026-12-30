@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">熱門、最受歡迎或高分</string>
+    <string name="home_rows_tidy_lists_hint">你自己的影片，依 TMDB 的順序排列</string>
+    <string name="home_rows_tidy_one_genre">一個類型</string>
+    <string name="home_rows_tidy_one_director">一位導演</string>
+    <string name="home_rows_tidy_tiles_hint">一排圖磚，每個一張</string>
+    <string name="home_rows_tidy_none">目前沒有可選內容。整理新的播放清單需要幾分鐘。</string>
+</resources>

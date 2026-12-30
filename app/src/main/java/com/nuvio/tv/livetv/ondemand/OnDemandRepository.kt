@@ -927,6 +927,40 @@ class OnDemandRepository @Inject constructor(
             runCatching { db.inOrder(kind, picks, exclude, playlist, hide, limit) }.getOrDefault(emptyList())
         }
 
+    /** [inOrder] for several lists at once (see [OnDemandDatabase.inOrderEach]). */
+    suspend fun inOrderEach(kind: VodKind, lists: List<List<OnDemandDatabase.TitlePick>>, exclude: Set<String>, playlist: String?, limit: Int): List<List<Pair<Int, VodItem>>> =
+        withContext(Dispatchers.IO) {
+            val hide = hidingForeign()
+            runCatching { db.inOrderEach(kind, lists, exclude, playlist, hide, limit) }.getOrElse { lists.map { emptyList() } }
+        }
+
+    /** Tidy View: these titles by uid, without ones that shouldn't show now (see [OnDemandDatabase.byUids]). */
+    suspend fun byUids(uids: List<String>, exclude: Set<String>): List<VodItem> = withContext(Dispatchers.IO) {
+        val hide = hidingForeign()
+        runCatching { db.byUids(uids, exclude, hide) }.getOrDefault(emptyList())
+    }
+
+    private var stampAt: Pair<Int, String>? = null
+
+    /**
+     * What the saved catalog looks like, as a short text that is the same after a restart (unlike
+     * [version]): when each playlist was imported and how many titles each group has. Tidy View
+     * keeps its finished page with it, and only works the page out again when it changes.
+     */
+    suspend fun catalogStamp(): String {
+        val now = version.value
+        stampAt?.takeIf { it.first == now }?.let { return it.second }
+        val text = buildString {
+            append(hidingForeign())
+            prefs.onDemandImportTimes().toSortedMap().forEach { (id, at) -> append('|').append(id).append('@').append(at) }
+            VodKind.entries.forEach { k -> categories(k).forEach { append('|').append(it.uid).append('=').append(it.count) } }
+        }
+        return shortHash(text).also { stampAt = now to it }
+    }
+
+    internal fun shortHash(text: String): String =
+        java.security.MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+
     /** Tidy View: how many titles are in each genre (see [OnDemandDatabase.tidyGenreCounts]). */
     suspend fun tidyGenreCounts(kind: VodKind, exclude: Set<String>, playlist: String?): IntArray = withContext(Dispatchers.IO) {
         val hide = hidingForeign()

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Trendy, populárne alebo najlepšie hodnotené</string>
+    <string name="home_rows_tidy_lists_hint">Vaše vlastné tituly v poradí podľa TMDB</string>
+    <string name="home_rows_tidy_one_genre">Jeden žáner</string>
+    <string name="home_rows_tidy_one_director">Jeden režisér</string>
+    <string name="home_rows_tidy_tiles_hint">Rad dlaždíc, jedna pre každého</string>
+    <string name="home_rows_tidy_none">Zatiaľ nie je z čoho vyberať. Roztriedenie nového playlistu trvá niekoľko minút.</string>
+</resources>

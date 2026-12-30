@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">În tendințe, populare sau cel mai bine cotate</string>
+    <string name="home_rows_tidy_lists_hint">Titlurile tale, în ordinea TMDB</string>
+    <string name="home_rows_tidy_one_genre">Un gen</string>
+    <string name="home_rows_tidy_one_director">Un regizor</string>
+    <string name="home_rows_tidy_tiles_hint">Un rând de dale, câte una pentru fiecare</string>
+    <string name="home_rows_tidy_none">Încă nu este nimic de ales. Sortarea unui playlist nou durează câteva minute.</string>
+</resources>

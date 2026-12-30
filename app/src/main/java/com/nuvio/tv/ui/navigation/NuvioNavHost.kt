@@ -457,6 +457,7 @@ private fun PlaybackNavHost(
                         restoreState = true
                     }
                 },
+                onOpenFolder = { folderId -> navController.navigate(Screen.OnDemandFolder.createRoute(folderId)) },
                 // Downloaded and Recordings rows.
                 onPlayDownload = { play -> playDownload(navController, play) },
                 onOpenDownloads = { navController.navigate(Screen.PlaylistDownloads.route) { launchSingleTop = true } },
@@ -540,7 +541,9 @@ private fun PlaybackNavHost(
                     navController.navigate(Screen.CatalogSeeAll.createRoute(catalogId, addonId, type))
                 },
                 onNavigateToFolderDetail = { collectionId, folderId ->
-                    navController.navigate(Screen.FolderDetail.createRoute(collectionId, folderId))
+                    // On Demand's genres and directors open their own page (the titles are your playlists').
+                    if (com.nuvio.tv.livetv.home.isLiveHomeRowKey(collectionId)) navController.navigate(Screen.OnDemandFolder.createRoute(folderId))
+                    else navController.navigate(Screen.FolderDetail.createRoute(collectionId, folderId))
                 }
             )
             }
@@ -2032,7 +2035,8 @@ private fun PlaybackNavHost(
             ) }
         }
 
-        forkPageComposable(Screen.OnDemand.route) {
+        // Live TV fork: the On Demand page, or only one of Tidy View's genres or directors ([startFolder], from Home).
+        val onDemandPage: @Composable (startFolder: String?) -> Unit = { startFolder ->
             // Live TV fork: On Demand in Nuvio's own home layout (Classic, Grid or Modern, as set
             // for Home), with every layout option taken from Home itself.
             // Home's settings, read safely: Home may not be in the history (it's removed when the
@@ -2051,6 +2055,8 @@ private fun PlaybackNavHost(
                 ?.also { com.nuvio.tv.livetv.ondemand.OnDemandHomeSettings.last = it }
                 ?: com.nuvio.tv.livetv.ondemand.OnDemandHomeSettings.last?.settingsOnly()
             com.nuvio.tv.livetv.ondemand.OnDemandHomeScreen(
+                startFolder = startFolder,
+                onLeaveFolder = { navController.popBackStack() },
                 onOpenDownloads = { navController.navigate(Screen.PlaylistDownloads.route) },
                 homeSettings = homeSettings,
                 onOpenDetail = { itemId, itemType, addonBaseUrl, onDemandUid ->
@@ -2086,6 +2092,11 @@ private fun PlaybackNavHost(
                 }
             )
         }
+        forkPageComposable(Screen.OnDemand.route) { onDemandPage(null) }
+        composable(
+            route = Screen.OnDemandFolder.route,
+            arguments = listOf(navArgument("folderId") { type = NavType.StringType })
+        ) { entry -> onDemandPage(entry.arguments?.getString("folderId").orEmpty()) }
 
         fun returnFromMultiview(route: String) {
             if (navController.previousBackStackEntry?.destination?.route == Screen.LiveTv.route &&

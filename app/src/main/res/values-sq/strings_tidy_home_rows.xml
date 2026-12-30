@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Në trend, popullore ose më të vlerësuarat</string>
+    <string name="home_rows_tidy_lists_hint">Titujt e tu, sipas renditjes së TMDB</string>
+    <string name="home_rows_tidy_one_genre">Një zhanër</string>
+    <string name="home_rows_tidy_one_director">Një regjisor</string>
+    <string name="home_rows_tidy_tiles_hint">Një rresht pllakash, një për secilin</string>
+    <string name="home_rows_tidy_none">Ende s\'ka asgjë për të zgjedhur. Renditja e një liste të re zgjat disa minuta.</string>
+</resources>

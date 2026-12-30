@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">話題・人気・高評価</string>
+    <string name="home_rows_tidy_lists_hint">お手持ちの作品を TMDB の順で表示</string>
+    <string name="home_rows_tidy_one_genre">1 つのジャンル</string>
+    <string name="home_rows_tidy_one_director">1 人の監督</string>
+    <string name="home_rows_tidy_tiles_hint">それぞれのタイルを並べた列</string>
+    <string name="home_rows_tidy_none">まだ選べるものがありません。新しいプレイリストの整理には数分かかります。</string>
+</resources>

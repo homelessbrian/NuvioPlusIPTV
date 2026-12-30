@@ -32,7 +32,7 @@ internal class HomeVodActions(
     /** OK on a card: Nuvio's details page, or the provider's own details. */
     val open: (metaId: String) -> Boolean = { false },
     /** See all on an On Demand row: the On Demand page. */
-    val seeAll: (addonId: String) -> Boolean = { false },
+    val seeAll: (addonId: String, catalogId: String) -> Boolean = { _, _ -> false },
     /** Hold OK: Home's options for the title as your addons know it (or the provider's details). */
     val longPress: (card: MetaPreview, show: (MetaPreview, String, HomeVodPosterActions) -> Unit) -> Boolean = { _, _ -> false }
 )
@@ -60,6 +60,8 @@ fun HomeVodRowsHost(
     onOpenDetail: (itemId: String, itemType: String, addonBaseUrl: String?, onDemandUid: String) -> Unit,
     onPlay: (url: String, title: String, type: String, poster: String?, contentId: String, contentName: String, season: Int?, episode: Int?, episodeName: String?) -> Unit,
     onOpenOnDemand: () -> Unit,
+    /** See all on a row of one genre or director: that folder's own page. */
+    onOpenFolder: (folderId: String) -> Unit = { onOpenOnDemand() },
     onOpenDownloadEpisodes: ((itemId: String, itemType: String, addonBaseUrl: String?, onDemandUid: String) -> Unit)? = null,
     /** Downloaded and Recordings rows: play a saved download, open Downloads, play a recording, open Recordings. */
     onPlayDownload: (com.nuvio.tv.livetv.ondemand.VodDownloadPlay) -> Unit = {},
@@ -80,11 +82,11 @@ fun HomeVodRowsHost(
     LaunchedEffect(savedCards) { rowsModel.setSavedRows(savedCards) }
     val vodRows = remember(rows) { rows.filter { it.kind == HomeLiveRow.KIND_VOD } }
     if (vodRows.isEmpty()) {
-        LaunchedEffect(Unit) { rowsModel.setVodRows(emptyMap()) }
+        LaunchedEffect(Unit) { rowsModel.setVodRows(emptyMap()); rowsModel.setTileRows(emptyMap()) }
         val savedActions = remember(saved) {
             HomeVodActions(
                 open = { saved.open(it) },
-                seeAll = { saved.seeAll(it) },
+                seeAll = { addonId, _ -> saved.seeAll(addonId) },
                 longPress = { card, _ -> saved.longPress(card.id) }
             )
         }
@@ -125,9 +127,12 @@ fun HomeVodRowsHost(
         }
     }
     LaunchedEffect(vod) { vod.homeScreenRows.collect { rowsModel.setVodRows(it) } }
+    LaunchedEffect(vod) { vod.homeScreenTiles.collect { rowsModel.setTileRows(it) } }
 
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val latestVodRows by rememberUpdatedState(vodRows)
+    val latestOpenFolder by rememberUpdatedState(onOpenFolder)
     val latestOpenDetail by rememberUpdatedState(onOpenDetail)
     val latestOpenDownloadEpisodes by rememberUpdatedState(onOpenDownloadEpisodes)
     var providerItem by remember { mutableStateOf<VodItem?>(null) }
@@ -181,8 +186,12 @@ fun HomeVodRowsHost(
                 }
                 true
             },
-            seeAll = { addonId ->
-                if (addonId == VodHomeIds.ADDON_ID) { onOpenOnDemand(); true } else saved.seeAll(addonId)
+            seeAll = { addonId, catalogId ->
+                if (addonId == VodHomeIds.ADDON_ID) {
+                    val folder = latestVodRows.firstOrNull { "home:${it.id}" == catalogId }?.let { TidyHomeRows.folderOf(it.source) }
+                    if (folder != null) latestOpenFolder(folder) else onOpenOnDemand()
+                    true
+                } else saved.seeAll(addonId)
             },
             longPress = press@{ card, show ->
                 if (saved.longPress(card.id)) return@press true

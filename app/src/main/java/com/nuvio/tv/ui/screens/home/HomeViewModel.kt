@@ -263,6 +263,8 @@ class HomeViewModel @Inject constructor(
     /** Live TV fork: On Demand rows' titles (by row key), and Live TV/Sports rows with nothing to show. */
     internal var vodRowsCache: Map<String, CatalogRow> = emptyMap()
     internal var vodRowKeys: Set<String> = emptySet()
+    /** Home's Genres and Directors rows (On Demand), by row key. */
+    internal var tileRowsCache: Map<String, com.nuvio.tv.domain.model.Collection> = emptyMap()
     internal var emptyLiveRowKeys: Set<String> = emptySet()
     internal var homeCatalogOrderKeys: List<String> = emptyList()
     internal var disabledHomeCatalogKeys: Set<String> = emptySet()

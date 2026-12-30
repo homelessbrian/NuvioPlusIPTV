@@ -15,15 +15,18 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tv
@@ -59,7 +62,7 @@ import com.nuvio.tv.ui.screens.settings.SettingsToggleRow
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 
-private enum class PickerOption { PLAYLIST_GROUP, MY_GROUP, SPORTS_ONE, VOD_GROUP, VOD_RECENT }
+private enum class PickerOption { PLAYLIST_GROUP, MY_GROUP, SPORTS_ONE, VOD_GROUP, VOD_RECENT, TIDY_LIST, TIDY_GENRE, TIDY_DIRECTOR }
 
 @Composable
 private fun Heading(text: String) {
@@ -88,6 +91,7 @@ fun AddHomeRowDialog(
     val favorites by viewModel.favoritesCount.collectAsStateWithLifecycle()
     val sportsChoices by viewModel.sportsChoices.collectAsStateWithLifecycle()
     val vodGroups by viewModel.vodGroups.collectAsStateWithLifecycle()
+    val tidyChoices by viewModel.tidyChoices.collectAsStateWithLifecycle()
     var step by remember { mutableStateOf<PickerOption?>(null) }
     // Where Back from a second list puts the focus (the choice that opened it).
     var returnTo by remember { mutableStateOf<String?>(null) }
@@ -97,7 +101,10 @@ fun AddHomeRowDialog(
     fun requester(key: String) = focus.getOrPut(key) { FocusRequester() }
     // The row picked, waiting for its card shape (the last step).
     var pending by remember { mutableStateOf<HomeLiveRow?>(null) }
-    fun add(row: HomeLiveRow) { position = 1; pending = row }
+    fun add(row: HomeLiveRow) {
+        // Tiles have their own shape: nothing more to pick.
+        if (row.isTileRow) { viewModel.add(row); onDismiss() } else { position = 1; pending = row }
+    }
     fun finish(shape: String) { pending?.let { viewModel.add(it.copy(shape = shape)) }; onDismiss() }
     fun openList(option: PickerOption, from: String) { returnTo = from; position = 1; step = option }
 
@@ -110,6 +117,9 @@ fun AddHomeRowDialog(
             PickerOption.SPORTS_ONE -> stringResource(R.string.home_rows_pick_sports_one_title)
             PickerOption.VOD_GROUP -> stringResource(R.string.home_rows_pick_vod_group_title)
             PickerOption.VOD_RECENT -> stringResource(R.string.home_rows_pick_vod_recent)
+            PickerOption.TIDY_LIST -> stringResource(R.string.home_rows_tidy_lists)
+            PickerOption.TIDY_GENRE -> stringResource(R.string.home_rows_tidy_one_genre)
+            PickerOption.TIDY_DIRECTOR -> stringResource(R.string.home_rows_tidy_one_director)
         },
         subtitle = stringResource(if (pending != null) R.string.home_rows_shape_step_subtitle else if (step == null) R.string.home_rows_add_subtitle else R.string.home_rows_add_pick_subtitle),
         width = 680.dp,
@@ -118,7 +128,8 @@ fun AddHomeRowDialog(
     ) {
         val listState = rememberLazyListState()
         val shapeRecommended = pending?.let(::recommendedShape)
-        LaunchedEffect(step, pending == null) {
+        // (The Tidy View lists are read when the dialog opens: once they're in, the first one takes the highlight.)
+        LaunchedEffect(step, pending == null, tidyKind(step) != null && tidyChoices == null) {
             if (pending != null) {
                 // The card shape: starts on the one that suits the row best.
                 listState.scrollToItem(0)
@@ -170,6 +181,13 @@ fun AddHomeRowDialog(
                         first = requester("first"),
                         onFocused = { pos, count -> position = pos; total = count },
                         onPick = { add(HomeLiveRow.vod(it)) }
+                    )
+                    PickerOption.TIDY_LIST, PickerOption.TIDY_GENRE, PickerOption.TIDY_DIRECTOR -> tidyChoiceItems(
+                        choices = tidyChoices?.filter { it.kind == tidyKind(step) },
+                        first = requester("first"),
+                        onFocused = { pos, count -> position = pos; total = count },
+                        // A director's name goes with the row; lists and genres are named in the app's language.
+                        onPick = { add(HomeLiveRow.vod(it.source, it.rowLabel)) }
                     )
                 }
             }
@@ -290,7 +308,8 @@ private val MAIN_INDEX = mapOf(
     "fav" to 1, "recent" to 2, "group" to 3, "mine" to 4,
     "sports_all" to 6, "sports_one" to 7,
     "vod_group" to 9, "vod_recent" to 10, "vod_continue" to 11,
-    "downloads" to 13, "recordings" to 14
+    "tidy_list" to 12, "tidy_genres" to 13, "tidy_genre" to 14, "tidy_directors" to 15, "tidy_director" to 16,
+    "downloads" to 18, "recordings" to 19
 )
 
 private fun LazyListScope.mainChoices(
@@ -300,7 +319,7 @@ private fun LazyListScope.mainChoices(
     onAdd: (HomeLiveRow) -> Unit,
     onOpen: (PickerOption, String) -> Unit
 ) {
-    val count = 11
+    val count = 16
     item(key = "h_live") { Heading(stringResource(R.string.home_rows_section_live)) }
     item(key = "fav") {
         Choice(
@@ -400,6 +419,60 @@ private fun LazyListScope.mainChoices(
             onClick = { onAdd(HomeLiveRow.vod(HomeLiveRow.VOD_CONTINUE)) }
         )
     }
+    // From Tidy View, whether it's on or off on the On Demand page.
+    item(key = "tidy_list") {
+        Choice(
+            icon = Icons.AutoMirrored.Filled.TrendingUp,
+            title = stringResource(R.string.home_rows_tidy_lists),
+            subtitle = stringResource(R.string.home_rows_tidy_lists_hint),
+            opensList = true,
+            modifier = Modifier.focusRequester(requester("tidy_list")),
+            onFocused = { onFocused(10, count) },
+            onClick = { onOpen(PickerOption.TIDY_LIST, "tidy_list") }
+        )
+    }
+    item(key = "tidy_genres") {
+        Choice(
+            icon = Icons.Default.GridView,
+            title = stringResource(R.string.iptv_od_genres),
+            subtitle = stringResource(R.string.home_rows_tidy_tiles_hint),
+            modifier = Modifier.focusRequester(requester("tidy_genres")),
+            onFocused = { onFocused(11, count) },
+            onClick = { onAdd(HomeLiveRow.vod(TidyHomeRows.GENRES)) }
+        )
+    }
+    item(key = "tidy_genre") {
+        Choice(
+            icon = Icons.Default.Movie,
+            title = stringResource(R.string.home_rows_tidy_one_genre),
+            subtitle = stringResource(R.string.home_rows_pick_vod_recent_hint),
+            opensList = true,
+            modifier = Modifier.focusRequester(requester("tidy_genre")),
+            onFocused = { onFocused(12, count) },
+            onClick = { onOpen(PickerOption.TIDY_GENRE, "tidy_genre") }
+        )
+    }
+    item(key = "tidy_directors") {
+        Choice(
+            icon = Icons.Default.GridView,
+            title = stringResource(R.string.iptv_od_directors),
+            subtitle = stringResource(R.string.home_rows_tidy_tiles_hint),
+            modifier = Modifier.focusRequester(requester("tidy_directors")),
+            onFocused = { onFocused(13, count) },
+            onClick = { onAdd(HomeLiveRow.vod(TidyHomeRows.DIRECTORS)) }
+        )
+    }
+    item(key = "tidy_director") {
+        Choice(
+            icon = Icons.Default.Person,
+            title = stringResource(R.string.home_rows_tidy_one_director),
+            subtitle = stringResource(R.string.iptv_od_movies),
+            opensList = true,
+            modifier = Modifier.focusRequester(requester("tidy_director")),
+            onFocused = { onFocused(14, count) },
+            onClick = { onOpen(PickerOption.TIDY_DIRECTOR, "tidy_director") }
+        )
+    }
     item(key = "h_saved") { Heading(stringResource(R.string.home_rows_section_saved)) }
     item(key = "downloads") {
         Choice(
@@ -407,7 +480,7 @@ private fun LazyListScope.mainChoices(
             title = stringResource(R.string.home_rows_downloads_title),
             subtitle = stringResource(R.string.home_rows_pick_downloads_hint),
             modifier = Modifier.focusRequester(requester("downloads")),
-            onFocused = { onFocused(10, count) },
+            onFocused = { onFocused(15, count) },
             onClick = { onAdd(HomeLiveRow.downloads()) }
         )
     }
@@ -417,7 +490,7 @@ private fun LazyListScope.mainChoices(
             title = stringResource(R.string.home_rows_recordings_title),
             subtitle = stringResource(R.string.home_rows_pick_recordings_hint),
             modifier = Modifier.focusRequester(requester("recordings")),
-            onFocused = { onFocused(11, count) },
+            onFocused = { onFocused(16, count) },
             onClick = { onAdd(HomeLiveRow.recordings()) }
         )
     }
@@ -492,6 +565,45 @@ private fun LazyListScope.vodGroupChoices(
     }
 }
 
+/** Which of Tidy View's choices a second list shows; null for the other lists. */
+private fun tidyKind(step: PickerOption?): TidyRowChoice.Kind? = when (step) {
+    PickerOption.TIDY_LIST -> TidyRowChoice.Kind.LIST
+    PickerOption.TIDY_GENRE -> TidyRowChoice.Kind.GENRE
+    PickerOption.TIDY_DIRECTOR -> TidyRowChoice.Kind.DIRECTOR
+    else -> null
+}
+
+private fun LazyListScope.tidyChoiceItems(
+    /** Null while they're being read. */
+    choices: List<TidyRowChoice>?,
+    first: FocusRequester,
+    onFocused: (Int, Int) -> Unit,
+    onPick: (TidyRowChoice) -> Unit
+) {
+    if (choices == null) return
+    if (choices.isEmpty()) { emptyNote { stringResource(R.string.home_rows_tidy_none) }; return }
+    // Genres: movies, then series. Lists say which in their name, and directors are movies only.
+    val headings = choices.first().kind == TidyRowChoice.Kind.GENRE
+    var lastSeries: Boolean? = null
+    choices.forEachIndexed { i, c ->
+        if (headings && c.series != lastSeries) {
+            lastSeries = c.series
+            item(key = "h:${c.series}") { Heading(stringResource(if (c.series) R.string.home_rows_vod_series else R.string.home_rows_vod_movies)) }
+        }
+        item(key = c.source) {
+            Choice(
+                icon = null,
+                title = c.name,
+                subtitle = null,
+                value = if (c.count > 0) pluralStringResource(R.plurals.home_rows_vod_titles_count, c.count, c.count) else null,
+                modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
+                onFocused = { onFocused(i + 1, choices.size) },
+                onClick = { onPick(c) }
+            )
+        }
+    }
+}
+
 private fun LazyListScope.vodRecentChoices(
     first: FocusRequester,
     onFocused: (Int, Int) -> Unit,
@@ -546,6 +658,19 @@ private fun LazyListScope.sportsChoiceItems(
     }
 }
 
+/** Tidy View's choices in a row's "Titles from" list, each saying what it is. */
+@Composable
+private fun tidyRowChoices(choices: List<TidyRowChoice>): List<Pair<String, String>> {
+    val genres = stringResource(R.string.iptv_od_genres)
+    val directors = stringResource(R.string.iptv_od_directors)
+    val movies = stringResource(R.string.home_rows_vod_movies)
+    val series = stringResource(R.string.home_rows_vod_series)
+    val lists = choices.filter { it.kind == TidyRowChoice.Kind.LIST }.map { it.source to it.name }
+    return lists + listOf(TidyHomeRows.GENRES to genres, TidyHomeRows.DIRECTORS to directors) +
+        choices.filter { it.kind == TidyRowChoice.Kind.GENRE }.map { it.source to "${it.name} · ${if (it.series) series else movies}" } +
+        choices.filter { it.kind == TidyRowChoice.Kind.DIRECTOR }.map { it.source to "${it.name} · $directors" }
+}
+
 /** One choice out of a few (sort, card shape…), as a list to pick from. */
 @Composable
 private fun ChoiceDialog(title: String, choices: List<Pair<String, String>>, current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
@@ -575,6 +700,7 @@ fun HomeRowOptionsDialog(
     val groups by viewModel.groups.collectAsStateWithLifecycle()
     val sportsChoices by viewModel.sportsChoices.collectAsStateWithLifecycle()
     val vodGroups by viewModel.vodGroups.collectAsStateWithLifecycle()
+    val tidyChoices by viewModel.tidyChoices.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf<String?>(null) }
     val first = remember { FocusRequester() }
@@ -619,7 +745,7 @@ fun HomeRowOptionsDialog(
                     HomeLiveRow.VOD_RECENT_MOVIES to stringResource(R.string.home_rows_vod_recent_movies_title),
                     HomeLiveRow.VOD_RECENT_SERIES to stringResource(R.string.home_rows_vod_recent_series_title),
                     HomeLiveRow.VOD_CONTINUE to stringResource(R.string.home_rows_vod_continue_title)
-                ) + vodGroups.map { g ->
+                ) + tidyRowChoices(tidyChoices.orEmpty()) + vodGroups.map { g ->
                     g.source to listOfNotNull(g.name, stringResource(if (g.series) R.string.home_rows_vod_series else R.string.home_rows_vod_movies), g.playlist).joinToString(" · ")
                 }
             } else if (sports) {
@@ -635,7 +761,8 @@ fun HomeRowOptionsDialog(
                 choices = choices, current = row.source,
                 onPick = { picked ->
                     // A group's own name goes with it (shown until you rename the row).
-                    save(row.copy(source = picked, label = vodGroups.firstOrNull { it.source == picked }?.rawName.orEmpty()))
+                    save(row.copy(source = picked, label = vodGroups.firstOrNull { it.source == picked }?.rawName
+                        ?: tidyChoices?.firstOrNull { it.source == picked }?.rowLabel.orEmpty()))
                 }, onDismiss = { choosing = null }
             )
             return
@@ -673,7 +800,8 @@ fun HomeRowOptionsDialog(
             HomeLiveRow.VOD_RECENT_MOVIES -> stringResource(R.string.home_rows_vod_recent_movies_title)
             HomeLiveRow.VOD_RECENT_SERIES -> stringResource(R.string.home_rows_vod_recent_series_title)
             HomeLiveRow.VOD_CONTINUE -> stringResource(R.string.home_rows_vod_continue_title)
-            else -> vodGroups.firstOrNull { it.source == row.source }?.name ?: row.label
+            else -> if (TidyHomeRows.isTidy(row.source)) TidyHomeRows.title(androidx.compose.ui.platform.LocalContext.current, row.source, row.label)
+                else vodGroups.firstOrNull { it.source == row.source }?.name ?: row.label
         }
     } else if (sports) {
         if (row.source.isBlank()) stringResource(R.string.home_rows_pick_sports_all)
@@ -772,7 +900,7 @@ fun HomeRowOptionsDialog(
                     )
                 }
             }
-            item(key = "shape") {
+            if (!row.isTileRow) item(key = "shape") {
                 SettingsActionRow(
                     title = stringResource(R.string.home_rows_option_shape),
                     subtitle = null,

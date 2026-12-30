@@ -99,12 +99,15 @@ fun OnDemandHomeScreen(
     onOpenDownloads: () -> Unit,
     /** Home's own trailer lookup and results (trailers follow Nuvio's trailer settings). */
     trailers: OnDemandTrailers? = null,
+    /** Only this Tidy View folder (a genre or a director), opened from Home; Back leaves the page. */
+    startFolder: String? = null,
+    onLeaveFolder: () -> Unit = {},
     viewModel: OnDemandViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by viewModel.home.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.loadHome() }
+    LaunchedEffect(Unit) { startFolder?.let { viewModel.openFolderOnly(it) }; viewModel.loadHome() }
     androidx.compose.runtime.DisposableEffect(viewModel) { onDispose { viewModel.stopHome() } }
 
     var showManage by remember { mutableStateOf(false) }
@@ -118,7 +121,7 @@ fun OnDemandHomeScreen(
     // The Sort list over See all.
     var sortingUid by remember { mutableStateOf<String?>(null) }
     // Tidy View: a Genres or Directors folder opened as its own page (its rows, with the hero).
-    var folderId by remember { mutableStateOf<String?>(null) }
+    var folderId by remember { mutableStateOf(startFolder) }
     var opening by remember { mutableStateOf(false) }
     val focusEpoch by viewModel.homeFocusEpoch.collectAsStateWithLifecycle()
     var focusState by remember(viewModel, focusEpoch) { mutableStateOf(viewModel.homeFocusState) }
@@ -198,20 +201,24 @@ fun OnDemandHomeScreen(
     // Until the page has been read, the Tidy View choice seen last on this TV: with the Modern Interface and Tidy View
     // the new header and placeholder rows show from the first frame (the old page used to flash first).
     val tidyCache = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("mui_on_demand", android.content.Context.MODE_PRIVATE)
-    val tidyOn = if (state.tidyKnown) state.tidy else remember { tidyCache.getBoolean("tidy", false) }
-    LaunchedEffect(state.tidyKnown, state.tidy) { if (state.tidyKnown) tidyCache.edit().putBoolean("tidy", state.tidy).apply() }
+    val tidyOn = startFolder != null || if (state.tidyKnown) state.tidy else remember { tidyCache.getBoolean("tidy", false) }
+    LaunchedEffect(state.tidyKnown, state.tidy) { if (state.tidyKnown && startFolder == null) tidyCache.edit().putBoolean("tidy", state.tidy).apply() }
     LaunchedEffect(tidyOn) { if (!tidyOn) folderId = null }
     val modernTidy = com.nuvio.tv.livetv.ui.ModernLook.on && tidyOn && folderId == null && seeAllUid == null
     val inFolder = tidyOn && folderId != null
     val modern = com.nuvio.tv.livetv.ui.ModernLook.on
     val folderRowIds = remember(folderId, state.collections, modern, shownKind) {
         folderId?.let { viewModel.tidyFolderRows(it) }.orEmpty()
-            .filter { !modern || it.startsWith("${shownKind.key}:") }
+            // (Opened from Home there are no Movies and Series tabs: both rows, one under the other.)
+            .filter { !modern || startFolder != null || it.startsWith("${shownKind.key}:") }
     }
     // A folder that went away (another playlist picked, nothing left in it): back to the page.
-    LaunchedEffect(folderId, state.collections) {
+    LaunchedEffect(folderId, state.collections, state.tidyKnown) {
         val id = folderId ?: return@LaunchedEffect
-        if (folderRowIds.isEmpty()) folderId = null else viewModel.openTidyFolderPage(id)
+        if (folderRowIds.isNotEmpty()) viewModel.openTidyFolderPage(id)
+        else if (startFolder == null) folderId = null
+        // Read, and nothing left in it (a playlist removed, the group hidden): back to Home.
+        else if (state.tidyKnown && !state.loading) onLeaveFolder()
     }
     // A genre's Movies and Series rows are read side by side; whichever finished first used to
     // appear alone and take the highlight. The page waits for its first row (Movies), or for
@@ -259,8 +266,9 @@ fun OnDemandHomeScreen(
         }
     }
     // A folder's page: its own focus, and Home's hero at the top (its best-trending titles).
-    var folderFocusState by remember(folderId) { mutableStateOf(HomeScreenFocusState()) }
-    var folderGridFocusState by remember(folderId) { mutableStateOf(HomeScreenFocusState()) }
+    // (Opened from Home, coming back from a title lands on the same card.)
+    var folderFocusState by remember(folderId) { mutableStateOf(if (startFolder != null) viewModel.homeFocusState else HomeScreenFocusState()) }
+    var folderGridFocusState by remember(folderId) { mutableStateOf(if (startFolder != null) viewModel.homeGridFocusState else HomeScreenFocusState()) }
     val folderHero = remember(rows, inFolder) {
         if (!inFolder) emptyList() else rows.flatMap { it.items.take(6) }.filter { !it.background.isNullOrBlank() }.take(8)
     }
@@ -457,7 +465,7 @@ fun OnDemandHomeScreen(
     val rowBack = com.nuvio.tv.livetv.mui.rememberMuiRowBack()
     androidx.activity.compose.BackHandler(enabled = !sidebarOpen) { if (!rowBack()) openSidebar() }
     // In a folder's page: Back returns to Tidy View (See all over it handles its own Back).
-    androidx.activity.compose.BackHandler(enabled = inFolder && seeAllUid == null) { folderId = null }
+    androidx.activity.compose.BackHandler(enabled = inFolder && seeAllUid == null) { if (startFolder != null) onLeaveFolder() else folderId = null }
 
     if (adultPin) {
         com.nuvio.tv.livetv.ui.TextInputDialog(
@@ -679,7 +687,7 @@ fun OnDemandHomeScreen(
                             verticalScrollIndex = vi, verticalScrollOffset = vo, focusedRowKey = rk,
                             focusedItemKeyByRow = ikm, catalogRowScrollStates = m, catalogRowScrollAnchors = ma,
                             focusedRowIndex = ri, focusedItemIndex = ii, hasSavedFocus = true
-                        )
+                        ).also { if (startFolder != null) viewModel.homeFocusState = it }
                       } else if (focusEpoch == viewModel.homeFocusEpoch.value) {
                         focusState = focusState.copy(
                             verticalScrollIndex = vi, verticalScrollOffset = vo, focusedRowKey = rk,
@@ -715,6 +723,7 @@ fun OnDemandHomeScreen(
                     onSaveGridFocusState = { vi, vo, key ->
                       if (inFolder) {
                         folderGridFocusState = folderGridFocusState.copy(verticalScrollIndex = vi, verticalScrollOffset = vo, focusedItemKey = key, hasSavedFocus = true)
+                            .also { if (startFolder != null) viewModel.homeGridFocusState = it }
                       } else if (focusEpoch == viewModel.homeFocusEpoch.value) {
                         gridFocusState = gridFocusState.copy(verticalScrollIndex = vi, verticalScrollOffset = vo, focusedItemKey = key, hasSavedFocus = true)
                         viewModel.homeGridFocusState = gridFocusState
@@ -755,7 +764,7 @@ fun OnDemandHomeScreen(
                             verticalScrollIndex = vi, verticalScrollOffset = vo, focusedRowKey = rk,
                             focusedItemKeyByRow = ikm, catalogRowScrollStates = m, catalogRowScrollAnchors = ma,
                             focusedRowIndex = ri, focusedItemIndex = ii, hasSavedFocus = true
-                        )
+                        ).also { if (startFolder != null) viewModel.homeFocusState = it }
                       } else if (focusEpoch == viewModel.homeFocusEpoch.value) {
                         focusState = focusState.copy(
                             verticalScrollIndex = vi, verticalScrollOffset = vo, focusedRowKey = rk,

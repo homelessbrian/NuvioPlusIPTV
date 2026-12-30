@@ -19,6 +19,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Settings
 
 ## Movies, Shows and Home
+- Add Tidy View rows to Home: Trending, Popular and Top Rated movies or series from your own playlists, a row of genre tiles, a row of director tiles, or one genre or director as its own row. In Reorder Home Catalogs, pick Add a row, then On Demand. They work with Tidy View on or off.
+- Tidy View opens faster after restarting the app, because the finished page is saved.
 
 ## From Nuvio 1.2.0-beta.11
 
@@ -26,6 +28,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## Fixed
 - The guide's shows now run all the way to the edge of the screen, and their fades at the right and bottom are as small as the ones in Sports.
+- New titles from your playlists go in their Tidy View genres again, instead of staying in Other.
 - Favorites, your own groups and hidden or locked groups you set to "This profile" or "All profiles" are combined between your devices, instead of one device's list replacing the other's.
 - How often playlists and guides update now syncs between your devices.
 

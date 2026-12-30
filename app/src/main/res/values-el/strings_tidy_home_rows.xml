@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Τάσεις, δημοφιλή ή με την υψηλότερη βαθμολογία</string>
+    <string name="home_rows_tidy_lists_hint">Οι δικοί σας τίτλοι, με τη σειρά του TMDB</string>
+    <string name="home_rows_tidy_one_genre">Ένα είδος</string>
+    <string name="home_rows_tidy_one_director">Ένας σκηνοθέτης</string>
+    <string name="home_rows_tidy_tiles_hint">Μια σειρά με πλακίδια, ένα για το καθένα</string>
+    <string name="home_rows_tidy_none">Δεν υπάρχει ακόμη κάτι για επιλογή. Η ταξινόμηση μιας νέας λίστας διαρκεί λίγα λεπτά.</string>
+</resources>

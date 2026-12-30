@@ -1199,7 +1199,21 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         hideForeign: Boolean,
         limit: Int,
         signal: android.os.CancellationSignal? = null
-    ): List<Pair<Int, VodItem>> {
+    ): List<Pair<Int, VodItem>> = inOrderEach(kind, listOf(picks), excludeCategories, playlist, hideForeign, limit, signal).single()
+
+    /**
+     * [inOrder] for several lists at once (every director's films), each answered on its own: the
+     * titles of all of them are read together instead of a few queries per list.
+     */
+    fun inOrderEach(
+        kind: VodKind,
+        lists: List<List<TitlePick>>,
+        excludeCategories: Set<String>,
+        playlist: String?,
+        hideForeign: Boolean,
+        limit: Int,
+        signal: android.os.CancellationSignal? = null
+    ): List<List<Pair<Int, VodItem>>> {
         // Read in a few batches (by TMDB id, then by name), not one query per pick: with the
         // playlist in the query, SQLite chose the playlist index and went through the whole
         // playlist for every pick (minutes on a big catalog). "+pl" keeps it on the id/name index.
@@ -1207,7 +1221,7 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
         val extraArgs = ArrayList<String>()
         if (hideForeign) extra.append(" AND fl IS NULL")
         if (playlist != null) { extra.append(" AND +pl = ?"); extraArgs += playlist }
-        val norms = picks.map { normalize(it.title) }
+        val normsOf = lists.map { picks -> picks.map { normalize(it.title) } }
         fun readBy(column: String, keys: Collection<String>): Map<String, List<VodItem>> {
             val out = HashMap<String, MutableList<VodItem>>()
             keys.chunked(400).forEach { chunk ->
@@ -1223,8 +1237,16 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
             }
             return out
         }
-        val byTmdb = readBy("tmdb", picks.mapNotNullTo(HashSet()) { it.tmdbId?.takeIf { t -> t.isNotBlank() } })
-        val byNorm = readBy("norm", norms.filterTo(HashSet()) { it.isNotEmpty() })
+        val byTmdb = readBy("tmdb", lists.flatMapTo(HashSet()) { picks -> picks.mapNotNull { it.tmdbId?.takeIf { t -> t.isNotBlank() } } })
+        val byNorm = readBy("norm", normsOf.flatMapTo(HashSet()) { norms -> norms.filter { it.isNotEmpty() } })
+        return lists.mapIndexed { at, picks -> matchPicks(picks, normsOf[at], byTmdb, byNorm, excludeCategories, limit) }
+    }
+
+    private fun matchPicks(
+        picks: List<TitlePick>, norms: List<String>,
+        byTmdb: Map<String, List<VodItem>>, byNorm: Map<String, List<VodItem>>,
+        excludeCategories: Set<String>, limit: Int
+    ): List<Pair<Int, VodItem>> {
         val out = ArrayList<Pair<Int, VodItem>>()
         val seenTmdb = HashSet<String>()
         val seenNames = HashSet<String>()
@@ -1250,6 +1272,26 @@ class OnDemandDatabase @Inject constructor(@ApplicationContext private val appCo
             if (norm.isNotEmpty()) seenNames += norm
         }
         return out
+    }
+
+    /**
+     * These titles by uid ("movie:<playlist>:<id>"), in that order. Ones that are gone, or that
+     * [inOrder] would leave out now (hidden or locked groups, adult, another language), are skipped.
+     */
+    fun byUids(uids: List<String>, excludeCategories: Set<String>, hideForeign: Boolean): List<VodItem> {
+        val found = HashMap<String, VodItem>()
+        val extra = " AND IFNULL(ad, 0) = 0" + if (hideForeign) " AND fl IS NULL" else ""
+        uids.mapNotNull { uid -> uid.split(':', limit = 3).takeIf { it.size == 3 } }
+            .groupBy({ it[0] to it[1] }, { it[2] })
+            .forEach { (source, ids) ->
+                ids.distinct().chunked(400).forEach { chunk ->
+                    query("SELECT * FROM items WHERE pl = ? AND kind = ? AND id IN (${chunk.joinToString(",") { "?" }})$extra",
+                        listOf(source.second, source.first) + chunk).forEach { found[it.uid] = it }
+                }
+            }
+        return uids.mapNotNull { uid ->
+            found[uid]?.takeIf { "${it.kind.key}:${it.playlistId}:${it.categoryId}" !in excludeCategories }
+        }
     }
 
     /** Movies with a TMDB id from the provider, newest first (for finding directors). */

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Tendance, populaires ou les mieux notés</string>
+    <string name="home_rows_tidy_lists_hint">Vos propres titres, dans l\'ordre de TMDB</string>
+    <string name="home_rows_tidy_one_genre">Un genre</string>
+    <string name="home_rows_tidy_one_director">Un réalisateur</string>
+    <string name="home_rows_tidy_tiles_hint">Une rangée de tuiles, une pour chacun</string>
+    <string name="home_rows_tidy_none">Rien à choisir pour l\'instant. Une nouvelle playlist met quelques minutes à être triée.</string>
+</resources>

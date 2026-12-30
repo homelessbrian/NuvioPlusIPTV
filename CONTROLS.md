@@ -211,6 +211,7 @@ With the **Modern Interface**, the Backups list (**▶** twice in full screen, o
 | **Long-press a category** | Manage visibility · Lock with PIN |
 | **OK** on the playlist button (top bar) | Pick which playlist On Demand shows, or **All playlists** · **Back** closes the list |
 | **OK** on a genre or director (Tidy View) | Open its page: a **Movies** row and a **Series** row, trending titles first · **Back** returns to Tidy View · the first-time "Sorting into genres" / "Finding directors" cards don't open |
+| **OK** on a genre or director tile on Home | Open its page: a **Movies** row, then a **Series** row · **Back** returns to that tile on Home |
 | **Hold OK** on a genre or director (Tidy View) | **Hide** it (or open Manage VOD Groups); Manage VOD Groups' Tidy View part lists what's hidden, **OK** there shows it again |
 | **See all** at the end of a row | Every title in that row, with **Sort** · **Back** returns to the row |
 | **Back** in a row (Tidy View too) | Like Home: first back to the row's first title, then the side menu, then Home |

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">ट्रेंडिंग, लोकप्रिय या सबसे ज़्यादा रेटिंग वाली</string>
+    <string name="home_rows_tidy_lists_hint">आपके अपने टाइटल, TMDB के क्रम में</string>
+    <string name="home_rows_tidy_one_genre">एक शैली</string>
+    <string name="home_rows_tidy_one_director">एक निर्देशक</string>
+    <string name="home_rows_tidy_tiles_hint">टाइलों की एक पंक्ति, हर एक के लिए एक</string>
+    <string name="home_rows_tidy_none">अभी चुनने के लिए कुछ नहीं है। नई प्लेलिस्ट को छाँटने में कुछ मिनट लगते हैं।</string>
+</resources>

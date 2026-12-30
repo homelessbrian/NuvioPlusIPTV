@@ -357,9 +357,9 @@ function openLivePick(what) {
     var series = liveChoices.vodGroups.filter(function(c) { return c.series; });
     if (!movies.length && !series.length) h = '<div class="empty-state" style="display:block">' + escapeHtml(liveI18n.vodNone) + '</div>';
     if (movies.length) h += liveHeading(liveI18n.movies);
-    movies.forEach(function(c) { h += liveChoiceHtml('', c.name, c.playlist || '', liveCount(liveI18n.titlesCount, c.count), false, 'addLiveVod(' + liveChoices.vodGroups.indexOf(c) + ')'); });
+    movies.forEach(function(c) { h += liveChoiceHtml('', c.name, c.playlist || '', c.count ? liveCount(liveI18n.titlesCount, c.count) : '', false, 'addLiveVod(' + liveChoices.vodGroups.indexOf(c) + ')'); });
     if (series.length) h += liveHeading(liveI18n.series);
-    series.forEach(function(c) { h += liveChoiceHtml('', c.name, c.playlist || '', liveCount(liveI18n.titlesCount, c.count), false, 'addLiveVod(' + liveChoices.vodGroups.indexOf(c) + ')'); });
+    series.forEach(function(c) { h += liveChoiceHtml('', c.name, c.playlist || '', c.count ? liveCount(liveI18n.titlesCount, c.count) : '', false, 'addLiveVod(' + liveChoices.vodGroups.indexOf(c) + ')'); });
   } else if (what === 'recent') {
     title = liveI18n.vodRecent;
     h = liveChoiceHtml('&#127916;', liveI18n.vodRecentMovies, '', '', false, "addLiveRow('ondemand','recent:movie')") +

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Priljubljeno, najbolj gledano ali najbolje ocenjeno</string>
+    <string name="home_rows_tidy_lists_hint">Tvoji naslovi v vrstnem redu TMDB</string>
+    <string name="home_rows_tidy_one_genre">En žanr</string>
+    <string name="home_rows_tidy_one_director">En režiser</string>
+    <string name="home_rows_tidy_tiles_hint">Vrstica ploščic, po ena za vsakega</string>
+    <string name="home_rows_tidy_none">Ni še česa izbrati. Razvrščanje novega seznama traja nekaj minut.</string>
+</resources>

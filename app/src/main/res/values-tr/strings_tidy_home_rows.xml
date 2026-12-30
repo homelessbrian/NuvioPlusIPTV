@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Trend, popüler veya en yüksek puanlı</string>
+    <string name="home_rows_tidy_lists_hint">Kendi içerikleriniz, TMDB sırasıyla</string>
+    <string name="home_rows_tidy_one_genre">Tek bir tür</string>
+    <string name="home_rows_tidy_one_director">Tek bir yönetmen</string>
+    <string name="home_rows_tidy_tiles_hint">Her biri için bir kutucuk içeren satır</string>
+    <string name="home_rows_tidy_none">Henüz seçilecek bir şey yok. Yeni bir oynatma listesinin sıralanması birkaç dakika sürer.</string>
+</resources>

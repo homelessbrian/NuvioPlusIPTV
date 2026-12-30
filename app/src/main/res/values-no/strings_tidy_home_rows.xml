@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Populært nå, populært eller best vurdert</string>
+    <string name="home_rows_tidy_lists_hint">Dine egne titler i TMDBs rekkefølge</string>
+    <string name="home_rows_tidy_one_genre">Én sjanger</string>
+    <string name="home_rows_tidy_one_director">Én regissør</string>
+    <string name="home_rows_tidy_tiles_hint">En rad med fliser, én for hver</string>
+    <string name="home_rows_tidy_none">Ingenting å velge ennå. Det tar noen minutter å sortere en ny spilleliste.</string>
+</resources>

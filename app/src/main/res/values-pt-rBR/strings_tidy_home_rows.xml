@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Em alta, populares ou mais bem avaliados</string>
+    <string name="home_rows_tidy_lists_hint">Seus próprios títulos, na ordem do TMDB</string>
+    <string name="home_rows_tidy_one_genre">Um gênero</string>
+    <string name="home_rows_tidy_one_director">Um diretor</string>
+    <string name="home_rows_tidy_tiles_hint">Uma fileira de blocos, um para cada</string>
+    <string name="home_rows_tidy_none">Ainda não há nada para escolher. Uma lista nova leva alguns minutos para ser organizada.</string>
+</resources>

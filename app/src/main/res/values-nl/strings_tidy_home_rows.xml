@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">In trend, populair of best beoordeeld</string>
+    <string name="home_rows_tidy_lists_hint">Je eigen titels, in de volgorde van TMDB</string>
+    <string name="home_rows_tidy_one_genre">Eén genre</string>
+    <string name="home_rows_tidy_one_director">Eén regisseur</string>
+    <string name="home_rows_tidy_tiles_hint">Een rij tegels, één voor elk</string>
+    <string name="home_rows_tidy_none">Nog niets om te kiezen. Een nieuwe afspeellijst sorteren duurt een paar minuten.</string>
+</resources>

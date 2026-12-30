@@ -148,6 +148,7 @@ class HomePosterWatchedTest {
                 every { names } returns MutableStateFlow(emptyMap())
                 every { emptyRowIds } returns MutableStateFlow(emptySet())
                 every { vodRows } returns MutableStateFlow(emptyMap())
+                every { tileRows } returns MutableStateFlow(emptyMap())
             }
         )
         viewModel.startupGracePeriodActive = false

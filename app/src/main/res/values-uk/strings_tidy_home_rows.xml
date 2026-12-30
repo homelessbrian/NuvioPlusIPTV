@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">У тренді, популярні або з найвищим рейтингом</string>
+    <string name="home_rows_tidy_lists_hint">Ваші власні фільми й серіали в порядку TMDB</string>
+    <string name="home_rows_tidy_one_genre">Один жанр</string>
+    <string name="home_rows_tidy_one_director">Один режисер</string>
+    <string name="home_rows_tidy_tiles_hint">Ряд плиток, по одній на кожного</string>
+    <string name="home_rows_tidy_none">Поки що нічого вибрати. Сортування нового плейлиста триває кілька хвилин.</string>
+</resources>

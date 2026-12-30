@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows in Add a row (Home). -->
+    <string name="home_rows_tidy_lists">Popularno, najgledanije ili najbolje ocenjeno</string>
+    <string name="home_rows_tidy_lists_hint">Tvoji naslovi, redosledom sa TMDB-a</string>
+    <string name="home_rows_tidy_one_genre">Jedan žanr</string>
+    <string name="home_rows_tidy_one_director">Jedan reditelj</string>
+    <string name="home_rows_tidy_tiles_hint">Red pločica, po jedna za svakog</string>
+    <string name="home_rows_tidy_none">Još nema šta da se izabere. Sređivanje nove plejliste traje nekoliko minuta.</string>
+</resources>
