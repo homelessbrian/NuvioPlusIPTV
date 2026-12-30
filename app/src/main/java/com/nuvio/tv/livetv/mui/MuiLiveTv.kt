@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -1205,17 +1206,22 @@ private fun MuiBrowse(
         (panelHeight + MuiTopBarRowHeight + 23.dp + guidePreviewDrop(LocalLayoutDirection.current, settings.smallHeader)) * (16f / 9f)
     } else 0.dp
     val endInset = if (previewWidth > 0.dp) previewWidth + 20.dp else 0.dp
-    // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up and
-    // nothing touches or passes the screen edge; the pills sit 27 from the top.
+    // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up; the pills sit 27
+    // from the top. Only the guide's shows run on to the right and bottom edges of the screen, like the rows in Sports:
+    // stopping short of them, the empty strip after the fade made the fade look more than twice as wide. (The guide runs
+    // left to right in every language, so these are the real left and right.) A chosen number of rows fills the space
+    // exactly and has no fade, so it keeps its small gap at the bottom.
+    val guideToEdge = guide && com.nuvio.tv.livetv.model.GuideRowCounts.normalize(settings.guideRows) == com.nuvio.tv.livetv.model.GuideRowCounts.AUTO
     Column(
-        Modifier.fillMaxSize().muiTopBarInset(reserveNavPill, 27.dp, 50.dp).padding(start = MuiMargin, end = MuiMargin, bottom = if (tab == 1) 4.dp else MuiMargin)
+        Modifier.fillMaxSize().muiTopBarInset(reserveNavPill, 27.dp, 50.dp)
+            .absolutePadding(left = MuiMargin, right = if (guide) 0.dp else MuiMargin, bottom = if (guideToEdge) 0.dp else if (guide) 4.dp else MuiMargin)
             .onFocusChanged { browseHasFocus = it.hasFocus }
             .muiHoldLeftStopsAtEdge(),
     ) {
         // ---- top bar: coming up from the lists always lands on the tab you are on
         Row(
             // The floating navigation pill sits in the top-left corner: the tabs start after its measured edge.
-            Modifier.fillMaxWidth().height(MuiTopBarRowHeight).padding(end = endInset).muiNavPillInset(reserveNavPill, MuiMargin)
+            Modifier.fillMaxWidth().absolutePadding(right = if (guide) MuiMargin else 0.dp).height(MuiTopBarRowHeight).padding(end = endInset).muiNavPillInset(reserveNavPill, MuiMargin)
                 .focusProperties { enter = { if (tab == 1) tabReq1 else tabReq0 } }
                 .focusGroup(),
             verticalAlignment = Alignment.CenterVertically,

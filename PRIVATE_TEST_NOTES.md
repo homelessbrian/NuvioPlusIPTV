@@ -21,6 +21,8 @@ uses the box instead and leaves this file alone.
   - To test: turn it on, then look at an NFL, NBA or NHL game before the start, live and finished: game cards, the big card, the game page, the info bar while watching, the info panel and the Game panel in the player. With Hide Scores on, only the line shows, never who is covering. Turn it off: it is gone everywhere. A league with no lines shows nothing extra. Another language.
 
 ## Fixed
+- The guide's shows now run all the way to the edge of the screen, and their fades at the right and bottom are as small as the ones in Sports.
+  - To test: open the guide and compare its right edge with a row in My Sports: the same narrow fade, right at the edge of the screen, with no empty strip after it. The half hours, channel names, info panel, preview and top buttons are the same size and in the same place as before. Guide rows on Auto: the cut-off row at the bottom runs to the edge of the screen and its title is readable. Guide rows on a number: the last row is whole, with no fade. Go right and left through shows, open the group list, switch to Channels and back, and try the largest and smallest Interface size.
 - Favorites, your own groups and hidden or locked groups you set to "This profile" or "All profiles" are combined between your devices, instead of one device's list replacing the other's.
   - To test, same account and profile on TV and phone: 1) On the phone, Profiles & Sync, Other settings, set Favorite channels to "This profile". Wait a minute, open Live TV on the TV: the favorites of both are there on both. 2) Add one on each device and remove one: both end up with the same list. 3) The same with a hidden group.
 - How often playlists and guides update now syncs between your devices.

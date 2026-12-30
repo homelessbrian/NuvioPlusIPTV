@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -669,7 +670,7 @@ internal fun MuiGuide(
         androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
             when {
                 exposeAll -> null
-                windowStart < baseStart -> archiveRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx, wPx - nameWPx.toInt())
+                windowStart < baseStart -> archiveRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx, wPx + with(density) { MuiMargin.roundToPx() } - nameWPx.toInt())
                 else -> guideRenderWindow(windowStart, scroll.value, scroll.viewportSize, ppmPx)
             }
         }
@@ -899,8 +900,10 @@ internal fun MuiGuide(
     val previewOverSearch = settings.showPreview &&
         androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
-    Column(Modifier.fillMaxSize().onSizeChanged { wPx = it.width }) {
-        header()
+    // The shows run on through the page's margin to the edge of the screen. The margin isn't counted in the width the
+    // times and the channel column are worked out from, so both keep their size, and the info panel stays inside it.
+    Column(Modifier.fillMaxSize().onSizeChanged { wPx = (it.width - with(density) { MuiMargin.roundToPx() }).coerceAtLeast(0) }) {
+        Box(Modifier.absolutePadding(right = MuiMargin)) { header() }
         // Time runs left to right here in every language. Mirrored, in Arabic and Hebrew, the shows ran the other way
         // from the times over them, the now line and what Left and Right do. Text still follows its own direction.
         androidx.compose.runtime.CompositionLocalProvider(
@@ -2702,6 +2705,8 @@ private fun Modifier.guideEdgeFade(
     val canScroll by remember(state) { androidx.compose.runtime.derivedStateOf { state.canScrollForward } }
     val more = bottom && canScroll
     val strip = muiFadePx()
+    // Rows here are low: the full strip would reach into the title of the row cut off at the bottom.
+    val low = muiFadePx(small = true)
     if (!right && !more) return this
     return this
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
@@ -2717,7 +2722,7 @@ private fun Modifier.guideEdgeFade(
             }
             if (more) {
                 // Only the row cut off by the bottom edge fades, never a whole one (it can be the row you are on).
-                val h = strip.coerceAtMost(state.cutOffRowPx().toFloat())
+                val h = low.coerceAtMost(state.cutOffRowPx().toFloat())
                 if (h > 0f) drawRect(
                     androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - h, endY = size.height),
                     topLeft = Offset(0f, size.height - h), size = Size(size.width, h),
