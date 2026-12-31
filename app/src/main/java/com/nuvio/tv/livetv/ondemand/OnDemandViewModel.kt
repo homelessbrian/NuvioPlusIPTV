@@ -510,6 +510,47 @@ class OnDemandViewModel @Inject constructor(
     /** Adult titles (by their own name or their category's): played without saving their place. */
     suspend fun isAdult(item: VodItem): Boolean = runCatching { repository.isAdult(item) }.getOrDefault(false)
 
+    /**
+     * The title a card was matched to earlier, or the one TMDB knows by its name and year, so it opens on
+     * Nuvio's details page too. A TMDB match gets its IMDb id here (your add-ons know titles by it), kept for next time.
+     */
+    private suspend fun cardMatch(item: VodItem): LiveTvPosterResolver.Hit? {
+        // A title or name you picked yourself decides alone.
+        if (pinned(item) != null || repository.posterFix(item) != null) return null
+        val known = homeHits[item.uid] ?: repository.savedMatches(listOf(item))[item.uid]?.first
+        // From an add-on: only while your add-on list is the same (it may be gone since).
+        if (known != null && known.addonBaseUrl != VodMatchJson.TMDB_SOURCE && known.list == resolver.addonListKey()) return known
+        val onTmdb = known?.takeIf { it.addonBaseUrl == VodMatchJson.TMDB_SOURCE }
+        if (onTmdb?.meta?.imdbId != null) return onTmdb
+        val type = if (item.kind == VodKind.SERIES) "series" else "movie"
+        val tmdbId = onTmdb?.meta?.id?.removePrefix("tmdb:")?.toIntOrNull()
+            ?: runCatching { repository.tmdbFacts(item) }.rethrowCancel().getOrNull()?.tmdbId ?: return null
+        val imdb = runCatching { tmdb.tmdbToImdb(tmdbId, if (item.kind == VodKind.SERIES) "tv" else "movie") }
+            .rethrowCancel().getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+        if (onTmdb != null) {
+            val named = onTmdb.copy(meta = onTmdb.meta.copy(imdbId = imdb))
+            if (homeHits[item.uid] === onTmdb) { homeHits[item.uid] = named; homeMatched[item.uid] = named.meta }
+            repository.saveMatch(item, VodMatchJson.encode(named), detailed = true)
+            return named
+        }
+        val meta = com.nuvio.tv.domain.model.MetaPreview(
+            id = "tmdb:$tmdbId",
+            type = if (item.kind == VodKind.SERIES) com.nuvio.tv.domain.model.ContentType.SERIES else com.nuvio.tv.domain.model.ContentType.MOVIE,
+            rawType = type,
+            name = OnDemandDatabase.displayTitle(item.name),
+            poster = null,
+            posterShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
+            background = null,
+            logo = null,
+            description = null,
+            releaseInfo = item.year?.toString(),
+            imdbRating = null,
+            genres = emptyList(),
+            imdbId = imdb
+        )
+        return LiveTvPosterResolver.Hit(meta, VodMatchJson.TMDB_SOURCE, type)
+    }
+
     suspend fun targetFor(item: VodItem): OnDemandTarget {
         // Adult titles never open Nuvio's details page (which would put them in Continue watching).
         if (repository.isAdult(item)) return OnDemandTarget.Provider(item)
@@ -521,10 +562,18 @@ class OnDemandViewModel @Inject constructor(
             val hitJob = async {
                 kotlinx.coroutines.withTimeoutOrNull(4_000) { matchAny(item, urgent = true, forPoster = false) }
             }
-            hitJob.await() to idJob.await()
+            // Not needed when the provider's own id leads somewhere (at once when it sends none).
+            val cardJob = async {
+                if (idJob.await() != null) null else kotlinx.coroutines.withTimeoutOrNull(4_000) { cardMatch(item) }
+            }
+            val found = hitJob.await()
+            val id = idJob.await()
+            // Your add-ons don't have it (or were too slow) and the provider gave no id: what its card shows.
+            if (found == null && id == null) cardJob.await() to null
+            else { cardJob.cancel(); found to id }
         }
         hit?.meta?.genres?.takeIf { it.isNotEmpty() }?.let { repository.fillGenres(item, it) }
-        // Picked with Fix match from TMDB: opens by its IMDb id with your own addons.
+        // Known from TMDB (its card's match, or picked with Fix match): opens by its IMDb id with your own addons.
         if (hit != null && hit.addonBaseUrl == VodMatchJson.TMDB_SOURCE) {
             return hit.meta.imdbId?.let { OnDemandTarget.Details(it, type, null, item.uid) } ?: OnDemandTarget.Provider(item)
         }

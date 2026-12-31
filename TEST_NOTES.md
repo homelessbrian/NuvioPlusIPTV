@@ -27,6 +27,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- On Demand movies and series your add-ons don't find, or are slow to answer for, now open on the normal details page with their description and cast, without using Fix match first.
 - The guide's shows now run all the way to the edge of the screen, and their fades at the right and bottom are as small as the ones in Sports.
 - New titles from your playlists go in their Tidy View genres again, instead of staying in Other.
 - Favorites, your own groups and hidden or locked groups you set to "This profile" or "All profiles" are combined between your devices, instead of one device's list replacing the other's.
