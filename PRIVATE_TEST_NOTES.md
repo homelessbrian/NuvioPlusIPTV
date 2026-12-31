@@ -27,6 +27,10 @@ uses the box instead and leaves this file alone.
   - To test: open On Demand with Tidy View once, wait a few seconds, close the app fully and open it again: the rows, genres and directors are there right away. Then update a playlist: new titles show up without leaving the page. Switch profiles with different hidden groups: nothing hidden shows. Try the Fire TV too.
 
 ## Fixed
+- With Score Delay on, opening the app shows the current score right away instead of an old one until the delay has passed. Changes after that are still delayed.
+  - To test: Score Delay on 60 seconds, a live game on. Open Sports, close the app fully, wait for the score to change and open it again: the new score shows within a few seconds. The next goal still waits 60 seconds, and no old goal pops up as an alert.
+- Turning Modern Sidebar on or off in Settings no longer jumps back to the top of Settings.
+  - To test: Settings, Layout, scroll down to the sidebar options, turn Modern Sidebar on and off: the same page stays open and the highlight stays on the switch. Then Back, Left to the side menu, and open a few pages with each sidebar.
 - On Demand movies and series your add-ons don't find, or are slow to answer for, now open on the normal details page with their description and cast, without using Fix match first.
   - To test: 1) Open an On Demand movie and a series that used to open on the plain provider page until you used Fix match: the full page opens, your playlist's copy plays, and Back lands on the same card. 2) Close the app fully and open the same title again. 3) A title already fixed with Fix match still opens as you picked it. 4) Open one from search and from a Home row. 5) A made-up or unknown title still opens the provider page, within about 4 seconds. 6) Adult titles still open the provider page.
 - The guide's shows now run all the way to the edge of the screen, and their fades at the right and bottom are as small as the ones in Sports.
@@ -153,5 +157,6 @@ uses the box instead and leaves this file alone.
   - To test: after the daily data update (about 4:15 AM Eastern), Sports › Pick Your Teams › More Sports lists them. Follow Alpine Skiing: races show their place, two downhills in a row both show, and a race with no time yet says "Time to be confirmed".
 
 ## Thanks
+- CoreyHayward, for showing the current score right away with Score Delay on.
 - deirdeezy, who found why USA games missed their add-on streams and sent a fix.
 - dwk001, for Point Spread in Sports.

@@ -27,6 +27,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- With Score Delay on, opening the app shows the current score right away instead of an old one until the delay has passed. Changes after that are still delayed.
+- Turning Modern Sidebar on or off in Settings no longer jumps back to the top of Settings.
 - On Demand movies and series your add-ons don't find, or are slow to answer for, now open on the normal details page with their description and cast, without using Fix match first.
 - The guide's shows now run all the way to the edge of the screen, and their fades at the right and bottom are as small as the ones in Sports.
 - New titles from your playlists go in their Tidy View genres again, instead of staying in Other.
@@ -34,3 +36,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - How often playlists and guides update now syncs between your devices.
 
 ## Thanks
+- CoreyHayward, for showing the current score right away with Score Delay on.
