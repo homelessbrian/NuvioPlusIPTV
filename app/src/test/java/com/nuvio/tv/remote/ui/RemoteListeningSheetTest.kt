@@ -43,7 +43,7 @@ class RemoteListeningSheetTest {
         val heard = mutableListOf<Int>()
         compose.setContent {
             NuvioTheme {
-                RemoteListeningSheet("Find a button", {}, { heard += it.nativeKeyEvent.keyCode; true }, "cancel") {}
+                RemoteListeningSheet("Find a button", {}, { heard += it.nativeKeyEvent.keyCode; true }, "cancel", "Cancel") {}
             }
         }
         compose.mainClock.advanceTimeBy(500)

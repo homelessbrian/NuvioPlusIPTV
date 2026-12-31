@@ -242,12 +242,13 @@ internal fun RemoteListeningSheet(
     onCancel: () -> Unit,
     onKey: (KeyEvent) -> Boolean,
     cancelTag: String,
+    cancelLabel: String = stringResource(R.string.remote_guide_cancel),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cancelFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(70); runCatching { cancelFocus.requestFocus() } }
     GuideSheet(title, onCancel, onKey,
-        footer = { GuideRow(stringResource(R.string.remote_guide_cancel), onCancel,
+        footer = { GuideRow(cancelLabel, onCancel,
             Modifier.focusRequester(cancelFocus).testTag(cancelTag), style = GuideRowStyle.QUIET) },
         content = content)
 }
