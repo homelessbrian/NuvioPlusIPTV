@@ -718,7 +718,12 @@ internal fun MuiGuide(
     val groupRows by lazyGroupRows
     // Opening the list can unfold a playlist first: look the group up in the rows as they are by then.
     val latestGroupRows by androidx.compose.runtime.rememberUpdatedState(lazyGroupRows)
+    // How many openings are still waiting for the highlight to reach the list. The first one after full screen builds
+    // the list from nothing, which can take a slower TV longer than the wait before a stuck list is put away.
+    var groupsOpening by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     fun openGroups() {
+        // Left again while the list is still on its way in.
+        if (groupsOpen && groupsOpening > 0) return
         // Already showing (the highlight was taken away by a menu or panel): just bring the highlight back into it.
         if (!groupsOpen) {
             openedOn = groupId
@@ -727,31 +732,42 @@ internal fun MuiGuide(
             groupsOpen = true
         }
         scope.launch {
-            repeat(2) { withFrameNanos { } }
-            // Search sits above the group list. While filtering, no list row owns groupReq.
-            val selectedIndex = muiSelectedIndex(latestGroupRows.value, groupId, groups)
-            val target = if (selectedIndex < 0) groupSearchReq else groupReq
-            val at = selectedIndex.coerceAtLeast(0)
-            if (groupListState.layoutInfo.visibleItemsInfo.none { it.index == at }) runCatching { groupListState.scrollToItem((at - 3).coerceAtLeast(0)) }
-            repeat(8) {
-                withFrameNanos { }
-                if (runCatching { target.requestFocus() }.getOrDefault(false)) return@launch
-                delay(30)
+            groupsOpening++
+            try {
+                val landed = kotlinx.coroutines.withTimeoutOrNull(GROUPS_OPEN_LIMIT_MS) {
+                    repeat(2) { withFrameNanos { } }
+                    // Search sits above the group list. While filtering, no list row owns groupReq.
+                    val selectedIndex = muiSelectedIndex(latestGroupRows.value, groupId, groups)
+                    val target = if (selectedIndex < 0) groupSearchReq else groupReq
+                    val at = selectedIndex.coerceAtLeast(0)
+                    if (groupListState.layoutInfo.visibleItemsInfo.none { it.index == at }) runCatching { groupListState.scrollToItem((at - 3).coerceAtLeast(0)) }
+                    repeat(8) {
+                        withFrameNanos { }
+                        // Put away meanwhile: a list sliding shut must not take the highlight with it.
+                        if (!groupsOpen) return@withTimeoutOrNull true
+                        if (runCatching { target.requestFocus() }.getOrDefault(false)) return@withTimeoutOrNull true
+                        delay(30)
+                    }
+                    false
+                }
+                // The list never got the highlight: put it away rather than leave it showing with no way into it.
+                if (landed != true) groupsOpen = false
+            } finally {
+                groupsOpening--
             }
-            // The list never got the highlight: put it away rather than leave it showing with no way into it.
-            groupsOpen = false
         }
     }
     // The list showing while the highlight is on the shows (after a menu or panel, or a settings change moved it):
-    // put the list away, so it never stays stuck open beside the guide.
-    LaunchedEffect(groupsOpen, rowsFocused) {
+    // put the list away, so it never stays stuck open beside the guide. Not while it is still opening: it would slide
+    // shut just as the highlight reached it, and the highlight then ended up on the Guide button.
+    LaunchedEffect(groupsOpen, rowsFocused, groupsOpening) {
         if (!rowsFocused || groupsOpen) {
             steps.cancel()
             titlePace.reset()
         }
-        if (!groupsOpen || !rowsFocused) return@LaunchedEffect
+        if (!groupsOpen || !rowsFocused || groupsOpening > 0) return@LaunchedEffect
         delay(400)
-        groupsOpen = false
+        if (rowsFocused && groupsOpening == 0) groupsOpen = false
     }
     // Hiding or deleting a group from its menu takes away the row the menu hands the highlight back to.
     var groupsFocused by remember { mutableStateOf(false) }
@@ -1707,6 +1723,8 @@ internal fun archiveRenderWindow(
 
 // Give a tap time to open groups before preparing the archive. Never pace navigation with this delay.
 private const val ARCHIVE_PREFETCH_DELAY_MS = 250L
+/** The longest the group list gets to take the highlight as it opens, before it is put away again. */
+private const val GROUPS_OPEN_LIMIT_MS = 3_000L
 
 /** A shared page can extend much further back for a neighbouring channel than for this one. */
 internal fun guideHistoryStart(now: Long, catchupDays: Int?, keptHours: Int): Long {

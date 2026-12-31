@@ -10,6 +10,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Fixed: going Left from the guide to the groups right after leaving full screen could close the groups again and jump to the Guide button.
 
 ## Sports
 - Team records (like 11-5) are back on game cards, in all four card designs: before the game, and in football during and after it too. Football records are hidden while Hide Scores is on.

@@ -9,6 +9,8 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Fixed: going Left from the guide to the groups right after leaving full screen could close the groups again and jump to the Guide button.
+  - To test, best on the slower TV: play a channel in full screen, press Back to the guide, then Left until the groups open. They stay open with the highlight on your group, the first time too. Try it with Browse by channel name on and off, Left pressed twice quickly, a group far down the list, and a folded playlist. Right and OK still put the groups away and go back to the channels.
 
 ## Rewind Anytime
 
