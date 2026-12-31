@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Kunne ikke lagre innstillingen for LAN-tilgang. Prøv igjen.</string>
     <string name="vpn_scope_off_detail">Hold VPN-beskyttelsen av</string>
     <string name="vpn_scope_http_detail">Hvis VPN svikter, blokkeres HTTP-strømmer og oppdatering av spillelister og guide; de sendes aldri uten. HTTPS bruker ikke VPN.</string>
-    <string name="vpn_scope_app_detail">Hvis VPN svikter, blokkeres kanaler, filmer, spillelister, guider og tillegg; de sendes aldri uten. Sportsresultater går alltid utenom VPN.</string>
+    <string name="vpn_scope_app_detail">Hvis VPN svikter, blokkeres kanaler, filmer, spillelister, guider og tillegg; de sendes aldri uten. Sportsresultater går alltid utenom VPN. Torrenter venter på VPN og stopper hvis den faller ut.</string>
     <string name="vpn_profiles_storage_notice">Konfigurasjoner er kryptert på denne enheten og tas med når Setup Sync er aktivert. Hver enhet trenger sin egen WireGuard-fil, så slå av «VPN-profiler og beskyttelse» i Setup Sync hvis du bruker WireGuard på mer enn én TV. Android-systembackup er fortsatt utelatt. Den originale importfilen din er uendret.</string>
     <string name="vpn_profiles_importing">Importerer konfigurasjon…</string>
     <string name="vpn_profiles_imported">Konfigurasjon importert.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Virker: HTTP-strømmer og oppdatering av spillelister og guide går gjennom VPN. HTTPS gjør ikke det.</string>
     <string name="vpn_ready_http">Kobler til automatisk for HTTP-avspilling, spillelisteoppdateringer og guideoppdateringer.</string>
     <string name="vpn_scope_http_https">HTTP- + HTTPS-strømmer</string>
-    <string name="vpn_scope_http_https_detail">Hvis VPN svikter, blokkeres strømmer og oppdatering av spillelister og guide; de sendes aldri uten. Resten av appen bruker ikke VPN.</string>
+    <string name="vpn_scope_http_https_detail">Hvis VPN svikter, blokkeres strømmer og oppdatering av spillelister og guide; de sendes aldri uten. Resten av appen bruker ikke VPN. Torrenter bruker bare VPN med «Hele appen».</string>
     <string name="vpn_connected_web">Tilkoblet · HTTP- + HTTPS-strømmer</string>
-    <string name="vpn_active_web_detail">Virker: strømmer og oppdatering av spillelister og guide går gjennom VPN.</string>
+    <string name="vpn_active_web_detail">Virker: strømmer og oppdatering av spillelister og guide går gjennom VPN. Torrenter bruker bare VPN med «Hele appen».</string>
     <string name="vpn_ready_web">Kobler til automatisk for HTTP- og HTTPS-avspilling, spillelisteoppdateringer og guideoppdateringer.</string>
     <string name="vpn_profiles_description">Importer OpenVPN- og WireGuard-konfigurasjoner</string>
     <string name="vpn_service_credentials">OpenVPN-tjenestepåloggingsopplysninger</string>

@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Не удалось сохранить настройку доступа к LAN. Попробуйте ещё раз.</string>
     <string name="vpn_scope_off_detail">Оставить защиту VPN выключенной</string>
     <string name="vpn_scope_http_detail">При сбое VPN HTTP-потоки и обновления плейлистов и программы блокируются и не идут без VPN. HTTPS не использует VPN.</string>
-    <string name="vpn_scope_app_detail">При сбое VPN каналы, фильмы, плейлисты, программы и дополнения блокируются и не идут без VPN. Спортивные счета всегда идут мимо VPN.</string>
+    <string name="vpn_scope_app_detail">При сбое VPN каналы, фильмы, плейлисты, программы и дополнения блокируются и не идут без VPN. Спортивные счета всегда идут мимо VPN. Торренты ждут VPN и останавливаются, если он отключится.</string>
     <string name="vpn_profiles_storage_notice">Конфигурации зашифрованы на этом устройстве и включаются при включённой Setup Sync. Каждому устройству нужен свой файл WireGuard, поэтому выключите \"Профили VPN и защита\" в Setup Sync, если используете WireGuard более чем на одном телевизоре. Резервное копирование Android по-прежнему исключено. Ваш исходный файл импорта не изменяется.</string>
     <string name="vpn_profiles_importing">Импорт конфигурации…</string>
     <string name="vpn_profiles_imported">Конфигурация импортирована.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Работает: HTTP-потоки и обновления плейлистов и программы идут через VPN. HTTPS — нет.</string>
     <string name="vpn_ready_http">Подключается автоматически для воспроизведения по HTTP, обновлений плейлистов и обновлений телегида.</string>
     <string name="vpn_scope_http_https">Потоки HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">При сбое VPN потоки и обновления плейлистов и программы блокируются и не идут без VPN. Остальное приложение не использует VPN.</string>
+    <string name="vpn_scope_http_https_detail">При сбое VPN потоки и обновления плейлистов и программы блокируются и не идут без VPN. Остальное приложение не использует VPN. Торренты используют VPN только в режиме «Всё приложение».</string>
     <string name="vpn_connected_web">Подключено · Потоки HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Работает: потоки и обновления плейлистов и программы идут через VPN.</string>
+    <string name="vpn_active_web_detail">Работает: потоки и обновления плейлистов и программы идут через VPN. Торренты используют VPN только в режиме «Всё приложение».</string>
     <string name="vpn_ready_web">Подключается автоматически для воспроизведения по HTTP и HTTPS, обновлений плейлистов и обновлений телегида.</string>
     <string name="vpn_profiles_description">Импорт конфигураций OpenVPN и WireGuard</string>
     <string name="vpn_service_credentials">Служебные учётные данные OpenVPN</string>

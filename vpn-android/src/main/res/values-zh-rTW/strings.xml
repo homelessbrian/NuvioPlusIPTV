@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">無法儲存 LAN 存取設定。請再試一次。</string>
     <string name="vpn_scope_off_detail">保持 VPN 保護關閉</string>
     <string name="vpn_scope_http_detail">VPN 失效時，HTTP 串流以及播放清單和節目表更新會被封鎖，絕不會繞過 VPN 傳送。HTTPS 不使用 VPN。</string>
-    <string name="vpn_scope_app_detail">VPN 失效時，頻道、影片、播放清單、節目表和附加元件會被封鎖，絕不會繞過 VPN 傳送。體育比分一律不走 VPN。</string>
+    <string name="vpn_scope_app_detail">VPN 失效時，頻道、影片、播放清單、節目表和附加元件會被封鎖，絕不會繞過 VPN 傳送。體育比分一律不走 VPN。種子會等待 VPN 連線，中斷時會停止。</string>
     <string name="vpn_profiles_storage_notice">設定會在此裝置上加密，並在啟用 Setup Sync 時一併同步。每台裝置都需要各自的 WireGuard 檔案，因此若你在多台電視上使用 WireGuard，請在 Setup Sync 中關閉「VPN 設定檔與保護」。Android 系統備份仍會排除。你的原始匯入檔案不會變更。</string>
     <string name="vpn_profiles_importing">正在匯入設定…</string>
     <string name="vpn_profiles_imported">設定已匯入。</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">正常：HTTP 串流以及播放清單和節目表更新正在經由 VPN。HTTPS 不經由。</string>
     <string name="vpn_ready_http">會為 HTTP 播放、播放清單更新與節目表更新自動連線。</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS 串流</string>
-    <string name="vpn_scope_http_https_detail">VPN 失效時，串流以及播放清單和節目表更新會被封鎖，絕不會繞過 VPN 傳送。應用程式的其他流量不使用 VPN。</string>
+    <string name="vpn_scope_http_https_detail">VPN 失效時，串流以及播放清單和節目表更新會被封鎖，絕不會繞過 VPN 傳送。應用程式的其他流量不使用 VPN。種子僅在選擇「整個應用程式」時使用 VPN。</string>
     <string name="vpn_connected_web">已連線 · HTTP + HTTPS 串流</string>
-    <string name="vpn_active_web_detail">正常：串流以及播放清單和節目表更新正在經由 VPN。</string>
+    <string name="vpn_active_web_detail">正常：串流以及播放清單和節目表更新正在經由 VPN。種子僅在選擇「整個應用程式」時使用 VPN。</string>
     <string name="vpn_ready_web">會為 HTTP 與 HTTPS 播放、播放清單更新與節目表更新自動連線。</string>
     <string name="vpn_profiles_description">匯入 OpenVPN 與 WireGuard 設定</string>
     <string name="vpn_service_credentials">OpenVPN 服務登入資訊</string>

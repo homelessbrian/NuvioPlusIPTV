@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Không thể lưu cài đặt truy cập LAN. Thử lại.</string>
     <string name="vpn_scope_off_detail">Giữ bảo vệ VPN tắt</string>
     <string name="vpn_scope_http_detail">Nếu VPN lỗi, luồng HTTP và việc cập nhật danh sách phát, lịch chiếu bị chặn, không bao giờ gửi ngoài VPN. HTTPS không dùng VPN.</string>
-    <string name="vpn_scope_app_detail">Nếu VPN lỗi, kênh, phim, danh sách phát, lịch chiếu và tiện ích bị chặn, không bao giờ gửi ngoài VPN. Tỷ số thể thao luôn đi ngoài VPN.</string>
+    <string name="vpn_scope_app_detail">Nếu VPN lỗi, kênh, phim, danh sách phát, lịch chiếu và tiện ích bị chặn, không bao giờ gửi ngoài VPN. Tỷ số thể thao luôn đi ngoài VPN. Torrent chờ VPN và dừng nếu VPN bị ngắt.</string>
     <string name="vpn_profiles_storage_notice">Cấu hình được mã hóa trên thiết bị này và gồm khi Đồng bộ thiết lập bật. Mỗi thiết bị cần tệp WireGuard riêng, vì vậy tắt “Hồ sơ VPN và bảo vệ” trong Đồng bộ thiết lập nếu bạn dùng WireGuard trên nhiều TV. Sao lưu hệ thống Android vẫn bị loại trừ. Tệp nhập gốc của bạn không đổi.</string>
     <string name="vpn_profiles_importing">Đang nhập cấu hình…</string>
     <string name="vpn_profiles_imported">Đã nhập cấu hình.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Đang hoạt động: luồng HTTP và cập nhật danh sách phát, lịch chiếu đi qua VPN. HTTPS thì không.</string>
     <string name="vpn_ready_http">Kết nối tự động cho phát HTTP, cập nhật danh sách phát và cập nhật lịch.</string>
     <string name="vpn_scope_http_https">Luồng HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Nếu VPN lỗi, luồng phát và việc cập nhật danh sách phát, lịch chiếu bị chặn, không bao giờ gửi ngoài VPN. Phần còn lại của ứng dụng không dùng VPN.</string>
+    <string name="vpn_scope_http_https_detail">Nếu VPN lỗi, luồng phát và việc cập nhật danh sách phát, lịch chiếu bị chặn, không bao giờ gửi ngoài VPN. Phần còn lại của ứng dụng không dùng VPN. Torrent chỉ dùng VPN khi chọn “Toàn ứng dụng”.</string>
     <string name="vpn_connected_web">Đã kết nối · Luồng HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Đang hoạt động: luồng phát và cập nhật danh sách phát, lịch chiếu đi qua VPN.</string>
+    <string name="vpn_active_web_detail">Đang hoạt động: luồng phát và cập nhật danh sách phát, lịch chiếu đi qua VPN. Torrent chỉ dùng VPN khi chọn “Toàn ứng dụng”.</string>
     <string name="vpn_ready_web">Kết nối tự động cho phát HTTP và HTTPS, cập nhật danh sách phát và cập nhật lịch.</string>
     <string name="vpn_profiles_description">Nhập cấu hình OpenVPN và WireGuard</string>
     <string name="vpn_service_credentials">Thông tin đăng nhập dịch vụ OpenVPN</string>

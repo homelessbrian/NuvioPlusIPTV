@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">تعذّر حفظ إعداد الوصول إلى LAN. حاول مرة أخرى.</string>
     <string name="vpn_scope_off_detail">إبقاء حماية VPN معطّلة</string>
     <string name="vpn_scope_http_detail">إذا تعطّل VPN تُحظر بثوث HTTP وتحديثات القوائم والدليل ولا تُرسل أبدًا من دونه. لا يستخدم HTTPS شبكة VPN.</string>
-    <string name="vpn_scope_app_detail">إذا تعطّل VPN تُحظر القنوات والأفلام والقوائم والأدلة والإضافات ولا تُرسل أبدًا من دونه. نتائج الرياضة تتجاوز VPN دائمًا.</string>
+    <string name="vpn_scope_app_detail">إذا تعطّل VPN تُحظر القنوات والأفلام والقوائم والأدلة والإضافات ولا تُرسل أبدًا من دونه. نتائج الرياضة تتجاوز VPN دائمًا. ملفات التورنت تنتظر VPN وتتوقف إذا انقطع.</string>
     <string name="vpn_profiles_storage_notice">الإعدادات مشفّرة على هذا الجهاز وتُضمّن عند تفعيل Setup Sync. يحتاج كل جهاز إلى ملف WireGuard خاص به، لذا عطّل \"ملفات تعريف VPN والحماية\" في Setup Sync إذا كنت تستخدم WireGuard على أكثر من تلفاز. يبقى النسخ الاحتياطي لنظام Android مستثنى. ملف الاستيراد الأصلي دون تغيير.</string>
     <string name="vpn_profiles_importing">جارٍ استيراد الإعدادات…</string>
     <string name="vpn_profiles_imported">تم استيراد الإعدادات.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">يعمل: بثوث HTTP وتحديثات القوائم والدليل تمر عبر VPN. أما HTTPS فلا.</string>
     <string name="vpn_ready_http">يتصل تلقائيًا لتشغيل HTTP وتحديثات قوائم التشغيل وتحديثات الدليل.</string>
     <string name="vpn_scope_http_https">بثوث HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">إذا تعطّل VPN تُحظر البثوث وتحديثات القوائم والدليل ولا تُرسل أبدًا من دونه. باقي التطبيق لا يستخدم VPN.</string>
+    <string name="vpn_scope_http_https_detail">إذا تعطّل VPN تُحظر البثوث وتحديثات القوائم والدليل ولا تُرسل أبدًا من دونه. باقي التطبيق لا يستخدم VPN. ملفات التورنت تستخدم VPN فقط مع «التطبيق كاملاً».</string>
     <string name="vpn_connected_web">متصل · بثوث HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">يعمل: البثوث وتحديثات القوائم والدليل تمر عبر VPN.</string>
+    <string name="vpn_active_web_detail">يعمل: البثوث وتحديثات القوائم والدليل تمر عبر VPN. ملفات التورنت تستخدم VPN فقط مع «التطبيق كاملاً».</string>
     <string name="vpn_ready_web">يتصل تلقائيًا لتشغيل HTTP وHTTPS وتحديثات قوائم التشغيل وتحديثات الدليل.</string>
     <string name="vpn_profiles_description">استيراد إعدادات OpenVPN وWireGuard</string>
     <string name="vpn_service_credentials">بيانات اعتماد خدمة OpenVPN</string>

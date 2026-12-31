@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Cilësimi i qasjes LAN nuk mund të ruhej. Provo sërish.</string>
     <string name="vpn_scope_off_detail">Mbaje mbrojtjen VPN të fikur</string>
     <string name="vpn_scope_http_detail">Nëse VPN dështon, transmetimet HTTP dhe përditësimet e listave e guidës bllokohen, kurrë nuk dërgohen pa të. HTTPS nuk përdor VPN.</string>
-    <string name="vpn_scope_app_detail">Nëse VPN dështon, kanalet, filmat, listat, guidat dhe shtesat bllokohen, kurrë nuk dërgohen pa të. Rezultatet sportive e anashkalojnë gjithmonë VPN.</string>
+    <string name="vpn_scope_app_detail">Nëse VPN dështon, kanalet, filmat, listat, guidat dhe shtesat bllokohen, kurrë nuk dërgohen pa të. Rezultatet sportive e anashkalojnë gjithmonë VPN. Torrentët presin VPN-në dhe ndalen nëse ajo bie.</string>
     <string name="vpn_profiles_storage_notice">Konfigurimet janë të enkriptuara në këtë pajisje dhe përfshihen kur Setup Sync është aktiv. Çdo pajisje ka nevojë për skedarin e vet WireGuard, prandaj fik «Profilet dhe mbrojtjen VPN» te Setup Sync nëse përdor WireGuard në më shumë se një TV. Kopja rezervë e sistemit Android mbetet e përjashtuar. Skedari yt origjinal i importit mbetet i pandryshuar.</string>
     <string name="vpn_profiles_importing">Po importohet konfigurimi…</string>
     <string name="vpn_profiles_imported">Konfigurimi u importua.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Po punon: transmetimet HTTP dhe përditësimet e listave e guidës kalojnë përmes VPN. HTTPS jo.</string>
     <string name="vpn_ready_http">Lidhet automatikisht për luajtjen HTTP, përditësimet e listave të kanaleve dhe përditësimet e udhëzuesit.</string>
     <string name="vpn_scope_http_https">Transmetimet HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Nëse VPN dështon, transmetimet dhe përditësimet e listave e guidës bllokohen, kurrë nuk dërgohen pa të. Pjesa tjetër e aplikacionit nuk përdor VPN.</string>
+    <string name="vpn_scope_http_https_detail">Nëse VPN dështon, transmetimet dhe përditësimet e listave e guidës bllokohen, kurrë nuk dërgohen pa të. Pjesa tjetër e aplikacionit nuk përdor VPN. Torrentët e përdorin VPN-në vetëm me “I gjithë aplikacioni”.</string>
     <string name="vpn_connected_web">Lidhur · Transmetimet HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Po punon: transmetimet dhe përditësimet e listave e guidës kalojnë përmes VPN.</string>
+    <string name="vpn_active_web_detail">Po punon: transmetimet dhe përditësimet e listave e guidës kalojnë përmes VPN. Torrentët e përdorin VPN-në vetëm me “I gjithë aplikacioni”.</string>
     <string name="vpn_ready_web">Lidhet automatikisht për luajtjen HTTP dhe HTTPS, përditësimet e listave të kanaleve dhe përditësimet e udhëzuesit.</string>
     <string name="vpn_profiles_description">Importo konfigurime OpenVPN dhe WireGuard</string>
     <string name="vpn_service_credentials">Kredencialet e shërbimit OpenVPN</string>

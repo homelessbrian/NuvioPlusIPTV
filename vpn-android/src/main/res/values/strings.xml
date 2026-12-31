@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Could not save the LAN access setting. Try again.</string>
     <string name="vpn_scope_off_detail">Keep VPN protection off</string>
     <string name="vpn_scope_http_detail">HTTP streams, playlist and guide updates are blocked if the VPN fails, never sent without it. HTTPS doesn’t use the VPN.</string>
-    <string name="vpn_scope_app_detail">Channels, films, playlists, guides and add-ons are blocked if the VPN fails, never sent without it. Sports scores always skip the VPN.</string>
+    <string name="vpn_scope_app_detail">Channels, films, playlists, guides and add-ons are blocked if the VPN fails, never sent without it. Sports scores always skip the VPN. Torrents wait for the VPN and stop if it drops.</string>
     <string name="vpn_profiles_storage_notice">Configurations are encrypted on this device and included when Setup Sync is enabled. Each device needs its own WireGuard file, so turn off \"VPN profiles and protection\" in Setup Sync if you use WireGuard on more than one TV. Android system backup stays excluded. Your original import file is unchanged.</string>
     <string name="vpn_profiles_importing">Importing configuration…</string>
     <string name="vpn_profiles_imported">Configuration imported.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Working: HTTP streams, playlist and guide updates are going through the VPN. HTTPS doesn’t.</string>
     <string name="vpn_ready_http">Connects automatically for HTTP playback, playlist updates and guide updates.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS streams</string>
-    <string name="vpn_scope_http_https_detail">Streams, playlist and guide updates are blocked if the VPN fails, never sent without it. The rest of the app doesn’t use the VPN.</string>
+    <string name="vpn_scope_http_https_detail">Streams, playlist and guide updates are blocked if the VPN fails, never sent without it. The rest of the app doesn’t use the VPN. Torrents only use the VPN with “Full app”.</string>
     <string name="vpn_connected_web">Connected · HTTP + HTTPS streams</string>
-    <string name="vpn_active_web_detail">Working: streams, playlist and guide updates are going through the VPN.</string>
+    <string name="vpn_active_web_detail">Working: streams, playlist and guide updates are going through the VPN. Torrents only use the VPN with “Full app”.</string>
     <string name="vpn_ready_web">Connects automatically for HTTP and HTTPS playback, playlist updates and guide updates.</string>
     <string name="vpn_profiles_description">Import OpenVPN and WireGuard configurations</string>
     <string name="vpn_service_credentials">OpenVPN service credentials</string>

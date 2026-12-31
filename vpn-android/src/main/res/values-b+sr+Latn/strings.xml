@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Podešavanje LAN pristupa nije moglo da se sačuva. Pokušajte ponovo.</string>
     <string name="vpn_scope_off_detail">Zadrži VPN zaštitu isključenu</string>
     <string name="vpn_scope_http_detail">Ako VPN otkaže, HTTP prenosi i ažuriranja lista i vodiča se blokiraju i nikad se ne šalju bez njega. HTTPS ne koristi VPN.</string>
-    <string name="vpn_scope_app_detail">Ako VPN otkaže, kanali, filmovi, liste, vodiči i dodaci se blokiraju i nikad se ne šalju bez njega. Sportski rezultati uvek zaobilaze VPN.</string>
+    <string name="vpn_scope_app_detail">Ako VPN otkaže, kanali, filmovi, liste, vodiči i dodaci se blokiraju i nikad se ne šalju bez njega. Sportski rezultati uvek zaobilaze VPN. Torenti čekaju VPN i zaustavljaju se ako se prekine.</string>
     <string name="vpn_profiles_storage_notice">Konfiguracije su šifrovane na ovom uređaju i uključene kada je Setup Sync omogućen. Svakom uređaju je potrebna sopstvena WireGuard datoteka, pa isključite „VPN profili i zaštita“ u Setup Sync-u ako koristite WireGuard na više od jednog TV-a. Android sistemska rezervna kopija ostaje izuzeta. Vaša originalna datoteka za uvoz je nepromenjena.</string>
     <string name="vpn_profiles_importing">Uvoz konfiguracije…</string>
     <string name="vpn_profiles_imported">Konfiguracija je uvezena.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Radi: HTTP prenosi i ažuriranja lista i vodiča idu preko VPN-a. HTTPS ne.</string>
     <string name="vpn_ready_http">Povezuje se automatski za HTTP reprodukciju, ažuriranja plejlista i ažuriranja vodiča.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS strimovi</string>
-    <string name="vpn_scope_http_https_detail">Ako VPN otkaže, prenosi i ažuriranja lista i vodiča se blokiraju i nikad se ne šalju bez njega. Ostatak aplikacije ne koristi VPN.</string>
+    <string name="vpn_scope_http_https_detail">Ako VPN otkaže, prenosi i ažuriranja lista i vodiča se blokiraju i nikad se ne šalju bez njega. Ostatak aplikacije ne koristi VPN. Torenti koriste VPN samo uz „Cela aplikacija“.</string>
     <string name="vpn_connected_web">Povezano · HTTP + HTTPS strimovi</string>
-    <string name="vpn_active_web_detail">Radi: prenosi i ažuriranja lista i vodiča idu preko VPN-a.</string>
+    <string name="vpn_active_web_detail">Radi: prenosi i ažuriranja lista i vodiča idu preko VPN-a. Torenti koriste VPN samo uz „Cela aplikacija“.</string>
     <string name="vpn_ready_web">Povezuje se automatski za HTTP i HTTPS reprodukciju, ažuriranja plejlista i ažuriranja vodiča.</string>
     <string name="vpn_profiles_description">Uvezite OpenVPN i WireGuard konfiguracije</string>
     <string name="vpn_service_credentials">OpenVPN podaci za prijavu na servis</string>

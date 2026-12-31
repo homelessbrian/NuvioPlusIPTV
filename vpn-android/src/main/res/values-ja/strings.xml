@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">LAN アクセス設定を保存できませんでした。もう一度お試しください。</string>
     <string name="vpn_scope_off_detail">VPN 保護をオフのままにする</string>
     <string name="vpn_scope_http_detail">VPNに不具合があるとHTTP配信とプレイリスト・番組表の更新はブロックされ、VPNなしでは送信されません。HTTPSはVPNを使いません。</string>
-    <string name="vpn_scope_app_detail">VPNに不具合があるとチャンネル、映画、プレイリスト、番組表、アドオンはブロックされ、VPNなしでは送信されません。スポーツのスコアは常にVPNを通りません。</string>
+    <string name="vpn_scope_app_detail">VPNに不具合があるとチャンネル、映画、プレイリスト、番組表、アドオンはブロックされ、VPNなしでは送信されません。スポーツのスコアは常にVPNを通りません。トレントはVPNの接続を待ち、切れると停止します。</string>
     <string name="vpn_profiles_storage_notice">設定はこのデバイスで暗号化され、セットアップ同期が有効な場合は同期に含まれます。各デバイスには専用の WireGuard ファイルが必要です。複数のテレビで WireGuard を使う場合は、セットアップ同期で \"VPN プロフィールと保護\" をオフにしてください。Android のシステムバックアップには含まれません。元のインポートファイルは変更されません。</string>
     <string name="vpn_profiles_importing">設定をインポート中…</string>
     <string name="vpn_profiles_imported">設定をインポートしました。</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">正常：HTTP配信とプレイリスト・番組表の更新はVPNを通っています。HTTPSは通りません。</string>
     <string name="vpn_ready_http">HTTP 再生、プレイリストの更新、番組表の更新のために自動で接続します。</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS 配信</string>
-    <string name="vpn_scope_http_https_detail">VPNに不具合があると配信とプレイリスト・番組表の更新はブロックされ、VPNなしでは送信されません。アプリの他の通信はVPNを使いません。</string>
+    <string name="vpn_scope_http_https_detail">VPNに不具合があると配信とプレイリスト・番組表の更新はブロックされ、VPNなしでは送信されません。アプリの他の通信はVPNを使いません。トレントは「アプリ全体」のときだけVPNを使います。</string>
     <string name="vpn_connected_web">接続済み・HTTP + HTTPS 配信</string>
-    <string name="vpn_active_web_detail">正常：配信とプレイリスト・番組表の更新はVPNを通っています。</string>
+    <string name="vpn_active_web_detail">正常：配信とプレイリスト・番組表の更新はVPNを通っています。トレントは「アプリ全体」のときだけVPNを使います。</string>
     <string name="vpn_ready_web">HTTP と HTTPS の再生、プレイリストの更新、番組表の更新のために自動で接続します。</string>
     <string name="vpn_profiles_description">OpenVPN と WireGuard の設定をインポート</string>
     <string name="vpn_service_credentials">OpenVPN サービス認証情報</string>

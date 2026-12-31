@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">LAN অ্যাক্সেস সেটিং সেভ করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="vpn_scope_off_detail">VPN সুরক্ষা বন্ধ রাখুন</string>
     <string name="vpn_scope_http_detail">VPN ব্যর্থ হলে HTTP স্ট্রিম এবং প্লেলিস্ট ও গাইড আপডেট আটকে যায়, VPN ছাড়া কখনও পাঠানো হয় না। HTTPS VPN ব্যবহার করে না।</string>
-    <string name="vpn_scope_app_detail">VPN ব্যর্থ হলে চ্যানেল, সিনেমা, প্লেলিস্ট, গাইড ও অ্যাড-অন আটকে যায়, VPN ছাড়া কখনও পাঠানো হয় না। খেলার স্কোর সবসময় VPN-এর বাইরে থাকে।</string>
+    <string name="vpn_scope_app_detail">VPN ব্যর্থ হলে চ্যানেল, সিনেমা, প্লেলিস্ট, গাইড ও অ্যাড-অন আটকে যায়, VPN ছাড়া কখনও পাঠানো হয় না। খেলার স্কোর সবসময় VPN-এর বাইরে থাকে। টরেন্ট VPN-এর জন্য অপেক্ষা করে এবং সংযোগ ছিন্ন হলে থেমে যায়।</string>
     <string name="vpn_profiles_storage_notice">কনফিগারেশন এই ডিভাইসে এনক্রিপ্ট করা থাকে এবং Setup Sync চালু থাকলে অন্তর্ভুক্ত হয়। প্রতিটি ডিভাইসের নিজস্ব WireGuard ফাইল লাগে, তাই একাধিক টিভিতে WireGuard ব্যবহার করলে Setup Sync-এ \"VPN প্রোফাইল ও সুরক্ষা\" বন্ধ করুন। Android সিস্টেম ব্যাকআপ বাদ থাকে। আপনার মূল আমদানি ফাইল অপরিবর্তিত থাকে।</string>
     <string name="vpn_profiles_importing">কনফিগারেশন আমদানি হচ্ছে…</string>
     <string name="vpn_profiles_imported">কনফিগারেশন আমদানি হয়েছে।</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">কাজ করছে: HTTP স্ট্রিম এবং প্লেলিস্ট ও গাইড আপডেট VPN দিয়ে যাচ্ছে। HTTPS যাচ্ছে না।</string>
     <string name="vpn_ready_http">HTTP প্লেব্যাক, প্লেলিস্ট আপডেট ও গাইড আপডেটের জন্য স্বয়ংক্রিয়ভাবে সংযোগ হয়।</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS স্ট্রিম</string>
-    <string name="vpn_scope_http_https_detail">VPN ব্যর্থ হলে স্ট্রিম এবং প্লেলিস্ট ও গাইড আপডেট আটকে যায়, VPN ছাড়া কখনও পাঠানো হয় না। অ্যাপের বাকি অংশ VPN ব্যবহার করে না।</string>
+    <string name="vpn_scope_http_https_detail">VPN ব্যর্থ হলে স্ট্রিম এবং প্লেলিস্ট ও গাইড আপডেট আটকে যায়, VPN ছাড়া কখনও পাঠানো হয় না। অ্যাপের বাকি অংশ VPN ব্যবহার করে না। টরেন্ট শুধু “পুরো অ্যাপ” বেছে নিলে VPN ব্যবহার করে।</string>
     <string name="vpn_connected_web">সংযুক্ত · HTTP + HTTPS স্ট্রিম</string>
-    <string name="vpn_active_web_detail">কাজ করছে: স্ট্রিম এবং প্লেলিস্ট ও গাইড আপডেট VPN দিয়ে যাচ্ছে।</string>
+    <string name="vpn_active_web_detail">কাজ করছে: স্ট্রিম এবং প্লেলিস্ট ও গাইড আপডেট VPN দিয়ে যাচ্ছে। টরেন্ট শুধু “পুরো অ্যাপ” বেছে নিলে VPN ব্যবহার করে।</string>
     <string name="vpn_ready_web">HTTP ও HTTPS প্লেব্যাক, প্লেলিস্ট আপডেট ও গাইড আপডেটের জন্য স্বয়ংক্রিয়ভাবে সংযোগ হয়।</string>
     <string name="vpn_profiles_description">OpenVPN ও WireGuard কনফিগারেশন আমদানি করুন</string>
     <string name="vpn_service_credentials">OpenVPN সার্ভিস শংসাপত্র</string>

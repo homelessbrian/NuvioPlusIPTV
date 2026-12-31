@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Kunne ikke gemme indstillingen for LAN-adgang. Prøv igen.</string>
     <string name="vpn_scope_off_detail">Hold VPN-beskyttelsen slået fra</string>
     <string name="vpn_scope_http_detail">Hvis VPN svigter, blokeres HTTP-streams og opdatering af playlister og guide; de sendes aldrig uden. HTTPS bruger ikke VPN.</string>
-    <string name="vpn_scope_app_detail">Hvis VPN svigter, blokeres kanaler, film, playlister, guider og tilføjelser; de sendes aldrig uden. Sportsresultater går altid uden om VPN.</string>
+    <string name="vpn_scope_app_detail">Hvis VPN svigter, blokeres kanaler, film, playlister, guider og tilføjelser; de sendes aldrig uden. Sportsresultater går altid uden om VPN. Torrents venter på VPN og stopper, hvis den falder ud.</string>
     <string name="vpn_profiles_storage_notice">Konfigurationer krypteres på denne enhed og medtages, når Setup Sync er aktiveret. Hver enhed har brug for sin egen WireGuard-fil, så slå \"VPN-profiler og beskyttelse\" fra i Setup Sync, hvis du bruger WireGuard på mere end ét TV. Android-systembackup forbliver udelukket. Din oprindelige importfil er uændret.</string>
     <string name="vpn_profiles_importing">Importerer konfiguration…</string>
     <string name="vpn_profiles_imported">Konfiguration importeret.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Virker: HTTP-streams og opdatering af playlister og guide går gennem VPN. HTTPS gør ikke.</string>
     <string name="vpn_ready_http">Forbinder automatisk til HTTP-afspilning, playlistopdateringer og guideopdateringer.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS-streams</string>
-    <string name="vpn_scope_http_https_detail">Hvis VPN svigter, blokeres streams og opdatering af playlister og guide; de sendes aldrig uden. Resten af appen bruger ikke VPN.</string>
+    <string name="vpn_scope_http_https_detail">Hvis VPN svigter, blokeres streams og opdatering af playlister og guide; de sendes aldrig uden. Resten af appen bruger ikke VPN. Torrents bruger kun VPN med “Hele appen”.</string>
     <string name="vpn_connected_web">Forbundet · HTTP + HTTPS-streams</string>
-    <string name="vpn_active_web_detail">Virker: streams og opdatering af playlister og guide går gennem VPN.</string>
+    <string name="vpn_active_web_detail">Virker: streams og opdatering af playlister og guide går gennem VPN. Torrents bruger kun VPN med “Hele appen”.</string>
     <string name="vpn_ready_web">Forbinder automatisk til HTTP- og HTTPS-afspilning, playlistopdateringer og guideopdateringer.</string>
     <string name="vpn_profiles_description">Importer OpenVPN- og WireGuard-konfigurationer</string>
     <string name="vpn_service_credentials">OpenVPN-tjenesteloginoplysninger</string>

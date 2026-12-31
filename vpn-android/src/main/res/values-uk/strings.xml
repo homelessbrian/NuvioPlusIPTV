@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Не вдалося зберегти налаштування доступу до локальної мережі. Спробуйте ще раз.</string>
     <string name="vpn_scope_off_detail">Тримати захист VPN вимкненим</string>
     <string name="vpn_scope_http_detail">Якщо VPN не працює, HTTP-потоки та оновлення списків і програми блокуються й не йдуть без VPN. HTTPS не використовує VPN.</string>
-    <string name="vpn_scope_app_detail">Якщо VPN не працює, канали, фільми, списки, програми й доповнення блокуються й не йдуть без VPN. Спортивні рахунки завжди йдуть повз VPN.</string>
+    <string name="vpn_scope_app_detail">Якщо VPN не працює, канали, фільми, списки, програми й доповнення блокуються й не йдуть без VPN. Спортивні рахунки завжди йдуть повз VPN. Торенти чекають на VPN і зупиняються, якщо він від’єднається.</string>
     <string name="vpn_profiles_storage_notice">Конфігурації зашифровано на цьому пристрої, і вони включаються, коли ввімкнено Setup Sync. Кожному пристрою потрібен власний файл WireGuard, тож вимкніть «Профілі VPN і захист» у Setup Sync, якщо використовуєте WireGuard на кількох ТБ. Системне резервне копіювання Android залишається виключеним. Ваш оригінальний файл імпорту не змінюється.</string>
     <string name="vpn_profiles_importing">Імпортування конфігурації…</string>
     <string name="vpn_profiles_imported">Конфігурацію імпортовано.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Працює: HTTP-потоки та оновлення списків і програми йдуть через VPN. HTTPS — ні.</string>
     <string name="vpn_ready_http">Підключається автоматично для відтворення HTTP, оновлень плейлистів і телегіда.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS-трансляції</string>
-    <string name="vpn_scope_http_https_detail">Якщо VPN не працює, потоки та оновлення списків і програми блокуються й не йдуть без VPN. Решта застосунку не використовує VPN.</string>
+    <string name="vpn_scope_http_https_detail">Якщо VPN не працює, потоки та оновлення списків і програми блокуються й не йдуть без VPN. Решта застосунку не використовує VPN. Торенти використовують VPN лише в режимі «Весь застосунок».</string>
     <string name="vpn_connected_web">Підключено · HTTP + HTTPS-трансляції</string>
-    <string name="vpn_active_web_detail">Працює: потоки та оновлення списків і програми йдуть через VPN.</string>
+    <string name="vpn_active_web_detail">Працює: потоки та оновлення списків і програми йдуть через VPN. Торенти використовують VPN лише в режимі «Весь застосунок».</string>
     <string name="vpn_ready_web">Підключається автоматично для відтворення HTTP і HTTPS, оновлень плейлистів і телегіда.</string>
     <string name="vpn_profiles_description">Імпортувати конфігурації OpenVPN і WireGuard</string>
     <string name="vpn_service_credentials">Службові облікові дані OpenVPN</string>

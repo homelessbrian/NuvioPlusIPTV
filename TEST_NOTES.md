@@ -13,6 +13,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Fixed: going Left from the guide to the groups right after leaving full screen could close the groups again and jump to the Guide button.
 
 ## Sports
+- Team records also show on the big My Sports card.
 - Team records (like 11-5) are back on game cards, in all four card designs: before the game, and in football during and after it too. Football records are hidden while Hide Scores is on.
 - Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: the guide, the play bar, the overlay, search, Recordings, the Calendar, and Home's channel rows and big picture. Recordings and replays never show the score.
 
@@ -20,6 +21,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - NuTube videos can play at 2.5× and 3×.
 
 ## Settings
+- The VPN page shows your VPN's address first, and OK on it opens the full connection details.
 
 ## Movies, Shows and Home
 - Add Tidy View rows to Home: Trending, Popular and Top Rated movies or series from your own playlists, a row of genre tiles, a row of director tiles, or one genre or director as its own row. In Reorder Home Catalogs, pick Add a row, then On Demand. They work with Tidy View on or off.
@@ -32,6 +34,9 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - The README and release notes are up to date for the next Stable version.
 
 ## Fixed
+- Torrents now stay inside the VPN when it's set to Full app: they wait until it's connected, and stop if it drops. They could start on your normal connection before. HTTP and HTTP + HTTPS don't cover torrents, and the VPN page now says so.
+- The VPN page says clearly that what the VPN protects is blocked when it fails.
+- Buttons you changed under Remote buttons work in the TV guide again, and Find a button and Add a button hear your remote.
 - Downloads saved on a drive you no longer have, or that was formatted, can be removed from Downloads without plugging that drive in. If the file is still on the drive, it stays there.
 - You can save a show that already aired from the guide again: hold OK on it and pick Save to Recordings, on channels with catch-up. It is in Program info too, and Record in Channel options now shows the name of the show it will record.
 - These choices now sync between your TV and phone: 24-hour clock, the Favorites, Recently Watched and All Channels groups, playlist headings in groups, episode numbers, and Live TV in search. The first time, the choice already saved in your account is used.
@@ -45,4 +50,5 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - How often playlists and guides update now syncs between your devices.
 
 ## Thanks
+- CoreyHayward, for the VPN connection details.
 - CoreyHayward, for showing the current score right away with Score Delay on.

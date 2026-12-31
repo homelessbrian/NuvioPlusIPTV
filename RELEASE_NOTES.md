@@ -28,6 +28,7 @@ Easier setup, scores right on the game cards, a better NuTube player, and a lot 
 - **Backups** finds more copies of a channel, and only uses one from another country when nothing closer works
 - **Stalker portals:** pick the box type (MAG200 to MAG524) if your provider only accepts one model, and more portals play
 - **VPN:** scores, artwork and trailers can load outside a Full app VPN if they're blocked inside it. It's off by default, and those sites then see your home address. Channels, playlists and add-ons always stay in the VPN
+- **VPN details:** see your VPN's address and connection on its page, and what is blocked when it fails
 - Changing channels goes to black instead of holding the old picture
 
 ## Sports
@@ -113,6 +114,7 @@ Easier setup, scores right on the game cards, a better NuTube player, and a lot 
 
 **Movies, NuTube and the rest**
 - NuTube and Music no longer stop after 30 to 60 seconds, and NuTube live streams play again
+- Buttons you changed under Remote buttons work in the TV guide again
 - Pausing or resuming a movie no longer takes two presses of OK
 - Some episodes only showed "Embedded Streams" and skipped your add-ons
 - An expired link opens the same file again, never a different one
@@ -121,6 +123,7 @@ Easier setup, scores right on the game cards, a better NuTube player, and a lot 
 - You're no longer signed out of Trakt when it only has a passing problem
 - Adding an add-on on a new TV no longer replaces your account's add-on list
 - DTS sound no longer stalls the picture on the onn 4K Pro
+- Torrents stay inside the VPN when it's set to Full app: they wait for it, and stop if it drops
 - Setup pages for your phone open when the TV is on a cable with a VPN on
 - The app no longer closes when you move quickly through Home, and Up and Down no longer skip buttons at the edge of the screen
 - Fewer blank seek thumbnails
@@ -129,7 +132,7 @@ Easier setup, scores right on the game cards, a better NuTube player, and a lot 
 ## Special thanks
 - [@dwk001](https://github.com/dwk001), for the playlist step in first-time setup, Point Spread and better college game matching
 - [@david325345](https://github.com/david325345), for recognizing openings by sound
-- [@CoreyHayward](https://github.com/CoreyHayward) (Corey), for showing the current score right away with Score Delay on
+- [@CoreyHayward](https://github.com/CoreyHayward) (Corey), for the VPN connection details and showing the current score right away with Score Delay on
 - [@markroffey](https://github.com/markroffey), for the Rewind Anytime fix
 - [@jbuschini18](https://github.com/jbuschini18), for opening game links without a live playlist
 - deirdeezy, who found why USA games missed their add-on streams and sent a fix

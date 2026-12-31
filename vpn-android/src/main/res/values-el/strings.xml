@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Δεν ήταν δυνατή η αποθήκευση της ρύθμισης πρόσβασης LAN. Δοκιμάστε ξανά.</string>
     <string name="vpn_scope_off_detail">Διατήρηση προστασίας VPN ανενεργής</string>
     <string name="vpn_scope_http_detail">Αν το VPN αποτύχει, οι ροές HTTP και οι ενημερώσεις λιστών και οδηγού μπλοκάρονται και δεν στέλνονται ποτέ χωρίς αυτό. Το HTTPS δεν χρησιμοποιεί VPN.</string>
-    <string name="vpn_scope_app_detail">Αν το VPN αποτύχει, κανάλια, ταινίες, λίστες, οδηγοί και πρόσθετα μπλοκάρονται και δεν στέλνονται ποτέ χωρίς αυτό. Τα αθλητικά σκορ παρακάμπτουν πάντα το VPN.</string>
+    <string name="vpn_scope_app_detail">Αν το VPN αποτύχει, κανάλια, ταινίες, λίστες, οδηγοί και πρόσθετα μπλοκάρονται και δεν στέλνονται ποτέ χωρίς αυτό. Τα αθλητικά σκορ παρακάμπτουν πάντα το VPN. Τα torrent περιμένουν το VPN και σταματούν αν διακοπεί.</string>
     <string name="vpn_profiles_storage_notice">Οι διαμορφώσεις είναι κρυπτογραφημένες σε αυτή τη συσκευή και περιλαμβάνονται όταν το Setup Sync είναι ενεργό. Κάθε συσκευή χρειάζεται δικό της αρχείο WireGuard, οπότε απενεργοποιήστε το \"Προφίλ VPN και προστασία\" στο Setup Sync αν χρησιμοποιείτε WireGuard σε περισσότερες από μία TV. Το αντίγραφο ασφαλείας συστήματος Android παραμένει εξαιρεμένο. Το αρχικό αρχείο εισαγωγής σας παραμένει αμετάβλητο.</string>
     <string name="vpn_profiles_importing">Εισαγωγή διαμόρφωσης…</string>
     <string name="vpn_profiles_imported">Η διαμόρφωση εισήχθη.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Λειτουργεί: οι ροές HTTP και οι ενημερώσεις λιστών και οδηγού περνούν από το VPN. Το HTTPS όχι.</string>
     <string name="vpn_ready_http">Συνδέεται αυτόματα για αναπαραγωγή HTTP, ενημερώσεις λιστών αναπαραγωγής και ενημερώσεις οδηγού.</string>
     <string name="vpn_scope_http_https">Ροές HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Αν το VPN αποτύχει, οι ροές και οι ενημερώσεις λιστών και οδηγού μπλοκάρονται και δεν στέλνονται ποτέ χωρίς αυτό. Η υπόλοιπη εφαρμογή δεν χρησιμοποιεί VPN.</string>
+    <string name="vpn_scope_http_https_detail">Αν το VPN αποτύχει, οι ροές και οι ενημερώσεις λιστών και οδηγού μπλοκάρονται και δεν στέλνονται ποτέ χωρίς αυτό. Η υπόλοιπη εφαρμογή δεν χρησιμοποιεί VPN. Τα torrent χρησιμοποιούν το VPN μόνο με «Πλήρης εφαρμογή».</string>
     <string name="vpn_connected_web">Συνδεδεμένο · Ροές HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Λειτουργεί: οι ροές και οι ενημερώσεις λιστών και οδηγού περνούν από το VPN.</string>
+    <string name="vpn_active_web_detail">Λειτουργεί: οι ροές και οι ενημερώσεις λιστών και οδηγού περνούν από το VPN. Τα torrent χρησιμοποιούν το VPN μόνο με «Πλήρης εφαρμογή».</string>
     <string name="vpn_ready_web">Συνδέεται αυτόματα για αναπαραγωγή HTTP και HTTPS, ενημερώσεις λιστών αναπαραγωγής και ενημερώσεις οδηγού.</string>
     <string name="vpn_profiles_description">Εισαγωγή διαμορφώσεων OpenVPN και WireGuard</string>
     <string name="vpn_service_credentials">Διαπιστευτήρια υπηρεσίας OpenVPN</string>

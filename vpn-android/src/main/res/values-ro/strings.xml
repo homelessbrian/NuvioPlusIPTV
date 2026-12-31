@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Nu s-a putut salva setarea de acces LAN. Încearcă din nou.</string>
     <string name="vpn_scope_off_detail">Ține protecția VPN oprită</string>
     <string name="vpn_scope_http_detail">Dacă VPN-ul cedează, fluxurile HTTP și actualizările listelor și ghidului sunt blocate, niciodată trimise fără el. HTTPS nu folosește VPN.</string>
-    <string name="vpn_scope_app_detail">Dacă VPN-ul cedează, canalele, filmele, listele, ghidurile și suplimentele sunt blocate, niciodată trimise fără el. Scorurile sportive ocolesc mereu VPN-ul.</string>
+    <string name="vpn_scope_app_detail">Dacă VPN-ul cedează, canalele, filmele, listele, ghidurile și suplimentele sunt blocate, niciodată trimise fără el. Scorurile sportive ocolesc mereu VPN-ul. Torrentele așteaptă VPN-ul și se opresc dacă acesta cade.</string>
     <string name="vpn_profiles_storage_notice">Configurațiile sunt criptate pe acest dispozitiv și incluse când Sincronizarea configurării este activată. Fiecare dispozitiv are nevoie de propriul fișier WireGuard, așa că oprește „Profiluri VPN și protecție” în Sincronizarea configurării dacă folosești WireGuard pe mai multe TV-uri. Copia de rezervă a sistemului Android rămâne exclusă. Fișierul tău original de import rămâne neschimbat.</string>
     <string name="vpn_profiles_importing">Se importă configurația…</string>
     <string name="vpn_profiles_imported">Configurație importată.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Funcționează: fluxurile HTTP și actualizările listelor și ghidului trec prin VPN. HTTPS nu.</string>
     <string name="vpn_ready_http">Se conectează automat pentru redarea HTTP, actualizările playlisturilor și actualizările ghidului.</string>
     <string name="vpn_scope_http_https">Fluxuri HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Dacă VPN-ul cedează, fluxurile și actualizările listelor și ghidului sunt blocate, niciodată trimise fără el. Restul aplicației nu folosește VPN.</string>
+    <string name="vpn_scope_http_https_detail">Dacă VPN-ul cedează, fluxurile și actualizările listelor și ghidului sunt blocate, niciodată trimise fără el. Restul aplicației nu folosește VPN. Torrentele folosesc VPN-ul doar cu „Aplicație completă”.</string>
     <string name="vpn_connected_web">Conectat · Fluxuri HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Funcționează: fluxurile și actualizările listelor și ghidului trec prin VPN.</string>
+    <string name="vpn_active_web_detail">Funcționează: fluxurile și actualizările listelor și ghidului trec prin VPN. Torrentele folosesc VPN-ul doar cu „Aplicație completă”.</string>
     <string name="vpn_ready_web">Se conectează automat pentru redarea HTTP și HTTPS, actualizările playlisturilor și actualizările ghidului.</string>
     <string name="vpn_profiles_description">Importă configurații OpenVPN și WireGuard</string>
     <string name="vpn_service_credentials">Date de autentificare serviciu OpenVPN</string>

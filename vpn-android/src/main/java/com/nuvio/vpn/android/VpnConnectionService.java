@@ -514,6 +514,7 @@ public final class VpnConnectionService extends android.net.VpnService {
     private void closeEngine() {
         cancelEgressLookup();
         TunnelEngine closing = engine;
+        if (closing != null && scope == ProtectionMode.APP_WIDE) VpnTorrentGate.tunnelClosing();
         engine = null;
         httpProxy = null;
         if (closing != null) {

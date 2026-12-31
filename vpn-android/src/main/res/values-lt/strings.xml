@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Nepavyko išsaugoti LAN prieigos nustatymo. Bandykite dar kartą.</string>
     <string name="vpn_scope_off_detail">Palikti VPN apsaugą išjungtą</string>
     <string name="vpn_scope_http_detail">Sutrikus VPN, HTTP srautai, grojaraščių ir programos atnaujinimai blokuojami ir niekada nesiunčiami be jo. HTTPS VPN nenaudoja.</string>
-    <string name="vpn_scope_app_detail">Sutrikus VPN, kanalai, filmai, grojaraščiai, programos ir priedai blokuojami ir niekada nesiunčiami be jo. Sporto rezultatai visada aplenkia VPN.</string>
+    <string name="vpn_scope_app_detail">Sutrikus VPN, kanalai, filmai, grojaraščiai, programos ir priedai blokuojami ir niekada nesiunčiami be jo. Sporto rezultatai visada aplenkia VPN. Torentai laukia VPN ir sustoja, jei ryšys nutrūksta.</string>
     <string name="vpn_profiles_storage_notice">Konfigūracijos šiame įrenginyje užšifruotos ir įtraukiamos įjungus „Setup Sync“. Kiekvienam įrenginiui reikia savo „WireGuard“ failo, todėl „Setup Sync“ išjunkite „VPN profiliai ir apsauga“, jei „WireGuard“ naudojate daugiau nei viename televizoriuje. „Android“ sistemos atsarginė kopija lieka neįtraukta. Originalus importo failas nekeičiamas.</string>
     <string name="vpn_profiles_importing">Importuojama konfigūracija…</string>
     <string name="vpn_profiles_imported">Konfigūracija importuota.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Veikia: HTTP srautai, grojaraščių ir programos atnaujinimai eina per VPN. HTTPS – ne.</string>
     <string name="vpn_ready_http">Automatiškai jungiasi HTTP atkūrimui, grojaraščių ir gido atnaujinimams.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS srautai</string>
-    <string name="vpn_scope_http_https_detail">Sutrikus VPN, srautai, grojaraščių ir programos atnaujinimai blokuojami ir niekada nesiunčiami be jo. Likusi programėlė VPN nenaudoja.</string>
+    <string name="vpn_scope_http_https_detail">Sutrikus VPN, srautai, grojaraščių ir programos atnaujinimai blokuojami ir niekada nesiunčiami be jo. Likusi programėlė VPN nenaudoja. Torentai VPN naudoja tik pasirinkus „Visa programa“.</string>
     <string name="vpn_connected_web">Prijungta · HTTP + HTTPS srautai</string>
-    <string name="vpn_active_web_detail">Veikia: srautai, grojaraščių ir programos atnaujinimai eina per VPN.</string>
+    <string name="vpn_active_web_detail">Veikia: srautai, grojaraščių ir programos atnaujinimai eina per VPN. Torentai VPN naudoja tik pasirinkus „Visa programa“.</string>
     <string name="vpn_ready_web">Automatiškai jungiasi HTTP ir HTTPS atkūrimui, grojaraščių ir gido atnaujinimams.</string>
     <string name="vpn_profiles_description">Importuoti „OpenVPN“ ir „WireGuard“ konfigūracijas</string>
     <string name="vpn_service_credentials">„OpenVPN“ paslaugos prisijungimo duomenys</string>

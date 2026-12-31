@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">לא ניתן היה לשמור את הגדרת גישת ה-LAN. נסו שוב.</string>
     <string name="vpn_scope_off_detail">השארת הגנת VPN כבויה</string>
     <string name="vpn_scope_http_detail">אם ה-VPN נכשל, שידורי HTTP ועדכוני רשימות ומדריך נחסמים ולעולם לא נשלחים בלעדיו. HTTPS לא משתמש ב-VPN.</string>
-    <string name="vpn_scope_app_detail">אם ה-VPN נכשל, ערוצים, סרטים, רשימות, מדריכים ותוספים נחסמים ולעולם לא נשלחים בלעדיו. תוצאות ספורט תמיד עוקפות את ה-VPN.</string>
+    <string name="vpn_scope_app_detail">אם ה-VPN נכשל, ערוצים, סרטים, רשימות, מדריכים ותוספים נחסמים ולעולם לא נשלחים בלעדיו. תוצאות ספורט תמיד עוקפות את ה-VPN. טורנטים ממתינים ל-VPN ונעצרים אם הוא מתנתק.</string>
     <string name="vpn_profiles_storage_notice">ההגדרות מוצפנות במכשיר הזה ונכללות כש-Setup Sync מופעל. כל מכשיר צריך קובץ WireGuard משלו, אז כבו את &quot;פרופילי VPN והגנה&quot; ב-Setup Sync אם אתם משתמשים ב-WireGuard ביותר מטלוויזיה אחת. גיבוי המערכת של Android נשאר בחוץ. קובץ הייבוא המקורי שלכם לא משתנה.</string>
     <string name="vpn_profiles_importing">מייבא הגדרות…</string>
     <string name="vpn_profiles_imported">ההגדרות יובאו.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">עובד: שידורי HTTP ועדכוני רשימות ומדריך עוברים דרך ה-VPN. HTTPS לא.</string>
     <string name="vpn_ready_http">מתחבר אוטומטית לניגון HTTP, לעדכוני פלייליסט ולעדכוני מדריך.</string>
     <string name="vpn_scope_http_https">זרמי HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">אם ה-VPN נכשל, שידורים ועדכוני רשימות ומדריך נחסמים ולעולם לא נשלחים בלעדיו. שאר האפליקציה לא משתמשת ב-VPN.</string>
+    <string name="vpn_scope_http_https_detail">אם ה-VPN נכשל, שידורים ועדכוני רשימות ומדריך נחסמים ולעולם לא נשלחים בלעדיו. שאר האפליקציה לא משתמשת ב-VPN. טורנטים משתמשים ב-VPN רק עם „אפליקציה מלאה”.</string>
     <string name="vpn_connected_web">מחובר · זרמי HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">עובד: שידורים ועדכוני רשימות ומדריך עוברים דרך ה-VPN.</string>
+    <string name="vpn_active_web_detail">עובד: שידורים ועדכוני רשימות ומדריך עוברים דרך ה-VPN. טורנטים משתמשים ב-VPN רק עם „אפליקציה מלאה”.</string>
     <string name="vpn_ready_web">מתחבר אוטומטית לניגון HTTP ו-HTTPS, לעדכוני פלייליסט ולעדכוני מדריך.</string>
     <string name="vpn_profiles_description">ייבוא הגדרות OpenVPN ו-WireGuard</string>
     <string name="vpn_service_credentials">פרטי כניסה לשירות OpenVPN</string>

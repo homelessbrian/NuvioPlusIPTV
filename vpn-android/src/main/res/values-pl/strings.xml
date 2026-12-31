@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Nie udało się zapisać ustawienia dostępu do sieci LAN. Spróbuj ponownie.</string>
     <string name="vpn_scope_off_detail">Zostaw ochronę VPN wyłączoną</string>
     <string name="vpn_scope_http_detail">Gdy VPN zawodzi, strumienie HTTP oraz aktualizacje list i przewodnika są blokowane i nigdy nie są wysyłane bez niego. HTTPS nie korzysta z VPN.</string>
-    <string name="vpn_scope_app_detail">Gdy VPN zawodzi, kanały, filmy, listy, przewodniki i dodatki są blokowane i nigdy nie są wysyłane bez niego. Wyniki sportowe zawsze omijają VPN.</string>
+    <string name="vpn_scope_app_detail">Gdy VPN zawodzi, kanały, filmy, listy, przewodniki i dodatki są blokowane i nigdy nie są wysyłane bez niego. Wyniki sportowe zawsze omijają VPN. Torrenty czekają na VPN i zatrzymują się, gdy się rozłączy.</string>
     <string name="vpn_profiles_storage_notice">Konfiguracje są szyfrowane na tym urządzeniu i uwzględniane, gdy Setup Sync jest włączony. Każde urządzenie potrzebuje własnego pliku WireGuard, więc wyłącz \"Profile i ochrona VPN\" w Setup Sync, jeśli używasz WireGuard na więcej niż jednym telewizorze. Kopia zapasowa systemu Android nadal jest wykluczona. Twój oryginalny plik importu pozostaje bez zmian.</string>
     <string name="vpn_profiles_importing">Importowanie konfiguracji…</string>
     <string name="vpn_profiles_imported">Zaimportowano konfigurację.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Działa: strumienie HTTP oraz aktualizacje list i przewodnika idą przez VPN. HTTPS nie.</string>
     <string name="vpn_ready_http">Łączy się automatycznie do odtwarzania HTTP, aktualizacji playlist i aktualizacji przewodnika.</string>
     <string name="vpn_scope_http_https">Transmisje HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Gdy VPN zawodzi, strumienie oraz aktualizacje list i przewodnika są blokowane i nigdy nie są wysyłane bez niego. Reszta aplikacji nie korzysta z VPN.</string>
+    <string name="vpn_scope_http_https_detail">Gdy VPN zawodzi, strumienie oraz aktualizacje list i przewodnika są blokowane i nigdy nie są wysyłane bez niego. Reszta aplikacji nie korzysta z VPN. Torrenty używają VPN tylko z opcją „Cała aplikacja”.</string>
     <string name="vpn_connected_web">Połączono · Transmisje HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Działa: strumienie oraz aktualizacje list i przewodnika idą przez VPN.</string>
+    <string name="vpn_active_web_detail">Działa: strumienie oraz aktualizacje list i przewodnika idą przez VPN. Torrenty używają VPN tylko z opcją „Cała aplikacja”.</string>
     <string name="vpn_ready_web">Łączy się automatycznie do odtwarzania HTTP i HTTPS, aktualizacji playlist i aktualizacji przewodnika.</string>
     <string name="vpn_profiles_description">Importuj konfiguracje OpenVPN i WireGuard</string>
     <string name="vpn_service_credentials">Dane logowania do usługi OpenVPN</string>

@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Die Einstellung für den LAN-Zugriff konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="vpn_scope_off_detail">VPN-Schutz ausgeschaltet lassen</string>
     <string name="vpn_scope_http_detail">HTTP-Streams, Playlist- und Guide-Updates werden blockiert, wenn das VPN ausfällt, und nie ohne es gesendet. HTTPS nutzt das VPN nicht.</string>
-    <string name="vpn_scope_app_detail">Sender, Filme, Playlists, Guides und Add-ons werden blockiert, wenn das VPN ausfällt, und nie ohne es gesendet. Sportergebnisse umgehen das VPN immer.</string>
+    <string name="vpn_scope_app_detail">Sender, Filme, Playlists, Guides und Add-ons werden blockiert, wenn das VPN ausfällt, und nie ohne es gesendet. Sportergebnisse umgehen das VPN immer. Torrents warten auf das VPN und stoppen, wenn es abbricht.</string>
     <string name="vpn_profiles_storage_notice">Konfigurationen sind auf diesem Gerät verschlüsselt und werden einbezogen, wenn Setup Sync aktiviert ist. Jedes Gerät braucht seine eigene WireGuard-Datei. Schalte daher „VPN-Profile und Schutz“ in Setup Sync aus, wenn du WireGuard auf mehr als einem TV nutzt. Das Android-System-Backup bleibt ausgeschlossen. Deine ursprüngliche Importdatei bleibt unverändert.</string>
     <string name="vpn_profiles_importing">Konfiguration wird importiert…</string>
     <string name="vpn_profiles_imported">Konfiguration importiert.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Funktioniert: HTTP-Streams, Playlist- und Guide-Updates laufen über das VPN. HTTPS nicht.</string>
     <string name="vpn_ready_http">Verbindet sich automatisch für HTTP-Wiedergabe, Playlist-Updates und Guide-Updates.</string>
     <string name="vpn_scope_http_https">HTTP- + HTTPS-Streams</string>
-    <string name="vpn_scope_http_https_detail">Streams, Playlist- und Guide-Updates werden blockiert, wenn das VPN ausfällt, und nie ohne es gesendet. Der Rest der App nutzt das VPN nicht.</string>
+    <string name="vpn_scope_http_https_detail">Streams, Playlist- und Guide-Updates werden blockiert, wenn das VPN ausfällt, und nie ohne es gesendet. Der Rest der App nutzt das VPN nicht. Torrents nutzen das VPN nur mit „Gesamte App“.</string>
     <string name="vpn_connected_web">Verbunden · HTTP- + HTTPS-Streams</string>
-    <string name="vpn_active_web_detail">Funktioniert: Streams, Playlist- und Guide-Updates laufen über das VPN.</string>
+    <string name="vpn_active_web_detail">Funktioniert: Streams, Playlist- und Guide-Updates laufen über das VPN. Torrents nutzen das VPN nur mit „Gesamte App“.</string>
     <string name="vpn_ready_web">Verbindet sich automatisch für HTTP- und HTTPS-Wiedergabe, Playlist-Updates und Guide-Updates.</string>
     <string name="vpn_profiles_description">OpenVPN- und WireGuard-Konfigurationen importieren</string>
     <string name="vpn_service_credentials">OpenVPN-Dienst-Zugangsdaten</string>

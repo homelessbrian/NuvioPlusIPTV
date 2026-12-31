@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Настройката за LAN достъп не можа да се запази. Опитайте отново.</string>
     <string name="vpn_scope_off_detail">Запазване на VPN защитата изключена</string>
     <string name="vpn_scope_http_detail">Ако VPN откаже, HTTP потоците и обновяванията на списъци и програма се блокират и никога не минават без него. HTTPS не ползва VPN.</string>
-    <string name="vpn_scope_app_detail">Ако VPN откаже, канали, филми, списъци, програми и добавки се блокират и никога не минават без него. Спортните резултати винаги заобикалят VPN.</string>
+    <string name="vpn_scope_app_detail">Ако VPN откаже, канали, филми, списъци, програми и добавки се блокират и никога не минават без него. Спортните резултати винаги заобикалят VPN. Торентите изчакват VPN и спират, ако връзката прекъсне.</string>
     <string name="vpn_profiles_storage_notice">Конфигурациите са шифровани на това устройство и се включват, когато Синхронизацията на настройката е включена. Всяко устройство се нуждае от собствен файл на WireGuard, така че изключете „VPN профили и защита“ в Синхронизацията на настройката, ако използвате WireGuard на повече от един телевизор. Системното архивиране на Android остава изключено. Оригиналният ви файл за импортиране не се променя.</string>
     <string name="vpn_profiles_importing">Импортиране на конфигурацията…</string>
     <string name="vpn_profiles_imported">Конфигурацията е импортирана.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Работи: HTTP потоците и обновяванията на списъци и програма минават през VPN. HTTPS – не.</string>
     <string name="vpn_ready_http">Свързва се автоматично за HTTP възпроизвеждане, обновявания на плейлисти и програмния водач.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS потоци</string>
-    <string name="vpn_scope_http_https_detail">Ако VPN откаже, потоците и обновяванията на списъци и програма се блокират и никога не минават без него. Останалата част не ползва VPN.</string>
+    <string name="vpn_scope_http_https_detail">Ако VPN откаже, потоците и обновяванията на списъци и програма се блокират и никога не минават без него. Останалата част не ползва VPN. Торентите ползват VPN само с „Цялото приложение“.</string>
     <string name="vpn_connected_web">Свързано · HTTP + HTTPS потоци</string>
-    <string name="vpn_active_web_detail">Работи: потоците и обновяванията на списъци и програма минават през VPN.</string>
+    <string name="vpn_active_web_detail">Работи: потоците и обновяванията на списъци и програма минават през VPN. Торентите ползват VPN само с „Цялото приложение“.</string>
     <string name="vpn_ready_web">Свързва се автоматично за HTTP и HTTPS възпроизвеждане, обновявания на плейлисти и програмния водач.</string>
     <string name="vpn_profiles_description">Импортиране на конфигурации на OpenVPN и WireGuard</string>
     <string name="vpn_service_credentials">Идентификационни данни за услугата OpenVPN</string>

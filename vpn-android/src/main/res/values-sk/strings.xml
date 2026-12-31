@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Nastavenie prístupu do LAN sa nepodarilo uložiť. Skúste to znova.</string>
     <string name="vpn_scope_off_detail">Nechať ochranu VPN vypnutú</string>
     <string name="vpn_scope_http_detail">Keď VPN zlyhá, HTTP streamy a aktualizácie playlistov a sprievodcu sa zablokujú a nikdy sa neposielajú bez nej. HTTPS VPN nepoužíva.</string>
-    <string name="vpn_scope_app_detail">Keď VPN zlyhá, kanály, filmy, playlisty, sprievodcovia a doplnky sa zablokujú a nikdy sa neposielajú bez nej. Športové výsledky VPN vždy obchádzajú.</string>
+    <string name="vpn_scope_app_detail">Keď VPN zlyhá, kanály, filmy, playlisty, sprievodcovia a doplnky sa zablokujú a nikdy sa neposielajú bez nej. Športové výsledky VPN vždy obchádzajú. Torrenty na VPN čakajú a pri výpadku sa zastavia.</string>
     <string name="vpn_profiles_storage_notice">Konfigurácie sú na tomto zariadení šifrované a zahrnuté pri zapnutej funkcii Setup Sync. Každé zariadenie potrebuje vlastný súbor WireGuard, preto vo funkcii Setup Sync vypnite „Profily VPN a ochrana“, ak WireGuard používate na viacerých TV. Zálohovanie systému Android zostáva vylúčené. Váš pôvodný importovaný súbor sa nemení.</string>
     <string name="vpn_profiles_importing">Importuje sa konfigurácia…</string>
     <string name="vpn_profiles_imported">Konfigurácia importovaná.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Funguje: HTTP streamy a aktualizácie playlistov a sprievodcu idú cez VPN. HTTPS nie.</string>
     <string name="vpn_ready_http">Pripája sa automaticky na prehrávanie HTTP, aktualizácie playlistov a sprievodcu.</string>
     <string name="vpn_scope_http_https">Prenosy HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Keď VPN zlyhá, streamy a aktualizácie playlistov a sprievodcu sa zablokujú a nikdy sa neposielajú bez nej. Zvyšok aplikácie VPN nepoužíva.</string>
+    <string name="vpn_scope_http_https_detail">Keď VPN zlyhá, streamy a aktualizácie playlistov a sprievodcu sa zablokujú a nikdy sa neposielajú bez nej. Zvyšok aplikácie VPN nepoužíva. Torrenty používajú VPN len s voľbou „Celá aplikácia“.</string>
     <string name="vpn_connected_web">Pripojené · Prenosy HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Funguje: streamy a aktualizácie playlistov a sprievodcu idú cez VPN.</string>
+    <string name="vpn_active_web_detail">Funguje: streamy a aktualizácie playlistov a sprievodcu idú cez VPN. Torrenty používajú VPN len s voľbou „Celá aplikácia“.</string>
     <string name="vpn_ready_web">Pripája sa automaticky na prehrávanie HTTP a HTTPS, aktualizácie playlistov a sprievodcu.</string>
     <string name="vpn_profiles_description">Importovať konfigurácie OpenVPN a WireGuard</string>
     <string name="vpn_service_credentials">Prihlasovacie údaje služby OpenVPN</string>

@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">无法保存局域网访问设置。请重试。</string>
     <string name="vpn_scope_off_detail">保持 VPN 保护关闭</string>
     <string name="vpn_scope_http_detail">VPN 失效时，HTTP 串流以及播放列表和节目单更新会被拦截，绝不会绕过 VPN 发送。HTTPS 不使用 VPN。</string>
-    <string name="vpn_scope_app_detail">VPN 失效时，频道、影片、播放列表、节目单和插件会被拦截，绝不会绕过 VPN 发送。体育比分始终不走 VPN。</string>
+    <string name="vpn_scope_app_detail">VPN 失效时，频道、影片、播放列表、节目单和插件会被拦截，绝不会绕过 VPN 发送。体育比分始终不走 VPN。种子会等待 VPN 连接，断开时会停止。</string>
     <string name="vpn_profiles_storage_notice">配置在此设备上加密，并在启用设置同步时包含在内。每台设备都需要自己的 WireGuard 文件，因此如果在多台电视上使用 WireGuard，请在设置同步中关闭“VPN 配置文件与保护”。Android 系统备份仍被排除。你的原始导入文件不会更改。</string>
     <string name="vpn_profiles_importing">正在导入配置…</string>
     <string name="vpn_profiles_imported">配置已导入。</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">正常：HTTP 串流以及播放列表和节目单更新正在经由 VPN。HTTPS 不经由。</string>
     <string name="vpn_ready_http">为 HTTP 播放、播放列表更新和节目指南更新自动连接。</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS 流</string>
-    <string name="vpn_scope_http_https_detail">VPN 失效时，串流以及播放列表和节目单更新会被拦截，绝不会绕过 VPN 发送。应用的其他流量不使用 VPN。</string>
+    <string name="vpn_scope_http_https_detail">VPN 失效时，串流以及播放列表和节目单更新会被拦截，绝不会绕过 VPN 发送。应用的其他流量不使用 VPN。种子仅在选择“整个应用”时使用 VPN。</string>
     <string name="vpn_connected_web">已连接 · HTTP + HTTPS 流</string>
-    <string name="vpn_active_web_detail">正常：串流以及播放列表和节目单更新正在经由 VPN。</string>
+    <string name="vpn_active_web_detail">正常：串流以及播放列表和节目单更新正在经由 VPN。种子仅在选择“整个应用”时使用 VPN。</string>
     <string name="vpn_ready_web">为 HTTP 和 HTTPS 播放、播放列表更新和节目指南更新自动连接。</string>
     <string name="vpn_profiles_description">导入 OpenVPN 和 WireGuard 配置</string>
     <string name="vpn_service_credentials">OpenVPN 服务凭据</string>

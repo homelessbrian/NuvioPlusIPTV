@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Tidak bisa menyimpan pengaturan akses LAN. Coba lagi.</string>
     <string name="vpn_scope_off_detail">Biarkan perlindungan VPN mati</string>
     <string name="vpn_scope_http_detail">Jika VPN gagal, streaming HTTP serta pembaruan daftar putar dan panduan diblokir, tidak pernah dikirim tanpanya. HTTPS tidak memakai VPN.</string>
-    <string name="vpn_scope_app_detail">Jika VPN gagal, saluran, film, daftar putar, panduan, dan add-on diblokir, tidak pernah dikirim tanpanya. Skor olahraga selalu di luar VPN.</string>
+    <string name="vpn_scope_app_detail">Jika VPN gagal, saluran, film, daftar putar, panduan, dan add-on diblokir, tidak pernah dikirim tanpanya. Skor olahraga selalu di luar VPN. Torrent menunggu VPN dan berhenti jika VPN terputus.</string>
     <string name="vpn_profiles_storage_notice">Konfigurasi dienkripsi di perangkat ini dan disertakan saat Sinkronisasi Pengaturan aktif. Setiap perangkat memerlukan file WireGuard sendiri, jadi matikan \"Profil dan perlindungan VPN\" di Sinkronisasi Pengaturan jika Anda menggunakan WireGuard di lebih dari satu TV. Cadangan sistem Android tetap dikecualikan. File impor asli Anda tidak berubah.</string>
     <string name="vpn_profiles_importing">Mengimpor konfigurasi…</string>
     <string name="vpn_profiles_imported">Konfigurasi terimpor.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Berfungsi: streaming HTTP serta pembaruan daftar putar dan panduan lewat VPN. HTTPS tidak.</string>
     <string name="vpn_ready_http">Terhubung otomatis untuk pemutaran HTTP, pembaruan playlist, dan pembaruan panduan.</string>
     <string name="vpn_scope_http_https">Siaran HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Jika VPN gagal, streaming serta pembaruan daftar putar dan panduan diblokir, tidak pernah dikirim tanpanya. Bagian lain aplikasi tidak memakai VPN.</string>
+    <string name="vpn_scope_http_https_detail">Jika VPN gagal, streaming serta pembaruan daftar putar dan panduan diblokir, tidak pernah dikirim tanpanya. Bagian lain aplikasi tidak memakai VPN. Torrent hanya memakai VPN dengan “Seluruh aplikasi”.</string>
     <string name="vpn_connected_web">Terhubung · Siaran HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">Berfungsi: streaming serta pembaruan daftar putar dan panduan lewat VPN.</string>
+    <string name="vpn_active_web_detail">Berfungsi: streaming serta pembaruan daftar putar dan panduan lewat VPN. Torrent hanya memakai VPN dengan “Seluruh aplikasi”.</string>
     <string name="vpn_ready_web">Terhubung otomatis untuk pemutaran HTTP dan HTTPS, pembaruan playlist, dan pembaruan panduan.</string>
     <string name="vpn_profiles_description">Impor konfigurasi OpenVPN dan WireGuard</string>
     <string name="vpn_service_credentials">Kredensial layanan OpenVPN</string>

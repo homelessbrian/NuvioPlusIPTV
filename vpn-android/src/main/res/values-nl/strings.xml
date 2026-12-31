@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">De instelling voor LAN-toegang kon niet worden opgeslagen. Probeer het opnieuw.</string>
     <string name="vpn_scope_off_detail">Houd VPN-bescherming uit</string>
     <string name="vpn_scope_http_detail">Als de VPN uitvalt, worden HTTP-streams en updates van afspeellijsten en gids geblokkeerd, nooit zonder VPN verzonden. HTTPS gebruikt de VPN niet.</string>
-    <string name="vpn_scope_app_detail">Als de VPN uitvalt, worden zenders, films, afspeellijsten, gidsen en add-ons geblokkeerd, nooit zonder VPN verzonden. Sportuitslagen gaan altijd buiten de VPN om.</string>
+    <string name="vpn_scope_app_detail">Als de VPN uitvalt, worden zenders, films, afspeellijsten, gidsen en add-ons geblokkeerd, nooit zonder VPN verzonden. Sportuitslagen gaan altijd buiten de VPN om. Torrents wachten op de VPN en stoppen als die wegvalt.</string>
     <string name="vpn_profiles_storage_notice">Configuraties worden versleuteld op dit apparaat en meegenomen als Setup Sync aan staat. Elk apparaat heeft een eigen WireGuard-bestand nodig, dus zet \"VPN-profielen en bescherming\" uit in Setup Sync als je WireGuard op meer dan één tv gebruikt. Android-systeemback-up blijft uitgesloten. Je oorspronkelijke importbestand blijft ongewijzigd.</string>
     <string name="vpn_profiles_importing">Configuratie importeren…</string>
     <string name="vpn_profiles_imported">Configuratie geïmporteerd.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Werkt: HTTP-streams en updates van afspeellijsten en gids gaan via de VPN. HTTPS niet.</string>
     <string name="vpn_ready_http">Verbindt automatisch voor HTTP-afspelen, playlistupdates en gidsupdates.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS-streams</string>
-    <string name="vpn_scope_http_https_detail">Als de VPN uitvalt, worden streams en updates van afspeellijsten en gids geblokkeerd, nooit zonder VPN verzonden. De rest van de app gebruikt de VPN niet.</string>
+    <string name="vpn_scope_http_https_detail">Als de VPN uitvalt, worden streams en updates van afspeellijsten en gids geblokkeerd, nooit zonder VPN verzonden. De rest van de app gebruikt de VPN niet. Torrents gebruiken de VPN alleen met ‘Hele app’.</string>
     <string name="vpn_connected_web">Verbonden · HTTP + HTTPS-streams</string>
-    <string name="vpn_active_web_detail">Werkt: streams en updates van afspeellijsten en gids gaan via de VPN.</string>
+    <string name="vpn_active_web_detail">Werkt: streams en updates van afspeellijsten en gids gaan via de VPN. Torrents gebruiken de VPN alleen met ‘Hele app’.</string>
     <string name="vpn_ready_web">Verbindt automatisch voor HTTP- en HTTPS-afspelen, playlistupdates en gidsupdates.</string>
     <string name="vpn_profiles_description">OpenVPN- en WireGuard-configuraties importeren</string>
     <string name="vpn_service_credentials">OpenVPN-service-inloggegevens</string>

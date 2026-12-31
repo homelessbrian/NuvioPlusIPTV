@@ -197,7 +197,7 @@ Movies and series from your Xtream logins, Stalker portals and M3U playlists.
 
 **Settings → Live TV & extras → Internet & app → VPN** imports a **WireGuard** or **OpenVPN** profile from your VPN provider. No separate app needed.
 
-- **Protect** HTTP streams only, all streams, or the full app.
+- **Protect** HTTP streams only, all streams, or the full app. Torrents are only covered with the full app.
 - **Allow LAN access** keeps local add-ons and devices working.
 - **Follows you:** your profiles come with Setup Sync and are encrypted on each device.
 

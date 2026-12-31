@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">Não foi possível guardar a definição de acesso à LAN. Tente novamente.</string>
     <string name="vpn_scope_off_detail">Manter a proteção VPN desligada</string>
     <string name="vpn_scope_http_detail">Se a VPN falhar, as transmissões HTTP e as atualizações de listas e guia são bloqueadas, nunca enviadas sem ela. O HTTPS não usa a VPN.</string>
-    <string name="vpn_scope_app_detail">Se a VPN falhar, canais, filmes, listas, guias e extras são bloqueados, nunca enviados sem ela. Os resultados desportivos ficam sempre fora da VPN.</string>
+    <string name="vpn_scope_app_detail">Se a VPN falhar, canais, filmes, listas, guias e extras são bloqueados, nunca enviados sem ela. Os resultados desportivos ficam sempre fora da VPN. Os torrents esperam pela VPN e param se ela cair.</string>
     <string name="vpn_profiles_storage_notice">As configurações são encriptadas neste dispositivo e incluídas quando a Sincronização de Configuração está ativada. Cada dispositivo precisa do seu próprio ficheiro WireGuard, por isso desligue \"Perfis e proteção VPN\" na Sincronização de Configuração se usar o WireGuard em mais do que uma TV. A cópia de segurança do sistema Android continua excluída. O ficheiro de importação original não é alterado.</string>
     <string name="vpn_profiles_importing">A importar configuração…</string>
     <string name="vpn_profiles_imported">Configuração importada.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">A funcionar: as transmissões HTTP e as atualizações de listas e guia passam pela VPN. O HTTPS não.</string>
     <string name="vpn_ready_http">Liga-se automaticamente para reprodução HTTP, atualizações de playlists e do guia.</string>
     <string name="vpn_scope_http_https">Transmissões HTTP + HTTPS</string>
-    <string name="vpn_scope_http_https_detail">Se a VPN falhar, as transmissões e as atualizações de listas e guia são bloqueadas, nunca enviadas sem ela. O resto da app não usa a VPN.</string>
+    <string name="vpn_scope_http_https_detail">Se a VPN falhar, as transmissões e as atualizações de listas e guia são bloqueadas, nunca enviadas sem ela. O resto da app não usa a VPN. Os torrents só usam a VPN com “Aplicação completa”.</string>
     <string name="vpn_connected_web">Ligado · Transmissões HTTP + HTTPS</string>
-    <string name="vpn_active_web_detail">A funcionar: as transmissões e as atualizações de listas e guia passam pela VPN.</string>
+    <string name="vpn_active_web_detail">A funcionar: as transmissões e as atualizações de listas e guia passam pela VPN. Os torrents só usam a VPN com “Aplicação completa”.</string>
     <string name="vpn_ready_web">Liga-se automaticamente para reprodução HTTP e HTTPS, atualizações de playlists e do guia.</string>
     <string name="vpn_profiles_description">Importar configurações OpenVPN e WireGuard</string>
     <string name="vpn_service_credentials">Credenciais de serviço OpenVPN</string>

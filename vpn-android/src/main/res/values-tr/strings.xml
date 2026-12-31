@@ -28,7 +28,7 @@
     <string name="vpn_allow_lan_failed">LAN erişim ayarı kaydedilemedi. Tekrar dene.</string>
     <string name="vpn_scope_off_detail">VPN korumasını kapalı tut</string>
     <string name="vpn_scope_http_detail">VPN çalışmazsa HTTP yayınları ile liste ve rehber güncellemeleri engellenir, VPN olmadan asla gönderilmez. HTTPS VPN kullanmaz.</string>
-    <string name="vpn_scope_app_detail">VPN çalışmazsa kanallar, filmler, listeler, rehberler ve eklentiler engellenir, VPN olmadan asla gönderilmez. Spor skorları her zaman VPN dışından gider.</string>
+    <string name="vpn_scope_app_detail">VPN çalışmazsa kanallar, filmler, listeler, rehberler ve eklentiler engellenir, VPN olmadan asla gönderilmez. Spor skorları her zaman VPN dışından gider. Torrentler VPN’i bekler ve bağlantı koparsa durur.</string>
     <string name="vpn_profiles_storage_notice">Yapılandırmalar bu cihazda şifrelenir ve Kurulum Senkronizasyonu etkinleştirildiğinde dahil edilir. Her cihazın kendi WireGuard dosyasına ihtiyacı vardır; bu yüzden WireGuard\'ı birden fazla TV\'de kullanıyorsan Kurulum Senkronizasyonu\'nda \"VPN profilleri ve koruma\"yı kapat. Android sistem yedeği hariç kalır. Özgün içe aktarma dosyan değişmez.</string>
     <string name="vpn_profiles_importing">Yapılandırma içe aktarılıyor…</string>
     <string name="vpn_profiles_imported">Yapılandırma içe aktarıldı.</string>
@@ -69,9 +69,9 @@
     <string name="vpn_active_http_detail">Çalışıyor: HTTP yayınları ile liste ve rehber güncellemeleri VPN’den geçiyor. HTTPS geçmiyor.</string>
     <string name="vpn_ready_http">HTTP oynatma, oynatma listesi güncellemeleri ve rehber güncellemeleri için otomatik bağlanır.</string>
     <string name="vpn_scope_http_https">HTTP + HTTPS yayınları</string>
-    <string name="vpn_scope_http_https_detail">VPN çalışmazsa yayınlar ile liste ve rehber güncellemeleri engellenir, VPN olmadan asla gönderilmez. Uygulamanın kalanı VPN kullanmaz.</string>
+    <string name="vpn_scope_http_https_detail">VPN çalışmazsa yayınlar ile liste ve rehber güncellemeleri engellenir, VPN olmadan asla gönderilmez. Uygulamanın kalanı VPN kullanmaz. Torrentler VPN’i yalnızca “Tüm uygulama” seçiliyken kullanır.</string>
     <string name="vpn_connected_web">Bağlı · HTTP + HTTPS yayınları</string>
-    <string name="vpn_active_web_detail">Çalışıyor: yayınlar ile liste ve rehber güncellemeleri VPN’den geçiyor.</string>
+    <string name="vpn_active_web_detail">Çalışıyor: yayınlar ile liste ve rehber güncellemeleri VPN’den geçiyor. Torrentler VPN’i yalnızca “Tüm uygulama” seçiliyken kullanır.</string>
     <string name="vpn_ready_web">HTTP ve HTTPS oynatma, oynatma listesi güncellemeleri ve rehber güncellemeleri için otomatik bağlanır.</string>
     <string name="vpn_profiles_description">OpenVPN ve WireGuard yapılandırmalarını içe aktar</string>
     <string name="vpn_service_credentials">OpenVPN hizmet kimlik bilgileri</string>
